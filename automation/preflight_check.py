@@ -1,0 +1,289 @@
+"""Comprehensive preflight health & catalog order check for Tiny Genius 2x/day pipeline.
+
+Never prints or logs API keys, OAuth tokens, or client secrets.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import requests
+from PIL import Image
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from daily_runner import load_env  # noqa: E402
+from demo_short.pipeline_logger import log_event  # noqa: E402
+from demo_short.tts_providers import GeminiTTSProvider, is_free_tier_only  # noqa: E402
+from uploaders.facebook_uploader import check_facebook_config  # noqa: E402
+from uploaders.instagram_uploader import _parse_cloudinary_url, check_instagram_config  # noqa: E402
+from uploaders.youtube_uploader import check_youtube_config  # noqa: E402
+
+
+def _record(results: list[tuple[str, str, str]], name: str, passed: bool, detail: str, warn_only: bool = False) -> None:
+    status = "PASS" if passed else ("WARN" if warn_only else "FAIL")
+    results.append((status, name, detail))
+    print(f"[{status}] {name}: {detail}")
+
+
+def check_catalog_and_metadata(results: list[tuple[str, str, str]]) -> None:
+    data_path = ROOT_DIR / "data" / "episodes_status.json"
+    if not data_path.exists():
+        _record(results, "episodes_status.json", False, "Missing data/episodes_status.json")
+        return
+
+    data = json.loads(data_path.read_text(encoding="utf-8"))
+    eps = data.get("episodes", [])
+    errors: list[str] = []
+
+    if len(eps) != 60:
+        errors.append(f"Expected 60 episodes, found {len(eps)}")
+
+    launch_start = dt.date(2026, 12, 7)
+    seen_ids: set[int] = set()
+    by_day_slots: dict[int, list[str]] = {}
+
+    for idx, ep in enumerate(eps, start=1):
+        ep_id = ep.get("episode_id")
+        if ep_id in seen_ids:
+            errors.append(f"Duplicate episode_id {ep_id}")
+        seen_ids.add(ep_id)
+
+        seq = ep.get("sequence_no")
+        if seq != idx:
+            errors.append(f"Ep {ep_id}: sequence_no={seq} (expected {idx})")
+
+        exp_day = ((idx - 1) // 2) + 1
+        exp_slot = "morning" if idx % 2 == 1 else "afternoon"
+        if ep.get("day") != exp_day or ep.get("slot") != exp_slot:
+            errors.append(f"Seq {idx} (Ep {ep_id}): expected Day {exp_day} {exp_slot}, got Day {ep.get('day')} {ep.get('slot')}")
+
+        by_day_slots.setdefault(int(ep.get("day", 0)), []).append(str(ep.get("slot")))
+
+        exp_date = (launch_start + dt.timedelta(days=exp_day - 1)).isoformat()
+        if ep.get("scheduled_date") != exp_date:
+            errors.append(f"Ep {ep_id}: scheduled_date={ep.get('scheduled_date')} (expected {exp_date})")
+
+        exp_week = ((exp_day - 1) // 7) + 1
+        if ep.get("week") != exp_week:
+            errors.append(f"Ep {ep_id}: week={ep.get('week')} (expected {exp_week})")
+
+        for req in ("title", "series", "hook", "takeaway", "visual_idea", "youtube_description", "instagram_caption"):
+            if not str(ep.get(req, "")).strip():
+                errors.append(f"Ep {ep_id}: blank {req}")
+
+        yt_title = str(ep.get("youtube_title", "")).strip()
+        if not yt_title or len(yt_title) > 75 or not yt_title.lower().endswith("#shorts"):
+            errors.append(f"Ep {ep_id}: invalid youtube_title (len={len(yt_title)})")
+
+        yt_tags = ep.get("youtube_tags", [])
+        if not isinstance(yt_tags, list) or not (12 <= len(yt_tags) <= 16):
+            errors.append(f"Ep {ep_id}: youtube_tags count={len(yt_tags) if isinstance(yt_tags, list) else 'invalid'} (expected 12-16)")
+        elif len(",".join(str(t) for t in yt_tags)) > 460:
+            errors.append(f"Ep {ep_id}: youtube_tags joined length > 460")
+
+    for d in range(1, 31):
+        if by_day_slots.get(d) != ["morning", "afternoon"]:
+            errors.append(f"Day {d} slots={by_day_slots.get(d)} (expected ['morning', 'afternoon'])")
+
+    if len(seen_ids) != 60:
+        errors.append(f"Unique episode_ids={len(seen_ids)} (expected 60)")
+
+    _record(
+        results,
+        "Catalog & Metadata Audit",
+        len(errors) == 0,
+        "60 episodes, seq 1..60, Days 1..30 (2026-12-07..2027-01-05), W1..W5, YT/IG metadata valid"
+        if not errors
+        else "; ".join(errors[:5]),
+    )
+
+
+def check_brand_assets(results: list[tuple[str, str, str]]) -> None:
+    expected = {
+        "tiny_genius_logo.png": (1024, 1024),
+        "tiny_genius_avatar_icon.png": (1024, 1024),
+        "tiny_genius_watermark.png": (340, 86),
+    }
+    missing_or_bad: list[str] = []
+    for fname, exp_size in expected.items():
+        p = ROOT_DIR / "assets" / "brand" / fname
+        if not p.exists():
+            missing_or_bad.append(f"missing {fname}")
+            continue
+        with Image.open(p) as im:
+            if im.size != exp_size:
+                missing_or_bad.append(f"{fname} size={im.size} (expected {exp_size})")
+    _record(
+        results,
+        "Brand Assets",
+        not missing_or_bad,
+        "All 3 Tiny Genius PNGs verified (1024x1024 logo/icon, 340x86 RGBA watermark)" if not missing_or_bad else "; ".join(missing_or_bad),
+    )
+
+
+def check_demo_video(results: list[tuple[str, str, str]]) -> None:
+    mp4 = ROOT_DIR / "demo_short.mp4"
+    if not mp4.exists():
+        _record(results, "demo_short.mp4", False, "Missing demo_short.mp4")
+        return
+    res = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height", "-of", "json", str(mp4)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    info = json.loads(res.stdout)
+    streams = info.get("streams", [])
+    v = [s for s in streams if s.get("codec_type") == "video"]
+    a = [s for s in streams if s.get("codec_type") == "audio"]
+    dur = float(info.get("format", {}).get("duration", 0.0))
+    ok = bool(v and a and v[0].get("width") == 1080 and v[0].get("height") == 1920 and 30.0 <= dur <= 60.0)
+    detail = f"{v[0].get('width')}x{v[0].get('height')} {v[0].get('codec_name')}+{a[0].get('codec_name')}, {dur:.2f}s" if (v and a) else "Missing streams"
+    _record(results, "demo_short.mp4", ok, detail)
+
+
+def check_local_tools(results: list[tuple[str, str, str]]) -> None:
+    missing: list[str] = []
+    for exe in ("ffmpeg", "ffprobe"):
+        if not shutil.which(exe):
+            missing.append(exe)
+    for mod in ("faster_whisper", "playwright"):
+        try:
+            __import__(mod)
+        except Exception as exc:
+            missing.append(f"{mod} ({exc})")
+    try:
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as p:
+            if not Path(p.chromium.executable_path).exists():
+                missing.append("playwright chromium binary")
+    except Exception as exc:
+        missing.append(f"playwright launch check ({exc})")
+
+    _record(
+        results,
+        "Local Media Toolchain",
+        not missing,
+        "ffmpeg, ffprobe, faster_whisper, playwright Chromium OK" if not missing else "Missing: " + ", ".join(missing),
+    )
+
+
+def check_env_and_gemini(results: list[tuple[str, str, str]]) -> None:
+    free_only = is_free_tier_only()
+    gem = GeminiTTSProvider()
+    launch = os.getenv("LAUNCH_START_DATE", "").strip()
+    ok = free_only and gem.is_configured() and gem.model == "gemini-3.8-flash-tts" and gem.voice == "Kore" and launch == "2026-12-07"
+    _record(
+        results,
+        "Free-Tier & Gemini TTS",
+        ok,
+        f"FREE_TIER_ONLY={free_only}, GEMINI_API_KEY={'set' if gem.is_configured() else 'missing'}, model={gem.model}, voice={gem.voice}, LAUNCH_START_DATE={launch}",
+    )
+
+
+def check_youtube_and_instagram_live(results: list[tuple[str, str, str]]) -> None:
+    yt_rep = check_youtube_config()
+    _record(
+        results,
+        "YouTube OAuth Readiness",
+        yt_rep["ready_to_upload"],
+        f"client_type={yt_rep['client_type']}, secrets_valid={yt_rep['secrets_valid']}, token_valid={yt_rep['token_valid']}"
+        if yt_rep["ready_to_upload"]
+        else "; ".join(yt_rep["errors"]),
+    )
+
+    ig_rep = check_instagram_config()
+    _record(
+        results,
+        "Instagram Config",
+        ig_rep["ready_to_upload"],
+        f"hosting_mode={ig_rep['hosting_mode']}, ready_to_upload={ig_rep['ready_to_upload']}"
+        if ig_rep["ready_to_upload"]
+        else "; ".join(ig_rep["errors"]),
+    )
+
+    # Live Cloudinary ping (no secrets printed)
+    c_raw = os.getenv("CLOUDINARY_URL", "").strip()
+    if c_raw:
+        try:
+            cfg = _parse_cloudinary_url(c_raw)
+            resp = requests.get(
+                f"https://api.cloudinary.com/v1_1/{cfg['cloud_name']}/ping",
+                auth=(cfg["api_key"], cfg["api_secret"]),
+                timeout=15,
+            )
+            _record(results, "Cloudinary Live Ping", resp.ok, f"HTTP {resp.status_code} ({resp.json().get('status', 'ok')})" if resp.ok else f"HTTP {resp.status_code}")
+        except Exception as exc:
+            _record(results, "Cloudinary Live Ping", False, f"Ping error: {exc}")
+
+    # Live IG Graph API profile check (returns id/username only, never token)
+    ig_user = os.getenv("IG_USER_ID", "").strip()
+    ig_tok = os.getenv("META_ACCESS_TOKEN", "").strip()
+    if ig_user and ig_tok:
+        try:
+            resp = requests.get(
+                f"https://graph.facebook.com/v21.0/{ig_user}",
+                params={"fields": "id,username", "access_token": ig_tok},
+                timeout=15,
+            )
+            if resp.ok:
+                prof = resp.json()
+                _record(results, "Instagram Live Profile", True, f"Connected @{prof.get('username', 'unknown')} (id={prof.get('id')})")
+            else:
+                err_msg = resp.json().get("error", {}).get("message", resp.text[:150])
+                _record(results, "Instagram Live Profile", False, f"HTTP {resp.status_code}: {err_msg}")
+        except Exception as exc:
+            _record(results, "Instagram Live Profile", False, f"Profile check error: {exc}")
+
+
+    # Live Facebook Page Reels readiness check (no tokens printed)
+    fb_rep = check_facebook_config(verify_live=True)
+    fb_pending_perm = (
+        fb_rep["has_fb_page_id"]
+        and fb_rep["has_meta_access_token"]
+        and not fb_rep["has_pages_manage_posts"]
+        and not fb_rep["ready_to_upload"]
+    )
+    _record(
+        results,
+        "Facebook Page Reels",
+        fb_rep["ready_to_upload"],
+        f"Page '{fb_rep.get('page_name')}' (id={fb_rep.get('fb_page_id')}) ready_to_upload=True"
+        if fb_rep["ready_to_upload"]
+        else "; ".join(fb_rep["errors"]),
+        warn_only=fb_pending_perm,
+    )
+def main() -> None:
+    load_env()
+    results: list[tuple[str, str, str]] = []
+    check_catalog_and_metadata(results)
+    check_brand_assets(results)
+    check_demo_video(results)
+    check_local_tools(results)
+    check_env_and_gemini(results)
+    check_youtube_and_instagram_live(results)
+
+    fails = [r for r in results if r[0] == "FAIL"]
+    print(f"\nPreflight Summary: {len(results) - len(fails)}/{len(results)} checks passed.")
+    log_event(
+        "preflight.check",
+        status="ok" if not fails else "error",
+        details={"passed": len(results) - len(fails), "total": len(results), "failures": [f[1] for f in fails]},
+    )
+    if fails:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

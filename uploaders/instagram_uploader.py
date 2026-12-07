@@ -1,0 +1,269 @@
+"""Instagram Reels Graph API v21.0 uploader with Cloudinary or public URL hosting.
+
+Uses only Python stdlib + installed `requests` (zero new pip dependencies).
+Never prints META_ACCESS_TOKEN or CLOUDINARY_URL secrets.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import time
+import urllib.parse
+from pathlib import Path
+from typing import Any
+
+import requests
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from daily_runner import load_env  # noqa: E402
+from demo_short.pipeline_logger import get_logger, log_event  # noqa: E402
+
+GRAPH_API_BASE = "https://graph.facebook.com/v21.0"
+
+
+def _parse_cloudinary_url(raw_url: str) -> dict[str, str]:
+    parsed = urllib.parse.urlparse(raw_url.strip())
+    if parsed.scheme != "cloudinary" or not parsed.username or not parsed.password or not parsed.hostname:
+        raise ValueError("CLOUDINARY_URL must match cloudinary://<api_key>:<api_secret>@<cloud_name>")
+    return {
+        "api_key": urllib.parse.unquote(parsed.username),
+        "api_secret": urllib.parse.unquote(parsed.password),
+        "cloud_name": parsed.hostname,
+    }
+
+
+def _cloudinary_sign(params: dict[str, Any], api_secret: str) -> str:
+    sorted_pairs = "&".join(f"{k}={params[k]}" for k in sorted(params) if params[k] is not None and params[k] != "")
+    payload = f"{sorted_pairs}{api_secret}".encode("utf-8")
+    return hashlib.sha1(payload).hexdigest()
+
+
+def check_instagram_config() -> dict[str, Any]:
+    """Check Instagram Graph API & public media hosting readiness without printing secrets."""
+    load_env()
+    ig_user_id = os.getenv("IG_USER_ID", "").strip()
+    meta_token = os.getenv("META_ACCESS_TOKEN", "").strip()
+    cloudinary_url = os.getenv("CLOUDINARY_URL", "").strip()
+    public_base = os.getenv("PUBLIC_MEDIA_BASE_URL", "").strip()
+
+    cloudinary_valid = False
+    cloudinary_error = None
+    if cloudinary_url:
+        try:
+            _parse_cloudinary_url(cloudinary_url)
+            cloudinary_valid = True
+        except Exception as exc:
+            cloudinary_error = str(exc)
+
+    hosting_mode = "cloudinary" if cloudinary_valid else ("public_base_url" if public_base else "none")
+    errors: list[str] = []
+    if not ig_user_id:
+        errors.append("Missing IG_USER_ID")
+    if not meta_token:
+        errors.append("Missing META_ACCESS_TOKEN")
+    if cloudinary_error:
+        errors.append(cloudinary_error)
+    if hosting_mode == "none":
+        errors.append("Missing CLOUDINARY_URL or PUBLIC_MEDIA_BASE_URL for public video URL")
+
+    return {
+        "has_ig_user_id": bool(ig_user_id),
+        "has_meta_access_token": bool(meta_token),
+        "hosting_mode": hosting_mode,
+        "has_cloudinary": cloudinary_valid,
+        "has_public_media_base_url": bool(public_base),
+        "ready_to_upload": bool(ig_user_id and meta_token and hosting_mode != "none"),
+        "errors": errors,
+    }
+
+
+def _upload_to_cloudinary(media_path: Path, cfg: dict[str, str], resource_type: str = "video") -> tuple[str, str]:
+    timestamp = int(time.time())
+    public_id = f"kids_shorts_tmp/{media_path.stem}_{timestamp}"
+    sign_params = {"public_id": public_id, "timestamp": timestamp}
+    signature = _cloudinary_sign(sign_params, cfg["api_secret"])
+
+    url = f"https://api.cloudinary.com/v1_1/{cfg['cloud_name']}/{resource_type}/upload"
+    mime = "video/mp4" if resource_type == "video" else ("image/png" if media_path.suffix.lower() == ".png" else "image/jpeg")
+    with open(media_path, "rb") as mf:
+        resp = requests.post(
+            url,
+            data={
+                "api_key": cfg["api_key"],
+                "timestamp": str(timestamp),
+                "public_id": public_id,
+                "signature": signature,
+            },
+            files={"file": (media_path.name, mf, mime)},
+            timeout=180,
+        )
+    if not resp.ok:
+        raise RuntimeError(f"Cloudinary {resource_type} upload failed ({resp.status_code}): {resp.text[:300]}")
+    data = resp.json()
+    return data["secure_url"], data["public_id"]
+
+
+def _delete_from_cloudinary(public_id: str, cfg: dict[str, str], resource_type: str = "video") -> None:
+    timestamp = int(time.time())
+    sign_params = {"public_id": public_id, "timestamp": timestamp}
+    signature = _cloudinary_sign(sign_params, cfg["api_secret"])
+    url = f"https://api.cloudinary.com/v1_1/{cfg['cloud_name']}/{resource_type}/destroy"
+    requests.post(
+        url,
+        data={
+            "api_key": cfg["api_key"],
+            "timestamp": str(timestamp),
+            "public_id": public_id,
+            "signature": signature,
+            "resource_type": resource_type,
+        },
+        timeout=30,
+    )
+
+
+def upload_reel(
+    video_path: Path | str,
+    caption: str,
+    cover_path: Path | str | None = None,
+    share_to_feed: bool = True,
+    poll_interval: float = 5.0,
+    poll_timeout: float = 180.0,
+) -> dict[str, str]:
+    """Upload a vertical video as an Instagram Reel via Graph API v21.0."""
+    load_env()
+    vpath = Path(video_path)
+    if not vpath.exists():
+        raise FileNotFoundError(f"Video file not found: {vpath}")
+
+    cfg_status = check_instagram_config()
+    if not cfg_status["ready_to_upload"]:
+        raise RuntimeError("Instagram uploader not configured: " + "; ".join(cfg_status["errors"]))
+
+    ig_user_id = os.getenv("IG_USER_ID", "").strip()
+    access_token = os.getenv("META_ACCESS_TOKEN", "").strip()
+    cloudinary_raw = os.getenv("CLOUDINARY_URL", "").strip()
+    public_base = os.getenv("PUBLIC_MEDIA_BASE_URL", "").strip()
+
+    cloudinary_cfg: dict[str, str] | None = None
+    tmp_public_id: str | None = None
+    tmp_cover_public_id: str | None = None
+    cover_url: str | None = None
+
+    if cloudinary_raw:
+        cloudinary_cfg = _parse_cloudinary_url(cloudinary_raw)
+        video_url, tmp_public_id = _upload_to_cloudinary(vpath, cloudinary_cfg, resource_type="video")
+        if cover_path and Path(cover_path).exists():
+            cover_url, tmp_cover_public_id = _upload_to_cloudinary(Path(cover_path), cloudinary_cfg, resource_type="image")
+    else:
+        video_url = f"{public_base.rstrip('/')}/{urllib.parse.quote(vpath.name)}"
+        if cover_path and Path(cover_path).exists():
+            cover_url = f"{public_base.rstrip('/')}/{urllib.parse.quote(Path(cover_path).name)}"
+
+    try:
+        # Step 1: Create Reels media container
+        media_payload: dict[str, Any] = {
+            "media_type": "REELS",
+            "video_url": video_url,
+            "caption": caption[:2200],
+            "share_to_feed": "true" if share_to_feed else "false",
+            "access_token": access_token,
+        }
+        if cover_url:
+            media_payload["cover_url"] = cover_url
+
+        create_resp = requests.post(
+            f"{GRAPH_API_BASE}/{ig_user_id}/media",
+            data=media_payload,
+            timeout=30,
+        )
+        if not create_resp.ok:
+            raise RuntimeError(f"IG media container creation failed ({create_resp.status_code}): {create_resp.text[:400]}")
+        creation_id = create_resp.json()["id"]
+
+        # Step 2: Poll container status until FINISHED
+        deadline = time.monotonic() + poll_timeout
+        while True:
+            status_resp = requests.get(
+                f"{GRAPH_API_BASE}/{creation_id}",
+                params={"fields": "status_code,status", "access_token": access_token},
+                timeout=30,
+            )
+            if not status_resp.ok:
+                raise RuntimeError(f"IG status poll failed ({status_resp.status_code}): {status_resp.text[:300]}")
+            sdata = status_resp.json()
+            code = sdata.get("status_code", "")
+            if code == "FINISHED":
+                break
+            if code in {"ERROR", "EXPIRED"}:
+                raise RuntimeError(f"IG media processing failed ({code}): {sdata.get('status')}")
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f"Timed out waiting for IG container {creation_id} (last status={code})")
+            time.sleep(poll_interval)
+
+        # Step 3: Publish Reel
+        pub_resp = requests.post(
+            f"{GRAPH_API_BASE}/{ig_user_id}/media_publish",
+            data={"creation_id": creation_id, "access_token": access_token},
+            timeout=30,
+        )
+        if not pub_resp.ok:
+            raise RuntimeError(f"IG media_publish failed ({pub_resp.status_code}): {pub_resp.text[:400]}")
+        media_id = pub_resp.json()["id"]
+
+        # Step 4: Fetch permalink
+        link_resp = requests.get(
+            f"{GRAPH_API_BASE}/{media_id}",
+            params={"fields": "permalink", "access_token": access_token},
+            timeout=30,
+        )
+        permalink = ""
+        if link_resp.ok:
+            permalink = link_resp.json().get("permalink", "")
+
+        out = {"media_id": media_id, "url": permalink}
+        log_event("instagram.upload", status="ok", details={"media_id": media_id, "url": permalink, "hosting_mode": cfg_status["hosting_mode"]})
+        get_logger("instagram_uploader").info("Uploaded Reel: %s", permalink or media_id)
+        return out
+    finally:
+        if cloudinary_cfg and tmp_public_id:
+            try:
+                _delete_from_cloudinary(tmp_public_id, cloudinary_cfg, resource_type="video")
+            except Exception:
+                pass
+        if cloudinary_cfg and tmp_cover_public_id:
+            try:
+                _delete_from_cloudinary(tmp_cover_public_id, cloudinary_cfg, resource_type="image")
+            except Exception:
+                pass
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Instagram Reels Graph API v21.0 uploader.")
+    parser.add_argument("--check", action="store_true", help="Check Instagram/Cloudinary config without printing secrets")
+    parser.add_argument("--upload", type=Path, help="Upload an MP4 file as an Instagram Reel")
+    parser.add_argument("--caption", type=str, default="Fun learning for kids! #KidsEducation #Reels", help="Reel caption")
+    args = parser.parse_args()
+
+    if args.check:
+        rep = check_instagram_config()
+        log_event("instagram.check", status="ok" if rep["ready_to_upload"] else "not_ready", details={"hosting_mode": rep["hosting_mode"], "ready_to_upload": rep["ready_to_upload"]})
+        print(json.dumps(rep, indent=2))
+        return
+
+    if args.upload:
+        out = upload_reel(args.upload, args.caption)
+        print(json.dumps(out, indent=2))
+        return
+
+    parser.print_help()
+
+
+if __name__ == "__main__":
+    main()

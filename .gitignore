@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+credentials/
+logs/
+output/*.mp4
+demo_short/episodes/
+demo_short/assets/audio/*.mp3
+demo_short/assets/audio/*.wav
+__pycache__/
+*.pyc
+.pytest_cache/

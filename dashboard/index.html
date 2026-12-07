@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Tiny Genius Command Center</title>
+  <link rel="icon" type="image/png" href="/media/assets/brand/tiny_genius_avatar_icon.png"/>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-cluster">
+      <img class="brand-logo" src="/media/assets/brand/tiny_genius_logo.png" alt="Tiny Genius Logo"/>
+      <div>
+        <h1>Tiny Genius Command Center</h1>
+        <p class="subtitle">2x/Day Kids Educational Shorts &amp; Reels • <span id="ist-clock">IST --:--:--</span></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="job-pill" class="job-pill idle" type="button" title="Toggle Console Drawer">
+        <span class="dot"></span>
+        <span id="job-pill-text">Idle</span>
+      </button>
+      <button id="btn-preflight" class="btn btn-accent" type="button">Run Preflight</button>
+      <button id="btn-refresh" class="btn btn-ghost" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="overview" role="tab">Overview</button>
+    <button class="tab" data-tab="episodes" role="tab">Episodes &amp; Editor (60)</button>
+    <button class="tab" data-tab="scheduler" role="tab">Travel Pre-Scheduler</button>
+    <button class="tab" data-tab="logs" role="tab">Logs &amp; Settings</button>
+  </nav>
+
+  <!-- Live Job Console Drawer -->
+  <section id="console-drawer" class="console-drawer hidden">
+    <div class="console-header">
+      <div class="console-title">
+        <strong>Live Job Console</strong>
+        <span id="console-job-meta" class="muted">No active job</span>
+      </div>
+      <div class="console-controls">
+        <select id="job-select" aria-label="Select background job"></select>
+        <button id="btn-close-console" class="btn btn-sm btn-ghost" type="button">Hide</button>
+      </div>
+    </div>
+    <pre id="console-output" class="console-output">Ready. Click any action (Run Preflight, Dry-Run, Generate Poster, Schedule Days) to stream job logs here.</pre>
+  </section>
+
+  <main class="container">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-uploaded">
+          <div class="kpi-label">Uploaded</div>
+          <div id="kpi-uploaded" class="kpi-value">0</div>
+          <div class="kpi-sub">Published live</div>
+        </div>
+        <div class="kpi-card kpi-scheduled">
+          <div class="kpi-label">Scheduled</div>
+          <div id="kpi-scheduled" class="kpi-value">0</div>
+          <div class="kpi-sub">Queued ahead</div>
+        </div>
+        <div class="kpi-card kpi-generated">
+          <div class="kpi-label">Generated</div>
+          <div id="kpi-generated" class="kpi-value">0</div>
+          <div class="kpi-sub">Ready for upload</div>
+        </div>
+        <div class="kpi-card kpi-pending">
+          <div class="kpi-label">Pending</div>
+          <div id="kpi-pending" class="kpi-value">0</div>
+          <div class="kpi-sub">Remaining in catalog</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Week 1–5 Progress</h2>
+            <button id="btn-run-catchup" class="btn btn-sm btn-accent" type="button">Run Catch-Up Live</button>
+          </div>
+          <div id="weeks-list" class="stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Platform &amp; Windows Scheduler</h2>
+            <div class="btn-group">
+              <button id="btn-sched-install" class="btn btn-sm btn-teal" type="button">Install 07:30 / 16:30</button>
+              <button id="btn-sched-uninstall" class="btn btn-sm btn-danger" type="button">Uninstall</button>
+            </div>
+          </div>
+          <div id="platforms-grid" class="badge-grid"></div>
+          <div id="scheduler-tasks" class="scheduler-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Series Breakdown</h2>
+        </div>
+        <div id="series-grid" class="series-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Today &amp; Up Next</h2>
+          <button id="btn-dryrun-today" class="btn btn-sm btn-ghost" type="button">Dry-Run Today</button>
+        </div>
+        <div id="upnext-grid" class="upnext-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EPISODES & EDITOR -->
+    <section id="tab-episodes" class="tab-panel">
+      <div class="card toolbar-card">
+        <div class="filters-row">
+          <input id="ep-search" type="search" placeholder="Search title, hook, takeaway, or Ep ID..."/>
+          <select id="filter-week">
+            <option value="all">All Weeks</option>
+            <option value="1">Week 1</option>
+            <option value="2">Week 2</option>
+            <option value="3">Week 3</option>
+            <option value="4">Week 4</option>
+            <option value="5">Week 5</option>
+          </select>
+          <select id="filter-status">
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="generated">Generated</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="uploaded">Uploaded</option>
+          </select>
+          <select id="filter-series">
+            <option value="all">All Series</option>
+          </select>
+          <select id="filter-slot">
+            <option value="all">All Slots</option>
+            <option value="morning">Morning</option>
+            <option value="afternoon">Afternoon</option>
+          </select>
+        </div>
+        <div class="swap-row">
+          <span class="muted">Swap Order:</span>
+          <input id="swap-a" type="number" min="1" max="60" placeholder="Ep ID A"/>
+          <span>↔</span>
+          <input id="swap-b" type="number" min="1" max="60" placeholder="Ep ID B"/>
+          <button id="btn-swap" class="btn btn-sm btn-teal" type="button">Swap Slots</button>
+          <span id="ep-count-label" class="muted right-align">60 episodes</span>
+        </div>
+      </div>
+
+      <div id="episodes-grid" class="episodes-grid"></div>
+    </section>
+
+    <!-- TAB 3: TRAVEL PRE-SCHEDULER -->
+    <section id="tab-scheduler" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Travel Pre-Scheduler</h2>
+          </div>
+          <p class="muted">Batch-generate and pre-schedule upcoming Morning &amp; Afternoon slots before traveling so YouTube &amp; Instagram publish automatically while your PC is offline.</p>
+          <form id="travel-form" class="form-stack">
+            <label>
+              Start Date
+              <input id="sched-start-date" type="date" required/>
+            </label>
+            <label>
+              Number of Days (N)
+              <input id="sched-days" type="number" min="1" max="30" value="3" required/>
+            </label>
+            <label>
+              Instagram Mode
+              <select id="sched-ig-mode">
+                <option value="queue">Queue / Schedule (recommended)</option>
+                <option value="publish_now">Publish Immediately</option>
+                <option value="skip">Skip Instagram</option>
+              </select>
+            </label>
+            <label class="checkbox-row">
+              <input id="sched-dry-run" type="checkbox" checked/>
+              <span>Dry-Run first (preview without generating or calling upload APIs)</span>
+            </label>
+            <div class="btn-group">
+              <button class="btn btn-accent" type="submit">Run Pre-Scheduler</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Matching Slots Preview</h2>
+            <span id="sched-preview-count" class="muted">0 slots</span>
+          </div>
+          <div id="sched-preview-list" class="stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LOGS & SETTINGS -->
+    <section id="tab-logs" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Non-Secret Pipeline Settings (.env)</h2>
+          </div>
+          <div id="api-key-badges" class="badge-grid"></div>
+          <form id="settings-form" class="form-stack">
+            <label>
+              YouTube Default Privacy
+              <select id="set-yt-privacy" name="YOUTUBE_DEFAULT_PRIVACY">
+                <option value="private">private</option>
+                <option value="unlisted">unlisted</option>
+                <option value="public">public</option>
+              </select>
+            </label>
+            <label>
+              TTS Provider
+              <select id="set-tts-provider" name="TTS_PROVIDER">
+                <option value="auto">auto ($0 priority)</option>
+                <option value="gemini">gemini (3.8 Flash TTS)</option>
+                <option value="edge_tts">edge_tts (free neural)</option>
+                <option value="kokoro">kokoro (local)</option>
+              </select>
+            </label>
+            <label>
+              Gemini TTS Voice
+              <input id="set-gemini-voice" name="GEMINI_TTS_VOICE" type="text" placeholder="Kore"/>
+            </label>
+            <label>
+              Visual Provider
+              <select id="set-visual-provider" name="VISUAL_PROVIDER">
+                <option value="playwright_svg">playwright_svg</option>
+                <option value="gemini_svg">gemini_svg</option>
+                <option value="huggingface">huggingface</option>
+              </select>
+            </label>
+            <label>
+              Launch Start Date
+              <input id="set-launch-date" name="LAUNCH_START_DATE" type="date"/>
+            </label>
+            <label>
+              Timezone
+              <input id="set-timezone" name="TIMEZONE" type="text" placeholder="Asia/Kolkata"/>
+            </label>
+            <label class="checkbox-row">
+              <input id="set-free-tier" name="FREE_TIER_ONLY" type="checkbox"/>
+              <span>FREE_TIER_ONLY (strict $0 mode)</span>
+            </label>
+            <button class="btn btn-teal" type="submit">Save Settings</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Log File Viewer</h2>
+            <select id="log-file-select" aria-label="Select log file"></select>
+          </div>
+          <pre id="log-file-tail" class="console-output log-tail">Select a log file to inspect...</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Pipeline Events (pipeline_events.jsonl)</h2>
+          <div class="btn-group">
+            <input id="events-filter" type="search" placeholder="Filter events..."/>
+            <button id="btn-reload-logs" class="btn btn-sm btn-ghost" type="button">Reload Logs</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="events-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Event</th>
+                <th>Episode</th>
+                <th>Status</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- EPISODE EDIT & MEDIA PREVIEW MODAL -->
+  <div id="ep-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-heading">Edit Episode</h2>
+          <p id="modal-sub" class="muted"></p>
+        </div>
+        <button id="btn-close-modal" class="btn btn-sm btn-ghost" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-media">
+          <div id="modal-video-wrap" class="media-box"></div>
+          <div id="modal-poster-wrap" class="media-box"></div>
+          <div class="btn-group wrap">
+            <button id="btn-modal-poster" class="btn btn-sm btn-teal" type="button">Generate Poster</button>
+            <button id="btn-modal-dryrun" class="btn btn-sm btn-ghost" type="button">Dry-Run Slot</button>
+            <button id="btn-modal-live" class="btn btn-sm btn-accent" type="button">Run Slot Live</button>
+          </div>
+        </div>
+        <form id="modal-form" class="modal-form">
+          <input id="m-ep-id" type="hidden"/>
+          <div class="grid-2">
+            <label>Title <input id="m-title" type="text" required/></label>
+            <label>Status
+              <select id="m-status">
+                <option value="pending">pending</option>
+                <option value="generated">generated</option>
+                <option value="scheduled">scheduled</option>
+                <option value="uploaded">uploaded</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>Scheduled Date <input id="m-date" type="date"/></label>
+            <label>Slot
+              <select id="m-slot">
+                <option value="morning">morning</option>
+                <option value="afternoon">afternoon</option>
+              </select>
+            </label>
+          </div>
+          <label>Hook <textarea id="m-hook" rows="2"></textarea></label>
+          <label>Takeaway <textarea id="m-takeaway" rows="2"></textarea></label>
+          <label>Visual Idea <textarea id="m-visual" rows="2"></textarea></label>
+          <label>
+            <span class="label-row">YouTube Title <span id="m-yt-title-meter" class="meter">0 / 75</span></span>
+            <input id="m-yt-title" type="text"/>
+          </label>
+          <label>YouTube Description <textarea id="m-yt-desc" rows="3"></textarea></label>
+          <label>
+            <span class="label-row">YouTube Tags (comma-separated) <span id="m-yt-tags-meter" class="meter">0 tags • 0 / 460 chars</span></span>
+            <textarea id="m-yt-tags" rows="2"></textarea>
+          </label>
+          <label>Instagram / Facebook Caption <textarea id="m-ig-caption" rows="4"></textarea></label>
+          <div class="grid-3">
+            <label>YouTube URL <input id="m-yt-url" type="url" placeholder="https://youtube.com/shorts/..."/></label>
+            <label>Instagram URL <input id="m-ig-url" type="url" placeholder="https://instagram.com/reel/..."/></label>
+            <label>Facebook URL <input id="m-fb-url" type="url" placeholder="https://facebook.com/reel/..."/></label>
+          </div>
+          <div class="modal-foot">
+            <span id="modal-save-msg" class="muted"></span>
+            <button class="btn btn-accent" type="submit">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

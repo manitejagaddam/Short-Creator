@@ -1,0 +1,379 @@
+"""Modular TTS provider adapters for warm, cheerful kids storyteller voiceovers.
+
+Supported providers (auto-selected via environment variables or TTS_PROVIDER):
+  1. Gemini TTS   (GEMINI_API_KEY; $0 Free Tier gemini-3.8-flash-tts / gemini-3.8-flash-lite-tts)
+  2. ElevenLabs   (ELEVENLABS_API_KEY; paid)
+  3. OpenAI TTS   (OPENAI_API_KEY; paid; supports gpt-4o-mini-tts & tts-1-hd)
+  4. Kokoro local (optional local `kokoro` package; $0 open-source)
+  5. Edge-TTS     (free fallback, $0)
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import json
+import os
+import subprocess
+import urllib.error
+import urllib.request
+import wave
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+
+DEFAULT_STORYTELLER_STYLE = (
+    "Speak like a warm, cheerful, enthusiastic elder sister or fun teacher telling a "
+    "magical story to 5-to-9-year-old children. Keep pacing clear with playful wonder."
+)
+
+
+@dataclass(frozen=True)
+class TTSResult:
+    provider: str
+    voice: str
+    output_path: Path
+
+
+class TTSProvider(ABC):
+    name: str = "base"
+    is_free_tier: bool = False
+
+    @abstractmethod
+    def is_configured(self) -> bool:
+        """Return True if required credentials/dependencies are available."""
+
+    @abstractmethod
+    def synthesize(
+        self,
+        text: str,
+        output_path: Path,
+        style_prompt: str = DEFAULT_STORYTELLER_STYLE,
+    ) -> TTSResult:
+        """Synthesize `text` to `output_path` (MP3 or WAV)."""
+
+
+def _http_post_json(url: str, payload: dict, headers: dict[str, str], timeout: int = 60) -> tuple[bytes, str]:
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", **headers}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read(), resp.headers.get("Content-Type", "")
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {exc.code} from {url}: {err_body[:400]}") from exc
+
+
+def _convert_audio(src_audio: Path, dst_audio: Path) -> Path:
+    if src_audio == dst_audio:
+        return dst_audio
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src_audio)]
+    if dst_audio.suffix.lower() == ".mp3":
+        cmd += ["-c:a", "libmp3lame", "-b:a", "192k"]
+    cmd.append(str(dst_audio))
+    subprocess.run(cmd, check=True)
+    return dst_audio
+
+
+def _write_audio_bytes(raw_bytes: bytes, mime_type: str, output_path: Path) -> None:
+    mime = (mime_type or "").lower()
+    if "mp3" in mime or "mpeg" in mime:
+        tmp = output_path.with_suffix(".mp3")
+        tmp.write_bytes(raw_bytes)
+    elif "wav" in mime:
+        tmp = output_path.with_suffix(".wav")
+        tmp.write_bytes(raw_bytes)
+    else:
+        # Raw linear16 PCM fallback (Gemini default 24 kHz mono 16-bit)
+        tmp = output_path.with_suffix(".wav")
+        with wave.open(str(tmp), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(24000)
+            wf.writeframes(raw_bytes)
+
+    if tmp != output_path:
+        _convert_audio(tmp, output_path)
+        tmp.unlink(missing_ok=True)
+
+
+class ElevenLabsTTSProvider(TTSProvider):
+    name = "elevenlabs"
+    is_free_tier = False
+
+    def __init__(self) -> None:
+        self.api_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
+        self.voice_id = os.getenv("ELEVENLABS_VOICE_ID", "EXAVITQu4vr4xnSDxMaL").strip()
+        self.model_id = os.getenv("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2").strip()
+
+    def is_configured(self) -> bool:
+        return bool(self.api_key)
+
+    def synthesize(self, text: str, output_path: Path, style_prompt: str = DEFAULT_STORYTELLER_STYLE) -> TTSResult:
+        if not self.is_configured():
+            raise RuntimeError("ELEVENLABS_API_KEY is not set.")
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        url = f"https://api.elevenlabs.io/v1/text-to-speech/{self.voice_id}"
+        payload = {
+            "text": text,
+            "model_id": self.model_id,
+            "voice_settings": {
+                "stability": 0.45,
+                "similarity_boost": 0.80,
+                "style": 0.55,
+                "use_speaker_boost": True,
+            },
+        }
+        audio_bytes, _ = _http_post_json(
+            url,
+            payload,
+            headers={"xi-api-key": self.api_key, "Accept": "audio/mpeg"},
+        )
+        _write_audio_bytes(audio_bytes, "audio/mpeg", output_path)
+        return TTSResult(provider=self.name, voice=self.voice_id, output_path=output_path)
+
+
+class OpenAITTSProvider(TTSProvider):
+    name = "openai"
+    is_free_tier = False
+
+    def __init__(self) -> None:
+        self.api_key = os.getenv("OPENAI_API_KEY", "").strip()
+        self.model = os.getenv("OPENAI_TTS_MODEL", "gpt-4o-mini-tts").strip()
+        self.voice = os.getenv("OPENAI_TTS_VOICE", "coral").strip()
+
+    def is_configured(self) -> bool:
+        return bool(self.api_key)
+
+    def synthesize(self, text: str, output_path: Path, style_prompt: str = DEFAULT_STORYTELLER_STYLE) -> TTSResult:
+        if not self.is_configured():
+            raise RuntimeError("OPENAI_API_KEY is not set.")
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        fmt = "wav" if output_path.suffix.lower() == ".wav" else "mp3"
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "voice": self.voice,
+            "input": text,
+            "response_format": fmt,
+        }
+        if self.model == "gpt-4o-mini-tts" and style_prompt:
+            payload["instructions"] = style_prompt
+
+        audio_bytes, _ = _http_post_json(
+            "https://api.openai.com/v1/audio/speech",
+            payload,
+            headers={"Authorization": f"Bearer {self.api_key}"},
+        )
+        output_path.write_bytes(audio_bytes)
+        return TTSResult(provider=self.name, voice=f"{self.model}:{self.voice}", output_path=output_path)
+
+
+class GeminiTTSProvider(TTSProvider):
+    name = "gemini"
+    is_free_tier = True
+
+    def __init__(self) -> None:
+        self.api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        self.model = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts").strip()
+        self.voice = os.getenv("GEMINI_TTS_VOICE", "Kore").strip()
+
+    def is_configured(self) -> bool:
+        return bool(self.api_key)
+
+    @staticmethod
+    def _extract_interactions_audio(data: dict[str, Any]) -> tuple[bytes, str]:
+        # Check direct output_audio.data
+        output_audio = data.get("output_audio")
+        if isinstance(output_audio, dict) and output_audio.get("data"):
+            return base64.b64decode(output_audio["data"]), output_audio.get("mime_type", "audio/pcm")
+
+        # Check steps[].content[].data
+        for step in data.get("steps", []):
+            for item in step.get("content", []):
+                if not isinstance(item, dict):
+                    continue
+                if item.get("data"):
+                    return base64.b64decode(item["data"]), item.get("mime_type", "audio/pcm")
+                inline = item.get("inlineData") or item.get("inline_data")
+                if isinstance(inline, dict) and inline.get("data"):
+                    return base64.b64decode(inline["data"]), inline.get("mimeType", inline.get("mime_type", "audio/pcm"))
+
+        # Check outputs[] fallback if returned
+        for out in data.get("outputs", []):
+            if isinstance(out, dict) and out.get("data"):
+                return base64.b64decode(out["data"]), out.get("mime_type", "audio/pcm")
+
+        raise RuntimeError(f"No audio payload found in Gemini interactions response: {list(data.keys())}")
+
+    def _synthesize_interactions(self, text: str, style_prompt: str) -> tuple[bytes, str]:
+        url = "https://generativelanguage.googleapis.com/v1beta/interactions"
+        content_item: dict[str, Any] = {"type": "text", "text": text}
+        if style_prompt:
+            content_item["annotations"] = [{"type": "speech_metadata", "style": style_prompt}]
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "input": [{"type": "user_input", "content": [content_item]}],
+            "response_format": {"type": "audio"},
+            "generation_config": {
+                "speech_config": [{"voice": self.voice}],
+            },
+        }
+        raw_json, _ = _http_post_json(
+            url,
+            payload,
+            headers={"x-goog-api-key": self.api_key},
+        )
+        data = json.loads(raw_json.decode("utf-8"))
+        return self._extract_interactions_audio(data)
+
+    def _synthesize_generate_content_25(self, text: str, style_prompt: str) -> tuple[bytes, str]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+        prompt_text = f"{style_prompt}\n\nRead aloud clearly for kids:\n{text}" if style_prompt else text
+        payload = {
+            "contents": [{"parts": [{"text": prompt_text}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {
+                    "voiceConfig": {
+                        "prebuiltVoiceConfig": {"voiceName": self.voice},
+                    }
+                },
+            },
+        }
+        raw_json, _ = _http_post_json(
+            url,
+            payload,
+            headers={"x-goog-api-key": self.api_key},
+        )
+        data = json.loads(raw_json.decode("utf-8"))
+        part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+        return base64.b64decode(part["data"]), part.get("mimeType", "audio/pcm")
+
+    def synthesize(self, text: str, output_path: Path, style_prompt: str = DEFAULT_STORYTELLER_STYLE) -> TTSResult:
+        if not self.is_configured():
+            raise RuntimeError("GEMINI_API_KEY is not set.")
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+
+        if "2.5" in self.model:
+            audio_bytes, mime_type = self._synthesize_generate_content_25(text, style_prompt)
+        else:
+            audio_bytes, mime_type = self._synthesize_interactions(text, style_prompt)
+
+        _write_audio_bytes(audio_bytes, mime_type, output_path)
+        return TTSResult(provider=self.name, voice=f"{self.model}:{self.voice}", output_path=output_path)
+
+
+class KokoroTTSProvider(TTSProvider):
+    name = "kokoro"
+    is_free_tier = True
+
+    def __init__(self) -> None:
+        self.voice = os.getenv("KOKORO_VOICE", "af_heart").strip()
+
+    def is_configured(self) -> bool:
+        try:
+            __import__("kokoro")
+            return True
+        except ImportError:
+            return False
+
+    def synthesize(self, text: str, output_path: Path, style_prompt: str = DEFAULT_STORYTELLER_STYLE) -> TTSResult:
+        if not self.is_configured():
+            raise RuntimeError("Local `kokoro` package is not installed.")
+        import numpy as np
+        from kokoro import KPipeline  # type: ignore
+
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        pipeline = KPipeline(lang_code="a")
+        chunks = [audio for _, _, audio in pipeline(text, voice=self.voice, speed=1.0)]
+        pcm = (np.clip(np.concatenate(chunks), -1.0, 1.0) * 32767.0).astype(np.int16)
+        _write_audio_bytes(pcm.tobytes(), "audio/pcm", output_path)
+        return TTSResult(provider=self.name, voice=self.voice, output_path=output_path)
+
+
+class EdgeTTSProvider(TTSProvider):
+    name = "edge_tts"
+    is_free_tier = True
+
+    def __init__(self) -> None:
+        self.voice = os.getenv("EDGE_TTS_VOICE", "en-IN-NeerjaExpressiveNeural").strip()
+        self.rate = os.getenv("EDGE_TTS_RATE", "+2%").strip()
+        self.pitch = os.getenv("EDGE_TTS_PITCH", "+4Hz").strip()
+
+    def is_configured(self) -> bool:
+        try:
+            __import__("edge_tts")
+            return True
+        except ImportError:
+            return False
+
+    def synthesize(self, text: str, output_path: Path, style_prompt: str = DEFAULT_STORYTELLER_STYLE) -> TTSResult:
+        import edge_tts
+
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        mp3_target = output_path.with_suffix(".mp3")
+
+        async def _run() -> None:
+            comm = edge_tts.Communicate(text, self.voice, rate=self.rate, pitch=self.pitch)
+            await comm.save(str(mp3_target))
+
+        asyncio.run(_run())
+        if output_path.suffix.lower() != ".mp3":
+            _convert_audio(mp3_target, output_path)
+            mp3_target.unlink(missing_ok=True)
+
+        return TTSResult(provider=self.name, voice=self.voice, output_path=output_path)
+
+
+PROVIDER_REGISTRY: dict[str, type[TTSProvider]] = {
+    "gemini": GeminiTTSProvider,
+    "elevenlabs": ElevenLabsTTSProvider,
+    "openai": OpenAITTSProvider,
+    "kokoro": KokoroTTSProvider,
+    "edge_tts": EdgeTTSProvider,
+}
+
+AUTO_ORDER_ALL = ("gemini", "elevenlabs", "openai", "kokoro", "edge_tts")
+AUTO_ORDER_FREE = ("gemini", "kokoro", "edge_tts")
+
+
+def is_free_tier_only() -> bool:
+    return os.getenv("FREE_TIER_ONLY", "true").strip().lower() in {"1", "true", "yes"}
+
+
+def list_provider_status() -> dict[str, bool]:
+    return {name: cls().is_configured() for name, cls in PROVIDER_REGISTRY.items()}
+
+
+def get_tts_provider(preferred: str | None = None) -> TTSProvider:
+    choice = (preferred or os.getenv("TTS_PROVIDER", "auto")).strip().lower()
+    free_only = is_free_tier_only()
+
+    if choice and choice != "auto":
+        if choice not in PROVIDER_REGISTRY:
+            raise ValueError(f"Unknown TTS_PROVIDER={choice!r}. Valid: {list(PROVIDER_REGISTRY)}")
+        provider = PROVIDER_REGISTRY[choice]()
+        if free_only and not provider.is_free_tier:
+            raise RuntimeError(f"TTS_PROVIDER={choice!r} is paid-only while FREE_TIER_ONLY=true.")
+        if not provider.is_configured():
+            raise RuntimeError(f"TTS_PROVIDER={choice!r} requested, but it is not configured.")
+        return provider
+
+    order = AUTO_ORDER_FREE if free_only else AUTO_ORDER_ALL
+    for name in order:
+        provider = PROVIDER_REGISTRY[name]()
+        if provider.is_configured():
+            return provider
+    raise RuntimeError("No TTS provider available.")
+
+
+if __name__ == "__main__":
+    status = list_provider_status()
+    selected = get_tts_provider()
+    gem = GeminiTTSProvider()
+    print("FREE_TIER_ONLY:", is_free_tier_only())
+    print("Gemini defaults:", {"model": gem.model, "voice": gem.voice})
+    print("TTS provider availability:", json.dumps(status, indent=2))
+    print(f"Auto-selected provider: {selected.name}")
