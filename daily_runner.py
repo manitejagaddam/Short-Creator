@@ -75,6 +75,14 @@ def load_episodes_state(path: Path = DATA_FILE) -> dict[str, Any]:
 
 def save_episodes_state(state: dict[str, Any], path: Path = DATA_FILE) -> None:
     path.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    try:
+        from uploaders.supabase_store import can_write, upsert_episodes, upsert_studio_config
+
+        if can_write():
+            upsert_studio_config(state)
+            upsert_episodes(state.get("episodes", []))
+    except Exception:
+        pass
 
 
 def _get_launch_start_date(state: dict[str, Any]) -> dt.date:
@@ -292,6 +300,17 @@ def process_slot(
         if ep.get("poster_path") != new_poster_rel:
             ep["poster_path"] = new_poster_rel
             modified = True
+        try:
+            from uploaders.supabase_store import sync_episode_media
+
+            if sync_episode_media(
+                ep,
+                video_path=video_path if video_path.exists() else None,
+                poster_path=poster_path if poster_path.exists() else None,
+            ):
+                modified = True
+        except Exception:
+            pass
 
     # 3. Independent YouTube, Instagram & Facebook uploads with Tiny Genius metadata + poster
     meta = build_upload_metadata(ep)

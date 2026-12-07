@@ -129,6 +129,11 @@ jobs:
           YOUTUBE_DEFAULT_PRIVACY: ${{ secrets.YOUTUBE_DEFAULT_PRIVACY }}
           FREE_TIER_ONLY: ${{ secrets.FREE_TIER_ONLY }}
           LAUNCH_START_DATE: ${{ secrets.LAUNCH_START_DATE }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_ADMIN_EMAIL: ${{ secrets.SUPABASE_ADMIN_EMAIL }}
+          SUPABASE_ADMIN_PASSWORD: ${{ secrets.SUPABASE_ADMIN_PASSWORD }}
         run: |
           python - <<'PY'
           import os
@@ -158,6 +163,11 @@ jobs:
               f"LAUNCH_START_DATE={os.environ.get('LAUNCH_START_DATE') or '2026-12-07'}",
               "TIMEZONE=Asia/Kolkata",
               "DRY_RUN=false",
+              f"SUPABASE_URL={os.environ.get('SUPABASE_URL') or 'https://hpjicwtndgxrcqeytjnn.supabase.co'}",
+              f"SUPABASE_PUBLISHABLE_KEY={os.environ.get('SUPABASE_PUBLISHABLE_KEY') or 'sb_publishable_r-bTULb4hV28JZEtUDv87Q_f41YFcIa'}",
+              f"SUPABASE_ADMIN_EMAIL={os.environ.get('SUPABASE_ADMIN_EMAIL') or 'tiny.genius.tiny@gmail.com'}",
+              f"SUPABASE_SECRET_KEY={os.environ.get('SUPABASE_SECRET_KEY', '')}",
+              f"SUPABASE_ADMIN_PASSWORD={os.environ.get('SUPABASE_ADMIN_PASSWORD', '')}",
           ]
           Path(".env").write_text("\n".join(env_lines) + "\n", encoding="utf-8")
 

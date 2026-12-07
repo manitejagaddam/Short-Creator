@@ -9,6 +9,11 @@ import {
   WORKFLOW_FILE,
 } from '../data/defaults';
 import { decodeBase64Utf8, encodeBase64Utf8 } from '../utils/formatters';
+import {
+  fetchSupabaseStudioState,
+  updateSupabaseBrain,
+  updateSupabaseEpisode,
+} from './supabaseClient';
 
 const STORAGE_CFG_V2 = 'tg_studio_cfg_v2';
 const STORAGE_PAT_V2 = 'tg_studio_pat_v2';
@@ -162,6 +167,10 @@ export function normalizeBrain(raw) {
 }
 
 export async function syncStudioData(cfg) {
+  if (cfg.mode === 'supabase') {
+    return await fetchSupabaseStudioState();
+  }
+
   if (cfg.mode === 'demo') {
     return {
       statusData: structuredClone(DEMO_STATUS_DATA),
@@ -268,6 +277,12 @@ export async function saveEpisodeUpdate(cfg, statusData, fileSha, episodeId, pat
   };
   nextData.episodes[idx] = updatedEp;
 
+  if (cfg.mode === 'supabase') {
+    const updatedRow = await updateSupabaseEpisode(episodeId, patch);
+    nextData.episodes[idx] = { ...updatedEp, ...updatedRow };
+    return { statusData: nextData, fileSha: null, episode: nextData.episodes[idx] };
+  }
+
   if (cfg.mode === 'demo') {
     return { statusData: nextData, fileSha, episode: updatedEp };
   }
@@ -307,6 +322,11 @@ export async function saveContentBrain(cfg, brainData, brainSha) {
     ...brainData,
     updated_at: new Date().toISOString(),
   };
+
+  if (cfg.mode === 'supabase') {
+    const savedRow = await updateSupabaseBrain(payload);
+    return { brainData: normalizeBrain(savedRow || payload), brainSha: null };
+  }
 
   if (cfg.mode === 'demo') {
     return { brainData: payload, brainSha };
@@ -381,6 +401,12 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
     return { ok: true, mode: 'local', job: jobRes.job };
   }
 
+  if (cfg.mode === 'supabase' && !cfg.pat) {
+    throw new Error(
+      'To dispatch GitHub Actions from Supabase mode, add your optional GitHub PAT in Connection & Settings, or switch to Local Studio.'
+    );
+  }
+
   const owner = encodeURIComponent(cfg.owner);
   const repo = encodeURIComponent(cfg.repo);
   await ghFetch(cfg, `/repos/${owner}/${repo}/actions/workflows/${WORKFLOW_FILE}/dispatches`, {
@@ -403,6 +429,16 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
 }
 
 export async function fetchWorkflowRuns(cfg) {
+  if (cfg.mode === 'supabase') {
+    if (cfg.pat) {
+      const owner = encodeURIComponent(cfg.owner);
+      const repo = encodeURIComponent(cfg.repo);
+      const res = await ghFetch(cfg, `/repos/${owner}/${repo}/actions/runs?per_page=15`);
+      return (res && res.workflow_runs) || [];
+    }
+    const st = await fetchSupabaseStudioState();
+    return st.localJobs || [];
+  }
   if (cfg.mode === 'demo') return structuredClone(DEMO_RUNS);
   if (cfg.mode === 'local') {
     const res = await localFetch(cfg, '/api/jobs');

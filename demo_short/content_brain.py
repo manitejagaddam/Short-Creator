@@ -242,6 +242,13 @@ def save_brain(data: dict[str, Any], path: Path = BRAIN_PATH) -> dict[str, Any]:
     tmp_path = path.with_suffix(".json.tmp")
     tmp_path.write_text(json.dumps(normalized, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     tmp_path.replace(path)
+    try:
+        from uploaders.supabase_store import can_write, upsert_content_brain
+
+        if can_write():
+            upsert_content_brain(normalized)
+    except Exception:
+        pass
     return normalized
 
 

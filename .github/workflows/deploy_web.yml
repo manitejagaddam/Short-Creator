@@ -38,6 +38,10 @@ jobs:
 
       - name: Lint & build production bundle
         working-directory: web
+        env:
+          VITE_SUPABASE_URL: https://hpjicwtndgxrcqeytjnn.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_r-bTULb4hV28JZEtUDv87Q_f41YFcIa
+          VITE_SUPABASE_ADMIN_EMAIL: tiny.genius.tiny@gmail.com
         run: |
           npm run lint
           npm run build

@@ -23,6 +23,12 @@ import {
   saveEpisodeUpdate,
   syncStudioData,
 } from './services/studioApi';
+import {
+  getSupabaseSession,
+  isCreatorSession,
+  onSupabaseAuthChange,
+  subscribeSupabaseRealtime,
+} from './services/supabaseClient';
 import { getIstClockDisplay, getIstDateStr } from './utils/formatters';
 
 const VIEW_META = {
@@ -32,7 +38,7 @@ const VIEW_META = {
   },
   catalog: {
     title: 'Catalog & Episode Studio',
-    subtitle: 'Inspect, filter, and commit episode scripts, schedules & SEO metadata',
+    subtitle: 'Inspect, filter, preview media, and sync episode scripts, schedules & SEO metadata',
   },
   brain: {
     title: 'AI Content Brain',
@@ -40,11 +46,11 @@ const VIEW_META = {
   },
   orchestrator: {
     title: 'Cloud Orchestrator & Travel Scheduler',
-    subtitle: 'Dispatch GitHub Actions workflows, travel pre-schedules & inspect artifacts',
+    subtitle: 'Dispatch GitHub Actions workflows, travel pre-schedules & inspect telemetry runs',
   },
   settings: {
     title: 'Connection & Settings',
-    subtitle: 'Configure GitHub Cloud API (PAT), Local Studio server, or Offline Preview mode',
+    subtitle: 'Configure Supabase Cloud (Live), GitHub API, Local Studio, or Offline Preview mode',
   },
 };
 
@@ -72,6 +78,8 @@ export default function App() {
   const [editingEpisode, setEditingEpisode] = useState(null);
   const [catalogSeriesFilter, setCatalogSeriesFilter] = useState('');
   const [toast, setToast] = useState(null);
+  const [sbSession, setSbSession] = useState(null);
+  const [realtimeStatus, setRealtimeStatus] = useState('IDLE');
 
   const showToast = useCallback((message, kind = 'ok') => {
     setToast({ message, kind, id: Date.now() });
@@ -107,7 +115,11 @@ export default function App() {
             targetCfg.mode === 'demo'
               ? `Loaded Offline Preview (${epCount} episodes)`
               : `Synced ${epCount} episodes via ${
-                  targetCfg.mode === 'github' ? 'GitHub Cloud API' : 'Local Studio API'
+                  targetCfg.mode === 'supabase'
+                    ? 'Supabase Cloud (Postgres)'
+                    : targetCfg.mode === 'github'
+                    ? 'GitHub Cloud API'
+                    : 'Local Studio API'
                 }.`
           );
         }
@@ -121,13 +133,93 @@ export default function App() {
   );
 
   useEffect(() => {
+    let active = true;
+    getSupabaseSession().then((sess) => {
+      if (!active) return;
+      setSbSession(sess);
+      if (config.mode === 'supabase' && isCreatorSession(sess)) {
+        performSync(config, true);
+      } else if (config.mode === 'demo' && isCreatorSession(sess)) {
+        const nextCfg = { ...config, mode: 'supabase' };
+        setConfig(nextCfg);
+        persistConfig(nextCfg);
+        performSync(nextCfg, true);
+      }
+    });
+
+    const unsubAuth = onSupabaseAuthChange((_event, sess) => {
+      setSbSession(sess);
+    });
+
     if (config.mode === 'github' && config.pat) {
       performSync(config, true);
     } else if (config.mode === 'local') {
       performSync(config, true);
     }
+    return () => {
+      active = false;
+      unsubAuth();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (config.mode !== 'supabase' || !isCreatorSession(sbSession)) {
+      setRealtimeStatus('IDLE');
+      return undefined;
+    }
+
+    const unsubRt = subscribeSupabaseRealtime(
+      (table, payload) => {
+        if (table === 'episodes' && payload.new) {
+          setStatusData((prev) => {
+            const eps = Array.isArray(prev?.episodes) ? [...prev.episodes] : [];
+            const idx = eps.findIndex((e) => Number(e.episode_id) === Number(payload.new.episode_id));
+            if (idx >= 0) {
+              eps[idx] = { ...eps[idx], ...payload.new };
+            } else {
+              eps.push(payload.new);
+              eps.sort((a, b) => Number(a.sequence_no || 0) - Number(b.sequence_no || 0));
+            }
+            return { ...prev, episodes: eps };
+          });
+          setLastSyncedAt(getIstClockDisplay());
+        } else if (table === 'content_brain' && payload.new) {
+          setBrainData((prev) => ({ ...prev, ...payload.new }));
+          setLastSyncedAt(getIstClockDisplay());
+        } else if (table === 'pipeline_runs' && payload.new) {
+          const r = payload.new;
+          setLocalJobs((prev) => [
+            {
+              job_id: `sb-${r.id}`,
+              action: r.event_type,
+              episode_id: r.episode_id,
+              slot: r.slot,
+              status: r.status === 'ok' ? 'completed' : r.status === 'error' ? 'failed' : r.status,
+              created_at: r.created_at,
+              duration_sec: r.duration_sec,
+              details: r.details,
+            },
+            ...prev.slice(0, 24),
+          ]);
+        } else if (table === 'playlists' && payload.new) {
+          performSync(config, true);
+        }
+      },
+      (status) => setRealtimeStatus(status)
+    );
+
+    return () => unsubRt();
+  }, [config, sbSession, performSync]);
+
+  const handleSupabaseAuthSuccess = async (targetMode = 'supabase') => {
+    const sess = await getSupabaseSession();
+    setSbSession(sess);
+    const nextCfg = { ...config, mode: targetMode };
+    setConfig(nextCfg);
+    persistConfig(nextCfg);
+    await performSync(nextCfg, false);
+  };
 
   const handleConnectAndSync = async (nextCfg) => {
     const cleaned = {
@@ -160,7 +252,9 @@ export default function App() {
       if (res.fileSha !== undefined) setFileSha(res.fileSha);
       setEditingEpisode(null);
       showToast(
-        config.mode === 'github'
+        config.mode === 'supabase'
+          ? `Saved Ep ${episodeId} live to Supabase Postgres.`
+          : config.mode === 'github'
           ? `Committed Ep ${episodeId} updates to ${config.branch}.`
           : config.mode === 'local'
           ? `Saved Ep ${episodeId} to local data/episodes_status.json.`
@@ -178,7 +272,9 @@ export default function App() {
       setBrainData(res.brainData);
       if (res.brainSha !== undefined) setBrainSha(res.brainSha);
       showToast(
-        config.mode === 'github'
+        config.mode === 'supabase'
+          ? 'Saved AI Content Brain live to Supabase Postgres.'
+          : config.mode === 'github'
           ? `Committed data/content_brain.json to ${config.branch}.`
           : config.mode === 'local'
           ? 'Saved AI Content Brain to local data/content_brain.json.'
@@ -255,7 +351,9 @@ export default function App() {
 
   const episodes = Array.isArray(statusData?.episodes) ? statusData.episodes : [];
   const connectedLabel =
-    config.mode === 'github'
+    config.mode === 'supabase'
+      ? sbSession?.user?.email || 'tiny-genius-studio (ap-south-1)'
+      : config.mode === 'github'
       ? `${config.owner}/${config.repo}`
       : config.mode === 'local'
       ? config.localUrl
@@ -305,6 +403,13 @@ export default function App() {
               <Clock className="h-3.5 w-3.5 text-slate-400" />
               <span>IST {istClock}</span>
             </div>
+
+            {config.mode === 'supabase' && realtimeStatus === 'SUBSCRIBED' && (
+              <div className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[11px] text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>Realtime LIVE</span>
+              </div>
+            )}
 
             {config.mode === 'demo' && (
               <button
@@ -387,6 +492,9 @@ export default function App() {
               onForgetToken={handleForgetToken}
               syncing={syncing}
               lastSyncedAt={lastSyncedAt}
+              sbSession={sbSession}
+              realtimeStatus={realtimeStatus}
+              onSupabaseAuthSuccess={handleSupabaseAuthSuccess}
             />
           )}
         </main>
@@ -399,6 +507,7 @@ export default function App() {
         onSave={handleSaveEpisode}
         onRun={handleRunEpisode}
         mode={config.mode}
+        localUrl={config.localUrl}
         saving={savingEpisode}
       />
 

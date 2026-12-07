@@ -775,7 +775,15 @@ def check_and_replenish_playlists(
     if created_reports and not dry_run:
         _recompute_dates_and_orders(state)
         EPISODES_FILE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        build_playlists_json_from_state(state, playlists_path=PLAYLISTS_FILE)
+        cat = build_playlists_json_from_state(state, playlists_path=PLAYLISTS_FILE)
+        try:
+            from uploaders.supabase_store import can_write, upsert_episodes, upsert_playlists
+
+            if can_write():
+                upsert_playlists(cat.get("playlists", []))
+                upsert_episodes(state.get("episodes", []))
+        except Exception:
+            pass
         if sync_youtube:
             try:
                 from uploaders.youtube_playlist_manager import sync_all_playlists

@@ -367,6 +367,27 @@ def check_content_brain(results: list[tuple[str, str, str]]) -> None:
     )
 
 
+def check_supabase_backend(results: list[tuple[str, str, str]]) -> None:
+    try:
+        from uploaders.supabase_store import check_supabase_health
+
+        rep = check_supabase_health()
+    except Exception as exc:
+        _record(results, "Supabase Cloud Backend", False, f"Module error: {exc}", warn_only=True)
+        return
+
+    if not rep.get("configured"):
+        _record(results, "Supabase Cloud Backend", False, rep.get("detail", "Not configured"), warn_only=True)
+        return
+    if not rep.get("reachable"):
+        _record(results, "Supabase Cloud Backend", False, rep.get("detail", "Unreachable"))
+        return
+    if rep.get("writable"):
+        _record(results, "Supabase Cloud Backend", True, rep.get("detail", "Connected"))
+    else:
+        _record(results, "Supabase Cloud Backend", False, rep.get("detail", "Read-only without write key"), warn_only=True)
+
+
 def main() -> None:
     load_env()
     results: list[tuple[str, str, str]] = []
@@ -378,6 +399,7 @@ def main() -> None:
     check_local_tools(results)
     check_env_and_gemini(results)
     check_youtube_and_instagram_live(results)
+    check_supabase_backend(results)
 
     fails = [r for r in results if r[0] == "FAIL"]
     print(f"\nPreflight Summary: {len(results) - len(fails)}/{len(results)} checks passed.")

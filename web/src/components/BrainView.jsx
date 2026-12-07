@@ -111,7 +111,9 @@ export default function BrainView({ brainData, onSaveBrain, saving, mode }) {
   };
 
   const saveLabel =
-    mode === 'github'
+    mode === 'supabase'
+      ? 'Save Brain to Supabase'
+      : mode === 'github'
       ? 'Commit Brain to GitHub'
       : mode === 'local'
       ? 'Save to Local /api/brain'

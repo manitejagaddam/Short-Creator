@@ -32,8 +32,10 @@ export default function Sidebar({
   dailyQuota,
 }) {
   const modeBadge =
-    mode === 'github'
-      ? { text: 'GitHub API', dot: 'bg-emerald-400', cls: 'text-emerald-300 border-emerald-500/25 bg-emerald-500/10' }
+    mode === 'supabase'
+      ? { text: 'Supabase Live', dot: 'bg-emerald-400', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' }
+      : mode === 'github'
+      ? { text: 'GitHub API', dot: 'bg-sky-400', cls: 'text-sky-300 border-sky-500/25 bg-sky-500/10' }
       : mode === 'local'
       ? { text: 'Local Studio', dot: 'bg-indigo-400', cls: 'text-indigo-300 border-indigo-500/25 bg-indigo-500/10' }
       : { text: 'Preview Mode', dot: 'bg-amber-400', cls: 'text-amber-300 border-amber-500/25 bg-amber-500/10' };

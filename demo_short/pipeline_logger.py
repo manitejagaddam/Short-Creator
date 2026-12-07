@@ -38,11 +38,16 @@ SENSITIVE_ENV_VARS = (
     "AWS_ACCESS_KEY_ID",
     "KLING_ACCESS_KEY",
     "KLING_SECRET_KEY",
+    "SUPABASE_SECRET_KEY",
+    "SUPABASE_ADMIN_PASSWORD",
+    "GROQ_API_KEY",
+    "CLOUDFLARE_API_TOKEN",
 )
 
 SECRET_PATTERNS = [
     (re.compile(r"AIza[0-9A-Za-z_\-]{20,}"), "[REDACTED_GOOGLE_KEY]"),
     (re.compile(r"sk-[0-9A-Za-z_\-]{16,}"), "[REDACTED_API_KEY]"),
+    (re.compile(r"sb_secret_[0-9A-Za-z_\-]{12,}"), "[REDACTED_SUPABASE_SECRET]"),
     (re.compile(r"hf_[0-9A-Za-z]{16,}"), "[REDACTED_HF_TOKEN]"),
     (re.compile(r"ya29\.[0-9A-Za-z_\-\.]+"), "[REDACTED_OAUTH_TOKEN]"),
     (re.compile(r"cloudinary://[^\s\"']+"), "cloudinary://[REDACTED]"),
@@ -163,6 +168,14 @@ def log_event(
 
     with open(EVENTS_JSONL, "a", encoding="utf-8") as jf:
         jf.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    if not event_type.startswith("supabase.") and event_type != "preflight.check":
+        try:
+            from uploaders.supabase_store import can_write, insert_pipeline_run
+
+            if can_write():
+                insert_pipeline_run(entry)
+        except Exception:
+            pass
     return entry
 
 

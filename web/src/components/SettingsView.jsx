@@ -2,14 +2,27 @@ import React, { useState } from 'react';
 import {
   CheckCircle2,
   Cloud,
+  Database,
   Eye,
   EyeOff,
   KeyRound,
+  LogOut,
+  Mail,
   RefreshCw,
   Server,
   ShieldCheck,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
+import {
+  ALLOWED_CREATOR_EMAIL,
+  SUPABASE_URL,
+  isCreatorSession,
+  sendMagicLink,
+  signInWithPassword,
+  signOutSupabase,
+  signUpCreator,
+} from '../services/supabaseClient';
 
 export default function SettingsView({
   config,
@@ -17,15 +30,29 @@ export default function SettingsView({
   onForgetToken,
   syncing,
   lastSyncedAt,
+  sbSession,
+  realtimeStatus,
+  onSupabaseAuthSuccess,
 }) {
   const [draft, setDraft] = useState(config);
   const [showPat, setShowPat] = useState(false);
+  const [authEmail, setAuthEmail] = useState(ALLOWED_CREATOR_EMAIL);
+  const [authPassword, setAuthPassword] = useState('');
+  const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authFeedback, setAuthFeedback] = useState(null);
 
   React.useEffect(() => {
     setDraft(config);
   }, [config]);
 
   const modes = [
+    {
+      id: 'supabase',
+      title: 'Supabase Cloud (Live)',
+      desc: 'Real-time Postgres, Storage MP4 previews & RLS-protected sync across every device.',
+      icon: Database,
+    },
     {
       id: 'github',
       title: 'GitHub Cloud API',
@@ -45,6 +72,65 @@ export default function SettingsView({
       icon: Eye,
     },
   ];
+
+  const creatorAuthenticated = isCreatorSession(sbSession);
+
+  const handlePasswordAuth = async (evt) => {
+    evt.preventDefault();
+    setAuthBusy(true);
+    setAuthFeedback(null);
+    try {
+      if (authMode === 'signup') {
+        const res = await signUpCreator(authEmail, authPassword);
+        if (res.needsEmailConfirm) {
+          setAuthFeedback({
+            kind: 'ok',
+            text: `Verification email sent to ${authEmail}. Click the link in Gmail, then click Sync!`,
+          });
+        } else {
+          setAuthFeedback({ kind: 'ok', text: `Creator account verified & signed in as ${authEmail}.` });
+          if (onSupabaseAuthSuccess) await onSupabaseAuthSuccess('supabase');
+        }
+      } else {
+        await signInWithPassword(authEmail, authPassword);
+        setAuthFeedback({ kind: 'ok', text: `Signed in cleanly as ${authEmail}. Syncing live Supabase data...` });
+        if (onSupabaseAuthSuccess) await onSupabaseAuthSuccess('supabase');
+      }
+    } catch (err) {
+      setAuthFeedback({ kind: 'err', text: err.message });
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleMagicLink = async () => {
+    setAuthBusy(true);
+    setAuthFeedback(null);
+    try {
+      await sendMagicLink(authEmail);
+      setAuthFeedback({
+        kind: 'ok',
+        text: `Magic sign-in link sent to ${authEmail}. Open it on this browser to unlock Supabase Live!`,
+      });
+    } catch (err) {
+      setAuthFeedback({ kind: 'err', text: err.message });
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setAuthBusy(true);
+    setAuthFeedback(null);
+    try {
+      await signOutSupabase();
+      setAuthFeedback({ kind: 'ok', text: 'Signed out of Supabase Cloud.' });
+    } catch (err) {
+      setAuthFeedback({ kind: 'err', text: err.message });
+    } finally {
+      setAuthBusy(false);
+    }
+  };
 
   const handleSubmit = (evt) => {
     evt.preventDefault();
@@ -69,7 +155,7 @@ export default function SettingsView({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {modes.map((m) => {
             const Icon = m.icon;
             const active = draft.mode === m.id;
@@ -98,6 +184,159 @@ export default function SettingsView({
 
       {/* Credentials / Endpoint Form */}
       <form onSubmit={handleSubmit} className="studio-surface rounded-xl p-5 space-y-5">
+        {draft.mode === 'supabase' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Database className="h-4 w-4 text-emerald-400" />
+                <h3 className="text-sm font-semibold text-slate-100">
+                  Supabase Cloud Backend &amp; Creator Auth
+                </h3>
+              </div>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${
+                  realtimeStatus === 'SUBSCRIBED'
+                    ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
+                    : 'border-slate-400/20 bg-slate-800 text-slate-300'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    realtimeStatus === 'SUBSCRIBED' ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'
+                  }`}
+                />
+                Realtime: {realtimeStatus === 'SUBSCRIBED' ? 'LIVE' : realtimeStatus || 'IDLE'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-slate-400/15 bg-[#0B101B] p-3 text-xs">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                  Project Endpoint
+                </div>
+                <div className="mt-1 truncate font-mono text-[11px] text-emerald-300">
+                  {SUPABASE_URL}
+                </div>
+              </div>
+              <div className="rounded-lg border border-slate-400/15 bg-[#0B101B] p-3 text-xs">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                  Creator Policy Lock (RLS)
+                </div>
+                <div className="mt-1 truncate font-mono text-[11px] text-slate-200">
+                  {creatorAuthenticated
+                    ? `Signed in: ${sbSession.user.email}`
+                    : `Locked to ${ALLOWED_CREATOR_EMAIL}`}
+                </div>
+              </div>
+            </div>
+
+            {authFeedback && (
+              <div
+                className={`rounded-lg border px-3.5 py-2.5 text-xs ${
+                  authFeedback.kind === 'err'
+                    ? 'border-rose-500/35 bg-rose-500/10 text-rose-200'
+                    : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-200'
+                }`}
+              >
+                {authFeedback.text}
+              </div>
+            )}
+
+            {creatorAuthenticated ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4">
+                <div className="flex items-center gap-2.5 text-xs text-emerald-100">
+                  <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <span>
+                    Authenticated as <strong>{sbSession.user.email}</strong>. Postgres live reads/writes and Realtime sync are active.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={handleSignOut}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#0B101B] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-slate-400/15 bg-[#0B101B] p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-200">
+                    Sign In to Unlock Live Postgres &amp; Storage
+                  </span>
+                  <div className="inline-flex rounded-lg border border-slate-400/20 bg-[#111827] p-0.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setAuthMode('signin')}
+                      className={`rounded-md px-2.5 py-1 font-medium ${
+                        authMode === 'signin' ? 'bg-indigo-500 text-white' : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      Sign In
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAuthMode('signup')}
+                      className={`rounded-md px-2.5 py-1 font-medium ${
+                        authMode === 'signup' ? 'bg-indigo-500 text-white' : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      First-Time Setup
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label className="block space-y-1">
+                    <span className="text-[11px] font-medium text-slate-300">Creator Email</span>
+                    <input
+                      type="email"
+                      value={authEmail}
+                      onChange={(e) => setAuthEmail(e.target.value)}
+                      className="w-full rounded-lg border border-slate-400/20 bg-[#111827] px-3 py-2 font-mono text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-[11px] font-medium text-slate-300">
+                      {authMode === 'signup' ? 'Create Studio Password (8+ chars)' : 'Studio Password'}
+                    </span>
+                    <input
+                      type="password"
+                      value={authPassword}
+                      onChange={(e) => setAuthPassword(e.target.value)}
+                      placeholder="••••••••••••"
+                      className="w-full rounded-lg border border-slate-400/20 bg-[#111827] px-3 py-2 font-mono text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    disabled={authBusy || !authPassword}
+                    onClick={handlePasswordAuth}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    {authMode === 'signup' ? 'Create Creator Password' : 'Sign In & Sync Live'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={authBusy}
+                    onClick={handleMagicLink}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#111827] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-emerald-400/40 disabled:opacity-50"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    Email Magic Link
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {draft.mode === 'github' && (
           <div className="space-y-4">
             <div className="flex items-center gap-2">

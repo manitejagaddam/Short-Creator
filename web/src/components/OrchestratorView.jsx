@@ -453,11 +453,15 @@ export default function OrchestratorView({
             <h2 className="text-sm font-semibold text-slate-100">
               {config.mode === 'local'
                 ? 'Local Studio Execution Jobs'
+                : config.mode === 'supabase' && !config.pat
+                ? 'Supabase Realtime Pipeline Telemetry'
                 : 'GitHub Actions Runs & Artifacts'}
             </h2>
             <p className="text-xs text-slate-400">
               {config.mode === 'local'
                 ? 'Live background worker logs from local dashboard/server.py'
+                : config.mode === 'supabase' && !config.pat
+                ? 'Live streamed events from public.pipeline_runs via Supabase Realtime'
                 : 'Inspect workflow status and download rendered MP4s, cover posters, and run logs.'}
             </p>
           </div>
@@ -471,15 +475,26 @@ export default function OrchestratorView({
           </button>
         </div>
 
-        {config.mode === 'local' ? (
+        {config.mode === 'local' || (config.mode === 'supabase' && !config.pat) ? (
           <div className="space-y-2.5">
             {!localJobs.length ? (
               <div className="rounded-lg border border-dashed border-slate-400/20 p-6 text-center text-xs text-slate-400">
-                No local jobs launched in this session yet.
+                {config.mode === 'supabase'
+                  ? 'No pipeline_runs telemetry events logged yet.'
+                  : 'No local jobs launched in this session yet.'}
               </div>
             ) : (
               localJobs.map((job) => {
                 const open = expandedJobId === job.job_id;
+                const ts = job.started_at || job.created_at || '';
+                const subtitle =
+                  job.command ||
+                  `${job.episode_id ? `Ep ${job.episode_id}` : 'global'}${job.slot ? ` [${job.slot}]` : ''}${
+                    job.duration_sec != null ? ` · ${job.duration_sec}s` : ''
+                  }`;
+                const logBody =
+                  job.output_tail ||
+                  (job.details ? JSON.stringify(job.details, null, 2) : '(waiting for output...)');
                 return (
                   <div key={job.job_id} className="studio-elevated rounded-lg p-3.5 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -493,7 +508,7 @@ export default function OrchestratorView({
                           </span>
                         </div>
                         <div className="font-mono text-[11px] text-slate-400">
-                          {job.started_at} · {job.command}
+                          {ts} · {subtitle}
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -510,7 +525,7 @@ export default function OrchestratorView({
                     </div>
                     {open && (
                       <pre className="max-h-60 overflow-auto rounded bg-[#090D16] p-3 font-mono text-[11px] text-slate-300">
-                        {job.output_tail || '(waiting for output...)'}
+                        {logBody}
                       </pre>
                     )}
                   </div>
