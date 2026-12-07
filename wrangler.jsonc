@@ -1,0 +1,8 @@
+{
+  "name": "tiny-genius-shorts",
+  "compatibility_date": "2026-12-04",
+  "assets": {
+    "directory": "./web/dist",
+    "not_found_handling": "single-page-application"
+  }
+}

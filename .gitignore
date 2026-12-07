@@ -10,3 +10,5 @@ demo_short/assets/audio/*.wav
 __pycache__/
 *.pyc
 .pytest_cache/
+addons.md
+
