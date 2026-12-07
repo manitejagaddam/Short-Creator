@@ -1,74 +1,123 @@
-import React, { useState } from 'react';
-import { AnimatePresence, motion as Motion } from 'framer-motion';
+import React from 'react';
+import { motion as Motion } from 'framer-motion';
 import { BrainCircuit, Film, LayoutDashboard, Radio, Settings } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 const DOCK_ITEMS = [
-  { id: 'overview', label: 'Overview & Scale', icon: LayoutDashboard },
-  { id: 'catalog', label: 'Catalog & Studio', icon: Film },
-  { id: 'brain', label: 'AI Content Brain', icon: BrainCircuit },
-  { id: 'orchestrator', label: 'Cloud Orchestrator', icon: Radio },
-  { id: 'settings', label: 'Connection & Settings', icon: Settings },
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard, shortcut: '1' },
+  { id: 'catalog', label: 'Catalog', icon: Film, shortcut: '2' },
+  { id: 'brain', label: 'Brain', icon: BrainCircuit, shortcut: '3' },
+  { id: 'orchestrator', label: 'Dispatch', icon: Radio, shortcut: '4' },
+  { id: 'settings', label: 'Settings', icon: Settings, shortcut: '5' },
 ];
 
 /**
- * Aceternity UI FloatingDock — tactile spring-magnifying studio switcher dock.
+ * Responsive Aceternity Command Navigation Dock — ergonomic on both mobile & desktop
+ * with icons, short labels, Catalog episode badge, keyboard hints, and spring active pill.
  */
-export function FloatingDock({ items = DOCK_ITEMS, activeId, onSelect, className }) {
-  const [hoveredIdx, setHoveredIdx] = useState(null);
-
+export function FloatingDock({
+  items = DOCK_ITEMS,
+  activeId,
+  onSelect,
+  episodeCount,
+  className,
+}) {
   return (
     <div
       className={cn(
-        'fixed bottom-4 left-1/2 z-40 hidden -translate-x-1/2 md:flex items-center gap-2 rounded-2xl border border-white/[0.1] bg-[#080D1A]/85 px-3 py-2 backdrop-blur-2xl shadow-[0_20px_50px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_0_rgba(255,255,255,0.08)]',
+        'pointer-events-none fixed inset-x-0 bottom-3 z-40 flex justify-center px-2.5 sm:px-4 pb-[env(safe-area-inset-bottom)]',
         className
       )}
-      role="navigation"
-      aria-label="Quick Studio Dock"
     >
-      {items.map((item, idx) => {
-        const Icon = item.icon;
-        const active = activeId === item.id;
-        const dist = hoveredIdx === null ? 99 : Math.abs(hoveredIdx - idx);
-        const scale = dist === 0 ? 1.24 : dist === 1 ? 1.1 : 1;
-        const lift = dist === 0 ? -6 : dist === 1 ? -2 : 0;
+      <nav
+        className="pointer-events-auto flex w-full max-w-[500px] sm:w-auto sm:max-w-none items-center justify-between sm:justify-center gap-1 sm:gap-1.5 rounded-2xl border border-white/[0.12] bg-[#070B16]/90 p-1.5 backdrop-blur-2xl shadow-[0_24px_60px_-14px_rgba(0,0,0,0.92),inset_0_1px_0_0_rgba(255,255,255,0.09)]"
+        role="navigation"
+        aria-label="Studio Command Navigation"
+      >
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = activeId === item.id;
+          const showBadge = item.id === 'catalog' && episodeCount != null;
 
-        return (
-          <Motion.button
-            key={item.id}
-            type="button"
-            onMouseEnter={() => setHoveredIdx(idx)}
-            onMouseLeave={() => setHoveredIdx(null)}
-            onClick={() => onSelect(item.id)}
-            animate={{ scale, y: lift }}
-            transition={{ type: 'spring', stiffness: 380, damping: 24 }}
-            className={cn(
-              'relative flex h-10 w-10 items-center justify-center rounded-xl border transition-colors',
-              active
-                ? 'border-indigo-400/50 bg-indigo-500/25 text-indigo-200 shadow-[0_0_18px_-4px_rgba(99,102,241,0.65)]'
-                : 'border-white/[0.06] bg-white/[0.03] text-slate-400 hover:border-white/[0.16] hover:text-slate-100'
-            )}
-            aria-label={`Dock ${item.label}`}
-          >
-            <AnimatePresence>
-              {hoveredIdx === idx && (
-                <Motion.span
-                  initial={{ opacity: 0, y: 6, scale: 0.92 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 4, scale: 0.92 }}
-                  className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-lg border border-white/[0.12] bg-[#0B1120] px-2.5 py-1 text-[11px] font-medium text-slate-100 shadow-xl"
-                >
-                  {item.label}
-                </Motion.span>
+          return (
+            <Motion.button
+              key={item.id}
+              type="button"
+              onClick={() => onSelect(item.id)}
+              whileTap={{ scale: 0.96 }}
+              aria-current={active ? 'page' : undefined}
+              aria-label={`${item.label}${item.shortcut ? ` (Shortcut ${item.shortcut})` : ''}`}
+              title={`${item.label}${item.shortcut ? ` · Press ${item.shortcut}` : ''}`}
+              className={cn(
+                'group relative flex flex-1 sm:flex-initial min-h-[46px] sm:min-h-[44px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 rounded-xl px-1.5 sm:px-3.5 py-1.5 text-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70 md:hover:-translate-y-0.5',
+                active
+                  ? 'text-white'
+                  : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
               )}
-            </AnimatePresence>
-            <Icon className="h-4 w-4" />
-            {active && (
-              <span className="absolute -bottom-1 h-1 w-3 rounded-full bg-indigo-400" />
-            )}
-          </Motion.button>
-        );
-      })}
+            >
+              {active && (
+                <Motion.span
+                  layoutId="floating-dock-active-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl border border-indigo-400/45 bg-gradient-to-r from-indigo-500/25 via-sky-500/15 to-emerald-500/15 shadow-[0_0_24px_-6px_rgba(99,102,241,0.75)]"
+                />
+              )}
+
+              {active && (
+                <Motion.span
+                  layoutId="floating-dock-active-bar"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute -top-0.5 left-1/2 h-[2px] w-7 -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-300 via-sky-300 to-emerald-300"
+                />
+              )}
+
+              <span className="relative z-10 flex items-center justify-center">
+                <Icon
+                  className={cn(
+                    'h-4 w-4 shrink-0 transition-colors',
+                    active ? 'text-indigo-200' : 'text-slate-400 group-hover:text-slate-200'
+                  )}
+                />
+                {showBadge && (
+                  <span className="sm:hidden absolute -right-3 -top-1.5 rounded-full border border-indigo-400/35 bg-[#0C1428] px-1 font-mono text-[8px] font-semibold leading-tight text-indigo-200">
+                    {episodeCount}
+                  </span>
+                )}
+              </span>
+
+              <span className="relative z-10 text-[10px] sm:text-xs font-medium tracking-tight leading-none">
+                {item.label}
+              </span>
+
+              {showBadge && (
+                <span
+                  className={cn(
+                    'relative z-10 hidden sm:inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none',
+                    active
+                      ? 'border-indigo-300/35 bg-indigo-400/20 text-indigo-100'
+                      : 'border-white/[0.08] bg-white/[0.06] text-slate-300'
+                  )}
+                >
+                  {episodeCount}
+                </span>
+              )}
+
+              {item.shortcut && (
+                <kbd
+                  className={cn(
+                    'relative z-10 hidden lg:inline-flex h-4 min-w-[16px] items-center justify-center rounded border px-1 font-mono text-[9px] leading-none',
+                    active
+                      ? 'border-indigo-300/30 bg-indigo-500/20 text-indigo-200'
+                      : 'border-white/[0.08] bg-white/[0.03] text-slate-500 group-hover:text-slate-300'
+                  )}
+                >
+                  {item.shortcut}
+                </kbd>
+              )}
+            </Motion.button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

@@ -53,6 +53,164 @@ REQUIRED_WEIGHT_KEYS = (
     "visual_specificity",
     "retention_pacing",
 )
+REQUIRED_MICRO_CRITICS = (
+    "zero_sec_hook_punch",
+    "caption_pop_rhythm",
+    "age_4_10_clarity",
+    "visual_mascot_framing",
+    "open_curiosity_loop",
+    "seo_title_tag_hygiene",
+)
+VALID_CRITIC_SEVERITIES = ("critical", "high", "medium", "low")
+
+DEFAULT_MICRO_CRITICS: dict[str, Any] = {
+    "zero_sec_hook_punch": {
+        "label": "0.0s Hook Punch",
+        "dimension": "hook_strength",
+        "enabled": True,
+        "severity": "critical",
+        "weight": 0.22,
+        "max_words": 18,
+        "rule": "Start speaking immediately at 0.0s with action, tension, or surprise in <= 18 words. Zero greetings or slow channel intros.",
+        "checks": [
+            "Scene 1 hook <= 18 words",
+            "Zero greeting or banned cliche opener",
+            "Concrete action, contrast, or number in first 5 words",
+        ],
+    },
+    "caption_pop_rhythm": {
+        "label": "1-2 Word Pop Caption Rhythm",
+        "dimension": "retention_pacing",
+        "enabled": True,
+        "severity": "high",
+        "weight": 0.18,
+        "target_scene_words": [10, 15],
+        "target_total_words": [80, 100],
+        "rule": "Write crisp spoken sentences (10-15 words/scene, 80-100 words total) so Whisper renders snappy 1-2 word pop captions.",
+        "checks": [
+            "10-15 words per scene average",
+            "80-100 total script words across 7 scenes",
+            "Short rhythmic clauses without run-ons",
+        ],
+    },
+    "age_4_10_clarity": {
+        "label": "Age 4-10 Clarity",
+        "dimension": "clarity_for_ages_5_11",
+        "enabled": True,
+        "severity": "high",
+        "weight": 0.18,
+        "max_avg_word_len": 5.6,
+        "rule": "Use concrete, kid-relatable scale anchors (school bus, pizza slice, cricket field) and short everyday words ages 4-10 understand immediately.",
+        "checks": [
+            "Average word length <= 5.6 characters",
+            "Minimal dense academic jargon (>12 chars)",
+            "Kid-friendly & family-safe tone",
+        ],
+    },
+    "visual_mascot_framing": {
+        "label": "Visual & Lady Mascot Framing",
+        "dimension": "visual_specificity",
+        "enabled": True,
+        "severity": "critical",
+        "weight": 0.18,
+        "safe_zone": "x=120..1176, y=280..1140",
+        "rule": "Enforce Lady Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON + diagram safe zone (x=120..1176, y=280..1140) on explainers (Series 4-6).",
+        "checks": [
+            "Series mascot policy strictly enforced",
+            "Explainers keep diagrams inside safe zone",
+            "Zero cluttered baked-in text on storybook art",
+        ],
+    },
+    "open_curiosity_loop": {
+        "label": "Open Curiosity Loop",
+        "dimension": "retention_pacing",
+        "enabled": True,
+        "severity": "medium",
+        "weight": 0.12,
+        "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question ('?') that sparks comments and rewatches.",
+        "checks": [
+            "Scene 7 ends with an open '?' question",
+            "Memorable takeaway included before signoff",
+            "No dead-end 'like and subscribe' filler",
+        ],
+    },
+    "seo_title_tag_hygiene": {
+        "label": "SEO Title & Tag Hygiene",
+        "dimension": "hook_strength",
+        "enabled": True,
+        "severity": "high",
+        "weight": 0.12,
+        "max_title_chars": 75,
+        "max_tags_bytes": 460,
+        "min_tags_count": 4,
+        "rule": "Keep youtube_title <= 75 chars ending in #shorts, and maintain >= 4 clean youtube_tags with joined length <= 460 bytes.",
+        "checks": [
+            "youtube_title <= 75 characters",
+            "youtube_title ends with #shorts",
+            "youtube_tags >= 4 items and <= 460 bytes",
+        ],
+    },
+}
+
+DEFAULT_CRITIC_PRESETS: dict[str, Any] = {
+    "viral_hook_focus": {
+        "label": "Viral Hook Focus",
+        "description": "Prioritizes 0.0s scroll-stopping hooks, tight pop captions, and high-retention loops.",
+        "min_score": 85,
+        "weights": {
+            "hook_strength": 0.40,
+            "clarity_for_ages_5_11": 0.20,
+            "visual_specificity": 0.20,
+            "retention_pacing": 0.20,
+        },
+        "micro_weights": {
+            "zero_sec_hook_punch": 0.30,
+            "caption_pop_rhythm": 0.20,
+            "age_4_10_clarity": 0.10,
+            "visual_mascot_framing": 0.14,
+            "open_curiosity_loop": 0.16,
+            "seo_title_tag_hygiene": 0.10,
+        },
+    },
+    "kid_safe_storyteller": {
+        "label": "Kid-Safe Storyteller",
+        "description": "Maximizes warm age 4-10 clarity, storybook framing, and strict Lady Mascot OFF safety on Series 1-3.",
+        "min_score": 82,
+        "weights": {
+            "hook_strength": 0.25,
+            "clarity_for_ages_5_11": 0.35,
+            "visual_specificity": 0.25,
+            "retention_pacing": 0.15,
+        },
+        "micro_weights": {
+            "zero_sec_hook_punch": 0.18,
+            "caption_pop_rhythm": 0.12,
+            "age_4_10_clarity": 0.28,
+            "visual_mascot_framing": 0.24,
+            "open_curiosity_loop": 0.10,
+            "seo_title_tag_hygiene": 0.08,
+        },
+    },
+    "stem_explainer": {
+        "label": "STEM Explainer",
+        "description": "Focuses on Lady Mascot + SVG diagram safe zones (x=120..1176, y=280..1140) and crystal-clear kid analogies.",
+        "min_score": 84,
+        "weights": {
+            "hook_strength": 0.25,
+            "clarity_for_ages_5_11": 0.25,
+            "visual_specificity": 0.35,
+            "retention_pacing": 0.15,
+        },
+        "micro_weights": {
+            "zero_sec_hook_punch": 0.20,
+            "caption_pop_rhythm": 0.14,
+            "age_4_10_clarity": 0.22,
+            "visual_mascot_framing": 0.28,
+            "open_curiosity_loop": 0.08,
+            "seo_title_tag_hygiene": 0.08,
+        },
+    },
+}
 
 DEFAULT_BRAIN: dict[str, Any] = {
     "version": "1.0.0",
@@ -189,16 +347,43 @@ DEFAULT_BRAIN: dict[str, Any] = {
         "Keep devotional and Indian history frames respectful, luminous, and strictly free of mascot overlays.",
         "In Science, Space, and Math explainers, tie every key spoken fact to a large animated diagram callout.",
     ],
+    "micro_critics": copy.deepcopy(DEFAULT_MICRO_CRITICS),
     "critic_rubric": {
         "min_score": 82,
+        "active_preset": "balanced_studio",
         "weights": {
             "hook_strength": 0.30,
             "clarity_for_ages_5_11": 0.25,
             "visual_specificity": 0.25,
             "retention_pacing": 0.20,
         },
+        "presets": copy.deepcopy(DEFAULT_CRITIC_PRESETS),
+        "micro_critics": copy.deepcopy(DEFAULT_MICRO_CRITICS),
     },
 }
+
+
+def _deep_merge_dict(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    """Recursively merge `override` dict onto `base` without mutating inputs."""
+    out = copy.deepcopy(base)
+    for k, v in override.items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = _deep_merge_dict(out[k], v)
+        else:
+            out[k] = copy.deepcopy(v)
+    return out
+
+
+def _sync_micro_critics(brain: dict[str, Any]) -> dict[str, Any]:
+    """Keep top-level `micro_critics` and `critic_rubric.micro_critics` synchronized."""
+    rubric = brain.setdefault("critic_rubric", {})
+    top_mc = brain.get("micro_critics") if isinstance(brain.get("micro_critics"), dict) else {}
+    rub_mc = rubric.get("micro_critics") if isinstance(rubric.get("micro_critics"), dict) else {}
+    merged_mc = _deep_merge_dict(DEFAULT_MICRO_CRITICS, top_mc)
+    merged_mc = _deep_merge_dict(merged_mc, rub_mc)
+    brain["micro_critics"] = copy.deepcopy(merged_mc)
+    rubric["micro_critics"] = copy.deepcopy(merged_mc)
+    return brain
 
 
 def _merge_defaults(raw: dict[str, Any]) -> dict[str, Any]:
@@ -207,20 +392,15 @@ def _merge_defaults(raw: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(raw, dict):
         return merged
     for key, val in raw.items():
-        if key in ("hook_frameworks", "retention_rules", "series_directives", "critic_rubric") and isinstance(val, dict):
+        if key in ("hook_frameworks", "retention_rules", "series_directives", "critic_rubric", "micro_critics") and isinstance(val, dict):
             base_sub = merged.get(key, {})
             if isinstance(base_sub, dict):
-                for sub_k, sub_v in val.items():
-                    if isinstance(sub_v, dict) and isinstance(base_sub.get(sub_k), dict):
-                        base_sub[sub_k] = {**base_sub[sub_k], **sub_v}
-                    else:
-                        base_sub[sub_k] = sub_v
-                merged[key] = base_sub
+                merged[key] = _deep_merge_dict(base_sub, val)
             else:
                 merged[key] = val
         else:
             merged[key] = val
-    return merged
+    return _sync_micro_critics(merged)
 
 
 def load_brain(path: Path = BRAIN_PATH) -> dict[str, Any]:
@@ -306,7 +486,36 @@ def validate_brain(brain: dict[str, Any]) -> list[str]:
         if not (0.98 <= w_sum <= 1.02 or 98.0 <= w_sum <= 102.0):
             errors.append(f"critic_rubric.weights sum={w_sum:.3f} (expected ~1.0)")
 
+    micro_critics = get_micro_critics(brain)
+    for mk in REQUIRED_MICRO_CRITICS:
+        mc = micro_critics.get(mk)
+        if not isinstance(mc, dict):
+            errors.append(f"Missing micro_critic '{mk}'")
+            continue
+        if not isinstance(mc.get("enabled"), bool):
+            errors.append(f"micro_critic '{mk}' must define boolean 'enabled'")
+        if mc.get("severity") not in VALID_CRITIC_SEVERITIES:
+            errors.append(f"micro_critic '{mk}' invalid severity={mc.get('severity')}")
+        w_val = mc.get("weight")
+        if not isinstance(w_val, (int, float)) or float(w_val) < 0:
+            errors.append(f"micro_critic '{mk}' invalid weight={w_val}")
+        if not str(mc.get("rule", "")).strip():
+            errors.append(f"micro_critic '{mk}' missing rule text")
+        if not isinstance(mc.get("checks"), list) or not mc.get("checks"):
+            errors.append(f"micro_critic '{mk}' missing rule checks")
+
     return errors
+
+
+def get_micro_critics(brain: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:
+    """Return merged micro-critics map from `critic_rubric.micro_critics` or top-level `micro_critics`."""
+    b = brain or DEFAULT_BRAIN
+    rubric_mc = (b.get("critic_rubric") or {}).get("micro_critics")
+    top_mc = b.get("micro_critics")
+    merged = _deep_merge_dict(DEFAULT_MICRO_CRITICS, top_mc if isinstance(top_mc, dict) else {})
+    if isinstance(rubric_mc, dict):
+        merged = _deep_merge_dict(merged, rubric_mc)
+    return merged
 
 
 def resolve_series_key(ep: dict[str, Any], brain: dict[str, Any] | None = None) -> str:
@@ -360,6 +569,12 @@ def build_script_brain_context(ep: dict[str, Any], brain: dict[str, Any] | None 
     patterns = [str(p).strip() for p in (b.get("winning_patterns") or []) if str(p).strip()][:4]
     banned = [str(c).strip() for c in (b.get("banned_cliches") or []) if str(c).strip()]
 
+    active_micro = [
+        f"- {mc.get('label', mk)} [{mc.get('severity', 'medium')}]: {mc.get('rule', '')}"
+        for mk, mc in get_micro_critics(b).items()
+        if mc.get("enabled", True)
+    ]
+
     sections = [
         f"CONTENT BRAIN DIRECTIVE ({skey} | strategy={b.get('active_strategy')}):",
         f"- Tone: {d.get('tone', 'Curiosity-driven, kid-safe')}",
@@ -370,6 +585,9 @@ def build_script_brain_context(ep: dict[str, Any], brain: dict[str, Any] | None 
         "Retention Rules:",
         *rules_lines,
     ]
+    if active_micro:
+        sections.append("Active Micro-Critics:")
+        sections.extend(active_micro)
     if patterns:
         sections.append("Winning Patterns:")
         sections.extend(f"- {p}" for p in patterns)
@@ -386,12 +604,15 @@ def build_visual_brain_context(ep: dict[str, Any], brain: dict[str, Any] | None 
     use_mascot = bool(d.get("use_mascot", ep.get("use_mascot", False)))
     visual_mode = str(d.get("visual_mode") or ep.get("visual_mode") or "storybook_ai")
     cut_rule = (b.get("retention_rules") or {}).get("visual_cut_rhythm", {})
+    mascot_critic = get_micro_critics(b).get("visual_mascot_framing", {})
 
     lines = [
         f"VISUAL BRAIN DIRECTIVE ({skey} | mode={visual_mode} | mascot={'ON' if use_mascot else 'OFF'}):",
         f"- Visual Focus: {d.get('visual_focus', '')}",
         f"- Cut Rhythm: {cut_rule.get('rule', '7 distinct visual beats with zero repeated compositions.')}",
     ]
+    if mascot_critic.get("enabled", True) and mascot_critic.get("rule"):
+        lines.append(f"- Visual Micro-Critic: {mascot_critic['rule']}")
     if use_mascot:
         lines.append(
             "- Explainer Diagram Layout: Keep bold diagram shapes & numeric callouts centered inside "
@@ -403,6 +624,271 @@ def build_visual_brain_context(ep: dict[str, Any], brain: dict[str, Any] | None 
             "with clear central action, zero embedded text, and clean dark bottom gradient for captions."
         )
     return "\n".join(lines)
+
+
+def _eval_zero_sec_hook(
+    ep: dict[str, Any],
+    scenes: list[dict[str, Any]],
+    cfg: dict[str, Any],
+    banned: list[str],
+) -> tuple[float, list[str], dict[str, Any]]:
+    hook_text = str((scenes[0].get("narration") if scenes else "") or ep.get("hook") or "").strip()
+    words = re.findall(r"[A-Za-z0-9']+", hook_text)
+    max_words = int(cfg.get("max_words", 18))
+    low = hook_text.lower()
+    slow_openers = ("hey ", "hello ", "hi ", "welcome", "today we", "in this video", "did you know guys")
+    cliche_hits = [p for p in banned if p.lower() in low] + [o.strip() for o in slow_openers if low.startswith(o)]
+    score = 100.0
+    findings: list[str] = []
+    if not words:
+        return 0.0, ["Missing 0.0s hook narration"], {"hook_words": 0, "max_words": max_words}
+    if len(words) > max_words:
+        over = len(words) - max_words
+        score -= min(35.0, over * 4.5)
+        findings.append(f"Hook has {len(words)} words (target <= {max_words})")
+    if cliche_hits:
+        score -= 40.0
+        findings.append(f"Slow/cliche opener detected: {', '.join(cliche_hits[:2])}")
+    if not any(ch in hook_text for ch in ("?", "!", "—")) and not re.search(r"\d", hook_text):
+        score -= 10.0
+        findings.append("Add contrast, a number, or '?' / '!' tension in Scene 1")
+    if not findings:
+        findings.append(f"Punchy 0.0s hook ({len(words)}/{max_words} words, cliche-free)")
+    return max(0.0, round(score, 1)), findings, {"hook_words": len(words), "max_words": max_words}
+
+
+def _eval_caption_pop_rhythm(
+    ep: dict[str, Any],
+    scenes: list[dict[str, Any]],
+    cfg: dict[str, Any],
+) -> tuple[float, list[str], dict[str, Any]]:
+    scene_range = cfg.get("target_scene_words") or [10, 15]
+    total_range = cfg.get("target_total_words") or [80, 100]
+    min_s, max_s = int(scene_range[0]), int(scene_range[1])
+    min_t, max_t = int(total_range[0]), int(total_range[1])
+
+    if scenes:
+        counts = [len(re.findall(r"[A-Za-z0-9']+", str(s.get("narration", "")))) for s in scenes]
+        total_words = sum(counts)
+        avg_scene = round(total_words / max(1, len(counts)), 1)
+    else:
+        sample = f"{ep.get('hook', '')} {ep.get('takeaway', '')}".strip()
+        counts = [len(re.findall(r"[A-Za-z0-9']+", sample))]
+        total_words = counts[0]
+        avg_scene = float(total_words)
+
+    score = 100.0
+    findings: list[str] = []
+    if scenes:
+        if total_words < min_t or total_words > max_t:
+            diff = (min_t - total_words) if total_words < min_t else (total_words - max_t)
+            score -= min(35.0, diff * 1.4)
+            findings.append(f"Total script {total_words}w (target {min_t}-{max_t}w for 1-2w pop captions)")
+        out_of_band = sum(1 for c in counts if c < min_s or c > max_s)
+        if out_of_band:
+            score -= min(28.0, out_of_band * 6.0)
+            findings.append(f"{out_of_band}/{len(counts)} scenes outside {min_s}-{max_s} words")
+    else:
+        if total_words < 12:
+            score -= 20.0
+            findings.append(f"Metadata sample {total_words}w is brief; expand hook/takeaway cues")
+    if not findings:
+        findings.append(f"Crisp pop-caption cadence ({total_words}w total, avg {avg_scene}w/scene)")
+    return max(0.0, round(score, 1)), findings, {"total_words": total_words, "avg_scene_words": avg_scene}
+
+
+def _eval_age_clarity(
+    ep: dict[str, Any],
+    scenes: list[dict[str, Any]],
+    cfg: dict[str, Any],
+) -> tuple[float, list[str], dict[str, Any]]:
+    text = " ".join(str(s.get("narration", "")) for s in scenes) if scenes else f"{ep.get('hook', '')} {ep.get('takeaway', '')}"
+    words = re.findall(r"[A-Za-z]+", text)
+    max_avg = float(cfg.get("max_avg_word_len", 5.6))
+    if not words:
+        return 0.0, ["No narration words to evaluate age clarity"], {"avg_word_len": 0.0}
+    avg_len = round(sum(len(w) for w in words) / len(words), 2)
+    long_words = [w for w in words if len(w) >= 12]
+    score = 100.0
+    findings: list[str] = []
+    if avg_len > max_avg:
+        score -= min(35.0, (avg_len - max_avg) * 28.0)
+        findings.append(f"Avg word length {avg_len} chars (target <= {max_avg})")
+    if len(long_words) > 2:
+        score -= min(25.0, (len(long_words) - 2) * 7.0)
+        findings.append(f"{len(long_words)} complex words (>=12 chars): {', '.join(long_words[:3])}")
+    if not findings:
+        findings.append(f"Kid-clear vocabulary for ages 4-10 (avg {avg_len} chars/word)")
+    return max(0.0, round(score, 1)), findings, {"avg_word_len": avg_len, "complex_words": len(long_words)}
+
+
+def _eval_visual_mascot_framing(
+    ep: dict[str, Any],
+    scenes: list[dict[str, Any]],
+    brain: dict[str, Any],
+) -> tuple[float, list[str], dict[str, Any]]:
+    skey = resolve_series_key(ep, brain)
+    directive = (brain.get("series_directives") or {}).get(skey, {})
+    expected_mascot = skey in EXPLAINER_SERIES_KEYS
+    ep_mascot = bool(ep.get("use_mascot", directive.get("use_mascot", expected_mascot)))
+    dir_mascot = bool(directive.get("use_mascot", expected_mascot))
+    visual_blob = " ".join(str(s.get("visual_prompt", "")) for s in scenes) if scenes else str(ep.get("visual_idea", ""))
+
+    score = 100.0
+    findings: list[str] = []
+    if ep_mascot != expected_mascot or dir_mascot != expected_mascot:
+        score -= 45.0
+        findings.append(
+            f"Mascot mismatch on {skey}: expected {'ON' if expected_mascot else 'OFF'}"
+        )
+    if not expected_mascot and any(tok in visual_blob.lower() for tok in ("mascot", "watermark text", "subtitles baked")):
+        score -= 30.0
+        findings.append("Storytelling visual mentions mascot or baked text")
+    if len(visual_blob.strip()) < 15:
+        score -= 25.0
+        findings.append("Visual prompt lacks concrete scene composition details")
+    if not findings:
+        mode_lbl = "Explainer + Lady Mascot ON" if expected_mascot else "Storybook + Mascot OFF"
+        findings.append(f"{mode_lbl} policy & visual framing clean")
+    return max(0.0, round(score, 1)), findings, {"series_key": skey, "expected_mascot": expected_mascot}
+
+
+def _eval_open_curiosity_loop(
+    ep: dict[str, Any],
+    scenes: list[dict[str, Any]],
+) -> tuple[float, list[str], dict[str, Any]]:
+    closing = str((scenes[-1].get("narration") if scenes else "") or ep.get("takeaway") or "").strip()
+    low = closing.lower()
+    has_q = "?" in closing
+    dead_end = any(p in low for p in ("like and subscribe", "thanks for watching", "bye bye"))
+    score = 100.0
+    findings: list[str] = []
+    if not closing:
+        return 0.0, ["Missing Scene 7 closing / takeaway"], {"has_question": False}
+    if not has_q:
+        score -= 28.0
+        findings.append("Closing line lacks an open '?' curiosity question")
+    if dead_end:
+        score -= 30.0
+        findings.append("Replace dead-end signoff with a curiosity prompt")
+    if not findings:
+        findings.append("Scene 7 closes with an engaging '?' curiosity loop")
+    return max(0.0, round(score, 1)), findings, {"has_question": has_q}
+
+
+def _eval_seo_hygiene(
+    ep: dict[str, Any],
+    cfg: dict[str, Any],
+) -> tuple[float, list[str], dict[str, Any]]:
+    yt_title = str(ep.get("youtube_title") or ep.get("title") or "").strip()
+    tags = ep.get("youtube_tags") if isinstance(ep.get("youtube_tags"), list) else []
+    max_chars = int(cfg.get("max_title_chars", 75))
+    max_bytes = int(cfg.get("max_tags_bytes", 460))
+    min_tags = int(cfg.get("min_tags_count", 4))
+    joined_bytes = len(",".join(str(t).strip() for t in tags).encode("utf-8"))
+
+    score = 100.0
+    findings: list[str] = []
+    if not yt_title:
+        score -= 40.0
+        findings.append("Missing youtube_title")
+    else:
+        if len(yt_title) > max_chars:
+            score -= 25.0
+            findings.append(f"youtube_title {len(yt_title)}/{max_chars} chars (over limit)")
+        if not yt_title.lower().endswith("#shorts"):
+            score -= 22.0
+            findings.append("youtube_title must end with #shorts")
+    if len(tags) < min_tags:
+        score -= 22.0
+        findings.append(f"Only {len(tags)} youtube_tags (need >= {min_tags})")
+    if joined_bytes > max_bytes:
+        score -= 25.0
+        findings.append(f"youtube_tags {joined_bytes}/{max_bytes}B (over limit)")
+    if not findings:
+        findings.append(f"SEO clean: {len(yt_title)}/{max_chars}ch #shorts, {len(tags)} tags ({joined_bytes}/{max_bytes}B)")
+    return max(0.0, round(score, 1)), findings, {
+        "title_chars": len(yt_title),
+        "tags_count": len(tags),
+        "tags_bytes": joined_bytes,
+    }
+
+
+def score_micro_critics(
+    ep: dict[str, Any],
+    scenes: list[dict[str, Any]] | None = None,
+    brain: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Deterministically evaluate all micro-critics against `ep` and optional 7-scene draft."""
+    b = brain or load_brain()
+    critics_cfg = get_micro_critics(b)
+    banned = [str(x) for x in b.get("banned_cliches", [])]
+    min_score = float((b.get("critic_rubric") or {}).get("min_score", 82))
+    scene_list = scenes or []
+
+    evaluators = {
+        "zero_sec_hook_punch": lambda c: _eval_zero_sec_hook(ep, scene_list, c, banned),
+        "caption_pop_rhythm": lambda c: _eval_caption_pop_rhythm(ep, scene_list, c),
+        "age_4_10_clarity": lambda c: _eval_age_clarity(ep, scene_list, c),
+        "visual_mascot_framing": lambda _c: _eval_visual_mascot_framing(ep, scene_list, b),
+        "open_curiosity_loop": lambda _c: _eval_open_curiosity_loop(ep, scene_list),
+        "seo_title_tag_hygiene": lambda c: _eval_seo_hygiene(ep, c),
+    }
+
+    results: dict[str, Any] = {}
+    total_w = 0.0
+    weighted_sum = 0.0
+    enabled_count = 0
+    critical_fail = False
+
+    for cid, cfg in critics_cfg.items():
+        enabled = bool(cfg.get("enabled", True))
+        weight = max(0.0, float(cfg.get("weight", 0.15)))
+        severity = str(cfg.get("severity", "medium"))
+        label = str(cfg.get("label", cid))
+        if not enabled:
+            results[cid] = {
+                "id": cid,
+                "label": label,
+                "enabled": False,
+                "severity": severity,
+                "weight": weight,
+                "score": None,
+                "status": "disabled",
+                "findings": ["Disabled in Content Brain"],
+                "metrics": {},
+            }
+            continue
+
+        enabled_count += 1
+        fn = evaluators.get(cid)
+        score_val, findings, metrics = fn(cfg) if fn else (100.0, ["Custom micro-critic active"], {})
+        status = "pass" if score_val >= 85 else ("warn" if score_val >= 65 else "fail")
+        if severity == "critical" and score_val < 65:
+            critical_fail = True
+        weighted_sum += score_val * weight
+        total_w += weight
+        results[cid] = {
+            "id": cid,
+            "label": label,
+            "enabled": True,
+            "severity": severity,
+            "weight": weight,
+            "score": score_val,
+            "status": status,
+            "findings": findings,
+            "metrics": metrics,
+        }
+
+    overall = round(weighted_sum / total_w, 1) if total_w > 0 else 100.0
+    return {
+        "overall_score": overall,
+        "min_score": min_score,
+        "passed": overall >= min_score and not critical_fail,
+        "enabled_count": enabled_count,
+        "total_count": len(critics_cfg),
+        "critics": results,
+    }
 
 
 def _compute_weighted_score(scores: dict[str, Any], weights: dict[str, Any]) -> float:
@@ -480,6 +966,12 @@ def critique_and_upgrade_script(
     ]
 
     cliche_hits = _find_banned_cliches(draft_summary, banned)
+    micro_report = score_micro_critics(ep, draft_summary, b)
+    micro_warnings = [
+        f"{c['label']} ({c['score']}/100): {'; '.join(c['findings'])}"
+        for c in micro_report["critics"].values()
+        if c["enabled"] and c["status"] != "pass"
+    ]
     script_ctx = build_script_brain_context(ep, b)
     visual_ctx = build_visual_brain_context(ep, b)
 
@@ -488,7 +980,8 @@ def critique_and_upgrade_script(
         f"Episode Title: {ep.get('title')}\n"
         f"Target Ages: 5-11 | Format: 38s vertical 9:16 Short (80-100 words total across 7 scenes).\n\n"
         f"{script_ctx}\n\n{visual_ctx}\n\n"
-        f"Rubric Threshold: {min_score}/100.\n"
+        f"Rubric Threshold: {min_score}/100 | Deterministic Micro-Critics Score: {micro_report['overall_score']}/100.\n"
+        f"Micro-Critic Findings to Fix: {micro_warnings or 'All active micro-critics passed'}\n"
         f"Detected Banned Cliches in Draft: {cliche_hits or 'None'}\n\n"
         f"Draft 7 Scenes JSON:\n{json.dumps(draft_summary, ensure_ascii=False)}\n\n"
         "TASK (ONE STRUCTURED PASS):\n"
@@ -497,7 +990,7 @@ def critique_and_upgrade_script(
         "   - clarity_for_ages_5_11 (simple vivid words, clear story/explanation)\n"
         "   - visual_specificity (concrete props/diagrams/actions, no cluttered text, matches series mascot rule)\n"
         "   - retention_pacing (10-15 punchy words/scene for 1-2 word pop captions, open curiosity loop in Scene 7)\n"
-        f"2. If ANY score is weak, weighted overall < {min_score}, or a banned cliche is present, "
+        f"2. If ANY score is weak, weighted overall < {min_score}, micro-critic findings exist, or a banned cliche is present, "
         "return `upgraded_scenes` with all 7 scenes sharpened (especially Scene 1 hook, concrete `visual_prompt`s, and Scene 7 curiosity loop). "
         f"If the draft already scores >= {min_score} with zero cliche issues, set `upgraded_scenes` to null.\n\n"
         "Return ONLY a valid JSON object:\n"
@@ -517,6 +1010,7 @@ def critique_and_upgrade_script(
             "min_score": min_score,
             "overall_score": None,
             "scores": {},
+            "micro_critics": micro_report,
             "cliche_hits": cliche_hits,
             "upgraded": False,
             "critique_notes": ["LLM critic unavailable or invalid JSON; preserved original scenes."],
@@ -529,18 +1023,20 @@ def critique_and_upgrade_script(
     overall = _compute_weighted_score(scores, weights)
     notes = [str(n).strip() for n in (parsed.get("critique_notes") or []) if str(n).strip()][:4]
 
-    needs_upgrade = overall < min_score or bool(cliche_hits)
+    needs_upgrade = overall < min_score or bool(cliche_hits) or not micro_report["passed"]
     upgraded_scenes: list[dict[str, Any]] | None = None
     if needs_upgrade and parsed.get("upgraded_scenes") is not None:
         upgraded_scenes = _validate_upgraded_scenes(parsed.get("upgraded_scenes"), draft_summary, banned)
 
     final_scenes = upgraded_scenes if upgraded_scenes is not None else scenes
+    final_micro = score_micro_critics(ep, final_scenes, b) if upgraded_scenes is not None else micro_report
     report = {
         "scored": True,
         "source": source,
         "min_score": min_score,
         "overall_score": overall,
         "scores": scores,
+        "micro_critics": final_micro,
         "cliche_hits": cliche_hits,
         "upgraded": upgraded_scenes is not None,
         "critique_notes": notes,
@@ -628,11 +1124,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Tiny Genius AI Content Brain CLI")
     parser.add_argument("--check", action="store_true", help="Validate data/content_brain.json schema & mascot rules")
     parser.add_argument("--test-ep", type=int, default=0, help="Non-mutating live score test on an episode_id (e.g. 62)")
+    parser.add_argument("--score-ep", type=int, default=0, help="Run fast deterministic micro-critic audit on an episode_id")
     args = parser.parse_args()
 
     _load_env_safe()
 
-    if not args.check and not args.test_ep:
+    if not args.check and not args.test_ep and not args.score_ep:
         args.check = True
 
     brain = load_brain()
@@ -645,13 +1142,29 @@ def main() -> None:
                 print(f"  - {err}")
             sys.exit(1)
         directives = brain["series_directives"]
+        micro = get_micro_critics(brain)
+        active_micro = sum(1 for mc in micro.values() if mc.get("enabled", True))
         story_m = [k for k in STORYTELLING_SERIES_KEYS if not directives[k]["use_mascot"]]
         exp_m = [k for k in EXPLAINER_SERIES_KEYS if directives[k]["use_mascot"]]
         print(
             f"[PASS] Content Brain v{brain['version']} ({brain['active_strategy']}): "
             f"{len(directives)} series directives | Mascot OFF={len(story_m)}/3 storytelling, "
-            f"ON={len(exp_m)}/3 explainers | rubric min_score={brain['critic_rubric']['min_score']}"
+            f"ON={len(exp_m)}/3 explainers | {active_micro}/{len(micro)} micro-critics active | "
+            f"rubric min_score={brain['critic_rubric']['min_score']}"
         )
+
+    if args.score_ep:
+        if not EPISODES_PATH.is_file():
+            print(f"[FAIL] Missing {EPISODES_PATH}")
+            sys.exit(1)
+        eps = json.loads(EPISODES_PATH.read_text(encoding="utf-8")).get("episodes", [])
+        ep = next((e for e in eps if int(e.get("episode_id", 0)) == args.score_ep), None)
+        if not ep:
+            print(f"[FAIL] Episode {args.score_ep} not found in {EPISODES_PATH}")
+            sys.exit(1)
+        draft = _build_draft_scenes_for_test(ep)
+        micro_rep = score_micro_critics(ep, draft, brain)
+        print(json.dumps(micro_rep, indent=2, ensure_ascii=False))
 
     if args.test_ep:
         if not EPISODES_PATH.is_file():

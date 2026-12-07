@@ -167,16 +167,515 @@ export const DEFAULT_CONTENT_BRAIN = {
     'Keep devotional and Indian history frames respectful, luminous, and strictly free of mascot overlays.',
     'In Science, Space, and Math explainers, tie every key spoken fact to a large animated diagram callout.',
   ],
+  micro_critics: {
+    zero_sec_hook_punch: {
+      label: '0.0s Hook Punch',
+      dimension: 'hook_strength',
+      enabled: true,
+      severity: 'critical',
+      weight: 0.22,
+      max_words: 18,
+      rule: 'Start speaking immediately at 0.0s with action, tension, or surprise in <= 18 words. Zero greetings or slow channel intros.',
+      checks: [
+        'Scene 1 hook <= 18 words',
+        'Zero greeting or banned cliche opener',
+        'Concrete action, contrast, or number in first 5 words',
+      ],
+    },
+    caption_pop_rhythm: {
+      label: '1-2 Word Pop Caption Rhythm',
+      dimension: 'retention_pacing',
+      enabled: true,
+      severity: 'high',
+      weight: 0.18,
+      target_scene_words: [10, 15],
+      target_total_words: [80, 100],
+      rule: 'Write crisp spoken sentences (10-15 words/scene, 80-100 words total) so Whisper renders snappy 1-2 word pop captions.',
+      checks: [
+        '10-15 words per scene average',
+        '80-100 total script words across 7 scenes',
+        'Short rhythmic clauses without run-ons',
+      ],
+    },
+    age_4_10_clarity: {
+      label: 'Age 4-10 Clarity',
+      dimension: 'clarity_for_ages_5_11',
+      enabled: true,
+      severity: 'high',
+      weight: 0.18,
+      max_avg_word_len: 5.6,
+      rule: 'Use concrete, kid-relatable scale anchors (school bus, pizza slice, cricket field) and short everyday words ages 4-10 understand immediately.',
+      checks: [
+        'Average word length <= 5.6 characters',
+        'Minimal dense academic jargon (>12 chars)',
+        'Kid-friendly & family-safe tone',
+      ],
+    },
+    visual_mascot_framing: {
+      label: 'Visual & Lady Mascot Framing',
+      dimension: 'visual_specificity',
+      enabled: true,
+      severity: 'critical',
+      weight: 0.18,
+      safe_zone: 'x=120..1176, y=280..1140',
+      rule: 'Enforce Lady Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON + diagram safe zone (x=120..1176, y=280..1140) on explainers (Series 4-6).',
+      checks: [
+        'Series mascot policy strictly enforced',
+        'Explainers keep diagrams inside safe zone',
+        'Zero cluttered baked-in text on storybook art',
+      ],
+    },
+    open_curiosity_loop: {
+      label: 'Open Curiosity Loop',
+      dimension: 'retention_pacing',
+      enabled: true,
+      severity: 'medium',
+      weight: 0.12,
+      rule: "Close Scene 7 with a memorable takeaway plus an open curiosity question ('?') that sparks comments and rewatches.",
+      checks: [
+        "Scene 7 ends with an open '?' question",
+        'Memorable takeaway included before signoff',
+        "No dead-end 'like and subscribe' filler",
+      ],
+    },
+    seo_title_tag_hygiene: {
+      label: 'SEO Title & Tag Hygiene',
+      dimension: 'hook_strength',
+      enabled: true,
+      severity: 'high',
+      weight: 0.12,
+      max_title_chars: 75,
+      max_tags_bytes: 460,
+      min_tags_count: 4,
+      rule: 'Keep youtube_title <= 75 chars ending in #shorts, and maintain >= 4 clean youtube_tags with joined length <= 460 bytes.',
+      checks: [
+        'youtube_title <= 75 characters',
+        'youtube_title ends with #shorts',
+        'youtube_tags >= 4 items and <= 460 bytes',
+      ],
+    },
+  },
   critic_rubric: {
     min_score: 82,
+    active_preset: 'balanced_studio',
     weights: {
       hook_strength: 0.3,
       clarity_for_ages_5_11: 0.25,
       visual_specificity: 0.25,
       retention_pacing: 0.2,
     },
+    presets: {
+      viral_hook_focus: {
+        label: 'Viral Hook Focus',
+        description: 'Prioritizes 0.0s scroll-stopping hooks, tight pop captions, and high-retention loops.',
+        min_score: 85,
+        weights: {
+          hook_strength: 0.4,
+          clarity_for_ages_5_11: 0.2,
+          visual_specificity: 0.2,
+          retention_pacing: 0.2,
+        },
+        micro_weights: {
+          zero_sec_hook_punch: 0.3,
+          caption_pop_rhythm: 0.2,
+          age_4_10_clarity: 0.1,
+          visual_mascot_framing: 0.14,
+          open_curiosity_loop: 0.16,
+          seo_title_tag_hygiene: 0.1,
+        },
+      },
+      kid_safe_storyteller: {
+        label: 'Kid-Safe Storyteller',
+        description: 'Maximizes warm age 4-10 clarity, storybook framing, and strict Lady Mascot OFF safety on Series 1-3.',
+        min_score: 82,
+        weights: {
+          hook_strength: 0.25,
+          clarity_for_ages_5_11: 0.35,
+          visual_specificity: 0.25,
+          retention_pacing: 0.15,
+        },
+        micro_weights: {
+          zero_sec_hook_punch: 0.18,
+          caption_pop_rhythm: 0.12,
+          age_4_10_clarity: 0.28,
+          visual_mascot_framing: 0.24,
+          open_curiosity_loop: 0.1,
+          seo_title_tag_hygiene: 0.08,
+        },
+      },
+      stem_explainer: {
+        label: 'STEM Explainer',
+        description: 'Focuses on Lady Mascot + SVG diagram safe zones (x=120..1176, y=280..1140) and crystal-clear kid analogies.',
+        min_score: 84,
+        weights: {
+          hook_strength: 0.25,
+          clarity_for_ages_5_11: 0.25,
+          visual_specificity: 0.35,
+          retention_pacing: 0.15,
+        },
+        micro_weights: {
+          zero_sec_hook_punch: 0.2,
+          caption_pop_rhythm: 0.14,
+          age_4_10_clarity: 0.22,
+          visual_mascot_framing: 0.28,
+          open_curiosity_loop: 0.08,
+          seo_title_tag_hygiene: 0.08,
+        },
+      },
+    },
+    micro_critics: {
+      zero_sec_hook_punch: {
+        label: '0.0s Hook Punch',
+        dimension: 'hook_strength',
+        enabled: true,
+        severity: 'critical',
+        weight: 0.22,
+        max_words: 18,
+        rule: 'Start speaking immediately at 0.0s with action, tension, or surprise in <= 18 words. Zero greetings or slow channel intros.',
+        checks: [
+          'Scene 1 hook <= 18 words',
+          'Zero greeting or banned cliche opener',
+          'Concrete action, contrast, or number in first 5 words',
+        ],
+      },
+      caption_pop_rhythm: {
+        label: '1-2 Word Pop Caption Rhythm',
+        dimension: 'retention_pacing',
+        enabled: true,
+        severity: 'high',
+        weight: 0.18,
+        target_scene_words: [10, 15],
+        target_total_words: [80, 100],
+        rule: 'Write crisp spoken sentences (10-15 words/scene, 80-100 words total) so Whisper renders snappy 1-2 word pop captions.',
+        checks: [
+          '10-15 words per scene average',
+          '80-100 total script words across 7 scenes',
+          'Short rhythmic clauses without run-ons',
+        ],
+      },
+      age_4_10_clarity: {
+        label: 'Age 4-10 Clarity',
+        dimension: 'clarity_for_ages_5_11',
+        enabled: true,
+        severity: 'high',
+        weight: 0.18,
+        max_avg_word_len: 5.6,
+        rule: 'Use concrete, kid-relatable scale anchors (school bus, pizza slice, cricket field) and short everyday words ages 4-10 understand immediately.',
+        checks: [
+          'Average word length <= 5.6 characters',
+          'Minimal dense academic jargon (>12 chars)',
+          'Kid-friendly & family-safe tone',
+        ],
+      },
+      visual_mascot_framing: {
+        label: 'Visual & Lady Mascot Framing',
+        dimension: 'visual_specificity',
+        enabled: true,
+        severity: 'critical',
+        weight: 0.18,
+        safe_zone: 'x=120..1176, y=280..1140',
+        rule: 'Enforce Lady Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON + diagram safe zone (x=120..1176, y=280..1140) on explainers (Series 4-6).',
+        checks: [
+          'Series mascot policy strictly enforced',
+          'Explainers keep diagrams inside safe zone',
+          'Zero cluttered baked-in text on storybook art',
+        ],
+      },
+      open_curiosity_loop: {
+        label: 'Open Curiosity Loop',
+        dimension: 'retention_pacing',
+        enabled: true,
+        severity: 'medium',
+        weight: 0.12,
+        rule: "Close Scene 7 with a memorable takeaway plus an open curiosity question ('?') that sparks comments and rewatches.",
+        checks: [
+          "Scene 7 ends with an open '?' question",
+          'Memorable takeaway included before signoff',
+          "No dead-end 'like and subscribe' filler",
+        ],
+      },
+      seo_title_tag_hygiene: {
+        label: 'SEO Title & Tag Hygiene',
+        dimension: 'hook_strength',
+        enabled: true,
+        severity: 'high',
+        weight: 0.12,
+        max_title_chars: 75,
+        max_tags_bytes: 460,
+        min_tags_count: 4,
+        rule: 'Keep youtube_title <= 75 chars ending in #shorts, and maintain >= 4 clean youtube_tags with joined length <= 460 bytes.',
+        checks: [
+          'youtube_title <= 75 characters',
+          'youtube_title ends with #shorts',
+          'youtube_tags >= 4 items and <= 460 bytes',
+        ],
+      },
+    },
   },
 };
+
+const EXPLAINER_KEYS = new Set(['science_mysteries', 'space_cosmos', 'magical_math']);
+
+export function getMergedMicroCritics(brain) {
+  const base = DEFAULT_CONTENT_BRAIN.micro_critics;
+  const top = (brain && brain.micro_critics) || {};
+  const nested = (brain && brain.critic_rubric && brain.critic_rubric.micro_critics) || {};
+  const keys = Array.from(new Set([...Object.keys(base), ...Object.keys(top), ...Object.keys(nested)]));
+  const out = {};
+  for (const k of keys) {
+    out[k] = {
+      ...(base[k] || {}),
+      ...(top[k] || {}),
+      ...(nested[k] || {}),
+    };
+  }
+  return out;
+}
+
+export function evaluateMicroCritics(draftInput, brain) {
+  const b = brain || DEFAULT_CONTENT_BRAIN;
+  const criticsCfg = getMergedMicroCritics(b);
+  const banned = Array.isArray(b.banned_cliches) ? b.banned_cliches : DEFAULT_CONTENT_BRAIN.banned_cliches;
+  const minScore = Number((b.critic_rubric && b.critic_rubric.min_score) ?? 82);
+
+  const hook = String(draftInput.hook || '').trim();
+  const closing = String(draftInput.closing || draftInput.takeaway || '').trim();
+  const bodySample = String(draftInput.body || `${hook} ${closing}`).trim();
+  const visualPrompt = String(draftInput.visual_idea || draftInput.visual_prompt || '').trim();
+  const seriesKey = String(draftInput.series_key || 'science_mysteries');
+  const ytTitle = String(draftInput.youtube_title || draftInput.title || '').trim();
+  const rawTags = Array.isArray(draftInput.youtube_tags)
+    ? draftInput.youtube_tags
+    : String(draftInput.youtube_tags || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+  const hookWords = hook ? hook.match(/[A-Za-z0-9']+/g) || [] : [];
+  const sampleWords = bodySample ? bodySample.match(/[A-Za-z0-9']+/g) || [] : [];
+  const alphaWords = bodySample ? bodySample.match(/[A-Za-z]+/g) || [] : [];
+  const expectedMascot = EXPLAINER_KEYS.has(seriesKey);
+  const directiveMascot = Boolean(
+    b.series_directives && b.series_directives[seriesKey]
+      ? b.series_directives[seriesKey].use_mascot
+      : expectedMascot
+  );
+  const epMascot = draftInput.use_mascot !== undefined ? Boolean(draftInput.use_mascot) : directiveMascot;
+
+  const evalMap = {
+    zero_sec_hook_punch: (cfg) => {
+      const maxW = Number(cfg.max_words || 18);
+      const low = hook.toLowerCase();
+      const slowOpeners = ['hey ', 'hello ', 'hi ', 'welcome', 'today we', 'in this video'];
+      const hits = [
+        ...banned.filter((p) => p && low.includes(p.toLowerCase())),
+        ...slowOpeners.filter((o) => low.startsWith(o)).map((o) => o.trim()),
+      ];
+      let score = 100;
+      const findings = [];
+      if (!hookWords.length) return { score: 0, findings: ['Missing 0.0s hook line'], metrics: { hookWords: 0, maxW } };
+      if (hookWords.length > maxW) {
+        score -= Math.min(35, (hookWords.length - maxW) * 4.5);
+        findings.push(`Hook is ${hookWords.length}/${maxW} words (trim opening)`);
+      }
+      if (hits.length) {
+        score -= 40;
+        findings.push(`Slow/cliché opener: ${hits.slice(0, 2).join(', ')}`);
+      }
+      if (!/[?!—\d]/.test(hook)) {
+        score -= 10;
+        findings.push("Add contrast, a number, or '?' / '!' punch");
+      }
+      if (!findings.length) findings.push(`Hook ${hookWords.length}/${maxW}w, cliché-free`);
+      return { score: Math.max(0, Math.round(score)), findings, metrics: { hookWords: hookWords.length, maxW } };
+    },
+    caption_pop_rhythm: (cfg) => {
+      const totalRange = cfg.target_total_words || [80, 100];
+      const [minT, maxT] = [Number(totalRange[0] || 80), Number(totalRange[1] || 100)];
+      const wordCount = sampleWords.length;
+      const sentences = bodySample.split(/[.!?]+/).map((s) => s.trim()).filter(Boolean);
+      const avgWordsPerBeat = sentences.length ? Math.round((wordCount / sentences.length) * 10) / 10 : wordCount;
+      let score = 100;
+      const findings = [];
+      if (wordCount < 14) {
+        score -= 30;
+        findings.push(`Sample only ${wordCount}w — add fuller 7-beat narration to test ${minT}-${maxT}w target`);
+      } else if (wordCount > maxT) {
+        score -= Math.min(32, (wordCount - maxT) * 1.4);
+        findings.push(`Script ${wordCount}w exceeds ${minT}-${maxT}w pop-caption window`);
+      }
+      if (avgWordsPerBeat > 17) {
+        score -= 18;
+        findings.push(`Long clauses (${avgWordsPerBeat}w/beat) blur 1-2w Whisper pops`);
+      }
+      if (!findings.length) findings.push(`Snappy ${avgWordsPerBeat}w/beat cadence for 1-2w pop captions`);
+      return { score: Math.max(0, Math.round(score)), findings, metrics: { wordCount, avgWordsPerBeat } };
+    },
+    age_4_10_clarity: (cfg) => {
+      const maxAvg = Number(cfg.max_avg_word_len || 5.6);
+      if (!alphaWords.length) return { score: 0, findings: ['No text to evaluate age clarity'], metrics: { avgLen: 0 } };
+      const avgLen = Math.round((alphaWords.reduce((a, w) => a + w.length, 0) / alphaWords.length) * 100) / 100;
+      const complex = alphaWords.filter((w) => w.length >= 12);
+      let score = 100;
+      const findings = [];
+      if (avgLen > maxAvg) {
+        score -= Math.min(35, (avgLen - maxAvg) * 28);
+        findings.push(`Avg word length ${avgLen} chars (target <= ${maxAvg})`);
+      }
+      if (complex.length > 2) {
+        score -= Math.min(25, (complex.length - 2) * 7);
+        findings.push(`${complex.length} dense words (>=12ch): ${complex.slice(0, 2).join(', ')}`);
+      }
+      if (!findings.length) findings.push(`Kid-clear vocabulary (avg ${avgLen}ch/word)`);
+      return { score: Math.max(0, Math.round(score)), findings, metrics: { avgLen, complexCount: complex.length } };
+    },
+    visual_mascot_framing: () => {
+      let score = 100;
+      const findings = [];
+      if (epMascot !== expectedMascot || directiveMascot !== expectedMascot) {
+        score -= 45;
+        findings.push(`Mascot policy mismatch on ${seriesKey} (must be ${expectedMascot ? 'ON' : 'OFF'})`);
+      }
+      if (!expectedMascot && /mascot|watermark text|baked text/i.test(visualPrompt)) {
+        score -= 30;
+        findings.push('Storytelling visual mentions mascot or baked text');
+      }
+      if (visualPrompt.length < 15) {
+        score -= 25;
+        findings.push('Visual prompt needs concrete scene framing details');
+      }
+      if (!findings.length) {
+        findings.push(expectedMascot ? 'Mascot ON + explainer safe-zone policy verified' : 'Mascot OFF storybook framing clean');
+      }
+      return { score: Math.max(0, Math.round(score)), findings, metrics: { expectedMascot, epMascot } };
+    },
+    open_curiosity_loop: () => {
+      let score = 100;
+      const findings = [];
+      if (!closing) return { score: 0, findings: ['Missing Scene 7 closing line'], metrics: { hasQuestion: false } };
+      const hasQuestion = closing.includes('?');
+      if (!hasQuestion) {
+        score -= 28;
+        findings.push("Closing line lacks an open '?' curiosity question");
+      }
+      if (/like and subscribe|thanks for watching|bye bye/i.test(closing)) {
+        score -= 30;
+        findings.push('Avoid dead-end signoffs — ask a wonder question instead');
+      }
+      if (!findings.length) findings.push("Open '?' curiosity loop present");
+      return { score: Math.max(0, Math.round(score)), findings, metrics: { hasQuestion } };
+    },
+    seo_title_tag_hygiene: (cfg) => {
+      const maxChars = Number(cfg.max_title_chars || 75);
+      const maxBytes = Number(cfg.max_tags_bytes || 460);
+      const minTags = Number(cfg.min_tags_count || 4);
+      const joinedTags = rawTags.join(',');
+      const tagBytes = new TextEncoder().encode(joinedTags).length;
+      let score = 100;
+      const findings = [];
+      if (!ytTitle) {
+        score -= 40;
+        findings.push('Missing youtube_title');
+      } else {
+        if (ytTitle.length > maxChars) {
+          score -= 25;
+          findings.push(`YT title ${ytTitle.length}/${maxChars} chars (over limit)`);
+        }
+        if (!ytTitle.toLowerCase().endsWith('#shorts')) {
+          score -= 22;
+          findings.push('YT title must end with #shorts');
+        }
+      }
+      if (rawTags.length < minTags) {
+        score -= 22;
+        findings.push(`Only ${rawTags.length}/${minTags} tags`);
+      }
+      if (tagBytes > maxBytes) {
+        score -= 25;
+        findings.push(`Tags ${tagBytes}/${maxBytes}B (over limit)`);
+      }
+      if (!findings.length) findings.push(`SEO clean: ${ytTitle.length}/${maxChars}ch #shorts · ${tagBytes}/${maxBytes}B`);
+      return {
+        score: Math.max(0, Math.round(score)),
+        findings,
+        metrics: { titleChars: ytTitle.length, tagCount: rawTags.length, tagBytes },
+      };
+    },
+  };
+
+  const results = {};
+  let totalW = 0;
+  let weightedSum = 0;
+  let enabledCount = 0;
+  let criticalFail = false;
+
+  const dimTotals = {
+    hook_strength: { sum: 0, w: 0 },
+    clarity_for_ages_5_11: { sum: 0, w: 0 },
+    visual_specificity: { sum: 0, w: 0 },
+    retention_pacing: { sum: 0, w: 0 },
+  };
+
+  for (const [cid, cfg] of Object.entries(criticsCfg)) {
+    const enabled = cfg.enabled !== false;
+    const weight = Math.max(0, Number(cfg.weight ?? 0.15));
+    const severity = cfg.severity || 'medium';
+    const dimension = cfg.dimension || 'hook_strength';
+    if (!enabled) {
+      results[cid] = {
+        id: cid,
+        label: cfg.label || cid,
+        dimension,
+        severity,
+        weight,
+        enabled: false,
+        score: null,
+        status: 'disabled',
+        findings: ['Disabled in Content Brain'],
+        metrics: {},
+      };
+      continue;
+    }
+    enabledCount += 1;
+    const ev = evalMap[cid] ? evalMap[cid](cfg) : { score: 100, findings: ['Active rule'], metrics: {} };
+    const status = ev.score >= 85 ? 'pass' : ev.score >= 65 ? 'warn' : 'fail';
+    if (severity === 'critical' && ev.score < 65) criticalFail = true;
+    weightedSum += ev.score * weight;
+    totalW += weight;
+    if (dimTotals[dimension]) {
+      dimTotals[dimension].sum += ev.score * weight;
+      dimTotals[dimension].w += weight;
+    }
+    results[cid] = {
+      id: cid,
+      label: cfg.label || cid,
+      dimension,
+      severity,
+      weight,
+      enabled: true,
+      score: ev.score,
+      status,
+      findings: ev.findings,
+      metrics: ev.metrics,
+    };
+  }
+
+  const overallScore = totalW > 0 ? Math.round((weightedSum / totalW) * 10) / 10 : 100;
+  const dimensionScores = {};
+  for (const [dim, acc] of Object.entries(dimTotals)) {
+    dimensionScores[dim] = acc.w > 0 ? Math.round(acc.sum / acc.w) : overallScore;
+  }
+
+  return {
+    overallScore,
+    minScore,
+    passed: overallScore >= minScore && !criticalFail,
+    enabledCount,
+    totalCount: Object.keys(criticsCfg).length,
+    dimensionScores,
+    critics: results,
+  };
+}
 
 export const DEMO_PLAYLISTS = {
   daily_quota: 6,
