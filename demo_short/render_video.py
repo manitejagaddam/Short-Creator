@@ -221,22 +221,31 @@ def overlay_mascot(
     frame_bgr: np.ndarray,
     mascot_bgra: np.ndarray | None,
     t: float,
-    x: int = 710,
-    y_base: int = 1235,
+    x: int = 670,
+    y_base: int = 1370,
     size: int = 340,
 ) -> None:
-    """Overlay animated Tiny Genius explainer mascot cleanly in lower-right (explainer series ONLY)."""
+    """Overlay animated Tiny Genius lady mascot cleanly in lower-right (explainer series ONLY)."""
     if mascot_bgra is None:
         return
-    if mascot_bgra.shape[0] != size or mascot_bgra.shape[1] != size:
-        resized = cv2.resize(mascot_bgra, (size, size), interpolation=cv2.INTER_AREA)
+    mh, mw = mascot_bgra.shape[:2]
+    if mw <= 0 or mh <= 0:
+        return
+    if mw != size or mh != size:
+        scale = min(size / mw, size / mh)
+        tw = max(2, int(round(mw * scale)))
+        th = max(2, int(round(mh * scale)))
+        resized = cv2.resize(mascot_bgra, (tw, th), interpolation=cv2.INTER_AREA)
     else:
         resized = mascot_bgra
+        tw, th = mw, mh
+
     bob_y = int(round(math.sin(t * 4.2) * 8.0))
-    y0 = max(0, y_base + bob_y)
-    x0 = max(0, x)
-    x1 = min(OUT_W, x0 + size)
-    y1 = min(OUT_H, y0 + size)
+    # Align horizontally centered inside the `size` box and bottom-aligned cleanly
+    x0 = max(0, x + (size - tw) // 2)
+    y0 = max(0, y_base + (size - th) + bob_y)
+    x1 = min(OUT_W, x0 + tw)
+    y1 = min(OUT_H, y0 + th)
     if x1 <= x0 or y1 <= y0:
         return
     patch = resized[: y1 - y0, : x1 - x0]

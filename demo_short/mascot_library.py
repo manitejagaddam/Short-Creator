@@ -1,15 +1,26 @@
-"""Original Tiny Genius explainer mascot pose pack (used ONLY on Science/Math/Space explainer series)."""
+"""Tiny Genius Lady Mascot pose pack (used ONLY on Science/Math/Space explainer series)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
+import cv2
+import numpy as np
 from playwright.sync_api import sync_playwright
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 MASCOT_DIR = ROOT_DIR / "assets" / "brand" / "mascot"
 
-MASCOT_POSES = ("explaining", "shocked", "thinking", "eureka", "magnifying", "waving")
+MASCOT_POSES = (
+    "explaining",
+    "shocked",
+    "thinking",
+    "eureka",
+    "magnifying",
+    "waving",
+    "thumbs_up",
+    "content_creator",
+)
 
 SCENE_TO_POSE = {
     1: "shocked",
@@ -17,9 +28,49 @@ SCENE_TO_POSE = {
     3: "magnifying",
     4: "thinking",
     5: "eureka",
-    6: "explaining",
-    7: "waving",
+    6: "thumbs_up",
+    7: "content_creator",
 }
+
+
+def get_pose_name(scene_id: int, episode_id: int | None = None) -> str:
+    """Resolve the best lady mascot pose for scene_id, alternating waving/content_creator on Scene 7."""
+    sid = int(scene_id)
+    if sid == 7 and episode_id is not None and int(episode_id) % 2 == 1:
+        return "waving"
+    return SCENE_TO_POSE.get(sid, "explaining")
+
+
+def load_mascot_bgra(path: Path) -> np.ndarray | None:
+    """Load an RGBA mascot pose as BGRA, stripping opaque checkerboard only if needed."""
+    img = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    if img is None:
+        return None
+    if img.ndim == 2:
+        img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGRA)
+    elif img.shape[2] == 3:
+        img = cv2.cvtColor(img, cv2.COLOR_BGR2BGRA)
+
+    # Fast path: our pre-cleaned lady mascot PNGs already carry true alpha transparency
+    if int(img[:, :, 3].min()) < 250:
+        return img
+
+    # Safety fallback if an un-keyed neutral checkerboard PNG is dropped into assets/brand/mascot/
+    bgr = img[:, :, :3].astype(np.int16)
+    chroma = bgr.max(axis=2) - bgr.min(axis=2)
+    c_min = bgr.min(axis=2)
+    cand = ((chroma <= 22) & (c_min >= 178)).astype(np.uint8)
+    n_lbl, labels, _, _ = cv2.connectedComponentsWithStats(cand, connectivity=4)
+    h, w = img.shape[:2]
+    border_labels = set(np.unique(labels[0, :]).tolist())
+    border_labels.update(np.unique(labels[h - 1, :]).tolist())
+    border_labels.update(np.unique(labels[:, 0]).tolist())
+    border_labels.update(np.unique(labels[:, w - 1]).tolist())
+    border_labels.discard(0)
+    bg_mask = np.isin(labels, list(border_labels))
+    img[bg_mask, 3] = 0
+    img[bg_mask, :3] = 0
+    return img
 
 
 def _mascot_svg(pose: str) -> str:

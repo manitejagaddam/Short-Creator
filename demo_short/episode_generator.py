@@ -43,7 +43,7 @@ from demo_short.content_brain import (
 )
 from demo_short.generate_scenes import COMMON_DEFS, HEIGHT, WIDTH, sparkles_svg
 from demo_short.llm_router import extract_json_payload, generate_text_best
-from demo_short.mascot_library import SCENE_TO_POSE, ensure_mascot_pack
+from demo_short.mascot_library import ensure_mascot_pack, get_pose_name, load_mascot_bgra
 from demo_short.pipeline_logger import get_logger, log_event, stage_timer
 from demo_short.poster_generator import generate_poster
 from demo_short.render_video import (
@@ -598,7 +598,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             if use_mascot:
                 pack = ensure_mascot_pack()
                 for pose, mpath in pack.items():
-                    loaded_m = cv2.imread(str(mpath), cv2.IMREAD_UNCHANGED)
+                    loaded_m = load_mascot_bgra(mpath)
                     if loaded_m is not None:
                         mascot_imgs[pose] = loaded_m
 
@@ -639,7 +639,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                                 nxt_frame, 1.0 - (time_to_end / TRANSITION_SEC), frame, time_to_end / TRANSITION_SEC, 0
                             )
                     if use_mascot:
-                        pose = SCENE_TO_POSE.get(int(sc["id"]), "explaining")
+                        pose = get_pose_name(int(sc["id"]), ep_id)
                         overlay_mascot(frame, mascot_imgs.get(pose), t)
                     sparkles.draw(frame, t)
                     overlay_watermark(frame, watermark)
