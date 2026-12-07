@@ -34,6 +34,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DASHBOARD_DIR = Path(__file__).resolve().parent
 DATA_FILE = ROOT_DIR / "data" / "episodes_status.json"
+PLAYLISTS_FILE = ROOT_DIR / "data" / "playlists.json"
 ENV_FILE = ROOT_DIR / ".env"
 
 if str(ROOT_DIR) not in sys.path:
@@ -59,6 +60,8 @@ from demo_short.pipeline_logger import (  # noqa: E402
 from demo_short.poster_generator import ensure_episode_poster  # noqa: E402
 from uploaders.facebook_uploader import check_facebook_config  # noqa: E402
 from uploaders.instagram_uploader import check_instagram_config  # noqa: E402
+from uploaders.youtube_playlist_manager import build_playlists_catalog  # noqa: E402
+from uploaders.youtube_uploader import check_youtube_config  # noqa: E402
 
 mimetypes.add_type("video/mp4", ".mp4")
 mimetypes.add_type("image/png", ".png")
@@ -212,7 +215,8 @@ def _get_uploader_readiness() -> dict[str, Any]:
 
     def _yt():
         ok, msg = check_youtube_credentials()
-        return {"ready": ok, "details": msg}
+        yt_cfg = check_youtube_config()
+        return {"ready": ok, "has_playlist_scope": bool(yt_cfg.get("has_playlist_scope")), "details": msg}
 
     def _fb():
         rep = check_facebook_config(verify_live=True)
@@ -241,6 +245,17 @@ def _get_uploader_readiness() -> dict[str, Any]:
     }
 
 
+def _load_playlists_payload() -> dict[str, Any]:
+    with STATE_LOCK:
+        if PLAYLISTS_FILE.is_file():
+            data = json.loads(PLAYLISTS_FILE.read_text(encoding="utf-8"))
+        else:
+            data = build_playlists_catalog()
+    yt_cfg = check_youtube_config()
+    data["has_playlist_scope"] = bool(yt_cfg.get("has_playlist_scope", False))
+    return data
+
+
 def _build_overview() -> dict[str, Any]:
     load_env()
     with STATE_LOCK:
@@ -255,6 +270,8 @@ def _build_overview() -> dict[str, Any]:
     counts = {"total": len(episodes), "pending": 0, "generated": 0, "scheduled": 0, "uploaded": 0}
     weeks_map: dict[int, dict[str, Any]] = {}
     series_map: dict[str, dict[str, Any]] = {}
+    pl_payload = _load_playlists_payload()
+    pl_by_series = {p.get("series"): p for p in pl_payload.get("playlists", []) if p.get("series")}
 
     for ep in episodes:
         st = str(ep.get("status", "pending"))
@@ -282,9 +299,20 @@ def _build_overview() -> dict[str, Any]:
         wb[st] = wb.get(st, 0) + 1
 
         ser = str(ep.get("series", "Other"))
+        pl_info = pl_by_series.get(ser, {})
         sb = series_map.setdefault(
             ser,
-            {"series": ser, "total": 0, "pending": 0, "generated": 0, "scheduled": 0, "uploaded": 0},
+            {
+                "series": ser,
+                "playlist_name": pl_info.get("playlist_name") or ep.get("playlist_name") or f"Tiny Genius: {ser}",
+                "youtube_playlist_id": pl_info.get("youtube_playlist_id") or ep.get("youtube_playlist_id"),
+                "youtube_playlist_url": pl_info.get("youtube_playlist_url"),
+                "total": 0,
+                "pending": 0,
+                "generated": 0,
+                "scheduled": 0,
+                "uploaded": 0,
+            },
         )
         sb["total"] += 1
         sb[st] = sb.get(st, 0) + 1
@@ -321,6 +349,8 @@ def _build_overview() -> dict[str, Any]:
         "counts": counts,
         "weeks": [weeks_map[w] for w in sorted(weeks_map)],
         "series": list(series_map.values()),
+        "playlists": pl_payload.get("playlists", []),
+        "has_playlist_scope": bool(pl_payload.get("has_playlist_scope", False)),
         "today_slots": today_slots,
         "upcoming_slots": upcoming_slots,
         "scheduler": scheduler_status,
@@ -555,6 +585,7 @@ def _launch_action_job(payload: dict[str, Any]) -> dict[str, Any]:
         "run_slot",
         "generate_poster",
         "schedule_days",
+        "sync_playlists",
         "scheduler_install",
         "scheduler_uninstall",
     }
@@ -639,6 +670,8 @@ def _launch_action_job(payload: dict[str, Any]) -> dict[str, Any]:
             str(ROOT_DIR / "automation" / "setup_windows_scheduler.ps1"),
             "-Uninstall",
         ]
+    elif action == "sync_playlists":
+        cmd = [py, str(ROOT_DIR / "uploaders" / "youtube_playlist_manager.py"), "--sync"]
 
     job_id = uuid.uuid4().hex[:12]
     cmd_str = " ".join(cmd) if cmd else f"internal:{action}"
@@ -847,6 +880,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/overview":
             try:
                 self._send_json(HTTPStatus.OK, _build_overview())
+            except Exception as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": redact_text(str(exc))})
+            return
+
+        if path == "/api/playlists":
+            try:
+                self._send_json(HTTPStatus.OK, _load_playlists_payload())
             except Exception as exc:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": redact_text(str(exc))})
             return

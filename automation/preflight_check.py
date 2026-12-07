@@ -108,6 +108,46 @@ def check_catalog_and_metadata(results: list[tuple[str, str, str]]) -> None:
     )
 
 
+def check_series_playlists(results: list[tuple[str, str, str]]) -> None:
+    pl_file = ROOT_DIR / "data" / "playlists.json"
+    ep_file = ROOT_DIR / "data" / "episodes_status.json"
+    if not pl_file.is_file():
+        _record(results, "Series Playlists Catalog", False, "Missing data/playlists.json (run youtube_playlist_manager.py --check)")
+        return
+    try:
+        pl_data = json.loads(pl_file.read_text(encoding="utf-8"))
+        ep_data = json.loads(ep_file.read_text(encoding="utf-8"))
+        playlists = pl_data.get("playlists", [])
+        episodes = ep_data.get("episodes", [])
+        errors: list[str] = []
+        if len(playlists) != 6:
+            errors.append(f"playlists={len(playlists)} (expected 6)")
+        total_mapped = sum(int(p.get("episode_count", 0)) for p in playlists)
+        if total_mapped != 60:
+            errors.append(f"total mapped episodes={total_mapped} (expected 60)")
+        by_series: dict[str, list[int]] = {}
+        for ep in episodes:
+            ser = str(ep.get("series", ""))
+            if not ep.get("playlist_name"):
+                errors.append(f"Ep {ep.get('episode_id')} missing playlist_name")
+                break
+            by_series.setdefault(ser, []).append(int(ep.get("playlist_order", 0)))
+        for ser, orders in by_series.items():
+            if sorted(orders) != list(range(1, len(orders) + 1)):
+                errors.append(f"Invalid playlist_order sequence for series '{ser}'")
+                break
+        _record(
+            results,
+            "Series Playlists Catalog",
+            len(errors) == 0,
+            f"6 series playlists, {total_mapped}/60 episodes ordered cleanly in data/playlists.json"
+            if not errors
+            else "; ".join(errors[:3]),
+        )
+    except Exception as exc:
+        _record(results, "Series Playlists Catalog", False, f"Invalid playlists catalog: {exc}")
+
+
 def check_brand_assets(results: list[tuple[str, str, str]]) -> None:
     expected = {
         "tiny_genius_logo.png": (1024, 1024),
@@ -202,6 +242,15 @@ def check_youtube_and_instagram_live(results: list[tuple[str, str, str]]) -> Non
         if yt_rep["ready_to_upload"]
         else "; ".join(yt_rep["errors"]),
     )
+    _record(
+        results,
+        "YouTube Playlist Scope",
+        bool(yt_rep.get("has_playlist_scope")),
+        "youtube.force-ssl granted (playlists sync ready)"
+        if yt_rep.get("has_playlist_scope")
+        else "Token lacks youtube.force-ssl scope — run `python uploaders/youtube_uploader.py --auth` once then `--sync`",
+        warn_only=not yt_rep.get("has_playlist_scope"),
+    )
 
     ig_rep = check_instagram_config()
     _record(
@@ -268,6 +317,7 @@ def main() -> None:
     load_env()
     results: list[tuple[str, str, str]] = []
     check_catalog_and_metadata(results)
+    check_series_playlists(results)
     check_brand_assets(results)
     check_demo_video(results)
     check_local_tools(results)

@@ -16,6 +16,7 @@ on:
           - run_catchup
           - run_slot
           - schedule_days
+          - sync_playlists
           - preflight
           - dry_run
           - generate_poster
@@ -199,6 +200,9 @@ jobs:
             preflight)
               python automation/preflight_check.py
               ;;
+            sync_playlists)
+              python uploaders/youtube_playlist_manager.py --sync
+              ;;
             dry_run)
               python daily_runner.py --dry-run "${ARGS[@]}"
               ;;
@@ -257,9 +261,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/episodes_status.json output/*_poster.png || true
+          git add data/episodes_status.json data/playlists.json output/*_poster.png || true
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update episodes_status.json and posters [skip ci]"
+            git commit -m "chore: update episodes_status.json, playlists, and posters [skip ci]"
             git push
           else
             echo "No state or poster changes to commit."

@@ -144,11 +144,14 @@
 
       <section class="card">
         <div class="card-head">
-          <h3>6 Themed Series Breakdown</h3>
-          <span class="muted">Ages 4–10 · 60-Episode Catalog</span>
+          <h3>6 Themed Series &amp; YouTube Playlists</h3>
+          <div class="btn-row">
+            <span class="muted">Ages 4–10 · 60-Episode Catalog</span>
+            <button class="btn btn-teal btn-sm" data-quick-action="sync_playlists" data-dry="false" type="button">Sync YT Playlists</button>
+          </div>
         </div>
         <div id="seriesGrid" class="series-grid">
-          <p class="muted">Connect repository to view series breakdown.</p>
+          <p class="muted">Connect repository to view series breakdown &amp; playlists.</p>
         </div>
       </section>
     </section>
@@ -213,6 +216,7 @@
           <div class="quick-btn-stack">
             <button class="btn btn-primary" data-quick-action="run_catchup" data-dry="false" type="button">Run Catch-Up Live</button>
             <button class="btn btn-teal" data-quick-action="dry_run" data-dry="true" type="button">Dry Run Today</button>
+            <button class="btn btn-secondary" data-quick-action="sync_playlists" data-dry="false" type="button">Sync YT Playlists</button>
             <button class="btn btn-secondary" data-quick-action="preflight" data-dry="false" type="button">Run Preflight</button>
           </div>
         </div>

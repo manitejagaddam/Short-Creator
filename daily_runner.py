@@ -335,6 +335,16 @@ def process_slot(
                     ep["youtube_scheduled_at"] = yt_publish_at
                 ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
                 modified = True
+                try:
+                    from uploaders.youtube_playlist_manager import ensure_video_in_series_playlist, extract_video_id
+
+                    vid = yt_res.get("video_id") or extract_video_id(yt_res.get("url"))
+                    if vid:
+                        pl_id = ensure_video_in_series_playlist(ep, vid)
+                        if pl_id:
+                            print(f"  [youtube] Added to Series playlist: {ep.get('playlist_name', ep.get('series'))} ({pl_id})")
+                except Exception as pl_exc:
+                    ep_logger.warning("YouTube playlist assignment skipped: %s", pl_exc)
                 log_event(
                     "youtube.upload_ep",
                     episode_id=ep_id,
@@ -523,10 +533,22 @@ def main() -> None:
     parser.add_argument("--live", action="store_true", help="Execute live generation and uploads regardless of DRY_RUN env")
     parser.add_argument("--status", action="store_true", help="Print week-wise catalog status summary and exit")
     parser.add_argument("--logs", action="store_true", help="Print recent pipeline JSONL events and log file paths")
+    parser.add_argument(
+        "--sync-playlists",
+        action="store_true",
+        help="Build series playlists catalog and sync YouTube playlists & episode ordering",
+    )
     args = parser.parse_args()
 
     if args.logs:
         print_logs_view()
+        return
+
+    if args.sync_playlists:
+        from uploaders.youtube_playlist_manager import sync_all_playlists
+
+        summary = sync_all_playlists()
+        print(f"Synced YouTube Series playlists: {summary}")
         return
 
     if args.dry_run:

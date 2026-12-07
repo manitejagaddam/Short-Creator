@@ -1,0 +1,136 @@
+{
+  "playlists": [
+    {
+      "key": "indian_history",
+      "series": "Series 1: Indian History, Culture & Legends",
+      "playlist_name": "Tiny Genius: Indian History, Culture & Legends",
+      "description": "Explore ancient India's greatest stories, inventions, brave queens, wise fables, and architectural wonders in 45-second educational Shorts for curious kids and families!",
+      "privacy": "public",
+      "youtube_playlist_id": null,
+      "youtube_playlist_url": null,
+      "episode_count": 20,
+      "episode_ids": [
+        2,
+        1,
+        5,
+        8,
+        3,
+        6,
+        4,
+        10,
+        7,
+        13,
+        14,
+        11,
+        9,
+        12,
+        15,
+        19,
+        17,
+        18,
+        16,
+        20
+      ]
+    },
+    {
+      "key": "space_cosmos",
+      "series": "Series 2: Space & Cosmic Adventures",
+      "playlist_name": "Tiny Genius: Space & Cosmic Adventures",
+      "description": "Blast off across the Moon, planets, stars, and Chandrayaan-3 with fun, bite-sized space science Shorts for curious young explorers!",
+      "privacy": "public",
+      "youtube_playlist_id": null,
+      "youtube_playlist_url": null,
+      "episode_count": 8,
+      "episode_ids": [
+        21,
+        23,
+        22,
+        25,
+        24,
+        26,
+        27,
+        28
+      ]
+    },
+    {
+      "key": "animals_nature",
+      "series": "Series 3: Amazing Animals & Wild Nature",
+      "playlist_name": "Tiny Genius: Amazing Animals & Wild Nature",
+      "description": "Discover wild superpowers of octopuses, honeybees, penguins, geckos, and nature's most surprising creatures in 45-second Tiny Genius Shorts!",
+      "privacy": "public",
+      "youtube_playlist_id": null,
+      "youtube_playlist_url": null,
+      "episode_count": 8,
+      "episode_ids": [
+        29,
+        30,
+        31,
+        33,
+        32,
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "key": "cool_inventions",
+      "series": "Series 4: Cool Inventions & Genius Makers",
+      "playlist_name": "Tiny Genius: Cool Inventions & Genius Makers",
+      "description": "How did Velcro, popsicles, airplanes, magnets, and bubble wrap get invented? Fun invention stories for curious kids and parents!",
+      "privacy": "public",
+      "youtube_playlist_id": null,
+      "youtube_playlist_url": null,
+      "episode_count": 7,
+      "episode_ids": [
+        37,
+        38,
+        39,
+        42,
+        40,
+        41,
+        43
+      ]
+    },
+    {
+      "key": "body_science",
+      "series": "Series 5: Human Body & Everyday Science",
+      "playlist_name": "Tiny Genius: Human Body & Everyday Science",
+      "description": "Why do tummies growl, onions make us cry, and skies turn blue? Bite-sized everyday science answers for curious minds!",
+      "privacy": "public",
+      "youtube_playlist_id": null,
+      "youtube_playlist_url": null,
+      "episode_count": 7,
+      "episode_ids": [
+        44,
+        48,
+        45,
+        46,
+        47,
+        49,
+        50
+      ]
+    },
+    {
+      "key": "world_wonders",
+      "series": "Series 6: World Wonders & Ancient Civilizations",
+      "playlist_name": "Tiny Genius: World Wonders & Ancient Civilizations",
+      "description": "Travel around the world to see the Pyramids, Petra, Machu Picchu, Angkor Wat, and Terracotta Warriors in 45-second Tiny Genius Shorts!",
+      "privacy": "public",
+      "youtube_playlist_id": null,
+      "youtube_playlist_url": null,
+      "episode_count": 10,
+      "episode_ids": [
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60
+      ]
+    }
+  ]
+}

@@ -141,15 +141,28 @@
       $("scheduler-tasks").innerHTML = `<span class="muted">07:30 &amp; 16:30 Windows Task Scheduler status loaded.</span>`;
     }
 
-    // Series breakdown
+    // Series breakdown & YouTube Playlists
+    const hasPlScope = Boolean(ov.has_playlist_scope ?? up.youtube?.has_playlist_scope);
+    const scopeBadge = $("playlist-scope-badge");
+    if (scopeBadge) {
+      scopeBadge.className = `status-badge ${hasPlScope ? "ok" : "warn"}`;
+      scopeBadge.textContent = hasPlScope ? "✓ Playlist Scope OK" : "! Run youtube_uploader.py --auth for Playlists";
+    }
     const series = ov.series || ov.series_breakdown || [];
     const seriesArr = Array.isArray(series) ? series : Object.entries(series).map(([name, val]) => ({ series: name, ...(typeof val === "object" ? val : { total: val }) }));
     $("series-grid").innerHTML = seriesArr
-      .map((s) => `
+      .map((s) => {
+        const plUrl = s.youtube_playlist_url || (s.youtube_playlist_id ? `https://www.youtube.com/playlist?list=${s.youtube_playlist_id}` : "");
+        const plLink = plUrl
+          ? `<a class="pill pill-link" href="${escapeHtml(plUrl)}" target="_blank" rel="noopener">YT Playlist ↗</a>`
+          : `<span class="muted">Not synced yet</span>`;
+        return `
         <div class="series-item">
-          <div style="font-weight:700;font-size:0.88rem">${escapeHtml(s.series || s.name)}</div>
-          <div class="muted" style="margin-top:4px">${s.total ?? 0} total • ${s.uploaded ?? 0} uploaded • ${s.generated ?? 0} generated</div>
-        </div>`)
+          <div style="font-weight:700;font-size:0.88rem">${escapeHtml(s.playlist_name || s.series || s.name)}</div>
+          <div class="muted" style="margin-top:4px">${s.total ?? 0} eps in order • ${s.uploaded ?? 0} uploaded • ${s.generated ?? 0} generated</div>
+          <div style="margin-top:6px">${plLink}</div>
+        </div>`;
+      })
       .join("") || `<p class="muted">No series breakdown available.</p>`;
 
     // Today & Up Next
@@ -225,7 +238,7 @@
                 <span class="pill pill-${escapeHtml(ep.status || "pending")}">${escapeHtml(ep.status || "pending")}</span>
               </div>
               <div class="slot-title">${escapeHtml(ep.title)}</div>
-              <div class="muted">${escapeHtml((ep.series || "").split(":")[0])}</div>
+              <div class="muted">${escapeHtml((ep.series || "").split(":")[0])} • Playlist #${ep.playlist_order ?? "-"}</div>
               <div class="ep-links">
                 ${links}
                 <button class="btn btn-sm btn-ghost right-align" data-edit="${ep.episode_id}">Edit / Preview</button>
@@ -458,6 +471,7 @@
     $("btn-preflight").addEventListener("click", () => runAction("preflight"));
     $("btn-run-catchup").addEventListener("click", () => runAction("run_catchup"));
     $("btn-dryrun-today").addEventListener("click", () => runAction("dry_run"));
+    $("btn-sync-playlists").addEventListener("click", () => runAction("sync_playlists"));
     $("btn-sched-install").addEventListener("click", () => runAction("scheduler_install"));
     $("btn-sched-uninstall").addEventListener("click", () => runAction("scheduler_uninstall"));
     $("job-pill").addEventListener("click", () => $("console-drawer").classList.toggle("hidden"));

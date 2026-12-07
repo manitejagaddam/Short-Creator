@@ -29,6 +29,8 @@ from daily_runner import load_env  # noqa: E402
 from demo_short.pipeline_logger import get_logger, log_event  # noqa: E402
 
 YOUTUBE_UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+YOUTUBE_PLAYLIST_SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
+YOUTUBE_SCOPES = f"{YOUTUBE_UPLOAD_SCOPE} {YOUTUBE_PLAYLIST_SCOPE}"
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 YOUTUBE_RESUMABLE_UPLOAD_URL = (
@@ -78,6 +80,7 @@ def check_youtube_config() -> dict[str, Any]:
         "token_exists": token_path.exists(),
         "token_valid": False,
         "has_refresh_token": False,
+        "has_playlist_scope": False,
         "ready_to_upload": False,
         "errors": [],
     }
@@ -100,7 +103,12 @@ def check_youtube_config() -> dict[str, Any]:
             tok = json.loads(token_path.read_text(encoding="utf-8"))
             has_refresh = bool(tok.get("refresh_token"))
             has_access = bool(tok.get("access_token") or tok.get("token"))
+            scope_str = str(tok.get("scope", ""))
             report["has_refresh_token"] = has_refresh
+            report["has_playlist_scope"] = (
+                "youtube.force-ssl" in scope_str
+                or "https://www.googleapis.com/auth/youtube" in scope_str.split()
+            )
             report["token_valid"] = has_refresh or has_access
             if not report["token_valid"]:
                 report["errors"].append("Token file exists but has neither refresh_token nor access_token.")
@@ -170,7 +178,7 @@ def authenticate(open_browser: bool = True) -> Path:
         "client_id": cfg["client_id"],
         "redirect_uri": redirect_uri,
         "response_type": "code",
-        "scope": YOUTUBE_UPLOAD_SCOPE,
+        "scope": YOUTUBE_SCOPES,
         "access_type": "offline",
         "prompt": "consent",
     }
@@ -208,7 +216,7 @@ def authenticate(open_browser: bool = True) -> Path:
 
     tok_data = token_resp.json()
     tok_data["obtained_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
-    tok_data["scope"] = YOUTUBE_UPLOAD_SCOPE
+    tok_data["scope"] = tok_data.get("scope") or YOUTUBE_SCOPES
     token_path.parent.mkdir(parents=True, exist_ok=True)
     token_path.write_text(json.dumps(tok_data, indent=2) + "\n", encoding="utf-8")
     print(f"Saved OAuth token to {token_path}")

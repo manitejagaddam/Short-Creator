@@ -3,6 +3,7 @@
 const STORAGE_CFG_KEY = "tg_cloud_cfg_v1";
 const STORAGE_PAT_KEY = "tg_cloud_pat_v1";
 const STATUS_FILE_PATH = "data/episodes_status.json";
+const PLAYLISTS_FILE_PATH = "data/playlists.json";
 const WORKFLOW_FILE = "tiny_genius_pipeline.yml";
 
 const state = {
@@ -13,6 +14,7 @@ const state = {
   connected: false,
   fileSha: null,
   statusData: null,
+  playlistsData: null,
   editingEpId: null,
   runs: [],
 };
@@ -174,6 +176,14 @@ async function syncAll() {
     );
     state.fileSha = fileRes.sha;
     state.statusData = JSON.parse(decodeBase64Utf8(fileRes.content));
+    try {
+      const plRes = await ghFetch(
+        `/repos/${encodeURIComponent(state.owner)}/${encodeURIComponent(state.repo)}/contents/${PLAYLISTS_FILE_PATH}?ref=${encodeURIComponent(state.branch)}`
+      );
+      state.playlistsData = JSON.parse(decodeBase64Utf8(plRes.content));
+    } catch {
+      state.playlistsData = null;
+    }
     state.connected = true;
 
     $("onboardingBanner").classList.add("hidden");
@@ -297,15 +307,27 @@ function renderOverview(eps) {
       .join("");
   }
 
+  const plList = (state.playlistsData && Array.isArray(state.playlistsData.playlists)) ? state.playlistsData.playlists : [];
+  const plBySeries = {};
+  for (const p of plList) {
+    if (p.series) plBySeries[p.series] = p;
+  }
+
   $("seriesGrid").innerHTML = Object.values(seriesMap)
-    .map(
-      (s) => `
+    .map((s) => {
+      const pl = plBySeries[s.series] || {};
+      const plUrl = pl.youtube_playlist_url || (pl.youtube_playlist_id ? `https://www.youtube.com/playlist?list=${pl.youtube_playlist_id}` : "");
+      const plLink = plUrl
+        ? `<a class="link-pill" href="${escapeHtml(plUrl)}" target="_blank" rel="noopener">YT Playlist ↗</a>`
+        : `<span class="muted">Playlist not synced</span>`;
+      return `
       <div class="series-card">
-        <h4>${escapeHtml(s.series)}</h4>
+        <h4>${escapeHtml(pl.playlist_name || s.series)}</h4>
         <div class="muted">${s.total} eps · ${s.uploaded} uploaded · ${s.generated + s.scheduled} ready · ${s.pending} pending</div>
+        <div style="margin-top:6px">${plLink}</div>
       </div>
-    `
-    )
+    `;
+    })
     .join("");
 }
 
@@ -372,7 +394,7 @@ function renderEpisodesTable() {
           <td><strong>#${e.sequence_no || "-"}</strong><br><span class="muted">Ep ${e.episode_id}</span></td>
           <td>Day ${e.day}<br><span class="muted">${escapeHtml(e.scheduled_date || "")}</span><br><span class="muted">${escapeHtml(e.slot)}</span></td>
           <td><strong>${escapeHtml(e.title)}</strong><br><span class="muted">${escapeHtml((e.hook || "").slice(0, 95))}</span></td>
-          <td class="muted">${escapeHtml((e.series || "").split(":").pop().trim())}</td>
+          <td class="muted">${escapeHtml((e.series || "").split(":").pop().trim())}<br><span class="muted">Playlist #${e.playlist_order || "-"}</span></td>
           <td><span class="pill pill-${escapeHtml(e.status)}">${escapeHtml(e.status)}</span></td>
           <td>${links || '<span class="muted">—</span>'}</td>
           <td>
