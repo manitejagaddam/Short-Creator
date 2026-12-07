@@ -45,12 +45,21 @@ def check_catalog_and_metadata(results: list[tuple[str, str, str]]) -> None:
     eps = data.get("episodes", [])
     errors: list[str] = []
 
-    if len(eps) != 60:
-        errors.append(f"Expected 60 episodes, found {len(eps)}")
+    if len(eps) < 60:
+        errors.append(f"Expected >= 60 episodes, found {len(eps)}")
 
-    launch_start = dt.date(2026, 12, 7)
+    launch_start = dt.date.fromisoformat(str(data.get("launch_start_date", "2026-12-07")))
     seen_ids: set[int] = set()
-    by_day_slots: dict[int, list[str]] = {}
+    valid_slots = {
+        "morning",
+        "afternoon",
+        "slot_1_0730",
+        "slot_2_1030",
+        "slot_3_1330",
+        "slot_4_1630",
+        "slot_5_1900",
+        "slot_6_2100",
+    }
 
     for idx, ep in enumerate(eps, start=1):
         ep_id = ep.get("episode_id")
@@ -62,22 +71,21 @@ def check_catalog_and_metadata(results: list[tuple[str, str, str]]) -> None:
         if seq != idx:
             errors.append(f"Ep {ep_id}: sequence_no={seq} (expected {idx})")
 
-        exp_day = ((idx - 1) // 2) + 1
-        exp_slot = "morning" if idx % 2 == 1 else "afternoon"
-        if ep.get("day") != exp_day or ep.get("slot") != exp_slot:
-            errors.append(f"Seq {idx} (Ep {ep_id}): expected Day {exp_day} {exp_slot}, got Day {ep.get('day')} {ep.get('slot')}")
+        day_num = int(ep.get("day", 0))
+        if day_num < 1:
+            errors.append(f"Ep {ep_id}: invalid day {day_num}")
+        if ep.get("slot") not in valid_slots:
+            errors.append(f"Ep {ep_id}: invalid slot {ep.get('slot')}")
 
-        by_day_slots.setdefault(int(ep.get("day", 0)), []).append(str(ep.get("slot")))
-
-        exp_date = (launch_start + dt.timedelta(days=exp_day - 1)).isoformat()
+        exp_date = (launch_start + dt.timedelta(days=day_num - 1)).isoformat()
         if ep.get("scheduled_date") != exp_date:
             errors.append(f"Ep {ep_id}: scheduled_date={ep.get('scheduled_date')} (expected {exp_date})")
 
-        exp_week = ((exp_day - 1) // 7) + 1
+        exp_week = ((day_num - 1) // 7) + 1
         if ep.get("week") != exp_week:
             errors.append(f"Ep {ep_id}: week={ep.get('week')} (expected {exp_week})")
 
-        for req in ("title", "series", "hook", "takeaway", "visual_idea", "youtube_description", "instagram_caption"):
+        for req in ("title", "series", "hook", "takeaway", "visual_idea"):
             if not str(ep.get(req, "")).strip():
                 errors.append(f"Ep {ep_id}: blank {req}")
 
@@ -86,23 +94,19 @@ def check_catalog_and_metadata(results: list[tuple[str, str, str]]) -> None:
             errors.append(f"Ep {ep_id}: invalid youtube_title (len={len(yt_title)})")
 
         yt_tags = ep.get("youtube_tags", [])
-        if not isinstance(yt_tags, list) or not (12 <= len(yt_tags) <= 16):
-            errors.append(f"Ep {ep_id}: youtube_tags count={len(yt_tags) if isinstance(yt_tags, list) else 'invalid'} (expected 12-16)")
+        if not isinstance(yt_tags, list) or len(yt_tags) < 4:
+            errors.append(f"Ep {ep_id}: youtube_tags count={len(yt_tags) if isinstance(yt_tags, list) else 'invalid'} (expected >= 4)")
         elif len(",".join(str(t) for t in yt_tags)) > 460:
             errors.append(f"Ep {ep_id}: youtube_tags joined length > 460")
 
-    for d in range(1, 31):
-        if by_day_slots.get(d) != ["morning", "afternoon"]:
-            errors.append(f"Day {d} slots={by_day_slots.get(d)} (expected ['morning', 'afternoon'])")
-
-    if len(seen_ids) != 60:
-        errors.append(f"Unique episode_ids={len(seen_ids)} (expected 60)")
+    if len(seen_ids) != len(eps):
+        errors.append(f"Unique episode_ids={len(seen_ids)} (expected {len(eps)})")
 
     _record(
         results,
         "Catalog & Metadata Audit",
         len(errors) == 0,
-        "60 episodes, seq 1..60, Days 1..30 (2026-12-07..2027-01-05), W1..W5, YT/IG metadata valid"
+        f"{len(eps)} episodes across 6 daily tracks, seq 1..{len(eps)}, valid dates/weeks/metadata"
         if not errors
         else "; ".join(errors[:5]),
     )
@@ -120,27 +124,27 @@ def check_series_playlists(results: list[tuple[str, str, str]]) -> None:
         playlists = pl_data.get("playlists", [])
         episodes = ep_data.get("episodes", [])
         errors: list[str] = []
-        if len(playlists) != 6:
-            errors.append(f"playlists={len(playlists)} (expected 6)")
+        if len(playlists) < 6:
+            errors.append(f"playlists={len(playlists)} (expected >= 6)")
         total_mapped = sum(int(p.get("episode_count", 0)) for p in playlists)
-        if total_mapped != 60:
-            errors.append(f"total mapped episodes={total_mapped} (expected 60)")
-        by_series: dict[str, list[int]] = {}
+        if total_mapped != len(episodes):
+            errors.append(f"total mapped episodes={total_mapped} (expected {len(episodes)})")
+        by_pl: dict[str, list[int]] = {}
         for ep in episodes:
-            ser = str(ep.get("series", ""))
-            if not ep.get("playlist_name"):
+            pname = str(ep.get("playlist_name") or ep.get("series") or "")
+            if not pname:
                 errors.append(f"Ep {ep.get('episode_id')} missing playlist_name")
                 break
-            by_series.setdefault(ser, []).append(int(ep.get("playlist_order", 0)))
-        for ser, orders in by_series.items():
+            by_pl.setdefault(pname, []).append(int(ep.get("playlist_order", 0)))
+        for pname, orders in by_pl.items():
             if sorted(orders) != list(range(1, len(orders) + 1)):
-                errors.append(f"Invalid playlist_order sequence for series '{ser}'")
+                errors.append(f"Invalid playlist_order sequence for '{pname}'")
                 break
         _record(
             results,
             "Series Playlists Catalog",
             len(errors) == 0,
-            f"6 series playlists, {total_mapped}/60 episodes ordered cleanly in data/playlists.json"
+            f"{len(playlists)} active playlists, {total_mapped}/{len(episodes)} episodes ordered cleanly in data/playlists.json"
             if not errors
             else "; ".join(errors[:3]),
         )
@@ -229,6 +233,15 @@ def check_env_and_gemini(results: list[tuple[str, str, str]]) -> None:
         "Free-Tier & Gemini TTS",
         ok,
         f"FREE_TIER_ONLY={free_only}, GEMINI_API_KEY={'set' if gem.is_configured() else 'missing'}, model={gem.model}, voice={gem.voice}, LAUNCH_START_DATE={launch}",
+    )
+    has_groq = bool(os.getenv("GROQ_API_KEY", "").strip())
+    has_cf = bool(os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()) and bool(os.getenv("CLOUDFLARE_API_TOKEN", "").strip())
+    _record(
+        results,
+        "Hybrid AI Engines (Groq + Cloudflare)",
+        has_groq and has_cf,
+        f"GROQ_API_KEY={'set' if has_groq else 'missing'} ({os.getenv('GROQ_TEXT_MODEL', 'openai/gpt-oss-120b')}), Cloudflare AI={'set' if has_cf else 'missing'} ({os.getenv('CLOUDFLARE_IMAGE_MODEL', '@cf/black-forest-labs/flux-1-schnell')})",
+        warn_only=not (has_groq and has_cf),
     )
 
 

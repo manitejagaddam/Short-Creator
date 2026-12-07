@@ -23,6 +23,10 @@ if str(ROOT_DIR) not in sys.path:
 
 from daily_runner import load_env  # noqa: E402
 from demo_short.pipeline_logger import get_logger, log_event  # noqa: E402
+from uploaders.playlist_replenisher import (  # noqa: E402
+    _recompute_dates_and_orders,
+    build_playlists_json_from_state,
+)
 from uploaders.youtube_uploader import (  # noqa: E402
     _load_client_config,
     _refresh_access_token,
@@ -88,57 +92,11 @@ SERIES_PLAYLIST_META: dict[str, dict[str, str]] = {
 
 
 def build_playlists_catalog(episodes_path: Path = EPISODES_FILE, playlists_path: Path = PLAYLISTS_FILE) -> dict[str, Any]:
-    """Assign `playlist_name`, `playlist_order`, and build `data/playlists.json` in exact series order."""
+    """Recompute chronological sequence & playlist_order dynamically across all active/recurring playlists."""
     state = json.loads(episodes_path.read_text(encoding="utf-8"))
-    episodes = state.get("episodes", [])
-    existing_ids: dict[str, str | None] = {}
-    if playlists_path.exists():
-        try:
-            old = json.loads(playlists_path.read_text(encoding="utf-8"))
-            for pl in old.get("playlists", []):
-                existing_ids[pl.get("series", "")] = pl.get("youtube_playlist_id")
-        except Exception:
-            pass
-
-    # Group episodes in chronological sequence_no order per series
-    ordered_eps = sorted(episodes, key=lambda e: (int(e.get("sequence_no") or 999), int(e.get("day", 0))))
-    by_series: dict[str, list[dict[str, Any]]] = {}
-    for ep in ordered_eps:
-        s = str(ep.get("series", "")).strip()
-        by_series.setdefault(s, []).append(ep)
-
-    playlists_out: list[dict[str, Any]] = []
-    for series_name, meta in SERIES_PLAYLIST_META.items():
-        group = by_series.get(series_name, [])
-        yt_pl_id = existing_ids.get(series_name)
-        ep_ids: list[int] = []
-        for idx, ep in enumerate(group, start=1):
-            ep["playlist_name"] = meta["playlist_name"]
-            ep["playlist_order"] = idx
-            if yt_pl_id and not ep.get("youtube_playlist_id"):
-                ep["youtube_playlist_id"] = yt_pl_id
-            elif "youtube_playlist_id" not in ep:
-                ep["youtube_playlist_id"] = yt_pl_id
-            ep_ids.append(int(ep["episode_id"]))
-
-        playlists_out.append(
-            {
-                "key": meta["key"],
-                "series": series_name,
-                "playlist_name": meta["playlist_name"],
-                "description": meta["description"],
-                "privacy": "public",
-                "youtube_playlist_id": yt_pl_id,
-                "youtube_playlist_url": f"https://www.youtube.com/playlist?list={yt_pl_id}" if yt_pl_id else None,
-                "episode_count": len(ep_ids),
-                "episode_ids": ep_ids,
-            }
-        )
-
+    _recompute_dates_and_orders(state)
     episodes_path.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    catalog = {"playlists": playlists_out}
-    playlists_path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return catalog
+    return build_playlists_json_from_state(state, playlists_path=playlists_path)
 
 
 def extract_video_id(youtube_url: str | None) -> str | None:
@@ -304,8 +262,11 @@ def ensure_video_in_series_playlist(ep: dict[str, Any], video_id: str) -> str | 
         return None
 
     catalog = build_playlists_catalog()
-    series_name = str(ep.get("series", ""))
-    target_pl = next((p for p in catalog["playlists"] if p["series"] == series_name), None)
+    target_pl_name = str(ep.get("playlist_name") or ep.get("series") or "")
+    target_pl = next(
+        (p for p in catalog["playlists"] if p["playlist_name"] == target_pl_name or p["series"] == ep.get("series")),
+        None,
+    )
     if not target_pl:
         return None
 

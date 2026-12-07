@@ -13,7 +13,7 @@
       <img class="brand-logo" src="/media/assets/brand/tiny_genius_logo.png" alt="Tiny Genius Logo"/>
       <div>
         <h1>Tiny Genius Command Center</h1>
-        <p class="subtitle">2x/Day Kids Educational Shorts &amp; Reels • <span id="ist-clock">IST --:--:--</span></p>
+        <p class="subtitle">6x/Day Kids Educational Shorts &amp; Reels • <span id="ist-clock">IST --:--:--</span></p>
       </div>
     </div>
     <div class="header-actions">
@@ -87,7 +87,7 @@
           <div class="card-head">
             <h2>Platform &amp; Windows Scheduler</h2>
             <div class="btn-group">
-              <button id="btn-sched-install" class="btn btn-sm btn-teal" type="button">Install 07:30 / 16:30</button>
+              <button id="btn-sched-install" class="btn btn-sm btn-teal" type="button">Install 6x Daily Tasks</button>
               <button id="btn-sched-uninstall" class="btn btn-sm btn-danger" type="button">Uninstall</button>
             </div>
           </div>
@@ -101,6 +101,7 @@
           <h2>Series Breakdown &amp; YouTube Playlists</h2>
           <div class="btn-group">
             <span id="playlist-scope-badge" class="status-badge warn">Checking Scope...</span>
+            <button id="btn-replenish-playlists" class="btn btn-sm btn-ghost" type="button">Replenish Low Playlists</button>
             <button id="btn-sync-playlists" class="btn btn-sm btn-teal" type="button">Sync YT Playlists</button>
           </div>
         </div>
@@ -141,8 +142,14 @@
           </select>
           <select id="filter-slot">
             <option value="all">All Slots</option>
-            <option value="morning">Morning</option>
-            <option value="afternoon">Afternoon</option>
+            <option value="slot_1_0730">07:30 Devotional</option>
+            <option value="slot_2_1030">10:30 History &amp; Wonders</option>
+            <option value="slot_3_1330">13:30 Animals &amp; Inventions</option>
+            <option value="slot_4_1630">16:30 Science</option>
+            <option value="slot_5_1900">19:00 Space</option>
+            <option value="slot_6_2100">21:00 Math</option>
+            <option value="morning">Day 1 Morning</option>
+            <option value="afternoon">Day 1 Afternoon</option>
           </select>
         </div>
         <div class="swap-row">
@@ -165,7 +172,7 @@
           <div class="card-head">
             <h2>Travel Pre-Scheduler</h2>
           </div>
-          <p class="muted">Batch-generate and pre-schedule upcoming Morning &amp; Afternoon slots before traveling so YouTube &amp; Instagram publish automatically while your PC is offline.</p>
+          <p class="muted">Batch-generate and pre-schedule all 6 daily playlist slots (07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST) before traveling so YouTube publishes automatically while offline.</p>
           <form id="travel-form" class="form-stack">
             <label>
               Start Date
@@ -329,8 +336,14 @@
             <label>Scheduled Date <input id="m-date" type="date"/></label>
             <label>Slot
               <select id="m-slot">
-                <option value="morning">morning</option>
-                <option value="afternoon">afternoon</option>
+                <option value="slot_1_0730">slot_1_0730 (07:30 Devotional)</option>
+                <option value="slot_2_1030">slot_2_1030 (10:30 History &amp; Wonders)</option>
+                <option value="slot_3_1330">slot_3_1330 (13:30 Animals &amp; Inventions)</option>
+                <option value="slot_4_1630">slot_4_1630 (16:30 Science)</option>
+                <option value="slot_5_1900">slot_5_1900 (19:00 Space)</option>
+                <option value="slot_6_2100">slot_6_2100 (21:00 Math)</option>
+                <option value="morning">morning (Day 1)</option>
+                <option value="afternoon">afternoon (Day 1)</option>
               </select>
             </label>
           </div>

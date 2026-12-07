@@ -111,65 +111,68 @@ def wrap_words_to_lines(
 
 
 def render_subtitle_rgba(text: str, highlights: list[str]) -> np.ndarray:
-    """Pre-render a crisp rounded-pill kid-friendly subtitle card as RGBA (H_card x W_card x 4)."""
-    font = ImageFont.truetype(str(FONT_PATH), 64) if FONT_PATH else ImageFont.load_default()
-    hl_tokens = {tok.lower() for h in highlights for tok in h.split()}
+    """Pre-render crisp viral Shorts pop-up captions (no heavy box covering art)."""
+    font_size = 86
+    stroke_w = 10
+    font = ImageFont.truetype(str(FONT_PATH), font_size) if FONT_PATH else ImageFont.load_default()
+    hl_tokens = {tok.lower().strip(".,!?\"") for h in highlights for tok in h.split()}
 
     words: list[tuple[str, bool]] = []
     for raw_w in text.split():
-        clean = raw_w.lower()
-        is_hl = clean in hl_tokens or any(clean.strip(".,!?\"") == t.strip(".,!?\"") for t in hl_tokens)
+        clean = raw_w.lower().strip(".,!?\"")
+        is_hl = clean in hl_tokens
         words.append((raw_w, is_hl))
 
-    dummy = Image.new("RGBA", (OUT_W, 400), (0, 0, 0, 0))
+    dummy = Image.new("RGBA", (OUT_W, 420), (0, 0, 0, 0))
     d = ImageDraw.Draw(dummy)
-    lines = wrap_words_to_lines(words, font, d, max_width=860)
+    lines = wrap_words_to_lines(words, font, d, max_width=880)
 
     line_heights: list[int] = []
     line_widths: list[int] = []
     line_min_y0s: list[int] = []
     for line in lines:
         full_txt = " ".join(w for w, _ in line)
-        bbox = d.textbbox((0, 0), full_txt, font=font, stroke_width=6)
+        bbox = d.textbbox((0, 0), full_txt, font=font, stroke_width=stroke_w)
         line_widths.append(bbox[2] - bbox[0])
         line_heights.append(bbox[3] - bbox[1])
         line_min_y0s.append(bbox[1])
 
-    line_gap = 18
-    pad_x = 46
-    pad_y = 28
+    line_gap = 16
+    pad_x = 34
+    pad_y = 24
     content_w = max(line_widths) if line_widths else 100
     content_h = sum(line_heights) + line_gap * max(0, len(lines) - 1)
-    card_w = min(OUT_W - 72, content_w + pad_x * 2)
-    card_h = content_h + pad_y * 2 + 12
+    card_w = min(OUT_W - 60, content_w + pad_x * 2)
+    card_h = content_h + pad_y * 2 + 14
 
     card = Image.new("RGBA", (card_w, card_h), (0, 0, 0, 0))
     cd = ImageDraw.Draw(card)
-    cd.rounded_rectangle(
-        [0, 0, card_w - 1, card_h - 1],
-        radius=36,
-        fill=(12, 14, 42, 205),
-        outline=(255, 209, 102, 220),
-        width=5,
-    )
 
     space_w = d.textbbox((0, 0), " ", font=font, stroke_width=0)[2]
     y_cur = pad_y - 4
     for idx, line in enumerate(lines):
-        # Measure word-by-word horizontally, but share line's baseline vertical offset
-        word_boxes = [d.textbbox((0, 0), w, font=font, stroke_width=6) for w, _ in line]
+        word_boxes = [d.textbbox((0, 0), w, font=font, stroke_width=stroke_w) for w, _ in line]
         total_lw = sum(b[2] - b[0] for b in word_boxes) + space_w * max(0, len(line) - 1)
         x_cur = (card_w - total_lw) * 0.5
         base_y_offset = line_min_y0s[idx]
         for (w, is_hl), wb in zip(line, word_boxes):
-            fill_col = (255, 214, 72, 255) if is_hl else (255, 255, 255, 255)
+            fill_col = (255, 212, 71, 255) if is_hl else (255, 255, 255, 255)
+            # Subtle deep drop shadow for 3D legibility over bright illustrations
+            cd.text(
+                (x_cur - wb[0] + 4, y_cur - base_y_offset + 6),
+                w,
+                font=font,
+                fill=(0, 0, 0, 175),
+                stroke_width=stroke_w,
+                stroke_fill=(0, 0, 0, 175),
+            )
             cd.text(
                 (x_cur - wb[0], y_cur - base_y_offset),
                 w,
                 font=font,
                 fill=fill_col,
-                stroke_width=6,
-                stroke_fill=(8, 10, 28, 255),
+                stroke_width=stroke_w,
+                stroke_fill=(10, 12, 24, 255),
             )
             x_cur += (wb[2] - wb[0]) + space_w
         y_cur += line_heights[idx] + line_gap
@@ -178,11 +181,10 @@ def render_subtitle_rgba(text: str, highlights: list[str]) -> np.ndarray:
 
 
 def overlay_subtitle(frame_bgr: np.ndarray, card_rgba: np.ndarray, age: float) -> None:
-    """Alpha-composite subtitle card with snappy pop-in ease in the lower safe zone."""
-    # Pop-in animation over first 0.14s
-    if age < 0.14:
-        p = age / 0.14
-        scale = 0.88 + 0.12 * math.sin(p * math.pi * 0.5)
+    """Alpha-composite center-punch pop captions around the Shorts lower-middle sweet spot."""
+    if age < 0.11:
+        p = age / 0.11
+        scale = 0.86 + 0.24 * math.sin(p * math.pi * 0.65)
     else:
         scale = 1.0
 
@@ -196,8 +198,7 @@ def overlay_subtitle(frame_bgr: np.ndarray, card_rgba: np.ndarray, age: float) -
         nw, nh = cw, ch
 
     x0 = (OUT_W - nw) // 2
-    # Center around y = 1545 (cleanly inside bottom 25% safe zone, well above Shorts bottom UI)
-    y0 = 1545 - nh // 2
+    y0 = 1325 - nh // 2
     x1 = min(OUT_W, x0 + nw)
     y1 = min(OUT_H, y0 + nh)
     cx0 = max(0, -x0)
@@ -213,6 +214,35 @@ def overlay_subtitle(frame_bgr: np.ndarray, card_rgba: np.ndarray, age: float) -
     patch_bgr = patch[:, :, [2, 1, 0]].astype(np.float32)
     roi = frame_bgr[y0:y1, x0:x1].astype(np.float32)
     blended = roi * (1.0 - alpha) + patch_bgr * alpha
+    frame_bgr[y0:y1, x0:x1] = blended.astype(np.uint8)
+
+
+def overlay_mascot(
+    frame_bgr: np.ndarray,
+    mascot_bgra: np.ndarray | None,
+    t: float,
+    x: int = 710,
+    y_base: int = 1235,
+    size: int = 340,
+) -> None:
+    """Overlay animated Tiny Genius explainer mascot cleanly in lower-right (explainer series ONLY)."""
+    if mascot_bgra is None:
+        return
+    if mascot_bgra.shape[0] != size or mascot_bgra.shape[1] != size:
+        resized = cv2.resize(mascot_bgra, (size, size), interpolation=cv2.INTER_AREA)
+    else:
+        resized = mascot_bgra
+    bob_y = int(round(math.sin(t * 4.2) * 8.0))
+    y0 = max(0, y_base + bob_y)
+    x0 = max(0, x)
+    x1 = min(OUT_W, x0 + size)
+    y1 = min(OUT_H, y0 + size)
+    if x1 <= x0 or y1 <= y0:
+        return
+    patch = resized[: y1 - y0, : x1 - x0]
+    alpha = patch[:, :, 3:4].astype(np.float32) / 255.0
+    roi = frame_bgr[y0:y1, x0:x1].astype(np.float32)
+    blended = roi * (1.0 - alpha) + patch[:, :, :3].astype(np.float32) * alpha
     frame_bgr[y0:y1, x0:x1] = blended.astype(np.uint8)
 
 

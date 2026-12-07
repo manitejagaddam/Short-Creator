@@ -178,8 +178,14 @@
           </select>
           <select id="filterSlot">
             <option value="">All Slots</option>
-            <option value="morning">Morning (07:30)</option>
-            <option value="afternoon">Afternoon (16:30)</option>
+            <option value="slot_1_0730">07:30 Devotional</option>
+            <option value="slot_2_1030">10:30 History &amp; Wonders</option>
+            <option value="slot_3_1330">13:30 Animals &amp; Inventions</option>
+            <option value="slot_4_1630">16:30 Science</option>
+            <option value="slot_5_1900">19:00 Space</option>
+            <option value="slot_6_2100">21:00 Math</option>
+            <option value="morning">Day 1 Morning</option>
+            <option value="afternoon">Day 1 Afternoon</option>
           </select>
           <select id="filterSeries">
             <option value="">All Series</option>
@@ -217,6 +223,7 @@
             <button class="btn btn-primary" data-quick-action="run_catchup" data-dry="false" type="button">Run Catch-Up Live</button>
             <button class="btn btn-teal" data-quick-action="dry_run" data-dry="true" type="button">Dry Run Today</button>
             <button class="btn btn-secondary" data-quick-action="sync_playlists" data-dry="false" type="button">Sync YT Playlists</button>
+            <button class="btn btn-secondary" data-quick-action="replenish_playlists" data-dry="false" type="button">Replenish Low Playlists</button>
             <button class="btn btn-secondary" data-quick-action="preflight" data-dry="false" type="button">Run Preflight</button>
           </div>
         </div>

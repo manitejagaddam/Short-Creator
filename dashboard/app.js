@@ -156,10 +156,12 @@
         const plLink = plUrl
           ? `<a class="pill pill-link" href="${escapeHtml(plUrl)}" target="_blank" rel="noopener">YT Playlist ↗</a>`
           : `<span class="muted">Not synced yet</span>`;
+        const modeTag = s.use_mascot ? "Animated + Mascot" : "Storybook AI";
+        const timeTag = s.publish_time_ist ? `${escapeHtml(s.publish_time_ist)} IST • ` : "";
         return `
         <div class="series-item">
           <div style="font-weight:700;font-size:0.88rem">${escapeHtml(s.playlist_name || s.series || s.name)}</div>
-          <div class="muted" style="margin-top:4px">${s.total ?? 0} eps in order • ${s.uploaded ?? 0} uploaded • ${s.generated ?? 0} generated</div>
+          <div class="muted" style="margin-top:4px">${timeTag}${modeTag} • ${s.total ?? 0} eps (${s.uploaded ?? 0} up)</div>
           <div style="margin-top:6px">${plLink}</div>
         </div>`;
       })
@@ -287,8 +289,9 @@
 
     const keys = ov.env_keys || ov.masked_keys || ov.api_keys || s;
     const badgeDefs = [
-      ["Gemini Key", keys.has_gemini_key],
-      ["HF Token", keys.has_hf_token],
+      ["Gemini TTS", keys.has_gemini_key],
+      ["Groq 120B", keys.has_groq_key],
+      ["Cloudflare AI", keys.has_cloudflare_ai],
       ["YT Secrets", keys.has_youtube_secrets],
       ["YouTube Token", keys.has_youtube_token],
       ["IG User ID", keys.has_ig_user_id],
@@ -472,6 +475,7 @@
     $("btn-run-catchup").addEventListener("click", () => runAction("run_catchup"));
     $("btn-dryrun-today").addEventListener("click", () => runAction("dry_run"));
     $("btn-sync-playlists").addEventListener("click", () => runAction("sync_playlists"));
+    if ($("btn-replenish-playlists")) $("btn-replenish-playlists").addEventListener("click", () => runAction("replenish_playlists"));
     $("btn-sched-install").addEventListener("click", () => runAction("scheduler_install"));
     $("btn-sched-uninstall").addEventListener("click", () => runAction("scheduler_uninstall"));
     $("job-pill").addEventListener("click", () => $("console-drawer").classList.toggle("hidden"));

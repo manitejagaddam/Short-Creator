@@ -105,7 +105,16 @@ EDITABLE_EPISODE_FIELDS = {
 }
 
 VALID_STATUSES = {"pending", "generated", "scheduled", "uploaded"}
-VALID_SLOTS = {"morning", "afternoon"}
+VALID_SLOTS = {
+    "morning",
+    "afternoon",
+    "slot_1_0730",
+    "slot_2_1030",
+    "slot_3_1330",
+    "slot_4_1630",
+    "slot_5_1900",
+    "slot_6_2100",
+}
 
 JOBS: dict[str, dict[str, Any]] = {}
 JOB_ORDER: list[str] = []
@@ -307,6 +316,9 @@ def _build_overview() -> dict[str, Any]:
                 "playlist_name": pl_info.get("playlist_name") or ep.get("playlist_name") or f"Tiny Genius: {ser}",
                 "youtube_playlist_id": pl_info.get("youtube_playlist_id") or ep.get("youtube_playlist_id"),
                 "youtube_playlist_url": pl_info.get("youtube_playlist_url"),
+                "publish_time_ist": pl_info.get("publish_time_ist") or ep.get("publish_time_ist") or "",
+                "visual_mode": pl_info.get("visual_mode") or ep.get("visual_mode") or "storybook_ai",
+                "use_mascot": bool(pl_info.get("use_mascot", ep.get("use_mascot", False))),
                 "total": 0,
                 "pending": 0,
                 "generated": 0,
@@ -357,6 +369,8 @@ def _build_overview() -> dict[str, Any]:
         "uploaders": uploaders,
         "env_keys": {
             "has_gemini_key": bool(os.getenv("GEMINI_API_KEY", "").strip()),
+            "has_groq_key": bool(os.getenv("GROQ_API_KEY", "").strip()),
+            "has_cloudflare_ai": bool(os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()) and bool(os.getenv("CLOUDFLARE_API_TOKEN", "").strip()),
             "has_hf_token": bool(os.getenv("HF_TOKEN", "").strip()),
             "has_youtube_secrets": secrets_file.is_file(),
             "has_youtube_token": token_file.is_file(),
@@ -586,6 +600,7 @@ def _launch_action_job(payload: dict[str, Any]) -> dict[str, Any]:
         "generate_poster",
         "schedule_days",
         "sync_playlists",
+        "replenish_playlists",
         "scheduler_install",
         "scheduler_uninstall",
     }
@@ -672,6 +687,8 @@ def _launch_action_job(payload: dict[str, Any]) -> dict[str, Any]:
         ]
     elif action == "sync_playlists":
         cmd = [py, str(ROOT_DIR / "uploaders" / "youtube_playlist_manager.py"), "--sync"]
+    elif action == "replenish_playlists":
+        cmd = [py, str(ROOT_DIR / "daily_runner.py"), "--replenish-playlists"]
 
     job_id = uuid.uuid4().hex[:12]
     cmd_str = " ".join(cmd) if cmd else f"internal:{action}"

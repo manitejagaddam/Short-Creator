@@ -183,10 +183,27 @@ def _build_caption(ep: dict[str, Any]) -> str:
     )
 
 
-def _slot_publish_datetime_ist(sched_date: str, slot: str) -> dt.datetime:
+def _slot_publish_datetime_ist(sched_date: str, slot: str, ep: dict[str, Any] | None = None) -> dt.datetime:
     d = dt.date.fromisoformat(sched_date)
-    hour, minute = (7, 30) if slot == "morning" else (16, 30)
-    return dt.datetime(d.year, d.month, d.day, hour, minute, 0, tzinfo=dt.timezone(dt.timedelta(hours=5, minutes=30)))
+    ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+    if ep and ep.get("publish_time_ist"):
+        try:
+            hh, mm = str(ep["publish_time_ist"]).split(":")
+            return dt.datetime(d.year, d.month, d.day, int(hh), int(mm), 0, tzinfo=ist)
+        except Exception:
+            pass
+    slot_map = {
+        "morning": (7, 30),
+        "afternoon": (16, 30),
+        "slot_1_0730": (7, 30),
+        "slot_2_1030": (10, 30),
+        "slot_3_1330": (13, 30),
+        "slot_4_1630": (16, 30),
+        "slot_5_1900": (19, 0),
+        "slot_6_2100": (21, 0),
+    }
+    hour, minute = slot_map.get(slot, (7, 30))
+    return dt.datetime(d.year, d.month, d.day, hour, minute, 0, tzinfo=ist)
 
 
 def process_slot(
@@ -283,7 +300,7 @@ def process_slot(
     yt_tags = meta["youtube_tags"]
     ig_caption = meta["instagram_caption"]
 
-    publish_dt = _slot_publish_datetime_ist(sched_date, slot)
+    publish_dt = _slot_publish_datetime_ist(sched_date, slot, ep)
     is_future_publish = schedule_mode and (publish_dt > get_ist_now() + dt.timedelta(minutes=15))
     yt_publish_at = publish_dt.isoformat() if is_future_publish else None
     fb_sched_ts = int(publish_dt.timestamp()) if is_future_publish else None
@@ -528,7 +545,22 @@ def main() -> None:
         default="queue",
         help="How to handle Instagram during --schedule-days (IG API has no future publishAt)",
     )
-    parser.add_argument("--slot", choices=["morning", "afternoon", "all"], default="all", help="Slot filter")
+    parser.add_argument(
+        "--slot",
+        choices=[
+            "all",
+            "morning",
+            "afternoon",
+            "slot_1_0730",
+            "slot_2_1030",
+            "slot_3_1330",
+            "slot_4_1630",
+            "slot_5_1900",
+            "slot_6_2100",
+        ],
+        default="all",
+        help="Slot filter",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Simulate pipeline without modifying files or uploading")
     parser.add_argument("--live", action="store_true", help="Execute live generation and uploads regardless of DRY_RUN env")
     parser.add_argument("--status", action="store_true", help="Print week-wise catalog status summary and exit")
@@ -537,6 +569,16 @@ def main() -> None:
         "--sync-playlists",
         action="store_true",
         help="Build series playlists catalog and sync YouTube playlists & episode ordering",
+    )
+    parser.add_argument(
+        "--replenish-playlists",
+        action="store_true",
+        help="Independently check each of the 6 playlists and generate Vol N+1 via Groq gpt-oss-120b when low",
+    )
+    parser.add_argument(
+        "--include-future-today",
+        action="store_true",
+        help="Include later-today IST slots during --catch-up even before their scheduled hour",
     )
     args = parser.parse_args()
 
@@ -549,6 +591,13 @@ def main() -> None:
 
         summary = sync_all_playlists()
         print(f"Synced YouTube Series playlists: {summary}")
+        return
+
+    if args.replenish_playlists:
+        from uploaders.playlist_replenisher import check_and_replenish_playlists
+
+        rep = check_and_replenish_playlists(min_pending=1, batch_size=10, sync_youtube=True, dry_run=args.dry_run)
+        print(json.dumps({"replenished": rep}, indent=2))
         return
 
     if args.dry_run:
@@ -597,12 +646,18 @@ def main() -> None:
         ]
     elif args.catch_up:
         cutoff = target_date.isoformat()
+        now_ist = get_ist_now() + dt.timedelta(minutes=20)
         selected = [
             ep
             for ep in episodes
             if _episode_scheduled_date(ep, launch_start) <= cutoff
             and ep.get("status") != "uploaded"
             and (args.slot == "all" or ep.get("slot") == args.slot)
+            and (
+                args.include_future_today
+                or args.slot != "all"
+                or _slot_publish_datetime_ist(_episode_scheduled_date(ep, launch_start), ep["slot"], ep) <= now_ist
+            )
         ]
     else:
         t_iso = target_date.isoformat()
@@ -631,6 +686,14 @@ def main() -> None:
     if modified and not dry_run:
         save_episodes_state(state)
         print(f"\nUpdated {DATA_FILE}")
+        try:
+            from uploaders.playlist_replenisher import check_and_replenish_playlists
+
+            repl = check_and_replenish_playlists(min_pending=1, batch_size=10, sync_youtube=True, dry_run=False)
+            if repl:
+                print(f"[auto-replenish] Created next playlist volumes independently: {repl}")
+        except Exception as exc:
+            runner_logger.warning("Playlist auto-replenish skipped: %s", exc)
     elif dry_run:
         print("\n[dry-run] Complete. No files or API states were modified.")
 

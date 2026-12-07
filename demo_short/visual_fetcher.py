@@ -1,12 +1,14 @@
-"""Fetch strictly kid-safe, topic-specific media per scene ($0).
+"""Fetch & generate kid-safe, topic-specific visuals per scene ($0).
 
-Allowed safe sources ONLY (no unfiltered web/Wikimedia scraping):
-  1. Optional free Pexels API (`PEXELS_API_KEY`) — curated high-res portrait stock photos
-  2. NASA Image & Video Library (`images-api.nasa.gov`, no key) — strictly for Space episodes
+Sources:
+  1. Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`) — cohesive 2D storybook scenes
+  2. NASA Image & Video Library (`images-api.nasa.gov`, no key) — Space episodes
+  3. Optional Pexels API (`PEXELS_API_KEY`) — curated portrait photography
 """
 
 from __future__ import annotations
 
+import base64
 import os
 import re
 from pathlib import Path
@@ -18,14 +20,16 @@ import requests
 
 WIDTH = 1296
 HEIGHT = 2304
-USER_AGENT = "TinyGeniusShorts/1.0 (https://github.com/manitejagaddam/tiny-genius-shorts)"
+USER_AGENT = "TinyGeniusShorts/2.0 (https://github.com/manitejagaddam/tiny-genius-shorts)"
 
 SERIES_ACCENTS: dict[str, tuple[tuple[int, int, int], tuple[int, int, int]]] = {
+    "devotional": ((24, 14, 52), (56, 200, 255)),
     "indian": ((42, 18, 28), (28, 175, 255)),
     "space": ((36, 12, 8), (240, 201, 76)),
     "animal": ((38, 52, 14), (102, 209, 255)),
     "invention": ((56, 36, 20), (58, 202, 255)),
     "science": ((68, 10, 34), (168, 241, 123)),
+    "math": ((46, 22, 14), (72, 214, 255)),
     "wonder": ((26, 26, 70), (102, 209, 255)),
 }
 
@@ -36,6 +40,46 @@ def _series_bgr(series: str) -> tuple[tuple[int, int, int], tuple[int, int, int]
         if key in low:
             return pair
     return ((45, 20, 18), (102, 209, 255))
+
+
+def series_style_lock(ep: dict[str, Any]) -> str:
+    """Return a consistent visual art-style lock so every scene in an episode matches."""
+    ser = str(ep.get("series", "")).lower()
+    key = str(ep.get("series_key", "")).lower()
+    if "devotional" in ser or "devotional" in key or "god" in ser or "devi" in ser:
+        return (
+            "Reverent vibrant Indian devotional storybook painting style, warm golden divine aura, "
+            "traditional lotus and temple atmosphere, kid-friendly respectful illustration, clean brushwork, no text, no watermark"
+        )
+    if "math" in ser or "math" in key:
+        return (
+            "Clean 2D flat animated educational storybook illustration style, bold expressive shapes, "
+            "warm classroom or parchment tones, crisp outlines, no random letters or garbled numbers"
+        )
+    if "space" in ser or "space" in key:
+        return (
+            "Crisp 2D educational cosmos illustration, deep starry indigo palette, glowing golden planets, "
+            "clean vector-like depth, no text"
+        )
+    if "science" in ser or "science" in key:
+        return (
+            "Clean 2D educational science diagram illustration, crisp layered cross-section colors, "
+            "bright friendly visual clarity, no text, no labels"
+        )
+    if "animal" in ser or "animal" in key:
+        return (
+            "Vibrant 2D animated wildlife storybook illustration, expressive cute animal character in lush habitat, "
+            "warm sunlit lighting, clean lines, no text"
+        )
+    if "invention" in ser or "invention" in key:
+        return (
+            "Expressive 2D painted historical workshop storybook illustration, glowing lightbulb clarity, "
+            "clean shapes, warm colors, no text"
+        )
+    return (
+        "Rich 2D painted storybook animated short film frame, warm expressive character lighting, "
+        "coherent textured brush style, crisp focal subject in center, no text, no watermark"
+    )
 
 
 def _download_bytes(url: str, timeout: int = 20) -> bytes | None:
@@ -90,62 +134,122 @@ def _search_nasa(query: str, count: int = 5) -> list[str]:
         return []
 
 
-def compose_vertical_photo_frame(raw_bytes: bytes, dst_png: Path, series: str) -> bool:
-    """Compose a fetched safe photo into a crisp 1296x2304 frame with bottom subtitle scrim."""
+def compose_vertical_photo_frame(
+    raw_bytes: bytes,
+    dst_png: Path,
+    series: str,
+    full_bleed: bool = False,
+) -> bool:
+    """Compose fetched/AI scene artwork cleanly to 1296x2304 with subtle readability scrim."""
     arr = np.frombuffer(raw_bytes, dtype=np.uint8)
     img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
     if img is None:
         return False
 
     ih, iw = img.shape[:2]
-    dark_bg, accent = _series_bgr(series)
+    dark_bg, _accent = _series_bgr(series)
 
     bg_scale = max(WIDTH / iw, HEIGHT / ih)
     bw, bh = int(round(iw * bg_scale)), int(round(ih * bg_scale))
-    bg = cv2.resize(img, (bw, bh), interpolation=cv2.INTER_LINEAR)
+    bg = cv2.resize(img, (bw, bh), interpolation=cv2.INTER_LANCZOS4 if full_bleed else cv2.INTER_LINEAR)
     x0, y0 = (bw - WIDTH) // 2, (bh - HEIGHT) // 2
     bg = bg[y0 : y0 + HEIGHT, x0 : x0 + WIDTH].copy()
-    bg = cv2.GaussianBlur(bg, (65, 65), 0)
-    bg_tint = np.full_like(bg, dark_bg)
-    canvas = cv2.addWeighted(bg, 0.45, bg_tint, 0.55, 0)
 
     aspect = iw / max(1, ih)
-    if aspect <= 0.85:
-        fg_scale = max(WIDTH / iw, int(HEIGHT * 0.84) / ih)
-        fw, fh = int(round(iw * fg_scale)), int(round(ih * fg_scale))
-        fg = cv2.resize(img, (fw, fh), interpolation=cv2.INTER_LANCZOS4)
-        fx0 = max(0, (fw - WIDTH) // 2)
-        crop_h = min(fh, int(HEIGHT * 0.84))
-        canvas[:crop_h, :WIDTH] = fg[:crop_h, fx0 : fx0 + WIDTH]
-    else:
-        box_w = WIDTH - 108
-        box_h = 1220
-        fit = min(box_w / iw, box_h / ih)
-        if aspect <= 1.5:
-            fit = max(box_w / iw, box_h / ih)
-            fw, fh = int(round(iw * fit)), int(round(ih * fit))
-            fg = cv2.resize(img, (fw, fh), interpolation=cv2.INTER_LANCZOS4)
-            cx0, cy0 = (fw - box_w) // 2, (fh - box_h) // 2
-            panel = fg[cy0 : cy0 + box_h, cx0 : cx0 + box_w]
-            px, py = 54, 240
-            pw, ph = box_w, box_h
+    if aspect <= 0.85 or full_bleed:
+        # Full-bleed vertical or square AI artwork with blurred vertical ambient top/bottom blend if square
+        if aspect <= 0.85:
+            canvas = bg
         else:
-            fw, fh = int(round(iw * fit)), int(round(ih * fit))
-            panel = cv2.resize(img, (fw, fh), interpolation=cv2.INTER_LANCZOS4)
-            px = (WIDTH - fw) // 2
-            py = 260 + (box_h - fh) // 2
-            pw, ph = fw, fh
+            blur_bg = cv2.GaussianBlur(bg, (75, 75), 0)
+            tint = np.full_like(blur_bg, dark_bg)
+            canvas = cv2.addWeighted(blur_bg, 0.55, tint, 0.45, 0)
+            # Fit sharp square/near-square artwork smoothly across middle-upper band (no harsh box border)
+            target_h = int(HEIGHT * 0.62)
+            fit_scale = max(WIDTH / iw, target_h / ih)
+            fw, fh = int(round(iw * fit_scale)), int(round(ih * fit_scale))
+            fg = cv2.resize(img, (fw, fh), interpolation=cv2.INTER_LANCZOS4)
+            cx0 = max(0, (fw - WIDTH) // 2)
+            cy0 = max(0, (fh - target_h) // 2)
+            panel = fg[cy0 : cy0 + target_h, cx0 : cx0 + WIDTH]
+            top_y = int(HEIGHT * 0.14)
+            # Soft feather top & bottom edges of panel into blurred ambient backdrop (BeMyWay style)
+            mask = np.ones((target_h, 1, 1), dtype=np.float32)
+            feather = 95
+            ramp = np.linspace(0.0, 1.0, feather, dtype=np.float32)[:, None, None]
+            mask[:feather] = ramp
+            mask[-feather:] = ramp[::-1]
+            roi = canvas[top_y : top_y + target_h, :WIDTH].astype(np.float32)
+            blended = roi * (1.0 - mask) + panel.astype(np.float32) * mask
+            canvas[top_y : top_y + target_h, :WIDTH] = blended.astype(np.uint8)
+    else:
+        blur_bg = cv2.GaussianBlur(bg, (65, 65), 0)
+        bg_tint = np.full_like(blur_bg, dark_bg)
+        canvas = cv2.addWeighted(blur_bg, 0.45, bg_tint, 0.55, 0)
+        box_w = WIDTH - 80
+        box_h = 1280
+        fit = min(box_w / iw, box_h / ih)
+        fw, fh = int(round(iw * fit)), int(round(ih * fit))
+        panel = cv2.resize(img, (fw, fh), interpolation=cv2.INTER_LANCZOS4)
+        px = (WIDTH - fw) // 2
+        py = 250 + (box_h - fh) // 2
+        canvas[py : py + fh, px : px + fw] = panel
 
-        cv2.rectangle(canvas, (px - 6, py - 6), (px + pw + 6, py + ph + 6), accent, 6, lineType=cv2.LINE_AA)
-        canvas[py : py + ph, px : px + pw] = panel
-
-    scrim_h = 720
-    alpha = np.linspace(0.0, 0.86, scrim_h, dtype=np.float32)[:, None, None]
+    scrim_h = 840
+    alpha = np.linspace(0.0, 0.80, scrim_h, dtype=np.float32)[:, None, None]
     canvas[-scrim_h:] = (canvas[-scrim_h:].astype(np.float32) * (1.0 - alpha)).astype(np.uint8)
 
     dst_png.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(dst_png), canvas)
     return True
+
+
+def generate_cloudflare_scene_image(
+    ep: dict[str, Any],
+    scene: dict[str, Any],
+    dst_png: Path,
+) -> bool:
+    """Generate cohesive 2D storybook artwork via Cloudflare Workers AI (10,000 Neurons/day free)."""
+    acc_id = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    token = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
+    if not acc_id or not token:
+        return False
+    model = os.getenv("CLOUDFLARE_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell").strip()
+    if not model:
+        model = "@cf/black-forest-labs/flux-1-schnell"
+
+    url = f"https://api.cloudflare.com/client/v4/accounts/{acc_id}/ai/run/{model}"
+    style = series_style_lock(ep)
+    scene_visual = str(scene.get("visual_prompt") or scene.get("image_query") or ep.get("visual_idea") or ep.get("title") or "").strip()
+    prompt = f"{scene_visual}. Scene focus: {scene.get('title', '')}. Style: {style}"[:950]
+
+    for body in (
+        {"prompt": prompt, "steps": 4},
+        {"prompt": prompt},
+    ):
+        try:
+            resp = requests.post(
+                url,
+                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+                json=body,
+                timeout=60,
+            )
+            if not resp.ok:
+                continue
+            ct = resp.headers.get("content-type", "")
+            raw_bytes: bytes | None = None
+            if "application/json" in ct:
+                img_b64 = resp.json().get("result", {}).get("image", "")
+                if img_b64:
+                    raw_bytes = base64.b64decode(img_b64)
+            elif len(resp.content) > 8000:
+                raw_bytes = resp.content
+
+            if raw_bytes and compose_vertical_photo_frame(raw_bytes, dst_png, str(ep.get("series", "")), full_bleed=True):
+                return True
+        except Exception:
+            continue
+    return False
 
 
 def fetch_scene_media(
@@ -154,7 +258,7 @@ def fetch_scene_media(
     dst_png: Path,
     used_urls: set[str],
 ) -> str | None:
-    """Fetch a unique kid-safe photo for `scene` from Pexels or NASA (Space only)."""
+    """Fetch a unique kid-safe photo for `scene` from NASA (Space) or optional Pexels."""
     series = str(ep.get("series", ""))
     query = str(scene.get("image_query") or ep.get("title") or "").strip()
     is_space = any(k in series.lower() for k in ("space", "cosmic", "moon", "planet", "star"))
@@ -165,11 +269,11 @@ def fetch_scene_media(
 
     for q in [x for x in fallback_queries if x]:
         candidates: list[tuple[str, str]] = []
-        for u in _search_pexels(q, count=4):
-            candidates.append(("pexels", u))
         if is_space:
             for u in _search_nasa(q, count=5):
                 candidates.append(("nasa", u))
+        for u in _search_pexels(q, count=4):
+            candidates.append(("pexels", u))
 
         for source_name, url in candidates:
             if url in used_urls:
@@ -177,7 +281,7 @@ def fetch_scene_media(
             raw = _download_bytes(url)
             if not raw:
                 continue
-            if compose_vertical_photo_frame(raw, dst_png, series):
+            if compose_vertical_photo_frame(raw, dst_png, series, full_bleed=False):
                 used_urls.add(url)
                 return source_name
 

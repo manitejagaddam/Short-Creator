@@ -37,6 +37,8 @@ from demo_short.generate_audio import (
     write_wav_stereo,
 )
 from demo_short.generate_scenes import COMMON_DEFS, HEIGHT, WIDTH, sparkles_svg
+from demo_short.llm_router import extract_json_payload, generate_text_best
+from demo_short.mascot_library import SCENE_TO_POSE, ensure_mascot_pack
 from demo_short.pipeline_logger import get_logger, log_event, stage_timer
 from demo_short.poster_generator import generate_poster
 from demo_short.render_video import (
@@ -46,13 +48,14 @@ from demo_short.render_video import (
     TRANSITION_SEC,
     SparkleField,
     load_watermark,
+    overlay_mascot,
     overlay_subtitle,
     overlay_watermark,
     render_subtitle_rgba,
     sample_ken_burns,
 )
 from demo_short.tts_providers import EdgeTTSProvider, get_tts_provider
-from demo_short.visual_fetcher import fetch_scene_media
+from demo_short.visual_fetcher import fetch_scene_media, generate_cloudflare_scene_image
 from demo_short.whisper_sync import transcribe_word_timestamps
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -61,11 +64,13 @@ CUSTOM_SCENES_DIR = ROOT_DIR / "custom_scenes"
 OUTPUT_DIR = ROOT_DIR / "output"
 
 SERIES_PALETTES: dict[str, tuple[str, str, str]] = {
+    "devotional": ("#1f0c3a", "#511c74", "#ffd166"),
     "indian": ("#1b1448", "#3c1b6e", "#ff9f1c"),
     "space": ("#070b24", "#18225c", "#4cc9f0"),
     "animal": ("#103b28", "#1b6b47", "#ffd166"),
     "invention": ("#1b263b", "#415a77", "#ffca3a"),
-    "science": ("#240046", "#5a189a", "#7bf1a8"),
+    "science": ("#0d2638", "#175470", "#7bf1a8"),
+    "math": ("#1b1742", "#2d2a78", "#ffd166"),
     "wonder": ("#4a1c1a", "#9c4221", "#ffd166"),
 }
 
@@ -153,35 +158,37 @@ def _default_7_scenes(ep: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-def _gemini_generate_script(ep: dict[str, Any]) -> list[dict[str, Any]] | None:
+def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | None, str]:
+    visual_mode = str(ep.get("visual_mode") or "storybook_ai")
+    is_explainer = visual_mode == "explainer_mascot"
+    visual_instruction = (
+        "- Each scene has a concrete visualizable diagram/mechanism prompt (cross-sections, moving arrows, planets, geometric shapes—no cluttered text)."
+        if is_explainer
+        else "- Each scene has a vivid, coherent 2D storybook illustration `visual_prompt` with clear central characters/actions (warm, respectful, kid-safe, ZERO text)."
+    )
     prompt = (
-        "Write a high-retention 38-second (85-105 words total) 7-scene educational YouTube Short script for curious kids ages 5-10.\n"
+        "Write a high-retention 38-second (80-100 words total) 7-scene educational YouTube Short script for curious kids & families.\n"
         f"Title: {ep.get('title')}\nSeries: {ep.get('series')}\n"
         f"Hook: {ep.get('hook')}\nTakeaway: {ep.get('takeaway')}\nVisual Idea: {ep.get('visual_idea')}\n"
         "Rules:\n"
-        "- Scene 1 starts immediately with a scroll-stopping hook (no slow intro).\n"
-        "- Each scene has 10-16 punchy spoken words.\n"
-        "- Each scene MUST have a UNIQUE 2-4 word `image_query` to search real photos/museum artifacts/space/animals on Wikimedia/NASA/Pexels (never repeat the same query!).\n"
-        "- Scene 7 ends with an engaging curiosity question.\n"
+        "- Scene 1 starts immediately at 0.0s with an irresistible hook (zero slow intros).\n"
+        "- Each scene has 10-15 punchy spoken words.\n"
+        f"{visual_instruction}\n"
+        "- Each scene MUST have a unique 2-4 word `image_query`.\n"
+        "- Scene 7 ends with an inspiring reflection or curiosity question.\n"
         "Return ONLY a valid JSON array of 7 objects with keys: id (1..7), title, narration, image_query, visual_prompt."
     )
-    txt = _call_gemini_text(prompt, timeout=45)
-    if not txt:
-        return None
-    match = re.search(r"\[[\s\S]*\]", txt)
-    if not match:
-        return None
-    try:
-        parsed = json.loads(match.group(0))
-    except Exception:
-        return None
+    txt, src = generate_text_best(prompt, timeout=55, max_tokens=2800, temperature=0.75)
+    parsed = extract_json_payload(txt)
     if not isinstance(parsed, list) or len(parsed) != 7:
-        return None
+        return None, src
     out: list[dict[str, Any]] = []
     for idx, item in enumerate(parsed, start=1):
+        if not isinstance(item, dict):
+            return None, src
         narr = str(item.get("narration", "")).strip()
         if not narr:
-            return None
+            return None, src
         out.append(
             {
                 "id": idx,
@@ -191,7 +198,7 @@ def _gemini_generate_script(ep: dict[str, Any]) -> list[dict[str, Any]] | None:
                 "visual_prompt": str(item.get("visual_prompt") or ep.get("visual_idea") or "").strip(),
             }
         )
-    return out
+    return out, src
 
 
 def _prepare_custom_png(src_png: Path, dst_png: Path) -> None:
@@ -211,16 +218,44 @@ def _prepare_custom_png(src_png: Path, dst_png: Path) -> None:
     cv2.imwrite(str(dst_png), cropped)
 
 
+def _llm_animated_explainer_stage(ep: dict[str, Any], scenes: list[dict[str, Any]]) -> str | None:
+    """Use Groq `openai/gpt-oss-120b` to build one cohesive 7-scene animated HTML5/SVG explainer stage."""
+    c1, c2, accent = _series_palette(ep.get("series", ""))
+    scene_list_txt = "\n".join(f"- Scene {s['id']} ({s['title']}): {s['visual_prompt']}" for s in scenes)
+    prompt = (
+        f"Build a SINGLE self-contained HTML5 + SVG document (exact viewport width={WIDTH}px height={HEIGHT}px, overflow:hidden) "
+        f"that renders 7 vibrant, full, chunky 2D educational explainer diagrams (MindKnowledgePower / Kurzgesagt flat vector style) for:\n"
+        f"Title: {ep.get('title')}\nPalette: deep gradient {c1}->{c2}, bold accent {accent}\n"
+        f"Scenes:\n{scene_list_txt}\n\n"
+        "CRITICAL LAYOUT & VISUAL QUALITY CONTRACT:\n"
+        "1. Render a rich layered atmospheric background + framed illuminated visual stage card covering x=70..1226, y=240..1180 across the whole SVG.\n"
+        "2. Inside <svg id='stage' viewBox='0 0 1296 2304' width='1296' height='2304'>, put 7 groups: <g id='scene-1'> ... <g id='scene-7'>.\n"
+        "3. EVERY shape, icon, arch, block, planet, arrow, or curve inside each scene MUST sit clearly centered inside x=120..1176, y=280..1140 with large, bold, high-contrast opaque shapes (`stroke='#0f172a' stroke-width='6'`, crisp fill colors, NO tiny elements clustered near x=0,y=0!). Keep top y=0..210 clear for channel badge and bottom y=1220..2304 clean for captions & mascot.\n"
+        "4. Define `window.__setScene(sceneId, p)` (`sceneId` 1..7, `p` 0.0..1.0): explicitly set `g.style.display = (id === sceneId ? 'block' : 'none')` for all 7 groups AND visibly animate positions/scales/opacity/stroke-dashoffset across `p=0..1`.\n"
+        "5. Minimal bold numeric/symbol callouts ONLY inside the diagram (e.g. '1 + 100 = 101', '4°C', 'x50', '5,050'), font-size >= 48px bold.\n"
+        "6. Return ONLY complete `<!doctype html>...</html>` markup."
+    )
+    txt, _src = generate_text_best(prompt, timeout=75, max_tokens=4096, temperature=0.55)
+    if not txt:
+        return None
+    cleaned = re.sub(r"^```(?:html)?\s*|\s*```$", "", txt.strip(), flags=re.I | re.M).strip()
+    m = re.search(r"<!doctype html[\s\S]*</html>|<html[\s\S]*</html>", cleaned, re.I)
+    html = m.group(0) if m else None
+    if not html or "scene-1" not in html or "__setScene" not in html:
+        return None
+    return html
+
+
 def _gemini_svg_markup(scene: dict[str, Any], ep: dict[str, Any]) -> str | None:
     prompt = (
-        f"Create a vibrant, layered, kid-friendly storybook illustration as a standalone SVG "
+        f"Create a vibrant, layered, kid-friendly 2D storybook illustration as a standalone SVG "
         f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {WIDTH} {HEIGHT}' width='{WIDTH}' height='{HEIGHT}'>...</svg> "
         f"for scene {scene['id']}/7 of '{ep.get('title')}'.\n"
         f"Scene action: {scene['visual_prompt']}\n"
-        "Use rich gradients, layered sky/background/foreground shapes, expressive props/landmarks/animals/objects (do NOT draw generic stick people), "
-        "NO text inside SVG, and keep the bottom 600px dark for subtitles. Return ONLY raw <svg>...</svg>."
+        "Use rich gradients, layered shapes, expressive props/landmarks/animals/objects (NO stick people), "
+        "NO text inside SVG, keep bottom 700px dark for captions. Return ONLY raw <svg>...</svg>."
     )
-    txt = _call_gemini_text(prompt, timeout=50)
+    txt, _src = generate_text_best(prompt, timeout=50, max_tokens=2800, temperature=0.65)
     if not txt:
         return None
     match = re.search(r"<svg[\s\S]*?</svg>", txt, re.I)
@@ -250,27 +285,68 @@ def _unique_procedural_svg(scene: dict[str, Any], ep: dict[str, Any]) -> str:
 
 def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]], scenes_dir: Path) -> str:
     scenes_dir.mkdir(parents=True, exist_ok=True)
+    # Clean stale animated keyframes from prior runs of same ep_id
+    for old_kf in scenes_dir.glob("scene_*_f*.jpg"):
+        old_kf.unlink(missing_ok=True)
+
     ep_id = int(ep["episode_id"])
     custom_dir = CUSTOM_SCENES_DIR / f"ep_{ep_id}"
     custom_ready = custom_dir.exists() and all((custom_dir / f"scene_{s['id']}.png").exists() for s in scenes)
-
     if custom_ready:
         for s in scenes:
             _prepare_custom_png(custom_dir / f"scene_{s['id']}.png", scenes_dir / f"scene_{s['id']}.png")
         return f"custom_scenes/ep_{ep_id}"
 
-    visual_mode = os.getenv("VISUAL_PROVIDER", "auto_rich").strip().lower()
+    visual_mode = str(ep.get("visual_mode") or os.getenv("VISUAL_PROVIDER", "hybrid")).strip().lower()
     used_urls: set[str] = set()
     sources_used: list[str] = []
     svg_queue: list[tuple[dict[str, Any], Path]] = []
 
+    # Branch A: Explainer playlists (Science / Math / Space) -> Animated HTML5/SVG stage via Groq gpt-oss-120b!
+    animated_ok_ids: set[int] = set()
+    if visual_mode == "explainer_mascot":
+        stage_html = _llm_animated_explainer_stage(ep, scenes)
+        if stage_html:
+            try:
+                (scenes_dir / "explainer_stage.html").write_text(stage_html, encoding="utf-8")
+                with sync_playwright() as p:
+                    browser = p.chromium.launch()
+                    page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=1)
+                    page.set_content(stage_html, wait_until="load")
+                    keyframes_per_scene = 12
+                    for s in scenes:
+                        sid = int(s["id"])
+                        page.evaluate(f"window.__setScene({sid}, 0.5)")
+                        has_el = page.evaluate(f"Boolean(document.getElementById('scene-{sid}'))")
+                        if not has_el:
+                            continue
+                        # Save scene_X.png cleanly for poster & fallback
+                        page.screenshot(path=str(scenes_dir / f"scene_{sid}.png"), type="png")
+                        for kf_idx in range(keyframes_per_scene):
+                            prog = kf_idx / max(1, keyframes_per_scene - 1)
+                            page.evaluate(f"window.__setScene({sid}, {prog:.4f})")
+                            page.screenshot(path=str(scenes_dir / f"scene_{sid}_f{kf_idx:02d}.jpg"), type="jpeg", quality=88)
+                        animated_ok_ids.add(sid)
+                    browser.close()
+                if animated_ok_ids:
+                    sources_used.append("animated_html5")
+            except Exception:
+                animated_ok_ids.clear()
+
+    # Branch B: Cloudflare FLUX storybook / NASA / fallback SVG per scene
     for s in scenes:
-        dst = scenes_dir / f"scene_{s['id']}.png"
-        if visual_mode in {"auto_rich", "media", "wikimedia", "pexels"}:
-            src = fetch_scene_media(ep, s, dst, used_urls)
-            if src:
-                sources_used.append(src)
-                continue
+        sid = int(s["id"])
+        if sid in animated_ok_ids:
+            continue
+        dst = scenes_dir / f"scene_{sid}.png"
+        # Space episodes can still include real NASA photography on half their scenes if Cloudflare unavailable
+        if generate_cloudflare_scene_image(ep, s, dst):
+            sources_used.append("cloudflare_flux")
+            continue
+        src = fetch_scene_media(ep, s, dst, used_urls)
+        if src:
+            sources_used.append(src)
+            continue
         svg_queue.append((s, dst))
 
     if svg_queue:
@@ -280,7 +356,7 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
             for s, dst in svg_queue:
                 svg = _gemini_svg_markup(s, ep)
                 if svg:
-                    sources_used.append("gemini_svg")
+                    sources_used.append("llm_svg")
                 else:
                     svg = _unique_procedural_svg(s, ep)
                     sources_used.append("procedural_svg")
@@ -338,14 +414,13 @@ def _build_kinetic_subtitles_from_whisper(
         en = round(max(st + 0.5, boundaries[i + 1]), 3)
         timeline.append({"id": s["id"], "title": s["title"], "start": st, "end": en, "duration": round(en - st, 3)})
 
-    # Group Whisper words into crisp 2-3 word kinetic pop-up captions
+    # Group Whisper words into crisp 1-2 word viral center-punch pop captions
     sub_cards: list[tuple[float, float, np.ndarray]] = []
     idx = 0
     while idx < n_w:
-        grp = whisper_words[idx : idx + 3]
-        # Break early on sentence punctuation for snappier pacing
+        grp = whisper_words[idx : idx + 2]
         for k, w in enumerate(grp):
-            if k >= 1 and any(p in str(w["word"]) for p in (".", "!", "?")):
+            if k >= 0 and any(p in str(w["word"]) for p in (".", "!", "?")):
                 grp = grp[: k + 1]
                 break
         text = " ".join(str(w["word"]).strip() for w in grp).strip()
@@ -353,14 +428,50 @@ def _build_kinetic_subtitles_from_whisper(
             highlights = [
                 str(w["word"]).strip(".,!?\"")
                 for w in grp
-                if any(ch.isdigit() for ch in str(w["word"])) or len(str(w["word"]).strip(".,!?\"")) >= 6
+                if any(ch.isdigit() for ch in str(w["word"])) or len(str(w["word"]).strip(".,!?\"")) >= 5
             ][:1]
             start_t = max(0.0, float(grp[0]["start"]) - 0.04)
-            end_t = min(total_dur, float(grp[-1]["end"]) + 0.14)
+            end_t = min(total_dur, float(grp[-1]["end"]) + 0.12)
             sub_cards.append((start_t, end_t, render_subtitle_rgba(text, highlights)))
         idx += len(grp)
 
     return timeline, sub_cards
+
+
+def _load_scene_visual_tracks(scenes_dir: Path, scenes: list[dict[str, Any]]) -> dict[int, list[np.ndarray]]:
+    """Load animated keyframe sequences when available, else single still frame per scene."""
+    out: dict[int, list[np.ndarray]] = {}
+    for sc in scenes:
+        sid = int(sc["id"])
+        kfs = sorted(scenes_dir.glob(f"scene_{sid}_f*.jpg"))
+        if kfs:
+            loaded = [cv2.imread(str(p), cv2.IMREAD_COLOR) for p in kfs]
+            loaded = [im for im in loaded if im is not None]
+            if loaded:
+                out[sid] = loaded
+                continue
+        still = cv2.imread(str(scenes_dir / f"scene_{sid}.png"), cv2.IMREAD_COLOR)
+        if still is None:
+            raise FileNotFoundError(f"Missing scene visual for scene_{sid}")
+        out[sid] = [still]
+    return out
+
+
+def _sample_scene_frame(frames: list[np.ndarray], scene_id: int, progress: float) -> np.ndarray:
+    p = max(0.0, min(1.0, progress))
+    if len(frames) <= 1:
+        return sample_ken_burns(frames[0], scene_id, p)
+    pos = p * (len(frames) - 1)
+    i0 = int(pos)
+    i1 = min(len(frames) - 1, i0 + 1)
+    frac = pos - i0
+    if i0 == i1 or frac < 0.01:
+        base = frames[i0]
+    else:
+        base = cv2.addWeighted(frames[i0], 1.0 - frac, frames[i1], frac, 0)
+    if base.shape[1] != OUT_W or base.shape[0] != OUT_H:
+        return cv2.resize(base, (OUT_W, OUT_H), interpolation=cv2.INTER_LINEAR)
+    return base.copy()
 
 
 def generate_episode(ep: dict[str, Any]) -> Path:
@@ -378,11 +489,11 @@ def generate_episode(ep: dict[str, Any]) -> Path:
     logger.info("Generating Ep %s (%s): %s", ep_id, slot, ep.get("title"))
 
     try:
-        # 1. Script via Gemini multi-model cascade (with topic-aware fallback)
+        # 1. Script via Groq `openai/gpt-oss-120b` (with Gemini cascade + template fallback)
         with stage_timer("episode.script", logger, ep_id, slot) as meta:
-            gemini_scenes = _gemini_generate_script(ep)
-            scenes = gemini_scenes or _default_7_scenes(ep)
-            meta["source"] = "gemini" if gemini_scenes else "template"
+            llm_scenes, llm_src = _llm_generate_script(ep)
+            scenes = llm_scenes or _default_7_scenes(ep)
+            meta["source"] = llm_src if llm_scenes else "template"
             meta["scene_count"] = len(scenes)
 
         # 2. Single-call TTS voiceover per episode (saves 7x Free Tier quota!) + music/SFX mix
@@ -467,7 +578,16 @@ def generate_episode(ep: dict[str, Any]) -> Path:
 
         # 5. FFmpeg 1080x1920 render (instant 0.0s motion hook, zero frozen poster delay)
         with stage_timer("episode.ffmpeg_render", logger, ep_id, slot) as meta:
-            scene_imgs = {sc["id"]: cv2.imread(str(scenes_dir / f"scene_{sc['id']}.png"), cv2.IMREAD_COLOR) for sc in scenes}
+            scene_tracks = _load_scene_visual_tracks(scenes_dir, scenes)
+            use_mascot = bool(ep.get("use_mascot", False))
+            mascot_imgs: dict[str, np.ndarray] = {}
+            if use_mascot:
+                pack = ensure_mascot_pack()
+                for pose, mpath in pack.items():
+                    loaded_m = cv2.imread(str(mpath), cv2.IMREAD_UNCHANGED)
+                    if loaded_m is not None:
+                        mascot_imgs[pose] = loaded_m
+
             sparkles = SparkleField()
             watermark = load_watermark()
             total_frames = int(round(total_dur * FPS))
@@ -491,17 +611,22 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                             cur_idx = idx
                             break
                     sc = timeline_scenes[cur_idx]
-                    frame = sample_ken_burns(scene_imgs[sc["id"]], sc["id"], (t - sc["start"]) / max(0.001, sc["duration"]))
+                    frame = _sample_scene_frame(
+                        scene_tracks[sc["id"]], sc["id"], (t - sc["start"]) / max(0.001, sc["duration"])
+                    )
                     if cur_idx < len(timeline_scenes) - 1:
                         time_to_end = sc["end"] - t
                         if 0.0 <= time_to_end < TRANSITION_SEC:
                             nxt = timeline_scenes[cur_idx + 1]
-                            nxt_frame = sample_ken_burns(
-                                scene_imgs[nxt["id"]], nxt["id"], max(0.0, (t - nxt["start"]) / max(0.001, nxt["duration"]))
+                            nxt_frame = _sample_scene_frame(
+                                scene_tracks[nxt["id"]], nxt["id"], max(0.0, (t - nxt["start"]) / max(0.001, nxt["duration"]))
                             )
                             frame = cv2.addWeighted(
                                 nxt_frame, 1.0 - (time_to_end / TRANSITION_SEC), frame, time_to_end / TRANSITION_SEC, 0
                             )
+                    if use_mascot:
+                        pose = SCENE_TO_POSE.get(int(sc["id"]), "explaining")
+                        overlay_mascot(frame, mascot_imgs.get(pose), t)
                     sparkles.draw(frame, t)
                     overlay_watermark(frame, watermark)
                     for s_start, s_end, card in sub_cards:

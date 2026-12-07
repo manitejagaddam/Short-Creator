@@ -320,10 +320,12 @@ function renderOverview(eps) {
       const plLink = plUrl
         ? `<a class="link-pill" href="${escapeHtml(plUrl)}" target="_blank" rel="noopener">YT Playlist ↗</a>`
         : `<span class="muted">Playlist not synced</span>`;
+      const modeTag = pl.use_mascot ? "Animated + Mascot" : "Storybook AI";
+      const timeTag = pl.publish_time_ist ? `${escapeHtml(pl.publish_time_ist)} IST · ` : "";
       return `
       <div class="series-card">
         <h4>${escapeHtml(pl.playlist_name || s.series)}</h4>
-        <div class="muted">${s.total} eps · ${s.uploaded} uploaded · ${s.generated + s.scheduled} ready · ${s.pending} pending</div>
+        <div class="muted">${timeTag}${modeTag} · ${s.total} eps · ${s.uploaded} uploaded · ${s.pending} pending</div>
         <div style="margin-top:6px">${plLink}</div>
       </div>
     `;
