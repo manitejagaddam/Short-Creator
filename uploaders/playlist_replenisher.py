@@ -26,6 +26,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from demo_short.content_brain import load_brain  # noqa: E402
 from demo_short.llm_router import extract_json_payload, generate_text_best  # noqa: E402
 from demo_short.pipeline_logger import get_ist_now, get_logger, log_event  # noqa: E402
 
@@ -627,12 +628,30 @@ def _generate_next_volume_with_llm(
     existing_titles: list[str],
     count: int = 10,
 ) -> tuple[str, str, list[dict[str, Any]]]:
-    """Use Groq `openai/gpt-oss-120b` (or Gemini fallback) to generate Volume N+1 for a finished playlist."""
+    """Use Groq `openai/gpt-oss-120b` (or Gemini fallback) + Content Brain directives to generate Volume N+1."""
     avoid = "; ".join(existing_titles[-25:])
+    brain = load_brain()
+    skey = str(track.get("series_key") or "")
+    directive = (brain.get("series_directives") or {}).get(skey, {})
+    hooks_cfg = brain.get("hook_frameworks") or {}
+    pref_hooks = [
+        f"{hooks_cfg[hk].get('label', hk)}: {hooks_cfg[hk].get('formula', '')}"
+        for hk in (directive.get("hook_preference") or [])
+        if hk in hooks_cfg
+    ]
+    winning_notes = "; ".join(str(p) for p in (brain.get("winning_patterns") or [])[:3])
+    banned_notes = ", ".join(str(c) for c in (brain.get("banned_cliches") or []))
+    mascot_note = "Mascot ON + diagram focus" if directive.get("use_mascot", track.get("use_mascot")) else "Mascot OFF (pure storybook/scene)"
+
     prompt = (
         f"You are designing Volume {next_vol} of a viral kids educational YouTube Shorts series (ages 5-11).\n"
         f"Pillar category: {track['series']}\n"
-        f"Visual mode: {track['visual_mode']}\n"
+        f"Visual mode: {directive.get('visual_mode', track['visual_mode'])} ({mascot_note})\n"
+        f"Series Tone: {directive.get('tone', track.get('description', ''))}\n"
+        f"Visual Focus: {directive.get('visual_focus', '')}\n"
+        f"Preferred Hooks: {' | '.join(pref_hooks) if pref_hooks else 'Curiosity Gap & Impossible Number'}\n"
+        f"Winning Patterns: {winning_notes}\n"
+        f"Banned Hook Cliches (NEVER use): {banned_notes}\n"
         f"Avoid repeating these existing titles: {avoid}\n\n"
         f"Generate a fresh playlist volume name, a short 1-sentence YouTube playlist description, and EXACTLY {count} "
         "non-repeating, curiosity-driven, kid-safe Shorts episode ideas.\n"
@@ -674,7 +693,7 @@ def _generate_next_volume_with_llm(
         fallback_eps.append(
             {
                 "title": f"{track['series'].split(':')[-1].strip()} Mystery #{next_vol}.{idx}",
-                "hook": f"Wait—did you know this surprising secret about {track['series'].split(':')[-1].strip()}?",
+                "hook": f"Wait—how does this surprising secret about {track['series'].split(':')[-1].strip()} actually work?",
                 "takeaway": "Curiosity turns everyday wonders into unforgettable Tiny Genius discoveries!",
                 "visual_idea": "Vibrant illustrated educational scene filled with wonder and glowing discovery details",
                 "youtube_title": f"✨ {track['series'].split(':')[-1].strip()} Mystery #{next_vol}.{idx} #shorts",

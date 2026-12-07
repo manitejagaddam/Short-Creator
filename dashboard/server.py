@@ -33,8 +33,10 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DASHBOARD_DIR = Path(__file__).resolve().parent
+WEB_DIST_DIR = ROOT_DIR / "web" / "dist"
 DATA_FILE = ROOT_DIR / "data" / "episodes_status.json"
 PLAYLISTS_FILE = ROOT_DIR / "data" / "playlists.json"
+BRAIN_FILE = ROOT_DIR / "data" / "content_brain.json"
 ENV_FILE = ROOT_DIR / ".env"
 
 if str(ROOT_DIR) not in sys.path:
@@ -262,6 +264,31 @@ def _load_playlists_payload() -> dict[str, Any]:
             data = build_playlists_catalog()
     yt_cfg = check_youtube_config()
     data["has_playlist_scope"] = bool(yt_cfg.get("has_playlist_scope", False))
+    return data
+
+
+def _load_brain_payload() -> dict[str, Any]:
+    with STATE_LOCK:
+        if BRAIN_FILE.is_file():
+            raw = BRAIN_FILE.read_text(encoding="utf-8").strip()
+            if raw:
+                data = json.loads(raw)
+                if isinstance(data, dict):
+                    return data
+    return {}
+
+
+def _save_brain_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        raise ValueError("Brain payload must be a JSON object")
+    data = dict(payload)
+    data["updated_at"] = get_ist_now().isoformat(timespec="seconds")
+    with STATE_LOCK:
+        BRAIN_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = BRAIN_FILE.with_suffix(".json.tmp")
+        tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp_path.replace(BRAIN_FILE)
+    log_event("dashboard.brain_update", status="ok", details={"keys": sorted(data.keys())})
     return data
 
 
@@ -769,9 +796,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(raw)
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def _read_json_body(self) -> dict[str, Any]:
         length = int(self.headers.get("Content-Length", "0") or 0)
@@ -869,8 +907,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
         qs = parse_qs(parsed.query)
 
         if path == "/":
+            web_index = WEB_DIST_DIR / "index.html"
+            if web_index.is_file():
+                self._serve_file(web_index)
+            else:
+                self._serve_file(DASHBOARD_DIR / "index.html")
+            return
+
+        if path == "/legacy":
             self._serve_file(DASHBOARD_DIR / "index.html")
             return
+
+        if path.startswith("/assets/"):
+            target = _safe_resolve_under(WEB_DIST_DIR, path.lstrip("/"))
+            if target is not None and target.is_file():
+                self._serve_file(target)
+                return
 
         if path.startswith("/static/"):
             rel = path[len("/static/"):]
@@ -904,6 +956,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/playlists":
             try:
                 self._send_json(HTTPStatus.OK, _load_playlists_payload())
+            except Exception as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": redact_text(str(exc))})
+            return
+
+        if path == "/api/brain":
+            try:
+                brain = _load_brain_payload()
+                self._send_json(HTTPStatus.OK, {"ok": True, "brain": brain})
             except Exception as exc:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": redact_text(str(exc))})
             return
@@ -1002,6 +1062,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 updated_settings = _update_settings(payload)
                 self._send_json(HTTPStatus.OK, {"ok": True, "updated": updated_settings})
+            except Exception as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": redact_text(str(exc))})
+            return
+
+        if path == "/api/brain":
+            try:
+                brain_payload = payload.get("brain") if "brain" in payload and isinstance(payload["brain"], dict) else payload
+                saved_brain = _save_brain_payload(brain_payload)
+                self._send_json(HTTPStatus.OK, {"ok": True, "brain": saved_brain})
             except Exception as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": redact_text(str(exc))})
             return

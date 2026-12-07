@@ -1,0 +1,145 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-12-07T22:20:00+05:30",
+  "active_strategy": "groq:openai/gpt-oss-120b",
+  "hook_frameworks": {
+    "curiosity_gap": {
+      "label": "Curiosity Gap",
+      "formula": "Open an irresistible unanswered question or hidden paradox in the first 3 seconds without giving away the twist.",
+      "example": "Why does a giant river from heaven land gently on Earth without flooding a single village?",
+      "best_for": ["devotional_stories", "science_mysteries", "space_cosmos"],
+      "enabled": true
+    },
+    "impossible_number": {
+      "label": "Impossible Number",
+      "formula": "Lead with a jaw-dropping number, speed, or scale contrast kids can picture instantly.",
+      "example": "A 10-year-old boy added every number from 1 to 100 in FIVE seconds—before his teacher even sat down!",
+      "best_for": ["magical_math", "space_cosmos", "indian_history_wonders", "animals_inventions"],
+      "enabled": true
+    },
+    "story_reversal": {
+      "label": "Story Reversal",
+      "formula": "Start mid-action where the underdog or unexpected character flips everyone's assumption.",
+      "example": "Kartikeya flew around the whole Earth in a flash—yet Little Ganesha won the race without leaving home!",
+      "best_for": ["devotional_stories", "indian_history_wonders", "magical_math"],
+      "enabled": true
+    },
+    "myth_buster": {
+      "label": "Myth Buster",
+      "formula": "Challenge a common everyday assumption kids believe and reveal the hidden truth right away.",
+      "example": "Cold things sink—so why doesn't a winter lake freeze solid from the bottom up and trap the fish?",
+      "best_for": ["science_mysteries", "animals_inventions", "space_cosmos"],
+      "enabled": true
+    }
+  },
+  "retention_rules": {
+    "zero_sec_hook": {
+      "label": "0.0s Hook Rule",
+      "rule": "Start speaking immediately at 0.0s with action, tension, or surprise. Zero greetings, zero channel intros, zero throat-clearing.",
+      "max_hook_words": 18,
+      "enabled": true
+    },
+    "caption_pacing": {
+      "label": "1-2 Word Pop Caption Pacing",
+      "rule": "Write crisp, rhythmic spoken sentences (10-15 words per scene, 80-100 words total) so Whisper aligns clean 1-2 word pop captions.",
+      "target_words_per_caption": "1-2",
+      "target_scene_words": [10, 15],
+      "target_total_words": [80, 100],
+      "enabled": true
+    },
+    "visual_cut_rhythm": {
+      "label": "Visual Cut Rhythm",
+      "rule": "Build 7 distinct visual beats (~4.5-6.5s each) that escalate scale and detail across scenes with zero repeated compositions.",
+      "scene_count": 7,
+      "beat_seconds_range": [4.5, 6.5],
+      "enabled": true
+    },
+    "open_curiosity_loop": {
+      "label": "Open Curiosity Loop Ending",
+      "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question that sparks discussion and rewatches.",
+      "enabled": true
+    }
+  },
+  "series_directives": {
+    "devotional_stories": {
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "visual_mode": "storybook_ai",
+      "use_mascot": false,
+      "tone": "Warm, reverent, wondrous, family-safe Indian devotional storytelling filled with courage and kindness.",
+      "hook_preference": ["story_reversal", "curiosity_gap"],
+      "visual_focus": "Full-bleed 2D Indian storybook art with warm golden-hour lighting, sacred symbols, expressive emotion, and NO mascot or embedded text.",
+      "narrative_arc": "0.0s vivid moment -> challenge or wonder -> divine wisdom/courage -> heartwarming moral -> gentle reflection question"
+    },
+    "indian_history_wonders": {
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "visual_mode": "storybook_ai",
+      "use_mascot": false,
+      "tone": "Cinematic, proud, awe-inspiring historical storytelling tailored for curious ages 5-11.",
+      "hook_preference": ["impossible_number", "story_reversal"],
+      "visual_focus": "Rich 2D storybook scenes of ancient architecture, carved stone details, explorers, and dramatic scale with NO mascot or embedded text.",
+      "narrative_arc": "0.0s astonishing feat -> historical puzzle -> ingenious craft/bravery -> enduring legacy -> wonder question"
+    },
+    "animals_inventions": {
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "visual_mode": "hybrid_story_explainer",
+      "use_mascot": false,
+      "tone": "Playful, energetic, wow-factor discovery connecting wildlife superpowers and ingenious inventions.",
+      "hook_preference": ["myth_buster", "impossible_number"],
+      "visual_focus": "Dynamic 2D wildlife or inventor scenes showing clear action, close-up adaptations, or accidental eureka moments with NO mascot or text.",
+      "narrative_arc": "0.0s surprising superpower -> everyday obstacle -> clever twist or mechanism -> real-world impact -> curiosity prompt"
+    },
+    "science_mysteries": {
+      "series": "Series 4: Science & Everyday Mysteries",
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "tone": "Curious, ultra-clear, hands-on STEM storytelling making invisible physics & biology effortless for kids.",
+      "hook_preference": ["myth_buster", "curiosity_gap"],
+      "visual_focus": "Animated HTML5/SVG cross-section diagrams (arrows, thermal/pressure cues, bold callouts inside x=120..1176, y=280..1140) with Mascot ON.",
+      "narrative_arc": "0.0s everyday paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge"
+    },
+    "space_cosmos": {
+      "series": "Series 5: Space & Cosmic Adventures",
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "tone": "Awe-struck, crystal-clear cosmic exploration turning massive astronomical scales into kid-friendly comparisons.",
+      "hook_preference": ["impossible_number", "curiosity_gap"],
+      "visual_focus": "Animated HTML5/SVG orbital diagrams, planet cutaways, and scale comparisons inside x=120..1176, y=280..1140 with Mascot ON.",
+      "narrative_arc": "0.0s cosmic contrast -> zoom into space -> physical law in action -> kid-scale comparison -> stargazing question"
+    },
+    "magical_math": {
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "tone": "Clever, playful, empowering—turning numbers and geometry into instant superpowers kids can test immediately.",
+      "hook_preference": ["impossible_number", "story_reversal"],
+      "visual_focus": "Animated HTML5/SVG chunky number blocks, geometry folds, and bold callouts inside x=120..1176, y=280..1140 with Mascot ON.",
+      "narrative_arc": "0.0s seemingly impossible math puzzle -> clever pattern reveal -> step-by-step visual proof -> instant trick -> try-it challenge"
+    }
+  },
+  "banned_cliches": [
+    "Did you know guys",
+    "Hey guys welcome back",
+    "Hello friends today",
+    "In this video we will",
+    "Before we start please subscribe",
+    "Once upon a time long ago",
+    "Wait until the end",
+    "Stay tuned to find out"
+  ],
+  "winning_patterns": [
+    "Put a concrete visual object, action, or surprising number in the very first 5 words.",
+    "Use kid-relatable scale anchors (school bus, pizza slice, cricket field, teaspoon, mountain) to explain big numbers.",
+    "Vary camera framing across the 7 scenes: wide wonder -> close-up detail -> mechanism/action -> big reveal -> warm payoff.",
+    "Keep devotional and Indian history frames respectful, luminous, and strictly free of mascot overlays.",
+    "In Science, Space, and Math explainers, tie every key spoken fact to a large animated diagram callout."
+  ],
+  "critic_rubric": {
+    "min_score": 82,
+    "weights": {
+      "hook_strength": 0.3,
+      "clarity_for_ages_5_11": 0.25,
+      "visual_specificity": 0.25,
+      "retention_pacing": 0.2
+    }
+  }
+}

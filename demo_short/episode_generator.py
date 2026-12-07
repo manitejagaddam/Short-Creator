@@ -36,6 +36,11 @@ from demo_short.generate_audio import (
     trim_silence,
     write_wav_stereo,
 )
+from demo_short.content_brain import (
+    build_script_brain_context,
+    build_visual_brain_context,
+    critique_and_upgrade_script,
+)
 from demo_short.generate_scenes import COMMON_DEFS, HEIGHT, WIDTH, sparkles_svg
 from demo_short.llm_router import extract_json_payload, generate_text_best
 from demo_short.mascot_library import SCENE_TO_POSE, ensure_mascot_pack
@@ -161,6 +166,8 @@ def _default_7_scenes(ep: dict[str, Any]) -> list[dict[str, Any]]:
 def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | None, str]:
     visual_mode = str(ep.get("visual_mode") or "storybook_ai")
     is_explainer = visual_mode == "explainer_mascot"
+    script_brain_ctx = build_script_brain_context(ep)
+    visual_brain_ctx = build_visual_brain_context(ep)
     visual_instruction = (
         "- Each scene has a concrete visualizable diagram/mechanism prompt (cross-sections, moving arrows, planets, geometric shapes—no cluttered text)."
         if is_explainer
@@ -169,7 +176,8 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
     prompt = (
         "Write a high-retention 38-second (80-100 words total) 7-scene educational YouTube Short script for curious kids & families.\n"
         f"Title: {ep.get('title')}\nSeries: {ep.get('series')}\n"
-        f"Hook: {ep.get('hook')}\nTakeaway: {ep.get('takeaway')}\nVisual Idea: {ep.get('visual_idea')}\n"
+        f"Hook: {ep.get('hook')}\nTakeaway: {ep.get('takeaway')}\nVisual Idea: {ep.get('visual_idea')}\n\n"
+        f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
         "Rules:\n"
         "- Scene 1 starts immediately at 0.0s with an irresistible hook (zero slow intros).\n"
         "- Each scene has 10-15 punchy spoken words.\n"
@@ -221,11 +229,13 @@ def _prepare_custom_png(src_png: Path, dst_png: Path) -> None:
 def _llm_animated_explainer_stage(ep: dict[str, Any], scenes: list[dict[str, Any]]) -> str | None:
     """Use Groq `openai/gpt-oss-120b` to build one cohesive 7-scene animated HTML5/SVG explainer stage."""
     c1, c2, accent = _series_palette(ep.get("series", ""))
+    visual_brain_ctx = build_visual_brain_context(ep)
     scene_list_txt = "\n".join(f"- Scene {s['id']} ({s['title']}): {s['visual_prompt']}" for s in scenes)
     prompt = (
         f"Build a SINGLE self-contained HTML5 + SVG document (exact viewport width={WIDTH}px height={HEIGHT}px, overflow:hidden) "
         f"that renders 7 vibrant, full, chunky 2D educational explainer diagrams (MindKnowledgePower / Kurzgesagt flat vector style) for:\n"
         f"Title: {ep.get('title')}\nPalette: deep gradient {c1}->{c2}, bold accent {accent}\n"
+        f"{visual_brain_ctx}\n"
         f"Scenes:\n{scene_list_txt}\n\n"
         "CRITICAL LAYOUT & VISUAL QUALITY CONTRACT:\n"
         "1. Render a rich layered atmospheric background + framed illuminated visual stage card covering x=70..1226, y=240..1180 across the whole SVG.\n"
@@ -489,12 +499,16 @@ def generate_episode(ep: dict[str, Any]) -> Path:
     logger.info("Generating Ep %s (%s): %s", ep_id, slot, ep.get("title"))
 
     try:
-        # 1. Script via Groq `openai/gpt-oss-120b` (with Gemini cascade + template fallback)
+        # 1. Script via Groq `openai/gpt-oss-120b` (with Gemini cascade + template fallback) + Content Brain critic
         with stage_timer("episode.script", logger, ep_id, slot) as meta:
             llm_scenes, llm_src = _llm_generate_script(ep)
             scenes = llm_scenes or _default_7_scenes(ep)
+            scenes, brain_meta = critique_and_upgrade_script(ep, scenes)
             meta["source"] = llm_src if llm_scenes else "template"
             meta["scene_count"] = len(scenes)
+            meta["brain_score"] = brain_meta.get("overall_score")
+            meta["brain_upgraded"] = brain_meta.get("upgraded", False)
+            meta["brain_source"] = brain_meta.get("source", "none")
 
         # 2. Single-call TTS voiceover per episode (saves 7x Free Tier quota!) + music/SFX mix
         with stage_timer("episode.tts_mix", logger, ep_id, slot) as meta:

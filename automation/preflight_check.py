@@ -22,6 +22,15 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from daily_runner import load_env  # noqa: E402
+from demo_short.content_brain import (  # noqa: E402
+    BRAIN_PATH,
+    EXPLAINER_SERIES_KEYS,
+    STORYTELLING_SERIES_KEYS,
+    build_script_brain_context,
+    build_visual_brain_context,
+    load_brain,
+    validate_brain,
+)
 from demo_short.pipeline_logger import log_event  # noqa: E402
 from demo_short.tts_providers import GeminiTTSProvider, is_free_tier_only  # noqa: E402
 from uploaders.facebook_uploader import check_facebook_config  # noqa: E402
@@ -326,11 +335,44 @@ def check_youtube_and_instagram_live(results: list[tuple[str, str, str]]) -> Non
         else "; ".join(fb_rep["errors"]),
         warn_only=fb_pending_perm,
     )
+def check_content_brain(results: list[tuple[str, str, str]]) -> None:
+    if not BRAIN_PATH.is_file():
+        _record(results, "Content Brain", False, f"Missing {BRAIN_PATH.relative_to(ROOT_DIR)}")
+        return
+    try:
+        raw = json.loads(BRAIN_PATH.read_text(encoding="utf-8"))
+    except Exception as exc:
+        _record(results, "Content Brain", False, f"Invalid JSON in data/content_brain.json: {exc}")
+        return
+
+    brain = load_brain(BRAIN_PATH)
+    errors = validate_brain(brain)
+    if not errors:
+        s_ctx = build_script_brain_context({"series_key": "devotional_stories"}, brain)
+        v_ctx = build_visual_brain_context({"series_key": "science_mysteries"}, brain)
+        if not s_ctx.strip() or not v_ctx.strip():
+            errors.append("Context builders returned empty guidance")
+
+    directives = brain.get("series_directives", {})
+    off_count = sum(1 for k in STORYTELLING_SERIES_KEYS if directives.get(k, {}).get("use_mascot") is False)
+    on_count = sum(1 for k in EXPLAINER_SERIES_KEYS if directives.get(k, {}).get("use_mascot") is True)
+    _record(
+        results,
+        "Content Brain",
+        len(errors) == 0 and isinstance(raw, dict),
+        f"v{brain.get('version')} ({brain.get('active_strategy')}), 6 series directives "
+        f"(Mascot OFF={off_count}/3 stories, ON={on_count}/3 explainers), min_score={brain.get('critic_rubric', {}).get('min_score')}"
+        if not errors
+        else "; ".join(errors[:4]),
+    )
+
+
 def main() -> None:
     load_env()
     results: list[tuple[str, str, str]] = []
     check_catalog_and_metadata(results)
     check_series_playlists(results)
+    check_content_brain(results)
     check_brand_assets(results)
     check_demo_video(results)
     check_local_tools(results)
