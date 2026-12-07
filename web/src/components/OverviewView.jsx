@@ -1,5 +1,7 @@
 import React, { useMemo } from 'react';
+import { motion as Motion } from 'framer-motion';
 import {
+  ArrowRight,
   CalendarClock,
   CheckCircle2,
   ExternalLink,
@@ -7,12 +9,25 @@ import {
   Play,
   RefreshCw,
   SlidersHorizontal,
+  Sparkles,
   Timer,
   TrendingUp,
 } from 'lucide-react';
 import StatusPill from './StatusPill';
 import WeeklyVelocityChart from './WeeklyVelocityChart';
+import { CardSpotlight } from './aceternity/CardSpotlight';
+import { BackgroundBeams } from './aceternity/Spotlight';
+import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
 import { addDaysIso, formatSlotTime, getIstDateStr, shortSeriesName } from '../utils/formatters';
+
+const TRACK_ACCENTS = {
+  devotional_stories: { spotlight: 'rgba(245, 158, 11, 0.24)', bar: 'from-amber-400 to-orange-500' },
+  indian_history_wonders: { spotlight: 'rgba(244, 63, 94, 0.22)', bar: 'from-rose-400 to-amber-400' },
+  animals_inventions: { spotlight: 'rgba(16, 185, 129, 0.22)', bar: 'from-emerald-400 to-teal-400' },
+  science_mysteries: { spotlight: 'rgba(6, 182, 212, 0.24)', bar: 'from-cyan-400 to-sky-500' },
+  space_cosmos: { spotlight: 'rgba(99, 102, 241, 0.26)', bar: 'from-indigo-400 to-violet-500' },
+  magical_math: { spotlight: 'rgba(168, 85, 247, 0.24)', bar: 'from-fuchsia-400 to-purple-500' },
+};
 
 export default function OverviewView({
   episodes,
@@ -81,7 +96,7 @@ export default function OverviewView({
   }, [episodes, dailyQuota, todayIso]);
 
   const playlists = useMemo(() => {
-    const list = (playlistsData && Array.isArray(playlistsData.playlists)) ? playlistsData.playlists : [];
+    const list = playlistsData && Array.isArray(playlistsData.playlists) ? playlistsData.playlists : [];
     return list.map((pl) => {
       const stats =
         metrics.seriesMap[pl.series_key] ||
@@ -111,14 +126,28 @@ export default function OverviewView({
     return episodes.filter((e) => e.status !== 'uploaded').slice(0, 8);
   }, [episodes, todayIso, plus48Iso]);
 
+  const nextEpisode = useMemo(() => {
+    return (
+      scheduleStrip.find((e) => e.status !== 'uploaded') ||
+      episodes.find((e) => e.status !== 'uploaded') ||
+      episodes[0] ||
+      null
+    );
+  }, [scheduleStrip, episodes]);
+
+  const completionPct = episodes.length
+    ? Math.round(((metrics.counts.uploaded + metrics.counts.scheduled) / episodes.length) * 100)
+    : 0;
+
   const kpiCards = [
     {
       label: 'Uploaded Today',
       value: metrics.uploadedToday,
-      sub: `${metrics.counts.uploaded} total live · ${metrics.counts.generated} rendered`,
+      sub: `${metrics.counts.uploaded} live total · ${metrics.counts.generated} rendered`,
       icon: CheckCircle2,
       accent: 'text-emerald-400',
-      border: 'border-emerald-500/20',
+      spotlight: 'rgba(16, 185, 129, 0.22)',
+      pill: 'LIVE',
     },
     {
       label: 'Queue Runway',
@@ -126,7 +155,8 @@ export default function OverviewView({
       sub: `${metrics.runwayPool} queued/pending at ${metrics.quota}/day`,
       icon: Timer,
       accent: 'text-indigo-400',
-      border: 'border-indigo-500/20',
+      spotlight: 'rgba(99, 102, 241, 0.24)',
+      pill: 'AUTOPILOT',
     },
     {
       label: 'Active Daily Tracks',
@@ -134,7 +164,8 @@ export default function OverviewView({
       sub: '07:30 – 21:00 IST hybrid cadence',
       icon: TrendingUp,
       accent: 'text-sky-400',
-      border: 'border-sky-500/20',
+      spotlight: 'rgba(56, 189, 248, 0.22)',
+      pill: '6 SLOTS',
     },
     {
       label: 'Total Catalog',
@@ -142,39 +173,128 @@ export default function OverviewView({
       sub: `${metrics.counts.scheduled} scheduled · ${metrics.counts.pending} pending`,
       icon: Layers,
       accent: 'text-amber-400',
-      border: 'border-amber-500/20',
+      spotlight: 'rgba(245, 158, 11, 0.22)',
+      pill: `${completionPct}% DONE`,
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* KPI Row */}
+      {/* Aceternity Hero Command Deck */}
+      <CardSpotlight
+        spotlightColor="rgba(99, 102, 241, 0.24)"
+        radius={420}
+        className="border-indigo-400/20 bg-gradient-to-br from-[#0D1528]/95 via-[#091020]/95 to-[#0B1626]/95"
+      >
+        <BackgroundBeams />
+        <div className="relative z-10 flex flex-col justify-between gap-6 p-5 sm:p-6 lg:flex-row lg:items-center">
+          <div className="space-y-3 max-w-2xl">
+            <div className="inline-flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                HYBRID AI ENGINE · GPT-OSS-120B + FLUX + GEMINI TTS
+              </span>
+              <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] text-slate-300">
+                30-Day Runway · {episodes.length} Shorts
+              </span>
+            </div>
+
+            <div>
+              <h2 className="bg-gradient-to-r from-white via-slate-100 to-indigo-200 bg-clip-text text-xl font-bold tracking-tight text-transparent sm:text-2xl">
+                Tiny Genius Autonomous Production Console
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300/90 sm:text-[13px]">
+                Storytelling tracks (Devotional, History, Animals) render full-bleed visuals while STEM explainers
+                feature our updated transparent Lady Mascot across 6 daily IST slots.
+              </p>
+            </div>
+
+            {nextEpisode && (
+              <div className="inline-flex flex-wrap items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#060A14]/75 px-3 py-2 text-xs">
+                <Sparkles className="h-3.5 w-3.5 text-amber-300 shrink-0" />
+                <span className="font-mono text-[11px] text-slate-400">NEXT UP:</span>
+                <span className="font-semibold text-slate-100 truncate max-w-[260px] sm:max-w-sm">
+                  Ep {nextEpisode.episode_id} · {nextEpisode.title}
+                </span>
+                <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-200">
+                  {nextEpisode.scheduled_date} {formatSlotTime(nextEpisode.slot)}
+                </span>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <MovingBorderButton disabled={dispatching} onClick={onSyncPlaylists}>
+                <RefreshCw className={`h-3.5 w-3.5 ${dispatching ? 'animate-spin' : ''}`} />
+                <span>Sync YT Playlists</span>
+              </MovingBorderButton>
+              <HoverBorderGradient onClick={() => onOpenCatalogFilter('')}>
+                <span>Explore {episodes.length}-Episode Catalog</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </HoverBorderGradient>
+            </div>
+          </div>
+
+          {/* Floating Lady Mascot Showcase Badge */}
+          <div className="hidden sm:flex items-center gap-4 shrink-0 rounded-2xl border border-white/[0.09] bg-[#070C18]/80 px-4 py-3 backdrop-blur-xl">
+            <Motion.img
+              src="./mascot/content_creator.png"
+              alt="Tiny Genius Lady Mascot"
+              className="h-24 w-24 object-contain drop-shadow-[0_10px_22px_rgba(99,102,241,0.45)]"
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <div className="space-y-1 text-right">
+              <div className="flex items-center justify-end gap-1.5">
+                <img
+                  src="./brand/tiny_genius_avatar_icon.png"
+                  alt="Tiny Genius Brand"
+                  className="h-5 w-5 rounded-full border border-amber-400/40 object-cover"
+                />
+                <span className="text-xs font-semibold text-slate-100">Lady Mascot v2</span>
+              </div>
+              <div className="font-mono text-[10px] text-emerald-300">8 RGBA Poses Ready</div>
+              <div className="font-mono text-[10px] text-slate-400">Active on Science · Space · Math</div>
+            </div>
+          </div>
+        </div>
+      </CardSpotlight>
+
+      {/* 4 Spotlight KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpiCards.map((kpi) => {
+        {kpiCards.map((kpi, idx) => {
           const Icon = kpi.icon;
           return (
-            <div
+            <Motion.div
               key={kpi.label}
-              className={`studio-surface rounded-xl p-4 transition-colors hover:border-slate-400/25 ${kpi.border}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, delay: idx * 0.04 }}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                  {kpi.label}
-                </span>
-                <Icon className={`h-4 w-4 ${kpi.accent}`} />
-              </div>
-              <div className="mt-2 font-mono text-2xl font-semibold tracking-tight text-slate-50">
-                {kpi.value}
-              </div>
-              <div className="mt-1 text-xs text-slate-400">{kpi.sub}</div>
-            </div>
+              <CardSpotlight spotlightColor={kpi.spotlight} className="p-4 h-full">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                    {kpi.label}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[9px] text-slate-300">
+                      {kpi.pill}
+                    </span>
+                    <Icon className={`h-4 w-4 ${kpi.accent}`} />
+                  </div>
+                </div>
+                <div className="mt-2.5 font-mono text-2xl font-bold tracking-tight text-white">
+                  {kpi.value}
+                </div>
+                <div className="mt-1 text-xs text-slate-400">{kpi.sub}</div>
+              </CardSpotlight>
+            </Motion.div>
           );
         })}
       </div>
 
-      {/* Velocity Chart + Schedule Strip */}
+      {/* Bento Chart + Interactive Timeline */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <section className="studio-surface rounded-xl p-5 xl:col-span-7">
+        <CardSpotlight spotlightColor="rgba(99, 102, 241, 0.16)" className="p-5 xl:col-span-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-slate-100">
@@ -184,25 +304,25 @@ export default function OverviewView({
                 Launch start {launchStartDate} · {episodes.length} episodes across {metrics.weeks.length || 5} weeks
               </p>
             </div>
-            <span className="rounded-md bg-slate-800/80 border border-slate-400/15 px-2.5 py-1 font-mono text-[11px] text-slate-300">
-              {metrics.counts.uploaded}/{episodes.length} shipped
+            <span className="rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 font-mono text-[11px] text-indigo-200">
+              {metrics.counts.uploaded}/{episodes.length} shipped ({completionPct}%)
             </span>
           </div>
 
           <WeeklyVelocityChart weeks={metrics.weeks} />
 
-          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-400/10 pt-3 sm:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-white/[0.07] pt-3.5 sm:grid-cols-4">
             {metrics.weeks.slice(0, 4).map((w) => {
               const pct = w.total ? Math.round(((w.uploaded + w.scheduled) / w.total) * 100) : 0;
               return (
-                <div key={w.week} className="rounded-lg bg-[#0B101B] border border-slate-400/10 px-3 py-2">
+                <div key={w.week} className="rounded-xl bg-[#060A14]/80 border border-white/[0.07] px-3 py-2">
                   <div className="flex items-center justify-between font-mono text-[11px]">
                     <span className="text-slate-300">Week {w.week}</span>
                     <span className="text-emerald-300">{pct}%</span>
                   </div>
                   <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
                     <div
-                      className="h-full rounded-full bg-indigo-400"
+                      className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-emerald-400 transition-all duration-500"
                       style={{ width: `${Math.min(100, pct)}%` }}
                     />
                   </div>
@@ -210,24 +330,24 @@ export default function OverviewView({
               );
             })}
           </div>
-        </section>
+        </CardSpotlight>
 
-        <section className="studio-surface rounded-xl p-5 xl:col-span-5 flex flex-col">
+        <CardSpotlight spotlightColor="rgba(56, 189, 248, 0.16)" className="p-5 xl:col-span-5 flex flex-col">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-slate-100">
-                Today &amp; Next 48h Schedule
+                Today &amp; Next 48h Publication Timeline
               </h2>
               <p className="text-xs text-slate-400">
                 IST Window: {todayIso} → {plus48Iso}
               </p>
             </div>
-            <CalendarClock className="h-4 w-4 text-indigo-400" />
+            <CalendarClock className="h-4 w-4 text-sky-400" />
           </div>
 
-          <div className="flex-1 space-y-2 overflow-y-auto max-h-[320px] pr-1">
+          <div className="relative flex-1 space-y-2.5 overflow-y-auto max-h-[340px] pr-1 pl-3 before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-px before:bg-gradient-to-b before:from-indigo-500/60 before:via-slate-700 before:to-transparent">
             {scheduleStrip.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-slate-400/20 p-6 text-center text-xs text-slate-400">
+              <div className="rounded-xl border border-dashed border-slate-400/20 p-6 text-center text-xs text-slate-400">
                 No upcoming slots in window. Replenish playlists or inspect Catalog.
               </div>
             ) : (
@@ -236,12 +356,21 @@ export default function OverviewView({
                 return (
                   <div
                     key={ep.episode_id}
-                    className="flex items-center justify-between gap-3 rounded-lg bg-[#161F30] border border-slate-400/12 px-3 py-2.5 hover:border-slate-400/25 transition-colors"
+                    className="group/item relative flex items-center justify-between gap-3 rounded-xl bg-[#0A1122]/90 border border-white/[0.07] px-3 py-2.5 hover:border-indigo-400/35 transition-all"
                   >
+                    <span
+                      className={`absolute -left-[12px] top-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full border-2 border-[#0B1120] ${
+                        ep.status === 'uploaded'
+                          ? 'bg-emerald-400'
+                          : isToday
+                          ? 'bg-indigo-400 shadow-[0_0_10px_rgba(99,102,241,0.9)]'
+                          : 'bg-slate-600'
+                      }`}
+                    />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {isToday && (
-                          <span className="rounded bg-indigo-500/20 border border-indigo-400/30 px-1.5 py-0.5 font-mono text-[10px] font-medium text-indigo-300">
+                          <span className="rounded bg-indigo-500/25 border border-indigo-400/35 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-indigo-200">
                             TODAY
                           </span>
                         )}
@@ -258,7 +387,7 @@ export default function OverviewView({
                       <button
                         type="button"
                         onClick={() => onEditEpisode(ep)}
-                        className="rounded-md border border-slate-400/20 bg-slate-800/70 p-1.5 text-slate-300 hover:bg-slate-700 hover:text-white"
+                        className="rounded-lg border border-white/[0.1] bg-white/[0.04] p-1.5 text-slate-300 hover:bg-white/[0.12] hover:text-white"
                         title="Inspect & Edit"
                       >
                         <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -267,7 +396,7 @@ export default function OverviewView({
                         type="button"
                         disabled={dispatching}
                         onClick={() => onRunEpisode(ep, false)}
-                        className="rounded-md border border-indigo-400/30 bg-indigo-500/15 p-1.5 text-indigo-200 hover:bg-indigo-500/25 disabled:opacity-50"
+                        className="rounded-lg border border-indigo-400/35 bg-indigo-500/20 p-1.5 text-indigo-200 hover:bg-indigo-500/35 disabled:opacity-50"
                         title="Run Slot"
                       >
                         <Play className="h-3.5 w-3.5" />
@@ -278,60 +407,64 @@ export default function OverviewView({
               })
             )}
           </div>
-        </section>
+        </CardSpotlight>
       </div>
 
-      {/* 6 Active Series Playlists Grid */}
-      <section className="studio-surface rounded-xl p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      {/* 6 Active Series Tracks Bento Grid */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-slate-100">
+            <h2 className="text-base font-semibold text-white">
               6 Active Series Tracks &amp; YouTube Playlists
             </h2>
             <p className="text-xs text-slate-400">
-              Storytelling slots run Mascot OFF (Storybook AI) · STEM explainer slots run Mascot ON (Animated Diagrams)
+              Click any track to open its filtered episode queue or jump straight to the YouTube playlist
             </p>
           </div>
-          <button
-            type="button"
-            disabled={dispatching}
-            onClick={onSyncPlaylists}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#161F30] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-400/40 hover:text-white disabled:opacity-50 transition-colors"
-          >
+          <HoverBorderGradient disabled={dispatching} onClick={onSyncPlaylists}>
             <RefreshCw className={`h-3.5 w-3.5 ${dispatching ? 'animate-spin' : ''}`} />
-            Sync YT Playlists
-          </button>
+            <span>Sync YT Playlists</span>
+          </HoverBorderGradient>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {playlists.map((pl) => {
+            const accent = TRACK_ACCENTS[pl.series_key] || {
+              spotlight: 'rgba(99, 102, 241, 0.22)',
+              bar: 'from-indigo-400 to-cyan-400',
+            };
             const modeLabel = pl.use_mascot
-              ? 'Animated + Mascot'
+              ? 'Lady Mascot ON'
               : pl.visual_mode === 'hybrid_story_explainer'
               ? 'Hybrid Storybook'
               : 'Storybook AI';
             const modeStyle = pl.use_mascot
-              ? 'bg-indigo-500/10 text-indigo-300 border-indigo-500/25'
-              : 'bg-amber-500/10 text-amber-300 border-amber-500/25';
+              ? 'bg-emerald-500/10 text-emerald-200 border-emerald-400/30'
+              : 'bg-amber-500/10 text-amber-200 border-amber-400/25';
             const lowQueue = pl.pending < 4;
+            const trackPct = pl.total ? Math.round(((pl.uploaded + pl.scheduled) / pl.total) * 100) : 0;
 
             return (
-              <div
+              <CardSpotlight
                 key={pl.key || pl.series_key}
-                className="studio-elevated rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-slate-400/30 transition-colors"
+                spotlightColor={accent.spotlight}
+                className="p-4 flex flex-col justify-between gap-3"
               >
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded bg-slate-800/90 border border-slate-400/15 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-200">
+                    <span className="rounded-lg bg-white/[0.06] border border-white/[0.1] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-100">
                       {pl.publish_time_ist || '07:30'} IST
                     </span>
-                    <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${modeStyle}`}>
+                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${modeStyle}`}>
+                      {pl.use_mascot && (
+                        <img src="./mascot/explaining.png" alt="" className="h-3.5 w-3.5 object-contain" />
+                      )}
                       {modeLabel}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-100 leading-snug">
+                    <h3 className="text-sm font-semibold text-white leading-snug">
                       {shortSeriesName(pl.series || pl.playlist_name)}
                     </h3>
                     <p className="mt-1 line-clamp-2 text-xs text-slate-400">
@@ -340,32 +473,41 @@ export default function OverviewView({
                   </div>
                 </div>
 
-                <div className="space-y-2.5 border-t border-slate-400/10 pt-3">
-                  <div className="flex items-center justify-between font-mono text-[11px] text-slate-300">
-                    <span>{pl.total} episodes</span>
-                    <span>
-                      <span className="text-emerald-300">{pl.uploaded} up</span>
-                      {' · '}
-                      <span className={lowQueue ? 'text-rose-300' : 'text-slate-300'}>
-                        {pl.pending} pending
+                <div className="space-y-3 border-t border-white/[0.07] pt-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between font-mono text-[11px] text-slate-300">
+                      <span>{pl.total} episodes</span>
+                      <span>
+                        <span className="text-emerald-300">{pl.uploaded} up</span>
+                        {' · '}
+                        <span className={lowQueue ? 'text-rose-300' : 'text-slate-300'}>
+                          {pl.pending} pending
+                        </span>
                       </span>
-                    </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90">
+                      <div
+                        className={`h-full rounded-full bg-gradient-to-r ${accent.bar}`}
+                        style={{ width: `${Math.max(4, Math.min(100, trackPct))}%` }}
+                      />
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => onOpenCatalogFilter(pl.series)}
-                      className="text-xs font-medium text-indigo-300 hover:text-indigo-200 transition-colors"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-indigo-300 hover:text-indigo-200 transition-colors"
                     >
-                      Filter Catalog →
+                      <span>Filter Catalog</span>
+                      <ArrowRight className="h-3 w-3" />
                     </button>
                     {pl.youtube_playlist_url ? (
                       <a
                         href={pl.youtube_playlist_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-400/20 bg-slate-800/80 px-2.5 py-1 font-mono text-[11px] text-slate-200 hover:border-indigo-400/40 hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 font-mono text-[11px] text-slate-200 hover:border-indigo-400/50 hover:text-white"
                       >
                         YT Playlist
                         <ExternalLink className="h-3 w-3" />
@@ -375,7 +517,7 @@ export default function OverviewView({
                     )}
                   </div>
                 </div>
-              </div>
+              </CardSpotlight>
             );
           })}
         </div>

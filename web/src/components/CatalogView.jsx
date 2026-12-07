@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   ExternalLink,
+  Film,
   LayoutGrid,
   List,
   Play,
@@ -9,7 +10,19 @@ import {
   X,
 } from 'lucide-react';
 import StatusPill from './StatusPill';
+import { AnimatedTabs } from './aceternity/AnimatedTabs';
+import { CardSpotlight } from './aceternity/CardSpotlight';
 import { formatSlotShort, shortSeriesName } from '../utils/formatters';
+
+const SERIES_QUICK_TABS = [
+  { value: '', label: 'All Tracks' },
+  { value: 'devotional_stories', label: 'Devotional' },
+  { value: 'indian_history_wonders', label: 'History' },
+  { value: 'animals_inventions', label: 'Animals & Tech' },
+  { value: 'science_mysteries', label: 'Science' },
+  { value: 'space_cosmos', label: 'Space' },
+  { value: 'magical_math', label: 'Math' },
+];
 
 export default function CatalogView({
   episodes,
@@ -24,11 +37,13 @@ export default function CatalogView({
   const [statusFilter, setStatusFilter] = useState('');
   const [slotFilter, setSlotFilter] = useState('');
   const [seriesFilter, setSeriesFilter] = useState(initialSeriesFilter);
+  const [seriesKeyTab, setSeriesKeyTab] = useState('');
   const [viewMode, setViewMode] = useState('table');
 
   React.useEffect(() => {
     if (initialSeriesFilter) {
       setSeriesFilter(initialSeriesFilter);
+      setSeriesKeyTab('');
     }
   }, [initialSeriesFilter]);
 
@@ -40,6 +55,15 @@ export default function CatalogView({
     return [...new Set(episodes.map((e) => Number(e.week)).filter(Boolean))].sort((a, b) => a - b);
   }, [episodes]);
 
+  const tabsWithCounts = useMemo(() => {
+    return SERIES_QUICK_TABS.map((t) => ({
+      ...t,
+      badge: t.value
+        ? episodes.filter((e) => e.series_key === t.value).length
+        : episodes.length,
+    }));
+  }, [episodes]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return episodes.filter((e) => {
@@ -47,6 +71,7 @@ export default function CatalogView({
       if (statusFilter && e.status !== statusFilter) return false;
       if (slotFilter && e.slot !== slotFilter) return false;
       if (seriesFilter && e.series !== seriesFilter) return false;
+      if (seriesKeyTab && e.series_key !== seriesKeyTab) return false;
       if (q) {
         const hay = `${e.episode_id} ${e.title} ${e.hook} ${e.youtube_title || ''} ${(
           e.youtube_tags || []
@@ -55,9 +80,11 @@ export default function CatalogView({
       }
       return true;
     });
-  }, [episodes, search, weekFilter, statusFilter, slotFilter, seriesFilter]);
+  }, [episodes, search, weekFilter, statusFilter, slotFilter, seriesFilter, seriesKeyTab]);
 
-  const hasFilters = Boolean(search || weekFilter || statusFilter || slotFilter || seriesFilter);
+  const hasFilters = Boolean(
+    search || weekFilter || statusFilter || slotFilter || seriesFilter || seriesKeyTab
+  );
 
   const resetFilters = () => {
     setSearch('');
@@ -65,13 +92,55 @@ export default function CatalogView({
     setStatusFilter('');
     setSlotFilter('');
     setSeriesFilter('');
+    setSeriesKeyTab('');
     if (onClearInitialSeries) onClearInitialSeries();
   };
 
   return (
     <div className="space-y-4">
-      {/* Toolbar */}
-      <section className="studio-surface rounded-xl p-4 space-y-3">
+      {/* Aceternity Animated Track Quick Filter + View Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <AnimatedTabs
+          tabs={tabsWithCounts}
+          activeValue={seriesKeyTab}
+          onChange={(val) => {
+            setSeriesKeyTab(val);
+            setSeriesFilter('');
+            if (onClearInitialSeries) onClearInitialSeries();
+          }}
+          layoutGroup="catalog-series-tabs"
+        />
+
+        <div className="inline-flex rounded-xl border border-white/[0.1] bg-[#070B14]/90 p-1">
+          <button
+            type="button"
+            onClick={() => setViewMode('table')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              viewMode === 'table'
+                ? 'bg-indigo-500/25 text-indigo-100 border border-indigo-400/30'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <List className="h-3.5 w-3.5" />
+            Table
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('grid')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              viewMode === 'grid'
+                ? 'bg-indigo-500/25 text-indigo-100 border border-indigo-400/30'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <LayoutGrid className="h-3.5 w-3.5" />
+            Cards
+          </button>
+        </div>
+      </div>
+
+      {/* Filter Toolbar */}
+      <CardSpotlight spotlightColor="rgba(99, 102, 241, 0.14)" className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[220px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -80,48 +149,20 @@ export default function CatalogView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search episode #id, title, hook, or YouTube tags..."
-              className="w-full rounded-lg border border-slate-400/20 bg-[#0B101B] py-2 pl-9 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#060A14]/90 py-2 pl-9 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-xs text-slate-400">
-              {filtered.length} / {episodes.length} episodes
-            </span>
-            <div className="inline-flex rounded-lg border border-slate-400/20 bg-[#0B101B] p-0.5">
-              <button
-                type="button"
-                onClick={() => setViewMode('table')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  viewMode === 'table'
-                    ? 'bg-indigo-500/20 text-indigo-200'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <List className="h-3.5 w-3.5" />
-                Table
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  viewMode === 'grid'
-                    ? 'bg-indigo-500/20 text-indigo-200'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-                Cards
-              </button>
-            </div>
-          </div>
+          <span className="rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 font-mono text-xs text-slate-300">
+            Showing {filtered.length} / {episodes.length} episodes
+          </span>
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
           <select
             value={weekFilter}
             onChange={(e) => setWeekFilter(e.target.value)}
-            className="rounded-lg border border-slate-400/20 bg-[#0B101B] px-3 py-2 text-xs text-slate-200 focus:border-indigo-400 focus:outline-none"
+            className="rounded-xl border border-white/[0.1] bg-[#060A14]/90 px-3 py-2 text-xs text-slate-200 focus:border-indigo-400 focus:outline-none"
           >
             <option value="">All Weeks</option>
             {weekOptions.map((w) => (
@@ -134,7 +175,7 @@ export default function CatalogView({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-400/20 bg-[#0B101B] px-3 py-2 text-xs text-slate-200 focus:border-indigo-400 focus:outline-none"
+            className="rounded-xl border border-white/[0.1] bg-[#060A14]/90 px-3 py-2 text-xs text-slate-200 focus:border-indigo-400 focus:outline-none"
           >
             <option value="">All Statuses</option>
             <option value="pending">Pending</option>
@@ -146,7 +187,7 @@ export default function CatalogView({
           <select
             value={slotFilter}
             onChange={(e) => setSlotFilter(e.target.value)}
-            className="rounded-lg border border-slate-400/20 bg-[#0B101B] px-3 py-2 text-xs text-slate-200 focus:border-indigo-400 focus:outline-none"
+            className="rounded-xl border border-white/[0.1] bg-[#060A14]/90 px-3 py-2 text-xs text-slate-200 focus:border-indigo-400 focus:outline-none"
           >
             <option value="">All Slots</option>
             <option value="slot_1_0730">07:30 · Devotional</option>
@@ -161,8 +202,11 @@ export default function CatalogView({
 
           <select
             value={seriesFilter}
-            onChange={(e) => setSeriesFilter(e.target.value)}
-            className="rounded-lg border border-slate-400/20 bg-[#0B101B] px-3 py-2 text-xs text-slate-200 focus:border-indigo-400 focus:outline-none"
+            onChange={(e) => {
+              setSeriesFilter(e.target.value);
+              setSeriesKeyTab('');
+            }}
+            className="rounded-xl border border-white/[0.1] bg-[#060A14]/90 px-3 py-2 text-xs text-slate-200 focus:border-indigo-400 focus:outline-none"
           >
             <option value="">All Series Tracks</option>
             {seriesOptions.map((s) => (
@@ -176,43 +220,43 @@ export default function CatalogView({
             type="button"
             disabled={!hasFilters}
             onClick={resetFilters}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#161F30] px-3 py-2 text-xs font-medium text-slate-300 hover:text-white disabled:opacity-40"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.04] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/[0.08] hover:text-white disabled:opacity-40"
           >
             <X className="h-3.5 w-3.5" />
             Reset Filters
           </button>
         </div>
-      </section>
+      </CardSpotlight>
 
       {/* Catalog Display */}
       {filtered.length === 0 ? (
-        <div className="studio-surface rounded-xl p-10 text-center text-sm text-slate-400">
+        <div className="studio-surface rounded-2xl p-10 text-center text-sm text-slate-400">
           No episodes match the active filters.
         </div>
       ) : viewMode === 'table' ? (
-        <section className="studio-surface overflow-hidden rounded-xl">
+        <section className="studio-surface overflow-hidden rounded-2xl">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-400/15 bg-[#0B101B] font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-white/[0.08] bg-[#070B15] font-mono text-[11px] uppercase tracking-wider text-slate-400">
                   <th className="px-4 py-3">Seq / ID</th>
                   <th className="px-4 py-3">Schedule</th>
                   <th className="px-4 py-3">Episode &amp; Hook</th>
                   <th className="px-4 py-3">Series &amp; Mode</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Links</th>
+                  <th className="px-4 py-3">Live Links</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-400/10">
+              <tbody className="divide-y divide-white/[0.06]">
                 {filtered.map((ep) => (
                   <tr
                     key={ep.episode_id}
                     onClick={() => onEditEpisode(ep)}
-                    className="cursor-pointer hover:bg-[#161F30]/80 transition-colors"
+                    className="group cursor-pointer hover:bg-indigo-500/[0.06] transition-colors"
                   >
                     <td className="px-4 py-3 align-top whitespace-nowrap">
-                      <div className="font-mono font-semibold text-slate-100">
+                      <div className="font-mono font-semibold text-white group-hover:text-indigo-200">
                         #{ep.sequence_no || '-'}
                       </div>
                       <div className="font-mono text-[11px] text-slate-400">Ep {ep.episode_id}</div>
@@ -230,8 +274,13 @@ export default function CatalogView({
                     </td>
                     <td className="px-4 py-3 align-top whitespace-nowrap">
                       <div className="text-slate-200">{shortSeriesName(ep.series)}</div>
-                      <div className="mt-0.5 font-mono text-[10px] text-slate-400">
-                        {ep.use_mascot ? 'Animated + Mascot' : 'Storybook AI'} · PL #{ep.playlist_order || '-'}
+                      <div className="mt-0.5 inline-flex items-center gap-1 font-mono text-[10px] text-slate-400">
+                        {ep.use_mascot && (
+                          <img src="./mascot/thumbs_up.png" alt="" className="h-3.5 w-3.5 object-contain" />
+                        )}
+                        <span>
+                          {ep.use_mascot ? 'Lady Mascot' : 'Storybook AI'} · PL #{ep.playlist_order || '-'}
+                        </span>
                       </div>
                     </td>
                     <td className="px-4 py-3 align-top whitespace-nowrap">
@@ -247,7 +296,7 @@ export default function CatalogView({
                             href={ep.youtube_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 rounded border border-slate-400/20 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-200 hover:border-indigo-400"
+                            className="inline-flex items-center gap-0.5 rounded-md border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 font-mono text-[10px] text-rose-200 hover:bg-rose-500/20"
                           >
                             YT <ExternalLink className="h-2.5 w-2.5" />
                           </a>
@@ -257,13 +306,23 @@ export default function CatalogView({
                             href={ep.instagram_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 rounded border border-slate-400/20 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-200 hover:border-indigo-400"
+                            className="inline-flex items-center gap-0.5 rounded-md border border-fuchsia-500/30 bg-fuchsia-500/10 px-1.5 py-0.5 font-mono text-[10px] text-fuchsia-200 hover:bg-fuchsia-500/20"
                           >
                             IG <ExternalLink className="h-2.5 w-2.5" />
                           </a>
                         ) : null}
-                        {!ep.youtube_url && !ep.instagram_url && (
-                          <span className="font-mono text-[11px] text-slate-500">—</span>
+                        {ep.facebook_url ? (
+                          <a
+                            href={ep.facebook_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-0.5 rounded-md border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[10px] text-sky-200 hover:bg-sky-500/20"
+                          >
+                            FB <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        ) : null}
+                        {!ep.youtube_url && !ep.instagram_url && !ep.facebook_url && (
+                          <span className="font-mono text-[11px] text-slate-600">—</span>
                         )}
                       </div>
                     </td>
@@ -275,7 +334,7 @@ export default function CatalogView({
                         <button
                           type="button"
                           onClick={() => onEditEpisode(ep)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-400/20 bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-700"
+                          className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:bg-white/[0.1]"
                         >
                           <SlidersHorizontal className="h-3 w-3" />
                           Inspect
@@ -284,7 +343,7 @@ export default function CatalogView({
                           type="button"
                           disabled={dispatching}
                           onClick={() => onRunEpisode(ep, false)}
-                          className="inline-flex items-center gap-1 rounded-md border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/25 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-400/35 bg-indigo-500/20 px-2.5 py-1 text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/35 disabled:opacity-50"
                         >
                           <Play className="h-3 w-3" />
                           Run
@@ -300,22 +359,42 @@ export default function CatalogView({
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((ep) => (
-            <div
+            <CardSpotlight
               key={ep.episode_id}
               onClick={() => onEditEpisode(ep)}
-              className="studio-surface cursor-pointer rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-indigo-400/40 transition-colors"
+              spotlightColor={ep.use_mascot ? 'rgba(16, 185, 129, 0.2)' : 'rgba(99, 102, 241, 0.2)'}
+              className="p-4 flex flex-col justify-between gap-3"
             >
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[11px] text-slate-400">
                     #{ep.sequence_no || '-'} · Ep {ep.episode_id} · Day {ep.day}
                   </span>
                   <StatusPill status={ep.status} />
                 </div>
-                <h3 className="text-sm font-semibold text-slate-100 leading-snug">{ep.title}</h3>
-                <p className="line-clamp-2 text-xs text-slate-400">{ep.hook}</p>
+
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <h3 className="text-sm font-semibold text-white leading-snug">{ep.title}</h3>
+                    <p className="line-clamp-2 text-xs text-slate-400">{ep.hook}</p>
+                  </div>
+                  {(ep.storage_poster_url || ep.video_path) && (
+                    <div className="h-14 w-9 shrink-0 overflow-hidden rounded-md border border-white/[0.12] bg-[#060A14] flex items-center justify-center">
+                      {ep.storage_poster_url ? (
+                        <img
+                          src={ep.storage_poster_url}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <Film className="h-4 w-4 text-indigo-300" />
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center justify-between border-t border-slate-400/10 pt-3">
+
+              <div className="flex items-center justify-between border-t border-white/[0.08] pt-3">
                 <span className="font-mono text-[11px] text-indigo-300">
                   {ep.scheduled_date} · {formatSlotShort(ep.slot)}
                 </span>
@@ -323,21 +402,21 @@ export default function CatalogView({
                   <button
                     type="button"
                     onClick={() => onEditEpisode(ep)}
-                    className="rounded-md border border-slate-400/20 bg-slate-800 px-2 py-1 text-[11px] text-slate-200 hover:bg-slate-700"
+                    className="rounded-lg border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-[11px] text-slate-200 hover:bg-white/[0.1]"
                   >
-                    Edit
+                    Inspect
                   </button>
                   <button
                     type="button"
                     disabled={dispatching}
                     onClick={() => onRunEpisode(ep, false)}
-                    className="rounded-md border border-indigo-400/30 bg-indigo-500/15 px-2 py-1 text-[11px] text-indigo-200 hover:bg-indigo-500/25"
+                    className="rounded-lg border border-indigo-400/35 bg-indigo-500/20 px-2.5 py-1 text-[11px] text-indigo-200 hover:bg-indigo-500/35"
                   >
                     Run
                   </button>
                 </div>
               </div>
-            </div>
+            </CardSpotlight>
           ))}
         </div>
       )}

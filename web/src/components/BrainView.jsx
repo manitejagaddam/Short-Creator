@@ -10,6 +10,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import { DEFAULT_CONTENT_BRAIN } from '../data/defaults';
+import { CardSpotlight } from './aceternity/CardSpotlight';
+import { BackgroundBeams } from './aceternity/Spotlight';
+import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
 
 const SERIES_TIMES = {
   devotional_stories: '07:30 IST · slot_1_0730',
@@ -121,72 +124,72 @@ export default function BrainView({ brainData, onSaveBrain, saving, mode }) {
 
   return (
     <div className="space-y-6">
-      {/* Header Bar */}
-      <section className="studio-surface rounded-xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Aceternity Spotlight Brain Header */}
+      <CardSpotlight spotlightColor="rgba(168, 85, 247, 0.22)" className="p-5">
+        <BackgroundBeams />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <BrainCircuit className="h-5 w-5 text-indigo-400" />
-              <h2 className="text-base font-semibold text-slate-100">
-                AI Content Brain &amp; Critic Directives
-              </h2>
-              <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">
-                v{draft.version || '1.0.0'}
-              </span>
+            <div className="flex items-center gap-2.5">
+              <img
+                src="./mascot/thinking.png"
+                alt="AI Content Brain"
+                className="h-9 w-9 rounded-xl border border-indigo-400/30 bg-[#070C18] object-contain p-0.5"
+              />
+              <div>
+                <div className="flex items-center gap-2">
+                  <BrainCircuit className="h-4 w-4 text-indigo-400" />
+                  <h2 className="text-base font-semibold text-white">
+                    AI Content Brain &amp; Critic Directives
+                  </h2>
+                  <span className="rounded-md border border-white/[0.1] bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-slate-200">
+                    v{draft.version || '1.0.0'}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs text-slate-400">
+                  Steers script generation, visual prompting, and automated critic scoring in{' '}
+                  <code className="font-mono text-slate-300">data/content_brain.json</code>.
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-slate-400">
-              Steers script generation, visual prompting, and automated critic scoring in{' '}
-              <code className="font-mono text-slate-300">data/content_brain.json</code>.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowJson((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#161F30] px-3 py-2 text-xs font-medium text-slate-200 hover:border-slate-400/40"
-            >
+            <HoverBorderGradient onClick={() => setShowJson((v) => !v)}>
               <Code2 className="h-3.5 w-3.5" />
-              {showJson ? 'Hide JSON' : 'Inspect JSON'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setDraft(structuredClone(DEFAULT_CONTENT_BRAIN))}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#161F30] px-3 py-2 text-xs font-medium text-slate-300 hover:text-white"
-            >
+              <span>{showJson ? 'Hide JSON' : 'Inspect JSON'}</span>
+            </HoverBorderGradient>
+            <HoverBorderGradient onClick={() => setDraft(structuredClone(DEFAULT_CONTENT_BRAIN))}>
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset Defaults
-            </button>
-            <button
-              type="button"
+              <span>Reset Defaults</span>
+            </HoverBorderGradient>
+            <MovingBorderButton
               disabled={saving}
               onClick={() => onSaveBrain(draft)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50 transition-colors"
             >
               <Save className="h-3.5 w-3.5" />
-              {saving ? 'Saving...' : saveLabel}
-            </button>
+              <span>{saving ? 'Saving...' : saveLabel}</span>
+            </MovingBorderButton>
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-400/10 pt-4 sm:grid-cols-2">
+        <div className="relative z-10 mt-4 grid grid-cols-1 gap-3 border-t border-white/[0.08] pt-4 sm:grid-cols-2">
           <label className="block space-y-1">
             <span className="text-xs font-medium text-slate-300">Active Reasoning Strategy</span>
             <input
               type="text"
               value={draft.active_strategy || ''}
               onChange={(e) => setDraft({ ...draft, active_strategy: e.target.value })}
-              className="w-full rounded-lg border border-slate-400/20 bg-[#0B101B] px-3 py-2 font-mono text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#060A14]/90 px-3 py-2 font-mono text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
             />
           </label>
           <div className="block space-y-1">
             <span className="text-xs font-medium text-slate-300">Last Updated</span>
-            <div className="rounded-lg border border-slate-400/15 bg-[#0B101B] px-3 py-2 font-mono text-xs text-slate-400">
+            <div className="rounded-xl border border-white/[0.08] bg-[#060A14]/90 px-3 py-2 font-mono text-xs text-slate-400">
               {draft.updated_at || '—'}
             </div>
           </div>
         </div>
-      </section>
+      </CardSpotlight>
 
       {showJson && (
         <section className="studio-surface rounded-xl p-4">

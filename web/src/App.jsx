@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { motion as Motion } from 'framer-motion';
 import { Clock, Menu, RefreshCw, Settings2 } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import OverviewView from './components/OverviewView';
@@ -7,6 +8,8 @@ import BrainView from './components/BrainView';
 import OrchestratorView from './components/OrchestratorView';
 import SettingsView from './components/SettingsView';
 import EpisodeInspectorDrawer from './components/EpisodeInspectorDrawer';
+import { Spotlight } from './components/aceternity/Spotlight';
+import { FloatingDock } from './components/aceternity/FloatingDock';
 import {
   DEFAULT_CONTENT_BRAIN,
   DEMO_PLAYLISTS,
@@ -362,7 +365,12 @@ export default function App() {
   const currentMeta = VIEW_META[activeTab] || VIEW_META.overview;
 
   return (
-    <div className="min-h-screen bg-[#090D16] text-slate-100 flex">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#050811] text-slate-100 flex">
+      {/* Aceternity Ambient Grid + Dual Radial Spotlights */}
+      <div className="pointer-events-none fixed inset-0 bg-grid-subtle opacity-60 [mask-image:radial-gradient(ellipse_at_top,white_20%,transparent_75%)]" />
+      <Spotlight className="-top-40 left-0 md:left-48 md:-top-20" fill="rgba(99, 102, 241, 0.24)" />
+      <Spotlight className="top-16 right-0" fill="rgba(16, 185, 129, 0.14)" />
+
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -376,20 +384,20 @@ export default function App() {
         dailyQuota={statusData?.daily_quota || 6}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         {/* Top Console Header */}
-        <header className="sticky top-0 z-30 h-16 border-b border-slate-400/15 bg-[#090D16]/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 border-b border-white/[0.08] bg-[#060913]/80 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden rounded-lg border border-slate-400/20 bg-[#111827] p-2 text-slate-300 hover:text-white"
+              className="lg:hidden rounded-xl border border-white/[0.1] bg-[#0B1120] p-2 text-slate-300 hover:text-white"
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="truncate text-sm sm:text-base font-semibold tracking-tight text-slate-100">
+              <h1 className="truncate text-sm sm:text-base font-semibold tracking-tight text-white">
                 {currentMeta.title}
               </h1>
               <p className="hidden sm:block truncate text-xs text-slate-400">
@@ -399,13 +407,13 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-slate-400/15 bg-[#111827] px-2.5 py-1.5 font-mono text-[11px] text-slate-300">
-              <Clock className="h-3.5 w-3.5 text-slate-400" />
+            <div className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-white/[0.09] bg-[#0B1120]/90 px-3 py-1.5 font-mono text-[11px] text-slate-300">
+              <Clock className="h-3.5 w-3.5 text-indigo-400" />
               <span>IST {istClock}</span>
             </div>
 
             {config.mode === 'supabase' && realtimeStatus === 'SUBSCRIBED' && (
-              <div className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[11px] text-emerald-300">
+              <div className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[11px] text-emerald-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 <span>Realtime LIVE</span>
               </div>
@@ -415,7 +423,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveTab('settings')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/25"
               >
                 <Settings2 className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Connect Live</span>
@@ -426,7 +434,7 @@ export default function App() {
               type="button"
               disabled={syncing}
               onClick={() => performSync(config, false)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#111827] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-400/40 hover:text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-[#0B1120]/90 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-400/45 hover:text-white disabled:opacity-50 transition-colors"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
               <span>Sync</span>
@@ -435,7 +443,13 @@ export default function App() {
         </header>
 
         {/* Main Workspace */}
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 pb-24 max-w-[1440px] w-full mx-auto">
+          <Motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+          >
           {activeTab === 'overview' && (
             <OverviewView
               episodes={episodes}
@@ -497,8 +511,12 @@ export default function App() {
               onSupabaseAuthSuccess={handleSupabaseAuthSuccess}
             />
           )}
+          </Motion.div>
         </main>
       </div>
+
+      {/* Aceternity Floating Dock */}
+      <FloatingDock activeId={activeTab} onSelect={setActiveTab} />
 
       {/* Slide-over Episode Inspector */}
       <EpisodeInspectorDrawer
@@ -515,7 +533,7 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-5 right-5 z-50 max-w-md rounded-xl border px-4 py-3 text-xs font-medium shadow-2xl ${
+          className={`fixed bottom-20 right-5 z-50 max-w-md rounded-xl border px-4 py-3 text-xs font-medium shadow-2xl ${
             toast.kind === 'err'
               ? 'border-rose-500/40 bg-[#1B1016] text-rose-200'
               : 'border-emerald-500/35 bg-[#0F1B1A] text-emerald-200'

@@ -14,6 +14,8 @@ import StatusPill from './StatusPill';
 import { IG_SCHEDULE_MODES, PIPELINE_ACTIONS, PIPELINE_SLOTS } from '../data/defaults';
 import { fetchRunArtifacts } from '../services/studioApi';
 import { getIstDateStr } from '../utils/formatters';
+import { CardSpotlight } from './aceternity/CardSpotlight';
+import { MovingBorderButton } from './aceternity/MovingBorder';
 
 export default function OrchestratorView({
   episodes,
@@ -136,35 +138,35 @@ export default function OrchestratorView({
 
   return (
     <div className="space-y-6">
-      {/* Top 3 Control Panels */}
+      {/* Top 3 Aceternity Spotlight Control Panels */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Quick Triggers */}
-        <section className="studio-surface rounded-xl p-5 flex flex-col justify-between gap-4">
+        <CardSpotlight spotlightColor="rgba(99, 102, 241, 0.22)" className="p-5 flex flex-col justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Zap className="h-4 w-4 text-indigo-400" />
-              <h2 className="text-sm font-semibold text-slate-100">Quick Pipeline Triggers</h2>
+              <h2 className="text-sm font-semibold text-white">Quick Pipeline Triggers</h2>
             </div>
             <p className="text-xs text-slate-400">
               One-click execution on <code className="font-mono text-slate-300">tiny_genius_pipeline.yml</code>.
             </p>
           </div>
 
-          <div className="space-y-2">
-            <button
-              type="button"
+          <div className="space-y-2.5">
+            <MovingBorderButton
               disabled={dispatching}
               onClick={() => handleQuickAction('run_catchup', false)}
-              className="w-full flex items-center justify-between rounded-lg bg-indigo-500 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50 transition-colors"
+              containerClassName="w-full"
+              className="justify-between px-3.5 py-2.5"
             >
               <span>Run Catch-Up Live</span>
-              <span className="font-mono text-[10px] opacity-90">run_catchup</span>
-            </button>
+              <span className="font-mono text-[10px] text-indigo-200">run_catchup</span>
+            </MovingBorderButton>
             <button
               type="button"
               disabled={dispatching}
               onClick={() => handleQuickAction('dry_run', true)}
-              className="w-full flex items-center justify-between rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-medium text-emerald-200 hover:bg-emerald-500/20 disabled:opacity-50"
+              className="w-full flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-medium text-emerald-200 hover:bg-emerald-500/20 disabled:opacity-50"
             >
               <span>Dry Run Today</span>
               <span className="font-mono text-[10px]">dry_run=true</span>
@@ -173,7 +175,7 @@ export default function OrchestratorView({
               type="button"
               disabled={dispatching}
               onClick={() => handleQuickAction('sync_playlists', false)}
-              className="w-full flex items-center justify-between rounded-lg border border-slate-400/20 bg-[#161F30] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-400/40 disabled:opacity-50"
+              className="w-full flex items-center justify-between rounded-xl border border-white/[0.1] bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-indigo-400/40 disabled:opacity-50"
             >
               <span>Sync YouTube Playlists</span>
               <span className="font-mono text-[10px] text-slate-400">sync_playlists</span>
@@ -182,7 +184,7 @@ export default function OrchestratorView({
               type="button"
               disabled={dispatching}
               onClick={() => handleQuickAction('replenish_playlists', false)}
-              className="w-full flex items-center justify-between rounded-lg border border-slate-400/20 bg-[#161F30] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-400/40 disabled:opacity-50"
+              className="w-full flex items-center justify-between rounded-xl border border-white/[0.1] bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-indigo-400/40 disabled:opacity-50"
             >
               <span>Replenish Low Playlists</span>
               <span className="font-mono text-[10px] text-slate-400">replenish</span>
@@ -191,13 +193,13 @@ export default function OrchestratorView({
               type="button"
               disabled={dispatching}
               onClick={() => handleQuickAction('preflight', false)}
-              className="w-full flex items-center justify-between rounded-lg border border-slate-400/20 bg-[#161F30] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-400/40 disabled:opacity-50"
+              className="w-full flex items-center justify-between rounded-xl border border-white/[0.1] bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-indigo-400/40 disabled:opacity-50"
             >
               <span>Run Preflight Diagnostics</span>
               <span className="font-mono text-[10px] text-slate-400">preflight</span>
             </button>
           </div>
-        </section>
+        </CardSpotlight>
 
         {/* Single Episode & Poster */}
         <section className="studio-surface rounded-xl p-5 flex flex-col justify-between gap-4">

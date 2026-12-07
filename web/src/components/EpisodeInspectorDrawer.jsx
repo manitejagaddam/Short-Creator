@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Film, Play, Save, X } from 'lucide-react';
 import StatusPill from './StatusPill';
 import { PIPELINE_SLOTS } from '../data/defaults';
+import { MovingBorderButton } from './aceternity/MovingBorder';
 
 export default function EpisodeInspectorDrawer({
   episode,
@@ -433,15 +434,14 @@ export default function EpisodeInspectorDrawer({
             >
               Cancel
             </button>
-            <button
+            <MovingBorderButton
               type="submit"
               form="inspector-form"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50 transition-colors"
             >
               <Save className="h-3.5 w-3.5" />
-              {saving ? 'Saving...' : commitLabel}
-            </button>
+              <span>{saving ? 'Saving...' : commitLabel}</span>
+            </MovingBorderButton>
           </div>
         </div>
       </aside>

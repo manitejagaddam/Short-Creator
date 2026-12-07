@@ -918,7 +918,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._serve_file(DASHBOARD_DIR / "index.html")
             return
 
-        if path.startswith("/assets/"):
+        if path.startswith(("/assets/", "/mascot/", "/brand/")):
             target = _safe_resolve_under(WEB_DIST_DIR, path.lstrip("/"))
             if target is not None and target.is_file():
                 self._serve_file(target)
