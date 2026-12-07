@@ -260,8 +260,8 @@ def process_slot(
     video_path = ROOT_DIR / video_rel
     modified = False
 
-    # 1. Generate video if pending
-    if status == "pending":
+    # 1. Generate video if pending (or self-heal if EP file is missing on ephemeral cloud runner)
+    if status == "pending" or (not video_path.exists() and not dry_run):
         if dry_run:
             msg = (
                 f"Would generate script -> TTS ({tts.name}) -> Whisper sync -> "
@@ -275,9 +275,10 @@ def process_slot(
             generated_path = generate_episode(ep)
             video_path = generated_path
             ep["video_path"] = generated_path.relative_to(ROOT_DIR).as_posix()
-            ep["status"] = "generated"
+            if ep.get("status") == "pending":
+                ep["status"] = "generated"
+                status = "generated"
             ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
-            status = "generated"
             modified = True
 
     # 2. Verify video before uploading
