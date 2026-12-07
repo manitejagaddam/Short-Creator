@@ -177,6 +177,8 @@ def upload_reel(
         }
         if cover_url:
             media_payload["cover_url"] = cover_url
+        else:
+            media_payload["thumb_offset"] = 0
 
         create_resp = requests.post(
             f"{GRAPH_API_BASE}/{ig_user_id}/media",

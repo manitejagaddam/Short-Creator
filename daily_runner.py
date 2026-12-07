@@ -394,7 +394,7 @@ def process_slot(
             try:
                 from uploaders.instagram_uploader import upload_reel
 
-                ig_res = upload_reel(video_path=video_path, caption=ig_caption, cover_path=poster_path)
+                ig_res = upload_reel(video_path=video_path, caption=ig_caption, cover_path=None)
                 ep["instagram_url"] = ig_res["url"]
                 ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
                 modified = True
