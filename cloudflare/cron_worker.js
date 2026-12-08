@@ -1,0 +1,213 @@
+/**
+ * Cloudflare Worker Cron Dispatcher + Static Studio Asset Server
+ *
+ * Uses a single Free-Tier Cron Trigger (`0,30 * * * *`) to reliably dispatch
+ * both GitHub Actions pipelines on exact IST slot times:
+ *   - Tiny Genius (`tiny_genius_pipeline.yml`):
+ *       07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST
+ *   - Zinker (`zinker_pipeline.yml`):
+ *       09:00, 14:30, 20:00 IST
+ *
+ * Required Wrangler Secret:
+ *   - `GITHUB_TOKEN`: Fine-grained PAT with `Actions: Read & Write` on the repo.
+ * Optional Wrangler Secret:
+ *   - `CRON_TRIGGER_SECRET`: Bearer token for manual HTTP `POST /api/cron/trigger`.
+ */
+
+const TINY_GENIUS_UTC_SLOTS = {
+  "02:00": { slot: "slot_1_0730", ist: "07:30 IST" },
+  "05:00": { slot: "slot_2_1030", ist: "10:30 IST" },
+  "08:00": { slot: "slot_3_1330", ist: "13:30 IST" },
+  "11:00": { slot: "slot_4_1630", ist: "16:30 IST" },
+  "13:30": { slot: "slot_5_1900", ist: "19:00 IST" },
+  "15:30": { slot: "slot_6_2100", ist: "21:00 IST" },
+};
+
+const ZINKER_UTC_SLOTS = {
+  "03:30": { slot: "morning_0900", ist: "09:00 IST" },
+  "09:00": { slot: "afternoon_1430", ist: "14:30 IST" },
+  "14:30": { slot: "evening_2000", ist: "20:00 IST" },
+};
+
+export function utcKeyFromTimestamp(scheduledTime) {
+  const d = new Date(scheduledTime || Date.now());
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const rawMin = d.getUTCMinutes();
+  // Snap jittered seconds/minutes to nearest :00 or :30 slot boundary
+  const snappedMin = rawMin < 15 || rawMin >= 45 ? "00" : "30";
+  const adjDate = new Date(d.getTime());
+  if (rawMin >= 45) {
+    adjDate.setUTCHours(adjDate.getUTCHours() + 1);
+  }
+  const finalHh = String(adjDate.getUTCHours()).padStart(2, "0");
+  return `${finalHh}:${snappedMin}`;
+}
+
+export function resolveSchedulesForUtcKey(utcKey) {
+  const jobs = [];
+  if (TINY_GENIUS_UTC_SLOTS[utcKey]) {
+    jobs.push({
+      channel: "tiny_genius",
+      workflowEnvKey: "TINY_GENIUS_WORKFLOW",
+      defaultWorkflow: "tiny_genius_pipeline.yml",
+      ...TINY_GENIUS_UTC_SLOTS[utcKey],
+    });
+  }
+  if (ZINKER_UTC_SLOTS[utcKey]) {
+    jobs.push({
+      channel: "zinker",
+      workflowEnvKey: "ZINKER_WORKFLOW",
+      defaultWorkflow: "zinker_pipeline.yml",
+      ...ZINKER_UTC_SLOTS[utcKey],
+    });
+  }
+  return jobs;
+}
+
+export async function dispatchWorkflow(env, workflowFile, inputs) {
+  const owner = (env.GITHUB_OWNER || "manitejagaddam").trim();
+  const repo = (env.GITHUB_REPO || "tiny-genius-shorts").trim();
+  const ref = (env.GITHUB_REF || "main").trim();
+  const token = (env.GITHUB_TOKEN || "").trim();
+
+  if (!token) {
+    throw new Error("Missing GITHUB_TOKEN secret in Cloudflare Worker environment.");
+  }
+
+  const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(
+    workflowFile
+  )}/dispatches`;
+
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${token}`,
+      "User-Agent": "TinyGenius-Zinker-Cloudflare-Cron/1.0",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ ref, inputs }),
+  });
+
+  if (!resp.ok) {
+    const errText = (await resp.text()).slice(0, 300);
+    throw new Error(`GitHub dispatch failed for ${workflowFile} (${resp.status}): ${errText}`);
+  }
+  return { workflowFile, status: resp.status, inputs };
+}
+
+function jsonResponse(payload, status = 200) {
+  return new Response(JSON.stringify(payload, null, 2), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+  });
+}
+
+export default {
+  async scheduled(event, env, ctx) {
+    const utcKey = utcKeyFromTimestamp(event.scheduledTime);
+    const jobs = resolveSchedulesForUtcKey(utcKey);
+
+    if (jobs.length === 0) {
+      console.log(`[cron] ${utcKey} UTC: no Tiny Genius or Zinker slot scheduled.`);
+      return;
+    }
+
+    const work = Promise.allSettled(
+      jobs.map((job) => {
+        const wf = env[job.workflowEnvKey] || job.defaultWorkflow;
+        console.log(`[cron] ${utcKey} UTC (${job.ist}): triggering ${job.channel} -> ${wf} (slot=${job.slot})`);
+        return dispatchWorkflow(env, wf, {
+          action: "run_catchup",
+          slot: job.slot,
+          dry_run: "false",
+        });
+      })
+    ).then((results) => {
+      for (const r of results) {
+        if (r.status === "rejected") {
+          console.error("[cron] Dispatch error:", r.reason?.message || r.reason);
+        } else {
+          console.log("[cron] Dispatched OK:", JSON.stringify(r.value));
+        }
+      }
+    });
+
+    ctx.waitUntil(work);
+  },
+
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/cron/status" && request.method === "GET") {
+      return jsonResponse({
+        ok: true,
+        cron: "0,30 * * * *",
+        repo: `${env.GITHUB_OWNER || "manitejagaddam"}/${env.GITHUB_REPO || "tiny-genius-shorts"}`,
+        github_token_configured: Boolean((env.GITHUB_TOKEN || "").trim()),
+        schedules_utc: {
+          tiny_genius: TINY_GENIUS_UTC_SLOTS,
+          zinker: ZINKER_UTC_SLOTS,
+        },
+      });
+    }
+
+    if (url.pathname === "/api/cron/trigger" && request.method === "POST") {
+      const secret = (env.CRON_TRIGGER_SECRET || "").trim();
+      if (!secret) {
+        return jsonResponse({ ok: false, error: "CRON_TRIGGER_SECRET is not configured." }, 403);
+      }
+      const auth = request.headers.get("Authorization") || "";
+      if (auth !== `Bearer ${secret}`) {
+        return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+      }
+
+      let body = {};
+      try {
+        body = await request.json();
+      } catch {
+        body = {};
+      }
+      const target = String(body.channel || "both").toLowerCase();
+      const slot = String(body.slot || "all");
+      const dryRun = body.dry_run ? "true" : "false";
+      const action = String(body.action || "run_catchup");
+
+      const dispatches = [];
+      if (target === "tiny_genius" || target === "both") {
+        dispatches.push(
+          dispatchWorkflow(env, env.TINY_GENIUS_WORKFLOW || "tiny_genius_pipeline.yml", {
+            action,
+            slot,
+            dry_run: dryRun,
+          })
+        );
+      }
+      if (target === "zinker" || target === "both") {
+        dispatches.push(
+          dispatchWorkflow(env, env.ZINKER_WORKFLOW || "zinker_pipeline.yml", {
+            action,
+            slot,
+            dry_run: dryRun,
+          })
+        );
+      }
+      if (dispatches.length === 0) {
+        return jsonResponse({ ok: false, error: "Invalid channel (use tiny_genius, zinker, or both)." }, 400);
+      }
+
+      try {
+        const results = await Promise.all(dispatches);
+        return jsonResponse({ ok: true, dispatched: results });
+      } catch (err) {
+        return jsonResponse({ ok: false, error: err?.message || String(err) }, 502);
+      }
+    }
+
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+    return new Response("Tiny Genius & Zinker Cloudflare Cron Worker is active.", { status: 200 });
+  },
+};

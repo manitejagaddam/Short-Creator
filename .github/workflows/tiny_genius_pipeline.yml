@@ -76,6 +76,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: tiny-genius-pipeline
+  cancel-in-progress: false
+
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest

@@ -49,6 +49,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: zinker-pipeline
+  cancel-in-progress: false
+
 jobs:
   zinker-pipeline:
     runs-on: ubuntu-latest

@@ -1,5 +1,6 @@
 {
   "name": "tiny-genius-shorts",
+  "main": "cloudflare/cron_worker.js",
   "compatibility_date": "2026-12-04",
   "workers_dev": true,
   "preview_urls": true,
@@ -8,8 +9,21 @@
   },
   "assets": {
     "directory": "./web/dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "single-page-application"
+  },
+  "triggers": {
+    "crons": [
+      "0,30 * * * *"
+    ]
+  },
+  "vars": {
+    "GITHUB_OWNER": "manitejagaddam",
+    "GITHUB_REPO": "tiny-genius-shorts",
+    "GITHUB_REF": "main",
+    "TINY_GENIUS_WORKFLOW": "tiny_genius_pipeline.yml",
+    "ZINKER_WORKFLOW": "zinker_pipeline.yml"
   },
   "observability": {
     "enabled": true,
