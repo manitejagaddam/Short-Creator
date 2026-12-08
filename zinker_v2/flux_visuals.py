@@ -368,6 +368,24 @@ def _generate_atmospheric_fallback(ep: dict[str, Any], scene: dict[str, Any], sc
     return _is_valid_scene_png(dst_png)
 
 
+def _find_cached_scene_fallback(ep_cache_dir: Path, sid: int) -> Path | None:
+    """Reuse an already-generated real AI stickman illustration from this episode when daily API quota 429s."""
+    if not ep_cache_dir.is_dir():
+        return None
+    valid_files = [
+        p for p in ep_cache_dir.glob("s*.png")
+        if p.is_file() and p.stat().st_size > 350_000 and _is_valid_scene_png(p)
+    ]
+    if not valid_files:
+        return None
+    exact = sorted((p for p in valid_files if p.name.startswith(f"s{sid:02d}_")), key=lambda p: p.stat().st_mtime, reverse=True)
+    if exact:
+        return exact[0]
+    # Map scene sid onto nearest cached scene slot cleanly
+    valid_sorted = sorted(valid_files, key=lambda p: p.stat().st_mtime, reverse=True)
+    return valid_sorted[(sid - 1) % len(valid_sorted)]
+
+
 def generate_scene_images(
     ep: dict[str, Any],
     story: dict[str, Any],
@@ -415,6 +433,11 @@ def generate_scene_images(
         if not generated:
             generated = _generate_gemini_image(prompt, cached_png)
         if not generated:
+            reused = _find_cached_scene_fallback(ep_cache_dir, sid)
+            if reused is not None:
+                shutil.copyfile(reused, work_png)
+                out_paths.append(work_png)
+                continue
             _generate_atmospheric_fallback(ep, scene, idx, cached_png)
 
         if not _is_valid_scene_png(cached_png):

@@ -512,8 +512,23 @@ def process_v2_episode(
                 _log_event("v2.youtube.upload", "error", ep_id, slot, {"error": str(exc)})
                 print(f"  [youtube] Skipped/Error: {exc}")
 
+    pub_at_raw = str(ep.get("youtube_publish_at") or "").strip()
+    defer_social_until_pub = False
+    if pub_at_raw:
+        try:
+            pub_dt = dt.datetime.fromisoformat(pub_at_raw)
+            if pub_dt.tzinfo is None:
+                pub_dt = pub_dt.replace(tzinfo=get_ist_now().tzinfo)
+            if pub_dt > get_ist_now() + dt.timedelta(minutes=2):
+                defer_social_until_pub = True
+        except Exception:
+            pass
+
+    if defer_social_until_pub:
+        print(f"  [instagram/facebook] Deferred until scheduled publish_at={pub_at_raw} (night CI slot will auto-publish IG+FB).")
+
     # Channel-locked Instagram Reel upload
-    if ("ig" in enabled_targets or "instagram" in enabled_targets) and not ep.get("instagram_url"):
+    if not defer_social_until_pub and ("ig" in enabled_targets or "instagram" in enabled_targets) and not ep.get("instagram_url"):
         ig_lock = verify_instagram_lock(verify_live=False)
         if ig_lock["ready_to_upload"]:
             try:
@@ -533,7 +548,7 @@ def process_v2_episode(
             print(f"  [instagram] Skipped: {'; '.join(ig_lock['errors'])}")
 
     # Channel-locked Facebook Page Reel upload
-    if ("fb" in enabled_targets or "facebook" in enabled_targets) and not ep.get("facebook_url"):
+    if not defer_social_until_pub and ("fb" in enabled_targets or "facebook" in enabled_targets) and not ep.get("facebook_url"):
         from stickman.uploaders.instagram_stickman import check_zinker_facebook_config, upload_zinker_fb_reel
 
         fb_lock = check_zinker_facebook_config(verify_live=False)
@@ -557,9 +572,12 @@ def process_v2_episode(
             print(f"  [facebook] Skipped: {'; '.join(fb_lock['errors'])}")
 
     if ep.get("youtube_url") or ep.get("instagram_url") or ep.get("facebook_url"):
-        if ep.get("youtube_url") and (ep.get("instagram_url") or not get_zinker_setting("ZINKER_IG_USER_ID", "")):
-            if ep.get("status") != "scheduled":
-                ep["status"] = "uploaded"
+        all_done = bool(ep.get("youtube_url")) and (bool(ep.get("instagram_url")) or not get_zinker_setting("ZINKER_IG_USER_ID", ""))
+        if all_done and not defer_social_until_pub:
+            ep["status"] = "uploaded"
+            modified = True
+        elif defer_social_until_pub and ep.get("youtube_url"):
+            ep["status"] = "scheduled"
             modified = True
 
     return modified
@@ -583,6 +601,7 @@ def main() -> None:
         help="Target slot filter",
     )
     parser.add_argument("--catch-up", action="store_true", help="Process incomplete episodes scheduled <= target date")
+    parser.add_argument("--sync-insights", action="store_true", help="Collect live YT/IG/FB analytics & comments to adapt Content Brain")
     parser.add_argument("--status", action="store_true", help="Print Zinker episode catalog summary")
     parser.add_argument("--force", action="store_true", help="Force re-render even if output MP4 already exists")
     parser.add_argument("--custom-storyline", type=str, default="", help="Override storyline/prompt for the selected episode")
@@ -596,6 +615,26 @@ def main() -> None:
         report = run_auth_check(verify_live=True)
         print(json.dumps(report, indent=2))
         sys.exit(2 if report["collision_detected"] else 0)
+
+    if args.sync_insights:
+        from zinker_v2.insights_engine import sync_zinker_insights
+
+        res = sync_zinker_insights(apply_to_queue=True, dry_run=args.dry_run)
+        print(
+            json.dumps(
+                {
+                    "updated_at": res["updated_at"],
+                    "youtube_videos": res["youtube"]["videos_count"],
+                    "ig_media": res["instagram"]["media_count"],
+                    "fb_videos": res["facebook"]["videos_count"],
+                    "comments_collected": len(res["recent_comments"]),
+                    "top_performing_track": res["top_performing_track"],
+                    "dynamic_guidance": res["dynamic_guidance"],
+                },
+                indent=2,
+            )
+        )
+        return
 
     state = _load_json(EPISODES_FILE, "stickman_episodes.json")
     bible = _load_json(BIBLE_FILE, "series_bible.json")
@@ -619,6 +658,17 @@ def main() -> None:
 
     now_ist = get_ist_now()
     target_date = dt.date.fromisoformat(args.date) if args.date else now_ist.date()
+
+    # Auto-sync live analytics & audience comments before batch/live runs so scripts dynamically adapt
+    if not dry_run and not args.render_only:
+        try:
+            from zinker_v2.insights_engine import sync_zinker_insights
+
+            sync_zinker_insights(apply_to_queue=True, dry_run=False)
+            state = _load_json(EPISODES_FILE, "stickman_episodes.json")
+            episodes = state.get("episodes", [])
+        except Exception as ins_exc:
+            logger.warning("Non-fatal Zinker insights sync skipped: %s", ins_exc)
 
     if args.ep is not None:
         selected = [

@@ -19,6 +19,7 @@ on:
           - render_only
           - preflight
           - auth_check
+          - sync_insights
           - sync_playlists
           - dry_run
       ep:
@@ -192,6 +193,9 @@ jobs:
             auth_check)
               python -m zinker_v2.runner --auth-check
               ;;
+            sync_insights)
+              python -m zinker_v2.runner --sync-insights
+              ;;
             sync_playlists)
               python -m stickman.runner --sync-playlists
               ;;
@@ -222,14 +226,14 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Commit updated stickman_episodes.json and playlists.json
+      - name: Commit updated Zinker catalog, insights, and Content Brain
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add stickman/data/stickman_episodes.json stickman/data/playlists.json || true
+          git add stickman/data/stickman_episodes.json stickman/data/playlists.json stickman/data/content_brain.json stickman/data/insights_history.json || true
           if ! git diff --cached --quiet; then
-            git commit -m "chore(zinker): update stickman_episodes.json and playlists.json [skip ci]"
+            git commit -m "chore(zinker): update episodes, insights, and Content Brain [skip ci]"
             git push
           else
             echo "No Zinker state changes to commit."

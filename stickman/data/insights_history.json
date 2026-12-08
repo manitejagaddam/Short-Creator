@@ -1,0 +1,185 @@
+{
+  "updated_at": "2026-12-08T17:10:38+05:30",
+  "youtube": {
+    "ok": true,
+    "channel": {
+      "id": "UC4t3S6Ulmqm4b_3McQcfjoQ",
+      "title": "Zinker",
+      "views": 0,
+      "subscribers": 0,
+      "videos": 3
+    },
+    "videos_count": 4,
+    "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "Nizcwy8NDlw",
+        "url": "https://www.youtube.com/shorts/Nizcwy8NDlw",
+        "title": "97/100 Crying vs 36/100 Victory Dance! #shorts",
+        "published_at": "2026-12-08T11:39:47Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 2
+      },
+      {
+        "platform": "youtube",
+        "video_id": "XwxZQiMGVg8",
+        "url": "https://www.youtube.com/shorts/XwxZQiMGVg8",
+        "title": "Why Friends Say 'I’m Just Two Minutes Away!' #shorts",
+        "published_at": "2026-12-08T11:32:54Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 3
+      },
+      {
+        "platform": "youtube",
+        "video_id": "dtAFrUWWhl8",
+        "url": "https://www.youtube.com/shorts/dtAFrUWWhl8",
+        "title": "Why Your Backpack Always Hides Your Homework! #shorts",
+        "published_at": "2026-12-08T11:26:18Z",
+        "views": 164,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 1
+      },
+      {
+        "platform": "youtube",
+        "video_id": "XnIcwRt7vVU",
+        "url": "https://www.youtube.com/shorts/XnIcwRt7vVU",
+        "title": "97/100 Crying vs 36/100 Victory Dance! #shorts",
+        "published_at": "2026-12-08T09:59:38Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 2
+      }
+    ],
+    "errors": []
+  },
+  "instagram": {
+    "ok": true,
+    "media_count": 3,
+    "media": [
+      {
+        "platform": "instagram",
+        "media_id": "18134610973627558",
+        "permalink": "https://www.instagram.com/reel/Dgr58_otNtn/",
+        "caption": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home?\n\n👇 Tag that friend who always says they’re two minutes away but is still in bed! 😂\n\nHa",
+        "timestamp": "2026-12-08T11:33:35+0000",
+        "reach": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "episode_id": 3
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18135999907745427",
+        "permalink": "https://www.instagram.com/reel/Dgr5K1EOLFK/",
+        "caption": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it?\n\n👇 Tag your friend who always forgets the front pocket! 😂\n\nHand-drawn doodle stickman comed",
+        "timestamp": "2026-12-08T11:26:39+0000",
+        "reach": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "episode_id": 1
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18119763491149577",
+        "permalink": "https://www.instagram.com/reel/DgrvRI5BJIU/",
+        "caption": "Plum stares at a 97/100 quiz, tears ready, while Zink hasn't even opened his sheet yet.\n\nVibrant animated storytime for ages 4-10 — easy to enjoy with sound ON or OFF thanks to cri",
+        "timestamp": "2026-12-08T10:00:07+0000",
+        "reach": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "episode_id": null
+      }
+    ]
+  },
+  "facebook": {
+    "videos_count": 3,
+    "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "1472169758317610",
+        "url": "https://www.facebook.com/reel/1472169758317610",
+        "description": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home?\n\n👇 Tag that friend who always says they’re two minutes away but is",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 3
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1670235551224463",
+        "url": "https://www.facebook.com/reel/1670235551224463",
+        "description": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it?\n\n👇 Tag your friend who always forgets the front pocket! 😂\n\nWatch these ",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 1
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1743522447127481",
+        "url": "https://www.facebook.com/reel/1743522447127481",
+        "description": "Plum stares at a 97/100 quiz, tears ready, while Zink hasn't even opened his sheet yet.\n\nVibrant animated storytime for ages 4-10 — easy to enjoy with sound ON ",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": null
+      }
+    ]
+  },
+  "recent_comments": [],
+  "track_performance": {
+    "daily_short": {
+      "videos": 3,
+      "reach_views": 164,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "score": 164.0,
+      "avg_score": 54.67
+    },
+    "cringe_tease": {
+      "videos": 3,
+      "reach_views": 0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "score": 0.0,
+      "avg_score": 0.0
+    },
+    "comedy_long": {
+      "videos": 4,
+      "reach_views": 0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "score": 0.0,
+      "avg_score": 0.0
+    }
+  },
+  "top_performing_track": "daily_short",
+  "comment_themes": [
+    "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
+    "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
+  ],
+  "dynamic_guidance": "Start with a punchy everyday scenario that instantly clicks with Indian students or housemates, then drop a surprise twist within the first 3 seconds. Keep the pacing snappy—cut any dead air, use quick cuts, and sprinkle local slang so friends tag each other in the comments.",
+  "suggested_future_hooks": [
+    "Ever notice how the school bell rings exactly when you’re about to sneak out?",
+    "When Mom says ‘just one bite’ and the whole plate disappears."
+  ],
+  "meta_errors": []
+}

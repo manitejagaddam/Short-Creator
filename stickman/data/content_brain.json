@@ -1,42 +1,56 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-08T14:00:00+05:30",
+  "updated_at": "2026-12-08T17:10:38+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
       "label": "0.0s Daily Relatable Snap",
       "formula": "Drop viewers straight into an everyday school, home, or friend struggle they recognize in 1 second, with zero greeting.",
       "example": "Teacher asks for homework—my backpack suddenly swallows it!",
-      "best_for": ["daily_life_relatable"],
+      "best_for": [
+        "daily_life_relatable"
+      ],
       "enabled": true
     },
     "contrast_gag": {
       "label": "Split Contrast Gag",
       "formula": "Put two opposite reactions side by side in the same beat (dramatic panic vs deadpan victory or hype).",
       "example": "Class topper cries over 97/100 while back-row buddy dances over 36/100 PASS!",
-      "best_for": ["comedy_slapstick", "daily_life_relatable", "cringe_tease"],
+      "best_for": [
+        "comedy_slapstick",
+        "daily_life_relatable",
+        "cringe_tease"
+      ],
       "enabled": true
     },
     "friend_roast_snap": {
       "label": "Friendly Cringe & Roast",
       "formula": "Spotlight an unmistakable fake-confident habit everyone's best friend pulls, expose it playfully, and trigger comment tags.",
       "example": "Typing 'I'm right outside!' while still wrapped in bed blankets at 9:05 AM.",
-      "best_for": ["cringe_tease", "daily_life_relatable"],
+      "best_for": [
+        "cringe_tease",
+        "daily_life_relatable"
+      ],
       "enabled": true
     },
     "rule_of_three_twist": {
       "label": "Rule of Three Escalation",
       "formula": "Establish a funny attempt twice with rising absurdity, pause with a reaction close-up, then flip on the punchline.",
       "example": "Out flies a pillow, out flies a rubber duck... and the homework was in the front pocket!",
-      "best_for": ["comedy_slapstick"],
+      "best_for": [
+        "comedy_slapstick"
+      ],
       "enabled": true
     },
     "wonder_flip": {
       "label": "Wonder-Flip Twist",
       "formula": "Turn an accidental goof into an unexpected clever win or heartwarming punchline.",
       "example": "One upside-down umbrella turns a rain puddle into a hilarious rescue raft.",
-      "best_for": ["comedy_slapstick", "daily_life_relatable"],
+      "best_for": [
+        "comedy_slapstick",
+        "daily_life_relatable"
+      ],
       "enabled": true
     }
   },
@@ -45,21 +59,30 @@
       "label": "Daily Life (18–34s · 4–6 Beats)",
       "rule": "Give morning_0900 Daily Life Relatable skits 18–34s across 4–6 beats whenever needed so every line uses fluent, complete English.",
       "scene_count": 5,
-      "target_duration_range": [18.0, 34.0],
+      "target_duration_range": [
+        18.0,
+        34.0
+      ],
       "enabled": true
     },
     "cringe_tease_roast": {
       "label": "Cringe & Teasing Friends (24–42s · 5–6 Beats)",
       "rule": "Give afternoon_1430 Cringe & Teasing Friends episodes 24–42s so setup, excuse, reality cut, roast, and friend-tag payoff never feel rushed or broken.",
       "scene_count": 5,
-      "target_duration_range": [24.0, 42.0],
+      "target_duration_range": [
+        24.0,
+        42.0
+      ],
       "enabled": true
     },
     "comedy_slapstick_arc": {
       "label": "Comedy Slapstick (26–52s · 6–7 Beats)",
       "rule": "Give evening_2000 Comedy episodes breathing room (26–52s) with anticipation micro-pauses, reaction_closeup punch-ins, and 6–7 comic beats.",
       "scene_count": 6,
-      "target_duration_range": [26.0, 52.0],
+      "target_duration_range": [
+        26.0,
+        52.0
+      ],
       "enabled": true
     },
     "mute_bubble_clarity": {
@@ -81,7 +104,10 @@
       "slot": "morning_0900",
       "runtime_target": "18.0s–34.0s (4–6 fluent beats)",
       "tone": "Relatable everyday Indian school/home comedy written in smooth, fluent, complete conversational English.",
-      "hook_preference": ["daily_relatable_snap", "contrast_gag"],
+      "hook_preference": [
+        "daily_relatable_snap",
+        "contrast_gag"
+      ],
       "visual_focus": "Consistent watercolor world with pure 2D ink-outline stickmen, big cartoon eyes, and 4 quick visual cuts.",
       "narrative_arc": "0.0s relatable trouble -> rapid escalation -> funny reveal -> friend-tag smile"
     },
@@ -91,7 +117,10 @@
       "slot": "afternoon_1430",
       "runtime_target": "24.0s–42.0s (5–6 fluent beats)",
       "tone": "Playful secondhand cringe & relatable friend teasing in smooth, complete English that makes viewers tag their best friend.",
-      "hook_preference": ["friend_roast_snap", "contrast_gag"],
+      "hook_preference": [
+        "friend_roast_snap",
+        "contrast_gag"
+      ],
       "visual_focus": "Dramatic stickman flex poses paired with skeptical best-friend side-eye close-ups and comic sweat drops.",
       "narrative_arc": "Shameless claim -> absurd flex -> friend exposes receipt -> doubling down -> Tag THAT friend!"
     },
@@ -101,7 +130,11 @@
       "slot": "evening_2000",
       "runtime_target": "26s–52s (full comedic arc)",
       "tone": "Exaggerated slapstick, dramatic contrast reactions, physical props, and joyful chaos without character names.",
-      "hook_preference": ["rule_of_three_twist", "contrast_gag", "wonder_flip"],
+      "hook_preference": [
+        "rule_of_three_twist",
+        "contrast_gag",
+        "wonder_flip"
+      ],
       "visual_focus": "Dynamic camera close-ups, flying doodle props, deadpan reactions, and clean comedic pacing with micro-pauses.",
       "narrative_arc": "Setup -> Beat 1 mischief -> Beat 2 double-down -> Reaction Close-Up -> Subverted Payoff -> Confetti Finale"
     }
@@ -127,7 +160,7 @@
     "weights": {
       "hook_strength": 0.25,
       "name_free_hygiene": 0.15,
-      "craft_punchiness": 0.20,
+      "craft_punchiness": 0.2,
       "stickman_visual_specificity": 0.25,
       "runtime_pacing": 0.15
     },
@@ -151,5 +184,49 @@
         "retention_pacing": 0.3
       }
     }
+  },
+  "insights_summary": {
+    "last_synced_at": "2026-12-08T17:10:38+05:30",
+    "total_remote_videos": 10,
+    "total_comments_collected": 0,
+    "top_performing_track": "daily_short",
+    "track_performance": {
+      "daily_short": {
+        "videos": 3,
+        "reach_views": 164,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "score": 164.0,
+        "avg_score": 54.67
+      },
+      "cringe_tease": {
+        "videos": 3,
+        "reach_views": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "score": 0.0,
+        "avg_score": 0.0
+      },
+      "comedy_long": {
+        "videos": 4,
+        "reach_views": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "score": 0.0,
+        "avg_score": 0.0
+      }
+    },
+    "comment_themes": [
+      "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
+      "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
+    ],
+    "dynamic_guidance": "Start with a punchy everyday scenario that instantly clicks with Indian students or housemates, then drop a surprise twist within the first 3 seconds. Keep the pacing snappy—cut any dead air, use quick cuts, and sprinkle local slang so friends tag each other in the comments.",
+    "suggested_future_hooks": [
+      "Ever notice how the school bell rings exactly when you’re about to sneak out?",
+      "When Mom says ‘just one bite’ and the whole plate disappears."
+    ]
   }
 }

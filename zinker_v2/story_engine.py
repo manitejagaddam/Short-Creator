@@ -1514,6 +1514,24 @@ def _build_generation_prompts(ep: dict[str, Any], bible: dict[str, Any] | None, 
             f"{custom_storyline}\n"
         )
     setting_block = f"REQUIRED SETTING/WORLD: {setting_hint}\n" if setting_hint else ""
+    insights_block = ""
+    try:
+        from zinker_v2.insights_engine import BRAIN_FILE
+
+        brain_doc = json.loads(BRAIN_FILE.read_text(encoding="utf-8")) if BRAIN_FILE.is_file() else {}
+        ins_sum = brain_doc.get("insights_summary") if isinstance(brain_doc, dict) else None
+        dyn_note = _clean_text(ep.get("dynamic_insights_note"))
+        if isinstance(ins_sum, dict) and (ins_sum.get("dynamic_guidance") or dyn_note):
+            guidance = _clean_text(ins_sum.get("dynamic_guidance") or dyn_note)
+            themes = "; ".join(str(t) for t in (ins_sum.get("comment_themes") or [])[:3])
+            best_t = str(ins_sum.get("top_performing_track") or "")
+            insights_block = (
+                "LIVE AUDIENCE & COMMENT INSIGHTS (dynamically adapt script hook, comedy & friend-tag ending to boost reach & comments):\n"
+                f"- Top Track: {best_t} | Guidance: {guidance}\n"
+                + (f"- Audience Themes/Requests: {themes}\n" if themes else "")
+            )
+    except Exception:
+        pass
     clean_esc = [_strip_character_names(x, "one friend") for x in (ep.get("escalation") or []) if _clean_text(x)]
     clean_ep = {
         "episode_id": ep.get("episode_id"),
@@ -1550,7 +1568,7 @@ def _build_generation_prompts(ep: dict[str, Any], bible: dict[str, Any] | None, 
 
     user_prompt = (
         f"Write a hilarious, crystal-clear, grammatically flawless Stickman/Doodle-Man Short JSON for mode `{mode}`.\n"
-        f"{custom_block}{setting_block}"
+        f"{custom_block}{setting_block}{insights_block}"
         f"Episode Premise: {json.dumps(clean_ep, ensure_ascii=False)}\n\n"
         "ACTIVE DOODLE STICKMEN FOR THIS EPISODE (describe visually in `image_prompt` ONLY—never recite names or accessories in spoken `narration`):\n"
         f"{archetype_lines}\n\n"

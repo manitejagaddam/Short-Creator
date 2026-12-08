@@ -45,16 +45,19 @@
         "notebook",
         "duck"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
-      "v2_video_path": null,
+      "status": "uploaded",
+      "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_01_why_your_backpack_always_hides_your_homework.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/dtAFrUWWhl8",
+      "instagram_url": "https://www.instagram.com/reel/Dgr5K1EOLFK/",
+      "facebook_url": "https://www.facebook.com/reel/1670235551224463",
+      "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_01_why_your_backpack_always_hides_your_homework.mp4",
       "engine": "zinker_v2",
       "runtime_mode": "daily_short",
       "comment_cta": "Tag a friend whose bag swallows homework every single morning!",
-      "setting_hint": "bright sunlit classroom doorway with wooden floor, chalkboard, and sunny windows"
+      "setting_hint": "bright sunlit classroom doorway with wooden floor, chalkboard, and sunny windows",
+      "updated_at": "2026-12-08T16:57:10+05:30",
+      "storage_video_url": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/episodes/ep_01/ep_01_why_your_backpack_always_hides_your_homework.mp4",
+      "youtube_playlist_id": "PLC1gFbEMGAD0"
     },
     {
       "episode_id": 2,
@@ -90,17 +93,20 @@
         "scarf",
         "paper_hat"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
+      "status": "scheduled",
+      "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_02_97_100_crying_vs_36_100_victory_dance.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/Nizcwy8NDlw",
       "instagram_url": null,
       "facebook_url": null,
-      "v2_video_path": null,
+      "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_02_97_100_crying_vs_36_100_victory_dance.mp4",
       "engine": "zinker_v2",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "runtime_mode": "comedy_long",
       "comment_cta": "Mention your friends who score bare pass marks and celebrate like they won the World Cup!",
-      "setting_hint": "sunny classroom with wooden desks, warm sunbeams, and green chalkboard"
+      "setting_hint": "sunny classroom with wooden desks, warm sunbeams, and green chalkboard",
+      "youtube_publish_at": "2026-12-08T20:00:00+05:30",
+      "updated_at": "2026-12-08T17:10:10+05:30",
+      "storage_video_url": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/episodes/ep_02/ep_02_97_100_crying_vs_36_100_victory_dance.mp4"
     },
     {
       "episode_id": 3,
@@ -138,13 +144,16 @@
         "ceiling_fan",
         "pillow"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_03_why_friends_say_i_m_just_two_minutes_away.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/XwxZQiMGVg8",
+      "instagram_url": "https://www.instagram.com/reel/Dgr58_otNtn/",
+      "facebook_url": "https://www.facebook.com/reel/1472169758317610",
       "engine": "zinker_v2",
-      "v2_video_path": null
+      "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_03_why_friends_say_i_m_just_two_minutes_away.mp4",
+      "updated_at": "2026-12-08T17:04:16+05:30",
+      "storage_video_url": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/episodes/ep_03/ep_03_why_friends_say_i_m_just_two_minutes_away.mp4",
+      "youtube_playlist_id": "PLC1gFbEMGAD0"
     },
     {
       "episode_id": 4,
@@ -186,7 +195,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Start with a punchy everyday scenario that instantly clicks with Indian students or housemates, then drop a surprise twist within the first 3 seconds. Keep the pacing snappy—cut any dead air, use quick cuts, and sprinkle local slang so frie"
     },
     {
       "episode_id": 5,
@@ -227,7 +237,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Start with a punchy everyday scenario that instantly clicks with Indian students or housemates, then drop a surprise twist within the first 3 seconds. Keep the pacing snappy—cut any dead air, use quick cuts, and sprinkle local slang so frie"
     },
     {
       "episode_id": 6,
@@ -270,7 +281,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Start with a punchy everyday scenario that instantly clicks with Indian students or housemates, then drop a surprise twist within the first 3 seconds. Keep the pacing snappy—cut any dead air, use quick cuts, and sprinkle local slang so frie"
     },
     {
       "episode_id": 7,
@@ -312,7 +324,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Start with a punchy everyday scenario that instantly clicks with Indian students or housemates, then drop a surprise twist within the first 3 seconds. Keep the pacing snappy—cut any dead air, use quick cuts, and sprinkle local slang so frie"
     },
     {
       "episode_id": 8,
@@ -354,7 +367,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Start with a punchy everyday scenario that instantly clicks with Indian students or housemates, then drop a surprise twist within the first 3 seconds. Keep the pacing snappy—cut any dead air, use quick cuts, and sprinkle local slang so frie"
     },
     {
       "episode_id": 9,
@@ -398,7 +412,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Start with a punchy everyday scenario that instantly clicks with Indian students or housemates, then drop a surprise twist within the first 3 seconds. Keep the pacing snappy—cut any dead air, use quick cuts, and sprinkle local slang so frie"
     },
     {
       "episode_id": 10,

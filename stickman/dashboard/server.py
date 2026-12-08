@@ -1150,6 +1150,16 @@ class ZinkerDashboardHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": _redact(str(exc))})
             return
 
+        if path == "/api/insights":
+            try:
+                from zinker_v2.insights_engine import INSIGHTS_FILE
+
+                data = json.loads(INSIGHTS_FILE.read_text(encoding="utf-8")) if INSIGHTS_FILE.is_file() else {}
+                self._send_json(HTTPStatus.OK, {"ok": True, "insights": data})
+            except Exception as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": _redact(str(exc))})
+            return
+
         if path == "/api/logs":
             try:
                 limit = max(1, min(200, int((qs.get("limit") or ["80"])[0])))
@@ -1273,6 +1283,16 @@ class ZinkerDashboardHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, {"ok": True, "brain": saved})
             except Exception as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": _redact(str(exc))})
+            return
+
+        if path == "/api/insights/sync":
+            try:
+                from zinker_v2.insights_engine import sync_zinker_insights
+
+                res = sync_zinker_insights(apply_to_queue=True, dry_run=False)
+                self._send_json(HTTPStatus.OK, {"ok": True, "insights": res, "brain": _load_brain_payload()})
+            except Exception as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": _redact(str(exc))})
             return
 
         if path == "/api/actions/run":
