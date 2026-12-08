@@ -4,18 +4,15 @@ Generates 1 vertical 1080x1920 RGB PNG illustration per beat in ``story["scenes"
   1. Primary: Cloudflare Workers AI (``ZINKER_CLOUDFLARE_ACCOUNT_ID``,
      ``ZINKER_CLOUDFLARE_API_TOKEN``, ``ZINKER_CLOUDFLARE_IMAGE_MODEL``).
   2. Fallback: Gemini image generation via ``ZINKER_GEMINI_API_KEY``.
-  3. Last-resort fallback: Clean procedural 9:16 atmospheric gradient backdrop
-     (ZERO static stickman SVGs, ZERO PNG mascot cutouts, ZERO black letterbox bars).
-
-Deterministic prompt-hash cache lives under ``zinker_v2/cache/ep_<id>/`` keyed on
-the exact prompt, style lock, model, dimensions, and episode seed so edited scripts
-automatically regenerate fresh artwork.
+  3. No static fallback gradients: raises ``ZinkerVisualPostponeError`` if AI image
+     generation fails so the runner postpones instead of posting unfinished shorts.
 """
 
 from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import math
 import re
 import shutil
@@ -26,7 +23,7 @@ from typing import Any
 
 import numpy as np
 import requests
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageEnhance, ImageFilter
 
 from zinker_v2.config import (
     HEIGHT,
@@ -36,6 +33,10 @@ from zinker_v2.config import (
     get_zinker_setting,
     load_zinker_env,
 )
+
+
+class ZinkerVisualPostponeError(RuntimeError):
+    """Raised when AI stickman image generation fails so the episode is postponed cleanly."""
 
 DEFAULT_CF_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 DEFAULT_STYLE_SUFFIX = (
@@ -52,14 +53,6 @@ DEFAULT_CHARACTER_BIBLE = (
     "holding a blue notebook; small hyper white stickman friend wearing a green origami paper crown; "
     "deadpan round doodle stickman holding a sunny-yellow umbrella; clever stickman wearing a purple bandana."
 )
-
-# Warm cinematic palette presets for atmospheric gradient fallback (top RGB, mid RGB, bottom RGB, glow RGB)
-_ATMOSPHERE_PALETTES: list[tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]]] = [
-    ((58, 125, 214), (138, 198, 245), (242, 184, 118), (255, 232, 168)),  # Sunny morning sky
-    ((102, 74, 178), (186, 128, 224), (247, 166, 126), (255, 224, 172)),  # Warm comedy twilight
-    ((46, 148, 166), (118, 214, 206), (244, 214, 152), (255, 248, 206)),  # Classroom teal & sunlit amber
-    ((214, 96, 68), (246, 158, 102), (96, 64, 132), (255, 228, 158)),    # Sunset action pop
-]
 
 
 def _episode_seed(ep: dict[str, Any], story: dict[str, Any]) -> int:
@@ -321,51 +314,19 @@ def _generate_gemini_image(prompt: str, dst_png: Path) -> bool:
     return False
 
 
-def _generate_atmospheric_fallback(ep: dict[str, Any], scene: dict[str, Any], scene_idx: int, dst_png: Path) -> bool:
-    """Clean procedural 9:16 volumetric gradient backdrop (zero static character cutouts)."""
-    pal_idx = (int(ep.get("episode_id") or 1) + scene_idx) % len(_ATMOSPHERE_PALETTES)
-    top_c, mid_c, bot_c, glow_c = _ATMOSPHERE_PALETTES[pal_idx]
-
-    y = np.linspace(0.0, 1.0, HEIGHT, dtype=np.float32)
-    top_arr = np.array(top_c, dtype=np.float32)
-    mid_arr = np.array(mid_c, dtype=np.float32)
-    bot_arr = np.array(bot_c, dtype=np.float32)
-
-    grad = np.zeros((HEIGHT, 3), dtype=np.float32)
-    upper = y <= 0.55
-    u_t = np.clip(y / 0.55, 0.0, 1.0)[:, None]
-    l_t = np.clip((y - 0.55) / 0.45, 0.0, 1.0)[:, None]
-    grad[upper] = top_arr * (1.0 - u_t[upper]) + mid_arr * u_t[upper]
-    grad[~upper] = mid_arr * (1.0 - l_t[~upper]) + bot_arr * l_t[~upper]
-    canvas = np.repeat(grad[:, None, :], WIDTH, axis=1)
-
-    img = Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8), mode="RGB")
-    overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(overlay)
-
-    # Soft volumetric sunlight / bokeh orbs
-    rng = np.random.default_rng(1000 + scene_idx * 37 + int(ep.get("episode_id") or 1))
-    for i in range(6):
-        cx = int(rng.integers(120, WIDTH - 120))
-        cy = int(rng.integers(240, HEIGHT - 420))
-        rad = int(rng.integers(140, 360))
-        alpha = int(rng.integers(28, 64))
-        draw.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=(*glow_c, alpha))
-
-    # Gentle rolling horizon silhouette for depth
-    horizon_y = int(HEIGHT * 0.66)
-    pts = [(0, HEIGHT)]
-    for x in range(0, WIDTH + 60, 60):
-        wave = int(34 * math.sin(x * 0.0045 + scene_idx * 1.1))
-        pts.append((x, horizon_y + wave))
-    pts.append((WIDTH, HEIGHT))
-    draw.polygon(pts, fill=(bot_c[0] // 2, bot_c[1] // 2, bot_c[2] // 2, 120))
-
-    overlay = overlay.filter(ImageFilter.GaussianBlur(radius=36))
-    composed = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
-    dst_png.parent.mkdir(parents=True, exist_ok=True)
-    composed.save(dst_png, format="PNG")
-    return _is_valid_scene_png(dst_png)
+def _has_illustration_detail(path: Path) -> bool:
+    """Return True if PNG has crisp line-art / scene detail rather than a smooth blank gradient."""
+    try:
+        with Image.open(path) as im:
+            gray = np.asarray(im.convert("L"), dtype=np.int16)
+        # Focus on central story frame (y=180..1500) away from top/bottom overlays
+        roi = gray[180:1500, 40:1040]
+        dx = np.abs(roi[:, 1:] - roi[:, :-1])
+        dy = np.abs(roi[1:, :] - roi[:-1, :])
+        edge_ratio = float((dx[:-1, :] >= 18).mean() + (dy[:, :-1] >= 18).mean()) * 0.5
+        return edge_ratio >= 0.012
+    except Exception:
+        return False
 
 
 def _find_cached_scene_fallback(ep_cache_dir: Path, sid: int) -> Path | None:
@@ -374,7 +335,7 @@ def _find_cached_scene_fallback(ep_cache_dir: Path, sid: int) -> Path | None:
         return None
     valid_files = [
         p for p in ep_cache_dir.glob("s*.png")
-        if p.is_file() and p.stat().st_size > 350_000 and _is_valid_scene_png(p)
+        if p.is_file() and _is_valid_scene_png(p) and _has_illustration_detail(p)
     ]
     if not valid_files:
         return None
@@ -413,6 +374,7 @@ def generate_scene_images(
     model = get_zinker_setting("ZINKER_CLOUDFLARE_IMAGE_MODEL") or DEFAULT_CF_IMAGE_MODEL
     base_seed = _episode_seed(ep, story)
     out_paths: list[Path] = []
+    provenance: list[dict[str, Any]] = []
 
     for idx, scene in enumerate(scenes, start=1):
         sid = int(scene.get("id") or idx)
@@ -424,29 +386,71 @@ def generate_scene_images(
         cached_png = ep_cache_dir / f"s{sid:02d}_{safe_tag}_{cache_key}.png"
         work_png = work_path / f"scene_{sid:02d}.png"
 
-        if _is_valid_scene_png(cached_png):
+        if _is_valid_scene_png(cached_png) and _has_illustration_detail(cached_png):
             shutil.copyfile(cached_png, work_png)
             out_paths.append(work_png)
+            provenance.append({"scene_id": sid, "source": "cached_exact", "file": cached_png.name})
             continue
 
+        source = ""
         generated = _generate_cloudflare_flux(prompt, scene_seed, cached_png)
+        if generated:
+            source = "cloudflare_flux"
         if not generated:
             generated = _generate_gemini_image(prompt, cached_png)
+            if generated:
+                source = "gemini_image"
         if not generated:
             reused = _find_cached_scene_fallback(ep_cache_dir, sid)
             if reused is not None:
                 shutil.copyfile(reused, work_png)
                 out_paths.append(work_png)
+                provenance.append({"scene_id": sid, "source": "cached_reuse", "file": reused.name})
                 continue
-            _generate_atmospheric_fallback(ep, scene, idx, cached_png)
+            raise ZinkerVisualPostponeError(
+                f"image_generation_failed: AI image generation unavailable for scene {sid}/{len(scenes)} "
+                "(Cloudflare FLUX & Gemini Image failed or exhausted)."
+            )
 
-        if not _is_valid_scene_png(cached_png):
-            raise RuntimeError(f"Failed to produce valid 1080x1920 image for scene {sid}.")
+        if not _is_valid_scene_png(cached_png) or not _has_illustration_detail(cached_png):
+            cached_png.unlink(missing_ok=True)
+            raise ZinkerVisualPostponeError(f"Generated image for scene {sid} failed stickman detail check.")
 
         shutil.copyfile(cached_png, work_png)
         out_paths.append(work_png)
+        provenance.append({"scene_id": sid, "source": source, "file": cached_png.name})
 
+    (ep_cache_dir / "visual_provenance.json").write_text(
+        json.dumps({"episode_id": ep_id, "scenes": provenance}, indent=2) + "\n",
+        encoding="utf-8",
+    )
     return out_paths
 
 
-__all__ = ["generate_scene_images"]
+def verify_episode_visuals(
+    ep_id: int,
+    expected_scenes: int,
+    snapshot_dir: Path | None = None,
+) -> tuple[bool, str]:
+    """Ensure rendered episode scenes contain real stickman/scene artwork, never blank gradients."""
+    prov_path = V2_CACHE_DIR / f"ep_{ep_id:02d}" / "visual_provenance.json"
+    if prov_path.is_file():
+        try:
+            prov = json.loads(prov_path.read_text(encoding="utf-8"))
+            bad = [s.get("scene_id") for s in prov.get("scenes", []) if s.get("source") == "atmospheric_fallback"]
+            if bad:
+                return False, f"Scenes {bad} used blank atmospheric_fallback (API quota exhausted)."
+        except Exception as exc:
+            return False, f"Could not read visual_provenance.json: {exc}"
+
+    if snapshot_dir is not None and snapshot_dir.is_dir():
+        kfs = sorted(snapshot_dir.glob("keyframe_*.png"))
+        if len(kfs) < max(1, expected_scenes):
+            return False, f"Expected {expected_scenes} keyframes, found {len(kfs)} in {snapshot_dir}."
+        blank_kfs = [kf.name for kf in kfs if not _has_illustration_detail(kf)]
+        if blank_kfs:
+            return False, f"Keyframes lack illustration line-art detail: {blank_kfs}."
+    return True, "Real stickman/scene artwork verified across all keyframes."
+
+
+__all__ = ["ZinkerVisualPostponeError", "generate_scene_images", "verify_episode_visuals"]

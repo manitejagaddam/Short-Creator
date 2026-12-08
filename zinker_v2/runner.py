@@ -411,13 +411,36 @@ def process_v2_episode(
     modified = False
     story: dict[str, Any] | None = None
 
+    def _postpone_episode(reason: str) -> bool:
+        try:
+            cur_d = dt.date.fromisoformat(str(ep.get("scheduled_date") or get_ist_now().date().isoformat()))
+        except Exception:
+            cur_d = get_ist_now().date()
+        next_d = max(get_ist_now().date(), cur_d) + dt.timedelta(days=1)
+        ep["scheduled_date"] = next_d.isoformat()
+        ep["status"] = "pending"
+        ep["postponed_reason"] = reason
+        ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
+        logger.warning("Postponed EP%02d [%s] -> %s: %s", ep_id, slot, next_d.isoformat(), reason)
+        _log_event("v2.episode.postponed", "postponed", ep_id, slot, {"new_scheduled_date": next_d.isoformat(), "reason": reason})
+        print(f"  [postponed] Rescheduled EP{ep_id:02d} to {next_d.isoformat()} (never posting unfinished shorts): {reason}")
+        return True
+
     if force or not video_path.exists():
-        rendered_path, story = render_v2_episode(ep, bible=bible, logger=logger)
+        from zinker_v2.flux_visuals import ZinkerVisualPostponeError
+        from zinker_v2.story_engine import ZinkerScriptPostponeError
+
+        try:
+            rendered_path, story = render_v2_episode(ep, bible=bible, logger=logger)
+        except (ZinkerVisualPostponeError, ZinkerScriptPostponeError) as post_exc:
+            return _postpone_episode(str(post_exc))
+
         video_path = rendered_path
         rel_path = video_path.relative_to(REPO_ROOT).as_posix()
         ep["video_path"] = rel_path
         ep["v2_video_path"] = rel_path
         ep["engine"] = "zinker_v2"
+        ep.pop("postponed_reason", None)
         if ep.get("status") == "pending":
             ep["status"] = "generated"
         ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
@@ -436,7 +459,24 @@ def process_v2_episode(
         return modified
 
     if story is None:
-        story = generate_v2_story(ep, bible)
+        from zinker_v2.story_engine import ZinkerScriptPostponeError
+
+        try:
+            story = generate_v2_story(ep, bible)
+        except ZinkerScriptPostponeError as post_exc:
+            return _postpone_episode(str(post_exc))
+
+    from zinker_v2.flux_visuals import verify_episode_visuals
+
+    vis_ok, vis_msg = verify_episode_visuals(
+        ep_id=ep_id,
+        expected_scenes=len(story.get("scenes") or []),
+        snapshot_dir=V2_LOGS_DIR / f"ep_{ep_id:02d}_keyframes",
+    )
+    if not vis_ok:
+        _log_event("v2.visual_gate.blocked", "blocked", ep_id, slot, {"reason": vis_msg})
+        return _postpone_episode(f"Visual gate blocked: {vis_msg}")
+    print(f"  [visual-gate] {vis_msg}")
     meta = build_v2_metadata(ep, story)
     if ep.get("youtube_title"):
         meta["youtube_title"] = str(ep["youtube_title"]).strip()
@@ -481,9 +521,9 @@ def process_v2_episode(
                     upload_zinker_short,
                 )
 
-                yt_privacy = str(ep.get("youtube_privacy") or "").strip() or None
-                publish_at = str(ep.get("youtube_publish_at") or "").strip() or None
-                made_for_kids = bool(ep.get("made_for_kids", False))
+                yt_privacy = "public"
+                publish_at = None
+                made_for_kids = False
                 yt_res = upload_zinker_short(
                     video_path=video_path,
                     title=meta["youtube_title"],
@@ -494,8 +534,6 @@ def process_v2_episode(
                     made_for_kids=made_for_kids,
                 )
                 ep["youtube_url"] = yt_res["url"]
-                if publish_at:
-                    ep["status"] = "scheduled"
                 ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
                 modified = True
                 print(f"  [youtube] Uploaded to Zinker: {yt_res['url']}")
@@ -512,20 +550,7 @@ def process_v2_episode(
                 _log_event("v2.youtube.upload", "error", ep_id, slot, {"error": str(exc)})
                 print(f"  [youtube] Skipped/Error: {exc}")
 
-    pub_at_raw = str(ep.get("youtube_publish_at") or "").strip()
     defer_social_until_pub = False
-    if pub_at_raw:
-        try:
-            pub_dt = dt.datetime.fromisoformat(pub_at_raw)
-            if pub_dt.tzinfo is None:
-                pub_dt = pub_dt.replace(tzinfo=get_ist_now().tzinfo)
-            if pub_dt > get_ist_now() + dt.timedelta(minutes=2):
-                defer_social_until_pub = True
-        except Exception:
-            pass
-
-    if defer_social_until_pub:
-        print(f"  [instagram/facebook] Deferred until scheduled publish_at={pub_at_raw} (night CI slot will auto-publish IG+FB).")
 
     # Channel-locked Instagram Reel upload
     if not defer_social_until_pub and ("ig" in enabled_targets or "instagram" in enabled_targets) and not ep.get("instagram_url"):

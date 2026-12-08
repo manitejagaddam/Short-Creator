@@ -272,11 +272,33 @@ def process_slot(
             print(f"  [dry-run] {msg}")
             log_event("slot.dry_run", episode_id=ep_id, slot=slot, status="dry_run", details={"plan": msg})
         else:
-            from demo_short.episode_generator import generate_episode
+            from demo_short.episode_generator import EpisodePostponeError, generate_episode
 
-            generated_path = generate_episode(ep)
+            try:
+                generated_path = generate_episode(ep)
+            except EpisodePostponeError as post_exc:
+                base_d = max(get_ist_now().date(), dt.date.fromisoformat(sched_date))
+                next_d = base_d + dt.timedelta(days=1)
+                ep["scheduled_date"] = next_d.isoformat()
+                ep["day"] = (next_d - launch_start).days + 1
+                ep["week"] = ((ep["day"] - 1) // 7) + 1
+                ep["status"] = "pending"
+                ep["postponed_reason"] = str(post_exc)
+                ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
+                ep_logger.warning("Postponed Ep %s [%s] -> %s: %s", ep_id, slot, next_d.isoformat(), post_exc)
+                log_event(
+                    "episode.postponed",
+                    episode_id=ep_id,
+                    slot=slot,
+                    status="postponed",
+                    details={"reason": str(post_exc), "new_scheduled_date": next_d.isoformat()},
+                )
+                print(f"  [postponed] Rescheduled Ep {ep_id} to {next_d.isoformat()} (never posting unfinished shorts): {post_exc}")
+                return True
+
             video_path = generated_path
             ep["video_path"] = generated_path.relative_to(ROOT_DIR).as_posix()
+            ep.pop("postponed_reason", None)
             if ep.get("status") == "pending":
                 ep["status"] = "generated"
                 status = "generated"

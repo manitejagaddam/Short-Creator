@@ -199,18 +199,18 @@ def upload_zinker_short(
         raise FileNotFoundError(f"Video file not found: {vpath}")
 
     access_token = _assert_channel_lock_and_get_token()
-    privacy = (privacy_status or get_zinker_setting("ZINKER_YOUTUBE_DEFAULT_PRIVACY", "public") or "public").strip()
+    # Always publish Zinker Shorts publicly with comments enabled (never private or deferred via publishAt).
+    privacy = "public"
+    publish_at = None
 
     clean_title = title.strip()[:100]
     if "#shorts" not in description.lower():
         description = f"{description.rstrip()}\n\n#Shorts #Zinker #StickmanStories"
 
     status_obj: dict[str, Any] = {
-        "privacyStatus": "private" if publish_at else privacy,
-        "selfDeclaredMadeForKids": made_for_kids,
+        "privacyStatus": privacy,
+        "selfDeclaredMadeForKids": False,
     }
-    if publish_at:
-        status_obj["publishAt"] = publish_at
 
     metadata = {
         "snippet": {

@@ -27,6 +27,10 @@ GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
+
+class ZinkerScriptPostponeError(RuntimeError):
+    """Raised when LLM story generation fails so the episode is postponed instead of using static templates."""
+
 _GROQ_LOCK = threading.Lock()
 _LAST_GROQ_TS = 0.0
 
@@ -1653,19 +1657,13 @@ def generate_v2_story(ep: dict[str, Any], bible: dict[str, Any] | None = None) -
             candidate = None
 
     if candidate is None:
-        return _deterministic_fallback_story(ep)
+        raise ZinkerScriptPostponeError("llm_script_failed: Groq and Gemini LLM endpoints unavailable or returned invalid JSON.")
 
     report = score_v2_script(candidate, ep)
     if int(report["overall_score"]) < 84:
         rewritten = _rewrite_once_with_critic(candidate, report, ep)
         if rewritten is not None and int(rewritten.get("critic_score", 0)) >= int(candidate.get("critic_score", 0)):
             candidate = rewritten
-
-    # Never ship a broken <84 script if deterministic fallback is stronger and no custom override blocked it.
-    if int(candidate.get("critic_score", 0)) < 84 and not _clean_text(ep.get("custom_storyline")):
-        fb = _deterministic_fallback_story(ep)
-        if int(fb.get("critic_score", 0)) > int(candidate.get("critic_score", 0)):
-            return fb
 
     return candidate
 
@@ -1678,6 +1676,7 @@ __all__ = [
     "VALID_SPEAKERS",
     "VALID_TRANSITIONS",
     "WORLD_STYLE",
+    "ZinkerScriptPostponeError",
     "generate_v2_story",
     "resolve_runtime_mode",
     "score_v2_script",

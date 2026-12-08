@@ -1,0 +1,384 @@
+{
+  "updated_at": "2026-12-08T17:09:56+05:30",
+  "youtube": {
+    "ok": true,
+    "channel": {
+      "id": "UCU-iBDmgIBGvauaTB9Hvt0A",
+      "title": "Tiny Genius",
+      "views": 0,
+      "subscribers": 2,
+      "videos": 8
+    },
+    "videos_count": 8,
+    "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "9e-6kMFUQ1o",
+        "url": "https://www.youtube.com/shorts/9e-6kMFUQ1o",
+        "title": "🐝 How Honeybees Talk With a Secret Waggle Dance! #shorts",
+        "published_at": "2026-12-08T08:49:24Z",
+        "views": 1,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 30
+      },
+      {
+        "platform": "youtube",
+        "video_id": "IbQtCatFs4s",
+        "url": "https://www.youtube.com/shorts/IbQtCatFs4s",
+        "title": "🐘 How Little Ganesha Won a Cosmic Race in Seconds! #shorts",
+        "published_at": "2026-12-08T04:45:45Z",
+        "views": 1,
+        "likes": 1,
+        "comments": 0,
+        "episode_id": 62
+      },
+      {
+        "platform": "youtube",
+        "video_id": "CfJMf_14zqc",
+        "url": "https://www.youtube.com/shorts/CfJMf_14zqc",
+        "title": "🐙 Octopuses Have THREE Hearts and Blue Blood?! #shorts",
+        "published_at": "2026-12-07T16:39:26Z",
+        "views": 2,
+        "likes": 2,
+        "comments": 0,
+        "episode_id": 29
+      },
+      {
+        "platform": "youtube",
+        "video_id": "0SudaH-lHfo",
+        "url": "https://www.youtube.com/shorts/0SudaH-lHfo",
+        "title": "🧮 How a 10-Year-Old Added 1 to 100 in 5 Seconds! #shorts",
+        "published_at": "2026-12-07T16:32:19Z",
+        "views": 2,
+        "likes": 1,
+        "comments": 0,
+        "episode_id": 76
+      },
+      {
+        "platform": "youtube",
+        "video_id": "_Bu45f2EtoQ",
+        "url": "https://www.youtube.com/shorts/_Bu45f2EtoQ",
+        "title": "🦁 How Maa Durga Protected the Universe With Courage! #shorts",
+        "published_at": "2026-12-07T16:29:55Z",
+        "views": 1,
+        "likes": 1,
+        "comments": 0,
+        "episode_id": 61
+      },
+      {
+        "platform": "youtube",
+        "video_id": "JfsfzupWiB8",
+        "url": "https://www.youtube.com/shorts/JfsfzupWiB8",
+        "title": "🧱 The 5,000-Year-Old Toy City of Harappa! #shorts",
+        "published_at": "2026-12-07T14:53:17Z",
+        "views": 214,
+        "likes": 2,
+        "comments": 0,
+        "episode_id": 1
+      },
+      {
+        "platform": "youtube",
+        "video_id": "BGpVR0846bI",
+        "url": "https://www.youtube.com/shorts/BGpVR0846bI",
+        "title": "0️⃣ How Ancient India Invented ZERO (0)! #shorts",
+        "published_at": "2026-12-07T14:17:52Z",
+        "views": 302,
+        "likes": 4,
+        "comments": 0,
+        "episode_id": 2
+      },
+      {
+        "platform": "youtube",
+        "video_id": "KsOEIAClUlE",
+        "url": "https://www.youtube.com/shorts/KsOEIAClUlE",
+        "title": "🌙 Why Doesn't the Giant Moon Fall on Our Heads?! #shorts",
+        "published_at": "2026-12-07T14:17:48Z",
+        "views": 872,
+        "likes": 5,
+        "comments": 0,
+        "episode_id": 21
+      }
+    ],
+    "errors": []
+  },
+  "instagram": {
+    "ok": true,
+    "media_count": 8,
+    "media": [
+      {
+        "platform": "instagram",
+        "media_id": "18477821224140250",
+        "permalink": "https://www.instagram.com/reel/DgrnRgMhGRA/",
+        "caption": "🐝 Bees don't talk with words—they tell their friends where yummy flowers are by doing a booty-wiggle dance!\n\nHoneybees perform a figure-eight \"waggle dance\" inside the hive; the da",
+        "timestamp": "2026-12-08T08:50:18+0000",
+        "reach": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "episode_id": 30
+      },
+      {
+        "platform": "instagram",
+        "media_id": "17906889612674537",
+        "permalink": "https://www.instagram.com/reel/DgrLWwjgt-a/",
+        "caption": "🏛️ Kartikeya flew around the whole Earth in a flash—yet Little Ganesha won the race without leaving home!\n\nIn today's Tiny Genius story (How Little Ganesha Won the Cosmic Race With",
+        "timestamp": "2026-12-08T04:46:36+0000",
+        "reach": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "episode_id": 62
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18105192380184818",
+        "permalink": "https://www.instagram.com/reel/Dgp4QrkTt8l/",
+        "caption": "🐙 Can you imagine having THREE beating hearts and bright blue blood—plus nine brains?!\n\nAn octopus uses two hearts to pump blood to its gills and one for its body, uses copper-base",
+        "timestamp": "2026-12-07T16:40:13+0000",
+        "reach": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "episode_id": 29
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18119514389324068",
+        "permalink": "https://www.instagram.com/reel/Dgp3d1yhM_q/",
+        "caption": "🌍 His teacher gave busywork: add every number from 1 to 100. Little Gauss answered in FIVE seconds!\n\nIn today's Tiny Genius story (How 10-Year-Old Gauss Added 1 to 100 in 5 Seconds",
+        "timestamp": "2026-12-07T16:33:36+0000",
+        "reach": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "episode_id": 76
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18126101063321193",
+        "permalink": "https://www.instagram.com/reel/Dgp3KF1h0SI/",
+        "caption": "🏛️ How did peaceful Devi Maa receive a trident, lotus, and lion to protect the entire universe?\n\nIn today's Tiny Genius story (Maa Durga & The Ten Radiant Weapons of Courage!), whe",
+        "timestamp": "2026-12-07T16:30:57+0000",
+        "reach": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "episode_id": 61
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18125713366993972",
+        "permalink": "https://www.instagram.com/reel/DgpsEqas3mx/",
+        "caption": "🧱 What if kids 5,000 years ago played with little clay carts just like your toy trucks?!\n\nThe ancient Indus Valley cities of Harappa and Mohenjo-daro had neat grid streets, indoor ",
+        "timestamp": "2026-12-07T14:54:00+0000",
+        "reach": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "episode_id": 1
+      },
+      {
+        "platform": "instagram",
+        "media_id": "17889858693502691",
+        "permalink": "https://www.instagram.com/reel/DgpkT4VBdwr/",
+        "caption": "🌙 If gravity pulls everything down, why hasn't the giant Moon crashed onto Earth yet?\n\nThe Moon is falling toward Earth, but it zooms sideways so fast that it keeps missing us—maki",
+        "timestamp": "2026-12-07T13:46:10+0000",
+        "reach": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "episode_id": 21
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18080516438610254",
+        "permalink": "https://www.instagram.com/reel/DgpjYsIScBH/",
+        "caption": "0️⃣ Before ancient India, how could you write '100' if nobody had invented the number ZERO?!\n\nAncient Indian mathematician Aryabhata used a brilliant place-value system, and Brahma",
+        "timestamp": "2026-12-07T13:38:11+0000",
+        "reach": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "episode_id": 2
+      }
+    ]
+  },
+  "facebook": {
+    "videos_count": 8,
+    "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "2058715788137896",
+        "url": "https://www.facebook.com/reel/2058715788137896",
+        "description": "🐝 Bees don't talk with words—they tell their friends where yummy flowers are by doing a booty-wiggle dance!\n\nHoneybees perform a figure-eight \"waggle dance\" ins",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 30
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1712377693817386",
+        "url": "https://www.facebook.com/reel/1712377693817386",
+        "description": "🧱 What if kids 5,000 years ago played with little clay carts just like your toy trucks?!\n\nThe ancient Indus Valley cities of Harappa and Mohenjo-daro had neat g",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 1
+      },
+      {
+        "platform": "facebook",
+        "video_id": "2381716639035475",
+        "url": "https://www.facebook.com/reel/2381716639035475",
+        "description": "🏛️ Kartikeya flew around the whole Earth in a flash—yet Little Ganesha won the race without leaving home!\n\nIn today's Tiny Genius story (How Little Ganesha Won ",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 62
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1712797596930375",
+        "url": "https://www.facebook.com/reel/1712797596930375",
+        "description": "🌙 If gravity pulls everything down, why hasn't the giant Moon crashed onto Earth yet?\n\nThe Moon is falling toward Earth, but it zooms sideways so fast that it k",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 21
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1680472876852292",
+        "url": "https://www.facebook.com/reel/1680472876852292",
+        "description": "0️⃣ Before ancient India, how could you write '100' if nobody had invented the number ZERO?!\n\nAncient Indian mathematician Aryabhata used a brilliant place-valu",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 2
+      },
+      {
+        "platform": "facebook",
+        "video_id": "2380161322814485",
+        "url": "https://www.facebook.com/reel/2380161322814485",
+        "description": "🐙 Can you imagine having THREE beating hearts and bright blue blood—plus nine brains?!\n\nAn octopus uses two hearts to pump blood to its gills and one for its bo",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 29
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1143697858651691",
+        "url": "https://www.facebook.com/reel/1143697858651691",
+        "description": "🌍 His teacher gave busywork: add every number from 1 to 100. Little Gauss answered in FIVE seconds!\n\nIn today's Tiny Genius story (How 10-Year-Old Gauss Added 1",
+        "views": 5,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 76
+      },
+      {
+        "platform": "facebook",
+        "video_id": "2129695021006203",
+        "url": "https://www.facebook.com/reel/2129695021006203",
+        "description": "🏛️ How did peaceful Devi Maa receive a trident, lotus, and lion to protect the entire universe?\n\nIn today's Tiny Genius story (Maa Durga & The Ten Radiant Weapo",
+        "views": 3,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 61
+      }
+    ]
+  },
+  "recent_comments": [],
+  "series_performance": {
+    "devotional_stories": {
+      "videos": 6,
+      "reach_views": 5,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 17.0,
+      "avg_score": 2.83
+    },
+    "indian_history_wonders": {
+      "videos": 6,
+      "reach_views": 516,
+      "likes": 6,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 552.0,
+      "avg_score": 92.0
+    },
+    "animals_inventions": {
+      "videos": 6,
+      "reach_views": 3,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 15.0,
+      "avg_score": 2.5
+    },
+    "science_mysteries": {
+      "videos": 0,
+      "reach_views": 0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 0.0,
+      "avg_score": 0.0
+    },
+    "space_cosmos": {
+      "videos": 3,
+      "reach_views": 872,
+      "likes": 5,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 902.0,
+      "avg_score": 300.67
+    },
+    "magical_math": {
+      "videos": 3,
+      "reach_views": 7,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 13.0,
+      "avg_score": 4.33
+    }
+  },
+  "top_performing_series": "space_cosmos",
+  "comment_themes": [
+    "Kids enjoy quick, surprising facts that make them say \"wow!\"",
+    "Parents look for clear visuals that reinforce the spoken explanation",
+    "Viewers love a playful challenge or call‑to‑action at the end"
+  ],
+  "dynamic_guidance": "Open each short with a 0‑3 second hook that poses a vivid, impossible‑or‑fun question. End with a rapid “Did you know?” or “Try this at home!” tease to keep the curiosity loop alive.",
+  "suggested_future_hooks": [
+    "What would happen if you tried to drink a rainbow?",
+    "Can a tiny ant lift something heavier than a car?"
+  ],
+  "recommended_winning_pattern": "Start with a bold, visual paradox, then deliver a 5‑second fact burst, and close with a simple, kid‑friendly experiment or challenge.",
+  "meta_errors": []
+}

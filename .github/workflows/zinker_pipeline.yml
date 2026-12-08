@@ -119,6 +119,7 @@ jobs:
               "ZINKER_GROQ_MODEL=openai/gpt-oss-120b",
               f"ZINKER_GEMINI_API_KEY={os.environ.get('ZINKER_GEMINI_API_KEY', '')}",
               "ZINKER_GEMINI_TEXT_MODEL=gemini-3.5-flash-lite",
+              "ZINKER_GEMINI_IMAGE_MODEL=gemini-2.5-flash-image",
               "ZINKER_TTS_PROVIDER=edge_tts",
               "ZINKER_EDGE_TTS_VOICE=en-IN-PrabhatNeural",
               f"ZINKER_YOUTUBE_CHANNEL_ID={os.environ.get('ZINKER_YOUTUBE_CHANNEL_ID', '')}",

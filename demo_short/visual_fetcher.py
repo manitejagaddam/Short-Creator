@@ -1,9 +1,10 @@
 """Fetch & generate kid-safe, topic-specific visuals per scene ($0).
 
 Sources:
-  1. Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`) — cohesive 2D storybook scenes
-  2. NASA Image & Video Library (`images-api.nasa.gov`, no key) — Space episodes
-  3. Optional Pexels API (`PEXELS_API_KEY`) — curated portrait photography
+  1. Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`) - cohesive 2D storybook scenes
+  2. Google Gemini Image API (`gemini-2.5-flash-image` -> `gemini-3.1-flash-lite-image`)
+  3. NASA Image & Video Library (`images-api.nasa.gov`, no key) - Space episodes
+  4. Optional Pexels API (`PEXELS_API_KEY`) - curated portrait photography
 """
 
 from __future__ import annotations
@@ -234,6 +235,10 @@ def generate_cloudflare_scene_image(
                 json=body,
                 timeout=60,
             )
+            if resp.status_code == 429:
+                if "10,000 neurons" in (resp.text or "") or "daily free allocation" in (resp.text or "").lower():
+                    return False
+                continue
             if not resp.ok:
                 continue
             ct = resp.headers.get("content-type", "")
@@ -250,6 +255,66 @@ def generate_cloudflare_scene_image(
         except Exception:
             continue
     return False
+
+
+def generate_gemini_scene_image(
+    ep: dict[str, Any],
+    scene: dict[str, Any],
+    dst_png: Path,
+) -> bool:
+    """Fallback AI scene image generation via Google Gemini Image API."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return False
+    env_model = os.getenv("GEMINI_IMAGE_MODEL", "").strip()
+    candidates = [env_model] if env_model else ["gemini-2.5-flash-image", "gemini-3.1-flash-lite-image"]
+
+    style = series_style_lock(ep)
+    scene_visual = str(scene.get("visual_prompt") or scene.get("image_query") or ep.get("visual_idea") or ep.get("title") or "").strip()
+    prompt = f"Generate a 9:16 vertical 2D children's storybook illustration: {scene_visual}. Scene focus: {scene.get('title', '')}. Style: {style}"[:950]
+
+    for model in candidates:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]},
+        }
+        try:
+            resp = requests.post(
+                url,
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                json=payload,
+                timeout=45,
+            )
+            if not resp.ok:
+                continue
+            for cand in resp.json().get("candidates") or []:
+                for part in (cand.get("content") or {}).get("parts") or []:
+                    inline = part.get("inlineData") or part.get("inline_data")
+                    if inline and inline.get("data"):
+                        raw_bytes = base64.b64decode(inline["data"])
+                        if compose_vertical_photo_frame(raw_bytes, dst_png, str(ep.get("series", "")), full_bleed=True):
+                            return True
+        except Exception:
+            continue
+    return False
+
+
+def has_scene_visual_detail(path: Path) -> bool:
+    """Verify rendered scene PNG contains real illustration/photo detail, not a blank gradient."""
+    if not path.is_file() or path.stat().st_size < 16_000:
+        return False
+    img = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        return False
+    roi = img[180 : min(img.shape[0], 1600), 40 : max(41, img.shape[1] - 40)]
+    if roi.size == 0:
+        return False
+    gray = roi.astype(np.int16)
+    dx = np.abs(gray[:, 1:] - gray[:, :-1])
+    dy = np.abs(gray[1:, :] - gray[:-1, :])
+    edge_ratio = float((dx[:-1, :] >= 18).mean() + (dy[:, :-1] >= 18).mean()) * 0.5
+    return edge_ratio >= 0.012
 
 
 def fetch_scene_media(

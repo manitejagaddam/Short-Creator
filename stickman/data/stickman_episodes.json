@@ -93,7 +93,7 @@
         "scarf",
         "paper_hat"
       ],
-      "status": "scheduled",
+      "status": "uploaded",
       "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_02_97_100_crying_vs_36_100_victory_dance.mp4",
       "youtube_url": "https://www.youtube.com/shorts/Nizcwy8NDlw",
       "instagram_url": null,
@@ -104,7 +104,6 @@
       "runtime_mode": "comedy_long",
       "comment_cta": "Mention your friends who score bare pass marks and celebrate like they won the World Cup!",
       "setting_hint": "sunny classroom with wooden desks, warm sunbeams, and green chalkboard",
-      "youtube_publish_at": "2026-12-08T20:00:00+05:30",
       "updated_at": "2026-12-08T17:10:10+05:30",
       "storage_video_url": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/episodes/ep_02/ep_02_97_100_crying_vs_36_100_victory_dance.mp4"
     },
@@ -196,7 +195,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that flips in the last 2‑3 seconds, and sprinkle a quick ‘tag your friend’ prompt. Keep pacing snappy—under 15 seconds—and use familiar Indian settings like chai stalls, auto rides, or exam h"
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
     },
     {
       "episode_id": 5,
@@ -238,7 +237,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that flips in the last 2‑3 seconds, and sprinkle a quick ‘tag your friend’ prompt. Keep pacing snappy—under 15 seconds—and use familiar Indian settings like chai stalls, auto rides, or exam h"
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
     },
     {
       "episode_id": 6,
@@ -282,7 +281,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that flips in the last 2‑3 seconds, and sprinkle a quick ‘tag your friend’ prompt. Keep pacing snappy—under 15 seconds—and use familiar Indian settings like chai stalls, auto rides, or exam h"
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
     },
     {
       "episode_id": 7,
@@ -325,7 +324,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that flips in the last 2‑3 seconds, and sprinkle a quick ‘tag your friend’ prompt. Keep pacing snappy—under 15 seconds—and use familiar Indian settings like chai stalls, auto rides, or exam h"
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
     },
     {
       "episode_id": 8,
@@ -368,7 +367,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that flips in the last 2‑3 seconds, and sprinkle a quick ‘tag your friend’ prompt. Keep pacing snappy—under 15 seconds—and use familiar Indian settings like chai stalls, auto rides, or exam h"
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
     },
     {
       "episode_id": 9,
@@ -413,7 +412,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that flips in the last 2‑3 seconds, and sprinkle a quick ‘tag your friend’ prompt. Keep pacing snappy—under 15 seconds—and use familiar Indian settings like chai stalls, auto rides, or exam h"
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
     },
     {
       "episode_id": 10,
@@ -915,6 +914,481 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2"
+    },
+    {
+      "episode_id": 22,
+      "episode_code": "EP22",
+      "rank": 22,
+      "day": 8,
+      "scheduled_date": "2026-12-08",
+      "slot": "afternoon_1430",
+      "publish_time_ist": "14:30",
+      "playlist_key": "zinks_stickman_storytime",
+      "playlist_slug": "zinks_stickman_storytime",
+      "playlist_name": "Zinker AI Storytime",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "setting_hint": "bright cozy Indian bedroom with spinning ceiling fan, wooden desk, and warm afternoon sunbeams",
+      "title": "When Social Media Face-Scans Your Age!",
+      "hook_line": "Social media apps want face-scan age checks now-and your baby-faced friend is sweating bullets!",
+      "problem": "Staring at a giant red age-check lock on his phone, a panicked baby-faced friend refuses to let the camera scan his real face.",
+      "escalation": [
+        "Instead of acting normal, he tapes on a crooked cardboard moustache and steals oversized spectacles to look twenty-five.",
+        "Meanwhile, his calm bestie leans against the bedroom doorway sipping hot chai, taps scan once, and passes in half a second!"
+      ],
+      "twist": "Confident now, the disguised genius hits scan-and the phone beeps loudly, guessing eleven years old while his paper moustache peels right off!",
+      "lesson": "Cardboard moustaches cannot fool an age-check camera-at least WhatsApp still works!",
+      "comment_cta": "Tag your baby-faced friend who would definitely fail a face age-check camera!",
+      "next_tease": "Next up: when GTA 6 drops a huge update eight hours before tomorrow's exam!",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "chai_cup",
+        "glasses",
+        "cardboard_mustache"
+      ],
+      "youtube_title": "When Social Media Face-Scans Your Age!",
+      "instagram_caption": "When social media apps start face-scanning your age... tag the baby-faced friend who is failing this test! 💀😂 #Zinker #Relatable #ReelsIndia #StickmanComedy",
+      "youtube_tags": [
+        "Zinker",
+        "StickmanComedy",
+        "RelatableShorts",
+        "SocialMediaBan",
+        "AgeCheck",
+        "FriendRoast",
+        "IndianReels"
+      ],
+      "status": "uploaded",
+      "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_22_when_social_media_face_scans_your_age.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/EKeT1ANrju8",
+      "instagram_url": "https://www.instagram.com/reel/Dgr_CMShFVT/",
+      "facebook_url": "https://www.facebook.com/reel/2239758166969383",
+      "engine": "zinker_v2",
+      "story_override": {
+        "title": "When Social Media Face‑Scans Your Age!",
+        "hook": "Social media apps want face‑scan age checks now and your baby‑faced friend is sweating bullets!",
+        "lesson": "Cardboard moustaches cannot fool an age‑check camera—at least WhatsApp still works!",
+        "comment_cta": "Tag your friend who always tries a crazy disguise for an age check!",
+        "next_tease": "What happens when the same friend tries to cheat a video call filter?",
+        "critic_score": 86,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "cringe_tease",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Relatable Setup",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.5,
+            "narration": "You are sitting at your wooden desk, the ceiling fan humming, when your baby‑faced buddy panics over a red age‑check lock on his phone.",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "Bright cozy Indian bedroom, afternoon sunbeams, spinning ceiling fan, wooden desk with a phone displaying a big red lock, MainDoodle looking nervous, CalmFriend leaning in sipping chai, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "Shameless Claim",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.45,
+            "narration": "He whispers that he will look twenty‑five by sticking a crooked cardboard moustache and borrowing huge spectacles.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "slide_left",
+            "on_screen_text": "MUSTACHE!",
+            "speaker_badge": "ME",
+            "sfx": "boing",
+            "music_mood": "playful",
+            "image_prompt": "MainDoodle holding a crooked cardboard moustache and oversized spectacles, eyes wide, while CalmFriend watches calmly with a notebook, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Contrast Cut",
+            "duration_hint": 4.0,
+            "pause_after_sec": 0.4,
+            "narration": "Your calm friend simply leans against the doorway, taps the scan once, and the phone flashes green in half a second.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "cut_flash",
+            "on_screen_text": "DONE!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "smooth",
+            "image_prompt": "CalmFriend standing relaxed at the bedroom doorway, phone in hand, screen showing a green check mark, MainDoodle still fumbling with props, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Caught In The Act",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "He forces the camera to scan, the phone beeps loudly, and the app guesses eleven years old as the cardboard moustache peels off.",
+            "speaker": "Narrator",
+            "camera_motion": "dramatic_tilt",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "BUSTED!",
+            "speaker_badge": "STORY",
+            "sfx": "whoosh",
+            "music_mood": "tense",
+            "image_prompt": "MainDoodle with moustache half‑off, phone beeping, red error message showing age eleven, CalmFriend smirking, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Friend Exposes Proof",
+            "duration_hint": 5.5,
+            "pause_after_sec": 0.5,
+            "narration": "Your calm friend lifts his phone, shows the failed scan, and laughs, saying you can’t cheat a camera, then points at the viewer.",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_right",
+            "transition": "whip_pan",
+            "on_screen_text": "TAG THEM!",
+            "speaker_badge": "FRIEND",
+            "sfx": "yay",
+            "music_mood": "victorious",
+            "image_prompt": "CalmFriend holding up his phone with the failed scan screenshot, MainDoodle looking embarrassed, sunbeams highlighting the scene, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 6,
+            "name": "Engagement Payoff",
+            "duration_hint": 5.8,
+            "pause_after_sec": 0.7,
+            "narration": "If you’ve ever seen a friend pull a ridiculous disguise for an age check, tag that friend now and share the cringe!",
+            "speaker": "Narrator",
+            "camera_motion": "ken_burns_out",
+            "transition": "slide_left",
+            "on_screen_text": "TAG NOW!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, Both stickmen laughing, the ceiling fan spinning, the phone screen showing the failed scan, warm afternoon light filling the room, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text"
+          }
+        ]
+      },
+      "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_22_when_social_media_face_scans_your_age.mp4",
+      "updated_at": "2026-12-08T17:48:59+05:30",
+      "storage_video_url": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/episodes/ep_22/ep_22_when_social_media_face_scans_your_age.mp4",
+      "youtube_playlist_id": "PLC1gFbEMGAD0"
+    },
+    {
+      "episode_id": 23,
+      "episode_code": "EP23",
+      "rank": 23,
+      "day": 2,
+      "scheduled_date": "2026-12-09",
+      "slot": "morning_0900",
+      "publish_time_ist": "09:00",
+      "playlist_key": "zinks_stickman_storytime",
+      "playlist_slug": "zinks_stickman_storytime",
+      "playlist_name": "Zinker AI Storytime",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "setting_hint": "warm watercolor student bedroom with study desk, tall textbook stack, ceiling fan, and glowing TV corner",
+      "title": "When GTA 6 Updates Right Before Exams!",
+      "hook_line": "GTA 6 just dropped a brand-new December update-and your final exam starts in eight hours!",
+      "problem": "Sitting under the ceiling fan with serious study glasses and a giant textbook stack, you swear you will revise all night.",
+      "escalation": [
+        "Suddenly your chaotic bestie bursts through the bedroom door waving a glowing controller yelling, 'Bro, the update is only one point seven-seven gigs!'",
+        "You slam the textbook shut shouting 'No way!'-yet your own right hand magically sneaks sideways to grab the spare controller!"
+      ],
+      "twist": "Three seconds later, both of you sit glued to the glowing TV blaming 'testing bug fixes' while the textbook becomes a snack plate!",
+      "lesson": "Never invite your gaming bestie into your bedroom during exam revision night!",
+      "comment_cta": "Tag the friend who ruins your exam revision with 'Just one mission, bro!'",
+      "next_tease": "Tonight: why one viral zoo tiger alert makes two friends panic at every orange stripe!",
+      "characters": [
+        "MainDoodle",
+        "HyperFriend"
+      ],
+      "props_used": [
+        "textbook",
+        "game_controller",
+        "tv_screen",
+        "ceiling_fan"
+      ],
+      "youtube_title": "GTA 6 New Update During Exam Week!",
+      "instagram_caption": "New GTA 6 update vs tomorrow's 8 AM exam... tag the friend who always says 'just one mission, bro!' 🎮📚 #GTA6 #ExamLife #Zinker #StickmanShorts",
+      "youtube_tags": [
+        "GTA6",
+        "GTA6Update",
+        "Zinker",
+        "ExamProblems",
+        "StudentLife",
+        "StickmanShorts",
+        "GamingMemes"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "story_override": {
+        "title": "When GTA 6 Updates Right Before Exams!",
+        "hook": "GTA 6 just dropped a brand‑new December update and your final exam starts in eight hours!",
+        "lesson": "Never invite your gaming bestie into your bedroom during exam revision night!",
+        "comment_cta": "Tag the friend who always drags you into a game right before a test!",
+        "next_tease": "What happens when the power goes out during that final boss fight?",
+        "critic_score": 86,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "daily_short",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.4,
+            "narration": "You are sitting under the ceiling fan, textbooks piled like a tower, and the exam timer is ticking.",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "EXAM TIME!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "Warm watercolor student bedroom, study desk with tall textbook stack, ceiling fan turning slowly, glowing TV in the corner, a white round‑headed stickman with big eyes sitting at the desk, hand on a pen, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles"
+          },
+          {
+            "id": 2,
+            "name": "Setup",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.45,
+            "narration": "You swear you will revise all night because the exam is tomorrow and you need every mark.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_right",
+            "transition": "slide_left",
+            "on_screen_text": "STUDY MODE",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "focused",
+            "image_prompt": "Same bedroom, stickman now leaning over the textbook stack, eyes wide, a small lamp casting a warm glow, the fan blades a blur, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Escalation",
+            "duration_hint": 5.2,
+            "pause_after_sec": 0.5,
+            "narration": "Suddenly your chaotic bestie bursts through the door, waving a glowing controller and shouting, \"Bro, the update is only 1.77 GB!\"",
+            "speaker": "HyperFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "WHAT?!",
+            "speaker_badge": "BUDDY",
+            "sfx": "boing",
+            "music_mood": "playful",
+            "image_prompt": "Bedroom door flung open, a short bouncy stickman with excited eyes entering, holding a bright controller, the main stickman looking startled, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Freeze Contrast",
+            "duration_hint": 4.8,
+            "pause_after_sec": 0.38,
+            "narration": "You slam the textbook shut, shouting \"No way!\", yet your right hand slips sideways to grab the spare controller.",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "OOPS!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "mischief",
+            "image_prompt": "Close‑up of the stickman's hand closing a textbook, another hand reaching for a controller on the desk, both characters frozen in exaggerated motion, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Twist Payoff",
+            "duration_hint": 5.5,
+            "pause_after_sec": 0.4,
+            "narration": "Three seconds later you both sit glued to the TV, blaming \"testing bug fixes\" while the textbook becomes a snack plate! Tag a friend who does this!",
+            "speaker": "Narrator",
+            "camera_motion": "ken_burns_out",
+            "transition": "whip_pan",
+            "on_screen_text": "TAG A FRIEND!",
+            "speaker_badge": "STORY",
+            "sfx": "yay",
+            "music_mood": "upbeat",
+            "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, Stickmen lounging on the floor in front of the glowing TV, a half‑eaten textbook on a plate, the fan still spinning, the room lit by the TV glow, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks"
+          }
+        ]
+      }
+    },
+    {
+      "episode_id": 24,
+      "episode_code": "EP24",
+      "rank": 24,
+      "day": 2,
+      "scheduled_date": "2026-12-09",
+      "slot": "evening_2000",
+      "publish_time_ist": "20:00",
+      "playlist_key": "zinks_stickman_storytime",
+      "playlist_slug": "zinks_stickman_storytime",
+      "playlist_name": "Zinker AI Storytime",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "setting_hint": "sunny neighborhood park path with green bushes, roadside tea stall, and parked scooter",
+      "title": "Why Everyone Sees a Tiger Behind Every Bush!",
+      "hook_line": "One viral escaped-tiger alert hits the group chat-and suddenly everything orange looks terrifying!",
+      "problem": "Walking past a sunny neighborhood park toward the roadside chai stall, your overdramatic friend reads breaking zoo news on his phone and enters full detective mode.",
+      "escalation": [
+        "First, he spots glowing orange stripes behind a park bench and dives behind a dustbin screaming-until it turns out to be a plain traffic cone.",
+        "Second, he freezes at two glowing eyes under a parked scooter clutching your arm-and out strolls a tiny grumpy orange tabby cat.",
+        "Wait-suddenly the tall park bushes actually rattle, flashing huge black-and-orange stripes straight toward both of you!"
+      ],
+      "twist": "You both sprint down the street faster than an express train-until your calm friend steps out of the bush sipping hot chai in a bright orange-striped hoodie!",
+      "lesson": "Check twice before sprinting from your own friend's winter hoodie!",
+      "comment_cta": "Tag your most overdramatic friend who panics over every viral WhatsApp forward!",
+      "next_tease": "More wild stickman chaos drops tomorrow at 9 AM!",
+      "characters": [
+        "MainDoodle",
+        "HyperFriend",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "traffic_cone",
+        "orange_cat",
+        "chai_cup",
+        "striped_hoodie"
+      ],
+      "youtube_title": "When Viral Tiger News Hits the Group Chat!",
+      "instagram_caption": "After that viral zoo tiger meme wave, nobody trusts orange stripes anymore 🐯😂 Tag your most dramatic friend! #Zinker #ZooTiger #StickmanComedy #ReelsIndia",
+      "youtube_tags": [
+        "Zinker",
+        "StickmanComedy",
+        "ZooTiger",
+        "IndianReels",
+        "FunnyShorts",
+        "GroupChat",
+        "ComedySkit"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "story_override": {
+        "title": "Why Everyone Sees a Tiger Behind Every Bush!",
+        "hook": "One viral escaped‑tiger alert hits the group chat—and suddenly every orange thing looks terrifying!",
+        "lesson": "Check twice before sprinting from your own friend's orange hoodie!",
+        "comment_cta": "Tag the friend who always panics over a stray cat or a traffic cone!",
+        "next_tease": "What happens when the “tiger” turns out to be a chai‑stall owner in disguise? Stay tuned!",
+        "critic_score": 87,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "comedy_long",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.5,
+            "narration": "Your phone buzzes with a breaking alert that a tiger has escaped near the park.",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "TIGER??",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "Sunny park path with green bushes, a roadside tea stall, a parked scooter, and a stickman looking at his phone with wide eyes, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "Setup",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "You and your over‑dramatic friend start walking toward the chai stall, both glancing nervously at every orange shape.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_right",
+            "transition": "slide_left",
+            "on_screen_text": "WHAT??",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "tense",
+            "image_prompt": "Stickman and a hyper‑excited friend strolling on the park path, trees casting shadows, orange traffic cone visible near a bench, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Attempt #1",
+            "duration_hint": 5.8,
+            "pause_after_sec": 0.7,
+            "narration": "Your friend spots glowing orange stripes behind a bench, dives behind a dustbin, and screams like a Bollywood hero.",
+            "speaker": "HyperFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "cut_flash",
+            "on_screen_text": "SCREAM!",
+            "speaker_badge": "BUDDY",
+            "sfx": "boing",
+            "music_mood": "comic",
+            "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, Hyper friend crouched behind a dustbin, eyes wide, orange striped traffic cone visible behind a park bench, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Attempt #2 Escalation",
+            "duration_hint": 6.2,
+            "pause_after_sec": 0.8,
+            "narration": "He freezes when two glowing eyes appear under the parked scooter, only for a tiny grumpy orange tabby to saunter out.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "MEOW!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "image_prompt": "Stickman and friend near a scooter, a small orange cat peeking from under it, both characters with startled expressions, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Bush Rattle Run",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "Suddenly the tall park bushes rattle with giant orange stripes, and you both sprint down the street faster than an express train!",
+            "speaker": "Narrator",
+            "camera_motion": "ken_burns_out",
+            "transition": "slide_left",
+            "on_screen_text": "RUN!!",
+            "speaker_badge": "STORY",
+            "sfx": "whoosh",
+            "music_mood": "relaxed",
+            "image_prompt": "Sunny park path near roadside tea stall, tall green bush shaking with orange and black stripes peeking out, panicked round white-headed stickman with tangerine scarf and short bouncy stickman with green origami crown sprinting away in cartoon speed lines, 2D hand-drawn stickman watercolor style, zero text"
+          },
+          {
+            "id": 6,
+            "name": "Hoodie Reveal",
+            "duration_hint": 5.5,
+            "pause_after_sec": 0.7,
+            "narration": "Wait—out from the bush steps your calm friend casually sipping chai in his bright orange-striped hoodie!",
+            "speaker": "CalmFriend",
+            "camera_motion": "dramatic_tilt",
+            "transition": "whip_pan",
+            "on_screen_text": "CHILL!",
+            "speaker_badge": "FRIEND",
+            "sfx": "yay",
+            "music_mood": "fast",
+            "image_prompt": "Sunny park path beside tea stall, tall slim white oval-headed stickman with round glasses calmly stepping out of green bush sipping a steaming chai cup wearing a bright orange and black striped hoodie while two panicked stickmen stare stunned in the background, 2D hand-drawn stickman watercolor style, zero text"
+          },
+          {
+            "id": 7,
+            "name": "Payoff & Tag",
+            "duration_hint": 5.5,
+            "pause_after_sec": 0.9,
+            "narration": "You collapse on the park bench, laughing, and tell viewers to tag the friend who always turns a cat into a tiger.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "cut_flash",
+            "on_screen_text": "TAG NOW!",
+            "speaker_badge": "ME",
+            "sfx": "pop_skid",
+            "music_mood": "joyful",
+            "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, All three stickmen sitting on a bench, laughing, with the orange hoodie draped over the calm friend’s shoulders, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          }
+        ]
+      }
     }
   ]
 }

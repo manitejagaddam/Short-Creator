@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T17:12:31+05:30",
+  "updated_at": "2026-12-08T17:45:54+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -7,7 +7,7 @@
       "title": "Zinker",
       "views": 0,
       "subscribers": 0,
-      "videos": 3
+      "videos": 4
     },
     "videos_count": 4,
     "videos": [
@@ -17,7 +17,7 @@
         "url": "https://www.youtube.com/shorts/Nizcwy8NDlw",
         "title": "97/100 Crying vs 36/100 Victory Dance! #shorts",
         "published_at": "2026-12-08T11:39:47Z",
-        "views": 0,
+        "views": 2,
         "likes": 0,
         "comments": 0,
         "episode_id": 2
@@ -39,8 +39,8 @@
         "url": "https://www.youtube.com/shorts/dtAFrUWWhl8",
         "title": "Why Your Backpack Always Hides Your Homework! #shorts",
         "published_at": "2026-12-08T11:26:18Z",
-        "views": 169,
-        "likes": 0,
+        "views": 239,
+        "likes": 1,
         "comments": 0,
         "episode_id": 1
       },
@@ -84,7 +84,7 @@
         "timestamp": "2026-12-08T11:26:39+0000",
         "reach": 0,
         "plays": 0,
-        "likes": 0,
+        "likes": 1,
         "comments": 0,
         "shares": 0,
         "saved": 0,
@@ -145,12 +145,12 @@
   "track_performance": {
     "daily_short": {
       "videos": 3,
-      "reach_views": 169,
-      "likes": 0,
+      "reach_views": 239,
+      "likes": 2,
       "comments": 0,
       "shares": 0,
-      "score": 169.0,
-      "avg_score": 56.33
+      "score": 251.0,
+      "avg_score": 83.67
     },
     "cringe_tease": {
       "videos": 3,
@@ -163,23 +163,23 @@
     },
     "comedy_long": {
       "videos": 4,
-      "reach_views": 0,
+      "reach_views": 2,
       "likes": 0,
       "comments": 0,
       "shares": 0,
-      "score": 0.0,
-      "avg_score": 0.0
+      "score": 2.0,
+      "avg_score": 0.5
     }
   },
   "top_performing_track": "daily_short",
   "comment_themes": [
-    "Viewers likely want more bite‑size school and daily‑life moments",
-    "Audience may ask for friend‑teasing scenarios they’ve lived through"
+    "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
+    "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
   ],
-  "dynamic_guidance": "Start each short with a punchy, everyday problem that flips in the last 2‑3 seconds, and sprinkle a quick ‘tag your friend’ prompt. Keep pacing snappy—under 15 seconds—and use familiar Indian settings like chai stalls, auto rides, or exam halls to spark comments.",
+  "dynamic_guidance": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a playful call‑to‑action.",
   "suggested_future_hooks": [
-    "Ever notice how the last five minutes of class feel like a marathon?",
-    "When you wave back and realize it was a stranger’s hand…"
+    "Ever notice how the school bell never stops ringing after the last class?",
+    "When you think you’re alone, but the whole family hears your secret snack rustle."
   ],
   "meta_errors": []
 }

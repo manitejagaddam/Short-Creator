@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-08T17:12:31+05:30",
+  "updated_at": "2026-12-08T17:45:54+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -186,19 +186,19 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-08T17:12:31+05:30",
+    "last_synced_at": "2026-12-08T17:45:54+05:30",
     "total_remote_videos": 10,
     "total_comments_collected": 0,
     "top_performing_track": "daily_short",
     "track_performance": {
       "daily_short": {
         "videos": 3,
-        "reach_views": 169,
-        "likes": 0,
+        "reach_views": 239,
+        "likes": 2,
         "comments": 0,
         "shares": 0,
-        "score": 169.0,
-        "avg_score": 56.33
+        "score": 251.0,
+        "avg_score": 83.67
       },
       "cringe_tease": {
         "videos": 3,
@@ -211,22 +211,22 @@
       },
       "comedy_long": {
         "videos": 4,
-        "reach_views": 0,
+        "reach_views": 2,
         "likes": 0,
         "comments": 0,
         "shares": 0,
-        "score": 0.0,
-        "avg_score": 0.0
+        "score": 2.0,
+        "avg_score": 0.5
       }
     },
     "comment_themes": [
-      "Viewers likely want more bite‑size school and daily‑life moments",
-      "Audience may ask for friend‑teasing scenarios they’ve lived through"
+      "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
+      "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
     ],
-    "dynamic_guidance": "Start each short with a punchy, everyday problem that flips in the last 2‑3 seconds, and sprinkle a quick ‘tag your friend’ prompt. Keep pacing snappy—under 15 seconds—and use familiar Indian settings like chai stalls, auto rides, or exam halls to spark comments.",
+    "dynamic_guidance": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a playful call‑to‑action.",
     "suggested_future_hooks": [
-      "Ever notice how the last five minutes of class feel like a marathon?",
-      "When you wave back and realize it was a stranger’s hand…"
+      "Ever notice how the school bell never stops ringing after the last class?",
+      "When you think you’re alone, but the whole family hears your secret snack rustle."
     ]
   }
 }

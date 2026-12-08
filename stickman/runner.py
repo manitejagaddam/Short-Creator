@@ -488,9 +488,9 @@ def process_episode(
                 upload_zinker_short,
             )
 
-            yt_privacy = str(ep.get("youtube_privacy") or "").strip() or None
-            publish_at = str(ep.get("youtube_publish_at") or "").strip() or None
-            made_for_kids = bool(ep.get("made_for_kids", False))
+            yt_privacy = "public"
+            publish_at = None
+            made_for_kids = False
             yt_res = upload_zinker_short(
                 video_path=video_path,
                 title=meta["youtube_title"],
@@ -501,8 +501,6 @@ def process_episode(
                 made_for_kids=made_for_kids,
             )
             ep["youtube_url"] = yt_res["url"]
-            if publish_at:
-                ep["status"] = "scheduled"
             ep["updated_at"] = _ist_now().isoformat(timespec="seconds")
             modified = True
             print(f"  [youtube] Uploaded to Zinker: {yt_res['url']}")

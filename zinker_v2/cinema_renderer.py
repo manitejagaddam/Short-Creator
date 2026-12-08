@@ -64,6 +64,27 @@ _SFX_PALETTE = (
 )
 
 
+_UNICODE_PUNCT_TRANS = str.maketrans({
+    "\u2010": "-",
+    "\u2011": "-",
+    "\u2012": "-",
+    "\u2013": "-",
+    "\u2014": "-",
+    "\u2212": "-",
+    "\u2018": "'",
+    "\u2019": "'",
+    "\u201c": '"',
+    "\u201d": '"',
+    "\u2026": "...",
+    "\u00a0": " ",
+})
+
+
+def _sanitize_display_text(text: str) -> str:
+    """Replace unsupported Unicode punctuation with font-safe ASCII equivalents."""
+    return str(text or "").translate(_UNICODE_PUNCT_TRANS).strip()
+
+
 def _resolve_font(candidates: tuple[Path, ...], size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     for path in candidates:
         if path.is_file():
@@ -301,8 +322,8 @@ def _composite_rgba(
 def _render_header_pill_rgba(ep: dict[str, Any], story: dict[str, Any]) -> np.ndarray:
     """Sleek frosted-glass top title header pill with EP badge + story title."""
     ep_id = int(ep.get("episode_id") or ep.get("id") or 1)
-    badge_txt = str(ep.get("episode_code") or f"EP{ep_id:02d}").strip().upper()
-    raw_title = str(story.get("title") or ep.get("title") or "Zinker Storytime").strip()
+    badge_txt = _sanitize_display_text(str(ep.get("episode_code") or f"EP{ep_id:02d}")).upper()
+    raw_title = _sanitize_display_text(str(story.get("title") or ep.get("title") or "Zinker Storytime"))
 
     badge_font = _resolve_font(_FONT_CANDIDATES, 26)
     title_font = _resolve_font(_FONT_CANDIDATES, 30)
@@ -361,7 +382,7 @@ def _render_header_pill_rgba(ep: dict[str, Any], story: dict[str, Any]) -> np.nd
 
 def _render_sfx_stamp_rgba(text: str, scene_idx: int) -> np.ndarray:
     """Render floating tilted comic SFX pop stamp for top-right/mid-upper safe zone."""
-    label = str(text or "").strip().upper()[:22]
+    label = _sanitize_display_text(str(text or "")).upper()[:22]
     font = _resolve_font(_SFX_FONT_CANDIDATES, 46)
     probe = Image.new("RGBA", (700, 180), (0, 0, 0, 0))
     pd = ImageDraw.Draw(probe)
@@ -400,7 +421,7 @@ def _render_sfx_stamp_rgba(text: str, scene_idx: int) -> np.ndarray:
 
 def _render_speaker_pill_rgba(badge_label: str) -> np.ndarray:
     """Render crisp color-coded nameless speaker badge pill (e.g., STORY, ME, FRIEND)."""
-    label = str(badge_label or "STORY").strip().upper()[:24]
+    label = _sanitize_display_text(str(badge_label or "STORY")).upper()[:24]
     key = label.split()[0] if label else "STORY"
     bg_col, txt_col = _SPEAKER_COLORS.get(key, _SPEAKER_COLORS["STORY"])
 
@@ -511,7 +532,7 @@ def _render_karaoke_card_rgba(chunk_words: list[dict[str, Any]], active_idx: int
     """Render 2-3 word karaoke caption card with pop-highlighted active word."""
     font = _resolve_font(_FONT_CANDIDATES, 76)
     stroke_w = 9
-    tokens = [str(w["word"]).strip() for w in chunk_words]
+    tokens = [_sanitize_display_text(str(w["word"])) for w in chunk_words]
 
     probe = Image.new("RGBA", (WIDTH, 260), (0, 0, 0, 0))
     pd = ImageDraw.Draw(probe)

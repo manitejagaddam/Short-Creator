@@ -169,6 +169,7 @@ jobs:
               f"CLOUDFLARE_API_TOKEN={os.environ.get('CLOUDFLARE_API_TOKEN', '')}",
               "CLOUDFLARE_IMAGE_MODEL=@cf/black-forest-labs/flux-1-schnell",
               "GEMINI_TEXT_MODEL=gemini-3.5-flash-lite",
+              "GEMINI_IMAGE_MODEL=gemini-2.5-flash-image",
               "GEMINI_TTS_MODEL=gemini-3.8-flash-tts",
               "GEMINI_TTS_VOICE=Kore",
               "TTS_PROVIDER=auto",
