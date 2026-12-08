@@ -235,3 +235,32 @@ export function subscribeSupabaseRealtime(onDelta, onStatus) {
     supabase.removeChannel(channel);
   };
 }
+
+/**
+ * Invoke the server-side `dispatch-github` Edge Function using the active
+ * Supabase creator session JWT so no GitHub PAT is ever needed on client devices.
+ */
+export async function invokeDispatchEdge(body) {
+  const session = await getSupabaseSession();
+  if (!isCreatorSession(session)) {
+    throw new Error(`Sign in as ${ALLOWED_CREATOR_EMAIL} to trigger cloud actions.`);
+  }
+
+  const { data, error } = await supabase.functions.invoke('dispatch-github', { body });
+  if (error) {
+    let detail = error.message || 'Edge Function invocation failed.';
+    if (error.context && typeof error.context.json === 'function') {
+      try {
+        const errJson = await error.context.json();
+        if (errJson?.error) detail = errJson.error;
+      } catch {
+        // Ignore JSON parse fallback errors
+      }
+    }
+    throw new Error(detail);
+  }
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+  return data;
+}

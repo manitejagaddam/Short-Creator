@@ -41,10 +41,10 @@
     },
     "caption_pacing": {
       "label": "1-2 Word Pop Caption Pacing",
-      "rule": "Write crisp, rhythmic spoken sentences (10-15 words per scene, 80-100 words total) so Whisper aligns clean 1-2 word pop captions.",
+      "rule": "Write punchy conversational storytelling lines (9-13 words per scene, 68-86 words total) so Shorts stay 26-34s with snappy 1-2 word pop captions.",
       "target_words_per_caption": "1-2",
-      "target_scene_words": [10, 15],
-      "target_total_words": [80, 100],
+      "target_scene_words": [9, 13],
+      "target_total_words": [68, 86],
       "enabled": true
     },
     "visual_cut_rhythm": {
@@ -127,11 +127,12 @@
     "Stay tuned to find out"
   ],
   "winning_patterns": [
-    "Put a concrete visual object, action, or surprising number in the very first 5 words.",
+    "Personify comparisons (A vs B) as expressive characters arguing or reacting in Scene 1 rather than reading dry facts.",
+    "Put a concrete visual conflict, character emotion, or surprising number in the very first 5 words.",
     "Use kid-relatable scale anchors (school bus, pizza slice, cricket field, teaspoon, mountain) to explain big numbers.",
-    "Vary camera framing across the 7 scenes: wide wonder -> close-up detail -> mechanism/action -> big reveal -> warm payoff.",
-    "Keep devotional and Indian history frames respectful, luminous, and strictly free of mascot overlays.",
-    "In Science, Space, and Math explainers, tie every key spoken fact to a large animated diagram callout."
+    "Vary camera framing across the 7 scenes: shocked close-up -> comic VS confrontation -> plot twist -> warm payoff.",
+    "Keep devotional and Indian history frames respectful, emotionally vivid, and strictly free of mascot overlays.",
+    "In Science, Space, and Math explainers, pair expressive 2D cartoon characters with animated diagram callouts."
   ],
   "micro_critics": {
     "zero_sec_hook_punch": {
@@ -154,13 +155,13 @@
       "enabled": true,
       "severity": "high",
       "weight": 0.18,
-      "target_scene_words": [10, 15],
-      "target_total_words": [80, 100],
-      "rule": "Write crisp spoken sentences (10-15 words/scene, 80-100 words total) so Whisper renders snappy 1-2 word pop captions.",
+      "target_scene_words": [9, 13],
+      "target_total_words": [68, 86],
+      "rule": "Write crisp, rhythmic storytelling sentences (9-13 words/scene, 68-86 words total) so Shorts stay fast-paced (26-34s) with snappy pop captions.",
       "checks": [
-        "10-15 words per scene average",
-        "80-100 total script words across 7 scenes",
-        "Short rhythmic clauses without run-ons"
+        "9-13 words per scene average",
+        "68-86 total script words across 7 scenes",
+        "Character conflict or sensory twist in mid-story"
       ]
     },
     "age_4_10_clarity": {
@@ -310,13 +311,13 @@
         "enabled": true,
         "severity": "high",
         "weight": 0.18,
-        "target_scene_words": [10, 15],
-        "target_total_words": [80, 100],
-        "rule": "Write crisp spoken sentences (10-15 words/scene, 80-100 words total) so Whisper renders snappy 1-2 word pop captions.",
+        "target_scene_words": [9, 13],
+        "target_total_words": [68, 86],
+        "rule": "Write crisp, rhythmic storytelling sentences (9-13 words/scene, 68-86 words total) so Shorts stay fast-paced (26-34s) with snappy pop captions.",
         "checks": [
-          "10-15 words per scene average",
-          "80-100 total script words across 7 scenes",
-          "Short rhythmic clauses without run-ons"
+          "9-13 words per scene average",
+          "68-86 total script words across 7 scenes",
+          "Character conflict or sensory twist in mid-story"
         ]
       },
       "age_4_10_clarity": {

@@ -17,7 +17,7 @@
       "takeaway": "Ancient Indian mathematician Aryabhata used a brilliant place-value system, and Brahmagupta wrote the rules for zero (*shunya*), turning \"nothing\" into the superpower behind counting, rockets, and computers.",
       "visual_idea": "Magical glowing starry observatory in ancient India; a friendly bearded scholar draws a radiant golden circle `0` in glowing sand as glowing numbers 10, 100, and tiny stars pop into the night sky.",
       "status": "uploaded",
-      "video_path": "demo_short.mp4",
+      "video_path": "output/02_indian_history_legends_and_world_wonders/ep_02_how_ancient_india_gave_the_world_zero_aryabhata.mp4",
       "youtube_url": "https://www.youtube.com/shorts/BGpVR0846bI",
       "instagram_url": "https://www.instagram.com/reel/DgpjYsIScBH/",
       "updated_at": "2026-12-07T22:19:17+05:30",
@@ -43,7 +43,6 @@
       ],
       "instagram_caption": "0️⃣ Before ancient India, how could you write '100' if nobody had invented the number ZERO?!\n\nAncient Indian mathematician Aryabhata used a brilliant place-value system, and Brahmagupta wrote the rules for zero (shunya), turning \"nothing\" into the superpower behind counting, rockets, and computers. Aryabhata's place-value idea and Brahmagupta's zero (shunya) unlocked modern math, rockets, and coding.\n\n💬 Ask your child: Can you imagine trying to count to 1,000 without ever using the number zero?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#Aryabhata #InventionOfZero #IndianHistory #MathForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
       "facebook_url": "https://www.facebook.com/reel/1680472876852292",
-      "poster_path": "output/ep_02_morning_poster.png",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_order": 1,
       "youtube_playlist_id": "PLHv3-74K5IjM",
@@ -51,7 +50,8 @@
       "playlist_volume": 1,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
-      "publish_time_ist": "07:30"
+      "publish_time_ist": "07:30",
+      "storage_video_url": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/episodes/02_indian_history_legends_and_world_wonders/ep_02_how_ancient_india_gave_the_world_zero_aryabhata.mp4"
     },
     {
       "episode_id": 61,
@@ -82,13 +82,13 @@
         "kids indian mythology"
       ],
       "status": "uploaded",
-      "video_path": "output/ep_61_slot_1_0730.mp4",
+      "video_path": "output/01_sacred_devi_maa_and_indian_god_stories/ep_61_maa_durga_the_ten_radiant_weapons_of_courage.mp4",
       "youtube_url": "https://www.youtube.com/shorts/_Bu45f2EtoQ",
       "instagram_url": "https://www.instagram.com/reel/Dgp3KF1h0SI/",
       "facebook_url": "https://www.facebook.com/reel/2129695021006203",
       "updated_at": "2026-12-07T22:05:11+05:30",
       "youtube_playlist_id": "PLdIYYZopqE2g",
-      "poster_path": "output/ep_61_slot_1_0730_poster.png"
+      "storage_video_url": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/episodes/01_sacred_devi_maa_and_indian_god_stories/ep_61_maa_durga_the_ten_radiant_weapons_of_courage.mp4"
     },
     {
       "sequence_no": 3,
@@ -104,7 +104,7 @@
       "takeaway": "An octopus uses two hearts to pump blood to its gills and one for its body, uses copper-based blue blood to breathe in cold deep water, and has mini-brains in each arm!",
       "visual_idea": "Vibrant underwater coral reef; a cute expressive orange octopus holds up glowing heart bubbles while each wiggly tentacle solves a different puzzle jar.",
       "status": "uploaded",
-      "video_path": "output/ep_29_slot_3_1330.mp4",
+      "video_path": "output/03_amazing_animals_and_cool_inventions/ep_29_why_do_octopuses_have_three_hearts_and_blue_blood.mp4",
       "youtube_url": "https://www.youtube.com/shorts/CfJMf_14zqc",
       "instagram_url": "https://www.instagram.com/reel/Dgp4QrkTt8l/",
       "updated_at": "2026-12-07T22:10:55+05:30",
@@ -137,7 +137,7 @@
       "playlist_volume": 1,
       "visual_mode": "hybrid_story_explainer",
       "use_mascot": false,
-      "poster_path": "output/ep_29_slot_3_1330_poster.png"
+      "storage_video_url": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/episodes/03_amazing_animals_and_cool_inventions/ep_29_why_do_octopuses_have_three_hearts_and_blue_blood.mp4"
     },
     {
       "sequence_no": 4,
@@ -153,7 +153,7 @@
       "takeaway": "The Moon *is* falling toward Earth, but it zooms sideways so fast that it keeps missing us—making a smooth circular orbit around our planet!",
       "visual_idea": "Cute 3D animated space scene where a smiling Moon wearing tiny rocket sneakers zooms sideways around a cheerful spinning Earth, leaving a glowing dotted orbit trail.",
       "status": "uploaded",
-      "video_path": "output/ep_21_afternoon.mp4",
+      "video_path": "output/05_space_and_cosmic_adventures/ep_21_why_doesn_t_the_moon_fall_on_our_heads.mp4",
       "youtube_url": "https://www.youtube.com/shorts/KsOEIAClUlE",
       "instagram_url": "https://www.instagram.com/reel/DgpkT4VBdwr/",
       "updated_at": "2026-12-07T22:19:46+05:30",
@@ -178,7 +178,6 @@
       ],
       "instagram_caption": "🌙 If gravity pulls everything down, why hasn't the giant Moon crashed onto Earth yet?\n\nThe Moon is falling toward Earth, but it zooms sideways so fast that it keeps missing us—making a smooth circular orbit around our planet!. Gravity pulls the Moon inward while its speedy sideways motion keeps it looping safely in orbit.\n\n💬 Ask your child: If you could bounce on the Moon in tiny rocket sneakers, how high do you think you'd jump?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#MoonFacts #GravityForKids #SpaceForKids #OrbitScience #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
       "facebook_url": "https://www.facebook.com/reel/1712797596930375",
-      "poster_path": "output/ep_21_afternoon_poster.png",
       "playlist_name": "Tiny Genius: Space & Cosmic Adventures",
       "playlist_order": 1,
       "youtube_playlist_id": "PLcoX6XRadycc",
@@ -186,7 +185,8 @@
       "playlist_volume": 1,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
-      "publish_time_ist": "16:30"
+      "publish_time_ist": "16:30",
+      "storage_video_url": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/episodes/05_space_and_cosmic_adventures/ep_21_why_doesn_t_the_moon_fall_on_our_heads.mp4"
     },
     {
       "episode_id": 76,
@@ -217,13 +217,13 @@
         "mental math"
       ],
       "status": "uploaded",
-      "video_path": "output/ep_76_slot_6_2100.mp4",
+      "video_path": "output/06_magical_mathematics_and_brain_tricks/ep_76_how_10_year_old_gauss_added_1_to_100_in_5_seconds.mp4",
       "youtube_url": "https://www.youtube.com/shorts/0SudaH-lHfo",
       "instagram_url": "https://www.instagram.com/reel/Dgp3d1yhM_q/",
       "facebook_url": "https://www.facebook.com/reel/1143697858651691",
       "updated_at": "2026-12-07T22:05:38+05:30",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
-      "poster_path": "output/ep_76_slot_6_2100_poster.png"
+      "storage_video_url": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/episodes/06_magical_mathematics_and_brain_tricks/ep_76_how_10_year_old_gauss_added_1_to_100_in_5_seconds.mp4"
     },
     {
       "episode_id": 62,
@@ -253,13 +253,14 @@
         "kids devotional",
         "wise stories"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
-      "updated_at": null,
-      "youtube_playlist_id": "PLdIYYZopqE2g"
+      "status": "uploaded",
+      "video_path": "output/01_sacred_devi_maa_and_indian_god_stories/ep_62_how_little_ganesha_won_the_cosmic_race_with_wisdom.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/IbQtCatFs4s",
+      "instagram_url": "https://www.instagram.com/reel/DgrLWwjgt-a/",
+      "facebook_url": "https://www.facebook.com/reel/2381716639035475",
+      "updated_at": "2026-12-08T10:17:08+05:30",
+      "youtube_playlist_id": "PLdIYYZopqE2g",
+      "storage_video_url": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/episodes/01_sacred_devi_maa_and_indian_god_stories/ep_62_how_little_ganesha_won_the_cosmic_race_with_wisdom.mp4"
     },
     {
       "sequence_no": 7,
@@ -274,11 +275,11 @@
       "hook": "What if kids 5,000 years ago played with little clay carts just like your toy trucks?!",
       "takeaway": "The ancient Indus Valley cities of Harappa and Mohenjo-daro had neat grid streets, indoor bathrooms, covered drains, and adorable terracotta toy carts with spinning wheels.",
       "visual_idea": "3D Pixar-style animated sun-baked brick city at golden hour, showing a smiling ancient kid pulling a miniature terracotta bull-cart down a clean brick lane past tidy two-story houses.",
-      "status": "generated",
-      "video_path": "output/ep_01_morning.mp4",
+      "status": "uploaded",
+      "video_path": "output/02_indian_history_legends_and_world_wonders/ep_01_the_5_000_year_old_toy_city_of_harappa_indus_valley.mp4",
       "youtube_url": "https://www.youtube.com/shorts/JfsfzupWiB8",
       "instagram_url": "https://www.instagram.com/reel/DgpsEqas3mx/",
-      "updated_at": "2026-12-07T20:24:12+05:30",
+      "updated_at": "2026-12-08T10:34:03+05:30",
       "youtube_title": "🧱 The 5,000-Year-Old Toy City of Harappa! #shorts",
       "youtube_description": "🧱 Tiny Genius | Indian History, Culture & Legends\nWhat if kids 5,000 years ago played with little clay carts just like your toy trucks?!\n• The ancient Indus Valley cities of Harappa and Mohenjo-daro had neat grid streets, indoor bathrooms, covered drains, and adorable terracotta toy carts with spinning wheels.\n• Harappan builders planned neat grid streets, covered drains, and brick baths long before modern cities.\nFollow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)! #shorts #TinyGenius #KidsEducation #IndusValley #Harappa #MohenjoDaro",
       "youtube_tags": [
@@ -300,8 +301,7 @@
         "curious kids"
       ],
       "instagram_caption": "🧱 What if kids 5,000 years ago played with little clay carts just like your toy trucks?!\n\nThe ancient Indus Valley cities of Harappa and Mohenjo-daro had neat grid streets, indoor bathrooms, covered drains, and adorable terracotta toy carts with spinning wheels. Harappan builders planned neat grid streets, covered drains, and brick baths long before modern cities.\n\n💬 Ask your child: Would you rather play with a 5,000-year-old clay bull-cart or design your own brick city?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#IndusValley #Harappa #MohenjoDaro #IndianHistory #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "facebook_url": null,
-      "poster_path": "output/ep_01_morning_poster.png",
+      "facebook_url": "https://www.facebook.com/reel/1712377693817386",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_order": 2,
       "youtube_playlist_id": "PLHv3-74K5IjM",
@@ -309,7 +309,8 @@
       "playlist_volume": 1,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
-      "publish_time_ist": "10:30"
+      "publish_time_ist": "10:30",
+      "storage_video_url": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/episodes/02_indian_history_legends_and_world_wonders/ep_01_the_5_000_year_old_toy_city_of_harappa_indus_valley.mp4"
     },
     {
       "sequence_no": 8,

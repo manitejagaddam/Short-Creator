@@ -527,14 +527,26 @@ export default function SettingsView({
               <div className="rounded-xl border border-white/[0.08] bg-[#070B15]/90 p-3.5 text-xs text-slate-300 space-y-1.5">
                 <div className="flex items-center gap-1.5 font-medium text-slate-200">
                   <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                  Zero-Backend Token Security &amp; Required Scopes
+                  {draft.mode === 'supabase'
+                    ? 'Cross-Device Edge Dispatch + Optional Local PAT Override'
+                    : 'Zero-Backend Token Security & Required Scopes'}
                 </div>
                 <p className="text-[11px] leading-relaxed text-slate-400">
-                  Your PAT stays strictly in browser <code className="font-mono text-slate-300">localStorage</code>{' '}
-                  except in HTTPS calls to <code className="font-mono text-slate-300">api.github.com</code>. Select repo{' '}
-                  <code className="font-mono text-slate-300">{draft.owner}/{draft.repo}</code> and grant{' '}
-                  <strong className="text-slate-200">Actions: Read &amp; Write</strong> and{' '}
-                  <strong className="text-slate-200">Contents: Read &amp; Write</strong> (without Actions write access on a private repo, GitHub returns 404).
+                  {draft.mode === 'supabase' ? (
+                    <>
+                      When signed in to Supabase, GitHub Actions dispatch uses the server-side{' '}
+                      <code className="font-mono text-emerald-300">dispatch-github</code> Edge Function across all your
+                      devices automatically. Leave this blank unless you want to override it in this browser.
+                    </>
+                  ) : (
+                    <>
+                      Your PAT stays strictly in browser <code className="font-mono text-slate-300">localStorage</code>{' '}
+                      except in HTTPS calls to <code className="font-mono text-slate-300">api.github.com</code>. Select repo{' '}
+                      <code className="font-mono text-slate-300">{draft.owner}/{draft.repo}</code> and grant{' '}
+                      <strong className="text-slate-200">Actions: Read &amp; Write</strong> and{' '}
+                      <strong className="text-slate-200">Contents: Read &amp; Write</strong> (without Actions write access on a private repo, GitHub returns 404).
+                    </>
+                  )}
                 </p>
               </div>
             </div>

@@ -253,17 +253,55 @@ def check_supabase_health() -> dict[str, Any]:
 
 
 def _sanitize_episode_row(ep: dict[str, Any]) -> dict[str, Any]:
+    from demo_short.output_paths import infer_series_key
+
+    skey = str(ep.get("series_key") or "").strip() or infer_series_key(ep)
+    vol = int(ep.get("playlist_volume") or 1)
     row: dict[str, Any] = {}
+    non_null_text = {
+        "hook",
+        "takeaway",
+        "visual_idea",
+        "youtube_title",
+        "youtube_description",
+        "instagram_caption",
+    }
     for col in EPISODE_COLUMNS:
-        if col not in ep:
-            continue
-        val = ep[col]
+        val = ep.get(col)
         if col in ("youtube_scheduled_at", "facebook_scheduled_at") and val == "":
             val = None
-        if col == "youtube_tags" and not isinstance(val, list):
-            val = list(val) if val else []
+        elif col in non_null_text:
+            val = "" if val is None else str(val)
+        elif col == "youtube_tags":
+            val = list(val) if isinstance(val, list) else (list(val) if val else [])
+        elif col == "playlist_key":
+            val = str(val or f"{skey}_v{vol}")
+        elif col == "series_key":
+            val = str(val or skey)
+        elif col in ("playlist_volume", "playlist_order"):
+            val = int(val or 1)
+        elif col == "use_mascot":
+            val = bool(val)
+        elif col == "visual_mode":
+            val = str(val or "storybook_ai")
+        elif col == "publish_time_ist":
+            val = str(val or "07:30")
+        elif col == "status":
+            val = str(val or "pending")
         row[col] = val
     return row
+
+
+def _uniform_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Ensure every object in a PostgREST bulk payload shares the same key set (avoids PGRST102)."""
+    all_keys: list[str] = []
+    seen: set[str] = set()
+    for row in rows:
+        for k in row:
+            if k not in seen:
+                seen.add(k)
+                all_keys.append(k)
+    return [{k: row.get(k, None) for k in all_keys} for row in rows]
 
 
 def upsert_playlists(playlists: list[dict[str, Any]]) -> bool:
@@ -282,7 +320,7 @@ def upsert_playlists(playlists: list[dict[str, Any]]) -> bool:
         f"{c['url']}/rest/v1/playlists",
         params={"on_conflict": "key"},
         headers=headers,
-        json=payload,
+        json=_uniform_chunk(payload),
         timeout=DEFAULT_TIMEOUT,
     )
     return resp.ok
@@ -299,7 +337,7 @@ def upsert_episodes(episodes: list[dict[str, Any]]) -> bool:
     # Batch in chunks of 25 for fast reliable PostgREST writes
     ok = True
     for i in range(0, len(rows), 25):
-        chunk = rows[i : i + 25]
+        chunk = _uniform_chunk(rows[i : i + 25])
         resp = requests.post(
             f"{c['url']}/rest/v1/episodes",
             params={"on_conflict": "episode_id"},
@@ -417,16 +455,16 @@ def sync_episode_media(
     """Upload available MP4/poster for one episode to Supabase Storage and update URL fields."""
     if not can_write():
         return False
-    ep_id = int(ep["episode_id"])
-    slot = str(ep.get("slot") or "slot")
+    from demo_short.output_paths import storage_object_key
+
     changed = False
     if video_path and video_path.is_file():
-        v_url = upload_media_file(video_path, f"episodes/ep_{ep_id:02d}_{slot}.mp4", "video/mp4")
+        v_url = upload_media_file(video_path, storage_object_key(ep, "video"), "video/mp4")
         if v_url and ep.get("storage_video_url") != v_url:
             ep["storage_video_url"] = v_url
             changed = True
     if poster_path and poster_path.is_file():
-        p_url = upload_media_file(poster_path, f"posters/ep_{ep_id:02d}_{slot}_poster.png", "image/png")
+        p_url = upload_media_file(poster_path, storage_object_key(ep, "poster"), "image/png")
         if p_url and ep.get("storage_poster_url") != p_url:
             ep["storage_poster_url"] = p_url
             changed = True

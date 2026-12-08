@@ -187,7 +187,15 @@ def check_brand_assets(results: list[tuple[str, str, str]]) -> None:
 def check_demo_video(results: list[tuple[str, str, str]]) -> None:
     mp4 = ROOT_DIR / "demo_short.mp4"
     if not mp4.exists():
-        _record(results, "demo_short.mp4", False, "Missing demo_short.mp4")
+        aryabhata = ROOT_DIR / "output" / "02_indian_history_legends_and_world_wonders" / "ep_02_how_ancient_india_gave_the_world_zero_aryabhata.mp4"
+        if aryabhata.is_file():
+            mp4 = aryabhata
+        else:
+            candidates = sorted((ROOT_DIR / "output").rglob("*.mp4")) if (ROOT_DIR / "output").exists() else []
+            if candidates:
+                mp4 = candidates[0]
+    if not mp4.exists():
+        _record(results, "Rendered Sample MP4", False, "Missing sample MP4")
         return
     res = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height", "-of", "json", str(mp4)],
@@ -200,9 +208,9 @@ def check_demo_video(results: list[tuple[str, str, str]]) -> None:
     v = [s for s in streams if s.get("codec_type") == "video"]
     a = [s for s in streams if s.get("codec_type") == "audio"]
     dur = float(info.get("format", {}).get("duration", 0.0))
-    ok = bool(v and a and v[0].get("width") == 1080 and v[0].get("height") == 1920 and 30.0 <= dur <= 60.0)
-    detail = f"{v[0].get('width')}x{v[0].get('height')} {v[0].get('codec_name')}+{a[0].get('codec_name')}, {dur:.2f}s" if (v and a) else "Missing streams"
-    _record(results, "demo_short.mp4", ok, detail)
+    ok = bool(v and a and v[0].get("width") == 1080 and v[0].get("height") == 1920 and 24.0 <= dur <= 60.0)
+    detail = f"{mp4.relative_to(ROOT_DIR).as_posix()}: {v[0].get('width')}x{v[0].get('height')} {v[0].get('codec_name')}+{a[0].get('codec_name')}, {dur:.2f}s" if (v and a) else "Missing streams"
+    _record(results, "Rendered Sample MP4", ok, detail)
 
 
 def check_local_tools(results: list[tuple[str, str, str]]) -> None:

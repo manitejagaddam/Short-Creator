@@ -6,6 +6,7 @@ import CatalogView from './components/CatalogView';
 import BrainView from './components/BrainView';
 import OrchestratorView from './components/OrchestratorView';
 import SettingsView from './components/SettingsView';
+import LoginGate from './components/LoginGate';
 import EpisodeInspectorDrawer from './components/EpisodeInspectorDrawer';
 import { Spotlight } from './components/aceternity/Spotlight';
 import { FloatingDock } from './components/aceternity/FloatingDock';
@@ -88,6 +89,7 @@ export default function App() {
   const [catalogWeekFilter, setCatalogWeekFilter] = useState('');
   const [toast, setToast] = useState(null);
   const [sbSession, setSbSession] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [realtimeStatus, setRealtimeStatus] = useState('IDLE');
 
   const showToast = useCallback((message, kind = 'ok') => {
@@ -171,6 +173,7 @@ export default function App() {
     getSupabaseSession().then((sess) => {
       if (!active) return;
       setSbSession(sess);
+      setAuthChecked(true);
       if (config.mode === 'supabase' && isCreatorSession(sess)) {
         performSync(config, true);
       } else if (config.mode === 'demo' && isCreatorSession(sess)) {
@@ -181,8 +184,15 @@ export default function App() {
       }
     });
 
-    const unsubAuth = onSupabaseAuthChange((_event, sess) => {
+    const unsubAuth = onSupabaseAuthChange((event, sess) => {
       setSbSession(sess);
+      if (event === 'SIGNED_IN' && isCreatorSession(sess)) {
+        setConfig((prev) => {
+          if (prev.mode !== 'supabase') return prev;
+          performSync(prev, true);
+          return prev;
+        });
+      }
     });
 
     if (config.mode === 'github' && config.pat) {
@@ -425,6 +435,29 @@ export default function App() {
         };
 
   const currentMeta = VIEW_META[activeTab] || VIEW_META.overview;
+
+  if (config.mode === 'supabase' && !authChecked) {
+    return (
+      <div className="min-h-screen bg-[#050811] text-slate-300 flex flex-col items-center justify-center gap-3">
+        <RefreshCw className="h-6 w-6 animate-spin text-indigo-400" />
+        <p className="font-mono text-xs text-slate-400">Checking Tiny Genius creator session...</p>
+      </div>
+    );
+  }
+
+  if (config.mode === 'supabase' && !isCreatorSession(sbSession)) {
+    return (
+      <LoginGate
+        onAuthSuccess={handleSupabaseAuthSuccess}
+        onSwitchMode={(targetMode) => {
+          const nextCfg = { ...config, mode: targetMode };
+          setConfig(nextCfg);
+          persistConfig(nextCfg);
+          performSync(nextCfg, false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#050811] text-slate-100 flex flex-col">

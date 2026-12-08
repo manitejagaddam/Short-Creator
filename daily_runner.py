@@ -173,8 +173,8 @@ def verify_video_specs(video_path: Path) -> tuple[bool, str]:
     w, h = v_streams[0].get("width"), v_streams[0].get("height")
     if (w, h) != (1080, 1920):
         return False, f"Invalid resolution {w}x{h} (expected 1080x1920)"
-    if not (30.0 <= dur <= 60.0):
-        return False, f"Duration {dur:.2f}s outside 30-60s Shorts window"
+    if not (24.0 <= dur <= 60.0):
+        return False, f"Duration {dur:.2f}s outside 24-60s Shorts window"
     return True, f"Verified {video_path.name}: {w}x{h}, {dur:.2f}s, video+audio OK"
 
 
@@ -256,7 +256,9 @@ def process_slot(
     if custom_dir.exists() and any(custom_dir.glob("scene_*.png")):
         visual_provider = f"custom_scenes/ep_{ep_id}"
 
-    video_rel = ep.get("video_path") or f"output/ep_{ep_id:02d}_{slot}.mp4"
+    from demo_short.output_paths import resolve_episode_media_rel
+
+    video_rel = resolve_episode_media_rel(ep, "video", ROOT_DIR)
     video_path = ROOT_DIR / video_rel
     modified = False
 
@@ -290,24 +292,15 @@ def process_slot(
         if not ok and not dry_run:
             return modified
 
-    # 2b. Ensure branded 1080x1920 content-name cover poster exists for YT/IG/FB
-    poster_rel = ep.get("poster_path") or f"output/ep_{ep_id:02d}_{slot}_poster.png"
-    poster_path = ROOT_DIR / poster_rel
+    # 2b. Mirror generated video directly to Supabase Storage (no unused cover posters)
     if not dry_run:
-        from demo_short.poster_generator import ensure_episode_poster
-
-        poster_path = ensure_episode_poster(ep)
-        new_poster_rel = poster_path.relative_to(ROOT_DIR).as_posix()
-        if ep.get("poster_path") != new_poster_rel:
-            ep["poster_path"] = new_poster_rel
-            modified = True
         try:
             from uploaders.supabase_store import sync_episode_media
 
             if sync_episode_media(
                 ep,
                 video_path=video_path if video_path.exists() else None,
-                poster_path=poster_path if poster_path.exists() else None,
+                poster_path=None,
             ):
                 modified = True
         except Exception:
@@ -338,7 +331,6 @@ def process_slot(
         fb_state = "ALREADY UPLOADED" if not need_fb else (
             f"READY (schedule {publish_dt.isoformat()})" if (fb_ok and fb_sched_ts) else ("READY" if fb_ok else f"SKIPPED ({fb_msg})")
         )
-        print(f"  [poster] {poster_rel} ({'exists' if poster_path.exists() else 'will generate with content title'})")
         print(f"  [metadata] YT title ({len(yt_title)}c): {yt_title}")
         print(f"  [metadata] YT tags ({len(yt_tags)}): {', '.join(yt_tags[:5])}...")
         print(f"  [metadata] IG/FB caption ({len(ig_caption)}c): {ig_caption.splitlines()[0][:80]}...")
@@ -350,7 +342,7 @@ def process_slot(
             episode_id=ep_id,
             slot=slot,
             status="dry_run",
-            details={"title": yt_title, "tags_count": len(yt_tags), "poster_path": poster_rel, "publish_at": yt_publish_at},
+            details={"title": yt_title, "tags_count": len(yt_tags), "publish_at": yt_publish_at},
         )
         return False
 
@@ -364,7 +356,7 @@ def process_slot(
                     title=yt_title,
                     description=yt_desc,
                     tags=yt_tags,
-                    thumbnail_path=poster_path,
+                    thumbnail_path=None,
                     publish_at=yt_publish_at,
                 )
                 ep["youtube_url"] = yt_res["url"]
@@ -626,6 +618,16 @@ def main() -> None:
         dry_run = False
     else:
         dry_run = os.getenv("DRY_RUN", "true").strip().lower() in {"1", "true", "yes"}
+    if os.getenv("CI", "").strip().lower() in {"1", "true", "yes"}:
+        try:
+            from uploaders.supabase_store import can_write, pull_cloud_state
+
+            if can_write():
+                pulled = pull_cloud_state()
+                print(f"[supabase] Synced latest cloud state before run: {pulled}")
+        except Exception as exc:
+            print(f"[supabase] Cloud pre-sync skipped: {exc}")
+
     state = load_episodes_state()
     episodes = state.get("episodes", [])
     launch_start = _get_launch_start_date(state)

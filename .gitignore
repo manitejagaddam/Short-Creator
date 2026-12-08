@@ -4,6 +4,7 @@
 credentials/
 logs/
 output/*.mp4
+output/**/*.mp4
 demo_short/episodes/
 demo_short/assets/audio/*.mp3
 demo_short/assets/audio/*.wav
@@ -11,4 +12,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 addons.md
+supabase/.temp/
+stickman/.env
+stickman/credentials/
+stickman/output/
+stickman/logs/
 

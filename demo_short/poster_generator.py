@@ -16,6 +16,8 @@ import cv2
 import numpy as np
 from playwright.sync_api import sync_playwright
 
+from demo_short.output_paths import episode_media_rel, resolve_episode_media_rel
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 BRAND_DIR = ROOT_DIR / "assets" / "brand"
 OUTPUT_DIR = ROOT_DIR / "output"
@@ -229,9 +231,7 @@ def generate_poster(
     scene1_path: Path | None = None,
 ) -> Path:
     """Render a 1080x1920 Tiny Genius cover poster showing the episode content name."""
-    ep_id = int(ep.get("episode_id", 0))
-    slot = str(ep.get("slot", "morning"))
-    target = out_poster_path or (OUTPUT_DIR / f"ep_{ep_id:02d}_{slot}_poster.png")
+    target = out_poster_path or (ROOT_DIR / episode_media_rel(ep, "poster"))
     target.parent.mkdir(parents=True, exist_ok=True)
 
     bg_scene = scene1_path or find_scene1_for_episode(ep)
@@ -249,13 +249,12 @@ def generate_poster(
 
 def ensure_episode_poster(ep: dict[str, Any], force: bool = False) -> Path:
     """Return existing episode poster or generate it cleanly."""
-    ep_id = int(ep.get("episode_id", 0))
-    slot = str(ep.get("slot", "morning"))
-    rel = ep.get("poster_path") or f"output/ep_{ep_id:02d}_{slot}_poster.png"
+    rel = resolve_episode_media_rel(ep, "poster", ROOT_DIR)
     target = ROOT_DIR / rel
     if target.exists() and not force:
         return target
-    return generate_poster(ep, out_poster_path=target)
+    canonical_target = ROOT_DIR / episode_media_rel(ep, "poster")
+    return generate_poster(ep, out_poster_path=canonical_target)
 
 
 def load_poster_bgr(poster_path: Path | None) -> np.ndarray | None:

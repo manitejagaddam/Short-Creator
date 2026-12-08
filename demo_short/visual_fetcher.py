@@ -43,42 +43,42 @@ def _series_bgr(series: str) -> tuple[tuple[int, int, int], tuple[int, int, int]
 
 
 def series_style_lock(ep: dict[str, Any]) -> str:
-    """Return a consistent visual art-style lock so every scene in an episode matches."""
+    """Return a consistent expressive visual art-style lock so every scene in an episode pops."""
     ser = str(ep.get("series", "")).lower()
     key = str(ep.get("series_key", "")).lower()
     if "devotional" in ser or "devotional" in key or "god" in ser or "devi" in ser:
         return (
-            "Reverent vibrant Indian devotional storybook painting style, warm golden divine aura, "
-            "traditional lotus and temple atmosphere, kid-friendly respectful illustration, clean brushwork, no text, no watermark"
+            "Reverent vibrant Indian devotional 2D storybook painting style, warm golden divine aura, "
+            "expressive cinematic emotion, lotus and temple atmosphere, crisp bold ink outlines, no text, no watermark"
         )
     if "math" in ser or "math" in key:
         return (
-            "Clean 2D flat animated educational storybook illustration style, bold expressive shapes, "
-            "warm classroom or parchment tones, crisp outlines, no random letters or garbled numbers"
+            "Expressive viral 2D cartoon educational comic frame, bold dark ink outlines, cute personified number "
+            "or geometry characters with big expressive eyes and reactions, comic speed lines, crisp colors, no garbled text"
         )
     if "space" in ser or "space" in key:
         return (
-            "Crisp 2D educational cosmos illustration, deep starry indigo palette, glowing golden planets, "
-            "clean vector-like depth, no text"
+            "Expressive 2D cartoon cosmos storybook frame, deep starry indigo sky, glowing planets with charismatic faces "
+            "or dynamic spacecraft action, bold comic outlines, dramatic scale lighting, no text, no watermark"
         )
     if "science" in ser or "science" in key:
         return (
-            "Clean 2D educational science diagram illustration, crisp layered cross-section colors, "
-            "bright friendly visual clarity, no text, no labels"
+            "Viral 2D animated science comic frame, bold ink outlines, expressive cartoon characters or personified objects "
+            "having funny shocked reactions, dramatic action speed lines, vivid colors, zero baked-in text"
         )
     if "animal" in ser or "animal" in key:
         return (
-            "Vibrant 2D animated wildlife storybook illustration, expressive cute animal character in lush habitat, "
-            "warm sunlit lighting, clean lines, no text"
+            "Expressive 2D animated wildlife cartoon story frame, bold dark outlines, hilarious/curious animal facial "
+            "expressions and big eyes in sunlit habitat, dynamic comic action, crisp focal subject, no text"
         )
     if "invention" in ser or "invention" in key:
         return (
-            "Expressive 2D painted historical workshop storybook illustration, glowing lightbulb clarity, "
-            "clean shapes, warm colors, no text"
+            "Expressive 2D painted historical comic storybook frame, bold outlines, vivid character emotion and eureka spark, "
+            "warm glowing workshop atmosphere, dynamic close-up framing, no text"
         )
     return (
-        "Rich 2D painted storybook animated short film frame, warm expressive character lighting, "
-        "coherent textured brush style, crisp focal subject in center, no text, no watermark"
+        "Rich 2D cartoon storybook animated short film frame, bold ink outlines, expressive character faces and emotion, "
+        "dramatic action framing, crisp focal subject in center, no text, no watermark"
     )
 
 

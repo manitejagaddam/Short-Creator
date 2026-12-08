@@ -44,8 +44,8 @@ from demo_short.content_brain import (
 from demo_short.generate_scenes import COMMON_DEFS, HEIGHT, WIDTH, sparkles_svg
 from demo_short.llm_router import extract_json_payload, generate_text_best
 from demo_short.mascot_library import ensure_mascot_pack, get_pose_name, load_mascot_bgra
+from demo_short.output_paths import episode_media_rel
 from demo_short.pipeline_logger import get_logger, log_event, stage_timer
-from demo_short.poster_generator import generate_poster
 from demo_short.render_video import (
     FPS,
     OUT_H,
@@ -168,25 +168,55 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
     is_explainer = visual_mode == "explainer_mascot"
     script_brain_ctx = build_script_brain_context(ep)
     visual_brain_ctx = build_visual_brain_context(ep)
-    visual_instruction = (
-        "- Each scene has a concrete visualizable diagram/mechanism prompt (cross-sections, moving arrows, planets, geometric shapes—no cluttered text)."
-        if is_explainer
-        else "- Each scene has a vivid, coherent 2D storybook illustration `visual_prompt` with clear central characters/actions (warm, respectful, kid-safe, ZERO text)."
+    skey = str(ep.get("series_key") or ep.get("series") or "").lower()
+    is_devotional = "devotional" in skey or "god" in skey or "devi" in skey
+
+    system_prompt = (
+        "You are a viral children's YouTube Shorts story director whose videos get millions of views. "
+        "You NEVER write dry textbook encyclopedia facts. You turn every single topic into a gripping, "
+        "character-driven mini-story with emotion, surprise, vivid sensory detail, and crystal-clear 4-to-10-year-old language."
     )
+
+    story_technique = (
+        "- Frame it as a reverent, emotionally vivid 7-beat hero drama: drop immediately into the sharpest moment of challenge, "
+        "courage, or tender divine wit so kids feel awe and warmth."
+        if is_devotional
+        else "- Turn the subject into a playful CHARACTER STORY or MINI-RIVALRY with emotion/dialogue! "
+        "(Example style: instead of listing nutrition facts about onions, two crying onions argue underground: "
+        "'Wait—why do I make everyone cry way more than you?!'). Give objects, animals, numbers, or inventors vivid feelings, surprises, or friendly conflict!"
+    )
+
+    visual_instruction = (
+        "- Each scene's `visual_prompt` must describe an expressive 2D cartoon confrontation, character reaction, or animated diagram "
+        "(big expressive eyes, dramatic speed lines, side-by-side VS comparison, zoomed cross-section, ZERO long text inside art)."
+        if is_explainer
+        else "- Each scene's `visual_prompt` must describe vivid 2D cartoon/storybook storytelling art with clear character emotion, "
+        "expressive faces, dynamic camera close-ups vs wide shots, and dramatic action (ZERO embedded text)."
+    )
+
     prompt = (
-        "Write a high-retention 38-second (80-100 words total) 7-scene educational YouTube Short script for curious kids & families.\n"
+        "Write a high-retention 28-32 second (68-86 spoken words total) 7-scene YouTube Short script for curious kids & families.\n"
         f"Title: {ep.get('title')}\nSeries: {ep.get('series')}\n"
-        f"Hook: {ep.get('hook')}\nTakeaway: {ep.get('takeaway')}\nVisual Idea: {ep.get('visual_idea')}\n\n"
+        f"Hook Seed: {ep.get('hook')}\nCore Fact / Moral: {ep.get('takeaway')}\nVisual Seed: {ep.get('visual_idea')}\n\n"
         f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
-        "Rules:\n"
-        "- Scene 1 starts immediately at 0.0s with an irresistible hook (zero slow intros).\n"
-        "- Each scene has 10-15 punchy spoken words.\n"
+        "Storytelling & Retention Rules:\n"
+        "- Scene 1 (0.0s Scroll-Stopper): Start mid-action, dialogue, paradox, or conflict in 8-14 punchy words. Zero greetings.\n"
+        f"{story_technique}\n"
+        "- Each scene has 9-13 tight, conversational spoken words (short sentences that sound exciting read aloud, 68-86 words total).\n"
+        "- Include at least one 'Wait—what?!' plot twist or weird surprising secret in Scene 4 or Scene 5 that kids repeat to friends.\n"
         f"{visual_instruction}\n"
         "- Each scene MUST have a unique 2-4 word `image_query`.\n"
-        "- Scene 7 ends with an inspiring reflection or curiosity question.\n"
+        "- Scene 7 (Seamless Loop & Comment Bait): Land the twist cleanly and end with a playful riddle or A-vs-B curiosity question ('?').\n"
         "Return ONLY a valid JSON array of 7 objects with keys: id (1..7), title, narration, image_query, visual_prompt."
     )
-    txt, src = generate_text_best(prompt, timeout=55, max_tokens=2800, temperature=0.75)
+    txt, src = generate_text_best(
+        prompt,
+        system_prompt=system_prompt,
+        timeout=65,
+        max_tokens=3600,
+        temperature=0.82,
+        reasoning_effort="medium",
+    )
     parsed = extract_json_payload(txt)
     if not isinstance(parsed, list) or len(parsed) != 7:
         return None, src
@@ -227,25 +257,42 @@ def _prepare_custom_png(src_png: Path, dst_png: Path) -> None:
 
 
 def _llm_animated_explainer_stage(ep: dict[str, Any], scenes: list[dict[str, Any]]) -> str | None:
-    """Use Groq `openai/gpt-oss-120b` to build one cohesive 7-scene animated HTML5/SVG explainer stage."""
+    """Use Groq `openai/gpt-oss-120b` to build one cohesive 7-scene expressive cartoon HTML5/SVG story stage."""
     c1, c2, accent = _series_palette(ep.get("series", ""))
     visual_brain_ctx = build_visual_brain_context(ep)
-    scene_list_txt = "\n".join(f"- Scene {s['id']} ({s['title']}): {s['visual_prompt']}" for s in scenes)
+    scene_list_txt = "\n".join(
+        f"- Scene {s['id']} ({s['title']} | spoken: \"{s['narration']}\"): {s['visual_prompt']}"
+        for s in scenes
+    )
+    system_prompt = (
+        "You are an expert 2D YouTube Shorts cartoon animator and SVG illustrator. "
+        "Your SVG frames look like high-viewership viral comic/Kurzgesagt shorts: thick dark ink outlines, "
+        "expressive cartoon faces (big eyes, angled brows, sweat drops, tears, comic mouths), radiating speed lines, "
+        "bold visual contrasts, and crisp animated reveals."
+    )
     prompt = (
         f"Build a SINGLE self-contained HTML5 + SVG document (exact viewport width={WIDTH}px height={HEIGHT}px, overflow:hidden) "
-        f"that renders 7 vibrant, full, chunky 2D educational explainer diagrams (MindKnowledgePower / Kurzgesagt flat vector style) for:\n"
-        f"Title: {ep.get('title')}\nPalette: deep gradient {c1}->{c2}, bold accent {accent}\n"
+        f"that renders 7 expressive, bold, high-contrast 2D cartoon story + explainer scenes for:\n"
+        f"Title: {ep.get('title')}\nPalette: deep rich backdrop {c1}->{c2}, punchy highlight {accent}\n"
         f"{visual_brain_ctx}\n"
         f"Scenes:\n{scene_list_txt}\n\n"
-        "CRITICAL LAYOUT & VISUAL QUALITY CONTRACT:\n"
-        "1. Render a rich layered atmospheric background + framed illuminated visual stage card covering x=70..1226, y=240..1180 across the whole SVG.\n"
-        "2. Inside <svg id='stage' viewBox='0 0 1296 2304' width='1296' height='2304'>, put 7 groups: <g id='scene-1'> ... <g id='scene-7'>.\n"
-        "3. EVERY shape, icon, arch, block, planet, arrow, or curve inside each scene MUST sit clearly centered inside x=120..1176, y=280..1140 with large, bold, high-contrast opaque shapes (`stroke='#0f172a' stroke-width='6'`, crisp fill colors, NO tiny elements clustered near x=0,y=0!). Keep top y=0..210 clear for channel badge and bottom y=1220..2304 clean for captions & mascot.\n"
-        "4. Define `window.__setScene(sceneId, p)` (`sceneId` 1..7, `p` 0.0..1.0): explicitly set `g.style.display = (id === sceneId ? 'block' : 'none')` for all 7 groups AND visibly animate positions/scales/opacity/stroke-dashoffset across `p=0..1`.\n"
-        "5. Minimal bold numeric/symbol callouts ONLY inside the diagram (e.g. '1 + 100 = 101', '4°C', 'x50', '5,050'), font-size >= 48px bold.\n"
-        "6. Return ONLY complete `<!doctype html>...</html>` markup."
+        "CRITICAL VISUAL STORYTELLING & LAYOUT CONTRACT:\n"
+        "1. Render a full-canvas atmospheric backdrop + illuminated rounded story stage frame inside x=60..1236, y=220..1210.\n"
+        "2. Inside <svg id='stage' viewBox='0 0 1296 2304' width='1296' height='2304'>, include reusable <defs> gradients and 7 scene groups: <g id='scene-1'> ... <g id='scene-7'>.\n"
+        "3. STYLE LIKE VIRAL 2D COMIC EXPLAINERS: Give key objects/planets/numbers/creatures expressive cartoon eyes, eyebrows, arms/props, speech/thought cues, or comic radial speed-lines when shocked/contrasted. Use chunky opaque fills and bold dark ink strokes (`stroke='#0f172a' stroke-width='7' stroke-linejoin='round'`). Keep EVERY artwork element clearly centered inside x=110..1186, y=260..1170!\n"
+        "4. Reserve top y=0..210 cleanly and bottom y=1220..2304 dark/clean for pop-up captions and the corner Mascot.\n"
+        "5. Define `window.__setScene(sceneId, p)` (`sceneId` 1..7, `p` 0.0..1.0): explicitly set `g.style.display = (id === sceneId ? 'block' : 'none')` AND visibly animate character expressions, bounce, scale pop, orbital paths, arrows, or comparison bars smoothly across `p=0..1`.\n"
+        "6. Keep any numeric/symbol callouts short & bold ONLY inside the art (e.g. 'VS', '4°C', 'x100', '?!'), font-size >= 52px font-weight='900'.\n"
+        "7. Return ONLY complete `<!doctype html>...</html>` markup."
     )
-    txt, _src = generate_text_best(prompt, timeout=75, max_tokens=4096, temperature=0.55)
+    txt, _src = generate_text_best(
+        prompt,
+        system_prompt=system_prompt,
+        timeout=90,
+        max_tokens=7600,
+        temperature=0.6,
+        reasoning_effort="medium",
+    )
     if not txt:
         return None
     cleaned = re.sub(r"^```(?:html)?\s*|\s*```$", "", txt.strip(), flags=re.I | re.M).strip()
@@ -494,8 +541,8 @@ def generate_episode(ep: dict[str, Any]) -> Path:
     scenes_dir = work_dir / "scenes"
     audio_dir.mkdir(parents=True, exist_ok=True)
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    out_mp4 = OUTPUT_DIR / f"ep_{ep_id:02d}_{slot}.mp4"
+    out_mp4 = ROOT_DIR / episode_media_rel(ep, "video")
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
     logger.info("Generating Ep %s (%s): %s", ep_id, slot, ep.get("title"))
 
     try:
@@ -529,9 +576,9 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             speech = trim_silence(decode_to_mono_f32(raw_speech))
             speech_dur = len(speech) / SAMPLE_RATE
 
-            # Keep duration tightly in high-retention 32s-48s Shorts sweet spot
-            if speech_dur > 48.0:
-                tempo = min(1.35, speech_dur / 44.0)
+            # Keep duration tightly in high-retention 24s-36s Shorts sweet spot
+            if speech_dur > 38.0:
+                tempo = min(1.35, speech_dur / 34.0)
                 wav_in = audio_dir / "tmp_speed_in.wav"
                 wav_out = audio_dir / "tmp_speed_out.wav"
                 write_wav_stereo(wav_in, np.column_stack([speech, speech]))
@@ -544,7 +591,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                 wav_out.unlink(missing_ok=True)
                 speech_dur = len(speech) / SAMPLE_RATE
 
-            total_dur = max(31.0, speech_dur + 0.90)
+            total_dur = max(24.0, speech_dur + 0.75)
             n_samples = int(np.ceil(total_dur * SAMPLE_RATE))
             voice_buf = np.zeros((n_samples, 2), dtype=np.float32)
             sfx_buf = np.zeros((n_samples, 2), dtype=np.float32)
@@ -580,15 +627,12 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             meta["word_count"] = len(whisper_words)
             meta["backend"] = w_res.get("backend")
 
-        # 4. Unique scene visuals (custom_scenes -> Pexels/NASA/Wikimedia -> Gemini SVG -> procedural) + Cover Poster
+        # 4. Unique scene visuals (custom_scenes -> Pexels/NASA/Wikimedia -> SVG -> procedural)
         with stage_timer("episode.visuals", logger, ep_id, slot) as meta:
             visual_used = _render_scenes_for_episode(ep, scenes, scenes_dir)
-            poster_path = OUTPUT_DIR / f"ep_{ep_id:02d}_{slot}_poster.png"
-            generate_poster(ep, out_poster_path=poster_path, scene1_path=scenes_dir / "scene_1.png")
             meta["visual_provider"] = visual_used
             meta["scene_count"] = len(scenes)
-            meta["poster_path"] = str(poster_path.relative_to(ROOT_DIR))
-        print(f"  [episode_generator] Visuals={visual_used}, poster={poster_path.name}, TTS={active_tts_name}, duration={total_dur:.2f}s")
+        print(f"  [episode_generator] Visuals={visual_used}, TTS={active_tts_name}, duration={total_dur:.2f}s")
 
         # 5. FFmpeg 1080x1920 render (instant 0.0s motion hook, zero frozen poster delay)
         with stage_timer("episode.ffmpeg_render", logger, ep_id, slot) as meta:

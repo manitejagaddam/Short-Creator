@@ -11,6 +11,7 @@ import {
 import { decodeBase64Utf8, encodeBase64Utf8 } from '../utils/formatters';
 import {
   fetchSupabaseStudioState,
+  invokeDispatchEdge,
   updateSupabaseBrain,
   updateSupabaseEpisode,
 } from './supabaseClient';
@@ -27,7 +28,7 @@ export function getDefaultConfig() {
     window.location.port === '8787';
 
   let cfg = {
-    mode: isLocalHost ? 'local' : 'demo',
+    mode: isLocalHost ? 'local' : 'supabase',
     owner: 'manitejagaddam',
     repo: 'tiny-genius-shorts',
     branch: 'main',
@@ -408,10 +409,32 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
     return { ok: true, mode: 'local', job: jobRes.job };
   }
 
-  if (cfg.mode === 'supabase' && !String(cfg.pat || '').trim()) {
-    throw new Error(
-      'To dispatch GitHub Actions from Supabase mode, add your optional GitHub PAT in Connection & Settings, or switch to Local Studio.'
-    );
+  const payloadInputs = {
+    action: inputs.action,
+    day: String(inputs.day ?? ''),
+    date: String(inputs.date ?? ''),
+    slot: String(inputs.slot || 'all'),
+    schedule_days: String(inputs.schedule_days ?? ''),
+    ig_schedule_mode: String(inputs.ig_schedule_mode || 'queue'),
+    dry_run: String(inputs.dry_run || 'false'),
+  };
+
+  if (cfg.mode === 'supabase') {
+    try {
+      return await invokeDispatchEdge({
+        op: 'dispatch',
+        owner: cfg.owner,
+        repo: cfg.repo,
+        ref: cfg.branch,
+        workflow: WORKFLOW_FILE,
+        inputs: payloadInputs,
+      });
+    } catch (edgeErr) {
+      if (!String(cfg.pat || '').trim()) {
+        throw edgeErr;
+      }
+      // Optional browser PAT fallback if Edge Function isn't deployed yet
+    }
   }
 
   const owner = encodeURIComponent(cfg.owner);
@@ -421,15 +444,7 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       ref: cfg.branch,
-      inputs: {
-        action: inputs.action,
-        day: String(inputs.day ?? ''),
-        date: String(inputs.date ?? ''),
-        slot: String(inputs.slot || 'all'),
-        schedule_days: String(inputs.schedule_days ?? ''),
-        ig_schedule_mode: String(inputs.ig_schedule_mode || 'queue'),
-        dry_run: String(inputs.dry_run || 'false'),
-      },
+      inputs: payloadInputs,
     }),
   });
   return { ok: true, mode: 'github' };
@@ -437,11 +452,27 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
 
 export async function fetchWorkflowRuns(cfg) {
   if (cfg.mode === 'supabase') {
-    if (cfg.pat) {
-      const owner = encodeURIComponent(cfg.owner);
-      const repo = encodeURIComponent(cfg.repo);
-      const res = await ghFetch(cfg, `/repos/${owner}/${repo}/actions/runs?per_page=15`);
-      return (res && res.workflow_runs) || [];
+    try {
+      const edgeRes = await invokeDispatchEdge({
+        op: 'runs',
+        owner: cfg.owner,
+        repo: cfg.repo,
+      });
+      if (Array.isArray(edgeRes?.workflow_runs)) {
+        return edgeRes.workflow_runs;
+      }
+    } catch {
+      // Fallback to optional PAT or Postgres pipeline_runs history if Edge Function isn't deployed yet
+    }
+    if (String(cfg.pat || '').trim()) {
+      try {
+        const owner = encodeURIComponent(cfg.owner);
+        const repo = encodeURIComponent(cfg.repo);
+        const res = await ghFetch(cfg, `/repos/${owner}/${repo}/actions/runs?per_page=15`);
+        return (res && res.workflow_runs) || [];
+      } catch {
+        // Ignore PAT fallback errors and fall back to Postgres pipeline_runs
+      }
     }
     const st = await fetchSupabaseStudioState();
     return st.localJobs || [];

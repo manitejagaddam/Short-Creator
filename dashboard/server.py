@@ -170,10 +170,11 @@ def _is_allowed_media_rel(rel_posix: str) -> bool:
 
 
 def _enrich_episode(ep: dict[str, Any]) -> dict[str, Any]:
+    from demo_short.output_paths import resolve_episode_media_rel
+
     ep_id = int(ep["episode_id"])
-    slot = str(ep.get("slot", "morning"))
-    video_rel = str(ep.get("video_path") or f"output/ep_{ep_id:02d}_{slot}.mp4").replace("\\", "/")
-    poster_rel = str(ep.get("poster_path") or f"output/ep_{ep_id:02d}_{slot}_poster.png").replace("\\", "/")
+    video_rel = resolve_episode_media_rel(ep, "video", ROOT_DIR).replace("\\", "/")
+    poster_rel = resolve_episode_media_rel(ep, "poster", ROOT_DIR).replace("\\", "/")
 
     video_exists = (ROOT_DIR / video_rel).is_file()
     poster_exists = (ROOT_DIR / poster_rel).is_file()

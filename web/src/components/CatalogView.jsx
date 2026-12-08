@@ -435,7 +435,19 @@ export default function CatalogView({
                             <ExternalLink className="h-3 w-3" />
                           </a>
                         ) : null}
-                        {!ep.youtube_url && !ep.instagram_url && !ep.facebook_url && (
+                        {ep.storage_video_url ? (
+                          <a
+                            href={ep.storage_video_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open MP4 in Supabase Storage"
+                            className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/20 hover:text-white transition-colors"
+                          >
+                            <Film className="h-3 w-3" />
+                            <span>MP4</span>
+                          </a>
+                        ) : null}
+                        {!ep.youtube_url && !ep.instagram_url && !ep.facebook_url && !ep.storage_video_url && (
                           <span className="font-mono text-[11px] text-slate-600">—</span>
                         )}
                       </div>
@@ -492,12 +504,20 @@ export default function CatalogView({
                     <h3 className="text-sm font-semibold text-white leading-snug">{ep.title}</h3>
                     <p className="line-clamp-2 text-xs text-slate-400">{ep.hook}</p>
                   </div>
-                  {(ep.storage_poster_url || ep.video_path) && (
+                  {(ep.storage_poster_url || ep.storage_video_url || ep.video_path) && (
                     <div className="h-14 w-9 shrink-0 overflow-hidden rounded-md border border-white/[0.12] bg-[#060A14] flex items-center justify-center">
                       {ep.storage_poster_url ? (
                         <img
                           src={ep.storage_poster_url}
                           alt=""
+                          className="h-full w-full object-cover"
+                        />
+                      ) : ep.storage_video_url ? (
+                        <video
+                          src={ep.storage_video_url}
+                          muted
+                          playsInline
+                          preload="metadata"
                           className="h-full w-full object-cover"
                         />
                       ) : (
@@ -507,11 +527,22 @@ export default function CatalogView({
                   )}
                 </div>
 
-                {(ep.youtube_url || ep.instagram_url || ep.facebook_url) && (
+                {(ep.youtube_url || ep.instagram_url || ep.facebook_url || ep.storage_video_url) && (
                   <div
                     className="flex flex-wrap items-center gap-1.5 pt-1"
                     onClick={(e) => e.stopPropagation()}
                   >
+                    {ep.storage_video_url && (
+                      <a
+                        href={ep.storage_video_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/20"
+                      >
+                        <Film className="h-3 w-3" />
+                        <span>MP4</span>
+                      </a>
+                    )}
                     {ep.youtube_url && (
                       <a
                         href={ep.youtube_url}

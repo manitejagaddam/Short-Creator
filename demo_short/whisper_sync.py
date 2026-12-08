@@ -10,8 +10,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 BASE_DIR = Path(__file__).resolve().parent
 AUDIO_DIR = BASE_DIR / "assets" / "audio"
@@ -51,12 +54,45 @@ def _build_srt_chunks(words: list[dict[str, Any]], max_words: int = 4) -> str:
     return "\n".join(lines)
 
 
+def _decode_audio_ffmpeg(audio_path: Path) -> np.ndarray | None:
+    """Decode audio to 16kHz mono float32 PCM via ffmpeg, bypassing PyAV metadata_errors mismatches."""
+    try:
+        proc = subprocess.run(
+            [
+                "ffmpeg",
+                "-nostdin",
+                "-v",
+                "error",
+                "-i",
+                str(audio_path),
+                "-f",
+                "f32le",
+                "-ac",
+                "1",
+                "-ar",
+                "16000",
+                "pipe:1",
+            ],
+            capture_output=True,
+            check=True,
+        )
+        if proc.stdout:
+            return np.frombuffer(proc.stdout, dtype=np.float32).copy()
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        pass
+    return None
+
+
 def _transcribe_faster_whisper(audio_path: Path, model_size: str, device: str, compute_type: str) -> dict[str, Any]:
     from faster_whisper import WhisperModel
 
     model = WhisperModel(model_size, device=device, compute_type=compute_type)
+    audio_input: np.ndarray | str = _decode_audio_ffmpeg(audio_path)
+    if audio_input is None:
+        audio_input = str(audio_path)
+
     segments_iter, info = model.transcribe(
-        str(audio_path),
+        audio_input,
         language="en",
         word_timestamps=True,
         vad_filter=False,
