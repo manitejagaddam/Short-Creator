@@ -22,11 +22,20 @@ on:
           - sync_insights
           - sync_playlists
           - dry_run
+          - regenerate_ep
       ep:
-        description: 'Optional episode_id (e.g. 1)'
+        description: 'Optional episode_id (e.g. 1, required for regenerate_ep)'
         required: false
         default: ''
         type: string
+      force:
+        description: 'Force regenerate MP4 & overwrite Zinker Cloudinary'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
       slot:
         description: 'Slot filter'
         required: false
@@ -161,6 +170,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_ACTION: ${{ inputs.action }}
           INPUT_EP: ${{ inputs.ep }}
+          INPUT_FORCE: ${{ inputs.force }}
           INPUT_SLOT: ${{ inputs.slot }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
@@ -178,6 +188,9 @@ jobs:
           if [ -n "$INPUT_EP" ]; then
             ARGS+=(--ep "$INPUT_EP")
           fi
+          if [ "$INPUT_FORCE" = "true" ]; then
+            ARGS+=(--force)
+          fi
           if [ -n "$INPUT_SLOT" ] && [ "$INPUT_SLOT" != "all" ]; then
             ARGS+=(--slot "$INPUT_SLOT")
           fi
@@ -191,6 +204,13 @@ jobs:
               ;;
             render_only)
               python -m zinker_v2.runner --render-only "${ARGS[@]}"
+              ;;
+            regenerate_ep)
+              if [ -z "$INPUT_EP" ]; then
+                echo "Error: 'ep' input is required for regenerate_ep."
+                exit 1
+              fi
+              python -m zinker_v2.runner --ep "$INPUT_EP" --force "$MODE_FLAG"
               ;;
             preflight)
               python -m zinker_v2.runner --preflight

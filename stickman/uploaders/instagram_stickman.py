@@ -48,23 +48,39 @@ def _cloudinary_sign(params: dict[str, Any], api_secret: str) -> str:
     return hashlib.sha1(payload).hexdigest()
 
 
-def _upload_to_cloudinary(media_path: Path, cfg: dict[str, str], resource_type: str = "video") -> tuple[str, str]:
+def _upload_to_cloudinary(
+    media_path: Path,
+    cfg: dict[str, str],
+    resource_type: str = "video",
+    public_id: str | None = None,
+    overwrite: bool = False,
+    invalidate: bool = False,
+) -> tuple[str, str]:
     timestamp = int(time.time())
-    public_id = f"zinker_tmp/{media_path.stem}_{timestamp}"
-    sign_params = {"public_id": public_id, "timestamp": timestamp}
+    resolved_public_id = public_id or f"zinker_tmp/{media_path.stem}_{timestamp}"
+    sign_params: dict[str, Any] = {"public_id": resolved_public_id, "timestamp": timestamp}
+    if overwrite:
+        sign_params["overwrite"] = "true"
+    if invalidate:
+        sign_params["invalidate"] = "true"
     signature = _cloudinary_sign(sign_params, cfg["api_secret"])
 
     url = f"https://api.cloudinary.com/v1_1/{cfg['cloud_name']}/{resource_type}/upload"
     mime = "video/mp4" if resource_type == "video" else "image/jpeg"
+    form_data = {
+        "api_key": cfg["api_key"],
+        "timestamp": str(timestamp),
+        "public_id": resolved_public_id,
+        "signature": signature,
+    }
+    if overwrite:
+        form_data["overwrite"] = "true"
+    if invalidate:
+        form_data["invalidate"] = "true"
     with open(media_path, "rb") as mf:
         resp = requests.post(
             url,
-            data={
-                "api_key": cfg["api_key"],
-                "timestamp": str(timestamp),
-                "public_id": public_id,
-                "signature": signature,
-            },
+            data=form_data,
             files={"file": (media_path.name, mf, mime)},
             timeout=180,
         )
@@ -72,6 +88,32 @@ def _upload_to_cloudinary(media_path: Path, cfg: dict[str, str], resource_type: 
         raise RuntimeError(f"Zinker Cloudinary upload failed ({resp.status_code}): {resp.text[:300]}")
     data = resp.json()
     return str(data["secure_url"]), str(data["public_id"])
+
+
+def upload_zinker_episode_to_cloudinary(
+    ep: dict[str, Any],
+    video_path: Path | str,
+    overwrite: bool = True,
+) -> str | None:
+    """Persist a generated/scheduled Zinker MP4 in Zinker Cloudinary (replaces cleanly on regeneration)."""
+    load_zinker_env()
+    cloudinary_raw = get_zinker_setting("ZINKER_CLOUDINARY_URL", "")
+    vpath = Path(video_path)
+    if not cloudinary_raw or not vpath.is_file():
+        return None
+    cfg = _parse_cloudinary_url(cloudinary_raw)
+    ep_id = int(ep.get("episode_id", 0) or 0)
+    public_id = f"zinker/episodes/ep_{ep_id:02d}" if ep_id > 0 else f"zinker/episodes/{vpath.stem}"
+    secure_url, returned_id = _upload_to_cloudinary(
+        vpath,
+        cfg,
+        resource_type="video",
+        public_id=public_id,
+        overwrite=overwrite,
+        invalidate=overwrite,
+    )
+    ep["cloudinary_public_id"] = returned_id
+    return secure_url
 
 
 def _delete_from_cloudinary(public_id: str, cfg: dict[str, str], resource_type: str = "video") -> None:
@@ -146,20 +188,22 @@ def check_zinker_facebook_config(verify_live: bool = False) -> dict[str, Any]:
 
 
 def upload_zinker_reel(
-    video_path: Path | str,
+    video_path: Path | str | None,
     caption: str,
     share_to_feed: bool = True,
     poll_interval: float = 5.0,
     poll_timeout: float = 180.0,
+    video_url: str | None = None,
 ) -> dict[str, str]:
     """Upload a vertical stickman story MP4 as a Reel to Zinker's 2nd Instagram account."""
     load_zinker_env()
-    vpath = Path(video_path)
-    if not vpath.exists():
-        raise FileNotFoundError(f"Video file not found: {vpath}")
+    preset_url = str(video_url or "").strip()
+    vpath = Path(video_path) if video_path else None
+    if not preset_url and (vpath is None or not vpath.exists()):
+        raise FileNotFoundError(f"Video file not found: {video_path}")
 
     lock = verify_instagram_lock(verify_live=False)
-    if lock["collision_blocked"] or not lock["ready_to_upload"]:
+    if lock["collision_blocked"] or (not lock["ready_to_upload"] and not preset_url.startswith(("http://", "https://"))):
         raise RuntimeError("Zinker Instagram upload blocked/not ready: " + "; ".join(lock["errors"]))
 
     ig_user_id = get_zinker_setting("ZINKER_IG_USER_ID", "")
@@ -169,18 +213,22 @@ def upload_zinker_reel(
 
     cloudinary_cfg: dict[str, str] | None = None
     tmp_public_id: str | None = None
-    if cloudinary_raw:
+    if preset_url.startswith(("http://", "https://")):
+        resolved_video_url = preset_url
+    elif cloudinary_raw and vpath is not None:
         cloudinary_cfg = _parse_cloudinary_url(cloudinary_raw)
-        video_url, tmp_public_id = _upload_to_cloudinary(vpath, cloudinary_cfg, resource_type="video")
+        resolved_video_url, tmp_public_id = _upload_to_cloudinary(vpath, cloudinary_cfg, resource_type="video")
+    elif vpath is not None:
+        resolved_video_url = f"{public_base.rstrip('/')}/{urllib.parse.quote(vpath.name)}"
     else:
-        video_url = f"{public_base.rstrip('/')}/{urllib.parse.quote(vpath.name)}"
+        raise ValueError("Either video_path or video_url must be provided for upload_zinker_reel.")
 
     try:
         create_resp = requests.post(
             f"{GRAPH_API_BASE}/{ig_user_id}/media",
             data={
                 "media_type": "REELS",
-                "video_url": video_url,
+                "video_url": resolved_video_url,
                 "caption": caption[:2200],
                 "share_to_feed": "true" if share_to_feed else "false",
                 "thumb_offset": 0,

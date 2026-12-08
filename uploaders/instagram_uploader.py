@@ -100,23 +100,39 @@ def check_instagram_config(verify_live: bool = False) -> dict[str, Any]:
     }
 
 
-def _upload_to_cloudinary(media_path: Path, cfg: dict[str, str], resource_type: str = "video") -> tuple[str, str]:
+def _upload_to_cloudinary(
+    media_path: Path,
+    cfg: dict[str, str],
+    resource_type: str = "video",
+    public_id: str | None = None,
+    overwrite: bool = False,
+    invalidate: bool = False,
+) -> tuple[str, str]:
     timestamp = int(time.time())
-    public_id = f"kids_shorts_tmp/{media_path.stem}_{timestamp}"
-    sign_params = {"public_id": public_id, "timestamp": timestamp}
+    resolved_public_id = public_id or f"kids_shorts_tmp/{media_path.stem}_{timestamp}"
+    sign_params: dict[str, Any] = {"public_id": resolved_public_id, "timestamp": timestamp}
+    if overwrite:
+        sign_params["overwrite"] = "true"
+    if invalidate:
+        sign_params["invalidate"] = "true"
     signature = _cloudinary_sign(sign_params, cfg["api_secret"])
 
     url = f"https://api.cloudinary.com/v1_1/{cfg['cloud_name']}/{resource_type}/upload"
     mime = "video/mp4" if resource_type == "video" else ("image/png" if media_path.suffix.lower() == ".png" else "image/jpeg")
+    form_data = {
+        "api_key": cfg["api_key"],
+        "timestamp": str(timestamp),
+        "public_id": resolved_public_id,
+        "signature": signature,
+    }
+    if overwrite:
+        form_data["overwrite"] = "true"
+    if invalidate:
+        form_data["invalidate"] = "true"
     with open(media_path, "rb") as mf:
         resp = requests.post(
             url,
-            data={
-                "api_key": cfg["api_key"],
-                "timestamp": str(timestamp),
-                "public_id": public_id,
-                "signature": signature,
-            },
+            data=form_data,
             files={"file": (media_path.name, mf, mime)},
             timeout=180,
         )
@@ -124,6 +140,32 @@ def _upload_to_cloudinary(media_path: Path, cfg: dict[str, str], resource_type: 
         raise RuntimeError(f"Cloudinary {resource_type} upload failed ({resp.status_code}): {resp.text[:300]}")
     data = resp.json()
     return data["secure_url"], data["public_id"]
+
+
+def upload_episode_to_cloudinary(
+    ep: dict[str, Any],
+    video_path: Path | str,
+    overwrite: bool = True,
+) -> str | None:
+    """Persist a generated/scheduled Tiny Genius MP4 in Cloudinary (replaces cleanly on regeneration)."""
+    load_env()
+    cloudinary_raw = os.getenv("CLOUDINARY_URL", "").strip()
+    vpath = Path(video_path)
+    if not cloudinary_raw or not vpath.is_file():
+        return None
+    cfg = _parse_cloudinary_url(cloudinary_raw)
+    ep_id = int(ep.get("episode_id", 0) or 0)
+    public_id = f"tiny_genius/episodes/ep_{ep_id}" if ep_id > 0 else f"tiny_genius/episodes/{vpath.stem}"
+    secure_url, returned_id = _upload_to_cloudinary(
+        vpath,
+        cfg,
+        resource_type="video",
+        public_id=public_id,
+        overwrite=overwrite,
+        invalidate=overwrite,
+    )
+    ep["cloudinary_public_id"] = returned_id
+    return secure_url
 
 
 def _delete_from_cloudinary(public_id: str, cfg: dict[str, str], resource_type: str = "video") -> None:
@@ -145,21 +187,23 @@ def _delete_from_cloudinary(public_id: str, cfg: dict[str, str], resource_type: 
 
 
 def upload_reel(
-    video_path: Path | str,
+    video_path: Path | str | None,
     caption: str,
     cover_path: Path | str | None = None,
     share_to_feed: bool = True,
     poll_interval: float = 5.0,
     poll_timeout: float = 180.0,
+    video_url: str | None = None,
 ) -> dict[str, str]:
     """Upload a vertical video as an Instagram Reel via Graph API v21.0."""
     load_env()
-    vpath = Path(video_path)
-    if not vpath.exists():
-        raise FileNotFoundError(f"Video file not found: {vpath}")
+    preset_url = str(video_url or "").strip()
+    vpath = Path(video_path) if video_path else None
+    if not preset_url and (vpath is None or not vpath.exists()):
+        raise FileNotFoundError(f"Video file not found: {video_path}")
 
     cfg_status = check_instagram_config()
-    if not cfg_status["ready_to_upload"]:
+    if not cfg_status["ready_to_upload"] and not preset_url.startswith(("http://", "https://")):
         raise RuntimeError("Instagram uploader not configured: " + "; ".join(cfg_status["errors"]))
 
     ig_user_id = os.getenv("IG_USER_ID", "").strip()
@@ -172,21 +216,28 @@ def upload_reel(
     tmp_cover_public_id: str | None = None
     cover_url: str | None = None
 
-    if cloudinary_raw:
+    if preset_url.startswith(("http://", "https://")):
+        resolved_video_url = preset_url
+        if cloudinary_raw and cover_path and Path(cover_path).exists():
+            cloudinary_cfg = _parse_cloudinary_url(cloudinary_raw)
+            cover_url, tmp_cover_public_id = _upload_to_cloudinary(Path(cover_path), cloudinary_cfg, resource_type="image")
+    elif cloudinary_raw and vpath is not None:
         cloudinary_cfg = _parse_cloudinary_url(cloudinary_raw)
-        video_url, tmp_public_id = _upload_to_cloudinary(vpath, cloudinary_cfg, resource_type="video")
+        resolved_video_url, tmp_public_id = _upload_to_cloudinary(vpath, cloudinary_cfg, resource_type="video")
         if cover_path and Path(cover_path).exists():
             cover_url, tmp_cover_public_id = _upload_to_cloudinary(Path(cover_path), cloudinary_cfg, resource_type="image")
-    else:
-        video_url = f"{public_base.rstrip('/')}/{urllib.parse.quote(vpath.name)}"
+    elif vpath is not None:
+        resolved_video_url = f"{public_base.rstrip('/')}/{urllib.parse.quote(vpath.name)}"
         if cover_path and Path(cover_path).exists():
             cover_url = f"{public_base.rstrip('/')}/{urllib.parse.quote(Path(cover_path).name)}"
+    else:
+        raise ValueError("Either video_path or video_url must be provided for upload_reel.")
 
     try:
         # Step 1: Create Reels media container
         media_payload: dict[str, Any] = {
             "media_type": "REELS",
-            "video_url": video_url,
+            "video_url": resolved_video_url,
             "caption": caption[:2200],
             "share_to_feed": "true" if share_to_feed else "false",
             "access_token": access_token,

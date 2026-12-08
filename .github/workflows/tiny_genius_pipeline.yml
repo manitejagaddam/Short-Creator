@@ -25,6 +25,20 @@ on:
           - preflight
           - dry_run
           - generate_poster
+          - regenerate_ep
+      ep:
+        description: 'Optional Episode ID (e.g. 30, required for regenerate_ep)'
+        required: false
+        default: ''
+        type: string
+      force:
+        description: 'Force regenerate MP4 & overwrite Cloudinary asset'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
       day:
         description: 'Optional Day number (1-30)'
         required: false
@@ -215,6 +229,8 @@ jobs:
           HF_HUB_DISABLE_TELEMETRY: '1'
           EVENT_NAME: ${{ github.event_name }}
           INPUT_ACTION: ${{ inputs.action }}
+          INPUT_EP: ${{ inputs.ep }}
+          INPUT_FORCE: ${{ inputs.force }}
           INPUT_DAY: ${{ inputs.day }}
           INPUT_DATE: ${{ inputs.date }}
           INPUT_SLOT: ${{ inputs.slot }}
@@ -233,6 +249,12 @@ jobs:
           fi
 
           ARGS=()
+          if [ -n "$INPUT_EP" ]; then
+            ARGS+=(--ep "$INPUT_EP")
+          fi
+          if [ "$INPUT_FORCE" = "true" ]; then
+            ARGS+=(--force)
+          fi
           if [ -n "$INPUT_DAY" ]; then
             ARGS+=(--day "$INPUT_DAY")
           fi
@@ -266,6 +288,13 @@ jobs:
               ;;
             dry_run)
               python daily_runner.py --dry-run "${ARGS[@]}"
+              ;;
+            regenerate_ep)
+              if [ -z "$INPUT_EP" ]; then
+                echo "Error: 'ep' input is required for regenerate_ep."
+                exit 1
+              fi
+              python daily_runner.py --ep "$INPUT_EP" --force "$MODE_FLAG"
               ;;
             generate_poster)
               python - <<'PY'

@@ -220,6 +220,7 @@ def process_slot(
     launch_start: dt.date,
     schedule_mode: bool = False,
     ig_schedule_mode: str = "queue",
+    force: bool = False,
 ) -> bool:
     """Process one episode slot. Returns True if state dict was modified."""
     ep_id = int(ep["episode_id"])
@@ -230,11 +231,28 @@ def process_slot(
     ep_logger = get_logger("daily_runner", episode_id=ep_id, slot=slot)
 
     print(f"\n--- Day {ep.get('day')} ({sched_date}) [{slot.upper()}] Ep {ep_id}: {title} (status={status}) ---")
-    ep_logger.info("Processing Ep %s [%s] scheduled=%s status=%s dry_run=%s", ep_id, slot, sched_date, status, dry_run)
+    ep_logger.info("Processing Ep %s [%s] scheduled=%s status=%s dry_run=%s force=%s", ep_id, slot, sched_date, status, dry_run, force)
 
     yt_ok, yt_msg = check_youtube_credentials()
     ig_ok, ig_msg = check_instagram_credentials()
     fb_ok, fb_msg = check_facebook_credentials()
+
+    modified = False
+    if force and not dry_run:
+        for stale_k in (
+            "youtube_url",
+            "instagram_url",
+            "facebook_url",
+            "youtube_scheduled_at",
+            "postponed_reason",
+            "storage_video_url",
+            "cloudinary_public_id",
+        ):
+            ep.pop(stale_k, None)
+        ep["status"] = "pending"
+        status = "pending"
+        modified = True
+        print(f"  [force] Reset Ep {ep_id} for fresh cloud regeneration and Cloudinary overwrite.")
 
     need_yt = not bool(ep.get("youtube_url"))
     need_ig = not bool(ep.get("instagram_url"))
@@ -245,7 +263,7 @@ def process_slot(
     fb_enabled = fb_ok or bool(ep.get("facebook_url")) or bool(os.getenv("FB_PAGE_ID", "").strip())
 
     all_needed_done = (not yt_enabled or not need_yt) and (not ig_enabled or not need_ig) and (not fb_enabled or not need_fb)
-    if status == "uploaded" and all_needed_done:
+    if not force and status == "uploaded" and all_needed_done:
         print("  [skip] Already uploaded to all enabled platforms.")
         ep_logger.info("Skipped Ep %s [%s]: already uploaded to all enabled platforms.", ep_id, slot)
         return False
@@ -260,10 +278,14 @@ def process_slot(
 
     video_rel = resolve_episode_media_rel(ep, "video", ROOT_DIR)
     video_path = ROOT_DIR / video_rel
-    modified = False
+    if force and not dry_run and video_path.exists():
+        try:
+            video_path.unlink()
+        except OSError:
+            pass
 
     # 1. Reuse cloud-stored generated MP4 if present, or generate fresh AI video if pending/missing
-    if status == "generated" and not video_path.exists() and not dry_run and ep.get("storage_video_url"):
+    if not force and status == "generated" and not video_path.exists() and not dry_run and ep.get("storage_video_url"):
         try:
             import requests as _req
 
@@ -271,7 +293,7 @@ def process_slot(
             if dl.ok and len(dl.content) > 100_000:
                 video_path.parent.mkdir(parents=True, exist_ok=True)
                 video_path.write_bytes(dl.content)
-                print(f"  [cloud-cache] Downloaded pre-generated MP4 from Supabase Storage -> {video_path.name}")
+                print(f"  [cloud-cache] Downloaded pre-generated MP4 from cloud storage -> {video_path.name}")
         except Exception as dl_exc:
             ep_logger.warning("Could not download storage_video_url (%s); regenerating cleanly.", dl_exc)
 
@@ -326,19 +348,33 @@ def process_slot(
         if not ok and not dry_run:
             return modified
 
-    # 2b. Mirror generated video directly to Supabase Storage (no unused cover posters)
-    if not dry_run:
-        try:
-            from uploaders.supabase_store import sync_episode_media
+    # 2b. Persist generated video directly to Cloudinary (primary cloud store), falling back to Supabase Storage
+    if not dry_run and video_path.exists():
+        cld_url: str | None = None
+        need_cld_upload = force or "res.cloudinary.com" not in str(ep.get("storage_video_url") or "")
+        if need_cld_upload:
+            try:
+                from uploaders.instagram_uploader import upload_episode_to_cloudinary
 
-            if sync_episode_media(
-                ep,
-                video_path=video_path if video_path.exists() else None,
-                poster_path=None,
-            ):
-                modified = True
-        except Exception:
-            pass
+                cld_url = upload_episode_to_cloudinary(ep, video_path, overwrite=True)
+                if cld_url:
+                    ep["storage_video_url"] = cld_url
+                    modified = True
+                    print(f"  [cloudinary] Stored Tiny Genius MP4: {cld_url}")
+            except Exception as cld_exc:
+                ep_logger.warning("Cloudinary episode persistence skipped (%s).", cld_exc)
+        if not cld_url and not ep.get("storage_video_url"):
+            try:
+                from uploaders.supabase_store import sync_episode_media
+
+                if sync_episode_media(
+                    ep,
+                    video_path=video_path,
+                    poster_path=None,
+                ):
+                    modified = True
+            except Exception:
+                pass
 
     # 3. Independent YouTube, Instagram & Facebook uploads with Tiny Genius metadata + poster
     meta = build_upload_metadata(ep)
@@ -405,7 +441,7 @@ def process_slot(
                 status="postponed",
                 details={"reason": ep["postponed_reason"], "new_scheduled_date": next_d.isoformat()},
             )
-            print(f"  [publish-gate] Meta API unavailable ({'; '.join(meta_blockers)}) — video kept in Supabase Storage, rescheduled Ep {ep_id} to {next_d.isoformat()} (never posting partial YT-only).")
+            print(f"  [publish-gate] Meta API unavailable ({'; '.join(meta_blockers)}) — video kept in Cloudinary/cloud storage, rescheduled Ep {ep_id} to {next_d.isoformat()} (never posting partial YT-only).")
             return True
 
     if need_yt:
@@ -468,7 +504,13 @@ def process_slot(
             try:
                 from uploaders.instagram_uploader import upload_reel
 
-                ig_res = upload_reel(video_path=video_path, caption=ig_caption, cover_path=None)
+                cld_existing = str(ep.get("storage_video_url") or "").strip()
+                ig_res = upload_reel(
+                    video_path=video_path,
+                    caption=ig_caption,
+                    cover_path=None,
+                    video_url=cld_existing if "res.cloudinary.com" in cld_existing else None,
+                )
                 ep["instagram_url"] = ig_res["url"]
                 ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
                 modified = True
@@ -608,6 +650,8 @@ def print_logs_view(limit: int = 20) -> None:
 def main() -> None:
     load_env()
     parser = argparse.ArgumentParser(description="Run daily 2x/day Kids Educational Shorts & Reels pipeline.")
+    parser.add_argument("--ep", type=int, default=None, help="Target a specific episode_id (e.g. 30)")
+    parser.add_argument("--force", action="store_true", help="Force regenerate MP4 & overwrite Cloudinary video")
     parser.add_argument("--day", type=int, default=None, help="Target launch day (1-30)")
     parser.add_argument("--date", type=str, default=None, help="Target scheduled date (YYYY-MM-DD)")
     parser.add_argument("--week", type=int, default=None, help="Run all slots for week N (1-5)")
@@ -712,7 +756,13 @@ def main() -> None:
         return
 
     schedule_mode = args.schedule_days is not None and args.schedule_days > 0
-    if schedule_mode:
+    if args.ep is not None:
+        selected = [
+            ep
+            for ep in episodes
+            if int(ep.get("episode_id", 0)) == args.ep and (args.slot == "all" or ep.get("slot") == args.slot)
+        ]
+    elif schedule_mode:
         start_iso = target_date.isoformat()
         end_iso = (target_date + dt.timedelta(days=args.schedule_days - 1)).isoformat()
         selected = [
@@ -764,6 +814,7 @@ def main() -> None:
             launch_start=launch_start,
             schedule_mode=schedule_mode,
             ig_schedule_mode=args.ig_schedule_mode,
+            force=args.force,
         ):
             modified = True
 
