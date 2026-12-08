@@ -390,7 +390,7 @@ export default function StorylineStudioView({
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    Daily (&lt;20s)
+                    Daily (18–34s)
                   </button>
                   <button
                     type="button"
@@ -418,7 +418,7 @@ export default function StorylineStudioView({
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    Comedy (26–50s)
+                    Comedy (30–55s)
                   </button>
                 </div>
               </div>

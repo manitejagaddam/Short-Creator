@@ -42,17 +42,17 @@
   },
   "retention_rules": {
     "daily_short_under_20s": {
-      "label": "Daily Life (<20s · 4 Beats)",
-      "rule": "Keep morning_0900 Daily Life Relatable skits strictly under 20 seconds (14.5s–19.6s) across 4 ultra-punchy beats with crisp dialogue bubbles.",
-      "scene_count": 4,
-      "target_duration_range": [14.5, 19.6],
+      "label": "Daily Life (18–34s · 4–6 Beats)",
+      "rule": "Give morning_0900 Daily Life Relatable skits 18–34s across 4–6 beats whenever needed so every line uses fluent, complete English.",
+      "scene_count": 5,
+      "target_duration_range": [18.0, 34.0],
       "enabled": true
     },
     "cringe_tease_roast": {
-      "label": "Cringe & Teasing Friends (16–26s · 4–5 Beats)",
-      "rule": "Keep afternoon_1430 Cringe & Teasing Friends episodes punchy (16–26s) with zero-name playful friend roasting and a direct 'Tag THAT friend' comment trigger.",
+      "label": "Cringe & Teasing Friends (24–42s · 5–6 Beats)",
+      "rule": "Give afternoon_1430 Cringe & Teasing Friends episodes 24–42s so setup, excuse, reality cut, roast, and friend-tag payoff never feel rushed or broken.",
       "scene_count": 5,
-      "target_duration_range": [16.0, 26.0],
+      "target_duration_range": [24.0, 42.0],
       "enabled": true
     },
     "comedy_slapstick_arc": {
@@ -79,8 +79,8 @@
       "series": "Daily Life Relatable (Morning 09:00 IST)",
       "visual_mode": "zinker_v2",
       "slot": "morning_0900",
-      "runtime_target": "14.5s–19.6s (strictly < 20s)",
-      "tone": "Fast, snappy, super relatable school/home doodle stickman skits with zero character names.",
+      "runtime_target": "18.0s–34.0s (4–6 fluent beats)",
+      "tone": "Relatable everyday Indian school/home comedy written in smooth, fluent, complete conversational English.",
       "hook_preference": ["daily_relatable_snap", "contrast_gag"],
       "visual_focus": "Consistent watercolor world with pure 2D ink-outline stickmen, big cartoon eyes, and 4 quick visual cuts.",
       "narrative_arc": "0.0s relatable trouble -> rapid escalation -> funny reveal -> friend-tag smile"
@@ -89,8 +89,8 @@
       "series": "Cringe & Teasing Friends (Afternoon 14:30 IST)",
       "visual_mode": "zinker_v2",
       "slot": "afternoon_1430",
-      "runtime_target": "16.0s–26.0s (4–5 punchy roast beats)",
-      "tone": "Playful secondhand cringe & harmless friend teasing that makes viewers immediately tag their best friend.",
+      "runtime_target": "24.0s–42.0s (5–6 fluent beats)",
+      "tone": "Playful secondhand cringe & relatable friend teasing in smooth, complete English that makes viewers tag their best friend.",
       "hook_preference": ["friend_roast_snap", "contrast_gag"],
       "visual_focus": "Dramatic stickman flex poses paired with skeptical best-friend side-eye close-ups and comic sweat drops.",
       "narrative_arc": "Shameless claim -> absurd flex -> friend exposes receipt -> doubling down -> Tag THAT friend!"
@@ -119,7 +119,7 @@
     "Never use proper character names anywhere—pair panicked 'me' against deadpan 'my calm friend' or hyped 'my chaotic bestie'.",
     "Always end with a specific relatable friend-tag line in voiceover & caption to skyrocket IG/YT comments.",
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
-    "Morning 09:00 hits <20s, Afternoon 14:30 roasts relatable friend habits in 16-26s, Evening 20:00 delivers 26-50s comedy payoffs."
+    "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story."
   ],
   "critic_rubric": {
     "min_pass_score": 84,

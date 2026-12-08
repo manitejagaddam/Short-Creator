@@ -47,7 +47,7 @@ export default function CatalogView({
     const comedyCount = episodes.filter((e) => String(e.genre || '').toLowerCase().includes('comedy')).length;
     return [
       { value: '', label: 'All Episodes', badge: episodes.length },
-      { value: 'daily', label: 'Daily Life (<20s)', badge: dailyCount },
+      { value: 'daily', label: 'Daily Life', badge: dailyCount },
       { value: 'cringe', label: 'Cringe & Tease', badge: cringeCount },
       { value: 'comedy', label: 'Comedy Slapstick', badge: comedyCount },
     ];
@@ -92,7 +92,7 @@ export default function CatalogView({
               className="rounded-xl border border-white/[0.12] bg-[#060A14] px-2.5 py-1.5 text-xs text-slate-200"
             >
               <option value="">All Slots</option>
-              <option value="morning_0900">09:00 · Daily &lt;20s</option>
+              <option value="morning_0900">09:00 · Daily Life</option>
               <option value="afternoon_1430">14:30 · Cringe/Tease</option>
               <option value="evening_2000">20:00 · Comedy</option>
             </select>

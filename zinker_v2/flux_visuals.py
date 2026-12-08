@@ -235,7 +235,6 @@ def _generate_cloudflare_flux(prompt: str, seed: int, dst_png: Path) -> bool:
     is_schnell_v1 = model.rstrip("/").endswith("flux-1-schnell")
     if is_schnell_v1:
         candidate_bodies: list[dict[str, Any]] = [
-            {"prompt": prompt, "steps": 5},
             {"prompt": prompt, "steps": 4},
             {"prompt": prompt},
         ]
@@ -255,8 +254,13 @@ def _generate_cloudflare_flux(prompt: str, seed: int, dst_png: Path) -> bool:
                 if resp.status_code == 400:
                     schema_rejected = True
                     break
-                if resp.status_code in (429, 500, 502, 503, 504):
-                    time.sleep(0.6 * (attempt + 1))
+                if resp.status_code == 429:
+                    if "10,000 neurons" in (resp.text or "") or "daily free allocation" in (resp.text or "").lower():
+                        return False
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                if resp.status_code in (500, 502, 503, 504):
+                    time.sleep(1.5 * (attempt + 1))
                     continue
                 if not resp.ok:
                     break
@@ -277,8 +281,7 @@ def _generate_cloudflare_flux(prompt: str, seed: int, dst_png: Path) -> bool:
             except Exception:
                 time.sleep(0.6 * (attempt + 1))
         if not schema_rejected:
-            # Only move to simpler payload if Cloudflare rejected unsupported schema properties
-            continue
+            break
     return False
 
 
@@ -288,31 +291,33 @@ def _generate_gemini_image(prompt: str, dst_png: Path) -> bool:
     if not api_key:
         return False
 
-    model = get_zinker_setting("ZINKER_GEMINI_IMAGE_MODEL") or "gemini-2.0-flash-exp-image-generation"
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    payload = {
-        "contents": [{"parts": [{"text": f"Generate a 9:16 vertical animated film frame: {prompt}"}]}],
-        "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]},
-    }
-    try:
-        resp = requests.post(
-            url,
-            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-            json=payload,
-            timeout=60,
-        )
-        if not resp.ok:
-            return False
-        candidates = resp.json().get("candidates") or []
-        for cand in candidates:
-            for part in (cand.get("content") or {}).get("parts") or []:
-                inline = part.get("inlineData") or part.get("inline_data")
-                if inline and inline.get("data"):
-                    raw_bytes = base64.b64decode(inline["data"])
-                    if _compose_vertical_9x16(raw_bytes, dst_png):
-                        return True
-    except Exception:
-        return False
+    env_model = get_zinker_setting("ZINKER_GEMINI_IMAGE_MODEL")
+    candidates = [env_model] if env_model else ["gemini-2.5-flash-image", "gemini-3.1-flash-lite-image"]
+    for model in candidates:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        payload = {
+            "contents": [{"parts": [{"text": f"Generate a 9:16 vertical 2D stickman animation frame: {prompt}"}]}],
+            "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]},
+        }
+        try:
+            resp = requests.post(
+                url,
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                json=payload,
+                timeout=45,
+            )
+            if not resp.ok:
+                continue
+            cand_list = resp.json().get("candidates") or []
+            for cand in cand_list:
+                for part in (cand.get("content") or {}).get("parts") or []:
+                    inline = part.get("inlineData") or part.get("inline_data")
+                    if inline and inline.get("data"):
+                        raw_bytes = base64.b64decode(inline["data"])
+                        if _compose_vertical_9x16(raw_bytes, dst_png):
+                            return True
+        except Exception:
+            continue
     return False
 
 
@@ -321,18 +326,18 @@ def _generate_atmospheric_fallback(ep: dict[str, Any], scene: dict[str, Any], sc
     pal_idx = (int(ep.get("episode_id") or 1) + scene_idx) % len(_ATMOSPHERE_PALETTES)
     top_c, mid_c, bot_c, glow_c = _ATMOSPHERE_PALETTES[pal_idx]
 
-    y = np.linspace(0.0, 1.0, HEIGHT, dtype=np.float32)[:, None]
+    y = np.linspace(0.0, 1.0, HEIGHT, dtype=np.float32)
     top_arr = np.array(top_c, dtype=np.float32)
     mid_arr = np.array(mid_c, dtype=np.float32)
     bot_arr = np.array(bot_c, dtype=np.float32)
 
-    grad = np.zeros((HEIGHT, 1, 3), dtype=np.float32)
+    grad = np.zeros((HEIGHT, 3), dtype=np.float32)
     upper = y <= 0.55
-    u_t = np.clip(y / 0.55, 0.0, 1.0)
-    l_t = np.clip((y - 0.55) / 0.45, 0.0, 1.0)
-    grad[upper[:, 0]] = top_arr * (1.0 - u_t[upper[:, 0]]) + mid_arr * u_t[upper[:, 0]]
-    grad[~upper[:, 0]] = mid_arr * (1.0 - l_t[~upper[:, 0]]) + bot_arr * l_t[~upper[:, 0]]
-    canvas = np.repeat(grad, WIDTH, axis=1)
+    u_t = np.clip(y / 0.55, 0.0, 1.0)[:, None]
+    l_t = np.clip((y - 0.55) / 0.45, 0.0, 1.0)[:, None]
+    grad[upper] = top_arr * (1.0 - u_t[upper]) + mid_arr * u_t[upper]
+    grad[~upper] = mid_arr * (1.0 - l_t[~upper]) + bot_arr * l_t[~upper]
+    canvas = np.repeat(grad[:, None, :], WIDTH, axis=1)
 
     img = Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8), mode="RGB")
     overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))

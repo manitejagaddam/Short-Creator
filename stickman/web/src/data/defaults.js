@@ -12,9 +12,9 @@ export const ZINKER_CAST = [
 ];
 
 export const ZINKER_SLOTS = [
-  { value: 'morning_0900', label: 'Morning 09:00 IST · Daily Life (<20s)', time: '09:00 IST' },
-  { value: 'afternoon_1430', label: 'Afternoon 14:30 IST · Cringe & Tease Friends (16–26s)', time: '14:30 IST' },
-  { value: 'evening_2000', label: 'Evening 20:00 IST · Comedy Slapstick (26–50s)', time: '20:00 IST' },
+  { value: 'morning_0900', label: 'Morning 09:00 IST · Daily Life (18–34s)', time: '09:00 IST' },
+  { value: 'afternoon_1430', label: 'Afternoon 14:30 IST · Cringe & Tease Friends (24–42s)', time: '14:30 IST' },
+  { value: 'evening_2000', label: 'Evening 20:00 IST · Comedy Slapstick (30–55s)', time: '20:00 IST' },
 ];
 
 export const ZINKER_PIPELINE_ACTIONS = [
@@ -48,13 +48,13 @@ export const STORYLINE_TEMPLATES = [
       'One sleepy doodle slams the snooze button telling himself "just 5 more minutes", blinks for half a second, and wakes up to his calm friend holding the clock showing the school bus already honking outside!',
   },
   {
-    label: '"2 Mins, Crossed Signal!" (Cringe & Tease 16–26s)',
+    label: 'Why Friends Say "Two Minutes Away!" (Cringe & Tease 24–42s)',
     style_mode: 'cringe_tease',
     slot: 'afternoon_1430',
     characters: ['MainDoodle', 'CalmFriend', 'HyperFriend'],
-    setting_hint: 'Scene 1 sunny Indian chai stall; Scene 2 bedroom under ceiling fan; Scene 3-4 back at chai stall',
+    setting_hint: 'Scene 1 tea stall; Scene 2 bedroom under ceiling fan; Scene 3-5 back at tea stall',
     storyline:
-      'Two friends wait at the roadside chai stall while their lazy friend phones saying "Two minutes bro, just crossed the main signal!" Cut inside his bedroom snoring under the ceiling fan in chappals! Forty minutes later he walks up blaming heavy road traffic, and friends spot giant pillow lines on his cheek—ending with "Tag THAT friend right now!"',
+      'Two friends wait in the afternoon sun at a roadside tea stall while calling their friend, who insists he just crossed the main signal and is two minutes away. Meanwhile inside his bedroom, he is fast asleep under a blanket beneath the ceiling fan! Forty minutes later he casually arrives blaming heavy traffic—until his friends point straight at the giant pillow crease still pressed across his cheek, ending with "Tag that friend right now!"',
   },
   {
     label: 'Top-Secret Snack Heist (Comedy 30s+)',
@@ -106,17 +106,17 @@ export const DEFAULT_ZINKER_BRAIN = {
   },
   retention_rules: {
     daily_short_under_20s: {
-      label: 'Daily Life (<20s · 4 Beats)',
-      rule: 'Keep morning_0900 Daily Life Relatable skits strictly under 20 seconds (14.5s–19.6s) across 4 ultra-punchy beats.',
-      scene_count: 4,
-      target_duration_range: [14.5, 19.6],
+      label: 'Daily Life (18–34s · 4–6 Beats)',
+      rule: 'Give morning_0900 Daily Life Relatable skits 18–34s across 4–6 beats whenever needed so every line uses fluent, complete English.',
+      scene_count: 5,
+      target_duration_range: [18.0, 34.0],
       enabled: true,
     },
     cringe_tease_roast: {
-      label: 'Cringe & Tease Friends (16–26s · 4–5 Beats)',
-      rule: 'Keep afternoon_1430 Cringe & Tease episodes punchy (16–26s) with harmless best-friend roasting and a direct "Tag THAT friend" trigger.',
+      label: 'Cringe & Tease Friends (24–42s · 5–6 Beats)',
+      rule: 'Give afternoon_1430 Cringe & Tease episodes 24–42s with complete, fluent storytelling and a direct "Tag that friend" trigger.',
       scene_count: 5,
-      target_duration_range: [16.0, 26.0],
+      target_duration_range: [24.0, 42.0],
       enabled: true,
     },
     comedy_slapstick_arc: {

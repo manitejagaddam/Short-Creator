@@ -432,16 +432,16 @@ def _sanitize_image_prompt(
 
 
 def _rescale_scene_durations(scenes: list[dict[str, Any]], mode: str) -> None:
-    """Ensure total `duration_hint` sits strictly within mode's runtime envelope."""
+    """Ensure total `duration_hint` sits within mode's un-cramped runtime envelope."""
     if mode == "daily_short":
-        lo_total, hi_total = (14.5, 19.6)
-        lo_scene, hi_scene = (3.3, 5.2)
+        lo_total, hi_total = (18.0, 34.0)
+        lo_scene, hi_scene = (3.8, 7.0)
     elif mode == "cringe_tease":
-        lo_total, hi_total = (16.0, 26.0)
-        lo_scene, hi_scene = (3.4, 6.2)
+        lo_total, hi_total = (24.0, 42.0)
+        lo_scene, hi_scene = (4.2, 7.8)
     else:
-        lo_total, hi_total = (26.0, 50.0)
-        lo_scene, hi_scene = (3.8, 8.0)
+        lo_total, hi_total = (30.0, 55.0)
+        lo_scene, hi_scene = (4.2, 8.5)
 
     total = sum(float(s["duration_hint"]) for s in scenes)
     if total <= 0:
@@ -455,11 +455,11 @@ def _rescale_scene_durations(scenes: list[dict[str, Any]], mode: str) -> None:
         return
 
     if mode == "daily_short":
-        target_total = 17.2 if total < lo_total else 18.8
+        target_total = 22.5 if total < lo_total else 30.0
     elif mode == "cringe_tease":
-        target_total = 19.5 if total < lo_total else 23.5
+        target_total = 28.0 if total < lo_total else 37.0
     else:
-        target_total = 32.0 if total < lo_total else 44.0
+        target_total = 36.0 if total < lo_total else 48.0
     factor = target_total / total
     for s in scenes:
         scaled = round(_clamp(float(s["duration_hint"]) * factor, lo_scene, hi_scene, 4.5), 2)
@@ -488,21 +488,21 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, An
 
     if mode == "daily_short":
         if len(raw_scenes) < 4:
-            raise ValueError(f"daily_short requires 4 scenes, got {len(raw_scenes)}")
-        selected_raw = raw_scenes[:4]
-        default_dur, lo_dur, hi_dur = 4.3, 3.4, 5.2
-        default_pause, lo_pause, hi_pause = 0.42, 0.28, 0.58
+            raise ValueError(f"daily_short requires 4-6 scenes, got {len(raw_scenes)}")
+        selected_raw = raw_scenes[:6]
+        default_dur, lo_dur, hi_dur = 5.0, 3.8, 7.0
+        default_pause, lo_pause, hi_pause = 0.48, 0.30, 0.68
     elif mode == "cringe_tease":
         if len(raw_scenes) < 4:
-            raise ValueError(f"cringe_tease requires 4-5 scenes, got {len(raw_scenes)}")
-        selected_raw = raw_scenes[:5]
-        default_dur, lo_dur, hi_dur = 4.4, 3.4, 6.2
-        default_pause, lo_pause, hi_pause = 0.48, 0.30, 0.68
+            raise ValueError(f"cringe_tease requires 4-6 scenes, got {len(raw_scenes)}")
+        selected_raw = raw_scenes[:6]
+        default_dur, lo_dur, hi_dur = 5.4, 4.0, 7.8
+        default_pause, lo_pause, hi_pause = 0.55, 0.35, 0.78
     else:
         if len(raw_scenes) < 6:
             raise ValueError(f"comedy_long requires 6-7 scenes, got {len(raw_scenes)}")
         selected_raw = raw_scenes[:7]
-        default_dur, lo_dur, hi_dur = 5.4, 3.8, 8.2
+        default_dur, lo_dur, hi_dur = 5.8, 4.2, 8.5
         default_pause, lo_pause, hi_pause = 0.78, 0.50, 1.15
 
     ep_chars = [str(c).strip() for c in (ep.get("characters") or ["Zink", "Plum", "Boing"])]
@@ -571,12 +571,19 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, An
             short_kicker = "Tag THAT friend right now!"
         else:
             short_kicker = "Mention a friend who celebrates just like this!"
+        clean_base = last_narr.rstrip(".!?'\"").rstrip(" .!?")
+        punct = "?" if last_narr.rstrip("'\"").endswith("?") else "!"
+        if last_narr.rstrip().endswith(("'", '"')) and len(last_narr) >= 2:
+            qchar = last_narr.rstrip()[-1]
+            clean_base = f"{last_narr.rstrip()[:-1].rstrip('.!?')}{punct}{qchar}"
+        else:
+            clean_base = f"{clean_base}{punct}"
         if mode == "daily_short":
             words_last = last_narr.split()
-            if len(words_last) <= 8:
-                scenes[-1]["narration"] = f"{last_narr.rstrip('.!?')}! {short_kicker}"
+            if len(words_last) <= 10:
+                scenes[-1]["narration"] = f"{clean_base} {short_kicker}"
         else:
-            scenes[-1]["narration"] = f"{last_narr.rstrip('.!?')}! {short_kicker}"
+            scenes[-1]["narration"] = f"{clean_base} {short_kicker}"
 
     story: dict[str, Any] = {
         "title": _strip_character_names(raw.get("title") or ep.get("title") or "Wait Until You See This!", "My"),
@@ -742,35 +749,35 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
     total_dur = round(sum(float(s.get("duration_hint") or 0.0) for s in scenes), 2)
     total_words = sum(len(re.findall(r"[A-Za-z0-9']+", _clean_text(s.get("narration")))) for s in scenes)
     if mode == "daily_short":
-        if len(scenes) != 4:
+        if len(scenes) not in (4, 5, 6):
             runtime_score -= 45.0
-            findings.append(f"daily_short requires strictly 4 scenes (got {len(scenes)}).")
-        if not (14.5 <= total_dur <= 19.6):
+            findings.append(f"daily_short requires 4-6 scenes (got {len(scenes)}).")
+        if not (18.0 <= total_dur <= 34.0):
             runtime_score -= 35.0
-            findings.append(f"daily_short duration_hint sum {total_dur}s outside 14.5-19.6s.")
-        if total_words < 22 or total_words > 48:
+            findings.append(f"daily_short duration_hint sum {total_dur}s outside 18.0-34.0s.")
+        if total_words < 34 or total_words > 95:
             runtime_score -= 20.0
-            findings.append(f"daily_short word count {total_words}w should sit around 26-44w to pace <20s.")
+            findings.append(f"daily_short word count {total_words}w should sit around 45-85w for full natural sentences.")
     elif mode == "cringe_tease":
-        if len(scenes) not in (4, 5):
+        if len(scenes) not in (4, 5, 6):
             runtime_score -= 45.0
-            findings.append(f"cringe_tease requires 4-5 scenes (got {len(scenes)}).")
-        if not (16.0 <= total_dur <= 26.0):
+            findings.append(f"cringe_tease requires 4-6 scenes (got {len(scenes)}).")
+        if not (24.0 <= total_dur <= 42.0):
             runtime_score -= 35.0
-            findings.append(f"cringe_tease duration_hint sum {total_dur}s outside 16.0-26.0s.")
-        if total_words < 28 or total_words > 68:
+            findings.append(f"cringe_tease duration_hint sum {total_dur}s outside 24.0-42.0s.")
+        if total_words < 45 or total_words > 115:
             runtime_score -= 20.0
-            findings.append(f"cringe_tease word count {total_words}w should sit around 32-62w.")
+            findings.append(f"cringe_tease word count {total_words}w should sit around 55-100w for complete comedy beats.")
     else:
         if len(scenes) not in (6, 7):
             runtime_score -= 45.0
             findings.append(f"comedy_long requires 6-7 scenes (got {len(scenes)}).")
-        if not (26.0 <= total_dur <= 50.0):
+        if not (30.0 <= total_dur <= 55.0):
             runtime_score -= 35.0
-            findings.append(f"comedy_long duration_hint sum {total_dur}s outside 26-50s.")
-        if total_words < 42 or total_words > 110:
+            findings.append(f"comedy_long duration_hint sum {total_dur}s outside 30-55s.")
+        if total_words < 55 or total_words > 135:
             runtime_score -= 20.0
-            findings.append(f"comedy_long word count {total_words}w should sit around 48-95w.")
+            findings.append(f"comedy_long word count {total_words}w should sit around 65-120w.")
     runtime_score = max(0.0, round(runtime_score, 1))
 
     overall = int(
@@ -1462,22 +1469,23 @@ def _build_generation_prompts(ep: dict[str, Any], bible: dict[str, Any] | None, 
 
     if mode == "daily_short":
         beat_rule = (
-            "STRICTLY 4 punchy fast-paced scenes totaling 14.5 to 19.6 seconds `duration_hint` "
-            "(each scene STRICTLY 6-10 crisp spoken words, 28-40 total words across all 4 scenes, `pause_after_sec` 0.32-0.50s). "
-            "Beat flow: 1=0.0s Hook -> 2=Silly Escalation -> 3=Comic Freeze/Contrast -> 4=Twist Payoff!"
+            "4 to 6 punchy, well-paced scenes totaling 18.0 to 34.0 seconds `duration_hint` "
+            "(each scene 9-16 natural spoken words, 48-85 total words across all scenes, `pause_after_sec` 0.35-0.60s). "
+            "NEVER sacrifice script clarity or full grammar just to be short—let the setup and joke breathe past 20s if needed! "
+            "Beat flow: 1=Relatable Hook -> 2=Clear Setup -> 3=Escalation -> 4=Funny Freeze/Contrast -> 5=Sharp Twist Payoff!"
         )
     elif mode == "cringe_tease":
         beat_rule = (
-            "STRICTLY 4 or 5 snappy secondhand-cringe & playful friend-teasing scenes totaling 16.0 to 26.0 seconds `duration_hint` "
-            "(each scene 7-11 sharp spoken words, 34-60 total words, `pause_after_sec` 0.35-0.62s). "
-            "Beat flow: 1=0.0s Embarrassing/Fake-Confident Setup -> 2=Shameless Flex -> 3=Friend Side-Eye Expose -> 4/5=Doubling-Down Roast & 'Tag THAT friend!' payoff! "
-            "Keep roasting 100% warm, playful, relatable friendship banter (zero mean bullying/insults)."
+            "5 or 6 hilarious, crystal-clear secondhand-cringe & playful friend-teasing scenes totaling 24.0 to 42.0 seconds `duration_hint` "
+            "(each scene 10-18 complete conversational words, 58-105 total words, `pause_after_sec` 0.40-0.70s). "
+            "Beat flow: 1=Relatable Setup -> 2=Shameless Claim/Excuse -> 3=Contrast Cut Showing Reality -> 4=Caught-In-The-Act Arrival -> 5=Friend Exposes Proof & 'Tag THAT friend!' Payoff! "
+            "Take the full 24-40s needed so the story flows like a mini comedy sketch with zero rushed jumps."
         )
     else:
         beat_rule = (
-            "6 or 7 hilarious cinematic scenes totaling 26.0 to 50.0 seconds `duration_hint` "
-            "(each scene 8-13 punchy spoken words, 52-85 total words, `pause_after_sec` 0.65-1.05s). "
-            "Beat flow: 1=0.0s Hook -> 2=Try #1 -> 3=Try #2 Escalation -> 4=Deadpan/Contrast Reaction -> 5=Plot Twist -> 6/7=Victory Payoff & Lesson!"
+            "6 or 7 hilarious cinematic scenes totaling 30.0 to 55.0 seconds `duration_hint` "
+            "(each scene 10-18 complete spoken words, 65-120 total words, `pause_after_sec` 0.65-1.05s). "
+            "Beat flow: 1=0.0s Hook -> 2=Setup -> 3=Attempt #1 -> 4=Attempt #2 Escalation -> 5=Deadpan Reaction -> 6=Twist -> 7=Payoff & Friend-Tag!"
         )
 
     custom_block = ""
@@ -1510,33 +1518,33 @@ def _build_generation_prompts(ep: dict[str, Any], bible: dict[str, Any] | None, 
     archetype_lines = "\n".join(f"- {r}: {_DOODLE_ARCHETYPES[r]}" for r in req_roles)
 
     system_prompt = (
-        "You are an elite stickman & doodle-man Shorts showrunner blending Rico Animations comedic timing with sharp, relatable INDIAN everyday & friend-group psychology. "
+        "You are an elite stickman & doodle-man Shorts comedy writer blending Rico Animations comedic pacing with authentic, deeply relatable INDIAN everyday & friend-group psychology. "
         "CRITICAL RULES: "
-        "1) ALL characters MUST be hand-drawn STICKMEN / DOODLE-MEN (white circular heads with black ink outlines, big cartoon eyes, stretchy stick limbs—NEVER realistic or 3D humans!). "
-        "2) NEVER use ANY proper character names ('Zink', 'Plum', 'Boing', 'Pebble', 'Spark', 'Zen', or human names like 'Tim'/'Sarah') anywhere in title, narration, captions, or speaker_badge! Use crisp natural POV ('you', 'your bestie', 'my friend', 'the topper', 'mummy', 'everyone'). "
-        "3) CRYSTAL-CLEAR STORYTELLING & INDIAN PSYCHOLOGY: Keep EVERY beat super easy to understand on first watch in simple, direct Indian English. "
-        "Ground details in authentic Indian life (chai tapri / tea stall, traffic signal, college/school bench, ceiling fan, ceiling-fan bedroom, samosa, UPI/GPay, steel spoon, tuitions, mummy scolding, exam marks—NEVER irrelevant Western concepts like 'elevator traffic', 'iced latte', 'prom', or 'lockers'). "
-        "4) LOGICAL SCENE CONSISTENCY: NEVER mix rooms absurdly (e.g., NEVER put a bed inside a park or tea stall!). If the plot shifts between two real places (e.g., tea stall -> bedroom -> back to tea stall), clearly state each scene's real room/place in `image_prompt`. "
+        "1) SCRIPT QUALITY & FLAWLESS ENGLISH FIRST: Never compromise script quality or grammar! Write 100% fluent, natural, grammatically complete conversational English—NEVER write broken or clipped English, NEVER drop articles ('the', 'a', 'his'), NEVER use awkward shorthand phrases like 'chappal on' or 'screams lying'. "
+        "Make the comedy feel like a hilarious friend telling a real story in smooth, sharp English. Use 20 to 45 seconds whenever needed so the story flows naturally without rushing! "
+        "2) ALL characters MUST be hand-drawn STICKMEN / DOODLE-MEN (white circular heads with black ink outlines, big cartoon eyes, stretchy stick limbs—NEVER realistic or 3D humans!). "
+        "3) NEVER use ANY proper character names ('Zink', 'Plum', 'Boing', 'Pebble', 'Spark', 'Zen', or human names like 'Tim'/'Sarah') anywhere in title, narration, captions, or speaker_badge! Use clean natural POV ('you', 'your best friend', 'my friend', 'the class topper', 'everyone'). "
+        "4) INDIAN RELATABLE REALISM & LOGICAL SCENES: Root situations in real Indian daily life (waiting at a tea stall, traffic signals, bedroom ceiling fans, exams, dinner bill splits, parents checking on you—NEVER irrelevant Western clichés like 'elevator traffic' or 'iced latte'). Keep locations logical per beat (never put a bed inside a park!). "
         "NEVER mention outfit accessories (scarf, glasses, umbrella, crown, goggles) in spoken `narration`. "
         "Return ONLY valid JSON matching the exact schema, zero markdown."
     )
 
     user_prompt = (
-        f"Write a crystal-clear, Indian-relatable nameless Stickman/Doodle-Man Short JSON for mode `{mode}`.\n"
+        f"Write a hilarious, crystal-clear, grammatically flawless Stickman/Doodle-Man Short JSON for mode `{mode}`.\n"
         f"{custom_block}{setting_block}"
         f"Episode Premise: {json.dumps(clean_ep, ensure_ascii=False)}\n\n"
         "ACTIVE DOODLE STICKMEN FOR THIS EPISODE (describe visually in `image_prompt` ONLY—never recite names or accessories in spoken `narration`):\n"
         f"{archetype_lines}\n\n"
         "STORY & VISUAL RULES:\n"
         f"1. {beat_rule}\n"
-        "2. INSTANT CLARITY & POV LOCK: Pick ONE consistent point-of-view across all beats so viewers immediately understand who is texting, waiting, lying, or reacting! Zero confusing sentence fragments.\n"
-        "3. INDIAN PSYCHOLOGICAL RELATABILITY: Capture how Indian friends, students, and families actually talk, lie playfully, celebrate small wins, or roast each other (natural conversational English, zero Westernisms like 'elevator traffic').\n"
-        "4. ZERO NAMES: Zero character names in `title`, `hook`, `narration`, `on_screen_text`, or `speaker_badge`! Use 'you', 'your bestie', 'my friend', 'the topper', 'that buddy'.\n"
-        "5. 0.0s Hook: Scene 1 drops straight into panic, relatable Indian struggle, or friend-roast paradox. ZERO 'Hello', 'Welcome', or 'Did you know'.\n"
+        "2. FLAWLESS SPOKEN ENGLISH & ZERO BROKEN PHRASES: Every `narration` line MUST read like a smooth, complete, natural English sentence (never telegraphic fragments!). Never drop 'the/a/is/are'.\n"
+        "3. INDIAN PSYCHOLOGY & CLEAR STORY ARC: Capture authentic Indian friend, school, and home psychology with smooth cause-and-effect so anyone understands every joke immediately on first watch.\n"
+        "4. ZERO NAMES: Zero character names in `title`, `hook`, `narration`, `on_screen_text`, or `speaker_badge`! Use 'you', 'your friend', 'my buddy', 'the topper', 'Mom'.\n"
+        "5. 0.0s Hook: Scene 1 opens directly with a crisp, funny, relatable hook or real dialogue line. ZERO 'Hello', 'Welcome', or 'Did you know'.\n"
         "6. Speakers & Badges: Pick from `speaker`: ['Narrator', 'MainDoodle', 'CalmFriend', 'HyperFriend', 'ChillFriend', 'InventorFriend'] and `speaker_badge`: ['STORY', 'ME', 'FRIEND', 'BUDDY', 'CHILL', 'GENIUS'].\n"
-        "7. Logical Visual Continuity: Every `image_prompt` MUST describe a coherent 2D hand-drawn stickman & doodle-man scene inside a logical watercolor background matching THAT exact beat's location (no bed in a park! no realistic humans, no text/speech bubbles/watermarks).\n"
-        "8. Engagement Ending & Comment CTA: End the LAST scene's spoken `narration` with a relatable friend-tag kicker (e.g., 'Tag THAT friend right now!') AND generate `comment_cta` tailored to this exact video for Instagram Reels/YouTube comments. ZERO character names!\n"
-        f"9. Valid enums: camera_motion={list(VALID_CAMERA_MOTIONS)}, transition={list(VALID_TRANSITIONS)}, sfx={list(VALID_SFX)}. `on_screen_text` <=18 chars (e.g. 'BRO?!', 'SIGNAL?!', '97/100?!').\n\n"
+        "7. Logical Visual Continuity: Every `image_prompt` MUST describe a coherent 2D hand-drawn stickman & doodle-man scene matching THAT beat's exact room/place (no bed in a park! no realistic humans, no text/speech bubbles/watermarks).\n"
+        "8. Engagement Ending & Comment CTA: End the LAST scene's spoken `narration` with a smooth, natural friend-tag line (e.g., 'Tag that friend who does this every single time!') AND generate `comment_cta` tailored to this exact video. ZERO character names!\n"
+        f"9. Valid enums: camera_motion={list(VALID_CAMERA_MOTIONS)}, transition={list(VALID_TRANSITIONS)}, sfx={list(VALID_SFX)}. `on_screen_text` <=18 chars (e.g. 'REALLY?!', 'BUSTED!', '97/100?!').\n\n"
         "Return ONLY JSON:\n"
         "{\n"
         '  "title": "...",\n'
@@ -1565,15 +1573,15 @@ def _rewrite_once_with_critic(
     """Ask the LLM once to fix specific critic findings without breaking schema."""
     mode = resolve_runtime_mode(ep)
     if mode == "daily_short":
-        target_desc = "4 scenes totaling 14.5-19.6s (28-44 words total)"
+        target_desc = "4-6 scenes totaling 18-34s (48-85 words in complete fluent English)"
     elif mode == "cringe_tease":
-        target_desc = "4-5 scenes totaling 16.0-26.0s (34-60 words total)"
+        target_desc = "5-6 scenes totaling 24-42s (58-105 words in complete fluent English)"
     else:
-        target_desc = "6-7 scenes totaling 26-50s (52-85 words total)"
+        target_desc = "6-7 scenes totaling 30-55s (65-120 words in complete fluent English)"
     system_prompt = (
-        "You are the Indian Relatable Stickman Doodle Script Doctor. Fix every critic finding cleanly in ONE pass. "
-        "Make the story 100% clear on first watch, culturally authentic to Indian everyday & friend psychology (NO Westernisms), "
-        "logically consistent visually (no mismatched rooms/props), 100% stickman/doodle-man visuals, and ZERO character names. Return ONLY JSON."
+        "You are the Stickman Doodle Comedy Script Doctor. Fix every critic finding cleanly in ONE pass. "
+        "Ensure 100% fluent, natural, grammatically complete English (never broken or clipped fragments!), "
+        "authentic relatable Indian everyday/friend psychology, logical room-by-room visuals, stickman art only, and ZERO character names. Return ONLY JSON."
     )
     user_prompt = (
         f"The draft scored {report['overall_score']}/100 (target >= 84) for mode `{mode}` ({target_desc}).\n"
