@@ -1,0 +1,57 @@
+{
+  "channel_name": "Zinker",
+  "daily_quota": 3,
+  "slots": [
+    "morning_0900",
+    "afternoon_1430",
+    "evening_2000"
+  ],
+  "playlists": [
+    {
+      "key": "zinks_stickman_storytime",
+      "slug": "zinks_stickman_storytime",
+      "series_key": "stickman_storytime",
+      "series": "Zinker Stickman Storytime",
+      "playlist_name": "Zinker AI Storytime",
+      "channel_name": "Zinker",
+      "playlist_volume": 1,
+      "slot": "all",
+      "publish_times_ist": [
+        "09:00",
+        "14:30",
+        "20:00"
+      ],
+      "visual_mode": "zinker_v2",
+      "description": "Playful, zero-name hand-drawn doodle stickman comedy Shorts: relatable daily skits (<20s), friend-roast cringe banter, and slapstick chaos with pop-up captions!",
+      "privacy": "public",
+      "youtube_playlist_id": "PLC1gFbEMGAD0",
+      "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLC1gFbEMGAD0",
+      "episode_count": 21,
+      "pending_count": 19,
+      "uploaded_count": 1,
+      "episode_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ]
+    }
+  ]
+}

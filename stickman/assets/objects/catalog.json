@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "objects": {
+    "duck": {
+      "slug": "duck",
+      "category": "animal",
+      "file": "duck.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "rabbit": {
+      "slug": "rabbit",
+      "category": "animal",
+      "file": "rabbit.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "frog": {
+      "slug": "frog",
+      "category": "animal",
+      "file": "frog.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "puppy": {
+      "slug": "puppy",
+      "category": "animal",
+      "file": "puppy.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "kitten": {
+      "slug": "kitten",
+      "category": "animal",
+      "file": "kitten.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "bird": {
+      "slug": "bird",
+      "category": "animal",
+      "file": "bird.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "butterfly": {
+      "slug": "butterfly",
+      "category": "animal",
+      "file": "butterfly.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "ant": {
+      "slug": "ant",
+      "category": "animal",
+      "file": "ant.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "squirrel": {
+      "slug": "squirrel",
+      "category": "animal",
+      "file": "squirrel.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "turtle": {
+      "slug": "turtle",
+      "category": "animal",
+      "file": "turtle.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "kite": {
+      "slug": "kite",
+      "category": "object",
+      "file": "kite.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "cushion": {
+      "slug": "cushion",
+      "category": "object",
+      "file": "cushion.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "balloon": {
+      "slug": "balloon",
+      "category": "object",
+      "file": "balloon.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "skateboard": {
+      "slug": "skateboard",
+      "category": "object",
+      "file": "skateboard.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "rocket": {
+      "slug": "rocket",
+      "category": "object",
+      "file": "rocket.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "lantern": {
+      "slug": "lantern",
+      "category": "object",
+      "file": "lantern.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "megaphone": {
+      "slug": "megaphone",
+      "category": "object",
+      "file": "megaphone.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "watering_can": {
+      "slug": "watering_can",
+      "category": "object",
+      "file": "watering_can.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "tree_stump": {
+      "slug": "tree_stump",
+      "category": "object",
+      "file": "tree_stump.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    },
+    "rainbow": {
+      "slug": "rainbow",
+      "category": "object",
+      "file": "rainbow.svg",
+      "source": "seed",
+      "updated_at": "2026-12-08T07:14:31+00:00"
+    }
+  }
+}

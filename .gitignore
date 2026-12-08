@@ -18,4 +18,12 @@ stickman/.env
 stickman/credentials/
 stickman/output/
 stickman/logs/
+zinker_v2/output/
+zinker_v2/logs/
+zinker_v2/cache/
+node_modules/
+stickman/web/node_modules/
+web/node_modules/
+tmp/
+
 

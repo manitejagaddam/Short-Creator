@@ -1,0 +1,154 @@
+{
+  "version": "1.0.0",
+  "channel_name": "Zinker",
+  "updated_at": "2026-12-08T14:00:00+05:30",
+  "active_strategy": "groq:openai/gpt-oss-120b",
+  "hook_frameworks": {
+    "daily_relatable_snap": {
+      "label": "0.0s Daily Relatable Snap",
+      "formula": "Drop viewers straight into an everyday school, home, or friend struggle they recognize in 1 second, with zero greeting.",
+      "example": "Teacher asks for homework—my backpack suddenly swallows it!",
+      "best_for": ["daily_life_relatable"],
+      "enabled": true
+    },
+    "contrast_gag": {
+      "label": "Split Contrast Gag",
+      "formula": "Put two opposite reactions side by side in the same beat (dramatic panic vs deadpan victory or hype).",
+      "example": "Class topper cries over 97/100 while back-row buddy dances over 36/100 PASS!",
+      "best_for": ["comedy_slapstick", "daily_life_relatable", "cringe_tease"],
+      "enabled": true
+    },
+    "friend_roast_snap": {
+      "label": "Friendly Cringe & Roast",
+      "formula": "Spotlight an unmistakable fake-confident habit everyone's best friend pulls, expose it playfully, and trigger comment tags.",
+      "example": "Typing 'I'm right outside!' while still wrapped in bed blankets at 9:05 AM.",
+      "best_for": ["cringe_tease", "daily_life_relatable"],
+      "enabled": true
+    },
+    "rule_of_three_twist": {
+      "label": "Rule of Three Escalation",
+      "formula": "Establish a funny attempt twice with rising absurdity, pause with a reaction close-up, then flip on the punchline.",
+      "example": "Out flies a pillow, out flies a rubber duck... and the homework was in the front pocket!",
+      "best_for": ["comedy_slapstick"],
+      "enabled": true
+    },
+    "wonder_flip": {
+      "label": "Wonder-Flip Twist",
+      "formula": "Turn an accidental goof into an unexpected clever win or heartwarming punchline.",
+      "example": "One upside-down umbrella turns a rain puddle into a hilarious rescue raft.",
+      "best_for": ["comedy_slapstick", "daily_life_relatable"],
+      "enabled": true
+    }
+  },
+  "retention_rules": {
+    "daily_short_under_20s": {
+      "label": "Daily Life (<20s · 4 Beats)",
+      "rule": "Keep morning_0900 Daily Life Relatable skits strictly under 20 seconds (14.5s–19.6s) across 4 ultra-punchy beats with crisp dialogue bubbles.",
+      "scene_count": 4,
+      "target_duration_range": [14.5, 19.6],
+      "enabled": true
+    },
+    "cringe_tease_roast": {
+      "label": "Cringe & Teasing Friends (16–26s · 4–5 Beats)",
+      "rule": "Keep afternoon_1430 Cringe & Teasing Friends episodes punchy (16–26s) with zero-name playful friend roasting and a direct 'Tag THAT friend' comment trigger.",
+      "scene_count": 5,
+      "target_duration_range": [16.0, 26.0],
+      "enabled": true
+    },
+    "comedy_slapstick_arc": {
+      "label": "Comedy Slapstick (26–52s · 6–7 Beats)",
+      "rule": "Give evening_2000 Comedy episodes breathing room (26–52s) with anticipation micro-pauses, reaction_closeup punch-ins, and 6–7 comic beats.",
+      "scene_count": 6,
+      "target_duration_range": [26.0, 52.0],
+      "enabled": true
+    },
+    "mute_bubble_clarity": {
+      "label": "Mute-First Comic Bubbles",
+      "rule": "Every beat includes a 1x-crisp speech bubble (<=28 chars) + 1–2 word comic SFX badge (HUH?!, SKID!, BOING!, YAY!) so viewers understand silently.",
+      "max_bubble_chars": 28,
+      "enabled": true
+    },
+    "camera_punch_in": {
+      "label": "Rico-Style Camera Framing",
+      "rule": "Alternate wide, duo_two_shot, medium_focus, punch_in, and reaction_closeup so exaggerated eyes and reactions pop in 9:16 portrait.",
+      "enabled": true
+    }
+  },
+  "series_directives": {
+    "daily_life_relatable": {
+      "series": "Daily Life Relatable (Morning 09:00 IST)",
+      "visual_mode": "zinker_v2",
+      "slot": "morning_0900",
+      "runtime_target": "14.5s–19.6s (strictly < 20s)",
+      "tone": "Fast, snappy, super relatable school/home doodle stickman skits with zero character names.",
+      "hook_preference": ["daily_relatable_snap", "contrast_gag"],
+      "visual_focus": "Consistent watercolor world with pure 2D ink-outline stickmen, big cartoon eyes, and 4 quick visual cuts.",
+      "narrative_arc": "0.0s relatable trouble -> rapid escalation -> funny reveal -> friend-tag smile"
+    },
+    "cringe_tease": {
+      "series": "Cringe & Teasing Friends (Afternoon 14:30 IST)",
+      "visual_mode": "zinker_v2",
+      "slot": "afternoon_1430",
+      "runtime_target": "16.0s–26.0s (4–5 punchy roast beats)",
+      "tone": "Playful secondhand cringe & harmless friend teasing that makes viewers immediately tag their best friend.",
+      "hook_preference": ["friend_roast_snap", "contrast_gag"],
+      "visual_focus": "Dramatic stickman flex poses paired with skeptical best-friend side-eye close-ups and comic sweat drops.",
+      "narrative_arc": "Shameless claim -> absurd flex -> friend exposes receipt -> doubling down -> Tag THAT friend!"
+    },
+    "comedy_slapstick": {
+      "series": "Comedy Slapstick (Evening 20:00 IST)",
+      "visual_mode": "zinker_v2",
+      "slot": "evening_2000",
+      "runtime_target": "26s–52s (full comedic arc)",
+      "tone": "Exaggerated slapstick, dramatic contrast reactions, physical props, and joyful chaos without character names.",
+      "hook_preference": ["rule_of_three_twist", "contrast_gag", "wonder_flip"],
+      "visual_focus": "Dynamic camera close-ups, flying doodle props, deadpan reactions, and clean comedic pacing with micro-pauses.",
+      "narrative_arc": "Setup -> Beat 1 mischief -> Beat 2 double-down -> Reaction Close-Up -> Subverted Payoff -> Confetti Finale"
+    }
+  },
+  "banned_cliches": [
+    "hello kids",
+    "hi friends",
+    "welcome back to our channel",
+    "today we are going to",
+    "in this video",
+    "don't forget to like and subscribe"
+  ],
+  "winning_patterns": [
+    "Keep ONE continuous watercolor world style per Short with pure black-ink stickman/doodle-man figures (zero realistic humans).",
+    "Never use proper character names anywhere—pair panicked 'me' against deadpan 'my calm friend' or hyped 'my chaotic bestie'.",
+    "Always end with a specific relatable friend-tag line in voiceover & caption to skyrocket IG/YT comments.",
+    "Morning 09:00 hits <20s, Afternoon 14:30 roasts relatable friend habits in 16-26s, Evening 20:00 delivers 26-50s comedy payoffs."
+  ],
+  "critic_rubric": {
+    "min_pass_score": 84,
+    "max_regen_attempts": 2,
+    "weights": {
+      "hook_strength": 0.25,
+      "name_free_hygiene": 0.15,
+      "craft_punchiness": 0.20,
+      "stickman_visual_specificity": 0.25,
+      "runtime_pacing": 0.15
+    },
+    "presets": {
+      "daily_life_relatable": {
+        "hook_strength": 0.35,
+        "clarity": 0.2,
+        "visual_specificity": 0.2,
+        "retention_pacing": 0.25
+      },
+      "cringe_tease": {
+        "hook_strength": 0.35,
+        "clarity": 0.2,
+        "visual_specificity": 0.2,
+        "retention_pacing": 0.25
+      },
+      "comedy_slapstick": {
+        "hook_strength": 0.25,
+        "clarity": 0.15,
+        "visual_specificity": 0.3,
+        "retention_pacing": 0.3
+      }
+    }
+  }
+}

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zinker characters</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171a2b;color:#e9ebff;font:14px/1.4 system-ui,sans-serif}
+header{padding:18px 24px 6px}h1{margin:0;font-size:22px;font-weight:700;color:#ffd9b8}header p{margin:2px 0 0;color:#9aa0c8}
+main{max-width:1440px;margin:auto;padding:10px 24px 36px}
+#stage{width:100%;display:block;border-radius:18px;background:#bfe6f7}
+.panel{margin-top:14px;background:#20243b;border-radius:16px;padding:14px 16px;display:grid;gap:12px}
+.panel h3{margin:0 0 6px;font-size:13px;font-weight:600;color:#aab0dc}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select{font:inherit;border:0;border-radius:999px;padding:6px 13px;background:#2e3354;color:#e9ebff;cursor:pointer}
+button:hover{background:#3b4170}button.on{background:#ffcf9e;color:#2a1c10;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
+label{display:flex;gap:6px;align-items:center;color:#cdd1f2}input[type=range]{width:200px;accent-color:#ffcf9e}
+</style></head><body>
+<header><h1>Zinker characters</h1><p>Zink, Plum, Boing, Pebble and Spark. Eleven poses, eight expressions, live at 60fps.</p></header>
+<main>
+<svg id="stage" viewBox="0 0 1400 600" role="img" aria-label="Five stick-figure characters on a grassy hill">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8f5"/><stop offset="1" stop-color="#e8f7ff"/></linearGradient></defs>
+<rect width="1400" height="600" fill="url(#sky)"/><circle cx="1230" cy="95" r="52" fill="#ffe9a8"/>
+<g fill="#fff" opacity=".85"><ellipse cx="220" cy="90" rx="90" ry="26"/><ellipse cx="280" cy="76" rx="56" ry="24"/><ellipse cx="760" cy="60" rx="100" ry="24"/><ellipse cx="820" cy="48" rx="54" ry="20"/></g>
+<path d="M0 430Q240 340 480 420T960 400T1400 380V600H0Z" fill="#b6e3a4"/>
+<path d="M0 485Q350 440 700 480T1400 462V600H0Z" fill="#8fd18a"/><rect y="520" width="1400" height="80" fill="#7cc47c"/>
+<g id="cast"></g></svg>
+<section class="panel">
+<div><h3>Pose</h3><div class="row" id="poses"></div></div>
+<div><h3>Expression</h3><div class="row" id="exprs"></div></div>
+<div class="row">
+<button id="face">Facing right</button><button id="play" class="on">Pause</button>
+<label><input type="checkbox" id="blink">Blink</label>
+<label><input type="checkbox" id="prop" checked>Show props</label>
+<label>Pebble umbrella <select id="pv"><option value="default">Closed</option><option value="open">Open</option><option value="boat">Boat</option></select></label>
+<label>Talk <input type="range" id="talk" min="0" max="1" step=".01" value="0"></label>
+<label><input type="checkbox" id="auto">Auto lip-sync</label>
+</div></section></main>
+<script>
+(()=>{
+const INK='#111318',CREAM='#FCFBF7',R=Math.PI/180,TAU=2*Math.PI,sin=Math.sin,cos=Math.cos;
+const F=n=>+n.toFixed(1),P=p=>F(p[0])+' '+F(p[1]);
+const rot=(v,d)=>{const c=cos(d*R),s=sin(d*R);return[v[0]*c-v[1]*s,v[0]*s+v[1]*c]};
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const lp=(p,u,k)=>[p[0]+u[0]*k,p[1]+u[1]*k];
+const ln=(...p)=>'M'+p.map(P).join('L'),pg=p=>ln(...p)+'Z',dot=p=>`M${P(p)}h.01`;
+const I=(d,w,fill,col)=>({d,w,fill,col}),RW=raw=>({raw});
+
+/* two-bone IK: returns [joint, end]; pr picks the bend side */
+function ik(S,T,a,b,pr){
+  const dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy)||.001,m=Math.min(Math.max(d,Math.abs(a-b)+1),a+b-.5);
+  const an=Math.atan2(dy,dx),A=Math.acos((a*a+m*m-b*b)/(2*a*m));
+  const E=[1,-1].map(s=>[S[0]+a*cos(an+s*A),S[1]+a*sin(an+s*A)]);
+  const e=E[0][0]*pr[0]+E[0][1]*pr[1]>E[1][0]*pr[0]+E[1][1]*pr[1]?E[0]:E[1];
+  return[e,[S[0]+m*cos(an),S[1]+m*sin(an)]];
+}
+
+const CHARACTERS={
+  zink:{id:'zink',name:'Zink',role:'Hero',scale:1,rx:58,ry:58,color:'#FF6B35',lean:3,stance:1,eye:1},
+  plum:{id:'plum',name:'Plum',role:'Planner',scale:1.22,rx:50,ry:64,color:'#2D9CDB',lean:0,stance:.9,eye:1},
+  boing:{id:'boing',name:'Boing',role:'Hype Optimist',scale:.76,rx:56,ry:54,color:'#27AE60',lean:7,stance:.95,eye:1.18},
+  pebble:{id:'pebble',name:'Pebble',role:'Slow-Blink Comic Foil',scale:.86,rx:62,ry:52,color:'#F2C94C',lean:0,stance:1.35,eye:1},
+  spark:{id:'spark',name:'Spark',role:'Clever Tinkerer',scale:.92,rx:55,ry:55,color:'#8B5CF6',lean:2,stance:1,eye:1}
+};
+
+/* m = [mouth type, half width, depth]; arch = happy-eye curve; lid = top-lid cover; slant = lid tilt */
+const EXPRESSIONS={
+  curious:{tilt:7,gaze:[3,-2],lid:.1,m:['smile',13,6],mx:3},
+  joy:{tilt:0,gaze:[0,0],arch:1,m:['open',15,15]},
+  wonder:{tilt:0,gaze:[0,-2],es:1.3,wide:1,m:['o',8]},
+  determined:{tilt:-3,gaze:[3,0],lid:.12,slant:0,m:['smirk',13]},
+  oops:{tilt:-6,gaze:[-4,3],es:.85,m:['wave',14]},
+  kind:{tilt:3,gaze:[0,0],arch:.45,m:['smile',15,10]},
+  think:{tilt:-7,gaze:[5,-6],lid:.22,m:['flat',8],mx:6},
+  sleepy:{tilt:4,gaze:[0,3],lid:.5,m:['o',4.5]}
+};
+
+/* local rig space: facing +x, origin = foot baseline centre, y up is negative */
+const POSES={
+  idle:(t,c)=>({hip:[0,-137+2*sin(t)],lean:0,fL:[-15*c.st,0],fR:[15*c.st,0],hL:[-36,-118+3*sin(t+1)],hR:[36,-118+3*sin(t+2)]}),
+  run:(t,c)=>{const s=sin(t),k=cos(t),a=-124-10*Math.abs(s);return{hip:[0,-131+5*cos(2*t)],lean:14,fL:[38*s,-22*Math.max(0,k)],fR:[-38*s,-22*Math.max(0,-k)],hL:[-42*s,a],hR:[42*s,a]}},
+  jump:(t,c,p)=>{const L=86*sin(Math.PI*p),m=L/86,y=-104-L-146*m;return{hip:[0,-112-L],lean:-4*(1-m),fL:[-14-8*m,-L-16*m],fR:[14+8*m,-L-16*m],hL:[-28-14*m,y],hR:[28+14*m,y]}},
+  crouch:(t,c)=>({hip:[0,-78+2*sin(t)],lean:12,fL:[-22*c.st,0],fR:[22*c.st,0],hL:[30,-72],hR:[46,-84]}),
+  wave:(t,c)=>({hip:[0,-137+1.5*sin(t)],lean:-2,fL:[-17*c.st,0],fR:[17*c.st,0],hL:[-26,-112],hR:[46+16*sin(2*t),-262+5*cos(2*t)]}),
+  think:(t,c)=>({hip:[0,-137+sin(t)],lean:2,fL:[-15*c.st,0],fR:[15*c.st,0],hL:[22,-140],hR:'chin'}),
+  sit:(t,c)=>({hip:[-8,-42+sin(t)],lean:3,fL:[70,-3],fR:[88,-3],hL:[28,-88],hR:[44,-94]}),
+  point:(t,c)=>({hip:[0,-137],lean:4,fL:[-20*c.st,0],fR:[18*c.st,0],hL:[-24,-118],hR:[86+4*sin(2*t),-192+3*sin(2*t)]}),
+  paddle:(t,c)=>({hip:[ -8,-46+sin(t)],lean:6,fL:[66,-9],fR:[84,-8],hL:[24+14*sin(t),-118+6*cos(t)],hR:[62+14*sin(t),-72+8*cos(t)]}),
+  high_five:(t,c)=>({hip:[0,-137],lean:-3,fL:[-17*c.st,0],fR:[17*c.st,0],hL:[-26,-116],hR:[50+3*sin(2*t),-272]}),
+  hold_prop:(t,c)=>({hip:[0,-137+sin(t)],lean:0,fL:[-15*c.st,0],fR:[15*c.st,0],hL:[-24,-112],hR:[40,-122]})
+};
+
+function face(c,ex,o){
+  const es=c.eye*(ex.es||1),ew=9.5*es,eh=12*es,dx=c.rx*.37,ey=c.ry*.08,[gx,gy]=ex.gaze;
+  const to=Math.min(1,Math.max(0,o.talkOpen||0)),lid=Math.max(ex.lid||0,c.id==='pebble'&&!ex.wide?.4:0);
+  const k=`fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`;
+  let h='';
+  for(const s of[-1,1]){
+    const cx=s*dx+gx,cy=ey+gy;
+    if(o.blink)h+=`<path d="M${F(cx-ew)} ${F(cy)}Q${F(cx)} ${F(cy+eh*.75)} ${F(cx+ew)} ${F(cy)}" ${k}/>`;
+    else if(ex.arch)h+=`<path d="M${F(cx-ew)} ${F(cy+4)}Q${F(cx)} ${F(cy+4-eh*1.5*ex.arch)} ${F(cx+ew)} ${F(cy+4)}" ${k}/>`;
+    else{
+      h+=`<ellipse cx="${F(cx)}" cy="${F(cy)}" rx="${F(ew)}" ry="${F(eh)}" fill="${INK}"/>`;
+      if(lid>0){
+        const y0=cy-eh+2*eh*lid-1,sl=(ex.slant||0)*s;
+        h+=`<path d="M${F(cx-ew-3)} ${F(cy-eh-4)}L${F(cx+ew+3)} ${F(cy-eh-4)}L${F(cx+ew+3)} ${F(y0-sl)}L${F(cx-ew-3)} ${F(y0+sl)}Z" fill="#FFFFFF"/>`;
+      }
+      h+=`<circle cx="${F(cx+3.2*es)}" cy="${F(cy-eh*.38+lid*eh*1.3)}" r="${F(3.6*es)}" fill="#FFFFFF"/><circle cx="${F(cx-3.6*es)}" cy="${F(cy+eh*.4)}" r="${F(1.7*es)}" fill="#FFFFFF"/>`;
+    }
+  }
+  const[mt,mw,mh]=ex.m,my=c.ry*.5,mx=(ex.mx||0)+gx*.5,x0=F(mx-mw),x1=F(mx+mw),Y=F(my),fl=`fill="${INK}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
+  if(to>.03)h+=`<ellipse cx="${F(mx)}" cy="${F(my+to*5)}" rx="${F(Math.max(mw,10)*(.7+.35*to))}" ry="${F(2.5+15*to)}" ${fl}/>`;
+  else if(mt==='smile')h+=`<path d="M${x0} ${Y}Q${F(mx)} ${F(my+mh)} ${x1} ${Y}" ${k}/>`;
+  else if(mt==='open')h+=`<path d="M${x0} ${Y}Q${F(mx)} ${F(my+2)} ${x1} ${Y}Q${F(mx+mw*.75)} ${F(my+mh*1.4)} ${F(mx)} ${F(my+mh*1.5)}Q${F(mx-mw*.75)} ${F(my+mh*1.4)} ${x0} ${Y}Z" ${fl}/>`;
+  else if(mt==='o')h+=`<ellipse cx="${F(mx)}" cy="${Y}" rx="${mw}" ry="${F(mw*1.15)}" ${fl}/>`;
+  else if(mt==='flat')h+=`<path d="M${x0} ${Y}L${x1} ${Y}" ${k}/>`;
+  else if(mt==='smirk')h+=`<path d="M${x0} ${F(my+2)}Q${F(mx)} ${F(my+4)} ${x1} ${F(my-3)}" ${k}/>`;
+  else h+=`<path d="M${x0} ${Y}q${mw/2} -6 ${mw} 0t${mw} 0" ${k}/>`;
+  return h;
+}
+
+function buildCharacterSVG(o={}){
+  const c=CHARACTERS[String(o.character||'zink').toLowerCase()]||CHARACTERS.zink,C=c.color;
+  const pn=POSES[o.pose]?o.pose:'idle',ex=EXPRESSIONS[o.expr]||EXPRESSIONS.kind;
+  const X=o.x??540,Y=o.y??1180,fc=o.facing===-1?-1:1,p=(((o.phase||0)%1)+1)%1,t=p*TAU;
+  const sp=o.showProp!==false,pv=o.propVariant||'default',amp=pn==='run'?1.8:pn==='jump'?1.6:1;
+  const q=POSES[pn](t,{st:c.stance},p);
+  const lean=o.leanDeg!=null?o.leanDeg:q.lean+c.lean;
+  const hip=q.hip,neck=add(hip,rot([0,-62],lean)),sh=add(neck,rot([0,10],lean));
+  const ha=lean*.5+ex.tilt,hc=add(neck,rot([0,4-c.ry],ha)),top=add(hc,rot([0,-c.ry],ha)),hp=(x,y)=>add(hc,rot([x,y],ha));
+  /* hands */
+  let hL=q.hL,hR=q.hR,tuck=false;
+  const isPl=c.id==='plum'&&sp,isPe=c.id==='pebble'&&sp;
+  if(isPe&&pv==='open')hR=add(hc,[c.rx+26,22]);
+  if(hR==='chin')hR=add(hc,rot([c.rx*.5,c.ry*.8],ha));
+  if(isPl){if(pn==='idle'||pn==='hold_prop')hL=[28,-146];else if(!['think','sit','crouch'].includes(pn)){tuck=true;if(pn!=='paddle')hL=add(hip,[10,-14]);}}
+  const aL=ik(sh,hL,44,44,[-.5,1]),aR=ik(sh,hR,44,44,[-.5,1]),lL=ik(hip,q.fL,70,70,[1,-.3]),lR=ik(hip,q.fR,70,70,[1,-.3]);
+  /* squash and stretch (volume preserving) */
+  const jm=pn==='jump'?sin(Math.PI*p):0,by=(1+.012*sin(t))*(1+.1*jm-.14*Math.pow(1-jm,4)*(pn==='jump'?1:0));
+  const sx=(o.scaleX||1)/by,sy=(o.scaleY||1)*by,sc=c.scale;
+  const W=v=>[F(X+fc*sc*sx*v[0]),F(Y+sc*sy*v[1])];
+  /* props, grouped by draw layer */
+  const bt=[],bk=[],pr=[],hw=[];
+  const tail=(K,k,dy,len,w)=>I(`M${P(K)}C${P(add(K,[-len*.35,dy+4*amp*sin(t+k)]))} ${P(add(K,[-len*.7,dy-6*amp*sin(t+k+1)]))} ${P(add(K,[-len,dy+12*amp*sin(t+k+2)]))}`,w,0,C);
+  if(c.id==='zink'&&sp){
+    const K=add(neck,rot([-18,4],lean));bk.push(tail(K,0,2,72,14),tail(K,1.5,16,56,14));
+    pr.push(I(`M${P(add(neck,rot([-25,-3],lean)))}Q${P(add(neck,rot([0,17],lean)))} ${P(add(neck,rot([25,-3],lean)))}`,16,0,C));
+  }
+  if(isPl){
+    const ang=tuck?18:-8,ctr=tuck?add(hip,rot([16,-4],lean)):add(aL[1],[8,-20]),at=v=>add(ctr,rot(v,ang));
+    (tuck?bt:pr).push(I(pg([[-19,-25],[19,-25],[19,25],[-19,25]].map(at)),5,C),
+      RW(`<path d="M${P(at([12,-20]))}L${P(at([12,20]))}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="${pg([[-9,-14],[7,-14],[7,-2],[-9,-2]].map(at))}" fill="#fff"/>`));
+  }
+  if(isPe){
+    const h=aR[1];
+    if(pv==='boat'){const rim=Math.max(q.fL[1],q.fR[1])-6,cx=hip[0]+20;bt.push(I(`M${P([cx-92,rim])}A92 38 0 0 0 ${P([cx+92,rim])}Z`,5,C),I(ln([cx,rim+38],[cx,rim+50]),6));}
+    else if(pv==='open'){
+      const B=hp(c.rx+26,-c.ry-14),Rr=82,ap=add(B,[0,-46]);
+      pr.push(I(ln(h,B),6));
+      hw.push(I(`M${P([B[0]-Rr,B[1]])}A${Rr} 46 0 0 1 ${P([B[0]+Rr,B[1]])}`+[0,1,2].map(i=>`A${Rr/3} 9 0 0 1 ${P([B[0]+Rr-(i+1)*2*Rr/3,B[1]])}`).join('')+'Z',5,C),
+        RW(`<path d="M${P(ap)}L${P(add(B,[-Rr*.55,5]))}M${P(ap)}L${P(add(B,[Rr*.55,5]))}" stroke="${INK}" stroke-width="3" stroke-linecap="round" fill="none"/>`),I(ln(ap,add(ap,[0,-9])),6));
+    }else{
+      const at=v=>add(h,rot(v,8));
+      pr.push(I(ln(at([0,-6]),at([0,114])),6),I(pg([[0,10],[12,36],[11,76],[0,108],[-11,76],[-12,36]].map(at)),5,C),I(`M${P(at([0,-6]))}Q${P(at([0,-22]))} ${P(at([11,-21]))}`,6));
+    }
+  }
+  if(c.id==='boing'&&sp){
+    const T=(x,y)=>hp(x,-c.ry+y);
+    hw.push(I(pg([[-30,-8],[30,-8],[0,-44]].map(v=>T(...v))),5,C),
+      RW(`<path d="M${P(T(0,-42))}L${P(T(0,-8))}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
+      I(pg([[-44,-8],[44,-8],[32,8],[-32,8]].map(v=>T(...v))),5,C));
+  }
+  if(c.id==='spark'){
+    if(sp){
+      const xe=c.rx*.815,yb=-c.ry*.58,E=hp(-xe,yb);
+      bk.push(tail(E,0,0,40,10),tail(E,1.7,10,30,10));
+      hw.push(I(`M${P(hp(-xe,yb))}Q${P(hp(0,yb+10))} ${P(hp(xe,yb))}`,14,0,C));
+    }
+    for(const s of[-1,1]){
+      const b=hp(s*c.rx*.54,-c.ry*.84),an=ha+s*14+11*amp*sin(t-.9+(s>0?.5:0)),pts=[];
+      for(let i=0;i<=26;i++){const u=i/26;pts.push(add(b,rot([5*sin(u*TAU*2.5)*(1-.25*u),-(u*38+3.5*cos(u*TAU*2.5)-3.5)],an)));}
+      hw.push(I('M'+pts.map(P).join('L'),4),I(dot(pts[26]),10));
+    }
+  }
+  if(pn==='paddle'){
+    const a0=aL[1],b0=aR[1],n=Math.hypot(b0[0]-a0[0],b0[1]-a0[1])||1,u=[(b0[0]-a0[0])/n,(b0[1]-a0[1])/n],nv=[-u[1],u[0]];
+    const a=lp(a0,u,-50),b=lp(b0,u,58),w1=lp(b,nv,12),w2=lp(b,nv,-12);
+    pr.push(I(ln(a,b),9,0,'#FFFFFF'),I(pg([w1,lp(w1,u,34),lp(w2,u,34),w2]),5,'#FFFFFF'));
+  }
+  /* body */
+  const mid=[(hip[0]+neck[0])/2,(hip[1]+neck[1])/2];
+  const legs=[lL,lR].flatMap(l=>[I(ln(hip,l[0],l[1]),10),I(ln(l[1],add(l[1],[9.5,pn==='run'?-2:0])),9)]);
+  const torso=I(`M${P(hip)}Q${P(add(mid,rot([-3-lean*.3,0],lean)))} ${P(neck)}`,10);
+  const arms=[aL,aR].flatMap(a=>[I(ln(sh,a[0],a[1]),9),I(dot(a[1]),15)]);
+  const co=cos(ha*R),si=sin(ha*R),e0=P([hc[0]-c.rx*co,hc[1]-c.rx*si]),e1=P([hc[0]+c.rx*co,hc[1]+c.rx*si]);
+  const head=I(`M${e0}A${c.rx} ${c.ry} ${F(ha)} 1 0 ${e1}A${c.rx} ${c.ry} ${F(ha)} 1 0 ${e0}Z`,6,'#FFFFFF');
+  const fx=RW(`<g transform="translate(${P(hc)}) rotate(${F(ha)})">${face(c,ex,o)}</g>`);
+  const think=pn==='think';
+  const L=[...bt,...bk,...legs,torso,...pr,...(think?[]:arms),head,fx,...(think?arms:[]),...hw];
+  const halo=L.filter(i=>i.d).map(i=>`<path d="${i.d}" fill="${i.fill?CREAM:'none'}" stroke="${CREAM}" stroke-width="${i.w+10}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  const ink=L.map(i=>i.raw||`<path d="${i.d}" fill="${i.fill||'none'}" stroke="${INK}" stroke-width="${i.w}" stroke-linecap="round" stroke-linejoin="round"/>`+(i.col?`<path d="${i.d}" fill="none" stroke="${i.col}" stroke-width="${i.w-5}" stroke-linecap="round" stroke-linejoin="round"/>`:'')).join('');
+  const svg=`<g id="zinker-${c.id}" transform="translate(${F(X)} ${F(Y)}) scale(${+(fc*sc*sx).toFixed(4)} ${+(sc*sy).toFixed(4)})"><g>${halo}</g><g>${ink}</g></g>`;
+  return{svg,anchors:{hip:W(hip),neck:W(neck),headCenter:W(hc),headTop:W(top),handL:W(aL[1]),handR:W(aR[1]),footL:W(lL[1]),footR:W(lR[1])}};
+}
+const wrapSVG=(inner,w=1080,h=1920)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${inner}</svg>`;
+window.ZinkerCast={CHARACTERS,POSES,EXPRESSIONS,buildCharacterSVG,wrapSVG};
+
+/* ---------- preview ---------- */
+const $=s=>document.querySelector(s),st={pose:'idle',expr:'kind',facing:1,play:true,blink:false,talk:0,auto:false,prop:true,pv:'default'};
+const names=Object.keys(CHARACTERS);
+function group(id,list,key){
+  const box=$(id);
+  box.innerHTML=list.map(v=>`<button data-v="${v}">${v.replace('_',' ')}</button>`).join('');
+  const sync=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===st[key]));
+  box.onclick=e=>{const b=e.target.closest('button');if(b){st[key]=b.dataset.v;sync();}};sync();
+}
+group('#poses',Object.keys(POSES),'pose');group('#exprs',Object.keys(EXPRESSIONS),'expr');
+$('#face').onclick=e=>{st.facing*=-1;e.target.textContent=st.facing>0?'Facing right':'Facing left';};
+$('#play').onclick=e=>{st.play=!st.play;e.target.textContent=st.play?'Pause':'Play';e.target.classList.toggle('on',st.play);};
+$('#blink').onchange=e=>st.blink=e.target.checked;$('#prop').onchange=e=>st.prop=e.target.checked;
+$('#auto').onchange=e=>st.auto=e.target.checked;$('#pv').onchange=e=>st.pv=e.target.value;
+$('#talk').oninput=e=>st.talk=+e.target.value;
+let ph=0,last=performance.now();
+function loop(now){
+  const dt=Math.min(64,now-last);last=now;if(st.play)ph=(ph+dt/1700)%1;
+  const to=st.auto?(.5+.5*sin(now/90))*(.6+.4*sin(now/310)):st.talk;
+  $('#cast').innerHTML=names.map((n,i)=>{
+    const x=150+i*275;
+    return buildCharacterSVG({character:n,x,y:505,pose:st.pose,expr:st.expr,facing:st.facing,phase:(ph+i*.13)%1,blink:st.blink,talkOpen:to,showProp:st.prop,propVariant:st.pv}).svg
+      +`<text x="${x}" y="578" text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" font-weight="600" fill="#2b3a2b">${CHARACTERS[n].name}</text>`;
+  }).join('');
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script></body></html>
