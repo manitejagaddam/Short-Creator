@@ -127,10 +127,10 @@ def check_youtube_credentials() -> tuple[bool, str]:
     return False, "; ".join(rep["errors"]) or "YouTube not configured"
 
 
-def check_instagram_credentials() -> tuple[bool, str]:
+def check_instagram_credentials(verify_live: bool = False) -> tuple[bool, str]:
     from uploaders.instagram_uploader import check_instagram_config
 
-    rep = check_instagram_config()
+    rep = check_instagram_config(verify_live=verify_live)
     if rep["ready_to_upload"]:
         return True, f"Instagram Graph API ready (mode={rep['hosting_mode']})"
     return False, "; ".join(rep["errors"]) or "Instagram not configured"
@@ -262,7 +262,19 @@ def process_slot(
     video_path = ROOT_DIR / video_rel
     modified = False
 
-    # 1. Generate video if pending (or self-heal if EP file is missing on ephemeral cloud runner)
+    # 1. Reuse cloud-stored generated MP4 if present, or generate fresh AI video if pending/missing
+    if status == "generated" and not video_path.exists() and not dry_run and ep.get("storage_video_url"):
+        try:
+            import requests as _req
+
+            dl = _req.get(str(ep["storage_video_url"]), timeout=120)
+            if dl.ok and len(dl.content) > 100_000:
+                video_path.parent.mkdir(parents=True, exist_ok=True)
+                video_path.write_bytes(dl.content)
+                print(f"  [cloud-cache] Downloaded pre-generated MP4 from Supabase Storage -> {video_path.name}")
+        except Exception as dl_exc:
+            ep_logger.warning("Could not download storage_video_url (%s); regenerating cleanly.", dl_exc)
+
     if status == "pending" or (not video_path.exists() and not dry_run):
         if dry_run:
             msg = (
@@ -367,6 +379,34 @@ def process_slot(
             details={"title": yt_title, "tags_count": len(yt_tags), "publish_at": yt_publish_at},
         )
         return False
+
+    if need_yt or need_ig or need_fb:
+        # Strict all-or-nothing publish gate: never publish YouTube-only if Meta (IG/FB) API is blocked.
+        meta_blockers: list[str] = []
+        if ig_enabled and need_ig and not (schedule_mode and ig_schedule_mode != "publish_now"):
+            ig_live_ok, ig_live_msg = check_instagram_credentials(verify_live=True)
+            if not ig_live_ok:
+                meta_blockers.append(f"IG: {ig_live_msg}")
+        if fb_enabled and need_fb and not fb_ok:
+            meta_blockers.append(f"FB: {fb_msg}")
+        if meta_blockers:
+            base_d = max(get_ist_now().date(), dt.date.fromisoformat(sched_date))
+            next_d = base_d + dt.timedelta(days=1)
+            ep["scheduled_date"] = next_d.isoformat()
+            ep["day"] = (next_d - launch_start).days + 1
+            ep["week"] = ((ep["day"] - 1) // 7) + 1
+            ep["postponed_reason"] = "Meta Graph API blocked/unavailable (" + "; ".join(meta_blockers) + "); video saved as generated, skipping all uploads."
+            ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
+            ep_logger.warning("Skipped all uploads for Ep %s (%s) -> %s", ep_id, "; ".join(meta_blockers), next_d.isoformat())
+            log_event(
+                "episode.publish_postponed",
+                episode_id=ep_id,
+                slot=slot,
+                status="postponed",
+                details={"reason": ep["postponed_reason"], "new_scheduled_date": next_d.isoformat()},
+            )
+            print(f"  [publish-gate] Meta API unavailable ({'; '.join(meta_blockers)}) — video kept in Supabase Storage, rescheduled Ep {ep_id} to {next_d.isoformat()} (never posting partial YT-only).")
+            return True
 
     if need_yt:
         if yt_ok:

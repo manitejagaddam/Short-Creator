@@ -45,7 +45,7 @@ def _cloudinary_sign(params: dict[str, Any], api_secret: str) -> str:
     return hashlib.sha1(payload).hexdigest()
 
 
-def check_instagram_config() -> dict[str, Any]:
+def check_instagram_config(verify_live: bool = False) -> dict[str, Any]:
     """Check Instagram Graph API & public media hosting readiness without printing secrets."""
     load_env()
     ig_user_id = os.getenv("IG_USER_ID", "").strip()
@@ -73,13 +73,29 @@ def check_instagram_config() -> dict[str, Any]:
     if hosting_mode == "none":
         errors.append("Missing CLOUDINARY_URL or PUBLIC_MEDIA_BASE_URL for public video URL")
 
+    live_ok = True
+    if verify_live and ig_user_id and meta_token and hosting_mode != "none":
+        try:
+            resp = requests.get(
+                f"{GRAPH_API_BASE}/{ig_user_id}",
+                params={"fields": "id,username", "access_token": meta_token},
+                timeout=15,
+            )
+            if not resp.ok:
+                live_ok = False
+                err_msg = resp.json().get("error", {}).get("message", resp.text[:160])
+                errors.append(f"Instagram Graph API HTTP {resp.status_code}: {err_msg}")
+        except Exception as exc:
+            live_ok = False
+            errors.append(f"Instagram live check error: {exc}")
+
     return {
         "has_ig_user_id": bool(ig_user_id),
         "has_meta_access_token": bool(meta_token),
         "hosting_mode": hosting_mode,
         "has_cloudinary": cloudinary_valid,
         "has_public_media_base_url": bool(public_base),
-        "ready_to_upload": bool(ig_user_id and meta_token and hosting_mode != "none"),
+        "ready_to_upload": bool(ig_user_id and meta_token and hosting_mode != "none" and live_ok),
         "errors": errors,
     }
 

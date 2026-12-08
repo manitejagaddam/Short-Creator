@@ -411,20 +411,33 @@ def process_v2_episode(
     modified = False
     story: dict[str, Any] | None = None
 
-    def _postpone_episode(reason: str) -> bool:
+    def _postpone_episode(reason: str, keep_generated: bool = False) -> bool:
         try:
             cur_d = dt.date.fromisoformat(str(ep.get("scheduled_date") or get_ist_now().date().isoformat()))
         except Exception:
             cur_d = get_ist_now().date()
         next_d = max(get_ist_now().date(), cur_d) + dt.timedelta(days=1)
         ep["scheduled_date"] = next_d.isoformat()
-        ep["status"] = "pending"
+        if not keep_generated or ep.get("status") not in {"generated", "uploaded"}:
+            ep["status"] = "pending"
         ep["postponed_reason"] = reason
         ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
         logger.warning("Postponed EP%02d [%s] -> %s: %s", ep_id, slot, next_d.isoformat(), reason)
         _log_event("v2.episode.postponed", "postponed", ep_id, slot, {"new_scheduled_date": next_d.isoformat(), "reason": reason})
-        print(f"  [postponed] Rescheduled EP{ep_id:02d} to {next_d.isoformat()} (never posting unfinished shorts): {reason}")
+        print(f"  [postponed] Rescheduled EP{ep_id:02d} to {next_d.isoformat()} (never posting unfinished/partial shorts): {reason}")
         return True
+
+    if not force and not video_path.exists() and ep.get("status") == "generated" and ep.get("storage_video_url"):
+        try:
+            import requests as _req
+
+            dl = _req.get(str(ep["storage_video_url"]), timeout=120)
+            if dl.ok and len(dl.content) > 100_000:
+                video_path.parent.mkdir(parents=True, exist_ok=True)
+                video_path.write_bytes(dl.content)
+                print(f"  [cloud-cache] Downloaded pre-generated MP4 from Supabase Storage -> {video_path.name}")
+        except Exception as dl_exc:
+            logger.warning("Could not download Zinker storage_video_url (%s); regenerating.", dl_exc)
 
     if force or not video_path.exists():
         from zinker_v2.flux_visuals import ZinkerVisualPostponeError
@@ -506,6 +519,26 @@ def process_v2_episode(
             record_zinker_run("v2.episode.rendered", ep_id, slot, "ok", {"video_path": ep.get("video_path")})
     except Exception:
         pass
+
+    # Strict all-or-nothing publish gate: never publish YouTube-only if Meta (IG/FB) API is blocked.
+    meta_blockers: list[str] = []
+    if ("ig" in enabled_targets or "instagram" in enabled_targets) and not ep.get("instagram_url"):
+        if get_zinker_setting("ZINKER_IG_USER_ID", ""):
+            ig_live = verify_instagram_lock(verify_live=True)
+            if not ig_live.get("ready_to_upload"):
+                meta_blockers.append("IG: " + "; ".join(ig_live.get("errors") or ["unavailable"]))
+    if ("fb" in enabled_targets or "facebook" in enabled_targets) and not ep.get("facebook_url"):
+        if get_zinker_setting("ZINKER_FB_PAGE_ID", ""):
+            from stickman.uploaders.instagram_stickman import check_zinker_facebook_config
+
+            fb_live = check_zinker_facebook_config(verify_live=True)
+            if not fb_live.get("ready_to_upload"):
+                meta_blockers.append("FB: " + "; ".join(fb_live.get("errors") or ["unavailable"]))
+    if meta_blockers:
+        return _postpone_episode(
+            "Meta Graph API blocked/unavailable (" + "; ".join(meta_blockers) + "); video saved as generated in Supabase Storage.",
+            keep_generated=True,
+        )
 
     # Channel-locked YouTube upload
     if ("yt" in enabled_targets or "youtube" in enabled_targets) and not ep.get("youtube_url"):
