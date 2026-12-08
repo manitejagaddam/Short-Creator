@@ -1,11 +1,23 @@
 {
   "name": "tiny-genius-shorts",
   "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+  "preview_urls": true,
+  "placement": {
+    "mode": "off"
+  },
   "assets": {
     "directory": "./web/dist",
+    "html_handling": "auto-trailing-slash",
     "not_found_handling": "single-page-application"
   },
   "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true,
+    "issues": {
+      "enabled": true
+    },
     "logs": {
       "enabled": true,
       "head_sampling_rate": 1,
@@ -13,7 +25,7 @@
       "persist": true
     },
     "traces": {
-      "enabled": false,
+      "enabled": true,
       "head_sampling_rate": 1,
       "persist": true
     }
