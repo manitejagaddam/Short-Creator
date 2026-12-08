@@ -291,7 +291,7 @@ def process_slot(
         if ig_enabled and need_ig and not (schedule_mode and ig_schedule_mode != "publish_now"):
             ig_live_ok, ig_live_msg = check_instagram_credentials(verify_live=True)
         if fb_enabled and need_fb:
-            fb_live_ok, fb_live_msg = check_facebook_credentials(verify_live=True)
+            fb_live_ok, fb_live_msg = check_facebook_credentials()
 
     has_cld_url = "res.cloudinary.com" in str(ep.get("storage_video_url") or "")
     need_local_mp4 = force or status == "pending" or need_yt or (fb_enabled and need_fb and fb_live_ok) or not has_cld_url
