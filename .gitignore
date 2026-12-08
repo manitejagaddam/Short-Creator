@@ -13,6 +13,7 @@ __pycache__/
 .pytest_cache/
 addons.md
 supabase/.temp/
+.venv/
 stickman/.env
 stickman/credentials/
 stickman/output/
