@@ -580,7 +580,7 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, An
             clean_base = f"{clean_base}{punct}"
         if mode == "daily_short":
             words_last = last_narr.split()
-            if len(words_last) <= 10:
+            if len(words_last) <= 22:
                 scenes[-1]["narration"] = f"{clean_base} {short_kicker}"
         else:
             scenes[-1]["narration"] = f"{clean_base} {short_kicker}"
@@ -912,7 +912,7 @@ def _call_llm_json(user_prompt: str, system_prompt: str, temperature: float = 0.
 
 
 def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
-    """Rich 4-beat (<20s) nameless stickman/doodle-man script for EP01 (Backpack Hides Homework)."""
+    """Fluent 5-beat nameless stickman/doodle-man script for EP01 (Backpack Hides Homework)."""
     setting = (
         "bright sunlit classroom doorway with wooden floor, chalkboard, sunny windows, and watercolor wash"
     )
@@ -920,18 +920,18 @@ def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
     calm_art = _DOODLE_ARCHETYPES["CalmFriend"]
     hyper_art = _DOODLE_ARCHETYPES["HyperFriend"]
     raw = {
-        "title": "Why Your Backpack Hides Your Homework!",
-        "hook": "Teacher wants homework NOW—so why did my backpack swallow it?!",
-        "lesson": "Always check the tiny front pocket before dumping your whole bag!",
-        "comment_cta": "Tag that friend who empties their whole bag before checking the front zip!",
-        "next_tease": "Quiz results next—97 out of 100 crying vs 36 out of 100 party!",
+        "title": "Why Your Backpack Always Hides Your Homework!",
+        "hook": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it?",
+        "lesson": "Always check the tiny front pocket before dumping your whole bag on the floor.",
+        "comment_cta": "Tag that friend who empties their entire bag before checking the small front zip!",
+        "next_tease": "Quiz results next: ninety-seven out of a hundred crying versus thirty-six out of a hundred celebrating!",
         "scenes": [
             {
                 "id": 1,
                 "name": "Morning Bag Panic",
-                "duration_hint": 4.1,
-                "pause_after_sec": 0.38,
-                "narration": "Teacher wants homework NOW—so why did my backpack swallow it?!",
+                "duration_hint": 4.6,
+                "pause_after_sec": 0.42,
+                "narration": "Your teacher asks for yesterday's homework right now—so why has your backpack suddenly swallowed it?",
                 "speaker": "Narrator",
                 "camera_motion": "zoom_punch_in",
                 "transition": "whip_pan",
@@ -947,9 +947,9 @@ def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
             {
                 "id": 2,
                 "name": "Everything Pops Out",
-                "duration_hint": 4.4,
-                "pause_after_sec": 0.42,
-                "narration": "Out flies a giant pillow and a sleepy yellow rubber duck!",
+                "duration_hint": 4.8,
+                "pause_after_sec": 0.44,
+                "narration": "You pull out a gigantic pillow, three old notebooks, and somehow even a sleepy yellow rubber duck!",
                 "speaker": "MainDoodle",
                 "camera_motion": "pan_right",
                 "transition": "cut_flash",
@@ -965,9 +965,9 @@ def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
             {
                 "id": 3,
                 "name": "Upside Down Panic",
-                "duration_hint": 4.2,
-                "pause_after_sec": 0.45,
-                "narration": "Shake it completely upside down—still ZERO homework inside!",
+                "duration_hint": 4.6,
+                "pause_after_sec": 0.48,
+                "narration": "You shake the entire bag completely upside down in pure panic, and still zero homework falls out!",
                 "speaker": "Narrator",
                 "camera_motion": "dramatic_tilt",
                 "transition": "zoom_dissolve",
@@ -983,19 +983,37 @@ def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
             {
                 "id": 4,
                 "name": "Front Pocket Twist",
-                "duration_hint": 4.5,
-                "pause_after_sec": 0.45,
-                "narration": "Pointed at the tiny front zip—right there! Tag who does this!",
+                "duration_hint": 4.8,
+                "pause_after_sec": 0.48,
+                "narration": "Your calm bench partner simply points at the tiny front zip—and there it is, tucked neatly inside all along!",
                 "speaker": "CalmFriend",
                 "camera_motion": "ken_burns_in",
                 "transition": "whip_pan",
                 "on_screen_text": "FOUND IT!",
                 "speaker_badge": "FRIEND",
+                "sfx": "ding",
+                "music_mood": "eureka",
+                "image_prompt": (
+                    f"Medium comic reveal shot in a {setting}, the {calm_art} calmly pointing a stick arm at a neat folded white sheet sticking out of the backpack front zip, "
+                    f"while the {lead_art} freezes with huge amazed eyes, {WORLD_STYLE}"
+                ),
+            },
+            {
+                "id": 5,
+                "name": "Front Pocket Lesson",
+                "duration_hint": 4.6,
+                "pause_after_sec": 0.48,
+                "narration": "Always check that little front pocket first before emptying your bag! Tag a friend who does this!",
+                "speaker": "Narrator",
+                "camera_motion": "ken_burns_out",
+                "transition": "zoom_dissolve",
+                "on_screen_text": "TAG THEM!",
+                "speaker_badge": "STORY",
                 "sfx": "yay",
                 "music_mood": "celebration",
                 "image_prompt": (
-                    f"Joyful two-shot in a {setting}, the {calm_art} pointing a stick arm at a neat folded white sheet sticking out of the backpack front zip, "
-                    f"while the {lead_art} and {hyper_art} burst into silly laughter with confetti stars, {WORLD_STYLE}"
+                    f"Joyful two-shot in a {setting}, the {calm_art}, {lead_art}, and {hyper_art} bursting into huge cartoon laughter "
+                    f"with confetti stars around the neatly rescued homework paper, {WORLD_STYLE}"
                 ),
             },
         ],
@@ -1004,7 +1022,7 @@ def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
 
 
 def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
-    """Rich 6-beat (26-50s) nameless stickman/doodle-man comedy script for EP02 (97 vs 36)."""
+    """Fluent 6-beat nameless stickman/doodle-man comedy script for EP02 (97 vs 36)."""
     setting = (
         "sunny school classroom with wooden desks, warm sunbeams from tall windows, and green chalkboard"
     )
@@ -1013,17 +1031,17 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
     hyper_art = _DOODLE_ARCHETYPES["HyperFriend"]
     raw = {
         "title": "97/100 Crying vs 36/100 Victory Dance!",
-        "hook": "Test papers just dropped in class—watch both total opposite reactions!",
-        "lesson": "Try your hardest, laugh together, and celebrate every real win!",
-        "comment_cta": "Mention your friends who get bare pass marks and celebrate like they won the World Cup!",
-        "next_tease": "Five minutes left before the school bell—why does the clock move backwards?!",
+        "hook": "Test papers just came back in morning class—watch these two completely opposite reactions!",
+        "lesson": "Celebrate every honest milestone with your friends instead of stressing over three tiny points.",
+        "comment_cta": "Mention your friends who score bare pass marks and celebrate like they won the World Cup!",
+        "next_tease": "Next up: why the last five minutes before the school bell seem to move backwards!",
         "scenes": [
             {
                 "id": 1,
                 "name": "Quiz Handoff Tension",
-                "duration_hint": 5.2,
+                "duration_hint": 5.4,
                 "pause_after_sec": 0.72,
-                "narration": "Test papers just dropped in class—watch both total opposite reactions!",
+                "narration": "Test papers just came back in morning class, and you are about to see two completely opposite reactions!",
                 "speaker": "Narrator",
                 "camera_motion": "ken_burns_out",
                 "transition": "whip_pan",
@@ -1039,9 +1057,9 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
             {
                 "id": 2,
                 "name": "97 Percent Tragedy",
-                "duration_hint": 5.8,
+                "duration_hint": 6.0,
                 "pause_after_sec": 0.85,
-                "narration": "Ninety-seven out of a hundred—and dramatic tears like total tragedy?!",
+                "narration": "At the front desk, the topper scores ninety-seven out of a hundred and starts crying as if the world ended!",
                 "speaker": "CalmFriend",
                 "camera_motion": "zoom_punch_in",
                 "transition": "cut_flash",
@@ -1057,9 +1075,9 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
             {
                 "id": 3,
                 "name": "Slow Back-Row Peek",
-                "duration_hint": 5.6,
+                "duration_hint": 6.0,
                 "pause_after_sec": 0.90,
-                "narration": "Meanwhile in the back row... flip it slowly... thirty-six... I PASSED?!",
+                "narration": "Meanwhile in the back row, your best friend slowly lifts one corner of his sheet and whispers... thirty-six?!",
                 "speaker": "Narrator",
                 "camera_motion": "dramatic_tilt",
                 "transition": "zoom_dissolve",
@@ -1075,9 +1093,9 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
             {
                 "id": 4,
                 "name": "The Victory Party",
-                "duration_hint": 5.8,
+                "duration_hint": 6.0,
                 "pause_after_sec": 0.78,
-                "narration": "Best day EVER! Turning thirty-six into a championship victory parade!",
+                "narration": "He actually passed by a single mark, and turns the whole back row into a World Cup stadium parade!",
                 "speaker": "MainDoodle",
                 "camera_motion": "pan_right",
                 "transition": "whip_pan",
@@ -1093,9 +1111,9 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
             {
                 "id": 5,
                 "name": "Top Scorer Cracks Up",
-                "duration_hint": 5.2,
+                "duration_hint": 5.8,
                 "pause_after_sec": 0.72,
-                "narration": "Even the class topper bursts out laughing—why was I crying over ninety-seven?!",
+                "narration": "Even the class topper bursts out laughing, wondering why she spent an hour crying over missing three tiny points!",
                 "speaker": "CalmFriend",
                 "camera_motion": "ken_burns_in",
                 "transition": "slide_left",
@@ -1111,9 +1129,9 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
             {
                 "id": 6,
                 "name": "Squad Celebration",
-                "duration_hint": 5.0,
+                "duration_hint": 5.4,
                 "pause_after_sec": 0.75,
-                "narration": "Mention your friends who celebrate pass marks just like this!",
+                "narration": "Mention your friends who get bare pass marks and celebrate like champions!",
                 "speaker": "Narrator",
                 "camera_motion": "ken_burns_out",
                 "transition": "zoom_dissolve",
@@ -1169,9 +1187,10 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
     lesson = _strip_character_names(ep.get("lesson"), "everyone") or "Pause, laugh together, and flip every mix-up into a win!"
     next_tease = _strip_character_names(ep.get("next_tease"), "someone") or "Wait until tomorrow's doodle chaos!"
 
-    def _cap(txt: str, max_w: int = 10) -> str:
+    def _cap(txt: str, max_w: int = 22) -> str:
+        eff = max(max_w, 22)
         words = txt.split()
-        return " ".join(words) if len(words) <= max_w else " ".join(words[:max_w]).rstrip(",;:-") + "!"
+        return " ".join(words) if len(words) <= eff else " ".join(words[:eff]).rstrip(",;:-") + "!"
 
     if mode == "daily_short":
         scenes = [

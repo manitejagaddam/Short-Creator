@@ -23,16 +23,16 @@
       "playlist_slug": "zinks_stickman_storytime",
       "playlist_name": "Zinker AI Storytime",
       "genre": "Daily Life Relatable",
-      "title": "Why Your Backpack Hides Your Homework!",
-      "hook_line": "Teacher wants homework NOW—so why did my backpack swallow it?!",
-      "problem": "One stickman checks an orange backpack at the classroom door and pulls out everything except homework.",
+      "title": "Why Your Backpack Always Hides Your Homework!",
+      "hook_line": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it?",
+      "problem": "You frantically dig through an orange backpack at the classroom doorway pulling out everything except your homework.",
       "escalation": [
-        "Out pops a giant book, a cushion, and even a sleepy toy duck.",
-        "Tipping the bag upside-down in slow panic while a friend points calmly."
+        "Out pops a gigantic pillow, three old notebooks, and somehow even a sleepy yellow rubber duck.",
+        "You tip the entire bag completely upside down in pure panic while your calm bench partner watches."
       ],
-      "twist": "The crisp HW paper was peeking out of the tiny front pocket the whole time.",
-      "lesson": "Check the simple front pocket before dumping your whole bag!",
-      "next_tease": "Report card time next—two classmates could not react more differently!",
+      "twist": "Your calm friend simply points at the tiny front pocket—the crisp homework sheet was peeking out there the whole time!",
+      "lesson": "Always check the little front pocket first before emptying your entire bag on the floor!",
+      "next_tease": "Next up: test papers return in class—ninety-seven crying versus thirty-six celebrating!",
       "characters": [
         "MainDoodle",
         "CalmFriend",
@@ -45,16 +45,16 @@
         "notebook",
         "duck"
       ],
-      "status": "generated",
-      "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_01_why_your_backpack_hides_your_homework.mp4",
+      "status": "pending",
+      "video_path": null,
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "updated_at": "2026-12-08T15:53:15+05:30",
-      "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_01_why_your_backpack_hides_your_homework.mp4",
+      "v2_video_path": null,
       "engine": "zinker_v2",
       "runtime_mode": "daily_short",
-      "comment_cta": "Tag a friend whose bag swallows homework every single morning!"
+      "comment_cta": "Tag a friend whose bag swallows homework every single morning!",
+      "setting_hint": "bright sunlit classroom doorway with wooden floor, chalkboard, and sunny windows"
     },
     {
       "episode_id": 2,
@@ -69,15 +69,15 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Comedy Slapstick",
       "title": "97/100 Crying vs 36/100 Victory Dance!",
-      "hook_line": "Test papers just came back in class—watch both reactions!",
-      "problem": "A straight-A topper stares tragically at 97 out of 100 while the back-row buddy hasn't opened his sheet yet.",
+      "hook_line": "Test papers just came back in morning class—watch these two completely opposite reactions!",
+      "problem": "At the front desk, a straight-A topper cries dramatically over scoring ninety-seven out of a hundred while the back-row friend has not opened his sheet yet.",
       "escalation": [
-        "Dramatic tears over missing three tiny points as camera punches into wide comic eyes.",
-        "Back-row buddy peeks at his own score—36 out of 100 PASS—and freezes in suspense."
+        "Dramatic waterfall tears fall over missing three tiny points while everyone watches in confusion.",
+        "In the back row, your best friend slowly lifts one corner of his paper and spots thirty-six out of a hundred—barely passing!"
       ],
-      "twist": "The whole back row erupts into a championship victory dance over barely passing.",
-      "lesson": "Effort counts—and laughing with friends beats stressing over three tiny points!",
-      "next_tease": "Five minutes left in class next—why does the clock move backwards?!",
+      "twist": "He turns the entire back row into a World Cup stadium parade, until even the topper bursts out laughing.",
+      "lesson": "Celebrate every honest milestone with your friends instead of stressing over three tiny points.",
+      "next_tease": "Next up: why the last five minutes before the school bell seem to move backwards!",
       "characters": [
         "CalmFriend",
         "MainDoodle",
@@ -90,18 +90,17 @@
         "scarf",
         "paper_hat"
       ],
-      "status": "uploaded",
-      "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_02_97_100_crying_vs_36_100_victory_dance.mp4",
-      "youtube_url": "https://www.youtube.com/shorts/XnIcwRt7vVU",
-      "instagram_url": "https://www.instagram.com/reel/DgrvRI5BJIU/",
-      "facebook_url": "https://www.facebook.com/reel/1743522447127481",
-      "updated_at": "2026-12-08T15:56:29+05:30",
-      "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_02_97_100_crying_vs_36_100_victory_dance.mp4",
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "v2_video_path": null,
       "engine": "zinker_v2",
-      "storage_video_url": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/episodes/ep_02/ep_02_97_100_crying_vs_36_100_victory_dance.mp4",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "runtime_mode": "comedy_long",
-      "comment_cta": "Mention your friends who get bare pass marks and celebrate like they won the World Cup!"
+      "comment_cta": "Mention your friends who score bare pass marks and celebrate like they won the World Cup!",
+      "setting_hint": "sunny classroom with wooden desks, warm sunbeams, and green chalkboard"
     },
     {
       "episode_id": 3,
