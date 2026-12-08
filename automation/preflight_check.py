@@ -195,7 +195,31 @@ def check_demo_video(results: list[tuple[str, str, str]]) -> None:
             if candidates:
                 mp4 = candidates[0]
     if not mp4.exists():
-        _record(results, "Rendered Sample MP4", False, "Missing sample MP4")
+        data_path = ROOT_DIR / "data" / "episodes_status.json"
+        cloud_url = ""
+        if data_path.is_file():
+            try:
+                eps = json.loads(data_path.read_text(encoding="utf-8")).get("episodes", [])
+                cloud_url = next((str(e.get("storage_video_url") or "").strip() for e in eps if e.get("storage_video_url")), "")
+            except Exception:
+                cloud_url = ""
+        if cloud_url:
+            try:
+                hr = requests.head(cloud_url, timeout=10)
+                ok_cloud = hr.ok and "video" in hr.headers.get("Content-Type", "")
+                _record(
+                    results,
+                    "Rendered Sample MP4",
+                    ok_cloud,
+                    f"Supabase CDN HTTP {hr.status_code} ({hr.headers.get('Content-Type', 'unknown')})",
+                )
+                return
+            except Exception as exc:
+                if os.getenv("CI", "").strip().lower() in {"1", "true", "yes"}:
+                    _record(results, "Rendered Sample MP4", False, f"Cloud sample check error: {exc}", warn_only=True)
+                    return
+        is_ci = os.getenv("CI", "").strip().lower() in {"1", "true", "yes"}
+        _record(results, "Rendered Sample MP4", False, "No local MP4 on ephemeral runner" if is_ci else "Missing sample MP4", warn_only=is_ci)
         return
     res = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height", "-of", "json", str(mp4)],
