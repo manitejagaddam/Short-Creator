@@ -19,11 +19,11 @@
     ]
   },
   "vars": {
+    "CHANNEL_MODE": "tiny_genius",
     "GITHUB_OWNER": "manitejagaddam",
     "GITHUB_REPO": "tiny-genius-shorts",
     "GITHUB_REF": "main",
-    "TINY_GENIUS_WORKFLOW": "tiny_genius_pipeline.yml",
-    "ZINKER_WORKFLOW": "zinker_pipeline.yml"
+    "TINY_GENIUS_WORKFLOW": "tiny_genius_pipeline.yml"
   },
   "observability": {
     "enabled": true,

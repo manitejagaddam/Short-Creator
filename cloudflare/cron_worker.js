@@ -43,9 +43,10 @@ export function utcKeyFromTimestamp(scheduledTime) {
   return `${finalHh}:${snappedMin}`;
 }
 
-export function resolveSchedulesForUtcKey(utcKey) {
+export function resolveSchedulesForUtcKey(utcKey, channelMode = "both") {
+  const mode = String(channelMode || "both").trim().toLowerCase();
   const jobs = [];
-  if (TINY_GENIUS_UTC_SLOTS[utcKey]) {
+  if ((mode === "tiny_genius" || mode === "both") && TINY_GENIUS_UTC_SLOTS[utcKey]) {
     jobs.push({
       channel: "tiny_genius",
       workflowEnvKey: "TINY_GENIUS_WORKFLOW",
@@ -53,7 +54,7 @@ export function resolveSchedulesForUtcKey(utcKey) {
       ...TINY_GENIUS_UTC_SLOTS[utcKey],
     });
   }
-  if (ZINKER_UTC_SLOTS[utcKey]) {
+  if ((mode === "zinker" || mode === "both") && ZINKER_UTC_SLOTS[utcKey]) {
     jobs.push({
       channel: "zinker",
       workflowEnvKey: "ZINKER_WORKFLOW",
@@ -106,11 +107,12 @@ function jsonResponse(payload, status = 200) {
 
 export default {
   async scheduled(event, env, ctx) {
+    const channelMode = String(env.CHANNEL_MODE || "both").trim().toLowerCase();
     const utcKey = utcKeyFromTimestamp(event.scheduledTime);
-    const jobs = resolveSchedulesForUtcKey(utcKey);
+    const jobs = resolveSchedulesForUtcKey(utcKey, channelMode);
 
     if (jobs.length === 0) {
-      console.log(`[cron] ${utcKey} UTC: no Tiny Genius or Zinker slot scheduled.`);
+      console.log(`[cron] ${utcKey} UTC (${channelMode}): no slot scheduled.`);
       return;
     }
 
@@ -141,15 +143,20 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/cron/status" && request.method === "GET") {
+      const mode = String(env.CHANNEL_MODE || "both").trim().toLowerCase();
+      const schedules = {};
+      if (mode === "tiny_genius" || mode === "both") {
+        schedules.tiny_genius = TINY_GENIUS_UTC_SLOTS;
+      }
+      if (mode === "zinker" || mode === "both") {
+        schedules.zinker = ZINKER_UTC_SLOTS;
+      }
       return jsonResponse({
         ok: true,
-        cron: "0,30 * * * *",
+        channel_mode: mode,
         repo: `${env.GITHUB_OWNER || "manitejagaddam"}/${env.GITHUB_REPO || "tiny-genius-shorts"}`,
         github_token_configured: Boolean((env.GITHUB_TOKEN || "").trim()),
-        schedules_utc: {
-          tiny_genius: TINY_GENIUS_UTC_SLOTS,
-          zinker: ZINKER_UTC_SLOTS,
-        },
+        schedules_utc: schedules,
       });
     }
 
@@ -169,10 +176,15 @@ export default {
       } catch {
         body = {};
       }
-      const target = String(body.channel || "both").toLowerCase();
+      const mode = String(env.CHANNEL_MODE || "both").trim().toLowerCase();
+      const target = String(body.channel || (mode === "both" ? "both" : mode)).toLowerCase();
       const slot = String(body.slot || "all");
       const dryRun = body.dry_run ? "true" : "false";
       const action = String(body.action || "run_catchup");
+
+      if (mode !== "both" && target !== mode) {
+        return jsonResponse({ ok: false, error: `This worker is isolated to channel '${mode}'.` }, 403);
+      }
 
       const dispatches = [];
       if (target === "tiny_genius" || target === "both") {
