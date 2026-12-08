@@ -259,6 +259,7 @@ jobs:
           git add stickman/data/stickman_episodes.json stickman/data/playlists.json stickman/data/content_brain.json stickman/data/insights_history.json || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(zinker): update episodes, insights, and Content Brain [skip ci]"
+            git pull --rebase --autostash origin main || true
             git push
           else
             echo "No Zinker state changes to commit."
