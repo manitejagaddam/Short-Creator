@@ -116,12 +116,12 @@ def upload_zinker_episode_to_cloudinary(
     return secure_url
 
 
-def _delete_from_cloudinary(public_id: str, cfg: dict[str, str], resource_type: str = "video") -> None:
+def _delete_from_cloudinary(public_id: str, cfg: dict[str, str], resource_type: str = "video") -> bool:
     timestamp = int(time.time())
     sign_params = {"public_id": public_id, "timestamp": timestamp}
     signature = _cloudinary_sign(sign_params, cfg["api_secret"])
     url = f"https://api.cloudinary.com/v1_1/{cfg['cloud_name']}/{resource_type}/destroy"
-    requests.post(
+    resp = requests.post(
         url,
         data={
             "api_key": cfg["api_key"],
@@ -132,6 +132,29 @@ def _delete_from_cloudinary(public_id: str, cfg: dict[str, str], resource_type: 
         },
         timeout=30,
     )
+    if not resp.ok:
+        return False
+    res_status = str(resp.json().get("result", "")).lower()
+    return res_status in {"ok", "not found"}
+
+
+def delete_zinker_episode_from_cloudinary(ep: dict[str, Any]) -> bool:
+    """Delete a Zinker episode MP4 from Zinker Cloudinary only after all enabled platforms succeeded."""
+    load_zinker_env()
+    cloudinary_raw = get_zinker_setting("ZINKER_CLOUDINARY_URL", "")
+    ep_id = int(ep.get("episode_id", 0) or 0)
+    public_id = str(ep.get("cloudinary_public_id") or "").strip()
+    if not public_id and "res.cloudinary.com" in str(ep.get("storage_video_url") or "") and ep_id > 0:
+        public_id = f"zinker/episodes/ep_{ep_id:02d}"
+    if not cloudinary_raw or not public_id:
+        return False
+    cfg = _parse_cloudinary_url(cloudinary_raw)
+    deleted = _delete_from_cloudinary(public_id, cfg, resource_type="video")
+    if deleted:
+        ep.pop("cloudinary_public_id", None)
+        if "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
+            ep.pop("storage_video_url", None)
+    return deleted
 
 
 def check_zinker_instagram_config(verify_live: bool = False) -> dict[str, Any]:

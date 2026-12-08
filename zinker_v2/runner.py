@@ -442,7 +442,36 @@ def process_v2_episode(
         print(f"  [postponed] Rescheduled EP{ep_id:02d} to {next_d.isoformat()} (never posting unfinished/partial shorts): {reason}")
         return True
 
-    if not force and not video_path.exists() and ep.get("status") == "generated" and ep.get("storage_video_url"):
+    raw_targets = ep.get("upload_targets")
+    if isinstance(raw_targets, (list, tuple, set)):
+        enabled_targets = {str(t).strip().lower() for t in raw_targets if str(t).strip()}
+    elif isinstance(raw_targets, str) and raw_targets.strip():
+        enabled_targets = {t.strip().lower() for t in raw_targets.split(",") if t.strip()}
+    else:
+        enabled_targets = {"yt", "ig", "fb"}
+
+    yt_enabled = ("yt" in enabled_targets or "youtube" in enabled_targets) and (bool(ep.get("youtube_url")) or bool(get_zinker_setting("ZINKER_YOUTUBE_CHANNEL_ID", "")))
+    ig_enabled = ("ig" in enabled_targets or "instagram" in enabled_targets) and (bool(ep.get("instagram_url")) or bool(get_zinker_setting("ZINKER_IG_USER_ID", "")))
+    fb_enabled = ("fb" in enabled_targets or "facebook" in enabled_targets) and (bool(ep.get("facebook_url")) or bool(get_zinker_setting("ZINKER_FB_PAGE_ID", "")))
+
+    need_yt = yt_enabled and not bool(ep.get("youtube_url"))
+    need_ig = ig_enabled and not bool(ep.get("instagram_url"))
+    need_fb = fb_enabled and not bool(ep.get("facebook_url"))
+
+    ig_live = {"ready_to_upload": False, "errors": []}
+    fb_live = {"ready_to_upload": False, "errors": []}
+    if not render_only:
+        if need_ig:
+            ig_live = verify_instagram_lock(verify_live=True)
+        if need_fb:
+            from stickman.uploaders.instagram_stickman import check_zinker_facebook_config
+
+            fb_live = check_zinker_facebook_config(verify_live=True)
+
+    has_cld_url = "res.cloudinary.com" in str(ep.get("storage_video_url") or "")
+    need_local_mp4 = force or status == "pending" or need_yt or (need_fb and bool(fb_live.get("ready_to_upload"))) or not has_cld_url
+
+    if not force and not video_path.exists() and ep.get("status") in {"generated", "scheduled"} and ep.get("storage_video_url") and need_local_mp4:
         try:
             import requests as _req
 
@@ -454,7 +483,8 @@ def process_v2_episode(
         except Exception as dl_exc:
             logger.warning("Could not download Zinker storage_video_url (%s); regenerating.", dl_exc)
 
-    if force or not video_path.exists():
+    just_rendered = False
+    if force or status == "pending" or (not video_path.exists() and not has_cld_url):
         from zinker_v2.flux_visuals import ZinkerVisualPostponeError
         from zinker_v2.story_engine import ZinkerScriptPostponeError
 
@@ -463,6 +493,7 @@ def process_v2_episode(
         except (ZinkerVisualPostponeError, ZinkerScriptPostponeError) as post_exc:
             return _postpone_episode(str(post_exc))
 
+        just_rendered = True
         video_path = rendered_path
         rel_path = video_path.relative_to(REPO_ROOT).as_posix()
         ep["video_path"] = rel_path
@@ -476,31 +507,37 @@ def process_v2_episode(
         ok, msg = verify_video_specs(video_path)
         print(f"  [render] {msg} | critic={story.get('critic_score', 'n/a')}")
         _log_event("v2.episode.rendered", "ok" if ok else "error", ep_id, slot, {"video_path": rel_path, "spec": msg})
-    else:
+    elif video_path.exists():
         ok, msg = verify_video_specs(video_path)
         print(f"  [verify] {msg}")
         if not ok:
             return modified
+    elif has_cld_url and not need_local_mp4:
+        print("  [cloudinary] Reusing persisted Zinker Cloudinary MP4 for Meta reel retry.")
 
-    if story is None:
-        from zinker_v2.story_engine import ZinkerScriptPostponeError
+    snapshot_dir = V2_LOGS_DIR / f"ep_{ep_id:02d}_keyframes"
+    if just_rendered or not ep.get("visual_verified") or snapshot_dir.exists():
+        if story is None:
+            from zinker_v2.story_engine import ZinkerScriptPostponeError
 
-        try:
-            story = generate_v2_story(ep, bible)
-        except ZinkerScriptPostponeError as post_exc:
-            return _postpone_episode(str(post_exc))
+            try:
+                story = generate_v2_story(ep, bible)
+            except ZinkerScriptPostponeError as post_exc:
+                return _postpone_episode(str(post_exc))
 
-    from zinker_v2.flux_visuals import verify_episode_visuals
+        from zinker_v2.flux_visuals import verify_episode_visuals
 
-    vis_ok, vis_msg = verify_episode_visuals(
-        ep_id=ep_id,
-        expected_scenes=len(story.get("scenes") or []),
-        snapshot_dir=V2_LOGS_DIR / f"ep_{ep_id:02d}_keyframes",
-    )
-    if not vis_ok:
-        _log_event("v2.visual_gate.blocked", "blocked", ep_id, slot, {"reason": vis_msg})
-        return _postpone_episode(f"Visual gate blocked: {vis_msg}")
-    print(f"  [visual-gate] {vis_msg}")
+        vis_ok, vis_msg = verify_episode_visuals(
+            ep_id=ep_id,
+            expected_scenes=len(story.get("scenes") or []),
+            snapshot_dir=snapshot_dir,
+        )
+        if not vis_ok:
+            _log_event("v2.visual_gate.blocked", "blocked", ep_id, slot, {"reason": vis_msg})
+            return _postpone_episode(f"Visual gate blocked: {vis_msg}")
+        ep["visual_verified"] = True
+        modified = True
+        print(f"  [visual-gate] {vis_msg}")
 
     # Persist generated MP4 directly to Zinker Cloudinary (replaces cleanly on regeneration)
     cld_url: str | None = None
@@ -534,7 +571,7 @@ def process_v2_episode(
         print("  [render-only] Skipping live uploads.")
         return modified
 
-    meta = build_v2_metadata(ep, story)
+    meta = build_v2_metadata(ep, story or {})
     if ep.get("youtube_title"):
         meta["youtube_title"] = str(ep["youtube_title"]).strip()
     if ep.get("youtube_description"):
@@ -544,36 +581,9 @@ def process_v2_episode(
     if ep.get("instagram_caption"):
         meta["instagram_caption"] = str(ep["instagram_caption"]).strip()
 
-    raw_targets = ep.get("upload_targets")
-    if isinstance(raw_targets, (list, tuple, set)):
-        enabled_targets = {str(t).strip().lower() for t in raw_targets if str(t).strip()}
-    elif isinstance(raw_targets, str) and raw_targets.strip():
-        enabled_targets = {t.strip().lower() for t in raw_targets.split(",") if t.strip()}
-    else:
-        enabled_targets = {"yt", "ig", "fb"}
-
-    # Strict all-or-nothing publish gate: never publish YouTube-only if Meta (IG/FB) API is blocked.
-    meta_blockers: list[str] = []
-    if ("ig" in enabled_targets or "instagram" in enabled_targets) and not ep.get("instagram_url"):
-        if get_zinker_setting("ZINKER_IG_USER_ID", ""):
-            ig_live = verify_instagram_lock(verify_live=True)
-            if not ig_live.get("ready_to_upload"):
-                meta_blockers.append("IG: " + "; ".join(ig_live.get("errors") or ["unavailable"]))
-    if ("fb" in enabled_targets or "facebook" in enabled_targets) and not ep.get("facebook_url"):
-        if get_zinker_setting("ZINKER_FB_PAGE_ID", ""):
-            from stickman.uploaders.instagram_stickman import check_zinker_facebook_config
-
-            fb_live = check_zinker_facebook_config(verify_live=True)
-            if not fb_live.get("ready_to_upload"):
-                meta_blockers.append("FB: " + "; ".join(fb_live.get("errors") or ["unavailable"]))
-    if meta_blockers:
-        return _postpone_episode(
-            "Meta Graph API blocked/unavailable (" + "; ".join(meta_blockers) + "); video saved as generated in Cloudinary.",
-            keep_generated=True,
-        )
-
-    # Channel-locked YouTube upload
-    if ("yt" in enabled_targets or "youtube" in enabled_targets) and not ep.get("youtube_url"):
+    # Channel-locked per-platform independent uploads:
+    # YouTube/IG/FB upload as soon as each platform accepts; incomplete episodes stay in Cloudinary.
+    if need_yt:
         yt_lock = verify_youtube_channel_lock(verify_live=True)
         if not yt_lock.get("ready_to_upload"):
             err_msg = "; ".join(yt_lock.get("errors") or ["Channel lock check failed"])
@@ -618,15 +628,14 @@ def process_v2_episode(
     defer_social_until_pub = False
 
     # Channel-locked Instagram Reel upload
-    if not defer_social_until_pub and ("ig" in enabled_targets or "instagram" in enabled_targets) and not ep.get("instagram_url"):
-        ig_lock = verify_instagram_lock(verify_live=False)
-        if ig_lock["ready_to_upload"]:
+    if not defer_social_until_pub and need_ig:
+        if ig_live.get("ready_to_upload"):
             try:
                 from stickman.uploaders.instagram_stickman import upload_zinker_reel
 
                 cld_existing = str(ep.get("storage_video_url") or "").strip()
                 ig_res = upload_zinker_reel(
-                    video_path=video_path,
+                    video_path=video_path if video_path.exists() else None,
                     caption=meta["instagram_caption"],
                     video_url=cld_existing if "res.cloudinary.com" in cld_existing else None,
                 )
@@ -640,14 +649,13 @@ def process_v2_episode(
                 _log_event("v2.instagram.upload", "error", ep_id, slot, {"error": str(exc)})
                 print(f"  [instagram] Error: {exc}")
         else:
-            print(f"  [instagram] Skipped: {'; '.join(ig_lock['errors'])}")
+            print(f"  [instagram] Pending retry (kept in Cloudinary): {'; '.join(ig_live.get('errors') or ['unavailable'])}")
 
     # Channel-locked Facebook Page Reel upload
-    if not defer_social_until_pub and ("fb" in enabled_targets or "facebook" in enabled_targets) and not ep.get("facebook_url"):
-        from stickman.uploaders.instagram_stickman import check_zinker_facebook_config, upload_zinker_fb_reel
+    if not defer_social_until_pub and need_fb:
+        from stickman.uploaders.instagram_stickman import upload_zinker_fb_reel
 
-        fb_lock = check_zinker_facebook_config(verify_live=False)
-        if fb_lock["ready_to_upload"]:
+        if fb_live.get("ready_to_upload"):
             try:
                 fb_res = upload_zinker_fb_reel(
                     video_path=video_path,
@@ -664,15 +672,39 @@ def process_v2_episode(
                 _log_event("v2.facebook.upload", "error", ep_id, slot, {"error": str(exc)})
                 print(f"  [facebook] Error: {exc}")
         else:
-            print(f"  [facebook] Skipped: {'; '.join(fb_lock['errors'])}")
+            print(f"  [facebook] Pending retry (kept in Cloudinary): {'; '.join(fb_live.get('errors') or ['unavailable'])}")
 
-    if ep.get("youtube_url") or ep.get("instagram_url") or ep.get("facebook_url"):
-        all_done = bool(ep.get("youtube_url")) and (bool(ep.get("instagram_url")) or not get_zinker_setting("ZINKER_IG_USER_ID", ""))
-        if all_done and not defer_social_until_pub:
-            ep["status"] = "uploaded"
-            modified = True
-        elif defer_social_until_pub and ep.get("youtube_url"):
-            ep["status"] = "scheduled"
+    has_yt = bool(ep.get("youtube_url"))
+    has_ig = bool(ep.get("instagram_url"))
+    has_fb = bool(ep.get("facebook_url"))
+    missing_platforms = [
+        name
+        for name, missing in (
+            ("YouTube", yt_enabled and not has_yt),
+            ("Instagram", ig_enabled and not has_ig),
+            ("Facebook", fb_enabled and not has_fb),
+        )
+        if missing
+    ]
+    if not missing_platforms and (has_yt or has_ig or has_fb) and not defer_social_until_pub:
+        ep["status"] = "uploaded"
+        ep.pop("postponed_reason", None)
+        if ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
+            try:
+                from stickman.uploaders.instagram_stickman import delete_zinker_episode_from_cloudinary
+
+                if delete_zinker_episode_from_cloudinary(ep):
+                    print(f"  [cloudinary] Deleted EP{ep_id:02d} from Zinker Cloudinary after all platforms succeeded.")
+            except Exception as del_exc:
+                logger.warning("Zinker Cloudinary cleanup failed for EP%02d: %s", ep_id, del_exc)
+        ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
+        modified = True
+    elif has_yt or has_ig or has_fb or ep.get("storage_video_url"):
+        ep["status"] = "scheduled" if (defer_social_until_pub and has_yt) else "generated"
+        reason_note = f"Retained in Zinker Cloudinary for auto-retry ({', '.join(missing_platforms)} pending)"
+        if ep.get("postponed_reason") != reason_note:
+            ep["postponed_reason"] = reason_note
+            ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
             modified = True
 
     return modified
@@ -785,7 +817,11 @@ def main() -> None:
             for ep in episodes
             if str(ep.get("scheduled_date", "")) <= cutoff
             and ep.get("status") != "uploaded"
-            and (args.slot == "all" or ep.get("slot") == args.slot)
+            and (
+                args.slot == "all"
+                or ep.get("slot") == args.slot
+                or (ep.get("status") in {"generated", "scheduled"} and bool(ep.get("storage_video_url")))
+            )
             and (args.slot != "all" or _slot_publish_dt(str(ep.get("scheduled_date")), str(ep.get("slot")), ep) <= horizon)
         ]
     else:

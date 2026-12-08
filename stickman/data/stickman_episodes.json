@@ -93,7 +93,7 @@
         "scarf",
         "paper_hat"
       ],
-      "status": "uploaded",
+      "status": "generated",
       "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_02_97_100_crying_vs_36_100_victory_dance.mp4",
       "youtube_url": "https://www.youtube.com/shorts/Nizcwy8NDlw",
       "instagram_url": null,
@@ -105,7 +105,9 @@
       "comment_cta": "Mention your friends who score bare pass marks and celebrate like they won the World Cup!",
       "setting_hint": "sunny classroom with wooden desks, warm sunbeams, and green chalkboard",
       "updated_at": "2026-12-08T17:10:10+05:30",
-      "storage_video_url": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/episodes/ep_02/ep_02_97_100_crying_vs_36_100_victory_dance.mp4"
+      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796742060/zinker/episodes/ep_02.mp4",
+      "cloudinary_public_id": "zinker/episodes/ep_02",
+      "postponed_reason": "Retained in Zinker Cloudinary for auto-retry (Instagram, Facebook pending)"
     },
     {
       "episode_id": 3,

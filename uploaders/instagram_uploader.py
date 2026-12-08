@@ -168,12 +168,12 @@ def upload_episode_to_cloudinary(
     return secure_url
 
 
-def _delete_from_cloudinary(public_id: str, cfg: dict[str, str], resource_type: str = "video") -> None:
+def _delete_from_cloudinary(public_id: str, cfg: dict[str, str], resource_type: str = "video") -> bool:
     timestamp = int(time.time())
     sign_params = {"public_id": public_id, "timestamp": timestamp}
     signature = _cloudinary_sign(sign_params, cfg["api_secret"])
     url = f"https://api.cloudinary.com/v1_1/{cfg['cloud_name']}/{resource_type}/destroy"
-    requests.post(
+    resp = requests.post(
         url,
         data={
             "api_key": cfg["api_key"],
@@ -184,6 +184,29 @@ def _delete_from_cloudinary(public_id: str, cfg: dict[str, str], resource_type: 
         },
         timeout=30,
     )
+    if not resp.ok:
+        return False
+    res_status = str(resp.json().get("result", "")).lower()
+    return res_status in {"ok", "not found"}
+
+
+def delete_episode_from_cloudinary(ep: dict[str, Any]) -> bool:
+    """Delete an episode MP4 from Cloudinary only after all enabled platforms succeeded."""
+    load_env()
+    cloudinary_raw = os.getenv("CLOUDINARY_URL", "").strip()
+    ep_id = int(ep.get("episode_id", 0) or 0)
+    public_id = str(ep.get("cloudinary_public_id") or "").strip()
+    if not public_id and "res.cloudinary.com" in str(ep.get("storage_video_url") or "") and ep_id > 0:
+        public_id = f"tiny_genius/episodes/ep_{ep_id}"
+    if not cloudinary_raw or not public_id:
+        return False
+    cfg = _parse_cloudinary_url(cloudinary_raw)
+    deleted = _delete_from_cloudinary(public_id, cfg, resource_type="video")
+    if deleted:
+        ep.pop("cloudinary_public_id", None)
+        if "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
+            ep.pop("storage_video_url", None)
+    return deleted
 
 
 def upload_reel(

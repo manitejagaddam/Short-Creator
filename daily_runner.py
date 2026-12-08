@@ -284,8 +284,20 @@ def process_slot(
         except OSError:
             pass
 
-    # 1. Reuse cloud-stored generated MP4 if present, or generate fresh AI video if pending/missing
-    if not force and status == "generated" and not video_path.exists() and not dry_run and ep.get("storage_video_url"):
+    # 1. Determine live Meta readiness upfront so partial retries don't download MP4 needlessly
+    ig_live_ok, ig_live_msg = (ig_ok, ig_msg)
+    fb_live_ok, fb_live_msg = (fb_ok, fb_msg)
+    if not dry_run:
+        if ig_enabled and need_ig and not (schedule_mode and ig_schedule_mode != "publish_now"):
+            ig_live_ok, ig_live_msg = check_instagram_credentials(verify_live=True)
+        if fb_enabled and need_fb:
+            fb_live_ok, fb_live_msg = check_facebook_credentials(verify_live=True)
+
+    has_cld_url = "res.cloudinary.com" in str(ep.get("storage_video_url") or "")
+    need_local_mp4 = force or status == "pending" or need_yt or (fb_enabled and need_fb and fb_live_ok) or not has_cld_url
+
+    # Reuse cloud-stored generated MP4 if present and needed locally, or generate fresh AI video if pending/missing
+    if not force and status in {"generated", "scheduled"} and not video_path.exists() and not dry_run and ep.get("storage_video_url") and need_local_mp4:
         try:
             import requests as _req
 
@@ -297,7 +309,7 @@ def process_slot(
         except Exception as dl_exc:
             ep_logger.warning("Could not download storage_video_url (%s); regenerating cleanly.", dl_exc)
 
-    if status == "pending" or (not video_path.exists() and not dry_run):
+    if status == "pending" or (not video_path.exists() and not dry_run and not has_cld_url):
         if dry_run:
             msg = (
                 f"Would generate script -> TTS ({tts.name}) -> Whisper sync -> "
@@ -339,14 +351,16 @@ def process_slot(
             ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
             modified = True
 
-    # 2. Verify video before uploading
-    if status in {"generated", "scheduled", "uploaded"} or (dry_run and video_path.exists()):
+    # 2. Verify local video if present (or skip local probe when only IG retry from Cloudinary URL is needed)
+    if video_path.exists() and (status in {"generated", "scheduled", "uploaded"} or dry_run):
         ok, msg = verify_video_specs(video_path)
         print(f"  [verify] {msg}")
         ep_logger.info("Verify %s: ok=%s (%s)", video_path.name, ok, msg)
         log_event("video.verify", episode_id=ep_id, slot=slot, status="ok" if ok else "error", details={"message": msg})
         if not ok and not dry_run:
             return modified
+    elif not dry_run and has_cld_url and not need_local_mp4:
+        print("  [cloudinary] Reusing persisted Cloudinary MP4 for Meta reel retry.")
 
     # 2b. Persist generated video directly to Cloudinary (primary cloud store), falling back to Supabase Storage
     if not dry_run and video_path.exists():
@@ -416,34 +430,8 @@ def process_slot(
         )
         return False
 
-    if need_yt or need_ig or need_fb:
-        # Strict all-or-nothing publish gate: never publish YouTube-only if Meta (IG/FB) API is blocked.
-        meta_blockers: list[str] = []
-        if ig_enabled and need_ig and not (schedule_mode and ig_schedule_mode != "publish_now"):
-            ig_live_ok, ig_live_msg = check_instagram_credentials(verify_live=True)
-            if not ig_live_ok:
-                meta_blockers.append(f"IG: {ig_live_msg}")
-        if fb_enabled and need_fb and not fb_ok:
-            meta_blockers.append(f"FB: {fb_msg}")
-        if meta_blockers:
-            base_d = max(get_ist_now().date(), dt.date.fromisoformat(sched_date))
-            next_d = base_d + dt.timedelta(days=1)
-            ep["scheduled_date"] = next_d.isoformat()
-            ep["day"] = (next_d - launch_start).days + 1
-            ep["week"] = ((ep["day"] - 1) // 7) + 1
-            ep["postponed_reason"] = "Meta Graph API blocked/unavailable (" + "; ".join(meta_blockers) + "); video saved as generated, skipping all uploads."
-            ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
-            ep_logger.warning("Skipped all uploads for Ep %s (%s) -> %s", ep_id, "; ".join(meta_blockers), next_d.isoformat())
-            log_event(
-                "episode.publish_postponed",
-                episode_id=ep_id,
-                slot=slot,
-                status="postponed",
-                details={"reason": ep["postponed_reason"], "new_scheduled_date": next_d.isoformat()},
-            )
-            print(f"  [publish-gate] Meta API unavailable ({'; '.join(meta_blockers)}) — video kept in Cloudinary/cloud storage, rescheduled Ep {ep_id} to {next_d.isoformat()} (never posting partial YT-only).")
-            return True
-
+    # 3b. Per-platform independent uploads: any platform ready publishes now;
+    # incomplete episodes remain in Cloudinary and auto-retry on subsequent runs until all succeed.
     if need_yt:
         if yt_ok:
             try:
@@ -500,13 +488,13 @@ def process_slot(
             ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
             modified = True
             print(f"  [instagram] {note}")
-        elif ig_ok:
+        elif ig_live_ok:
             try:
                 from uploaders.instagram_uploader import upload_reel
 
                 cld_existing = str(ep.get("storage_video_url") or "").strip()
                 ig_res = upload_reel(
-                    video_path=video_path,
+                    video_path=video_path if video_path.exists() else None,
                     caption=ig_caption,
                     cover_path=None,
                     video_url=cld_existing if "res.cloudinary.com" in cld_existing else None,
@@ -533,10 +521,10 @@ def process_slot(
                 )
                 print(f"  [instagram] Error: {exc}")
         else:
-            print(f"  [instagram] Skipped: {ig_msg}")
+            print(f"  [instagram] Pending retry (kept in Cloudinary): {ig_live_msg}")
 
     if need_fb:
-        if fb_ok:
+        if fb_live_ok:
             try:
                 from uploaders.facebook_uploader import upload_facebook_reel
 
@@ -570,21 +558,42 @@ def process_slot(
                 )
                 print(f"  [facebook] Error: {exc}")
         else:
-            print(f"  [facebook] Skipped: {fb_msg}")
+            print(f"  [facebook] Pending retry (kept in Cloudinary): {fb_live_msg}")
 
     has_yt = bool(ep.get("youtube_url"))
     has_ig = bool(ep.get("instagram_url"))
     has_fb = bool(ep.get("facebook_url"))
-    if (not yt_enabled or has_yt) and (not ig_enabled or has_ig) and (not fb_enabled or has_fb) and (has_yt or has_ig or has_fb):
+    missing_platforms = [
+        name
+        for name, missing in (
+            ("YouTube", yt_enabled and not has_yt),
+            ("Instagram", ig_enabled and not has_ig),
+            ("Facebook", fb_enabled and not has_fb),
+        )
+        if missing
+    ]
+    if not missing_platforms and (has_yt or has_ig or has_fb):
         new_st = "scheduled" if is_future_publish else "uploaded"
-        if ep.get("status") != new_st:
-            ep["status"] = new_st
-            ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
-            modified = True
-    elif is_future_publish and (has_yt or has_fb) and ep.get("status") not in {"uploaded", "scheduled"}:
-        ep["status"] = "scheduled"
+        ep["status"] = new_st
+        ep.pop("postponed_reason", None)
+        if ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
+            try:
+                from uploaders.instagram_uploader import delete_episode_from_cloudinary
+
+                if delete_episode_from_cloudinary(ep):
+                    print(f"  [cloudinary] Deleted EP{ep_id} from Cloudinary after all platforms succeeded.")
+            except Exception as del_exc:
+                ep_logger.warning("Cloudinary cleanup failed for Ep %s: %s", ep_id, del_exc)
         ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
         modified = True
+    elif has_yt or has_ig or has_fb or ep.get("storage_video_url"):
+        new_st = "scheduled" if (is_future_publish and (has_yt or has_fb)) else "generated"
+        ep["status"] = new_st
+        reason_note = f"Retained in Cloudinary for auto-retry ({', '.join(missing_platforms)} pending)"
+        if ep.get("postponed_reason") != reason_note:
+            ep["postponed_reason"] = reason_note
+            ep["updated_at"] = get_ist_now().isoformat(timespec="seconds")
+            modified = True
 
     return modified
 
@@ -786,7 +795,11 @@ def main() -> None:
             for ep in episodes
             if _episode_scheduled_date(ep, launch_start) <= cutoff
             and ep.get("status") != "uploaded"
-            and (args.slot == "all" or ep.get("slot") == args.slot)
+            and (
+                args.slot == "all"
+                or ep.get("slot") == args.slot
+                or (ep.get("status") in {"generated", "scheduled"} and bool(ep.get("storage_video_url")))
+            )
             and (
                 args.include_future_today
                 or args.slot != "all"
