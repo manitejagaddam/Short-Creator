@@ -189,6 +189,17 @@ _BANNED_CLICHES = (
     "don't forget to subscribe",
 )
 
+_WESTERN_MISMATCH_CLICHES = (
+    "elevator traffic",
+    "iced latte",
+    "starbucks",
+    "prom night",
+    "quarterback",
+    "snowball",
+    "pumpkin spice",
+    "lemonade stand",
+)
+
 _BAKED_TEXT_LEAKS = (
     "speech bubble reading",
     "speech bubble saying",
@@ -626,6 +637,10 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
         if phrase in all_narr:
             hygiene_score -= 35.0
             findings.append(f"Banned filler cliché found: '{phrase}'.")
+    for w_phrase in _WESTERN_MISMATCH_CLICHES:
+        if w_phrase in all_narr:
+            hygiene_score -= 22.0
+            findings.append(f"Western cliché '{w_phrase}' feels unrelated; use clear Indian relatable everyday life instead.")
     for bad in _UNSAFE_WORDS:
         if re.search(rf"\b{re.escape(bad)}\b", all_narr):
             hygiene_score -= 45.0
@@ -1495,28 +1510,33 @@ def _build_generation_prompts(ep: dict[str, Any], bible: dict[str, Any] | None, 
     archetype_lines = "\n".join(f"- {r}: {_DOODLE_ARCHETYPES[r]}" for r in req_roles)
 
     system_prompt = (
-        "You are an elite stickman & doodle-man Shorts showrunner blending Rico Animations comedic timing with Alan Becker doodle visual clarity. "
+        "You are an elite stickman & doodle-man Shorts showrunner blending Rico Animations comedic timing with sharp, relatable INDIAN everyday & friend-group psychology. "
         "CRITICAL RULES: "
         "1) ALL characters MUST be hand-drawn STICKMEN / DOODLE-MEN (white circular heads with black ink outlines, big cartoon eyes, stretchy stick limbs—NEVER realistic or 3D humans!). "
-        "2) NEVER use ANY proper character names ('Zink', 'Plum', 'Boing', 'Pebble', 'Spark', 'Zen', or human names like 'Tim'/'Sarah') anywhere in title, narration, captions, or speaker_badge! Tell the story with natural relatable POV ('me', 'you', 'my friend', 'the topper', 'my bestie', 'nobody', 'everyone'). "
-        "3) Follow the exact `Episode Premise` plot (`hook_line`, `problem`, `escalation`, `twist`). NEVER mention outfit accessories (scarf, umbrella, crown, goggles, bandana) inside spoken `narration` unless central to the plot! "
+        "2) NEVER use ANY proper character names ('Zink', 'Plum', 'Boing', 'Pebble', 'Spark', 'Zen', or human names like 'Tim'/'Sarah') anywhere in title, narration, captions, or speaker_badge! Use crisp natural POV ('you', 'your bestie', 'my friend', 'the topper', 'mummy', 'everyone'). "
+        "3) CRYSTAL-CLEAR STORYTELLING & INDIAN PSYCHOLOGY: Keep EVERY beat super easy to understand on first watch in simple, direct Indian English. "
+        "Ground details in authentic Indian life (chai tapri / tea stall, traffic signal, college/school bench, ceiling fan, ceiling-fan bedroom, samosa, UPI/GPay, steel spoon, tuitions, mummy scolding, exam marks—NEVER irrelevant Western concepts like 'elevator traffic', 'iced latte', 'prom', or 'lockers'). "
+        "4) LOGICAL SCENE CONSISTENCY: NEVER mix rooms absurdly (e.g., NEVER put a bed inside a park or tea stall!). If the plot shifts between two real places (e.g., tea stall -> bedroom -> back to tea stall), clearly state each scene's real room/place in `image_prompt`. "
+        "NEVER mention outfit accessories (scarf, glasses, umbrella, crown, goggles) in spoken `narration`. "
         "Return ONLY valid JSON matching the exact schema, zero markdown."
     )
 
     user_prompt = (
-        f"Write a nameless Stickman/Doodle-Man Short JSON for mode `{mode}`.\n"
+        f"Write a crystal-clear, Indian-relatable nameless Stickman/Doodle-Man Short JSON for mode `{mode}`.\n"
         f"{custom_block}{setting_block}"
         f"Episode Premise: {json.dumps(clean_ep, ensure_ascii=False)}\n\n"
         "ACTIVE DOODLE STICKMEN FOR THIS EPISODE (describe visually in `image_prompt` ONLY—never recite names or accessories in spoken `narration`):\n"
         f"{archetype_lines}\n\n"
         "STORY & VISUAL RULES:\n"
         f"1. {beat_rule}\n"
-        "2. ZERO NAMES: Zero character names in `title`, `hook`, `narration`, `on_screen_text`, or `speaker_badge`! Use 'me', 'my friend', 'the class topper', 'that buddy', 'you'.\n"
-        "3. 0.0s Hook: Scene 1 drops straight into panic, relatable struggle, or paradox. ZERO 'Hello', 'Welcome', or 'Did you know'.\n"
-        "4. Speakers & Badges: Pick from `speaker`: ['Narrator', 'MainDoodle', 'CalmFriend', 'HyperFriend', 'ChillFriend', 'InventorFriend'] and `speaker_badge`: ['STORY', 'ME', 'FRIEND', 'BUDDY', 'CHILL', 'GENIUS'].\n"
-        "5. Visual Continuity: Every `image_prompt` MUST describe a 2D hand-drawn stickman & doodle-man scene inside ONE consistent watercolor storybook background (no realistic humans, no 3D human faces, no text/speech bubbles/watermarks).\n"
-        "6. Engagement Ending & Comment CTA: End the LAST scene's spoken `narration` with a relatable friend-tag kicker (e.g., 'Mention your friends who do this too!') AND generate `comment_cta` tailored to this exact video for Instagram Reels/YouTube comments (e.g. 'Tag that friend who treats bare pass marks like a trophy!'). ZERO character names!\n"
-        f"7. Valid enums: camera_motion={list(VALID_CAMERA_MOTIONS)}, transition={list(VALID_TRANSITIONS)}, sfx={list(VALID_SFX)}. `on_screen_text` <=18 chars (e.g. 'HUH?!', 'QUACK?!', '97/100?!').\n\n"
+        "2. INSTANT CLARITY & POV LOCK: Pick ONE consistent point-of-view across all beats so viewers immediately understand who is texting, waiting, lying, or reacting! Zero confusing sentence fragments.\n"
+        "3. INDIAN PSYCHOLOGICAL RELATABILITY: Capture how Indian friends, students, and families actually talk, lie playfully, celebrate small wins, or roast each other (natural conversational English, zero Westernisms like 'elevator traffic').\n"
+        "4. ZERO NAMES: Zero character names in `title`, `hook`, `narration`, `on_screen_text`, or `speaker_badge`! Use 'you', 'your bestie', 'my friend', 'the topper', 'that buddy'.\n"
+        "5. 0.0s Hook: Scene 1 drops straight into panic, relatable Indian struggle, or friend-roast paradox. ZERO 'Hello', 'Welcome', or 'Did you know'.\n"
+        "6. Speakers & Badges: Pick from `speaker`: ['Narrator', 'MainDoodle', 'CalmFriend', 'HyperFriend', 'ChillFriend', 'InventorFriend'] and `speaker_badge`: ['STORY', 'ME', 'FRIEND', 'BUDDY', 'CHILL', 'GENIUS'].\n"
+        "7. Logical Visual Continuity: Every `image_prompt` MUST describe a coherent 2D hand-drawn stickman & doodle-man scene inside a logical watercolor background matching THAT exact beat's location (no bed in a park! no realistic humans, no text/speech bubbles/watermarks).\n"
+        "8. Engagement Ending & Comment CTA: End the LAST scene's spoken `narration` with a relatable friend-tag kicker (e.g., 'Tag THAT friend right now!') AND generate `comment_cta` tailored to this exact video for Instagram Reels/YouTube comments. ZERO character names!\n"
+        f"9. Valid enums: camera_motion={list(VALID_CAMERA_MOTIONS)}, transition={list(VALID_TRANSITIONS)}, sfx={list(VALID_SFX)}. `on_screen_text` <=18 chars (e.g. 'BRO?!', 'SIGNAL?!', '97/100?!').\n\n"
         "Return ONLY JSON:\n"
         "{\n"
         '  "title": "...",\n'
@@ -1551,8 +1571,9 @@ def _rewrite_once_with_critic(
     else:
         target_desc = "6-7 scenes totaling 26-50s (52-85 words total)"
     system_prompt = (
-        "You are the Stickman Doodle Script Doctor. Fix every critic finding cleanly in ONE pass. "
-        "Enforce 100% stickman/doodle-man visuals (NO humans) and ZERO character names anywhere in text/titles/badges. Return ONLY JSON."
+        "You are the Indian Relatable Stickman Doodle Script Doctor. Fix every critic finding cleanly in ONE pass. "
+        "Make the story 100% clear on first watch, culturally authentic to Indian everyday & friend psychology (NO Westernisms), "
+        "logically consistent visually (no mismatched rooms/props), 100% stickman/doodle-man visuals, and ZERO character names. Return ONLY JSON."
     )
     user_prompt = (
         f"The draft scored {report['overall_score']}/100 (target >= 84) for mode `{mode}` ({target_desc}).\n"

@@ -119,7 +119,7 @@ jobs:
               f"ZINKER_GEMINI_API_KEY={os.environ.get('ZINKER_GEMINI_API_KEY', '')}",
               "ZINKER_GEMINI_TEXT_MODEL=gemini-3.5-flash-lite",
               "ZINKER_TTS_PROVIDER=edge_tts",
-              "ZINKER_EDGE_TTS_VOICE=en-US-AnaNeural",
+              "ZINKER_EDGE_TTS_VOICE=en-IN-PrabhatNeural",
               f"ZINKER_YOUTUBE_CHANNEL_ID={os.environ.get('ZINKER_YOUTUBE_CHANNEL_ID', '')}",
               "ZINKER_YOUTUBE_CLIENT_SECRETS_FILE=./stickman/credentials/youtube_client_secrets_zinker.json",
               "ZINKER_YOUTUBE_TOKEN_FILE=./stickman/credentials/youtube_token_zinker.json",

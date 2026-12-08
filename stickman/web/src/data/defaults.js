@@ -48,13 +48,13 @@ export const STORYLINE_TEMPLATES = [
       'One sleepy doodle slams the snooze button telling himself "just 5 more minutes", blinks for half a second, and wakes up to his calm friend holding the clock showing the school bus already honking outside!',
   },
   {
-    label: '"I Am 5 Min Away" (Cringe & Tease 16–26s)',
+    label: '"2 Mins, Crossed Signal!" (Cringe & Tease 16–26s)',
     style_mode: 'cringe_tease',
     slot: 'afternoon_1430',
     characters: ['MainDoodle', 'CalmFriend', 'HyperFriend'],
-    setting_hint: 'sunny meetup cafe corner',
+    setting_hint: 'Scene 1 sunny Indian chai stall; Scene 2 bedroom under ceiling fan; Scene 3-4 back at chai stall',
     storyline:
-      'Friends wait 40 minutes while their sleepy buddy keeps texting "turning the corner right now!" from bed. When they finally arrive holding an ice-cold latte, the squad zooms in on the receipt showing it was printed two minutes ago next door—ending with "Tag THAT friend right now!"',
+      'Two friends wait at the roadside chai stall while their lazy friend phones saying "Two minutes bro, just crossed the main signal!" Cut inside his bedroom snoring under the ceiling fan in chappals! Forty minutes later he walks up blaming heavy road traffic, and friends spot giant pillow lines on his cheek—ending with "Tag THAT friend right now!"',
   },
   {
     label: 'Top-Secret Snack Heist (Comedy 30s+)',

@@ -101,7 +101,7 @@
       "storage_video_url": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/episodes/ep_02/ep_02_97_100_crying_vs_36_100_victory_dance.mp4",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "runtime_mode": "comedy_long",
-      "comment_cta": "Mention your friends who get bare pass marks and celebrate like they won the World Cup!"
+      "comment_cta": "Mention your friends who score bare pass marks and celebrate like they won the World Cup!"
     },
     {
       "episode_id": 3,
@@ -116,17 +116,18 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Cringe & Teasing Friends",
       "runtime_mode": "cringe_tease",
-      "title": "'I'm 5 Minutes Away!' While Still in Bed!",
-      "hook_line": "Why does your bestie text 'I'm right outside!' while snoring under a blanket?!",
-      "problem": "Everyone waits at the meetup bench while one sleepy stickman texts 'Turning the corner!' still wearing bunny pajamas in bed.",
+      "setting_hint": "Scene 1 outside sunny Indian roadside chai tea stall; Scene 2 inside bedroom under ceiling fan; Scene 3-4 back at sunny roadside tea stall",
+      "title": "'2 Mins, Crossed Signal!' While Still Sleeping!",
+      "hook_line": "Why does every bestie say 'Bro, just crossed the main signal!' while still on their bed?!",
+      "problem": "Two friends wait in the afternoon sun at the roadside chai stall checking the time while their lazy friend phones saying 'Two minutes bro, almost there!'",
       "escalation": [
-        "Waiting friends check the street corner with binoculars while sleepyhead just slams snooze #4.",
-        "Show up 40 minutes late holding iced coffee blaming 'crazy elevator traffic!'"
+        "Camera cuts straight into that friend's bedroom—snoring under a blanket beneath the spinning ceiling fan in chappals and shorts.",
+        "Forty minutes later he finally saunters to the chai stall blaming crazy traffic jams on the main road!"
       ],
-      "twist": "Friend zooms in on sleepyhead's coffee timestamp—bought two minutes ago next door!",
-      "lesson": "At least bring snacks when your '5 minutes away' means next Tuesday!",
-      "comment_cta": "Tag THAT friend whose 'I am 5 minutes away' means they haven't even woken up yet!",
-      "next_tease": "Next morning: staring at the classroom clock makes time freeze!",
+      "twist": "Wait-weary friends point straight at the giant pillow crease on his cheek and mismatched slippers!",
+      "lesson": "At least wash off the pillow lines before blaming signal traffic!",
+      "comment_cta": "Tag THAT friend whose 'just crossed the signal!' means they haven't left their bed yet!",
+      "next_tease": "Next morning: why the last 5 minutes before the school bell run backwards!",
       "characters": [
         "MainDoodle",
         "CalmFriend",
@@ -134,18 +135,18 @@
       ],
       "props_used": [
         "phone",
-        "blanket",
-        "coffee_cup",
-        "clock"
+        "chai_cup",
+        "ceiling_fan",
+        "pillow"
       ],
       "status": "generated",
-      "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_03_i_m_5_minutes_away_while_still_in_bed.mp4",
+      "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_03_2_mins_crossed_signal_while_still_sleeping.mp4",
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_03_i_m_5_minutes_away_while_still_in_bed.mp4",
-      "updated_at": "2026-12-08T16:08:08+05:30"
+      "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_03_2_mins_crossed_signal_while_still_sleeping.mp4",
+      "updated_at": "2026-12-08T16:19:33+05:30"
     },
     {
       "episode_id": 4,
@@ -160,26 +161,26 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
-      "title": "5 Minutes Left in Class Moves Backwards!",
-      "hook_line": "Why do the last 5 minutes of class move SLOWER than snails?!",
-      "problem": "Five tiny minutes remain until break, so two fidgeting classmates glue their eyes onto the wall clock.",
+      "setting_hint": "sunny Indian school classroom with desks, blackboard, and round wall clock",
+      "title": "Last 5 Mins Before Bell Move Backwards!",
+      "hook_line": "Why do the last five minutes before lunch break move slower than a turtle?!",
+      "problem": "Only five tiny minutes left until tiffin break, so two impatient friends stare nonstop at the classroom wall clock.",
       "escalation": [
-        "One single tick takes forever while the chill buddy actually finishes a whole power nap.",
-        "Staring so hard that the red second hand literally seems to tick backwards!"
+        "Every single tick feels like half an hour while back-row friend starts dozing on his palm.",
+        "Staring so hard at the red needle that it literally looks stuck going backwards!"
       ],
-      "twist": "My calm deskmate slides over a silly doodle tic-tac-toe game—and BOOM, bell rings immediately!",
-      "lesson": "Stop clock-watching and fun makes waiting fly by in seconds!",
-      "comment_cta": "Mention the desk partner you always play notebook games with during boring lectures!",
-      "next_tease": "Wait until you wave back at someone waving BEHIND you!",
+      "twist": "The second you look down to start a notebook pen-fight with your bench partner—TRING goes the bell immediately!",
+      "lesson": "Stop staring at the clock and tiffin break arrives twice as fast!",
+      "comment_cta": "Tag your bench partner who always challenges you to pen-fight before the bell rings!",
+      "next_tease": "Afternoon roast: waving back when nobody was waving at you!",
       "characters": [
         "MainDoodle",
         "HyperFriend",
-        "ChillFriend",
         "CalmFriend"
       ],
       "props_used": [
         "clock",
-        "pencil",
+        "pen",
         "notebook"
       ],
       "status": "pending",
@@ -202,17 +203,18 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Cringe & Teasing Friends",
       "runtime_mode": "cringe_tease",
-      "title": "Waving Back When Nobody Waved At You!",
-      "hook_line": "Instant soul-leaving-body moment: you wave back enthusiastically—to thin air!",
-      "problem": "Someone across the hallway waves excitedly, so you flash a giant grin and wave with BOTH arms.",
+      "setting_hint": "sunny Indian college campus gate walkway with trees and students",
+      "title": "Waving Back When They Waved Behind You!",
+      "hook_line": "Top awkward moment: waving back warmly at someone who wasn't waving at you!",
+      "problem": "Someone across the college gate smiles and waves energetically, so you flash a huge grin and wave both hands!",
       "escalation": [
-        "Wait—they walk right past you to high-five the person standing behind your shoulder!",
-        "Your chaotic bestie sees the whole disaster and starts slow-clapping in front of everybody."
+        "Then they walk straight past your shoulder to shake hands with their senior standing behind you!",
+        "Your chaotic best friend sees the whole disaster and starts clapping like a movie award show."
       ],
-      "twist": "Trying to play it cool, you pretend you were just stretching and swatting an invisible fly!",
-      "lesson": "Pretend it was an emergency mosquito salute—works 0% of the time, 100% funny!",
-      "comment_cta": "Tag a friend who would burst out laughing if you waved at the wrong person in public!",
-      "next_tease": "Evening comedy: testing the '1-Second Homework Robot'!",
+      "twist": "To save face, you smoothly lift your waving hand to comb your hair like nothing happened!",
+      "lesson": "Turn every accidental wave into an urgent hair-adjusting pose!",
+      "comment_cta": "Tag the friend who would laugh right in your face if you waved at the wrong person!",
+      "next_tease": "Evening comedy: the classic blue biscuit tin trap at home!",
       "characters": [
         "MainDoodle",
         "HyperFriend",
@@ -220,7 +222,7 @@
       ],
       "props_used": [
         "backpack",
-        "hallway_lockers"
+        "campus_gate"
       ],
       "status": "pending",
       "video_path": null,
@@ -242,29 +244,28 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "title": "The '1-Second Homework' Machine Backfires!",
-      "hook_line": "Why spend 10 minutes writing homework when a spring-loaded doodle machine does it?!",
-      "problem": "An impatient genius tapes three markers to a turbo blender fan to finish math worksheets in one second.",
+      "setting_hint": "cozy Indian home kitchen and dining shelf",
+      "title": "The Blue Biscuit Tin Has Sewing Needles!",
+      "hook_line": "Greatest Indian home betrayal: opening the fancy blue biscuit box after school!",
+      "problem": "Starving after tuition class, you spot the shiny blue butter-cookie tin high up on the kitchen shelf.",
       "escalation": [
-        "Flip the switch to MAX—the desk turns into a rainbow marker tornado!",
-        "Confetti flies, notebook pages helicopter across the ceiling, and a rubber duck gets blue eyebrows.",
-        "Friends dive behind chairs as the marker whirlwind paints a giant smiley on the whiteboard."
+        "Tip-toe past mom on a chair, stack two cushions, and pull down the heavy tin like golden treasure.",
+        "Mouth watering already, you summon two hungry friends to share the royal feast!",
+        "Slow-motion drumroll as you pop the tin lid wide open..."
       ],
-      "twist": "Calm buddy picks up one marker, calmly finishes all 5 math problems by hand, and wins a gold star.",
-      "lesson": "Shortcuts can be hilarious chaos—steady focus actually beats the rush!",
-      "comment_cta": "Mention that friend who invents wild shortcuts instead of doing 5 minutes of real work!",
-      "next_tease": "Tomorrow morning: why do earbuds tangle inside an empty pocket?!",
+      "twist": "ZERO biscuits! Inside sits grandma's tangled thread spools, buttons, and shiny safety pins while mom smirks from the doorway!",
+      "lesson": "Never trust the shiny blue tin in an Indian kitchen—always check the steel masala dabba first!",
+      "comment_cta": "Mention a friend who ALWAYS falls for the fake biscuit box filled with sewing needles!",
+      "next_tease": "Tomorrow morning: bucket overflowing while watching 'just one reel'!",
       "characters": [
-        "InventorFriend",
         "MainDoodle",
         "CalmFriend",
         "HyperFriend"
       ],
       "props_used": [
-        "markers",
-        "notebook",
-        "toy_fan",
-        "whiteboard"
+        "cookie_tin",
+        "thread_spool",
+        "chair"
       ],
       "status": "pending",
       "video_path": null,
@@ -286,26 +287,27 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
-      "title": "Pulling Loose Thread & Unraveling Your Whole Shirt!",
-      "hook_line": "Just pull one tiny loose string from your sweater—what could go wrong?!",
-      "problem": "I tug one millimeter of loose orange yarn hanging off my sleeve right before the bell.",
+      "setting_hint": "sunny home hallway outside bathroom door with overflowing water puddle",
+      "title": "Bathroom Bucket Floods During 'Just 1 Reel'!",
+      "hook_line": "Wait why does 'just one short reel' turn a small bucket into a swimming pool?!",
+      "problem": "Turned on the bathroom tap to fill one morning bucket, sat on the bed checking phone 'for thirty seconds.'",
       "escalation": [
-        "Ziiip! Suddenly the cuff shrinks up to my elbow while my friend watches in horror!",
-        "One more gentle tug leaves me wearing just a giant yarn necklace and shock!"
+        "Five hilarious comedy videos later, calm friend points at water sailing under the bathroom door!",
+        "Foot-long splash tsunami floods the slippers right as mom calls out asking what happened!"
       ],
-      "twist": "My buddy holds up safety scissors with an 'I told you so' smirk and ties a tiny bow.",
-      "lesson": "Never pull a loose thread—grab scissors or call backup first!",
-      "comment_cta": "Tag your friend who has ZERO impulse control around one tiny loose thread!",
-      "next_tease": "Afternoon roast: the friend who takes 45 minutes to pick ONE selfie!",
+      "twist": "Grab one tiny hand towel to mop a whole indoor lake in pure slow-motion panic!",
+      "lesson": "Never open reels while waiting for a water bucket to fill!",
+      "comment_cta": "Tag your phone-addicted friend who floods the whole room during 'just one minute'!",
+      "next_tease": "Afternoon roast: best friend ruining group photos!",
       "characters": [
         "MainDoodle",
         "CalmFriend",
         "HyperFriend"
       ],
       "props_used": [
-        "sweater",
-        "yarn",
-        "scissors"
+        "bucket",
+        "phone",
+        "towel"
       ],
       "status": "pending",
       "video_path": null,
@@ -327,17 +329,18 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Cringe & Teasing Friends",
       "runtime_mode": "cringe_tease",
-      "title": "Your Friend Saying 'Act Natural' Right Before Photos!",
-      "hook_line": "Why does 'Just act natural!' instantly turn friends into malfunctioning robots?!",
-      "problem": "Someone raises a phone camera and announces 'Hold on, look super casual for this group shot!'",
+      "setting_hint": "sunny roadside cafe outdoor bench with friends taking phone photo",
+      "title": "Bestie Says 'Act Natural!' Before Photos!",
+      "hook_line": "Why does saying 'Just act natural!' turn every friend into a stiff statue?!",
+      "problem": "One friend raises a phone camera shouting 'Ready everyone, look super cool and casual!'",
       "escalation": [
-        "Immediately I forget what hands normally do—stiff fingers, fake chin-rest, weird double-wink!",
-        "Friend #2 freezes mid-chew like a confused deer under floodlights."
+        "Instantly I forget what normal hands do—awkward thumbs-up, weird chin pose, blinking mid-smile!",
+        "After 25 retakes everyone gives up—then friend #2 secretly keeps one chaotic blurry frame."
       ],
-      "twist": "After 37 retakes, the chaotic buddy snaps an accidental blurry sneeze frame—and posts THAT one!",
-      "lesson": "Real friends NEVER upload the photo where you looked normal!",
-      "comment_cta": "Tag the bestie who ALWAYS posts the one chaotic candid where your eyes are half-closed!",
-      "next_tease": "Tonight's slapstick: 'It's Just 5 Minutes More Sleep!'",
+      "twist": "They look super gorgeous in it while your eyes are half shut mid-sneeze—and they upload THAT one everywhere!",
+      "lesson": "Real friends NEVER post the picture where you actually looked good!",
+      "comment_cta": "Tag the bestie who ALWAYS posts the one photo where only YOU look half asleep!",
+      "next_tease": "Evening comedy: hitting 7 alarms then sprinting on Sunday!",
       "characters": [
         "MainDoodle",
         "HyperFriend",
@@ -368,18 +371,19 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "title": "Snoozing Alarm 9 Times vs Rocket Morning Dash!",
-      "hook_line": "Just five more minutes under the blanket—instant time-travel trap!",
-      "problem": "Alarm rings 7:00 AM, hand slaps snooze with heroic confidence, and eyelids shut for 'one blink.'",
+      "setting_hint": "cozy bedroom rushing out to sunny school gate with wall calendar",
+      "title": "Snoozing 7 Alarms Then Sprinting On Sunday!",
+      "hook_line": "Slapping snooze saying 'five more minutes mummy!' is a dangerous time-travel trap!",
+      "problem": "6:30 AM alarm rings, sleepy hand hits snooze seven times until eyes snap open at 8:02 AM!",
       "escalation": [
-        "Eyes pop back open—7:58 AM! School bus honks downstairs in two minutes!",
-        "One sock goes on the hand, backpack goes on upside-down, and toothbrush bristles fly everywhere.",
-        "Sliding down the hallway like an Olympic bobsled wearing mismatched slippers!"
+        "Mega panic! One shoe goes on the wrong foot, tie hangs backwards, and toothbrush stays in mouth!",
+        "Sprinting down stairs dodging stray scooters like an Olympic finals sprinter!",
+        "Burst up to the school gate completely out of breath waving heavy homework bag..."
       ],
-      "twist": "Screech up to the locked school gate out of breath—and my calm friend texts: 'Dude, today is SUNDAY.'",
-      "lesson": "Set ONE real alarm across the room—and maybe check the calendar first!",
-      "comment_cta": "Mention your friend who would sprint to work or school at full speed on a Sunday morning!",
-      "next_tease": "Tomorrow morning: dropping a spoon at 2 AM!",
+      "twist": "Locked gate! Calm buddy strolls by holding a cricket bat: 'Bro... check your phone calendar, today is SUNDAY!'",
+      "lesson": "Check the day of the week BEFORE breaking world sprint records!",
+      "comment_cta": "Mention that friend who would actually get dressed and reach college on a Sunday!",
+      "next_tease": "Tomorrow morning: dropping a steel spoon at 1 AM!",
       "characters": [
         "MainDoodle",
         "ChillFriend",
@@ -388,7 +392,7 @@
       "props_used": [
         "alarm_clock",
         "backpack",
-        "slippers",
+        "cricket_bat",
         "calendar"
       ],
       "status": "pending",
@@ -411,24 +415,25 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
-      "title": "Dropping One Metal Spoon at Midnight!",
-      "hook_line": "Midnight snack ninja mode—until ONE tiny spoon slips!",
-      "problem": "Ti-ptoeing softly across the quiet kitchen so nobody wakes up for my secret snack.",
+      "setting_hint": "dim moonlit Indian home kitchen counter with steel plates and snack jar",
+      "title": "Dropping One Steel Spoon At 1 AM!",
+      "hook_line": "Midnight snack stealth level 100—until ONE tiny steel spoon slips!",
+      "problem": "Tiptoeing softly across the dark kitchen at 1 AM for secret leftover gulab jamun.",
       "escalation": [
-        "One tiny silver spoon slips off the counter—CLANG-DING-BANG-CRASH like a marching band!",
-        "Every cartoon eye in the hallway pops wide open instantly!"
+        "One millimeter steel spoon slips from fingers—CLANG-DING-BANG-CLANG like a whole wedding band!",
+        "Every bedroom door down the hallway lights up with wide cartoon eyes!"
       ],
-      "twist": "I freeze like a decorative kitchen lamp holding a jar of pickles!",
-      "lesson": "A midnight spoon is louder than a rock concert every single time!",
-      "comment_cta": "Tag your midnight-snack partner who drops the loudest bowl in the house!",
-      "next_tease": "Afternoon roast: when a friend whispers 'Don't look behind you...'",
+      "twist": "Freeze dead still on one leg pretending to be a kitchen fridge magnet!",
+      "lesson": "A midnight steel spoon is ten times louder than any alarm clock!",
+      "comment_cta": "Tag your midnight-snack buddy who drops the loudest steel plate at 1 AM!",
+      "next_tease": "Afternoon roast: when you tell a friend 'don't look behind you!'",
       "characters": [
         "MainDoodle",
         "CalmFriend"
       ],
       "props_used": [
-        "spoon",
-        "cookie_jar",
+        "steel_spoon",
+        "snack_jar",
         "flashlight"
       ],
       "status": "pending",
@@ -451,25 +456,26 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Cringe & Teasing Friends",
       "runtime_mode": "cringe_tease",
+      "setting_hint": "sunny college canteen tables with samosa plates and friends",
       "title": "'Don't Look Now!' = Immediate Neck Snap!",
-      "hook_line": "Tell your friend 'Hey, casually don't look right now!'—watch what happens!",
-      "problem": "At lunch, I whisper 'Psst, don't make it obvious, check the table on our left later.'",
+      "hook_line": "Tell your friend 'Bro, act normal and DON'T look left!'—watch the disaster!",
+      "problem": "At the canteen table, you whisper quietly: 'Hey casually check the table behind you in ten seconds.'",
       "escalation": [
-        "Instead of blinking subtly, my bestie whips around 180 degrees with squinted detective eyes!",
-        "Even points with BOTH hands asking 'WAIT—THAT GUY RIGHT THERE?!'"
+        "Zero chill! Your buddy immediately whips his head 180 degrees like a ceiling fan!",
+        "Even points straight with BOTH fingers shouting 'WAIT—THAT GUY IN THE BLUE SHIRT?!'"
       ],
-      "twist": "Zero stealth achieved—entire cafeteria stares right back at us in awkward silence!",
-      "lesson": "Never share top-secret updates with a friend who has zero poker face!",
-      "comment_cta": "Tag THAT friend with zero stealth who spins their whole head when you say 'don't look!'",
-      "next_tease": "Tonight: trading lunches ends in the spicy sauce trap!",
+      "twist": "Now the entire canteen table stares right back at you both in dead silence!",
+      "lesson": "Never tell top-secret canteen gossip to a friend with zero stealth!",
+      "comment_cta": "Tag THAT zero-stealth friend who immediately turns their whole body when you say 'don't look!'",
+      "next_tease": "Evening comedy: 'Just 1 small bite!' finishes whole samosa!",
       "characters": [
         "CalmFriend",
         "HyperFriend",
         "MainDoodle"
       ],
       "props_used": [
-        "cafeteria_tray",
-        "juice_box"
+        "canteen_plate",
+        "chai_cup"
       ],
       "status": "pending",
       "video_path": null,
@@ -491,27 +497,28 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "title": "Stealing One Bite vs Ultra-Spicy Secret Wrap!",
-      "hook_line": "'Just one tiny bite!'—why that sentence starts kitchen wars!",
-      "problem": "Best friend insists they aren't hungry, then eye-balls my giant cheesy lunch wrap.",
+      "setting_hint": "sunny college street snack stall with hot crispy samosa plates",
+      "title": "'Just 1 Small Bite!' Eats Half My Samosa!",
+      "hook_line": "Greatest lie at every snack stall: 'Bro I'm full, just one tiny corner!'",
+      "problem": "Friend refuses to order anything saying they're on a diet, then stares lovingly at your hot masala samosa.",
       "escalation": [
-        "'I just want ONE microscopic bite!'—and unhinges jaw to swallow HALF the wrap!",
-        "Next day, I build an identical decoy wrap packed with comic turbo-chili peppers!",
-        "Same bestie sneaks a proud victory chomp while humming happily..."
+        "'Give me ONE microscopic corner!'—and swallows seventy percent in a single cartoon gulp!",
+        "Next day you prepare an identical shiny foil decoy stuffed with comic super-spicy green chillies!",
+        "Same greedy bestie grabs a proud victory bite while winking smugly..."
       ],
-      "twist": "Ears turn into steam whistles while calm chef drinks mango lassi—bestie begs for milk!",
-      "lesson": "Order your own fries—no snack tax goes unpunished!",
-      "comment_cta": "Tag your 'I'm not hungry, I just want one bite' friend right now!",
-      "next_tease": "Tomorrow: plugging in a USB stick takes 3 flips!",
+      "twist": "Cartoon steam whistles blast out both ears as they beg for sweet lassi while you smile calmly!",
+      "lesson": "Order your own samosa plate—no snack tax goes unpunished!",
+      "comment_cta": "Tag your 'I'm not hungry, just one tiny bite' friend right now!",
+      "next_tease": "Tomorrow morning: instant fake-studying when mummy opens the door!",
       "characters": [
         "MainDoodle",
         "HyperFriend",
         "CalmFriend"
       ],
       "props_used": [
-        "lunch_wrap",
-        "chili_pepper",
-        "milk_carton"
+        "samosa",
+        "green_chilli",
+        "lassi_glass"
       ],
       "status": "pending",
       "video_path": null,
@@ -533,24 +540,26 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
-      "title": "The Impossible 3-Flip USB Stick!",
-      "hook_line": "Only two ways a USB can face—so why does it take THREE tries?!",
-      "problem": "Need to print my slides in ten seconds, so I jab the flash drive straight in.",
+      "setting_hint": "Indian study bedroom desk with textbooks, pen, and ceiling fan",
+      "title": "Fake Studying At Light Speed When Mom Enters!",
+      "hook_line": "Olympics need one event: hiding your phone the millisecond footsteps hit the door!",
+      "problem": "Lying sideways laughing at funny reels while an unopened math textbook collects dust.",
       "escalation": [
-        "Try 1: blocked! Flip 180 degrees. Try 2: STILL blocked?!",
-        "Flip back to the exact original side—slides in smooth like butter?!"
+        "Slipper footsteps echo outside the bedroom door—0.2 seconds left to react!",
+        "Phone teleports under pillow, textbook snaps open, nodding thoughtfully with pen in hand!"
       ],
-      "twist": "Calm buddy stares at the upside-down laptop sighing at fourth-dimensional physics!",
-      "lesson": "Third flip unlocks the secret portal every single time!",
-      "comment_cta": "Mention someone who ALWAYS fails the USB plug-in on tries 1 and 2!",
-      "next_tease": "Afternoon cringe: laughing at a meme you didn't hear!",
+      "twist": "Mom smiles proudly—then points gently: 'Beta, your math textbook is upside-down.'",
+      "lesson": "At least flip the book right-side up before doing Olympic fake-study mode!",
+      "comment_cta": "Tag your friend who becomes a fake topper in 0.1 seconds when parents walk in!",
+      "next_tease": "Afternoon roast: saying 'What?!' 3 times then fake laughing!",
       "characters": [
         "MainDoodle",
         "CalmFriend"
       ],
       "props_used": [
-        "usb_drive",
-        "laptop"
+        "textbook",
+        "phone",
+        "pillow"
       ],
       "status": "pending",
       "video_path": null,
@@ -572,17 +581,18 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Cringe & Teasing Friends",
       "runtime_mode": "cringe_tease",
-      "title": "Saying 'Huh?' Three Times Then Fake Laughing!",
-      "hook_line": "What do you do after saying 'What?' three times and STILL missing a single word?!",
-      "problem": "Friend tells a fast mumbled story at a noisy bus stop; I miss 100% of every syllable.",
+      "setting_hint": "busy sunny Indian bus stop with auto-rickshaw passing by",
+      "title": "Saying 'Haan What?' 3 Times Then Fake Laughing!",
+      "hook_line": "What do you do after asking 'Haan what?' three times and STILL hearing nothing?!",
+      "problem": "At a noisy bus stop, your friend whispers an important story while horns honk nonstop.",
       "escalation": [
-        "Strike 1: 'Wait what?' Strike 2: 'Say again?' Strike 3: 'One more time?!'",
-        "Panic sets in—I slap my knee and burst into a HUGE fake belly laugh!"
+        "Strike 1: 'Bro what?' Strike 2: 'Say again?' Strike 3: 'One more time please?!'",
+        "Panic hits! Rather than ask a fourth time, you slap your knee laughing 'HAHAHA SO TRUE BRO!!'"
       ],
-      "twist": "Silence hits. Friend blinks softly: 'Bro... I just said my goldfish is sick.'",
-      "lesson": "Ask them to text it—never gamble on a blind fake laugh!",
-      "comment_cta": "Tag your bestie who hits you with a confident 'Haha yeah totally!' without hearing one word!",
-      "next_tease": "Evening slapstick: holding the door open from 50 feet away!",
+      "twist": "Friend stares deadpan in complete silence: 'Dude... I literally just said my bike got punctured.'",
+      "lesson": "Just nod 'damn'—never gamble on a loud fake belly laugh!",
+      "comment_cta": "Tag your bestie who hits 'Haha crazy yaar!' when they didn't catch a single word!",
+      "next_tease": "Evening comedy: holding a glass door when they are half a mile away!",
       "characters": [
         "MainDoodle",
         "ChillFriend",
@@ -590,7 +600,7 @@
       ],
       "props_used": [
         "bus_stop",
-        "headphones"
+        "auto_rickshaw"
       ],
       "status": "pending",
       "video_path": null,
@@ -612,18 +622,19 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "title": "Holding The Door When They're 50 Meters Away!",
-      "hook_line": "Polite trap unlocked: holding a heavy door when your friend is HALF A MILE away!",
-      "problem": "I hold open the mall door politely, spotting a classmate casually strolling toward the entrance.",
+      "setting_hint": "sunny shopping complex glass entrance door and courtyard",
+      "title": "Holding Door Open When They're 50 Feet Away!",
+      "hook_line": "Polite trap unlocked: holding a heavy glass door when your friend is super far away!",
+      "problem": "You politely hold open the mall door expecting your classmate right behind you.",
       "escalation": [
-        "We lock awkward eye contact—so my classmate does that weird slow-motion fake jog!",
-        "Arm starts shaking like spaghetti while two grandparents overtake them comfortably.",
-        "Classmate pauses to tie BOTH shoelaces mid-courtyard while grinning apologetically!"
+        "Wait—they are fifty feet back! Eye contact locks—so they start that awkward slow-motion fake jog!",
+        "Your arm shakes like noodles while two aunties with shopping bags casually overtake them.",
+        "Mid-courtyard they stop to adjust their slippers while still smiling politely!"
       ],
-      "twist": "When they finally arrive out of breath—they pull open the NEXT side door instead and say 'Thanks!'",
-      "lesson": "Only hold the door within 5 steps—anything farther turns into cardio torture!",
-      "comment_cta": "Mention the friend who does that slow awkward fake-jog when you hold a door open!",
-      "next_tease": "Tomorrow: 'Sure, Check My Study Notes!' vs Empty Page!",
+      "twist": "When they finally arrive out of breath—they pull open the NEXT glass door beside you saying 'Thanks!'",
+      "lesson": "Only hold the door within five steps—anything farther is pure cardio punishment!",
+      "comment_cta": "Mention the friend who does that slow awkward fake-jog whenever you hold a door open!",
+      "next_tease": "Tomorrow morning: calling your teacher 'Mummy!' in front of class!",
       "characters": [
         "MainDoodle",
         "HyperFriend",
@@ -653,26 +664,27 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
-      "title": "When 'You Too!' Slips Out To Everyone!",
-      "hook_line": "Waiter says 'Enjoy your hot pizza!'—brain on autopilot: 'YOU TOO!!'",
-      "problem": "Trying to sound super polite at the counter while half-asleep before lunch.",
+      "setting_hint": "sunny classroom with chalk blackboard and startled classmates",
+      "title": "Accidentally Calling Your Teacher 'Mummy!'",
+      "hook_line": "Instant regret: raising your hand half-asleep and calling teacher 'Mummy!'",
+      "problem": "Monday 8 AM math period, eyes half shut, raising hand fast to ask for an extra sheet.",
       "escalation": [
-        "'Enjoy the movie!' — 'YOU TOO!' Wait—ticket guy isn't watching it!",
-        "'Happy Birthday!' — 'Thanks, YOU TOO!' Friend freezes holding a balloon!"
+        "Instead of 'Ma'am please!', mouth confidently shouts 'MUMMY EXTRA SHEET!' across a silent room!",
+        "Every single stickman head whips around with giant wide eyes and zero breathing!"
       ],
-      "twist": "Spin around dramatically and moonwalk straight out the exit door in panic!",
-      "lesson": "Slow down one second before brain-autopilot yells 'You too!'",
-      "comment_cta": "Tag your awkward friend who definitely told a delivery driver 'Enjoy your meal too!'",
-      "next_tease": "Afternoon roast: the friend who brags 'I didn't even study!'",
+      "twist": "Even the back-row bench drops a pencil laughing while you shrink under the desk!",
+      "lesson": "Never speak before waking your brain up in the 8 AM class!",
+      "comment_cta": "Tag your classmate who accidentally called teacher 'Mummy' or 'Papa' out loud!",
+      "next_tease": "Afternoon roast: topper crying 'Bro I studied ZERO!'",
       "characters": [
         "MainDoodle",
         "CalmFriend",
         "HyperFriend"
       ],
       "props_used": [
-        "pizza_box",
-        "ticket_stub",
-        "balloon"
+        "desk",
+        "chalkboard",
+        "exam_sheet"
       ],
       "status": "pending",
       "video_path": null,
@@ -694,17 +706,18 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Cringe & Teasing Friends",
       "runtime_mode": "cringe_tease",
-      "title": "'Bro I Didn't Study At All!' -> Scores 99/100!",
-      "hook_line": "Every group has that one liar crying 'I'm gonna fail today!!' before exams!",
-      "problem": "Before the quiz, straight-A bestie panics louder than anyone: 'Dude I only flipped two pages!'",
+      "setting_hint": "sunny school corridor outside exam hall",
+      "title": "'Bro Zero Study Today!' -> Scores 99/100!",
+      "hook_line": "Every friend group has that one liar crying 'I'm failing today!!' before exams!",
+      "problem": "Outside the exam hall, your straight-A bestie panics louder than anyone: 'Yaar I didn't open the book!'",
       "escalation": [
-        "Listening to them panic calms me down—so I skip final revision to play games!",
-        "Result day arrives: same bestie holds 99 out of 100 and sighs 'Ugh, missed one tiny mark...'"
+        "Trusting their panic, you feel relieved and close your notes to crack jokes instead!",
+        "Result morning: same bestie holds 99 out of 100 and sighs sadly 'Missed one spelling...'"
       ],
-      "twist": "I show my 38 out of 100 sheet while my trust issues reach outer space!",
-      "lesson": "Never listen when the topper claims they didn't open the book!",
-      "comment_cta": "Tag THAT friend who cries 'I studied NOTHING!' and steals first rank every time!",
-      "next_tease": "Tonight: trying to split a restaurant bill equally!",
+      "twist": "You hold up your 38 out of 100 paper staring straight into camera with pure betrayal!",
+      "lesson": "Never trust a topper who cries 'zero preparation' before exams!",
+      "comment_cta": "Tag THAT friend who swears 'I studied nothing bro!' and tops every single exam!",
+      "next_tease": "Evening comedy: 'My GPay server is down!' when bill arrives!",
       "characters": [
         "CalmFriend",
         "MainDoodle",
@@ -734,18 +747,19 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "title": "The 'I Forgot My Wallet' Friend Speedrun!",
-      "hook_line": "Check arrives on the table—watch how fast one friend forgets how pockets work!",
-      "problem": "Three doodle buddies finish pizza night and the waiter drops the shiny receipt folder.",
+      "setting_hint": "sunny Indian tiffin hotel dining table with masala dosa plates and bill",
+      "title": "'GPay Server Down Bro!' At Bill Time!",
+      "hook_line": "Waiter drops the bill—watch three friends magically lose phone signal and pocket memory!",
+      "problem": "Three hungry friends finish giant masala dosas and cold coffee when the shiny hotel bill arrives.",
       "escalation": [
-        "Friend #1 suddenly ties an imaginary shoe under the table for two full minutes!",
-        "Friend #2 taps all 14 pockets dramatically yelling 'OH NO, LEFT MY CARD IN MY OTHER PANTS!'",
-        "Friend #3 pulls out a dusty button, three crumpled wrappers, and a half-eaten mint."
+        "Friend #1 frantically shakes phone yelling 'Arey network gone! UPI server down right now!'",
+        "Friend #2 dives under the table tying an untied shoe for two solid minutes!",
+        "Friend #3 taps fourteen pockets claiming 'Bro left my wallet in my bike storage!'"
       ],
-      "twist": "Calm buddy grabs the tap-to-pay scanner, pays instantly—and reveals they saved split-bill IOUs on everyone's forehead!",
-      "lesson": "Pay your share fast—because the quiet friend keeps eternal receipts!",
-      "comment_cta": "Tag your broke bestie who suddenly loses all wallet memory the second the bill arrives!",
-      "next_tease": "Tomorrow: typing a giant paragraph vs 'k.' reply!",
+      "twist": "Calm buddy scans QR, pays in one second—then pulls out a gigantic Splitwise bill notebook tracking every rupee!",
+      "lesson": "Settle your share quickly—because the quiet friend NEVER forgets!",
+      "comment_cta": "Tag your friend whose UPI app magically fails ONLY when the food bill arrives!",
+      "next_tease": "Tomorrow morning: writing a 10-line message vs 'k.' reply!",
       "characters": [
         "CalmFriend",
         "HyperFriend",
@@ -753,9 +767,9 @@
         "ChillFriend"
       ],
       "props_used": [
-        "receipt",
-        "pizza_plate",
-        "wallet"
+        "bill_receipt",
+        "dosa_plate",
+        "phone"
       ],
       "status": "pending",
       "video_path": null,
@@ -777,24 +791,25 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
-      "title": "Writing A 10-Line Text vs Receiving 'K.'!",
-      "hook_line": "Ten minutes crafting an emotional essay text—dot-dot-dot-dot... wait for it!",
-      "problem": "Pouring my whole heart and three cute emojis into one detailed plan for the weekend.",
+      "setting_hint": "cozy room sofa holding glowing phone with chat bubbles",
+      "title": "Typing A 10-Line Essay vs Single 'K.' Reply!",
+      "hook_line": "Ten minutes typing a detailed weekend plan—only to see typing bubbles stop!",
+      "problem": "Carefully writing an excited paragraph with timings, train stops, and food plans for your friend.",
       "escalation": [
-        "Typing bubbles bounce for four whole minutes—surely an epic reply is coming!",
-        "Phone dings loudly... single lowercase letter: 'k.'"
+        "Watched 'typing...' bounce for four full minutes—surely an equally hype reply is loading!",
+        "Notification pops loudly... single lowercase letter: 'k.'"
       ],
-      "twist": "Throw tiny stickman phone softly into a fluffy pillow and scream into confetti!",
-      "lesson": "Never double-check typing bubbles—protect your peace from 'k.'!",
-      "comment_cta": "Mention the dry-texter friend who replies 'k.' to every paragraph you send!",
-      "next_tease": "Afternoon roast: the friend who copies your homework WORD FOR WORD!",
+      "twist": "Slowly flip upside-down on the sofa questioning the whole friendship!",
+      "lesson": "Never over-explain plans to a certified dry texter!",
+      "comment_cta": "Mention the dry-texter friend who replies 'k.' or 'hmm' to every big paragraph!",
+      "next_tease": "Afternoon roast: lending your best pen and getting it back naked!",
       "characters": [
         "MainDoodle",
         "ChillFriend"
       ],
       "props_used": [
         "phone",
-        "pillow"
+        "sofa_cushion"
       ],
       "status": "pending",
       "video_path": null,
@@ -816,25 +831,26 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Cringe & Teasing Friends",
       "runtime_mode": "cringe_tease",
-      "title": "'Copy It—Just Change A Few Words!'",
-      "hook_line": "Lending homework to your lazy friend comes with ONE golden rule!",
-      "problem": "Morning panic! Best friend begs for my essay: 'Promise I'll rewrite it in my own words!'",
+      "setting_hint": "sunny school classroom desk before class test",
+      "title": "Lending Your Lucky Pen -> Returns Without Cap!",
+      "hook_line": "Never lend your brand-new lucky gel pen unless you enjoy pure heartbreak!",
+      "problem": "Before unit test, friend begs earnestly: 'Bro just one period, I'll return it right away!'",
       "escalation": [
-        "Fast-forward to grading: teacher squints harder and harder at two identical notebooks.",
-        "Turns out bestie copied my typos, doodles, AND even wrote MY name at the top!"
+        "Hours later you finally hunt them down to collect your shiny pen back.",
+        "Cap? Vanished! Spring? Missing! Back plastic? Chewed flat like chewing gum!"
       ],
-      "twist": "Teacher holds up BOTH sheets side by side while bestie grins 'Great minds think alike?!'",
-      "lesson": "Never lend notes to someone who copies even your eraser smudges!",
-      "comment_cta": "Tag THAT friend who asks to 'just check your answers' and copies your name too!",
-      "next_tease": "Tonight's grand finale: walking into a Push Door pulled with full power!",
+      "twist": "They hand back the broken ink-stained stick cheerfully saying 'Thanks bro, smooth writing!'",
+      "lesson": "Keep one cheap emergency decoy pen strictly for lending friends!",
+      "comment_cta": "Tag THAT friend who borrows a fresh pen and returns it chewed up with NO cap!",
+      "next_tease": "Evening finale: pulling a giant PUSH cafe door!",
       "characters": [
         "MainDoodle",
         "HyperFriend",
         "CalmFriend"
       ],
       "props_used": [
-        "notebook",
-        "red_pen"
+        "gel_pen",
+        "notebook"
       ],
       "status": "pending",
       "video_path": null,
@@ -856,18 +872,19 @@
       "playlist_name": "Zinker AI Storytime",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "title": "Pulling A Giant 'PUSH' Door With All Your Might!",
-      "hook_line": "Giant neon sign screams PUSH—so naturally watch my confident entrance!",
-      "problem": "Strutting into a café wearing imaginary cool shades to impress the whole hangout squad.",
+      "setting_hint": "sunny city bakery cafe glass door entrance with friends watching inside",
+      "title": "Pulling A Giant 'PUSH' Door With Full Power!",
+      "hook_line": "Giant red sign says PUSH—so watch me pull this door with gym energy!",
+      "problem": "Walking up to a bakery meetup wearing cool shades hoping to enter like a movie hero.",
       "escalation": [
-        "Grab handle and YANK backward with 100% hero strength—door doesn't budge a millimeter!",
-        "Put one foot against the frame and pull with BOTH legs like tug-of-war!",
-        "Squad inside films through the glass holding giant popcorn buckets in awe."
+        "Grab handle and YANK backward with full strength—glass door refuses to move an inch!",
+        "Brace both shoes against the frame pulling like tug-of-war finals!",
+        "Your friends inside press faces against the glass laughing holding samosas."
       ],
-      "twist": "Tiny calm toddler stickman walks up, taps one pinky inward—door glides right open!",
-      "lesson": "Read the giant four-letter sign BEFORE flexing in front of your whole group!",
-      "comment_cta": "Mention a friend who pushes a PULL door with full confidence and pretends it's locked!",
-      "next_tease": "Drop your wildest friend-roast story idea in our dashboard for next week!",
+      "twist": "A calm five-year-old walks past, taps one tiny finger forward—and the door swings wide open effortlessly!",
+      "lesson": "Read the four-letter sign BEFORE flexing outside a full glass window!",
+      "comment_cta": "Tag your confident friend who pulls a PUSH door twice and blames the lock!",
+      "next_tease": "Drop your funniest friend-roast idea inside Storyline Studio for next week!",
       "characters": [
         "MainDoodle",
         "CalmFriend",
@@ -875,9 +892,9 @@
         "ChillFriend"
       ],
       "props_used": [
-        "cafe_door",
-        "popcorn",
-        "sunglasses"
+        "glass_door",
+        "sunglasses",
+        "bakery_box"
       ],
       "status": "pending",
       "video_path": null,

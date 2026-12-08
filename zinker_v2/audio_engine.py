@@ -30,25 +30,25 @@ import numpy as np
 from zinker_v2.config import get_whisper_settings, get_zinker_setting, load_zinker_env
 
 SAMPLE_RATE = 44100
-DEFAULT_EDGE_VOICE = "en-US-JennyNeural"
-FALLBACK_EDGE_VOICE = "en-US-AvaMultilingualNeural"
+DEFAULT_EDGE_VOICE = "en-IN-PrabhatNeural"
+FALLBACK_EDGE_VOICE = "en-IN-NeerjaExpressiveNeural"
 DEFAULT_GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts"
-DEFAULT_GEMINI_TTS_VOICE = "Kore"
+DEFAULT_GEMINI_TTS_VOICE = "Puck"
 
-# Cohesive +0Hz-safe Edge TTS cast (never use non-zero pitch on Edge TTS)
+# Cohesive +0Hz-safe Indian English Edge TTS cast (natural Indian storytelling rhythm, zero US-kid robotic timbre)
 _SPEAKER_VOICE_CAST: dict[str, tuple[str, str, str]] = {
-    "Narrator": ("en-US-JennyNeural", "+2%", "+0Hz"),
-    "MainDoodle": ("en-US-GuyNeural", "+4%", "+0Hz"),
-    "CalmFriend": ("en-GB-SoniaNeural", "+0%", "+0Hz"),
-    "HyperFriend": ("en-US-AnaNeural", "+5%", "+0Hz"),
-    "ChillFriend": ("en-US-GuyNeural", "-4%", "+0Hz"),
-    "InventorFriend": ("en-US-JennyNeural", "+3%", "+0Hz"),
-    # Legacy aliases map cleanly to the same distinct nameless voices
-    "Zink": ("en-US-GuyNeural", "+4%", "+0Hz"),
-    "Plum": ("en-GB-SoniaNeural", "+0%", "+0Hz"),
-    "Boing": ("en-US-AnaNeural", "+5%", "+0Hz"),
-    "Pebble": ("en-US-GuyNeural", "-4%", "+0Hz"),
-    "Spark": ("en-US-JennyNeural", "+3%", "+0Hz"),
+    "Narrator": ("en-IN-PrabhatNeural", "+4%", "+0Hz"),
+    "MainDoodle": ("en-IN-PrabhatNeural", "+6%", "+0Hz"),
+    "CalmFriend": ("en-IN-NeerjaExpressiveNeural", "+2%", "+0Hz"),
+    "HyperFriend": ("en-IN-PrabhatNeural", "+10%", "+0Hz"),
+    "ChillFriend": ("en-IN-PrabhatNeural", "-2%", "+0Hz"),
+    "InventorFriend": ("en-IN-NeerjaNeural", "+4%", "+0Hz"),
+    # Legacy aliases map cleanly to the same distinct nameless Indian voices
+    "Zink": ("en-IN-PrabhatNeural", "+6%", "+0Hz"),
+    "Plum": ("en-IN-NeerjaExpressiveNeural", "+2%", "+0Hz"),
+    "Boing": ("en-IN-PrabhatNeural", "+10%", "+0Hz"),
+    "Pebble": ("en-IN-PrabhatNeural", "-2%", "+0Hz"),
+    "Spark": ("en-IN-NeerjaNeural", "+4%", "+0Hz"),
 }
 
 _CAPTION_PROPER_FIXES: dict[str, str] = {
@@ -71,12 +71,15 @@ def _resolve_edge_voice(speaker: str | None) -> tuple[str, str, str]:
     if canon == "Narrator":
         override = get_zinker_setting("ZINKER_EDGE_TTS_VOICE", "").strip()
         if override and override in {
+            "en-IN-PrabhatNeural",
+            "en-IN-NeerjaExpressiveNeural",
+            "en-IN-NeerjaNeural",
+            "en-US-AndrewMultilingualNeural",
+            "en-US-BrianMultilingualNeural",
             "en-US-JennyNeural",
-            "en-US-AnaNeural",
             "en-GB-SoniaNeural",
             "en-US-GuyNeural",
             "en-US-AvaMultilingualNeural",
-            "en-IN-NeerjaExpressiveNeural",
         }:
             voice = override
     return voice, rate, "+0Hz"
@@ -250,7 +253,7 @@ def _synthesize_gemini_tts(text: str, out_path: Path, api_key: str) -> str:
     voice = get_zinker_setting("ZINKER_GEMINI_TTS_VOICE", DEFAULT_GEMINI_TTS_VOICE) or DEFAULT_GEMINI_TTS_VOICE
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     payload = {
-        "contents": [{"parts": [{"text": f"Speak cheerfully and clearly for a kids animated short:\n{text}"}]}],
+        "contents": [{"parts": [{"text": f"Speak in a lively, warm, conversational Indian English comedy storytelling tone:\n{text}"}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
