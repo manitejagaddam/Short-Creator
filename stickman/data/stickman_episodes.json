@@ -107,7 +107,8 @@
       "updated_at": "2026-12-08T17:10:10+05:30",
       "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796742060/zinker/episodes/ep_02.mp4",
       "cloudinary_public_id": "zinker/episodes/ep_02",
-      "postponed_reason": "Retained in Zinker Cloudinary for auto-retry (Instagram, Facebook pending)"
+      "postponed_reason": "Retained in Zinker Cloudinary for auto-retry (Instagram, Facebook pending)",
+      "visual_verified": true
     },
     {
       "episode_id": 3,
@@ -197,7 +198,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
+      "dynamic_insights_note": "Start each short with a punchy, everyday Indian scenario that sparks instant recognition, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage viewers to tag friends who’ve lived the "
     },
     {
       "episode_id": 5,
@@ -239,7 +240,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
+      "dynamic_insights_note": "Start each short with a punchy, everyday Indian scenario that sparks instant recognition, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage viewers to tag friends who’ve lived the "
     },
     {
       "episode_id": 6,
@@ -283,7 +284,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
+      "dynamic_insights_note": "Start each short with a punchy, everyday Indian scenario that sparks instant recognition, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage viewers to tag friends who’ve lived the "
     },
     {
       "episode_id": 7,
@@ -326,7 +327,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
+      "dynamic_insights_note": "Start each short with a punchy, everyday Indian scenario that sparks instant recognition, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage viewers to tag friends who’ve lived the "
     },
     {
       "episode_id": 8,
@@ -369,7 +370,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
+      "dynamic_insights_note": "Start each short with a punchy, everyday Indian scenario that sparks instant recognition, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage viewers to tag friends who’ve lived the "
     },
     {
       "episode_id": 9,
@@ -414,7 +415,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a pla"
+      "dynamic_insights_note": "Start each short with a punchy, everyday Indian scenario that sparks instant recognition, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage viewers to tag friends who’ve lived the "
     },
     {
       "episode_id": 10,

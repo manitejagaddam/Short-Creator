@@ -1,26 +1,37 @@
 {
-  "updated_at": "2026-12-08T17:45:54+05:30",
+  "updated_at": "2026-12-08T20:33:01+05:30",
   "youtube": {
     "ok": true,
     "channel": {
       "id": "UC4t3S6Ulmqm4b_3McQcfjoQ",
       "title": "Zinker",
       "views": 0,
-      "subscribers": 0,
-      "videos": 4
+      "subscribers": 1,
+      "videos": 5
     },
-    "videos_count": 4,
+    "videos_count": 5,
     "videos": [
       {
         "platform": "youtube",
         "video_id": "Nizcwy8NDlw",
         "url": "https://www.youtube.com/shorts/Nizcwy8NDlw",
         "title": "97/100 Crying vs 36/100 Victory Dance! #shorts",
-        "published_at": "2026-12-08T11:39:47Z",
-        "views": 2,
-        "likes": 0,
+        "published_at": "2026-12-08T12:25:23Z",
+        "views": 8,
+        "likes": 1,
         "comments": 0,
         "episode_id": 2
+      },
+      {
+        "platform": "youtube",
+        "video_id": "EKeT1ANrju8",
+        "url": "https://www.youtube.com/shorts/EKeT1ANrju8",
+        "title": "When Social Media Face-Scans Your Age!",
+        "published_at": "2026-12-08T12:17:34Z",
+        "views": 3,
+        "likes": 1,
+        "comments": 0,
+        "episode_id": 22
       },
       {
         "platform": "youtube",
@@ -28,8 +39,8 @@
         "url": "https://www.youtube.com/shorts/XwxZQiMGVg8",
         "title": "Why Friends Say 'I’m Just Two Minutes Away!' #shorts",
         "published_at": "2026-12-08T11:32:54Z",
-        "views": 0,
-        "likes": 0,
+        "views": 1,
+        "likes": 1,
         "comments": 0,
         "episode_id": 3
       },
@@ -39,8 +50,8 @@
         "url": "https://www.youtube.com/shorts/dtAFrUWWhl8",
         "title": "Why Your Backpack Always Hides Your Homework! #shorts",
         "published_at": "2026-12-08T11:26:18Z",
-        "views": 239,
-        "likes": 1,
+        "views": 583,
+        "likes": 2,
         "comments": 0,
         "episode_id": 1
       },
@@ -50,8 +61,8 @@
         "url": "https://www.youtube.com/shorts/XnIcwRt7vVU",
         "title": "97/100 Crying vs 36/100 Victory Dance! #shorts",
         "published_at": "2026-12-08T09:59:38Z",
-        "views": 0,
-        "likes": 0,
+        "views": 1,
+        "likes": 1,
         "comments": 0,
         "episode_id": 2
       }
@@ -59,116 +70,42 @@
     "errors": []
   },
   "instagram": {
-    "ok": true,
-    "media_count": 3,
-    "media": [
-      {
-        "platform": "instagram",
-        "media_id": "18134610973627558",
-        "permalink": "https://www.instagram.com/reel/Dgr58_otNtn/",
-        "caption": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home?\n\n👇 Tag that friend who always says they’re two minutes away but is still in bed! 😂\n\nHa",
-        "timestamp": "2026-12-08T11:33:35+0000",
-        "reach": 0,
-        "plays": 0,
-        "likes": 0,
-        "comments": 0,
-        "shares": 0,
-        "saved": 0,
-        "episode_id": 3
-      },
-      {
-        "platform": "instagram",
-        "media_id": "18135999907745427",
-        "permalink": "https://www.instagram.com/reel/Dgr5K1EOLFK/",
-        "caption": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it?\n\n👇 Tag your friend who always forgets the front pocket! 😂\n\nHand-drawn doodle stickman comed",
-        "timestamp": "2026-12-08T11:26:39+0000",
-        "reach": 0,
-        "plays": 0,
-        "likes": 1,
-        "comments": 0,
-        "shares": 0,
-        "saved": 0,
-        "episode_id": 1
-      },
-      {
-        "platform": "instagram",
-        "media_id": "18119763491149577",
-        "permalink": "https://www.instagram.com/reel/DgrvRI5BJIU/",
-        "caption": "Plum stares at a 97/100 quiz, tears ready, while Zink hasn't even opened his sheet yet.\n\nVibrant animated storytime for ages 4-10 — easy to enjoy with sound ON or OFF thanks to cri",
-        "timestamp": "2026-12-08T10:00:07+0000",
-        "reach": 0,
-        "plays": 0,
-        "likes": 0,
-        "comments": 0,
-        "shares": 0,
-        "saved": 0,
-        "episode_id": null
-      }
-    ]
+    "ok": false,
+    "media_count": 0,
+    "media": []
   },
   "facebook": {
-    "videos_count": 3,
-    "videos": [
-      {
-        "platform": "facebook",
-        "video_id": "1472169758317610",
-        "url": "https://www.facebook.com/reel/1472169758317610",
-        "description": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home?\n\n👇 Tag that friend who always says they’re two minutes away but is",
-        "views": 0,
-        "likes": 0,
-        "comments": 0,
-        "episode_id": 3
-      },
-      {
-        "platform": "facebook",
-        "video_id": "1670235551224463",
-        "url": "https://www.facebook.com/reel/1670235551224463",
-        "description": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it?\n\n👇 Tag your friend who always forgets the front pocket! 😂\n\nWatch these ",
-        "views": 0,
-        "likes": 0,
-        "comments": 0,
-        "episode_id": 1
-      },
-      {
-        "platform": "facebook",
-        "video_id": "1743522447127481",
-        "url": "https://www.facebook.com/reel/1743522447127481",
-        "description": "Plum stares at a 97/100 quiz, tears ready, while Zink hasn't even opened his sheet yet.\n\nVibrant animated storytime for ages 4-10 — easy to enjoy with sound ON ",
-        "views": 0,
-        "likes": 0,
-        "comments": 0,
-        "episode_id": null
-      }
-    ]
+    "videos_count": 0,
+    "videos": []
   },
   "recent_comments": [],
   "track_performance": {
     "daily_short": {
-      "videos": 3,
-      "reach_views": 239,
+      "videos": 1,
+      "reach_views": 583,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "score": 251.0,
-      "avg_score": 83.67
+      "score": 595.0,
+      "avg_score": 595.0
     },
     "cringe_tease": {
-      "videos": 3,
-      "reach_views": 0,
-      "likes": 0,
+      "videos": 2,
+      "reach_views": 4,
+      "likes": 2,
       "comments": 0,
       "shares": 0,
-      "score": 0.0,
-      "avg_score": 0.0
+      "score": 16.0,
+      "avg_score": 8.0
     },
     "comedy_long": {
-      "videos": 4,
-      "reach_views": 2,
-      "likes": 0,
+      "videos": 2,
+      "reach_views": 9,
+      "likes": 2,
       "comments": 0,
       "shares": 0,
-      "score": 2.0,
-      "avg_score": 0.5
+      "score": 21.0,
+      "avg_score": 10.5
     }
   },
   "top_performing_track": "daily_short",
@@ -176,10 +113,10 @@
     "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
     "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
   ],
-  "dynamic_guidance": "Start each short with a punchy, everyday scenario that Indian viewers instantly recognize, then jump to a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage friends to tag each other with a playful call‑to‑action.",
+  "dynamic_guidance": "Start each short with a punchy, everyday Indian scenario that sparks instant recognition, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage viewers to tag friends who’ve lived the moment.",
   "suggested_future_hooks": [
-    "Ever notice how the school bell never stops ringing after the last class?",
-    "When you think you’re alone, but the whole family hears your secret snack rustle."
+    "‘Ever notice how the last five minutes of class feel like a never‑ending drama?’",
+    "‘When you wave back and realize it was the wrong person—friendship level: expert!’"
   ],
   "meta_errors": []
 }
