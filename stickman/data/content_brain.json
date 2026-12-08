@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-08T17:10:38+05:30",
+  "updated_at": "2026-12-08T17:12:31+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -186,19 +186,19 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-08T17:10:38+05:30",
+    "last_synced_at": "2026-12-08T17:12:31+05:30",
     "total_remote_videos": 10,
     "total_comments_collected": 0,
     "top_performing_track": "daily_short",
     "track_performance": {
       "daily_short": {
         "videos": 3,
-        "reach_views": 164,
+        "reach_views": 169,
         "likes": 0,
         "comments": 0,
         "shares": 0,
-        "score": 164.0,
-        "avg_score": 54.67
+        "score": 169.0,
+        "avg_score": 56.33
       },
       "cringe_tease": {
         "videos": 3,
@@ -220,13 +220,13 @@
       }
     },
     "comment_themes": [
-      "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
-      "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
+      "Viewers likely want more bite‑size school and daily‑life moments",
+      "Audience may ask for friend‑teasing scenarios they’ve lived through"
     ],
-    "dynamic_guidance": "Start with a punchy everyday scenario that instantly clicks with Indian students or housemates, then drop a surprise twist within the first 3 seconds. Keep the pacing snappy—cut any dead air, use quick cuts, and sprinkle local slang so friends tag each other in the comments.",
+    "dynamic_guidance": "Start each short with a punchy, everyday problem that flips in the last 2‑3 seconds, and sprinkle a quick ‘tag your friend’ prompt. Keep pacing snappy—under 15 seconds—and use familiar Indian settings like chai stalls, auto rides, or exam halls to spark comments.",
     "suggested_future_hooks": [
-      "Ever notice how the school bell rings exactly when you’re about to sneak out?",
-      "When Mom says ‘just one bite’ and the whole plate disappears."
+      "Ever notice how the last five minutes of class feel like a marathon?",
+      "When you wave back and realize it was a stranger’s hand…"
     ]
   }
 }
