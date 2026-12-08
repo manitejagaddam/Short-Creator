@@ -2,13 +2,13 @@ name: Tiny Genius 6x/Day Hybrid Shorts & Reels Pipeline
 
 on:
   schedule:
-    # 07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST (UTC = IST - 05:30)
-    - cron: '0 2 * * *'
-    - cron: '0 5 * * *'
-    - cron: '0 8 * * *'
-    - cron: '0 11 * * *'
-    - cron: '30 13 * * *'
-    - cron: '30 15 * * *'
+    # ~07:34, 10:34, 13:34, 16:34, 19:04, 21:04 IST (staggered off :00/:30 to avoid GitHub cron queue drops)
+    - cron: '4 2 * * *'
+    - cron: '4 5 * * *'
+    - cron: '4 8 * * *'
+    - cron: '4 11 * * *'
+    - cron: '34 13 * * *'
+    - cron: '34 15 * * *'
   workflow_dispatch:
     inputs:
       action:

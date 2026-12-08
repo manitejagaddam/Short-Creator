@@ -493,10 +493,15 @@ export default function SettingsView({
                   />
                 </label>
               </div>
+            </div>
+          )}
 
+          {(draft.mode === 'github' || draft.mode === 'supabase') && (
+            <div className="space-y-3 border-t border-white/[0.08] pt-4">
               <label className="block space-y-1.5">
                 <span className="text-xs font-medium text-slate-300">
-                  GitHub Fine-Grained Personal Access Token
+                  GitHub Fine-Grained Personal Access Token{' '}
+                  {draft.mode === 'supabase' ? '(Optional — enables Cloud Actions Dispatch)' : ''}
                 </span>
                 <div className="relative">
                   <input
@@ -525,10 +530,11 @@ export default function SettingsView({
                   Zero-Backend Token Security &amp; Required Scopes
                 </div>
                 <p className="text-[11px] leading-relaxed text-slate-400">
-                  Your PAT never leaves your browser except in HTTPS calls to{' '}
-                  <code className="font-mono text-slate-300">api.github.com</code>. Grant only{' '}
-                  <strong className="text-slate-200">Contents: Read &amp; Write</strong> and{' '}
-                  <strong className="text-slate-200">Actions: Read &amp; Write</strong> for your repo.
+                  Your PAT stays strictly in browser <code className="font-mono text-slate-300">localStorage</code>{' '}
+                  except in HTTPS calls to <code className="font-mono text-slate-300">api.github.com</code>. Select repo{' '}
+                  <code className="font-mono text-slate-300">{draft.owner}/{draft.repo}</code> and grant{' '}
+                  <strong className="text-slate-200">Actions: Read &amp; Write</strong> and{' '}
+                  <strong className="text-slate-200">Contents: Read &amp; Write</strong> (without Actions write access on a private repo, GitHub returns 404).
                 </p>
               </div>
             </div>

@@ -69,8 +69,9 @@ export function persistConfig(cfg) {
         localUrl: cfg.localUrl,
       })
     );
-    if (cfg.pat) {
-      localStorage.setItem(STORAGE_PAT_V2, cfg.pat);
+    const trimmedPat = String(cfg.pat || '').trim();
+    if (trimmedPat) {
+      localStorage.setItem(STORAGE_PAT_V2, trimmedPat);
     }
   } catch {
     // Ignore storage write errors
@@ -87,13 +88,14 @@ export function clearStoredPat() {
 }
 
 export async function ghFetch(cfg, apiPath, options = {}) {
-  if (!cfg.pat) {
+  const token = String(cfg.pat || '').trim();
+  if (!token) {
     throw new Error('GitHub Fine-Grained PAT is required for GitHub Cloud API mode.');
   }
   const url = `https://api.github.com${apiPath}`;
   const headers = {
     Accept: 'application/vnd.github+json',
-    Authorization: `Bearer ${cfg.pat}`,
+    Authorization: `Bearer ${token}`,
     'X-GitHub-Api-Version': '2022-11-28',
     ...(options.headers || {}),
   };
@@ -108,6 +110,11 @@ export async function ghFetch(cfg, apiPath, options = {}) {
   }
   if (!resp.ok) {
     const msg = (data && data.message) || `GitHub API HTTP ${resp.status}`;
+    if (resp.status === 404 && apiPath.includes('/dispatches')) {
+      throw new Error(
+        `GitHub returned 404 for ${cfg.owner}/${cfg.repo}. On a private repo, your PAT must include this repo with Actions: Read & Write and Contents: Read & Write permissions.`
+      );
+    }
     throw new Error(`${msg} (${resp.status})`);
   }
   return data;
@@ -401,7 +408,7 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
     return { ok: true, mode: 'local', job: jobRes.job };
   }
 
-  if (cfg.mode === 'supabase' && !cfg.pat) {
+  if (cfg.mode === 'supabase' && !String(cfg.pat || '').trim()) {
     throw new Error(
       'To dispatch GitHub Actions from Supabase mode, add your optional GitHub PAT in Connection & Settings, or switch to Local Studio.'
     );
