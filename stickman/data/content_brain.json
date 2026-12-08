@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-08T20:33:01+05:30",
+  "updated_at": "2026-12-08T20:49:29+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -152,7 +152,8 @@
     "Never use proper character names anywhere—pair panicked 'me' against deadpan 'my calm friend' or hyped 'my chaotic bestie'.",
     "Always end with a specific relatable friend-tag line in voiceover & caption to skyrocket IG/YT comments.",
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
-    "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story."
+    "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
+    "[Insights] Start each short with a punchy, everyday dilemma that viewers instantly recognize, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, sprinkle local slang,"
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -186,7 +187,7 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-08T20:33:01+05:30",
+    "last_synced_at": "2026-12-08T20:49:29+05:30",
     "total_remote_videos": 5,
     "total_comments_collected": 0,
     "top_performing_track": "daily_short",
@@ -220,13 +221,14 @@
       }
     },
     "comment_themes": [
-      "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
-      "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
+      "More school‑class relatable moments",
+      "Friends teasing scenarios",
+      "Everyday kitchen mishap humor"
     ],
-    "dynamic_guidance": "Start each short with a punchy, everyday Indian scenario that sparks instant recognition, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage viewers to tag friends who’ve lived the moment.",
+    "dynamic_guidance": "Start each short with a punchy, everyday dilemma that viewers instantly recognize, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, sprinkle local slang, and prompt viewers to tag a friend who’s done the same.",
     "suggested_future_hooks": [
-      "‘Ever notice how the last five minutes of class feel like a never‑ending drama?’",
-      "‘When you wave back and realize it was the wrong person—friendship level: expert!’"
+      "Ever notice how the last five minutes of class feel like a forever loop?",
+      "When you wave back and realize it was the wrong person—who’s done that?"
     ]
   }
 }

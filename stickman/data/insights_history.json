@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T20:33:01+05:30",
+  "updated_at": "2026-12-08T20:49:29+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -110,13 +110,14 @@
   },
   "top_performing_track": "daily_short",
   "comment_themes": [
-    "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
-    "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
+    "More school‑class relatable moments",
+    "Friends teasing scenarios",
+    "Everyday kitchen mishap humor"
   ],
-  "dynamic_guidance": "Start each short with a punchy, everyday Indian scenario that sparks instant recognition, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, use familiar slang, and encourage viewers to tag friends who’ve lived the moment.",
+  "dynamic_guidance": "Start each short with a punchy, everyday dilemma that viewers instantly recognize, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, sprinkle local slang, and prompt viewers to tag a friend who’s done the same.",
   "suggested_future_hooks": [
-    "‘Ever notice how the last five minutes of class feel like a never‑ending drama?’",
-    "‘When you wave back and realize it was the wrong person—friendship level: expert!’"
+    "Ever notice how the last five minutes of class feel like a forever loop?",
+    "When you wave back and realize it was the wrong person—who’s done that?"
   ],
   "meta_errors": []
 }
