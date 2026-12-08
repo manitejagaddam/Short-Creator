@@ -171,8 +171,6 @@ _BANNED_HOOK_OPENERS = (
     "in this video",
     "today we",
     "today i",
-    "have you ever wondered",
-    "did you know",
     "once upon a time",
     "let us learn",
     "let's learn",
@@ -639,6 +637,9 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
         if not any(ch in hook_line for ch in ("?", "!", "—", "-", "...")) and not re.search(r"\d", hook_line):
             hook_score -= 12.0
             findings.append("Scene 1 needs sharper tension ('?', '!', '—', or a number).")
+        if "?" not in hook_line:
+            hook_score -= 45.0
+            findings.append("Scene 1 MUST open by asking a direct question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why do friends...?', 'Have you ever...?') ending with '?'.")
     hook_score = max(0.0, round(hook_score, 1))
 
     # 2. Cliché Ban & Kid-Safe Hygiene (0-100)
@@ -1581,7 +1582,7 @@ def _build_generation_prompts(ep: dict[str, Any], bible: dict[str, Any] | None, 
         "2. FLAWLESS SPOKEN ENGLISH & ZERO BROKEN PHRASES: Every `narration` line MUST read like a smooth, complete, natural English sentence (never telegraphic fragments!). Never drop 'the/a/is/are'.\n"
         "3. INDIAN PSYCHOLOGY & CLEAR STORY ARC: Capture authentic Indian friend, school, and home psychology with smooth cause-and-effect so anyone understands every joke immediately on first watch.\n"
         "4. ZERO NAMES: Zero character names in `title`, `hook`, `narration`, `on_screen_text`, or `speaker_badge`! Use 'you', 'your friend', 'my buddy', 'the topper', 'Mom'.\n"
-        "5. 0.0s Hook: Scene 1 opens directly with a crisp, funny, relatable hook or real dialogue line. ZERO 'Hello', 'Welcome', or 'Did you know'.\n"
+        "5. 0.0s Question Hook (MANDATORY): Scene 1 MUST open directly by asking a funny, intriguing question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why do friends...?', 'Have you ever noticed...?') and end Scene 1 with '?'. ZERO 'Hello' or 'Welcome'.\n"
         "6. Speakers & Badges: Pick from `speaker`: ['Narrator', 'MainDoodle', 'CalmFriend', 'HyperFriend', 'ChillFriend', 'InventorFriend'] and `speaker_badge`: ['STORY', 'ME', 'FRIEND', 'BUDDY', 'CHILL', 'GENIUS'].\n"
         "7. Logical Visual Continuity: Every `image_prompt` MUST describe a coherent 2D hand-drawn stickman & doodle-man scene matching THAT beat's exact room/place (no bed in a park! no realistic humans, no text/speech bubbles/watermarks).\n"
         "8. Engagement Ending & Comment CTA: End the LAST scene's spoken `narration` with a smooth, natural friend-tag line (e.g., 'Tag that friend who does this every single time!') AND generate `comment_cta` tailored to this exact video. ZERO character names!\n"

@@ -201,7 +201,7 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
         f"Hook Seed: {ep.get('hook')}\nCore Fact / Moral: {ep.get('takeaway')}\nVisual Seed: {ep.get('visual_idea')}\n\n"
         f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
         "Storytelling & Retention Rules:\n"
-        "- Scene 1 (0.0s Scroll-Stopper): Start mid-action, dialogue, paradox, or conflict in 8-14 punchy words. Zero greetings.\n"
+        "- Scene 1 (0.0s Question Hook — MANDATORY): Open immediately by asking a punchy curiosity question about the reel in 8-14 words (e.g., 'Do you know...?', 'What if...?', 'Why does...?', 'Have you ever...?') and end Scene 1 with '?'. Zero greetings.\n"
         f"{story_technique}\n"
         "- Each scene has 9-13 tight, conversational spoken words (short sentences that sound exciting read aloud, 68-86 words total).\n"
         "- Include at least one 'Wait—what?!' plot twist or weird surprising secret in Scene 4 or Scene 5 that kids repeat to friends.\n"

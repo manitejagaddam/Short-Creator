@@ -6,8 +6,8 @@
   "hook_frameworks": {
     "daily_relatable_snap": {
       "label": "0.0s Daily Relatable Snap",
-      "formula": "Drop viewers straight into an everyday school, home, or friend struggle they recognize in 1 second, with zero greeting.",
-      "example": "Teacher asks for homework—my backpack suddenly swallows it!",
+      "formula": "Open at 0.0s by asking an irresistible question about the relatable dilemma (e.g., 'Do you know...?', 'What if...?', 'Why does your backpack...?') with zero greeting.",
+      "example": "Wait—why does your backpack suddenly swallow your homework right when teacher asks for it?",
       "best_for": [
         "daily_life_relatable"
       ],
@@ -94,6 +94,11 @@
     "camera_punch_in": {
       "label": "Rico-Style Camera Framing",
       "rule": "Alternate wide, duo_two_shot, medium_focus, punch_in, and reaction_closeup so exaggerated eyes and reactions pop in 9:16 portrait.",
+      "enabled": true
+    },
+    "question_hook_opener": {
+      "label": "0.0s Question Hook Rule",
+      "rule": "Every Zinker Short MUST open Scene 1 by directly asking an intriguing question about the reel ('Do you know...?', 'What if...?', 'Why do friends...?', 'Have you ever...?') ending with '?'.",
       "enabled": true
     }
   },

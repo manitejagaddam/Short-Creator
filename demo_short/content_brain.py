@@ -71,11 +71,11 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         "severity": "critical",
         "weight": 0.22,
         "max_words": 18,
-        "rule": "Start speaking immediately at 0.0s with action, tension, or surprise in <= 18 words. Zero greetings or slow channel intros.",
+        "rule": "Open Scene 1 immediately at 0.0s with a punchy curiosity question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why does...?', 'Have you ever...?') in <= 18 words ending with '?'. Zero greetings or slow intros.",
         "checks": [
+            "Scene 1 opens with a direct curiosity question ending with '?'",
             "Scene 1 hook <= 18 words",
             "Zero greeting or banned cliche opener",
-            "Concrete action, contrast, or number in first 5 words",
         ],
     },
     "caption_pop_rhythm": {
@@ -248,8 +248,8 @@ DEFAULT_BRAIN: dict[str, Any] = {
     },
     "retention_rules": {
         "zero_sec_hook": {
-            "label": "0.0s Hook Rule",
-            "rule": "Start speaking immediately at 0.0s with action, tension, or surprise. Zero greetings, zero channel intros, zero throat-clearing.",
+            "label": "0.0s Question Hook Rule",
+            "rule": "Start speaking immediately at 0.0s by asking an engaging curiosity question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why does...?', 'Have you ever...?') ending with '?'. Zero greetings.",
             "max_hook_words": 18,
             "enabled": True,
         },
@@ -652,9 +652,12 @@ def _eval_zero_sec_hook(
     if not any(ch in hook_text for ch in ("?", "!", "—")) and not re.search(r"\d", hook_text):
         score -= 10.0
         findings.append("Add contrast, a number, or '?' / '!' tension in Scene 1")
+    if "?" not in hook_text:
+        score -= 35.0
+        findings.append("Scene 1 MUST open by asking a direct question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why does...?') ending with '?'")
     if not findings:
-        findings.append(f"Punchy 0.0s hook ({len(words)}/{max_words} words, cliche-free)")
-    return max(0.0, round(score, 1)), findings, {"hook_words": len(words), "max_words": max_words}
+        findings.append(f"Punchy 0.0s question hook ({len(words)}/{max_words} words, cliche-free)")
+    return max(0.0, round(score, 1)), findings, {"hook_words": len(words), "max_words": max_words, "has_question": "?" in hook_text}
 
 
 def _eval_caption_pop_rhythm(
