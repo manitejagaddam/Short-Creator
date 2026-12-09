@@ -6,27 +6,28 @@ on:
       - main
     paths:
       - 'web/**'
+      - 'wrangler.jsonc'
+      - 'cloudflare/cron_worker.js'
+      - 'assets/brand/**'
       - '.github/workflows/deploy_web.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: cloudflare-workers-web
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -46,21 +47,29 @@ jobs:
           npm run lint
           npm run build
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+      - name: Verify & ensure brand and mascot assets in web/dist
+        run: |
+          mkdir -p web/dist/brand
+          for asset in tiny_genius_avatar_icon.png tiny_genius_watermark.png; do
+            if [ ! -f "web/dist/brand/$asset" ] && [ -f "assets/brand/$asset" ]; then
+              cp "assets/brand/$asset" "web/dist/brand/$asset"
+            fi
+          done
+          for required in \
+            web/dist/index.html \
+            web/dist/brand/tiny_genius_avatar_icon.png \
+            web/dist/brand/tiny_genius_watermark.png \
+            web/dist/mascot/waving.png \
+            web/dist/mascot/content_creator.png; do
+            if [ ! -f "$required" ]; then
+              echo "Missing required Studio asset in web/dist: $required"
+              exit 1
+            fi
+          done
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Deploy Tiny Genius Studio to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v4
         with:
-          path: web/dist
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.jsonc

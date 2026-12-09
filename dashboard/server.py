@@ -21,7 +21,6 @@ import re
 import subprocess
 import sys
 import threading
-import time
 import uuid
 import webbrowser
 from concurrent.futures import ThreadPoolExecutor
@@ -32,7 +31,6 @@ from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-DASHBOARD_DIR = Path(__file__).resolve().parent
 WEB_DIST_DIR = ROOT_DIR / "web" / "dist"
 DATA_FILE = ROOT_DIR / "data" / "episodes_status.json"
 PLAYLISTS_FILE = ROOT_DIR / "data" / "playlists.json"
@@ -49,7 +47,7 @@ from daily_runner import (  # noqa: E402
     load_episodes_state,
     save_episodes_state,
 )
-from demo_short.metadata_builder import BRAND_NAME, INSTAGRAM_HANDLE, build_upload_metadata  # noqa: E402
+from demo_short.metadata_builder import BRAND_NAME, INSTAGRAM_HANDLE  # noqa: E402
 from demo_short.pipeline_logger import (  # noqa: E402
     LOGS_DIR,
     get_ist_now,
@@ -76,12 +74,12 @@ STATE_LOCK = threading.Lock()
 ENV_LOCK = threading.Lock()
 JOBS_LOCK = threading.Lock()
 
-ALLOWED_MEDIA_TOP_PREFIXES = ("assets/brand/", "output/", "custom_scenes/", "demo_short/assets/")
-ALLOWED_MEDIA_EXACT = {"demo_short.mp4"}
+ALLOWED_MEDIA_TOP_PREFIXES = ("assets/brand/", "output/", "custom_scenes/")
 
 ALLOWED_SETTINGS_KEYS = (
     "FREE_TIER_ONLY",
     "TTS_PROVIDER",
+    "EDGE_TTS_VOICE",
     "GEMINI_TTS_VOICE",
     "VISUAL_PROVIDER",
     "YOUTUBE_DEFAULT_PRIVACY",
@@ -164,8 +162,6 @@ def _safe_resolve_under(base_dir: Path, rel_path: str) -> Path | None:
 
 
 def _is_allowed_media_rel(rel_posix: str) -> bool:
-    if rel_posix in ALLOWED_MEDIA_EXACT:
-        return True
     return any(rel_posix.startswith(prefix) for prefix in ALLOWED_MEDIA_TOP_PREFIXES)
 
 
@@ -907,16 +903,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
         path = parsed.path
         qs = parse_qs(parsed.query)
 
-        if path == "/":
+        if path == "/" or path == "/index.html":
             web_index = WEB_DIST_DIR / "index.html"
             if web_index.is_file():
                 self._serve_file(web_index)
             else:
-                self._serve_file(DASHBOARD_DIR / "index.html")
-            return
-
-        if path == "/legacy":
-            self._serve_file(DASHBOARD_DIR / "index.html")
+                self._send_json(
+                    HTTPStatus.SERVICE_UNAVAILABLE,
+                    {"error": "Tiny Genius web UI not built yet. Run npm run build in web/."},
+                )
             return
 
         if path.startswith(("/assets/", "/mascot/", "/brand/")):
@@ -924,15 +919,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if target is not None and target.is_file():
                 self._serve_file(target)
                 return
-
-        if path.startswith("/static/"):
-            rel = path[len("/static/"):]
-            target = _safe_resolve_under(DASHBOARD_DIR, rel)
-            if target is None or target.name == "server.py":
-                self._send_json(HTTPStatus.FORBIDDEN, {"error": "Forbidden static path"})
-                return
-            self._serve_file(target)
-            return
 
         if path.startswith("/media/"):
             rel = path[len("/media/"):]

@@ -10,19 +10,24 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Any
-
-import requests
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from daily_runner import load_env  # noqa: E402
+from demo_short.metadata_builder import resolve_series_continuity  # noqa: E402
 from demo_short.pipeline_logger import get_logger, log_event  # noqa: E402
+from shared.youtube_core import (  # noqa: E402
+    add_video_to_playlist as _insert_into_playlist,
+    create_playlist as _create_playlist,
+    extract_video_id,
+    list_my_playlists as _list_my_playlists,
+    list_playlist_videos as _list_playlist_videos,
+)
 from uploaders.playlist_replenisher import (  # noqa: E402
     _recompute_dates_and_orders,
     build_playlists_json_from_state,
@@ -37,7 +42,6 @@ from uploaders.youtube_uploader import (  # noqa: E402
 
 EPISODES_FILE = ROOT_DIR / "data" / "episodes_status.json"
 PLAYLISTS_FILE = ROOT_DIR / "data" / "playlists.json"
-YT_API_BASE = "https://www.googleapis.com/youtube/v3"
 
 SERIES_PLAYLIST_META: dict[str, dict[str, str]] = {
     "Series 1: Indian History, Culture & Legends": {
@@ -99,13 +103,6 @@ def build_playlists_catalog(episodes_path: Path = EPISODES_FILE, playlists_path:
     return build_playlists_json_from_state(state, playlists_path=playlists_path)
 
 
-def extract_video_id(youtube_url: str | None) -> str | None:
-    if not youtube_url:
-        return None
-    m = re.search(r"(?:shorts/|v=|youtu\.be/)([A-Za-z0-9_-]{6,})", str(youtube_url))
-    return m.group(1) if m else None
-
-
 def _get_yt_access_token() -> str:
     load_env()
     cfg_rep = check_youtube_config()
@@ -118,93 +115,6 @@ def _get_yt_access_token() -> str:
         )
     _, cfg = _load_client_config(get_secrets_path())
     return _refresh_access_token(cfg, get_token_path())
-
-
-def _list_my_playlists(access_token: str) -> dict[str, str]:
-    title_to_id: dict[str, str] = {}
-    page_token: str | None = None
-    while True:
-        params: dict[str, Any] = {"part": "snippet", "mine": "true", "maxResults": 50}
-        if page_token:
-            params["pageToken"] = page_token
-        r = requests.get(
-            f"{YT_API_BASE}/playlists",
-            params=params,
-            headers={"Authorization": f"Bearer {access_token}"},
-            timeout=20,
-        )
-        if not r.ok:
-            raise RuntimeError(f"YouTube playlists.list failed ({r.status_code}): {r.text[:300]}")
-        data = r.json()
-        for item in data.get("items", []):
-            title = item.get("snippet", {}).get("title", "").strip()
-            if title:
-                title_to_id[title] = item["id"]
-        page_token = data.get("nextPageToken")
-        if not page_token:
-            break
-    return title_to_id
-
-
-def _create_playlist(access_token: str, title: str, description: str, privacy: str = "public") -> str:
-    r = requests.post(
-        f"{YT_API_BASE}/playlists",
-        params={"part": "snippet,status"},
-        headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
-        json={
-            "snippet": {"title": title[:150], "description": description[:5000]},
-            "status": {"privacyStatus": privacy},
-        },
-        timeout=20,
-    )
-    if not r.ok:
-        raise RuntimeError(f"YouTube playlists.insert failed ({r.status_code}): {r.text[:300]}")
-    return str(r.json()["id"])
-
-
-def _list_playlist_videos(access_token: str, playlist_id: str) -> dict[str, dict[str, Any]]:
-    items_by_vid: dict[str, dict[str, Any]] = {}
-    page_token: str | None = None
-    while True:
-        params: dict[str, Any] = {"part": "snippet", "playlistId": playlist_id, "maxResults": 50}
-        if page_token:
-            params["pageToken"] = page_token
-        r = requests.get(
-            f"{YT_API_BASE}/playlistItems",
-            params=params,
-            headers={"Authorization": f"Bearer {access_token}"},
-            timeout=20,
-        )
-        if not r.ok:
-            raise RuntimeError(f"YouTube playlistItems.list failed ({r.status_code}): {r.text[:300]}")
-        data = r.json()
-        for item in data.get("items", []):
-            sn = item.get("snippet", {})
-            vid = sn.get("resourceId", {}).get("videoId")
-            if vid:
-                items_by_vid[vid] = {"item_id": item["id"], "position": sn.get("position", 0)}
-        page_token = data.get("nextPageToken")
-        if not page_token:
-            break
-    return items_by_vid
-
-
-def _insert_into_playlist(access_token: str, playlist_id: str, video_id: str, position: int | None = None) -> None:
-    snippet: dict[str, Any] = {
-        "playlistId": playlist_id,
-        "resourceId": {"kind": "youtube#video", "videoId": video_id},
-    }
-    if position is not None:
-        snippet["position"] = max(0, int(position))
-    r = requests.post(
-        f"{YT_API_BASE}/playlistItems",
-        params={"part": "snippet"},
-        headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
-        json={"snippet": snippet},
-        timeout=20,
-    )
-    if not r.ok:
-        raise RuntimeError(f"YouTube playlistItems.insert failed ({r.status_code}): {r.text[:300]}")
 
 
 def sync_all_playlists() -> dict[str, Any]:
@@ -287,6 +197,14 @@ def ensure_video_in_series_playlist(ep: dict[str, Any], video_id: str) -> str | 
         _insert_into_playlist(access_token, pl_id, video_id, position=pos)
         logger.info("Added %s to playlist '%s' (%s)", video_id, target_pl["playlist_name"], pl_id)
     ep["youtube_playlist_id"] = pl_id
+    ep["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={pl_id}"
+    cont = resolve_series_continuity(ep)
+    if cont.get("continuity_badge"):
+        ep.setdefault("series_badge", cont["continuity_badge"])
+    if cont.get("total_parts"):
+        ep.setdefault("series_total", cont["total_parts"])
+    if cont.get("next_tease") and not ep.get("next_tease"):
+        ep["next_tease"] = cont["next_tease"]
     return pl_id
 
 

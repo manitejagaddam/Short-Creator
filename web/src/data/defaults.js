@@ -1005,3 +1005,63 @@ export const DEMO_RUNS = [
     html_url: 'https://github.com/manitejagaddam/tiny-genius-shorts/actions',
   },
 ];
+
+export const DEMO_ANALYTICS = [
+  {
+    episode_id: 2,
+    platform: 'youtube',
+    views: 4280,
+    likes: 318,
+    comments: 29,
+    avg_view_percentage: 108.4,
+    fetched_at: '2026-12-08T18:30:00Z',
+  },
+  {
+    episode_id: 2,
+    platform: 'instagram',
+    views: 2150,
+    likes: 184,
+    comments: 17,
+    avg_view_percentage: 94.2,
+    fetched_at: '2026-12-08T18:30:00Z',
+  },
+  {
+    episode_id: 1,
+    platform: 'youtube',
+    views: 3190,
+    likes: 242,
+    comments: 21,
+    avg_view_percentage: 101.6,
+    fetched_at: '2026-12-08T18:30:00Z',
+  },
+  {
+    episode_id: 3,
+    platform: 'youtube',
+    views: 2840,
+    likes: 196,
+    comments: 18,
+    avg_view_percentage: 96.8,
+    fetched_at: '2026-12-08T18:30:00Z',
+  },
+  {
+    episode_id: 3,
+    platform: 'facebook',
+    views: 1120,
+    likes: 78,
+    comments: 9,
+    avg_view_percentage: 89.5,
+    fetched_at: '2026-12-08T18:30:00Z',
+  },
+];
+
+export const DEMO_STUDIO_CONFIG = {
+  channel_name: 'Tiny Genius',
+  launch_start_date: '2026-12-07',
+  timezone: 'Asia/Kolkata',
+  daily_quota: 6,
+  token_health: {
+    meta: { status: 'ok', days_remaining: 42 },
+    youtube: { status: 'ok', token_valid: true, has_playlist_scope: true },
+    gemini: { status: 'ok', usage_pct: 28 },
+  },
+};

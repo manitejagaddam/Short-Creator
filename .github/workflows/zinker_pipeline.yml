@@ -23,6 +23,8 @@ on:
           - sync_playlists
           - dry_run
           - regenerate_ep
+          - collect_analytics
+          - token_health
       ep:
         description: 'Optional episode_id (e.g. 1, required for regenerate_ep)'
         required: false
@@ -69,10 +71,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -89,7 +91,7 @@ jobs:
           pip install -r requirements-ci.txt
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('requirements-ci.txt') }}
@@ -134,7 +136,7 @@ jobs:
               "ZINKER_GEMINI_TEXT_MODEL=gemini-3.5-flash-lite",
               "ZINKER_GEMINI_IMAGE_MODEL=gemini-2.5-flash-image",
               "ZINKER_TTS_PROVIDER=edge_tts",
-              "ZINKER_EDGE_TTS_VOICE=en-IN-PrabhatNeural",
+              "ZINKER_EDGE_TTS_VOICE=en-US-ChristopherNeural",
               f"ZINKER_YOUTUBE_CHANNEL_ID={os.environ.get('ZINKER_YOUTUBE_CHANNEL_ID', '')}",
               "ZINKER_YOUTUBE_CLIENT_SECRETS_FILE=./stickman/credentials/youtube_client_secrets_zinker.json",
               "ZINKER_YOUTUBE_TOKEN_FILE=./stickman/credentials/youtube_token_zinker.json",
@@ -221,8 +223,24 @@ jobs:
             sync_insights)
               python -m zinker_v2.runner --sync-insights
               ;;
+            collect_analytics)
+              if [ "$INPUT_DRY_RUN" = "true" ]; then
+                python -m zinker_v2.runner --sync-insights --dry-run
+                python uploaders/slot_optimizer.py --recommend --channel zinker
+              else
+                python -m zinker_v2.runner --sync-insights
+                python uploaders/slot_optimizer.py --recommend --channel zinker --persist
+              fi
+              ;;
+            token_health)
+              if [ "$INPUT_DRY_RUN" = "true" ]; then
+                python stickman/uploaders/token_health_zinker.py --live
+              else
+                python stickman/uploaders/token_health_zinker.py --live --persist
+              fi
+              ;;
             sync_playlists)
-              python -m stickman.runner --sync-playlists
+              python -m zinker_v2.runner --sync-playlists
               ;;
             dry_run)
               python -m zinker_v2.runner --dry-run "${ARGS[@]}"
@@ -240,7 +258,7 @@ jobs:
 
       - name: Upload rendered Zinker MP4s and logs as artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: zinker-run-${{ github.run_number }}
           path: |
@@ -256,7 +274,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add stickman/data/stickman_episodes.json stickman/data/playlists.json stickman/data/content_brain.json stickman/data/insights_history.json || true
+          for f in stickman/data/stickman_episodes.json stickman/data/playlists.json stickman/data/content_brain.json stickman/data/insights_history.json stickman/data/token_health.json stickman/data/slot_recommendations.json; do
+            [ -f "$f" ] && git add "$f" || true
+          done
           if ! git diff --cached --quiet; then
             git commit -m "chore(zinker): update episodes, insights, and Content Brain [skip ci]"
             git pull --rebase --autostash origin main || true

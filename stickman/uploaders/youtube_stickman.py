@@ -9,44 +9,50 @@ Strictly isolated from Tiny Genius:
 from __future__ import annotations
 
 import argparse
-import datetime as dt
-import html
-import http.server
 import json
-import re
 import sys
-import threading
-import urllib.parse
-import webbrowser
 from pathlib import Path
 from typing import Any
-
-import requests
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from shared.youtube_core import (  # noqa: E402
+    YOUTUBE_SCOPES,
+    add_video_to_playlist,
+    authenticate_oauth,
+    create_playlist as _create_playlist,
+    extract_video_id,
+    list_my_playlists as _list_my_playlists,
+    list_my_playlists_detailed,
+    list_playlist_videos,
+    load_client_config as _load_client_config,
+    post_top_comment,
+    refresh_access_token as _shared_refresh_access_token,
+    upload_short_video,
+)
 from stickman.config import DATA_DIR, get_zinker_setting, load_zinker_env  # noqa: E402
 from stickman.uploaders.auth_check import (  # noqa: E402
     DEFAULT_ZINKER_SECRETS_REL,
     DEFAULT_ZINKER_TOKEN_REL,
-    _load_client_config,
-    _refresh_youtube_access_token,
     resolve_repo_path,
     verify_youtube_channel_lock,
 )
-
-YOUTUBE_UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
-YOUTUBE_PLAYLIST_SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
-YOUTUBE_SCOPES = f"{YOUTUBE_UPLOAD_SCOPE} {YOUTUBE_PLAYLIST_SCOPE}"
-GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
-GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
-YOUTUBE_RESUMABLE_UPLOAD_URL = (
-    "https://www.googleapis.com/upload/youtube/v3/videos"
-    "?uploadType=resumable&part=snippet,status"
+from zinker_v2.metadata_builder import (  # noqa: E402
+    _strip_names_multiline,
+    build_zinker_comment_cta,
+    resolve_zinker_continuity,
 )
-YT_API_BASE = "https://www.googleapis.com/youtube/v3"
+
+
+def _refresh_youtube_access_token(cfg: dict[str, Any], token_path: Path) -> str:
+    return _shared_refresh_access_token(
+        cfg,
+        token_path,
+        record_refreshed_at=False,
+        missing_refresh_msg="Zinker YouTube token missing refresh_token; re-run --auth.",
+    )
 
 
 def get_zinker_secrets_path() -> Path:
@@ -67,14 +73,6 @@ def check_zinker_youtube_config(verify_live: bool = False) -> dict[str, Any]:
     return verify_youtube_channel_lock(verify_live=verify_live)
 
 
-def _pick_redirect_uri(client_type: str, cfg: dict[str, Any]) -> tuple[str, int, str]:
-    for uri in cfg.get("redirect_uris", []):
-        parsed = urllib.parse.urlparse(uri)
-        if parsed.hostname in {"localhost", "127.0.0.1"} and parsed.port:
-            return parsed.hostname, parsed.port, parsed.path or "/"
-    return "localhost", (8080 if client_type == "web" else 0), "/"
-
-
 def authenticate_zinker(open_browser: bool = True) -> Path:
     """Run local loopback OAuth flow for the 2nd YouTube Brand Channel (Zinker)."""
     load_zinker_env()
@@ -85,91 +83,15 @@ def authenticate_zinker(open_browser: bool = True) -> Path:
             f"Missing Zinker YouTube client secrets: {secrets_path}. "
             "See docs/ZINKER_SETUP_GUIDE.md to create a separate GCP OAuth client."
         )
-
-    client_type, cfg = _load_client_config(secrets_path)
-    host, port, path = _pick_redirect_uri(client_type, cfg)
-
-    auth_result: dict[str, str] = {}
-    done_event = threading.Event()
-
-    class _CallbackHandler(http.server.BaseHTTPRequestHandler):
-        def do_GET(self) -> None:  # noqa: N802
-            parsed = urllib.parse.urlparse(self.path)
-            qs = urllib.parse.parse_qs(parsed.query)
-            if "code" in qs:
-                auth_result["code"] = qs["code"][0]
-                body = "<h2>Zinker YouTube authorization complete! You may close this window.</h2>"
-                status = 200
-            elif "error" in qs:
-                auth_result["error"] = qs["error"][0]
-                body = f"<h2>Authorization failed: {html.escape(auth_result['error'])}</h2>"
-                status = 400
-            else:
-                body = "<p>Waiting for Google OAuth callback...</p>"
-                status = 200
-            self.send_response(status)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(body.encode("utf-8"))
-            if "code" in auth_result or "error" in auth_result:
-                done_event.set()
-
-        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
-            return
-
-    server = http.server.HTTPServer((host, port), _CallbackHandler)
-    actual_port = server.server_address[1]
-    clean_path = path if path.startswith("/") else f"/{path}"
-    redirect_uri = f"http://{host}:{actual_port}{'' if clean_path == '/' else clean_path}"
-
-    params = {
-        "client_id": cfg["client_id"],
-        "redirect_uri": redirect_uri,
-        "response_type": "code",
-        "scope": YOUTUBE_SCOPES,
-        "access_type": "offline",
-        "prompt": "consent select_account",
-    }
-    auth_url = f"{GOOGLE_AUTH_URL}?{urllib.parse.urlencode(params)}"
-    print("IMPORTANT: In Google's channel selector, pick ONLY the 'Zinker' Brand Channel (NOT Tiny Genius)!")
-    print(f"Starting loopback OAuth listener on {redirect_uri}")
-    if open_browser:
-        webbrowser.open(auth_url)
-    print(f"If browser did not open, visit:\n{auth_url}")
-
-    serve_thread = threading.Thread(target=server.serve_forever, daemon=True)
-    serve_thread.start()
-    try:
-        if not done_event.wait(timeout=300):
-            raise TimeoutError("Timed out waiting for Zinker OAuth callback after 300s.")
-    finally:
-        server.shutdown()
-        server.server_close()
-
-    if "error" in auth_result:
-        raise RuntimeError(f"OAuth authorization error: {auth_result['error']}")
-
-    token_resp = requests.post(
-        cfg.get("token_uri", GOOGLE_TOKEN_URL),
-        data={
-            "code": auth_result["code"],
-            "client_id": cfg["client_id"],
-            "client_secret": cfg["client_secret"],
-            "redirect_uri": redirect_uri,
-            "grant_type": "authorization_code",
-        },
-        timeout=30,
+    return authenticate_oauth(
+        secrets_path,
+        token_path,
+        scopes=YOUTUBE_SCOPES,
+        open_browser=open_browser,
+        prompt="consent select_account",
+        success_message="Zinker YouTube authorization complete! You may close this window.",
+        pre_auth_notice="IMPORTANT: In Google's channel selector, pick ONLY the 'Zinker' Brand Channel (NOT Tiny Genius)!",
     )
-    if not token_resp.ok:
-        raise RuntimeError(f"Token exchange failed ({token_resp.status_code}): {token_resp.text[:300]}")
-
-    tok_data = token_resp.json()
-    tok_data["obtained_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
-    tok_data["scope"] = tok_data.get("scope") or YOUTUBE_SCOPES
-    token_path.parent.mkdir(parents=True, exist_ok=True)
-    token_path.write_text(json.dumps(tok_data, indent=2) + "\n", encoding="utf-8")
-    print(f"Saved Zinker OAuth token to {token_path}")
-    return token_path
 
 
 def _assert_channel_lock_and_get_token() -> str:
@@ -183,6 +105,24 @@ def _assert_channel_lock_and_get_token() -> str:
     return _refresh_youtube_access_token(cfg, get_zinker_token_path())
 
 
+def post_zinker_comment(
+    video_id: str,
+    comment_text: str,
+    access_token: str | None = None,
+) -> dict[str, str] | None:
+    """Post a nameless Zinker creator quiz/tag comment immediately after upload (non-fatal)."""
+    clean_text = _strip_names_multiline(comment_text)
+    if not video_id or not clean_text:
+        return None
+    try:
+        token_path = get_zinker_token_path()
+        tok = access_token or _assert_channel_lock_and_get_token()
+        return post_top_comment(video_id, clean_text, tok, token_path=token_path)
+    except Exception as exc:
+        print(f"  [zinker-comment] Non-fatal skip for {video_id}: {exc}")
+        return None
+
+
 def upload_zinker_short(
     video_path: Path | str,
     title: str,
@@ -191,6 +131,8 @@ def upload_zinker_short(
     privacy_status: str | None = None,
     publish_at: str | None = None,
     made_for_kids: bool = False,
+    comment_text: str | None = None,
+    auto_comment: bool = True,
 ) -> dict[str, str]:
     """Upload a vertical stickman story MP4 as a Short on the verified Zinker channel."""
     load_zinker_env()
@@ -200,188 +142,53 @@ def upload_zinker_short(
 
     access_token = _assert_channel_lock_and_get_token()
     # Always publish Zinker Shorts publicly with comments enabled (never private or deferred via publishAt).
-    privacy = "public"
-    publish_at = None
-
-    clean_title = title.strip()[:100]
-    if "#shorts" not in description.lower():
-        description = f"{description.rstrip()}\n\n#Shorts #Zinker #StickmanStories"
-
-    status_obj: dict[str, Any] = {
-        "privacyStatus": privacy,
-        "selfDeclaredMadeForKids": False,
-    }
-
-    metadata = {
-        "snippet": {
-            "title": clean_title,
-            "description": description,
-            "tags": tags or ["Zinker", "StickmanStories", "KidsStories", "Shorts"],
-            "categoryId": "24",  # Entertainment / Family Storytime
-        },
-        "status": status_obj,
-    }
-
-    file_size = vpath.stat().st_size
-    init_resp = requests.post(
-        YOUTUBE_RESUMABLE_UPLOAD_URL,
-        headers={
-            "Authorization": f"Bearer {access_token}",
-            "Content-Type": "application/json; charset=UTF-8",
-            "X-Upload-Content-Length": str(file_size),
-            "X-Upload-Content-Type": "video/mp4",
-        },
-        json=metadata,
-        timeout=30,
+    res = upload_short_video(
+        video_path=vpath,
+        access_token=access_token,
+        title=title,
+        description=description,
+        tags=tags,
+        default_tags=["Zinker", "StickmanStories", "KidsStories", "Shorts"],
+        category_id="24",
+        privacy_status="public",
+        publish_at=None,
+        made_for_kids=False,
+        hashtag_suffix="#Shorts #Zinker #StickmanStories",
     )
-    if not init_resp.ok:
-        raise RuntimeError(f"Zinker YouTube init failed ({init_resp.status_code}): {init_resp.text[:400]}")
+    video_id = res["video_id"]
+    clean_title = title.strip()[:100]
 
-    upload_url = init_resp.headers.get("Location")
-    if not upload_url:
-        raise RuntimeError("YouTube resumable upload response missing Location header.")
+    comment_res: dict[str, str] | None = None
+    if auto_comment:
+        try:
+            cta_text = (
+                _strip_names_multiline(comment_text)
+                if (comment_text or "").strip()
+                else build_zinker_comment_cta(title=clean_title, description=description, tags=tags)
+            )
+            comment_res = post_zinker_comment(video_id, cta_text, access_token=access_token)
+        except Exception as exc:
+            print(f"  [zinker-comment] Non-fatal error for {video_id}: {exc}")
 
-    with open(vpath, "rb") as vf:
-        put_resp = requests.put(
-            upload_url,
-            headers={
-                "Authorization": f"Bearer {access_token}",
-                "Content-Length": str(file_size),
-                "Content-Type": "video/mp4",
-            },
-            data=vf,
-            timeout=300,
-        )
-    if not put_resp.ok:
-        raise RuntimeError(f"Zinker YouTube PUT failed ({put_resp.status_code}): {put_resp.text[:400]}")
-
-    video_id = str(put_resp.json()["id"])
     out: dict[str, str] = {
         "video_id": video_id,
-        "url": f"https://www.youtube.com/shorts/{video_id}",
+        "url": res["url"],
     }
-    if publish_at:
-        out["scheduled_at"] = publish_at
+    if comment_res and comment_res.get("comment_id"):
+        out["comment_id"] = comment_res["comment_id"]
+        if comment_res.get("comment_url"):
+            out["comment_url"] = comment_res["comment_url"]
     return out
-
-
-def extract_video_id(youtube_url: str | None) -> str | None:
-    if not youtube_url:
-        return None
-    m = re.search(r"(?:shorts/|v=|youtu\.be/)([A-Za-z0-9_-]{6,})", str(youtube_url))
-    return m.group(1) if m else None
-
-
-def _list_my_playlists(access_token: str) -> dict[str, str]:
-    title_to_id: dict[str, str] = {}
-    page_token: str | None = None
-    while True:
-        params: dict[str, Any] = {"part": "snippet", "mine": "true", "maxResults": 50}
-        if page_token:
-            params["pageToken"] = page_token
-        resp = requests.get(
-            f"{YT_API_BASE}/playlists",
-            params=params,
-            headers={"Authorization": f"Bearer {access_token}"},
-            timeout=20,
-        )
-        if not resp.ok:
-            raise RuntimeError(f"YouTube playlists.list failed ({resp.status_code}): {resp.text[:300]}")
-        data = resp.json()
-        for item in data.get("items", []):
-            title = item.get("snippet", {}).get("title", "").strip()
-            if title:
-                title_to_id[title] = str(item["id"])
-        page_token = data.get("nextPageToken")
-        if not page_token:
-            break
-    return title_to_id
 
 
 def list_zinker_youtube_playlists() -> list[dict[str, str]]:
     """Fetch existing playlists on the verified Zinker YouTube channel."""
     access_token = _assert_channel_lock_and_get_token()
-    items: list[dict[str, str]] = []
-    page_token: str | None = None
-    while True:
-        params: dict[str, Any] = {
-            "part": "snippet,status,contentDetails",
-            "mine": "true",
-            "maxResults": 50,
-        }
-        if page_token:
-            params["pageToken"] = page_token
-        resp = requests.get(
-            f"{YT_API_BASE}/playlists",
-            params=params,
-            headers={"Authorization": f"Bearer {access_token}"},
-            timeout=20,
-        )
-        if not resp.ok:
-            raise RuntimeError(f"YouTube playlists.list failed ({resp.status_code}): {resp.text[:300]}")
-        data = resp.json()
-        for item in data.get("items", []):
-            sn = item.get("snippet", {})
-            st = item.get("status", {})
-            cd = item.get("contentDetails", {})
-            pid = str(item.get("id") or "")
-            if pid:
-                items.append(
-                    {
-                        "id": pid,
-                        "title": str(sn.get("title") or "").strip(),
-                        "description": str(sn.get("description") or "").strip(),
-                        "privacy": str(st.get("privacyStatus") or "public"),
-                        "item_count": str(cd.get("itemCount", 0)),
-                        "url": f"https://www.youtube.com/playlist?list={pid}",
-                    }
-                )
-        page_token = data.get("nextPageToken")
-        if not page_token:
-            break
-    return items
-
-
-def _create_playlist(access_token: str, title: str, description: str, privacy: str = "public") -> str:
-    resp = requests.post(
-        f"{YT_API_BASE}/playlists",
-        params={"part": "snippet,status"},
-        headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
-        json={
-            "snippet": {"title": title[:150], "description": description[:5000]},
-            "status": {"privacyStatus": privacy},
-        },
-        timeout=20,
-    )
-    if not resp.ok:
-        raise RuntimeError(f"YouTube playlists.insert failed ({resp.status_code}): {resp.text[:300]}")
-    return str(resp.json()["id"])
+    return list_my_playlists_detailed(access_token)
 
 
 def _list_playlist_video_ids(access_token: str, playlist_id: str) -> set[str]:
-    vids: set[str] = set()
-    page_token: str | None = None
-    while True:
-        params: dict[str, Any] = {"part": "snippet", "playlistId": playlist_id, "maxResults": 50}
-        if page_token:
-            params["pageToken"] = page_token
-        resp = requests.get(
-            f"{YT_API_BASE}/playlistItems",
-            params=params,
-            headers={"Authorization": f"Bearer {access_token}"},
-            timeout=20,
-        )
-        if not resp.ok:
-            raise RuntimeError(f"YouTube playlistItems.list failed ({resp.status_code}): {resp.text[:300]}")
-        data = resp.json()
-        for item in data.get("items", []):
-            vid = item.get("snippet", {}).get("resourceId", {}).get("videoId")
-            if vid:
-                vids.add(str(vid))
-        page_token = data.get("nextPageToken")
-        if not page_token:
-            break
-    return vids
+    return set(list_playlist_videos(access_token, playlist_id).keys())
 
 
 def _resolve_playlists_list(pl_doc: Any) -> list[dict[str, Any]]:
@@ -435,20 +242,14 @@ def ensure_zinker_playlist_and_add(
 
     existing_vids = _list_playlist_video_ids(access_token, playlist_id)
     if video_id not in existing_vids:
-        ins_resp = requests.post(
-            f"{YT_API_BASE}/playlistItems",
-            params={"part": "snippet"},
-            headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
-            json={
-                "snippet": {
-                    "playlistId": playlist_id,
-                    "resourceId": {"kind": "youtube#video", "videoId": video_id},
-                }
-            },
-            timeout=20,
-        )
-        if not ins_resp.ok:
-            raise RuntimeError(f"YouTube playlistItems.insert failed ({ins_resp.status_code}): {ins_resp.text[:300]}")
+        add_video_to_playlist(access_token, playlist_id, video_id)
+    ep["youtube_playlist_id"] = playlist_id
+    ep["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={playlist_id}"
+    cont = resolve_zinker_continuity(ep)
+    if cont.get("continuity_badge"):
+        ep.setdefault("series_badge", cont["continuity_badge"])
+    if cont.get("next_tease") and not ep.get("next_tease"):
+        ep["next_tease"] = cont["next_tease"]
     return playlist_id
 
 

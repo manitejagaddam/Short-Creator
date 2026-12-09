@@ -1,21 +1,34 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { motion as Motion } from 'framer-motion';
 import { Clock, RefreshCw } from 'lucide-react';
-import OverviewView from './components/OverviewView';
-import CatalogView from './components/CatalogView';
-import BrainView from './components/BrainView';
-import OrchestratorView from './components/OrchestratorView';
-import SettingsView from './components/SettingsView';
-import LoginGate from './components/LoginGate';
-import EpisodeInspectorDrawer from './components/EpisodeInspectorDrawer';
 import { Spotlight } from './components/aceternity/Spotlight';
 import { FloatingDock } from './components/aceternity/FloatingDock';
 import {
   DEFAULT_CONTENT_BRAIN,
+  DEMO_ANALYTICS,
   DEMO_PLAYLISTS,
   DEMO_RUNS,
   DEMO_STATUS_DATA,
+  DEMO_STUDIO_CONFIG,
 } from './data/defaults';
+
+const OverviewView = lazy(() => import('./components/OverviewView'));
+const CatalogView = lazy(() => import('./components/CatalogView'));
+const BrainView = lazy(() => import('./components/BrainView'));
+const OrchestratorView = lazy(() => import('./components/OrchestratorView'));
+const SettingsView = lazy(() => import('./components/SettingsView'));
+const LoginGate = lazy(() => import('./components/LoginGate'));
+const EpisodeInspectorDrawer = lazy(() => import('./components/EpisodeInspectorDrawer'));
+const CompanionCardsModal = lazy(() => import('./components/CompanionCardsModal'));
+
+function StudioViewFallback() {
+  return (
+    <div className="flex min-h-[260px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-white/[0.08] bg-[#0B101B]/75 p-8 text-slate-400">
+      <RefreshCw className="h-5 w-5 animate-spin text-indigo-400" />
+      <span className="font-mono text-xs">Loading Studio module...</span>
+    </div>
+  );
+}
 import {
   clearStoredPat,
   dispatchPipelineAction,
@@ -72,6 +85,8 @@ export default function App() {
   const [statusData, setStatusData] = useState(() => structuredClone(DEMO_STATUS_DATA));
   const [playlistsData, setPlaylistsData] = useState(() => structuredClone(DEMO_PLAYLISTS));
   const [brainData, setBrainData] = useState(() => structuredClone(DEFAULT_CONTENT_BRAIN));
+  const [analytics, setAnalytics] = useState(() => structuredClone(DEMO_ANALYTICS));
+  const [studioConfig, setStudioConfig] = useState(() => structuredClone(DEMO_STUDIO_CONFIG));
   const [runs, setRuns] = useState(() => structuredClone(DEMO_RUNS));
   const [localJobs, setLocalJobs] = useState([]);
   const [fileSha, setFileSha] = useState(null);
@@ -85,6 +100,8 @@ export default function App() {
   const [lastSyncedAt, setLastSyncedAt] = useState('');
 
   const [editingEpisode, setEditingEpisode] = useState(null);
+  const [companionCardsOpen, setCompanionCardsOpen] = useState(false);
+  const [companionCardsWeek, setCompanionCardsWeek] = useState(1);
   const [catalogSeriesFilter, setCatalogSeriesFilter] = useState('');
   const [catalogWeekFilter, setCatalogWeekFilter] = useState('');
   const [toast, setToast] = useState(null);
@@ -140,6 +157,8 @@ export default function App() {
         setStatusData(res.statusData);
         setPlaylistsData(res.playlistsData);
         setBrainData(res.brainData);
+        setAnalytics(Array.isArray(res.analytics) ? res.analytics : []);
+        setStudioConfig(res.studioConfig && typeof res.studioConfig === 'object' ? res.studioConfig : {});
         setFileSha(res.fileSha);
         setBrainSha(res.brainSha);
         setRuns(res.runs || []);
@@ -248,6 +267,26 @@ export default function App() {
           ]);
         } else if (table === 'playlists' && payload.new) {
           performSync(config, true);
+        } else if (table === 'episode_analytics' && payload.new) {
+          setAnalytics((prev) => {
+            const list = Array.isArray(prev) ? [...prev] : [];
+            const row = payload.new;
+            const idx = list.findIndex(
+              (item) =>
+                Number(item.episode_id) === Number(row.episode_id) &&
+                String(item.platform) === String(row.platform)
+            );
+            if (idx >= 0) {
+              list[idx] = { ...list[idx], ...row };
+            } else {
+              list.unshift(row);
+            }
+            return list;
+          });
+          setLastSyncedAt(getIstClockDisplay());
+        } else if (table === 'studio_config' && payload.new?.config) {
+          setStudioConfig(payload.new.config);
+          setLastSyncedAt(getIstClockDisplay());
         }
       },
       (status) => setRealtimeStatus(status)
@@ -447,15 +486,17 @@ export default function App() {
 
   if (config.mode === 'supabase' && !isCreatorSession(sbSession)) {
     return (
-      <LoginGate
-        onAuthSuccess={handleSupabaseAuthSuccess}
-        onSwitchMode={(targetMode) => {
-          const nextCfg = { ...config, mode: targetMode };
-          setConfig(nextCfg);
-          persistConfig(nextCfg);
-          performSync(nextCfg, false);
-        }}
-      />
+      <Suspense fallback={<StudioViewFallback />}>
+        <LoginGate
+          onAuthSuccess={handleSupabaseAuthSuccess}
+          onSwitchMode={(targetMode) => {
+            const nextCfg = { ...config, mode: targetMode };
+            setConfig(nextCfg);
+            persistConfig(nextCfg);
+            performSync(nextCfg, false);
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -468,7 +509,7 @@ export default function App() {
 
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         {/* Compact Full-Width Top Command Header */}
-        <header className="sticky top-0 z-30 h-16 border-b border-white/[0.08] bg-[#060913]/85 backdrop-blur-xl px-3 sm:px-6">
+        <header className="no-print sticky top-0 z-30 h-16 border-b border-white/[0.08] bg-[#060913]/85 backdrop-blur-xl px-3 sm:px-6">
           <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -537,78 +578,97 @@ export default function App() {
         </header>
 
         {/* Full-Width Main Workspace (pb-28 prevents overlap with bottom Command Navigation Bar) */}
-        <main className="flex-1 p-4 sm:p-6 pb-28 max-w-[1440px] w-full mx-auto">
+        <main className="no-print flex-1 p-4 sm:p-6 pb-28 max-w-[1440px] w-full mx-auto">
           <Motion.div
             key={activeTab}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
           >
-            {activeTab === 'overview' && (
-              <OverviewView
-                episodes={episodes}
-                playlistsData={playlistsData}
-                dailyQuota={statusData?.daily_quota || 6}
-                launchStartDate={statusData?.launch_start_date || '2026-12-07'}
-                onEditEpisode={setEditingEpisode}
-                onRunEpisode={handleRunEpisode}
-                onSyncPlaylists={handleSyncPlaylists}
-                onOpenCatalogFilter={(series = '', week = '') => {
-                  setCatalogSeriesFilter(series);
-                  setCatalogWeekFilter(week ? String(week) : '');
-                  setActiveTab('catalog');
-                }}
-                dispatching={dispatching}
-              />
-            )}
+            <Suspense fallback={<StudioViewFallback />}>
+              {activeTab === 'overview' && (
+                <OverviewView
+                  episodes={episodes}
+                  playlistsData={playlistsData}
+                  analytics={analytics}
+                  studioConfig={studioConfig}
+                  runs={runs}
+                  localJobs={localJobs}
+                  dailyQuota={statusData?.daily_quota || 6}
+                  launchStartDate={statusData?.launch_start_date || '2026-12-07'}
+                  onEditEpisode={setEditingEpisode}
+                  onRunEpisode={handleRunEpisode}
+                  onSyncPlaylists={handleSyncPlaylists}
+                  onOpenCatalogFilter={(series = '', week = '') => {
+                    setCatalogSeriesFilter(series);
+                    setCatalogWeekFilter(week ? String(week) : '');
+                    setActiveTab('catalog');
+                  }}
+                  onOpenCompanionCards={(wk = 1) => {
+                    setCompanionCardsWeek(Number(wk || 1));
+                    setCompanionCardsOpen(true);
+                  }}
+                  onOpenSettings={() => setActiveTab('settings')}
+                  dispatching={dispatching}
+                />
+              )}
 
-            {activeTab === 'catalog' && (
-              <CatalogView
-                episodes={episodes}
-                initialSeriesFilter={catalogSeriesFilter}
-                initialWeekFilter={catalogWeekFilter}
-                onClearInitialSeries={() => setCatalogSeriesFilter('')}
-                onClearInitialWeek={() => setCatalogWeekFilter('')}
-                onEditEpisode={setEditingEpisode}
-                onRunEpisode={handleRunEpisode}
-                dispatching={dispatching}
-              />
-            )}
+              {activeTab === 'catalog' && (
+                <CatalogView
+                  episodes={episodes}
+                  initialSeriesFilter={catalogSeriesFilter}
+                  initialWeekFilter={catalogWeekFilter}
+                  onClearInitialSeries={() => setCatalogSeriesFilter('')}
+                  onClearInitialWeek={() => setCatalogWeekFilter('')}
+                  onEditEpisode={setEditingEpisode}
+                  onRunEpisode={handleRunEpisode}
+                  onOpenCompanionCards={(wk = 1) => {
+                    setCompanionCardsWeek(Number(wk || 1));
+                    setCompanionCardsOpen(true);
+                  }}
+                  dispatching={dispatching}
+                />
+              )}
 
-            {activeTab === 'brain' && (
-              <BrainView
-                brainData={brainData}
-                onSaveBrain={handleSaveBrain}
-                saving={savingBrain}
-                mode={config.mode}
-                episodes={episodes}
-              />
-            )}
+              {activeTab === 'brain' && (
+                <BrainView
+                  brainData={brainData}
+                  onSaveBrain={handleSaveBrain}
+                  saving={savingBrain}
+                  mode={config.mode}
+                  episodes={episodes}
+                  analytics={analytics}
+                />
+              )}
 
-            {activeTab === 'orchestrator' && (
-              <OrchestratorView
-                episodes={episodes}
-                runs={runs}
-                localJobs={localJobs}
-                config={config}
-                dispatching={dispatching}
-                onDispatch={handleDispatch}
-                onRefreshRuns={handleRefreshRuns}
-              />
-            )}
+              {activeTab === 'orchestrator' && (
+                <OrchestratorView
+                  episodes={episodes}
+                  runs={runs}
+                  localJobs={localJobs}
+                  config={config}
+                  dispatching={dispatching}
+                  onDispatch={handleDispatch}
+                  onRefreshRuns={handleRefreshRuns}
+                />
+              )}
 
-            {activeTab === 'settings' && (
-              <SettingsView
-                config={config}
-                onConnectAndSync={handleConnectAndSync}
-                onForgetToken={handleForgetToken}
-                syncing={syncing}
-                lastSyncedAt={lastSyncedAt}
-                sbSession={sbSession}
-                realtimeStatus={realtimeStatus}
-                onSupabaseAuthSuccess={handleSupabaseAuthSuccess}
-              />
-            )}
+              {activeTab === 'settings' && (
+                <SettingsView
+                  config={config}
+                  studioConfig={studioConfig}
+                  localJobs={localJobs}
+                  runs={runs}
+                  onConnectAndSync={handleConnectAndSync}
+                  onForgetToken={handleForgetToken}
+                  syncing={syncing}
+                  lastSyncedAt={lastSyncedAt}
+                  sbSession={sbSession}
+                  realtimeStatus={realtimeStatus}
+                  onSupabaseAuthSuccess={handleSupabaseAuthSuccess}
+                />
+              )}
+            </Suspense>
           </Motion.div>
         </main>
       </div>
@@ -618,24 +678,38 @@ export default function App() {
         activeId={activeTab}
         onSelect={setActiveTab}
         episodeCount={episodes.length}
+        className="no-print"
       />
 
       {/* Slide-over Episode Inspector */}
-      <EpisodeInspectorDrawer
-        episode={editingEpisode}
-        onClose={() => setEditingEpisode(null)}
-        onSave={handleSaveEpisode}
-        onRun={handleRunEpisode}
-        mode={config.mode}
-        localUrl={config.localUrl}
-        saving={savingEpisode}
-      />
+      <Suspense fallback={null}>
+        <EpisodeInspectorDrawer
+          episode={editingEpisode}
+          analytics={analytics}
+          onClose={() => setEditingEpisode(null)}
+          onSave={handleSaveEpisode}
+          onRun={handleRunEpisode}
+          mode={config.mode}
+          localUrl={config.localUrl}
+          saving={savingEpisode}
+        />
+      </Suspense>
+
+      {/* Printable Weekly Parent/Teacher Companion Cards */}
+      <Suspense fallback={null}>
+        <CompanionCardsModal
+          open={companionCardsOpen}
+          onClose={() => setCompanionCardsOpen(false)}
+          episodes={episodes}
+          initialWeek={companionCardsWeek}
+        />
+      </Suspense>
 
       {/* Toast Notification (positioned cleanly above bottom dock) */}
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-24 right-4 sm:right-6 z-50 max-w-md rounded-xl border px-4 py-3 text-xs font-medium shadow-2xl backdrop-blur-xl ${
+          className={`no-print fixed bottom-24 right-4 sm:right-6 z-50 max-w-md rounded-xl border px-4 py-3 text-xs font-medium shadow-2xl backdrop-blur-xl ${
             toast.kind === 'err'
               ? 'border-rose-500/40 bg-[#1B1016]/95 text-rose-200'
               : 'border-emerald-500/35 bg-[#0F1B1A]/95 text-emerald-200'

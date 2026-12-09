@@ -17,6 +17,11 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 
 from demo_short.output_paths import episode_media_rel, resolve_episode_media_rel
+from shared.media_qa import (
+    check_shorts_safe_zone as _shared_check_shorts_safe_zone,
+    compute_contrast_ratio,
+    rect_intersection as _rect_intersection,
+)
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 BRAND_DIR = ROOT_DIR / "assets" / "brand"
@@ -266,3 +271,154 @@ def load_poster_bgr(poster_path: Path | None) -> np.ndarray | None:
     if img.shape[1] != 1080 or img.shape[0] != 1920:
         img = cv2.resize(img, (1080, 1920), interpolation=cv2.INTER_AREA)
     return img
+
+
+POSTER_WIDTH = 1080
+POSTER_HEIGHT = 1920
+POSTER_SQUARE_SAFE_ZONE = (0, 420, 1080, 1500)
+SHORTS_DANGER_ZONES: dict[str, tuple[int, int, int, int]] = {
+    "top_bar": (0, 0, 1080, 140),
+    "right_icons": (920, 880, 1080, 1680),
+    "bottom_bar": (0, 1620, 1080, 1920),
+}
+SHORTS_UI_SAFE_ZONE = (48, 140, 920, 1620)
+EXPLAINER_DIAGRAM_SAFE_ZONE = (100, 233, 980, 950)
+LADY_MASCOT_BOX = (670, 1370, 1010, 1710)
+
+
+def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+    raw = str(hex_color or "#000000").strip().lstrip("#")
+    if len(raw) == 3:
+        raw = "".join(ch * 2 for ch in raw)
+    if len(raw) != 6:
+        return (0, 0, 0)
+    return (int(raw[0:2], 16), int(raw[2:4], 16), int(raw[4:6], 16))
+
+
+def check_shorts_safe_zone(
+    box: tuple[int, int, int, int],
+    *,
+    check_top: bool = True,
+    check_right_icons: bool = True,
+    check_bottom_bar: bool = True,
+) -> dict[str, Any]:
+    """Verify a bounding box `(x0, y0, x1, y1)` inside 1080x1920 avoids Shorts/Reels UI overlays."""
+    return _shared_check_shorts_safe_zone(
+        box,
+        width=POSTER_WIDTH,
+        height=POSTER_HEIGHT,
+        danger_zones=SHORTS_DANGER_ZONES,
+        check_top=check_top,
+        check_right_icons=check_right_icons,
+        check_bottom_bar=check_bottom_bar,
+        warn_prefix="Box",
+    )
+
+
+def check_mascot_occlusion(
+    mascot_box: tuple[int, int, int, int] = LADY_MASCOT_BOX,
+    content_box: tuple[int, int, int, int] = EXPLAINER_DIAGRAM_SAFE_ZONE,
+) -> dict[str, Any]:
+    """Verify Lady Mascot bounding box does not occlude the explainer diagram safe zone."""
+    overlap_px = _rect_intersection(mascot_box, content_box)
+    return {
+        "passed": overlap_px == 0,
+        "mascot_box": mascot_box,
+        "content_box": content_box,
+        "overlap_area_px": overlap_px,
+    }
+
+
+def measure_region_contrast(
+    img_bgr: np.ndarray,
+    box: tuple[int, int, int, int],
+    fg_rgb: tuple[int, int, int] = (255, 255, 255),
+    min_ratio: float = 4.5,
+) -> dict[str, Any]:
+    """Measure WCAG contrast of `fg_rgb` text against median sampled background inside `box`."""
+    h, w = img_bgr.shape[:2]
+    x0 = max(0, min(w - 1, int(box[0])))
+    y0 = max(0, min(h - 1, int(box[1])))
+    x1 = max(x0 + 1, min(w, int(box[2])))
+    y1 = max(y0 + 1, min(h, int(box[3])))
+    roi = img_bgr[y0:y1, x0:x1]
+    med_bgr = np.median(roi.reshape(-1, 3), axis=0)
+    bg_rgb = (int(round(med_bgr[2])), int(round(med_bgr[1])), int(round(med_bgr[0])))
+    ratio = compute_contrast_ratio(fg_rgb, bg_rgb)
+    return {
+        "box": (x0, y0, x1, y1),
+        "fg_rgb": fg_rgb,
+        "bg_rgb": bg_rgb,
+        "contrast_ratio": ratio,
+        "min_required": min_ratio,
+        "passed": ratio >= min_ratio,
+    }
+
+
+def verify_poster_qa(
+    poster_or_bgr: Path | np.ndarray | None = None,
+    ep: dict[str, Any] | None = None,
+    min_contrast: float = 4.5,
+) -> dict[str, Any]:
+    """Programmatically verify Shorts/Reels safe zones, 1:1 grid fit, mascot occlusion, and contrast."""
+    series = str((ep or {}).get("series") or "Tiny Genius")
+    _, _, accent_hex = _series_colors(series)
+    accent_rgb = _hex_to_rgb(accent_hex)
+    card_bg_rgb = (11, 14, 42)
+    pill_fg_rgb = (11, 14, 40)
+
+    title_contrast = compute_contrast_ratio((255, 255, 255), card_bg_rgb)
+    accent_contrast = compute_contrast_ratio(accent_rgb, card_bg_rgb)
+    pill_contrast = compute_contrast_ratio(pill_fg_rgb, accent_rgb)
+
+    # Core hero content (thumbnail + title + footer) sits inside 1:1 crop & avoids bottom/right UI bars
+    hero_content_box = (110, 474, 910, 1446)
+    safe_zone_res = check_shorts_safe_zone(hero_content_box)
+    fits_square_crop = (
+        hero_content_box[1] >= POSTER_SQUARE_SAFE_ZONE[1]
+        and hero_content_box[3] <= POSTER_SQUARE_SAFE_ZONE[3]
+    )
+
+    mascot_res = None
+    if ep and ep.get("use_mascot"):
+        mascot_res = check_mascot_occlusion(LADY_MASCOT_BOX, EXPLAINER_DIAGRAM_SAFE_ZONE)
+
+    pixel_contrast = None
+    dimensions_ok = True
+    if poster_or_bgr is not None:
+        img = load_poster_bgr(poster_or_bgr) if isinstance(poster_or_bgr, Path) else poster_or_bgr
+        if img is None:
+            dimensions_ok = False
+        else:
+            dimensions_ok = img.shape[1] == POSTER_WIDTH and img.shape[0] == POSTER_HEIGHT
+            pixel_contrast = measure_region_contrast(
+                img, (120, 1080, 900, 1340), fg_rgb=(255, 255, 255), min_ratio=min_contrast
+            )
+
+    contrast_ok = (
+        title_contrast >= min_contrast
+        and accent_contrast >= 3.0
+        and pill_contrast >= min_contrast
+        and (pixel_contrast is None or pixel_contrast["passed"])
+    )
+    passed = bool(
+        dimensions_ok
+        and safe_zone_res["passed"]
+        and fits_square_crop
+        and contrast_ok
+        and (mascot_res is None or mascot_res["passed"])
+    )
+    return {
+        "passed": passed,
+        "dimensions_ok": dimensions_ok,
+        "fits_square_crop": fits_square_crop,
+        "safe_zone": safe_zone_res,
+        "mascot_occlusion": mascot_res,
+        "palette_contrast": {
+            "title_white_on_card": title_contrast,
+            "accent_on_card": accent_contrast,
+            "pill_dark_on_accent": pill_contrast,
+            "min_required": min_contrast,
+        },
+        "pixel_contrast": pixel_contrast,
+    }

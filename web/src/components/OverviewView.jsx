@@ -2,10 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { motion as Motion } from 'framer-motion';
 import {
   ArrowRight,
+  BarChart2,
+  BookOpenCheck,
   CalendarClock,
   CheckCircle2,
   ExternalLink,
+  Heart,
   Layers,
+  MessageCircle,
   Play,
   RefreshCw,
   SlidersHorizontal,
@@ -14,10 +18,12 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import StatusPill from './StatusPill';
+import TokenHealthBanner from './TokenHealthBanner';
 import WeeklyVelocityChart from './WeeklyVelocityChart';
 import { CardSpotlight } from './aceternity/CardSpotlight';
 import { BackgroundBeams } from './aceternity/Spotlight';
 import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
+import { summarizeAnalytics } from '../utils/analyticsInsights';
 import { addDaysIso, formatSlotTime, getIstDateStr, shortSeriesName } from '../utils/formatters';
 
 const TRACK_ACCENTS = {
@@ -32,17 +38,29 @@ const TRACK_ACCENTS = {
 export default function OverviewView({
   episodes,
   playlistsData,
+  analytics = [],
+  studioConfig = {},
+  runs = [],
+  localJobs = [],
   dailyQuota = 6,
   launchStartDate = '2026-12-07',
   onEditEpisode,
   onRunEpisode,
   onSyncPlaylists,
   onOpenCatalogFilter,
+  onOpenCompanionCards,
+  onOpenSettings,
   dispatching,
 }) {
   const [hoveredWeek, setHoveredWeek] = useState(null);
+  const [analyticsTab, setAnalyticsTab] = useState('episodes'); // 'episodes' | 'series'
   const todayIso = getIstDateStr();
   const plus48Iso = addDaysIso(todayIso, 2);
+
+  const analyticsSummary = useMemo(
+    () => summarizeAnalytics(analytics, episodes),
+    [analytics, episodes]
+  );
 
   const metrics = useMemo(() => {
     const counts = { uploaded: 0, scheduled: 0, generated: 0, pending: 0 };
@@ -181,6 +199,15 @@ export default function OverviewView({
 
   return (
     <div className="space-y-6">
+      {/* 4.4 Proactive Token Expiry & Free-Tier Quota Early-Warning Banner */}
+      <TokenHealthBanner
+        studioConfig={studioConfig}
+        localJobs={localJobs}
+        runs={runs}
+        variant="compact"
+        onOpenSettings={onOpenSettings}
+      />
+
       {/* Aceternity Hero Command Deck */}
       <CardSpotlight
         spotlightColor="rgba(99, 102, 241, 0.24)"
@@ -243,6 +270,15 @@ export default function OverviewView({
                 <span>Explore {episodes.length}-Episode Catalog</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </HoverBorderGradient>
+              {onOpenCompanionCards && (
+                <HoverBorderGradient
+                  onClick={() => onOpenCompanionCards(metrics.weeks[0]?.week || 1)}
+                  className="min-h-[36px] px-4 py-2 border-emerald-400/30 text-emerald-100"
+                >
+                  <BookOpenCheck className="h-3.5 w-3.5 text-emerald-300" />
+                  <span>Weekly Companion Cards</span>
+                </HoverBorderGradient>
+              )}
             </div>
           </div>
 
@@ -445,6 +481,190 @@ export default function OverviewView({
           </div>
         </CardSpotlight>
       </div>
+
+      {/* 2.2 Live Platform Analytics & Retention Overlay */}
+      <CardSpotlight spotlightColor="rgba(16, 185, 129, 0.18)" className="p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <BarChart2 className="h-4 w-4 text-emerald-400" />
+            <div>
+              <h2 className="text-sm font-semibold text-white">
+                Live Platform Analytics &amp; Retention Overlay
+              </h2>
+              <p className="text-xs text-slate-400">
+                Real-platform Views, Likes, Comments &amp; Avg View % from{' '}
+                <code className="font-mono text-slate-300">public.episode_analytics</code> (Tiny Genius isolated)
+              </p>
+            </div>
+          </div>
+
+          <div className="inline-flex rounded-xl border border-white/[0.1] bg-[#060A14]/90 p-1 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setAnalyticsTab('episodes')}
+              className={`rounded-lg px-3 py-1 font-medium transition-colors ${
+                analyticsTab === 'episodes'
+                  ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Top Episodes
+            </button>
+            <button
+              type="button"
+              onClick={() => setAnalyticsTab('series')}
+              className={`rounded-lg px-3 py-1 font-medium transition-colors ${
+                analyticsTab === 'series'
+                  ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              By Series Track
+            </button>
+          </div>
+        </div>
+
+        {!analyticsSummary.hasData ? (
+          <div className="rounded-xl border border-dashed border-white/[0.12] bg-[#060A14]/55 p-6 text-center text-xs text-slate-400">
+            No <code className="font-mono text-slate-300">episode_analytics</code> rows synced yet. Run{' '}
+            <code className="font-mono text-emerald-300">python uploaders/analytics_collector.py</code> to stream live YouTube &amp; Meta insights.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+              <div className="rounded-xl border border-white/[0.08] bg-[#060A14]/85 p-3">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">Total Views</div>
+                <div className="mt-1 font-mono text-lg font-bold text-white">
+                  {analyticsSummary.totalViews.toLocaleString()}
+                </div>
+              </div>
+              <div className="rounded-xl border border-white/[0.08] bg-[#060A14]/85 p-3">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">Likes &amp; Rate</div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="font-mono text-lg font-bold text-rose-300">
+                    {analyticsSummary.totalLikes.toLocaleString()}
+                  </span>
+                  <span className="font-mono text-[11px] text-slate-400">
+                    {analyticsSummary.likeRatePct}%
+                  </span>
+                </div>
+              </div>
+              <div className="rounded-xl border border-white/[0.08] bg-[#060A14]/85 p-3">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">Comments</div>
+                <div className="mt-1 font-mono text-lg font-bold text-sky-300">
+                  {analyticsSummary.totalComments.toLocaleString()}
+                </div>
+              </div>
+              <div className="rounded-xl border border-white/[0.08] bg-[#060A14]/85 p-3">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">Avg Retention</div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="font-mono text-lg font-bold text-emerald-300">
+                    {analyticsSummary.avgRetentionPct != null ? `${analyticsSummary.avgRetentionPct}%` : '—'}
+                  </span>
+                  {analyticsSummary.avgRetentionPct != null && analyticsSummary.avgRetentionPct >= 100 && (
+                    <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[9px] text-emerald-200">
+                      LOOP+
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="col-span-2 lg:col-span-1 rounded-xl border border-white/[0.08] bg-[#060A14]/85 p-3 space-y-1">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">Platform Split</div>
+                <div className="flex flex-wrap gap-1 font-mono text-[10px]">
+                  <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-rose-200">
+                    YT {analyticsSummary.byPlatform.youtube.views.toLocaleString()}
+                  </span>
+                  <span className="rounded bg-fuchsia-500/15 px-1.5 py-0.5 text-fuchsia-200">
+                    IG {analyticsSummary.byPlatform.instagram.views.toLocaleString()}
+                  </span>
+                  <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-sky-200">
+                    FB {analyticsSummary.byPlatform.facebook.views.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {analyticsTab === 'episodes' ? (
+              <div className="space-y-2">
+                {analyticsSummary.topEpisodes.slice(0, 6).map((item) => {
+                  const maxViews = analyticsSummary.topEpisodes[0]?.views || 1;
+                  const barW = Math.max(6, Math.round((item.views / maxViews) * 100));
+                  return (
+                    <button
+                      key={item.episode_id}
+                      type="button"
+                      onClick={() => item.episode && onEditEpisode(item.episode)}
+                      className="w-full text-left rounded-xl border border-white/[0.07] bg-[#070C18]/90 px-3.5 py-2.5 hover:border-emerald-400/40 hover:bg-[#0B1426] transition-all"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0 flex-1">
+                          <span className="font-mono text-[11px] text-indigo-300 mr-2">
+                            Ep #{item.episode_id}
+                          </span>
+                          <span className="font-medium text-slate-100 truncate">{item.title}</span>
+                        </div>
+                        <div className="flex items-center gap-3 font-mono text-[11px] shrink-0">
+                          <span className="text-white">{item.views.toLocaleString()} views</span>
+                          <span className="inline-flex items-center gap-1 text-rose-300">
+                            <Heart className="h-3 w-3" />
+                            {item.likes}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-sky-300">
+                            <MessageCircle className="h-3 w-3" />
+                            {item.comments}
+                          </span>
+                          {item.avgRetention != null && (
+                            <span
+                              className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                                item.avgRetention >= 100
+                                  ? 'bg-emerald-500/20 text-emerald-200'
+                                  : 'bg-indigo-500/20 text-indigo-200'
+                              }`}
+                            >
+                              {item.avgRetention}% ret
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400"
+                          style={{ width: `${barW}%` }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {analyticsSummary.bySeries.map((s) => (
+                  <div
+                    key={s.series_key}
+                    className="rounded-xl border border-white/[0.08] bg-[#070C18]/90 p-3.5 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-xs font-semibold text-white">
+                        {shortSeriesName(s.series)}
+                      </span>
+                      <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                        {s.use_mascot ? 'Mascot ON' : 'Mascot OFF'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between font-mono text-[11px] text-slate-300">
+                      <span>{s.views.toLocaleString()} views</span>
+                      <span className="text-rose-300">{s.likeRatePct}% likes</span>
+                      <span className="text-emerald-300">
+                        {s.avgRetention != null ? `${s.avgRetention}% ret` : '—'}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </CardSpotlight>
 
       {/* 6 Active Series Tracks Bento Grid */}
       <section className="space-y-4">

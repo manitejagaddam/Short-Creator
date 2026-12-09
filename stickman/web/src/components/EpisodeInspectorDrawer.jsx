@@ -13,10 +13,9 @@ import StatusPill from './StatusPill';
 import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
 
 function buildForm(ep) {
-  const isV2 = ep.engine === 'zinker_v2' || String(ep.video_rel || ep.video_path || '').startsWith('zinker_v2/');
   return {
     status: ep.status || 'pending',
-    engine: isV2 ? 'zinker_v2' : 'stickman_svg',
+    engine: 'zinker_v2',
     slot: ep.slot || 'morning_0900',
     scheduled_date: ep.scheduled_date || '',
     genre: ep.genre || 'Daily Life Relatable',
@@ -113,7 +112,7 @@ export default function EpisodeInspectorDrawer({
               </span>
               <StatusPill status={form.status} />
               <span className="rounded-full border border-white/[0.12] bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-slate-300">
-                {form.engine === 'zinker_v2' ? 'Zinker V2 AI' : 'Stickman SVG'}
+                Zinker V2 AI
               </span>
             </div>
             <h2 className="mt-1 truncate text-base font-bold text-white">{episode.title}</h2>
@@ -200,7 +199,6 @@ export default function EpisodeInspectorDrawer({
                 className="w-full rounded-xl border border-white/[0.12] bg-[#060A14] px-3 py-2 text-slate-100"
               >
                 <option value="zinker_v2">Zinker V2 AI</option>
-                <option value="stickman_svg">Stickman SVG</option>
               </select>
             </div>
             <div>

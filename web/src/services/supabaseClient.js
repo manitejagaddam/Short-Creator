@@ -94,7 +94,7 @@ export async function fetchSupabaseStudioState() {
     throw new Error(`Sign in to Supabase Auth as ${ALLOWED_CREATOR_EMAIL} to load live cloud tables.`);
   }
 
-  const [cfgRes, plRes, epRes, brRes, runsRes] = await Promise.all([
+  const [cfgRes, plRes, epRes, brRes, runsRes, analyticsRes] = await Promise.all([
     supabase.from('studio_config').select('config,updated_at').eq('id', 'default').maybeSingle(),
     supabase
       .from('playlists')
@@ -111,6 +111,10 @@ export async function fetchSupabaseStudioState() {
       .select('*')
       .order('created_at', { ascending: false })
       .limit(25),
+    supabase
+      .from('episode_analytics')
+      .select('episode_id,platform,views,likes,comments,avg_view_percentage,fetched_at')
+      .order('fetched_at', { ascending: false }),
   ]);
 
   if (epRes.error) throw new Error(epRes.error.message);
@@ -119,6 +123,7 @@ export async function fetchSupabaseStudioState() {
   const cfgObj = cfgRes.data?.config || {};
   const episodes = epRes.data || [];
   const playlists = plRes.data || [];
+  const analytics = !analyticsRes?.error && Array.isArray(analyticsRes?.data) ? analyticsRes.data : [];
 
   const statusData = {
     channel_name: cfgObj.channel_name || DEMO_STATUS_DATA.channel_name || 'Tiny Genius',
@@ -165,6 +170,8 @@ export async function fetchSupabaseStudioState() {
     statusData,
     playlistsData,
     brainData,
+    analytics,
+    studioConfig: cfgObj,
     fileSha: null,
     brainSha: null,
     runs: [],
@@ -226,6 +233,12 @@ export function subscribeSupabaseRealtime(onDelta, onStatus) {
     )
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'pipeline_runs' }, (payload) =>
       onDelta('pipeline_runs', payload)
+    )
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'episode_analytics' }, (payload) =>
+      onDelta('episode_analytics', payload)
+    )
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'studio_config' }, (payload) =>
+      onDelta('studio_config', payload)
     )
     .subscribe((status) => {
       if (onStatus) onStatus(status);

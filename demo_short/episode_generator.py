@@ -49,7 +49,7 @@ from demo_short.render_video import (
     render_subtitle_rgba,
     sample_ken_burns,
 )
-from demo_short.tts_providers import EdgeTTSProvider, get_tts_provider
+from demo_short.tts_providers import EdgeTTSProvider, get_tts_provider, resolve_edge_tts_voice
 from demo_short.visual_fetcher import (
     HEIGHT,
     WIDTH,
@@ -84,6 +84,84 @@ STOPWORDS = {
     "the", "and", "for", "with", "that", "this", "from", "into", "your", "you", "they",
     "were", "was", "are", "have", "has", "just", "like", "what", "how", "why", "did",
 }
+
+_FEMALE_TOPIC_RE = re.compile(
+    r"\b(maa\s+durga|saraswati|lakshmi|parvati|devi\s+maa|rani|lakshmibai|queen)\b",
+    re.IGNORECASE,
+)
+_MALE_TOPIC_RE = re.compile(
+    r"\b(ganesha|hanuman|krishna|shiva|prahlad|rama|vishnu|buddha|aryabhata|brahmagupta|"
+    r"ashoka|chanakya|shivaji|tansen|sushruta|raman|garrett\s+morgan|king|emperor|gauss|11-year-old)\b",
+    re.IGNORECASE,
+)
+_INDIA_TOPIC_RE = re.compile(
+    r"\b(india|indian|harappa|nalanda|konark|ellora|hampi|jaipur|delhi|meghalaya|"
+    r"sindhudurg|chandrayaan|panchatantra|rani\s+ki\s+vav|chaturanga)\b",
+    re.IGNORECASE,
+)
+
+
+def resolve_episode_voice_profile(ep: dict[str, Any]) -> tuple[str, str]:
+    """Select `(voice_name, gender_role)` for a Tiny Genius episode.
+
+    Female voices default to `en-IN-NeerjaNeural` (with `en-GB-SoniaNeural` as
+    secondary female) and male-focused stories use `en-US-ChristopherNeural`.
+    """
+    explicit_voice = str(ep.get("tts_voice") or "").strip()
+    if explicit_voice:
+        low_v = explicit_voice.lower()
+        if "christopher" in low_v or "male" in low_v and "female" not in low_v:
+            return explicit_voice, "male"
+        if "sonia" in low_v:
+            return explicit_voice, "secondary"
+        return explicit_voice, "primary"
+
+    tts_lang = str(ep.get("tts_lang") or "").strip() or None
+    explicit_gender = str(ep.get("voice_gender") or "").strip().lower()
+    if explicit_gender in {"male", "alternate", "christopher"}:
+        voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="male")
+        return voice, "male"
+    if explicit_gender in {"secondary", "female_alt", "sonia"}:
+        voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="secondary")
+        return voice, "secondary"
+    if explicit_gender in {"female", "primary", "neerja"}:
+        voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="primary")
+        return voice, "primary"
+
+    title_blob = f"{ep.get('title', '')} {ep.get('hook', '')}"
+    ep_id = int(ep.get("episode_id") or 0)
+    use_mascot = bool(ep.get("use_mascot"))
+
+    if _FEMALE_TOPIC_RE.search(title_blob):
+        role = "primary"
+    elif use_mascot:
+        role = "secondary" if (not _INDIA_TOPIC_RE.search(title_blob) and ep_id % 4 == 0) else "primary"
+    elif _MALE_TOPIC_RE.search(title_blob):
+        role = "male"
+    elif not _INDIA_TOPIC_RE.search(title_blob) and ep_id % 4 == 0:
+        role = "secondary"
+    else:
+        role = "primary"
+
+    voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender=role)
+    return voice, role
+
+
+def _resolve_scene_voice(sc: dict[str, Any], default_voice: str, default_role: str, tts_lang: str | None) -> str:
+    raw = str(sc.get("voice_gender") or sc.get("speaker") or "").strip().lower()
+    if not raw:
+        return default_voice
+    if raw in {"male", "boy", "man", "narrator_male", "christopher", "maindoodle", "hyperfriend", "chillfriend", "zink", "boing", "pebble"}:
+        v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="male")
+        return v
+    if raw in {"secondary", "female_alt", "sonia", "inventorfriend", "spark"}:
+        v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="secondary")
+        return v
+    if raw in {"female", "girl", "woman", "neerja", "calmfriend", "plum"}:
+        v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="primary")
+        return v
+    v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender=default_role)
+    return v
 
 
 def _series_palette(series: str) -> tuple[str, str, str]:
@@ -501,23 +579,47 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             ep["llm_source"] = llm_src
             ep["critic_score"] = brain_meta.get("overall_score")
 
-        # 2. Single-call TTS voiceover per episode (saves 7x Free Tier quota!) + music/SFX mix
+        # 2. TTS voiceover (single-call when uniform voice, per-scene when multi-voice) + music/SFX mix
         with stage_timer("episode.tts_mix", logger, ep_id, slot) as meta:
-            full_text = " ".join(sc["narration"].strip() for sc in scenes)
-            tts = get_tts_provider()
-            active_tts_name = tts.name
-            raw_speech = audio_dir / "full_speech.mp3"
-            try:
-                tts.synthesize(full_text, raw_speech)
-            except Exception as tts_exc:
-                if tts.name == "edge_tts":
-                    raise
-                logger.warning("Primary TTS '%s' failed (%s); falling back to edge_tts.", tts.name, tts_exc)
-                tts = EdgeTTSProvider()
-                active_tts_name = "edge_tts (fallback)"
-                tts.synthesize(full_text, raw_speech)
+            tts_lang = str(ep.get("tts_lang") or "").strip() or None
+            ep_voice, ep_role = resolve_episode_voice_profile(ep)
+            scene_voices = [_resolve_scene_voice(sc, ep_voice, ep_role, tts_lang) for sc in scenes]
+            multi_voice = len(set(scene_voices)) > 1
 
-            speech = trim_silence(decode_to_mono_f32(raw_speech))
+            tts = get_tts_provider(lang=tts_lang, voice=ep_voice, gender=ep_role)
+            active_tts_name = tts.name
+            used_voices: list[str] = []
+
+            if multi_voice and tts.name == "edge_tts":
+                parts: list[np.ndarray] = []
+                gap = np.zeros(int(0.08 * SAMPLE_RATE), dtype=np.float32)
+                for idx, (sc, sc_voice) in enumerate(zip(scenes, scene_voices), start=1):
+                    sc_mp3 = audio_dir / f"scene_{idx:02d}.mp3"
+                    sc_tts = EdgeTTSProvider(lang=tts_lang, voice=sc_voice)
+                    res = sc_tts.synthesize(sc["narration"].strip(), sc_mp3)
+                    used_voices.append(res.voice)
+                    clip = trim_silence(decode_to_mono_f32(sc_mp3))
+                    parts.append(clip)
+                    if idx < len(scenes):
+                        parts.append(gap)
+                speech = np.concatenate(parts) if parts else np.zeros(int(SAMPLE_RATE), dtype=np.float32)
+            else:
+                full_text = " ".join(sc["narration"].strip() for sc in scenes)
+                raw_speech = audio_dir / "full_speech.mp3"
+                try:
+                    res = tts.synthesize(full_text, raw_speech)
+                    used_voices.append(res.voice)
+                except Exception as tts_exc:
+                    if tts.name == "edge_tts":
+                        raise
+                    logger.warning("Primary TTS '%s' failed (%s); falling back to edge_tts.", tts.name, tts_exc)
+                    tts = EdgeTTSProvider(lang=tts_lang, voice=ep_voice, gender=ep_role)
+                    active_tts_name = "edge_tts (fallback)"
+                    res = tts.synthesize(full_text, raw_speech)
+                    used_voices.append(res.voice)
+                speech = trim_silence(decode_to_mono_f32(raw_speech))
+
+            active_voice_summary = ", ".join(dict.fromkeys(used_voices)) or ep_voice
             speech_dur = len(speech) / SAMPLE_RATE
 
             # Keep duration tightly in high-retention 24s-36s Shorts sweet spot
@@ -557,6 +659,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             full_wav = audio_dir / "full_audio.wav"
             write_wav_stereo(full_wav, mixed)
             meta["tts_provider"] = active_tts_name
+            meta["tts_voice"] = active_voice_summary
             meta["duration_sec"] = round(total_dur, 2)
 
         # 3. Whisper word-level alignment -> exact scene boundaries & 2-3 word kinetic captions
@@ -577,7 +680,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             meta["visual_provider"] = visual_used
             meta["scene_count"] = len(scenes)
             ep["visual_source"] = visual_used
-        print(f"  [episode_generator] Visuals={visual_used}, TTS={active_tts_name}, duration={total_dur:.2f}s")
+        print(f"  [episode_generator] Visuals={visual_used}, TTS={active_tts_name} ({active_voice_summary}), duration={total_dur:.2f}s")
 
         # 5. FFmpeg 1080x1920 render (instant 0.0s motion hook, zero static mascot cutouts)
         with stage_timer("episode.ffmpeg_render", logger, ep_id, slot) as meta:

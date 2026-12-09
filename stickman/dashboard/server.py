@@ -58,22 +58,11 @@ from stickman.config import (  # noqa: E402
     SLOTS,
     STICKMAN_ROOT,
     episode_video_rel,
+    get_ist_now as _ist_now,
     get_zinker_setting,
     load_zinker_env,
     slugify,
 )
-from stickman.metadata_builder import build_zinker_metadata  # noqa: E402
-from stickman.runner import (  # noqa: E402
-    _get_logger,
-    _ist_now,
-    _log_event,
-    _redact,
-    _render_episode,
-    _resolve_video_path,
-    process_episode,
-    verify_video_specs,
-)
-from stickman.story_generator import generate_story_beats  # noqa: E402
 from stickman.uploaders.auth_check import (  # noqa: E402
     verify_instagram_lock,
     verify_youtube_channel_lock,
@@ -82,7 +71,15 @@ from stickman.uploaders.instagram_stickman import check_zinker_facebook_config  
 from stickman.uploaders.supabase_zinker import check_zinker_supabase_health  # noqa: E402
 from zinker_v2.config import V2_LOGS_DIR, episode_v2_video_rel  # noqa: E402
 from zinker_v2.metadata_builder import build_v2_metadata  # noqa: E402
-from zinker_v2.runner import render_v2_episode  # noqa: E402
+from zinker_v2.runner import (  # noqa: E402
+    _get_logger,
+    _log_event,
+    _redact,
+    _resolve_v2_video_path,
+    process_v2_episode,
+    render_v2_episode,
+    verify_video_specs,
+)
 from zinker_v2.story_engine import generate_v2_story  # noqa: E402
 
 WEB_DIST_DIR = STICKMAN_ROOT / "web" / "dist"
@@ -155,7 +152,7 @@ EDITABLE_EPISODE_FIELDS = {
 
 VALID_STATUSES = {"pending", "generated", "scheduled", "uploaded"}
 VALID_SLOTS = {"morning_0900", "afternoon_1430", "evening_2000"}
-VALID_ENGINES = {"zinker_v2", "stickman_svg"}
+VALID_ENGINES = {"zinker_v2"}
 
 JOBS: dict[str, dict[str, Any]] = {}
 JOB_ORDER: list[str] = []
@@ -334,7 +331,7 @@ def _add_or_create_playlist(payload: dict[str, Any]) -> dict[str, Any]:
                 "playlist_volume": len(entries) + 1,
                 "slot": "all",
                 "publish_times_ist": ["09:00", "20:00"],
-                "visual_mode": "stickman_svg_playwright",
+                "visual_mode": "zinker_v2_cinema",
                 "description": desc,
                 "privacy": privacy,
                 "youtube_playlist_id": yt_id,
@@ -773,15 +770,8 @@ def _launch_storyline_create_job(payload: dict[str, Any]) -> dict[str, Any]:
                 ep_curr = next((e for e in st_curr["episodes"] if int(e["episode_id"]) == ep_id), ep)
 
             # Force fresh render for storyline creation unless reusing identical file on dry-run
-            engine = str(ep_curr.get("engine") or "zinker_v2").strip().lower()
-            if engine not in VALID_ENGINES:
-                engine = "zinker_v2"
-            ep_curr["engine"] = engine
-
-            if engine == "zinker_v2":
-                vpath = REPO_ROOT / episode_v2_video_rel(ep_curr).replace("\\", "/")
-            else:
-                vpath = _resolve_video_path(ep_curr)
+            ep_curr["engine"] = "zinker_v2"
+            vpath = _resolve_v2_video_path(ep_curr)
             if not dry_run and vpath.exists():
                 vpath.unlink(missing_ok=True)
             if not dry_run and ep_curr.get("video_path"):
@@ -791,28 +781,23 @@ def _launch_storyline_create_job(payload: dict[str, Any]) -> dict[str, Any]:
             ep_curr["status"] = "pending"
 
             if dry_run:
-                _append_job_output(job_id, f"[dry-run] Generating {engine} story beats & verifying upload locks...")
-                process_episode(ep_curr, bible=bible, dry_run=True, render_only=True, logger=logger)
+                _append_job_output(job_id, "[dry-run] Generating zinker_v2 story beats & verifying upload locks...")
+                process_v2_episode(ep_curr, bible=bible, dry_run=True, render_only=True, force=False, logger=logger)
                 _append_job_output(job_id, "[dry-run] Complete — zero files uploaded.")
                 _finish_job(job_id, 0, {"episode": _enrich_episode(ep_curr)})
                 return
 
-            if engine == "zinker_v2":
-                _append_job_output(
-                    job_id,
-                    "[2/4] Rendering 1080x1920 Zinker V2 AI Cinema (Cloudflare FLUX + Edge TTS + Whisper + Ken Burns)...",
-                )
-                rendered_path, story = render_v2_episode(ep_curr, bible=bible, logger=logger)
-            else:
-                _append_job_output(job_id, "[2/4] Rendering 1080x1920 stickman animation + Edge TTS + Whisper captions...")
-                rendered_path, story = _render_episode(ep_curr, bible, logger)
+            _append_job_output(
+                job_id,
+                "[2/4] Rendering 1080x1920 Zinker V2 AI Cinema (Cloudflare FLUX + Edge TTS + Whisper + Ken Burns)...",
+            )
+            rendered_path, story = render_v2_episode(ep_curr, bible=bible, logger=logger)
             ok, spec_msg = verify_video_specs(rendered_path)
             _append_job_output(job_id, f"[3/4] Rendered MP4 verified: {spec_msg}")
 
             rel_video_path = rendered_path.relative_to(REPO_ROOT).as_posix()
             ep_curr["video_path"] = rel_video_path
-            if engine == "zinker_v2":
-                ep_curr["v2_video_path"] = rel_video_path
+            ep_curr["v2_video_path"] = rel_video_path
             ep_curr["status"] = "generated"
             ep_curr["updated_at"] = _ist_now().isoformat(timespec="seconds")
             if story.get("title"):
@@ -836,7 +821,7 @@ def _launch_storyline_create_job(payload: dict[str, Any]) -> dict[str, Any]:
                 job_id,
                 f"[4/4] Uploading to {', '.join(targets).upper()} (Playlist: '{ep_curr.get('playlist_name')}', Privacy: {ep_curr.get('youtube_privacy', 'public')})...",
             )
-            process_episode(ep_curr, bible=bible, dry_run=False, render_only=False, logger=logger)
+            process_v2_episode(ep_curr, bible=bible, dry_run=False, render_only=False, force=False, logger=logger)
             with STATE_LOCK:
                 st3 = _load_episodes_state()
                 for i, e in enumerate(st3["episodes"]):
@@ -878,17 +863,15 @@ def _launch_action_job(payload: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"Unsupported Zinker action '{action}'")
 
     dry_run = bool(payload.get("dry_run", False))
-    engine = str(payload.get("engine") or "zinker_v2").strip().lower()
-    runner_mod = "stickman.runner" if engine == "stickman_svg" else "zinker_v2.runner"
     py = sys.executable
-    cmd: list[str] = [py, "-m", runner_mod]
+    cmd: list[str] = [py, "-m", "zinker_v2.runner"]
 
     if action == "preflight":
         cmd.append("--preflight")
     elif action == "auth_check":
         cmd.append("--auth-check")
     elif action == "sync_playlists":
-        cmd = [py, "-m", "stickman.runner", "--sync-playlists"]
+        cmd.append("--sync-playlists")
     elif action == "scheduler_install":
         cmd = [
             "powershell",
@@ -1209,12 +1192,8 @@ class ZinkerDashboardHandler(BaseHTTPRequestHandler):
             try:
                 load_zinker_env()
                 ep, bible = _build_draft_episode_from_storyline(payload)
-                if ep.get("engine") == "zinker_v2":
-                    story = generate_v2_story(ep, bible)
-                    meta = build_v2_metadata(ep, story)
-                else:
-                    story = generate_story_beats(ep, bible)
-                    meta = build_zinker_metadata(ep, story)
+                story = generate_v2_story(ep, bible)
+                meta = build_v2_metadata(ep, story)
                 est_dur = round(sum(float(s.get("duration_hint", 4.5)) for s in story.get("scenes", [])), 1)
                 self._send_json(
                     HTTPStatus.OK,

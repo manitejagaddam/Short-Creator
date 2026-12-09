@@ -1,42 +1,35 @@
-"""Render demo_short.mp4 (1080x1920, 30fps) with Ken Burns motion, sparkles, transitions & subtitles."""
+"""Reusable 1080x1920 Ken Burns, sparkles, watermark, and subtitle compositor for Tiny Genius."""
 
 from __future__ import annotations
 
-import json
 import math
-import subprocess
 from pathlib import Path
-from typing import Any
 
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+from shared.media_qa import (
+    CANVAS_HEIGHT,
+    CANVAS_WIDTH,
+    ease_in_out,
+    resolve_font_path,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BASE_DIR.parent
 AUDIO_DIR = BASE_DIR / "assets" / "audio"
 SCENES_DIR = BASE_DIR / "assets" / "scenes"
 WATERMARK_PATH = ROOT_DIR / "assets" / "brand" / "tiny_genius_watermark.png"
-OUTPUT_MP4 = ROOT_DIR / "demo_short.mp4"
 
-OUT_W = 1080
-OUT_H = 1920
+OUT_W = CANVAS_WIDTH
+OUT_H = CANVAS_HEIGHT
 FPS = 30
 TRANSITION_SEC = 0.35
 
+
 def _resolve_font_path() -> Path | None:
-    candidates = [
-        Path(r"C:\Windows\Fonts\comicbd.ttf"),
-        Path(r"C:\Windows\Fonts\trebucbd.ttf"),
-        Path(r"C:\Windows\Fonts\arialbd.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-        Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
-        Path("/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"),
-    ]
-    for path in candidates:
-        if path.is_file():
-            return path
-    return None
+    return resolve_font_path()
 
 
 FONT_PATH = _resolve_font_path()
@@ -53,11 +46,6 @@ KEN_BURNS: dict[int, tuple[float, float, float, float, float, float]] = {
     6: (1.01, 1.13, 0.0, 0.0, 0.30, -0.30),
     7: (1.10, 1.00, 0.0, 0.0, -0.15, 0.10),
 }
-
-
-def ease_in_out(t: float) -> float:
-    t = max(0.0, min(1.0, t))
-    return t * t * (3.0 - 2.0 * t)
 
 
 def sample_ken_burns(img_bgr: np.ndarray, scene_id: int, progress: float) -> np.ndarray:
@@ -320,123 +308,3 @@ class SparkleField:
             cv2.circle(patch, (xx - x0, yy - y0), r, col, -1, lineType=cv2.LINE_AA)
             alpha = 0.42 * twinkle
             cv2.addWeighted(patch, alpha, roi, 1.0 - alpha, 0, dst=roi)
-
-
-def render_video() -> None:
-    timeline = json.loads((AUDIO_DIR / "timeline.json").read_text(encoding="utf-8"))
-    total_dur = float(timeline["total_duration"])
-    total_frames = int(round(total_dur * FPS))
-    scenes = timeline["scenes"]
-
-    # Load all scene images
-    scene_imgs: dict[int, np.ndarray] = {}
-    for sc in scenes:
-        img_path = SCENES_DIR / f"scene_{sc['id']}.png"
-        img = cv2.imread(str(img_path), cv2.IMREAD_COLOR)
-        if img is None:
-            raise FileNotFoundError(f"Missing scene image: {img_path}")
-        scene_imgs[sc["id"]] = img
-
-    # Pre-render subtitle cards
-    sub_cards: list[tuple[float, float, np.ndarray]] = []
-    for sc in scenes:
-        for sub in sc["subtitles"]:
-            card = render_subtitle_rgba(sub["text"], sub["highlights"])
-            sub_cards.append((float(sub["start"]), float(sub["end"]), card))
-
-    sparkles = SparkleField()
-    watermark = load_watermark()
-    audio_wav = AUDIO_DIR / "full_audio.wav"
-
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-f",
-        "rawvideo",
-        "-vcodec",
-        "rawvideo",
-        "-pix_fmt",
-        "bgr24",
-        "-s",
-        f"{OUT_W}x{OUT_H}",
-        "-r",
-        str(FPS),
-        "-i",
-        "pipe:0",
-        "-i",
-        str(audio_wav),
-        "-map",
-        "0:v:0",
-        "-map",
-        "1:a:0",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "medium",
-        "-crf",
-        "18",
-        "-pix_fmt",
-        "yuv420p",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "192k",
-        "-ar",
-        "44100",
-        "-shortest",
-        "-movflags",
-        "+faststart",
-        str(OUTPUT_MP4),
-    ]
-
-    ffmpeg_log = BASE_DIR / "assets" / "ffmpeg.log"
-    with open(ffmpeg_log, "w", encoding="utf-8") as log_f:
-        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log_f)
-        assert proc.stdin is not None
-
-        for f_idx in range(total_frames):
-            t = f_idx / FPS
-
-            # Find current scene
-            cur_idx = len(scenes) - 1
-            for idx, sc in enumerate(scenes):
-                if t < sc["end"]:
-                    cur_idx = idx
-                    break
-            sc = scenes[cur_idx]
-            sc_prog = (t - sc["start"]) / max(0.001, sc["duration"])
-            frame = sample_ken_burns(scene_imgs[sc["id"]], sc["id"], sc_prog)
-
-            # Cross-dissolve with next scene during final TRANSITION_SEC of current scene
-            if cur_idx < len(scenes) - 1:
-                time_to_end = sc["end"] - t
-                if 0.0 <= time_to_end < TRANSITION_SEC:
-                    nxt = scenes[cur_idx + 1]
-                    nxt_prog = (t - nxt["start"]) / max(0.001, nxt["duration"])
-                    nxt_frame = sample_ken_burns(scene_imgs[nxt["id"]], nxt["id"], max(0.0, nxt_prog))
-                    alpha = 1.0 - (time_to_end / TRANSITION_SEC)
-                    frame = cv2.addWeighted(nxt_frame, alpha, frame, 1.0 - alpha, 0)
-
-            sparkles.draw(frame, t)
-            overlay_watermark(frame, watermark)
-
-            # Overlay active subtitle
-            for s_start, s_end, card in sub_cards:
-                if s_start <= t <= s_end:
-                    overlay_subtitle(frame, card, t - s_start)
-                    break
-
-            proc.stdin.write(frame.tobytes())
-
-        proc.stdin.close()
-        ret = proc.wait()
-
-    if ret != 0:
-        stderr_out = ffmpeg_log.read_text(encoding="utf-8", errors="replace")
-        raise RuntimeError(f"FFmpeg failed with exit code {ret}:\n{stderr_out}")
-
-    print(f"Rendered {OUTPUT_MP4} ({total_frames} frames, {total_dur:.2f}s)")
-
-
-if __name__ == "__main__":
-    render_video()

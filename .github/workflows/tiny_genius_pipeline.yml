@@ -26,6 +26,8 @@ on:
           - dry_run
           - generate_poster
           - regenerate_ep
+          - collect_analytics
+          - token_health
       ep:
         description: 'Optional Episode ID (e.g. 30, required for regenerate_ep)'
         required: false
@@ -101,17 +103,17 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
         id: setup-python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
       - name: Cache Python virtualenv
         id: venv-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .venv
           key: ${{ runner.os }}-venv-${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('requirements-ci.txt') }}
@@ -128,13 +130,13 @@ jobs:
 
       - name: Cache Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('requirements-ci.txt') }}
 
       - name: Cache Hugging Face Whisper models
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface
           key: ${{ runner.os }}-hf-whisper-${{ hashFiles('requirements-ci.txt') }}
@@ -190,7 +192,8 @@ jobs:
               "GEMINI_IMAGE_MODEL=gemini-2.5-flash-image",
               "GEMINI_TTS_MODEL=gemini-3.8-flash-tts",
               "GEMINI_TTS_VOICE=Kore",
-              "TTS_PROVIDER=auto",
+              "TTS_PROVIDER=edge_tts",
+              "EDGE_TTS_VOICE=en-IN-NeerjaNeural",
               "VISUAL_PROVIDER=hybrid",
               f"PEXELS_API_KEY={os.environ.get('PEXELS_API_KEY', '')}",
               f"HF_TOKEN={os.environ.get('HF_TOKEN', '')}",
@@ -280,6 +283,22 @@ jobs:
             preflight)
               python automation/preflight_check.py
               ;;
+            collect_analytics)
+              if [ "$INPUT_DRY_RUN" = "true" ]; then
+                python uploaders/analytics_collector.py --dry-run
+                python uploaders/slot_optimizer.py --recommend --channel tiny_genius
+              else
+                python uploaders/analytics_collector.py --collect
+                python uploaders/slot_optimizer.py --recommend --channel tiny_genius --persist
+              fi
+              ;;
+            token_health)
+              if [ "$INPUT_DRY_RUN" = "true" ]; then
+                python uploaders/token_health.py --live
+              else
+                python uploaders/token_health.py --live --persist
+              fi
+              ;;
             sync_playlists)
               python uploaders/youtube_playlist_manager.py --sync
               ;;
@@ -336,7 +355,7 @@ jobs:
 
       - name: Upload generated videos and logs as artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tiny-genius-run-${{ github.run_number }}
           path: |
@@ -350,7 +369,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/episodes_status.json data/playlists.json || true
+          for f in data/episodes_status.json data/playlists.json data/insights_history.json data/content_brain.json data/token_health.json data/slot_recommendations.json; do
+            [ -f "$f" ] && git add "$f" || true
+          done
           if ! git diff --cached --quiet; then
             git commit -m "chore: update episodes_status.json and playlists [skip ci]"
             git pull --rebase --autostash origin main || true

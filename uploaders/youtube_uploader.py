@@ -7,35 +7,27 @@ Never prints client secrets, refresh tokens, or access tokens.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
-import html
-import http.server
 import json
 import os
 import sys
-import threading
-import urllib.parse
-import webbrowser
 from pathlib import Path
 from typing import Any
-
-import requests
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from daily_runner import load_env  # noqa: E402
+from demo_short.metadata_builder import build_youtube_comment_quiz  # noqa: E402
 from demo_short.pipeline_logger import get_logger, log_event  # noqa: E402
-
-YOUTUBE_UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
-YOUTUBE_PLAYLIST_SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
-YOUTUBE_SCOPES = f"{YOUTUBE_UPLOAD_SCOPE} {YOUTUBE_PLAYLIST_SCOPE}"
-GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
-GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
-YOUTUBE_RESUMABLE_UPLOAD_URL = (
-    "https://www.googleapis.com/upload/youtube/v3/videos"
-    "?uploadType=resumable&part=snippet,status"
+from shared.youtube_core import (  # noqa: E402
+    YOUTUBE_SCOPES,
+    authenticate_oauth,
+    load_client_config as _load_client_config,
+    post_top_comment,
+    refresh_access_token as _shared_refresh_access_token,
+    token_has_comment_scope as _token_has_comment_scope,
+    upload_short_video,
 )
 
 
@@ -51,18 +43,6 @@ def get_secrets_path() -> Path:
 
 def get_token_path() -> Path:
     return _resolve_path("YOUTUBE_TOKEN_FILE", "./credentials/youtube_token.json")
-
-
-def _load_client_config(secrets_path: Path) -> tuple[str, dict[str, Any]]:
-    data = json.loads(secrets_path.read_text(encoding="utf-8"))
-    for key in ("installed", "web"):
-        if key in data and isinstance(data[key], dict):
-            cfg = data[key]
-            for req in ("client_id", "client_secret"):
-                if not cfg.get(req):
-                    raise ValueError(f"Client secrets '{key}' section missing '{req}'.")
-            return key, cfg
-    raise ValueError("Client secrets JSON must contain an 'installed' or 'web' object.")
 
 
 def check_youtube_config() -> dict[str, Any]:
@@ -103,12 +83,8 @@ def check_youtube_config() -> dict[str, Any]:
             tok = json.loads(token_path.read_text(encoding="utf-8"))
             has_refresh = bool(tok.get("refresh_token"))
             has_access = bool(tok.get("access_token") or tok.get("token"))
-            scope_str = str(tok.get("scope", ""))
             report["has_refresh_token"] = has_refresh
-            report["has_playlist_scope"] = (
-                "youtube.force-ssl" in scope_str
-                or "https://www.googleapis.com/auth/youtube" in scope_str.split()
-            )
+            report["has_playlist_scope"] = _token_has_comment_scope(token_path)
             report["token_valid"] = has_refresh or has_access
             if not report["token_valid"]:
                 report["errors"].append("Token file exists but has neither refresh_token nor access_token.")
@@ -119,139 +95,65 @@ def check_youtube_config() -> dict[str, Any]:
     return report
 
 
-def _pick_redirect_uri(client_type: str, cfg: dict[str, Any]) -> tuple[str, int, str]:
-    """Choose loopback host/port/path compatible with installed or web OAuth clients."""
-    for uri in cfg.get("redirect_uris", []):
-        parsed = urllib.parse.urlparse(uri)
-        if parsed.hostname in {"localhost", "127.0.0.1"} and parsed.port:
-            return parsed.hostname, parsed.port, parsed.path or "/"
-    # Default loopback port (8080 works well for web clients; port 0 for installed)
-    port = 8080 if client_type == "web" else 0
-    return "localhost", port, "/"
-
-
 def authenticate(open_browser: bool = True) -> Path:
     """Run local loopback OAuth flow and save credentials/youtube_token.json."""
     load_env()
-    secrets_path = get_secrets_path()
-    token_path = get_token_path()
-    if not secrets_path.exists():
-        raise FileNotFoundError(f"Client secrets not found: {secrets_path}")
-
-    client_type, cfg = _load_client_config(secrets_path)
-    host, port, path = _pick_redirect_uri(client_type, cfg)
-
-    auth_result: dict[str, str] = {}
-    done_event = threading.Event()
-
-    class _CallbackHandler(http.server.BaseHTTPRequestHandler):
-        def do_GET(self) -> None:  # noqa: N802
-            parsed = urllib.parse.urlparse(self.path)
-            qs = urllib.parse.parse_qs(parsed.query)
-            if "code" in qs:
-                auth_result["code"] = qs["code"][0]
-                body = "<h2>Authorization complete! You may close this window.</h2>"
-                status = 200
-            elif "error" in qs:
-                auth_result["error"] = qs["error"][0]
-                body = f"<h2>Authorization failed: {html.escape(auth_result['error'])}</h2>"
-                status = 400
-            else:
-                body = "<p>Waiting for Google OAuth callback...</p>"
-                status = 200
-            self.send_response(status)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(body.encode("utf-8"))
-            if "code" in auth_result or "error" in auth_result:
-                done_event.set()
-
-        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
-            return
-
-    server = http.server.HTTPServer((host, port), _CallbackHandler)
-    actual_port = server.server_address[1]
-    clean_path = path if path.startswith("/") else f"/{path}"
-    redirect_uri = f"http://{host}:{actual_port}{'' if clean_path == '/' else clean_path}"
-
-    params = {
-        "client_id": cfg["client_id"],
-        "redirect_uri": redirect_uri,
-        "response_type": "code",
-        "scope": YOUTUBE_SCOPES,
-        "access_type": "offline",
-        "prompt": "consent",
-    }
-    auth_url = f"{GOOGLE_AUTH_URL}?{urllib.parse.urlencode(params)}"
-    print(f"Starting loopback OAuth listener on {redirect_uri}")
-    if open_browser:
-        webbrowser.open(auth_url)
-    print(f"If browser did not open, visit:\n{auth_url}")
-
-    serve_thread = threading.Thread(target=server.serve_forever, daemon=True)
-    serve_thread.start()
-    try:
-        if not done_event.wait(timeout=300):
-            raise TimeoutError("Timed out waiting for OAuth callback after 300s.")
-    finally:
-        server.shutdown()
-        server.server_close()
-
-    if "error" in auth_result:
-        raise RuntimeError(f"OAuth authorization error: {auth_result['error']}")
-
-    token_resp = requests.post(
-        cfg.get("token_uri", GOOGLE_TOKEN_URL),
-        data={
-            "code": auth_result["code"],
-            "client_id": cfg["client_id"],
-            "client_secret": cfg["client_secret"],
-            "redirect_uri": redirect_uri,
-            "grant_type": "authorization_code",
-        },
-        timeout=30,
+    return authenticate_oauth(
+        get_secrets_path(),
+        get_token_path(),
+        scopes=YOUTUBE_SCOPES,
+        open_browser=open_browser,
+        prompt="consent",
+        success_message="Authorization complete! You may close this window.",
     )
-    if not token_resp.ok:
-        raise RuntimeError(f"Token exchange failed ({token_resp.status_code}): {token_resp.text[:300]}")
-
-    tok_data = token_resp.json()
-    tok_data["obtained_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
-    tok_data["scope"] = tok_data.get("scope") or YOUTUBE_SCOPES
-    token_path.parent.mkdir(parents=True, exist_ok=True)
-    token_path.write_text(json.dumps(tok_data, indent=2) + "\n", encoding="utf-8")
-    print(f"Saved OAuth token to {token_path}")
-    return token_path
 
 
 def _refresh_access_token(cfg: dict[str, Any], token_path: Path) -> str:
-    tok_data = json.loads(token_path.read_text(encoding="utf-8"))
-    refresh_tok = tok_data.get("refresh_token")
-    if not refresh_tok:
-        access_tok = tok_data.get("access_token") or tok_data.get("token")
-        if access_tok:
-            return access_tok
-        raise RuntimeError("No refresh_token found in youtube_token.json; re-run --auth.")
-
-    resp = requests.post(
-        cfg.get("token_uri", GOOGLE_TOKEN_URL),
-        data={
-            "client_id": cfg["client_id"],
-            "client_secret": cfg["client_secret"],
-            "refresh_token": refresh_tok,
-            "grant_type": "refresh_token",
-        },
-        timeout=30,
+    return _shared_refresh_access_token(
+        cfg,
+        token_path,
+        record_refreshed_at=True,
+        missing_refresh_msg="No refresh_token found in youtube_token.json; re-run --auth.",
     )
-    if not resp.ok:
-        raise RuntimeError(f"Access token refresh failed ({resp.status_code}): {resp.text[:300]}")
 
-    refreshed = resp.json()
-    tok_data["access_token"] = refreshed["access_token"]
-    if "expires_in" in refreshed:
-        tok_data["expires_in"] = refreshed["expires_in"]
-    tok_data["refreshed_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
-    token_path.write_text(json.dumps(tok_data, indent=2) + "\n", encoding="utf-8")
-    return tok_data["access_token"]
+
+def post_youtube_comment(
+    video_id: str,
+    comment_text: str,
+    access_token: str | None = None,
+) -> dict[str, str] | None:
+    """Post a creator top-level quiz/curiosity comment on a Short (non-fatal if disabled)."""
+    logger = get_logger("youtube_uploader")
+    text = (comment_text or "").strip()
+    if not video_id or not text:
+        return None
+
+    try:
+        token_path = get_token_path()
+        tok = access_token
+        if not tok:
+            load_env()
+            _, cfg = _load_client_config(get_secrets_path())
+            tok = _refresh_access_token(cfg, token_path)
+
+        out = post_top_comment(
+            video_id,
+            text,
+            tok,
+            token_path=token_path,
+            logger=logger,
+        )
+        if out:
+            log_event(
+                "youtube.comment",
+                status="ok",
+                details={"video_id": video_id, "comment_id": out["comment_id"]},
+            )
+            logger.info("Posted creator quiz comment on %s (%s)", video_id, out["comment_id"])
+        return out
+    except Exception as exc:
+        logger.warning("Auto-comment failed non-fatally for %s: %s", video_id, exc)
+        return None
 
 
 def upload_short(
@@ -263,6 +165,8 @@ def upload_short(
     thumbnail_path: Path | str | None = None,
     publish_at: str | None = None,
     made_for_kids: bool = False,
+    comment_text: str | None = None,
+    auto_comment: bool = True,
 ) -> dict[str, str]:
     """Upload a vertical video as a YouTube Short (General/Family Education category 27, comments enabled)."""
     load_env()
@@ -280,99 +184,57 @@ def upload_short(
     _, cfg = _load_client_config(secrets_path)
     access_token = _refresh_access_token(cfg, token_path)
     privacy = (privacy_status or os.getenv("YOUTUBE_DEFAULT_PRIVACY", "public")).strip()
+    logger = get_logger("youtube_uploader")
 
-    clean_title = title.strip()[:100]
-    if "#shorts" not in description.lower():
-        description = f"{description.rstrip()}\n\n#Shorts #KidsEducation"
-
-    status_obj: dict[str, Any] = {
-        "privacyStatus": "private" if publish_at else privacy,
-        "selfDeclaredMadeForKids": made_for_kids,
-    }
-    if publish_at:
-        # YouTube requires privacyStatus="private" alongside RFC3339 publishAt
-        status_obj["publishAt"] = publish_at
-
-    metadata = {
-        "snippet": {
-            "title": clean_title,
-            "description": description,
-            "tags": tags or ["KidsEducation", "IndianHistory", "LearningIsFun", "Shorts"],
-            "categoryId": "27",  # Education
-        },
-        "status": status_obj,
-    }
-
-    file_size = vpath.stat().st_size
-    init_resp = requests.post(
-        YOUTUBE_RESUMABLE_UPLOAD_URL,
-        headers={
-            "Authorization": f"Bearer {access_token}",
-            "Content-Type": "application/json; charset=UTF-8",
-            "X-Upload-Content-Length": str(file_size),
-            "X-Upload-Content-Type": "video/mp4",
-        },
-        json=metadata,
-        timeout=30,
+    res = upload_short_video(
+        video_path=vpath,
+        access_token=access_token,
+        title=title,
+        description=description,
+        tags=tags,
+        default_tags=["KidsEducation", "IndianHistory", "LearningIsFun", "Shorts"],
+        category_id="27",
+        privacy_status=privacy,
+        publish_at=publish_at,
+        made_for_kids=made_for_kids,
+        thumbnail_path=thumbnail_path,
+        hashtag_suffix="#Shorts #KidsEducation",
+        logger=logger,
     )
-    if not init_resp.ok:
-        raise RuntimeError(f"YouTube upload init failed ({init_resp.status_code}): {init_resp.text[:400]}")
+    video_id = res["video_id"]
+    clean_title = title.strip()[:100]
 
-    upload_url = init_resp.headers.get("Location")
-    if not upload_url:
-        raise RuntimeError("YouTube resumable upload response missing Location header.")
-
-    with open(vpath, "rb") as vf:
-        put_resp = requests.put(
-            upload_url,
-            headers={
-                "Authorization": f"Bearer {access_token}",
-                "Content-Length": str(file_size),
-                "Content-Type": "video/mp4",
-            },
-            data=vf,
-            timeout=300,
-        )
-    if not put_resp.ok:
-        raise RuntimeError(f"YouTube upload PUT failed ({put_resp.status_code}): {put_resp.text[:400]}")
-
-    result = put_resp.json()
-    video_id = result["id"]
-
-    # Best-effort custom poster thumbnail upload (channel must have custom thumbnails enabled)
-    if thumbnail_path and Path(thumbnail_path).exists():
-        tpath = Path(thumbnail_path)
-        mime = "image/png" if tpath.suffix.lower() == ".png" else "image/jpeg"
+    comment_res: dict[str, str] | None = None
+    if auto_comment and not made_for_kids:
         try:
-            with open(tpath, "rb") as tf:
-                t_resp = requests.post(
-                    f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}&uploadType=media",
-                    headers={"Authorization": f"Bearer {access_token}", "Content-Type": mime},
-                    data=tf,
-                    timeout=60,
-                )
-            if t_resp.ok:
-                get_logger("youtube_uploader").info("Set custom thumbnail for %s from %s", video_id, tpath.name)
-            else:
-                get_logger("youtube_uploader").warning("YouTube thumbnail set skipped (%s): %s", t_resp.status_code, t_resp.text[:200])
+            quiz_text = (comment_text or "").strip() or build_youtube_comment_quiz(
+                title=clean_title,
+                description=description,
+                tags=tags,
+            )
+            comment_res = post_youtube_comment(video_id, quiz_text, access_token=access_token)
         except Exception as exc:
-            get_logger("youtube_uploader").warning("YouTube thumbnail set failed: %s", exc)
+            logger.warning("Non-fatal quiz comment error for %s: %s", video_id, exc)
 
     out: dict[str, str] = {
         "video_id": video_id,
-        "url": f"https://www.youtube.com/shorts/{video_id}",
+        "url": res["url"],
     }
+    if comment_res and comment_res.get("comment_id"):
+        out["comment_id"] = comment_res["comment_id"]
+        if comment_res.get("comment_url"):
+            out["comment_url"] = comment_res["comment_url"]
     if publish_at:
         out["scheduled_at"] = publish_at
     log_event(
         "youtube.upload",
         status="ok",
-        details={"video_id": video_id, "url": out["url"], "privacy": status_obj["privacyStatus"], "publish_at": publish_at},
+        details={"video_id": video_id, "url": out["url"], "privacy": res["privacy_status"], "publish_at": publish_at},
     )
-    get_logger("youtube_uploader").info(
+    logger.info(
         "Uploaded Short: %s (%s%s)",
         out["url"],
-        status_obj["privacyStatus"],
+        res["privacy_status"],
         f", scheduled={publish_at}" if publish_at else "",
     )
     return out

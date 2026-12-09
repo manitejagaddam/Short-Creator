@@ -8,44 +8,38 @@ account IDs collide with Tiny Genius.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
-import time
-import urllib.parse
 from pathlib import Path
 from typing import Any
-
-import requests
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from shared.cloudinary_client import (  # noqa: E402
+    delete_from_cloudinary as _delete_from_cloudinary,
+    parse_cloudinary_url,
+    probe_meta_fb,
+    upload_facebook_reel,
+    upload_instagram_reel,
+    upload_to_cloudinary,
+)
 from stickman.config import get_zinker_setting, load_zinker_env  # noqa: E402
 from stickman.uploaders.auth_check import (  # noqa: E402
     _read_tiny_genius_env_value,
     verify_instagram_lock,
 )
-
-GRAPH_API_BASE = "https://graph.facebook.com/v21.0"
+from zinker_v2.metadata_builder import (  # noqa: E402
+    _strip_names,
+    build_v2_metadata,
+    format_zinker_saveable_caption,
+    resolve_zinker_continuity,
+)
 
 
 def _parse_cloudinary_url(raw_url: str) -> dict[str, str]:
-    parsed = urllib.parse.urlparse(raw_url.strip())
-    if parsed.scheme != "cloudinary" or not parsed.username or not parsed.password or not parsed.hostname:
-        raise ValueError("ZINKER_CLOUDINARY_URL must match cloudinary://<api_key>:<api_secret>@<cloud_name>")
-    return {
-        "api_key": urllib.parse.unquote(parsed.username),
-        "api_secret": urllib.parse.unquote(parsed.password),
-        "cloud_name": parsed.hostname,
-    }
-
-
-def _cloudinary_sign(params: dict[str, Any], api_secret: str) -> str:
-    sorted_pairs = "&".join(f"{k}={params[k]}" for k in sorted(params) if params[k] is not None and params[k] != "")
-    payload = f"{sorted_pairs}{api_secret}".encode("utf-8")
-    return hashlib.sha1(payload).hexdigest()
+    return parse_cloudinary_url(raw_url, var_name="ZINKER_CLOUDINARY_URL")
 
 
 def _upload_to_cloudinary(
@@ -56,38 +50,15 @@ def _upload_to_cloudinary(
     overwrite: bool = False,
     invalidate: bool = False,
 ) -> tuple[str, str]:
-    timestamp = int(time.time())
-    resolved_public_id = public_id or f"zinker_tmp/{media_path.stem}_{timestamp}"
-    sign_params: dict[str, Any] = {"public_id": resolved_public_id, "timestamp": timestamp}
-    if overwrite:
-        sign_params["overwrite"] = "true"
-    if invalidate:
-        sign_params["invalidate"] = "true"
-    signature = _cloudinary_sign(sign_params, cfg["api_secret"])
-
-    url = f"https://api.cloudinary.com/v1_1/{cfg['cloud_name']}/{resource_type}/upload"
-    mime = "video/mp4" if resource_type == "video" else "image/jpeg"
-    form_data = {
-        "api_key": cfg["api_key"],
-        "timestamp": str(timestamp),
-        "public_id": resolved_public_id,
-        "signature": signature,
-    }
-    if overwrite:
-        form_data["overwrite"] = "true"
-    if invalidate:
-        form_data["invalidate"] = "true"
-    with open(media_path, "rb") as mf:
-        resp = requests.post(
-            url,
-            data=form_data,
-            files={"file": (media_path.name, mf, mime)},
-            timeout=180,
-        )
-    if not resp.ok:
-        raise RuntimeError(f"Zinker Cloudinary upload failed ({resp.status_code}): {resp.text[:300]}")
-    data = resp.json()
-    return str(data["secure_url"]), str(data["public_id"])
+    return upload_to_cloudinary(
+        media_path,
+        cfg,
+        resource_type=resource_type,
+        public_id=public_id,
+        overwrite=overwrite,
+        invalidate=invalidate,
+        default_prefix="zinker_tmp",
+    )
 
 
 def upload_zinker_episode_to_cloudinary(
@@ -114,28 +85,6 @@ def upload_zinker_episode_to_cloudinary(
     )
     ep["cloudinary_public_id"] = returned_id
     return secure_url
-
-
-def _delete_from_cloudinary(public_id: str, cfg: dict[str, str], resource_type: str = "video") -> bool:
-    timestamp = int(time.time())
-    sign_params = {"public_id": public_id, "timestamp": timestamp}
-    signature = _cloudinary_sign(sign_params, cfg["api_secret"])
-    url = f"https://api.cloudinary.com/v1_1/{cfg['cloud_name']}/{resource_type}/destroy"
-    resp = requests.post(
-        url,
-        data={
-            "api_key": cfg["api_key"],
-            "timestamp": str(timestamp),
-            "public_id": public_id,
-            "signature": signature,
-            "resource_type": resource_type,
-        },
-        timeout=30,
-    )
-    if not resp.ok:
-        return False
-    res_status = str(resp.json().get("result", "")).lower()
-    return res_status in {"ok", "not found"}
 
 
 def delete_zinker_episode_from_cloudinary(ep: dict[str, Any]) -> bool:
@@ -181,22 +130,10 @@ def check_zinker_facebook_config(verify_live: bool = False) -> dict[str, Any]:
     page_name = None
     has_page_token = False
     if verify_live and page_id and token and not collision_blocked:
-        try:
-            resp = requests.get(
-                f"{GRAPH_API_BASE}/{page_id}",
-                params={"fields": "id,name,access_token", "access_token": token},
-                timeout=20,
-            )
-            if resp.ok:
-                data = resp.json()
-                page_name = data.get("name")
-                has_page_token = bool(data.get("access_token"))
-                if not has_page_token:
-                    errors.append("Facebook Page lookup returned no Page access_token")
-            else:
-                errors.append(f"FB page lookup failed ({resp.status_code}): {resp.text[:200]}")
-        except Exception as exc:
-            errors.append(f"FB live check failed: {exc}")
+        probe = probe_meta_fb(page_id, token, check_permissions=False, timeout=20)
+        page_name = probe["page_name"]
+        has_page_token = probe["has_page_access_token"]
+        errors.extend(probe["errors"])
 
     ready = bool(page_id and token and not collision_blocked and (not verify_live or has_page_token) and not errors)
     return {
@@ -210,6 +147,29 @@ def check_zinker_facebook_config(verify_live: bool = False) -> dict[str, Any]:
     }
 
 
+def format_zinker_reel_caption(
+    caption: str,
+    episode: dict[str, Any] | None = None,
+    story: dict[str, Any] | None = None,
+    platform: str = "instagram",
+) -> str:
+    """Format a nameless Zinker IG/FB Reel caption with continuity & saveable CTA."""
+    raw = (caption or "").strip()
+    if episode is not None:
+        meta = build_v2_metadata(episode, story or {})
+        cont = resolve_zinker_continuity(episode, story)
+        if not raw:
+            key = "facebook_caption" if platform == "facebook" else "instagram_caption"
+            return str(meta.get(key) or meta.get("instagram_caption") or "")[:2200]
+        return format_zinker_saveable_caption(
+            raw,
+            continuity_badge=cont.get("continuity_badge", ""),
+            next_tease=cont.get("next_tease", ""),
+            lesson=str((story or {}).get("lesson") or episode.get("lesson") or ""),
+        )
+    return format_zinker_saveable_caption(raw)
+
+
 def upload_zinker_reel(
     video_path: Path | str | None,
     caption: str,
@@ -217,6 +177,8 @@ def upload_zinker_reel(
     poll_interval: float = 5.0,
     poll_timeout: float = 180.0,
     video_url: str | None = None,
+    episode: dict[str, Any] | None = None,
+    story: dict[str, Any] | None = None,
 ) -> dict[str, str]:
     """Upload a vertical stickman story MP4 as a Reel to Zinker's 2nd Instagram account."""
     load_zinker_env()
@@ -229,81 +191,23 @@ def upload_zinker_reel(
     if lock["collision_blocked"] or (not lock["ready_to_upload"] and not preset_url.startswith(("http://", "https://"))):
         raise RuntimeError("Zinker Instagram upload blocked/not ready: " + "; ".join(lock["errors"]))
 
-    ig_user_id = get_zinker_setting("ZINKER_IG_USER_ID", "")
-    access_token = get_zinker_setting("ZINKER_META_ACCESS_TOKEN", "")
-    cloudinary_raw = get_zinker_setting("ZINKER_CLOUDINARY_URL", "")
-    public_base = get_zinker_setting("ZINKER_PUBLIC_MEDIA_BASE_URL", "")
-
-    cloudinary_cfg: dict[str, str] | None = None
-    tmp_public_id: str | None = None
-    if preset_url.startswith(("http://", "https://")):
-        resolved_video_url = preset_url
-    elif cloudinary_raw and vpath is not None:
-        cloudinary_cfg = _parse_cloudinary_url(cloudinary_raw)
-        resolved_video_url, tmp_public_id = _upload_to_cloudinary(vpath, cloudinary_cfg, resource_type="video")
-    elif vpath is not None:
-        resolved_video_url = f"{public_base.rstrip('/')}/{urllib.parse.quote(vpath.name)}"
-    else:
-        raise ValueError("Either video_path or video_url must be provided for upload_zinker_reel.")
-
-    try:
-        create_resp = requests.post(
-            f"{GRAPH_API_BASE}/{ig_user_id}/media",
-            data={
-                "media_type": "REELS",
-                "video_url": resolved_video_url,
-                "caption": caption[:2200],
-                "share_to_feed": "true" if share_to_feed else "false",
-                "thumb_offset": 0,
-                "access_token": access_token,
-            },
-            timeout=30,
-        )
-        if not create_resp.ok:
-            raise RuntimeError(f"Zinker IG container creation failed ({create_resp.status_code}): {create_resp.text[:400]}")
-        creation_id = str(create_resp.json()["id"])
-
-        deadline = time.monotonic() + poll_timeout
-        while True:
-            status_resp = requests.get(
-                f"{GRAPH_API_BASE}/{creation_id}",
-                params={"fields": "status_code,status", "access_token": access_token},
-                timeout=30,
-            )
-            if not status_resp.ok:
-                raise RuntimeError(f"Zinker IG status poll failed ({status_resp.status_code}): {status_resp.text[:300]}")
-            sdata = status_resp.json()
-            code = sdata.get("status_code", "")
-            if code == "FINISHED":
-                break
-            if code in {"ERROR", "EXPIRED"}:
-                raise RuntimeError(f"Zinker IG media failed ({code}): {sdata.get('status')}")
-            if time.monotonic() >= deadline:
-                raise TimeoutError(f"Timed out waiting for Zinker IG container {creation_id} (last={code})")
-            time.sleep(poll_interval)
-
-        pub_resp = requests.post(
-            f"{GRAPH_API_BASE}/{ig_user_id}/media_publish",
-            data={"creation_id": creation_id, "access_token": access_token},
-            timeout=30,
-        )
-        if not pub_resp.ok:
-            raise RuntimeError(f"Zinker IG publish failed ({pub_resp.status_code}): {pub_resp.text[:400]}")
-        media_id = str(pub_resp.json()["id"])
-
-        link_resp = requests.get(
-            f"{GRAPH_API_BASE}/{media_id}",
-            params={"fields": "permalink", "access_token": access_token},
-            timeout=30,
-        )
-        permalink = str(link_resp.json().get("permalink", "")) if link_resp.ok else ""
-        return {"media_id": media_id, "url": permalink}
-    finally:
-        if cloudinary_cfg and tmp_public_id:
-            try:
-                _delete_from_cloudinary(tmp_public_id, cloudinary_cfg, resource_type="video")
-            except Exception:
-                pass
+    formatted_caption = format_zinker_reel_caption(
+        caption, episode=episode, story=story, platform="instagram"
+    )
+    return upload_instagram_reel(
+        ig_user_id=get_zinker_setting("ZINKER_IG_USER_ID", ""),
+        access_token=get_zinker_setting("ZINKER_META_ACCESS_TOKEN", ""),
+        video_path=video_path,
+        caption=formatted_caption,
+        share_to_feed=share_to_feed,
+        poll_interval=poll_interval,
+        poll_timeout=poll_timeout,
+        video_url=video_url,
+        cloudinary_url=get_zinker_setting("ZINKER_CLOUDINARY_URL", ""),
+        public_media_base_url=get_zinker_setting("ZINKER_PUBLIC_MEDIA_BASE_URL", ""),
+        tmp_prefix="zinker_tmp",
+        cloudinary_var_name="ZINKER_CLOUDINARY_URL",
+    )
 
 
 def upload_zinker_fb_reel(
@@ -311,6 +215,8 @@ def upload_zinker_fb_reel(
     description: str,
     title: str | None = None,
     scheduled_publish_time: int | None = None,
+    episode: dict[str, Any] | None = None,
+    story: dict[str, Any] | None = None,
 ) -> dict[str, str]:
     """Upload a vertical video as a Facebook Page Reel for Zinker."""
     load_zinker_env()
@@ -322,61 +228,19 @@ def upload_zinker_fb_reel(
     if fb_cfg["collision_blocked"] or not fb_cfg["ready_to_upload"]:
         raise RuntimeError("Zinker Facebook upload blocked/not ready: " + "; ".join(fb_cfg["errors"]))
 
-    page_id = get_zinker_setting("ZINKER_FB_PAGE_ID", "")
-    user_token = get_zinker_setting("ZINKER_META_ACCESS_TOKEN", "")
-    page_resp = requests.get(
-        f"{GRAPH_API_BASE}/{page_id}",
-        params={"fields": "id,name,access_token", "access_token": user_token},
-        timeout=20,
+    formatted_description = format_zinker_reel_caption(
+        description, episode=episode, story=story, platform="facebook"
     )
-    if not page_resp.ok or not page_resp.json().get("access_token"):
-        raise RuntimeError("Failed to fetch Zinker FB Page access_token")
-    page_token = str(page_resp.json()["access_token"])
-
-    start_resp = requests.post(
-        f"{GRAPH_API_BASE}/{page_id}/video_reels",
-        params={"upload_phase": "start", "access_token": page_token},
-        timeout=30,
+    clean_title = _strip_names(title)[:255] if title else None
+    out = upload_facebook_reel(
+        fb_page_id=get_zinker_setting("ZINKER_FB_PAGE_ID", ""),
+        access_token=get_zinker_setting("ZINKER_META_ACCESS_TOKEN", ""),
+        video_path=vpath,
+        description=formatted_description,
+        title=clean_title,
+        scheduled_publish_time=scheduled_publish_time,
     )
-    if not start_resp.ok:
-        raise RuntimeError(f"Zinker FB start failed ({start_resp.status_code}): {start_resp.text[:300]}")
-    sdata = start_resp.json()
-    video_id = str(sdata["video_id"])
-    upload_url = str(sdata["upload_url"])
-
-    file_size = vpath.stat().st_size
-    with open(vpath, "rb") as vf:
-        bin_resp = requests.post(
-            upload_url,
-            headers={
-                "Authorization": f"OAuth {page_token}",
-                "offset": "0",
-                "file_size": str(file_size),
-            },
-            data=vf,
-            timeout=300,
-        )
-    if not bin_resp.ok:
-        raise RuntimeError(f"Zinker FB binary upload failed ({bin_resp.status_code}): {bin_resp.text[:300]}")
-
-    now_ts = int(time.time())
-    use_schedule = scheduled_publish_time is not None and scheduled_publish_time >= (now_ts + 600)
-    fin_params: dict[str, Any] = {
-        "upload_phase": "finish",
-        "video_id": video_id,
-        "video_state": "SCHEDULED" if use_schedule else "PUBLISHED",
-        "description": description[:2200],
-        "access_token": page_token,
-    }
-    if title:
-        fin_params["title"] = title[:255]
-    if use_schedule and scheduled_publish_time is not None:
-        fin_params["scheduled_publish_time"] = int(scheduled_publish_time)
-
-    fin_resp = requests.post(f"{GRAPH_API_BASE}/{page_id}/video_reels", params=fin_params, timeout=60)
-    if not fin_resp.ok:
-        raise RuntimeError(f"Zinker FB finish failed ({fin_resp.status_code}): {fin_resp.text[:300]}")
-    return {"video_id": video_id, "url": f"https://www.facebook.com/reel/{video_id}"}
+    return {"video_id": out["video_id"], "url": out["url"]}
 
 
 def main() -> None:

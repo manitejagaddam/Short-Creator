@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  BarChart2,
   Check,
   CheckCircle2,
   Copy,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import StatusPill from './StatusPill';
 import { PIPELINE_SLOTS } from '../data/defaults';
+import { getEpisodeAnalytics } from '../utils/analyticsInsights';
 import { CardSpotlight } from './aceternity/CardSpotlight';
 import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
 
@@ -52,6 +54,7 @@ function buildInitialForm(episode) {
 
 export default function EpisodeInspectorDrawer({
   episode,
+  analytics = [],
   onClose,
   onSave,
   onRun,
@@ -159,6 +162,11 @@ export default function EpisodeInspectorDrawer({
     if (!form || !initialSnapshot) return false;
     return JSON.stringify(form) !== initialSnapshot;
   }, [form, initialSnapshot]);
+
+  const epAnalytics = useMemo(
+    () => getEpisodeAnalytics(analytics, episode?.episode_id),
+    [analytics, episode]
+  );
 
   if (!episode || !form) return null;
 
@@ -435,6 +443,59 @@ export default function EpisodeInspectorDrawer({
               <span>{error}</span>
             </div>
           )}
+
+          {/* Live Platform Performance & Retention (2.2) */}
+          <div className="rounded-xl border border-emerald-500/20 bg-[#0A1320]/85 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <BarChart2 className="h-3.5 w-3.5 text-emerald-400" />
+                <h3 className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
+                  Live Platform Performance &amp; Retention
+                </h3>
+              </div>
+              {epAnalytics.avgRetentionPct != null && (
+                <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-200">
+                  Avg Retention {epAnalytics.avgRetentionPct}%
+                </span>
+              )}
+            </div>
+
+            {epAnalytics.rows.length === 0 ? (
+              <p className="text-[11px] text-slate-400">
+                No platform metrics synced for Ep #{episode.episode_id} yet.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {epAnalytics.rows.map((r) => {
+                  const ret = r.avg_view_percentage != null ? Number(r.avg_view_percentage) : null;
+                  return (
+                    <div
+                      key={r.platform}
+                      className="rounded-lg border border-white/[0.08] bg-[#070B15]/90 p-2.5 text-xs space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-[10px] uppercase text-indigo-300">{r.platform}</span>
+                        <span className="font-mono text-[10px] text-emerald-300">
+                          {ret != null ? `${ret}%` : '—'}
+                        </span>
+                      </div>
+                      <div className="font-mono text-[11px] text-slate-200">
+                        {Number(r.views || 0).toLocaleString()} views · {Number(r.likes || 0)} likes · {Number(r.comments || 0)} cmt
+                      </div>
+                      {ret != null && (
+                        <div className="h-1 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-emerald-400"
+                            style={{ width: `${Math.min(100, Math.max(5, ret))}%` }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           {/* Schedule & Production State */}
           <div className="rounded-xl border border-white/[0.08] bg-[#0E1526]/70 p-4 space-y-3">

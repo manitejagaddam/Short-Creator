@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -1059,6 +1060,294 @@ def critique_and_upgrade_script(
     return final_scenes, report
 
 
+ANALYTICS_PATTERN_PREFIX = "[Analytics]"
+
+
+def classify_hook_framework(ep: dict[str, Any], brain: dict[str, Any] | None = None) -> str:
+    """Infer the best matching `hook_frameworks` key for an episode."""
+    b = brain or DEFAULT_BRAIN
+    hooks = b.get("hook_frameworks") or {}
+    explicit = str(ep.get("hook_framework") or "").strip()
+    if explicit and explicit in hooks:
+        return explicit
+
+    text = f"{ep.get('hook', '')} {ep.get('title', '')}".lower()
+    if any(tok in text for tok in ("why doesn't", "why don't", "actually", "myth", "truth", "never ", "not ", "growl", "stand on")):
+        if "myth_buster" in hooks:
+            return "myth_buster"
+    if re.search(r"\b\d+\b", text) or any(tok in text for tok in ("zero", "hundred", "thousand", "million", "billion", "three hearts", "seconds", "9-times")):
+        if "impossible_number" in hooks:
+            return "impossible_number"
+    if any(tok in text for tok in ("won ", "without ", "yet ", "instead", "flipped", "secret ", "courage", "protected", "gave the world")):
+        if "story_reversal" in hooks:
+            return "story_reversal"
+    if any(tok in text for tok in ("what if", "why ", "how ", "do you know", "?")):
+        if "curiosity_gap" in hooks:
+            return "curiosity_gap"
+
+    skey = resolve_series_key(ep, b)
+    pref = ((b.get("series_directives") or {}).get(skey) or {}).get("hook_preference") or []
+    for hk in pref:
+        if hk in hooks:
+            return str(hk)
+    return next(iter(hooks.keys()), "curiosity_gap")
+
+
+def _score_analytics_bucket(bucket: dict[str, Any]) -> tuple[float, float, float]:
+    """Compute composite ranking key prioritizing avg_view_percentage, like/view ratio, and engagement."""
+    views = int(bucket.get("views") or 0)
+    likes = int(bucket.get("likes") or 0)
+    comments = int(bucket.get("comments") or 0)
+    ret_vals = bucket.get("_ret_vals") or []
+    avg_ret = round(sum(ret_vals) / len(ret_vals), 2) if ret_vals else None
+    like_ratio = round(likes / views, 4) if views > 0 else (0.05 if likes > 0 else 0.0)
+    smoothed_like_ratio = (likes / (views + 20.0)) if views > 0 else 0.0
+
+    if avg_ret is not None:
+        composite = avg_ret * 2.0 + (smoothed_like_ratio * 100.0) * 1.5 + math.log1p(views) * 10.0 + comments * 5.0
+    else:
+        composite = (smoothed_like_ratio * 100.0) * 1.5 + math.log1p(views) * 12.0 + likes * 3.0 + comments * 8.0
+
+    bucket["avg_view_percentage"] = avg_ret
+    bucket["like_view_ratio"] = like_ratio
+    bucket["score"] = round(composite, 2)
+    return (avg_ret if avg_ret is not None else -1.0, composite, smoothed_like_ratio)
+
+
+def rank_hooks_and_series(
+    analytics_rows: list[dict[str, Any]],
+    episodes: list[dict[str, Any]] | None = None,
+    brain: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Aggregate `episode_analytics` rows to rank `hook_frameworks` and `series_directives`."""
+    b = brain or load_brain()
+    hooks_cfg = b.get("hook_frameworks") or {}
+    series_cfg = b.get("series_directives") or {}
+
+    ep_list = episodes
+    if ep_list is None and EPISODES_PATH.is_file():
+        try:
+            ep_list = json.loads(EPISODES_PATH.read_text(encoding="utf-8")).get("episodes", [])
+        except Exception:
+            ep_list = []
+    ep_by_id = {
+        int(e["episode_id"]): e
+        for e in (ep_list or [])
+        if isinstance(e, dict) and e.get("episode_id") is not None
+    }
+
+    def _new_bucket(key: str, label: str) -> dict[str, Any]:
+        return {
+            "key": key,
+            "label": label,
+            "records": 0,
+            "episodes": set(),
+            "views": 0,
+            "likes": 0,
+            "comments": 0,
+            "_ret_vals": [],
+            "avg_view_percentage": None,
+            "like_view_ratio": 0.0,
+            "score": 0.0,
+        }
+
+    hook_buckets = {
+        hk: _new_bucket(hk, str(cfg.get("label") or hk))
+        for hk, cfg in hooks_cfg.items()
+        if isinstance(cfg, dict)
+    }
+    series_buckets = {
+        sk: _new_bucket(sk, str(cfg.get("series") or sk))
+        for sk, cfg in series_cfg.items()
+        if isinstance(cfg, dict)
+    }
+
+    for row in analytics_rows or []:
+        if not isinstance(row, dict):
+            continue
+        ep_id = row.get("episode_id")
+        ep = ep_by_id.get(int(ep_id)) if ep_id is not None else None
+        skey = str(row.get("series_key") or "").strip()
+        if skey not in series_buckets:
+            skey = resolve_series_key(ep or row, b)
+        hkey = str(row.get("hook_framework") or "").strip()
+        if hkey not in hook_buckets:
+            hkey = classify_hook_framework(ep or row, b)
+
+        views = max(0, int(row.get("views") or 0))
+        likes = max(0, int(row.get("likes") or 0))
+        comments = max(0, int(row.get("comments") or 0))
+        raw_ret = row.get("avg_view_percentage")
+        ret_val: float | None = None
+        if raw_ret is not None and raw_ret != "":
+            try:
+                ret_val = float(raw_ret)
+            except (TypeError, ValueError):
+                ret_val = None
+
+        for target_map, target_key in ((hook_buckets, hkey), (series_buckets, skey)):
+            bucket = target_map.get(target_key)
+            if bucket is None:
+                continue
+            bucket["records"] += 1
+            if ep_id is not None:
+                bucket["episodes"].add(int(ep_id))
+            bucket["views"] += views
+            bucket["likes"] += likes
+            bucket["comments"] += comments
+            if ret_val is not None:
+                bucket["_ret_vals"].append(ret_val)
+
+    def _finalize(buckets: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+        ranked_items: list[tuple[tuple[int, float, float, float], dict[str, Any]]] = []
+        for bucket in buckets.values():
+            ret_sort, ratio_sort, comp_sort = _score_analytics_bucket(bucket)
+            has_signal = 1 if (bucket["views"] > 0 or bucket["likes"] > 0 or bucket["comments"] > 0 or ret_sort >= 0) else 0
+            clean = {
+                "key": bucket["key"],
+                "label": bucket["label"],
+                "records": bucket["records"],
+                "episode_count": len(bucket["episodes"]),
+                "views": bucket["views"],
+                "likes": bucket["likes"],
+                "comments": bucket["comments"],
+                "avg_view_percentage": bucket["avg_view_percentage"],
+                "like_view_ratio": bucket["like_view_ratio"],
+                "score": bucket["score"],
+            }
+            ranked_items.append(((has_signal, ret_sort, ratio_sort, comp_sort), clean))
+        ranked_items.sort(key=lambda item: item[0], reverse=True)
+        out: list[dict[str, Any]] = []
+        for rank_idx, (_, item) in enumerate(ranked_items, start=1):
+            item["rank"] = rank_idx
+            out.append(item)
+        return out
+
+    return {
+        "hook_ranking": _finalize(hook_buckets),
+        "series_ranking": _finalize(series_buckets),
+    }
+
+
+def tune_brain_from_analytics(
+    analytics_rows: list[dict[str, Any]],
+    episodes: list[dict[str, Any]] | None = None,
+    brain: dict[str, Any] | None = None,
+    insights_summary: dict[str, Any] | None = None,
+    save: bool = True,
+    path: Path = BRAIN_PATH,
+) -> dict[str, Any]:
+    """Rank hooks & series from `episode_analytics` and promote top hooks into `winning_patterns`.
+
+    Strictly preserves Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON on
+    explainers (Series 4-6).
+    """
+    b = _merge_defaults(copy.deepcopy(brain) if brain is not None else load_brain(path))
+    rankings = rank_hooks_and_series(analytics_rows, episodes=episodes, brain=b)
+    hook_ranking = rankings["hook_ranking"]
+    series_ranking = rankings["series_ranking"]
+
+    hooks_cfg = b.setdefault("hook_frameworks", {})
+    for item in hook_ranking:
+        hk = item["key"]
+        if isinstance(hooks_cfg.get(hk), dict):
+            hooks_cfg[hk]["analytics_rank"] = item["rank"]
+            hooks_cfg[hk]["performance"] = {
+                "episode_count": item["episode_count"],
+                "views": item["views"],
+                "likes": item["likes"],
+                "comments": item["comments"],
+                "avg_view_percentage": item["avg_view_percentage"],
+                "like_view_ratio": item["like_view_ratio"],
+                "score": item["score"],
+            }
+
+    directives = b.setdefault("series_directives", {})
+    top_hook_keys = [
+        item["key"]
+        for item in hook_ranking
+        if item["views"] > 0 or item["likes"] > 0 or item["avg_view_percentage"] is not None
+    ]
+    for item in series_ranking:
+        sk = item["key"]
+        d = directives.get(sk)
+        if not isinstance(d, dict):
+            continue
+        d["analytics_rank"] = item["rank"]
+        d["performance"] = {
+            "episode_count": item["episode_count"],
+            "views": item["views"],
+            "likes": item["likes"],
+            "comments": item["comments"],
+            "avg_view_percentage": item["avg_view_percentage"],
+            "like_view_ratio": item["like_view_ratio"],
+            "score": item["score"],
+        }
+        # Re-order hook_preference using winning hooks that fit this series while keeping all hooks valid
+        existing_pref = [str(x) for x in (d.get("hook_preference") or []) if x in hooks_cfg]
+        if top_hook_keys and existing_pref:
+            fitting = [hk for hk in top_hook_keys if sk in (hooks_cfg.get(hk, {}).get("best_for") or [])]
+            merged_pref = list(dict.fromkeys(fitting + existing_pref))
+            d["hook_preference"] = merged_pref[:3]
+
+    # Strictly preserve Mascot gating policy: OFF for Series 1-3, ON for Series 4-6
+    for sk in STORYTELLING_SERIES_KEYS:
+        if isinstance(directives.get(sk), dict):
+            directives[sk]["use_mascot"] = False
+    for sk in EXPLAINER_SERIES_KEYS:
+        if isinstance(directives.get(sk), dict):
+            directives[sk]["use_mascot"] = True
+            directives[sk]["visual_mode"] = "explainer_mascot"
+
+    # Promote top-ranked hooks & top series into winning_patterns without duplicating old auto entries
+    base_patterns = [
+        str(p).strip()
+        for p in (b.get("winning_patterns") or [])
+        if str(p).strip() and not str(p).strip().startswith(ANALYTICS_PATTERN_PREFIX)
+    ]
+    promoted: list[str] = []
+    for item in hook_ranking[:2]:
+        if item["views"] <= 0 and item["likes"] <= 0 and item["avg_view_percentage"] is None:
+            continue
+        hk = item["key"]
+        formula = str((hooks_cfg.get(hk) or {}).get("formula") or "").strip()
+        ret_str = f"avg_view_pct={item['avg_view_percentage']}%, " if item["avg_view_percentage"] is not None else ""
+        promoted.append(
+            f"{ANALYTICS_PATTERN_PREFIX} Hook '{item['label']}' ({ret_str}like_ratio={item['like_view_ratio']:.1%}, views={item['views']}): {formula}"
+        )
+    if series_ranking:
+        top_s = series_ranking[0]
+        if top_s["views"] > 0 or top_s["likes"] > 0 or top_s["avg_view_percentage"] is not None:
+            ret_str = f"avg_view_pct={top_s['avg_view_percentage']}%, " if top_s["avg_view_percentage"] is not None else ""
+            promoted.append(
+                f"{ANALYTICS_PATTERN_PREFIX} Leading series '{top_s['key']}' ({ret_str}like_ratio={top_s['like_view_ratio']:.1%}, views={top_s['views']}, likes={top_s['likes']})."
+            )
+
+    b["winning_patterns"] = (base_patterns[:6] + promoted)[:9]
+    b["analytics_tuning"] = {
+        "tuned_at": get_ist_now().isoformat(timespec="seconds"),
+        "top_hooks": [h["key"] for h in hook_ranking[:3]],
+        "top_series": [s["key"] for s in series_ranking[:3]],
+        "hook_ranking": hook_ranking,
+        "series_ranking": series_ranking,
+    }
+    if isinstance(insights_summary, dict) and insights_summary:
+        b["insights_summary"] = insights_summary
+
+    errors = validate_brain(b)
+    if errors:
+        raise ValueError("Brain validation failed after analytics tuning: " + "; ".join(errors))
+
+    if save:
+        b = save_brain(b, path=path)
+    return {
+        "brain": b,
+        "hook_ranking": hook_ranking,
+        "series_ranking": series_ranking,
+        "promoted_patterns": promoted,
+    }
+
+
 def _build_draft_scenes_for_test(ep: dict[str, Any]) -> list[dict[str, Any]]:
     """Create a non-mutating 7-scene draft from episode metadata for `--test-ep`."""
     title = str(ep.get("title") or "Amazing Discovery!")
@@ -1128,6 +1417,7 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="Validate data/content_brain.json schema & mascot rules")
     parser.add_argument("--test-ep", type=int, default=0, help="Non-mutating live score test on an episode_id (e.g. 62)")
     parser.add_argument("--score-ep", type=int, default=0, help="Run fast deterministic micro-critic audit on an episode_id")
+    parser.add_argument("--tune-from-insights", action="store_true", help="Rank hooks & series from data/insights_history.json into winning_patterns")
     args = parser.parse_args()
 
     _load_env_safe()
@@ -1155,6 +1445,36 @@ def main() -> None:
             f"ON={len(exp_m)}/3 explainers | {active_micro}/{len(micro)} micro-critics active | "
             f"rubric min_score={brain['critic_rubric']['min_score']}"
         )
+
+    if args.tune_from_insights:
+        insights_path = ROOT_DIR / "data" / "insights_history.json"
+        if not insights_path.is_file():
+            print(f"[FAIL] Missing {insights_path}")
+            sys.exit(1)
+        ins = json.loads(insights_path.read_text(encoding="utf-8"))
+        rows: list[dict[str, Any]] = []
+        for v in (ins.get("youtube") or {}).get("videos") or []:
+            if v.get("episode_id") is not None:
+                rows.append({**v, "platform": "youtube"})
+        for m in (ins.get("instagram") or {}).get("media") or []:
+            if m.get("episode_id") is not None:
+                rows.append({
+                    "episode_id": m["episode_id"],
+                    "platform": "instagram",
+                    "views": max(int(m.get("reach") or 0), int(m.get("plays") or 0)),
+                    "likes": int(m.get("likes") or 0),
+                    "comments": int(m.get("comments") or 0),
+                    "avg_view_percentage": m.get("avg_view_percentage"),
+                })
+        for fv in (ins.get("facebook") or {}).get("videos") or []:
+            if fv.get("episode_id") is not None:
+                rows.append({**fv, "platform": "facebook"})
+        tuned = tune_brain_from_analytics(rows, save=True)
+        print(json.dumps({
+            "top_hooks": [h["key"] for h in tuned["hook_ranking"][:3]],
+            "top_series": [s["key"] for s in tuned["series_ranking"][:3]],
+            "promoted_patterns": tuned["promoted_patterns"],
+        }, indent=2, ensure_ascii=False))
 
     if args.score_ep:
         if not EPISODES_PATH.is_file():

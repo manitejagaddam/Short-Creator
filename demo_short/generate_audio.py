@@ -1,108 +1,24 @@
-"""Generate cheerful TTS voiceover, background marimba/flute music, and scene SFX.
-
-Outputs:
-  - demo_short/assets/audio/scene_1.mp3 .. scene_7.mp3
-  - demo_short/assets/audio/full_audio.wav (44.1 kHz stereo)
-  - demo_short/assets/audio/timeline.json (exact scene and subtitle timings)
-"""
+"""Reusable audio DSP, cheerful marimba/flute BGM, and scene SFX helpers for Tiny Genius."""
 
 from __future__ import annotations
 
-import asyncio
-import json
 import subprocess
-import wave
 from pathlib import Path
-from typing import Any
 
-import edge_tts
 import numpy as np
+
+from shared.media_qa import (
+    SAMPLE_RATE as _SHARED_SAMPLE_RATE,
+    add_stereo as _shared_add_stereo,
+    decode_to_mono_f32 as _shared_decode_to_mono_f32,
+    trim_silence as _shared_trim_silence,
+    write_wav_stereo as _shared_write_wav_stereo,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 AUDIO_DIR = BASE_DIR / "assets" / "audio"
-SAMPLE_RATE = 44100
-VOICE = "en-IN-NeerjaExpressiveNeural"
-
-# Exact narration & subtitle chunks from demo_short_script.md
-SCENES: list[dict[str, Any]] = [
-    {
-        "id": 1,
-        "title": "Hook",
-        "narration": "Wait! Did you know India invented the most powerful NOTHING in the universe?",
-        "subtitles": [
-            {"text": "WAIT!", "highlights": ["WAIT!"], "weight": 1.4},
-            {"text": "Did you know INDIA invented", "highlights": ["INDIA"], "weight": 3.0},
-            {"text": "the most powerful NOTHING?!", "highlights": ["NOTHING?!"], "weight": 3.2},
-        ],
-        "pad_after": 0.40,
-    },
-    {
-        "id": 2,
-        "title": "The Problem Before Zero",
-        "narration": "Long ago, people had one, two, and nine, but no number for empty! Big numbers were super tricky.",
-        "subtitles": [
-            {"text": "Long ago, people had 1, 2, 9...", "highlights": ["1, 2, 9..."], "weight": 3.2},
-            {"text": "but NO number for EMPTY!", "highlights": ["NO", "EMPTY!"], "weight": 2.9},
-            {"text": "Big numbers were SUPER tricky!", "highlights": ["SUPER"], "weight": 2.9},
-        ],
-        "pad_after": 0.45,
-    },
-    {
-        "id": 3,
-        "title": "Shunya Dot",
-        "narration": "Then, clever thinkers in ancient India drew a tiny dot called Shunya, meaning empty, on birch bark!",
-        "subtitles": [
-            {"text": "Clever thinkers in ANCIENT INDIA", "highlights": ["ANCIENT INDIA"], "weight": 3.2},
-            {"text": "drew a tiny dot called SHUNYA...", "highlights": ["SHUNYA..."], "weight": 3.3},
-            {"text": 'meaning "empty," on birch bark!', "highlights": ['"empty,"'], "weight": 2.9},
-        ],
-        "pad_after": 0.45,
-    },
-    {
-        "id": 4,
-        "title": "Aryabhata & Brahmagupta",
-        "narration": "Scholars Aryabhata and Brahmagupta turned that little dot into hero number Zero, with real math rules!",
-        "subtitles": [
-            {"text": "Aryabhata & Brahmagupta", "highlights": ["Aryabhata", "Brahmagupta"], "weight": 3.2},
-            {"text": "turned that dot into HERO ZERO,", "highlights": ["HERO ZERO,"], "weight": 3.3},
-            {"text": "with real math rules!", "highlights": ["real math rules!"], "weight": 2.6},
-        ],
-        "pad_after": 0.45,
-    },
-    {
-        "id": 5,
-        "title": "Multiplying Superpower",
-        "narration": "Zero looks like nothing, yet beside a one, boom! It makes ten, one hundred, or one thousand!",
-        "subtitles": [
-            {"text": "Zero looks like nothing...", "highlights": ["nothing..."], "weight": 2.4},
-            {"text": "Beside a 1... BOOM!", "highlights": ["1...", "BOOM!"], "weight": 2.6},
-            {"text": "10... 100... or ONE THOUSAND!", "highlights": ["10...", "100...", "ONE THOUSAND!"], "weight": 3.4},
-        ],
-        "pad_after": 0.45,
-    },
-    {
-        "id": 6,
-        "title": "Modern World",
-        "narration": "Without India's Zero, we wouldn't have space rockets, computers, or your favorite video games!",
-        "subtitles": [
-            {"text": "Without India's ZERO...", "highlights": ["ZERO..."], "weight": 2.5},
-            {"text": "no space ROCKETS, computers,", "highlights": ["ROCKETS,"], "weight": 3.0},
-            {"text": "or VIDEO GAMES!", "highlights": ["VIDEO GAMES!"], "weight": 2.4},
-        ],
-        "pad_after": 0.45,
-    },
-    {
-        "id": 7,
-        "title": "Fun Outro",
-        "narration": "How many zeros would YOU put after a one? Shout your answer below!",
-        "subtitles": [
-            {"text": "How many ZEROS", "highlights": ["ZEROS"], "weight": 2.2},
-            {"text": "after a ONE?!", "highlights": ["ONE?!"], "weight": 2.0},
-            {"text": "Comment your answer!", "highlights": ["Comment"], "weight": 2.4},
-        ],
-        "pad_after": 1.15,
-    },
-]
+SAMPLE_RATE = _SHARED_SAMPLE_RATE
+VOICE = "en-IN-NeerjaNeural"
 
 
 def probe_duration(path: Path) -> float:
@@ -125,49 +41,17 @@ def probe_duration(path: Path) -> float:
 
 
 def decode_to_mono_f32(path: Path) -> np.ndarray:
-    res = subprocess.run(
-        [
-            "ffmpeg",
-            "-v",
-            "error",
-            "-i",
-            str(path),
-            "-f",
-            "f32le",
-            "-acodec",
-            "pcm_f32le",
-            "-ac",
-            "1",
-            "-ar",
-            str(SAMPLE_RATE),
-            "pipe:1",
-        ],
-        capture_output=True,
-        check=True,
-    )
-    return np.frombuffer(res.stdout, dtype=np.float32).copy()
+    return _shared_decode_to_mono_f32(path, sample_rate=SAMPLE_RATE)
 
 
 def trim_silence(samples: np.ndarray, threshold: float = 0.008) -> np.ndarray:
-    idx = np.where(np.abs(samples) > threshold)[0]
-    if len(idx) == 0:
-        return samples
-    start = max(0, int(idx[0]) - int(0.04 * SAMPLE_RATE))
-    end = min(len(samples), int(idx[-1]) + int(0.08 * SAMPLE_RATE))
-    return samples[start:end]
-
-
-async def synthesize_scenes(rate: str = "+2%") -> None:
-    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    for scene in SCENES:
-        out_mp3 = AUDIO_DIR / f"scene_{scene['id']}.mp3"
-        comm = edge_tts.Communicate(
-            scene["narration"],
-            VOICE,
-            rate=rate,
-            pitch="+4Hz",
-        )
-        await comm.save(str(out_mp3))
+    return _shared_trim_silence(
+        samples,
+        threshold=threshold,
+        sample_rate=SAMPLE_RATE,
+        pre_pad_sec=0.04,
+        post_pad_sec=0.08,
+    )
 
 
 def marimba_note(freq: float, dur: float, amp: float = 0.25) -> np.ndarray:
@@ -247,14 +131,7 @@ def retro_bleep_bloop(amp: float = 0.12) -> np.ndarray:
 
 
 def add_stereo(buf: np.ndarray, mono: np.ndarray, start_sec: float, pan: float = 0.0) -> None:
-    idx = int(start_sec * SAMPLE_RATE)
-    if idx >= buf.shape[0] or idx < 0:
-        return
-    n = min(len(mono), buf.shape[0] - idx)
-    left_gain = np.sqrt(0.5 * (1.0 - pan))
-    right_gain = np.sqrt(0.5 * (1.0 + pan))
-    buf[idx : idx + n, 0] += mono[:n] * left_gain
-    buf[idx : idx + n, 1] += mono[:n] * right_gain
+    _shared_add_stereo(buf, mono, start_sec, pan=pan, sample_rate=SAMPLE_RATE)
 
 
 def build_background_music(total_dur: float) -> np.ndarray:
@@ -328,111 +205,4 @@ def add_scene_sfx(sfx_buf: np.ndarray, scene_id: int, start: float, dur: float) 
 
 
 def write_wav_stereo(path: Path, data: np.ndarray) -> None:
-    clipped = np.clip(data, -0.98, 0.98)
-    pcm = (clipped * 32767.0).astype(np.int16)
-    with wave.open(str(path), "wb") as wf:
-        wf.setnchannels(2)
-        wf.setsampwidth(2)
-        wf.setframerate(SAMPLE_RATE)
-        wf.writeframes(pcm.tobytes())
-
-
-def build_timeline_and_mix() -> dict[str, Any]:
-    # Lead-in of 0.35s so the hook lands cleanly after frame 0
-    cursor = 0.35
-    scene_clips: list[tuple[dict[str, Any], np.ndarray, float, float]] = []
-
-    for scene in SCENES:
-        mp3_path = AUDIO_DIR / f"scene_{scene['id']}.mp3"
-        raw = decode_to_mono_f32(mp3_path)
-        trimmed = trim_silence(raw)
-        speech_dur = len(trimmed) / SAMPLE_RATE
-        scene_start = cursor
-        scene_dur = speech_dur + scene["pad_after"]
-        scene_clips.append((scene, trimmed, scene_start, scene_dur))
-        cursor += scene_dur
-
-    total_dur = cursor
-    print(f"Total timeline duration: {total_dur:.2f}s (target: 35s-55s, strict: 30s-60s)")
-    if not (32.0 <= total_dur <= 56.0):
-        raise RuntimeError(f"Duration {total_dur:.2f}s out of target bounds!")
-
-    n_samples = int(np.ceil(total_dur * SAMPLE_RATE))
-    voice_buf = np.zeros((n_samples, 2), dtype=np.float32)
-    sfx_buf = np.zeros((n_samples, 2), dtype=np.float32)
-
-    timeline_scenes: list[dict[str, Any]] = []
-    for scene, speech, s_start, s_dur in scene_clips:
-        speech_dur = len(speech) / SAMPLE_RATE
-        # Normalize speech gently so loudness is consistent across scenes
-        peak = float(np.max(np.abs(speech))) or 1.0
-        norm_speech = speech * (0.78 / peak)
-        add_stereo(voice_buf, norm_speech, s_start, pan=0.0)
-        add_scene_sfx(sfx_buf, scene["id"], s_start, s_dur)
-
-        # Distribute subtitle chunk timings proportionally across spoken audio
-        total_w = sum(sub["weight"] for sub in scene["subtitles"])
-        sub_cursor = s_start
-        sub_entries = []
-        for idx, sub in enumerate(scene["subtitles"]):
-            chunk_dur = speech_dur * (sub["weight"] / total_w)
-            # Extend final subtitle chunk slightly into pad_after so it lingers nicely
-            end_t = sub_cursor + chunk_dur + (min(0.32, scene["pad_after"] * 0.7) if idx == len(scene["subtitles"]) - 1 else 0.0)
-            sub_entries.append(
-                {
-                    "text": sub["text"],
-                    "highlights": sub["highlights"],
-                    "start": round(sub_cursor, 3),
-                    "end": round(end_t, 3),
-                }
-            )
-            sub_cursor += chunk_dur
-
-        timeline_scenes.append(
-            {
-                "id": scene["id"],
-                "title": scene["title"],
-                "start": round(s_start, 3),
-                "end": round(s_start + s_dur, 3),
-                "duration": round(s_dur, 3),
-                "speech_duration": round(speech_dur, 3),
-                "subtitles": sub_entries,
-            }
-        )
-
-    music_buf = build_background_music(total_dur)
-
-    # Duck music softly when voice is active
-    voice_env = np.abs(voice_buf[:, 0])
-    duck_win = int(0.15 * SAMPLE_RATE)
-    smooth_env = np.convolve(voice_env, np.ones(duck_win, dtype=np.float32) / duck_win, mode="same")
-    duck_gain = np.where(smooth_env > 0.03, 0.55, 1.0).astype(np.float32)[:, None]
-
-    # Combine voice (0 dB), background music (~ -18 dB), and SFX (~ -12 dB)
-    mixed = voice_buf + (music_buf * duck_gain * 0.42) + (sfx_buf * 0.55)
-    # Soft limiting
-    mixed = np.tanh(mixed * 0.95) / np.tanh(0.95)
-
-    out_wav = AUDIO_DIR / "full_audio.wav"
-    write_wav_stereo(out_wav, mixed)
-
-    timeline = {
-        "total_duration": round(total_dur, 3),
-        "sample_rate": SAMPLE_RATE,
-        "voice": VOICE,
-        "scenes": timeline_scenes,
-    }
-    timeline_path = AUDIO_DIR / "timeline.json"
-    timeline_path.write_text(json.dumps(timeline, indent=2), encoding="utf-8")
-    return timeline
-
-
-def main() -> None:
-    asyncio.run(synthesize_scenes(rate="+2%"))
-    tl = build_timeline_and_mix()
-    for sc in tl["scenes"]:
-        print(f"Scene {sc['id']} ({sc['title']}): {sc['start']:.2f}s -> {sc['end']:.2f}s (speech {sc['speech_duration']:.2f}s)")
-
-
-if __name__ == "__main__":
-    main()
+    _shared_write_wav_stereo(path, data, sample_rate=SAMPLE_RATE)

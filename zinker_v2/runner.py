@@ -729,6 +729,7 @@ def main() -> None:
     )
     parser.add_argument("--catch-up", action="store_true", help="Process incomplete episodes scheduled <= target date")
     parser.add_argument("--sync-insights", action="store_true", help="Collect live YT/IG/FB analytics & comments to adapt Content Brain")
+    parser.add_argument("--sync-playlists", action="store_true", help="Sync Zinker YouTube playlists")
     parser.add_argument("--status", action="store_true", help="Print Zinker episode catalog summary")
     parser.add_argument("--force", action="store_true", help="Force re-render even if output MP4 already exists")
     parser.add_argument("--custom-storyline", type=str, default="", help="Override storyline/prompt for the selected episode")
@@ -742,6 +743,12 @@ def main() -> None:
         report = run_auth_check(verify_live=True)
         print(json.dumps(report, indent=2))
         sys.exit(2 if report["collision_detected"] else 0)
+
+    if args.sync_playlists:
+        from stickman.uploaders.youtube_stickman import sync_zinker_playlists
+
+        print(json.dumps(sync_zinker_playlists(EPISODES_FILE, PLAYLISTS_FILE), indent=2))
+        return
 
     if args.sync_insights:
         from zinker_v2.insights_engine import sync_zinker_insights

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Clock, Menu, RefreshCw } from 'lucide-react';
-import Sidebar, { NAV_ITEMS } from './components/Sidebar';
+import Sidebar from './components/Sidebar';
+import { NAV_ITEMS } from './data/nav';
 import StorylineStudioView from './components/StorylineStudioView';
 import OverviewView from './components/OverviewView';
 import CatalogView from './components/CatalogView';

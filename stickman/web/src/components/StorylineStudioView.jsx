@@ -43,7 +43,7 @@ export default function StorylineStudioView({
   showToast,
 }) {
   const [storyline, setStoryline] = useState(STORYLINE_TEMPLATES[0].storyline);
-  const [engine, setEngine] = useState('zinker_v2');
+  const engine = 'zinker_v2';
   const [styleMode, setStyleMode] = useState('daily_short');
   const [slot, setSlot] = useState('morning_0900');
   const [scheduledDate, setScheduledDate] = useState(() => getIstDateStr());
@@ -215,16 +215,6 @@ export default function StorylineStudioView({
     });
   };
 
-  const handleUpdateBubbleText = (idx, text) => {
-    setDraftResult((prev) => {
-      if (!prev?.story?.scenes) return prev;
-      const nextScenes = prev.story.scenes.map((sc, i) =>
-        i === idx ? { ...sc, bubble: { ...(sc.bubble || { character: 'Zink' }), text } } : sc
-      );
-      return { ...prev, story: { ...prev.story, scenes: nextScenes } };
-    });
-  };
-
   const handleCreateAndPublish = async () => {
     if (storyline.trim().length < 6) {
       showToast('Enter a storyline before generating.', 'err');
@@ -295,9 +285,7 @@ export default function StorylineStudioView({
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/35 bg-orange-500/10 px-2.5 py-0.5 font-mono text-[10px] text-orange-200">
               <Sparkles className="h-3 w-3" />
-              {engine === 'zinker_v2'
-                ? 'INSTANT STORYLINE TO AI CINEMA SHORT · CLOUDFLARE FLUX + EDGE TTS + KEN BURNS'
-                : 'INSTANT STORYLINE TO STICKMAN SHORT · GROQ + EDGE TTS + PLAYWRIGHT'}
+              INSTANT STORYLINE TO AI CINEMA SHORT · CLOUDFLARE FLUX + EDGE TTS + KEN BURNS
             </div>
             <h2 className="mt-2 text-lg font-bold text-white sm:text-xl">
               Insert Your Storyline → Generate Video → Publish to Specified YouTube Parts
@@ -340,34 +328,15 @@ export default function StorylineStudioView({
               className="w-full rounded-xl border border-white/[0.12] bg-[#060A14] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-orange-400/60 focus:outline-none"
             />
 
-            {/* Animation Engine Selector */}
+            {/* Animation Engine */}
             <div>
               <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Animation Engine
               </div>
-              <div className="grid grid-cols-1 gap-1.5 rounded-xl border border-white/[0.1] bg-[#060A14] p-1 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => setEngine('zinker_v2')}
-                  className={`rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
-                    engine === 'zinker_v2'
-                      ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 shadow'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
+              <div className="rounded-xl border border-white/[0.1] bg-[#060A14] p-1">
+                <div className="rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 px-3 py-2 text-center text-xs font-semibold text-slate-950 shadow">
                   Zinker V2 AI Cinema (Cloudflare FLUX)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEngine('stickman_svg')}
-                  className={`rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
-                    engine === 'stickman_svg'
-                      ? 'bg-indigo-500 text-white shadow'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  Legacy Stickman 2D SVG
-                </button>
+                </div>
               </div>
             </div>
 
@@ -822,7 +791,7 @@ export default function StorylineStudioView({
                 <Clapperboard className="mx-auto h-7 w-7 text-slate-500 mb-2" />
                 Click <strong className="text-slate-200">Generate Video Now</strong> or{' '}
                 <strong className="text-slate-200">Generate Video &amp; Publish Now</strong> to render a vertical
-                1080×1920 {engine === 'zinker_v2' ? 'Zinker V2 AI Cinema' : 'Stickman'} Short here for instant playback &amp; upload.
+                1080×1920 Zinker V2 AI Cinema Short here for instant playback &amp; upload.
               </div>
             )}
 
@@ -905,26 +874,22 @@ export default function StorylineStudioView({
 
             {draftResult?.story?.scenes?.length > 0 && (
               <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
-                {draftResult.story.scenes.map((sc, idx) => {
-                  const isV2Scene = sc.image_prompt !== undefined || sc.camera_motion !== undefined;
-                  return (
+                {draftResult.story.scenes.map((sc, idx) => (
                     <div
                       key={sc.id || idx}
                       className="rounded-xl border border-white/[0.08] bg-[#060A14]/80 p-3 space-y-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
                         <span className="text-orange-300 font-semibold">
-                          {isV2Scene
-                            ? `BEAT ${idx + 1} · ${sc.name || sc.speaker || 'Scene'} (${sc.speaker_badge || sc.speaker || 'Narrator'})`
-                            : `BEAT ${idx + 1} · ${sc.camera_shot || 'wide'} (${sc.camera_target || sc.speaker})`}
+                          {`BEAT ${idx + 1} · ${sc.name || sc.speaker || 'Scene'} (${sc.speaker_badge || sc.speaker || 'Narrator'})`}
                         </span>
                         <div className="flex flex-wrap items-center gap-1.5 text-slate-400">
-                          {isV2Scene && sc.camera_motion && (
+                          {sc.camera_motion && (
                             <span className="rounded bg-sky-500/15 border border-sky-400/25 px-1.5 py-0.5 text-sky-200">
                               {sc.camera_motion}
                             </span>
                           )}
-                          {isV2Scene && sc.transition && (
+                          {sc.transition && (
                             <span className="rounded bg-purple-500/15 border border-purple-400/25 px-1.5 py-0.5 text-purple-200">
                               {sc.transition}
                             </span>
@@ -941,65 +906,50 @@ export default function StorylineStudioView({
                         onChange={(e) => handleUpdateSceneField(idx, 'narration', e.target.value)}
                         className="w-full rounded-lg border border-white/[0.1] bg-[#0B1222] px-2.5 py-1.5 text-xs text-slate-100"
                       />
-                      {isV2Scene ? (
-                        <div className="space-y-2">
-                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 text-[11px]">
-                            <label className="block">
-                              <span className="mb-0.5 block font-mono text-[10px] text-slate-400">camera_motion</span>
-                              <input
-                                type="text"
-                                value={sc.camera_motion || ''}
-                                onChange={(e) => handleUpdateSceneField(idx, 'camera_motion', e.target.value)}
-                                className="w-full rounded-lg border border-white/[0.1] bg-[#0B1222] px-2 py-1 font-mono text-[11px] text-sky-200"
-                              />
-                            </label>
-                            <label className="block">
-                              <span className="mb-0.5 block font-mono text-[10px] text-slate-400">transition</span>
-                              <input
-                                type="text"
-                                value={sc.transition || ''}
-                                onChange={(e) => handleUpdateSceneField(idx, 'transition', e.target.value)}
-                                className="w-full rounded-lg border border-white/[0.1] bg-[#0B1222] px-2 py-1 font-mono text-[11px] text-purple-200"
-                              />
-                            </label>
-                            <label className="block">
-                              <span className="mb-0.5 block font-mono text-[10px] text-slate-400">on_screen_text</span>
-                              <input
-                                type="text"
-                                value={sc.on_screen_text || ''}
-                                onChange={(e) => handleUpdateSceneField(idx, 'on_screen_text', e.target.value)}
-                                className="w-full rounded-lg border border-white/[0.1] bg-[#0B1222] px-2 py-1 font-mono text-[11px] text-amber-200"
-                              />
-                            </label>
-                          </div>
-                          <div>
-                            <div className="mb-0.5 font-mono text-[10px] text-slate-400">
-                              FLUX Visual Prompt (image_prompt)
-                            </div>
-                            <textarea
-                              rows={2}
-                              value={sc.image_prompt || ''}
-                              onChange={(e) => handleUpdateSceneField(idx, 'image_prompt', e.target.value)}
-                              className="w-full rounded-lg border border-white/[0.1] bg-[#0B1222] px-2.5 py-1.5 text-[11px] text-slate-300"
+                      <div className="space-y-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 text-[11px]">
+                          <label className="block">
+                            <span className="mb-0.5 block font-mono text-[10px] text-slate-400">camera_motion</span>
+                            <input
+                              type="text"
+                              value={sc.camera_motion || ''}
+                              onChange={(e) => handleUpdateSceneField(idx, 'camera_motion', e.target.value)}
+                              className="w-full rounded-lg border border-white/[0.1] bg-[#0B1222] px-2 py-1 font-mono text-[11px] text-sky-200"
                             />
-                          </div>
+                          </label>
+                          <label className="block">
+                            <span className="mb-0.5 block font-mono text-[10px] text-slate-400">transition</span>
+                            <input
+                              type="text"
+                              value={sc.transition || ''}
+                              onChange={(e) => handleUpdateSceneField(idx, 'transition', e.target.value)}
+                              className="w-full rounded-lg border border-white/[0.1] bg-[#0B1222] px-2 py-1 font-mono text-[11px] text-purple-200"
+                            />
+                          </label>
+                          <label className="block">
+                            <span className="mb-0.5 block font-mono text-[10px] text-slate-400">on_screen_text</span>
+                            <input
+                              type="text"
+                              value={sc.on_screen_text || ''}
+                              onChange={(e) => handleUpdateSceneField(idx, 'on_screen_text', e.target.value)}
+                              className="w-full rounded-lg border border-white/[0.1] bg-[#0B1222] px-2 py-1 font-mono text-[11px] text-amber-200"
+                            />
+                          </label>
                         </div>
-                      ) : (
-                        <div className="flex items-center gap-2 text-[11px]">
-                          <span className="shrink-0 font-mono text-sky-300">
-                            Bubble ({sc.bubble?.character || 'Zink'}):
-                          </span>
-                          <input
-                            type="text"
-                            value={sc.bubble?.text || ''}
-                            onChange={(e) => handleUpdateBubbleText(idx, e.target.value)}
-                            className="flex-1 rounded-lg border border-white/[0.1] bg-[#0B1222] px-2.5 py-1 text-xs text-slate-200"
+                        <div>
+                          <div className="mb-0.5 font-mono text-[10px] text-slate-400">
+                            FLUX Visual Prompt (image_prompt)
+                          </div>
+                          <textarea
+                            rows={2}
+                            value={sc.image_prompt || ''}
+                            onChange={(e) => handleUpdateSceneField(idx, 'image_prompt', e.target.value)}
+                            className="w-full rounded-lg border border-white/[0.1] bg-[#0B1222] px-2.5 py-1.5 text-[11px] text-slate-300"
                           />
                         </div>
-                      )}
+                      </div>
                     </div>
-                  );
-                })}
+                  ))}
               </div>
             )}
           </CardSpotlight>

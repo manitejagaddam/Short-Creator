@@ -1,0 +1,534 @@
+"""Shared YouTube Data API v3 OAuth, upload, comment, and playlist helpers.
+
+Strictly credential-isolated: callers pass explicit `secrets_path`, `token_path`,
+and `access_token` arguments. Never reads `.env` or `os.environ`.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import html
+import http.server
+import json
+import re
+import threading
+import urllib.parse
+import webbrowser
+from pathlib import Path
+from typing import Any
+
+import requests
+
+YOUTUBE_UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+YOUTUBE_PLAYLIST_SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
+YOUTUBE_SCOPES = f"{YOUTUBE_UPLOAD_SCOPE} {YOUTUBE_PLAYLIST_SCOPE}"
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+YT_API_BASE = "https://www.googleapis.com/youtube/v3"
+YOUTUBE_RESUMABLE_UPLOAD_URL = (
+    "https://www.googleapis.com/upload/youtube/v3/videos"
+    "?uploadType=resumable&part=snippet,status"
+)
+YOUTUBE_COMMENT_THREADS_URL = f"{YT_API_BASE}/commentThreads?part=snippet"
+
+
+def pick_redirect_uri(client_type: str, cfg: dict[str, Any]) -> tuple[str, int, str]:
+    """Choose loopback `(host, port, path)` compatible with `installed` or `web` OAuth clients."""
+    for uri in cfg.get("redirect_uris", []):
+        parsed = urllib.parse.urlparse(uri)
+        if parsed.hostname in {"localhost", "127.0.0.1"} and parsed.port:
+            return parsed.hostname, parsed.port, parsed.path or "/"
+    port = 8080 if client_type == "web" else 0
+    return "localhost", port, "/"
+
+
+def load_client_config(secrets_path: Path) -> tuple[str, dict[str, Any]]:
+    """Load and validate an OAuth `installed` or `web` client secrets JSON file."""
+    data = json.loads(Path(secrets_path).read_text(encoding="utf-8"))
+    for key in ("installed", "web"):
+        if key in data and isinstance(data[key], dict):
+            cfg = data[key]
+            for req in ("client_id", "client_secret"):
+                if not cfg.get(req):
+                    raise ValueError(f"Client secrets '{key}' section missing '{req}'.")
+            return key, cfg
+    raise ValueError("Client secrets JSON must contain an 'installed' or 'web' object.")
+
+
+def token_has_comment_scope(token_path: Path) -> bool:
+    """Return True if the saved OAuth token includes `youtube.force-ssl` or full `youtube` scope."""
+    try:
+        tok = json.loads(Path(token_path).read_text(encoding="utf-8"))
+        scope_str = str(tok.get("scope", ""))
+        return (
+            "youtube.force-ssl" in scope_str
+            or "https://www.googleapis.com/auth/youtube" in scope_str.split()
+        )
+    except Exception:
+        return False
+
+
+def authenticate_oauth(
+    secrets_path: Path,
+    token_path: Path,
+    *,
+    scopes: str = YOUTUBE_SCOPES,
+    open_browser: bool = True,
+    prompt: str = "consent",
+    success_message: str = "Authorization complete! You may close this window.",
+    pre_auth_notice: str | None = None,
+) -> Path:
+    """Run local loopback OAuth flow and persist tokens to `token_path`."""
+    spath = Path(secrets_path)
+    tpath = Path(token_path)
+    if not spath.exists():
+        raise FileNotFoundError(f"Client secrets not found: {spath}")
+
+    client_type, cfg = load_client_config(spath)
+    host, port, path = pick_redirect_uri(client_type, cfg)
+
+    auth_result: dict[str, str] = {}
+    done_event = threading.Event()
+
+    class _CallbackHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            parsed = urllib.parse.urlparse(self.path)
+            qs = urllib.parse.parse_qs(parsed.query)
+            if "code" in qs:
+                auth_result["code"] = qs["code"][0]
+                body = f"<h2>{html.escape(success_message)}</h2>"
+                status = 200
+            elif "error" in qs:
+                auth_result["error"] = qs["error"][0]
+                body = f"<h2>Authorization failed: {html.escape(auth_result['error'])}</h2>"
+                status = 400
+            else:
+                body = "<p>Waiting for Google OAuth callback...</p>"
+                status = 200
+            self.send_response(status)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(body.encode("utf-8"))
+            if "code" in auth_result or "error" in auth_result:
+                done_event.set()
+
+        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+            return
+
+    server = http.server.HTTPServer((host, port), _CallbackHandler)
+    actual_port = server.server_address[1]
+    clean_path = path if path.startswith("/") else f"/{path}"
+    redirect_uri = f"http://{host}:{actual_port}{'' if clean_path == '/' else clean_path}"
+
+    params = {
+        "client_id": cfg["client_id"],
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": scopes,
+        "access_type": "offline",
+        "prompt": prompt,
+    }
+    auth_url = f"{GOOGLE_AUTH_URL}?{urllib.parse.urlencode(params)}"
+    if pre_auth_notice:
+        print(pre_auth_notice)
+    print(f"Starting loopback OAuth listener on {redirect_uri}")
+    if open_browser:
+        webbrowser.open(auth_url)
+    print(f"If browser did not open, visit:\n{auth_url}")
+
+    serve_thread = threading.Thread(target=server.serve_forever, daemon=True)
+    serve_thread.start()
+    try:
+        if not done_event.wait(timeout=300):
+            raise TimeoutError("Timed out waiting for OAuth callback after 300s.")
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    if "error" in auth_result:
+        raise RuntimeError(f"OAuth authorization error: {auth_result['error']}")
+
+    token_resp = requests.post(
+        cfg.get("token_uri", GOOGLE_TOKEN_URL),
+        data={
+            "code": auth_result["code"],
+            "client_id": cfg["client_id"],
+            "client_secret": cfg["client_secret"],
+            "redirect_uri": redirect_uri,
+            "grant_type": "authorization_code",
+        },
+        timeout=30,
+    )
+    if not token_resp.ok:
+        raise RuntimeError(f"Token exchange failed ({token_resp.status_code}): {token_resp.text[:300]}")
+
+    tok_data = token_resp.json()
+    tok_data["obtained_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    tok_data["scope"] = tok_data.get("scope") or scopes
+    tpath.parent.mkdir(parents=True, exist_ok=True)
+    tpath.write_text(json.dumps(tok_data, indent=2) + "\n", encoding="utf-8")
+    print(f"Saved OAuth token to {tpath}")
+    return tpath
+
+
+def refresh_access_token(
+    cfg: dict[str, Any],
+    token_path: Path,
+    *,
+    record_refreshed_at: bool = True,
+    missing_refresh_msg: str = "No refresh_token found in token JSON; re-run --auth.",
+) -> str:
+    """Refresh an OAuth access token using `token_path` and persist the updated JSON."""
+    tpath = Path(token_path)
+    tok_data = json.loads(tpath.read_text(encoding="utf-8"))
+    refresh_tok = tok_data.get("refresh_token")
+    if not refresh_tok:
+        access_tok = tok_data.get("access_token") or tok_data.get("token")
+        if access_tok:
+            return str(access_tok)
+        raise RuntimeError(missing_refresh_msg)
+
+    resp = requests.post(
+        cfg.get("token_uri", GOOGLE_TOKEN_URL),
+        data={
+            "client_id": cfg["client_id"],
+            "client_secret": cfg["client_secret"],
+            "refresh_token": refresh_tok,
+            "grant_type": "refresh_token",
+        },
+        timeout=30,
+    )
+    if not resp.ok:
+        raise RuntimeError(f"Access token refresh failed ({resp.status_code}): {resp.text[:300]}")
+
+    refreshed = resp.json()
+    access_token = str(refreshed["access_token"])
+    tok_data["access_token"] = access_token
+    if "expires_in" in refreshed:
+        tok_data["expires_in"] = refreshed["expires_in"]
+    if record_refreshed_at:
+        tok_data["refreshed_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    tpath.write_text(json.dumps(tok_data, indent=2) + "\n", encoding="utf-8")
+    return access_token
+
+
+def post_top_comment(
+    video_id: str,
+    comment_text: str,
+    access_token: str,
+    *,
+    token_path: Path | None = None,
+    logger: Any = None,
+) -> dict[str, str] | None:
+    """Post a top-level creator comment on a video (non-fatal on scope or HTTP errors)."""
+    text = (comment_text or "").strip()
+    if not video_id or not text:
+        return None
+
+    try:
+        if token_path is not None and Path(token_path).exists() and not token_has_comment_scope(token_path):
+            msg = f"Skipping auto-comment for {video_id}: token lacks youtube.force-ssl scope (re-run --auth)."
+            if logger is not None:
+                logger.warning(msg)
+            else:
+                print(f"  [youtube-comment] {msg}")
+            return None
+
+        resp = requests.post(
+            YOUTUBE_COMMENT_THREADS_URL,
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "application/json; charset=UTF-8",
+            },
+            json={
+                "snippet": {
+                    "videoId": video_id,
+                    "topLevelComment": {
+                        "snippet": {"textOriginal": text[:10000]},
+                    },
+                }
+            },
+            timeout=20,
+        )
+        if not resp.ok:
+            if logger is not None:
+                logger.warning("Auto-comment skipped for %s (HTTP %s): %s", video_id, resp.status_code, resp.text[:200])
+            else:
+                print(f"  [youtube-comment] Skipped for {video_id} (HTTP {resp.status_code}): {resp.text[:180]}")
+            return None
+
+        data = resp.json()
+        comment_id = str(
+            data.get("snippet", {}).get("topLevelComment", {}).get("id")
+            or data.get("id")
+            or ""
+        )
+        return {
+            "comment_id": comment_id,
+            "comment_url": f"https://www.youtube.com/watch?v={video_id}&lc={comment_id}" if comment_id else "",
+        }
+    except Exception as exc:
+        if logger is not None:
+            logger.warning("Auto-comment failed non-fatally for %s: %s", video_id, exc)
+        else:
+            print(f"  [youtube-comment] Non-fatal error for {video_id}: {exc}")
+        return None
+
+
+def upload_short_video(
+    *,
+    video_path: Path | str,
+    access_token: str,
+    title: str,
+    description: str,
+    tags: list[str] | None = None,
+    default_tags: list[str] | None = None,
+    category_id: str = "27",
+    privacy_status: str = "public",
+    publish_at: str | None = None,
+    made_for_kids: bool = False,
+    thumbnail_path: Path | str | None = None,
+    hashtag_suffix: str = "#Shorts #KidsEducation",
+    logger: Any = None,
+) -> dict[str, str]:
+    """Perform a YouTube Data API v3 resumable Shorts upload + optional thumbnail."""
+    vpath = Path(video_path)
+    if not vpath.exists():
+        raise FileNotFoundError(f"Video file not found: {vpath}")
+
+    clean_title = title.strip()[:100]
+    if "#shorts" not in description.lower() and hashtag_suffix:
+        description = f"{description.rstrip()}\n\n{hashtag_suffix}"
+
+    status_obj: dict[str, Any] = {
+        "privacyStatus": "private" if publish_at else privacy_status,
+        "selfDeclaredMadeForKids": made_for_kids,
+    }
+    if publish_at:
+        status_obj["publishAt"] = publish_at
+
+    metadata = {
+        "snippet": {
+            "title": clean_title,
+            "description": description,
+            "tags": tags or default_tags or ["KidsEducation", "Shorts"],
+            "categoryId": category_id,
+        },
+        "status": status_obj,
+    }
+
+    file_size = vpath.stat().st_size
+    init_resp = requests.post(
+        YOUTUBE_RESUMABLE_UPLOAD_URL,
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json; charset=UTF-8",
+            "X-Upload-Content-Length": str(file_size),
+            "X-Upload-Content-Type": "video/mp4",
+        },
+        json=metadata,
+        timeout=30,
+    )
+    if not init_resp.ok:
+        raise RuntimeError(f"YouTube upload init failed ({init_resp.status_code}): {init_resp.text[:400]}")
+
+    upload_url = init_resp.headers.get("Location")
+    if not upload_url:
+        raise RuntimeError("YouTube resumable upload response missing Location header.")
+
+    with open(vpath, "rb") as vf:
+        put_resp = requests.put(
+            upload_url,
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Length": str(file_size),
+                "Content-Type": "video/mp4",
+            },
+            data=vf,
+            timeout=300,
+        )
+    if not put_resp.ok:
+        raise RuntimeError(f"YouTube upload PUT failed ({put_resp.status_code}): {put_resp.text[:400]}")
+
+    video_id = str(put_resp.json()["id"])
+
+    if thumbnail_path and Path(thumbnail_path).exists():
+        tpath = Path(thumbnail_path)
+        mime = "image/png" if tpath.suffix.lower() == ".png" else "image/jpeg"
+        try:
+            with open(tpath, "rb") as tf:
+                t_resp = requests.post(
+                    f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}&uploadType=media",
+                    headers={"Authorization": f"Bearer {access_token}", "Content-Type": mime},
+                    data=tf,
+                    timeout=60,
+                )
+            if logger is not None:
+                if t_resp.ok:
+                    logger.info("Set custom thumbnail for %s from %s", video_id, tpath.name)
+                else:
+                    logger.warning("YouTube thumbnail set skipped (%s): %s", t_resp.status_code, t_resp.text[:200])
+        except Exception as exc:
+            if logger is not None:
+                logger.warning("YouTube thumbnail set failed: %s", exc)
+
+    out: dict[str, str] = {
+        "video_id": video_id,
+        "url": f"https://www.youtube.com/shorts/{video_id}",
+        "privacy_status": status_obj["privacyStatus"],
+    }
+    if publish_at:
+        out["scheduled_at"] = publish_at
+    return out
+
+
+def extract_video_id(youtube_url: str | None) -> str | None:
+    """Extract a YouTube video ID from a `/shorts/`, `v=`, or `youtu.be/` URL."""
+    if not youtube_url:
+        return None
+    m = re.search(r"(?:shorts/|v=|youtu\.be/)([A-Za-z0-9_-]{6,})", str(youtube_url))
+    return m.group(1) if m else None
+
+
+def list_my_playlists(access_token: str) -> dict[str, str]:
+    """Return `{playlist_title: playlist_id}` for the authenticated YouTube channel."""
+    title_to_id: dict[str, str] = {}
+    page_token: str | None = None
+    while True:
+        params: dict[str, Any] = {"part": "snippet", "mine": "true", "maxResults": 50}
+        if page_token:
+            params["pageToken"] = page_token
+        resp = requests.get(
+            f"{YT_API_BASE}/playlists",
+            params=params,
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=20,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"YouTube playlists.list failed ({resp.status_code}): {resp.text[:300]}")
+        data = resp.json()
+        for item in data.get("items", []):
+            title = item.get("snippet", {}).get("title", "").strip()
+            if title:
+                title_to_id[title] = str(item["id"])
+        page_token = data.get("nextPageToken")
+        if not page_token:
+            break
+    return title_to_id
+
+
+def list_my_playlists_detailed(access_token: str) -> list[dict[str, str]]:
+    """Return full playlist metadata dicts (`id`, `title`, `description`, `privacy`, `item_count`, `url`)."""
+    items: list[dict[str, str]] = []
+    page_token: str | None = None
+    while True:
+        params: dict[str, Any] = {
+            "part": "snippet,status,contentDetails",
+            "mine": "true",
+            "maxResults": 50,
+        }
+        if page_token:
+            params["pageToken"] = page_token
+        resp = requests.get(
+            f"{YT_API_BASE}/playlists",
+            params=params,
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=20,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"YouTube playlists.list failed ({resp.status_code}): {resp.text[:300]}")
+        data = resp.json()
+        for item in data.get("items", []):
+            sn = item.get("snippet", {})
+            st = item.get("status", {})
+            cd = item.get("contentDetails", {})
+            pid = str(item.get("id") or "")
+            if pid:
+                items.append(
+                    {
+                        "id": pid,
+                        "title": str(sn.get("title") or "").strip(),
+                        "description": str(sn.get("description") or "").strip(),
+                        "privacy": str(st.get("privacyStatus") or "public"),
+                        "item_count": str(cd.get("itemCount", 0)),
+                        "url": f"https://www.youtube.com/playlist?list={pid}",
+                    }
+                )
+        page_token = data.get("nextPageToken")
+        if not page_token:
+            break
+    return items
+
+
+def create_playlist(
+    access_token: str,
+    title: str,
+    description: str,
+    privacy: str = "public",
+) -> str:
+    """Create a YouTube playlist and return its ID."""
+    resp = requests.post(
+        f"{YT_API_BASE}/playlists",
+        params={"part": "snippet,status"},
+        headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
+        json={
+            "snippet": {"title": title[:150], "description": description[:5000]},
+            "status": {"privacyStatus": privacy},
+        },
+        timeout=20,
+    )
+    if not resp.ok:
+        raise RuntimeError(f"YouTube playlists.insert failed ({resp.status_code}): {resp.text[:300]}")
+    return str(resp.json()["id"])
+
+
+def list_playlist_videos(access_token: str, playlist_id: str) -> dict[str, dict[str, Any]]:
+    """Return `{video_id: {'item_id': ..., 'position': ...}}` for items in a playlist."""
+    items_by_vid: dict[str, dict[str, Any]] = {}
+    page_token: str | None = None
+    while True:
+        params: dict[str, Any] = {"part": "snippet", "playlistId": playlist_id, "maxResults": 50}
+        if page_token:
+            params["pageToken"] = page_token
+        resp = requests.get(
+            f"{YT_API_BASE}/playlistItems",
+            params=params,
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=20,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"YouTube playlistItems.list failed ({resp.status_code}): {resp.text[:300]}")
+        data = resp.json()
+        for item in data.get("items", []):
+            sn = item.get("snippet", {})
+            vid = sn.get("resourceId", {}).get("videoId")
+            if vid:
+                items_by_vid[str(vid)] = {"item_id": item["id"], "position": sn.get("position", 0)}
+        page_token = data.get("nextPageToken")
+        if not page_token:
+            break
+    return items_by_vid
+
+
+def add_video_to_playlist(
+    access_token: str,
+    playlist_id: str,
+    video_id: str,
+    position: int | None = None,
+) -> None:
+    """Insert `video_id` into `playlist_id` at an optional 0-based `position`."""
+    snippet: dict[str, Any] = {
+        "playlistId": playlist_id,
+        "resourceId": {"kind": "youtube#video", "videoId": video_id},
+    }
+    if position is not None:
+        snippet["position"] = max(0, int(position))
+    resp = requests.post(
+        f"{YT_API_BASE}/playlistItems",
+        params={"part": "snippet"},
+        headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
+        json={"snippet": snippet},
+        timeout=20,
+    )
+    if not resp.ok:
+        raise RuntimeError(f"YouTube playlistItems.insert failed ({resp.status_code}): {resp.text[:300]}")

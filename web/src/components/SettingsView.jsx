@@ -29,9 +29,13 @@ import {
 } from '../services/supabaseClient';
 import { CardSpotlight } from './aceternity/CardSpotlight';
 import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
+import TokenHealthBanner from './TokenHealthBanner';
 
 export default function SettingsView({
   config,
+  studioConfig = {},
+  localJobs = [],
+  runs = [],
   onConnectAndSync,
   onForgetToken,
   syncing,
@@ -173,6 +177,14 @@ export default function SettingsView({
 
   return (
     <div className="space-y-6 max-w-4xl">
+      {/* 4.4 Proactive Token Expiry & Free-Tier Quota Health */}
+      <TokenHealthBanner
+        studioConfig={studioConfig}
+        localJobs={localJobs}
+        runs={runs}
+        variant="detailed"
+      />
+
       {/* Mode Selector */}
       <CardSpotlight spotlightColor="rgba(99, 102, 241, 0.2)" className="p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

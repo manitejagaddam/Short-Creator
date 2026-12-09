@@ -29,6 +29,110 @@ DEFAULT_STORYTELLER_STYLE = (
     "magical story to 5-to-9-year-old children. Keep pacing clear with playful wonder."
 )
 
+# Opt-in $0 regional Indian Edge-TTS voice presets (default English behavior preserved).
+REGIONAL_INDIAN_EDGE_VOICES: dict[str, dict[str, str]] = {
+    "en-IN": {
+        "language": "English (India)",
+        "primary": "en-IN-NeerjaNeural",
+        "secondary": "en-GB-SoniaNeural",
+        "alternate": "en-US-ChristopherNeural",
+        "whisper_lang": "en",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+    },
+    "hi-IN": {
+        "language": "Hindi (India)",
+        "primary": "hi-IN-SwaraNeural",
+        "alternate": "hi-IN-MadhurNeural",
+        "whisper_lang": "hi",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+    },
+    "te-IN": {
+        "language": "Telugu (India)",
+        "primary": "te-IN-ShrutiNeural",
+        "alternate": "te-IN-MohanNeural",
+        "whisper_lang": "te",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+    },
+    "ta-IN": {
+        "language": "Tamil (India)",
+        "primary": "ta-IN-PallaviNeural",
+        "alternate": "ta-IN-ValluvarNeural",
+        "whisper_lang": "ta",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+    },
+}
+
+_EDGE_LANG_ALIASES: dict[str, str] = {
+    "en": "en-IN",
+    "en-in": "en-IN",
+    "english": "en-IN",
+    "hi": "hi-IN",
+    "hi-in": "hi-IN",
+    "hindi": "hi-IN",
+    "te": "te-IN",
+    "te-in": "te-IN",
+    "telugu": "te-IN",
+    "ta": "ta-IN",
+    "ta-in": "ta-IN",
+    "tamil": "ta-IN",
+}
+
+
+def normalize_edge_lang(lang: str | None) -> str:
+    """Normalize short language code/name to canonical BCP-47 regional Indian locale."""
+    raw = (lang or "").strip().lower().replace("_", "-")
+    if not raw:
+        return "en-IN"
+    return _EDGE_LANG_ALIASES.get(raw, "en-IN")
+
+
+def resolve_edge_tts_voice(
+    lang: str | None = None,
+    voice: str | None = None,
+    gender: str = "primary",
+) -> tuple[str, str, str]:
+    """Return `(voice_name, rate, pitch)` for Edge-TTS voices.
+
+    Defaults to `en-IN-NeerjaNeural` (primary female), `en-GB-SoniaNeural`
+    (secondary female), and `en-US-ChristopherNeural` (male/alternate),
+    unless `lang`/`EDGE_TTS_LANG` or an explicit `voice`/`EDGE_TTS_VOICE` is set.
+    """
+    explicit_voice = (voice or "").strip()
+    env_lang = os.getenv("EDGE_TTS_LANG", "").strip()
+    env_voice = os.getenv("EDGE_TTS_VOICE", "").strip()
+    rate_override = os.getenv("EDGE_TTS_RATE", "").strip()
+    pitch_override = os.getenv("EDGE_TTS_PITCH", "").strip()
+
+    effective_lang = normalize_edge_lang(lang or env_lang)
+    preset = REGIONAL_INDIAN_EDGE_VOICES[effective_lang]
+    role = (gender or "primary").strip().lower()
+
+    if explicit_voice:
+        chosen_voice = explicit_voice
+    elif role in {"alternate", "male", "christopher"}:
+        chosen_voice = preset["alternate"]
+    elif role in {"secondary", "female_alt", "sonia"}:
+        chosen_voice = preset.get("secondary", preset["primary"])
+    elif (lang or env_lang) and effective_lang != "en-IN":
+        chosen_voice = preset["primary"]
+    elif env_voice and role in {"", "primary", "female", "neerja"}:
+        chosen_voice = env_voice
+    else:
+        chosen_voice = preset["primary"]
+
+    rate = rate_override or preset["rate"]
+    pitch = pitch_override or preset["pitch"]
+    return chosen_voice, rate, pitch
+
+
+def list_edge_tts_presets() -> dict[str, dict[str, str]]:
+    """Return available regional Indian Edge-TTS voice presets."""
+    return {k: dict(v) for k, v in REGIONAL_INDIAN_EDGE_VOICES.items()}
+
 
 @dataclass(frozen=True)
 class TTSResult:
@@ -297,10 +401,21 @@ class EdgeTTSProvider(TTSProvider):
     name = "edge_tts"
     is_free_tier = True
 
-    def __init__(self) -> None:
-        self.voice = os.getenv("EDGE_TTS_VOICE", "en-IN-NeerjaExpressiveNeural").strip()
-        self.rate = os.getenv("EDGE_TTS_RATE", "+2%").strip()
-        self.pitch = os.getenv("EDGE_TTS_PITCH", "+4Hz").strip()
+    def __init__(
+        self,
+        voice: str | None = None,
+        lang: str | None = None,
+        rate: str | None = None,
+        pitch: str | None = None,
+        gender: str = "primary",
+    ) -> None:
+        resolved_voice, resolved_rate, resolved_pitch = resolve_edge_tts_voice(
+            lang=lang, voice=voice, gender=gender
+        )
+        self.lang = normalize_edge_lang(lang or os.getenv("EDGE_TTS_LANG", ""))
+        self.voice = resolved_voice
+        self.rate = (rate or resolved_rate).strip()
+        self.pitch = (pitch or resolved_pitch).strip()
 
     def is_configured(self) -> bool:
         try:
@@ -309,22 +424,43 @@ class EdgeTTSProvider(TTSProvider):
         except ImportError:
             return False
 
-    def synthesize(self, text: str, output_path: Path, style_prompt: str = DEFAULT_STORYTELLER_STYLE) -> TTSResult:
+    def synthesize(
+        self,
+        text: str,
+        output_path: Path,
+        style_prompt: str = DEFAULT_STORYTELLER_STYLE,
+        lang: str | None = None,
+        voice: str | None = None,
+        gender: str | None = None,
+    ) -> TTSResult:
         import edge_tts
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
         mp3_target = output_path.with_suffix(".mp3")
 
-        async def _run() -> None:
-            comm = edge_tts.Communicate(text, self.voice, rate=self.rate, pitch=self.pitch)
+        if lang or voice or gender:
+            active_voice, active_rate, active_pitch = resolve_edge_tts_voice(
+                lang=lang, voice=voice, gender=gender or "primary"
+            )
+        else:
+            active_voice, active_rate, active_pitch = self.voice, self.rate, self.pitch
+
+        async def _run(v_name: str, v_rate: str, v_pitch: str) -> None:
+            comm = edge_tts.Communicate(text, v_name, rate=v_rate, pitch=v_pitch)
             await comm.save(str(mp3_target))
 
-        asyncio.run(_run())
+        try:
+            asyncio.run(_run(active_voice, active_rate, active_pitch))
+        except Exception:
+            if (active_rate, active_pitch) != ("+0%", "+0Hz"):
+                asyncio.run(_run(active_voice, "+0%", "+0Hz"))
+            else:
+                raise
         if output_path.suffix.lower() != ".mp3":
             _convert_audio(mp3_target, output_path)
             mp3_target.unlink(missing_ok=True)
 
-        return TTSResult(provider=self.name, voice=self.voice, output_path=output_path)
+        return TTSResult(provider=self.name, voice=active_voice, output_path=output_path)
 
 
 PROVIDER_REGISTRY: dict[str, type[TTSProvider]] = {
@@ -347,23 +483,40 @@ def list_provider_status() -> dict[str, bool]:
     return {name: cls().is_configured() for name, cls in PROVIDER_REGISTRY.items()}
 
 
-def get_tts_provider(preferred: str | None = None) -> TTSProvider:
+def get_tts_provider(
+    preferred: str | None = None,
+    lang: str | None = None,
+    voice: str | None = None,
+    gender: str = "primary",
+) -> TTSProvider:
     choice = (preferred or os.getenv("TTS_PROVIDER", "auto")).strip().lower()
     free_only = is_free_tier_only()
+
+    def _build_provider(name: str) -> TTSProvider:
+        if name == "edge_tts":
+            return EdgeTTSProvider(voice=voice, lang=lang, gender=gender)
+        return PROVIDER_REGISTRY[name]()
 
     if choice and choice != "auto":
         if choice not in PROVIDER_REGISTRY:
             raise ValueError(f"Unknown TTS_PROVIDER={choice!r}. Valid: {list(PROVIDER_REGISTRY)}")
-        provider = PROVIDER_REGISTRY[choice]()
+        provider = _build_provider(choice)
         if free_only and not provider.is_free_tier:
             raise RuntimeError(f"TTS_PROVIDER={choice!r} is paid-only while FREE_TIER_ONLY=true.")
         if not provider.is_configured():
             raise RuntimeError(f"TTS_PROVIDER={choice!r} requested, but it is not configured.")
         return provider
 
+    # If an explicit non-English regional Indian preset is requested, prefer Edge-TTS when configured
+    target_lang = normalize_edge_lang(lang or os.getenv("EDGE_TTS_LANG", ""))
+    if (lang or os.getenv("EDGE_TTS_LANG", "").strip()) and target_lang != "en-IN":
+        edge = _build_provider("edge_tts")
+        if edge.is_configured():
+            return edge
+
     order = AUTO_ORDER_FREE if free_only else AUTO_ORDER_ALL
     for name in order:
-        provider = PROVIDER_REGISTRY[name]()
+        provider = _build_provider(name)
         if provider.is_configured():
             return provider
     raise RuntimeError("No TTS provider available.")

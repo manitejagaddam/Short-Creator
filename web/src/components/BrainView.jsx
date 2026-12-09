@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  BarChart2,
   BrainCircuit,
   CheckCircle2,
   Code2,
@@ -24,6 +25,8 @@ import {
   evaluateMicroCritics,
   getMergedMicroCritics,
 } from '../data/defaults';
+import { summarizeAnalytics } from '../utils/analyticsInsights';
+import { shortSeriesName } from '../utils/formatters';
 import { CardSpotlight } from './aceternity/CardSpotlight';
 import { BackgroundBeams } from './aceternity/Spotlight';
 import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
@@ -159,7 +162,7 @@ function ToggleSwitch({ checked, onChange, label, tone = 'indigo' }) {
   );
 }
 
-export default function BrainView({ brainData, onSaveBrain, saving, mode, episodes }) {
+export default function BrainView({ brainData, onSaveBrain, saving, mode, episodes, analytics = [] }) {
   const baseline = useMemo(() => normalizeBrainDraft(brainData), [brainData]);
   const [draft, setDraft] = useState(() => normalizeBrainDraft(brainData));
   const [activeSubTab, setActiveSubTab] = useState('critics');
@@ -204,6 +207,10 @@ export default function BrainView({ brainData, onSaveBrain, saving, mode, episod
     .reduce((acc, [, mc]) => acc + Number(mc.weight || 0), 0);
 
   const simReport = useMemo(() => evaluateMicroCritics(simInput, draft), [simInput, draft]);
+  const analyticsSummary = useMemo(
+    () => summarizeAnalytics(analytics, sampleEpisodes),
+    [analytics, sampleEpisodes]
+  );
 
   const updateMicroCritics = (updater) => {
     setDraft((prev) => {
@@ -622,6 +629,67 @@ export default function BrainView({ brainData, onSaveBrain, saving, mode, episod
           className="min-w-max sm:min-w-0"
         />
       </div>
+
+      {/* 2.2 Live Analytics Feedback Loop Overlay */}
+      <CardSpotlight spotlightColor="rgba(16, 185, 129, 0.16)" className="p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <BarChart2 className="h-4 w-4 text-emerald-400" />
+            <div>
+              <h3 className="text-xs font-semibold text-white">
+                Live Analytics Auto-Tuning Overlay (episode_analytics)
+              </h3>
+              <p className="text-[11px] text-slate-400">
+                Real retention &amp; like-rate signals per Tiny Genius track · Series 1–3 Mascot OFF / Series 4–6 Mascot ON preserved
+              </p>
+            </div>
+          </div>
+          {analyticsSummary.hasData ? (
+            <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-200">
+              {analyticsSummary.totalViews.toLocaleString()} views ·{' '}
+              {analyticsSummary.avgRetentionPct != null ? `${analyticsSummary.avgRetentionPct}% avg ret` : 'live'}
+            </span>
+          ) : (
+            <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] text-slate-400">
+              Awaiting analytics_collector sync
+            </span>
+          )}
+        </div>
+
+        {analyticsSummary.hasData && (
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {analyticsSummary.bySeries.slice(0, 6).map((s, idx) => {
+              const highRetention = s.avgRetention != null && s.avgRetention >= 95;
+              return (
+                <div
+                  key={s.series_key}
+                  className="rounded-xl border border-white/[0.08] bg-[#060A14]/85 px-3 py-2.5 text-xs space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-semibold text-slate-100">
+                      {idx === 0 ? '★ ' : ''}{shortSeriesName(s.series)}
+                    </span>
+                    <span
+                      className={`rounded px-1.5 py-0.5 font-mono text-[9px] ${
+                        highRetention
+                          ? 'bg-emerald-500/20 text-emerald-200'
+                          : 'bg-indigo-500/20 text-indigo-200'
+                      }`}
+                    >
+                      {s.avgRetention != null ? `${s.avgRetention}% ret` : '—'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between font-mono text-[10px] text-slate-400">
+                    <span>{s.views.toLocaleString()} views</span>
+                    <span>{s.likeRatePct}% likes</span>
+                    <span>{s.use_mascot ? 'Mascot ON' : 'Mascot OFF'}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardSpotlight>
 
       {/* TAB 1: MICRO-CRITICS & LIVE SIMULATOR */}
       {activeSubTab === 'critics' && (

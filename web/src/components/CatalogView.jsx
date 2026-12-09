@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  BookOpenCheck,
   ExternalLink,
   Film,
   LayoutGrid,
@@ -41,6 +42,7 @@ export default function CatalogView({
   onClearInitialWeek,
   onEditEpisode,
   onRunEpisode,
+  onOpenCompanionCards,
   dispatching,
 }) {
   const [search, setSearch] = useState('');
@@ -217,9 +219,21 @@ export default function CatalogView({
             )}
           </div>
 
-          <span className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">
-            Showing {filtered.length} / {episodes.length} episodes
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-300">
+              Showing {filtered.length} / {episodes.length} episodes
+            </span>
+            {onOpenCompanionCards && (
+              <button
+                type="button"
+                onClick={() => onOpenCompanionCards(weekFilter || 1)}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-500/20 transition-colors"
+              >
+                <BookOpenCheck className="h-3.5 w-3.5" />
+                <span>Companion Cards</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* 1-Click Status Quick-Filter Chips */}

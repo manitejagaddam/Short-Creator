@@ -17,7 +17,7 @@ export default function SettingsView({
     ZINKER_FREE_TIER_ONLY: 'true',
     ZINKER_DRY_RUN: 'true',
     ZINKER_TTS_PROVIDER: 'edge_tts',
-    ZINKER_EDGE_TTS_VOICE: 'en-US-AnaNeural',
+    ZINKER_EDGE_TTS_VOICE: 'en-US-ChristopherNeural',
     ZINKER_YOUTUBE_DEFAULT_PRIVACY: 'public',
     ZINKER_TIMEZONE: 'Asia/Kolkata',
   });

@@ -12,7 +12,6 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
 
 import requests
 from PIL import Image
@@ -420,6 +419,36 @@ def check_supabase_backend(results: list[tuple[str, str, str]]) -> None:
         _record(results, "Supabase Cloud Backend", False, rep.get("detail", "Read-only without write key"), warn_only=True)
 
 
+def check_token_health_alerts(results: list[tuple[str, str, str]]) -> None:
+    """Surface Meta/YouTube/Cloudflare/Gemini expiry & quota alerts without failing preflight."""
+    try:
+        from uploaders.token_health import run_token_health_check
+
+        rep = run_token_health_check(verify_live=True, persist=False)
+    except Exception as exc:
+        _record(results, "Token & Quota Health", False, f"Probe error: {exc}", warn_only=True)
+        return
+
+    alerts = rep.get("alerts") or []
+    probes = rep.get("probes") or {}
+    meta_exp = (probes.get("meta") or {}).get("days_remaining")
+    cf_pct = (probes.get("cloudflare") or {}).get("utilization_pct")
+    if not alerts:
+        exp_note = f"meta_exp={meta_exp}d" if isinstance(meta_exp, int) else "meta=ok"
+        detail = f"0 alerts ({exp_note}, yt=ok, cf_24h={cf_pct}%, gemini=ok)"
+        _record(results, "Token & Quota Health", True, detail)
+        return
+
+    summary = "; ".join(f"[{a.get('severity', 'warn').upper()}] {a.get('service')}: {a.get('message')}" for a in alerts[:3])
+    _record(
+        results,
+        "Token & Quota Health",
+        False,
+        f"{len(alerts)} alert(s): {summary}",
+        warn_only=True,
+    )
+
+
 def main() -> None:
     load_env()
     results: list[tuple[str, str, str]] = []
@@ -432,6 +461,7 @@ def main() -> None:
     check_env_and_gemini(results)
     check_youtube_and_instagram_live(results)
     check_supabase_backend(results)
+    check_token_health_alerts(results)
 
     fails = [r for r in results if r[0] == "FAIL"]
     print(f"\nPreflight Summary: {len(results) - len(fails)}/{len(results)} checks passed.")

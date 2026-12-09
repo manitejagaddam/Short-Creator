@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-12-08T20:49:21+05:30",
+  "updated_at": "2026-12-09T15:18:09+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "curiosity_gap": {
@@ -12,7 +12,17 @@
         "science_mysteries",
         "space_cosmos"
       ],
-      "enabled": true
+      "enabled": true,
+      "analytics_rank": 4,
+      "performance": {
+        "episode_count": 1,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0,
+        "score": 0.0
+      }
     },
     "impossible_number": {
       "label": "Impossible Number",
@@ -24,7 +34,17 @@
         "indian_history_wonders",
         "animals_inventions"
       ],
-      "enabled": true
+      "enabled": true,
+      "analytics_rank": 1,
+      "performance": {
+        "episode_count": 4,
+        "views": 526,
+        "likes": 9,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0171,
+        "score": 104.68
+      }
     },
     "story_reversal": {
       "label": "Story Reversal",
@@ -35,7 +55,17 @@
         "indian_history_wonders",
         "magical_math"
       ],
-      "enabled": true
+      "enabled": true,
+      "analytics_rank": 3,
+      "performance": {
+        "episode_count": 2,
+        "views": 4,
+        "likes": 3,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.75,
+        "score": 47.06
+      }
     },
     "myth_buster": {
       "label": "Myth Buster",
@@ -46,7 +76,17 @@
         "animals_inventions",
         "space_cosmos"
       ],
-      "enabled": true
+      "enabled": true,
+      "analytics_rank": 2,
+      "performance": {
+        "episode_count": 4,
+        "views": 878,
+        "likes": 5,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0057,
+        "score": 97.18
+      }
     }
   },
   "retention_rules": {
@@ -97,7 +137,17 @@
         "curiosity_gap"
       ],
       "visual_focus": "Full-bleed 2D Indian storybook art with warm golden-hour lighting, sacred symbols, expressive emotion, and NO mascot or embedded text.",
-      "narrative_arc": "0.0s vivid moment -> challenge or wonder -> divine wisdom/courage -> heartwarming moral -> gentle reflection question"
+      "narrative_arc": "0.0s vivid moment -> challenge or wonder -> divine wisdom/courage -> heartwarming moral -> gentle reflection question",
+      "analytics_rank": 3,
+      "performance": {
+        "episode_count": 2,
+        "views": 4,
+        "likes": 3,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.75,
+        "score": 47.06
+      }
     },
     "indian_history_wonders": {
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -109,7 +159,17 @@
         "story_reversal"
       ],
       "visual_focus": "Rich 2D storybook scenes of ancient architecture, carved stone details, explorers, and dramatic scale with NO mascot or embedded text.",
-      "narrative_arc": "0.0s astonishing feat -> historical puzzle -> ingenious craft/bravery -> enduring legacy -> wonder question"
+      "narrative_arc": "0.0s astonishing feat -> historical puzzle -> ingenious craft/bravery -> enduring legacy -> wonder question",
+      "analytics_rank": 2,
+      "performance": {
+        "episode_count": 2,
+        "views": 520,
+        "likes": 6,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0115,
+        "score": 94.74
+      }
     },
     "animals_inventions": {
       "series": "Series 3: Amazing Animals & Cool Inventions",
@@ -117,11 +177,21 @@
       "use_mascot": false,
       "tone": "Playful, energetic, wow-factor discovery connecting wildlife superpowers and ingenious inventions.",
       "hook_preference": [
-        "myth_buster",
-        "impossible_number"
+        "impossible_number",
+        "myth_buster"
       ],
       "visual_focus": "Dynamic 2D wildlife or inventor scenes showing clear action, close-up adaptations, or accidental eureka moments with NO mascot or text.",
-      "narrative_arc": "0.0s surprising superpower -> everyday obstacle -> clever twist or mechanism -> real-world impact -> curiosity prompt"
+      "narrative_arc": "0.0s surprising superpower -> everyday obstacle -> clever twist or mechanism -> real-world impact -> curiosity prompt",
+      "analytics_rank": 4,
+      "performance": {
+        "episode_count": 2,
+        "views": 3,
+        "likes": 2,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.6667,
+        "score": 35.68
+      }
     },
     "science_mysteries": {
       "series": "Series 4: Science & Everyday Mysteries",
@@ -133,7 +203,17 @@
         "curiosity_gap"
       ],
       "visual_focus": "Animated HTML5/SVG cross-section diagrams (arrows, thermal/pressure cues, bold callouts inside x=120..1176, y=280..1140) with Mascot ON.",
-      "narrative_arc": "0.0s everyday paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge"
+      "narrative_arc": "0.0s everyday paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge",
+      "analytics_rank": 6,
+      "performance": {
+        "episode_count": 1,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0,
+        "score": 0.0
+      }
     },
     "space_cosmos": {
       "series": "Series 5: Space & Cosmic Adventures",
@@ -142,10 +222,21 @@
       "tone": "Awe-struck, crystal-clear cosmic exploration turning massive astronomical scales into kid-friendly comparisons.",
       "hook_preference": [
         "impossible_number",
+        "myth_buster",
         "curiosity_gap"
       ],
       "visual_focus": "Animated HTML5/SVG orbital diagrams, planet cutaways, and scale comparisons inside x=120..1176, y=280..1140 with Mascot ON.",
-      "narrative_arc": "0.0s cosmic contrast -> zoom into space -> physical law in action -> kid-scale comparison -> stargazing question"
+      "narrative_arc": "0.0s cosmic contrast -> zoom into space -> physical law in action -> kid-scale comparison -> stargazing question",
+      "analytics_rank": 1,
+      "performance": {
+        "episode_count": 2,
+        "views": 878,
+        "likes": 5,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0057,
+        "score": 97.18
+      }
     },
     "magical_math": {
       "series": "Series 6: Magical Mathematics & Brain Tricks",
@@ -157,7 +248,17 @@
         "story_reversal"
       ],
       "visual_focus": "Animated HTML5/SVG chunky number blocks, geometry folds, and bold callouts inside x=120..1176, y=280..1140 with Mascot ON.",
-      "narrative_arc": "0.0s seemingly impossible math puzzle -> clever pattern reveal -> step-by-step visual proof -> instant trick -> try-it challenge"
+      "narrative_arc": "0.0s seemingly impossible math puzzle -> clever pattern reveal -> step-by-step visual proof -> instant trick -> try-it challenge",
+      "analytics_rank": 5,
+      "performance": {
+        "episode_count": 2,
+        "views": 3,
+        "likes": 1,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.3333,
+        "score": 26.16
+      }
     }
   },
   "banned_cliches": [
@@ -177,7 +278,9 @@
     "Vary camera framing across the 7 scenes: shocked close-up -> comic VS confrontation -> plot twist -> warm payoff.",
     "Keep devotional and Indian history frames respectful, emotionally vivid, and strictly free of mascot overlays.",
     "In Science, Space, and Math explainers, pair expressive 2D cartoon characters with animated diagram callouts.",
-    "Start with a vivid, unexpected image, ask a direct “why/what” question, and close with a cliff‑hanger that invites the next view."
+    "[Analytics] Hook 'Impossible Number' (like_ratio=1.7%, views=526): Lead with a jaw-dropping number, speed, or scale contrast kids can picture instantly.",
+    "[Analytics] Hook 'Myth Buster' (like_ratio=0.6%, views=878): Challenge a common everyday assumption kids believe and reveal the hidden truth right away.",
+    "[Analytics] Leading series 'space_cosmos' (like_ratio=0.6%, views=878, likes=5)."
   ],
   "micro_critics": {
     "zero_sec_hook_punch": {
@@ -187,11 +290,11 @@
       "severity": "critical",
       "weight": 0.22,
       "max_words": 18,
-      "rule": "Open Scene 1 immediately at 0.0s with a punchy curiosity question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why does...?', 'Have you ever...?') in <= 18 words ending with '?'. Zero greetings or slow intros.",
+      "rule": "Start speaking immediately at 0.0s with action, tension, or surprise in <= 18 words. Zero greetings or slow channel intros.",
       "checks": [
-        "Scene 1 opens with a direct curiosity question ending with '?'",
         "Scene 1 hook <= 18 words",
-        "Zero greeting or banned cliche opener"
+        "Zero greeting or banned cliche opener",
+        "Concrete action, contrast, or number in first 5 words"
       ]
     },
     "caption_pop_rhythm": {
@@ -512,6 +615,153 @@
     "suggested_future_hooks": [
       "What hidden treasure did a 5‑year‑old discover inside an ancient Indian palace?",
       "How can a single drop of water lift a tiny robot to the sky?"
+    ]
+  },
+  "analytics_tuning": {
+    "tuned_at": "2026-12-09T15:18:09+05:30",
+    "top_hooks": [
+      "impossible_number",
+      "myth_buster",
+      "story_reversal"
+    ],
+    "top_series": [
+      "space_cosmos",
+      "indian_history_wonders",
+      "devotional_stories"
+    ],
+    "hook_ranking": [
+      {
+        "key": "impossible_number",
+        "label": "Impossible Number",
+        "records": 4,
+        "episode_count": 4,
+        "views": 526,
+        "likes": 9,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0171,
+        "score": 104.68,
+        "rank": 1
+      },
+      {
+        "key": "myth_buster",
+        "label": "Myth Buster",
+        "records": 4,
+        "episode_count": 4,
+        "views": 878,
+        "likes": 5,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0057,
+        "score": 97.18,
+        "rank": 2
+      },
+      {
+        "key": "story_reversal",
+        "label": "Story Reversal",
+        "records": 2,
+        "episode_count": 2,
+        "views": 4,
+        "likes": 3,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.75,
+        "score": 47.06,
+        "rank": 3
+      },
+      {
+        "key": "curiosity_gap",
+        "label": "Curiosity Gap",
+        "records": 1,
+        "episode_count": 1,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0,
+        "score": 0.0,
+        "rank": 4
+      }
+    ],
+    "series_ranking": [
+      {
+        "key": "space_cosmos",
+        "label": "Series 5: Space & Cosmic Adventures",
+        "records": 2,
+        "episode_count": 2,
+        "views": 878,
+        "likes": 5,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0057,
+        "score": 97.18,
+        "rank": 1
+      },
+      {
+        "key": "indian_history_wonders",
+        "label": "Series 2: Indian History, Legends & World Wonders",
+        "records": 2,
+        "episode_count": 2,
+        "views": 520,
+        "likes": 6,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0115,
+        "score": 94.74,
+        "rank": 2
+      },
+      {
+        "key": "devotional_stories",
+        "label": "Series 1: Sacred Devi Maa & Indian God Stories",
+        "records": 2,
+        "episode_count": 2,
+        "views": 4,
+        "likes": 3,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.75,
+        "score": 47.06,
+        "rank": 3
+      },
+      {
+        "key": "animals_inventions",
+        "label": "Series 3: Amazing Animals & Cool Inventions",
+        "records": 2,
+        "episode_count": 2,
+        "views": 3,
+        "likes": 2,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.6667,
+        "score": 35.68,
+        "rank": 4
+      },
+      {
+        "key": "magical_math",
+        "label": "Series 6: Magical Mathematics & Brain Tricks",
+        "records": 2,
+        "episode_count": 2,
+        "views": 3,
+        "likes": 1,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.3333,
+        "score": 26.16,
+        "rank": 5
+      },
+      {
+        "key": "science_mysteries",
+        "label": "Series 4: Science & Everyday Mysteries",
+        "records": 1,
+        "episode_count": 1,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0,
+        "score": 0.0,
+        "rank": 6
+      }
     ]
   }
 }

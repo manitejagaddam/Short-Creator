@@ -19,6 +19,13 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from shared.media_qa import (
+    check_shorts_safe_zone as _shared_check_shorts_safe_zone,
+    compute_contrast_ratio as compute_wcag_contrast,
+    ease_in_out as _ease_in_out,
+    ease_out_cubic as _ease_out_cubic,
+    resolve_font_path,
+)
 from zinker_v2.config import FPS, HEIGHT, WIDTH
 
 TRANSITION_SEC = 0.25
@@ -86,24 +93,13 @@ def _sanitize_display_text(text: str) -> str:
 
 
 def _resolve_font(candidates: tuple[Path, ...], size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for path in candidates:
-        if path.is_file():
-            try:
-                return ImageFont.truetype(str(path), size)
-            except Exception:
-                continue
+    font_path = resolve_font_path(candidates)
+    if font_path is not None:
+        try:
+            return ImageFont.truetype(str(font_path), size)
+        except Exception:
+            pass
     return ImageFont.load_default()
-
-
-def _ease_in_out(t: float) -> float:
-    t = max(0.0, min(1.0, t))
-    return t * t * (3.0 - 2.0 * t)
-
-
-def _ease_out_cubic(t: float) -> float:
-    t = max(0.0, min(1.0, t))
-    inv = 1.0 - t
-    return 1.0 - inv * inv * inv
 
 
 def _measure_wav_duration(wav_path: Path) -> float:
@@ -918,3 +914,122 @@ def render_v2_cinema_episode(
     except OSError:
         pass
     return out_mp4
+
+
+SHORTS_DANGER_ZONES: dict[str, tuple[int, int, int, int]] = {
+    "top_bar": (0, 0, WIDTH, 100),
+    "right_icons": (920, 880, WIDTH, 1680),
+    "bottom_bar": (0, 1600, WIDTH, HEIGHT),
+}
+CAPTION_SAFE_ZONE = (40, 1220, 920, 1600)
+
+
+def overlay_bounding_box(
+    card_rgba: np.ndarray,
+    center_x: int,
+    center_y: int,
+    scale: float = 1.0,
+) -> tuple[int, int, int, int]:
+    """Compute rendered `(x0, y0, x1, y1)` canvas bounding box for an RGBA overlay card."""
+    ch, cw = card_rgba.shape[:2]
+    nw = max(2, int(round(cw * scale))) if abs(scale - 1.0) > 0.01 else cw
+    nh = max(2, int(round(ch * scale))) if abs(scale - 1.0) > 0.01 else ch
+    x0 = max(0, int(round(center_x - nw * 0.5)))
+    y0 = max(0, int(round(center_y - nh * 0.5)))
+    x1 = min(WIDTH, x0 + nw)
+    y1 = min(HEIGHT, y0 + nh)
+    return (x0, y0, x1, y1)
+
+
+def verify_shorts_safe_zone(
+    box: tuple[int, int, int, int],
+    *,
+    allow_top_header: bool = False,
+    check_right_icons: bool = True,
+    check_bottom_bar: bool = True,
+) -> dict[str, Any]:
+    """Verify `(x0, y0, x1, y1)` stays clear of Shorts/Reels bottom bar and right-side icons."""
+    return _shared_check_shorts_safe_zone(
+        box,
+        width=WIDTH,
+        height=HEIGHT,
+        danger_zones=SHORTS_DANGER_ZONES,
+        check_top=not allow_top_header,
+        check_right_icons=check_right_icons,
+        check_bottom_bar=check_bottom_bar,
+        warn_prefix="Overlay",
+    )
+
+
+def verify_caption_contrast(
+    card_rgba: np.ndarray,
+    frame_bgr: np.ndarray | None = None,
+    *,
+    center_x: int = WIDTH // 2,
+    center_y: int = CAPTION_CENTER_Y,
+    min_ratio: float = 4.5,
+) -> dict[str, Any]:
+    """Verify karaoke caption contrast against dark stroke/scrim and Shorts/Reels safe zone."""
+    box = overlay_bounding_box(card_rgba, center_x, center_y)
+    safe_zone = verify_shorts_safe_zone(box)
+
+    stroke_rgb = (10, 12, 24)
+    white_on_stroke = compute_wcag_contrast((255, 255, 255), stroke_rgb)
+    gold_on_stroke = compute_wcag_contrast((255, 224, 72), stroke_rgb)
+
+    bg_contrast: float | None = None
+    bg_rgb: tuple[int, int, int] | None = None
+    if frame_bgr is not None and frame_bgr.ndim == 3:
+        x0, y0, x1, y1 = box
+        if x1 > x0 and y1 > y0:
+            roi = frame_bgr[y0:y1, x0:x1]
+            med_bgr = np.median(roi.reshape(-1, 3), axis=0)
+            bg_rgb = (int(round(med_bgr[2])), int(round(med_bgr[1])), int(round(med_bgr[0])))
+            bg_contrast = compute_wcag_contrast((255, 255, 255), bg_rgb)
+
+    min_measured = min(white_on_stroke, gold_on_stroke)
+    contrast_ok = min_measured >= min_ratio
+    return {
+        "passed": bool(contrast_ok and safe_zone["passed"]),
+        "contrast_ok": contrast_ok,
+        "white_on_stroke": white_on_stroke,
+        "gold_on_stroke": gold_on_stroke,
+        "bg_rgb": bg_rgb,
+        "bg_contrast": bg_contrast,
+        "min_required": min_ratio,
+        "safe_zone": safe_zone,
+    }
+
+
+def verify_cinema_frame_qa(
+    frame_bgr: np.ndarray,
+    *,
+    header_card: np.ndarray | None = None,
+    speaker_card: np.ndarray | None = None,
+    caption_card: np.ndarray | None = None,
+    sfx_card: np.ndarray | None = None,
+    sfx_center: tuple[int, int] = (760, 285),
+) -> dict[str, Any]:
+    """Run programmatic Shorts/Reels safe-zone and caption contrast QA on a composited frame."""
+    h, w = frame_bgr.shape[:2]
+    dims_ok = (w == WIDTH and h == HEIGHT)
+    checks: dict[str, Any] = {}
+
+    if header_card is not None:
+        hbox = overlay_bounding_box(header_card, WIDTH // 2, HEADER_TOP_Y + 34)
+        checks["header"] = verify_shorts_safe_zone(hbox, allow_top_header=True, check_right_icons=False)
+    if speaker_card is not None:
+        sbox = overlay_bounding_box(speaker_card, WIDTH // 2, SPEAKER_CENTER_Y)
+        checks["speaker_pill"] = verify_shorts_safe_zone(sbox)
+    if sfx_card is not None:
+        fbox = overlay_bounding_box(sfx_card, sfx_center[0], sfx_center[1])
+        checks["sfx_stamp"] = verify_shorts_safe_zone(fbox)
+    if caption_card is not None:
+        checks["caption"] = verify_caption_contrast(caption_card, frame_bgr=frame_bgr)
+
+    all_passed = dims_ok and all(bool(item.get("passed")) for item in checks.values())
+    return {
+        "passed": all_passed,
+        "dimensions_ok": dims_ok,
+        "checks": checks,
+    }

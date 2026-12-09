@@ -12,10 +12,10 @@ Supports:
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import sys
-import time
 from pathlib import Path
 from typing import Any
 
@@ -25,13 +25,19 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-DEFAULT_BUCKET = "studio-media"
-DEFAULT_TIMEOUT = 15
+from shared.supabase_rest import (  # noqa: E402
+    DEFAULT_TIMEOUT,
+    SupabaseConfig,
+    auth_headers as _shared_auth_headers,
+    check_supabase_rest_health,
+    fetch_password_jwt as _shared_fetch_password_jwt,
+    uniform_chunk as _uniform_chunk,
+    upload_media_file as _shared_upload_media_file,
+)
 
-_TOKEN_CACHE: dict[str, Any] = {
-    "access_token": "",
-    "expires_at": 0.0,
-}
+DEFAULT_BUCKET = "studio-media"
+_VALID_STATUSES = frozenset({"pending", "generated", "scheduled", "uploaded"})
+_DEFAULT_LAUNCH_DATE = dt.date(2026, 12, 7)
 
 EPISODE_COLUMNS = (
     "episode_id",
@@ -93,7 +99,7 @@ PLAYLIST_COLUMNS = (
 
 
 def _load_env_if_needed() -> None:
-    if os.getenv("SUPABASE_URL"):
+    if os.getenv("SUPABASE_URL") and (os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_ADMIN_PASSWORD")):
         return
     env_path = ROOT_DIR / ".env"
     if not env_path.is_file():
@@ -109,79 +115,34 @@ def _load_env_if_needed() -> None:
             os.environ.setdefault(k, v)
 
 
-def _cfg() -> dict[str, str]:
+def _supabase_config() -> SupabaseConfig:
     _load_env_if_needed()
-    return {
-        "url": os.getenv("SUPABASE_URL", "").strip().rstrip("/"),
-        "pub_key": (
-            os.getenv("SUPABASE_PUBLISHABLE_KEY", "").strip()
-            or os.getenv("SUPABASE_ANON_KEY", "").strip()
-        ),
-        "secret_key": os.getenv("SUPABASE_SECRET_KEY", "").strip(),
-        "email": os.getenv("SUPABASE_ADMIN_EMAIL", "").strip(),
-        "password": os.getenv("SUPABASE_ADMIN_PASSWORD", "").strip(),
-        "bucket": os.getenv("SUPABASE_STORAGE_BUCKET", DEFAULT_BUCKET).strip() or DEFAULT_BUCKET,
-    }
+    return SupabaseConfig(
+        url=os.getenv("SUPABASE_URL", ""),
+        pub_key=os.getenv("SUPABASE_PUBLISHABLE_KEY", "") or os.getenv("SUPABASE_ANON_KEY", ""),
+        secret_key=os.getenv("SUPABASE_SECRET_KEY", ""),
+        email=os.getenv("SUPABASE_ADMIN_EMAIL", ""),
+        password=os.getenv("SUPABASE_ADMIN_PASSWORD", ""),
+        bucket=os.getenv("SUPABASE_STORAGE_BUCKET", DEFAULT_BUCKET) or DEFAULT_BUCKET,
+        timeout=DEFAULT_TIMEOUT,
+    )
+
+
+def _cfg() -> dict[str, str]:
+    return _supabase_config().as_dict()
 
 
 def is_configured() -> bool:
-    c = _cfg()
-    return bool(c["url"] and (c["pub_key"] or c["secret_key"]))
+    return _supabase_config().configured
 
 
-def _fetch_password_jwt(c: dict[str, str]) -> str:
-    now = time.time()
-    cached = _TOKEN_CACHE.get("access_token", "")
-    if cached and float(_TOKEN_CACHE.get("expires_at", 0.0)) > now + 30:
-        return str(cached)
-    if not (c["url"] and c["pub_key"] and c["email"] and c["password"]):
-        return ""
-    resp = requests.post(
-        f"{c['url']}/auth/v1/token",
-        params={"grant_type": "password"},
-        headers={
-            "apikey": c["pub_key"],
-            "Content-Type": "application/json",
-        },
-        json={"email": c["email"], "password": c["password"]},
-        timeout=DEFAULT_TIMEOUT,
-    )
-    if not resp.ok:
-        return ""
-    data = resp.json()
-    tok = str(data.get("access_token") or "")
-    exp_in = int(data.get("expires_in") or 3600)
-    if tok:
-        _TOKEN_CACHE["access_token"] = tok
-        _TOKEN_CACHE["expires_at"] = now + max(60, exp_in)
-    return tok
+def _fetch_password_jwt(c: dict[str, str] | SupabaseConfig) -> str:
+    return _shared_fetch_password_jwt(c)
 
 
 def _auth_headers(extra: dict[str, str] | None = None) -> tuple[dict[str, str] | None, str]:
     """Build valid 2026 Supabase REST/Storage headers or return (None, mode_label)."""
-    c = _cfg()
-    if not c["url"]:
-        return None, "unconfigured"
-    headers: dict[str, str] = {"Content-Type": "application/json"}
-    mode = "none"
-    if c["secret_key"]:
-        headers["apikey"] = c["secret_key"]
-        if c["secret_key"].startswith("eyJ"):
-            headers["Authorization"] = f"Bearer {c['secret_key']}"
-        mode = "secret_key"
-    elif c["pub_key"] and c["email"] and c["password"]:
-        jwt = _fetch_password_jwt(c)
-        if not jwt:
-            return None, "password_auth_failed"
-        headers["apikey"] = c["pub_key"]
-        headers["Authorization"] = f"Bearer {jwt}"
-        mode = "password_jwt"
-    else:
-        return None, "read_only_no_write_key"
-
-    if extra:
-        headers.update(extra)
-    return headers, mode
+    return _shared_auth_headers(_supabase_config(), extra=extra)
 
 
 def can_write() -> bool:
@@ -191,65 +152,16 @@ def can_write() -> bool:
 
 def check_supabase_health() -> dict[str, Any]:
     """Inspect Supabase REST connectivity, storage bucket reachability, and auth readiness."""
-    c = _cfg()
-    info: dict[str, Any] = {
-        "configured": is_configured(),
-        "url": c["url"],
-        "bucket": c["bucket"],
-        "reachable": False,
-        "writable": False,
-        "auth_mode": "unconfigured",
-        "episode_count": None,
-        "detail": "",
-    }
-    if not info["configured"]:
-        info["detail"] = "Missing SUPABASE_URL or key in .env"
-        return info
-
-    # 1. Verify PostgREST endpoint responds
-    pub_or_sec = c["pub_key"] or c["secret_key"]
-    try:
-        r_ping = requests.get(
-            f"{c['url']}/rest/v1/",
-            headers={"apikey": pub_or_sec},
-            timeout=10,
-        )
-        info["reachable"] = r_ping.status_code in (200, 401, 404)
-    except Exception as exc:
-        info["detail"] = f"REST unreachable: {exc}"
-        return info
-
-    # 2. Check write auth mode
-    headers, mode = _auth_headers({"Prefer": "count=exact"})
-    info["auth_mode"] = mode
-    if headers is None:
-        info["detail"] = (
-            f"Supabase reachable ({c['url']}), React Studio Auth active; "
+    cfg = _supabase_config()
+    return check_supabase_rest_health(
+        cfg,
+        probe_table="episodes",
+        missing_detail="Missing SUPABASE_URL or key in .env",
+        readonly_detail=(
+            f"Supabase reachable ({cfg.url}), React Studio Auth active; "
             f"add SUPABASE_SECRET_KEY or SUPABASE_ADMIN_PASSWORD in .env for unattended Python CLI sync."
-        )
-        return info
-
-    try:
-        r_ep = requests.get(
-            f"{c['url']}/rest/v1/episodes",
-            params={"select": "episode_id", "limit": "1"},
-            headers=headers,
-            timeout=10,
-        )
-        if r_ep.ok:
-            info["writable"] = True
-            cr = r_ep.headers.get("Content-Range", "")
-            if "/" in cr:
-                try:
-                    info["episode_count"] = int(cr.split("/", 1)[1])
-                except ValueError:
-                    pass
-            info["detail"] = f"Connected ({mode}), episodes={info['episode_count']}"
-        else:
-            info["detail"] = f"HTTP {r_ep.status_code}: {r_ep.text[:160]}"
-    except Exception as exc:
-        info["detail"] = f"Auth check failed: {exc}"
-    return info
+        ),
+    )
 
 
 def _sanitize_episode_row(ep: dict[str, Any]) -> dict[str, Any]:
@@ -257,8 +169,18 @@ def _sanitize_episode_row(ep: dict[str, Any]) -> dict[str, Any]:
 
     skey = str(ep.get("series_key") or "").strip() or infer_series_key(ep)
     vol = int(ep.get("playlist_volume") or 1)
+    day = max(1, int(ep.get("day") or 1))
+    week = max(1, int(ep.get("week") or (((day - 1) // 7) + 1)))
+    sched_date = str(ep.get("scheduled_date") or "").strip()
+    if not sched_date:
+        sched_date = (_DEFAULT_LAUNCH_DATE + dt.timedelta(days=day - 1)).isoformat()
+
     row: dict[str, Any] = {}
     non_null_text = {
+        "week_label",
+        "slot",
+        "series",
+        "title",
         "hook",
         "takeaway",
         "visual_idea",
@@ -270,6 +192,14 @@ def _sanitize_episode_row(ep: dict[str, Any]) -> dict[str, Any]:
         val = ep.get(col)
         if col in ("youtube_scheduled_at", "facebook_scheduled_at") and val == "":
             val = None
+        elif col == "day":
+            val = day
+        elif col == "week":
+            val = week
+        elif col == "scheduled_date":
+            val = sched_date
+        elif col == "sequence_no":
+            val = int(val or ep.get("episode_id") or 1)
         elif col in non_null_text:
             val = "" if val is None else str(val)
         elif col == "youtube_tags":
@@ -287,21 +217,10 @@ def _sanitize_episode_row(ep: dict[str, Any]) -> dict[str, Any]:
         elif col == "publish_time_ist":
             val = str(val or "07:30")
         elif col == "status":
-            val = str(val or "pending")
+            st = str(val or "pending").strip().lower()
+            val = st if st in _VALID_STATUSES else "pending"
         row[col] = val
     return row
-
-
-def _uniform_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Ensure every object in a PostgREST bulk payload shares the same key set (avoids PGRST102)."""
-    all_keys: list[str] = []
-    seen: set[str] = set()
-    for row in rows:
-        for k in row:
-            if k not in seen:
-                seen.add(k)
-                all_keys.append(k)
-    return [{k: row.get(k, None) for k in all_keys} for row in rows]
 
 
 def upsert_playlists(playlists: list[dict[str, Any]]) -> bool:
@@ -311,9 +230,22 @@ def upsert_playlists(playlists: list[dict[str, Any]]) -> bool:
     c = _cfg()
     payload = []
     for pl in playlists:
-        item = {col: pl[col] for col in PLAYLIST_COLUMNS if col in pl}
-        if item.get("key"):
-            payload.append(item)
+        key = str(pl.get("key") or "").strip()
+        if not key:
+            continue
+        item = {col: pl.get(col) for col in PLAYLIST_COLUMNS}
+        item["key"] = key
+        item["series_key"] = str(item.get("series_key") or key)
+        item["series"] = str(item.get("series") or item.get("playlist_name") or key)
+        item["playlist_name"] = str(item.get("playlist_name") or item["series"])
+        item["playlist_volume"] = int(item.get("playlist_volume") or 1)
+        item["slot"] = str(item.get("slot") or "slot_1_0730")
+        item["publish_time_ist"] = str(item.get("publish_time_ist") or "07:30")
+        item["visual_mode"] = str(item.get("visual_mode") or "storybook_ai")
+        item["use_mascot"] = bool(item.get("use_mascot"))
+        item["description"] = "" if item.get("description") is None else str(item["description"])
+        item["privacy"] = str(item.get("privacy") or "public")
+        payload.append(item)
     if not payload:
         return False
     resp = requests.post(
@@ -346,7 +278,17 @@ def upsert_episodes(episodes: list[dict[str, Any]]) -> bool:
             timeout=20,
         )
         if not resp.ok:
-            ok = False
+            # Fall back to per-row writes so one bad row never blocks the remaining batch
+            for row in chunk:
+                r_single = requests.post(
+                    f"{c['url']}/rest/v1/episodes",
+                    params={"on_conflict": "episode_id"},
+                    headers=headers,
+                    json=[row],
+                    timeout=DEFAULT_TIMEOUT,
+                )
+                if not r_single.ok:
+                    ok = False
     return ok
 
 
@@ -355,16 +297,33 @@ def upsert_studio_config(state: dict[str, Any]) -> bool:
     if headers is None:
         return False
     c = _cfg()
+    existing_cfg: dict[str, Any] = {}
+    try:
+        r_get = requests.get(
+            f"{c['url']}/rest/v1/studio_config",
+            params={"id": "eq.default", "select": "config"},
+            headers=headers,
+            timeout=DEFAULT_TIMEOUT,
+        )
+        if r_get.ok and r_get.json():
+            raw_cfg = r_get.json()[0].get("config")
+            if isinstance(raw_cfg, dict):
+                existing_cfg = dict(raw_cfg)
+    except Exception:
+        pass
+
+    merged_cfg = {
+        **existing_cfg,
+        "channel_name": state.get("channel_name", existing_cfg.get("channel_name", "Tiny Genius")),
+        "launch_start_date": state.get("launch_start_date", existing_cfg.get("launch_start_date", "2026-12-07")),
+        "timezone": state.get("timezone", existing_cfg.get("timezone", "Asia/Kolkata")),
+        "daily_quota": state.get("daily_quota", existing_cfg.get("daily_quota", 6)),
+        "social_handles": state.get("social_handles", existing_cfg.get("social_handles", {})),
+        "notes": state.get("notes", existing_cfg.get("notes", "")),
+    }
     cfg_payload = {
         "id": "default",
-        "config": {
-            "channel_name": state.get("channel_name", "Tiny Genius"),
-            "launch_start_date": state.get("launch_start_date", "2026-12-07"),
-            "timezone": state.get("timezone", "Asia/Kolkata"),
-            "daily_quota": state.get("daily_quota", 6),
-            "social_handles": state.get("social_handles", {}),
-            "notes": state.get("notes", ""),
-        },
+        "config": merged_cfg,
     }
     resp = requests.post(
         f"{c['url']}/rest/v1/studio_config",
@@ -426,25 +385,7 @@ def insert_pipeline_run(entry: dict[str, Any]) -> bool:
 
 def upload_media_file(local_path: Path, object_path: str, content_type: str) -> str | None:
     """Upload MP4 or PNG to public `studio-media` bucket and return its public URL."""
-    if not local_path.is_file():
-        return None
-    if local_path.stat().st_size > 49 * 1024 * 1024:
-        return None
-    headers, _ = _auth_headers({"x-upsert": "true", "Content-Type": content_type})
-    if headers is None:
-        return None
-    c = _cfg()
-    clean_obj = object_path.lstrip("/")
-    with open(local_path, "rb") as fh:
-        resp = requests.post(
-            f"{c['url']}/storage/v1/object/{c['bucket']}/{clean_obj}",
-            headers=headers,
-            data=fh,
-            timeout=120,
-        )
-    if not resp.ok:
-        return None
-    return f"{c['url']}/storage/v1/object/public/{c['bucket']}/{clean_obj}"
+    return _shared_upload_media_file(_supabase_config(), local_path, object_path, content_type)
 
 
 def sync_episode_media(

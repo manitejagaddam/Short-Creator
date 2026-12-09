@@ -92,15 +92,15 @@ Fill in separate keys in `stickman/.env`:
 
 2. Verify strict isolation and live channel identity (`channels.list?mine=true`):
    ```bash
-   python -m stickman.runner --auth-check
+   python -m zinker_v2.runner --auth-check
    ```
    Confirm `"channel_verified": true` and `"collision_detected": false`. If your token ever points to Tiny Genius, `auth_check.py` automatically blocks live uploads.
 
 3. Test local pipeline health and render Episode 1:
    ```bash
-   python -m stickman.runner --preflight
-   python -m stickman.runner --dry-run
-   python -m stickman.runner --ep 1 --render-only
+   python -m zinker_v2.runner --preflight
+   python -m zinker_v2.runner --dry-run
+   python -m zinker_v2.runner --ep 1 --render-only
    ```
 
 ---
