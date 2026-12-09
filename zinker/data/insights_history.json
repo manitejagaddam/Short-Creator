@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T00:18:05+05:30",
+  "updated_at": "2026-12-10T05:13:34+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -7,18 +7,29 @@
       "title": "Zinker",
       "views": 1121,
       "subscribers": 1,
-      "videos": 7
+      "videos": 8
     },
-    "videos_count": 7,
+    "videos_count": 8,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "zAMGR8vLhgo",
+        "url": "https://www.youtube.com/shorts/zAMGR8vLhgo",
+        "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
+        "published_at": "2026-12-09T18:48:38Z",
+        "views": 711,
+        "likes": 9,
+        "comments": 1,
+        "episode_id": 6
+      },
       {
         "platform": "youtube",
         "video_id": "wRnyfOVUy_8",
         "url": "https://www.youtube.com/shorts/wRnyfOVUy_8",
         "title": "Why the Last Five Minutes of Class Never End! #shorts",
         "published_at": "2026-12-09T14:33:57Z",
-        "views": 701,
-        "likes": 9,
+        "views": 963,
+        "likes": 8,
         "comments": 2,
         "episode_id": 4
       },
@@ -39,7 +50,7 @@
         "url": "https://www.youtube.com/shorts/Nizcwy8NDlw",
         "title": "97/100 Crying vs 36/100 Victory Dance! #shorts",
         "published_at": "2026-12-08T12:25:23Z",
-        "views": 8,
+        "views": 4,
         "likes": 1,
         "comments": 0,
         "episode_id": 2
@@ -72,7 +83,7 @@
         "url": "https://www.youtube.com/shorts/dtAFrUWWhl8",
         "title": "Why Your Backpack Always Hides Your Homework! #shorts",
         "published_at": "2026-12-08T11:26:18Z",
-        "views": 1116,
+        "views": 1115,
         "likes": 2,
         "comments": 0,
         "episode_id": 1
@@ -93,23 +104,40 @@
   },
   "instagram": {
     "ok": true,
-    "media_count": 7,
+    "media_count": 8,
     "media": [
+      {
+        "platform": "instagram",
+        "media_id": "18036846344744901",
+        "permalink": "https://www.instagram.com/reel/DgvQlQfurao/",
+        "caption": "✏️ [Part 6 of 24] Do you know the instant heartbreak of opening a shiny blue cookie tin after school? 👇 Tag the friend who would raid the tin first and the one who would actually",
+        "timestamp": "2026-12-09T18:48:58+0000",
+        "reach": 30,
+        "views": 36,
+        "plays": 36,
+        "likes": 0,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 6248,
+        "episode_id": 6
+      },
       {
         "platform": "instagram",
         "media_id": "18050068976834896",
         "permalink": "https://www.instagram.com/reel/DgvCwV9Bfl7/",
         "caption": "✏️ [Part 4 of 24] Why does the clock crawl just before lunch break? 👇 Tag your friend who always watches the clock or starts a pen duel! 😂 📌 Saveable Takeaway (Share with your sq",
         "timestamp": "2026-12-09T16:48:08+0000",
-        "reach": 33,
-        "views": 38,
-        "plays": 38,
+        "reach": 41,
+        "views": 47,
+        "plays": 47,
         "likes": 1,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 2,
-        "avg_watch_ms": 4675,
+        "avg_watch_ms": 4684,
         "episode_id": 4
       },
       {
@@ -118,15 +146,15 @@
         "permalink": "https://www.instagram.com/reel/DguOU18M9Ry/",
         "caption": "Have you ever waved happily at someone—only to realize they were waving behind you? 👇 Tag the friend who would never stop laughing if they saw you wave at the wrong person! 😂 Han",
         "timestamp": "2026-12-09T09:09:58+0000",
-        "reach": 86,
-        "views": 93,
-        "plays": 93,
+        "reach": 88,
+        "views": 95,
+        "plays": 95,
         "likes": 0,
         "comments": 0,
         "shares": 0,
         "saved": 0,
         "total_interactions": 0,
-        "avg_watch_ms": 4404,
+        "avg_watch_ms": 4398,
         "episode_id": 5
       },
       {
@@ -217,8 +245,18 @@
     ]
   },
   "facebook": {
-    "videos_count": 7,
+    "videos_count": 8,
     "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "1174631732016544",
+        "url": "https://www.facebook.com/reel/1174631732016544",
+        "description": "✏️ [Part 6 of 24] Do you know the instant heartbreak of opening a shiny blue cookie tin after school? 👇 Tag the friend who would raid the tin first and the one",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 6
+      },
       {
         "platform": "facebook",
         "video_id": "1683834850046306",
@@ -300,6 +338,20 @@
       "likes": 1
     },
     {
+      "platform": "youtube",
+      "video_id": "zAMGR8vLhgo",
+      "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
+      "text": "Tag a friend who still opens the cookie tin hoping for real biscuits!",
+      "likes": 0
+    },
+    {
+      "platform": "instagram",
+      "media_id": "18036846344744901",
+      "permalink": "https://www.instagram.com/reel/DgvQlQfurao/",
+      "text": "Tag a friend who still opens the cookie tin hoping for real biscuits!",
+      "likes": 0
+    },
+    {
       "platform": "instagram",
       "media_id": "18050068976834896",
       "permalink": "https://www.instagram.com/reel/DgvCwV9Bfl7/",
@@ -310,75 +362,75 @@
   "track_performance": {
     "daily_short": {
       "videos": 6,
-      "reach_views": 1984,
-      "likes": 13,
+      "reach_views": 2254,
+      "likes": 12,
       "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0066,
-      "score": 2134.0,
-      "avg_score": 355.67
+      "like_view_ratio": 0.0053,
+      "score": 2398.0,
+      "avg_score": 399.67
     },
     "cringe_tease": {
       "videos": 9,
-      "reach_views": 334,
+      "reach_views": 336,
       "likes": 2,
       "comments": 0,
       "shares": 0,
       "like_view_ratio": 0.006,
-      "score": 346.0,
-      "avg_score": 38.44
+      "score": 348.0,
+      "avg_score": 38.67
     },
     "comedy_long": {
-      "videos": 6,
-      "reach_views": 139,
-      "likes": 2,
-      "comments": 0,
+      "videos": 9,
+      "reach_views": 882,
+      "likes": 11,
+      "comments": 3,
       "shares": 0,
-      "like_view_ratio": 0.0144,
-      "score": 151.0,
-      "avg_score": 25.17
+      "like_view_ratio": 0.0125,
+      "score": 1002.0,
+      "avg_score": 111.33
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
       "videos": 6,
-      "reach_views": 1984,
-      "likes": 13,
+      "reach_views": 2254,
+      "likes": 12,
       "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0066,
-      "score": 2134.0,
-      "avg_score": 355.67
+      "like_view_ratio": 0.0053,
+      "score": 2398.0,
+      "avg_score": 399.67
     },
     "contrast_gag": {
       "videos": 6,
-      "reach_views": 139,
+      "reach_views": 135,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.0144,
-      "score": 151.0,
-      "avg_score": 25.17
+      "like_view_ratio": 0.0148,
+      "score": 147.0,
+      "avg_score": 24.5
     },
     "friend_roast_snap": {
       "videos": 9,
-      "reach_views": 334,
+      "reach_views": 336,
       "likes": 2,
       "comments": 0,
       "shares": 0,
       "like_view_ratio": 0.006,
-      "score": 346.0,
-      "avg_score": 38.44
+      "score": 348.0,
+      "avg_score": 38.67
     },
     "rule_of_three_twist": {
-      "videos": 0,
-      "reach_views": 0,
-      "likes": 0,
-      "comments": 0,
+      "videos": 3,
+      "reach_views": 747,
+      "likes": 9,
+      "comments": 3,
       "shares": 0,
-      "like_view_ratio": 0.0,
-      "score": 0.0,
-      "avg_score": 0.0
+      "like_view_ratio": 0.012,
+      "score": 855.0,
+      "avg_score": 285.0
     },
     "wonder_flip": {
       "videos": 0,
@@ -395,81 +447,81 @@
     {
       "key": "daily_short",
       "videos": 6,
-      "reach_views": 1984,
-      "likes": 13,
+      "reach_views": 2254,
+      "likes": 12,
       "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0066,
-      "score": 2134.0,
-      "avg_score": 355.67
+      "like_view_ratio": 0.0053,
+      "score": 2398.0,
+      "avg_score": 399.67
+    },
+    {
+      "key": "comedy_long",
+      "videos": 9,
+      "reach_views": 882,
+      "likes": 11,
+      "comments": 3,
+      "shares": 0,
+      "like_view_ratio": 0.0125,
+      "score": 1002.0,
+      "avg_score": 111.33
     },
     {
       "key": "cringe_tease",
       "videos": 9,
-      "reach_views": 334,
+      "reach_views": 336,
       "likes": 2,
       "comments": 0,
       "shares": 0,
       "like_view_ratio": 0.006,
-      "score": 346.0,
-      "avg_score": 38.44
-    },
-    {
-      "key": "comedy_long",
-      "videos": 6,
-      "reach_views": 139,
-      "likes": 2,
-      "comments": 0,
-      "shares": 0,
-      "like_view_ratio": 0.0144,
-      "score": 151.0,
-      "avg_score": 25.17
+      "score": 348.0,
+      "avg_score": 38.67
     }
   ],
   "ranked_hooks": [
     {
       "key": "daily_relatable_snap",
       "videos": 6,
-      "reach_views": 1984,
-      "likes": 13,
+      "reach_views": 2254,
+      "likes": 12,
       "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0066,
-      "score": 2134.0,
-      "avg_score": 355.67
+      "like_view_ratio": 0.0053,
+      "score": 2398.0,
+      "avg_score": 399.67
+    },
+    {
+      "key": "rule_of_three_twist",
+      "videos": 3,
+      "reach_views": 747,
+      "likes": 9,
+      "comments": 3,
+      "shares": 0,
+      "like_view_ratio": 0.012,
+      "score": 855.0,
+      "avg_score": 285.0
     },
     {
       "key": "friend_roast_snap",
       "videos": 9,
-      "reach_views": 334,
+      "reach_views": 336,
       "likes": 2,
       "comments": 0,
       "shares": 0,
       "like_view_ratio": 0.006,
-      "score": 346.0,
-      "avg_score": 38.44
+      "score": 348.0,
+      "avg_score": 38.67
     },
     {
       "key": "contrast_gag",
       "videos": 6,
-      "reach_views": 139,
+      "reach_views": 135,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.0144,
-      "score": 151.0,
-      "avg_score": 25.17
-    },
-    {
-      "key": "rule_of_three_twist",
-      "videos": 0,
-      "reach_views": 0,
-      "likes": 0,
-      "comments": 0,
-      "shares": 0,
-      "like_view_ratio": 0.0,
-      "score": 0.0,
-      "avg_score": 0.0
+      "like_view_ratio": 0.0148,
+      "score": 147.0,
+      "avg_score": 24.5
     },
     {
       "key": "wonder_flip",
@@ -486,13 +538,13 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Viewers love prompts to tag a bench‑partner or friend for a quick laugh about boring classes.",
-    "Requests for relatable school/college moments that feel instantly shareable."
+    "Viewers love prompts to tag a bench‑partner for boring‑class challenges",
+    "Viewers enjoy jokes about opening a cookie tin hoping for real biscuits"
   ],
-  "dynamic_guidance": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, and a 2‑second tag prompt—for maximum reach on Shorts, Reels, and Facebook.",
+  "dynamic_guidance": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirks.",
   "suggested_future_hooks": [
-    "“Ever notice how the Wi‑Fi drops right when you’re about to send that meme? Tag the friend who always blames the router!”",
-    "“When Mom says ‘just one more bite’ and you end up emptying the whole plate—who’s your partner in crime?”"
+    "Ever felt the electricity bill sneak up on you like a nosy aunt?",
+    "When you say ‘just one bite’ and the whole plate disappears in seconds"
   ],
   "meta_errors": []
 }

@@ -548,7 +548,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, ",
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk",
       "hook": "Ever feel like your paycheck disappears into thin air?",
       "story_override": {
         "title": "When Bills Attack Your Wallet",
@@ -684,8 +684,98 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, ",
-      "hook": "Wait—why does your best friend forget how hands work the second a camera turns on?!"
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk",
+      "hook": "Why does 'just act natural' turn friends into robots?",
+      "story_override": {
+        "title": "When Friends Say 'Just Act Natural!' for a Photo",
+        "hook": "Why does 'just act natural' turn friends into robots?",
+        "lesson": "Best friends never upload the picture where you actually looked good.",
+        "comment_cta": "Tag the buddy who always ruins your group photos!",
+        "next_tease": "What happens when that same friend tries a video selfie?",
+        "critic_score": 100,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "cringe_tease",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook Question",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.4,
+            "narration": "Why does 'just act natural' turn friends into robots?",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "Sunny outdoor cafe bench, three stickmen sitting, phone raised, bright sky, doodle style, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "Phone Raised",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "The phone rises, and everyone pretends to be cool, but the brain freezes.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "COOL?",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "bouncy",
+            "image_prompt": "Stickman holding phone above friends on cafe bench, all trying to look relaxed, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Awkward Poses",
+            "duration_hint": 5.2,
+            "pause_after_sec": 0.55,
+            "narration": "You end up with a stiff thumbs‑up, a weird chin rest, and double blinks.",
+            "speaker": "HyperFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "OMG!",
+            "speaker_badge": "BUDDY",
+            "sfx": "boing",
+            "music_mood": "bouncy",
+            "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, Close‑up of stickmen with stiff thumbs up, chin on hand, eyes blinking twice, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Retake Chaos",
+            "duration_hint": 5.5,
+            "pause_after_sec": 0.7,
+            "narration": "After twenty‑five retakes the group sighs, but one sneaky friend saves a blurry frame.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_out",
+            "transition": "cut_flash",
+            "on_screen_text": "25 TRY",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "bouncy",
+            "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, Stickmen looking exhausted, one quietly pocketing the phone with a blurry photo on screen, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Tag Challenge",
+            "duration_hint": 4.8,
+            "pause_after_sec": 0.5,
+            "narration": "The saved shot shows a movie‑star pose while you sneeze, tag that friend!",
+            "speaker": "Narrator",
+            "camera_motion": "dramatic_tilt",
+            "transition": "whip_pan",
+            "on_screen_text": "TAG THEM",
+            "speaker_badge": "STORY",
+            "sfx": "yay",
+            "music_mood": "bouncy",
+            "image_prompt": "Phone screen displaying a glamorous pose, one stickman mid‑sneeze, others laughing, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          }
+        ]
+      },
+      "critic_score": 100,
+      "updated_at": "2026-12-10T05:13:30+05:30"
     },
     {
       "episode_id": 9,
@@ -730,7 +820,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, ",
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk",
       "hook": "Why can you snooze seven alarms on Monday—then wake up at 6 AM on Sunday?!"
     },
     {
@@ -773,7 +863,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, ",
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk",
       "hook": "Wait—why does one tiny steel spoon sound like a bomb at 1 AM when everyone sleeps?!"
     },
     {
@@ -816,7 +906,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, "
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk"
     },
     {
       "episode_id": 12,
@@ -860,7 +950,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, "
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk"
     },
     {
       "episode_id": 13,
@@ -1444,11 +1534,11 @@
         "StickmanShorts",
         "GamingMemes"
       ],
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "zinker/output/zinks_stickman_storytime/ep_23_when_gta_6_updates_right_before_exams.mp4",
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/uSxoR_hbHGg",
+      "instagram_url": "https://www.instagram.com/reel/DgvydhVhZt_/",
+      "facebook_url": "https://www.facebook.com/reel/1483167750611960",
       "engine": "zinker_v2",
       "story_override": {
         "title": "When GTA 6 Updates Right Before Exams!",
@@ -1538,12 +1628,11 @@
           }
         ]
       },
-      "updated_at": "2026-12-09T22:18:40+05:30",
+      "updated_at": "2026-12-10T05:15:24+05:30",
       "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_23_when_gta_6_updates_right_before_exams.mp4",
       "visual_verified": true,
-      "cloudinary_public_id": "zinker/episodes/ep_23",
-      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796827033/zinker/episodes/ep_23.mp4",
-      "postponed_reason": "Upload pacing active: wait ~90m (min_gap_minutes=90)"
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-10T05:15:23+05:30"
     },
     {
       "episode_id": 24,
