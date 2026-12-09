@@ -93,21 +93,18 @@
         "scarf",
         "paper_hat"
       ],
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_02_97_100_crying_vs_36_100_victory_dance.mp4",
       "youtube_url": "https://www.youtube.com/shorts/Nizcwy8NDlw",
-      "instagram_url": null,
-      "facebook_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DguOHlNBt3W/",
+      "facebook_url": "https://www.facebook.com/reel/1143103475165551",
       "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_02_97_100_crying_vs_36_100_victory_dance.mp4",
       "engine": "zinker_v2",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "runtime_mode": "comedy_long",
       "comment_cta": "Mention your friends who score bare pass marks and celebrate like they won the World Cup!",
       "setting_hint": "sunny classroom with wooden desks, warm sunbeams, and green chalkboard",
-      "updated_at": "2026-12-08T17:10:10+05:30",
-      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796742060/zinker/episodes/ep_02.mp4",
-      "cloudinary_public_id": "zinker/episodes/ep_02",
-      "postponed_reason": "Retained in Zinker Cloudinary for auto-retry (Instagram, Facebook pending)",
+      "updated_at": "2026-12-09T14:38:33+05:30",
       "visual_verified": true
     },
     {
@@ -162,7 +159,7 @@
       "episode_code": "EP04",
       "rank": 4,
       "day": 2,
-      "scheduled_date": "2026-12-09",
+      "scheduled_date": "2026-12-10",
       "slot": "morning_0900",
       "publish_time_ist": "09:00",
       "playlist_key": "zinks_stickman_storytime",
@@ -198,8 +195,9 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares.",
-      "updated_at": "2026-12-09T09:02:11+05:30"
+      "dynamic_insights_note": "Open with a hyper‑relatable everyday situation that viewers instantly recognize, then deliver a surprise twist within the first 3 seconds. Keep the pacing brisk, sprinkle Hindi‑English slang, and finish with a prompt to tag a friend who’s l",
+      "updated_at": "2026-12-09T14:38:37+05:30",
+      "postponed_reason": "image_generation_failed: AI image generation unavailable for scene 1/5 (Cloudflare FLUX & Gemini Image failed or exhausted)."
     },
     {
       "episode_id": 5,
@@ -235,20 +233,17 @@
         "backpack",
         "campus_gate"
       ],
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_05_when_you_wave_back_and_it_wasn_t_for_you.mp4",
       "youtube_url": "https://www.youtube.com/shorts/tnOcQvWNYw4",
-      "instagram_url": null,
-      "facebook_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DguOU18M9Ry/",
+      "facebook_url": "https://www.facebook.com/reel/1859512028690959",
       "engine": "zinker_v2",
       "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares.",
       "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_05_when_you_wave_back_and_it_wasn_t_for_you.mp4",
-      "updated_at": "2026-12-09T14:33:35+05:30",
+      "updated_at": "2026-12-09T14:40:15+05:30",
       "visual_verified": true,
-      "cloudinary_public_id": "zinker/episodes/ep_05",
-      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796807009/zinker/episodes/ep_05.mp4",
-      "youtube_playlist_id": "PLC1gFbEMGAD0",
-      "postponed_reason": "Retained in Zinker Cloudinary for auto-retry (Instagram, Facebook pending)"
+      "youtube_playlist_id": "PLC1gFbEMGAD0"
     },
     {
       "episode_id": 6,
@@ -292,7 +287,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares."
+      "dynamic_insights_note": "Open with a hyper‑relatable everyday situation that viewers instantly recognize, then deliver a surprise twist within the first 3 seconds. Keep the pacing brisk, sprinkle Hindi‑English slang, and finish with a prompt to tag a friend who’s l"
     },
     {
       "episode_id": 7,
@@ -335,7 +330,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares."
+      "dynamic_insights_note": "Open with a hyper‑relatable everyday situation that viewers instantly recognize, then deliver a surprise twist within the first 3 seconds. Keep the pacing brisk, sprinkle Hindi‑English slang, and finish with a prompt to tag a friend who’s l"
     },
     {
       "episode_id": 8,
@@ -378,7 +373,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares."
+      "dynamic_insights_note": "Open with a hyper‑relatable everyday situation that viewers instantly recognize, then deliver a surprise twist within the first 3 seconds. Keep the pacing brisk, sprinkle Hindi‑English slang, and finish with a prompt to tag a friend who’s l"
     },
     {
       "episode_id": 9,
@@ -423,7 +418,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares."
+      "dynamic_insights_note": "Open with a hyper‑relatable everyday situation that viewers instantly recognize, then deliver a surprise twist within the first 3 seconds. Keep the pacing brisk, sprinkle Hindi‑English slang, and finish with a prompt to tag a friend who’s l"
     },
     {
       "episode_id": 10,
@@ -464,7 +459,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Open with a hyper‑relatable everyday situation that viewers instantly recognize, then deliver a surprise twist within the first 3 seconds. Keep the pacing brisk, sprinkle Hindi‑English slang, and finish with a prompt to tag a friend who’s l"
     },
     {
       "episode_id": 11,
@@ -1091,7 +1087,7 @@
       "episode_code": "EP23",
       "rank": 23,
       "day": 2,
-      "scheduled_date": "2026-12-09",
+      "scheduled_date": "2026-12-10",
       "slot": "morning_0900",
       "publish_time_ist": "09:00",
       "playlist_key": "zinks_stickman_storytime",
@@ -1226,7 +1222,8 @@
           }
         ]
       },
-      "updated_at": "2026-12-09T09:02:12+05:30"
+      "updated_at": "2026-12-09T14:40:16+05:30",
+      "postponed_reason": "image_generation_failed: AI image generation unavailable for scene 1/5 (Cloudflare FLUX & Gemini Image failed or exhausted)."
     },
     {
       "episode_id": 24,

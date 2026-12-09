@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-09T14:31:38+05:30",
+  "updated_at": "2026-12-09T14:37:33+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -192,47 +192,48 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-09T14:31:38+05:30",
-    "total_remote_videos": 5,
+    "last_synced_at": "2026-12-09T14:37:33+05:30",
+    "total_remote_videos": 14,
     "total_comments_collected": 0,
     "top_performing_track": "daily_short",
     "track_performance": {
       "daily_short": {
-        "videos": 1,
-        "reach_views": 1106,
-        "likes": 2,
+        "videos": 3,
+        "reach_views": 1109,
+        "likes": 3,
         "comments": 0,
         "shares": 0,
-        "score": 1118.0,
-        "avg_score": 1118.0
+        "score": 1127.0,
+        "avg_score": 375.67
       },
       "cringe_tease": {
-        "videos": 2,
-        "reach_views": 5,
-        "likes": 2,
-        "comments": 0,
-        "shares": 0,
-        "score": 17.0,
-        "avg_score": 8.5
-      },
-      "comedy_long": {
-        "videos": 2,
+        "videos": 7,
         "reach_views": 9,
         "likes": 2,
         "comments": 0,
         "shares": 0,
         "score": 21.0,
-        "avg_score": 10.5
+        "avg_score": 3.0
+      },
+      "comedy_long": {
+        "videos": 4,
+        "reach_views": 11,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "score": 23.0,
+        "avg_score": 5.75
       }
     },
     "comment_themes": [
-      "relatable school/classroom moments",
-      "friend teasing and everyday mishaps"
+      "Relatable school moments that feel endless",
+      "Kitchen mishaps that turn into comedic betrayals",
+      "Friends teasing each other over ‘just one video’ habits"
     ],
-    "dynamic_guidance": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares.",
+    "dynamic_guidance": "Open with a hyper‑relatable everyday situation that viewers instantly recognize, then deliver a surprise twist within the first 3 seconds. Keep the pacing brisk, sprinkle Hindi‑English slang, and finish with a prompt to tag a friend who’s lived the same moment.",
     "suggested_future_hooks": [
-      "\"Ever notice how the last five minutes of class feel like an eternity?\"",
-      "\"When you wave back and realize it was meant for someone else...\""
+      "‘Ever notice how the last five minutes of class feel like an eternity?’",
+      "‘When you say ‘just one video’ and the bathroom becomes a full‑blown cinema hall.’"
     ]
   }
 }
