@@ -40,19 +40,56 @@ class ZinkerVisualPostponeError(RuntimeError):
 
 DEFAULT_CF_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 DEFAULT_STYLE_SUFFIX = (
-    "2D hand-drawn stickman and doodle-man animation still inside a rich watercolor "
-    "storybook background, bold black ink outlines, minimalist white round stick-figure heads, "
-    "big exaggerated cartoon eyes, stretchy stick limbs, playful vibrant colors, "
-    "no realistic humans, no human skin, no 3D human faces, clean wordless props, "
-    "vertical portrait composition, zero text, zero letters, zero speech bubbles, zero watermarks"
+    "hand-drawn 2D stickman doodle animation frame, lush watercolor storybook background "
+    "with soft wet-on-wet washes, visible paper grain and gentle pigment bleeds, "
+    "confident bold black ink brush outlines of uniform weight, "
+    "simple white round stick-figure heads with large glossy expressive cartoon eyes, "
+    "long stretchy noodle limbs in dynamic exaggerated poses, "
+    "warm saturated palette of tangerine, sky blue, leaf green, sunny yellow and plum purple, "
+    "single clear focal subject, layered foreground midground background depth, "
+    "soft cinematic storybook lighting, uncluttered composition with generous negative space, "
+    "props drawn as clean blank objects, vertical 9:16 portrait framing, "
+    "premium children's picture-book illustration quality, crisp, highly detailed, consistent character design"
 )
+
+DEFAULT_NEGATIVE_PROMPT = (
+    "text, letters, words, numbers, captions, speech bubbles, logos, watermark, signature, "
+    "realistic human, human skin, photorealistic face, 3D render, CGI, anime, "
+    "extra fingers, extra limbs, deformed anatomy, blurry, low resolution, muddy colors, "
+    "cluttered background, inconsistent line weight, cropped head"
+)
+
 DEFAULT_CHARACTER_BIBLE = (
-    "Expressive black-ink stickman and doodle-man cartoon characters (NOT humans): "
-    "lead doodle stickman with a white circular head, big expressive eyes, stretchy black stick limbs, "
-    "and a fluttering bright tangerine scarf; tall white oval-headed stickman friend wearing tiny round glasses "
-    "holding a blue notebook; small hyper white stickman friend wearing a green origami paper crown; "
-    "deadpan round doodle stickman holding a sunny-yellow umbrella; clever stickman wearing a purple bandana."
+    "Recurring cast of black-ink stickman doodle characters (never humans), identical design in every frame: "
+    "1) DOODLE, the lead: white circular head, big round expressive eyes, thin black stick body, "
+    "long stretchy limbs, and a bright tangerine scarf always fluttering behind him. "
+    "2) PROF, tall and lanky: white oval head, tiny round wire glasses, carries a blue notebook under one arm. "
+    "3) ZIP, small and hyperactive: white round head, wears a green origami paper crown, always mid-bounce. "
+    "4) DEADPAN, round and calm: white round head, flat unimpressed eyes, holds a sunny-yellow umbrella. "
+    "5) SNEAK, clever and smirking: white round head, purple bandana tied across the forehead. "
+    "All characters share the same line weight, proportions, and flat white heads; "
+    "only their signature accessory and body shape differ."
 )
+
+
+STYLE_COMPACT = (
+    "hand-drawn stickman doodle, watercolor storybook background with paper grain, "
+    "bold uniform black ink outlines, white round heads with big glossy eyes, noodle limbs, "
+    "warm palette of tangerine, sky blue, leaf green, sunny yellow, plum, "
+    "one clear focal subject, soft storybook light, blank props, vertical portrait"
+)
+CAST = {
+    "doodle": "lead stickman with a white round head and a fluttering tangerine scarf",
+    "prof": "tall stickman with an oval head, tiny round glasses and a blue notebook",
+    "zip": "small bouncy stickman with a green origami paper crown",
+    "deadpan": "calm round stickman holding a sunny-yellow umbrella",
+    "sneak": "smirking stickman with a purple bandana",
+}
+
+def _cast_text(scene):
+    keys = scene.get("characters") or ["doodle"]
+    return "; ".join(CAST[k] for k in keys if k in CAST)
+
 
 
 def _episode_seed(ep: dict[str, Any], story: dict[str, Any]) -> int:
@@ -96,12 +133,15 @@ def _scene_prompt_text(ep: dict[str, Any], story: dict[str, Any], scene: dict[st
     )
     # Keep prompt concise enough for Flux CLIP/T5 context while retaining full stickman anchors
     style_lock = f"{char_bible} | World: {world_style} | {DEFAULT_STYLE_SUFFIX}"
-    full_prompt = (
-        f"Stickman doodle animation frame: {scene_desc}. "
-        f"Doodle stickman cast (NO human skin or realistic faces): {char_bible}. "
-        f"Background: {world_style}. "
-        f"Render style: {DEFAULT_STYLE_SUFFIX}."
-    )
+    # full_prompt = (
+    #     f"Stickman doodle animation frame: {scene_desc}. "
+    #     f"Doodle stickman cast (NO human skin or realistic faces): {char_bible}. "
+    #     f"Background: {world_style}. "
+    #     f"Render style: {DEFAULT_STYLE_SUFFIX}."
+    # )
+
+    full_prompt = f"{scene_desc}. {_cast_text(scene)}. Background: {world_style}. {STYLE_COMPACT}"
+
     if len(full_prompt) > 1200:
         full_prompt = full_prompt[:1196].rsplit(" ", 1)[0] + "."
     return full_prompt, style_lock
