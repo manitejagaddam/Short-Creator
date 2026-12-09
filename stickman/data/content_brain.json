@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-09T06:30:50+05:30",
+  "updated_at": "2026-12-09T09:02:02+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -192,7 +192,7 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-09T06:30:50+05:30",
+    "last_synced_at": "2026-12-09T09:02:02+05:30",
     "total_remote_videos": 5,
     "total_comments_collected": 0,
     "top_performing_track": "daily_short",
@@ -229,7 +229,10 @@
       "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
       "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
     ],
-    "dynamic_guidance": "Prioritize fluent conversational comedy in 'daily_short' pacing, punchy relatable hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments.",
-    "suggested_future_hooks": []
+    "dynamic_guidance": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments.",
+    "suggested_future_hooks": [
+      "Ever notice how the last 5 minutes of class feel like a marathon?",
+      "When you wave back and realize it was the wrong person—awkward!"
+    ]
   }
 }

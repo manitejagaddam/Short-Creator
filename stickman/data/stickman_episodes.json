@@ -162,7 +162,7 @@
       "episode_code": "EP04",
       "rank": 4,
       "day": 2,
-      "scheduled_date": "2026-12-09",
+      "scheduled_date": "2026-12-10",
       "slot": "morning_0900",
       "publish_time_ist": "09:00",
       "playlist_key": "zinks_stickman_storytime",
@@ -198,7 +198,9 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing, punchy relatable hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments.",
+      "postponed_reason": "image_generation_failed: AI image generation unavailable for scene 1/5 (Cloudflare FLUX & Gemini Image failed or exhausted).",
+      "updated_at": "2026-12-09T09:02:11+05:30"
     },
     {
       "episode_id": 5,
@@ -240,7 +242,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing, punchy relatable hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments."
     },
     {
       "episode_id": 6,
@@ -284,7 +286,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing, punchy relatable hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments."
     },
     {
       "episode_id": 7,
@@ -327,7 +329,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing, punchy relatable hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments."
     },
     {
       "episode_id": 8,
@@ -370,7 +372,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing, punchy relatable hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments."
     },
     {
       "episode_id": 9,
@@ -415,7 +417,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing, punchy relatable hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments."
     },
     {
       "episode_id": 10,
@@ -1083,7 +1085,7 @@
       "episode_code": "EP23",
       "rank": 23,
       "day": 2,
-      "scheduled_date": "2026-12-09",
+      "scheduled_date": "2026-12-10",
       "slot": "morning_0900",
       "publish_time_ist": "09:00",
       "playlist_key": "zinks_stickman_storytime",
@@ -1217,7 +1219,9 @@
             "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, Stickmen lounging on the floor in front of the glowing TV, a half‑eaten textbook on a plate, the fan still spinning, the room lit by the TV glow, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks"
           }
         ]
-      }
+      },
+      "postponed_reason": "image_generation_failed: AI image generation unavailable for scene 1/5 (Cloudflare FLUX & Gemini Image failed or exhausted).",
+      "updated_at": "2026-12-09T09:02:12+05:30"
     },
     {
       "episode_id": 24,
