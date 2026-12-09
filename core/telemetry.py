@@ -1434,6 +1434,7 @@ class BaseAnalyticsCollector:
             "ig_ok": False,
             "fb_ok": False,
             "ig_media": [],
+            "ig_account_insights": {},
             "fb_videos": [],
             "fb_page_insights": {},
             "comments": [],
@@ -1458,11 +1459,41 @@ class BaseAnalyticsCollector:
                     timeout=20,
                 )
                 if resp.ok:
+                    acct_metrics: dict[str, Any] = {}
+                    for m_name, extra in (
+                        ("reach", {"period": "day"}),
+                        ("views", {"period": "day", "metric_type": "total_value"}),
+                        ("accounts_engaged", {"period": "day", "metric_type": "total_value"}),
+                        ("profile_views", {"period": "day", "metric_type": "total_value"}),
+                        ("online_followers", {"period": "lifetime"}),
+                    ):
+                        try:
+                            ai_r = requests.get(
+                                f"{GRAPH_API_BASE}/{ig_id}/insights",
+                                params={"metric": m_name, **extra, "access_token": token},
+                                timeout=10,
+                            )
+                            if ai_r.ok:
+                                rows_a = ai_r.json().get("data") or []
+                                if rows_a and isinstance(rows_a[0], dict):
+                                    row_a = rows_a[0]
+                                    if isinstance(row_a.get("total_value"), dict):
+                                        acct_metrics[m_name] = row_a["total_value"].get("value", 0)
+                                    elif row_a.get("values"):
+                                        acct_metrics[m_name] = (row_a["values"][-1] or {}).get("value", 0)
+                        except Exception:
+                            pass
+                    out["ig_account_insights"] = acct_metrics
+
                     comment_fetches = 0
                     for m in resp.json().get("data") or []:
                         mid = str(m.get("id") or "")
-                        reach = plays = shares = saved = 0
-                        for metric_set in ("reach,plays,shares,saved", "reach,shares,saved"):
+                        reach = views_cnt = shares = saved = total_int = avg_watch_ms = total_watch_ms = 0
+                        for metric_set in (
+                            "views,reach,shares,saved,total_interactions,ig_reels_avg_watch_time,ig_reels_video_view_total_time",
+                            "reach,shares,saved,total_interactions",
+                            "reach,shares,saved",
+                        ):
                             try:
                                 ins_resp = requests.get(
                                     f"{GRAPH_API_BASE}/{mid}/insights",
@@ -1476,12 +1507,18 @@ class BaseAnalyticsCollector:
                                         name = str(row.get("name") or "")
                                         if name == "reach":
                                             reach = val
-                                        elif name == "plays":
-                                            plays = val
+                                        elif name in {"views", "plays"}:
+                                            views_cnt = max(views_cnt, val)
                                         elif name == "shares":
                                             shares = val
                                         elif name == "saved":
                                             saved = val
+                                        elif name == "total_interactions":
+                                            total_int = val
+                                        elif name == "ig_reels_avg_watch_time":
+                                            avg_watch_ms = val
+                                        elif name == "ig_reels_video_view_total_time":
+                                            total_watch_ms = val
                                     break
                             except Exception:
                                 break
@@ -1495,11 +1532,15 @@ class BaseAnalyticsCollector:
                                 "caption": str(m.get("caption") or "")[:180],
                                 "timestamp": str(m.get("timestamp") or ""),
                                 "reach": reach,
-                                "plays": plays,
+                                "views": views_cnt,
+                                "plays": views_cnt,
                                 "likes": int(m.get("like_count") or 0),
                                 "comments": c_cnt,
                                 "shares": shares,
                                 "saved": saved,
+                                "total_interactions": total_int,
+                                "avg_watch_ms": avg_watch_ms,
+                                "total_watch_ms": total_watch_ms,
                             }
                         )
                         if c_cnt > 0 and comment_fetches < max_comment_media:
@@ -1717,7 +1758,13 @@ class BaseAnalyticsCollector:
         for m in meta_data.get("ig_media") or []:
             matched = by_ig.get(str(m.get("permalink") or "").rstrip("/"))
             m["episode_id"] = int(matched["episode_id"]) if matched and matched.get("episode_id") is not None else None
-            views_val = max(int(m.get("reach") or 0), int(m.get("plays") or 0))
+            views_val = max(int(m.get("views") or 0), int(m.get("plays") or 0), int(m.get("reach") or 0))
+            avg_watch_ms = int(m.get("avg_watch_ms") or 0)
+            est_ret = None
+            if avg_watch_ms > 0 and matched:
+                dur_s = float(matched.get("duration_sec") or 30.0)
+                if dur_s > 0:
+                    est_ret = min(150.0, round((avg_watch_ms / 1000.0) / dur_s * 100.0, 2))
             _acc(
                 matched,
                 "instagram",
@@ -1726,6 +1773,7 @@ class BaseAnalyticsCollector:
                 int(m.get("comments") or 0),
                 shares=int(m.get("shares") or 0),
                 saved=int(m.get("saved") or 0),
+                avg_view_pct=est_ret,
             )
 
         for fv in meta_data.get("fb_videos") or []:
@@ -1809,6 +1857,7 @@ class BaseAnalyticsCollector:
                 "ok": meta_data["ig_ok"],
                 "media_count": len(meta_data.get("ig_media") or []),
                 "media": meta_data.get("ig_media") or [],
+                "account_insights": meta_data.get("ig_account_insights") or {},
             },
             "facebook": {
                 "ok": meta_data["fb_ok"],

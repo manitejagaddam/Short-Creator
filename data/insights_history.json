@@ -1,25 +1,75 @@
 {
-  "updated_at": "2026-12-08T20:49:04+05:30",
+  "channel": "tiny_genius",
+  "updated_at": "2026-12-09T17:40:17+05:30",
   "youtube": {
     "ok": true,
     "channel": {
       "id": "UCU-iBDmgIBGvauaTB9Hvt0A",
       "title": "Tiny Genius",
-      "views": 0,
-      "subscribers": 2,
-      "videos": 11
+      "views": 1810,
+      "subscribers": 5,
+      "videos": 15
     },
-    "videos_count": 11,
+    "videos_count": 15,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "z6hc02vzzmg",
+        "url": "https://www.youtube.com/shorts/z6hc02vzzmg",
+        "title": "🧅 Why Do Chopped Onions Make Grown-Ups Cry?! #shorts",
+        "published_at": "2026-12-09T11:03:59Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "episode_id": 45
+      },
+      {
+        "platform": "youtube",
+        "video_id": "F3hCWX0vi4U",
+        "url": "https://www.youtube.com/shorts/F3hCWX0vi4U",
+        "title": "🦐 Meet the Tiny Shrimp With a Rocket-Fast Punch! #shorts",
+        "published_at": "2026-12-09T09:09:52Z",
+        "views": 352,
+        "likes": 7,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "episode_id": 31
+      },
+      {
+        "platform": "youtube",
+        "video_id": "DRy9O7f5a7w",
+        "url": "https://www.youtube.com/shorts/DRy9O7f5a7w",
+        "title": "🦁 Why Emperor Ashoka Traded His Sword for Kindness #shorts",
+        "published_at": "2026-12-09T05:04:21Z",
+        "views": 2,
+        "likes": 1,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "episode_id": 3
+      },
+      {
+        "platform": "youtube",
+        "video_id": "ptYqq6hHxIw",
+        "url": "https://www.youtube.com/shorts/ptYqq6hHxIw",
+        "title": "🎶 Why Saraswati Maa Sits With a Swan & Veena! #shorts",
+        "published_at": "2026-12-09T02:04:22Z",
+        "views": 2,
+        "likes": 1,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "episode_id": 63
+      },
       {
         "platform": "youtube",
         "video_id": "-S0O9Q4Iqlg",
         "url": "https://www.youtube.com/shorts/-S0O9Q4Iqlg",
         "title": "🖐️ The 9-Times Table Finger Trick Every Kid Loves! #shorts",
         "published_at": "2026-12-08T15:16:36Z",
-        "views": 0,
-        "likes": 0,
+        "views": 10,
+        "likes": 1,
         "comments": 0,
+        "avg_view_percentage": null,
         "episode_id": 77
       },
       {
@@ -28,9 +78,10 @@
         "url": "https://www.youtube.com/shorts/fvZ4lc5JALk",
         "title": "🪐 What Happens If You Try to Stand on Jupiter?! #shorts",
         "published_at": "2026-12-08T15:14:17Z",
-        "views": 0,
+        "views": 4,
         "likes": 0,
         "comments": 0,
+        "avg_view_percentage": null,
         "episode_id": 22
       },
       {
@@ -39,9 +90,10 @@
         "url": "https://www.youtube.com/shorts/bx6mQPJSVhA",
         "title": "🐝 How Honeybees Talk With a Secret Waggle Dance! #shorts",
         "published_at": "2026-12-08T15:11:43Z",
-        "views": 0,
+        "views": 1,
         "likes": 0,
         "comments": 0,
+        "avg_view_percentage": null,
         "episode_id": 30
       },
       {
@@ -50,9 +102,10 @@
         "url": "https://www.youtube.com/shorts/asKB3niB1U8",
         "title": "🦁 Why Does Your Tummy Growl Like a Lion Before Lunch?! #shorts",
         "published_at": "2026-12-08T15:11:39Z",
-        "views": 0,
-        "likes": 0,
+        "views": 402,
+        "likes": 6,
         "comments": 0,
+        "avg_view_percentage": null,
         "episode_id": 44
       },
       {
@@ -61,9 +114,10 @@
         "url": "https://www.youtube.com/shorts/IbQtCatFs4s",
         "title": "🐘 How Little Ganesha Won a Cosmic Race in Seconds! #shorts",
         "published_at": "2026-12-08T04:45:45Z",
-        "views": 2,
+        "views": 1,
         "likes": 2,
         "comments": 0,
+        "avg_view_percentage": null,
         "episode_id": 62
       },
       {
@@ -72,9 +126,10 @@
         "url": "https://www.youtube.com/shorts/CfJMf_14zqc",
         "title": "🐙 Octopuses Have THREE Hearts and Blue Blood?! #shorts",
         "published_at": "2026-12-07T16:39:26Z",
-        "views": 3,
+        "views": 2,
         "likes": 2,
         "comments": 0,
+        "avg_view_percentage": null,
         "episode_id": 29
       },
       {
@@ -83,9 +138,10 @@
         "url": "https://www.youtube.com/shorts/0SudaH-lHfo",
         "title": "🧮 How a 10-Year-Old Added 1 to 100 in 5 Seconds! #shorts",
         "published_at": "2026-12-07T16:32:19Z",
-        "views": 3,
+        "views": 4,
         "likes": 1,
         "comments": 0,
+        "avg_view_percentage": null,
         "episode_id": 76
       },
       {
@@ -94,9 +150,10 @@
         "url": "https://www.youtube.com/shorts/_Bu45f2EtoQ",
         "title": "🦁 How Maa Durga Protected the Universe With Courage! #shorts",
         "published_at": "2026-12-07T16:29:55Z",
-        "views": 2,
+        "views": 3,
         "likes": 1,
         "comments": 0,
+        "avg_view_percentage": null,
         "episode_id": 61
       },
       {
@@ -105,9 +162,10 @@
         "url": "https://www.youtube.com/shorts/JfsfzupWiB8",
         "title": "🧱 The 5,000-Year-Old Toy City of Harappa! #shorts",
         "published_at": "2026-12-07T14:53:17Z",
-        "views": 215,
+        "views": 221,
         "likes": 2,
         "comments": 0,
+        "avg_view_percentage": null,
         "episode_id": 1
       },
       {
@@ -116,9 +174,10 @@
         "url": "https://www.youtube.com/shorts/BGpVR0846bI",
         "title": "0️⃣ How Ancient India Invented ZERO (0)! #shorts",
         "published_at": "2026-12-07T14:17:52Z",
-        "views": 305,
+        "views": 306,
         "likes": 4,
         "comments": 0,
+        "avg_view_percentage": null,
         "episode_id": 2
       },
       {
@@ -127,100 +186,694 @@
         "url": "https://www.youtube.com/shorts/KsOEIAClUlE",
         "title": "🌙 Why Doesn't the Giant Moon Fall on Our Heads?! #shorts",
         "published_at": "2026-12-07T14:17:48Z",
-        "views": 878,
+        "views": 876,
         "likes": 5,
         "comments": 0,
+        "avg_view_percentage": null,
         "episode_id": 21
       }
     ],
-    "errors": []
+    "errors": [],
+    "notes": [
+      "yt_analytics_scope_unavailable"
+    ]
   },
   "instagram": {
-    "ok": false,
-    "media_count": 0,
-    "media": []
+    "ok": true,
+    "media_count": 15,
+    "media": [
+      {
+        "platform": "instagram",
+        "media_id": "17971238898208828",
+        "permalink": "https://www.instagram.com/reel/DgubXNFhAyu/",
+        "caption": "🧅 Why does chopping one little onion make tough grown-ups burst into tears?!\n\nOnions store a mild invisible gas defense to stop hungry bugs; when sliced, the mist floats up to your",
+        "timestamp": "2026-12-09T11:03:55+0000",
+        "reach": 19,
+        "views": 22,
+        "plays": 22,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 6071,
+        "total_watch_ms": 109283,
+        "episode_id": null
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18111458132635257",
+        "permalink": "https://www.instagram.com/reel/DguRbRztEJq/",
+        "caption": "🦐 This colorful sea shrimp is smaller than a banana—yet its punch boils the water around it!\n\nThe peacock mantis shrimp stores energy in spring-loaded arms like a mini bow-and-arro",
+        "timestamp": "2026-12-09T09:37:05+0000",
+        "reach": 27,
+        "views": 30,
+        "plays": 30,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 4533,
+        "total_watch_ms": 113340,
+        "episode_id": 31
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18397843882226882",
+        "permalink": "https://www.instagram.com/reel/DguRS_2seJS/",
+        "caption": "🦁 Why did a mighty emperor throw down his sword and start planting trees instead?\n\nAfter seeing how much pain war caused, Emperor Ashoka chose peace and kindness—carving helpful ru",
+        "timestamp": "2026-12-09T09:35:58+0000",
+        "reach": 3,
+        "views": 3,
+        "plays": 3,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 1028,
+        "total_watch_ms": 3085,
+        "episode_id": 3
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18138082114847392",
+        "permalink": "https://www.instagram.com/reel/DguRMbbi9Ns/",
+        "caption": "🏛️ Why is Goddess Saraswati always pictured holding a Veena beside a gentle snow-white swan?\n\nIn today's Tiny Genius story (Saraswati Maa & The Sacred River of Music and Books!), j",
+        "timestamp": "2026-12-09T09:35:06+0000",
+        "reach": 2,
+        "views": 2,
+        "plays": 2,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 1935,
+        "total_watch_ms": 3870,
+        "episode_id": 63
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18002451671830689",
+        "permalink": "https://www.instagram.com/reel/DguRDr5qccM/",
+        "caption": "🌍 Forget memorizing! Did you know your own 10 fingers are a secret 9-times table calculator?!\n\nIn today's Tiny Genius story (The 9-Times Table Finger Trick That Never Fails!), fold",
+        "timestamp": "2026-12-09T09:33:52+0000",
+        "reach": 19,
+        "views": 20,
+        "plays": 20,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 7716,
+        "total_watch_ms": 146606,
+        "episode_id": 77
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18131375164854834",
+        "permalink": "https://www.instagram.com/reel/DguQ2aQvg3j/",
+        "caption": "🪐 Bring your spaceship to Jupiter—wait, where is the ground to land on?!\n\nJupiter is a \"gas giant\" made mostly of swirling hydrogen and helium clouds with no solid surface—and its ",
+        "timestamp": "2026-12-09T09:32:02+0000",
+        "reach": 5,
+        "views": 6,
+        "plays": 6,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 5990,
+        "total_watch_ms": 23962,
+        "episode_id": 22
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18151907656528211",
+        "permalink": "https://www.instagram.com/reel/DguQvZoKpLi/",
+        "caption": "🦁 Who's roaring inside your tummy right before lunch—is there a tiny lion in there?!\n\nEven when empty, your stomach and intestines squeeze air and digestive juices along to sweep u",
+        "timestamp": "2026-12-09T09:31:08+0000",
+        "reach": 23,
+        "views": 27,
+        "plays": 27,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 3338,
+        "total_watch_ms": 80125,
+        "episode_id": 44
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18147074281719645",
+        "permalink": "https://www.instagram.com/reel/DguQkVEClmq/",
+        "caption": "🐝 Bees don't talk with words—they tell their friends where yummy flowers are by doing a booty-wiggle dance!\n\nHoneybees perform a figure-eight \"waggle dance\" inside the hive; the da",
+        "timestamp": "2026-12-09T09:29:40+0000",
+        "reach": 4,
+        "views": 4,
+        "plays": 4,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 1351,
+        "total_watch_ms": 5405,
+        "episode_id": 30
+      },
+      {
+        "platform": "instagram",
+        "media_id": "17906889612674537",
+        "permalink": "https://www.instagram.com/reel/DgrLWwjgt-a/",
+        "caption": "🏛️ Kartikeya flew around the whole Earth in a flash—yet Little Ganesha won the race without leaving home!\n\nIn today's Tiny Genius story (How Little Ganesha Won the Cosmic Race With",
+        "timestamp": "2026-12-08T04:46:36+0000",
+        "reach": 4,
+        "views": 4,
+        "plays": 4,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 3313,
+        "total_watch_ms": 13254,
+        "episode_id": 62
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18105192380184818",
+        "permalink": "https://www.instagram.com/reel/Dgp4QrkTt8l/",
+        "caption": "🐙 Can you imagine having THREE beating hearts and bright blue blood—plus nine brains?!\n\nAn octopus uses two hearts to pump blood to its gills and one for its body, uses copper-base",
+        "timestamp": "2026-12-07T16:40:13+0000",
+        "reach": 0,
+        "views": 0,
+        "plays": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 0,
+        "total_watch_ms": 0,
+        "episode_id": 29
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18119514389324068",
+        "permalink": "https://www.instagram.com/reel/Dgp3d1yhM_q/",
+        "caption": "🌍 His teacher gave busywork: add every number from 1 to 100. Little Gauss answered in FIVE seconds!\n\nIn today's Tiny Genius story (How 10-Year-Old Gauss Added 1 to 100 in 5 Seconds",
+        "timestamp": "2026-12-07T16:33:36+0000",
+        "reach": 16,
+        "views": 17,
+        "plays": 17,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 3958,
+        "total_watch_ms": 63334,
+        "episode_id": 76
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18126101063321193",
+        "permalink": "https://www.instagram.com/reel/Dgp3KF1h0SI/",
+        "caption": "🏛️ How did peaceful Devi Maa receive a trident, lotus, and lion to protect the entire universe?\n\nIn today's Tiny Genius story (Maa Durga & The Ten Radiant Weapons of Courage!), whe",
+        "timestamp": "2026-12-07T16:30:57+0000",
+        "reach": 4,
+        "views": 5,
+        "plays": 5,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 3432,
+        "total_watch_ms": 17161,
+        "episode_id": 61
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18125713366993972",
+        "permalink": "https://www.instagram.com/reel/DgpsEqas3mx/",
+        "caption": "🧱 What if kids 5,000 years ago played with little clay carts just like your toy trucks?!\n\nThe ancient Indus Valley cities of Harappa and Mohenjo-daro had neat grid streets, indoor ",
+        "timestamp": "2026-12-07T14:54:00+0000",
+        "reach": 2,
+        "views": 3,
+        "plays": 3,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 8362,
+        "total_watch_ms": 25087,
+        "episode_id": 1
+      },
+      {
+        "platform": "instagram",
+        "media_id": "17889858693502691",
+        "permalink": "https://www.instagram.com/reel/DgpkT4VBdwr/",
+        "caption": "🌙 If gravity pulls everything down, why hasn't the giant Moon crashed onto Earth yet?\n\nThe Moon is falling toward Earth, but it zooms sideways so fast that it keeps missing us—maki",
+        "timestamp": "2026-12-07T13:46:10+0000",
+        "reach": 8,
+        "views": 8,
+        "plays": 8,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 2905,
+        "total_watch_ms": 23241,
+        "episode_id": 21
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18080516438610254",
+        "permalink": "https://www.instagram.com/reel/DgpjYsIScBH/",
+        "caption": "0️⃣ Before ancient India, how could you write '100' if nobody had invented the number ZERO?!\n\nAncient Indian mathematician Aryabhata used a brilliant place-value system, and Brahma",
+        "timestamp": "2026-12-07T13:38:11+0000",
+        "reach": 2,
+        "views": 2,
+        "plays": 2,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 17801,
+        "total_watch_ms": 53403,
+        "episode_id": 2
+      }
+    ],
+    "account_insights": {
+      "reach": 101,
+      "views": 188,
+      "accounts_engaged": 0,
+      "profile_views": 0
+    }
   },
   "facebook": {
-    "videos_count": 0,
-    "videos": []
+    "ok": true,
+    "videos_count": 15,
+    "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "1706784847462338",
+        "url": "https://www.facebook.com/reel/1706784847462338",
+        "description": "🧅 Why does chopping one little onion make tough grown-ups burst into tears?!\n\nOnions store a mild invisible gas defense to stop hungry bugs; when sliced, the mi",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": null
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1196669323052183",
+        "url": "https://www.facebook.com/reel/1196669323052183",
+        "description": "🦐 This colorful sea shrimp is smaller than a banana—yet its punch boils the water around it!\n\nThe peacock mantis shrimp stores energy in spring-loaded arms like",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 31
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1966105418093475",
+        "url": "https://www.facebook.com/reel/1966105418093475",
+        "description": "🦁 Why did a mighty emperor throw down his sword and start planting trees instead?\n\nAfter seeing how much pain war caused, Emperor Ashoka chose peace and kindnes",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 3
+      },
+      {
+        "platform": "facebook",
+        "video_id": "2437605860310354",
+        "url": "https://www.facebook.com/reel/2437605860310354",
+        "description": "🏛️ Why is Goddess Saraswati always pictured holding a Veena beside a gentle snow-white swan?\n\nIn today's Tiny Genius story (Saraswati Maa & The Sacred River of ",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 63
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1816193683846780",
+        "url": "https://www.facebook.com/reel/1816193683846780",
+        "description": "🌍 Forget memorizing! Did you know your own 10 fingers are a secret 9-times table calculator?!\n\nIn today's Tiny Genius story (The 9-Times Table Finger Trick That",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 77
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1174981508402247",
+        "url": "https://www.facebook.com/reel/1174981508402247",
+        "description": "🪐 Bring your spaceship to Jupiter—wait, where is the ground to land on?!\n\nJupiter is a \"gas giant\" made mostly of swirling hydrogen and helium clouds with no so",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 22
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1503406368431876",
+        "url": "https://www.facebook.com/reel/1503406368431876",
+        "description": "🦁 Who's roaring inside your tummy right before lunch—is there a tiny lion in there?!\n\nEven when empty, your stomach and intestines squeeze air and digestive jui",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 44
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1094518190267860",
+        "url": "https://www.facebook.com/reel/1094518190267860",
+        "description": "🐝 Bees don't talk with words—they tell their friends where yummy flowers are by doing a booty-wiggle dance!\n\nHoneybees perform a figure-eight \"waggle dance\" ins",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 30
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1712377693817386",
+        "url": "https://www.facebook.com/reel/1712377693817386",
+        "description": "🧱 What if kids 5,000 years ago played with little clay carts just like your toy trucks?!\n\nThe ancient Indus Valley cities of Harappa and Mohenjo-daro had neat g",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 1
+      },
+      {
+        "platform": "facebook",
+        "video_id": "2381716639035475",
+        "url": "https://www.facebook.com/reel/2381716639035475",
+        "description": "🏛️ Kartikeya flew around the whole Earth in a flash—yet Little Ganesha won the race without leaving home!\n\nIn today's Tiny Genius story (How Little Ganesha Won ",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 62
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1712797596930375",
+        "url": "https://www.facebook.com/reel/1712797596930375",
+        "description": "🌙 If gravity pulls everything down, why hasn't the giant Moon crashed onto Earth yet?\n\nThe Moon is falling toward Earth, but it zooms sideways so fast that it k",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 21
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1680472876852292",
+        "url": "https://www.facebook.com/reel/1680472876852292",
+        "description": "0️⃣ Before ancient India, how could you write '100' if nobody had invented the number ZERO?!\n\nAncient Indian mathematician Aryabhata used a brilliant place-valu",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 2
+      },
+      {
+        "platform": "facebook",
+        "video_id": "2380161322814485",
+        "url": "https://www.facebook.com/reel/2380161322814485",
+        "description": "🐙 Can you imagine having THREE beating hearts and bright blue blood—plus nine brains?!\n\nAn octopus uses two hearts to pump blood to its gills and one for its bo",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 29
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1143697858651691",
+        "url": "https://www.facebook.com/reel/1143697858651691",
+        "description": "🌍 His teacher gave busywork: add every number from 1 to 100. Little Gauss answered in FIVE seconds!\n\nIn today's Tiny Genius story (How 10-Year-Old Gauss Added 1",
+        "views": 5,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 76
+      },
+      {
+        "platform": "facebook",
+        "video_id": "2129695021006203",
+        "url": "https://www.facebook.com/reel/2129695021006203",
+        "description": "🏛️ How did peaceful Devi Maa receive a trident, lotus, and lion to protect the entire universe?\n\nIn today's Tiny Genius story (Maa Durga & The Ten Radiant Weapo",
+        "views": 3,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 61
+      }
+    ],
+    "page_insights": {}
   },
   "recent_comments": [],
-  "series_performance": {
-    "devotional_stories": {
-      "videos": 2,
-      "reach_views": 4,
-      "likes": 3,
-      "comments": 0,
-      "shares": 0,
-      "saved": 0,
-      "score": 22.0,
-      "avg_score": 11.0
-    },
-    "indian_history_wonders": {
-      "videos": 2,
-      "reach_views": 520,
+  "track_performance": {
+    "science_mysteries": {
+      "key": "science_mysteries",
+      "videos": 4,
+      "views": 429,
       "likes": 6,
       "comments": 0,
       "shares": 0,
       "saved": 0,
-      "score": 556.0,
-      "avg_score": 278.0
+      "score": 465.0,
+      "avg_score": 116.25
     },
     "animals_inventions": {
-      "videos": 2,
-      "reach_views": 3,
+      "key": "animals_inventions",
+      "videos": 9,
+      "views": 389,
+      "likes": 9,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 443.0,
+      "avg_score": 49.22
+    },
+    "indian_history_wonders": {
+      "key": "indian_history_wonders",
+      "videos": 9,
+      "views": 537,
+      "likes": 7,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 579.0,
+      "avg_score": 64.33
+    },
+    "devotional_stories": {
+      "key": "devotional_stories",
+      "videos": 9,
+      "views": 20,
+      "likes": 4,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 44.0,
+      "avg_score": 4.89
+    },
+    "magical_math": {
+      "key": "magical_math",
+      "videos": 6,
+      "views": 56,
       "likes": 2,
       "comments": 0,
       "shares": 0,
       "saved": 0,
-      "score": 15.0,
-      "avg_score": 7.5
-    },
-    "science_mysteries": {
-      "videos": 1,
-      "reach_views": 0,
-      "likes": 0,
-      "comments": 0,
-      "shares": 0,
-      "saved": 0,
-      "score": 0.0,
-      "avg_score": 0.0
+      "score": 68.0,
+      "avg_score": 11.33
     },
     "space_cosmos": {
-      "videos": 2,
-      "reach_views": 878,
+      "key": "space_cosmos",
+      "videos": 6,
+      "views": 894,
       "likes": 5,
       "comments": 0,
       "shares": 0,
       "saved": 0,
-      "score": 908.0,
-      "avg_score": 454.0
-    },
-    "magical_math": {
-      "videos": 2,
-      "reach_views": 3,
-      "likes": 1,
+      "score": 924.0,
+      "avg_score": 154.0
+    }
+  },
+  "hook_performance": {
+    "curiosity_gap": {
+      "key": "curiosity_gap",
+      "videos": 10,
+      "views": 391,
+      "likes": 8,
       "comments": 0,
       "shares": 0,
       "saved": 0,
-      "score": 9.0,
-      "avg_score": 4.5
+      "score": 439.0,
+      "avg_score": 43.9
+    },
+    "story_reversal": {
+      "key": "story_reversal",
+      "videos": 9,
+      "views": 21,
+      "likes": 4,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 45.0,
+      "avg_score": 5.0
+    },
+    "myth_buster": {
+      "key": "myth_buster",
+      "videos": 12,
+      "views": 1353,
+      "likes": 12,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 1425.0,
+      "avg_score": 118.75
+    },
+    "impossible_number": {
+      "key": "impossible_number",
+      "videos": 12,
+      "views": 560,
+      "likes": 9,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 614.0,
+      "avg_score": 51.17
     }
   },
-  "top_performing_series": "space_cosmos",
-  "comment_themes": [
-    "Kids love bright visuals that show the story’s magic in seconds",
-    "Parents appreciate clear, age‑appropriate explanations that spark curiosity",
-    "Viewers enjoy a quick “wow” fact that they can share with friends"
+  "track_ranking": [
+    {
+      "key": "space_cosmos",
+      "videos": 6,
+      "views": 894,
+      "likes": 5,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 924.0,
+      "avg_score": 154.0
+    },
+    {
+      "key": "science_mysteries",
+      "videos": 4,
+      "views": 429,
+      "likes": 6,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 465.0,
+      "avg_score": 116.25
+    },
+    {
+      "key": "indian_history_wonders",
+      "videos": 9,
+      "views": 537,
+      "likes": 7,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 579.0,
+      "avg_score": 64.33
+    },
+    {
+      "key": "animals_inventions",
+      "videos": 9,
+      "views": 389,
+      "likes": 9,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 443.0,
+      "avg_score": 49.22
+    },
+    {
+      "key": "magical_math",
+      "videos": 6,
+      "views": 56,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 68.0,
+      "avg_score": 11.33
+    },
+    {
+      "key": "devotional_stories",
+      "videos": 9,
+      "views": 20,
+      "likes": 4,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 44.0,
+      "avg_score": 4.89
+    }
   ],
-  "dynamic_guidance": "Open each short with a 0‑2 second visual surprise that answers the hook question, then keep narration simple and lively; end with a one‑sentence tease that promises the next amazing fact.",
-  "suggested_future_hooks": [
-    "What hidden treasure did a 5‑year‑old discover inside an ancient Indian palace?",
-    "How can a single drop of water lift a tiny robot to the sky?"
+  "hook_ranking": [
+    {
+      "key": "myth_buster",
+      "videos": 12,
+      "views": 1353,
+      "likes": 12,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 1425.0,
+      "avg_score": 118.75
+    },
+    {
+      "key": "impossible_number",
+      "videos": 12,
+      "views": 560,
+      "likes": 9,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 614.0,
+      "avg_score": 51.17
+    },
+    {
+      "key": "curiosity_gap",
+      "videos": 10,
+      "views": 391,
+      "likes": 8,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 439.0,
+      "avg_score": 43.9
+    },
+    {
+      "key": "story_reversal",
+      "videos": 9,
+      "views": 21,
+      "likes": 4,
+      "comments": 0,
+      "shares": 0,
+      "saved": 0,
+      "score": 45.0,
+      "avg_score": 5.0
+    }
   ],
-  "recommended_winning_pattern": "Start with a vivid, unexpected image, ask a direct “why/what” question, and close with a cliff‑hanger that invites the next view.",
-  "meta_errors": [
-    "IG media HTTP 400: {\"error\":{\"message\":\"API access blocked.\",\"code\":200,\"type\":\"OAuthException\",\"error_subcode\":5258005,\"fbtrace_id\":\"AN6IuIzpCcCS1PSQIP0aq7i\"}}",
-    "FB videos HTTP 400: {\"error\":{\"message\":\"API access blocked.\",\"type\":\"OAuthException\",\"code\":200,\"error_subcode\":5258005,\"fbtrace_id\":\"AdiO4N9KDyk7j99J1BeKsSA\"}}"
-  ]
+  "top_performing_track": "space_cosmos",
+  "top_performing_hook": "myth_buster",
+  "meta_errors": [],
+  "supabase_sync": {
+    "ok": true,
+    "skipped": false,
+    "auth_mode": "secret_key",
+    "upserted": 43,
+    "errors": []
+  }
 }

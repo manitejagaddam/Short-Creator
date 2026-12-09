@@ -309,7 +309,11 @@ class TinyGeniusPlugin(CreativePlugin):
                         {
                             "episode_id": m["episode_id"],
                             "platform": "instagram",
-                            "views": max(int(m.get("reach") or 0), int(m.get("plays") or 0)),
+                            "views": max(
+                                int(m.get("views") or 0),
+                                int(m.get("plays") or 0),
+                                int(m.get("reach") or 0),
+                            ),
                             "likes": int(m.get("likes") or 0),
                             "comments": int(m.get("comments") or 0),
                             "avg_view_percentage": m.get("avg_view_percentage"),

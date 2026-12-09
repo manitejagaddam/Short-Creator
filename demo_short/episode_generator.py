@@ -278,14 +278,15 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
         f"Title: {ep.get('title')}\nSeries: {ep.get('series')}\n"
         f"Hook Seed: {ep.get('hook')}\nCore Fact / Moral: {ep.get('takeaway')}\nVisual Seed: {ep.get('visual_idea')}\n\n"
         f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
-        "Storytelling & Retention Rules:\n"
-        "- Scene 1 (0.0s Question Hook — MANDATORY): Open immediately by asking a punchy curiosity question about the reel in 8-14 words (e.g., 'Do you know...?', 'What if...?', 'Why does...?', 'Have you ever...?') and end Scene 1 with '?'. Zero greetings.\n"
+        "Storytelling & Retention Rules (tuned from live watch-time & drop-off analytics):\n"
+        "- Scene 1 (0.0s Sensory/Personal Question Hook — MANDATORY): Open immediately by putting the viewer INSIDE a weird sensory contrast, impossible number, or immediate action question in 8-13 words ending with '?'. BANNED openers: 'Long ago...', 'In ancient times...', 'Have you heard...', or textbook definitions.\n"
         f"{story_technique}\n"
-        "- Each scene has 9-13 tight, conversational spoken words (short sentences that sound exciting read aloud, 68-86 words total).\n"
-        "- Include at least one 'Wait—what?!' plot twist or weird surprising secret in Scene 4 or Scene 5 that kids repeat to friends.\n"
+        "- Each scene has 9-13 tight, punchy spoken words (conversational read-aloud rhythm, 68-86 words total).\n"
+        "- Scene 3 (7-second Retention Anchor): Drop a fast micro-tease before the reveal ('Wait—nobody expected what happened next!' or 'Look at the hidden catch!') so viewers stay past second 6.\n"
+        "- Scene 4 or Scene 5: Deliver the jaw-dropping 'Wait—what?!' twist kids repeat at school.\n"
         f"{visual_instruction}\n"
         "- Each scene MUST have a unique 2-4 word `image_query`.\n"
-        "- Scene 7 (Seamless Loop & Comment Bait): Land the twist cleanly and end with a playful riddle or A-vs-B curiosity question ('?').\n"
+        "- Scene 7 (Saveable Payoff & A-vs-B Comment Loop): End with one vivid parent/kid A-vs-B challenge or saveable question ending in '?' (never generic 'like and subscribe').\n"
         "Return ONLY a valid JSON array of 7 objects with keys: id (1..7), title, narration, image_query, visual_prompt."
     )
     txt, src = generate_text_best(
@@ -563,9 +564,13 @@ def generate_episode(ep: dict[str, Any]) -> Path:
     logger.info("Generating Ep %s (%s): %s", ep_id, slot, ep.get("title"))
 
     try:
-        # 1. Script via Groq `openai/gpt-oss-120b` (with Gemini cascade) + Content Brain critic
+        # 1. Script via curated `script_override` or Groq/Gemini + Content Brain critic
         with stage_timer("episode.script", logger, ep_id, slot) as meta:
-            llm_scenes, llm_src = _llm_generate_script(ep)
+            override = ep.get("script_override")
+            if isinstance(override, list) and len(override) == 7:
+                llm_scenes, llm_src = override, "script_override"
+            else:
+                llm_scenes, llm_src = _llm_generate_script(ep)
             if not llm_scenes:
                 raise EpisodePostponeError(
                     "LLM script generation failed (Groq & Gemini unavailable); postponing instead of using static template."

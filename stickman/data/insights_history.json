@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T14:37:33+05:30",
+  "updated_at": "2026-12-09T17:41:36+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -17,7 +17,7 @@
         "url": "https://www.youtube.com/shorts/tnOcQvWNYw4",
         "title": "When You Wave Back—and It Wasn't for You! #shorts",
         "published_at": "2026-12-09T09:04:11Z",
-        "views": 0,
+        "views": 2,
         "likes": 0,
         "comments": 0,
         "episode_id": 5
@@ -61,7 +61,7 @@
         "url": "https://www.youtube.com/shorts/dtAFrUWWhl8",
         "title": "Why Your Backpack Always Hides Your Homework! #shorts",
         "published_at": "2026-12-08T11:26:18Z",
-        "views": 1106,
+        "views": 1109,
         "likes": 2,
         "comments": 0,
         "episode_id": 1
@@ -82,74 +82,140 @@
   },
   "instagram": {
     "ok": true,
-    "media_count": 4,
+    "media_count": 6,
     "media": [
+      {
+        "platform": "instagram",
+        "media_id": "18438656590151325",
+        "permalink": "https://www.instagram.com/reel/DguOU18M9Ry/",
+        "caption": "Have you ever waved happily at someone—only to realize they were waving behind you? 👇 Tag the friend who would never stop laughing if they saw you wave at the wrong person! 😂 Han",
+        "timestamp": "2026-12-09T09:09:58+0000",
+        "reach": 83,
+        "views": 89,
+        "plays": 89,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 4564,
+        "episode_id": 5
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18107477546029283",
+        "permalink": "https://www.instagram.com/reel/DguOHlNBt3W/",
+        "caption": "Test papers just came back in morning class—watch these two completely opposite reactions! 👇 Mention your friends who score bare pass marks and celebrate like they won the World C",
+        "timestamp": "2026-12-09T09:08:16+0000",
+        "reach": 101,
+        "views": 113,
+        "plays": 113,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 9127,
+        "episode_id": 2
+      },
       {
         "platform": "instagram",
         "media_id": "18514578277099017",
         "permalink": "https://www.instagram.com/reel/Dgr_CMShFVT/",
         "caption": "When social media apps start face-scanning your age... tag the baby-faced friend who is failing this test! 💀😂 #Zinker #Relatable #ReelsIndia #StickmanComedy",
         "timestamp": "2026-12-08T12:18:13+0000",
-        "reach": 0,
-        "plays": 0,
+        "reach": 98,
+        "views": 114,
+        "plays": 114,
         "likes": 0,
         "comments": 0,
         "shares": 0,
         "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 10045,
         "episode_id": 22
       },
       {
         "platform": "instagram",
         "media_id": "18134610973627558",
         "permalink": "https://www.instagram.com/reel/Dgr58_otNtn/",
-        "caption": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home?\n\n👇 Tag that friend who always says they’re two minutes away but is still in bed! 😂\n\nHa",
+        "caption": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home? 👇 Tag that friend who always says they’re two minutes away but is still in bed! 😂 Ha",
         "timestamp": "2026-12-08T11:33:35+0000",
-        "reach": 0,
-        "plays": 0,
+        "reach": 95,
+        "views": 110,
+        "plays": 110,
         "likes": 0,
         "comments": 0,
         "shares": 0,
         "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 5235,
         "episode_id": 3
       },
       {
         "platform": "instagram",
         "media_id": "18135999907745427",
         "permalink": "https://www.instagram.com/reel/Dgr5K1EOLFK/",
-        "caption": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it?\n\n👇 Tag your friend who always forgets the front pocket! 😂\n\nHand-drawn doodle stickman comed",
+        "caption": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it? 👇 Tag your friend who always forgets the front pocket! 😂 Hand-drawn doodle stickman comed",
         "timestamp": "2026-12-08T11:26:39+0000",
-        "reach": 0,
-        "plays": 0,
+        "reach": 110,
+        "views": 125,
+        "plays": 125,
         "likes": 1,
         "comments": 0,
         "shares": 0,
         "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 8376,
         "episode_id": 1
       },
       {
         "platform": "instagram",
         "media_id": "18119763491149577",
         "permalink": "https://www.instagram.com/reel/DgrvRI5BJIU/",
-        "caption": "Plum stares at a 97/100 quiz, tears ready, while Zink hasn't even opened his sheet yet.\n\nVibrant animated storytime for ages 4-10 — easy to enjoy with sound ON or OFF thanks to cri",
+        "caption": "my friend stares at a 97/100 quiz, tears ready, while my friend hasn't even opened his sheet yet. Vibrant animated storytime for ages 4-10 — easy to enjoy with sound ON or OFF than",
         "timestamp": "2026-12-08T10:00:07+0000",
-        "reach": 0,
-        "plays": 0,
+        "reach": 12,
+        "views": 11,
+        "plays": 11,
         "likes": 0,
         "comments": 0,
         "shares": 0,
         "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 1845,
         "episode_id": null
       }
     ]
   },
   "facebook": {
-    "videos_count": 4,
+    "videos_count": 6,
     "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "1859512028690959",
+        "url": "https://www.facebook.com/reel/1859512028690959",
+        "description": "Have you ever waved happily at someone—only to realize they were waving behind you? 👇 Tag the friend who would never stop laughing if they saw you wave at the",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 5
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1143103475165551",
+        "url": "https://www.facebook.com/reel/1143103475165551",
+        "description": "Test papers just came back in morning class—watch these two completely opposite reactions! 👇 Mention your friends who score bare pass marks and celebrate like",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 2
+      },
       {
         "platform": "facebook",
         "video_id": "2239758166969383",
         "url": "https://www.facebook.com/reel/2239758166969383",
-        "description": "Social media apps want face‑scan age checks now and your baby‑faced friend is sweating bullets!\n\n👇 Tag your friend who always tries a crazy disguise for an age ",
+        "description": "Social media apps want face‑scan age checks now and your baby‑faced friend is sweating bullets! 👇 Tag your friend who always tries a crazy disguise for an age",
         "views": 2,
         "likes": 0,
         "comments": 0,
@@ -159,7 +225,7 @@
         "platform": "facebook",
         "video_id": "1472169758317610",
         "url": "https://www.facebook.com/reel/1472169758317610",
-        "description": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home?\n\n👇 Tag that friend who always says they’re two minutes away but is",
+        "description": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home? 👇 Tag that friend who always says they’re two minutes away but is",
         "views": 2,
         "likes": 0,
         "comments": 0,
@@ -169,7 +235,7 @@
         "platform": "facebook",
         "video_id": "1670235551224463",
         "url": "https://www.facebook.com/reel/1670235551224463",
-        "description": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it?\n\n👇 Tag your friend who always forgets the front pocket! 😂\n\nWatch these ",
+        "description": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it? 👇 Tag your friend who always forgets the front pocket! 😂 Watch these",
         "views": 3,
         "likes": 0,
         "comments": 0,
@@ -179,7 +245,7 @@
         "platform": "facebook",
         "video_id": "1743522447127481",
         "url": "https://www.facebook.com/reel/1743522447127481",
-        "description": "Plum stares at a 97/100 quiz, tears ready, while Zink hasn't even opened his sheet yet.\n\nVibrant animated storytime for ages 4-10 — easy to enjoy with sound ON ",
+        "description": "my friend stares at a 97/100 quiz, tears ready, while my friend hasn't even opened his sheet yet. Vibrant animated storytime for ages 4-10 — easy to enjoy with ",
         "views": 2,
         "likes": 0,
         "comments": 0,
@@ -191,42 +257,189 @@
   "track_performance": {
     "daily_short": {
       "videos": 3,
-      "reach_views": 1109,
+      "reach_views": 1237,
       "likes": 3,
       "comments": 0,
       "shares": 0,
-      "score": 1127.0,
-      "avg_score": 375.67
+      "like_view_ratio": 0.0024,
+      "score": 1255.0,
+      "avg_score": 418.33
     },
     "cringe_tease": {
-      "videos": 7,
-      "reach_views": 9,
+      "videos": 9,
+      "reach_views": 324,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "score": 21.0,
-      "avg_score": 3.0
+      "like_view_ratio": 0.0062,
+      "score": 336.0,
+      "avg_score": 37.33
     },
     "comedy_long": {
-      "videos": 4,
-      "reach_views": 11,
+      "videos": 6,
+      "reach_views": 136,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "score": 23.0,
-      "avg_score": 5.75
+      "like_view_ratio": 0.0147,
+      "score": 148.0,
+      "avg_score": 24.67
     }
   },
-  "top_performing_track": "daily_short",
-  "comment_themes": [
-    "Relatable school moments that feel endless",
-    "Kitchen mishaps that turn into comedic betrayals",
-    "Friends teasing each other over ‘just one video’ habits"
+  "hook_performance": {
+    "daily_relatable_snap": {
+      "videos": 3,
+      "reach_views": 1237,
+      "likes": 3,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0024,
+      "score": 1255.0,
+      "avg_score": 418.33
+    },
+    "contrast_gag": {
+      "videos": 6,
+      "reach_views": 136,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0147,
+      "score": 148.0,
+      "avg_score": 24.67
+    },
+    "friend_roast_snap": {
+      "videos": 9,
+      "reach_views": 324,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0062,
+      "score": 336.0,
+      "avg_score": 37.33
+    },
+    "rule_of_three_twist": {
+      "videos": 0,
+      "reach_views": 0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0,
+      "score": 0.0,
+      "avg_score": 0.0
+    },
+    "wonder_flip": {
+      "videos": 0,
+      "reach_views": 0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0,
+      "score": 0.0,
+      "avg_score": 0.0
+    }
+  },
+  "ranked_tracks": [
+    {
+      "key": "daily_short",
+      "videos": 3,
+      "reach_views": 1237,
+      "likes": 3,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0024,
+      "score": 1255.0,
+      "avg_score": 418.33
+    },
+    {
+      "key": "cringe_tease",
+      "videos": 9,
+      "reach_views": 324,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0062,
+      "score": 336.0,
+      "avg_score": 37.33
+    },
+    {
+      "key": "comedy_long",
+      "videos": 6,
+      "reach_views": 136,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0147,
+      "score": 148.0,
+      "avg_score": 24.67
+    }
   ],
-  "dynamic_guidance": "Open with a hyper‑relatable everyday situation that viewers instantly recognize, then deliver a surprise twist within the first 3 seconds. Keep the pacing brisk, sprinkle Hindi‑English slang, and finish with a prompt to tag a friend who’s lived the same moment.",
+  "ranked_hooks": [
+    {
+      "key": "daily_relatable_snap",
+      "videos": 3,
+      "reach_views": 1237,
+      "likes": 3,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0024,
+      "score": 1255.0,
+      "avg_score": 418.33
+    },
+    {
+      "key": "friend_roast_snap",
+      "videos": 9,
+      "reach_views": 324,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0062,
+      "score": 336.0,
+      "avg_score": 37.33
+    },
+    {
+      "key": "contrast_gag",
+      "videos": 6,
+      "reach_views": 136,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0147,
+      "score": 148.0,
+      "avg_score": 24.67
+    },
+    {
+      "key": "rule_of_three_twist",
+      "videos": 0,
+      "reach_views": 0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0,
+      "score": 0.0,
+      "avg_score": 0.0
+    },
+    {
+      "key": "wonder_flip",
+      "videos": 0,
+      "reach_views": 0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0,
+      "score": 0.0,
+      "avg_score": 0.0
+    }
+  ],
+  "top_performing_track": "daily_short",
+  "top_performing_hook": "daily_relatable_snap",
+  "comment_themes": [
+    "Viewers enjoy quick school‑class moments that end abruptly",
+    "Friends love being teased in everyday situations"
+  ],
+  "dynamic_guidance": "Start each short with a punchy, everyday dilemma that resolves in under 15 seconds; keep the pacing snappy and sprinkle familiar Indian household quirks to invite friend‑tag comments.",
   "suggested_future_hooks": [
-    "‘Ever notice how the last five minutes of class feel like an eternity?’",
-    "‘When you say ‘just one video’ and the bathroom becomes a full‑blown cinema hall.’"
+    "Ever notice how the last five minutes of class feel like a forever?",
+    "When your friend says ‘just act natural’ and the camera catches everything"
   ],
   "meta_errors": []
 }

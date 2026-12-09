@@ -1569,11 +1569,12 @@ def _build_generation_prompts(
         "2. FLAWLESS SPOKEN ENGLISH & ZERO BROKEN PHRASES: Every `narration` line MUST read like a smooth, complete, natural English sentence (never telegraphic fragments!). Never drop 'the/a/is/are'.\n"
         "3. INDIAN PSYCHOLOGY & CLEAR STORY ARC: Capture authentic Indian friend, school, and home psychology with smooth cause-and-effect so anyone understands every joke immediately on first watch.\n"
         "4. ZERO NAMES: Zero character names in `title`, `hook`, `narration`, `on_screen_text`, or `speaker_badge`! Use 'you', 'your friend', 'my buddy', 'the topper', 'Mom'.\n"
-        "5. 0.0s Question Hook (MANDATORY): Scene 1 MUST open directly by asking a funny, intriguing question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why do friends...?', 'Have you ever noticed...?') and end Scene 1 with '?'. ZERO 'Hello' or 'Welcome'.\n"
+        "5. 0.0s Frame-1 Panic/Contrast Question Hook (MANDATORY): Scene 1 MUST throw the viewer into an instant school/phone/friend crisis or outrageous contrast in 7-12 words ending in '?' (e.g., 'Wait—why did the app just call you 47 years old?!', 'Why does your best friend freeze when test papers drop?!'). NEVER use slow passive openers ('Have you ever noticed...'). Zero greetings.\n"
         "6. Speakers & Badges: Pick from `speaker`: ['Narrator', 'MainDoodle', 'CalmFriend', 'HyperFriend', 'ChillFriend', 'InventorFriend'] and `speaker_badge`: ['STORY', 'ME', 'FRIEND', 'BUDDY', 'CHILL', 'GENIUS'].\n"
-        "7. Logical Visual Continuity: Every `image_prompt` MUST describe a coherent 2D hand-drawn stickman & doodle-man scene matching THAT beat's exact room/place (no bed in a park! no realistic humans, no text/speech bubbles/watermarks).\n"
-        "8. Engagement Ending & Comment CTA: End the LAST scene's spoken `narration` with a smooth, natural friend-tag line (e.g., 'Tag that friend who does this every single time!') AND generate `comment_cta` tailored to this exact video. ZERO character names!\n"
-        f"9. Valid enums: camera_motion={list(VALID_CAMERA_MOTIONS)}, transition={list(VALID_TRANSITIONS)}, sfx={list(VALID_SFX)}. `on_screen_text` <=18 chars (e.g. 'REALLY?!', 'BUSTED!', '97/100?!').\n\n"
+        "7. Fast Escalation & Comedy Silence: Escalate chaos every 2-3 seconds across Scenes 2-4, put a `pause_after_sec` of 0.55-0.75 right before the punchline beat, and alternate camera angles.\n"
+        "8. Logical Visual Continuity: Every `image_prompt` MUST describe a coherent 2D hand-drawn stickman & doodle-man scene matching THAT beat's exact room/place (no bed in a park! no realistic humans, no text/speech bubbles/watermarks).\n"
+        "9. Engagement Ending & Split A-vs-B Comment CTA: End the LAST scene's spoken `narration` with a crisp A-vs-B choice or friend-tag dare (e.g., 'Are you the 97/100 crier or the 36/100 dancer—tag yours!') AND generate `comment_cta` matching this episode. ZERO character names!\n"
+        f"10. Valid enums: camera_motion={list(VALID_CAMERA_MOTIONS)}, transition={list(VALID_TRANSITIONS)}, sfx={list(VALID_SFX)}. `on_screen_text` <=18 chars (e.g. 'REALLY?!', 'BUSTED!', '97/100?!').\n\n"
         "Return ONLY JSON:\n"
         "{\n"
         '  "title": "...",\n'
@@ -1655,10 +1656,14 @@ def generate_v2_story(
         raise ZinkerScriptPostponeError("llm_script_failed: Groq and Gemini LLM endpoints unavailable or returned invalid JSON.")
 
     report = score_v2_script(candidate, ep)
-    if int(report["overall_score"]) < 84:
+    hook_dim = float((report.get("dimensions") or {}).get("hook_strength") or 100.0)
+    if int(report["overall_score"]) < 84 or hook_dim < 80.0:
         rewritten = _rewrite_once_with_critic(candidate, report, ep, channel_cfg=channel_cfg)
-        if rewritten is not None and int(rewritten.get("critic_score", 0)) >= int(candidate.get("critic_score", 0)):
-            candidate = rewritten
+        if rewritten is not None:
+            rew_rep = score_v2_script(rewritten, ep)
+            rew_hook = float((rew_rep.get("dimensions") or {}).get("hook_strength") or 0.0)
+            if (rew_hook >= 80.0 and hook_dim < 80.0) or int(rewritten.get("critic_score", 0)) >= int(candidate.get("critic_score", 0)):
+                candidate = rewritten
 
     return candidate
 

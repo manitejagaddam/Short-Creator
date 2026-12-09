@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-09T14:37:33+05:30",
+  "updated_at": "2026-12-09T17:41:36+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -11,7 +11,17 @@
       "best_for": [
         "daily_life_relatable"
       ],
-      "enabled": true
+      "enabled": true,
+      "analytics_rank": 1,
+      "performance": {
+        "videos": 3,
+        "reach_views": 1237,
+        "likes": 3,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0024,
+        "avg_score": 418.33
+      }
     },
     "contrast_gag": {
       "label": "Split Contrast Gag",
@@ -22,7 +32,17 @@
         "daily_life_relatable",
         "cringe_tease"
       ],
-      "enabled": true
+      "enabled": true,
+      "analytics_rank": 3,
+      "performance": {
+        "videos": 6,
+        "reach_views": 136,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0147,
+        "avg_score": 24.67
+      }
     },
     "friend_roast_snap": {
       "label": "Friendly Cringe & Roast",
@@ -32,7 +52,17 @@
         "cringe_tease",
         "daily_life_relatable"
       ],
-      "enabled": true
+      "enabled": true,
+      "analytics_rank": 2,
+      "performance": {
+        "videos": 9,
+        "reach_views": 324,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0062,
+        "avg_score": 37.33
+      }
     },
     "rule_of_three_twist": {
       "label": "Rule of Three Escalation",
@@ -41,7 +71,17 @@
       "best_for": [
         "comedy_slapstick"
       ],
-      "enabled": true
+      "enabled": true,
+      "analytics_rank": 4,
+      "performance": {
+        "videos": 0,
+        "reach_views": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0,
+        "avg_score": 0.0
+      }
     },
     "wonder_flip": {
       "label": "Wonder-Flip Twist",
@@ -51,7 +91,17 @@
         "comedy_slapstick",
         "daily_life_relatable"
       ],
-      "enabled": true
+      "enabled": true,
+      "analytics_rank": 5,
+      "performance": {
+        "videos": 0,
+        "reach_views": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0,
+        "avg_score": 0.0
+      }
     }
   },
   "retention_rules": {
@@ -99,6 +149,11 @@
     "question_hook_opener": {
       "label": "0.0s Question Hook Rule",
       "rule": "Every Zinker Short MUST open Scene 1 by directly asking an intriguing question about the reel ('Do you know...?', 'What if...?', 'Why do friends...?', 'Have you ever...?') ending with '?'.",
+      "enabled": true
+    },
+    "frame1_panic_hook": {
+      "label": "IG Watch-Time Frame-1 Panic Hook (8.4-10.1s Winner Rule)",
+      "rule": "Live IG Reels insights show 8.38-10.05s average watch time on instant crisis/school/phone openers (face-scan 10.05s, test papers 9.13s, teacher homework 8.38s) vs 1.85-4.56s on slow greetings. Open Frame 1 inside immediate conflict + pause 0.6s before the punchline.",
       "enabled": true
     }
   },
@@ -158,7 +213,7 @@
     "Always end with a specific relatable friend-tag line in voiceover & caption to skyrocket IG/YT comments.",
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
-    "[Insights] Start each short with a punchy, everyday dilemma that viewers instantly recognize, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, sprinkle local slang,"
+    "[Insights] Top hook 'daily_relatable_snap' (views=1237, like_ratio=0.2%, avg_score=418.33): Start each short with a punchy, everyday dilemma that resolves in under 15 seconds; keep the pacing snappy and sprinkle familiar Indian household quirks to invite friend‑tag comments."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -192,48 +247,195 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-09T14:37:33+05:30",
-    "total_remote_videos": 14,
+    "last_synced_at": "2026-12-09T17:41:36+05:30",
+    "total_remote_videos": 18,
     "total_comments_collected": 0,
     "top_performing_track": "daily_short",
+    "top_performing_hook": "daily_relatable_snap",
     "track_performance": {
       "daily_short": {
         "videos": 3,
-        "reach_views": 1109,
+        "reach_views": 1237,
         "likes": 3,
         "comments": 0,
         "shares": 0,
-        "score": 1127.0,
-        "avg_score": 375.67
+        "like_view_ratio": 0.0024,
+        "score": 1255.0,
+        "avg_score": 418.33
       },
       "cringe_tease": {
-        "videos": 7,
-        "reach_views": 9,
+        "videos": 9,
+        "reach_views": 324,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "score": 21.0,
-        "avg_score": 3.0
+        "like_view_ratio": 0.0062,
+        "score": 336.0,
+        "avg_score": 37.33
       },
       "comedy_long": {
-        "videos": 4,
-        "reach_views": 11,
+        "videos": 6,
+        "reach_views": 136,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "score": 23.0,
-        "avg_score": 5.75
+        "like_view_ratio": 0.0147,
+        "score": 148.0,
+        "avg_score": 24.67
       }
     },
-    "comment_themes": [
-      "Relatable school moments that feel endless",
-      "Kitchen mishaps that turn into comedic betrayals",
-      "Friends teasing each other over ‘just one video’ habits"
+    "hook_performance": {
+      "daily_relatable_snap": {
+        "videos": 3,
+        "reach_views": 1237,
+        "likes": 3,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0024,
+        "score": 1255.0,
+        "avg_score": 418.33
+      },
+      "contrast_gag": {
+        "videos": 6,
+        "reach_views": 136,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0147,
+        "score": 148.0,
+        "avg_score": 24.67
+      },
+      "friend_roast_snap": {
+        "videos": 9,
+        "reach_views": 324,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0062,
+        "score": 336.0,
+        "avg_score": 37.33
+      },
+      "rule_of_three_twist": {
+        "videos": 0,
+        "reach_views": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0,
+        "score": 0.0,
+        "avg_score": 0.0
+      },
+      "wonder_flip": {
+        "videos": 0,
+        "reach_views": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0,
+        "score": 0.0,
+        "avg_score": 0.0
+      }
+    },
+    "ranked_tracks": [
+      {
+        "key": "daily_short",
+        "videos": 3,
+        "reach_views": 1237,
+        "likes": 3,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0024,
+        "score": 1255.0,
+        "avg_score": 418.33
+      },
+      {
+        "key": "cringe_tease",
+        "videos": 9,
+        "reach_views": 324,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0062,
+        "score": 336.0,
+        "avg_score": 37.33
+      },
+      {
+        "key": "comedy_long",
+        "videos": 6,
+        "reach_views": 136,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0147,
+        "score": 148.0,
+        "avg_score": 24.67
+      }
     ],
-    "dynamic_guidance": "Open with a hyper‑relatable everyday situation that viewers instantly recognize, then deliver a surprise twist within the first 3 seconds. Keep the pacing brisk, sprinkle Hindi‑English slang, and finish with a prompt to tag a friend who’s lived the same moment.",
+    "ranked_hooks": [
+      {
+        "key": "daily_relatable_snap",
+        "videos": 3,
+        "reach_views": 1237,
+        "likes": 3,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0024,
+        "score": 1255.0,
+        "avg_score": 418.33
+      },
+      {
+        "key": "friend_roast_snap",
+        "videos": 9,
+        "reach_views": 324,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0062,
+        "score": 336.0,
+        "avg_score": 37.33
+      },
+      {
+        "key": "contrast_gag",
+        "videos": 6,
+        "reach_views": 136,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0147,
+        "score": 148.0,
+        "avg_score": 24.67
+      },
+      {
+        "key": "rule_of_three_twist",
+        "videos": 0,
+        "reach_views": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0,
+        "score": 0.0,
+        "avg_score": 0.0
+      },
+      {
+        "key": "wonder_flip",
+        "videos": 0,
+        "reach_views": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0,
+        "score": 0.0,
+        "avg_score": 0.0
+      }
+    ],
+    "comment_themes": [
+      "Viewers enjoy quick school‑class moments that end abruptly",
+      "Friends love being teased in everyday situations"
+    ],
+    "dynamic_guidance": "Start each short with a punchy, everyday dilemma that resolves in under 15 seconds; keep the pacing snappy and sprinkle familiar Indian household quirks to invite friend‑tag comments.",
     "suggested_future_hooks": [
-      "‘Ever notice how the last five minutes of class feel like an eternity?’",
-      "‘When you say ‘just one video’ and the bathroom becomes a full‑blown cinema hall.’"
+      "Ever notice how the last five minutes of class feel like a forever?",
+      "When your friend says ‘just act natural’ and the camera catches everything"
     ]
   }
 }

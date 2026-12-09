@@ -793,7 +793,7 @@
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Why Do Onions Make Grown-Ups Cry?!",
-      "hook": "Why does chopping one little onion make tough grown-ups burst into tears?!",
+      "hook": "Why does chopping one tiny onion make grown-ups burst into tears?",
       "takeaway": "Onions store a mild invisible gas defense to stop hungry bugs; when sliced, the mist floats up to your eyes, and your tear glands wash it right out!",
       "visual_idea": "Cute cartoon purple onion wearing a tiny knight helmet puffing harmless glittery green cloudlets upward, while friendly little eye-sprinklers wash them away with sparkling tear drops.",
       "youtube_title": "🧅 Why Do Chopped Onions Make Grown-Ups Cry?! #shorts",
@@ -828,11 +828,62 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 84.8,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T09:09:30.853472+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Hook Question",
+          "narration": "Why does chopping one tiny onion make grown-ups burst into tears?",
+          "image_query": "onion crying question",
+          "visual_prompt": "Close‑up of a child's hand hovering over a purple onion, eyes wide, floating question marks; mascot in lower corner pointing with a bright arrow."
+        },
+        {
+          "id": 2,
+          "title": "Sir Onion Appears",
+          "narration": "Meet Sir Onion, the brave purple knight guarding secret pepper‑cloud armor.",
+          "image_query": "purple knight onion",
+          "visual_prompt": "Cartoon purple onion wearing a tiny knight helmet, standing proudly on a garden patch; mascot pops up beside him, holding a tiny shield."
+        },
+        {
+          "id": 3,
+          "title": "Sneaky Gas",
+          "narration": "He hides a sneaky gas that bugs hate, called Sting‑Mist.",
+          "image_query": "gas bug defense",
+          "visual_prompt": "Zoom inside the onion showing glowing gas bubbles; cartoon bugs run away; mascot with a magnifying glass highlights the mist."
+        },
+        {
+          "id": 4,
+          "title": "Slice & Fireworks",
+          "narration": "When a knife slices Sir Onion, the mist bursts upward like fireworks!",
+          "image_query": "knife slicing fireworks",
+          "visual_prompt": "A shiny knife cuts the onion, releasing glittery green cloudlets that explode upward; speed lines emphasize motion; mascot shouts \"Whoa!\" with an exclamation bubble."
+        },
+        {
+          "id": 5,
+          "title": "Mist Meets Eye",
+          "narration": "The green glitter drifts into our eyes, tickling tiny tear‑sprinklers.",
+          "image_query": "green glitter mist",
+          "visual_prompt": "Green glitter clouds float toward a big cartoon eye; cute tear‑sprinkler characters giggle; mascot holds an umbrella over the eye."
+        },
+        {
+          "id": 6,
+          "title": "Tear Wash",
+          "narration": "Our tear glands flood the eye, washing away the sneaky gas quickly.",
+          "image_query": "tear gland wash",
+          "visual_prompt": "Close‑up of the eye streaming sparkling tears that wash the mist away; mascot with a tiny mop cleans the flow."
+        },
+        {
+          "id": 7,
+          "title": "Takeaway Challenge",
+          "narration": "So next time you cry, thank Sir Onion—who else makes tears?",
+          "image_query": "thankful onion challenge",
+          "visual_prompt": "Kid and parent stare at the smiling onion, both laughing; mascot holds a sign with a question mark inviting comments."
+        }
+      ]
     },
     {
       "episode_id": 23,
@@ -852,7 +903,7 @@
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "How Chandrayaan-3 Landed Near the Moon's Secret South Pole!",
-      "hook": "Why did India send a tiny space rover to the coldest, darkest side of the Moon?",
+      "hook": "Why would a tiny rover land where sunlight never kisses the Moon?",
       "takeaway": "India's Chandrayaan-3 landed safely near the Moon's South Pole, where deep shadowed craters may hide frozen water ice for future astronauts!",
       "visual_idea": "Adorable 3D golden Vikram lander opening its ramp on dusty grey lunar hills while tiny six-wheeled Pragyan rover rolls out with solar wings sparkling in low sunlight.",
       "youtube_title": "🛰️ How India's Chandrayaan-3 Landed at Moon's South Pole! #shorts",
@@ -888,11 +939,62 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 100.0,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T09:09:30.853472+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Moon Mystery Question",
+          "narration": "Why would a tiny rover land where sunlight never kisses the Moon?",
+          "image_query": "Moon shadow question",
+          "visual_prompt": "Close‑up of a cute, wide‑eyed rover staring at a dark crater; floating question‑mark bubbles; Lady Mascot in lower‑corner waving a telescope."
+        },
+        {
+          "id": 2,
+          "title": "Silver Coin Moon",
+          "narration": "Space is a dark ocean, and the Moon glimmers like a silver coin.",
+          "image_query": "Silver coin moon",
+          "visual_prompt": "Wide view of Earth‑Moon system; Moon drawn as a shiny silver coin bobbing on a star‑sprinkled dark sea; gentle waves of light; Mascot perched on a comet, pointing."
+        },
+        {
+          "id": 3,
+          "title": "Vikram’s Whisper",
+          "narration": "Hold tight—India’s Vikram lander whispered a secret to shadows!",
+          "image_query": "Vikram whisper",
+          "visual_prompt": "Vikram lander perched on a rocky ledge, a tiny speech bubble with a whisper icon; shadows curl like curious cats; Mascot with a finger to lips, urging silence."
+        },
+        {
+          "id": 4,
+          "title": "Freezer Crater Touchdown",
+          "narration": "It touched down on a crater colder than a freezer’s heart!",
+          "image_query": "Freezer crater",
+          "visual_prompt": "Deep crater interior shown in blue‑white frost; thermometer reading –180 °C; Vikram’s legs gently settle; ice crystals sparkle; Mascot shivering with a tiny scarf."
+        },
+        {
+          "id": 5,
+          "title": "Pizza‑Slice Ice Treasure",
+          "narration": "Scientists think hidden ice lives there, like frozen treasure under pizza‑slice craters.",
+          "image_query": "Pizza slice crater",
+          "visual_prompt": "Cross‑section of a wedge‑shaped crater resembling a pizza slice; glittering ice layers glint inside; a tiny treasure chest icon; Mascot holding a magnifying glass."
+        },
+        {
+          "id": 6,
+          "title": "Pragyan’s Solar Dance",
+          "narration": "Pragyan’s six wheels unfurled solar wings, dancing in the faint, amber glow.",
+          "image_query": "Pragyan solar wings",
+          "visual_prompt": "Pragyan rover rolling out, six wheels turning; bright solar panels spread like butterfly wings; amber dust swirl; Mascot clapping excitedly."
+        },
+        {
+          "id": 7,
+          "title": "Moon‑Ice Tea Challenge",
+          "narration": "Will future astronauts sip that moon‑ice tea? You decide, explorers!",
+          "image_query": "Moon ice tea",
+          "visual_prompt": "Future astronaut holding a steaming cup labeled ‘Moon Ice Tea’; ice crystals rise like steam; kids on a lunar playground watching; Mascot holding a sign ‘Your vote!’"
+        }
+      ]
     },
     {
       "episode_id": 78,
@@ -912,7 +1014,7 @@
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "The Mind-Blowing Paper Fold That Reaches the Moon!",
-      "hook": "Wait—how thick would a single sheet of paper be if you could fold it in half 42 times?!",
+      "hook": "What if a single sheet could reach the Moon?",
       "takeaway": "Doubling grows explosively fast: 2 to the power of 42 reaches past the 384,000 km Moon!",
       "visual_idea": "Crisp animated paper fold tower doubling past clouds, airplanes, satellites right up to the Moon",
       "youtube_title": "📄 Fold Paper 42 Times and Reach the MOON?! #shorts",
@@ -937,11 +1039,62 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 89.1,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T09:09:30.853472+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Impossible Question",
+          "narration": "What if a single sheet could reach the Moon?",
+          "image_query": "paper moon question",
+          "visual_prompt": "Close‑up of a puzzled kid holding a sheet, question marks swirling, Lady Mascot peeks from corner with a sparkle."
+        },
+        {
+          "id": 2,
+          "title": "Doubling Magic",
+          "narration": "Each fold doubles thickness, turning our thin paper into a giant tower.",
+          "image_query": "folding tower diagram",
+          "visual_prompt": "Side view of paper folding, each layer doubles, bright arrows show growth, Mascot draws a massive stack in the background."
+        },
+        {
+          "id": 3,
+          "title": "Sky‑High Climb",
+          "narration": "Watch as the tower climbs past clouds, airplanes, then satellites!",
+          "image_query": "tower climbing clouds",
+          "visual_prompt": "Paper tower zooms upward, passing fluffy clouds, tiny airplane icons, and orbiting satellites, Mascot rides a tiny rocket beside it."
+        },
+        {
+          "id": 4,
+          "title": "Power Reveal",
+          "narration": "After forty‑two folds, its height equals 2 to the 42!",
+          "image_query": "exponential number reveal",
+          "visual_prompt": "Glowing ‘2⁴²’ number pops, tower height label shows massive scale, Mascot points excitedly with a spark."
+        },
+        {
+          "id": 5,
+          "title": "Moon Distance",
+          "narration": "That number stretches over 384,000 kilometers—far beyond our Moon!",
+          "image_query": "moon distance visual",
+          "visual_prompt": "Ruler stretches from Earth to the Moon, tower reaches far, Mascot holds a telescope looking up."
+        },
+        {
+          "id": 6,
+          "title": "Try It Challenge",
+          "narration": "Try it at home: fold a napkin ten times, then count!",
+          "image_query": "napkin fold challenge",
+          "visual_prompt": "Kid at kitchen table folding a napkin, timer ticking, Mascot holds a stopwatch and cheers."
+        },
+        {
+          "id": 7,
+          "title": "Parent‑Kid Showdown",
+          "narration": "Will you beat Mom’s paper tower, or will Mom win?",
+          "image_query": "parent child showdown",
+          "visual_prompt": "Mom and kid standing with paper towers, playful rivalry, Mascot holds a scoreboard asking viewers."
+        }
+      ]
     },
     {
       "episode_id": 64,
@@ -961,7 +1114,7 @@
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Baby Hanuman Who Thought the Glowing Sun Was a Mango!",
-      "hook": "Wait—what happened when tiny Baby Hanuman got hungry and leaped straight toward the rising Sun?!",
+      "hook": "Wait—why did Baby Hanuman try to eat the blazing Sun like a ripe mango?!",
       "takeaway": "Fearless curiosity is super strong—and wise teachers help us aim that power for good!",
       "visual_idea": "Adorable glowing Baby Hanuman leaping joyfully through rosy morning clouds toward the golden Sun",
       "youtube_title": "☀️ When Baby Hanuman Leaped to Grab the Sun! #shorts",
@@ -1010,7 +1163,7 @@
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Queen Who Leaped on Horseback! (Rani Lakshmibai)",
-      "hook": "Can you imagine riding a horse so fast you leap straight off a giant stone fort?!",
+      "hook": "What if a warrior queen rode her horse straight off a giant stone cliff to survive?!",
       "takeaway": "Young Manu grew up reading books and mastering horse riding, becoming Rani Lakshmibai of Jhansi—a fearless queen who protected her people with courage and quick thinking.",
       "visual_idea": "Heroic, kid-friendly 3D animated scene of a determined queen in bright royal red-and-gold attire soaring on a noble white horse over sunlit ramparts with billowing clouds and zero scary imagery.",
       "youtube_title": "🐎 Rani Lakshmibai: The Queen Who Leaped on Horseback! #shorts",

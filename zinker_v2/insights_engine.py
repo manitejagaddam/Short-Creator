@@ -260,10 +260,16 @@ def _collect_meta_insights() -> dict[str, Any]:
                 for m in resp.json().get("data") or []:
                     mid = str(m.get("id") or "")
                     reach = 0
-                    plays = 0
+                    views_cnt = 0
                     shares = 0
                     saved = 0
-                    for metric_set in ("reach,plays,shares,saved", "reach,shares,saved"):
+                    total_int = 0
+                    avg_watch_ms = 0
+                    for metric_set in (
+                        "views,reach,shares,saved,total_interactions,ig_reels_avg_watch_time",
+                        "reach,shares,saved,total_interactions",
+                        "reach,shares,saved",
+                    ):
                         try:
                             ins_resp = requests.get(
                                 f"{GRAPH_API_BASE}/{mid}/insights",
@@ -277,12 +283,16 @@ def _collect_meta_insights() -> dict[str, Any]:
                                     name = str(row.get("name") or "")
                                     if name == "reach":
                                         reach = val
-                                    elif name == "plays":
-                                        plays = val
+                                    elif name in {"views", "plays"}:
+                                        views_cnt = max(views_cnt, val)
                                     elif name == "shares":
                                         shares = val
                                     elif name == "saved":
                                         saved = val
+                                    elif name == "total_interactions":
+                                        total_int = val
+                                    elif name == "ig_reels_avg_watch_time":
+                                        avg_watch_ms = val
                                 break
                         except Exception:
                             break
@@ -295,11 +305,14 @@ def _collect_meta_insights() -> dict[str, Any]:
                             "caption": str(m.get("caption") or "")[:180],
                             "timestamp": str(m.get("timestamp") or ""),
                             "reach": reach,
-                            "plays": plays,
+                            "views": views_cnt,
+                            "plays": views_cnt,
                             "likes": int(m.get("like_count") or 0),
                             "comments": int(m.get("comments_count") or 0),
                             "shares": shares,
                             "saved": saved,
+                            "total_interactions": total_int,
+                            "avg_watch_ms": avg_watch_ms,
                         }
                     )
 
@@ -737,7 +750,7 @@ def rank_zinker_tracks_and_hooks(
         m["episode_id"] = matched.get("episode_id") if matched else None
         if m.get("caption"):
             m["caption"] = strip_character_names(m["caption"])[:180]
-        reach_or_plays = max(int(m.get("reach") or 0), int(m.get("plays") or 0))
+        reach_or_plays = max(int(m.get("views") or 0), int(m.get("plays") or 0), int(m.get("reach") or 0))
         _add_metric(matched, str(m.get("caption") or ""), reach_or_plays, int(m.get("likes") or 0), int(m.get("comments") or 0), int(m.get("shares") or 0))
 
     for fv in fb_videos or []:

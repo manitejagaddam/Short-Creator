@@ -8,6 +8,7 @@ environment files or `os.environ`.
 from __future__ import annotations
 
 import hashlib
+import re
 import time
 import urllib.parse
 from pathlib import Path
@@ -446,6 +447,16 @@ DEFAULT_FB_PAGE_INSIGHT_METRICS: tuple[str, ...] = (
 )
 
 
+def _redact_meta_error(raw: Any, token: str = "") -> str:
+    """Redact Meta access tokens and credentials from HTTP/network exception messages."""
+    text = str(raw or "")
+    if token and len(token.strip()) >= 6:
+        text = text.replace(token.strip(), "[REDACTED]")
+    text = re.sub(r"access_token=[^&\s\"']+", "access_token=[REDACTED]", text)
+    text = re.sub(r"EAA[0-9A-Za-z]{12,}", "[REDACTED_META_TOKEN]", text)
+    return text[:240]
+
+
 def _resolve_fb_page_token(fb_page_id: str, access_token: str, timeout: int = 15) -> tuple[str | None, str | None]:
     """Fetch Page access_token for `fb_page_id` using the parent User/Page token."""
     page_data, page_err = fetch_fb_page_info(fb_page_id, access_token, timeout=timeout)
@@ -463,7 +474,7 @@ def _safe_meta_comment_post(
     try:
         resp = requests.post(endpoint, params=params, timeout=timeout)
     except Exception as exc:
-        return {"ok": False, "error": str(exc)[:220], "permission_missing": False}
+        return {"ok": False, "error": _redact_meta_error(exc, str(params.get("access_token") or "")), "permission_missing": False}
     if resp.ok:
         data = resp.json()
         cid = str(data.get("id") or "")
@@ -478,7 +489,7 @@ def _safe_meta_comment_post(
         "status_code": resp.status_code,
         "error_code": err_code,
         "permission_missing": resp.status_code in {400, 403} and err_code in {10, 200},
-        "error": resp.text[:240],
+        "error": _redact_meta_error(resp.text, str(params.get("access_token") or "")),
     }
 
 
@@ -500,7 +511,7 @@ def check_ig_publishing_limit(
         )
         if not resp.ok:
             out["status_code"] = resp.status_code
-            out["error"] = resp.text[:220]
+            out["error"] = _redact_meta_error(resp.text, access_token)
             return out
         rows = resp.json().get("data") or []
         first = rows[0] if rows and isinstance(rows[0], dict) else {}
@@ -517,7 +528,7 @@ def check_ig_publishing_limit(
             }
         )
     except Exception as exc:
-        out["error"] = str(exc)[:200]
+        out["error"] = _redact_meta_error(exc, access_token)
     return out
 
 
@@ -600,7 +611,7 @@ def fetch_fb_page_insights(
             out["metrics"][name] = latest_val
         out["ok"] = True
     except Exception as exc:
-        out["errors"].append(str(exc)[:200])
+        out["errors"].append(_redact_meta_error(exc, page_token))
     return out
 
 
@@ -631,9 +642,9 @@ def fetch_ig_tags(
             out["items"] = list(resp.json().get("data") or [])
         else:
             out["permission_missing"] = resp.status_code in {400, 403}
-            out["error"] = f"HTTP {resp.status_code}: {resp.text[:220]}"
+            out["error"] = f"HTTP {resp.status_code}: {_redact_meta_error(resp.text, access_token)}"
     except Exception as exc:
-        out["error"] = str(exc)[:200]
+        out["error"] = _redact_meta_error(exc, access_token)
     return out
 
 
@@ -668,9 +679,9 @@ def fetch_fb_tagged(
             out["items"] = list(resp.json().get("data") or [])
         else:
             out["permission_missing"] = resp.status_code in {400, 403}
-            out["error"] = f"HTTP {resp.status_code}: {resp.text[:220]}"
+            out["error"] = f"HTTP {resp.status_code}: {_redact_meta_error(resp.text, page_token)}"
     except Exception as exc:
-        out["error"] = str(exc)[:200]
+        out["error"] = _redact_meta_error(exc, page_token)
     return out
 
 
@@ -701,9 +712,9 @@ def fetch_ig_conversations(
             out["ok"] = True
             out["conversations"] = list(resp.json().get("data") or [])
         else:
-            out["error"] = f"HTTP {resp.status_code}: {resp.text[:220]}"
+            out["error"] = f"HTTP {resp.status_code}: {_redact_meta_error(resp.text, access_token)}"
     except Exception as exc:
-        out["error"] = str(exc)[:200]
+        out["error"] = _redact_meta_error(exc, access_token)
     return out
 
 
