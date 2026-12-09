@@ -1,12 +1,13 @@
 /**
  * Cloudflare Worker Cron Dispatcher + Static Studio Asset Server
  *
- * Uses a single Free-Tier Cron Trigger (`0,30 * * * *`) to reliably dispatch
- * both GitHub Actions pipelines on exact IST slot times:
- *   - Tiny Genius (`tiny_genius_pipeline.yml`):
- *       07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST
- *   - Zinker (`zinker_pipeline.yml`):
- *       09:00, 14:30, 20:00 IST
+ * Uses periodic Cron Triggers to dispatch GitHub Actions `run_catchup`:
+ *   - Tiny Genius (`tinygenius/wrangler.jsonc`, every 2 hours at :00 UTC):
+ *       Active IST catch-up ticks at 02:00..18:00 UTC (07:30..23:30 IST),
+ *       covering all 6 daily slots (07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST).
+ *   - Zinker (`zinker/wrangler.jsonc`, every 3 hours at :00 UTC):
+ *       Active IST catch-up ticks at 06:00..18:00 UTC (11:30..23:30 IST),
+ *       covering all 3 daily slots (09:00, 14:30, 20:00 IST).
  *
  * Required Wrangler Secret:
  *   - `GITHUB_TOKEN`: Fine-grained PAT with `Actions: Read & Write` on the repo.
@@ -15,18 +16,23 @@
  */
 
 const TINY_GENIUS_UTC_SLOTS = {
-  "02:00": { slot: "slot_1_0730", ist: "07:30 IST" },
-  "05:00": { slot: "slot_2_1030", ist: "10:30 IST" },
-  "08:00": { slot: "slot_3_1330", ist: "13:30 IST" },
-  "11:00": { slot: "slot_4_1630", ist: "16:30 IST" },
-  "13:30": { slot: "slot_5_1900", ist: "19:00 IST" },
-  "15:30": { slot: "slot_6_2100", ist: "21:00 IST" },
+  "02:00": { slot: "catchup_0730", ist: "07:30 IST" },
+  "04:00": { slot: "catchup_0930", ist: "09:30 IST" },
+  "06:00": { slot: "catchup_1130", ist: "11:30 IST" },
+  "08:00": { slot: "catchup_1330", ist: "13:30 IST" },
+  "10:00": { slot: "catchup_1530", ist: "15:30 IST" },
+  "12:00": { slot: "catchup_1730", ist: "17:30 IST" },
+  "14:00": { slot: "catchup_1930", ist: "19:30 IST" },
+  "16:00": { slot: "catchup_2130", ist: "21:30 IST" },
+  "18:00": { slot: "catchup_2330", ist: "23:30 IST" },
 };
 
 const ZINKER_UTC_SLOTS = {
-  "03:30": { slot: "morning_0900", ist: "09:00 IST" },
-  "09:00": { slot: "afternoon_1430", ist: "14:30 IST" },
-  "14:30": { slot: "evening_2000", ist: "20:00 IST" },
+  "06:00": { slot: "catchup_1130", ist: "11:30 IST" },
+  "09:00": { slot: "catchup_1430", ist: "14:30 IST" },
+  "12:00": { slot: "catchup_1730", ist: "17:30 IST" },
+  "15:00": { slot: "catchup_2030", ist: "20:30 IST" },
+  "18:00": { slot: "catchup_2330", ist: "23:30 IST" },
 };
 
 export function utcKeyFromTimestamp(scheduledTime) {
