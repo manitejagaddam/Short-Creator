@@ -27,6 +27,8 @@ on:
           - generate_poster
           - regenerate_ep
           - collect_analytics
+          - sunday_analytics
+          - prepare_script_batch
           - token_health
       ep:
         description: 'Optional Episode ID (e.g. 30, required for regenerate_ep)'
@@ -110,6 +112,7 @@ jobs:
       schedule_days: ${{ inputs.schedule_days || '3' }}
       ig_schedule_mode: ${{ inputs.ig_schedule_mode || 'queue' }}
       dry_run: ${{ inputs.dry_run || 'false' }}
+      auto_prepare_script_batch: ${{ github.event_name == 'schedule' }}
       env_file: .env
       env_prefix: ''
       credentials_dir: credentials
@@ -126,7 +129,7 @@ jobs:
       artifact_paths: |
         output/**/*.mp4
         logs/
-      commit_paths: 'data/episodes_status.json data/playlists.json data/insights_history.json data/content_brain.json data/token_health.json data/slot_recommendations.json'
+      commit_paths: 'data/episodes_status.json data/playlists.json data/insights_history.json data/content_brain.json data/token_health.json data/slot_recommendations.json data/engagement_inbox.json data/weekly_report.json data/weekly_report.md'
       commit_message: 'chore: update episodes_status.json and playlists [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:

@@ -29,12 +29,13 @@ from demo_short.content_brain import (
     build_script_brain_context,
     build_visual_brain_context,
     classify_hook_framework,
+    critique_and_upgrade_script,
     load_brain,
     resolve_series_key,
     tune_brain_from_analytics,
     validate_brain,
 )
-from demo_short.episode_generator import EpisodePostponeError, generate_episode
+from demo_short.episode_generator import EpisodePostponeError, _llm_generate_script, generate_episode
 from demo_short.llm_router import using_llm_config
 from demo_short.metadata_builder import build_upload_metadata
 from demo_short.output_paths import episode_media_rel, resolve_episode_media_rel
@@ -98,6 +99,66 @@ class TinyGeniusPlugin(CreativePlugin):
             "poster_qa": poster_qa,
         }
         return Path(video_path), ctx
+
+    def prepare_episode_script(
+        self,
+        ep: dict[str, Any],
+        *,
+        force: bool = False,
+    ) -> bool:
+        """Pre-generate and critic-upgrade a 7-scene Tiny Genius script onto a pending episode."""
+        status = str(ep.get("status") or "pending").strip().lower()
+        if status != "pending":
+            return False
+        if not force and isinstance(ep.get("script_override"), list) and len(ep["script_override"]) == 7:
+            return False
+
+        brain = load_brain(self.cfg.paths.content_brain_file)
+        if validate_brain(brain):
+            return False
+
+        skey = resolve_series_key(ep, brain)
+        expected_mascot = skey in EXPLAINER_SERIES_KEYS
+        if skey in STORYTELLING_SERIES_KEYS and bool(ep.get("use_mascot", False)):
+            return False
+        if skey in EXPLAINER_SERIES_KEYS and "use_mascot" in ep and not bool(ep.get("use_mascot")):
+            return False
+
+        directive = (brain.get("series_directives") or {}).get(skey, {})
+        if bool(directive.get("use_mascot", expected_mascot)) != expected_mascot:
+            return False
+
+        work_ep = dict(ep)
+        work_ep["series_key"] = skey
+        work_ep["use_mascot"] = expected_mascot
+        work_ep["visual_mode"] = str(
+            work_ep.get("visual_mode") or ("explainer_mascot" if expected_mascot else "storybook_ai")
+        )
+
+        with using_llm_config(self.cfg.get_llm_config()):
+            llm_scenes, llm_src = _llm_generate_script(work_ep)
+            if not isinstance(llm_scenes, list) or len(llm_scenes) != 7:
+                return False
+            scenes, brain_meta = critique_and_upgrade_script(work_ep, llm_scenes, brain=brain)
+
+        if not isinstance(scenes, list) or len(scenes) != 7:
+            return False
+
+        mascot_eval = (
+            (brain_meta.get("micro_critics") or {}).get("critics", {}).get("visual_mascot_framing", {})
+        )
+        if mascot_eval.get("status") == "fail":
+            return False
+
+        ep["use_mascot"] = expected_mascot
+        ep["visual_mode"] = work_ep["visual_mode"]
+        ep["script_override"] = scenes
+        ep["hook"] = str(scenes[0].get("narration") or ep.get("hook") or "").strip()
+        ep["critic_score"] = brain_meta.get("overall_score")
+        ep["llm_source"] = str(
+            llm_src if llm_src and llm_src != "none" else (brain_meta.get("source") or "none")
+        )
+        return True
 
     def generate_poster(self, ep: dict[str, Any], *, force: bool = False) -> Path:
         """Ensure or regenerate a 1080x1920 Tiny Genius cover poster."""

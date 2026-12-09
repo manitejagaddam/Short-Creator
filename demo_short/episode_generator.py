@@ -25,6 +25,7 @@ from demo_short.generate_audio import (
     add_scene_sfx,
     add_stereo,
     build_background_music,
+    compress_long_silences,
     decode_to_mono_f32,
     trim_silence,
     write_wav_stereo,
@@ -282,6 +283,7 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
         "- Scene 1 (0.0s Sensory/Personal Question Hook — MANDATORY): Open immediately by putting the viewer INSIDE a weird sensory contrast, impossible number, or immediate action question in 8-13 words ending with '?'. BANNED openers: 'Long ago...', 'In ancient times...', 'Have you heard...', or textbook definitions.\n"
         f"{story_technique}\n"
         "- Each scene has 9-13 tight, punchy spoken words (conversational read-aloud rhythm, 68-86 words total).\n"
+        "- Simple Everyday Words (Grade-5/6 Clarity — MANDATORY): Use short, natural spoken words kids and parents understand instantly. NEVER use formal textbook jargon or >=12-letter essay words (ban words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', 'catastrophic').\n"
         "- Scene 3 (7-second Retention Anchor): Drop a fast micro-tease before the reveal ('Wait—nobody expected what happened next!' or 'Look at the hidden catch!') so viewers stay past second 6.\n"
         "- Scene 4 or Scene 5: Deliver the jaw-dropping 'Wait—what?!' twist kids repeat at school.\n"
         f"{visual_instruction}\n"
@@ -597,13 +599,17 @@ def generate_episode(ep: dict[str, Any]) -> Path:
 
             if multi_voice and tts.name == "edge_tts":
                 parts: list[np.ndarray] = []
-                gap = np.zeros(int(0.08 * SAMPLE_RATE), dtype=np.float32)
+                gap = np.zeros(int(0.05 * SAMPLE_RATE), dtype=np.float32)
                 for idx, (sc, sc_voice) in enumerate(zip(scenes, scene_voices), start=1):
                     sc_mp3 = audio_dir / f"scene_{idx:02d}.mp3"
                     sc_tts = EdgeTTSProvider(lang=tts_lang, voice=sc_voice)
                     res = sc_tts.synthesize(sc["narration"].strip(), sc_mp3)
                     used_voices.append(res.voice)
-                    clip = trim_silence(decode_to_mono_f32(sc_mp3))
+                    clip = compress_long_silences(
+                        trim_silence(decode_to_mono_f32(sc_mp3), post_pad_sec=0.05),
+                        max_silence_sec=0.22,
+                        keep_sec=0.12,
+                    )
                     parts.append(clip)
                     if idx < len(scenes):
                         parts.append(gap)
@@ -622,7 +628,11 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                     active_tts_name = "edge_tts (fallback)"
                     res = tts.synthesize(full_text, raw_speech)
                     used_voices.append(res.voice)
-                speech = trim_silence(decode_to_mono_f32(raw_speech))
+                speech = compress_long_silences(
+                    trim_silence(decode_to_mono_f32(raw_speech), post_pad_sec=0.05),
+                    max_silence_sec=0.22,
+                    keep_sec=0.12,
+                )
 
             active_voice_summary = ", ".join(dict.fromkeys(used_voices)) or ep_voice
             speech_dur = len(speech) / SAMPLE_RATE
@@ -637,7 +647,11 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                     ["ffmpeg", "-y", "-v", "error", "-i", str(wav_in), "-filter:a", f"atempo={tempo:.4f}", str(wav_out)],
                     check=True,
                 )
-                speech = decode_to_mono_f32(wav_out)
+                speech = compress_long_silences(
+                    trim_silence(decode_to_mono_f32(wav_out), post_pad_sec=0.05),
+                    max_silence_sec=0.22,
+                    keep_sec=0.12,
+                )
                 wav_in.unlink(missing_ok=True)
                 wav_out.unlink(missing_ok=True)
                 speech_dur = len(speech) / SAMPLE_RATE

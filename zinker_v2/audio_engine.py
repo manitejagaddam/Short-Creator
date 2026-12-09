@@ -30,6 +30,7 @@ import numpy as np
 from shared.media_qa import (
     SAMPLE_RATE as _SHARED_SAMPLE_RATE,
     add_stereo as _shared_add_stereo,
+    compress_long_silences as _shared_compress_long_silences,
     decode_to_mono_f32 as _shared_decode_to_mono_f32,
     trim_silence as _shared_trim_silence,
     write_wav_stereo as _shared_write_wav_stereo,
@@ -222,12 +223,19 @@ def _apply_atempo(src_path: Path, dst_path: Path, tempo: float) -> Path:
 
 
 def _trim_silence(samples: np.ndarray, threshold: float = 0.008) -> np.ndarray:
-    return _shared_trim_silence(
+    trimmed = _shared_trim_silence(
         samples,
         threshold=threshold,
         sample_rate=SAMPLE_RATE,
         pre_pad_sec=0.025,
-        post_pad_sec=0.055,
+        post_pad_sec=0.05,
+    )
+    return _shared_compress_long_silences(
+        trimmed,
+        sample_rate=SAMPLE_RATE,
+        threshold=threshold,
+        max_silence_sec=0.22,
+        keep_sec=0.12,
     )
 
 
@@ -940,26 +948,26 @@ def synthesize_v2_audio(
     )
 
     if is_daily_short:
-        lead_in = 0.16
-        default_pause = 0.44
-        end_pad = 0.55
+        lead_in = 0.08
+        default_pause = 0.14
+        end_pad = 0.22
         min_target_dur = 17.5
         max_target_dur = 34.0
-        min_pause, max_pause = 0.28, 0.60
+        min_pause, max_pause = 0.08, 0.25
     elif is_cringe_tease:
-        lead_in = 0.18
-        default_pause = 0.50
-        end_pad = 0.65
+        lead_in = 0.09
+        default_pause = 0.16
+        end_pad = 0.25
         min_target_dur = 23.0
         max_target_dur = 42.0
-        min_pause, max_pause = 0.32, 0.72
+        min_pause, max_pause = 0.08, 0.25
     else:
-        lead_in = 0.20
-        default_pause = 0.62
-        end_pad = 0.78
+        lead_in = 0.10
+        default_pause = 0.20
+        end_pad = 0.28
         min_target_dur = 28.0
         max_target_dur = 55.0
-        min_pause, max_pause = 0.36, 0.90
+        min_pause, max_pause = 0.08, 0.25
 
     pads: list[float] = []
     for i, (sc, _, _) in enumerate(raw_clips):
@@ -977,8 +985,8 @@ def synthesize_v2_audio(
 
     if total_dur > max_target_dur:
         # Step 1: tighten pauses cleanly before adjusting speech speed
-        tight_inter = 0.28 if is_daily_short else (0.32 if is_cringe_tease else 0.38)
-        tight_end = 0.44 if is_daily_short else (0.50 if is_cringe_tease else 0.58)
+        tight_inter = 0.10 if is_daily_short else (0.12 if is_cringe_tease else 0.14)
+        tight_end = 0.18 if is_daily_short else (0.20 if is_cringe_tease else 0.22)
         pads = [tight_inter if i < len(pads) - 1 else tight_end for i in range(len(pads))]
         total_dur = lead_in + speech_total + sum(pads)
 
@@ -996,10 +1004,18 @@ def synthesize_v2_audio(
             speech_total = sum(len(s) / SAMPLE_RATE for _, _, s in raw_clips)
             total_dur = lead_in + speech_total + sum(pads)
 
-    if total_dur < min_target_dur:
+    if total_dur < min_target_dur and pads:
         extra = (min_target_dur + 0.30) - total_dur
-        per_scene_extra = extra / len(pads)
-        pads = [p + per_scene_extra for p in pads]
+        inter_room = [max(0.0, max_pause - p) for p in pads[:-1]]
+        total_inter_room = sum(inter_room)
+        if total_inter_room > 0.0:
+            use_inter = min(extra, total_inter_room)
+            scale = use_inter / total_inter_room
+            for i in range(len(pads) - 1):
+                pads[i] = min(max_pause, pads[i] + inter_room[i] * scale)
+            extra -= use_inter
+        if extra > 0.0:
+            pads[-1] += extra
         total_dur = lead_in + speech_total + sum(pads)
 
     n_samples = int(np.ceil(total_dur * SAMPLE_RATE))

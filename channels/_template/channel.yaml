@@ -73,3 +73,6 @@ extra:
   upload_cover_thumbnails: true
   upload_yt_captions: true
   seed_meta_comments: true
+  script_batch_size: 2
+  batch_cadence_days: 2
+  sunday_analytics_cron_utc: "30 15 * * 0"

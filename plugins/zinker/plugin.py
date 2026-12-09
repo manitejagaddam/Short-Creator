@@ -12,12 +12,14 @@ Preserves 100% of Zinker's creative rules:
 
 from __future__ import annotations
 
+import copy
 import json
 import tempfile
 from pathlib import Path
 from typing import Any
 
 from core.config import REPO_ROOT, ChannelConfig
+from core.trends import generate_stickman_trend_concept
 from plugins.base import CreativePlugin
 from shared.whisper_align import build_srt_chunks
 from stickman.config import episode_video_rel, slugify
@@ -389,6 +391,196 @@ class ZinkerPlugin(CreativePlugin):
         if not raw:
             return None
         return _strip_names(raw)
+
+    @staticmethod
+    def _clean_nameless_text(text: Any) -> str:
+        return _strip_names(strip_character_names(str(text or "")))
+
+    def _sanitize_story(self, story: dict[str, Any]) -> dict[str, Any]:
+        cleaned = copy.deepcopy(story)
+        for field in ("title", "hook", "lesson", "comment_cta", "next_tease"):
+            if cleaned.get(field) is not None:
+                cleaned[field] = self._clean_nameless_text(cleaned.get(field))
+        scenes = cleaned.get("scenes")
+        if isinstance(scenes, list):
+            for sc in scenes:
+                if not isinstance(sc, dict):
+                    continue
+                for sfield in ("name", "narration", "on_screen_text"):
+                    if sc.get(sfield) is not None:
+                        val = self._clean_nameless_text(sc.get(sfield))
+                        if sfield == "on_screen_text":
+                            val = val.upper()[:18]
+                        sc[sfield] = val
+        return cleaned
+
+    @staticmethod
+    def _pick_next_pending_daily_short(episodes: list[dict[str, Any]]) -> dict[str, Any] | None:
+        pending_daily = [
+            ep
+            for ep in episodes
+            if isinstance(ep, dict)
+            and str(ep.get("status") or "").strip().lower() == "pending"
+            and resolve_runtime_mode(ep) == "daily_short"
+        ]
+        if not pending_daily:
+            return None
+
+        def _sort_key(ep: dict[str, Any]) -> tuple[int, str, int, int]:
+            slot = str(ep.get("slot") or "").strip().lower()
+            is_not_morning = 0 if slot == "morning_0900" else 1
+            sched_date = str(ep.get("scheduled_date") or "9999-99-99")
+            day = int(ep.get("day") or 999999)
+            ep_id = int(ep.get("episode_id") or ep.get("id") or 999999)
+            return (is_not_morning, sched_date, day, ep_id)
+
+        return min(pending_daily, key=_sort_key)
+
+    def prepare_episode_script(
+        self,
+        ep: dict[str, Any],
+        *,
+        force: bool = False,
+    ) -> bool:
+        """Generate and attach a nameless, simple-English Zinker V2 story onto a pending episode."""
+        status = str(ep.get("status") or "pending").strip().lower()
+        if status != "pending":
+            return False
+        if not force and isinstance(ep.get("story_override"), dict) and ep["story_override"].get("scenes"):
+            return False
+
+        work = copy.deepcopy(ep)
+        if force:
+            work.pop("story_override", None)
+
+        bible = self._load_bible()
+        try:
+            story = generate_v2_story(work, bible, channel_cfg=self.cfg)
+        except ZinkerScriptPostponeError:
+            return False
+
+        story = self._sanitize_story(story)
+        first_narr = ((story.get("scenes") or [{}])[0] or {}).get("narration") or ""
+        ep["story_override"] = story
+        ep["hook"] = self._clean_nameless_text(story.get("hook") or first_narr or ep.get("hook") or "")
+        ep["critic_score"] = story.get("critic_score")
+        return True
+
+    def generate_daily_trend_episode(
+        self,
+        episodes: list[dict[str, Any]],
+        *,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Inject a live-trend `daily_short` premise & V2 script into 1 upcoming pending slot."""
+        target_ep = self._pick_next_pending_daily_short(episodes)
+        if target_ep is None:
+            return {
+                "ok": False,
+                "dry_run": dry_run,
+                "updated": False,
+                "reason": "no_pending_daily_short",
+            }
+
+        concept = generate_stickman_trend_concept(self.cfg)
+        title = self._clean_nameless_text(concept.get("title") or target_ep.get("title") or "")
+        hook = self._clean_nameless_text(concept.get("hook") or target_ep.get("hook") or "")
+        if "?" not in hook:
+            hook = hook.rstrip(".! ") + "?"
+        problem = self._clean_nameless_text(concept.get("problem") or target_ep.get("problem") or "")
+        escalation = [
+            self._clean_nameless_text(item)
+            for item in (concept.get("escalation") or [])
+            if str(item).strip()
+        ][:2]
+        twist = self._clean_nameless_text(concept.get("twist") or target_ep.get("twist") or "")
+        trend_topic = self._clean_nameless_text(concept.get("trend_headline") or title)
+        trend_source = str(concept.get("trend_source") or "live_trends").strip() or "live_trends"
+
+        work = copy.deepcopy(target_ep)
+        for stale_key in (
+            "story_override",
+            "setting_hint",
+            "lesson",
+            "comment_cta",
+            "next_tease",
+            "props_used",
+            "custom_storyline",
+        ):
+            work.pop(stale_key, None)
+        work["title"] = title
+        work["hook"] = hook
+        work["hook_line"] = hook
+        work["problem"] = problem
+        if escalation:
+            work["escalation"] = escalation
+        work["twist"] = twist
+        work["trend_topic"] = trend_topic
+        work["trend_source"] = trend_source
+        if concept.get("verified_fact"):
+            work["verified_fact"] = self._clean_nameless_text(concept.get("verified_fact"))
+        work["custom_storyline"] = (
+            f"{title}. Hook: {hook} Problem: {problem} "
+            f"Escalation: {' '.join(escalation)} Twist: {twist}"
+        )
+
+        bible = self._load_bible()
+        try:
+            story = generate_v2_story(work, bible, channel_cfg=self.cfg)
+        except ZinkerScriptPostponeError as exc:
+            return {
+                "ok": False,
+                "dry_run": dry_run,
+                "updated": False,
+                "episode_id": target_ep.get("episode_id"),
+                "slot": target_ep.get("slot"),
+                "reason": str(exc),
+                "trend_concept": concept,
+            }
+
+        story = self._sanitize_story(story)
+        final_title = self._clean_nameless_text(story.get("title") or title)
+        final_hook = self._clean_nameless_text(story.get("hook") or hook)
+        updates = {
+            "title": final_title,
+            "hook": final_hook,
+            "hook_line": final_hook,
+            "problem": problem,
+            "escalation": escalation or list(work.get("escalation") or []),
+            "twist": twist,
+            "lesson": self._clean_nameless_text(story.get("lesson") or ""),
+            "comment_cta": self._clean_nameless_text(story.get("comment_cta") or ""),
+            "next_tease": self._clean_nameless_text(story.get("next_tease") or ""),
+            "story_override": story,
+            "trend_topic": trend_topic,
+            "trend_source": trend_source,
+            "critic_score": story.get("critic_score"),
+            "status": "pending",
+        }
+
+        if dry_run:
+            return {
+                "ok": True,
+                "dry_run": True,
+                "updated": False,
+                "episode_id": target_ep.get("episode_id"),
+                "slot": target_ep.get("slot"),
+                "scheduled_date": target_ep.get("scheduled_date"),
+                "trend_concept": concept,
+                "preview": updates,
+            }
+
+        target_ep.update(updates)
+        return {
+            "ok": True,
+            "dry_run": False,
+            "updated": True,
+            "episode_id": target_ep.get("episode_id"),
+            "slot": target_ep.get("slot"),
+            "scheduled_date": target_ep.get("scheduled_date"),
+            "trend_concept": concept,
+            "episode": target_ep,
+        }
 
 
 __all__ = [

@@ -58,6 +58,7 @@ REQUIRED_MICRO_CRITICS = (
     "zero_sec_hook_punch",
     "caption_pop_rhythm",
     "age_4_10_clarity",
+    "simple_words",
     "visual_mascot_framing",
     "open_curiosity_loop",
     "seo_title_tag_hygiene",
@@ -106,6 +107,20 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
             "Average word length <= 5.6 characters",
             "Minimal dense academic jargon (>12 chars)",
             "Kid-friendly & family-safe tone",
+        ],
+    },
+    "simple_words": {
+        "label": "Simple Everyday Words",
+        "dimension": "clarity_for_ages_5_11",
+        "enabled": True,
+        "severity": "high",
+        "weight": 0.16,
+        "min_word_chars": 12,
+        "rule": "Use Grade-5/6 everyday spoken words kids and parents understand instantly. NEVER use formal textbook jargon or >= 12-letter multi-syllable words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
+        "checks": [
+            "Zero formal textbook jargon words",
+            "Zero heavy >= 12-letter multi-syllable words",
+            "Natural Grade-5/6 conversational English",
         ],
     },
     "visual_mascot_framing": {
@@ -165,12 +180,13 @@ DEFAULT_CRITIC_PRESETS: dict[str, Any] = {
             "retention_pacing": 0.20,
         },
         "micro_weights": {
-            "zero_sec_hook_punch": 0.30,
-            "caption_pop_rhythm": 0.20,
-            "age_4_10_clarity": 0.10,
-            "visual_mascot_framing": 0.14,
-            "open_curiosity_loop": 0.16,
-            "seo_title_tag_hygiene": 0.10,
+            "zero_sec_hook_punch": 0.28,
+            "caption_pop_rhythm": 0.18,
+            "age_4_10_clarity": 0.08,
+            "simple_words": 0.12,
+            "visual_mascot_framing": 0.12,
+            "open_curiosity_loop": 0.14,
+            "seo_title_tag_hygiene": 0.08,
         },
     },
     "kid_safe_storyteller": {
@@ -184,11 +200,12 @@ DEFAULT_CRITIC_PRESETS: dict[str, Any] = {
             "retention_pacing": 0.15,
         },
         "micro_weights": {
-            "zero_sec_hook_punch": 0.18,
-            "caption_pop_rhythm": 0.12,
-            "age_4_10_clarity": 0.28,
-            "visual_mascot_framing": 0.24,
-            "open_curiosity_loop": 0.10,
+            "zero_sec_hook_punch": 0.16,
+            "caption_pop_rhythm": 0.10,
+            "age_4_10_clarity": 0.22,
+            "simple_words": 0.16,
+            "visual_mascot_framing": 0.20,
+            "open_curiosity_loop": 0.08,
             "seo_title_tag_hygiene": 0.08,
         },
     },
@@ -203,12 +220,13 @@ DEFAULT_CRITIC_PRESETS: dict[str, Any] = {
             "retention_pacing": 0.15,
         },
         "micro_weights": {
-            "zero_sec_hook_punch": 0.20,
-            "caption_pop_rhythm": 0.14,
-            "age_4_10_clarity": 0.22,
-            "visual_mascot_framing": 0.28,
-            "open_curiosity_loop": 0.08,
-            "seo_title_tag_hygiene": 0.08,
+            "zero_sec_hook_punch": 0.18,
+            "caption_pop_rhythm": 0.12,
+            "age_4_10_clarity": 0.18,
+            "simple_words": 0.14,
+            "visual_mascot_framing": 0.24,
+            "open_curiosity_loop": 0.07,
+            "seo_title_tag_hygiene": 0.07,
         },
     },
 }
@@ -272,6 +290,11 @@ DEFAULT_BRAIN: dict[str, Any] = {
         "open_curiosity_loop": {
             "label": "Open Curiosity Loop Ending",
             "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question that sparks discussion and rewatches.",
+            "enabled": True,
+        },
+        "simple_everyday_words": {
+            "label": "Simple Everyday Words (Grade-5/6 Clarity)",
+            "rule": "Write in crisp Grade-5/6 conversational English using everyday words kids and parents understand instantly; never use formal textbook jargon or >=12-letter complex words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
             "enabled": True,
         },
     },
@@ -701,6 +724,69 @@ def _eval_caption_pop_rhythm(
     return max(0.0, round(score, 1)), findings, {"total_words": total_words, "avg_scene_words": avg_scene}
 
 
+_HEAVY_JARGON_WORDS = frozenset({
+    "extraordinary",
+    "simultaneously",
+    "simultaneous",
+    "phenomenon",
+    "phenomena",
+    "electromagnetic",
+    "catastrophic",
+    "photosynthesis",
+    "gravitational",
+    "unprecedented",
+    "consequently",
+    "furthermore",
+    "nevertheless",
+    "significantly",
+    "approximately",
+    "quintessential",
+    "thermodynamics",
+    "equilibrium",
+    "hypothesis",
+    "perpendicular",
+    "bioluminescent",
+    "characteristic",
+    "characteristics",
+    "comprehension",
+    "accomplishment",
+    "infrastructure",
+    "sophisticated",
+    "methodology",
+    "exponentially",
+    "circumstance",
+    "circumstances",
+    "demonstrate",
+    "demonstrated",
+    "demonstrating",
+    "fundamental",
+    "substantial",
+    "acceleration",
+    "precipitation",
+    "archaeological",
+    "constellation",
+    "incomprehensible",
+    "misunderstanding",
+    "philosophical",
+    "psychological",
+})
+
+
+def _find_complex_words(text: str, *, min_chars: int = 12) -> list[str]:
+    """Return unique formal textbook jargon or >=12-letter multi-syllable words in `text`."""
+    seen: set[str] = set()
+    hits: list[str] = []
+    for word in re.findall(r"[A-Za-z]+", str(text or "")):
+        low = word.lower()
+        if low in seen:
+            continue
+        is_long_multi = len(low) >= min_chars and len(re.findall(r"[aeiouy]+", low)) >= 3
+        if low in _HEAVY_JARGON_WORDS or is_long_multi:
+            seen.add(low)
+            hits.append(word)
+    return hits
+
+
 def _eval_age_clarity(
     ep: dict[str, Any],
     scenes: list[dict[str, Any]],
@@ -724,6 +810,32 @@ def _eval_age_clarity(
     if not findings:
         findings.append(f"Kid-clear vocabulary for ages 4-10 (avg {avg_len} chars/word)")
     return max(0.0, round(score, 1)), findings, {"avg_word_len": avg_len, "complex_words": len(long_words)}
+
+
+def _eval_simple_words(
+    ep: dict[str, Any],
+    scenes: list[dict[str, Any]],
+    cfg: dict[str, Any],
+) -> tuple[float, list[str], dict[str, Any]]:
+    text = " ".join(str(s.get("narration", "")) for s in scenes) if scenes else f"{ep.get('hook', '')} {ep.get('takeaway', '')}"
+    words = re.findall(r"[A-Za-z]+", text)
+    if not words:
+        return 0.0, ["No narration words to evaluate simple everyday vocabulary"], {"complex_words": [], "complex_count": 0}
+    min_chars = int(cfg.get("min_word_chars", 12))
+    complex_hits = _find_complex_words(text, min_chars=min_chars)
+    score = 100.0
+    findings: list[str] = []
+    if complex_hits:
+        score -= min(100.0, len(complex_hits) * 18.0)
+        findings.append(
+            f"Replace complex/jargon words with Grade-5/6 everyday words: {', '.join(complex_hits[:5])}"
+        )
+    else:
+        findings.append("Grade-5/6 everyday vocabulary clean (zero heavy jargon or >=12-letter words)")
+    return max(0.0, round(score, 1)), findings, {
+        "complex_words": complex_hits,
+        "complex_count": len(complex_hits),
+    }
 
 
 def _eval_visual_mascot_framing(
@@ -834,6 +946,7 @@ def score_micro_critics(
         "zero_sec_hook_punch": lambda c: _eval_zero_sec_hook(ep, scene_list, c, banned),
         "caption_pop_rhythm": lambda c: _eval_caption_pop_rhythm(ep, scene_list, c),
         "age_4_10_clarity": lambda c: _eval_age_clarity(ep, scene_list, c),
+        "simple_words": lambda c: _eval_simple_words(ep, scene_list, c),
         "visual_mascot_framing": lambda _c: _eval_visual_mascot_framing(ep, scene_list, b),
         "open_curiosity_loop": lambda _c: _eval_open_curiosity_loop(ep, scene_list),
         "seo_title_tag_hygiene": lambda c: _eval_seo_hygiene(ep, c),
@@ -991,7 +1104,7 @@ def critique_and_upgrade_script(
         "TASK (ONE STRUCTURED PASS):\n"
         "1. Score the draft 0-100 on each criterion:\n"
         "   - hook_strength (0.0s hook impact, zero slow intro, curiosity pull)\n"
-        "   - clarity_for_ages_5_11 (simple vivid words, clear story/explanation)\n"
+        "   - clarity_for_ages_5_11 (simple Grade-5/6 everyday spoken words, zero textbook jargon or >=12-letter complex words, clear story/explanation)\n"
         "   - visual_specificity (concrete props/diagrams/actions, no cluttered text, matches series mascot rule)\n"
         "   - retention_pacing (10-15 punchy words/scene for 1-2 word pop captions, open curiosity loop in Scene 7)\n"
         f"2. If ANY score is weak, weighted overall < {min_score}, micro-critic findings exist, or a banned cliche is present, "

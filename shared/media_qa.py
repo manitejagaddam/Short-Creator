@@ -72,6 +72,72 @@ def trim_silence(
     return samples[start:end]
 
 
+def compress_long_silences(
+    samples: np.ndarray,
+    *,
+    sample_rate: int = 44100,
+    threshold: float = 0.008,
+    max_silence_sec: float = 0.22,
+    keep_sec: float = 0.14,
+) -> np.ndarray:
+    """Tighten any contiguous silence longer than `max_silence_sec` down to `keep_sec` without clipping speech."""
+    if len(samples) == 0 or max_silence_sec <= 0.0:
+        return samples
+
+    max_sil_samples = int(round(max_silence_sec * sample_rate))
+    keep_samples = max(0, min(max_sil_samples, int(round(keep_sec * sample_rate))))
+    if max_sil_samples <= 0 or keep_samples >= max_sil_samples:
+        return samples
+
+    amp = np.abs(samples) if samples.ndim == 1 else np.max(np.abs(samples), axis=-1)
+    silent = amp <= threshold
+    if not np.any(silent):
+        return samples
+
+    padded = np.concatenate(([False], silent, [False]))
+    edges = np.diff(padded.astype(np.int8))
+    starts = np.where(edges == 1)[0]
+    ends = np.where(edges == -1)[0]
+
+    # Fast path: no silent run exceeds max_silence_sec
+    if not np.any((ends - starts) > max_sil_samples):
+        return samples
+
+    chunks: list[np.ndarray] = []
+    cursor = 0
+    fade_len = min(int(0.003 * sample_rate), keep_samples // 2)
+    for start, end in zip(starts, ends):
+        run_len = int(end - start)
+        if run_len <= max_sil_samples:
+            continue
+        if start > cursor:
+            chunks.append(samples[cursor:start])
+        if keep_samples > 0:
+            head_len = keep_samples // 2
+            tail_len = keep_samples - head_len
+            head = samples[start : start + head_len].copy() if head_len > 0 else samples[0:0]
+            tail = samples[end - tail_len : end].copy() if tail_len > 0 else samples[0:0]
+            if fade_len > 0 and head_len >= fade_len and tail_len >= fade_len:
+                ramp_out = np.linspace(1.0, 0.0, fade_len, dtype=samples.dtype)
+                ramp_in = np.linspace(0.0, 1.0, fade_len, dtype=samples.dtype)
+                if samples.ndim > 1:
+                    ramp_out = ramp_out[:, None]
+                    ramp_in = ramp_in[:, None]
+                head[-fade_len:] *= ramp_out
+                tail[:fade_len] *= ramp_in
+            if len(head) > 0:
+                chunks.append(head)
+            if len(tail) > 0:
+                chunks.append(tail)
+        cursor = int(end)
+
+    if cursor < len(samples):
+        chunks.append(samples[cursor:])
+    if not chunks:
+        return np.zeros((0,) + samples.shape[1:], dtype=samples.dtype)
+    return np.concatenate(chunks, axis=0)
+
+
 def write_wav_stereo(
     path: Path,
     data: np.ndarray,

@@ -1173,6 +1173,265 @@ class BasePipelineRunner:
         )
         return {"channel": self.cfg.slug, "total": len(episodes), "counts": counts}
 
+    @staticmethod
+    def _has_curated_script(ep: dict[str, Any]) -> bool:
+        return bool(ep.get("script_override")) or bool(ep.get("story_override"))
+
+    def run_sunday_analytics(self, dry_run: bool = False) -> dict[str, Any]:
+        """Collect insights, engagement, SlotOptimizer recs, and write weekly_report.md/.json."""
+        from core.engagement import ChannelEngagementManager
+        from core.telemetry import SlotOptimizer, SundayAnalyticsReporter
+
+        try:
+            insights_summary = self.plugin.sync_insights(verify_live=not dry_run)
+        except Exception as exc:
+            insights_summary = {"ok": False, "error": self.redact(str(exc))}
+
+        eng = ChannelEngagementManager(
+            self.cfg,
+            self.plugin,
+            lock=self.lock,
+            yt=self.yt,
+            meta=self.meta,
+            repo_root=self.repo_root,
+        )
+        try:
+            engagement_summary = eng.sync_engagement(dry_run=dry_run)
+        except Exception as exc:
+            engagement_summary = {"ok": False, "error": self.redact(str(exc))}
+
+        opt_configs = list(self.lock.registry) if self.lock and self.lock.registry else [self.cfg]
+        if all(c.slug != self.cfg.slug for c in opt_configs):
+            opt_configs.append(self.cfg)
+        optimizer = SlotOptimizer(opt_configs)
+        slot_report = optimizer.recommend(channel_slug=self.cfg.slug, persist=not dry_run)
+
+        reporter = SundayAnalyticsReporter(
+            self.cfg,
+            self.plugin,
+            store=self.store,
+            lock=self.lock,
+            repo_root=self.repo_root,
+        )
+        weekly_report = reporter.generate(
+            engagement=engagement_summary,
+            slot_report=slot_report,
+            dry_run=dry_run,
+            emit_step_summary=True,
+        )
+
+        self.log_event(
+            "analytics.sunday_report",
+            status="dry_run" if dry_run else "ok",
+            details={
+                "totals_7d": (weekly_report.get("platforms") or {}).get("totals_7d"),
+                "persisted": weekly_report.get("persisted"),
+            },
+            sync_store=not dry_run,
+        )
+        return {
+            "channel": self.cfg.slug,
+            "mode": "sunday_analytics",
+            "dry_run": dry_run,
+            "insights": insights_summary,
+            "engagement": {
+                "youtube_comments_count": engagement_summary.get("youtube_comments_count", 0),
+                "instagram_conversations": engagement_summary.get("instagram_conversations"),
+            },
+            "slot_recommendations": (slot_report.get("channels") or {}).get(self.cfg.slug, {}),
+            "weekly_report": weekly_report,
+        }
+
+    def prepare_script_batch(
+        self,
+        batch_size: int | None = None,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Ensure at most `batch_size` upcoming pending episodes have curated pre-generated scripts."""
+        target_batch = max(
+            0,
+            int(batch_size if batch_size is not None else self.cfg.extra.get("script_batch_size", 2) or 2),
+        )
+        prepare_fn = getattr(self.plugin, "prepare_episode_script", None)
+        if not callable(prepare_fn):
+            return {
+                "channel": self.cfg.slug,
+                "mode": "prepare_script_batch",
+                "ok": False,
+                "skipped": True,
+                "reason": "plugin_missing_prepare_episode_script",
+                "dry_run": dry_run,
+            }
+
+        state = self.load_episodes()
+        episodes: list[dict[str, Any]] = state.get("episodes") or []
+        launch_start = self._launch_start_date(state)
+
+        pending_eps = [
+            ep
+            for ep in episodes
+            if isinstance(ep, dict) and str(ep.get("status") or "pending").strip().lower() == "pending"
+        ]
+        pending_eps.sort(
+            key=lambda ep: (
+                self._episode_scheduled_date(ep, launch_start),
+                str(ep.get("publish_time_ist") or "99:99"),
+                int(ep.get("episode_id") or 0),
+            )
+        )
+
+        already_scripted = [ep for ep in pending_eps if self._has_curated_script(ep)]
+        unscripted = [ep for ep in pending_eps if not self._has_curated_script(ep)]
+        needed = max(0, target_batch - len(already_scripted))
+        candidates = unscripted[:needed]
+
+        if dry_run:
+            return {
+                "channel": self.cfg.slug,
+                "mode": "prepare_script_batch",
+                "ok": True,
+                "dry_run": True,
+                "batch_size": target_batch,
+                "pending_total": len(pending_eps),
+                "already_scripted_count": len(already_scripted),
+                "already_scripted_ids": [ep.get("episode_id") for ep in already_scripted],
+                "planned_episode_ids": [ep.get("episode_id") for ep in candidates],
+                "generated_episode_ids": [],
+            }
+
+        generated_ids: list[Any] = []
+        modified = False
+        for ep in candidates:
+            ok = bool(prepare_fn(ep))
+            ep["status"] = "pending"
+            if ok:
+                ep["updated_at"] = self.now().isoformat(timespec="seconds")
+                generated_ids.append(ep.get("episode_id"))
+                modified = True
+
+        if modified:
+            self.save_episodes(state, sync_supabase=True)
+
+        self.log_event(
+            "scripts.batch_prepared",
+            status="ok",
+            details={
+                "batch_size": target_batch,
+                "already_scripted_count": len(already_scripted),
+                "generated_episode_ids": generated_ids,
+            },
+            sync_store=True,
+        )
+        return {
+            "channel": self.cfg.slug,
+            "mode": "prepare_script_batch",
+            "ok": True,
+            "dry_run": False,
+            "batch_size": target_batch,
+            "pending_total": len(pending_eps),
+            "already_scripted_count": len(already_scripted),
+            "generated_episode_ids": generated_ids,
+            "modified": modified,
+        }
+
+    def run_trend_daily(self, dry_run: bool = False) -> dict[str, Any]:
+        """Inject today's live trend concept into 1 upcoming pending episode without touching published slots."""
+        trend_fn = getattr(self.plugin, "generate_daily_trend_episode", None)
+        if not callable(trend_fn):
+            return {
+                "channel": self.cfg.slug,
+                "mode": "trend_daily",
+                "ok": False,
+                "skipped": True,
+                "reason": "plugin_missing_generate_daily_trend_episode",
+                "dry_run": dry_run,
+            }
+
+        state = self.load_episodes()
+        episodes: list[dict[str, Any]] = state.get("episodes") or []
+        orig_statuses = {
+            int(ep["episode_id"]): str(ep.get("status") or "pending").strip().lower()
+            for ep in episodes
+            if isinstance(ep, dict) and ep.get("episode_id") is not None
+        }
+
+        work_episodes = [dict(ep) for ep in episodes if isinstance(ep, dict)]
+        res = trend_fn(work_episodes, dry_run=dry_run)
+
+        updated_ep: dict[str, Any] | None = None
+        if isinstance(res, dict):
+            if isinstance(res.get("episode"), dict):
+                updated_ep = res["episode"]
+            elif isinstance(res.get("updated_episode"), dict):
+                updated_ep = res["updated_episode"]
+            elif res.get("episode_id") is not None and any(
+                k in res for k in ("title", "story_override", "script_override", "trend_topic", "hook", "hook_line")
+            ):
+                updated_ep = res
+            elif res.get("episode_id") is not None:
+                target_id = int(res["episode_id"])
+                updated_ep = next(
+                    (
+                        ep
+                        for ep in work_episodes
+                        if ep.get("episode_id") is not None and int(ep["episode_id"]) == target_id
+                    ),
+                    None,
+                )
+
+        saved = False
+        target_ep_id: int | None = None
+        target_slot: str | None = None
+        blocked_reason: str | None = None
+
+        if updated_ep is not None and updated_ep.get("episode_id") is not None:
+            target_ep_id = int(updated_ep["episode_id"])
+            orig_status = orig_statuses.get(target_ep_id)
+            if orig_status != "pending":
+                blocked_reason = f"Refused trend update on episode {target_ep_id} with status={orig_status!r} (only 'pending' allowed)"
+                self._get_logger().warning(blocked_reason)
+            else:
+                target_slot = str(updated_ep.get("slot") or "")
+                if not dry_run:
+                    for idx, orig_ep in enumerate(episodes):
+                        if isinstance(orig_ep, dict) and orig_ep.get("episode_id") is not None and int(orig_ep["episode_id"]) == target_ep_id:
+                            merged = dict(orig_ep)
+                            merged.update(updated_ep)
+                            merged["status"] = "pending"
+                            merged["updated_at"] = self.now().isoformat(timespec="seconds")
+                            episodes[idx] = merged
+                            saved = True
+                            break
+                    if saved:
+                        self.save_episodes(state, sync_supabase=True)
+
+        self.log_event(
+            "trend.daily_prepared",
+            episode_id=target_ep_id,
+            slot=target_slot,
+            status="blocked" if blocked_reason else ("dry_run" if dry_run else ("ok" if saved else "skipped")),
+            details={
+                "blocked_reason": blocked_reason,
+                "saved": saved,
+                "trend_topic": (updated_ep or {}).get("trend_topic") if isinstance(updated_ep, dict) else None,
+            },
+            sync_store=not dry_run,
+        )
+        out: dict[str, Any] = {
+            "channel": self.cfg.slug,
+            "mode": "trend_daily",
+            "dry_run": dry_run,
+            "episode_id": target_ep_id,
+            "slot": target_slot,
+            "saved": saved,
+            "ok": blocked_reason is None and (dry_run or saved or not (isinstance(res, dict) and res.get("ok") is False)),
+        }
+        if blocked_reason:
+            out["error"] = blocked_reason
+        if isinstance(res, dict):
+            out["plugin_result"] = res
+        return out
+
     def run_cli(self, argv: list[str] | None = None) -> int:
         """Parse standard runner CLI flags and execute the requested operation."""
         parser = build_arg_parser(default_channel=self.cfg.slug)
@@ -1204,6 +1463,23 @@ class BasePipelineRunner:
         if args.sync_insights:
             res = self.plugin.sync_insights(verify_live=not args.dry_run)
             print(json.dumps(res, indent=2, ensure_ascii=False))
+            return 0
+
+        if args.sunday_analytics:
+            res = self.run_sunday_analytics(dry_run=bool(args.dry_run))
+            print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            return 0
+
+        if args.prepare_script_batch:
+            default_batch = int(self.cfg.extra.get("script_batch_size", 2) or 2)
+            batch_sz = args.batch_size if args.batch_size is not None else default_batch
+            res = self.prepare_script_batch(batch_size=batch_sz, dry_run=bool(args.dry_run))
+            print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            return 0
+
+        if args.trend_daily:
+            res = self.run_trend_daily(dry_run=bool(args.dry_run))
+            print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
             return 0
 
         if args.sync_engagement:
@@ -1294,6 +1570,10 @@ def build_arg_parser(default_channel: str | None = None) -> argparse.ArgumentPar
     parser.add_argument("--status", action="store_true", help="Print catalog status summary")
     parser.add_argument("--sync-playlists", action="store_true", help="Sync YouTube playlists from channel catalog")
     parser.add_argument("--sync-insights", action="store_true", help="Run creative plugin insights sync")
+    parser.add_argument("--sunday-analytics", action="store_true", help="Run weekly Sunday analytics report (insights + engagement + slot recs)")
+    parser.add_argument("--prepare-script-batch", action="store_true", help="Pre-script up to --batch-size upcoming pending episodes")
+    parser.add_argument("--batch-size", type=int, default=None, help="Max upcoming pending episodes to pre-script (default from channel.yaml)")
+    parser.add_argument("--trend-daily", action="store_true", help="Inject live daily trend concept into 1 upcoming pending episode")
     parser.add_argument("--sync-engagement", action="store_true", help="Collect comments, tags, IG DM counts, and FB page insights")
     parser.add_argument("--refresh-low-views", action="store_true", help="Preview/refresh low-view YouTube Shorts titles (<=25 views, >=48h)")
     parser.add_argument("--min-gap-minutes", type=int, default=None, help="Override upload-speed pacing gap in minutes")

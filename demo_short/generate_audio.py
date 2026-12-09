@@ -10,6 +10,7 @@ import numpy as np
 from shared.media_qa import (
     SAMPLE_RATE as _SHARED_SAMPLE_RATE,
     add_stereo as _shared_add_stereo,
+    compress_long_silences as _shared_compress_long_silences,
     decode_to_mono_f32 as _shared_decode_to_mono_f32,
     trim_silence as _shared_trim_silence,
     write_wav_stereo as _shared_write_wav_stereo,
@@ -44,13 +45,32 @@ def decode_to_mono_f32(path: Path) -> np.ndarray:
     return _shared_decode_to_mono_f32(path, sample_rate=SAMPLE_RATE)
 
 
-def trim_silence(samples: np.ndarray, threshold: float = 0.008) -> np.ndarray:
+def trim_silence(
+    samples: np.ndarray,
+    threshold: float = 0.008,
+    post_pad_sec: float = 0.05,
+) -> np.ndarray:
     return _shared_trim_silence(
         samples,
         threshold=threshold,
         sample_rate=SAMPLE_RATE,
         pre_pad_sec=0.04,
-        post_pad_sec=0.08,
+        post_pad_sec=post_pad_sec,
+    )
+
+
+def compress_long_silences(
+    samples: np.ndarray,
+    threshold: float = 0.008,
+    max_silence_sec: float = 0.22,
+    keep_sec: float = 0.12,
+) -> np.ndarray:
+    return _shared_compress_long_silences(
+        samples,
+        sample_rate=SAMPLE_RATE,
+        threshold=threshold,
+        max_silence_sec=max_silence_sec,
+        keep_sec=keep_sec,
     )
 
 

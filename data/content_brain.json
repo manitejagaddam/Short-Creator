@@ -129,6 +129,11 @@
       "label": "IG Watch-Time Anti-Dropoff Rule (6-17.8s Winner Pattern)",
       "rule": "Live IG insights show 6.0-17.8s average watch time on sensory/interactive trick openers (10 fingers, Ancient Zero, Onions) vs 1.0-2.9s swipe-offs on distant history openers. Put the viewer inside a weird conflict at 0.0s, anchor Scene 3 with a payoff tease, and end Scene 7 with an A-vs-B parent/kid challenge.",
       "enabled": true
+    },
+    "simple_everyday_words": {
+      "label": "Simple Everyday Words (Grade-5/6 Clarity)",
+      "rule": "Write in crisp Grade-5/6 conversational English using everyday words kids and parents understand instantly; never use formal textbook jargon or >=12-letter complex words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
+      "enabled": true
     }
   },
   "series_directives": {
@@ -337,6 +342,20 @@
         "Kid-friendly & family-safe tone"
       ]
     },
+    "simple_words": {
+      "label": "Simple Everyday Words",
+      "dimension": "clarity_for_ages_5_11",
+      "enabled": true,
+      "severity": "high",
+      "weight": 0.16,
+      "min_word_chars": 12,
+      "rule": "Use Grade-5/6 everyday spoken words kids and parents understand instantly. NEVER use formal textbook jargon or >= 12-letter multi-syllable words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
+      "checks": [
+        "Zero formal textbook jargon words",
+        "Zero heavy >= 12-letter multi-syllable words",
+        "Natural Grade-5/6 conversational English"
+      ]
+    },
     "visual_mascot_framing": {
       "label": "Visual & Lady Mascot Framing",
       "dimension": "visual_specificity",
@@ -402,12 +421,13 @@
           "retention_pacing": 0.2
         },
         "micro_weights": {
-          "zero_sec_hook_punch": 0.3,
-          "caption_pop_rhythm": 0.2,
-          "age_4_10_clarity": 0.1,
-          "visual_mascot_framing": 0.14,
-          "open_curiosity_loop": 0.16,
-          "seo_title_tag_hygiene": 0.1
+          "zero_sec_hook_punch": 0.28,
+          "caption_pop_rhythm": 0.18,
+          "age_4_10_clarity": 0.08,
+          "simple_words": 0.12,
+          "visual_mascot_framing": 0.12,
+          "open_curiosity_loop": 0.14,
+          "seo_title_tag_hygiene": 0.08
         }
       },
       "kid_safe_storyteller": {
@@ -421,11 +441,12 @@
           "retention_pacing": 0.15
         },
         "micro_weights": {
-          "zero_sec_hook_punch": 0.18,
-          "caption_pop_rhythm": 0.12,
-          "age_4_10_clarity": 0.28,
-          "visual_mascot_framing": 0.24,
-          "open_curiosity_loop": 0.1,
+          "zero_sec_hook_punch": 0.16,
+          "caption_pop_rhythm": 0.1,
+          "age_4_10_clarity": 0.22,
+          "simple_words": 0.16,
+          "visual_mascot_framing": 0.2,
+          "open_curiosity_loop": 0.08,
           "seo_title_tag_hygiene": 0.08
         }
       },
@@ -440,12 +461,13 @@
           "retention_pacing": 0.15
         },
         "micro_weights": {
-          "zero_sec_hook_punch": 0.2,
-          "caption_pop_rhythm": 0.14,
-          "age_4_10_clarity": 0.22,
-          "visual_mascot_framing": 0.28,
-          "open_curiosity_loop": 0.08,
-          "seo_title_tag_hygiene": 0.08
+          "zero_sec_hook_punch": 0.18,
+          "caption_pop_rhythm": 0.12,
+          "age_4_10_clarity": 0.18,
+          "simple_words": 0.14,
+          "visual_mascot_framing": 0.24,
+          "open_curiosity_loop": 0.07,
+          "seo_title_tag_hygiene": 0.07
         }
       }
     },
@@ -497,6 +519,20 @@
           "Average word length <= 5.6 characters",
           "Minimal dense academic jargon (>12 chars)",
           "Kid-friendly & family-safe tone"
+        ]
+      },
+      "simple_words": {
+        "label": "Simple Everyday Words",
+        "dimension": "clarity_for_ages_5_11",
+        "enabled": true,
+        "severity": "high",
+        "weight": 0.16,
+        "min_word_chars": 12,
+        "rule": "Use Grade-5/6 everyday spoken words kids and parents understand instantly. NEVER use formal textbook jargon or >= 12-letter multi-syllable words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
+        "checks": [
+          "Zero formal textbook jargon words",
+          "Zero heavy >= 12-letter multi-syllable words",
+          "Natural Grade-5/6 conversational English"
         ]
       },
       "visual_mascot_framing": {

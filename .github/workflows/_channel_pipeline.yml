@@ -52,6 +52,21 @@ on:
         required: false
         default: 'false'
         type: string
+      batch_size:
+        description: 'Optional script batch size override for prepare_script_batch'
+        required: false
+        default: ''
+        type: string
+      auto_prepare_script_batch:
+        description: 'Run alternate-day script batch prep (day_of_year % 2 == 0) before cron action'
+        required: false
+        default: false
+        type: boolean
+      auto_trend_daily:
+        description: 'Run daily live trend episode prep before cron action'
+        required: false
+        default: false
+        type: boolean
       env_file:
         description: 'Path to isolated channel .env file'
         required: false
@@ -357,6 +372,44 @@ jobs:
               (creds_dir / yt_tok_name).write_text(yt_tok, encoding="utf-8")
           PY
 
+      - name: Daily live trend episode prep (cron)
+        if: ${{ github.event_name == 'schedule' && inputs.auto_trend_daily && inputs.dry_run != 'true' }}
+        env:
+          PYTHONUTF8: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          INPUT_CHANNEL: ${{ inputs.channel }}
+        run: |
+          python -m core.runner --channel "$INPUT_CHANNEL" --trend-daily || echo "::warning::Daily trend prep skipped/failed; continuing pipeline."
+
+      - name: Alternate-day script batch prep (cron day_of_year % 2 == 0)
+        if: ${{ github.event_name == 'schedule' && inputs.auto_prepare_script_batch && inputs.dry_run != 'true' }}
+        env:
+          PYTHONUTF8: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          INPUT_CHANNEL: ${{ inputs.channel }}
+          INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
+        run: |
+          DAY_INFO=$(python - <<'PY'
+          import datetime as dt
+          from zoneinfo import ZoneInfo
+
+          yday = dt.datetime.now(ZoneInfo("Asia/Kolkata")).timetuple().tm_yday
+          print(f"{yday}:{'true' if yday % 2 == 0 else 'false'}")
+          PY
+          )
+          YDAY="${DAY_INFO%%:*}"
+          IS_EVEN="${DAY_INFO##*:}"
+          if [ "$IS_EVEN" = "true" ]; then
+            echo "Running alternate-day script batch prep (IST day_of_year=$YDAY, even day)."
+            BATCH_ARGS=()
+            if [ -n "$INPUT_BATCH_SIZE" ]; then
+              BATCH_ARGS+=(--batch-size "$INPUT_BATCH_SIZE")
+            fi
+            python -m core.runner --channel "$INPUT_CHANNEL" --prepare-script-batch "${BATCH_ARGS[@]}" || echo "::warning::Batch script prep failed; continuing pipeline."
+          else
+            echo "Skipping alternate-day script batch prep (IST day_of_year=$YDAY, odd day)."
+          fi
+
       - name: Execute channel pipeline action
         env:
           PYTHONUTF8: '1'
@@ -373,15 +426,23 @@ jobs:
           INPUT_SCHEDULE_DAYS: ${{ inputs.schedule_days }}
           INPUT_IG_MODE: ${{ inputs.ig_schedule_mode }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
         run: |
-          ACTION="$INPUT_ACTION"
-          if [ "$EVENT_NAME" = "schedule" ] || [ -z "$ACTION" ]; then
+          ACTION="${INPUT_ACTION:-run_catchup}"
+          if [ "$EVENT_NAME" = "schedule" ] && [ -z "$INPUT_ACTION" ]; then
             ACTION="run_catchup"
           fi
 
           MODE_FLAG="--live"
+          DRY_OPT=()
           if [ "$INPUT_DRY_RUN" = "true" ]; then
             MODE_FLAG="--dry-run"
+            DRY_OPT+=(--dry-run)
+          fi
+
+          BATCH_ARGS=()
+          if [ -n "$INPUT_BATCH_SIZE" ]; then
+            BATCH_ARGS+=(--batch-size "$INPUT_BATCH_SIZE")
           fi
 
           ARGS=()
@@ -401,7 +462,13 @@ jobs:
             ARGS+=(--slot "$INPUT_SLOT")
           fi
 
-          if [ "$INPUT_CHANNEL" = "zinker" ]; then
+          if [ "$ACTION" = "sunday_analytics" ]; then
+            python -m core.runner --channel "$INPUT_CHANNEL" --sunday-analytics "${DRY_OPT[@]}"
+          elif [ "$ACTION" = "prepare_script_batch" ]; then
+            python -m core.runner --channel "$INPUT_CHANNEL" --prepare-script-batch "${BATCH_ARGS[@]}" "${DRY_OPT[@]}"
+          elif [ "$ACTION" = "trend_daily" ]; then
+            python -m core.runner --channel "$INPUT_CHANNEL" --trend-daily "${DRY_OPT[@]}"
+          elif [ "$INPUT_CHANNEL" = "zinker" ]; then
             case "$ACTION" in
               run_catchup)
                 python -m zinker_v2.runner --catch-up "$MODE_FLAG" "${ARGS[@]}"

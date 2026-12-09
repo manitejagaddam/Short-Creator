@@ -1,0 +1,117 @@
+name: Weekly Sunday Analytics & Slot Optimization
+
+on:
+  schedule:
+    # Every Sunday 21:00 IST (15:30 UTC)
+    - cron: '30 15 * * 0'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Channel(s) to analyze'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - tiny_genius
+          - zinker
+      dry_run:
+        description: 'Simulate report generation without writing files or Supabase'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-sunday-analytics
+  cancel-in-progress: false
+
+jobs:
+  tiny-genius-sunday-analytics:
+    if: ${{ github.event_name == 'schedule' || inputs.channel == 'all' || inputs.channel == 'tiny_genius' }}
+    uses: ./.github/workflows/_channel_pipeline.yml
+    with:
+      channel: tiny_genius
+      action: sunday_analytics
+      dry_run: ${{ inputs.dry_run || 'false' }}
+      env_file: .env
+      env_prefix: ''
+      credentials_dir: credentials
+      youtube_secrets_filename: youtube_client_secrets.json
+      youtube_token_filename: youtube_token.json
+      default_channel_name: Tiny Genius
+      default_tts_provider: edge_tts
+      default_edge_tts_voice: en-IN-NeerjaNeural
+      default_visual_provider: hybrid
+      default_launch_start_date: '2026-12-07'
+      default_supabase_url: 'https://hpjicwtndgxrcqeytjnn.supabase.co'
+      default_supabase_publishable_key: 'sb_publishable_r-bTULb4hV28JZEtUDv87Q_f41YFcIa'
+      default_supabase_admin_email: 'tiny.genius.tiny@gmail.com'
+      artifact_name_prefix: tiny-genius-sunday-analytics
+      artifact_paths: |
+        data/weekly_report.md
+        data/weekly_report.json
+        logs/
+      commit_paths: 'data/insights_history.json data/content_brain.json data/slot_recommendations.json data/engagement_inbox.json data/weekly_report.json data/weekly_report.md'
+      commit_message: 'chore(analytics): update Tiny Genius weekly Sunday report [skip ci]'
+      should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
+    secrets:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRETS_JSON }}
+      YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+      FREE_TIER_ONLY: ${{ secrets.FREE_TIER_ONLY }}
+      LAUNCH_START_DATE: ${{ secrets.LAUNCH_START_DATE }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_ADMIN_EMAIL: ${{ secrets.SUPABASE_ADMIN_EMAIL }}
+      SUPABASE_ADMIN_PASSWORD: ${{ secrets.SUPABASE_ADMIN_PASSWORD }}
+
+  zinker-sunday-analytics:
+    needs: [tiny-genius-sunday-analytics]
+    if: ${{ always() && (github.event_name == 'schedule' || inputs.channel == 'all' || inputs.channel == 'zinker') }}
+    uses: ./.github/workflows/_channel_pipeline.yml
+    with:
+      channel: zinker
+      action: sunday_analytics
+      dry_run: ${{ inputs.dry_run || 'false' }}
+      env_file: stickman/.env
+      env_prefix: ZINKER_
+      credentials_dir: stickman/credentials
+      youtube_secrets_filename: youtube_client_secrets_zinker.json
+      youtube_token_filename: youtube_token_zinker.json
+      default_channel_name: Zinker
+      default_tts_provider: edge_tts
+      default_edge_tts_voice: en-US-ChristopherNeural
+      default_launch_start_date: '2026-12-08'
+      artifact_name_prefix: zinker-sunday-analytics
+      artifact_paths: |
+        stickman/data/weekly_report.md
+        stickman/data/weekly_report.json
+        zinker_v2/logs/
+      commit_paths: 'stickman/data/insights_history.json stickman/data/content_brain.json stickman/data/slot_recommendations.json stickman/data/engagement_inbox.json stickman/data/weekly_report.json stickman/data/weekly_report.md'
+      commit_message: 'chore(zinker): update Zinker weekly Sunday report [skip ci]'
+      should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
+    secrets:
+      GROQ_API_KEY: ${{ secrets.ZINKER_GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.ZINKER_GEMINI_API_KEY }}
+      YOUTUBE_CHANNEL_ID: ${{ secrets.ZINKER_YOUTUBE_CHANNEL_ID }}
+      YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.ZINKER_YOUTUBE_CLIENT_SECRETS_JSON }}
+      YOUTUBE_TOKEN_JSON: ${{ secrets.ZINKER_YOUTUBE_TOKEN_JSON }}
+      IG_USER_ID: ${{ secrets.ZINKER_IG_USER_ID }}
+      FB_PAGE_ID: ${{ secrets.ZINKER_FB_PAGE_ID }}
+      META_ACCESS_TOKEN: ${{ secrets.ZINKER_META_ACCESS_TOKEN }}
+      SUPABASE_URL: ${{ secrets.ZINKER_SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.ZINKER_SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.ZINKER_SUPABASE_SECRET_KEY }}
+      SUPABASE_ADMIN_EMAIL: ${{ secrets.ZINKER_SUPABASE_ADMIN_EMAIL }}
+      SUPABASE_ADMIN_PASSWORD: ${{ secrets.ZINKER_SUPABASE_ADMIN_PASSWORD }}

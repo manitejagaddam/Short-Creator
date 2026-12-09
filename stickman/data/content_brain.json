@@ -153,7 +153,12 @@
     },
     "frame1_panic_hook": {
       "label": "IG Watch-Time Frame-1 Panic Hook (8.4-10.1s Winner Rule)",
-      "rule": "Live IG Reels insights show 8.38-10.05s average watch time on instant crisis/school/phone openers (face-scan 10.05s, test papers 9.13s, teacher homework 8.38s) vs 1.85-4.56s on slow greetings. Open Frame 1 inside immediate conflict + pause 0.6s before the punchline.",
+      "rule": "Live IG Reels insights show 8.38-10.05s average watch time on instant crisis/school/phone openers (face-scan 10.05s, test papers 9.13s, teacher homework 8.38s) vs 1.85-4.56s on slow greetings. Open Frame 1 inside immediate conflict + tight 0.2s pause before the punchline.",
+      "enabled": true
+    },
+    "simple_everyday_words": {
+      "label": "Simple Everyday Words (Grade-5/6 Clarity)",
+      "rule": "Use short, snappy everyday spoken English words kids and parents understand instantly—zero essay vocabulary or >=12-letter jargon (ban words like extraordinary, simultaneously, phenomenon, electromagnetic, catastrophic) + zero proper character names + '?' opener.",
       "enabled": true
     }
   },
@@ -213,6 +218,7 @@
     "Always end with a specific relatable friend-tag line in voiceover & caption to skyrocket IG/YT comments.",
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
+    "Use short, everyday Grade-5/6 English words (zero essay vocabulary or >=12-letter textbook jargon), keep all scripts strictly nameless, and open Scene 1 with a '?' question.",
     "[Insights] Top hook 'daily_relatable_snap' (views=1237, like_ratio=0.2%, avg_score=418.33): Start each short with a punchy, everyday dilemma that resolves in under 15 seconds; keep the pacing snappy and sprinkle familiar Indian household quirks to invite friend‑tag comments."
   ],
   "critic_rubric": {

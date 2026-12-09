@@ -101,5 +101,26 @@ class CreativePlugin(ABC):
         """Return optional starter CTA comment text tailored for `platform` ('youtube'|'instagram'|'facebook')."""
         return str(ep.get("comment_cta") or meta.get("comment_cta") or "").strip() or None
 
+    def prepare_episode_script(
+        self,
+        ep: dict[str, Any],
+        *,
+        force: bool = False,
+    ) -> bool:
+        """Optional hook to pre-generate and attach a script onto a pending `ep`.
+
+        Returns `True` if a script was generated and saved onto `ep`, `False` otherwise.
+        """
+        return False
+
+    def generate_daily_trend_episode(
+        self,
+        episodes: list[dict[str, Any]],
+        *,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Optional hook for injecting a daily live-trend premise into an upcoming pending slot."""
+        return {"ok": True, "skipped": True, "reason": "not_implemented"}
+
 
 __all__ = ["CreativePlugin"]
