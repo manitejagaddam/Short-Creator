@@ -189,14 +189,14 @@
         "pen",
         "notebook"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
+      "status": "generated",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_04_why_the_last_five_minutes_of_class_never_end.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/wRnyfOVUy_8",
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that resolves in under 15 seconds; keep the pacing snappy and sprinkle familiar Indian household quirks to invite friend‑tag comments.",
-      "updated_at": "2026-12-09T14:38:37+05:30",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
+      "updated_at": "2026-12-09T20:03:40+05:30",
       "hook": "Why does the clock crawl just before lunch break?",
       "story_override": {
         "title": "Why the Last Five Minutes of Class Never End!",
@@ -286,7 +286,14 @@
           }
         ]
       },
-      "critic_score": 100
+      "critic_score": 100,
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_04_why_the_last_five_minutes_of_class_never_end.mp4",
+      "visual_verified": true,
+      "cloudinary_public_id": "zinker/episodes/ep_04",
+      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796826813/zinker/episodes/ep_04.mp4",
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-09T20:03:40+05:30",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
     },
     {
       "episode_id": 5,
@@ -370,13 +377,13 @@
         "thread_spool",
         "chair"
       ],
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_06_the_greatest_betrayal_in_every_home_kitchen.mp4",
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that resolves in under 15 seconds; keep the pacing snappy and sprinkle familiar Indian household quirks to invite friend‑tag comments.",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
       "hook": "Do you know the instant heartbreak of opening a shiny blue cookie tin after school?",
       "story_override": {
         "title": "The Greatest Betrayal in Every Home Kitchen!",
@@ -496,7 +503,13 @@
           }
         ]
       },
-      "critic_score": 97
+      "critic_score": 97,
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_06_the_greatest_betrayal_in_every_home_kitchen.mp4",
+      "updated_at": "2026-12-09T20:05:32+05:30",
+      "visual_verified": true,
+      "cloudinary_public_id": "zinker/episodes/ep_06",
+      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796826931/zinker/episodes/ep_06.mp4",
+      "postponed_reason": "Upload pacing active: wait ~89m (min_gap_minutes=90)"
     },
     {
       "episode_id": 7,
@@ -539,7 +552,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that resolves in under 15 seconds; keep the pacing snappy and sprinkle familiar Indian household quirks to invite friend‑tag comments.",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
       "hook": "Why does a single video turn a simple bucket into a mini lake?",
       "story_override": {
         "title": "How One Video Turns a Bathroom Bucket into a Flood",
@@ -672,7 +685,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that resolves in under 15 seconds; keep the pacing snappy and sprinkle familiar Indian household quirks to invite friend‑tag comments.",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
       "hook": "Wait—why does your best friend forget how hands work the second a camera turns on?!"
     },
     {
@@ -718,7 +731,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that resolves in under 15 seconds; keep the pacing snappy and sprinkle familiar Indian household quirks to invite friend‑tag comments.",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
       "hook": "Why can you snooze seven alarms on Monday—then wake up at 6 AM on Sunday?!"
     },
     {
@@ -761,7 +774,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that resolves in under 15 seconds; keep the pacing snappy and sprinkle familiar Indian household quirks to invite friend‑tag comments.",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
       "hook": "Wait—why does one tiny steel spoon sound like a bomb at 1 AM when everyone sleeps?!"
     },
     {
@@ -1430,8 +1443,8 @@
         "StickmanShorts",
         "GamingMemes"
       ],
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_23_when_gta_6_updates_right_before_exams.mp4",
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
@@ -1524,7 +1537,12 @@
           }
         ]
       },
-      "updated_at": "2026-12-09T14:40:16+05:30"
+      "updated_at": "2026-12-09T20:07:15+05:30",
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_23_when_gta_6_updates_right_before_exams.mp4",
+      "visual_verified": true,
+      "cloudinary_public_id": "zinker/episodes/ep_23",
+      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796827033/zinker/episodes/ep_23.mp4",
+      "postponed_reason": "Upload pacing active: wait ~87m (min_gap_minutes=90)"
     },
     {
       "episode_id": 24,
@@ -1575,8 +1593,8 @@
         "GroupChat",
         "ComedySkit"
       ],
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_24_why_everyone_sees_a_tiger_behind_every_bush.mp4",
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
@@ -1698,7 +1716,13 @@
             "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, All three stickmen sitting on a bench, laughing, with the orange hoodie draped over the calm friend’s shoulders, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
           }
         ]
-      }
+      },
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_24_why_everyone_sees_a_tiger_behind_every_bush.mp4",
+      "updated_at": "2026-12-09T20:09:15+05:30",
+      "visual_verified": true,
+      "cloudinary_public_id": "zinker/episodes/ep_24",
+      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796827154/zinker/episodes/ep_24.mp4",
+      "postponed_reason": "Upload pacing active: wait ~85m (min_gap_minutes=90)"
     }
   ]
 }
