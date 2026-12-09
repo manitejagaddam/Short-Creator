@@ -374,11 +374,11 @@
         "thread_spool",
         "chair"
       ],
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "zinker/output/zinks_stickman_storytime/ep_06_the_greatest_betrayal_in_every_home_kitchen.mp4",
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/zAMGR8vLhgo",
+      "instagram_url": "https://www.instagram.com/reel/DgvQlQfurao/",
+      "facebook_url": "https://www.facebook.com/reel/1174631732016544",
       "engine": "zinker_v2",
       "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
       "hook": "Do you know the instant heartbreak of opening a shiny blue cookie tin after school?",
@@ -502,11 +502,10 @@
       },
       "critic_score": 97,
       "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_06_the_greatest_betrayal_in_every_home_kitchen.mp4",
-      "updated_at": "2026-12-09T22:18:38+05:30",
+      "updated_at": "2026-12-10T00:19:27+05:30",
       "visual_verified": true,
-      "cloudinary_public_id": "zinker/episodes/ep_06",
-      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796826931/zinker/episodes/ep_06.mp4",
-      "postponed_reason": "Upload pacing active: wait ~90m (min_gap_minutes=90)"
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-10T00:19:27+05:30"
     },
     {
       "episode_id": 7,
@@ -549,7 +548,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar",
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, ",
       "hook": "Ever feel like your paycheck disappears into thin air?",
       "story_override": {
         "title": "When Bills Attack Your Wallet",
@@ -685,7 +684,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar",
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, ",
       "hook": "Wait—why does your best friend forget how hands work the second a camera turns on?!"
     },
     {
@@ -731,7 +730,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar",
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, ",
       "hook": "Why can you snooze seven alarms on Monday—then wake up at 6 AM on Sunday?!"
     },
     {
@@ -774,7 +773,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar",
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, ",
       "hook": "Wait—why does one tiny steel spoon sound like a bomb at 1 AM when everyone sleeps?!"
     },
     {
@@ -817,7 +816,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar"
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, "
     },
     {
       "episode_id": 12,
@@ -861,7 +860,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar"
+      "dynamic_insights_note": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, "
     },
     {
       "episode_id": 13,

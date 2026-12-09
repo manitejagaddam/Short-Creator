@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-09T22:17:27+05:30",
+  "updated_at": "2026-12-10T00:18:05+05:30",
   "youtube": {
     "ok": true,
     "channel": {
       "id": "UC4t3S6Ulmqm4b_3McQcfjoQ",
       "title": "Zinker",
-      "views": 1108,
+      "views": 1121,
       "subscribers": 1,
       "videos": 7
     },
@@ -17,8 +17,8 @@
         "url": "https://www.youtube.com/shorts/wRnyfOVUy_8",
         "title": "Why the Last Five Minutes of Class Never End! #shorts",
         "published_at": "2026-12-09T14:33:57Z",
-        "views": 416,
-        "likes": 6,
+        "views": 701,
+        "likes": 9,
         "comments": 2,
         "episode_id": 4
       },
@@ -93,8 +93,25 @@
   },
   "instagram": {
     "ok": true,
-    "media_count": 6,
+    "media_count": 7,
     "media": [
+      {
+        "platform": "instagram",
+        "media_id": "18050068976834896",
+        "permalink": "https://www.instagram.com/reel/DgvCwV9Bfl7/",
+        "caption": "✏️ [Part 4 of 24] Why does the clock crawl just before lunch break? 👇 Tag your friend who always watches the clock or starts a pen duel! 😂 📌 Saveable Takeaway (Share with your sq",
+        "timestamp": "2026-12-09T16:48:08+0000",
+        "reach": 33,
+        "views": 38,
+        "plays": 38,
+        "likes": 1,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 2,
+        "avg_watch_ms": 4675,
+        "episode_id": 4
+      },
       {
         "platform": "instagram",
         "media_id": "18438656590151325",
@@ -200,8 +217,18 @@
     ]
   },
   "facebook": {
-    "videos_count": 6,
+    "videos_count": 7,
     "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "1683834850046306",
+        "url": "https://www.facebook.com/reel/1683834850046306",
+        "description": "✏️ [Part 4 of 24] Why does the clock crawl just before lunch break? 👇 Tag your friend who always watches the clock or starts a pen duel! 😂 📌 Quick Takeaway: S",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 4
+      },
       {
         "platform": "facebook",
         "video_id": "1859512028690959",
@@ -271,18 +298,25 @@
       "title": "Why the Last Five Minutes of Class Never End! #shorts",
       "text": "Tag the bench partner you always challenge during boring classes!",
       "likes": 1
+    },
+    {
+      "platform": "instagram",
+      "media_id": "18050068976834896",
+      "permalink": "https://www.instagram.com/reel/DgvCwV9Bfl7/",
+      "text": "Tag the bench partner you always challenge during boring classes!",
+      "likes": 0
     }
   ],
   "track_performance": {
     "daily_short": {
-      "videos": 4,
-      "reach_views": 1661,
-      "likes": 9,
-      "comments": 2,
+      "videos": 6,
+      "reach_views": 1984,
+      "likes": 13,
+      "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0054,
-      "score": 1751.0,
-      "avg_score": 437.75
+      "like_view_ratio": 0.0066,
+      "score": 2134.0,
+      "avg_score": 355.67
     },
     "cringe_tease": {
       "videos": 9,
@@ -307,14 +341,14 @@
   },
   "hook_performance": {
     "daily_relatable_snap": {
-      "videos": 4,
-      "reach_views": 1661,
-      "likes": 9,
-      "comments": 2,
+      "videos": 6,
+      "reach_views": 1984,
+      "likes": 13,
+      "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0054,
-      "score": 1751.0,
-      "avg_score": 437.75
+      "like_view_ratio": 0.0066,
+      "score": 2134.0,
+      "avg_score": 355.67
     },
     "contrast_gag": {
       "videos": 6,
@@ -360,14 +394,14 @@
   "ranked_tracks": [
     {
       "key": "daily_short",
-      "videos": 4,
-      "reach_views": 1661,
-      "likes": 9,
-      "comments": 2,
+      "videos": 6,
+      "reach_views": 1984,
+      "likes": 13,
+      "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0054,
-      "score": 1751.0,
-      "avg_score": 437.75
+      "like_view_ratio": 0.0066,
+      "score": 2134.0,
+      "avg_score": 355.67
     },
     {
       "key": "cringe_tease",
@@ -395,14 +429,14 @@
   "ranked_hooks": [
     {
       "key": "daily_relatable_snap",
-      "videos": 4,
-      "reach_views": 1661,
-      "likes": 9,
-      "comments": 2,
+      "videos": 6,
+      "reach_views": 1984,
+      "likes": 13,
+      "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0054,
-      "score": 1751.0,
-      "avg_score": 437.75
+      "like_view_ratio": 0.0066,
+      "score": 2134.0,
+      "avg_score": 355.67
     },
     {
       "key": "friend_roast_snap",
@@ -452,13 +486,13 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Encourage viewers to tag a friend in a relatable classroom or office scenario.",
-    "Ask for more everyday situations that make viewers laugh and want to share with friends."
+    "Viewers love prompts to tag a bench‑partner or friend for a quick laugh about boring classes.",
+    "Requests for relatable school/college moments that feel instantly shareable."
   ],
-  "dynamic_guidance": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar cultural cues like chai breaks, metro rush, or weekend bills.",
+  "dynamic_guidance": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, and a 2‑second tag prompt—for maximum reach on Shorts, Reels, and Facebook.",
   "suggested_future_hooks": [
-    "Ever opened a WhatsApp bill and heard your wallet scream ‘Bhai, thoda ruk!’?",
-    "When you try to selfie‑check ‘just act natural’ and end up looking like a startled pigeon."
+    "“Ever notice how the Wi‑Fi drops right when you’re about to send that meme? Tag the friend who always blames the router!”",
+    "“When Mom says ‘just one more bite’ and you end up emptying the whole plate—who’s your partner in crime?”"
   ],
   "meta_errors": []
 }

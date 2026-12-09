@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-09T22:17:27+05:30",
+  "updated_at": "2026-12-10T00:18:05+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -14,13 +14,13 @@
       "enabled": true,
       "analytics_rank": 1,
       "performance": {
-        "videos": 4,
-        "reach_views": 1661,
-        "likes": 9,
-        "comments": 2,
+        "videos": 6,
+        "reach_views": 1984,
+        "likes": 13,
+        "comments": 4,
         "shares": 0,
-        "like_view_ratio": 0.0054,
-        "avg_score": 437.75
+        "like_view_ratio": 0.0066,
+        "avg_score": 355.67
       }
     },
     "contrast_gag": {
@@ -219,7 +219,7 @@
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
     "Use short, everyday Grade-5/6 English words (zero essay vocabulary or >=12-letter textbook jargon), keep all scripts strictly nameless, and open Scene 1 with a '?' question.",
-    "[Insights] Top hook 'daily_relatable_snap' (views=1661, like_ratio=0.5%, avg_score=437.75): Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar cultural cues like chai breaks, metro rush, or weekend bills."
+    "[Insights] Top hook 'daily_relatable_snap' (views=1984, like_ratio=0.7%, avg_score=355.67): Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, and a 2‑second tag prompt—for maximum reach on Shorts, Reels, and Facebook."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -253,21 +253,21 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-09T22:17:27+05:30",
-    "total_remote_videos": 19,
-    "total_comments_collected": 1,
+    "last_synced_at": "2026-12-10T00:18:05+05:30",
+    "total_remote_videos": 21,
+    "total_comments_collected": 2,
     "top_performing_track": "daily_short",
     "top_performing_hook": "daily_relatable_snap",
     "track_performance": {
       "daily_short": {
-        "videos": 4,
-        "reach_views": 1661,
-        "likes": 9,
-        "comments": 2,
+        "videos": 6,
+        "reach_views": 1984,
+        "likes": 13,
+        "comments": 4,
         "shares": 0,
-        "like_view_ratio": 0.0054,
-        "score": 1751.0,
-        "avg_score": 437.75
+        "like_view_ratio": 0.0066,
+        "score": 2134.0,
+        "avg_score": 355.67
       },
       "cringe_tease": {
         "videos": 9,
@@ -292,14 +292,14 @@
     },
     "hook_performance": {
       "daily_relatable_snap": {
-        "videos": 4,
-        "reach_views": 1661,
-        "likes": 9,
-        "comments": 2,
+        "videos": 6,
+        "reach_views": 1984,
+        "likes": 13,
+        "comments": 4,
         "shares": 0,
-        "like_view_ratio": 0.0054,
-        "score": 1751.0,
-        "avg_score": 437.75
+        "like_view_ratio": 0.0066,
+        "score": 2134.0,
+        "avg_score": 355.67
       },
       "contrast_gag": {
         "videos": 6,
@@ -345,14 +345,14 @@
     "ranked_tracks": [
       {
         "key": "daily_short",
-        "videos": 4,
-        "reach_views": 1661,
-        "likes": 9,
-        "comments": 2,
+        "videos": 6,
+        "reach_views": 1984,
+        "likes": 13,
+        "comments": 4,
         "shares": 0,
-        "like_view_ratio": 0.0054,
-        "score": 1751.0,
-        "avg_score": 437.75
+        "like_view_ratio": 0.0066,
+        "score": 2134.0,
+        "avg_score": 355.67
       },
       {
         "key": "cringe_tease",
@@ -380,14 +380,14 @@
     "ranked_hooks": [
       {
         "key": "daily_relatable_snap",
-        "videos": 4,
-        "reach_views": 1661,
-        "likes": 9,
-        "comments": 2,
+        "videos": 6,
+        "reach_views": 1984,
+        "likes": 13,
+        "comments": 4,
         "shares": 0,
-        "like_view_ratio": 0.0054,
-        "score": 1751.0,
-        "avg_score": 437.75
+        "like_view_ratio": 0.0066,
+        "score": 2134.0,
+        "avg_score": 355.67
       },
       {
         "key": "friend_roast_snap",
@@ -435,13 +435,13 @@
       }
     ],
     "comment_themes": [
-      "Encourage viewers to tag a friend in a relatable classroom or office scenario.",
-      "Ask for more everyday situations that make viewers laugh and want to share with friends."
+      "Viewers love prompts to tag a bench‑partner or friend for a quick laugh about boring classes.",
+      "Requests for relatable school/college moments that feel instantly shareable."
     ],
-    "dynamic_guidance": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar cultural cues like chai breaks, metro rush, or weekend bills.",
+    "dynamic_guidance": "Start each short with a punchy, everyday scenario (e.g., “When the teacher says ‘quiet down’ and the whole class erupts”) and insert a clear call‑to‑action to tag a friend. Keep the pacing snappy—under 15 seconds of setup, 5‑second climax, and a 2‑second tag prompt—for maximum reach on Shorts, Reels, and Facebook.",
     "suggested_future_hooks": [
-      "Ever opened a WhatsApp bill and heard your wallet scream ‘Bhai, thoda ruk!’?",
-      "When you try to selfie‑check ‘just act natural’ and end up looking like a startled pigeon."
+      "“Ever notice how the Wi‑Fi drops right when you’re about to send that meme? Tag the friend who always blames the router!”",
+      "“When Mom says ‘just one more bite’ and you end up emptying the whole plate—who’s your partner in crime?”"
     ]
   }
 }
