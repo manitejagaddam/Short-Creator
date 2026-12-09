@@ -158,7 +158,10 @@ def check_series_playlists(results: list[tuple[str, str, str]]) -> None:
         errors: list[str] = []
         if len(playlists) < 6:
             errors.append(f"playlists={len(playlists)} (expected >= 6)")
-        total_mapped = sum(int(p.get("episode_count", 0)) for p in playlists)
+        total_mapped = sum(
+            int(p.get("episode_count") or len(p.get("episode_ids") or []))
+            for p in playlists
+        )
         if total_mapped != len(episodes):
             errors.append(f"total mapped episodes={total_mapped} (expected {len(episodes)})")
         by_pl: dict[str, list[int]] = {}

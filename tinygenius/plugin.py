@@ -241,7 +241,10 @@ class TinyGeniusPlugin(CreativePlugin):
                 ep_data = json.loads(ep_file.read_text(encoding="utf-8")) if ep_file.is_file() else {}
                 playlists = pl_data.get("playlists", [])
                 episodes = ep_data.get("episodes", [])
-                total_mapped = sum(int(p.get("episode_count", 0)) for p in playlists)
+                total_mapped = sum(
+                    int(p.get("episode_count") or len(p.get("episode_ids") or []))
+                    for p in playlists
+                )
                 ok_pl = len(playlists) >= 6 and total_mapped == len(episodes)
                 _rec(
                     "Series Playlists Catalog",
