@@ -61,7 +61,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 61,
@@ -110,7 +110,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 29,
@@ -169,7 +169,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 21,
@@ -228,7 +228,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 76,
@@ -277,7 +277,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 62,
@@ -326,7 +326,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 1,
@@ -386,7 +386,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 30,
@@ -445,7 +445,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T10:31:33+05:30",
+      "updated_at": "2026-12-09T13:31:36+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
     },
     {
@@ -505,7 +505,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T10:31:33+05:30",
+      "updated_at": "2026-12-09T13:31:37+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
     },
     {
@@ -565,7 +565,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T10:31:34+05:30",
+      "updated_at": "2026-12-09T13:31:39+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
     },
     {
@@ -615,7 +615,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T10:31:34+05:30",
+      "updated_at": "2026-12-09T13:31:40+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
     },
     {
@@ -665,7 +665,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T10:31:35+05:30",
+      "updated_at": "2026-12-09T13:31:41+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
     },
     {
@@ -726,18 +726,17 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T10:33:56+05:30",
-      "cloudinary_public_id": "tiny_genius/episodes/ep_3",
+      "updated_at": "2026-12-09T13:31:43+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
     },
     {
       "episode_id": 31,
       "sequence_no": 14,
       "playlist_key": "animals_inventions_v1",
-      "day": 3,
+      "day": 4,
       "week": 1,
       "week_label": "Week 1 (2026-12-07 to 2026-12-13)",
-      "scheduled_date": "2026-12-09",
+      "scheduled_date": "2026-12-10",
       "slot": "slot_3_1330",
       "publish_time_ist": "13:30",
       "series": "Series 3: Amazing Animals & Cool Inventions",
@@ -783,11 +782,12 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 89.3,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T13:32:17+05:30",
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
       "episode_id": 45,
@@ -846,7 +846,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 23,
@@ -906,7 +906,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 78,
@@ -955,7 +955,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 64,
@@ -1004,7 +1004,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 4,
@@ -1063,7 +1063,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 32,
@@ -1122,7 +1122,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 46,
@@ -1181,7 +1181,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 24,
@@ -1240,7 +1240,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 79,
@@ -1289,7 +1289,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 65,
@@ -1338,7 +1338,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 5,
@@ -1397,7 +1397,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:00.161153+00:00"
+      "updated_at": "2026-12-09T05:03:57.907496+00:00"
     },
     {
       "episode_id": 33,
@@ -1456,7 +1456,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 47,
@@ -1515,7 +1515,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 25,
@@ -1574,7 +1574,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 80,
@@ -1623,7 +1623,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 66,
@@ -1672,7 +1672,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 6,
@@ -1731,7 +1731,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 34,
@@ -1790,7 +1790,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 48,
@@ -1849,7 +1849,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 26,
@@ -1908,7 +1908,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 81,
@@ -1957,7 +1957,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 67,
@@ -2006,7 +2006,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 7,
@@ -2066,7 +2066,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 35,
@@ -2125,7 +2125,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 49,
@@ -2184,7 +2184,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 27,
@@ -2243,7 +2243,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 82,
@@ -2292,7 +2292,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 68,
@@ -2341,7 +2341,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 8,
@@ -2400,7 +2400,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 36,
@@ -2459,7 +2459,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 50,
@@ -2518,7 +2518,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 28,
@@ -2577,7 +2577,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 83,
@@ -2626,7 +2626,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 69,
@@ -2675,7 +2675,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 9,
@@ -2734,7 +2734,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 37,
@@ -2793,7 +2793,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:01.119376+00:00"
+      "updated_at": "2026-12-09T05:03:59.204142+00:00"
     },
     {
       "episode_id": 71,
@@ -2842,7 +2842,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 86,
@@ -2891,7 +2891,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 84,
@@ -2940,7 +2940,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 70,
@@ -2989,7 +2989,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 10,
@@ -3048,7 +3048,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 38,
@@ -3107,7 +3107,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 72,
@@ -3156,7 +3156,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 87,
@@ -3205,7 +3205,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 85,
@@ -3254,7 +3254,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 11,
@@ -3313,7 +3313,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 39,
@@ -3372,7 +3372,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 73,
@@ -3421,7 +3421,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 12,
@@ -3480,7 +3480,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 40,
@@ -3539,7 +3539,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 13,
@@ -3598,7 +3598,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 41,
@@ -3657,7 +3657,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 14,
@@ -3716,7 +3716,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 42,
@@ -3775,7 +3775,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 15,
@@ -3834,7 +3834,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 43,
@@ -3893,7 +3893,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 16,
@@ -3952,7 +3952,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 17,
@@ -4011,7 +4011,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 18,
@@ -4070,7 +4070,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 19,
@@ -4129,7 +4129,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 20,
@@ -4188,7 +4188,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T02:04:02.425639+00:00"
+      "updated_at": "2026-12-09T05:03:59.869083+00:00"
     },
     {
       "episode_id": 51,
@@ -4247,7 +4247,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T02:04:03.397245+00:00"
+      "updated_at": "2026-12-09T05:04:00.791643+00:00"
     },
     {
       "episode_id": 52,
@@ -4306,7 +4306,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T02:04:03.397245+00:00"
+      "updated_at": "2026-12-09T05:04:00.791643+00:00"
     },
     {
       "episode_id": 53,
@@ -4365,7 +4365,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T02:04:03.397245+00:00"
+      "updated_at": "2026-12-09T05:04:00.791643+00:00"
     },
     {
       "episode_id": 54,
@@ -4424,7 +4424,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T02:04:03.397245+00:00"
+      "updated_at": "2026-12-09T05:04:00.791643+00:00"
     },
     {
       "episode_id": 55,
@@ -4483,7 +4483,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T02:04:03.397245+00:00"
+      "updated_at": "2026-12-09T05:04:00.791643+00:00"
     },
     {
       "episode_id": 56,
@@ -4542,7 +4542,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T02:04:03.397245+00:00"
+      "updated_at": "2026-12-09T05:04:00.791643+00:00"
     },
     {
       "episode_id": 57,
@@ -4601,7 +4601,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T02:04:03.397245+00:00"
+      "updated_at": "2026-12-09T05:04:00.791643+00:00"
     },
     {
       "episode_id": 58,
@@ -4660,7 +4660,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T02:04:03.397245+00:00"
+      "updated_at": "2026-12-09T05:04:00.791643+00:00"
     },
     {
       "episode_id": 59,
@@ -4718,7 +4718,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T02:04:03.397245+00:00"
+      "updated_at": "2026-12-09T05:04:00.791643+00:00"
     },
     {
       "episode_id": 60,
@@ -4777,7 +4777,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T02:04:03.397245+00:00"
+      "updated_at": "2026-12-09T05:04:00.791643+00:00"
     }
   ],
   "brand_name": "Tiny Genius",
