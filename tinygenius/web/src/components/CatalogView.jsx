@@ -497,125 +497,132 @@ export default function CatalogView({
           </div>
         </section>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {filtered.map((ep) => (
             <CardSpotlight
               key={ep.episode_id}
               onClick={() => onEditEpisode(ep)}
               spotlightColor={ep.use_mascot ? 'rgba(16, 185, 129, 0.2)' : 'rgba(99, 102, 241, 0.2)'}
-              className="p-4 flex flex-col justify-between gap-3 hover:-translate-y-0.5 transition-transform duration-200"
+              className="p-6 sm:p-7 min-h-[300px] motion-safe:hover:-translate-y-0.5 transition-transform duration-200"
             >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] text-slate-400">
-                    #{ep.sequence_no || '-'} · Ep {ep.episode_id} · Day {ep.day} · W{ep.week || 1}
-                  </span>
-                  <StatusPill status={ep.status} />
-                </div>
-
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <h3 className="text-sm font-semibold text-white leading-snug">{ep.title}</h3>
-                    <p className="line-clamp-2 text-xs text-slate-400">{ep.hook}</p>
+              <div className="flex h-full min-h-[244px] flex-col justify-between gap-5">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-slate-400">
+                      #{ep.sequence_no || '-'} · Ep {ep.episode_id} · Day {ep.day} · W{ep.week || 1}
+                    </span>
+                    <StatusPill status={ep.status} />
                   </div>
-                  {(ep.storage_poster_url || ep.storage_video_url || ep.video_path) && (
-                    <div className="h-14 w-9 shrink-0 overflow-hidden rounded-md border border-white/[0.12] bg-[#060A14] flex items-center justify-center">
-                      {ep.storage_poster_url ? (
-                        <img
-                          src={ep.storage_poster_url}
-                          alt=""
-                          className="h-full w-full object-cover"
-                        />
-                      ) : ep.storage_video_url ? (
-                        <video
-                          src={ep.storage_video_url}
-                          muted
-                          playsInline
-                          preload="metadata"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <Film className="h-4 w-4 text-indigo-300" />
+
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <h3 className="text-base font-semibold text-white leading-snug">{ep.title}</h3>
+                      <p className="line-clamp-3 text-sm leading-relaxed text-slate-300/90">{ep.hook}</p>
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono text-[11px] text-slate-400">
+                        <span>{shortSeriesName(ep.series)}</span>
+                        <span>·</span>
+                        <span>{ep.use_mascot ? 'Lady Mascot' : 'Storybook AI'}</span>
+                      </div>
+                    </div>
+                    {(ep.storage_poster_url || ep.storage_video_url || ep.video_path) && (
+                      <div className="h-24 w-14 shrink-0 overflow-hidden rounded-xl border border-white/[0.12] bg-[#060A14] flex items-center justify-center">
+                        {ep.storage_poster_url ? (
+                          <img
+                            src={ep.storage_poster_url}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        ) : ep.storage_video_url ? (
+                          <video
+                            src={ep.storage_video_url}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <Film className="h-5 w-5 text-indigo-300" />
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {(ep.youtube_url || ep.instagram_url || ep.facebook_url || ep.storage_video_url) && (
+                    <div
+                      className="flex flex-wrap items-center gap-1.5 pt-1"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {ep.storage_video_url && (
+                        <a
+                          href={ep.storage_video_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/20"
+                        >
+                          <Film className="h-3 w-3" />
+                          <span>MP4</span>
+                        </a>
+                      )}
+                      {ep.youtube_url && (
+                        <a
+                          href={ep.youtube_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-rose-200 hover:bg-rose-500/20"
+                        >
+                          <span>YT</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                      {ep.instagram_url && (
+                        <a
+                          href={ep.instagram_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-fuchsia-500/35 bg-fuchsia-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-fuchsia-200 hover:bg-fuchsia-500/20"
+                        >
+                          <span>IG</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                      {ep.facebook_url && (
+                        <a
+                          href={ep.facebook_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-sky-200 hover:bg-sky-500/20"
+                        >
+                          <span>FB</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
                       )}
                     </div>
                   )}
                 </div>
 
-                {(ep.youtube_url || ep.instagram_url || ep.facebook_url || ep.storage_video_url) && (
-                  <div
-                    className="flex flex-wrap items-center gap-1.5 pt-1"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {ep.storage_video_url && (
-                      <a
-                        href={ep.storage_video_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/20"
-                      >
-                        <Film className="h-3 w-3" />
-                        <span>MP4</span>
-                      </a>
-                    )}
-                    {ep.youtube_url && (
-                      <a
-                        href={ep.youtube_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-rose-200 hover:bg-rose-500/20"
-                      >
-                        <span>YT</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    )}
-                    {ep.instagram_url && (
-                      <a
-                        href={ep.instagram_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-fuchsia-500/35 bg-fuchsia-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-fuchsia-200 hover:bg-fuchsia-500/20"
-                      >
-                        <span>IG</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    )}
-                    {ep.facebook_url && (
-                      <a
-                        href={ep.facebook_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-sky-200 hover:bg-sky-500/20"
-                      >
-                        <span>FB</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    )}
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/[0.08] pt-4">
+                  <span className="font-mono text-xs text-indigo-300">
+                    {ep.scheduled_date} · {formatSlotShort(ep.slot)}
+                  </span>
+                  <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={() => onEditEpisode(ep)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-white/[0.22] hover:bg-white/[0.12] hover:text-white active:scale-[0.97] transition-all"
+                    >
+                      <SlidersHorizontal className="h-3.5 w-3.5" />
+                      <span>Inspect</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={dispatching}
+                      onClick={() => onRunEpisode(ep, false)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/20 px-3.5 py-2 text-xs font-medium text-indigo-200 hover:border-indigo-400/60 hover:bg-indigo-500/35 hover:text-white active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                    >
+                      <Play className="h-3.5 w-3.5" />
+                      <span>Run</span>
+                    </button>
                   </div>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
-                <span className="font-mono text-[11px] text-indigo-300">
-                  {ep.scheduled_date} · {formatSlotShort(ep.slot)}
-                </span>
-                <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                  <button
-                    type="button"
-                    onClick={() => onEditEpisode(ep)}
-                    className="inline-flex min-h-[32px] items-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.05] px-2.5 py-1.5 text-[11px] font-medium text-slate-200 hover:border-white/[0.22] hover:bg-white/[0.12] hover:text-white active:scale-[0.97] transition-all"
-                  >
-                    <SlidersHorizontal className="h-3 w-3" />
-                    <span>Inspect</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={dispatching}
-                    onClick={() => onRunEpisode(ep, false)}
-                    className="inline-flex min-h-[32px] items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/20 px-2.5 py-1.5 text-[11px] font-medium text-indigo-200 hover:border-indigo-400/60 hover:bg-indigo-500/35 hover:text-white active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                  >
-                    <Play className="h-3 w-3" />
-                    <span>Run</span>
-                  </button>
                 </div>
               </div>
             </CardSpotlight>

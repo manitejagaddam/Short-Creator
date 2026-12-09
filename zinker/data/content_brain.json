@@ -153,7 +153,7 @@
     },
     "frame1_panic_hook": {
       "label": "IG Watch-Time Frame-1 Panic Hook (8.4-10.1s Winner Rule)",
-      "rule": "Live IG Reels insights show 8.38-10.05s average watch time on instant crisis/school/phone openers (face-scan 10.05s, test papers 9.13s, teacher homework 8.38s) vs 1.85-4.56s on slow greetings. Open Frame 1 inside immediate conflict + tight 0.2s pause before the punchline.",
+      "rule": "Live IG Reels insights show 8.38-10.05s average watch time on instant crisis/school/phone openers (face-scan 10.05s, test papers 9.13s, teacher homework 8.38s) vs 1.85-4.56s on slow greetings. Open Frame 1 inside immediate conflict + pause 0.6s before the punchline.",
       "enabled": true
     },
     "simple_everyday_words": {

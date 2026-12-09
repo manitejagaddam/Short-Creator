@@ -2,6 +2,7 @@ export const ZINKER_WORKFLOW_FILE = 'zinker_pipeline.yml';
 export const ZINKER_STATUS_PATH = 'zinker/data/stickman_episodes.json';
 export const ZINKER_PLAYLISTS_PATH = 'zinker/data/playlists.json';
 export const ZINKER_BRAIN_PATH = 'zinker/data/content_brain.json';
+export const ZINKER_INSIGHTS_PATH = 'zinker/data/insights_history.json';
 
 export const ZINKER_CAST = [
   { id: 'MainDoodle', name: 'Orange-Scarf Doodle', role: 'Lead Stickman', color: '#FF6B35', prop: 'Tangerine Scarf' },

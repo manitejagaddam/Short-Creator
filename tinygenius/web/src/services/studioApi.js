@@ -2,14 +2,17 @@ import {
   BRAIN_FILE_PATH,
   DEFAULT_CONTENT_BRAIN,
   DEMO_ANALYTICS,
+  DEMO_INSIGHTS_HISTORY,
   DEMO_PLAYLISTS,
   DEMO_RUNS,
   DEMO_STATUS_DATA,
   DEMO_STUDIO_CONFIG,
+  INSIGHTS_FILE_PATH,
   PLAYLISTS_FILE_PATH,
   STATUS_FILE_PATH,
   WORKFLOW_FILE,
 } from '../data/defaults';
+import { buildAnalyticsFromInsightsHistory } from '../utils/analyticsInsights';
 import { decodeBase64Utf8, encodeBase64Utf8 } from '../utils/formatters';
 import {
   fetchSupabaseStudioState,
@@ -187,6 +190,7 @@ export async function syncStudioData(cfg) {
       playlistsData: structuredClone(DEMO_PLAYLISTS),
       brainData: structuredClone(DEFAULT_CONTENT_BRAIN),
       analytics: structuredClone(DEMO_ANALYTICS),
+      insightsHistory: structuredClone(DEMO_INSIGHTS_HISTORY),
       studioConfig: structuredClone(DEMO_STUDIO_CONFIG),
       fileSha: null,
       brainSha: null,
@@ -205,16 +209,23 @@ export async function syncStudioData(cfg) {
       localFetch(cfg, '/api/jobs').catch(() => ({ jobs: [] })),
     ]);
 
+    const insightsHistory = overview.insights_history || overview.insights || null;
+    const episodesList = epPayload.episodes || [];
+    const localAnalytics = Array.isArray(overview.analytics) && overview.analytics.length > 0
+      ? overview.analytics
+      : buildAnalyticsFromInsightsHistory(insightsHistory, episodesList);
+
     return {
       statusData: {
         launch_start_date: overview.launch_start_date || '2026-12-07',
         timezone: overview.timezone || 'Asia/Kolkata',
         daily_quota: overview.daily_quota || 6,
-        episodes: epPayload.episodes || [],
+        episodes: episodesList,
       },
       playlistsData: plPayload,
       brainData: normalizeBrain(brainRes.brain || brainRes),
-      analytics: Array.isArray(overview.analytics) ? overview.analytics : [],
+      analytics: localAnalytics,
+      insightsHistory,
       studioConfig: overview.token_health ? { token_health: overview.token_health } : {},
       fileSha: null,
       brainSha: null,
@@ -259,6 +270,17 @@ export async function syncStudioData(cfg) {
     // content_brain.json not committed yet — use defaults until saved
   }
 
+  let insightsHistory = null;
+  try {
+    const insRes = await ghFetch(
+      cfg,
+      `/repos/${owner}/${repo}/contents/${INSIGHTS_FILE_PATH}?ref=${branch}`
+    );
+    insightsHistory = JSON.parse(decodeBase64Utf8(insRes.content));
+  } catch {
+    // insights_history.json not committed yet
+  }
+
   let runs = [];
   try {
     const runsRes = await ghFetch(cfg, `/repos/${owner}/${repo}/actions/runs?per_page=15`);
@@ -267,11 +289,14 @@ export async function syncStudioData(cfg) {
     runs = [];
   }
 
+  const ghAnalytics = buildAnalyticsFromInsightsHistory(insightsHistory, statusData?.episodes || []);
+
   return {
     statusData,
     playlistsData,
     brainData,
-    analytics: [],
+    analytics: ghAnalytics,
+    insightsHistory,
     studioConfig: {},
     fileSha: fileRes.sha,
     brainSha,

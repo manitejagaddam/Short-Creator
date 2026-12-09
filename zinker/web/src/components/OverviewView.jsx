@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion as Motion } from 'framer-motion';
 import {
   ArrowRight,
+  BarChart3,
   CalendarClock,
   Clapperboard,
   Clock,
@@ -46,6 +47,7 @@ export default function OverviewView({
   episodes = [],
   onEditEpisode,
   onRunEpisode,
+  onOpenInsights,
   onOpenSchedule,
   onOpenStoryline,
   onOpenCatalogFilter,
@@ -157,6 +159,15 @@ export default function OverviewView({
 
             <button
               type="button"
+              onClick={onOpenInsights}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-orange-400/45 bg-orange-500/15 px-3.5 py-2 text-xs font-semibold text-orange-100 hover:border-orange-300/60 hover:bg-orange-500/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+            >
+              <BarChart3 className="h-3.5 w-3.5 text-orange-300" />
+              <span>Insights &amp; Charts →</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onOpenSchedule}
               className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2 text-xs font-bold text-slate-950 shadow-[0_0_24px_-8px_rgba(255,107,53,0.75)] hover:brightness-110 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300"
             >
@@ -203,6 +214,14 @@ export default function OverviewView({
             </button>
             <button
               type="button"
+              onClick={onOpenInsights}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-orange-400/40 bg-orange-500/15 px-4 py-2 text-xs font-semibold text-orange-100 hover:bg-orange-500/25"
+            >
+              <BarChart3 className="h-3.5 w-3.5 text-orange-300" />
+              <span>Insights &amp; Charts →</span>
+            </button>
+            <button
+              type="button"
               onClick={onOpenSchedule}
               className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:brightness-110"
             >
@@ -211,7 +230,7 @@ export default function OverviewView({
           </div>
         </div>
       ) : (
-        <div className="upcoming-grid gap-5 sm:gap-6">
+        <div className="upcoming-grid gap-6">
           {filteredEpisodes.map((ep, idx) => {
             const isToday = ep.scheduled_date === todayIso;
             const isNextUp = ep.episode_id === nextUpId;
@@ -225,7 +244,7 @@ export default function OverviewView({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, delay: Math.min(idx * 0.03, 0.24) }}
                 style={{ containerType: 'inline-size' }}
-                className="upcoming-card group flex flex-col justify-between gap-5 rounded-2xl border border-white/[0.09] bg-[#0B1120]/88 p-6 backdrop-blur-xl shadow-[0_18px_42px_-24px_rgba(2,6,23,0.95),inset_0_1px_0_0_rgba(255,255,255,0.05)] transition-colors hover:border-orange-400/35"
+                className="upcoming-card group flex min-h-[290px] flex-col justify-between gap-5 rounded-2xl border border-white/[0.09] bg-[#0B1120]/88 p-6 sm:p-7 backdrop-blur-xl shadow-[0_18px_42px_-24px_rgba(2,6,23,0.95),inset_0_1px_0_0_rgba(255,255,255,0.05)] transition-colors hover:border-orange-400/35"
               >
                 {/* Card Header */}
                 <header className="space-y-3">

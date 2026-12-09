@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BarChart3,
   CalendarClock,
   CheckCircle2,
   Film,
@@ -59,6 +60,7 @@ export default function OverviewView({
   localJobs = [],
   onEditEpisode,
   onRunEpisode,
+  onOpenInsights,
   onOpenOrchestrator,
   onOpenCatalogFilter,
   onOpenSettings,
@@ -191,6 +193,14 @@ export default function OverviewView({
           </button>
           <button
             type="button"
+            onClick={onOpenInsights}
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-100 shadow-[0_8px_24px_-8px_rgba(16,185,129,0.55)] hover:border-emerald-300/65 hover:bg-emerald-500/25 hover:text-white transition-colors"
+          >
+            <BarChart3 className="h-3.5 w-3.5 text-emerald-300" />
+            <span>Insights &amp; Charts →</span>
+          </button>
+          <button
+            type="button"
             onClick={onOpenOrchestrator}
             className="inline-flex min-h-[38px] items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white shadow-[0_8px_24px_-6px_rgba(99,102,241,0.7)] hover:bg-indigo-400 transition-colors"
           >
@@ -230,6 +240,14 @@ export default function OverviewView({
             )}
             <button
               type="button"
+              onClick={onOpenInsights}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-100 hover:bg-emerald-500/25 transition-colors"
+            >
+              <BarChart3 className="h-3.5 w-3.5 text-emerald-300" />
+              <span>Insights &amp; Charts →</span>
+            </button>
+            <button
+              type="button"
               onClick={onOpenOrchestrator}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 transition-colors"
             >
@@ -258,7 +276,7 @@ export default function OverviewView({
             return (
               <article
                 key={ep.episode_id}
-                className="upcoming-card group flex h-full flex-col justify-between gap-5 rounded-2xl border border-white/[0.09] bg-[#0B1120]/90 p-6 shadow-[0_18px_40px_-24px_rgba(2,6,23,0.95),inset_0_1px_0_0_rgba(255,255,255,0.05)] transition-colors duration-200 hover:border-indigo-400/40 hover:bg-[#0D1426]/95"
+                className="upcoming-card group flex h-full min-h-[290px] flex-col justify-between gap-5 rounded-2xl border border-white/[0.09] bg-[#0B1120]/90 p-6 sm:p-7 shadow-[0_18px_40px_-24px_rgba(2,6,23,0.95),inset_0_1px_0_0_rgba(255,255,255,0.05)] transition-colors duration-200 hover:border-indigo-400/40 hover:bg-[#0D1426]/95"
               >
                 {/* Card Header */}
                 <header className="space-y-3">

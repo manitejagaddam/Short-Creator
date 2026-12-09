@@ -5,6 +5,7 @@ import { ZinkerBrandMark } from './components/Sidebar';
 import { NAV_ITEMS } from './data/nav';
 import StorylineStudioView from './components/StorylineStudioView';
 import OverviewView from './components/OverviewView';
+import InsightsView from './components/InsightsView';
 import CatalogView from './components/CatalogView';
 import BrainView from './components/BrainView';
 import OrchestratorView from './components/OrchestratorView';
@@ -14,6 +15,7 @@ import { Spotlight } from './components/aceternity/Spotlight';
 import { FloatingDock } from './components/aceternity/FloatingDock';
 import { DEFAULT_ZINKER_BRAIN, DEMO_ZINKER_PLAYLISTS, DEMO_ZINKER_STATUS } from './data/defaults';
 import {
+  buildFallbackInsights,
   dispatchPipelineAction,
   fetchJobs,
   fetchPlaylistsLive,
@@ -22,6 +24,7 @@ import {
   saveContentBrain,
   saveEpisodeUpdate,
   swapEpisodes,
+  syncInsightsLive,
   syncStudioData,
 } from './services/zinkerApi';
 import { getIstClockDisplay } from './utils/formatters';
@@ -30,6 +33,10 @@ const VIEW_META = {
   overview: {
     title: 'Upcoming Shorts',
     subtitle: 'Next scheduled Zinker Shorts in IST & quick launch to Schedule',
+  },
+  insights: {
+    title: 'Insights & Analytics',
+    subtitle: 'KPIs, weekly velocity, pipeline ring, platform reach & AI hook insights',
   },
   orchestrator: {
     title: 'Schedule & Events',
@@ -60,6 +67,9 @@ export default function App() {
   const [statusData, setStatusData] = useState(() => structuredClone(DEMO_ZINKER_STATUS));
   const [playlistsData, setPlaylistsData] = useState(() => structuredClone(DEMO_ZINKER_PLAYLISTS));
   const [brainData, setBrainData] = useState(() => structuredClone(DEFAULT_ZINKER_BRAIN));
+  const [insightsData, setInsightsData] = useState(() =>
+    buildFallbackInsights(DEMO_ZINKER_STATUS.episodes, DEFAULT_ZINKER_BRAIN)
+  );
   const [overview, setOverview] = useState(null);
   const [localJobs, setLocalJobs] = useState([]);
   const [logs, setLogs] = useState({ events: [], tail: '' });
@@ -69,11 +79,13 @@ export default function App() {
 
   const [istClock, setIstClock] = useState(() => getIstClockDisplay());
   const [syncing, setSyncing] = useState(false);
+  const [syncingInsights, setSyncingInsights] = useState(false);
   const [savingEpisode, setSavingEpisode] = useState(false);
   const [savingBrain, setSavingBrain] = useState(false);
   const [dispatching, setDispatching] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState('');
   const [editingEpisode, setEditingEpisode] = useState(null);
+  const [catalogWeekFilter, setCatalogWeekFilter] = useState(null);
   const [toast, setToast] = useState(null);
 
   const showToast = useCallback((message, kind = 'ok') => {
@@ -110,6 +122,9 @@ export default function App() {
         setStatusData(res.statusData);
         setPlaylistsData(res.playlistsData);
         setBrainData(res.brainData);
+        setInsightsData(
+          res.insightsData || buildFallbackInsights(res.statusData?.episodes, res.brainData)
+        );
         setOverview(res.overview);
         setLocalJobs(res.localJobs || []);
         setLogs(res.logs || { events: [], tail: '' });
@@ -150,6 +165,20 @@ export default function App() {
       showToast(`Fetched ${(pl.youtube_playlists || pl.playlists || []).length} Zinker playlists.`);
     } catch (err) {
       showToast(`Playlist fetch failed: ${err.message}`, 'err');
+    }
+  }, [config, showToast]);
+
+  const handleSyncInsights = useCallback(async () => {
+    setSyncingInsights(true);
+    try {
+      const res = await syncInsightsLive(config);
+      if (res.insights) setInsightsData(res.insights);
+      if (res.brain) setBrainData((prev) => ({ ...prev, ...res.brain }));
+      showToast('Synced live YouTube, Instagram & Facebook insights.');
+    } catch (err) {
+      showToast(`Live insights sync failed: ${err.message}`, 'err');
+    } finally {
+      setSyncingInsights(false);
     }
   }, [config, showToast]);
 
@@ -280,9 +309,30 @@ export default function App() {
                       { episode_id: ep.episode_id }
                     )
                   }
+                  onOpenInsights={() => setActiveTab('insights')}
                   onOpenSchedule={() => setActiveTab('orchestrator')}
                   onOpenStoryline={() => setActiveTab('storyline')}
                   onOpenCatalogFilter={() => setActiveTab('catalog')}
+                  dispatching={dispatching}
+                />
+              )}
+
+              {activeTab === 'insights' && (
+                <InsightsView
+                  episodes={episodes}
+                  statusData={statusData}
+                  overview={overview}
+                  insightsData={insightsData}
+                  brainData={brainData}
+                  playlistsData={playlistsData}
+                  onSelectWeek={(wk) => {
+                    setCatalogWeekFilter(wk);
+                    setActiveTab('catalog');
+                  }}
+                  onEditEpisode={setEditingEpisode}
+                  onSyncInsights={handleSyncInsights}
+                  onSyncPlaylists={() => handleDispatch({ action: 'sync_playlists', dry_run: 'false' })}
+                  syncingInsights={syncingInsights}
                   dispatching={dispatching}
                 />
               )}
@@ -313,6 +363,8 @@ export default function App() {
                   }
                   onSwapEpisodes={handleSwapEpisodes}
                   dispatching={dispatching}
+                  weekFilter={catalogWeekFilter}
+                  onClearWeekFilter={() => setCatalogWeekFilter(null)}
                 />
               )}
 

@@ -6,7 +6,7 @@ export function FloatingDock({ items = [], activeId, onSelect, className }) {
   return (
     <nav
       className={cn(
-        'fixed bottom-4 left-1/2 z-40 -translate-x-1/2 flex items-center gap-1 sm:gap-1.5 rounded-2xl border border-white/[0.12] bg-[#080D1B]/90 px-2 sm:px-3 py-2 shadow-[0_20px_50px_-12px_rgba(2,6,23,0.95)] backdrop-blur-xl max-w-[calc(100vw-1.5rem)] overflow-x-auto',
+        'contain-scroll fixed bottom-4 left-1/2 z-40 -translate-x-1/2 flex items-center gap-1 sm:gap-1.5 rounded-2xl border border-white/[0.12] bg-[#080D1B]/92 px-2 sm:px-3 py-2 shadow-[0_20px_50px_-12px_rgba(2,6,23,0.95)] backdrop-blur-xl max-w-[calc(100vw-1.5rem)] overflow-x-auto',
         className
       )}
       aria-label="Zinker Studio navigation"

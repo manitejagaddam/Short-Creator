@@ -552,19 +552,19 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, An
             raise ValueError(f"daily_short requires 4-6 scenes, got {len(raw_scenes)}")
         selected_raw = raw_scenes[:6]
         default_dur, lo_dur, hi_dur = 5.0, 3.8, 7.0
-        default_pause, lo_pause, hi_pause = 0.14, 0.08, 0.24
+        default_pause, lo_pause, hi_pause = 0.48, 0.30, 0.68
     elif mode == "cringe_tease":
         if len(raw_scenes) < 4:
             raise ValueError(f"cringe_tease requires 4-6 scenes, got {len(raw_scenes)}")
         selected_raw = raw_scenes[:6]
         default_dur, lo_dur, hi_dur = 5.4, 4.0, 7.8
-        default_pause, lo_pause, hi_pause = 0.16, 0.08, 0.24
+        default_pause, lo_pause, hi_pause = 0.55, 0.35, 0.78
     else:
         if len(raw_scenes) < 6:
             raise ValueError(f"comedy_long requires 6-7 scenes, got {len(raw_scenes)}")
         selected_raw = raw_scenes[:7]
         default_dur, lo_dur, hi_dur = 5.8, 4.2, 8.5
-        default_pause, lo_pause, hi_pause = 0.18, 0.08, 0.24
+        default_pause, lo_pause, hi_pause = 0.78, 0.50, 1.15
 
     ep_chars = [str(c).strip() for c in (ep.get("characters") or ["Zink", "Plum", "Boing"])]
     setting_hint = _clean_text(ep.get("setting_hint") or raw.get("setting_hint") or "")
@@ -986,7 +986,7 @@ def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 1,
                 "name": "Morning Bag Panic",
                 "duration_hint": 4.6,
-                "pause_after_sec": 0.14,
+                "pause_after_sec": 0.42,
                 "narration": "Your teacher asks for yesterday's homework right now—so why has your backpack suddenly swallowed it?",
                 "speaker": "Narrator",
                 "camera_motion": "zoom_punch_in",
@@ -1004,7 +1004,7 @@ def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 2,
                 "name": "Everything Pops Out",
                 "duration_hint": 4.8,
-                "pause_after_sec": 0.14,
+                "pause_after_sec": 0.44,
                 "narration": "You pull out a gigantic pillow, three old notebooks, and somehow even a sleepy yellow rubber duck!",
                 "speaker": "MainDoodle",
                 "camera_motion": "pan_right",
@@ -1022,7 +1022,7 @@ def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 3,
                 "name": "Upside Down Panic",
                 "duration_hint": 4.6,
-                "pause_after_sec": 0.16,
+                "pause_after_sec": 0.48,
                 "narration": "You shake the entire bag completely upside down in pure panic, and still zero homework falls out!",
                 "speaker": "Narrator",
                 "camera_motion": "dramatic_tilt",
@@ -1040,7 +1040,7 @@ def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 4,
                 "name": "Front Pocket Twist",
                 "duration_hint": 4.8,
-                "pause_after_sec": 0.18,
+                "pause_after_sec": 0.48,
                 "narration": "Your calm bench partner simply points at the tiny front zip—and there it is, tucked neatly inside all along!",
                 "speaker": "CalmFriend",
                 "camera_motion": "ken_burns_in",
@@ -1058,7 +1058,7 @@ def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 5,
                 "name": "Front Pocket Lesson",
                 "duration_hint": 4.6,
-                "pause_after_sec": 0.16,
+                "pause_after_sec": 0.48,
                 "narration": "Always check that little front pocket first before emptying your bag! Tag a friend who does this!",
                 "speaker": "Narrator",
                 "camera_motion": "ken_burns_out",
@@ -1096,7 +1096,7 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 1,
                 "name": "Quiz Handoff Tension",
                 "duration_hint": 5.4,
-                "pause_after_sec": 0.16,
+                "pause_after_sec": 0.72,
                 "narration": "Test papers just came back in class—why are these two friends reacting like total opposites?!",
                 "speaker": "Narrator",
                 "camera_motion": "ken_burns_out",
@@ -1114,7 +1114,7 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 2,
                 "name": "97 Percent Tragedy",
                 "duration_hint": 6.0,
-                "pause_after_sec": 0.18,
+                "pause_after_sec": 0.85,
                 "narration": "At the front desk, the topper scores ninety-seven out of a hundred and starts crying as if the world ended!",
                 "speaker": "CalmFriend",
                 "camera_motion": "zoom_punch_in",
@@ -1132,7 +1132,7 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 3,
                 "name": "Slow Back-Row Peek",
                 "duration_hint": 6.0,
-                "pause_after_sec": 0.22,
+                "pause_after_sec": 0.90,
                 "narration": "Meanwhile in the back row, your best friend slowly lifts one corner of his sheet and whispers... thirty-six?!",
                 "speaker": "Narrator",
                 "camera_motion": "dramatic_tilt",
@@ -1150,7 +1150,7 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 4,
                 "name": "The Victory Party",
                 "duration_hint": 6.0,
-                "pause_after_sec": 0.18,
+                "pause_after_sec": 0.78,
                 "narration": "He actually passed by a single mark, and turns the whole back row into a World Cup stadium parade!",
                 "speaker": "MainDoodle",
                 "camera_motion": "pan_right",
@@ -1168,7 +1168,7 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 5,
                 "name": "Top Scorer Cracks Up",
                 "duration_hint": 5.8,
-                "pause_after_sec": 0.16,
+                "pause_after_sec": 0.72,
                 "narration": "Even the class topper bursts out laughing, wondering why she spent an hour crying over missing three tiny points!",
                 "speaker": "CalmFriend",
                 "camera_motion": "ken_burns_in",
@@ -1186,7 +1186,7 @@ def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 6,
                 "name": "Squad Celebration",
                 "duration_hint": 5.4,
-                "pause_after_sec": 0.18,
+                "pause_after_sec": 0.75,
                 "narration": "Mention your friends who get bare pass marks and celebrate like champions!",
                 "speaker": "Narrator",
                 "camera_motion": "ken_burns_out",
@@ -1254,7 +1254,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 1,
                 "name": "Instant Hook",
                 "duration_hint": 4.2,
-                "pause_after_sec": 0.14,
+                "pause_after_sec": 0.42,
                 "narration": _cap(hook, 10),
                 "speaker": "Narrator",
                 "camera_motion": "zoom_punch_in",
@@ -1272,7 +1272,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 2,
                 "name": "Silly Escalation",
                 "duration_hint": 4.3,
-                "pause_after_sec": 0.14,
+                "pause_after_sec": 0.44,
                 "narration": _cap(f"{problem} {esc1}", 10),
                 "speaker": lead,
                 "camera_motion": "pan_right",
@@ -1290,7 +1290,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 3,
                 "name": "Clever Flip",
                 "duration_hint": 4.3,
-                "pause_after_sec": 0.16,
+                "pause_after_sec": 0.48,
                 "narration": _cap(f"Wait—{twist}", 10),
                 "speaker": friend_a,
                 "camera_motion": "dramatic_tilt",
@@ -1308,7 +1308,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 4,
                 "name": "Payoff Smile",
                 "duration_hint": 4.4,
-                "pause_after_sec": 0.16,
+                "pause_after_sec": 0.48,
                 "narration": _cap(f"Boom! {lesson}", 10),
                 "speaker": "Narrator",
                 "camera_motion": "ken_burns_in",
@@ -1329,7 +1329,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 1,
                 "name": "Caught In 4K",
                 "duration_hint": 4.2,
-                "pause_after_sec": 0.15,
+                "pause_after_sec": 0.48,
                 "narration": _cap(hook, 10),
                 "speaker": "Narrator",
                 "camera_motion": "zoom_punch_in",
@@ -1347,7 +1347,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 2,
                 "name": "Zero Shame Flex",
                 "duration_hint": 4.4,
-                "pause_after_sec": 0.16,
+                "pause_after_sec": 0.52,
                 "narration": _cap(f"{problem} {esc1}", 11),
                 "speaker": lead,
                 "camera_motion": "pan_right",
@@ -1365,7 +1365,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 3,
                 "name": "Receipt Exposed",
                 "duration_hint": 4.2,
-                "pause_after_sec": 0.16,
+                "pause_after_sec": 0.55,
                 "narration": _cap(esc2, 10),
                 "speaker": friend_a,
                 "camera_motion": "dramatic_tilt",
@@ -1383,7 +1383,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 4,
                 "name": "Shameless Twist",
                 "duration_hint": 4.2,
-                "pause_after_sec": 0.18,
+                "pause_after_sec": 0.60,
                 "narration": _cap(f"Plot twist—{twist}", 10),
                 "speaker": friend_b,
                 "camera_motion": "zoom_punch_in",
@@ -1401,7 +1401,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 5,
                 "name": "Tag That Friend",
                 "duration_hint": 4.5,
-                "pause_after_sec": 0.18,
+                "pause_after_sec": 0.58,
                 "narration": _cap(f"{lesson} Tag THAT friend right now!", 11),
                 "speaker": "Narrator",
                 "camera_motion": "ken_burns_in",
@@ -1422,7 +1422,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 1,
                 "name": "0.0s Hook",
                 "duration_hint": 5.2,
-                "pause_after_sec": 0.16,
+                "pause_after_sec": 0.72,
                 "narration": _cap(hook, 11),
                 "speaker": "Narrator",
                 "camera_motion": "ken_burns_out",
@@ -1440,7 +1440,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 2,
                 "name": "Try Number One",
                 "duration_hint": 5.5,
-                "pause_after_sec": 0.18,
+                "pause_after_sec": 0.78,
                 "narration": _cap(f"Attempt one! {problem}", 11),
                 "speaker": lead,
                 "camera_motion": "zoom_punch_in",
@@ -1458,7 +1458,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 3,
                 "name": "Try Number Two",
                 "duration_hint": 5.6,
-                "pause_after_sec": 0.18,
+                "pause_after_sec": 0.78,
                 "narration": _cap(f"Uh-oh—{esc1} {esc2}", 11),
                 "speaker": friend_b,
                 "camera_motion": "pan_left",
@@ -1476,7 +1476,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 4,
                 "name": "Deadpan Reaction",
                 "duration_hint": 5.4,
-                "pause_after_sec": 0.22,
+                "pause_after_sec": 0.85,
                 "narration": "Wait—why did nobody check the obvious clue right there?!",
                 "speaker": friend_a,
                 "camera_motion": "dramatic_tilt",
@@ -1494,7 +1494,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 5,
                 "name": "Plot Twist",
                 "duration_hint": 5.6,
-                "pause_after_sec": 0.18,
+                "pause_after_sec": 0.78,
                 "narration": _cap(f"Plot twist! {twist}", 11),
                 "speaker": "Narrator",
                 "camera_motion": "pan_right",
@@ -1512,7 +1512,7 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
                 "id": 6,
                 "name": "Squad Victory",
                 "duration_hint": 5.2,
-                "pause_after_sec": 0.18,
+                "pause_after_sec": 0.75,
                 "narration": _cap(f"{lesson} Who tries this next?!", 11),
                 "speaker": lead,
                 "camera_motion": "ken_burns_in",
@@ -1551,21 +1551,21 @@ def _build_generation_prompts(
     if mode == "daily_short":
         beat_rule = (
             "4 to 6 punchy, well-paced scenes totaling 18.0 to 34.0 seconds `duration_hint` "
-            "(each scene 9-16 natural spoken words, 48-85 total words across all scenes, `pause_after_sec` 0.10-0.20s). "
+            "(each scene 9-16 natural spoken words, 48-85 total words across all scenes, `pause_after_sec` 0.35-0.60s). "
             "NEVER sacrifice script clarity or full grammar just to be short—let the setup and joke breathe past 20s if needed! "
             "Beat flow: 1=Relatable Hook -> 2=Clear Setup -> 3=Escalation -> 4=Funny Freeze/Contrast -> 5=Sharp Twist Payoff!"
         )
     elif mode == "cringe_tease":
         beat_rule = (
             "5 or 6 hilarious, crystal-clear secondhand-cringe & playful friend-teasing scenes totaling 24.0 to 42.0 seconds `duration_hint` "
-            "(each scene 10-18 complete conversational words, 58-105 total words, `pause_after_sec` 0.12-0.22s). "
+            "(each scene 10-18 complete conversational words, 58-105 total words, `pause_after_sec` 0.40-0.70s). "
             "Beat flow: 1=Relatable Setup -> 2=Shameless Claim/Excuse -> 3=Contrast Cut Showing Reality -> 4=Caught-In-The-Act Arrival -> 5=Friend Exposes Proof & 'Tag THAT friend!' Payoff! "
             "Take the full 24-40s needed so the story flows like a mini comedy sketch with zero rushed jumps."
         )
     else:
         beat_rule = (
             "6 or 7 hilarious cinematic scenes totaling 30.0 to 55.0 seconds `duration_hint` "
-            "(each scene 10-18 complete spoken words, 65-120 total words, `pause_after_sec` 0.14-0.24s). "
+            "(each scene 10-18 complete spoken words, 65-120 total words, `pause_after_sec` 0.65-1.05s). "
             "Beat flow: 1=0.0s Hook -> 2=Setup -> 3=Attempt #1 -> 4=Attempt #2 Escalation -> 5=Deadpan Reaction -> 6=Twist -> 7=Payoff & Friend-Tag!"
         )
 
@@ -1643,7 +1643,7 @@ def _build_generation_prompts(
         "4. ZERO NAMES: Zero character names in `title`, `hook`, `narration`, `on_screen_text`, or `speaker_badge`! Use 'you', 'your friend', 'my buddy', 'the topper', 'Mom'.\n"
         "5. 0.0s Frame-1 Panic/Contrast Question Hook (MANDATORY): Scene 1 MUST throw the viewer into an instant school/phone/friend crisis or outrageous contrast in 7-12 words ending in '?' (e.g., 'Wait—why did the app just call you 47 years old?!', 'Why does your best friend freeze when test papers drop?!'). NEVER use slow passive openers ('Have you ever noticed...'). Zero greetings.\n"
         "6. Speakers & Badges: Pick from `speaker`: ['Narrator', 'MainDoodle', 'CalmFriend', 'HyperFriend', 'ChillFriend', 'InventorFriend'] and `speaker_badge`: ['STORY', 'ME', 'FRIEND', 'BUDDY', 'CHILL', 'GENIUS'].\n"
-        "7. Fast Escalation & Tight Pacing: Escalate chaos every 2-3 seconds across Scenes 2-4, put a tight `pause_after_sec` of 0.16-0.24s right before the punchline beat (never >0.24s), and alternate camera angles.\n"
+        "7. Fast Escalation & Comedy Silence: Escalate chaos every 2-3 seconds across Scenes 2-4, put a `pause_after_sec` of 0.55-0.75 right before the punchline beat, and alternate camera angles.\n"
         "8. Logical Visual Continuity: Every `image_prompt` MUST describe a coherent 2D hand-drawn stickman & doodle-man scene matching THAT beat's exact room/place (no bed in a park! no realistic humans, no text/speech bubbles/watermarks).\n"
         "9. Engagement Ending & Split A-vs-B Comment CTA: End the LAST scene's spoken `narration` with a crisp A-vs-B choice or friend-tag dare (e.g., 'Are you the 97/100 crier or the 36/100 dancer—tag yours!') AND generate `comment_cta` matching this episode. ZERO character names!\n"
         f"10. Valid enums: camera_motion={list(VALID_CAMERA_MOTIONS)}, transition={list(VALID_TRANSITIONS)}, sfx={list(VALID_SFX)}. `on_screen_text` <=18 chars (e.g. 'REALLY?!', 'BUSTED!', '97/100?!').\n\n"
@@ -1656,7 +1656,7 @@ def _build_generation_prompts(
         '  "next_tease": "...",\n'
         '  "scenes": [\n'
         "    {\n"
-        '      "id": 1, "name": "...", "duration_hint": 4.2, "pause_after_sec": 0.15,\n'
+        '      "id": 1, "name": "...", "duration_hint": 4.2, "pause_after_sec": 0.4,\n'
         '      "narration": "...", "speaker": "Narrator", "camera_motion": "zoom_punch_in",\n'
         '      "transition": "whip_pan", "on_screen_text": "HUH?!", "speaker_badge": "STORY",\n'
         '      "sfx": "pop_skid", "music_mood": "bouncy", "image_prompt": "..."\n'

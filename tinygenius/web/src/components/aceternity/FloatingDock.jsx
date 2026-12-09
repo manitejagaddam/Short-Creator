@@ -1,14 +1,15 @@
 import React from 'react';
 import { motion as Motion } from 'framer-motion';
-import { BrainCircuit, CalendarClock, Film, Home, Settings } from 'lucide-react';
+import { BarChart3, BrainCircuit, CalendarClock, Film, Home, Settings } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 const DOCK_ITEMS = [
   { id: 'overview', label: 'Home', icon: Home, shortcut: '1' },
-  { id: 'orchestrator', label: 'Schedule', icon: CalendarClock, shortcut: '2' },
-  { id: 'catalog', label: 'Catalog', icon: Film, shortcut: '3' },
-  { id: 'brain', label: 'Brain', icon: BrainCircuit, shortcut: '4' },
-  { id: 'settings', label: 'Settings', icon: Settings, shortcut: '5' },
+  { id: 'insights', label: 'Insights', icon: BarChart3, shortcut: '2' },
+  { id: 'orchestrator', label: 'Schedule', icon: CalendarClock, shortcut: '3' },
+  { id: 'catalog', label: 'Catalog', icon: Film, shortcut: '4' },
+  { id: 'brain', label: 'Brain', icon: BrainCircuit, shortcut: '5' },
+  { id: 'settings', label: 'Settings', icon: Settings, shortcut: '6' },
 ];
 
 /**
@@ -30,7 +31,7 @@ export function FloatingDock({
       )}
     >
       <nav
-        className="pointer-events-auto flex w-full max-w-[500px] sm:w-auto sm:max-w-none items-center justify-between sm:justify-center gap-1 sm:gap-1.5 rounded-2xl border border-white/[0.12] bg-[#070B16]/90 p-1.5 backdrop-blur-2xl shadow-[0_24px_60px_-14px_rgba(0,0,0,0.92),inset_0_1px_0_0_rgba(255,255,255,0.09)]"
+        className="pointer-events-auto flex w-full max-w-[560px] sm:w-auto sm:max-w-none items-center justify-between sm:justify-center gap-1 sm:gap-1.5 rounded-2xl border border-white/[0.12] bg-[#070B16]/90 p-1.5 backdrop-blur-2xl shadow-[0_24px_60px_-14px_rgba(0,0,0,0.92),inset_0_1px_0_0_rgba(255,255,255,0.09)]"
         role="navigation"
         aria-label="Studio Command Navigation"
       >

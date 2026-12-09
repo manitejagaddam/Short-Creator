@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   BrainCircuit,
   CalendarClock,
   Clapperboard,
@@ -9,6 +10,7 @@ import {
 
 export const NAV_ITEMS = [
   { id: 'overview', label: 'Home', shortLabel: 'Home', icon: Home },
+  { id: 'insights', label: 'Insights', shortLabel: 'Insights', icon: BarChart3 },
   { id: 'orchestrator', label: 'Schedule', shortLabel: 'Schedule', icon: CalendarClock },
   { id: 'storyline', label: 'Storyline', shortLabel: 'Storyline', icon: Clapperboard },
   { id: 'catalog', label: 'Catalog', shortLabel: 'Catalog', icon: Film },

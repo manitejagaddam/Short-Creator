@@ -6,12 +6,15 @@ import { FloatingDock } from './components/aceternity/FloatingDock';
 import {
   DEFAULT_CONTENT_BRAIN,
   DEMO_ANALYTICS,
+  DEMO_INSIGHTS_HISTORY,
+  DEMO_PLAYLISTS,
   DEMO_RUNS,
   DEMO_STATUS_DATA,
   DEMO_STUDIO_CONFIG,
 } from './data/defaults';
 
 const OverviewView = lazy(() => import('./components/OverviewView'));
+const InsightsView = lazy(() => import('./components/InsightsView'));
 const CatalogView = lazy(() => import('./components/CatalogView'));
 const BrainView = lazy(() => import('./components/BrainView'));
 const OrchestratorView = lazy(() => import('./components/OrchestratorView'));
@@ -51,6 +54,10 @@ const VIEW_META = {
     title: 'Home · Upcoming Shorts',
     subtitle: 'Chronological publish queue & quick dispatch',
   },
+  insights: {
+    title: 'Insights & Charts',
+    subtitle: 'KPIs, weekly velocity, pipeline breakdown, platform analytics & playlists',
+  },
   orchestrator: {
     title: 'Schedule & Events',
     subtitle: 'Workflow dispatch, travel pre-schedules & telemetry runs',
@@ -71,10 +78,11 @@ const VIEW_META = {
 
 const TAB_SHORTCUTS = {
   1: 'overview',
-  2: 'orchestrator',
-  3: 'catalog',
-  4: 'brain',
-  5: 'settings',
+  2: 'insights',
+  3: 'orchestrator',
+  4: 'catalog',
+  5: 'brain',
+  6: 'settings',
 };
 
 export default function App() {
@@ -82,8 +90,10 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('overview');
 
   const [statusData, setStatusData] = useState(() => structuredClone(DEMO_STATUS_DATA));
+  const [playlistsData, setPlaylistsData] = useState(() => structuredClone(DEMO_PLAYLISTS));
   const [brainData, setBrainData] = useState(() => structuredClone(DEFAULT_CONTENT_BRAIN));
   const [analytics, setAnalytics] = useState(() => structuredClone(DEMO_ANALYTICS));
+  const [insightsHistory, setInsightsHistory] = useState(() => structuredClone(DEMO_INSIGHTS_HISTORY));
   const [studioConfig, setStudioConfig] = useState(() => structuredClone(DEMO_STUDIO_CONFIG));
   const [runs, setRuns] = useState(() => structuredClone(DEMO_RUNS));
   const [localJobs, setLocalJobs] = useState([]);
@@ -153,8 +163,10 @@ export default function App() {
       try {
         const res = await syncStudioData(targetCfg);
         setStatusData(res.statusData);
+        setPlaylistsData(res.playlistsData || structuredClone(DEMO_PLAYLISTS));
         setBrainData(res.brainData);
         setAnalytics(Array.isArray(res.analytics) ? res.analytics : []);
+        setInsightsHistory(res.insightsHistory || null);
         setStudioConfig(res.studioConfig && typeof res.studioConfig === 'object' ? res.studioConfig : {});
         setFileSha(res.fileSha);
         setBrainSha(res.brainSha);
@@ -579,6 +591,7 @@ export default function App() {
                     localJobs={localJobs}
                     onEditEpisode={setEditingEpisode}
                     onRunEpisode={handleRunEpisode}
+                    onOpenInsights={() => setActiveTab('insights')}
                     onOpenOrchestrator={() => setActiveTab('orchestrator')}
                     onOpenCatalogFilter={(series = '', week = '') => {
                       setCatalogSeriesFilter(series);
@@ -586,6 +599,39 @@ export default function App() {
                       setActiveTab('catalog');
                     }}
                     onOpenSettings={() => setActiveTab('settings')}
+                    dispatching={dispatching}
+                  />
+                )}
+
+                {activeTab === 'insights' && (
+                  <InsightsView
+                    episodes={episodes}
+                    playlistsData={playlistsData}
+                    analytics={analytics}
+                    insightsHistory={insightsHistory}
+                    dailyQuota={studioConfig?.daily_quota || statusData?.daily_quota || 6}
+                    onEditEpisode={setEditingEpisode}
+                    onSyncPlaylists={() =>
+                      handleDispatch({
+                        action: 'sync_playlists',
+                        day: '',
+                        date: '',
+                        slot: 'all',
+                        schedule_days: '',
+                        ig_schedule_mode: 'queue',
+                        dry_run: 'false',
+                      })
+                    }
+                    onOpenCatalogFilter={(series = '', week = '') => {
+                      setCatalogSeriesFilter(series);
+                      setCatalogWeekFilter(week ? String(week) : '');
+                      setActiveTab('catalog');
+                    }}
+                    onOpenCompanionCards={(wk = 1) => {
+                      setCompanionCardsWeek(Number(wk || 1));
+                      setCompanionCardsOpen(true);
+                    }}
+                    onOpenOrchestrator={() => setActiveTab('orchestrator')}
                     dispatching={dispatching}
                   />
                 )}

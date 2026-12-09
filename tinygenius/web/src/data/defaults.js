@@ -2,6 +2,7 @@ export const WORKFLOW_FILE = 'tiny_genius_pipeline.yml';
 export const STATUS_FILE_PATH = 'tinygenius/data/episodes_status.json';
 export const PLAYLISTS_FILE_PATH = 'tinygenius/data/playlists.json';
 export const BRAIN_FILE_PATH = 'tinygenius/data/content_brain.json';
+export const INSIGHTS_FILE_PATH = 'tinygenius/data/insights_history.json';
 
 export const PIPELINE_ACTIONS = [
   { value: 'run_catchup', label: 'Run Catch-Up', desc: 'Process all due slots up to today IST' },
@@ -1063,5 +1064,110 @@ export const DEMO_STUDIO_CONFIG = {
     meta: { status: 'ok', days_remaining: 42 },
     youtube: { status: 'ok', token_valid: true, has_playlist_scope: true },
     gemini: { status: 'ok', usage_pct: 28 },
+  },
+};
+
+export const DEMO_INSIGHTS_HISTORY = {
+  channel: 'tiny_genius',
+  updated_at: '2026-12-09T17:40:17+05:30',
+  top_performing_track: 'space_cosmos',
+  top_performing_hook: 'myth_buster',
+  youtube: {
+    ok: true,
+    channel: {
+      id: 'UCU-iBDmgIBGvauaTB9Hvt0A',
+      title: 'Tiny Genius',
+      views: 10310,
+      subscribers: 142,
+      videos: 15,
+    },
+    videos_count: 3,
+    videos: [
+      {
+        platform: 'youtube',
+        video_id: 'BGpVR0846bI',
+        url: 'https://www.youtube.com/shorts/BGpVR0846bI',
+        title: 'How Baby Ganesha Won the Universe Race in 3 Steps! #shorts',
+        published_at: '2026-12-07T07:30:00Z',
+        views: 4280,
+        likes: 318,
+        comments: 29,
+        avg_view_percentage: 108.4,
+        episode_id: 2,
+      },
+      {
+        platform: 'youtube',
+        video_id: 'DRy9O7f5a7w',
+        url: 'https://www.youtube.com/shorts/DRy9O7f5a7w',
+        title: 'How Ancient India Gave the World ZERO! #shorts',
+        published_at: '2026-12-07T10:30:00Z',
+        views: 3190,
+        likes: 242,
+        comments: 21,
+        avg_view_percentage: 101.6,
+        episode_id: 1,
+      },
+      {
+        platform: 'youtube',
+        video_id: 'F3hCWX0vi4U',
+        url: 'https://www.youtube.com/shorts/F3hCWX0vi4U',
+        title: 'Why Octopuses Have THREE Hearts and Blue Blood! #shorts',
+        published_at: '2026-12-07T13:30:00Z',
+        views: 2840,
+        likes: 196,
+        comments: 18,
+        avg_view_percentage: 96.8,
+        episode_id: 3,
+      },
+    ],
+  },
+  instagram: {
+    ok: true,
+    media_count: 1,
+    account_insights: { reach: 1840, views: 2150, accounts_engaged: 201 },
+    media: [
+      {
+        platform: 'instagram',
+        media_id: '18111458132635257',
+        permalink: 'https://www.instagram.com/reel/DgpjYsIScBH/',
+        caption: 'How Baby Ganesha Won the Universe Race in 3 Steps!',
+        timestamp: '2026-12-07T07:32:00Z',
+        views: 2150,
+        likes: 184,
+        comments: 17,
+        avg_watch_ms: 42100,
+        episode_id: 2,
+      },
+    ],
+  },
+  facebook: {
+    ok: true,
+    videos_count: 1,
+    videos: [
+      {
+        platform: 'facebook',
+        video_id: '1196669323052183',
+        url: 'https://www.facebook.com/reel/1196669323052183',
+        description: 'Why Octopuses Have THREE Hearts and Blue Blood!',
+        views: 1120,
+        likes: 78,
+        comments: 9,
+        episode_id: 3,
+      },
+    ],
+  },
+  track_performance: {
+    devotional_stories: { key: 'devotional_stories', videos: 3, views: 6430, likes: 502, comments: 46, score: 6932 },
+    indian_history_wonders: { key: 'indian_history_wonders', videos: 3, views: 3190, likes: 242, comments: 21, score: 3432 },
+    animals_inventions: { key: 'animals_inventions', videos: 3, views: 3960, likes: 274, comments: 27, score: 4234 },
+    science_mysteries: { key: 'science_mysteries', videos: 2, views: 1480, likes: 112, comments: 11, score: 1592 },
+    space_cosmos: { key: 'space_cosmos', videos: 2, views: 2240, likes: 168, comments: 14, score: 2408 },
+    magical_math: { key: 'magical_math', videos: 2, views: 1190, likes: 88, comments: 8, score: 1278 },
+  },
+  hook_performance: {
+    myth_buster: { key: 'myth_buster', videos: 5, views: 5440, likes: 410, comments: 38, avg_score: 117 },
+    curiosity_gap: { key: 'curiosity_gap', videos: 4, views: 4120, likes: 298, comments: 26, avg_score: 110.5 },
+    impossible_number: { key: 'impossible_number', videos: 3, views: 3190, likes: 242, comments: 21, avg_score: 114.4 },
+    story_reversal: { key: 'story_reversal', videos: 3, views: 2830, likes: 212, comments: 19, avg_score: 101.4 },
   },
 };
