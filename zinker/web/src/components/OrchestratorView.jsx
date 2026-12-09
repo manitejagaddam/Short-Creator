@@ -155,7 +155,7 @@ export default function OrchestratorView({
             </button>
           </div>
 
-          <div className="space-y-2 max-h-[360px] overflow-y-auto">
+          <div className="contain-scroll space-y-2 max-h-[360px] overflow-y-auto">
             {(localJobs || []).length === 0 ? (
               <div className="text-xs text-slate-500 py-6 text-center">No jobs launched in this session yet.</div>
             ) : (
@@ -172,7 +172,7 @@ export default function OrchestratorView({
                     <StatusPill status={job.status} />
                   </div>
                   {(expandedJobId === job.job_id || job.status === 'running') && job.output_tail && (
-                    <pre className="max-h-48 overflow-y-auto rounded-lg bg-[#03050B] p-2 font-mono text-[10px] text-slate-300 whitespace-pre-wrap">
+                    <pre className="contain-scroll max-h-48 overflow-y-auto rounded-lg bg-[#03050B] p-2 font-mono text-[10px] text-slate-300 whitespace-pre-wrap">
                       {job.output_tail}
                     </pre>
                   )}
@@ -184,7 +184,7 @@ export default function OrchestratorView({
 
         <CardSpotlight className="p-5 space-y-3">
           <h3 className="text-sm font-semibold text-white">Recent Pipeline Events / Logs</h3>
-          <div className="space-y-1.5 max-h-[360px] overflow-y-auto text-xs">
+          <div className="contain-scroll space-y-1.5 max-h-[360px] overflow-y-auto text-xs">
             {(logs?.events || runs || []).length === 0 ? (
               <div className="text-slate-500 py-6 text-center">No recent events recorded yet.</div>
             ) : (

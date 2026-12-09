@@ -1,12 +1,11 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { motion as Motion } from 'framer-motion';
+import { MotionConfig, motion as Motion } from 'framer-motion';
 import { Clock, RefreshCw } from 'lucide-react';
 import { Spotlight } from './components/aceternity/Spotlight';
 import { FloatingDock } from './components/aceternity/FloatingDock';
 import {
   DEFAULT_CONTENT_BRAIN,
   DEMO_ANALYTICS,
-  DEMO_PLAYLISTS,
   DEMO_RUNS,
   DEMO_STATUS_DATA,
   DEMO_STUDIO_CONFIG,
@@ -49,32 +48,32 @@ import { getIstClockDisplay, getIstDateStr } from './utils/formatters';
 
 const VIEW_META = {
   overview: {
-    title: 'Overview & Scale Metrics',
-    subtitle: '6x/day production telemetry, weekly queue runway & series track distribution',
-  },
-  catalog: {
-    title: 'Catalog & Episode Studio',
-    subtitle: 'Inspect, filter, preview media, and sync episode scripts, schedules & SEO metadata',
-  },
-  brain: {
-    title: 'AI Content Brain',
-    subtitle: 'Hook frameworks, retention rules, series visual directives & critic rubric',
+    title: 'Home · Upcoming Shorts',
+    subtitle: 'Chronological publish queue & quick dispatch',
   },
   orchestrator: {
-    title: 'Cloud Orchestrator & Travel Scheduler',
-    subtitle: 'Dispatch GitHub Actions workflows, travel pre-schedules & inspect telemetry runs',
+    title: 'Schedule & Events',
+    subtitle: 'Workflow dispatch, travel pre-schedules & telemetry runs',
+  },
+  catalog: {
+    title: 'Catalog',
+    subtitle: 'Inspect, filter, preview media & edit episode metadata',
+  },
+  brain: {
+    title: 'Brain',
+    subtitle: 'Hook frameworks, retention rules, directives & critic rubric',
   },
   settings: {
-    title: 'Connection & Settings',
-    subtitle: 'Configure Supabase Cloud (Live), GitHub API, Local Studio, or Offline Preview mode',
+    title: 'Settings',
+    subtitle: 'Supabase Cloud, GitHub API, Local Studio & token health',
   },
 };
 
 const TAB_SHORTCUTS = {
   1: 'overview',
-  2: 'catalog',
-  3: 'brain',
-  4: 'orchestrator',
+  2: 'orchestrator',
+  3: 'catalog',
+  4: 'brain',
   5: 'settings',
 };
 
@@ -83,7 +82,6 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('overview');
 
   const [statusData, setStatusData] = useState(() => structuredClone(DEMO_STATUS_DATA));
-  const [playlistsData, setPlaylistsData] = useState(() => structuredClone(DEMO_PLAYLISTS));
   const [brainData, setBrainData] = useState(() => structuredClone(DEFAULT_CONTENT_BRAIN));
   const [analytics, setAnalytics] = useState(() => structuredClone(DEMO_ANALYTICS));
   const [studioConfig, setStudioConfig] = useState(() => structuredClone(DEMO_STUDIO_CONFIG));
@@ -155,7 +153,6 @@ export default function App() {
       try {
         const res = await syncStudioData(targetCfg);
         setStatusData(res.statusData);
-        setPlaylistsData(res.playlistsData);
         setBrainData(res.brainData);
         setAnalytics(Array.isArray(res.analytics) ? res.analytics : []);
         setStudioConfig(res.studioConfig && typeof res.studioConfig === 'object' ? res.studioConfig : {});
@@ -420,18 +417,6 @@ export default function App() {
     );
   };
 
-  const handleSyncPlaylists = () => {
-    handleDispatch({
-      action: 'sync_playlists',
-      day: '',
-      date: getIstDateStr(),
-      slot: 'all',
-      schedule_days: '',
-      ig_schedule_mode: 'queue',
-      dry_run: 'false',
-    });
-  };
-
   const episodes = Array.isArray(statusData?.episodes) ? statusData.episodes : [];
   const connectedLabel =
     config.mode === 'supabase'
@@ -447,7 +432,7 @@ export default function App() {
       ? realtimeStatus === 'SUBSCRIBED'
         ? {
             label: 'Realtime LIVE',
-            dot: 'bg-emerald-400 animate-pulse',
+            dot: 'bg-emerald-400',
             cls: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-200 hover:bg-emerald-500/20',
           }
         : {
@@ -477,141 +462,133 @@ export default function App() {
 
   if (config.mode === 'supabase' && !authChecked) {
     return (
-      <div className="min-h-screen bg-[#050811] text-slate-300 flex flex-col items-center justify-center gap-3">
-        <RefreshCw className="h-6 w-6 animate-spin text-indigo-400" />
-        <p className="font-mono text-xs text-slate-400">Checking Tiny Genius creator session...</p>
-      </div>
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen bg-[#050811] text-slate-300 flex flex-col items-center justify-center gap-3">
+          <RefreshCw className="h-6 w-6 animate-spin text-indigo-400" />
+          <p className="font-mono text-xs text-slate-400">Checking Tiny Genius creator session...</p>
+        </div>
+      </MotionConfig>
     );
   }
 
   if (config.mode === 'supabase' && !isCreatorSession(sbSession)) {
     return (
-      <Suspense fallback={<StudioViewFallback />}>
-        <LoginGate
-          onAuthSuccess={handleSupabaseAuthSuccess}
-          onSwitchMode={(targetMode) => {
-            const nextCfg = { ...config, mode: targetMode };
-            setConfig(nextCfg);
-            persistConfig(nextCfg);
-            performSync(nextCfg, false);
-          }}
-        />
-      </Suspense>
+      <MotionConfig reducedMotion="user">
+        <Suspense fallback={<StudioViewFallback />}>
+          <LoginGate
+            onAuthSuccess={handleSupabaseAuthSuccess}
+            onSwitchMode={(targetMode) => {
+              const nextCfg = { ...config, mode: targetMode };
+              setConfig(nextCfg);
+              persistConfig(nextCfg);
+              performSync(nextCfg, false);
+            }}
+          />
+        </Suspense>
+      </MotionConfig>
     );
   }
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#050811] text-slate-100 flex flex-col">
-      {/* Aceternity Ambient Grid + Dual Radial Spotlights */}
-      <div className="pointer-events-none fixed inset-0 bg-grid-subtle opacity-60 [mask-image:radial-gradient(ellipse_at_top,white_20%,transparent_75%)]" />
-      <Spotlight className="-top-40 left-0 md:left-48 md:-top-20" fill="rgba(99, 102, 241, 0.24)" />
-      <Spotlight className="top-16 right-0" fill="rgba(16, 185, 129, 0.14)" />
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen overflow-x-hidden bg-[#050811] text-slate-100 flex flex-col">
+        {/* Aceternity Ambient Grid + Dual Radial Spotlights */}
+        <div className="pointer-events-none fixed inset-0 bg-grid-subtle opacity-60 [mask-image:radial-gradient(ellipse_at_top,white_20%,transparent_75%)]" />
+        <Spotlight className="-top-40 left-0 md:left-48 md:-top-20" fill="rgba(99, 102, 241, 0.24)" />
+        <Spotlight className="top-16 right-0" fill="rgba(16, 185, 129, 0.14)" />
 
-      <div className="relative z-10 flex-1 min-w-0 flex flex-col">
-        {/* Compact Full-Width Top Command Header */}
-        <header className="no-print sticky top-0 z-30 h-16 border-b border-white/[0.08] bg-[#060913]/85 backdrop-blur-xl px-3 sm:px-6">
-          <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => setActiveTab('overview')}
-                className="group flex items-center gap-2.5 shrink-0 rounded-xl pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70"
-                title="Tiny Genius Studio — Return to Overview"
-              >
-                <div className="relative h-9 w-9 overflow-hidden rounded-xl border border-indigo-400/35 bg-gradient-to-br from-indigo-500/25 to-emerald-500/20 shadow-[0_0_20px_-6px_rgba(99,102,241,0.65)] transition-transform group-hover:scale-105">
-                  <img
-                    src="./brand/tiny_genius_avatar_icon.png"
-                    alt="Tiny Genius"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="hidden sm:block text-left">
-                  <div className="bg-gradient-to-r from-white to-indigo-200 bg-clip-text text-xs font-bold tracking-tight text-transparent">
+        <div className="relative z-10 flex-1 min-w-0 flex flex-col">
+          {/* Sleek Single-Row Top Header */}
+          <header className="no-print sticky top-0 z-30 h-14 border-b border-white/[0.08] bg-[#060913]/85 backdrop-blur-xl px-3 sm:px-6">
+            <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('overview')}
+                  className="group flex items-center gap-2.5 shrink-0 rounded-xl pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70"
+                  title="Tiny Genius Studio — Return to Home"
+                >
+                  <div className="relative h-8 w-8 overflow-hidden rounded-lg border border-indigo-400/35 bg-gradient-to-br from-indigo-500/25 to-emerald-500/20 shadow-[0_0_20px_-6px_rgba(99,102,241,0.65)] transition-transform duration-150 group-hover:scale-105">
+                    <img
+                      src="./brand/tiny_genius_avatar_icon.png"
+                      alt="Tiny Genius"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <span className="hidden sm:inline bg-gradient-to-r from-white to-indigo-200 bg-clip-text text-xs font-bold tracking-tight text-transparent">
                     Tiny Genius
-                  </div>
-                  <div className="font-mono text-[9px] uppercase tracking-wider text-slate-400">
-                    Studio v2.5
-                  </div>
+                  </span>
+                </button>
+
+                <span className="hidden sm:inline-block h-4 w-px bg-white/[0.1] shrink-0" />
+
+                <div className="flex items-baseline gap-2.5 min-w-0">
+                  <h1 className="truncate text-sm font-semibold tracking-tight text-white">
+                    {currentMeta.title}
+                  </h1>
+                  <p className="hidden xl:block truncate text-xs text-slate-400">
+                    {currentMeta.subtitle}
+                  </p>
                 </div>
-              </button>
-
-              <span className="hidden sm:inline-block h-6 w-px bg-white/[0.1] shrink-0" />
-
-              <div className="min-w-0">
-                <h1 className="truncate text-sm sm:text-base font-semibold tracking-tight text-white">
-                  {currentMeta.title}
-                </h1>
-                <p className="hidden md:block truncate text-xs text-slate-400">
-                  {currentMeta.subtitle}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="hidden lg:inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-white/[0.09] bg-[#0B1120]/90 px-3 py-1.5 font-mono text-[11px] text-slate-300">
-                <Clock className="h-3.5 w-3.5 text-indigo-400" />
-                <span>IST {istClock}</span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab('settings')}
-                title={`Connection: ${connectedLabel} (Click to configure)`}
-                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-1.5 font-mono text-[11px] font-medium transition-colors ${connectionPill.cls}`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${connectionPill.dot}`} />
-                <span className="truncate max-w-[120px] sm:max-w-none">{connectionPill.label}</span>
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="hidden lg:inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-white/[0.09] bg-[#0B1120]/90 px-2.5 py-1 font-mono text-[11px] text-slate-300">
+                  <Clock className="h-3.5 w-3.5 text-indigo-400" />
+                  <span>IST {istClock}</span>
+                </div>
 
-              <button
-                type="button"
-                disabled={syncing}
-                onClick={() => performSync(config, false)}
-                aria-label="Sync studio data"
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#0B1120]/90 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-400/50 hover:bg-[#111B33] hover:text-white active:scale-[0.97] disabled:opacity-50 transition-all"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
-                <span className="hidden sm:inline">{syncing ? 'Syncing' : 'Sync'}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('settings')}
+                  title={`Connection: ${connectedLabel} (Click to configure)`}
+                  className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${connectionPill.cls}`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${connectionPill.dot}`} />
+                  <span className="truncate max-w-[110px] sm:max-w-none">{connectionPill.label}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={syncing}
+                  onClick={() => performSync(config, false)}
+                  aria-label="Sync studio data"
+                  className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#0B1120]/90 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-indigo-400/50 hover:bg-[#111B33] hover:text-white disabled:opacity-50 transition-colors"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
+                  <span className="hidden sm:inline">{syncing ? 'Syncing' : 'Sync'}</span>
+                </button>
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
 
-        {/* Full-Width Main Workspace (pb-28 prevents overlap with bottom Command Navigation Bar) */}
-        <main className="no-print flex-1 p-4 sm:p-6 pb-28 max-w-[1440px] w-full mx-auto">
-          <Motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
-          >
-            <Suspense fallback={<StudioViewFallback />}>
-              {activeTab === 'overview' && (
-                <OverviewView
-                  episodes={episodes}
-                  playlistsData={playlistsData}
-                  analytics={analytics}
-                  studioConfig={studioConfig}
-                  runs={runs}
-                  localJobs={localJobs}
-                  dailyQuota={statusData?.daily_quota || 6}
-                  launchStartDate={statusData?.launch_start_date || '2026-12-07'}
-                  onEditEpisode={setEditingEpisode}
-                  onRunEpisode={handleRunEpisode}
-                  onSyncPlaylists={handleSyncPlaylists}
-                  onOpenCatalogFilter={(series = '', week = '') => {
-                    setCatalogSeriesFilter(series);
-                    setCatalogWeekFilter(week ? String(week) : '');
-                    setActiveTab('catalog');
-                  }}
-                  onOpenCompanionCards={(wk = 1) => {
-                    setCompanionCardsWeek(Number(wk || 1));
-                    setCompanionCardsOpen(true);
-                  }}
-                  onOpenSettings={() => setActiveTab('settings')}
-                  dispatching={dispatching}
-                />
-              )}
+          {/* Full-Width Main Workspace (pb-28 prevents overlap with bottom Command Navigation Bar) */}
+          <main className="no-print flex-1 p-4 sm:p-6 pb-28 max-w-[1440px] w-full mx-auto">
+            <Motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Suspense fallback={<StudioViewFallback />}>
+                {activeTab === 'overview' && (
+                  <OverviewView
+                    episodes={episodes}
+                    studioConfig={studioConfig}
+                    runs={runs}
+                    localJobs={localJobs}
+                    onEditEpisode={setEditingEpisode}
+                    onRunEpisode={handleRunEpisode}
+                    onOpenOrchestrator={() => setActiveTab('orchestrator')}
+                    onOpenCatalogFilter={(series = '', week = '') => {
+                      setCatalogSeriesFilter(series);
+                      setCatalogWeekFilter(week ? String(week) : '');
+                      setActiveTab('catalog');
+                    }}
+                    onOpenSettings={() => setActiveTab('settings')}
+                    dispatching={dispatching}
+                  />
+                )}
 
               {activeTab === 'catalog' && (
                 <CatalogView
@@ -705,19 +682,20 @@ export default function App() {
         />
       </Suspense>
 
-      {/* Toast Notification (positioned cleanly above bottom dock) */}
-      {toast && (
-        <div
-          role="status"
-          className={`no-print fixed bottom-24 right-4 sm:right-6 z-50 max-w-md rounded-xl border px-4 py-3 text-xs font-medium shadow-2xl backdrop-blur-xl ${
-            toast.kind === 'err'
-              ? 'border-rose-500/40 bg-[#1B1016]/95 text-rose-200'
-              : 'border-emerald-500/35 bg-[#0F1B1A]/95 text-emerald-200'
-          }`}
-        >
-          {toast.message}
-        </div>
-      )}
-    </div>
+        {/* Toast Notification (positioned cleanly above bottom dock) */}
+        {toast && (
+          <div
+            role="status"
+            className={`no-print fixed bottom-24 right-4 sm:right-6 z-50 max-w-md rounded-xl border px-4 py-3 text-xs font-medium shadow-2xl backdrop-blur-xl ${
+              toast.kind === 'err'
+                ? 'border-rose-500/40 bg-[#1B1016]/95 text-rose-200'
+                : 'border-emerald-500/35 bg-[#0F1B1A]/95 text-emerald-200'
+            }`}
+          >
+            {toast.message}
+          </div>
+        )}
+      </div>
+    </MotionConfig>
   );
 }

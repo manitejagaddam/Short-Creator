@@ -346,7 +346,7 @@ export default function EpisodeInspectorDrawer({
         <form
           id="inspector-form"
           onSubmit={handleSubmit}
-          className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 space-y-5"
+          className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 space-y-5"
         >
           {(previewVideoSrc || previewPosterSrc) && (
             <CardSpotlight spotlightColor="rgba(99, 102, 241, 0.16)" className="p-4">

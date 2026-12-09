@@ -261,7 +261,7 @@ export default function SettingsView({
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      realtimeStatus === 'SUBSCRIBED' ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'
+                      realtimeStatus === 'SUBSCRIBED' ? 'bg-emerald-400' : 'bg-slate-400'
                     }`}
                   />
                   Realtime: {realtimeStatus === 'SUBSCRIBED' ? 'LIVE' : realtimeStatus || 'IDLE'}

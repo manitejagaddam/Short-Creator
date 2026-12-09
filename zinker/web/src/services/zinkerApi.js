@@ -75,14 +75,25 @@ async function localFetch(cfg, apiPath, options = {}) {
     },
   });
   const text = await resp.text();
+  const contentType = String(resp.headers.get('content-type') || '').toLowerCase();
   let data = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = { error: text };
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      const looksLikeHtml = contentType.includes('text/html') || text.trimStart().startsWith('<');
+      throw new Error(
+        looksLikeHtml
+          ? 'Zinker Studio local API unavailable (received HTML instead of JSON).'
+          : `Zinker Studio API returned invalid JSON (HTTP ${resp.status}).`
+      );
+    }
   }
   if (!resp.ok) {
     throw new Error((data && data.error) || `Zinker Studio API HTTP ${resp.status}`);
+  }
+  if (contentType.includes('text/html')) {
+    throw new Error('Zinker Studio local API unavailable (received HTML response).');
   }
   return data;
 }
@@ -125,11 +136,15 @@ export async function syncStudioData(cfg) {
     const [overview, epPayload, plPayload, brainRes, jobsRes, logsRes] = await Promise.all([
       localFetch(cfg, '/api/overview'),
       localFetch(cfg, '/api/episodes'),
-      localFetch(cfg, '/api/playlists').catch(() => DEMO_ZINKER_PLAYLISTS),
-      localFetch(cfg, '/api/brain').catch(() => ({ brain: DEFAULT_ZINKER_BRAIN })),
+      localFetch(cfg, '/api/playlists').catch(() => structuredClone(DEMO_ZINKER_PLAYLISTS)),
+      localFetch(cfg, '/api/brain').catch(() => ({ brain: structuredClone(DEFAULT_ZINKER_BRAIN) })),
       localFetch(cfg, '/api/jobs').catch(() => ({ jobs: [] })),
       localFetch(cfg, '/api/logs?limit=60').catch(() => ({ events: [], tail: '' })),
     ]);
+
+    if (!epPayload || !Array.isArray(epPayload.episodes)) {
+      throw new Error('Zinker Studio local API returned an invalid episodes payload.');
+    }
 
     return {
       statusData: {

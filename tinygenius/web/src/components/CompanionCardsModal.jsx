@@ -260,7 +260,7 @@ export default function CompanionCardsModal({ open, onClose, episodes = [], init
         </div>
 
         {/* Printable Sheet Preview */}
-        <div className="flex-1 overflow-y-auto bg-slate-950/60 p-4 sm:p-6">
+        <div className="flex-1 overflow-y-auto overscroll-contain bg-slate-950/60 p-4 sm:p-6">
           <article className="companion-print-sheet mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 text-slate-900 shadow-xl">
             <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-indigo-100 pb-4">
               <div>
