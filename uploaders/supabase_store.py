@@ -514,9 +514,18 @@ def pull_cloud_state(
     if r_pl.ok and r_pl.json():
         pl_rows = r_pl.json()
         existing_pl = json.loads(playlists_path.read_text(encoding="utf-8")) if playlists_path.is_file() else {}
-        existing_pl["playlists"] = pl_rows
+        old_by_key = {str(p.get("key")): p for p in (existing_pl.get("playlists") or []) if isinstance(p, dict)}
+        merged_pls = []
+        for row in pl_rows:
+            prev = old_by_key.get(str(row.get("key")), {})
+            if "episode_ids" not in row and "episode_ids" in prev:
+                row["episode_ids"] = prev["episode_ids"]
+            if "episodes_count" not in row and "episodes_count" in prev:
+                row["episodes_count"] = prev["episodes_count"]
+            merged_pls.append(row)
+        existing_pl["playlists"] = merged_pls
         playlists_path.write_text(json.dumps(existing_pl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        summary["playlists"] = len(pl_rows)
+        summary["playlists"] = len(merged_pls)
 
     r_ep = requests.get(
         f"{c['url']}/rest/v1/episodes",
