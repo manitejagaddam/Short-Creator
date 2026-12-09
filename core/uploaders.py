@@ -1,0 +1,495 @@
+"""Isolated per-channel YouTube, Cloudinary, Instagram, and Facebook uploaders.
+
+Wraps `shared.youtube_core` and `shared.cloudinary_client` using explicit
+`ChannelConfig` credentials and `ChannelLockValidator` N-way isolation checks.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from core.auth import ChannelLockValidator
+from core.config import REPO_ROOT, ChannelConfig
+from shared.cloudinary_client import (
+    delete_from_cloudinary,
+    parse_cloudinary_url,
+    upload_facebook_reel,
+    upload_instagram_reel,
+    upload_to_cloudinary,
+)
+from shared.youtube_core import (
+    YOUTUBE_SCOPES,
+    add_video_to_playlist,
+    authenticate_oauth,
+    create_playlist,
+    extract_video_id,
+    list_my_playlists,
+    list_playlist_videos,
+    load_client_config,
+    post_top_comment,
+    refresh_access_token,
+    upload_short_video,
+)
+
+
+class YouTubeChannelUploader:
+    """Credential-isolated YouTube Shorts & playlist uploader for one `ChannelConfig`."""
+
+    def __init__(
+        self,
+        cfg: ChannelConfig,
+        lock: ChannelLockValidator | None = None,
+        *,
+        repo_root: Path = REPO_ROOT,
+    ) -> None:
+        self.cfg = cfg
+        self.repo_root = Path(repo_root)
+        self.lock = lock or ChannelLockValidator(cfg, [cfg], repo_root=self.repo_root)
+
+    def check_youtube_config(self, verify_live: bool = False) -> dict[str, Any]:
+        """Validate YouTube OAuth files and N-way channel lock."""
+        return self.lock.verify_youtube_lock(verify_live=verify_live)
+
+    def authenticate(self, open_browser: bool = True) -> Path:
+        """Run loopback OAuth flow saving credentials strictly to this channel's token path."""
+        secrets_path = self.cfg.resolve_youtube_secrets_path(self.repo_root)
+        token_path = self.cfg.resolve_youtube_token_path(self.repo_root)
+        return authenticate_oauth(
+            secrets_path,
+            token_path,
+            scopes=YOUTUBE_SCOPES,
+            open_browser=open_browser,
+            prompt="consent select_account" if self.cfg.env_prefix else "consent",
+            success_message=f"{self.cfg.display_name} YouTube authorization complete! You may close this window.",
+            pre_auth_notice=(
+                f"IMPORTANT: Select ONLY the '{self.cfg.display_name}' YouTube channel during OAuth consent."
+            ),
+        )
+
+    def _assert_lock_and_token(
+        self,
+        *,
+        verify_live: bool = True,
+        require_playlist_scope: bool = False,
+    ) -> str:
+        rep = self.lock.verify_youtube_lock(verify_live=verify_live)
+        if rep["collision_blocked"] or not rep["ready_to_upload"]:
+            raise RuntimeError(
+                f"YouTube operation blocked for '{self.cfg.slug}': "
+                + ("; ".join(rep["errors"]) or "channel unverified")
+            )
+        if require_playlist_scope and not rep.get("has_playlist_scope"):
+            raise RuntimeError(
+                f"YouTube token for '{self.cfg.slug}' lacks youtube.force-ssl playlist scope."
+            )
+        secrets_path = self.cfg.resolve_youtube_secrets_path(self.repo_root)
+        token_path = self.cfg.resolve_youtube_token_path(self.repo_root)
+        _, client_cfg = load_client_config(secrets_path)
+        return refresh_access_token(
+            client_cfg,
+            token_path,
+            record_refreshed_at=not bool(self.cfg.env_prefix),
+            missing_refresh_msg=(
+                f"No refresh_token found in {token_path.name}; re-run --auth for '{self.cfg.slug}'."
+            ),
+        )
+
+    def upload_short(
+        self,
+        video_path: Path | str,
+        title: str,
+        description: str,
+        *,
+        tags: list[str] | None = None,
+        privacy_status: str | None = None,
+        thumbnail_path: Path | str | None = None,
+        publish_at: str | None = None,
+        made_for_kids: bool | None = None,
+        comment_text: str | None = None,
+        auto_comment: bool = True,
+        default_tags: list[str] | None = None,
+        category_id: str | None = None,
+        hashtag_suffix: str | None = None,
+        verify_live_lock: bool = True,
+        logger: Any = None,
+    ) -> dict[str, str]:
+        """Verify channel lock and upload a vertical MP4 Short + optional creator comment."""
+        vpath = Path(video_path)
+        if not vpath.exists():
+            raise FileNotFoundError(f"Video file not found: {vpath}")
+
+        access_token = self._assert_lock_and_token(verify_live=verify_live_lock)
+        resolved_privacy = (
+            privacy_status
+            or self.cfg.setting("YOUTUBE_DEFAULT_PRIVACY", self.cfg.default_privacy)
+            or self.cfg.default_privacy
+            or "public"
+        ).strip()
+        resolved_kids = self.cfg.made_for_kids if made_for_kids is None else bool(made_for_kids)
+        resolved_cat = str(category_id or self.cfg.youtube_category_id or "27")
+        resolved_default_tags = (
+            default_tags
+            if default_tags is not None
+            else list(self.cfg.extra.get("default_tags") or [self.cfg.display_name, "Shorts"])
+        )
+        resolved_suffix = (
+            hashtag_suffix
+            if hashtag_suffix is not None
+            else str(self.cfg.extra.get("hashtag_suffix") or "#Shorts")
+        )
+
+        res = upload_short_video(
+            video_path=vpath,
+            access_token=access_token,
+            title=title,
+            description=description,
+            tags=tags,
+            default_tags=resolved_default_tags,
+            category_id=resolved_cat,
+            privacy_status=resolved_privacy,
+            publish_at=publish_at,
+            made_for_kids=resolved_kids,
+            thumbnail_path=thumbnail_path,
+            hashtag_suffix=resolved_suffix,
+            logger=logger,
+        )
+
+        if auto_comment and not resolved_kids and (comment_text or "").strip():
+            token_path = self.cfg.resolve_youtube_token_path(self.repo_root)
+            comment_res = post_top_comment(
+                res["video_id"],
+                str(comment_text).strip(),
+                access_token,
+                token_path=token_path,
+                logger=logger,
+            )
+            if comment_res:
+                res["comment_id"] = comment_res.get("comment_id", "")
+                res["comment_url"] = comment_res.get("comment_url", "")
+
+        return res
+
+    def ensure_playlist_and_add(
+        self,
+        ep: dict[str, Any],
+        video_id: str | None = None,
+        *,
+        playlist_name: str | None = None,
+        playlist_description: str = "",
+        privacy: str | None = None,
+        position: int | None = None,
+        existing_playlists: dict[str, str] | None = None,
+    ) -> str | None:
+        """Ensure target YouTube playlist exists and insert the episode's video ID."""
+        access_token = self._assert_lock_and_token(
+            verify_live=True, require_playlist_scope=True
+        )
+        vid = (video_id or extract_video_id(ep.get("youtube_url")) or "").strip()
+        pname = str(
+            playlist_name
+            or ep.get("playlist_name")
+            or ep.get("series")
+            or self.cfg.display_name
+        ).strip()
+        pl_id = str(ep.get("youtube_playlist_id") or "").strip()
+
+        if not pl_id:
+            known = existing_playlists if existing_playlists is not None else list_my_playlists(access_token)
+            pl_id = known.get(pname, "")
+        if not pl_id:
+            pl_id = create_playlist(
+                access_token,
+                pname,
+                playlist_description,
+                privacy=privacy or self.cfg.default_privacy or "public",
+            )
+        ep["youtube_playlist_id"] = pl_id
+
+        if vid:
+            items = list_playlist_videos(access_token, pl_id)
+            if vid not in items:
+                raw_pos = position if position is not None else (int(ep.get("playlist_order") or 1) - 1)
+                pos = min(len(items), max(0, int(raw_pos)))
+                add_video_to_playlist(access_token, pl_id, vid, position=pos)
+        return pl_id
+
+    def sync_playlists(
+        self,
+        episodes: list[dict[str, Any]],
+        playlists_catalog: list[dict[str, Any]] | dict[str, Any] | None = None,
+        *,
+        logger: Any = None,
+    ) -> dict[str, Any]:
+        """Create missing channel playlists on YouTube and add uploaded episode videos in order."""
+        access_token = self._assert_lock_and_token(
+            verify_live=True, require_playlist_scope=True
+        )
+
+        if playlists_catalog is None:
+            pfile = self.cfg.paths.playlists_file
+            if pfile.is_file():
+                playlists_catalog = json.loads(pfile.read_text(encoding="utf-8"))
+            else:
+                playlists_catalog = []
+
+        if isinstance(playlists_catalog, dict):
+            entries = list(playlists_catalog.get("playlists") or [])
+        else:
+            entries = list(playlists_catalog)
+
+        existing = list_my_playlists(access_token)
+        ep_by_id = {
+            int(ep["episode_id"]): ep
+            for ep in episodes
+            if isinstance(ep, dict) and ep.get("episode_id") is not None
+        }
+
+        created_count = 0
+        added_videos = 0
+
+        for pl in entries:
+            if not isinstance(pl, dict):
+                continue
+            pname = str(pl.get("playlist_name") or pl.get("title") or "").strip()
+            if not pname:
+                continue
+            pl_id = str(pl.get("youtube_playlist_id") or existing.get(pname) or "").strip()
+            if not pl_id:
+                pl_id = create_playlist(
+                    access_token,
+                    pname,
+                    str(pl.get("description") or ""),
+                    privacy=str(pl.get("privacy") or self.cfg.default_privacy or "public"),
+                )
+                created_count += 1
+                existing[pname] = pl_id
+                if logger is not None:
+                    logger.info("Created YouTube playlist '%s' (%s)", pname, pl_id)
+
+            pl["youtube_playlist_id"] = pl_id
+            pl["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={pl_id}"
+
+            existing_items = list_playlist_videos(access_token, pl_id)
+            ep_ids = pl.get("episode_ids")
+            if isinstance(ep_ids, list) and ep_ids:
+                target_eps = [ep_by_id[int(eid)] for eid in ep_ids if int(eid) in ep_by_id]
+            else:
+                pl_key = str(pl.get("key") or pl.get("playlist_key") or "").strip()
+                target_eps = [
+                    ep
+                    for ep in episodes
+                    if isinstance(ep, dict)
+                    and (not pl_key or str(ep.get("playlist_key") or "").strip() == pl_key)
+                ]
+
+            for ep in target_eps:
+                ep["youtube_playlist_id"] = pl_id
+                vid = extract_video_id(ep.get("youtube_url"))
+                if vid and vid not in existing_items:
+                    pos = min(
+                        len(existing_items),
+                        max(0, int(ep.get("playlist_order") or 1) - 1),
+                    )
+                    add_video_to_playlist(access_token, pl_id, vid, position=pos)
+                    existing_items[vid] = {"position": pos}
+                    added_videos += 1
+                    if logger is not None:
+                        logger.info(
+                            "Added Ep %s (%s) to playlist '%s' at pos %s",
+                            ep.get("episode_id"),
+                            vid,
+                            pname,
+                            pos,
+                        )
+
+        return {
+            "channel": self.cfg.slug,
+            "created": created_count,
+            "added_videos": added_videos,
+            "playlists": entries,
+        }
+
+
+class MetaChannelUploader:
+    """Credential-isolated Cloudinary, Instagram Reels, and Facebook Reels uploader."""
+
+    def __init__(
+        self,
+        cfg: ChannelConfig,
+        lock: ChannelLockValidator | None = None,
+        *,
+        repo_root: Path = REPO_ROOT,
+    ) -> None:
+        self.cfg = cfg
+        self.repo_root = Path(repo_root)
+        self.lock = lock or ChannelLockValidator(cfg, [cfg], repo_root=self.repo_root)
+
+    def check_instagram_config(self, verify_live: bool = False) -> dict[str, Any]:
+        """Validate isolated Instagram Graph API & media hosting config."""
+        rep = self.lock.verify_meta_lock(verify_live=verify_live)
+        return {
+            "channel": self.cfg.slug,
+            "has_ig_user_id": rep["has_ig_user_id"],
+            "has_meta_access_token": rep["has_meta_access_token"],
+            "hosting_mode": rep["hosting_mode"],
+            "has_cloudinary": rep["has_cloudinary"],
+            "has_public_media_base_url": rep["has_public_media_base_url"],
+            "ig_username": rep["ig_username"],
+            "collision_blocked": rep["collision_blocked"],
+            "ready_to_upload": rep["ig_ready"],
+            "errors": rep["ig_errors"],
+        }
+
+    def check_facebook_config(self, verify_live: bool = True) -> dict[str, Any]:
+        """Validate isolated Facebook Page ID, token, and permissions."""
+        rep = self.lock.verify_meta_lock(verify_live=verify_live)
+        return {
+            "channel": self.cfg.slug,
+            "has_fb_page_id": rep["has_fb_page_id"],
+            "fb_page_id": rep["fb_page_id"],
+            "has_meta_access_token": rep["has_meta_access_token"],
+            "page_name": rep["fb_page_name"],
+            "has_page_access_token": rep["has_page_access_token"],
+            "has_pages_manage_posts": rep["has_pages_manage_posts"],
+            "collision_blocked": rep["collision_blocked"],
+            "ready_to_upload": rep["fb_ready"],
+            "errors": rep["fb_errors"],
+        }
+
+    def _cloudinary_public_id(self, ep: dict[str, Any], vpath: Path) -> str:
+        ep_id = int(ep.get("episode_id", 0) or 0)
+        if ep_id > 0:
+            fmt = f"ep_{ep_id:02d}" if self.cfg.slug != "tiny_genius" else f"ep_{ep_id}"
+            return f"{self.cfg.slug}/episodes/{fmt}"
+        return f"{self.cfg.slug}/episodes/{vpath.stem}"
+
+    def upload_cloudinary_cache(
+        self,
+        ep: dict[str, Any],
+        video_path: Path | str,
+        *,
+        overwrite: bool = True,
+    ) -> str | None:
+        """Upload episode MP4 to this channel's Cloudinary cache and store `cloudinary_public_id`."""
+        cloudinary_raw = self.cfg.setting("CLOUDINARY_URL", "")
+        vpath = Path(video_path)
+        if not cloudinary_raw or not vpath.is_file():
+            return None
+        cld_cfg = parse_cloudinary_url(
+            cloudinary_raw, var_name=f"{self.cfg.env_prefix}CLOUDINARY_URL"
+        )
+        public_id = self._cloudinary_public_id(ep, vpath)
+        secure_url, returned_id = upload_to_cloudinary(
+            vpath,
+            cld_cfg,
+            resource_type="video",
+            public_id=public_id,
+            overwrite=overwrite,
+            invalidate=overwrite,
+            default_prefix=f"{self.cfg.slug}_tmp",
+        )
+        ep["cloudinary_public_id"] = returned_id
+        return secure_url
+
+    def delete_cloudinary_cache(self, ep: dict[str, Any]) -> bool:
+        """Destroy cached Cloudinary MP4 only after enabled platforms finish."""
+        cloudinary_raw = self.cfg.setting("CLOUDINARY_URL", "")
+        ep_id = int(ep.get("episode_id", 0) or 0)
+        public_id = str(ep.get("cloudinary_public_id") or "").strip()
+        if (
+            not public_id
+            and "res.cloudinary.com" in str(ep.get("storage_video_url") or "")
+            and ep_id > 0
+        ):
+            fmt = f"ep_{ep_id:02d}" if self.cfg.slug != "tiny_genius" else f"ep_{ep_id}"
+            public_id = f"{self.cfg.slug}/episodes/{fmt}"
+        if not cloudinary_raw or not public_id:
+            return False
+        cld_cfg = parse_cloudinary_url(
+            cloudinary_raw, var_name=f"{self.cfg.env_prefix}CLOUDINARY_URL"
+        )
+        deleted = delete_from_cloudinary(public_id, cld_cfg, resource_type="video")
+        if deleted:
+            ep.pop("cloudinary_public_id", None)
+            if "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
+                ep.pop("storage_video_url", None)
+        return deleted
+
+    def upload_ig_reel(
+        self,
+        video_path: Path | str | None,
+        caption: str,
+        *,
+        cover_path: Path | str | None = None,
+        share_to_feed: bool = True,
+        poll_interval: float = 5.0,
+        poll_timeout: float = 180.0,
+        video_url: str | None = None,
+    ) -> dict[str, str]:
+        """Upload a vertical video as an Instagram Reel using isolated channel credentials."""
+        preset_url = str(video_url or "").strip()
+        vpath = Path(video_path) if video_path else None
+        if not preset_url and (vpath is None or not vpath.exists()):
+            raise FileNotFoundError(f"Video file not found: {video_path}")
+
+        ig_rep = self.check_instagram_config(verify_live=False)
+        if ig_rep["collision_blocked"] or (
+            not ig_rep["ready_to_upload"] and not preset_url.startswith(("http://", "https://"))
+        ):
+            raise RuntimeError(
+                f"Instagram upload blocked/not ready for '{self.cfg.slug}': "
+                + "; ".join(ig_rep["errors"])
+            )
+
+        return upload_instagram_reel(
+            ig_user_id=self.cfg.setting("IG_USER_ID", ""),
+            access_token=self.cfg.setting("META_ACCESS_TOKEN", ""),
+            video_path=video_path,
+            caption=caption,
+            cover_path=cover_path,
+            share_to_feed=share_to_feed,
+            poll_interval=poll_interval,
+            poll_timeout=poll_timeout,
+            video_url=video_url,
+            cloudinary_url=self.cfg.setting("CLOUDINARY_URL", ""),
+            public_media_base_url=self.cfg.setting("PUBLIC_MEDIA_BASE_URL", ""),
+            tmp_prefix=f"{self.cfg.slug}_tmp",
+            cloudinary_var_name=f"{self.cfg.env_prefix}CLOUDINARY_URL",
+        )
+
+    def upload_fb_reel(
+        self,
+        video_path: Path | str,
+        description: str,
+        *,
+        title: str | None = None,
+        scheduled_publish_time: int | None = None,
+    ) -> dict[str, str]:
+        """Upload a vertical video as a Facebook Page Reel using isolated channel credentials."""
+        vpath = Path(video_path)
+        if not vpath.exists():
+            raise FileNotFoundError(f"Video file not found: {vpath}")
+
+        fb_rep = self.check_facebook_config(verify_live=True)
+        if fb_rep["collision_blocked"] or not fb_rep["ready_to_upload"]:
+            raise RuntimeError(
+                f"Facebook upload blocked/not ready for '{self.cfg.slug}': "
+                + "; ".join(fb_rep["errors"])
+            )
+
+        return upload_facebook_reel(
+            fb_page_id=self.cfg.setting("FB_PAGE_ID", ""),
+            access_token=self.cfg.setting("META_ACCESS_TOKEN", ""),
+            video_path=vpath,
+            description=description,
+            title=title,
+            scheduled_publish_time=scheduled_publish_time,
+        )
+
+
+__all__ = [
+    "MetaChannelUploader",
+    "YouTubeChannelUploader",
+]

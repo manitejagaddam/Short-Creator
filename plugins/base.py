@@ -1,0 +1,79 @@
+"""Abstract CreativePlugin interface separating channel art/story engines from core infra."""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import Any
+
+from core.config import ChannelConfig
+
+
+class CreativePlugin(ABC):
+    """Base strategy interface for channel-specific story, audio, visual, and metadata plugins."""
+
+    def __init__(self, cfg: ChannelConfig) -> None:
+        self.cfg = cfg
+
+    @abstractmethod
+    def generate_episode_media(
+        self,
+        ep: dict[str, Any],
+        *,
+        force: bool = False,
+    ) -> tuple[Path, dict[str, Any]]:
+        """Render the final MP4 (and optional poster/artifacts) for `ep`, returning `(video_path, creative_ctx)`."""
+
+    @abstractmethod
+    def build_metadata(
+        self,
+        ep: dict[str, Any],
+        creative_ctx: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Build YouTube/Instagram/Facebook title, description, caption, tags, and comment CTA."""
+
+    def verify_creative_gates(
+        self,
+        ep: dict[str, Any],
+        creative_ctx: dict[str, Any],
+    ) -> tuple[bool, str]:
+        """Run channel-specific creative QA gates after media generation."""
+        return True, "OK"
+
+    def preflight_checks(self, results: dict[str, Any]) -> None:
+        """Append channel-specific creative dependency checks into `results`."""
+
+    def sync_insights(self, verify_live: bool = True) -> dict[str, Any]:
+        """Optional hook for refreshing channel-specific content brain / audience insights."""
+        return {"ok": True, "skipped": True, "reason": "not_implemented"}
+
+    def extra_editable_fields(self) -> set[str]:
+        """Return additional episode JSON fields editable through Studio API."""
+        return set()
+
+    def classify_episode_analytics(self, ep: dict[str, Any]) -> tuple[str, str]:
+        """Return `(track_or_series_key, hook_category)` for analytics aggregation."""
+        track = str(ep.get("series_key") or ep.get("genre") or "general").strip() or "general"
+        hook_type = str(ep.get("hook_type") or ep.get("hook_framework") or "default").strip() or "default"
+        return track, hook_type
+
+    def resolve_media_path(self, ep: dict[str, Any]) -> Path | None:
+        """Resolve an existing local rendered MP4 path for `ep`, or `None` if absent."""
+        raw = str(ep.get("video_path") or "").strip()
+        if raw:
+            p = Path(raw)
+            if p.is_file():
+                return p
+            for base in (self.cfg.paths.root, self.cfg.paths.output_dir):
+                cand = (base / raw).resolve()
+                if cand.is_file():
+                    return cand
+        ep_id = int(ep.get("episode_id") or 0)
+        if ep_id > 0 and self.cfg.paths.output_dir.is_dir():
+            matches = sorted(self.cfg.paths.output_dir.rglob(f"ep_{ep_id:02d}_*.mp4"))
+            if matches:
+                return matches[0]
+        return None
+
+
+__all__ = ["CreativePlugin"]

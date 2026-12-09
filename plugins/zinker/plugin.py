@@ -1,0 +1,332 @@
+"""ZinkerPlugin: isolated CreativePlugin wrapping Zinker V2 AI Cinema Shorts.
+
+Preserves 100% of Zinker's creative rules:
+  - 3 comedy tracks (`daily_short`, `cringe_tease`, `comedy_long`)
+  - Multi-voice +0Hz-safe Edge TTS cast (with regional Indian presets)
+  - Synthesized Karplus-Strong acoustic ukulele BGM & action-synced SFX
+  - `voice_only.wav` Whisper word alignment (zero BGM/SFX hallucinations)
+  - OpenCV/Pillow/FFmpeg 9:16 cinema renderer (`dramatic_tilt`, speaker pills, tilted SFX stamps)
+  - Visual quality gates (`verify_episode_visuals` + `ZinkerVisualPostponeError`)
+  - Strictly zero character proper names (`_strip_names` / `strip_character_names`)
+"""
+
+from __future__ import annotations
+
+import json
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from core.config import REPO_ROOT, ChannelConfig
+from plugins.base import CreativePlugin
+from stickman.config import episode_video_rel, slugify
+from zinker_v2.audio_engine import synthesize_v2_audio
+from zinker_v2.cinema_renderer import render_v2_cinema_episode
+from zinker_v2.config import (
+    DEFAULT_PLAYLIST_SLUG,
+    V2_CACHE_DIR,
+    ensure_v2_dirs,
+    episode_v2_video_rel,
+)
+from zinker_v2.flux_visuals import (
+    ZinkerVisualPostponeError,
+    generate_scene_images,
+    verify_episode_visuals,
+)
+from zinker_v2.insights_engine import (
+    classify_zinker_hook,
+    strip_character_names,
+    sync_zinker_insights,
+)
+from zinker_v2.metadata_builder import _strip_names, build_v2_metadata
+from zinker_v2.story_engine import (
+    ZinkerScriptPostponeError,
+    generate_v2_story,
+    resolve_runtime_mode,
+)
+
+ZINKER_EXTRA_EDITABLE_FIELDS: frozenset[str] = frozenset(
+    {
+        "genre",
+        "problem",
+        "escalation",
+        "twist",
+        "lesson",
+        "next_tease",
+        "characters",
+        "props_used",
+        "custom_storyline",
+        "setting_hint",
+        "runtime_mode",
+        "engine",
+    }
+)
+
+
+class ZinkerPlugin(CreativePlugin):
+    """CreativePlugin implementation for the Zinker stickman & doodle-man channel."""
+
+    def __init__(self, cfg: ChannelConfig) -> None:
+        super().__init__(cfg)
+
+    def _load_bible(self) -> dict[str, Any]:
+        bible_path = self.cfg.paths.data_dir / "series_bible.json"
+        if bible_path.is_file():
+            try:
+                data = json.loads(bible_path.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                pass
+        return {}
+
+    def _resolve_output_mp4_path(self, ep: dict[str, Any]) -> Path:
+        ep_id = int(ep.get("episode_id") or ep.get("id") or 0)
+        playlist_raw = (
+            ep.get("playlist_slug")
+            or ep.get("playlist_key")
+            or ep.get("playlist_name")
+            or DEFAULT_PLAYLIST_SLUG
+        )
+        playlist_slug = slugify(str(playlist_raw), max_len=48, fallback=DEFAULT_PLAYLIST_SLUG)
+        title_slug = slugify(str(ep.get("title") or ""), max_len=56, fallback=f"ep_{ep_id:02d}")
+        return self.cfg.paths.output_dir / playlist_slug / f"ep_{ep_id:02d}_{title_slug}.mp4"
+
+    def generate_episode_media(
+        self,
+        ep: dict[str, Any],
+        *,
+        force: bool = False,
+    ) -> tuple[Path, dict[str, Any]]:
+        """Run Zinker V2 story -> FLUX visuals -> audio+Whisper -> 9:16 cinema MP4 render."""
+        ensure_v2_dirs()
+        self.cfg.paths.output_dir.mkdir(parents=True, exist_ok=True)
+        self.cfg.paths.logs_dir.mkdir(parents=True, exist_ok=True)
+
+        ep_id = int(ep.get("episode_id") or ep.get("id") or 1)
+        bible = self._load_bible()
+        story = generate_v2_story(ep, bible, channel_cfg=self.cfg)
+
+        out_mp4 = self._resolve_output_mp4_path(ep)
+        out_mp4.parent.mkdir(parents=True, exist_ok=True)
+        snapshot_dir = self.cfg.paths.logs_dir / f"ep_{ep_id:02d}_keyframes"
+        snapshot_dir.mkdir(parents=True, exist_ok=True)
+
+        with tempfile.TemporaryDirectory(prefix=f"zinker_v2_ep_{ep_id:02d}_") as tmp:
+            work_dir = Path(tmp)
+            scene_images = generate_scene_images(ep, story, work_dir)
+            audio_info = synthesize_v2_audio(ep, story, work_dir, channel_cfg=self.cfg)
+            rendered = render_v2_cinema_episode(
+                ep=ep,
+                story=story,
+                scene_images=scene_images,
+                audio_info=audio_info,
+                out_mp4=out_mp4,
+                snapshot_dir=snapshot_dir,
+            )
+
+        try:
+            rel_path = rendered.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+        except ValueError:
+            rel_path = str(rendered)
+        ep["v2_video_path"] = rel_path
+        ep["engine"] = "zinker_v2"
+
+        creative_ctx: dict[str, Any] = {
+            "story": story,
+            "audio_info": {
+                "total_duration": audio_info.get("total_duration"),
+                "tts_provider": audio_info.get("tts_provider"),
+            },
+            "snapshot_dir": str(snapshot_dir),
+            "expected_scenes": len(story.get("scenes") or []),
+            "critic_score": story.get("critic_score"),
+            "runtime_mode": story.get("runtime_mode") or resolve_runtime_mode(ep),
+        }
+        return rendered, creative_ctx
+
+    def verify_creative_gates(
+        self,
+        ep: dict[str, Any],
+        creative_ctx: dict[str, Any],
+    ) -> tuple[bool, str]:
+        """Verify Zinker stickman illustration detail, provenance, and zero-name hygiene."""
+        ep_id = int(ep.get("episode_id") or ep.get("id") or 0)
+        story = (creative_ctx or {}).get("story") or {}
+        if isinstance(story, dict) and story:
+            for field in ("title", "hook", "comment_cta"):
+                raw_val = str(story.get(field) or "")
+                if raw_val and strip_character_names(raw_val) != _strip_names(raw_val):
+                    story[field] = _strip_names(raw_val)
+
+        snap_raw = (creative_ctx or {}).get("snapshot_dir")
+        snap_dir = Path(snap_raw) if snap_raw else (self.cfg.paths.logs_dir / f"ep_{ep_id:02d}_keyframes")
+        if not snap_dir.is_dir():
+            snap_dir = None
+
+        expected_scenes = int(
+            (creative_ctx or {}).get("expected_scenes")
+            or len(story.get("scenes") or [])
+            or (len(list(snap_dir.glob("keyframe_*.png"))) if snap_dir is not None else 0)
+        )
+        return verify_episode_visuals(
+            ep_id=ep_id,
+            expected_scenes=expected_scenes,
+            snapshot_dir=snap_dir,
+        )
+
+    def build_metadata(
+        self,
+        ep: dict[str, Any],
+        creative_ctx: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Build nameless YouTube Shorts, Reels, and Quiz/Poll Comment CTA metadata."""
+        story: dict[str, Any] = {}
+        if isinstance(creative_ctx, dict):
+            if isinstance(creative_ctx.get("story"), dict):
+                story = creative_ctx["story"]
+            elif "scenes" in creative_ctx:
+                story = creative_ctx
+        if not story and isinstance(ep.get("story_override"), dict):
+            story = ep["story_override"]
+
+        meta = build_v2_metadata(ep, story)
+        meta["comment_cta"] = meta.get("youtube_comment_cta") or ""
+        return meta
+
+    def preflight_checks(self, results: dict[str, Any]) -> None:
+        """Append Zinker V2 series bible, playlists, AI keys, and media dependency checks."""
+        checks = results.setdefault("checks", [])
+
+        def rec(name: str, ok: bool, detail: str, warn_only: bool = False) -> None:
+            status = "PASS" if ok else ("WARN" if warn_only else "FAIL")
+            checks.append({"name": name, "status": status, "detail": detail})
+            print(f"[{status}] {name}: {detail}")
+
+        bible_path = self.cfg.paths.data_dir / "series_bible.json"
+        try:
+            bible = json.loads(bible_path.read_text(encoding="utf-8"))
+            chars = bible.get("characters", {})
+            char_names = (
+                set(chars.keys())
+                if isinstance(chars, dict)
+                else {str(c.get("name", "")) for c in chars}
+            )
+            ok = bible.get("channel_name") == "Zinker" and {
+                "Zink",
+                "Plum",
+                "Boing",
+                "Pebble",
+            }.issubset(char_names)
+            rec("series_bible.json", ok, f"channel={bible.get('channel_name')}, characters={sorted(char_names)}")
+        except Exception as exc:
+            rec("series_bible.json", False, str(exc))
+
+        pl_file = self.cfg.paths.playlists_file
+        try:
+            pl_doc = json.loads(pl_file.read_text(encoding="utf-8"))
+            playlists = pl_doc.get("playlists") if isinstance(pl_doc.get("playlists"), list) else [pl_doc]
+            names = [str(p.get("playlist_name") or p.get("title") or "") for p in playlists]
+            rec("playlists.json", bool(names), f"playlists={names}")
+        except Exception as exc:
+            rec("playlists.json", False, str(exc))
+
+        rec(
+            "Zinker V2 Modules",
+            True,
+            "story_engine, metadata_builder, flux_visuals, audio_engine, cinema_renderer, insights_engine OK",
+        )
+
+        cf_acc = self.cfg.setting("CLOUDFLARE_ACCOUNT_ID", "")
+        cf_tok = self.cfg.setting("CLOUDFLARE_API_TOKEN", "")
+        cf_mod = self.cfg.setting("CLOUDFLARE_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell")
+        rec(
+            "Cloudflare FLUX Keys",
+            bool(cf_acc and cf_tok),
+            f"Configured (model={cf_mod})"
+            if (cf_acc and cf_tok)
+            else "Missing ZINKER_CLOUDFLARE_ACCOUNT_ID / TOKEN (fallback only)",
+            warn_only=True,
+        )
+
+        groq_key = self.cfg.setting("GROQ_API_KEY", "")
+        gem_key = self.cfg.setting("GEMINI_API_KEY", "")
+        rec(
+            "Zinker LLM Keys",
+            bool(groq_key or gem_key),
+            f"groq={'yes' if groq_key else 'no'}, gemini={'yes' if gem_key else 'no'}",
+            warn_only=True,
+        )
+
+        try:
+            import cv2  # noqa: F401
+            import edge_tts  # noqa: F401
+            from PIL import Image  # noqa: F401
+
+            deps_ok = True
+            deps_msg = "cv2, PIL, edge_tts importable"
+        except Exception as exc:
+            deps_ok = False
+            deps_msg = str(exc)
+        rec("Media Python Deps", deps_ok, deps_msg)
+
+    def sync_insights(self, verify_live: bool = True) -> dict[str, Any]:
+        """Collect Zinker YT/IG/FB insights & comments and update Content Brain."""
+        return sync_zinker_insights(apply_to_queue=True, dry_run=not verify_live)
+
+    def extra_editable_fields(self) -> set[str]:
+        """Return Zinker-specific editable episode JSON fields."""
+        return set(ZINKER_EXTRA_EDITABLE_FIELDS)
+
+    def classify_episode_analytics(self, ep: dict[str, Any]) -> tuple[str, str]:
+        """Classify Zinker episode into `(comedy_track, hook_framework)`."""
+        track = resolve_runtime_mode(ep)
+        brain: dict[str, Any] = {}
+        bfile = self.cfg.paths.content_brain_file
+        if bfile.is_file():
+            try:
+                loaded = json.loads(bfile.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    brain = loaded
+            except Exception:
+                pass
+        hook_type = classify_zinker_hook(ep, brain=brain)
+        return track, hook_type
+
+    def resolve_media_path(self, ep: dict[str, Any]) -> Path | None:
+        """Resolve rendered Zinker V2/V1 MP4 path if present locally."""
+        v2_rel = episode_v2_video_rel(ep).replace("\\", "/")
+        v1_rel = episode_video_rel(ep).replace("\\", "/")
+        candidates = [
+            ep.get("v2_video_path"),
+            ep.get("video_path"),
+            v2_rel,
+            v1_rel,
+        ]
+        for raw in candidates:
+            text = str(raw or "").strip().replace("\\", "/")
+            if not text:
+                continue
+            p = Path(text)
+            if p.is_file():
+                return p
+            for base in (REPO_ROOT, self.cfg.paths.root, self.cfg.paths.output_dir):
+                cand = (base / text).resolve()
+                if cand.is_file():
+                    return cand
+
+        ep_id = int(ep.get("episode_id") or ep.get("id") or 0)
+        if ep_id > 0 and self.cfg.paths.output_dir.is_dir():
+            matches = sorted(self.cfg.paths.output_dir.rglob(f"ep_{ep_id:02d}_*.mp4"))
+            if matches:
+                return matches[0]
+        return None
+
+
+__all__ = [
+    "V2_CACHE_DIR",
+    "ZINKER_EXTRA_EDITABLE_FIELDS",
+    "ZinkerPlugin",
+    "ZinkerScriptPostponeError",
+    "ZinkerVisualPostponeError",
+]

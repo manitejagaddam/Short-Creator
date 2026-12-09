@@ -1,33 +1,36 @@
 """Tiny Genius closed-loop analytics collector (YouTube + Meta IG/FB -> Supabase + Content Brain).
 
-Strictly isolated to Tiny Genius credentials and data files:
-  - Reads YT OAuth via `uploaders.youtube_uploader` (`YOUTUBE_*`).
-  - Reads Meta IG/FB via `IG_USER_ID`, `FB_PAGE_ID`, `META_ACCESS_TOKEN`.
-  - Upserts `public.episode_analytics` in Tiny Genius Supabase via `uploaders.supabase_store`.
-  - Saves `data/insights_history.json` and tunes `data/content_brain.json` via
-    `demo_short.content_brain.tune_brain_from_analytics` (preserving Mascot OFF on Series 1-3
-    and Mascot ON on Series 4-6).
-
-Never reads `ZINKER_*` variables or prints raw secrets.
+Delegates platform data fetching, episode matching, and Supabase persistence to
+`core.telemetry.BaseAnalyticsCollector` + `plugins.tiny_genius.TinyGeniusPlugin`,
+while preserving Tiny Genius Content Brain auto-tuning (Mascot OFF Series 1-3,
+ON Series 4-6) and all existing exported functions & CLI flags.
 """
 
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
-import os
-import re
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
-
-import requests
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from core.config import ChannelConfig, ChannelRegistry  # noqa: E402
+from core.storage import ChannelSupabaseStore  # noqa: E402
+from core.telemetry import (  # noqa: E402
+    GRAPH_API_BASE,
+    YT_ANALYTICS_URL,
+    BaseAnalyticsCollector,
+    _clamp_avg_view_pct,
+    _extract_yt_id as extract_youtube_video_id,
+    _load_json_safe,
+    _normalize_title_key,
+    _save_json_atomic,
+)
 from daily_runner import load_env  # noqa: E402
 from demo_short.content_brain import (  # noqa: E402
     BRAIN_PATH,
@@ -37,108 +40,38 @@ from demo_short.content_brain import (  # noqa: E402
     resolve_series_key,
     tune_brain_from_analytics,
 )
-from demo_short.pipeline_logger import get_ist_now, log_event, redact_text  # noqa: E402
-from uploaders.supabase_store import (  # noqa: E402
-    DEFAULT_TIMEOUT,
-    _auth_headers,
-    _cfg as _supabase_cfg,
-    _uniform_chunk,
-    can_write,
-    insert_pipeline_run,
-)
+from demo_short.pipeline_logger import get_ist_now, log_event  # noqa: E402
+from plugins.tiny_genius import TinyGeniusPlugin  # noqa: E402
+from shared.youtube_core import YT_API_BASE  # noqa: E402
 
 INSIGHTS_HISTORY_PATH = ROOT_DIR / "data" / "insights_history.json"
-YT_API_BASE = "https://www.googleapis.com/youtube/v3"
-YT_ANALYTICS_URL = "https://youtubeanalytics.googleapis.com/v2/reports"
-GRAPH_API_BASE = "https://graph.facebook.com/v21.0"
 VALID_PLATFORMS = ("youtube", "instagram", "facebook")
 
 
-def _load_json_safe(path: Path, default: Any) -> Any:
-    try:
-        if path.is_file():
-            return json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        pass
-    return default
-
-
-def _save_json_atomic(path: Path, payload: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(path)
-
-
-def extract_youtube_video_id(url_or_id: str | None) -> str:
-    """Extract YouTube video ID from a Shorts/watch URL or raw ID."""
-    raw = str(url_or_id or "").strip()
-    if not raw:
-        return ""
-    m = re.search(r"(?:shorts/|v=|youtu\.be/)([A-Za-z0-9_-]{6,})", raw)
-    return m.group(1) if m else (raw if re.fullmatch(r"[A-Za-z0-9_-]{6,20}", raw) else "")
-
-
-def _normalize_title_key(title: str | None) -> str:
-    cleaned = re.sub(r"\s*#shorts\b", "", str(title or ""), flags=re.IGNORECASE)
-    return re.sub(r"[^a-z0-9]+", " ", cleaned.lower()).strip()
-
-
-def _clamp_avg_view_pct(val: Any) -> float | None:
-    if val is None or val == "":
-        return None
-    try:
-        num = round(float(val), 2)
-    except (TypeError, ValueError):
-        return None
-    return max(0.0, min(999.99, num))
-
-
-def _fetch_youtube_retention_map(
-    access_token: str,
-    video_ids: list[str],
-    lookback_days: int = 90,
-) -> tuple[dict[str, float], str | None]:
-    """Best-effort single-call fetch of `averageViewPercentage` from YouTube Analytics API."""
-    if not video_ids:
-        return {}, None
-    end_d = get_ist_now().date()
-    start_d = end_d - dt.timedelta(days=max(7, lookback_days))
-    try:
-        resp = requests.get(
-            YT_ANALYTICS_URL,
-            headers={"Authorization": f"Bearer {access_token}"},
-            params={
-                "ids": "channel==MINE",
-                "startDate": start_d.isoformat(),
-                "endDate": end_d.isoformat(),
-                "metrics": "views,likes,comments,averageViewPercentage",
-                "dimensions": "video",
-                "filters": f"video=={','.join(video_ids[:50])}",
-                "maxResults": 50,
-            },
-            timeout=15,
+def _get_collector(
+    *,
+    episodes_path: Path = EPISODES_PATH,
+    insights_path: Path = INSIGHTS_HISTORY_PATH,
+    brain_path: Path = BRAIN_PATH,
+) -> tuple[ChannelConfig, TinyGeniusPlugin, ChannelSupabaseStore, BaseAnalyticsCollector]:
+    load_env()
+    cfg = ChannelRegistry.load("tiny_genius", repo_root=ROOT_DIR)
+    if (
+        episodes_path != cfg.paths.episodes_file
+        or insights_path != cfg.paths.insights_history_file
+        or brain_path != cfg.paths.content_brain_file
+    ):
+        custom_paths = replace(
+            cfg.paths,
+            episodes_file=Path(episodes_path),
+            insights_history_file=Path(insights_path),
+            content_brain_file=Path(brain_path),
         )
-        if resp.status_code in (401, 403):
-            return {}, "yt_analytics_scope_unavailable"
-        if not resp.ok:
-            return {}, f"yt_analytics_http_{resp.status_code}"
-
-        data = resp.json()
-        col_names = [str(c.get("name") or "") for c in (data.get("columnHeaders") or [])]
-        if "video" not in col_names or "averageViewPercentage" not in col_names:
-            return {}, None
-        vid_idx = col_names.index("video")
-        ret_idx = col_names.index("averageViewPercentage")
-        out: dict[str, float] = {}
-        for row in data.get("rows") or []:
-            if isinstance(row, list) and len(row) > max(vid_idx, ret_idx):
-                pct = _clamp_avg_view_pct(row[ret_idx])
-                if pct is not None:
-                    out[str(row[vid_idx])] = pct
-        return out, None
-    except Exception as exc:
-        return {}, redact_text(str(exc))[:160]
+        cfg = replace(cfg, paths=custom_paths)
+    plugin = TinyGeniusPlugin(cfg)
+    store = ChannelSupabaseStore(cfg)
+    collector = BaseAnalyticsCollector(cfg, plugin, store)
+    return cfg, plugin, store, collector
 
 
 def collect_youtube_stats(
@@ -147,146 +80,12 @@ def collect_youtube_stats(
     include_yt_analytics: bool = True,
 ) -> dict[str, Any]:
     """Pull Tiny Genius YouTube Shorts stats & comments within free 10k/day quota."""
-    out: dict[str, Any] = {
-        "ok": False,
-        "channel": {},
-        "videos": [],
-        "comments": [],
-        "errors": [],
-        "notes": [],
-    }
-    try:
-        from uploaders.youtube_uploader import (
-            _load_client_config,
-            _refresh_access_token,
-            get_secrets_path,
-            get_token_path,
-        )
-
-        sec_path = get_secrets_path()
-        tok_path = get_token_path()
-        if not sec_path.is_file() or not tok_path.is_file():
-            out["errors"].append("Missing Tiny Genius YouTube OAuth client secrets or token file.")
-            return out
-
-        _, cfg = _load_client_config(sec_path)
-        token = _refresh_access_token(cfg, tok_path)
-        headers = {"Authorization": f"Bearer {token}"}
-
-        ch_resp = requests.get(
-            f"{YT_API_BASE}/channels",
-            headers=headers,
-            params={"part": "snippet,statistics,contentDetails", "mine": "true"},
-            timeout=20,
-        )
-        if not ch_resp.ok:
-            out["errors"].append(f"YouTube channels.list HTTP {ch_resp.status_code}")
-            return out
-
-        items = ch_resp.json().get("items") or []
-        if not items:
-            out["errors"].append("No Tiny Genius YouTube channel found.")
-            return out
-
-        ch = items[0]
-        stats = ch.get("statistics") or {}
-        out["channel"] = {
-            "id": ch.get("id"),
-            "title": (ch.get("snippet") or {}).get("title"),
-            "views": int(stats.get("viewCount") or 0),
-            "subscribers": int(stats.get("subscriberCount") or 0),
-            "videos": int(stats.get("videoCount") or 0),
-        }
-
-        uploads_id = ((ch.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads")
-        if not uploads_id:
-            out["ok"] = True
-            return out
-
-        capped = max(1, min(50, int(max_videos)))
-        pi_resp = requests.get(
-            f"{YT_API_BASE}/playlistItems",
-            headers=headers,
-            params={"part": "contentDetails", "playlistId": uploads_id, "maxResults": capped},
-            timeout=20,
-        )
-        if not pi_resp.ok:
-            out["errors"].append(f"YouTube playlistItems.list HTTP {pi_resp.status_code}")
-            return out
-
-        vid_ids = [
-            str(it["contentDetails"]["videoId"])
-            for it in (pi_resp.json().get("items") or [])
-            if (it.get("contentDetails") or {}).get("videoId")
-        ]
-        if not vid_ids:
-            out["ok"] = True
-            return out
-
-        retention_map: dict[str, float] = {}
-        if include_yt_analytics:
-            retention_map, ret_note = _fetch_youtube_retention_map(token, vid_ids)
-            if ret_note:
-                out["notes"].append(ret_note)
-
-        v_resp = requests.get(
-            f"{YT_API_BASE}/videos",
-            headers=headers,
-            params={"part": "snippet,statistics", "id": ",".join(vid_ids[:50])},
-            timeout=20,
-        )
-        if not v_resp.ok:
-            out["errors"].append(f"YouTube videos.list HTTP {v_resp.status_code}")
-            return out
-
-        comment_fetches = 0
-        for v in v_resp.json().get("items") or []:
-            vid = str(v.get("id") or "")
-            sn = v.get("snippet") or {}
-            st = v.get("statistics") or {}
-            c_cnt = int(st.get("commentCount") or 0)
-            out["videos"].append(
-                {
-                    "platform": "youtube",
-                    "video_id": vid,
-                    "url": f"https://www.youtube.com/shorts/{vid}",
-                    "title": str(sn.get("title") or "").strip(),
-                    "published_at": str(sn.get("publishedAt") or ""),
-                    "views": int(st.get("viewCount") or 0),
-                    "likes": int(st.get("likeCount") or 0),
-                    "comments": c_cnt,
-                    "avg_view_percentage": retention_map.get(vid),
-                }
-            )
-            if c_cnt > 0 and comment_fetches < max_comment_videos:
-                comment_fetches += 1
-                try:
-                    ct_resp = requests.get(
-                        f"{YT_API_BASE}/commentThreads",
-                        headers=headers,
-                        params={"part": "snippet", "videoId": vid, "maxResults": 10, "order": "relevance"},
-                        timeout=15,
-                    )
-                    if ct_resp.ok:
-                        for thr in ct_resp.json().get("items") or []:
-                            top = ((thr.get("snippet") or {}).get("topLevelComment") or {}).get("snippet") or {}
-                            txt = str(top.get("textDisplay") or top.get("textOriginal") or "").strip()
-                            if txt:
-                                out["comments"].append(
-                                    {
-                                        "platform": "youtube",
-                                        "video_id": vid,
-                                        "title": str(sn.get("title") or "").strip(),
-                                        "text": re.sub(r"<[^>]+>", " ", txt).strip()[:280],
-                                        "likes": int(top.get("likeCount") or 0),
-                                    }
-                                )
-                except Exception:
-                    pass
-        out["ok"] = True
-    except Exception as exc:
-        out["errors"].append(redact_text(str(exc))[:220])
-    return out
+    _, _, _, collector = _get_collector()
+    return collector.collect_youtube_stats(
+        max_videos=max_videos,
+        max_comment_videos=max_comment_videos,
+        include_yt_analytics=include_yt_analytics,
+    )
 
 
 def collect_meta_stats(
@@ -294,153 +93,11 @@ def collect_meta_stats(
     max_comment_media: int = 10,
 ) -> dict[str, Any]:
     """Pull Tiny Genius Instagram Reels & Facebook Page Reels insights within free Graph API quotas."""
-    out: dict[str, Any] = {
-        "ok": False,
-        "ig_ok": False,
-        "fb_ok": False,
-        "ig_media": [],
-        "fb_videos": [],
-        "comments": [],
-        "errors": [],
-    }
-    ig_id = os.getenv("IG_USER_ID", "").strip()
-    fb_id = os.getenv("FB_PAGE_ID", "").strip()
-    token = os.getenv("META_ACCESS_TOKEN", "").strip()
-    if not token:
-        out["errors"].append("Missing META_ACCESS_TOKEN")
-        return out
-
-    if ig_id:
-        try:
-            resp = requests.get(
-                f"{GRAPH_API_BASE}/{ig_id}/media",
-                params={
-                    "fields": "id,caption,media_type,like_count,comments_count,timestamp,permalink",
-                    "limit": max(1, min(25, int(max_media))),
-                    "access_token": token,
-                },
-                timeout=20,
-            )
-            if resp.ok:
-                comment_fetches = 0
-                for m in resp.json().get("data") or []:
-                    mid = str(m.get("id") or "")
-                    reach = 0
-                    plays = 0
-                    shares = 0
-                    saved = 0
-                    for metric_set in ("reach,plays,shares,saved", "reach,shares,saved"):
-                        try:
-                            ins_resp = requests.get(
-                                f"{GRAPH_API_BASE}/{mid}/insights",
-                                params={"metric": metric_set, "access_token": token},
-                                timeout=12,
-                            )
-                            if ins_resp.ok:
-                                for row in ins_resp.json().get("data") or []:
-                                    vals = row.get("values") or []
-                                    val = int((vals[0] or {}).get("value") or 0) if vals else 0
-                                    name = str(row.get("name") or "")
-                                    if name == "reach":
-                                        reach = val
-                                    elif name == "plays":
-                                        plays = val
-                                    elif name == "shares":
-                                        shares = val
-                                    elif name == "saved":
-                                        saved = val
-                                break
-                        except Exception:
-                            break
-
-                    c_cnt = int(m.get("comments_count") or 0)
-                    out["ig_media"].append(
-                        {
-                            "platform": "instagram",
-                            "media_id": mid,
-                            "permalink": str(m.get("permalink") or ""),
-                            "caption": str(m.get("caption") or "")[:180],
-                            "timestamp": str(m.get("timestamp") or ""),
-                            "reach": reach,
-                            "plays": plays,
-                            "likes": int(m.get("like_count") or 0),
-                            "comments": c_cnt,
-                            "shares": shares,
-                            "saved": saved,
-                        }
-                    )
-                    if c_cnt > 0 and comment_fetches < max_comment_media:
-                        comment_fetches += 1
-                        try:
-                            c_resp = requests.get(
-                                f"{GRAPH_API_BASE}/{mid}/comments",
-                                params={"fields": "text,like_count,timestamp", "limit": 10, "access_token": token},
-                                timeout=12,
-                            )
-                            if c_resp.ok:
-                                for c in c_resp.json().get("data") or []:
-                                    txt = str(c.get("text") or "").strip()
-                                    if txt:
-                                        out["comments"].append(
-                                            {
-                                                "platform": "instagram",
-                                                "media_id": mid,
-                                                "permalink": str(m.get("permalink") or ""),
-                                                "text": txt[:280],
-                                                "likes": int(c.get("like_count") or 0),
-                                            }
-                                        )
-                        except Exception:
-                            pass
-                out["ig_ok"] = True
-            else:
-                out["errors"].append(f"IG media HTTP {resp.status_code}: {redact_text(resp.text[:220])}")
-        except Exception as exc:
-            out["errors"].append(f"IG insights error: {redact_text(str(exc))[:180]}")
-
-    if fb_id:
-        try:
-            page_tok = token
-            pt_resp = requests.get(
-                f"{GRAPH_API_BASE}/{fb_id}",
-                params={"fields": "access_token", "access_token": token},
-                timeout=12,
-            )
-            if pt_resp.ok and pt_resp.json().get("access_token"):
-                page_tok = str(pt_resp.json()["access_token"])
-
-            fb_resp = requests.get(
-                f"{GRAPH_API_BASE}/{fb_id}/videos",
-                params={
-                    "fields": "id,title,description,views,likes.summary(true),comments.summary(true)",
-                    "limit": max(1, min(25, int(max_media))),
-                    "access_token": page_tok,
-                },
-                timeout=20,
-            )
-            if fb_resp.ok:
-                for v in fb_resp.json().get("data") or []:
-                    likes_s = ((v.get("likes") or {}).get("summary") or {}).get("total_count") or 0
-                    comm_s = ((v.get("comments") or {}).get("summary") or {}).get("total_count") or 0
-                    out["fb_videos"].append(
-                        {
-                            "platform": "facebook",
-                            "video_id": str(v.get("id") or ""),
-                            "url": f"https://www.facebook.com/reel/{v.get('id')}",
-                            "description": str(v.get("description") or v.get("title") or "")[:160],
-                            "views": int(v.get("views") or 0),
-                            "likes": int(likes_s),
-                            "comments": int(comm_s),
-                        }
-                    )
-                out["fb_ok"] = True
-            else:
-                out["errors"].append(f"FB videos HTTP {fb_resp.status_code}: {redact_text(fb_resp.text[:220])}")
-        except Exception as exc:
-            out["errors"].append(f"FB insights error: {redact_text(str(exc))[:180]}")
-
-    out["ok"] = bool(out["ig_ok"] or out["fb_ok"])
-    return out
+    _, _, _, collector = _get_collector()
+    return collector.collect_meta_stats(
+        max_media=max_media,
+        max_comment_media=max_comment_media,
+    )
 
 
 def match_episodes_and_build_rows(
@@ -450,207 +107,30 @@ def match_episodes_and_build_rows(
     fetched_at: str | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
     """Match remote YT/IG/FB items to local `episodes` and build deduplicated `episode_analytics` rows."""
-    ts = fetched_at or get_ist_now().isoformat(timespec="seconds")
-
-    by_yt: dict[str, dict[str, Any]] = {}
-    by_ig: dict[str, dict[str, Any]] = {}
-    by_fb: dict[str, dict[str, Any]] = {}
-    by_title: dict[str, dict[str, Any]] = {}
-    for ep in episodes:
-        yid = extract_youtube_video_id(ep.get("youtube_url"))
-        if yid:
-            by_yt[yid] = ep
-        if ep.get("instagram_url"):
-            by_ig[str(ep["instagram_url"]).rstrip("/")] = ep
-        if ep.get("facebook_url"):
-            m_fb = re.search(r"(\d+)$", str(ep["facebook_url"]).rstrip("/"))
-            if m_fb:
-                by_fb[m_fb.group(1)] = ep
-        t_clean = _normalize_title_key(ep.get("title"))
-        yt_t_clean = _normalize_title_key(ep.get("youtube_title"))
-        if t_clean:
-            by_title[t_clean] = ep
-        if yt_t_clean:
-            by_title[yt_t_clean] = ep
-
-    brain = load_brain()
-    series_stats: dict[str, dict[str, Any]] = {
-        sk: {
-            "videos": 0,
-            "reach_views": 0,
-            "likes": 0,
-            "comments": 0,
-            "shares": 0,
-            "saved": 0,
-            "score": 0.0,
-            "avg_score": 0.0,
+    cfg, _, _, collector = _get_collector()
+    res = collector.match_and_aggregate(episodes, yt_data, meta_data, fetched_at=fetched_at)
+    brain = load_brain(cfg.paths.content_brain_file)
+    track_perf = res.get("track_performance") or {}
+    series_stats: dict[str, dict[str, Any]] = {}
+    for sk in (brain.get("series_directives") or {}).keys():
+        b = track_perf.get(sk) or {}
+        series_stats[sk] = {
+            "videos": int(b.get("videos") or 0),
+            "reach_views": int(b.get("views") or 0),
+            "likes": int(b.get("likes") or 0),
+            "comments": int(b.get("comments") or 0),
+            "shares": int(b.get("shares") or 0),
+            "saved": int(b.get("saved") or 0),
+            "score": float(b.get("score") or 0.0),
+            "avg_score": float(b.get("avg_score") or 0.0),
         }
-        for sk in (brain.get("series_directives") or {}).keys()
-    }
-
-    agg: dict[tuple[int, str], dict[str, Any]] = {}
-
-    def _accumulate(
-        ep: dict[str, Any] | None,
-        platform: str,
-        views: int,
-        likes: int,
-        comments: int,
-        shares: int = 0,
-        saved: int = 0,
-        avg_view_pct: float | None = None,
-    ) -> None:
-        skey = resolve_series_key(ep or {}, brain)
-        if skey in series_stats:
-            b = series_stats[skey]
-            b["videos"] += 1
-            b["reach_views"] += views
-            b["likes"] += likes
-            b["comments"] += comments
-            b["shares"] += shares
-            b["saved"] += saved
-            b["score"] += views + 6 * likes + 18 * comments + 25 * shares
-
-        if not ep or ep.get("episode_id") is None:
-            return
-        ep_id = int(ep["episode_id"])
-        key = (ep_id, platform)
-        cur = agg.get(key)
-        if cur is None:
-            agg[key] = {
-                "episode_id": ep_id,
-                "platform": platform,
-                "views": max(0, int(views)),
-                "likes": max(0, int(likes)),
-                "comments": max(0, int(comments)),
-                "_ret_vals": [avg_view_pct] if avg_view_pct is not None else [],
-                "fetched_at": ts,
-            }
-        else:
-            cur["views"] += max(0, int(views))
-            cur["likes"] += max(0, int(likes))
-            cur["comments"] += max(0, int(comments))
-            if avg_view_pct is not None:
-                cur["_ret_vals"].append(avg_view_pct)
-
-    for v in yt_data.get("videos") or []:
-        matched = by_yt.get(str(v.get("video_id") or ""))
-        if not matched:
-            matched = by_title.get(_normalize_title_key(v.get("title")))
-        v["episode_id"] = int(matched["episode_id"]) if matched and matched.get("episode_id") is not None else None
-        _accumulate(
-            matched,
-            "youtube",
-            int(v.get("views") or 0),
-            int(v.get("likes") or 0),
-            int(v.get("comments") or 0),
-            avg_view_pct=_clamp_avg_view_pct(v.get("avg_view_percentage")),
-        )
-
-    for m in meta_data.get("ig_media") or []:
-        matched = by_ig.get(str(m.get("permalink") or "").rstrip("/"))
-        m["episode_id"] = int(matched["episode_id"]) if matched and matched.get("episode_id") is not None else None
-        views_val = max(int(m.get("reach") or 0), int(m.get("plays") or 0))
-        _accumulate(
-            matched,
-            "instagram",
-            views_val,
-            int(m.get("likes") or 0),
-            int(m.get("comments") or 0),
-            shares=int(m.get("shares") or 0),
-            saved=int(m.get("saved") or 0),
-        )
-
-    for fv in meta_data.get("fb_videos") or []:
-        matched = by_fb.get(str(fv.get("video_id") or ""))
-        fv["episode_id"] = int(matched["episode_id"]) if matched and matched.get("episode_id") is not None else None
-        _accumulate(
-            matched,
-            "facebook",
-            int(fv.get("views") or 0),
-            int(fv.get("likes") or 0),
-            int(fv.get("comments") or 0),
-        )
-
-    for b in series_stats.values():
-        b["avg_score"] = round(b["score"] / b["videos"], 2) if b["videos"] > 0 else 0.0
-
-    rows: list[dict[str, Any]] = []
-    for (ep_id, platform), item in sorted(agg.items()):
-        rets = item.pop("_ret_vals", [])
-        avg_ret = round(sum(rets) / len(rets), 2) if rets else None
-        rows.append(
-            {
-                "episode_id": ep_id,
-                "platform": platform,
-                "views": item["views"],
-                "likes": item["likes"],
-                "comments": item["comments"],
-                "avg_view_percentage": _clamp_avg_view_pct(avg_ret),
-                "fetched_at": ts,
-            }
-        )
-    return rows, series_stats
+    return res["rows"], series_stats
 
 
 def upsert_episode_analytics(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Upsert deduplicated `episode_analytics` rows into Tiny Genius Supabase."""
-    cleaned: dict[tuple[int, str], dict[str, Any]] = {}
-    for row in rows or []:
-        if row.get("episode_id") is None:
-            continue
-        platform = str(row.get("platform") or "").strip().lower()
-        if platform not in VALID_PLATFORMS:
-            continue
-        ep_id = int(row["episode_id"])
-        cleaned[(ep_id, platform)] = {
-            "episode_id": ep_id,
-            "platform": platform,
-            "views": max(0, int(row.get("views") or 0)),
-            "likes": max(0, int(row.get("likes") or 0)),
-            "comments": max(0, int(row.get("comments") or 0)),
-            "avg_view_percentage": _clamp_avg_view_pct(row.get("avg_view_percentage")),
-            "fetched_at": str(row.get("fetched_at") or get_ist_now().isoformat(timespec="seconds")),
-        }
-
-    payload = list(cleaned.values())
-    if not payload:
-        return {"ok": True, "skipped": True, "reason": "no_matched_rows", "upserted": 0}
-
-    headers, mode = _auth_headers({"Prefer": "resolution=merge-duplicates,return=minimal"})
-    if headers is None:
-        return {"ok": False, "skipped": True, "reason": mode, "upserted": 0}
-
-    c = _supabase_cfg()
-    ok = True
-    errors: list[str] = []
-    upserted = 0
-    for i in range(0, len(payload), 25):
-        chunk = _uniform_chunk(payload[i : i + 25])
-        try:
-            resp = requests.post(
-                f"{c['url']}/rest/v1/episode_analytics",
-                params={"on_conflict": "episode_id,platform"},
-                headers=headers,
-                json=chunk,
-                timeout=DEFAULT_TIMEOUT,
-            )
-            if resp.ok:
-                upserted += len(chunk)
-            else:
-                ok = False
-                errors.append(f"HTTP {resp.status_code}: {redact_text(resp.text[:180])}")
-        except Exception as exc:
-            ok = False
-            errors.append(redact_text(str(exc))[:180])
-
-    return {
-        "ok": ok,
-        "skipped": False,
-        "auth_mode": mode,
-        "upserted": upserted,
-        "errors": errors,
-    }
+    _, _, store, _ = _get_collector()
+    return store.upsert_analytics(rows)
 
 
 def collect_and_sync_analytics(
@@ -664,11 +144,15 @@ def collect_and_sync_analytics(
     brain_path: Path = BRAIN_PATH,
 ) -> dict[str, Any]:
     """Run Tiny Genius closed-loop analytics collection, Supabase upsert, and Content Brain tuning."""
-    load_env()
+    _, _, store, collector = _get_collector(
+        episodes_path=episodes_path,
+        insights_path=insights_path,
+        brain_path=brain_path,
+    )
     now_iso = get_ist_now().isoformat(timespec="seconds")
 
-    yt_data = collect_youtube_stats(max_videos=max_videos)
-    meta_data = collect_meta_stats(max_media=min(25, max_videos))
+    yt_data = collector.collect_youtube_stats(max_videos=max_videos)
+    meta_data = collector.collect_meta_stats(max_media=min(25, max_videos))
 
     ep_state = _load_json_safe(episodes_path, {"episodes": []})
     episodes: list[dict[str, Any]] = ep_state.get("episodes") or []
@@ -699,7 +183,6 @@ def collect_and_sync_analytics(
         "Viewers engage most with quick trivia questions and loopable endings.",
     ]
 
-    # Compute hook & series rankings deterministically
     ep_by_id = {int(e["episode_id"]): e for e in episodes if e.get("episode_id") is not None}
     enriched_rows = []
     for row in analytics_rows:
@@ -749,7 +232,7 @@ def collect_and_sync_analytics(
 
     supa_res: dict[str, Any] = {"ok": False, "skipped": True, "reason": "dry_run", "upserted": 0}
     if not dry_run and sync_supabase:
-        supa_res = upsert_episode_analytics(analytics_rows)
+        supa_res = store.upsert_analytics(analytics_rows)
 
     brain_saved = False
     if not dry_run and tune_brain:
@@ -810,18 +293,16 @@ def collect_and_sync_analytics(
                 "top_hook": top_hook,
             },
         )
-        if can_write():
-            insert_pipeline_run(
-                {
-                    "event_type": "analytics.collect",
-                    "status": "ok" if yt_data["ok"] or meta_data["ok"] else "partial",
-                    "details": {
-                        "rows": len(analytics_rows),
-                        "supabase_upserted": supa_res.get("upserted", 0),
-                        "top_series": top_series,
-                        "top_hook": top_hook,
-                    },
-                }
+        if store.can_write():
+            store.record_run(
+                "analytics.collect",
+                status="ok" if yt_data["ok"] or meta_data["ok"] else "partial",
+                details={
+                    "rows": len(analytics_rows),
+                    "supabase_upserted": supa_res.get("upserted", 0),
+                    "top_series": top_series,
+                    "top_hook": top_hook,
+                },
             )
 
     return {
@@ -860,6 +341,23 @@ def main() -> None:
     )
     print(json.dumps(res, indent=2, ensure_ascii=False))
 
+
+__all__ = [
+    "GRAPH_API_BASE",
+    "INSIGHTS_HISTORY_PATH",
+    "VALID_PLATFORMS",
+    "YT_ANALYTICS_URL",
+    "YT_API_BASE",
+    "_clamp_avg_view_pct",
+    "_normalize_title_key",
+    "collect_and_sync_analytics",
+    "collect_meta_stats",
+    "collect_youtube_stats",
+    "extract_youtube_video_id",
+    "main",
+    "match_episodes_and_build_rows",
+    "upsert_episode_analytics",
+]
 
 if __name__ == "__main__":
     main()

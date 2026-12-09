@@ -23,7 +23,7 @@ import time
 import urllib.request
 import wave
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -34,7 +34,11 @@ from shared.media_qa import (
     trim_silence as _shared_trim_silence,
     write_wav_stereo as _shared_write_wav_stereo,
 )
+from shared.whisper_align import decode_audio_ffmpeg as _shared_decode_whisper_16k, transcribe_words
 from zinker_v2.config import get_whisper_settings, get_zinker_setting, load_zinker_env
+
+if TYPE_CHECKING:
+    from core.config import ChannelConfig
 
 SAMPLE_RATE = _SHARED_SAMPLE_RATE
 DEFAULT_EDGE_VOICE = "en-US-ChristopherNeural"
@@ -162,14 +166,32 @@ def _normalize_speaker(speaker: str | None) -> str:
     return "Narrator"
 
 
-def _resolve_edge_voice(speaker: str | None, lang: str | None = None) -> tuple[str, str, str]:
+def _cfg_setting(
+    key: str,
+    default: str = "",
+    *,
+    channel_cfg: ChannelConfig | None = None,
+) -> str:
+    if channel_cfg is not None:
+        return channel_cfg.setting(key, default)
+    return get_zinker_setting(key, default)
+
+
+def _resolve_edge_voice(
+    speaker: str | None,
+    lang: str | None = None,
+    *,
+    channel_cfg: ChannelConfig | None = None,
+) -> tuple[str, str, str]:
     canon = _normalize_speaker(speaker)
-    env_lang = get_zinker_setting("ZINKER_TTS_LANG", "") or os.getenv("ZINKER_TTS_LANG", "")
+    env_lang = _cfg_setting("ZINKER_TTS_LANG", "", channel_cfg=channel_cfg) or (
+        "" if channel_cfg is not None else os.getenv("ZINKER_TTS_LANG", "")
+    )
     locale = _normalize_zinker_lang(lang or env_lang)
     cast = _REGIONAL_SPEAKER_CASTS.get(locale, _SPEAKER_VOICE_CAST)
     voice, rate, _ = cast[canon]
     if canon == "Narrator":
-        override = get_zinker_setting("ZINKER_EDGE_TTS_VOICE", "").strip()
+        override = _cfg_setting("ZINKER_EDGE_TTS_VOICE", "", channel_cfg=channel_cfg).strip()
         if override and override in _ALLOWED_EDGE_VOICES:
             voice = override
     return voice, rate, "+0Hz"
@@ -264,10 +286,17 @@ def _apply_ffmpeg_filter(samples: np.ndarray, af_filter: str) -> np.ndarray:
         return samples
 
 
-def _synthesize_edge_tts(text: str, out_path: Path, speaker: str, lang: str | None = None) -> str:
+def _synthesize_edge_tts(
+    text: str,
+    out_path: Path,
+    speaker: str,
+    lang: str | None = None,
+    *,
+    channel_cfg: ChannelConfig | None = None,
+) -> str:
     import edge_tts
 
-    voice, rate, pitch = _resolve_edge_voice(speaker, lang=lang)
+    voice, rate, pitch = _resolve_edge_voice(speaker, lang=lang, channel_cfg=channel_cfg)
 
     async def _save(v_name: str, v_rate: str, v_pitch: str) -> None:
         comm = edge_tts.Communicate(text, v_name, rate=v_rate, pitch=v_pitch)
@@ -309,9 +338,21 @@ def _synthesize_edge_tts(text: str, out_path: Path, speaker: str, lang: str | No
     raise RuntimeError(f"Edge TTS failed for speaker={speaker}")
 
 
-def _synthesize_gemini_tts(text: str, out_path: Path, api_key: str) -> str:
-    model = get_zinker_setting("ZINKER_GEMINI_TTS_MODEL", DEFAULT_GEMINI_TTS_MODEL) or DEFAULT_GEMINI_TTS_MODEL
-    voice = get_zinker_setting("ZINKER_GEMINI_TTS_VOICE", DEFAULT_GEMINI_TTS_VOICE) or DEFAULT_GEMINI_TTS_VOICE
+def _synthesize_gemini_tts(
+    text: str,
+    out_path: Path,
+    api_key: str,
+    *,
+    channel_cfg: ChannelConfig | None = None,
+) -> str:
+    model = (
+        _cfg_setting("ZINKER_GEMINI_TTS_MODEL", DEFAULT_GEMINI_TTS_MODEL, channel_cfg=channel_cfg)
+        or DEFAULT_GEMINI_TTS_MODEL
+    )
+    voice = (
+        _cfg_setting("ZINKER_GEMINI_TTS_VOICE", DEFAULT_GEMINI_TTS_VOICE, channel_cfg=channel_cfg)
+        or DEFAULT_GEMINI_TTS_VOICE
+    )
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     payload = {
         "contents": [{"parts": [{"text": f"Speak in a lively, warm, conversational Indian English comedy storytelling tone:\n{text}"}]}],
@@ -345,16 +386,26 @@ def _synthesize_gemini_tts(text: str, out_path: Path, api_key: str) -> str:
     return f"gemini:{model}:{voice}"
 
 
-def _synthesize_scene_voice(text: str, out_mp3: Path, speaker: str, lang: str | None = None) -> str:
-    v2_tts = (get_zinker_setting("ZINKER_V2_TTS") or os.getenv("ZINKER_V2_TTS", "")).strip().lower()
+def _synthesize_scene_voice(
+    text: str,
+    out_mp3: Path,
+    speaker: str,
+    lang: str | None = None,
+    *,
+    channel_cfg: ChannelConfig | None = None,
+) -> str:
+    v2_tts = (
+        _cfg_setting("ZINKER_V2_TTS", "", channel_cfg=channel_cfg)
+        or ("" if channel_cfg is not None else os.getenv("ZINKER_V2_TTS", ""))
+    ).strip().lower()
     if v2_tts == "gemini":
-        gem_key = get_zinker_setting("ZINKER_GEMINI_API_KEY")
+        gem_key = _cfg_setting("ZINKER_GEMINI_API_KEY", "", channel_cfg=channel_cfg)
         if gem_key:
             try:
-                return _synthesize_gemini_tts(text, out_mp3, gem_key)
+                return _synthesize_gemini_tts(text, out_mp3, gem_key, channel_cfg=channel_cfg)
             except Exception:
                 pass
-    return _synthesize_edge_tts(text, out_mp3, speaker=speaker, lang=lang)
+    return _synthesize_edge_tts(text, out_mp3, speaker=speaker, lang=lang, channel_cfg=channel_cfg)
 
 
 # --- Synthesized Upbeat Comedy/Daily BGM & Action-Synced SFX ---
@@ -642,96 +693,36 @@ def _place_scene_sfx(
 
 
 def _decode_whisper_16k(audio_path: Path) -> np.ndarray | None:
-    try:
-        proc = subprocess.run(
-            [
-                "ffmpeg",
-                "-nostdin",
-                "-v",
-                "error",
-                "-i",
-                str(audio_path),
-                "-f",
-                "f32le",
-                "-ac",
-                "1",
-                "-ar",
-                "16000",
-                "pipe:1",
-            ],
-            capture_output=True,
-            check=True,
-        )
-        if proc.stdout:
-            return np.frombuffer(proc.stdout, dtype=np.float32).copy()
-    except Exception:
-        pass
-    return None
+    return _shared_decode_whisper_16k(audio_path)
 
 
 def _run_faster_whisper_on_voice(
     voice_wav_path: Path,
     out_json: Path,
     language: str = "en",
+    *,
+    channel_cfg: ChannelConfig | None = None,
 ) -> list[dict[str, Any]]:
-    settings = get_whisper_settings()
-    model_size = settings.get("model_size") or "base"
-    device = settings.get("device") or "auto"
-    compute_type = settings.get("compute_type") or "int8"
+    """Run shared Whisper word alignment strictly on Zinker's `voice_only.wav` in regional language."""
+    if channel_cfg is not None:
+        model_size = channel_cfg.setting("WHISPER_MODEL_SIZE", "base") or "base"
+        device = channel_cfg.setting("WHISPER_DEVICE", "auto") or "auto"
+        compute_type = channel_cfg.setting("WHISPER_COMPUTE_TYPE", "int8") or "int8"
+    else:
+        settings = get_whisper_settings()
+        model_size = settings.get("model_size") or "base"
+        device = settings.get("device") or "auto"
+        compute_type = settings.get("compute_type") or "int8"
 
-    from faster_whisper import WhisperModel
-
-    try:
-        model = WhisperModel(model_size, device=device, compute_type=compute_type)
-    except Exception:
-        model = WhisperModel(model_size, device="cpu", compute_type="int8")
-
-    audio_arr = _decode_whisper_16k(voice_wav_path)
-    audio_input: np.ndarray | str = audio_arr if audio_arr is not None else str(voice_wav_path)
-
-    segments_iter, info = model.transcribe(
-        audio_input,
+    result = transcribe_words(
+        voice_wav_path,
+        model_size=model_size,
+        device=device,
+        compute_type=compute_type,
         language=language or "en",
-        word_timestamps=True,
-        vad_filter=False,
+        out_json=out_json,
     )
-    words_out: list[dict[str, Any]] = []
-    segs_out: list[dict[str, Any]] = []
-    for seg in segments_iter:
-        seg_words: list[dict[str, Any]] = []
-        for w in seg.words or []:
-            entry = {
-                "word": w.word.strip(),
-                "start": round(float(w.start), 3),
-                "end": round(float(w.end), 3),
-                "probability": round(float(getattr(w, "probability", 1.0)), 4),
-            }
-            seg_words.append(entry)
-            words_out.append(entry)
-        segs_out.append(
-            {
-                "id": seg.id,
-                "start": round(float(seg.start), 3),
-                "end": round(float(seg.end), 3),
-                "text": seg.text.strip(),
-                "words": seg_words,
-            }
-        )
-    out_json.write_text(
-        json.dumps(
-            {
-                "backend": "faster-whisper",
-                "model_size": model_size,
-                "duration": round(float(getattr(info, "duration", 0.0)), 3),
-                "segments": segs_out,
-                "words": words_out,
-            },
-            indent=2,
-            ensure_ascii=False,
-        ),
-        encoding="utf-8",
-    )
-    return words_out
+    return list(result.get("words") or [])
 
 
 def _token_speech_weight(tok: str) -> float:
@@ -889,9 +880,12 @@ def synthesize_v2_audio(
     ep: dict[str, Any],
     story: dict[str, Any],
     work_dir: Path | str,
+    *,
+    channel_cfg: ChannelConfig | None = None,
 ) -> dict[str, Any]:
     """Synthesize multi-voice narration, mix ducked BGM + SFX, and align words via Whisper."""
-    load_zinker_env()
+    if channel_cfg is None:
+        load_zinker_env()
     work_path = Path(work_dir)
     work_path.mkdir(parents=True, exist_ok=True)
 
@@ -902,7 +896,12 @@ def synthesize_v2_audio(
     raw_clips: list[tuple[dict[str, Any], Path, np.ndarray]] = []
     used_providers: list[str] = []
     tts_lang = (
-        str(ep.get("tts_lang") or story.get("tts_lang") or get_zinker_setting("ZINKER_TTS_LANG", "") or os.getenv("ZINKER_TTS_LANG", ""))
+        str(
+            ep.get("tts_lang")
+            or story.get("tts_lang")
+            or _cfg_setting("ZINKER_TTS_LANG", "", channel_cfg=channel_cfg)
+            or ("" if channel_cfg is not None else os.getenv("ZINKER_TTS_LANG", ""))
+        )
         .strip()
         or None
     )
@@ -914,7 +913,13 @@ def synthesize_v2_audio(
         narration = str(sc.get("narration") or "").strip() or str(sc.get("on_screen_text") or "Look!")
         speaker = str(sc.get("speaker") or "Narrator")
         clip_mp3 = work_path / f"scene_{sid:02d}.mp3"
-        provider_tag = _synthesize_scene_voice(narration, clip_mp3, speaker=speaker, lang=tts_lang)
+        provider_tag = _synthesize_scene_voice(
+            narration,
+            clip_mp3,
+            speaker=speaker,
+            lang=tts_lang,
+            channel_cfg=channel_cfg,
+        )
         used_providers.append(provider_tag)
         samples = _trim_silence(_decode_to_mono_f32(clip_mp3))
         raw_clips.append((sc, clip_mp3, samples))
@@ -1021,7 +1026,7 @@ def synthesize_v2_audio(
         _place_scene_sfx(sfx_buf, sfx_tag, sc_start, sc_speech_end, sc_end, total_dur)
 
         speaker = _normalize_speaker(sc.get("speaker"))
-        voice_name, _, _ = _resolve_edge_voice(speaker, lang=tts_lang)
+        voice_name, _, _ = _resolve_edge_voice(speaker, lang=tts_lang, channel_cfg=channel_cfg)
         scenes_timing.append(
             {
                 "id": sid,
@@ -1065,7 +1070,12 @@ def synthesize_v2_audio(
     # Run faster-whisper strictly on voice_wav_path ONLY, then align canonical words
     whisper_raw: list[dict[str, Any]] = []
     try:
-        whisper_raw = _run_faster_whisper_on_voice(voice_wav_path, work_path / "whisper_words.json", language=whisper_lang)
+        whisper_raw = _run_faster_whisper_on_voice(
+            voice_wav_path,
+            work_path / "whisper_words.json",
+            language=whisper_lang,
+            channel_cfg=channel_cfg,
+        )
     except Exception:
         whisper_raw = []
 

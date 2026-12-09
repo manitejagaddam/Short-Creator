@@ -1,6 +1,8 @@
-"""Comprehensive preflight health & catalog order check for Tiny Genius 2x/day pipeline.
+"""Comprehensive preflight health & catalog order check for Tiny Genius 6x/day pipeline.
 
-Never prints or logs API keys, OAuth tokens, or client secrets.
+Delegates core YouTube, Meta, Cloudinary, Supabase, FFprobe, Token Health, and N-way
+channel-lock checks to `core.*` + `plugins.tiny_genius`, while preserving the full
+16-check preflight output and zero-secret logging contract.
 """
 
 from __future__ import annotations
@@ -9,9 +11,9 @@ import datetime as dt
 import json
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import requests
 from PIL import Image
@@ -20,6 +22,12 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from core.auth import ChannelLockValidator  # noqa: E402
+from core.config import ChannelConfig, ChannelRegistry  # noqa: E402
+from core.runner import verify_video_specs as core_verify_video_specs  # noqa: E402
+from core.storage import ChannelSupabaseStore  # noqa: E402
+from core.telemetry import TokenHealthMonitor  # noqa: E402
+from core.uploaders import MetaChannelUploader, YouTubeChannelUploader  # noqa: E402
 from daily_runner import load_env  # noqa: E402
 from demo_short.content_brain import (  # noqa: E402
     BRAIN_PATH,
@@ -31,13 +39,26 @@ from demo_short.content_brain import (  # noqa: E402
     validate_brain,
 )
 from demo_short.pipeline_logger import log_event  # noqa: E402
-from demo_short.tts_providers import GeminiTTSProvider, is_free_tier_only  # noqa: E402
-from uploaders.facebook_uploader import check_facebook_config  # noqa: E402
-from uploaders.instagram_uploader import _parse_cloudinary_url, check_instagram_config  # noqa: E402
-from uploaders.youtube_uploader import check_youtube_config  # noqa: E402
+from shared.cloudinary_client import parse_cloudinary_url  # noqa: E402
 
 
-def _record(results: list[tuple[str, str, str]], name: str, passed: bool, detail: str, warn_only: bool = False) -> None:
+def _get_core_context() -> tuple[ChannelConfig, ChannelLockValidator, YouTubeChannelUploader, MetaChannelUploader, ChannelSupabaseStore]:
+    registry = ChannelRegistry.load_all(repo_root=ROOT_DIR)
+    cfg = ChannelRegistry.load("tiny_genius", repo_root=ROOT_DIR)
+    lock = ChannelLockValidator(cfg, registry, repo_root=ROOT_DIR)
+    yt = YouTubeChannelUploader(cfg, lock, repo_root=ROOT_DIR)
+    meta = MetaChannelUploader(cfg, lock, repo_root=ROOT_DIR)
+    store = ChannelSupabaseStore(cfg)
+    return cfg, lock, yt, meta, store
+
+
+def _record(
+    results: list[tuple[str, str, str]],
+    name: str,
+    passed: bool,
+    detail: str,
+    warn_only: bool = False,
+) -> None:
     status = "PASS" if passed else ("WARN" if warn_only else "FAIL")
     results.append((status, name, detail))
     print(f"[{status}] {name}: {detail}")
@@ -103,7 +124,9 @@ def check_catalog_and_metadata(results: list[tuple[str, str, str]]) -> None:
 
         yt_tags = ep.get("youtube_tags", [])
         if not isinstance(yt_tags, list) or len(yt_tags) < 4:
-            errors.append(f"Ep {ep_id}: youtube_tags count={len(yt_tags) if isinstance(yt_tags, list) else 'invalid'} (expected >= 4)")
+            errors.append(
+                f"Ep {ep_id}: youtube_tags count={len(yt_tags) if isinstance(yt_tags, list) else 'invalid'} (expected >= 4)"
+            )
         elif len(",".join(str(t) for t in yt_tags)) > 460:
             errors.append(f"Ep {ep_id}: youtube_tags joined length > 460")
 
@@ -179,14 +202,21 @@ def check_brand_assets(results: list[tuple[str, str, str]]) -> None:
         results,
         "Brand Assets",
         not missing_or_bad,
-        "All 3 Tiny Genius PNGs verified (1024x1024 logo/icon, 340x86 RGBA watermark)" if not missing_or_bad else "; ".join(missing_or_bad),
+        "All 3 Tiny Genius PNGs verified (1024x1024 logo/icon, 340x86 RGBA watermark)"
+        if not missing_or_bad
+        else "; ".join(missing_or_bad),
     )
 
 
 def check_demo_video(results: list[tuple[str, str, str]]) -> None:
     mp4 = ROOT_DIR / "demo_short.mp4"
     if not mp4.exists():
-        aryabhata = ROOT_DIR / "output" / "02_indian_history_legends_and_world_wonders" / "ep_02_how_ancient_india_gave_the_world_zero_aryabhata.mp4"
+        aryabhata = (
+            ROOT_DIR
+            / "output"
+            / "02_indian_history_legends_and_world_wonders"
+            / "ep_02_how_ancient_india_gave_the_world_zero_aryabhata.mp4"
+        )
         if aryabhata.is_file():
             mp4 = aryabhata
         else:
@@ -220,20 +250,10 @@ def check_demo_video(results: list[tuple[str, str, str]]) -> None:
         is_ci = os.getenv("CI", "").strip().lower() in {"1", "true", "yes"}
         _record(results, "Rendered Sample MP4", False, "No local MP4 on ephemeral runner" if is_ci else "Missing sample MP4", warn_only=is_ci)
         return
-    res = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height", "-of", "json", str(mp4)],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    info = json.loads(res.stdout)
-    streams = info.get("streams", [])
-    v = [s for s in streams if s.get("codec_type") == "video"]
-    a = [s for s in streams if s.get("codec_type") == "audio"]
-    dur = float(info.get("format", {}).get("duration", 0.0))
-    ok = bool(v and a and v[0].get("width") == 1080 and v[0].get("height") == 1920 and 24.0 <= dur <= 60.0)
-    detail = f"{mp4.relative_to(ROOT_DIR).as_posix()}: {v[0].get('width')}x{v[0].get('height')} {v[0].get('codec_name')}+{a[0].get('codec_name')}, {dur:.2f}s" if (v and a) else "Missing streams"
-    _record(results, "Rendered Sample MP4", ok, detail)
+
+    ok, detail = core_verify_video_specs(mp4, duration_range=(24.0, 60.0))
+    rel_detail = detail.replace(mp4.name, mp4.relative_to(ROOT_DIR).as_posix(), 1)
+    _record(results, "Rendered Sample MP4", ok, rel_detail)
 
 
 def check_local_tools(results: list[tuple[str, str, str]]) -> None:
@@ -263,30 +283,61 @@ def check_local_tools(results: list[tuple[str, str, str]]) -> None:
     )
 
 
-def check_env_and_gemini(results: list[tuple[str, str, str]]) -> None:
-    free_only = is_free_tier_only()
-    gem = GeminiTTSProvider()
-    launch = os.getenv("LAUNCH_START_DATE", "").strip()
-    ok = free_only and gem.is_configured() and gem.model == "gemini-3.8-flash-tts" and gem.voice == "Kore" and launch == "2026-12-07"
+def check_env_and_gemini(
+    results: list[tuple[str, str, str]],
+    cfg: ChannelConfig | None = None,
+) -> None:
+    if cfg is None:
+        cfg = ChannelRegistry.load("tiny_genius", repo_root=ROOT_DIR)
+    llm_cfg = cfg.get_llm_config()
+    free_only = cfg.setting("FREE_TIER_ONLY", "true").lower() in {"1", "true", "yes"}
+    gem_model = cfg.setting("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+    gem_voice = cfg.setting("GEMINI_TTS_VOICE", "Kore")
+    launch = cfg.setting("LAUNCH_START_DATE", cfg.launch_start_date)
+    ok = (
+        free_only
+        and bool(llm_cfg.gemini_api_key)
+        and gem_model == "gemini-3.8-flash-tts"
+        and gem_voice == "Kore"
+        and launch == "2026-12-07"
+    )
     _record(
         results,
         "Free-Tier & Gemini TTS",
         ok,
-        f"FREE_TIER_ONLY={free_only}, GEMINI_API_KEY={'set' if gem.is_configured() else 'missing'}, model={gem.model}, voice={gem.voice}, LAUNCH_START_DATE={launch}",
+        f"FREE_TIER_ONLY={free_only}, GEMINI_API_KEY={'set' if llm_cfg.gemini_api_key else 'missing'}, "
+        f"model={gem_model}, voice={gem_voice}, LAUNCH_START_DATE={launch}",
     )
-    has_groq = bool(os.getenv("GROQ_API_KEY", "").strip())
-    has_cf = bool(os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()) and bool(os.getenv("CLOUDFLARE_API_TOKEN", "").strip())
+
+    has_groq = bool(llm_cfg.groq_api_key)
+    has_cf = bool(cfg.setting("CLOUDFLARE_ACCOUNT_ID")) and bool(cfg.setting("CLOUDFLARE_API_TOKEN"))
+    cf_model = cfg.setting("CLOUDFLARE_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell")
     _record(
         results,
         "Hybrid AI Engines (Groq + Cloudflare)",
         has_groq and has_cf,
-        f"GROQ_API_KEY={'set' if has_groq else 'missing'} ({os.getenv('GROQ_TEXT_MODEL', 'openai/gpt-oss-120b')}), Cloudflare AI={'set' if has_cf else 'missing'} ({os.getenv('CLOUDFLARE_IMAGE_MODEL', '@cf/black-forest-labs/flux-1-schnell')})",
+        f"GROQ_API_KEY={'set' if has_groq else 'missing'} ({llm_cfg.groq_model}), "
+        f"Cloudflare AI={'set' if has_cf else 'missing'} ({cf_model})",
         warn_only=not (has_groq and has_cf),
     )
 
 
-def check_youtube_and_instagram_live(results: list[tuple[str, str, str]]) -> None:
-    yt_rep = check_youtube_config()
+def check_youtube_and_instagram_live(
+    results: list[tuple[str, str, str]],
+    ctx: tuple[ChannelConfig, ChannelLockValidator, YouTubeChannelUploader, MetaChannelUploader, ChannelSupabaseStore] | None = None,
+) -> None:
+    cfg, lock, yt, meta, _ = ctx or _get_core_context()
+
+    env_rep = lock.check_env_collisions()
+    if not env_rep.get("isolated", True):
+        _record(
+            results,
+            "Channel Isolation Guard",
+            False,
+            "; ".join(env_rep.get("isolation_collisions") or ["collision detected"]),
+        )
+
+    yt_rep = yt.check_youtube_config(verify_live=False)
     _record(
         results,
         "YouTube OAuth Readiness",
@@ -305,7 +356,7 @@ def check_youtube_and_instagram_live(results: list[tuple[str, str, str]]) -> Non
         warn_only=not yt_rep.get("has_playlist_scope"),
     )
 
-    ig_rep = check_instagram_config()
+    ig_rep = meta.check_instagram_config(verify_live=False)
     _record(
         results,
         "Instagram Config",
@@ -315,42 +366,36 @@ def check_youtube_and_instagram_live(results: list[tuple[str, str, str]]) -> Non
         else "; ".join(ig_rep["errors"]),
     )
 
-    # Live Cloudinary ping (no secrets printed)
-    c_raw = os.getenv("CLOUDINARY_URL", "").strip()
+    c_raw = cfg.setting("CLOUDINARY_URL", "")
     if c_raw:
         try:
-            cfg = _parse_cloudinary_url(c_raw)
+            c_cfg = parse_cloudinary_url(c_raw, var_name="CLOUDINARY_URL")
             resp = requests.get(
-                f"https://api.cloudinary.com/v1_1/{cfg['cloud_name']}/ping",
-                auth=(cfg["api_key"], cfg["api_secret"]),
+                f"https://api.cloudinary.com/v1_1/{c_cfg['cloud_name']}/ping",
+                auth=(c_cfg["api_key"], c_cfg["api_secret"]),
                 timeout=15,
             )
-            _record(results, "Cloudinary Live Ping", resp.ok, f"HTTP {resp.status_code} ({resp.json().get('status', 'ok')})" if resp.ok else f"HTTP {resp.status_code}")
+            _record(
+                results,
+                "Cloudinary Live Ping",
+                resp.ok,
+                f"HTTP {resp.status_code} ({resp.json().get('status', 'ok')})" if resp.ok else f"HTTP {resp.status_code}",
+            )
         except Exception as exc:
             _record(results, "Cloudinary Live Ping", False, f"Ping error: {exc}")
 
-    # Live IG Graph API profile check (returns id/username only, never token)
-    ig_user = os.getenv("IG_USER_ID", "").strip()
-    ig_tok = os.getenv("META_ACCESS_TOKEN", "").strip()
-    if ig_user and ig_tok:
-        try:
-            resp = requests.get(
-                f"https://graph.facebook.com/v21.0/{ig_user}",
-                params={"fields": "id,username", "access_token": ig_tok},
-                timeout=15,
-            )
-            if resp.ok:
-                prof = resp.json()
-                _record(results, "Instagram Live Profile", True, f"Connected @{prof.get('username', 'unknown')} (id={prof.get('id')})")
-            else:
-                err_msg = resp.json().get("error", {}).get("message", resp.text[:150])
-                _record(results, "Instagram Live Profile", False, f"HTTP {resp.status_code}: {err_msg}")
-        except Exception as exc:
-            _record(results, "Instagram Live Profile", False, f"Profile check error: {exc}")
+    ig_live = meta.check_instagram_config(verify_live=True)
+    if cfg.setting("IG_USER_ID", "") and cfg.setting("META_ACCESS_TOKEN", ""):
+        _record(
+            results,
+            "Instagram Live Profile",
+            bool(ig_live.get("ready_to_upload")),
+            f"Connected @{ig_live.get('ig_username') or 'unknown'} (id={cfg.setting('IG_USER_ID')})"
+            if ig_live.get("ready_to_upload")
+            else "; ".join(ig_live.get("errors") or ["IG check failed"]),
+        )
 
-
-    # Live Facebook Page Reels readiness check (no tokens printed)
-    fb_rep = check_facebook_config(verify_live=True)
+    fb_rep = meta.check_facebook_config(verify_live=True)
     fb_pending_perm = (
         fb_rep["has_fb_page_id"]
         and fb_rep["has_meta_access_token"]
@@ -366,6 +411,8 @@ def check_youtube_and_instagram_live(results: list[tuple[str, str, str]]) -> Non
         else "; ".join(fb_rep["errors"]),
         warn_only=fb_pending_perm,
     )
+
+
 def check_content_brain(results: list[tuple[str, str, str]]) -> None:
     if not BRAIN_PATH.is_file():
         _record(results, "Content Brain", False, f"Missing {BRAIN_PATH.relative_to(ROOT_DIR)}")
@@ -398,11 +445,13 @@ def check_content_brain(results: list[tuple[str, str, str]]) -> None:
     )
 
 
-def check_supabase_backend(results: list[tuple[str, str, str]]) -> None:
+def check_supabase_backend(
+    results: list[tuple[str, str, str]],
+    store: ChannelSupabaseStore | None = None,
+) -> None:
     try:
-        from uploaders.supabase_store import check_supabase_health
-
-        rep = check_supabase_health()
+        target_store = store or ChannelSupabaseStore(ChannelRegistry.load("tiny_genius", repo_root=ROOT_DIR))
+        rep = target_store.check_health()
     except Exception as exc:
         _record(results, "Supabase Cloud Backend", False, f"Module error: {exc}", warn_only=True)
         return
@@ -419,12 +468,14 @@ def check_supabase_backend(results: list[tuple[str, str, str]]) -> None:
         _record(results, "Supabase Cloud Backend", False, rep.get("detail", "Read-only without write key"), warn_only=True)
 
 
-def check_token_health_alerts(results: list[tuple[str, str, str]]) -> None:
+def check_token_health_alerts(
+    results: list[tuple[str, str, str]],
+    ctx: tuple[ChannelConfig, ChannelLockValidator, YouTubeChannelUploader, MetaChannelUploader, ChannelSupabaseStore] | None = None,
+) -> None:
     """Surface Meta/YouTube/Cloudflare/Gemini expiry & quota alerts without failing preflight."""
     try:
-        from uploaders.token_health import run_token_health_check
-
-        rep = run_token_health_check(verify_live=True, persist=False)
+        cfg, lock, _, _, store = ctx or _get_core_context()
+        rep = TokenHealthMonitor(cfg, lock, store).check(verify_live=True, persist=False)
     except Exception as exc:
         _record(results, "Token & Quota Health", False, f"Probe error: {exc}", warn_only=True)
         return
@@ -451,6 +502,8 @@ def check_token_health_alerts(results: list[tuple[str, str, str]]) -> None:
 
 def main() -> None:
     load_env()
+    ctx = _get_core_context()
+    cfg, _, _, _, store = ctx
     results: list[tuple[str, str, str]] = []
     check_catalog_and_metadata(results)
     check_series_playlists(results)
@@ -458,10 +511,10 @@ def main() -> None:
     check_brand_assets(results)
     check_demo_video(results)
     check_local_tools(results)
-    check_env_and_gemini(results)
-    check_youtube_and_instagram_live(results)
-    check_supabase_backend(results)
-    check_token_health_alerts(results)
+    check_env_and_gemini(results, cfg=cfg)
+    check_youtube_and_instagram_live(results, ctx=ctx)
+    check_supabase_backend(results, store=store)
+    check_token_health_alerts(results, ctx=ctx)
 
     fails = [r for r in results if r[0] == "FAIL"]
     print(f"\nPreflight Summary: {len(results) - len(fails)}/{len(results)} checks passed.")

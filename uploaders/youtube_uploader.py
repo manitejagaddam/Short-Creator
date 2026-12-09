@@ -1,7 +1,7 @@
-"""YouTube Data API v3 Shorts uploader with loopback OAuth & resumable upload.
+"""YouTube Data API v3 Shorts uploader for Tiny Genius.
 
-Uses only Python stdlib + installed `requests` (zero new pip dependencies).
-Never prints client secrets, refresh tokens, or access tokens.
+Delegates OAuth locking, refresh, Shorts upload, and comment posting to
+`core.uploaders.YouTubeChannelUploader` while preserving all existing exports and CLI flags.
 """
 
 from __future__ import annotations
@@ -17,95 +17,55 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from core.auth import ChannelLockValidator  # noqa: E402
+from core.config import ChannelConfig, ChannelRegistry  # noqa: E402
+from core.uploaders import YouTubeChannelUploader  # noqa: E402
 from daily_runner import load_env  # noqa: E402
 from demo_short.metadata_builder import build_youtube_comment_quiz  # noqa: E402
 from demo_short.pipeline_logger import get_logger, log_event  # noqa: E402
 from shared.youtube_core import (  # noqa: E402
-    YOUTUBE_SCOPES,
-    authenticate_oauth,
     load_client_config as _load_client_config,
     post_top_comment,
     refresh_access_token as _shared_refresh_access_token,
-    token_has_comment_scope as _token_has_comment_scope,
-    upload_short_video,
 )
 
 
-def _resolve_path(env_key: str, default_rel: str) -> Path:
-    raw = os.getenv(env_key, default_rel).strip() or default_rel
-    p = Path(raw)
-    return p if p.is_absolute() else (ROOT_DIR / p)
+def _get_tg_uploader() -> tuple[ChannelConfig, YouTubeChannelUploader]:
+    load_env()
+    registry = ChannelRegistry.load_all(repo_root=ROOT_DIR)
+    cfg = ChannelRegistry.load("tiny_genius", repo_root=ROOT_DIR)
+    lock = ChannelLockValidator(cfg, registry, repo_root=ROOT_DIR)
+    return cfg, YouTubeChannelUploader(cfg, lock, repo_root=ROOT_DIR)
 
 
 def get_secrets_path() -> Path:
-    return _resolve_path("YOUTUBE_CLIENT_SECRETS_FILE", "./credentials/youtube_client_secrets.json")
+    load_env()
+    raw = os.getenv("YOUTUBE_CLIENT_SECRETS_FILE", "").strip()
+    if raw:
+        p = Path(raw)
+        return p if p.is_absolute() else (ROOT_DIR / p)
+    return ChannelRegistry.load("tiny_genius", repo_root=ROOT_DIR).resolve_youtube_secrets_path(ROOT_DIR)
 
 
 def get_token_path() -> Path:
-    return _resolve_path("YOUTUBE_TOKEN_FILE", "./credentials/youtube_token.json")
+    load_env()
+    raw = os.getenv("YOUTUBE_TOKEN_FILE", "").strip()
+    if raw:
+        p = Path(raw)
+        return p if p.is_absolute() else (ROOT_DIR / p)
+    return ChannelRegistry.load("tiny_genius", repo_root=ROOT_DIR).resolve_youtube_token_path(ROOT_DIR)
 
 
 def check_youtube_config() -> dict[str, Any]:
     """Validate client secrets structure and token status without printing secrets."""
-    load_env()
-    secrets_path = get_secrets_path()
-    token_path = get_token_path()
-
-    report: dict[str, Any] = {
-        "secrets_file": str(secrets_path),
-        "secrets_exists": secrets_path.exists(),
-        "secrets_valid": False,
-        "client_type": None,
-        "token_file": str(token_path),
-        "token_exists": token_path.exists(),
-        "token_valid": False,
-        "has_refresh_token": False,
-        "has_playlist_scope": False,
-        "ready_to_upload": False,
-        "errors": [],
-    }
-
-    if not secrets_path.exists():
-        report["errors"].append(f"Missing client secrets file: {secrets_path}")
-    else:
-        try:
-            ctype, cfg = _load_client_config(secrets_path)
-            report["secrets_valid"] = True
-            report["client_type"] = ctype
-            report["redirect_uris_count"] = len(cfg.get("redirect_uris", []))
-        except Exception as exc:
-            report["errors"].append(f"Invalid client secrets: {exc}")
-
-    if not token_path.exists():
-        report["errors"].append(f"Missing OAuth token file (run --auth): {token_path}")
-    else:
-        try:
-            tok = json.loads(token_path.read_text(encoding="utf-8"))
-            has_refresh = bool(tok.get("refresh_token"))
-            has_access = bool(tok.get("access_token") or tok.get("token"))
-            report["has_refresh_token"] = has_refresh
-            report["has_playlist_scope"] = _token_has_comment_scope(token_path)
-            report["token_valid"] = has_refresh or has_access
-            if not report["token_valid"]:
-                report["errors"].append("Token file exists but has neither refresh_token nor access_token.")
-        except Exception as exc:
-            report["errors"].append(f"Invalid token JSON: {exc}")
-
-    report["ready_to_upload"] = bool(report["secrets_valid"] and report["has_refresh_token"])
-    return report
+    _, uploader = _get_tg_uploader()
+    return uploader.check_youtube_config(verify_live=False)
 
 
 def authenticate(open_browser: bool = True) -> Path:
     """Run local loopback OAuth flow and save credentials/youtube_token.json."""
-    load_env()
-    return authenticate_oauth(
-        get_secrets_path(),
-        get_token_path(),
-        scopes=YOUTUBE_SCOPES,
-        open_browser=open_browser,
-        prompt="consent",
-        success_message="Authorization complete! You may close this window.",
-    )
+    _, uploader = _get_tg_uploader()
+    return uploader.authenticate(open_browser=open_browser)
 
 
 def _refresh_access_token(cfg: dict[str, Any], token_path: Path) -> str:
@@ -168,73 +128,59 @@ def upload_short(
     comment_text: str | None = None,
     auto_comment: bool = True,
 ) -> dict[str, str]:
-    """Upload a vertical video as a YouTube Short (General/Family Education category 27, comments enabled)."""
-    load_env()
-    vpath = Path(video_path)
-    if not vpath.exists():
-        raise FileNotFoundError(f"Video file not found: {vpath}")
-
-    secrets_path = get_secrets_path()
-    token_path = get_token_path()
-    if not secrets_path.exists():
-        raise FileNotFoundError(f"Missing YouTube client secrets: {secrets_path}")
-    if not token_path.exists():
-        raise FileNotFoundError(f"Missing YouTube token file (run --auth): {token_path}")
-
-    _, cfg = _load_client_config(secrets_path)
-    access_token = _refresh_access_token(cfg, token_path)
-    privacy = (privacy_status or os.getenv("YOUTUBE_DEFAULT_PRIVACY", "public")).strip()
+    """Upload a vertical video as a YouTube Short via `core.uploaders.YouTubeChannelUploader`."""
+    _, uploader = _get_tg_uploader()
     logger = get_logger("youtube_uploader")
+    clean_title = title.strip()[:100]
 
-    res = upload_short_video(
-        video_path=vpath,
-        access_token=access_token,
+    quiz_text: str | None = None
+    if auto_comment and not made_for_kids:
+        quiz_text = (comment_text or "").strip() or build_youtube_comment_quiz(
+            title=clean_title,
+            description=description,
+            tags=tags,
+        )
+
+    res = uploader.upload_short(
+        video_path=video_path,
         title=title,
         description=description,
         tags=tags,
-        default_tags=["KidsEducation", "IndianHistory", "LearningIsFun", "Shorts"],
-        category_id="27",
-        privacy_status=privacy,
+        privacy_status=privacy_status,
+        thumbnail_path=thumbnail_path,
         publish_at=publish_at,
         made_for_kids=made_for_kids,
-        thumbnail_path=thumbnail_path,
-        hashtag_suffix="#Shorts #KidsEducation",
+        comment_text=quiz_text,
+        auto_comment=auto_comment,
+        verify_live_lock=True,
         logger=logger,
     )
-    video_id = res["video_id"]
-    clean_title = title.strip()[:100]
-
-    comment_res: dict[str, str] | None = None
-    if auto_comment and not made_for_kids:
-        try:
-            quiz_text = (comment_text or "").strip() or build_youtube_comment_quiz(
-                title=clean_title,
-                description=description,
-                tags=tags,
-            )
-            comment_res = post_youtube_comment(video_id, quiz_text, access_token=access_token)
-        except Exception as exc:
-            logger.warning("Non-fatal quiz comment error for %s: %s", video_id, exc)
 
     out: dict[str, str] = {
-        "video_id": video_id,
+        "video_id": res["video_id"],
         "url": res["url"],
     }
-    if comment_res and comment_res.get("comment_id"):
-        out["comment_id"] = comment_res["comment_id"]
-        if comment_res.get("comment_url"):
-            out["comment_url"] = comment_res["comment_url"]
+    if res.get("comment_id"):
+        out["comment_id"] = res["comment_id"]
+    if res.get("comment_url"):
+        out["comment_url"] = res["comment_url"]
     if publish_at:
         out["scheduled_at"] = publish_at
+
     log_event(
         "youtube.upload",
         status="ok",
-        details={"video_id": video_id, "url": out["url"], "privacy": res["privacy_status"], "publish_at": publish_at},
+        details={
+            "video_id": out["video_id"],
+            "url": out["url"],
+            "privacy": res.get("privacy_status"),
+            "publish_at": publish_at,
+        },
     )
     logger.info(
         "Uploaded Short: %s (%s%s)",
         out["url"],
-        res["privacy_status"],
+        res.get("privacy_status", "public"),
         f", scheduled={publish_at}" if publish_at else "",
     )
     return out
@@ -253,7 +199,15 @@ def main() -> None:
 
     if args.check:
         rep = check_youtube_config()
-        log_event("youtube.check", status="ok" if rep["ready_to_upload"] else "not_ready", details={"secrets_valid": rep["secrets_valid"], "token_exists": rep["token_exists"], "client_type": rep["client_type"]})
+        log_event(
+            "youtube.check",
+            status="ok" if rep["ready_to_upload"] else "not_ready",
+            details={
+                "secrets_valid": rep["secrets_valid"],
+                "token_exists": rep["token_exists"],
+                "client_type": rep["client_type"],
+            },
+        )
         print(json.dumps(rep, indent=2))
         return
 

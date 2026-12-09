@@ -1,0 +1,75 @@
+slug: zinker
+display_name: "Zinker"
+creative_plugin: zinker
+timezone: Asia/Kolkata
+launch_start_date: "2026-12-08"
+daily_quota: 3
+min_gap_minutes: 90
+upload_targets:
+  - yt
+  - ig
+  - fb
+video_duration_range:
+  - 10.0
+  - 60.0
+youtube_channel_id: ""
+youtube_category_id: "24"
+made_for_kids: false
+default_privacy: public
+env_prefix: "ZINKER_"
+
+slots:
+  morning_0900:
+    time_ist: "09:00"
+    cron_utc: "17 3 * * *"
+    prior_weight: 0.86
+    audience_window: "India morning commute + US prime evening (22:30 EST / 19:30 PST)"
+  afternoon_1430:
+    time_ist: "14:30"
+    cron_utc: "47 8 * * *"
+    prior_weight: 0.80
+    audience_window: "India afternoon break / post-class scroll (16:45 IST alt vs 14:30 IST)"
+  evening_2000:
+    time_ist: "20:00"
+    cron_utc: "47 14 * * *"
+    prior_weight: 0.95
+    audience_window: "India peak evening comedy + US morning (09:30 EST / 06:30 PST)"
+
+quotas:
+  youtube_units_day: 10000
+  cloudflare_neurons_day: 10000
+  ig_posts_day: 25
+
+supabase:
+  bucket: zinker-media
+  episodes_table: zinker_episodes
+  playlists_table: zinker_playlists
+  config_table: zinker_config
+  runs_table: zinker_pipeline_runs
+  analytics_table: ""
+  config_row_id: default
+
+paths:
+  root: stickman
+  env_file: stickman/.env
+  credentials_dir: stickman/credentials
+  data_dir: stickman/data
+  output_dir: zinker_v2/output
+  logs_dir: zinker_v2/logs
+  episodes_file: stickman/data/stickman_episodes.json
+  playlists_file: stickman/data/playlists.json
+  content_brain_file: stickman/data/content_brain.json
+  insights_history_file: stickman/data/insights_history.json
+  token_health_file: stickman/data/token_health.json
+  slot_recommendations_file: stickman/data/slot_recommendations.json
+
+extra:
+  default_youtube_secrets_file: ./stickman/credentials/youtube_client_secrets_zinker.json
+  default_youtube_token_file: ./stickman/credentials/youtube_token_zinker.json
+  default_tags:
+    - Zinker
+    - StickmanStories
+    - KidsStories
+    - Shorts
+  hashtag_suffix: "#Shorts #Zinker #StickmanStories"
+  require_youtube_channel_id: true

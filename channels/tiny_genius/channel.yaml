@@ -1,0 +1,90 @@
+slug: tiny_genius
+display_name: "Tiny Genius"
+creative_plugin: tiny_genius
+timezone: Asia/Kolkata
+launch_start_date: "2026-12-07"
+daily_quota: 6
+min_gap_minutes: 60
+upload_targets:
+  - yt
+  - ig
+  - fb
+video_duration_range:
+  - 24.0
+  - 60.0
+youtube_channel_id: ""
+youtube_category_id: "27"
+made_for_kids: false
+default_privacy: public
+env_prefix: ""
+
+slots:
+  slot_1_0730:
+    time_ist: "07:30"
+    cron_utc: "4 2 * * *"
+    prior_weight: 0.85
+    audience_window: "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)"
+  slot_2_1030:
+    time_ist: "10:30"
+    cron_utc: "4 5 * * *"
+    prior_weight: 0.72
+    audience_window: "India mid-morning parents/preschool + US late evening (00:00 EST / 21:00 PST)"
+  slot_3_1330:
+    time_ist: "13:30"
+    cron_utc: "4 8 * * *"
+    prior_weight: 0.65
+    audience_window: "India afternoon post-school transition (13:30 IST / 03:00 EST)"
+  slot_4_1630:
+    time_ist: "16:30"
+    cron_utc: "4 11 * * *"
+    prior_weight: 0.88
+    audience_window: "India after-school snack/screen peak + US East early morning (06:00 EST)"
+  slot_5_1900:
+    time_ist: "19:00"
+    cron_utc: "34 13 * * *"
+    prior_weight: 0.96
+    audience_window: "India prime family evening + US East morning wakeup (08:30 EST / 05:30 PST)"
+  slot_6_2100:
+    time_ist: "21:00"
+    cron_utc: "34 15 * * *"
+    prior_weight: 0.94
+    audience_window: "India bedtime curiosity storytime + US morning peak (10:30 EST / 07:30 PST)"
+
+quotas:
+  youtube_units_day: 10000
+  cloudflare_neurons_day: 10000
+  ig_posts_day: 25
+
+supabase:
+  bucket: studio-media
+  episodes_table: episodes
+  playlists_table: playlists
+  config_table: studio_config
+  runs_table: pipeline_runs
+  analytics_table: episode_analytics
+  config_row_id: default
+
+paths:
+  root: .
+  env_file: .env
+  credentials_dir: credentials
+  data_dir: data
+  output_dir: output
+  logs_dir: logs
+  episodes_file: data/episodes_status.json
+  playlists_file: data/playlists.json
+  content_brain_file: data/content_brain.json
+  insights_history_file: data/insights_history.json
+  token_health_file: data/token_health.json
+  slot_recommendations_file: data/slot_recommendations.json
+
+extra:
+  default_youtube_secrets_file: ./credentials/youtube_client_secrets.json
+  default_youtube_token_file: ./credentials/youtube_token.json
+  default_tags:
+    - KidsEducation
+    - IndianHistory
+    - LearningIsFun
+    - Shorts
+  hashtag_suffix: "#Shorts #KidsEducation"
+  require_youtube_channel_id: false

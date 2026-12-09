@@ -15,13 +15,13 @@ from __future__ import annotations
 import copy
 import json
 import re
-import threading
-import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import requests
-
+from shared.llm_router import LLMClient, LLMConfig, extract_json_payload
 from zinker_v2.config import get_zinker_setting, load_zinker_env
+
+if TYPE_CHECKING:
+    from core.config import ChannelConfig
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
@@ -30,9 +30,6 @@ DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 class ZinkerScriptPostponeError(RuntimeError):
     """Raised when LLM story generation fails so the episode is postponed instead of using static templates."""
-
-_GROQ_LOCK = threading.Lock()
-_LAST_GROQ_TS = 0.0
 
 WORLD_STYLE = (
     "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor "
@@ -813,107 +810,90 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
     }
 
 
-def _call_zinker_groq(prompt: str, system_prompt: str, temperature: float = 0.65) -> str | None:
-    global _LAST_GROQ_TS
-    load_zinker_env()
-    api_key = get_zinker_setting("ZINKER_GROQ_API_KEY")
-    if not api_key:
-        return None
-    model = get_zinker_setting("ZINKER_GROQ_MODEL", DEFAULT_GROQ_MODEL) or DEFAULT_GROQ_MODEL
-    payload: dict[str, Any] = {
-        "model": model,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": prompt},
-        ],
-        "max_tokens": 3800,
-        "temperature": temperature,
-    }
-    if "gpt-oss" in model.lower():
-        payload["reasoning_effort"] = "low"
-
-    for attempt in range(2):
-        with _GROQ_LOCK:
-            wait = 1.6 - (time.monotonic() - _LAST_GROQ_TS)
-            if wait > 0:
-                time.sleep(wait)
-            _LAST_GROQ_TS = time.monotonic()
-        try:
-            resp = requests.post(
-                GROQ_API_URL,
-                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json=payload,
-                timeout=60,
+def _resolve_llm_client(
+    channel_cfg: ChannelConfig | None = None,
+    *,
+    temperature: float = 0.65,
+) -> LLMClient:
+    """Build an isolated `LLMClient` from `ChannelConfig` or standalone `ZINKER_*` settings."""
+    if channel_cfg is not None:
+        base = channel_cfg.get_llm_config()
+        return LLMClient(
+            LLMConfig(
+                groq_api_key=base.groq_api_key,
+                groq_model=base.groq_model,
+                gemini_api_key=base.gemini_api_key,
+                gemini_model=base.gemini_model,
+                groq_min_interval_sec=1.6,
+                max_tokens=3800,
+                temperature=temperature,
+                reasoning_effort="low",
             )
-            if resp.ok:
-                choices = resp.json().get("choices") or []
-                if choices:
-                    content = str(choices[0].get("message", {}).get("content") or "").strip()
-                    if content:
-                        return content
-                break
-            if resp.status_code == 429 and attempt == 0:
-                time.sleep(2.5)
-                continue
-            break
-        except Exception:
-            break
-    return None
-
-
-def _call_zinker_gemini(prompt: str) -> str | None:
-    load_zinker_env()
-    api_key = get_zinker_setting("ZINKER_GEMINI_API_KEY")
-    if not api_key:
-        return None
-    model = get_zinker_setting("ZINKER_GEMINI_TEXT_MODEL", DEFAULT_GEMINI_MODEL) or DEFAULT_GEMINI_MODEL
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    try:
-        resp = requests.post(
-            url,
-            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-            json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=50,
         )
-        if resp.ok:
-            cands = resp.json().get("candidates") or []
-            if cands:
-                parts = cands[0].get("content", {}).get("parts") or []
-                if parts and parts[0].get("text"):
-                    return str(parts[0]["text"]).strip()
-    except Exception:
-        pass
-    return None
+
+    load_zinker_env()
+    return LLMClient(
+        LLMConfig(
+            groq_api_key=get_zinker_setting("ZINKER_GROQ_API_KEY"),
+            groq_model=get_zinker_setting("ZINKER_GROQ_MODEL", DEFAULT_GROQ_MODEL) or DEFAULT_GROQ_MODEL,
+            gemini_api_key=get_zinker_setting("ZINKER_GEMINI_API_KEY"),
+            gemini_model=get_zinker_setting("ZINKER_GEMINI_TEXT_MODEL", DEFAULT_GEMINI_MODEL) or DEFAULT_GEMINI_MODEL,
+            groq_min_interval_sec=1.6,
+            max_tokens=3800,
+            temperature=temperature,
+            reasoning_effort="low",
+        )
+    )
+
+
+def _call_zinker_groq(
+    prompt: str,
+    system_prompt: str,
+    temperature: float = 0.65,
+    *,
+    channel_cfg: ChannelConfig | None = None,
+) -> str | None:
+    client = _resolve_llm_client(channel_cfg, temperature=temperature)
+    return client.call_groq(
+        prompt,
+        system_prompt=system_prompt,
+        temperature=temperature,
+        max_tokens=3800,
+        reasoning_effort="low",
+    )
+
+
+def _call_zinker_gemini(
+    prompt: str,
+    *,
+    channel_cfg: ChannelConfig | None = None,
+) -> str | None:
+    client = _resolve_llm_client(channel_cfg)
+    return client.call_gemini(prompt)
 
 
 def _extract_json_obj(raw: str | None) -> dict[str, Any] | None:
-    if not raw:
-        return None
-    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.I | re.M).strip()
-    try:
-        obj = json.loads(cleaned)
-        if isinstance(obj, dict):
-            return obj
-    except Exception:
-        pass
-    match = re.search(r"\{[\s\S]*\}", cleaned)
-    if match:
-        try:
-            obj = json.loads(match.group(0))
-            if isinstance(obj, dict):
-                return obj
-        except Exception:
-            pass
-    return None
+    parsed = extract_json_payload(raw)
+    return parsed if isinstance(parsed, dict) else None
 
 
-def _call_llm_json(user_prompt: str, system_prompt: str, temperature: float = 0.65) -> dict[str, Any] | None:
-    raw = _call_zinker_groq(user_prompt, system_prompt, temperature=temperature)
-    parsed = _extract_json_obj(raw)
-    if parsed:
-        return parsed
-    raw_gem = _call_zinker_gemini(f"{system_prompt}\n\n{user_prompt}")
-    return _extract_json_obj(raw_gem)
+def _call_llm_json(
+    user_prompt: str,
+    system_prompt: str,
+    temperature: float = 0.65,
+    *,
+    channel_cfg: ChannelConfig | None = None,
+) -> dict[str, Any] | None:
+    client = _resolve_llm_client(channel_cfg, temperature=temperature)
+    parsed, _ = client.generate_json(
+        user_prompt,
+        system_prompt=system_prompt,
+        temperature=temperature,
+        max_tokens=3800,
+        reasoning_effort="low",
+        expect_type=dict,
+    )
+    return parsed if isinstance(parsed, dict) else None
 
 
 def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
@@ -1487,7 +1467,13 @@ def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
     return _normalize_v2_story(raw, ep)
 
 
-def _build_generation_prompts(ep: dict[str, Any], bible: dict[str, Any] | None, mode: str) -> tuple[str, str]:
+def _build_generation_prompts(
+    ep: dict[str, Any],
+    bible: dict[str, Any] | None,
+    mode: str,
+    *,
+    channel_cfg: ChannelConfig | None = None,
+) -> tuple[str, str]:
     custom_storyline = _strip_character_names(ep.get("custom_storyline") or ep.get("user_storyline"), "my friend")
     setting_hint = _clean_text(ep.get("setting_hint"))
 
@@ -1523,7 +1509,8 @@ def _build_generation_prompts(ep: dict[str, Any], bible: dict[str, Any] | None, 
     try:
         from zinker_v2.insights_engine import BRAIN_FILE
 
-        brain_doc = json.loads(BRAIN_FILE.read_text(encoding="utf-8")) if BRAIN_FILE.is_file() else {}
+        brain_path = channel_cfg.paths.content_brain_file if channel_cfg is not None else BRAIN_FILE
+        brain_doc = json.loads(brain_path.read_text(encoding="utf-8")) if brain_path.is_file() else {}
         ins_sum = brain_doc.get("insights_summary") if isinstance(brain_doc, dict) else None
         dyn_note = _clean_text(ep.get("dynamic_insights_note"))
         if isinstance(ins_sum, dict) and (ins_sum.get("dynamic_guidance") or dyn_note):
@@ -1611,6 +1598,8 @@ def _rewrite_once_with_critic(
     story: dict[str, Any],
     report: dict[str, Any],
     ep: dict[str, Any],
+    *,
+    channel_cfg: ChannelConfig | None = None,
 ) -> dict[str, Any] | None:
     """Ask the LLM once to fix specific critic findings without breaking schema."""
     mode = resolve_runtime_mode(ep)
@@ -1632,7 +1621,7 @@ def _rewrite_once_with_critic(
         f"Draft JSON:\n{json.dumps(story, ensure_ascii=False)}\n\n"
         "Return the improved full JSON object with the exact same schema (no markdown)."
     )
-    parsed = _call_llm_json(user_prompt, system_prompt, temperature=0.45)
+    parsed = _call_llm_json(user_prompt, system_prompt, temperature=0.45, channel_cfg=channel_cfg)
     if not parsed:
         return None
     try:
@@ -1641,14 +1630,19 @@ def _rewrite_once_with_critic(
         return None
 
 
-def generate_v2_story(ep: dict[str, Any], bible: dict[str, Any] | None = None) -> dict[str, Any]:
+def generate_v2_story(
+    ep: dict[str, Any],
+    bible: dict[str, Any] | None = None,
+    *,
+    channel_cfg: ChannelConfig | None = None,
+) -> dict[str, Any]:
     """Generate, normalize, and critic-verify a Zinker V2 AI Cinema story script."""
     if isinstance(ep.get("story_override"), dict) and ep["story_override"].get("scenes"):
         return _normalize_v2_story(copy.deepcopy(ep["story_override"]), ep)
 
     mode = resolve_runtime_mode(ep)
-    sys_prompt, usr_prompt = _build_generation_prompts(ep, bible, mode)
-    parsed = _call_llm_json(usr_prompt, sys_prompt, temperature=0.72)
+    sys_prompt, usr_prompt = _build_generation_prompts(ep, bible, mode, channel_cfg=channel_cfg)
+    parsed = _call_llm_json(usr_prompt, sys_prompt, temperature=0.72, channel_cfg=channel_cfg)
 
     candidate: dict[str, Any] | None = None
     if parsed:
@@ -1662,7 +1656,7 @@ def generate_v2_story(ep: dict[str, Any], bible: dict[str, Any] | None = None) -
 
     report = score_v2_script(candidate, ep)
     if int(report["overall_score"]) < 84:
-        rewritten = _rewrite_once_with_critic(candidate, report, ep)
+        rewritten = _rewrite_once_with_critic(candidate, report, ep, channel_cfg=channel_cfg)
         if rewritten is not None and int(rewritten.get("critic_score", 0)) >= int(candidate.get("critic_score", 0)):
             candidate = rewritten
 

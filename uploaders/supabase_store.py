@@ -1,18 +1,13 @@
 """Supabase cloud persistence & media storage sync for Tiny Genius Studio.
 
-Uses pure `requests` against Supabase PostgREST, Auth, and Storage REST APIs
-(zero extra third-party Python dependencies).
-
-Supports:
-  - `SUPABASE_SECRET_KEY` (`sb_secret_...` via `apikey` header, or legacy `service_role` JWT)
-  - OR `SUPABASE_ADMIN_EMAIL` + `SUPABASE_ADMIN_PASSWORD` (`/auth/v1/token?grant_type=password`)
-  - Safe non-blocking no-op when write credentials are not yet configured locally/in CI
+Delegates core PostgREST, Auth, and Storage operations to `core.storage.ChannelSupabaseStore`
+bound strictly to the `tiny_genius` `ChannelConfig`, while preserving all legacy
+module-level functions and CLI flags (`--check`, `--push-all`, `--pull-all`).
 """
 
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
 import os
 import sys
@@ -25,81 +20,27 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from core.config import ChannelConfig, ChannelRegistry  # noqa: E402
+from core.storage import (  # noqa: E402
+    TG_EPISODE_COLUMNS as EPISODE_COLUMNS,
+    TG_PLAYLIST_COLUMNS as PLAYLIST_COLUMNS,
+    ChannelSupabaseStore,
+)
 from shared.supabase_rest import (  # noqa: E402
     DEFAULT_TIMEOUT,
     SupabaseConfig,
-    auth_headers as _shared_auth_headers,
-    check_supabase_rest_health,
     fetch_password_jwt as _shared_fetch_password_jwt,
     uniform_chunk as _uniform_chunk,
     upload_media_file as _shared_upload_media_file,
 )
 
 DEFAULT_BUCKET = "studio-media"
-_VALID_STATUSES = frozenset({"pending", "generated", "scheduled", "uploaded"})
-_DEFAULT_LAUNCH_DATE = dt.date(2026, 12, 7)
-
-EPISODE_COLUMNS = (
-    "episode_id",
-    "sequence_no",
-    "playlist_key",
-    "day",
-    "week",
-    "week_label",
-    "scheduled_date",
-    "slot",
-    "publish_time_ist",
-    "series",
-    "series_key",
-    "playlist_name",
-    "playlist_volume",
-    "playlist_order",
-    "visual_mode",
-    "use_mascot",
-    "title",
-    "hook",
-    "takeaway",
-    "visual_idea",
-    "youtube_title",
-    "youtube_description",
-    "youtube_tags",
-    "instagram_caption",
-    "status",
-    "video_path",
-    "poster_path",
-    "storage_video_url",
-    "storage_poster_url",
-    "youtube_url",
-    "youtube_playlist_id",
-    "youtube_scheduled_at",
-    "instagram_url",
-    "instagram_schedule_note",
-    "facebook_url",
-    "facebook_scheduled_at",
-    "critic_score",
-    "llm_source",
-    "visual_source",
-)
-
-PLAYLIST_COLUMNS = (
-    "key",
-    "series_key",
-    "series",
-    "playlist_name",
-    "playlist_volume",
-    "slot",
-    "publish_time_ist",
-    "visual_mode",
-    "use_mascot",
-    "description",
-    "privacy",
-    "youtube_playlist_id",
-    "youtube_playlist_url",
-)
 
 
 def _load_env_if_needed() -> None:
-    if os.getenv("SUPABASE_URL") and (os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_ADMIN_PASSWORD")):
+    if os.getenv("SUPABASE_URL") and (
+        os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_ADMIN_PASSWORD")
+    ):
         return
     env_path = ROOT_DIR / ".env"
     if not env_path.is_file():
@@ -115,17 +56,55 @@ def _load_env_if_needed() -> None:
             os.environ.setdefault(k, v)
 
 
-def _supabase_config() -> SupabaseConfig:
+def _get_tg_config() -> ChannelConfig:
     _load_env_if_needed()
-    return SupabaseConfig(
-        url=os.getenv("SUPABASE_URL", ""),
-        pub_key=os.getenv("SUPABASE_PUBLISHABLE_KEY", "") or os.getenv("SUPABASE_ANON_KEY", ""),
-        secret_key=os.getenv("SUPABASE_SECRET_KEY", ""),
-        email=os.getenv("SUPABASE_ADMIN_EMAIL", ""),
-        password=os.getenv("SUPABASE_ADMIN_PASSWORD", ""),
-        bucket=os.getenv("SUPABASE_STORAGE_BUCKET", DEFAULT_BUCKET) or DEFAULT_BUCKET,
-        timeout=DEFAULT_TIMEOUT,
+    cfg = ChannelRegistry.load("tiny_genius", repo_root=ROOT_DIR)
+    # Apply explicit non-Zinker os.environ overrides if set (e.g. CI or test monkeypatching)
+    env_merged = dict(cfg.env)
+    for key in (
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_ANON_KEY",
+        "SUPABASE_SECRET_KEY",
+        "SUPABASE_ADMIN_EMAIL",
+        "SUPABASE_ADMIN_PASSWORD",
+        "SUPABASE_STORAGE_BUCKET",
+    ):
+        val = os.getenv(key, "").strip()
+        if val:
+            env_merged[key] = val
+    if env_merged == cfg.env:
+        return cfg
+    return ChannelConfig(
+        slug=cfg.slug,
+        display_name=cfg.display_name,
+        creative_plugin=cfg.creative_plugin,
+        timezone=cfg.timezone,
+        launch_start_date=cfg.launch_start_date,
+        daily_quota=cfg.daily_quota,
+        min_gap_minutes=cfg.min_gap_minutes,
+        slots=cfg.slots,
+        upload_targets=cfg.upload_targets,
+        video_duration_range=cfg.video_duration_range,
+        youtube_channel_id=cfg.youtube_channel_id,
+        youtube_category_id=cfg.youtube_category_id,
+        made_for_kids=cfg.made_for_kids,
+        default_privacy=cfg.default_privacy,
+        env_prefix=cfg.env_prefix,
+        quotas=cfg.quotas,
+        supabase=cfg.supabase,
+        paths=cfg.paths,
+        env=env_merged,
+        extra=cfg.extra,
     )
+
+
+def _get_store() -> ChannelSupabaseStore:
+    return ChannelSupabaseStore(_get_tg_config())
+
+
+def _supabase_config() -> SupabaseConfig:
+    return _get_store().supabase_config
 
 
 def _cfg() -> dict[str, str]:
@@ -133,7 +112,7 @@ def _cfg() -> dict[str, str]:
 
 
 def is_configured() -> bool:
-    return _supabase_config().configured
+    return _get_store().configured
 
 
 def _fetch_password_jwt(c: dict[str, str] | SupabaseConfig) -> str:
@@ -141,205 +120,40 @@ def _fetch_password_jwt(c: dict[str, str] | SupabaseConfig) -> str:
 
 
 def _auth_headers(extra: dict[str, str] | None = None) -> tuple[dict[str, str] | None, str]:
-    """Build valid 2026 Supabase REST/Storage headers or return (None, mode_label)."""
-    return _shared_auth_headers(_supabase_config(), extra=extra)
+    """Build valid Supabase REST/Storage headers or return (None, mode_label)."""
+    return _get_store().auth_headers(extra=extra)
 
 
 def can_write() -> bool:
-    headers, _ = _auth_headers()
-    return headers is not None
+    return _get_store().can_write()
 
 
 def check_supabase_health() -> dict[str, Any]:
     """Inspect Supabase REST connectivity, storage bucket reachability, and auth readiness."""
-    cfg = _supabase_config()
-    return check_supabase_rest_health(
-        cfg,
-        probe_table="episodes",
-        missing_detail="Missing SUPABASE_URL or key in .env",
-        readonly_detail=(
-            f"Supabase reachable ({cfg.url}), React Studio Auth active; "
-            f"add SUPABASE_SECRET_KEY or SUPABASE_ADMIN_PASSWORD in .env for unattended Python CLI sync."
-        ),
-    )
+    return _get_store().check_health()
 
 
 def _sanitize_episode_row(ep: dict[str, Any]) -> dict[str, Any]:
-    from demo_short.output_paths import infer_series_key
-
-    skey = str(ep.get("series_key") or "").strip() or infer_series_key(ep)
-    vol = int(ep.get("playlist_volume") or 1)
-    day = max(1, int(ep.get("day") or 1))
-    week = max(1, int(ep.get("week") or (((day - 1) // 7) + 1)))
-    sched_date = str(ep.get("scheduled_date") or "").strip()
-    if not sched_date:
-        sched_date = (_DEFAULT_LAUNCH_DATE + dt.timedelta(days=day - 1)).isoformat()
-
-    row: dict[str, Any] = {}
-    non_null_text = {
-        "week_label",
-        "slot",
-        "series",
-        "title",
-        "hook",
-        "takeaway",
-        "visual_idea",
-        "youtube_title",
-        "youtube_description",
-        "instagram_caption",
-    }
-    for col in EPISODE_COLUMNS:
-        val = ep.get(col)
-        if col in ("youtube_scheduled_at", "facebook_scheduled_at") and val == "":
-            val = None
-        elif col == "day":
-            val = day
-        elif col == "week":
-            val = week
-        elif col == "scheduled_date":
-            val = sched_date
-        elif col == "sequence_no":
-            val = int(val or ep.get("episode_id") or 1)
-        elif col in non_null_text:
-            val = "" if val is None else str(val)
-        elif col == "youtube_tags":
-            val = list(val) if isinstance(val, list) else (list(val) if val else [])
-        elif col == "playlist_key":
-            val = str(val or f"{skey}_v{vol}")
-        elif col == "series_key":
-            val = str(val or skey)
-        elif col in ("playlist_volume", "playlist_order"):
-            val = int(val or 1)
-        elif col == "use_mascot":
-            val = bool(val)
-        elif col == "visual_mode":
-            val = str(val or "storybook_ai")
-        elif col == "publish_time_ist":
-            val = str(val or "07:30")
-        elif col == "status":
-            st = str(val or "pending").strip().lower()
-            val = st if st in _VALID_STATUSES else "pending"
-        row[col] = val
-    return row
+    return _get_store().sanitize_episode(ep)
 
 
 def upsert_playlists(playlists: list[dict[str, Any]]) -> bool:
-    headers, _ = _auth_headers({"Prefer": "resolution=merge-duplicates,return=minimal"})
-    if headers is None or not playlists:
-        return False
-    c = _cfg()
-    payload = []
-    for pl in playlists:
-        key = str(pl.get("key") or "").strip()
-        if not key:
-            continue
-        item = {col: pl.get(col) for col in PLAYLIST_COLUMNS}
-        item["key"] = key
-        item["series_key"] = str(item.get("series_key") or key)
-        item["series"] = str(item.get("series") or item.get("playlist_name") or key)
-        item["playlist_name"] = str(item.get("playlist_name") or item["series"])
-        item["playlist_volume"] = int(item.get("playlist_volume") or 1)
-        item["slot"] = str(item.get("slot") or "slot_1_0730")
-        item["publish_time_ist"] = str(item.get("publish_time_ist") or "07:30")
-        item["visual_mode"] = str(item.get("visual_mode") or "storybook_ai")
-        item["use_mascot"] = bool(item.get("use_mascot"))
-        item["description"] = "" if item.get("description") is None else str(item["description"])
-        item["privacy"] = str(item.get("privacy") or "public")
-        payload.append(item)
-    if not payload:
-        return False
-    resp = requests.post(
-        f"{c['url']}/rest/v1/playlists",
-        params={"on_conflict": "key"},
-        headers=headers,
-        json=_uniform_chunk(payload),
-        timeout=DEFAULT_TIMEOUT,
-    )
-    return resp.ok
+    return _get_store().upsert_playlists(playlists)
 
 
 def upsert_episodes(episodes: list[dict[str, Any]]) -> bool:
-    headers, _ = _auth_headers({"Prefer": "resolution=merge-duplicates,return=minimal"})
-    if headers is None or not episodes:
-        return False
-    c = _cfg()
-    rows = [_sanitize_episode_row(ep) for ep in episodes if ep.get("episode_id") is not None]
-    if not rows:
-        return False
-    # Batch in chunks of 25 for fast reliable PostgREST writes
-    ok = True
-    for i in range(0, len(rows), 25):
-        chunk = _uniform_chunk(rows[i : i + 25])
-        resp = requests.post(
-            f"{c['url']}/rest/v1/episodes",
-            params={"on_conflict": "episode_id"},
-            headers=headers,
-            json=chunk,
-            timeout=20,
-        )
-        if not resp.ok:
-            # Fall back to per-row writes so one bad row never blocks the remaining batch
-            for row in chunk:
-                r_single = requests.post(
-                    f"{c['url']}/rest/v1/episodes",
-                    params={"on_conflict": "episode_id"},
-                    headers=headers,
-                    json=[row],
-                    timeout=DEFAULT_TIMEOUT,
-                )
-                if not r_single.ok:
-                    ok = False
-    return ok
+    return _get_store().upsert_episodes(episodes)
 
 
 def upsert_studio_config(state: dict[str, Any]) -> bool:
-    headers, _ = _auth_headers({"Prefer": "resolution=merge-duplicates,return=minimal"})
-    if headers is None:
-        return False
-    c = _cfg()
-    existing_cfg: dict[str, Any] = {}
-    try:
-        r_get = requests.get(
-            f"{c['url']}/rest/v1/studio_config",
-            params={"id": "eq.default", "select": "config"},
-            headers=headers,
-            timeout=DEFAULT_TIMEOUT,
-        )
-        if r_get.ok and r_get.json():
-            raw_cfg = r_get.json()[0].get("config")
-            if isinstance(raw_cfg, dict):
-                existing_cfg = dict(raw_cfg)
-    except Exception:
-        pass
-
-    merged_cfg = {
-        **existing_cfg,
-        "channel_name": state.get("channel_name", existing_cfg.get("channel_name", "Tiny Genius")),
-        "launch_start_date": state.get("launch_start_date", existing_cfg.get("launch_start_date", "2026-12-07")),
-        "timezone": state.get("timezone", existing_cfg.get("timezone", "Asia/Kolkata")),
-        "daily_quota": state.get("daily_quota", existing_cfg.get("daily_quota", 6)),
-        "social_handles": state.get("social_handles", existing_cfg.get("social_handles", {})),
-        "notes": state.get("notes", existing_cfg.get("notes", "")),
-    }
-    cfg_payload = {
-        "id": "default",
-        "config": merged_cfg,
-    }
-    resp = requests.post(
-        f"{c['url']}/rest/v1/studio_config",
-        params={"on_conflict": "id"},
-        headers=headers,
-        json=[cfg_payload],
-        timeout=DEFAULT_TIMEOUT,
-    )
-    return resp.ok
+    return _get_store().upsert_config(state)
 
 
 def upsert_content_brain(brain: dict[str, Any]) -> bool:
-    headers, _ = _auth_headers({"Prefer": "resolution=merge-duplicates,return=minimal"})
+    store = _get_store()
+    headers, _ = store.auth_headers({"Prefer": "resolution=merge-duplicates,return=minimal"})
     if headers is None:
         return False
-    c = _cfg()
     row = {
         "id": "default",
         "version": str(brain.get("version", "1.0.0")),
@@ -352,35 +166,31 @@ def upsert_content_brain(brain: dict[str, Any]) -> bool:
         "critic_rubric": brain.get("critic_rubric", {}),
     }
     resp = requests.post(
-        f"{c['url']}/rest/v1/content_brain",
+        f"{store.supabase_config.url}/rest/v1/content_brain",
         params={"on_conflict": "id"},
         headers=headers,
         json=[row],
         timeout=DEFAULT_TIMEOUT,
     )
-    return resp.ok
+    return bool(resp.ok)
 
 
 def insert_pipeline_run(entry: dict[str, Any]) -> bool:
-    headers, _ = _auth_headers({"Prefer": "return=minimal"})
-    if headers is None:
-        return False
-    c = _cfg()
-    row = {
-        "event_type": str(entry.get("event_type", "unknown")),
-        "episode_id": entry.get("episode_id"),
-        "slot": entry.get("slot"),
-        "status": str(entry.get("status", "info")),
-        "duration_sec": entry.get("duration_sec"),
-        "details": entry.get("details") if isinstance(entry.get("details"), dict) else ({"message": str(entry.get("details"))} if entry.get("details") else {}),
-    }
-    resp = requests.post(
-        f"{c['url']}/rest/v1/pipeline_runs",
-        headers=headers,
-        json=[row],
-        timeout=4,
+    store = _get_store()
+    raw_details = entry.get("details")
+    details = (
+        raw_details
+        if isinstance(raw_details, dict)
+        else ({"message": str(raw_details)} if raw_details else {})
     )
-    return resp.ok
+    return store.record_run(
+        event_type=str(entry.get("event_type", "unknown")),
+        episode_id=entry.get("episode_id"),
+        slot=entry.get("slot"),
+        status=str(entry.get("status", "info")),
+        details=details,
+        duration_sec=entry.get("duration_sec"),
+    )
 
 
 def upload_media_file(local_path: Path, object_path: str, content_type: str) -> str | None:
@@ -394,22 +204,7 @@ def sync_episode_media(
     poster_path: Path | None = None,
 ) -> bool:
     """Upload available MP4/poster for one episode to Supabase Storage and update URL fields."""
-    if not can_write():
-        return False
-    from demo_short.output_paths import storage_object_key
-
-    changed = False
-    if video_path and video_path.is_file():
-        v_url = upload_media_file(video_path, storage_object_key(ep, "video"), "video/mp4")
-        if v_url and ep.get("storage_video_url") != v_url:
-            ep["storage_video_url"] = v_url
-            changed = True
-    if poster_path and poster_path.is_file():
-        p_url = upload_media_file(poster_path, storage_object_key(ep, "poster"), "image/png")
-        if p_url and ep.get("storage_poster_url") != p_url:
-            ep["storage_poster_url"] = p_url
-            changed = True
-    return changed
+    return _get_store().sync_media(ep, video_path=video_path, poster_path=poster_path)
 
 
 def push_full_local_state(
@@ -419,15 +214,16 @@ def push_full_local_state(
 ) -> dict[str, bool]:
     """Push local JSON catalog, playlists, config, and AI Content Brain into Supabase."""
     out = {"config": False, "playlists": False, "episodes": False, "brain": False}
-    if not can_write():
+    store = _get_store()
+    if not store.can_write():
         return out
     if playlists_path.is_file():
         pl_data = json.loads(playlists_path.read_text(encoding="utf-8"))
-        out["playlists"] = upsert_playlists(pl_data.get("playlists", []))
+        out["playlists"] = store.upsert_playlists(pl_data.get("playlists", []))
     if episodes_path.is_file():
         st = json.loads(episodes_path.read_text(encoding="utf-8"))
-        out["config"] = upsert_studio_config(st)
-        out["episodes"] = upsert_episodes(st.get("episodes", []))
+        out["config"] = store.upsert_config(st)
+        out["episodes"] = store.upsert_episodes(st.get("episodes", []))
     if brain_path.is_file():
         br = json.loads(brain_path.read_text(encoding="utf-8"))
         out["brain"] = upsert_content_brain(br)
@@ -441,13 +237,14 @@ def pull_cloud_state(
 ) -> dict[str, int]:
     """Pull latest playlists, episodes, and AI Content Brain from Supabase if reachable."""
     summary = {"episodes": 0, "playlists": 0, "brain": 0}
-    headers, _ = _auth_headers()
+    store = _get_store()
+    headers, _ = store.auth_headers()
     if headers is None:
         return summary
-    c = _cfg()
+    base_url = store.supabase_config.url
 
     r_pl = requests.get(
-        f"{c['url']}/rest/v1/playlists",
+        f"{base_url}/rest/v1/playlists",
         params={"select": "*", "order": "publish_time_ist.asc,playlist_volume.asc"},
         headers=headers,
         timeout=DEFAULT_TIMEOUT,
@@ -469,7 +266,7 @@ def pull_cloud_state(
         summary["playlists"] = len(merged_pls)
 
     r_ep = requests.get(
-        f"{c['url']}/rest/v1/episodes",
+        f"{base_url}/rest/v1/episodes",
         params={"select": "*", "order": "sequence_no.asc"},
         headers=headers,
         timeout=20,
@@ -482,7 +279,7 @@ def pull_cloud_state(
         summary["episodes"] = len(ep_rows)
 
     r_br = requests.get(
-        f"{c['url']}/rest/v1/content_brain",
+        f"{base_url}/rest/v1/content_brain",
         params={"id": "eq.default", "select": "*"},
         headers=headers,
         timeout=DEFAULT_TIMEOUT,

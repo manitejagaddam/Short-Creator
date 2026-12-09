@@ -21,6 +21,11 @@ stickman/logs/
 zinker_v2/output/
 zinker_v2/logs/
 zinker_v2/cache/
+channels/*/.env
+channels/*/.env.*
+channels/*/credentials/
+channels/*/output/
+channels/*/logs/
 node_modules/
 stickman/web/node_modules/
 web/node_modules/

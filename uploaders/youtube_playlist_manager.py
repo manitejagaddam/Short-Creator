@@ -1,9 +1,7 @@
-"""YouTube Series Playlist Manager — creates 6 Tiny Genius Series playlists and orders episodes.
+"""YouTube Series Playlist Manager — creates Tiny Genius Series playlists and orders episodes.
 
-Uses YouTube Data API v3 (`playlists.list`, `playlists.insert`, `playlistItems.list`,
-`playlistItems.insert`, `playlistItems.update`). Requires `youtube.force-ssl` (or `youtube`)
-scope in `credentials/youtube_token.json` — re-run `python uploaders/youtube_uploader.py --auth`
-if your existing token only has `youtube.upload`.
+Delegates YouTube playlist synchronization to `core.uploaders.YouTubeChannelUploader`
+while preserving catalog builders, continuity enrichment, and CLI flags.
 """
 
 from __future__ import annotations
@@ -18,16 +16,13 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from core.auth import ChannelLockValidator  # noqa: E402
+from core.config import ChannelRegistry  # noqa: E402
+from core.uploaders import YouTubeChannelUploader  # noqa: E402
 from daily_runner import load_env  # noqa: E402
 from demo_short.metadata_builder import resolve_series_continuity  # noqa: E402
 from demo_short.pipeline_logger import get_logger, log_event  # noqa: E402
-from shared.youtube_core import (  # noqa: E402
-    add_video_to_playlist as _insert_into_playlist,
-    create_playlist as _create_playlist,
-    extract_video_id,
-    list_my_playlists as _list_my_playlists,
-    list_playlist_videos as _list_playlist_videos,
-)
+from shared.youtube_core import extract_video_id  # noqa: E402
 from uploaders.playlist_replenisher import (  # noqa: E402
     _recompute_dates_and_orders,
     build_playlists_json_from_state,
@@ -95,7 +90,18 @@ SERIES_PLAYLIST_META: dict[str, dict[str, str]] = {
 }
 
 
-def build_playlists_catalog(episodes_path: Path = EPISODES_FILE, playlists_path: Path = PLAYLISTS_FILE) -> dict[str, Any]:
+def _get_yt_uploader() -> YouTubeChannelUploader:
+    load_env()
+    registry = ChannelRegistry.load_all(repo_root=ROOT_DIR)
+    cfg = ChannelRegistry.load("tiny_genius", repo_root=ROOT_DIR)
+    lock = ChannelLockValidator(cfg, registry, repo_root=ROOT_DIR)
+    return YouTubeChannelUploader(cfg, lock, repo_root=ROOT_DIR)
+
+
+def build_playlists_catalog(
+    episodes_path: Path = EPISODES_FILE,
+    playlists_path: Path = PLAYLISTS_FILE,
+) -> dict[str, Any]:
     """Recompute chronological sequence & playlist_order dynamically across all active/recurring playlists."""
     state = json.loads(episodes_path.read_text(encoding="utf-8"))
     _recompute_dates_and_orders(state)
@@ -118,47 +124,23 @@ def _get_yt_access_token() -> str:
 
 
 def sync_all_playlists() -> dict[str, Any]:
-    """Create all 6 Tiny Genius Series playlists on YouTube and add uploaded videos in order."""
+    """Create all Tiny Genius Series playlists on YouTube and add uploaded videos in order."""
     logger = get_logger("youtube_playlist_manager")
     catalog = build_playlists_catalog()
-    access_token = _get_yt_access_token()
-    existing = _list_my_playlists(access_token)
-
     state = json.loads(EPISODES_FILE.read_text(encoding="utf-8"))
-    ep_map = {int(ep["episode_id"]): ep for ep in state.get("episodes", [])}
+    episodes = state.get("episodes", [])
 
-    created_count = 0
-    added_videos = 0
-
-    for pl in catalog["playlists"]:
-        pname = pl["playlist_name"]
-        pl_id = pl.get("youtube_playlist_id") or existing.get(pname)
-        if not pl_id:
-            pl_id = _create_playlist(access_token, pname, pl["description"], privacy=pl.get("privacy", "public"))
-            created_count += 1
-            logger.info("Created YouTube playlist '%s' (%s)", pname, pl_id)
-
-        pl["youtube_playlist_id"] = pl_id
-        pl["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={pl_id}"
-
-        existing_items = _list_playlist_videos(access_token, pl_id)
-        for ep_id in pl["episode_ids"]:
-            ep = ep_map.get(ep_id)
-            if not ep:
-                continue
-            ep["youtube_playlist_id"] = pl_id
-            vid = extract_video_id(ep.get("youtube_url"))
-            if vid and vid not in existing_items:
-                pos = min(len(existing_items), max(0, int(ep.get("playlist_order", 1)) - 1))
-                _insert_into_playlist(access_token, pl_id, vid, position=pos)
-                existing_items[vid] = {"position": pos}
-                added_videos += 1
-                logger.info("Added Ep %s (%s) to playlist '%s' at pos %s", ep_id, vid, pname, pos)
+    yt = _get_yt_uploader()
+    res = yt.sync_playlists(episodes, catalog, logger=logger)
 
     EPISODES_FILE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     PLAYLISTS_FILE.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    summary = {"playlists_total": len(catalog["playlists"]), "created": created_count, "videos_added": added_videos}
+    summary = {
+        "playlists_total": len(catalog["playlists"]),
+        "created": res["created"],
+        "videos_added": res["added_videos"],
+    }
     log_event("youtube.playlists_sync", status="ok", details=summary)
     return summary
 
@@ -180,22 +162,26 @@ def ensure_video_in_series_playlist(ep: dict[str, Any], video_id: str) -> str | 
     if not target_pl:
         return None
 
-    access_token = _get_yt_access_token()
-    pl_id = target_pl.get("youtube_playlist_id")
+    yt = _get_yt_uploader()
+    ep_copy = dict(ep)
+    if target_pl.get("youtube_playlist_id") and not ep_copy.get("youtube_playlist_id"):
+        ep_copy["youtube_playlist_id"] = target_pl["youtube_playlist_id"]
+
+    pl_id = yt.ensure_playlist_and_add(
+        ep_copy,
+        video_id=video_id,
+        playlist_name=target_pl["playlist_name"],
+        playlist_description=str(target_pl.get("description") or ""),
+        privacy=str(target_pl.get("privacy") or "public"),
+    )
     if not pl_id:
-        existing = _list_my_playlists(access_token)
-        pl_id = existing.get(target_pl["playlist_name"])
-        if not pl_id:
-            pl_id = _create_playlist(access_token, target_pl["playlist_name"], target_pl["description"])
+        return None
+
+    if target_pl.get("youtube_playlist_id") != pl_id:
         target_pl["youtube_playlist_id"] = pl_id
         target_pl["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={pl_id}"
         PLAYLISTS_FILE.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    existing_items = _list_playlist_videos(access_token, pl_id)
-    if video_id not in existing_items:
-        pos = min(len(existing_items), max(0, int(ep.get("playlist_order", 1)) - 1))
-        _insert_into_playlist(access_token, pl_id, video_id, position=pos)
-        logger.info("Added %s to playlist '%s' (%s)", video_id, target_pl["playlist_name"], pl_id)
     ep["youtube_playlist_id"] = pl_id
     ep["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={pl_id}"
     cont = resolve_series_continuity(ep)

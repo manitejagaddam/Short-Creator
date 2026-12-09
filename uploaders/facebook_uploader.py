@@ -1,14 +1,13 @@
-"""Facebook Page Reels Graph API v21.0 uploader.
+"""Facebook Page Reels Graph API v21.0 uploader for Tiny Genius.
 
-Uses only Python stdlib + installed `requests` (zero new pip dependencies).
-Never prints or logs META_ACCESS_TOKEN or Page access tokens.
+Delegates Facebook Reel verification and upload to `core.uploaders.MetaChannelUploader`
+while preserving Tiny Genius saveable Reels caption formatting and CLI flags.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -17,6 +16,9 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from core.auth import ChannelLockValidator  # noqa: E402
+from core.config import ChannelRegistry  # noqa: E402
+from core.uploaders import MetaChannelUploader  # noqa: E402
 from daily_runner import load_env  # noqa: E402
 from demo_short.metadata_builder import (  # noqa: E402
     build_upload_metadata,
@@ -24,45 +26,19 @@ from demo_short.metadata_builder import (  # noqa: E402
     resolve_series_continuity,
 )
 from demo_short.pipeline_logger import get_logger, log_event  # noqa: E402
-from shared.cloudinary_client import (  # noqa: E402
-    probe_meta_fb,
-    upload_facebook_reel as _shared_upload_facebook_reel,
-)
+
+
+def _get_meta_uploader() -> MetaChannelUploader:
+    load_env()
+    registry = ChannelRegistry.load_all(repo_root=ROOT_DIR)
+    cfg = ChannelRegistry.load("tiny_genius", repo_root=ROOT_DIR)
+    lock = ChannelLockValidator(cfg, registry, repo_root=ROOT_DIR)
+    return MetaChannelUploader(cfg, lock, repo_root=ROOT_DIR)
 
 
 def check_facebook_config(verify_live: bool = True) -> dict[str, Any]:
     """Validate FB_PAGE_ID, META_ACCESS_TOKEN, and pages_manage_posts without leaking tokens."""
-    load_env()
-    page_id = os.getenv("FB_PAGE_ID", "").strip()
-    meta_token = os.getenv("META_ACCESS_TOKEN", "").strip()
-
-    report: dict[str, Any] = {
-        "has_fb_page_id": bool(page_id),
-        "fb_page_id": page_id or None,
-        "has_meta_access_token": bool(meta_token),
-        "page_name": None,
-        "has_page_access_token": False,
-        "has_pages_manage_posts": False,
-        "ready_to_upload": False,
-        "errors": [],
-    }
-
-    if not page_id:
-        report["errors"].append("Missing FB_PAGE_ID")
-    if not meta_token:
-        report["errors"].append("Missing META_ACCESS_TOKEN")
-
-    if verify_live and page_id and meta_token:
-        probe = probe_meta_fb(page_id, meta_token, check_permissions=True, timeout=20)
-        report["page_name"] = probe["page_name"]
-        report["has_page_access_token"] = probe["has_page_access_token"]
-        report["has_pages_manage_posts"] = probe["has_pages_manage_posts"]
-        report["errors"].extend(probe["errors"])
-        report["ready_to_upload"] = bool(
-            report["has_pages_manage_posts"] and report["has_page_access_token"]
-        )
-
-    return report
+    return _get_meta_uploader().check_facebook_config(verify_live=verify_live)
 
 
 def format_facebook_reel_description(
@@ -94,22 +70,10 @@ def upload_facebook_reel(
     episode: dict[str, Any] | None = None,
 ) -> dict[str, str]:
     """Upload a vertical video as a Facebook Page Reel via Graph API v21.0."""
-    load_env()
-    vpath = Path(video_path)
-    if not vpath.exists():
-        raise FileNotFoundError(f"Video file not found: {vpath}")
-
-    cfg = check_facebook_config(verify_live=True)
-    if not cfg["ready_to_upload"]:
-        raise RuntimeError("Facebook uploader not ready: " + "; ".join(cfg["errors"]))
-
-    page_id = os.getenv("FB_PAGE_ID", "").strip()
-    user_token = os.getenv("META_ACCESS_TOKEN", "").strip()
+    meta = _get_meta_uploader()
     formatted_description = format_facebook_reel_description(description, episode=episode)
-    out = _shared_upload_facebook_reel(
-        fb_page_id=page_id,
-        access_token=user_token,
-        video_path=vpath,
+    out = meta.upload_fb_reel(
+        video_path=video_path,
         description=formatted_description,
         title=title,
         scheduled_publish_time=scheduled_publish_time,

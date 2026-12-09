@@ -1,0 +1,633 @@
+name: Reusable Multi-Channel Shorts & Reels Pipeline
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        description: 'Channel slug under channels/<slug>/'
+        required: true
+        type: string
+      action:
+        description: 'Pipeline action to run'
+        required: false
+        default: 'run_catchup'
+        type: string
+      ep:
+        description: 'Optional episode ID'
+        required: false
+        default: ''
+        type: string
+      force:
+        description: 'Force regenerate MP4 & overwrite Cloudinary asset'
+        required: false
+        default: 'false'
+        type: string
+      day:
+        description: 'Optional launch day number'
+        required: false
+        default: ''
+        type: string
+      date:
+        description: 'Optional scheduled date (YYYY-MM-DD)'
+        required: false
+        default: ''
+        type: string
+      slot:
+        description: 'Slot filter'
+        required: false
+        default: 'all'
+        type: string
+      schedule_days:
+        description: 'Days ahead for travel pre-scheduler'
+        required: false
+        default: '3'
+        type: string
+      ig_schedule_mode:
+        description: 'Instagram mode for travel pre-scheduler'
+        required: false
+        default: 'queue'
+        type: string
+      dry_run:
+        description: 'Run in dry-run simulation mode'
+        required: false
+        default: 'false'
+        type: string
+      env_file:
+        description: 'Path to isolated channel .env file'
+        required: false
+        default: '.env'
+        type: string
+      env_prefix:
+        description: 'Environment variable prefix for channel isolation (e.g. ZINKER_)'
+        required: false
+        default: ''
+        type: string
+      credentials_dir:
+        description: 'Directory for channel OAuth credentials'
+        required: false
+        default: 'credentials'
+        type: string
+      youtube_secrets_filename:
+        description: 'YouTube client secrets JSON filename'
+        required: false
+        default: 'youtube_client_secrets.json'
+        type: string
+      youtube_token_filename:
+        description: 'YouTube OAuth token JSON filename'
+        required: false
+        default: 'youtube_token.json'
+        type: string
+      default_channel_name:
+        description: 'Display name fallback for .env reconstruction'
+        required: false
+        default: ''
+        type: string
+      default_tts_provider:
+        description: 'Default TTS provider'
+        required: false
+        default: 'edge_tts'
+        type: string
+      default_edge_tts_voice:
+        description: 'Default Edge TTS voice'
+        required: false
+        default: 'en-IN-NeerjaNeural'
+        type: string
+      default_visual_provider:
+        description: 'Default visual provider (empty if unused)'
+        required: false
+        default: ''
+        type: string
+      default_launch_start_date:
+        description: 'Default launch start date (YYYY-MM-DD)'
+        required: false
+        default: '2026-12-07'
+        type: string
+      default_supabase_url:
+        description: 'Default Supabase URL fallback'
+        required: false
+        default: ''
+        type: string
+      default_supabase_publishable_key:
+        description: 'Default Supabase publishable key fallback'
+        required: false
+        default: ''
+        type: string
+      default_supabase_admin_email:
+        description: 'Default Supabase admin email fallback'
+        required: false
+        default: ''
+        type: string
+      artifact_name_prefix:
+        description: 'Prefix for uploaded workflow artifact name'
+        required: false
+        default: 'channel'
+        type: string
+      artifact_paths:
+        description: 'Newline-separated artifact paths to upload'
+        required: false
+        default: |
+          output/**/*.mp4
+          logs/
+        type: string
+      commit_paths:
+        description: 'Space-separated state files to commit back to git'
+        required: false
+        default: ''
+        type: string
+      commit_message:
+        description: 'Git commit message for updated state files'
+        required: false
+        default: 'chore: update channel state [skip ci]'
+        type: string
+      should_commit:
+        description: 'Whether to commit updated state files after run'
+        required: false
+        default: true
+        type: boolean
+    secrets:
+      GEMINI_API_KEY:
+        required: false
+      GROQ_API_KEY:
+        required: false
+      CLOUDFLARE_ACCOUNT_ID:
+        required: false
+      CLOUDFLARE_API_TOKEN:
+        required: false
+      CLOUDFLARE_IMAGE_MODEL:
+        required: false
+      IG_USER_ID:
+        required: false
+      FB_PAGE_ID:
+        required: false
+      META_ACCESS_TOKEN:
+        required: false
+      CLOUDINARY_URL:
+        required: false
+      PEXELS_API_KEY:
+        required: false
+      HF_TOKEN:
+        required: false
+      YOUTUBE_CHANNEL_ID:
+        required: false
+      YOUTUBE_CLIENT_SECRETS_JSON:
+        required: false
+      YOUTUBE_TOKEN_JSON:
+        required: false
+      YOUTUBE_DEFAULT_PRIVACY:
+        required: false
+      FREE_TIER_ONLY:
+        required: false
+      LAUNCH_START_DATE:
+        required: false
+      SUPABASE_URL:
+        required: false
+      SUPABASE_PUBLISHABLE_KEY:
+        required: false
+      SUPABASE_SECRET_KEY:
+        required: false
+      SUPABASE_ADMIN_EMAIL:
+        required: false
+      SUPABASE_ADMIN_PASSWORD:
+        required: false
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        id: setup-python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Cache Python virtualenv
+        id: venv-cache
+        uses: actions/cache@v6
+        with:
+          path: .venv
+          key: ${{ runner.os }}-venv-${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('requirements-ci.txt') }}
+
+      - name: Build Python virtualenv (on cache miss)
+        if: steps.venv-cache.outputs.cache-hit != 'true'
+        run: |
+          python -m venv --copies .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/pip install -r requirements-ci.txt
+
+      - name: Activate cached virtualenv
+        run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('requirements-ci.txt') }}
+
+      - name: Cache Hugging Face Whisper models
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface
+          key: ${{ runner.os }}-hf-whisper-${{ hashFiles('requirements-ci.txt') }}
+
+      - name: Install system media tools, fonts & Playwright OS deps
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
+            python -m playwright install --with-deps chromium
+          else
+            python -m playwright install-deps chromium
+          fi
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! fc-list | grep -qi dejavu; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg fonts-dejavu-core
+          fi
+
+      - name: Reconstruct isolated channel .env and YouTube credentials from secrets
+        env:
+          CFG_CHANNEL: ${{ inputs.channel }}
+          CFG_ENV_FILE: ${{ inputs.env_file }}
+          CFG_ENV_PREFIX: ${{ inputs.env_prefix }}
+          CFG_CREDS_DIR: ${{ inputs.credentials_dir }}
+          CFG_YT_SECRETS_NAME: ${{ inputs.youtube_secrets_filename }}
+          CFG_YT_TOKEN_NAME: ${{ inputs.youtube_token_filename }}
+          CFG_CHANNEL_NAME: ${{ inputs.default_channel_name }}
+          CFG_TTS_PROVIDER: ${{ inputs.default_tts_provider }}
+          CFG_EDGE_VOICE: ${{ inputs.default_edge_tts_voice }}
+          CFG_VISUAL_PROVIDER: ${{ inputs.default_visual_provider }}
+          CFG_LAUNCH_DATE: ${{ inputs.default_launch_start_date }}
+          CFG_SUPA_URL: ${{ inputs.default_supabase_url }}
+          CFG_SUPA_PUB: ${{ inputs.default_supabase_publishable_key }}
+          CFG_SUPA_EMAIL: ${{ inputs.default_supabase_admin_email }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_IMAGE_MODEL: ${{ secrets.CLOUDFLARE_IMAGE_MODEL }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRETS_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YOUTUBE_DEFAULT_PRIVACY: ${{ secrets.YOUTUBE_DEFAULT_PRIVACY }}
+          FREE_TIER_ONLY: ${{ secrets.FREE_TIER_ONLY }}
+          LAUNCH_START_DATE: ${{ secrets.LAUNCH_START_DATE }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_ADMIN_EMAIL: ${{ secrets.SUPABASE_ADMIN_EMAIL }}
+          SUPABASE_ADMIN_PASSWORD: ${{ secrets.SUPABASE_ADMIN_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          prefix = os.environ.get("CFG_ENV_PREFIX", "")
+          creds_dir = Path(os.environ.get("CFG_CREDS_DIR", "credentials"))
+          creds_dir.mkdir(parents=True, exist_ok=True)
+          yt_sec_name = os.environ.get("CFG_YT_SECRETS_NAME", "youtube_client_secrets.json")
+          yt_tok_name = os.environ.get("CFG_YT_TOKEN_NAME", "youtube_token.json")
+          yt_sec_rel = f"./{creds_dir.as_posix().strip('./')}/{yt_sec_name}"
+          yt_tok_rel = f"./{creds_dir.as_posix().strip('./')}/{yt_tok_name}"
+
+          def k(name: str) -> str:
+              return f"{prefix}{name}"
+
+          env_lines: list[str] = []
+          if os.environ.get("CFG_CHANNEL_NAME"):
+              env_lines.append(f"{k('CHANNEL_NAME')}={os.environ['CFG_CHANNEL_NAME']}")
+
+          env_lines.extend([
+              f"{k('FREE_TIER_ONLY')}={os.environ.get('FREE_TIER_ONLY') or 'true'}",
+              f"{k('DRY_RUN')}=false",
+              f"{k('TIMEZONE')}=Asia/Kolkata",
+              f"{k('GEMINI_API_KEY')}={os.environ.get('GEMINI_API_KEY', '')}",
+              f"{k('GROQ_API_KEY')}={os.environ.get('GROQ_API_KEY', '')}",
+              f"{k('GROQ_MODEL')}=openai/gpt-oss-120b",
+              f"{k('GROQ_TEXT_MODEL')}=openai/gpt-oss-120b",
+              f"{k('CLOUDFLARE_ACCOUNT_ID')}={os.environ.get('CLOUDFLARE_ACCOUNT_ID', '')}",
+              f"{k('CLOUDFLARE_API_TOKEN')}={os.environ.get('CLOUDFLARE_API_TOKEN', '')}",
+              f"{k('CLOUDFLARE_IMAGE_MODEL')}={os.environ.get('CLOUDFLARE_IMAGE_MODEL') or '@cf/black-forest-labs/flux-1-schnell'}",
+              f"{k('GEMINI_TEXT_MODEL')}=gemini-3.5-flash-lite",
+              f"{k('GEMINI_IMAGE_MODEL')}=gemini-2.5-flash-image",
+              f"{k('GEMINI_TTS_MODEL')}=gemini-3.8-flash-tts",
+              f"{k('GEMINI_TTS_VOICE')}=Kore",
+              f"{k('TTS_PROVIDER')}={os.environ.get('CFG_TTS_PROVIDER') or 'edge_tts'}",
+              f"{k('EDGE_TTS_VOICE')}={os.environ.get('CFG_EDGE_VOICE') or 'en-IN-NeerjaNeural'}",
+              f"{k('YOUTUBE_CHANNEL_ID')}={os.environ.get('YOUTUBE_CHANNEL_ID', '')}",
+              f"{k('YOUTUBE_CLIENT_SECRETS_FILE')}={yt_sec_rel}",
+              f"{k('YOUTUBE_TOKEN_FILE')}={yt_tok_rel}",
+              f"{k('YOUTUBE_DEFAULT_PRIVACY')}={os.environ.get('YOUTUBE_DEFAULT_PRIVACY') or 'public'}",
+              f"{k('IG_USER_ID')}={os.environ.get('IG_USER_ID', '')}",
+              f"{k('FB_PAGE_ID')}={os.environ.get('FB_PAGE_ID', '')}",
+              f"{k('META_ACCESS_TOKEN')}={os.environ.get('META_ACCESS_TOKEN', '')}",
+              f"{k('CLOUDINARY_URL')}={os.environ.get('CLOUDINARY_URL', '')}",
+              f"{k('LAUNCH_START_DATE')}={os.environ.get('LAUNCH_START_DATE') or os.environ.get('CFG_LAUNCH_DATE') or '2026-12-07'}",
+              f"{k('SUPABASE_URL')}={os.environ.get('SUPABASE_URL') or os.environ.get('CFG_SUPA_URL', '')}",
+              f"{k('SUPABASE_PUBLISHABLE_KEY')}={os.environ.get('SUPABASE_PUBLISHABLE_KEY') or os.environ.get('CFG_SUPA_PUB', '')}",
+              f"{k('SUPABASE_ADMIN_EMAIL')}={os.environ.get('SUPABASE_ADMIN_EMAIL') or os.environ.get('CFG_SUPA_EMAIL', '')}",
+              f"{k('SUPABASE_SECRET_KEY')}={os.environ.get('SUPABASE_SECRET_KEY', '')}",
+              f"{k('SUPABASE_ADMIN_PASSWORD')}={os.environ.get('SUPABASE_ADMIN_PASSWORD', '')}",
+          ])
+
+          if os.environ.get("CFG_VISUAL_PROVIDER"):
+              env_lines.append(f"{k('VISUAL_PROVIDER')}={os.environ['CFG_VISUAL_PROVIDER']}")
+          if os.environ.get("PEXELS_API_KEY"):
+              env_lines.append(f"{k('PEXELS_API_KEY')}={os.environ['PEXELS_API_KEY']}")
+          if os.environ.get("HF_TOKEN"):
+              env_lines.append(f"{k('HF_TOKEN')}={os.environ['HF_TOKEN']}")
+
+          env_path = Path(os.environ.get("CFG_ENV_FILE", ".env"))
+          env_path.parent.mkdir(parents=True, exist_ok=True)
+          env_path.write_text("\n".join(env_lines) + "\n", encoding="utf-8")
+
+          yt_sec = os.environ.get("YOUTUBE_CLIENT_SECRETS_JSON", "").strip()
+          yt_tok = os.environ.get("YOUTUBE_TOKEN_JSON", "").strip()
+          if yt_sec:
+              (creds_dir / yt_sec_name).write_text(yt_sec, encoding="utf-8")
+          if yt_tok:
+              (creds_dir / yt_tok_name).write_text(yt_tok, encoding="utf-8")
+          PY
+
+      - name: Execute channel pipeline action
+        env:
+          PYTHONUTF8: '1'
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_CHANNEL: ${{ inputs.channel }}
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_EP: ${{ inputs.ep }}
+          INPUT_FORCE: ${{ inputs.force }}
+          INPUT_DAY: ${{ inputs.day }}
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_SLOT: ${{ inputs.slot }}
+          INPUT_SCHEDULE_DAYS: ${{ inputs.schedule_days }}
+          INPUT_IG_MODE: ${{ inputs.ig_schedule_mode }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ACTION="$INPUT_ACTION"
+          if [ "$EVENT_NAME" = "schedule" ] || [ -z "$ACTION" ]; then
+            ACTION="run_catchup"
+          fi
+
+          MODE_FLAG="--live"
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            MODE_FLAG="--dry-run"
+          fi
+
+          ARGS=()
+          if [ -n "$INPUT_EP" ]; then
+            ARGS+=(--ep "$INPUT_EP")
+          fi
+          if [ "$INPUT_FORCE" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          if [ -n "$INPUT_DAY" ]; then
+            ARGS+=(--day "$INPUT_DAY")
+          fi
+          if [ -n "$INPUT_DATE" ]; then
+            ARGS+=(--date "$INPUT_DATE")
+          fi
+          if [ -n "$INPUT_SLOT" ] && [ "$INPUT_SLOT" != "all" ]; then
+            ARGS+=(--slot "$INPUT_SLOT")
+          fi
+
+          if [ "$INPUT_CHANNEL" = "zinker" ]; then
+            case "$ACTION" in
+              run_catchup)
+                python -m zinker_v2.runner --catch-up "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              run_slot)
+                python -m zinker_v2.runner "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              render_only)
+                python -m zinker_v2.runner --render-only "${ARGS[@]}"
+                ;;
+              regenerate_ep)
+                if [ -z "$INPUT_EP" ]; then
+                  echo "Error: 'ep' input is required for regenerate_ep."
+                  exit 1
+                fi
+                python -m zinker_v2.runner --ep "$INPUT_EP" --force "$MODE_FLAG"
+                ;;
+              preflight)
+                python -m zinker_v2.runner --preflight
+                ;;
+              auth_check)
+                python -m zinker_v2.runner --auth-check
+                ;;
+              sync_insights)
+                python -m zinker_v2.runner --sync-insights
+                ;;
+              collect_analytics)
+                if [ "$INPUT_DRY_RUN" = "true" ]; then
+                  python -m zinker_v2.runner --sync-insights --dry-run
+                  python uploaders/slot_optimizer.py --recommend --channel zinker
+                else
+                  python -m zinker_v2.runner --sync-insights
+                  python uploaders/slot_optimizer.py --recommend --channel zinker --persist
+                fi
+                ;;
+              token_health)
+                if [ "$INPUT_DRY_RUN" = "true" ]; then
+                  python stickman/uploaders/token_health_zinker.py --live
+                else
+                  python stickman/uploaders/token_health_zinker.py --live --persist
+                fi
+                ;;
+              sync_playlists)
+                python -m zinker_v2.runner --sync-playlists
+                ;;
+              dry_run)
+                python -m zinker_v2.runner --dry-run "${ARGS[@]}"
+                ;;
+              *)
+                echo "Unknown action for zinker: $ACTION"
+                exit 1
+                ;;
+            esac
+          elif [ "$INPUT_CHANNEL" = "tiny_genius" ]; then
+            case "$ACTION" in
+              run_catchup)
+                python daily_runner.py --catch-up "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              run_slot)
+                python daily_runner.py "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              schedule_days)
+                DAYS="${INPUT_SCHEDULE_DAYS:-3}"
+                IG_MODE="${INPUT_IG_MODE:-queue}"
+                python daily_runner.py --schedule-days "$DAYS" --ig-schedule-mode "$IG_MODE" "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              preflight)
+                python automation/preflight_check.py
+                ;;
+              collect_analytics)
+                if [ "$INPUT_DRY_RUN" = "true" ]; then
+                  python uploaders/analytics_collector.py --dry-run
+                  python uploaders/slot_optimizer.py --recommend --channel tiny_genius
+                else
+                  python uploaders/analytics_collector.py --collect
+                  python uploaders/slot_optimizer.py --recommend --channel tiny_genius --persist
+                fi
+                ;;
+              token_health)
+                if [ "$INPUT_DRY_RUN" = "true" ]; then
+                  python uploaders/token_health.py --live
+                else
+                  python uploaders/token_health.py --live --persist
+                fi
+                ;;
+              sync_playlists)
+                python uploaders/youtube_playlist_manager.py --sync
+                ;;
+              replenish_playlists)
+                python daily_runner.py --replenish-playlists
+                ;;
+              dry_run)
+                python daily_runner.py --dry-run "${ARGS[@]}"
+                ;;
+              regenerate_ep)
+                if [ -z "$INPUT_EP" ]; then
+                  echo "Error: 'ep' input is required for regenerate_ep."
+                  exit 1
+                fi
+                python daily_runner.py --ep "$INPUT_EP" --force "$MODE_FLAG"
+                ;;
+              generate_poster)
+                python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from demo_short.poster_generator import ensure_episode_poster
+
+          data = json.loads(Path("data/episodes_status.json").read_text(encoding="utf-8"))
+          eps = data.get("episodes", [])
+          day_s = os.environ.get("INPUT_DAY", "").strip()
+          date_s = os.environ.get("INPUT_DATE", "").strip()
+          slot_s = os.environ.get("INPUT_SLOT", "all").strip()
+          selected = []
+          for ep in eps:
+              if day_s and int(ep.get("day", 0)) != int(day_s):
+                  continue
+              if date_s and ep.get("scheduled_date") != date_s:
+                  continue
+              if slot_s != "all" and ep.get("slot") != slot_s:
+                  continue
+              selected.append(ep)
+          if not selected and eps:
+              selected = [eps[0]]
+          for ep in selected:
+              p = ensure_episode_poster(ep, force=True)
+              print("Generated poster:", p)
+          PY
+                ;;
+              *)
+                echo "Unknown action for tiny_genius: $ACTION"
+                exit 1
+                ;;
+            esac
+          else
+            case "$ACTION" in
+              run_catchup)
+                python -m core.runner --channel "$INPUT_CHANNEL" --catch-up "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              run_slot)
+                python -m core.runner --channel "$INPUT_CHANNEL" "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              render_only)
+                python -m core.runner --channel "$INPUT_CHANNEL" --render-only "${ARGS[@]}"
+                ;;
+              schedule_days)
+                DAYS="${INPUT_SCHEDULE_DAYS:-3}"
+                IG_MODE="${INPUT_IG_MODE:-queue}"
+                python -m core.runner --channel "$INPUT_CHANNEL" --schedule-days "$DAYS" --ig-schedule-mode "$IG_MODE" "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              regenerate_ep)
+                if [ -z "$INPUT_EP" ]; then
+                  echo "Error: 'ep' input is required for regenerate_ep."
+                  exit 1
+                fi
+                python -m core.runner --channel "$INPUT_CHANNEL" --ep "$INPUT_EP" --force "$MODE_FLAG"
+                ;;
+              preflight)
+                python -m core.runner --channel "$INPUT_CHANNEL" --preflight
+                ;;
+              auth_check)
+                python -m core.runner --channel "$INPUT_CHANNEL" --auth-check
+                ;;
+              sync_insights)
+                python -m core.runner --channel "$INPUT_CHANNEL" --sync-insights
+                ;;
+              sync_playlists)
+                python -m core.runner --channel "$INPUT_CHANNEL" --sync-playlists
+                ;;
+              dry_run)
+                python -m core.runner --channel "$INPUT_CHANNEL" --dry-run "${ARGS[@]}"
+                ;;
+              collect_analytics)
+                if [ "$INPUT_DRY_RUN" = "true" ]; then
+                  python -m core.telemetry --channel "$INPUT_CHANNEL" --collect-analytics --dry-run
+                  python -m core.telemetry --channel "$INPUT_CHANNEL" --recommend
+                else
+                  python -m core.telemetry --channel "$INPUT_CHANNEL" --collect-analytics
+                  python -m core.telemetry --channel "$INPUT_CHANNEL" --recommend --persist
+                fi
+                ;;
+              token_health)
+                if [ "$INPUT_DRY_RUN" = "true" ]; then
+                  python -m core.telemetry --channel "$INPUT_CHANNEL" --health
+                else
+                  python -m core.telemetry --channel "$INPUT_CHANNEL" --health --persist
+                fi
+                ;;
+              *)
+                echo "Unknown action for $INPUT_CHANNEL: $ACTION"
+                exit 1
+                ;;
+            esac
+          fi
+
+      - name: Scrub temporary secrets before artifacts or commit
+        if: always()
+        env:
+          CFG_ENV_FILE: ${{ inputs.env_file }}
+          CFG_CREDS_DIR: ${{ inputs.credentials_dir }}
+        run: |
+          rm -rf "$CFG_ENV_FILE" "$CFG_CREDS_DIR"
+
+      - name: Upload generated videos and logs as artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact_name_prefix }}-run-${{ github.run_number }}
+          path: ${{ inputs.artifact_paths }}
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit updated channel state files
+        if: ${{ inputs.should_commit && inputs.dry_run != 'true' && inputs.commit_paths != '' }}
+        env:
+          COMMIT_PATHS: ${{ inputs.commit_paths }}
+          COMMIT_MSG: ${{ inputs.commit_message }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in $COMMIT_PATHS; do
+            [ -f "$f" ] && git add "$f" || true
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "$COMMIT_MSG"
+            git pull --rebase --autostash origin main || true
+            git push
+          else
+            echo "No state changes to commit."
+          fi
