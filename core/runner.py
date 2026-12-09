@@ -711,6 +711,22 @@ class BasePipelineRunner:
         yt_publish_at = publish_dt.isoformat() if is_future_publish else None
         fb_sched_ts = int(publish_dt.timestamp()) if is_future_publish else None
 
+        cover_path: Path | None = None
+        if self.cfg.extra.get("upload_cover_thumbnails", True) and (need_yt or need_ig):
+            try:
+                cover_path = self.plugin.prepare_cover_media(ep, video_path, creative_ctx or None)
+            except Exception as cov_exc:
+                logger.warning("Cover media prep skipped for Ep %s: %s", ep_id, cov_exc)
+
+        caption_info: tuple[Path, str, str] | None = None
+        if self.cfg.extra.get("upload_yt_captions", True) and need_yt:
+            try:
+                caption_info = self.plugin.resolve_caption_srt(ep, creative_ctx or None)
+            except Exception:
+                caption_info = None
+
+        seed_meta_comments = bool(self.cfg.extra.get("seed_meta_comments", True)) and not is_future_publish
+
         uploaded_any_now = False
 
         if need_yt:
@@ -722,9 +738,10 @@ class BasePipelineRunner:
                         title=yt_title,
                         description=yt_desc,
                         tags=yt_tags,
+                        thumbnail_path=cover_path,
                         publish_at=yt_publish_at,
                         made_for_kids=ep.get("made_for_kids", self.cfg.made_for_kids),
-                        comment_text=comment_cta,
+                        comment_text=self.plugin.build_starter_comment(ep, meta, "youtube") or comment_cta,
                         logger=logger,
                     )
                     ep["youtube_url"] = yt_res["url"]
@@ -733,14 +750,20 @@ class BasePipelineRunner:
                     ep["updated_at"] = self.now().isoformat(timespec="seconds")
                     modified = True
                     uploaded_any_now = True
+                    vid = yt_res.get("video_id") or _extract_video_id(yt_res.get("url"))
                     try:
-                        vid = yt_res.get("video_id") or _extract_video_id(yt_res.get("url"))
                         if vid:
                             pl_id = self.yt.ensure_playlist_and_add(ep, video_id=vid)
                             if pl_id:
                                 ep["youtube_playlist_id"] = pl_id
                     except Exception as pl_exc:
                         logger.warning("Playlist assignment skipped for Ep %s: %s", ep_id, pl_exc)
+                    if vid and caption_info is not None:
+                        try:
+                            cap_path, cap_lang, cap_name = caption_info
+                            self.yt.upload_caption(vid, cap_path, language=cap_lang, name=cap_name, logger=logger)
+                        except Exception as cap_exc:
+                            logger.warning("Caption upload skipped for Ep %s: %s", ep_id, cap_exc)
                     self.log_event(
                         "youtube.upload",
                         episode_id=ep_id,
@@ -770,18 +793,28 @@ class BasePipelineRunner:
                 print(f"  [instagram] {note}")
             else:
                 ig_rep = self.meta.check_instagram_config(verify_live=True)
-                if ig_rep.get("ready_to_upload") and not ig_rep.get("collision_blocked"):
+                limit_rep = self.meta.check_ig_publishing_limit()
+                if limit_rep.get("ok") and limit_rep.get("remaining") == 0:
+                    print("  [instagram] Skipped: 24h IG publishing quota reached (0 remaining).")
+                elif ig_rep.get("ready_to_upload") and not ig_rep.get("collision_blocked"):
                     try:
                         cld_existing = str(ep.get("storage_video_url") or "").strip()
                         ig_res = self.meta.upload_ig_reel(
                             video_path=video_path if video_path.is_file() else None,
                             caption=ig_caption,
+                            cover_path=cover_path,
                             video_url=cld_existing if "res.cloudinary.com" in cld_existing else None,
                         )
                         ep["instagram_url"] = ig_res["url"]
                         ep["updated_at"] = self.now().isoformat(timespec="seconds")
                         modified = True
                         uploaded_any_now = True
+                        if seed_meta_comments and ig_res.get("media_id"):
+                            ig_starter = self.plugin.build_starter_comment(ep, meta, "instagram")
+                            if ig_starter:
+                                c_res = self.meta.post_ig_comment(ig_res["media_id"], ig_starter)
+                                if c_res.get("ok"):
+                                    print(f"  [instagram] Seeded starter comment ({c_res.get('comment_id')})")
                         self.log_event(
                             "instagram.upload",
                             episode_id=ep_id,
@@ -818,6 +851,12 @@ class BasePipelineRunner:
                     ep["updated_at"] = self.now().isoformat(timespec="seconds")
                     modified = True
                     uploaded_any_now = True
+                    if seed_meta_comments and fb_res.get("video_id"):
+                        fb_starter = self.plugin.build_starter_comment(ep, meta, "facebook")
+                        if fb_starter:
+                            fc_res = self.meta.post_fb_comment(fb_res["video_id"], fb_starter)
+                            if fc_res.get("ok"):
+                                print(f"  [facebook] Seeded starter comment ({fc_res.get('comment_id')})")
                     self.log_event(
                         "facebook.upload",
                         episode_id=ep_id,
@@ -1167,6 +1206,42 @@ class BasePipelineRunner:
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
 
+        if args.sync_engagement:
+            from core.engagement import ChannelEngagementManager
+
+            eng = ChannelEngagementManager(
+                self.cfg,
+                self.plugin,
+                lock=self.lock,
+                yt=self.yt,
+                meta=self.meta,
+                repo_root=self.repo_root,
+            )
+            res = eng.sync_engagement(dry_run=bool(args.dry_run))
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+            return 0
+
+        if args.refresh_low_views:
+            from core.engagement import ChannelEngagementManager
+
+            state = self.load_episodes()
+            eng = ChannelEngagementManager(
+                self.cfg,
+                self.plugin,
+                lock=self.lock,
+                yt=self.yt,
+                meta=self.meta,
+                repo_root=self.repo_root,
+            )
+            res = eng.refresh_low_view_titles(
+                state.get("episodes") or [],
+                dry_run=not args.live,
+            )
+            if res.get("updated_count", 0) > 0:
+                self.save_episodes(state)
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+            return 0
+
         if args.dry_run:
             dry_run = True
         elif args.live or args.render_only:
@@ -1219,6 +1294,8 @@ def build_arg_parser(default_channel: str | None = None) -> argparse.ArgumentPar
     parser.add_argument("--status", action="store_true", help="Print catalog status summary")
     parser.add_argument("--sync-playlists", action="store_true", help="Sync YouTube playlists from channel catalog")
     parser.add_argument("--sync-insights", action="store_true", help="Run creative plugin insights sync")
+    parser.add_argument("--sync-engagement", action="store_true", help="Collect comments, tags, IG DM counts, and FB page insights")
+    parser.add_argument("--refresh-low-views", action="store_true", help="Preview/refresh low-view YouTube Shorts titles (<=25 views, >=48h)")
     parser.add_argument("--min-gap-minutes", type=int, default=None, help="Override upload-speed pacing gap in minutes")
     parser.add_argument("--schedule-days", type=int, default=None, help="Batch pre-schedule N days ahead")
     parser.add_argument("--ig-schedule-mode", choices=["queue", "publish_now", "skip"], default="queue")

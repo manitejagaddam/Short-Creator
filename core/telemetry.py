@@ -215,40 +215,40 @@ def probe_meta_token(
             report["expiry_source"] = "env_hint"
 
     if verify_live:
-        if app_id and app_secret:
-            try:
-                dbg = requests.get(
-                    f"{GRAPH_API_BASE}/debug_token",
-                    params={"input_token": meta_token, "access_token": f"{app_id}|{app_secret}"},
-                    timeout=12,
-                )
-                if dbg.ok:
-                    d = dbg.json().get("data") or {}
-                    is_valid = bool(d.get("is_valid", True))
-                    report["token_valid"] = is_valid
-                    exp_epoch = int(d.get("expires_at") or 0)
-                    if exp_epoch == 0 and is_valid:
-                        report["expiry_source"] = "debug_token_never_expires"
-                        report["expires_at"] = None
-                        report["days_remaining"] = None
-                    elif exp_epoch > 0:
-                        exp_dt = dt.datetime.fromtimestamp(exp_epoch, tz=dt.timezone.utc)
-                        report["expires_at"] = exp_dt.isoformat()
-                        report["days_remaining"] = int((exp_dt - now_utc).total_seconds() // 86400)
-                        report["expiry_source"] = "debug_token"
-                    if not is_valid:
-                        report["status"] = "critical"
-                        alerts.append(
-                            {
-                                "service": "meta",
-                                "severity": "critical",
-                                "code": "meta_token_invalid",
-                                "message": "Meta Graph debug_token reports token is invalid or expired.",
-                                "action": "Generate a fresh long-lived Meta Graph token.",
-                            }
-                        )
-            except Exception as exc:
-                report["detail"] = redact_secrets(f"debug_token lookup skipped: {exc}", secrets)
+        dbg_access_token = f"{app_id}|{app_secret}" if (app_id and app_secret) else meta_token
+        try:
+            dbg = requests.get(
+                f"{GRAPH_API_BASE}/debug_token",
+                params={"input_token": meta_token, "access_token": dbg_access_token},
+                timeout=12,
+            )
+            if dbg.ok:
+                d = dbg.json().get("data") or {}
+                is_valid = bool(d.get("is_valid", True))
+                report["token_valid"] = is_valid
+                exp_epoch = int(d.get("expires_at") or 0)
+                if exp_epoch == 0 and is_valid:
+                    report["expiry_source"] = "debug_token_never_expires"
+                    report["expires_at"] = None
+                    report["days_remaining"] = None
+                elif exp_epoch > 0:
+                    exp_dt = dt.datetime.fromtimestamp(exp_epoch, tz=dt.timezone.utc)
+                    report["expires_at"] = exp_dt.isoformat()
+                    report["days_remaining"] = int((exp_dt - now_utc).total_seconds() // 86400)
+                    report["expiry_source"] = "debug_token"
+                if not is_valid:
+                    report["status"] = "critical"
+                    alerts.append(
+                        {
+                            "service": "meta",
+                            "severity": "critical",
+                            "code": "meta_token_invalid",
+                            "message": "Meta Graph debug_token reports token is invalid or expired.",
+                            "action": "Generate a fresh long-lived Meta Graph token.",
+                        }
+                    )
+        except Exception as exc:
+            report["detail"] = redact_secrets(f"debug_token lookup skipped: {exc}", secrets)
 
         try:
             perm_resp = requests.get(
@@ -270,6 +270,9 @@ def probe_meta_token(
                     for item in (perm_resp.json().get("data") or [])
                     if isinstance(item, dict) and item.get("permission")
                 }
+                report["granted_permissions"] = sorted(
+                    k for k, v in perms.items() if v == "granted"
+                )
                 if fb_page_id:
                     report["fb_permissions_ok"] = perms.get("pages_manage_posts") == "granted"
                     if not report["fb_permissions_ok"]:
@@ -542,6 +545,28 @@ def probe_youtube_oauth(
                         "code": "youtube_missing_playlist_scope",
                         "message": "YouTube OAuth token lacks youtube.force-ssl scope.",
                         "action": "Re-run YouTube OAuth to grant youtube.force-ssl.",
+                    }
+                )
+            ref_exp_sec = int(tok_data.get("refresh_token_expires_in") or 0)
+            obtained_dt = _parse_iso_dt(tok_data.get("obtained_at"))
+            if ref_exp_sec > 0 and ref_exp_sec <= 604800:
+                report["testing_mode_refresh_ttl_sec"] = ref_exp_sec
+                days_left: int | None = None
+                if obtained_dt is not None:
+                    exp_at = obtained_dt.astimezone(dt.timezone.utc) + dt.timedelta(seconds=ref_exp_sec)
+                    days_left = max(0, int((exp_at - dt.datetime.now(dt.timezone.utc)).total_seconds() // 86400))
+                    report["refresh_token_expires_at"] = exp_at.isoformat()
+                    report["refresh_days_remaining"] = days_left
+                if report["status"] == "ok":
+                    report["status"] = "warning"
+                rem_txt = f" (~{days_left}d remaining)" if days_left is not None else ""
+                alerts.append(
+                    {
+                        "service": "youtube",
+                        "severity": "warning",
+                        "code": "youtube_testing_mode_refresh_expiry",
+                        "message": f"YouTube OAuth refresh token has 7-day Testing-mode expiry{rem_txt}.",
+                        "action": "Publish GCP OAuth consent screen to Production or re-auth before expiry.",
                     }
                 )
         except Exception as exc:
@@ -1410,6 +1435,7 @@ class BaseAnalyticsCollector:
             "fb_ok": False,
             "ig_media": [],
             "fb_videos": [],
+            "fb_page_insights": {},
             "comments": [],
             "errors": [],
         }
@@ -1526,20 +1552,54 @@ class BaseAnalyticsCollector:
                     timeout=20,
                 )
                 if fb_resp.ok:
+                    fb_comment_fetches = 0
                     for v in fb_resp.json().get("data") or []:
+                        vid_str = str(v.get("id") or "")
                         likes_s = ((v.get("likes") or {}).get("summary") or {}).get("total_count") or 0
                         comm_s = ((v.get("comments") or {}).get("summary") or {}).get("total_count") or 0
                         out["fb_videos"].append(
                             {
                                 "platform": "facebook",
-                                "video_id": str(v.get("id") or ""),
-                                "url": f"https://www.facebook.com/reel/{v.get('id')}",
+                                "video_id": vid_str,
+                                "url": f"https://www.facebook.com/reel/{vid_str}",
                                 "description": str(v.get("description") or v.get("title") or "")[:160],
                                 "views": int(v.get("views") or 0),
                                 "likes": int(likes_s),
                                 "comments": int(comm_s),
                             }
                         )
+                        if int(comm_s) > 0 and vid_str and fb_comment_fetches < max_comment_media:
+                            fb_comment_fetches += 1
+                            try:
+                                fc_resp = requests.get(
+                                    f"{GRAPH_API_BASE}/{vid_str}/comments",
+                                    params={"fields": "message,like_count,created_time", "limit": 10, "access_token": page_tok},
+                                    timeout=12,
+                                )
+                                if fc_resp.ok:
+                                    for c in fc_resp.json().get("data") or []:
+                                        txt = str(c.get("message") or "").strip()
+                                        if txt:
+                                            out["comments"].append(
+                                                {
+                                                    "platform": "facebook",
+                                                    "video_id": vid_str,
+                                                    "url": f"https://www.facebook.com/reel/{vid_str}",
+                                                    "text": txt[:280],
+                                                    "likes": int(c.get("like_count") or 0),
+                                                }
+                                            )
+                            except Exception:
+                                pass
+
+                    try:
+                        from shared.cloudinary_client import fetch_fb_page_insights
+
+                        fb_ins = fetch_fb_page_insights(fb_id, token, period="days_28")
+                        if fb_ins.get("ok"):
+                            out["fb_page_insights"] = dict(fb_ins.get("metrics") or {})
+                    except Exception:
+                        pass
                     out["fb_ok"] = True
                 else:
                     out["errors"].append(f"FB videos HTTP {fb_resp.status_code}: {redact_secrets(fb_resp.text[:220], secrets)}")
@@ -1754,6 +1814,7 @@ class BaseAnalyticsCollector:
                 "ok": meta_data["fb_ok"],
                 "videos_count": len(meta_data.get("fb_videos") or []),
                 "videos": meta_data.get("fb_videos") or [],
+                "page_insights": meta_data.get("fb_page_insights") or {},
             },
             "recent_comments": all_comments[:40],
             "track_performance": matched["track_performance"],

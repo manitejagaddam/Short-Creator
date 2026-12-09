@@ -19,6 +19,7 @@ from typing import Any
 
 from core.config import REPO_ROOT, ChannelConfig
 from plugins.base import CreativePlugin
+from shared.whisper_align import build_srt_chunks
 from stickman.config import episode_video_rel, slugify
 from zinker_v2.audio_engine import synthesize_v2_audio
 from zinker_v2.cinema_renderer import render_v2_cinema_episode
@@ -132,6 +133,22 @@ class ZinkerPlugin(CreativePlugin):
         ep["v2_video_path"] = rel_path
         ep["engine"] = "zinker_v2"
 
+        srt_out = snapshot_dir / f"ep_{ep_id:02d}.srt"
+        try:
+            words = [
+                {
+                    "word": _strip_names(str(w.get("word") or "")),
+                    "start": float(w.get("start") or 0.0),
+                    "end": float(w.get("end") or 0.0),
+                }
+                for w in (audio_info.get("word_timings") or [])
+                if isinstance(w, dict) and str(w.get("word") or "").strip()
+            ]
+            if words:
+                srt_out.write_text(build_srt_chunks(words, max_words=4), encoding="utf-8")
+        except Exception:
+            pass
+
         creative_ctx: dict[str, Any] = {
             "story": story,
             "audio_info": {
@@ -139,6 +156,7 @@ class ZinkerPlugin(CreativePlugin):
                 "tts_provider": audio_info.get("tts_provider"),
             },
             "snapshot_dir": str(snapshot_dir),
+            "srt_path": str(srt_out) if srt_out.is_file() else None,
             "expected_scenes": len(story.get("scenes") or []),
             "critic_score": story.get("critic_score"),
             "runtime_mode": story.get("runtime_mode") or resolve_runtime_mode(ep),
@@ -321,6 +339,56 @@ class ZinkerPlugin(CreativePlugin):
             if matches:
                 return matches[0]
         return None
+
+    def prepare_cover_media(
+        self,
+        ep: dict[str, Any],
+        video_path: Path,
+        creative_ctx: dict[str, Any] | None = None,
+    ) -> Path | None:
+        """Return clean Scene-1 Zinker keyframe image as cover thumbnail if available."""
+        ep_id = int(ep.get("episode_id") or ep.get("id") or 0)
+        snap_raw = (creative_ctx or {}).get("snapshot_dir")
+        snap_dir = Path(snap_raw) if snap_raw else (self.cfg.paths.logs_dir / f"ep_{ep_id:02d}_keyframes")
+        if snap_dir.is_dir():
+            for cand_name in ("keyframe_01.png", "keyframe_02.png", "keyframe_00.png"):
+                cand = snap_dir / cand_name
+                if cand.is_file() and cand.stat().st_size > 10_000:
+                    return cand
+        return None
+
+    def resolve_caption_srt(
+        self,
+        ep: dict[str, Any],
+        creative_ctx: dict[str, Any] | None = None,
+    ) -> tuple[Path, str, str] | None:
+        """Return optional Zinker Whisper .srt path cleanly with language tag."""
+        ep_id = int(ep.get("episode_id") or ep.get("id") or 0)
+        candidates: list[Path] = []
+        raw_srt = str((creative_ctx or {}).get("srt_path") or ep.get("srt_path") or "").strip()
+        if raw_srt:
+            candidates.append(Path(raw_srt))
+        if ep_id > 0:
+            candidates.append(self.cfg.paths.logs_dir / f"ep_{ep_id:02d}_keyframes" / f"ep_{ep_id:02d}.srt")
+        lang_full = str(ep.get("tts_lang") or ep.get("language") or "en").strip()
+        lang = lang_full.split("-")[0]
+        label = "English" if lang == "en" else lang_full
+        for p in candidates:
+            if p.is_file() and p.stat().st_size > 10:
+                return p, lang, label
+        return None
+
+    def build_starter_comment(
+        self,
+        ep: dict[str, Any],
+        meta: dict[str, Any],
+        platform: str,
+    ) -> str | None:
+        """Return nameless Zinker friend-tag starter comment for YT/IG/FB."""
+        raw = str(ep.get("comment_cta") or meta.get("comment_cta") or "").strip()
+        if not raw:
+            return None
+        return _strip_names(raw)
 
 
 __all__ = [

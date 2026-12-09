@@ -436,3 +436,411 @@ def upload_facebook_reel(
     if use_schedule:
         out["scheduled_publish_time"] = str(scheduled_publish_time)
     return out
+
+
+DEFAULT_FB_PAGE_INSIGHT_METRICS: tuple[str, ...] = (
+    "page_post_engagements",
+    "page_views_total",
+    "page_follows",
+    "page_video_views",
+)
+
+
+def _resolve_fb_page_token(fb_page_id: str, access_token: str, timeout: int = 15) -> tuple[str | None, str | None]:
+    """Fetch Page access_token for `fb_page_id` using the parent User/Page token."""
+    page_data, page_err = fetch_fb_page_info(fb_page_id, access_token, timeout=timeout)
+    if page_err or not page_data.get("access_token"):
+        return None, page_err or "Failed to resolve Facebook Page access_token"
+    return str(page_data["access_token"]), None
+
+
+def _safe_meta_comment_post(
+    endpoint: str,
+    params: dict[str, Any],
+    timeout: int = 20,
+) -> dict[str, Any]:
+    """Post a Meta IG/FB comment cleanly, returning structured status even if unpermitted."""
+    try:
+        resp = requests.post(endpoint, params=params, timeout=timeout)
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:220], "permission_missing": False}
+    if resp.ok:
+        data = resp.json()
+        cid = str(data.get("id") or "")
+        return {"ok": True, "comment_id": cid}
+    err_code = None
+    try:
+        err_code = (resp.json().get("error") or {}).get("code")
+    except Exception:
+        pass
+    return {
+        "ok": False,
+        "status_code": resp.status_code,
+        "error_code": err_code,
+        "permission_missing": resp.status_code in {400, 403} and err_code in {10, 200},
+        "error": resp.text[:240],
+    }
+
+
+def check_ig_publishing_limit(
+    ig_user_id: str,
+    access_token: str,
+    *,
+    timeout: int = 15,
+) -> dict[str, Any]:
+    """Read current 24h Instagram content publishing usage vs quota_total."""
+    out: dict[str, Any] = {"ok": False, "quota_usage": None, "quota_total": None, "remaining": None}
+    if not ig_user_id or not access_token:
+        return out
+    try:
+        resp = requests.get(
+            f"{GRAPH_API_BASE}/{ig_user_id}/content_publishing_limit",
+            params={"fields": "config,quota_usage", "access_token": access_token},
+            timeout=timeout,
+        )
+        if not resp.ok:
+            out["status_code"] = resp.status_code
+            out["error"] = resp.text[:220]
+            return out
+        rows = resp.json().get("data") or []
+        first = rows[0] if rows and isinstance(rows[0], dict) else {}
+        usage = int(first.get("quota_usage") or 0)
+        cfg = first.get("config") or {}
+        total = int(cfg.get("quota_total") or 100)
+        out.update(
+            {
+                "ok": True,
+                "quota_usage": usage,
+                "quota_total": total,
+                "remaining": max(0, total - usage),
+                "quota_duration": int(cfg.get("quota_duration") or 86400),
+            }
+        )
+    except Exception as exc:
+        out["error"] = str(exc)[:200]
+    return out
+
+
+def post_ig_media_comment(
+    media_id: str,
+    access_token: str,
+    message: str,
+    *,
+    timeout: int = 20,
+) -> dict[str, Any]:
+    """Post a starter/reply comment on an IG media node (`instagram_manage_comments`)."""
+    clean_msg = (message or "").strip()[:2200]
+    if not media_id or not access_token or not clean_msg:
+        return {"ok": False, "error": "Missing media_id, token, or message"}
+    return _safe_meta_comment_post(
+        f"{GRAPH_API_BASE}/{media_id}/comments",
+        {"message": clean_msg, "access_token": access_token},
+        timeout=timeout,
+    )
+
+
+def post_fb_video_comment(
+    fb_page_id: str,
+    access_token: str,
+    video_id: str,
+    message: str,
+    *,
+    timeout: int = 20,
+) -> dict[str, Any]:
+    """Post a starter/reply comment on a Facebook Reel/video (`pages_manage_engagement`)."""
+    clean_msg = (message or "").strip()[:8000]
+    if not fb_page_id or not access_token or not video_id or not clean_msg:
+        return {"ok": False, "error": "Missing fb_page_id, video_id, token, or message"}
+    page_token, page_err = _resolve_fb_page_token(fb_page_id, access_token, timeout=timeout)
+    if not page_token:
+        return {"ok": False, "error": page_err or "Missing FB page token"}
+    return _safe_meta_comment_post(
+        f"{GRAPH_API_BASE}/{video_id}/comments",
+        {"message": clean_msg, "access_token": page_token},
+        timeout=timeout,
+    )
+
+
+def fetch_fb_page_insights(
+    fb_page_id: str,
+    access_token: str,
+    *,
+    metrics: tuple[str, ...] = DEFAULT_FB_PAGE_INSIGHT_METRICS,
+    period: str = "days_28",
+    timeout: int = 20,
+) -> dict[str, Any]:
+    """Fetch current non-deprecated Facebook Page insights using the resolved Page token."""
+    out: dict[str, Any] = {"ok": False, "period": period, "metrics": {}, "errors": []}
+    if not fb_page_id or not access_token:
+        out["errors"].append("Missing FB_PAGE_ID or META_ACCESS_TOKEN")
+        return out
+    page_token, page_err = _resolve_fb_page_token(fb_page_id, access_token, timeout=timeout)
+    if not page_token:
+        out["errors"].append(page_err or "Failed to obtain FB Page token")
+        return out
+    try:
+        resp = requests.get(
+            f"{GRAPH_API_BASE}/{fb_page_id}/insights",
+            params={
+                "metric": ",".join(metrics),
+                "period": period,
+                "access_token": page_token,
+            },
+            timeout=timeout,
+        )
+        if not resp.ok:
+            out["errors"].append(f"FB page insights HTTP {resp.status_code}: {resp.text[:220]}")
+            return out
+        for row in resp.json().get("data") or []:
+            if not isinstance(row, dict):
+                continue
+            name = str(row.get("name") or "")
+            vals = row.get("values") or []
+            latest_val = (vals[-1] or {}).get("value") if vals and isinstance(vals[-1], dict) else 0
+            out["metrics"][name] = latest_val
+        out["ok"] = True
+    except Exception as exc:
+        out["errors"].append(str(exc)[:200])
+    return out
+
+
+def fetch_ig_tags(
+    ig_user_id: str,
+    access_token: str,
+    *,
+    limit: int = 20,
+    timeout: int = 20,
+) -> dict[str, Any]:
+    """Fetch media where the Instagram Business account has been tagged."""
+    out: dict[str, Any] = {"ok": False, "items": [], "permission_missing": False, "error": None}
+    if not ig_user_id or not access_token:
+        out["error"] = "Missing IG_USER_ID or META_ACCESS_TOKEN"
+        return out
+    try:
+        resp = requests.get(
+            f"{GRAPH_API_BASE}/{ig_user_id}/tags",
+            params={
+                "fields": "id,caption,media_type,permalink,timestamp,username,like_count,comments_count",
+                "limit": max(1, min(50, int(limit))),
+                "access_token": access_token,
+            },
+            timeout=timeout,
+        )
+        if resp.ok:
+            out["ok"] = True
+            out["items"] = list(resp.json().get("data") or [])
+        else:
+            out["permission_missing"] = resp.status_code in {400, 403}
+            out["error"] = f"HTTP {resp.status_code}: {resp.text[:220]}"
+    except Exception as exc:
+        out["error"] = str(exc)[:200]
+    return out
+
+
+def fetch_fb_tagged(
+    fb_page_id: str,
+    access_token: str,
+    *,
+    limit: int = 20,
+    timeout: int = 20,
+) -> dict[str, Any]:
+    """Fetch posts tagging the Facebook Page (`pages_manage_engagement` / Page token)."""
+    out: dict[str, Any] = {"ok": False, "items": [], "permission_missing": False, "error": None}
+    if not fb_page_id or not access_token:
+        out["error"] = "Missing FB_PAGE_ID or META_ACCESS_TOKEN"
+        return out
+    page_token, page_err = _resolve_fb_page_token(fb_page_id, access_token, timeout=timeout)
+    if not page_token:
+        out["error"] = page_err
+        return out
+    try:
+        resp = requests.get(
+            f"{GRAPH_API_BASE}/{fb_page_id}/tagged",
+            params={
+                "fields": "id,message,permalink_url,created_time",
+                "limit": max(1, min(50, int(limit))),
+                "access_token": page_token,
+            },
+            timeout=timeout,
+        )
+        if resp.ok:
+            out["ok"] = True
+            out["items"] = list(resp.json().get("data") or [])
+        else:
+            out["permission_missing"] = resp.status_code in {400, 403}
+            out["error"] = f"HTTP {resp.status_code}: {resp.text[:220]}"
+    except Exception as exc:
+        out["error"] = str(exc)[:200]
+    return out
+
+
+def fetch_ig_conversations(
+    ig_user_id: str,
+    access_token: str,
+    *,
+    limit: int = 20,
+    timeout: int = 20,
+) -> dict[str, Any]:
+    """Fetch recent Instagram Direct conversations (`instagram_manage_messages`)."""
+    out: dict[str, Any] = {"ok": False, "conversations": [], "error": None}
+    if not ig_user_id or not access_token:
+        out["error"] = "Missing IG_USER_ID or META_ACCESS_TOKEN"
+        return out
+    try:
+        resp = requests.get(
+            f"{GRAPH_API_BASE}/{ig_user_id}/conversations",
+            params={
+                "platform": "instagram",
+                "fields": "id,updated_time,participants,messages.limit(3){id,message,created_time,from}",
+                "limit": max(1, min(25, int(limit))),
+                "access_token": access_token,
+            },
+            timeout=timeout,
+        )
+        if resp.ok:
+            out["ok"] = True
+            out["conversations"] = list(resp.json().get("data") or [])
+        else:
+            out["error"] = f"HTTP {resp.status_code}: {resp.text[:220]}"
+    except Exception as exc:
+        out["error"] = str(exc)[:200]
+    return out
+
+
+def _poll_ig_container(
+    creation_id: str,
+    access_token: str,
+    *,
+    poll_interval: float = 4.0,
+    poll_timeout: float = 120.0,
+) -> None:
+    """Wait until an Instagram Graph API media container reaches FINISHED."""
+    deadline = time.monotonic() + poll_timeout
+    while time.monotonic() < deadline:
+        st_resp = requests.get(
+            f"{GRAPH_API_BASE}/{creation_id}",
+            params={"fields": "status_code,status", "access_token": access_token},
+            timeout=20,
+        )
+        if st_resp.ok:
+            status_code = str(st_resp.json().get("status_code") or "").upper()
+            if status_code == "FINISHED":
+                return
+            if status_code in {"ERROR", "EXPIRED"}:
+                raise RuntimeError(f"Instagram media container failed ({status_code}): {st_resp.text[:300]}")
+        time.sleep(poll_interval)
+    raise RuntimeError(f"Instagram container {creation_id} timed out after {poll_timeout:.0f}s")
+
+
+def publish_ig_story(
+    *,
+    ig_user_id: str,
+    access_token: str,
+    media_path: Path | str,
+    is_video: bool = False,
+    cloudinary_url: str = "",
+    tmp_prefix: str = "ig_story_tmp",
+    cloudinary_var_name: str = "CLOUDINARY_URL",
+) -> dict[str, str]:
+    """Publish a single Instagram Story image or video via temporary Cloudinary staging."""
+    mpath = Path(media_path)
+    if not mpath.is_file():
+        raise FileNotFoundError(f"Story media not found: {mpath}")
+    if not cloudinary_url:
+        raise RuntimeError(f"Missing {cloudinary_var_name} for Instagram Story hosting.")
+    cld_cfg = parse_cloudinary_url(cloudinary_url, var_name=cloudinary_var_name)
+    rtype = "video" if is_video else "image"
+    pub_url, tmp_id = upload_to_cloudinary(mpath, cld_cfg, resource_type=rtype, default_prefix=tmp_prefix)
+    try:
+        payload: dict[str, Any] = {"media_type": "STORIES", "access_token": access_token}
+        payload["video_url" if is_video else "image_url"] = pub_url
+        c_resp = requests.post(f"{GRAPH_API_BASE}/{ig_user_id}/media", params=payload, timeout=60)
+        if not c_resp.ok:
+            raise RuntimeError(f"IG Story container failed ({c_resp.status_code}): {c_resp.text[:300]}")
+        cid = str(c_resp.json()["id"])
+        _poll_ig_container(cid, access_token)
+        p_resp = requests.post(
+            f"{GRAPH_API_BASE}/{ig_user_id}/media_publish",
+            params={"creation_id": cid, "access_token": access_token},
+            timeout=60,
+        )
+        if not p_resp.ok:
+            raise RuntimeError(f"IG Story publish failed ({p_resp.status_code}): {p_resp.text[:300]}")
+        mid = str(p_resp.json()["id"])
+        return {"media_id": mid}
+    finally:
+        if tmp_id:
+            try:
+                delete_from_cloudinary(tmp_id, cld_cfg, resource_type=rtype)
+            except Exception:
+                pass
+
+
+def publish_ig_carousel(
+    *,
+    ig_user_id: str,
+    access_token: str,
+    image_paths: list[Path | str],
+    caption: str,
+    cloudinary_url: str = "",
+    tmp_prefix: str = "ig_carousel_tmp",
+    cloudinary_var_name: str = "CLOUDINARY_URL",
+) -> dict[str, str]:
+    """Publish a 2-10 slide Instagram Carousel post via temporary Cloudinary staging."""
+    slides = [Path(p) for p in image_paths if Path(p).is_file()][:10]
+    if len(slides) < 2:
+        raise ValueError("Instagram Carousel requires at least 2 valid image slides.")
+    if not cloudinary_url:
+        raise RuntimeError(f"Missing {cloudinary_var_name} for Instagram Carousel hosting.")
+    cld_cfg = parse_cloudinary_url(cloudinary_url, var_name=cloudinary_var_name)
+    tmp_ids: list[str] = []
+    child_ids: list[str] = []
+    try:
+        for slide in slides:
+            url, pid = upload_to_cloudinary(slide, cld_cfg, resource_type="image", default_prefix=tmp_prefix)
+            if pid:
+                tmp_ids.append(pid)
+            r_child = requests.post(
+                f"{GRAPH_API_BASE}/{ig_user_id}/media",
+                params={"image_url": url, "is_carousel_item": "true", "access_token": access_token},
+                timeout=60,
+            )
+            if not r_child.ok:
+                raise RuntimeError(f"IG Carousel child failed ({r_child.status_code}): {r_child.text[:260]}")
+            child_ids.append(str(r_child.json()["id"]))
+
+        r_parent = requests.post(
+            f"{GRAPH_API_BASE}/{ig_user_id}/media",
+            params={
+                "media_type": "CAROUSEL",
+                "children": ",".join(child_ids),
+                "caption": (caption or "")[:2200],
+                "access_token": access_token,
+            },
+            timeout=60,
+        )
+        if not r_parent.ok:
+            raise RuntimeError(f"IG Carousel parent failed ({r_parent.status_code}): {r_parent.text[:300]}")
+        parent_id = str(r_parent.json()["id"])
+        _poll_ig_container(parent_id, access_token)
+        r_pub = requests.post(
+            f"{GRAPH_API_BASE}/{ig_user_id}/media_publish",
+            params={"creation_id": parent_id, "access_token": access_token},
+            timeout=60,
+        )
+        if not r_pub.ok:
+            raise RuntimeError(f"IG Carousel publish failed ({r_pub.status_code}): {r_pub.text[:300]}")
+        media_id = str(r_pub.json()["id"])
+        l_resp = requests.get(
+            f"{GRAPH_API_BASE}/{media_id}",
+            params={"fields": "permalink", "access_token": access_token},
+            timeout=20,
+        )
+        permalink = str(l_resp.json().get("permalink", "")) if l_resp.ok else ""
+        return {"media_id": media_id, "url": permalink}
+    finally:
+        for pid in tmp_ids:
+            try:
+                delete_from_cloudinary(pid, cld_cfg, resource_type="image")
+            except Exception:
+                pass

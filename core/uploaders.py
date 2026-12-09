@@ -13,8 +13,17 @@ from typing import Any
 from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig
 from shared.cloudinary_client import (
+    check_ig_publishing_limit,
     delete_from_cloudinary,
+    fetch_fb_page_insights,
+    fetch_fb_tagged,
+    fetch_ig_conversations,
+    fetch_ig_tags,
     parse_cloudinary_url,
+    post_fb_video_comment,
+    post_ig_media_comment,
+    publish_ig_carousel,
+    publish_ig_story,
     upload_facebook_reel,
     upload_instagram_reel,
     upload_to_cloudinary,
@@ -25,12 +34,16 @@ from shared.youtube_core import (
     authenticate_oauth,
     create_playlist,
     extract_video_id,
+    list_channel_comment_threads,
     list_my_playlists,
     list_playlist_videos,
     load_client_config,
     post_top_comment,
     refresh_access_token,
+    reply_to_yt_comment,
+    update_video_metadata,
     upload_short_video,
+    upload_video_caption,
 )
 
 
@@ -311,6 +324,59 @@ class YouTubeChannelUploader:
             "playlists": entries,
         }
 
+    def upload_caption(
+        self,
+        video_id: str,
+        caption_path: Path | str,
+        *,
+        language: str = "en",
+        name: str = "English",
+        logger: Any = None,
+    ) -> dict[str, str] | None:
+        """Upload a .srt/.vtt caption track to a published YouTube Short (`youtube.force-ssl`)."""
+        access_token = self._assert_lock_and_token(verify_live=False, require_playlist_scope=True)
+        return upload_video_caption(
+            access_token,
+            video_id,
+            caption_path,
+            language=language,
+            name=name,
+            logger=logger,
+        )
+
+    def update_video_metadata(
+        self,
+        video_id: str,
+        *,
+        title: str | None = None,
+        description: str | None = None,
+        tags: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Refresh snippet title/description/tags on an existing YouTube video."""
+        access_token = self._assert_lock_and_token(verify_live=True, require_playlist_scope=True)
+        return update_video_metadata(
+            access_token,
+            video_id,
+            title=title,
+            description=description,
+            tags=tags,
+            category_id=str(self.cfg.youtube_category_id or "27"),
+        )
+
+    def reply_to_comment(self, parent_comment_id: str, text: str) -> dict[str, str] | None:
+        """Reply to a YouTube comment (`youtube.force-ssl`)."""
+        access_token = self._assert_lock_and_token(verify_live=False, require_playlist_scope=True)
+        return reply_to_yt_comment(access_token, parent_comment_id, text)
+
+    def list_channel_comments(self, *, max_results: int = 25) -> list[dict[str, Any]]:
+        """List recent channel-wide YouTube comment threads."""
+        rep = self.lock.verify_youtube_lock(verify_live=True)
+        cid = str(rep.get("channel_id") or "").strip()
+        if not cid or rep.get("collision_blocked"):
+            return []
+        access_token = self._assert_lock_and_token(verify_live=False)
+        return list_channel_comment_threads(access_token, cid, max_results=max_results)
+
 
 class MetaChannelUploader:
     """Credential-isolated Cloudinary, Instagram Reels, and Facebook Reels uploader."""
@@ -486,6 +552,86 @@ class MetaChannelUploader:
             description=description,
             title=title,
             scheduled_publish_time=scheduled_publish_time,
+        )
+
+    def check_ig_publishing_limit(self) -> dict[str, Any]:
+        """Inspect current 24h Instagram content publishing quota."""
+        return check_ig_publishing_limit(
+            self.cfg.setting("IG_USER_ID", ""),
+            self.cfg.setting("META_ACCESS_TOKEN", ""),
+        )
+
+    def post_ig_comment(self, media_id: str, message: str) -> dict[str, Any]:
+        """Post a starter/reply comment on an IG media item if `instagram_manage_comments` is granted."""
+        return post_ig_media_comment(
+            media_id,
+            self.cfg.setting("META_ACCESS_TOKEN", ""),
+            message,
+        )
+
+    def post_fb_comment(self, video_id: str, message: str) -> dict[str, Any]:
+        """Post a starter/reply comment on an FB Reel/video if `pages_manage_engagement` is granted."""
+        return post_fb_video_comment(
+            self.cfg.setting("FB_PAGE_ID", ""),
+            self.cfg.setting("META_ACCESS_TOKEN", ""),
+            video_id,
+            message,
+        )
+
+    def fetch_fb_page_insights(self, period: str = "days_28") -> dict[str, Any]:
+        """Fetch non-deprecated FB Page insights via Page token."""
+        return fetch_fb_page_insights(
+            self.cfg.setting("FB_PAGE_ID", ""),
+            self.cfg.setting("META_ACCESS_TOKEN", ""),
+            period=period,
+        )
+
+    def fetch_tags(self, limit: int = 20) -> dict[str, Any]:
+        """Poll IG `/tags` and FB `/tagged` feeds for this channel cleanly."""
+        ig_id = self.cfg.setting("IG_USER_ID", "")
+        fb_id = self.cfg.setting("FB_PAGE_ID", "")
+        token = self.cfg.setting("META_ACCESS_TOKEN", "")
+        return {
+            "instagram": fetch_ig_tags(ig_id, token, limit=limit),
+            "facebook": fetch_fb_tagged(fb_id, token, limit=limit),
+        }
+
+    def fetch_ig_conversations(self, limit: int = 20) -> dict[str, Any]:
+        """Fetch recent IG Direct conversations (`instagram_manage_messages`)."""
+        return fetch_ig_conversations(
+            self.cfg.setting("IG_USER_ID", ""),
+            self.cfg.setting("META_ACCESS_TOKEN", ""),
+            limit=limit,
+        )
+
+    def publish_ig_story(self, media_path: Path | str, *, is_video: bool = False) -> dict[str, str]:
+        """Publish an Instagram Story teaser for this channel."""
+        rep = self.check_instagram_config(verify_live=False)
+        if rep["collision_blocked"] or not rep["ready_to_upload"]:
+            raise RuntimeError(f"IG Story blocked/not ready for '{self.cfg.slug}': {'; '.join(rep['errors'])}")
+        return publish_ig_story(
+            ig_user_id=self.cfg.setting("IG_USER_ID", ""),
+            access_token=self.cfg.setting("META_ACCESS_TOKEN", ""),
+            media_path=media_path,
+            is_video=is_video,
+            cloudinary_url=self.cfg.setting("CLOUDINARY_URL", ""),
+            tmp_prefix=f"{self.cfg.slug}_story_tmp",
+            cloudinary_var_name=f"{self.cfg.env_prefix}CLOUDINARY_URL",
+        )
+
+    def publish_ig_carousel(self, image_paths: list[Path | str], caption: str) -> dict[str, str]:
+        """Publish an Instagram Carousel summary post for this channel."""
+        rep = self.check_instagram_config(verify_live=False)
+        if rep["collision_blocked"] or not rep["ready_to_upload"]:
+            raise RuntimeError(f"IG Carousel blocked/not ready for '{self.cfg.slug}': {'; '.join(rep['errors'])}")
+        return publish_ig_carousel(
+            ig_user_id=self.cfg.setting("IG_USER_ID", ""),
+            access_token=self.cfg.setting("META_ACCESS_TOKEN", ""),
+            image_paths=image_paths,
+            caption=caption,
+            cloudinary_url=self.cfg.setting("CLOUDINARY_URL", ""),
+            tmp_prefix=f"{self.cfg.slug}_carousel_tmp",
+            cloudinary_var_name=f"{self.cfg.env_prefix}CLOUDINARY_URL",
         )
 
 

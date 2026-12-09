@@ -347,5 +347,47 @@ class TinyGeniusPlugin(CreativePlugin):
             return canonical
         return super().resolve_media_path(ep)
 
+    def prepare_cover_media(
+        self,
+        ep: dict[str, Any],
+        video_path: Path,
+        creative_ctx: dict[str, Any] | None = None,
+    ) -> Path | None:
+        """Return existing or generated 1080x1920 poster cover (safe-zone verified) for IG/YT."""
+        raw = str((creative_ctx or {}).get("poster_path") or ep.get("poster_path") or "").strip()
+        if raw:
+            p = Path(raw)
+            if not p.is_absolute():
+                p = self.cfg.paths.root / p
+            if p.is_file():
+                return p
+        try:
+            return self.generate_poster(ep, force=False)
+        except Exception:
+            return None
+
+    def resolve_caption_srt(
+        self,
+        ep: dict[str, Any],
+        creative_ctx: dict[str, Any] | None = None,
+    ) -> tuple[Path, str, str] | None:
+        """Locate Tiny Genius episode Whisper SRT subtitle track if available locally."""
+        ep_id = int(ep.get("episode_id") or 0)
+        candidates: list[Path] = []
+        raw_srt = str((creative_ctx or {}).get("srt_path") or ep.get("srt_path") or "").strip()
+        if raw_srt:
+            candidates.append(Path(raw_srt))
+        if ep_id > 0:
+            candidates.append(
+                self.cfg.paths.root / "demo_short" / "episodes" / f"ep_{ep_id}" / "audio" / "whisper_words.srt"
+            )
+        lang_full = self._effective_language(ep) or "en"
+        lang = str(lang_full).split("-")[0]
+        label = "English" if lang == "en" else lang_full
+        for p in candidates:
+            if p.is_file() and p.stat().st_size > 10:
+                return p, lang, label
+        return None
+
 
 __all__ = ["TinyGeniusPlugin"]

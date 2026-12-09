@@ -532,3 +532,170 @@ def add_video_to_playlist(
     )
     if not resp.ok:
         raise RuntimeError(f"YouTube playlistItems.insert failed ({resp.status_code}): {resp.text[:300]}")
+
+
+def upload_video_caption(
+    access_token: str,
+    video_id: str,
+    caption_path: Path | str,
+    *,
+    language: str = "en",
+    name: str = "English",
+    is_draft: bool = False,
+    timeout: int = 60,
+    logger: Any = None,
+) -> dict[str, str] | None:
+    """Upload a .srt/.vtt subtitle track to a YouTube video (`youtube.force-ssl`)."""
+    cpath = Path(caption_path)
+    if not video_id or not access_token or not cpath.is_file():
+        return None
+    snippet_meta = json.dumps(
+        {
+            "snippet": {
+                "videoId": video_id,
+                "language": language,
+                "name": name,
+                "isDraft": bool(is_draft),
+            }
+        }
+    )
+    boundary = "yt_shorts_caption_boundary_2026"
+    caption_bytes = cpath.read_bytes()
+    body = (
+        f"--{boundary}\r\n"
+        "Content-Type: application/json; charset=UTF-8\r\n\r\n"
+        f"{snippet_meta}\r\n"
+        f"--{boundary}\r\n"
+        "Content-Type: application/octet-stream\r\n\r\n"
+    ).encode("utf-8") + caption_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+
+    try:
+        resp = requests.post(
+            "https://www.googleapis.com/upload/youtube/v3/captions",
+            params={"part": "snippet", "uploadType": "multipart"},
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": f"multipart/related; boundary={boundary}",
+            },
+            data=body,
+            timeout=timeout,
+        )
+        if resp.ok:
+            cid = str(resp.json().get("id") or "")
+            if logger is not None:
+                logger.info("Uploaded %s captions (%s) for video %s", language, cid, video_id)
+            return {"caption_id": cid, "language": language, "name": name}
+        if logger is not None:
+            logger.warning("YouTube captions.insert skipped (%s): %s", resp.status_code, resp.text[:220])
+    except Exception as exc:
+        if logger is not None:
+            logger.warning("YouTube captions.insert error: %s", exc)
+    return None
+
+
+def update_video_metadata(
+    access_token: str,
+    video_id: str,
+    *,
+    title: str | None = None,
+    description: str | None = None,
+    tags: list[str] | None = None,
+    category_id: str | None = None,
+    timeout: int = 30,
+) -> dict[str, Any]:
+    """Update YouTube video snippet metadata (`title`, `description`, `tags`) cleanly."""
+    get_resp = requests.get(
+        f"{YT_API_BASE}/videos",
+        params={"part": "snippet", "id": video_id},
+        headers={"Authorization": f"Bearer {access_token}"},
+        timeout=timeout,
+    )
+    if not get_resp.ok:
+        raise RuntimeError(f"YouTube videos.list failed ({get_resp.status_code}): {get_resp.text[:260]}")
+    items = get_resp.json().get("items") or []
+    if not items:
+        raise RuntimeError(f"YouTube video {video_id} not found for metadata update.")
+    snippet = dict(items[0].get("snippet") or {})
+    if title:
+        snippet["title"] = str(title).strip()[:100]
+    if description is not None:
+        snippet["description"] = str(description).strip()
+    if tags is not None:
+        snippet["tags"] = [str(t).strip() for t in tags if str(t).strip()][:30]
+    if category_id:
+        snippet["categoryId"] = str(category_id)
+    put_resp = requests.put(
+        f"{YT_API_BASE}/videos",
+        params={"part": "snippet"},
+        headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
+        json={"id": video_id, "snippet": snippet},
+        timeout=timeout,
+    )
+    if not put_resp.ok:
+        raise RuntimeError(f"YouTube videos.update failed ({put_resp.status_code}): {put_resp.text[:260]}")
+    return put_resp.json()
+
+
+def reply_to_yt_comment(
+    access_token: str,
+    parent_comment_id: str,
+    text: str,
+    *,
+    timeout: int = 20,
+) -> dict[str, str] | None:
+    """Post a creator reply to an existing YouTube top-level comment (`youtube.force-ssl`)."""
+    clean_text = (text or "").strip()[:10000]
+    if not access_token or not parent_comment_id or not clean_text:
+        return None
+    resp = requests.post(
+        f"{YT_API_BASE}/comments",
+        params={"part": "snippet"},
+        headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
+        json={"snippet": {"parentId": parent_comment_id, "textOriginal": clean_text}},
+        timeout=timeout,
+    )
+    if resp.ok:
+        return {"comment_id": str(resp.json().get("id") or ""), "parent_id": parent_comment_id}
+    return None
+
+
+def list_channel_comment_threads(
+    access_token: str,
+    channel_id: str,
+    *,
+    max_results: int = 25,
+    timeout: int = 20,
+) -> list[dict[str, Any]]:
+    """Fetch recent comment threads across an entire YouTube channel (`allThreadsRelatedToChannelId`)."""
+    if not access_token or not channel_id:
+        return []
+    resp = requests.get(
+        f"{YT_API_BASE}/commentThreads",
+        params={
+            "part": "snippet",
+            "allThreadsRelatedToChannelId": channel_id,
+            "maxResults": max(1, min(100, int(max_results))),
+            "order": "time",
+        },
+        headers={"Authorization": f"Bearer {access_token}"},
+        timeout=timeout,
+    )
+    if not resp.ok:
+        return []
+    out: list[dict[str, Any]] = []
+    for th in resp.json().get("items") or []:
+        top = ((th.get("snippet") or {}).get("topLevelComment") or {}).get("snippet") or {}
+        top_id = str(((th.get("snippet") or {}).get("topLevelComment") or {}).get("id") or "")
+        out.append(
+            {
+                "thread_id": str(th.get("id") or ""),
+                "top_comment_id": top_id,
+                "video_id": str((th.get("snippet") or {}).get("videoId") or top.get("videoId") or ""),
+                "author": str(top.get("authorDisplayName") or ""),
+                "text": str(top.get("textDisplay") or top.get("textOriginal") or "").strip()[:280],
+                "likes": int(top.get("likeCount") or 0),
+                "total_replies": int((th.get("snippet") or {}).get("totalReplyCount") or 0),
+                "published_at": str(top.get("publishedAt") or ""),
+            }
+        )
+    return out

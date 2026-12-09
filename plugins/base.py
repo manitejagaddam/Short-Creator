@@ -75,5 +75,31 @@ class CreativePlugin(ABC):
                 return matches[0]
         return None
 
+    def prepare_cover_media(
+        self,
+        ep: dict[str, Any],
+        video_path: Path,
+        creative_ctx: dict[str, Any] | None = None,
+    ) -> Path | None:
+        """Return an optional 9:16/1:1 poster or cover image for IG Reel cover_url / YT thumbnail."""
+        return None
+
+    def resolve_caption_srt(
+        self,
+        ep: dict[str, Any],
+        creative_ctx: dict[str, Any] | None = None,
+    ) -> tuple[Path, str, str] | None:
+        """Return optional `(srt_path, language_code, track_name)` for YouTube `captions.insert`."""
+        return None
+
+    def build_starter_comment(
+        self,
+        ep: dict[str, Any],
+        meta: dict[str, Any],
+        platform: str,
+    ) -> str | None:
+        """Return optional starter CTA comment text tailored for `platform` ('youtube'|'instagram'|'facebook')."""
+        return str(ep.get("comment_cta") or meta.get("comment_cta") or "").strip() or None
+
 
 __all__ = ["CreativePlugin"]
