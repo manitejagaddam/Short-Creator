@@ -122,7 +122,7 @@ export default {
         console.log(`[cron] ${utcKey} UTC (${job.ist}): triggering ${job.channel} -> ${wf} (slot=${job.slot})`);
         return dispatchWorkflow(env, wf, {
           action: "run_catchup",
-          slot: job.slot,
+          slot: "all",
           dry_run: "false",
         });
       })

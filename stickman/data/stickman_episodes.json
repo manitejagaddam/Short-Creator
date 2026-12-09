@@ -159,7 +159,7 @@
       "episode_code": "EP04",
       "rank": 4,
       "day": 2,
-      "scheduled_date": "2026-12-10",
+      "scheduled_date": "2026-12-09",
       "slot": "morning_0900",
       "publish_time_ist": "09:00",
       "playlist_key": "zinks_stickman_storytime",
@@ -196,8 +196,7 @@
       "facebook_url": null,
       "engine": "zinker_v2",
       "dynamic_insights_note": "Open with a hyper‑relatable everyday situation that viewers instantly recognize, then deliver a surprise twist within the first 3 seconds. Keep the pacing brisk, sprinkle Hindi‑English slang, and finish with a prompt to tag a friend who’s l",
-      "updated_at": "2026-12-09T14:38:37+05:30",
-      "postponed_reason": "image_generation_failed: AI image generation unavailable for scene 1/5 (Cloudflare FLUX & Gemini Image failed or exhausted)."
+      "updated_at": "2026-12-09T14:38:37+05:30"
     },
     {
       "episode_id": 5,
@@ -1087,7 +1086,7 @@
       "episode_code": "EP23",
       "rank": 23,
       "day": 2,
-      "scheduled_date": "2026-12-10",
+      "scheduled_date": "2026-12-09",
       "slot": "morning_0900",
       "publish_time_ist": "09:00",
       "playlist_key": "zinks_stickman_storytime",
@@ -1222,8 +1221,7 @@
           }
         ]
       },
-      "updated_at": "2026-12-09T14:40:16+05:30",
-      "postponed_reason": "image_generation_failed: AI image generation unavailable for scene 1/5 (Cloudflare FLUX & Gemini Image failed or exhausted)."
+      "updated_at": "2026-12-09T14:40:16+05:30"
     },
     {
       "episode_id": 24,

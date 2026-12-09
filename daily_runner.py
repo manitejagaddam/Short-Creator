@@ -798,11 +798,10 @@ def main() -> None:
             and (
                 args.slot == "all"
                 or ep.get("slot") == args.slot
-                or (ep.get("status") in {"generated", "scheduled"} and bool(ep.get("storage_video_url")))
+                or _slot_publish_datetime_ist(_episode_scheduled_date(ep, launch_start), ep["slot"], ep) <= now_ist
             )
             and (
                 args.include_future_today
-                or args.slot != "all"
                 or _slot_publish_datetime_ist(_episode_scheduled_date(ep, launch_start), ep["slot"], ep) <= now_ist
             )
         ]

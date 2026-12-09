@@ -820,9 +820,9 @@ def main() -> None:
             and (
                 args.slot == "all"
                 or ep.get("slot") == args.slot
-                or (ep.get("status") in {"generated", "scheduled"} and bool(ep.get("storage_video_url")))
+                or _slot_publish_dt(str(ep.get("scheduled_date")), str(ep.get("slot")), ep) <= horizon
             )
-            and (args.slot != "all" or _slot_publish_dt(str(ep.get("scheduled_date")), str(ep.get("slot")), ep) <= horizon)
+            and _slot_publish_dt(str(ep.get("scheduled_date")), str(ep.get("slot")), ep) <= horizon
         ]
     else:
         t_iso = target_date.isoformat()
