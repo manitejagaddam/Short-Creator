@@ -198,7 +198,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments.",
+      "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares.",
       "postponed_reason": "image_generation_failed: AI image generation unavailable for scene 1/5 (Cloudflare FLUX & Gemini Image failed or exhausted).",
       "updated_at": "2026-12-09T09:02:11+05:30"
     },
@@ -236,13 +236,20 @@
         "backpack",
         "campus_gate"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
+      "status": "generated",
+      "video_path": "zinker_v2/output/zinks_stickman_storytime/ep_05_when_you_wave_back_and_it_wasn_t_for_you.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/tnOcQvWNYw4",
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments."
+      "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares.",
+      "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_05_when_you_wave_back_and_it_wasn_t_for_you.mp4",
+      "updated_at": "2026-12-09T14:33:35+05:30",
+      "visual_verified": true,
+      "cloudinary_public_id": "zinker/episodes/ep_05",
+      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796807009/zinker/episodes/ep_05.mp4",
+      "youtube_playlist_id": "PLC1gFbEMGAD0",
+      "postponed_reason": "Retained in Zinker Cloudinary for auto-retry (Instagram, Facebook pending)"
     },
     {
       "episode_id": 6,
@@ -286,7 +293,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments."
+      "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares."
     },
     {
       "episode_id": 7,
@@ -329,7 +336,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments."
+      "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares."
     },
     {
       "episode_id": 8,
@@ -372,7 +379,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments."
+      "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares."
     },
     {
       "episode_id": 9,
@@ -417,7 +424,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments."
+      "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares."
     },
     {
       "episode_id": 10,

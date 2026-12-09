@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-09T09:02:02+05:30",
+  "updated_at": "2026-12-09T14:31:38+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -192,28 +192,28 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-09T09:02:02+05:30",
+    "last_synced_at": "2026-12-09T14:31:38+05:30",
     "total_remote_videos": 5,
     "total_comments_collected": 0,
     "top_performing_track": "daily_short",
     "track_performance": {
       "daily_short": {
         "videos": 1,
-        "reach_views": 1095,
+        "reach_views": 1106,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "score": 1107.0,
-        "avg_score": 1107.0
+        "score": 1118.0,
+        "avg_score": 1118.0
       },
       "cringe_tease": {
         "videos": 2,
-        "reach_views": 4,
+        "reach_views": 5,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "score": 16.0,
-        "avg_score": 8.0
+        "score": 17.0,
+        "avg_score": 8.5
       },
       "comedy_long": {
         "videos": 2,
@@ -226,13 +226,13 @@
       }
     },
     "comment_themes": [
-      "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
-      "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
+      "relatable school/classroom moments",
+      "friend teasing and everyday mishaps"
     ],
-    "dynamic_guidance": "Lead with a punchy, everyday scenario in the first 3 seconds and sprinkle quick friend‑teasing banter to spark tags. Keep the pacing snappy, under 15 seconds, and reference common Indian college or household moments.",
+    "dynamic_guidance": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares.",
     "suggested_future_hooks": [
-      "Ever notice how the last 5 minutes of class feel like a marathon?",
-      "When you wave back and realize it was the wrong person—awkward!"
+      "\"Ever notice how the last five minutes of class feel like an eternity?\"",
+      "\"When you wave back and realize it was meant for someone else...\""
     ]
   }
 }
