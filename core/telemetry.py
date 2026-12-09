@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import importlib
 import json
 import os
 import re
@@ -23,8 +22,9 @@ import requests
 from core.auth import ChannelLockValidator
 from core.config import ChannelConfig, ChannelRegistry
 from core.storage import BaseSupabaseStore, ChannelSupabaseStore
-from plugins.base import CreativePlugin
-from shared.youtube_core import YT_API_BASE, load_client_config, refresh_access_token
+from core.plugins import resolve_plugin_class
+from core.plugins.base import CreativePlugin
+from core.shared.youtube_core import YT_API_BASE, load_client_config, refresh_access_token
 
 try:
     from zoneinfo import ZoneInfo
@@ -1011,6 +1011,7 @@ class TokenHealthMonitor:
         candidates: list[Path] = [
             logs_dir / f"{self.cfg.slug}_events.jsonl",
             logs_dir / "pipeline_events.jsonl",
+            logs_dir / "zinker_events.jsonl",
             logs_dir / "zinker_v2_events.jsonl",
         ]
         seen: set[Path] = set()
@@ -1635,7 +1636,7 @@ class BaseAnalyticsCollector:
                                 pass
 
                     try:
-                        from shared.cloudinary_client import fetch_fb_page_insights
+                        from core.shared.cloudinary_client import fetch_fb_page_insights
 
                         fb_ins = fetch_fb_page_insights(fb_id, token, period="days_28")
                         if fb_ins.get("ok"):
@@ -2901,12 +2902,7 @@ class SundayAnalyticsReporter:
 
 
 def _resolve_plugin_class(plugin_name: str) -> type[CreativePlugin]:
-    mod = importlib.import_module(f"plugins.{plugin_name}")
-    for attr in dir(mod):
-        obj = getattr(mod, attr)
-        if isinstance(obj, type) and issubclass(obj, CreativePlugin) and obj is not CreativePlugin:
-            return obj
-    raise ImportError(f"No CreativePlugin subclass found in plugins.{plugin_name}")
+    return resolve_plugin_class(plugin_name)
 
 
 def main(argv: list[str] | None = None) -> int:

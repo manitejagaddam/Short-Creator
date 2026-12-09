@@ -15,8 +15,8 @@ from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig
 from core.telemetry import _channel_now, _load_json_safe, _save_json_atomic, redact_secrets
 from core.uploaders import MetaChannelUploader, YouTubeChannelUploader
-from plugins.base import CreativePlugin
-from shared.youtube_core import extract_video_id
+from core.plugins.base import CreativePlugin
+from core.shared.youtube_core import extract_video_id
 
 
 class ChannelEngagementManager:

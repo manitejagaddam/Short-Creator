@@ -5,7 +5,7 @@ Fetches live RSS/JSON headlines from:
   - Google News Top / Tech / Science / Entertainment RSS
   - Hacker News Top Stories JSON API
 
-Uses only `requests`, `xml.etree.ElementTree`, stdlib, and `shared.llm_router.LLMClient`.
+Uses only `requests`, `xml.etree.ElementTree`, stdlib, and `core.shared.llm_router.LLMClient`.
 Degrades gracefully on partial network failures, timeouts, or rate limits.
 """
 
@@ -21,7 +21,7 @@ from typing import Any
 import requests
 
 from core.config import ChannelConfig
-from shared.llm_router import LLMClient
+from core.shared.llm_router import LLMClient
 
 _USER_AGENT = "Mozilla/5.0 (compatible; StudioTrendsBot/1.0)"
 

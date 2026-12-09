@@ -5,10 +5,10 @@ on:
     branches:
       - main
     paths:
-      - 'web/**'
-      - 'wrangler.jsonc'
-      - 'cloudflare/cron_worker.js'
-      - 'assets/brand/**'
+      - 'tinygenius/web/**'
+      - 'tinygenius/wrangler.jsonc'
+      - 'core/cloudflare/cron_worker.js'
+      - 'tinygenius/assets/brand/**'
       - '.github/workflows/deploy_web.yml'
   workflow_dispatch:
 
@@ -31,14 +31,14 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: 'web/package-lock.json'
+          cache-dependency-path: 'tinygenius/web/package-lock.json'
 
       - name: Install dependencies
-        working-directory: web
+        working-directory: tinygenius/web
         run: npm ci
 
       - name: Lint & build production bundle
-        working-directory: web
+        working-directory: tinygenius/web
         env:
           VITE_SUPABASE_URL: https://hpjicwtndgxrcqeytjnn.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_r-bTULb4hV28JZEtUDv87Q_f41YFcIa
@@ -47,22 +47,22 @@ jobs:
           npm run lint
           npm run build
 
-      - name: Verify & ensure brand and mascot assets in web/dist
+      - name: Verify & ensure brand and mascot assets in tinygenius/web/dist
         run: |
-          mkdir -p web/dist/brand
+          mkdir -p tinygenius/web/dist/brand
           for asset in tiny_genius_avatar_icon.png tiny_genius_watermark.png; do
-            if [ ! -f "web/dist/brand/$asset" ] && [ -f "assets/brand/$asset" ]; then
-              cp "assets/brand/$asset" "web/dist/brand/$asset"
+            if [ ! -f "tinygenius/web/dist/brand/$asset" ] && [ -f "tinygenius/assets/brand/$asset" ]; then
+              cp "tinygenius/assets/brand/$asset" "tinygenius/web/dist/brand/$asset"
             fi
           done
           for required in \
-            web/dist/index.html \
-            web/dist/brand/tiny_genius_avatar_icon.png \
-            web/dist/brand/tiny_genius_watermark.png \
-            web/dist/mascot/waving.png \
-            web/dist/mascot/content_creator.png; do
+            tinygenius/web/dist/index.html \
+            tinygenius/web/dist/brand/tiny_genius_avatar_icon.png \
+            tinygenius/web/dist/brand/tiny_genius_watermark.png \
+            tinygenius/web/dist/mascot/waving.png \
+            tinygenius/web/dist/mascot/content_creator.png; do
             if [ ! -f "$required" ]; then
-              echo "Missing required Studio asset in web/dist: $required"
+              echo "Missing required Studio asset in tinygenius/web/dist: $required"
               exit 1
             fi
           done
@@ -72,4 +72,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config wrangler.jsonc
+          command: deploy --config tinygenius/wrangler.jsonc

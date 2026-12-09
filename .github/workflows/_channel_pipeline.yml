@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       channel:
-        description: 'Channel slug under channels/<slug>/'
+        description: 'Channel slug under core/channels/<slug>/'
         required: true
         type: string
       action:
@@ -70,7 +70,7 @@ on:
       env_file:
         description: 'Path to isolated channel .env file'
         required: false
-        default: '.env'
+        default: 'tinygenius/.env'
         type: string
       env_prefix:
         description: 'Environment variable prefix for channel isolation (e.g. ZINKER_)'
@@ -80,7 +80,7 @@ on:
       credentials_dir:
         description: 'Directory for channel OAuth credentials'
         required: false
-        default: 'credentials'
+        default: 'tinygenius/credentials'
         type: string
       youtube_secrets_filename:
         description: 'YouTube client secrets JSON filename'
@@ -141,8 +141,8 @@ on:
         description: 'Newline-separated artifact paths to upload'
         required: false
         default: |
-          output/**/*.mp4
-          logs/
+          tinygenius/output/**/*.mp4
+          tinygenius/logs/
         type: string
       commit_paths:
         description: 'Space-separated state files to commit back to git'
@@ -471,51 +471,51 @@ jobs:
           elif [ "$INPUT_CHANNEL" = "zinker" ]; then
             case "$ACTION" in
               run_catchup)
-                python -m zinker_v2.runner --catch-up "$MODE_FLAG" "${ARGS[@]}"
+                python -m zinker.runner --catch-up "$MODE_FLAG" "${ARGS[@]}"
                 ;;
               run_slot)
-                python -m zinker_v2.runner "$MODE_FLAG" "${ARGS[@]}"
+                python -m zinker.runner "$MODE_FLAG" "${ARGS[@]}"
                 ;;
               render_only)
-                python -m zinker_v2.runner --render-only "${ARGS[@]}"
+                python -m zinker.runner --render-only "${ARGS[@]}"
                 ;;
               regenerate_ep)
                 if [ -z "$INPUT_EP" ]; then
                   echo "Error: 'ep' input is required for regenerate_ep."
                   exit 1
                 fi
-                python -m zinker_v2.runner --ep "$INPUT_EP" --force "$MODE_FLAG"
+                python -m zinker.runner --ep "$INPUT_EP" --force "$MODE_FLAG"
                 ;;
               preflight)
-                python -m zinker_v2.runner --preflight
+                python -m zinker.runner --preflight
                 ;;
               auth_check)
-                python -m zinker_v2.runner --auth-check
+                python -m zinker.runner --auth-check
                 ;;
               sync_insights)
-                python -m zinker_v2.runner --sync-insights
+                python -m zinker.runner --sync-insights
                 ;;
               collect_analytics)
                 if [ "$INPUT_DRY_RUN" = "true" ]; then
-                  python -m zinker_v2.runner --sync-insights --dry-run
-                  python uploaders/slot_optimizer.py --recommend --channel zinker
+                  python -m zinker.runner --sync-insights --dry-run
+                  python core/scripts/slot_optimizer.py --recommend --channel zinker
                 else
-                  python -m zinker_v2.runner --sync-insights
-                  python uploaders/slot_optimizer.py --recommend --channel zinker --persist
+                  python -m zinker.runner --sync-insights
+                  python core/scripts/slot_optimizer.py --recommend --channel zinker --persist
                 fi
                 ;;
               token_health)
                 if [ "$INPUT_DRY_RUN" = "true" ]; then
-                  python stickman/uploaders/token_health_zinker.py --live
+                  python zinker/uploaders/token_health_zinker.py --live
                 else
-                  python stickman/uploaders/token_health_zinker.py --live --persist
+                  python zinker/uploaders/token_health_zinker.py --live --persist
                 fi
                 ;;
               sync_playlists)
-                python -m zinker_v2.runner --sync-playlists
+                python -m zinker.runner --sync-playlists
                 ;;
               dry_run)
-                python -m zinker_v2.runner --dry-run "${ARGS[@]}"
+                python -m zinker.runner --dry-run "${ARGS[@]}"
                 ;;
               *)
                 echo "Unknown action for zinker: $ACTION"
@@ -525,58 +525,58 @@ jobs:
           elif [ "$INPUT_CHANNEL" = "tiny_genius" ]; then
             case "$ACTION" in
               run_catchup)
-                python daily_runner.py --catch-up "$MODE_FLAG" "${ARGS[@]}"
+                python -m tinygenius.daily_runner --catch-up "$MODE_FLAG" "${ARGS[@]}"
                 ;;
               run_slot)
-                python daily_runner.py "$MODE_FLAG" "${ARGS[@]}"
+                python -m tinygenius.daily_runner "$MODE_FLAG" "${ARGS[@]}"
                 ;;
               schedule_days)
                 DAYS="${INPUT_SCHEDULE_DAYS:-3}"
                 IG_MODE="${INPUT_IG_MODE:-queue}"
-                python daily_runner.py --schedule-days "$DAYS" --ig-schedule-mode "$IG_MODE" "$MODE_FLAG" "${ARGS[@]}"
+                python -m tinygenius.daily_runner --schedule-days "$DAYS" --ig-schedule-mode "$IG_MODE" "$MODE_FLAG" "${ARGS[@]}"
                 ;;
               preflight)
-                python automation/preflight_check.py
+                python tinygenius/automation/preflight_check.py
                 ;;
               collect_analytics)
                 if [ "$INPUT_DRY_RUN" = "true" ]; then
-                  python uploaders/analytics_collector.py --dry-run
-                  python uploaders/slot_optimizer.py --recommend --channel tiny_genius
+                  python tinygenius/uploaders/analytics_collector.py --dry-run
+                  python core/scripts/slot_optimizer.py --recommend --channel tiny_genius
                 else
-                  python uploaders/analytics_collector.py --collect
-                  python uploaders/slot_optimizer.py --recommend --channel tiny_genius --persist
+                  python tinygenius/uploaders/analytics_collector.py --collect
+                  python core/scripts/slot_optimizer.py --recommend --channel tiny_genius --persist
                 fi
                 ;;
               token_health)
                 if [ "$INPUT_DRY_RUN" = "true" ]; then
-                  python uploaders/token_health.py --live
+                  python tinygenius/uploaders/token_health.py --live
                 else
-                  python uploaders/token_health.py --live --persist
+                  python tinygenius/uploaders/token_health.py --live --persist
                 fi
                 ;;
               sync_playlists)
-                python uploaders/youtube_playlist_manager.py --sync
+                python tinygenius/uploaders/youtube_playlist_manager.py --sync
                 ;;
               replenish_playlists)
-                python daily_runner.py --replenish-playlists
+                python -m tinygenius.daily_runner --replenish-playlists
                 ;;
               dry_run)
-                python daily_runner.py --dry-run "${ARGS[@]}"
+                python -m tinygenius.daily_runner --dry-run "${ARGS[@]}"
                 ;;
               regenerate_ep)
                 if [ -z "$INPUT_EP" ]; then
                   echo "Error: 'ep' input is required for regenerate_ep."
                   exit 1
                 fi
-                python daily_runner.py --ep "$INPUT_EP" --force "$MODE_FLAG"
+                python -m tinygenius.daily_runner --ep "$INPUT_EP" --force "$MODE_FLAG"
                 ;;
               generate_poster)
                 python - <<'PY'
           import json, os
           from pathlib import Path
-          from demo_short.poster_generator import ensure_episode_poster
+          from tinygenius.poster_generator import ensure_episode_poster
 
-          data = json.loads(Path("data/episodes_status.json").read_text(encoding="utf-8"))
+          data = json.loads(Path("tinygenius/data/episodes_status.json").read_text(encoding="utf-8"))
           eps = data.get("episodes", [])
           day_s = os.environ.get("INPUT_DAY", "").strip()
           date_s = os.environ.get("INPUT_DATE", "").strip()

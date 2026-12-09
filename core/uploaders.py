@@ -1,6 +1,6 @@
 """Isolated per-channel YouTube, Cloudinary, Instagram, and Facebook uploaders.
 
-Wraps `shared.youtube_core` and `shared.cloudinary_client` using explicit
+Wraps `core.shared.youtube_core` and `core.shared.cloudinary_client` using explicit
 `ChannelConfig` credentials and `ChannelLockValidator` N-way isolation checks.
 """
 
@@ -12,7 +12,7 @@ from typing import Any
 
 from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig
-from shared.cloudinary_client import (
+from core.shared.cloudinary_client import (
     check_ig_publishing_limit,
     delete_from_cloudinary,
     fetch_fb_page_insights,
@@ -28,7 +28,7 @@ from shared.cloudinary_client import (
     upload_instagram_reel,
     upload_to_cloudinary,
 )
-from shared.youtube_core import (
+from core.shared.youtube_core import (
     YOUTUBE_SCOPES,
     add_video_to_playlist,
     authenticate_oauth,

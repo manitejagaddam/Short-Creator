@@ -79,9 +79,9 @@ jobs:
       dry_run: ${{ inputs.dry_run || 'false' }}
       auto_prepare_script_batch: ${{ github.event_name == 'schedule' }}
       auto_trend_daily: ${{ github.event_name == 'schedule' && github.event.schedule == '17 3 * * *' }}
-      env_file: stickman/.env
+      env_file: zinker/.env
       env_prefix: ZINKER_
-      credentials_dir: stickman/credentials
+      credentials_dir: zinker/credentials
       youtube_secrets_filename: youtube_client_secrets_zinker.json
       youtube_token_filename: youtube_token_zinker.json
       default_channel_name: Zinker
@@ -90,11 +90,9 @@ jobs:
       default_launch_start_date: '2026-12-08'
       artifact_name_prefix: zinker
       artifact_paths: |
-        zinker_v2/output/**/*.mp4
-        zinker_v2/logs/
-        stickman/output/**/*.mp4
-        stickman/logs/
-      commit_paths: 'stickman/data/stickman_episodes.json stickman/data/playlists.json stickman/data/content_brain.json stickman/data/insights_history.json stickman/data/token_health.json stickman/data/slot_recommendations.json stickman/data/engagement_inbox.json stickman/data/weekly_report.json stickman/data/weekly_report.md'
+        zinker/output/**/*.mp4
+        zinker/logs/
+      commit_paths: 'zinker/data/stickman_episodes.json zinker/data/playlists.json zinker/data/content_brain.json zinker/data/insights_history.json zinker/data/token_health.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
       commit_message: 'chore(zinker): update episodes, insights, and Content Brain [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:

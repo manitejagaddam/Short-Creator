@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import importlib
 import json
 import logging
 import re
@@ -28,7 +27,8 @@ from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig, ChannelRegistry
 from core.storage import BaseSupabaseStore, ChannelSupabaseStore
 from core.uploaders import MetaChannelUploader, YouTubeChannelUploader
-from plugins.base import CreativePlugin
+from core.plugins import resolve_plugin_class
+from core.plugins.base import CreativePlugin
 
 try:
     from zoneinfo import ZoneInfo
@@ -148,18 +148,8 @@ def _extract_video_id(url: str | None) -> str:
 
 
 def _resolve_plugin_class(plugin_name: str) -> type[CreativePlugin]:
-    """Dynamically load a `CreativePlugin` subclass from `plugins.<plugin_name>`."""
-    mod_name = f"plugins.{plugin_name}"
-    mod = importlib.import_module(mod_name)
-    for attr in dir(mod):
-        obj = getattr(mod, attr)
-        if (
-            isinstance(obj, type)
-            and issubclass(obj, CreativePlugin)
-            and obj is not CreativePlugin
-        ):
-            return obj
-    raise ImportError(f"No CreativePlugin subclass found in {mod_name}")
+    """Dynamically load a `CreativePlugin` subclass via `core.plugins`."""
+    return resolve_plugin_class(plugin_name)
 
 
 class BasePipelineRunner:
@@ -1554,7 +1544,7 @@ class BasePipelineRunner:
 def build_arg_parser(default_channel: str | None = None) -> argparse.ArgumentParser:
     """Build unified CLI argument parser for `BasePipelineRunner`."""
     parser = argparse.ArgumentParser(description="Multi-channel Shorts & Reels pipeline runner")
-    parser.add_argument("--channel", type=str, default=default_channel, help="Channel slug under channels/<slug>/")
+    parser.add_argument("--channel", type=str, default=default_channel, help="Channel slug under core/channels/<slug>/")
     parser.add_argument("--live", action="store_true", help="Execute live generation and uploads")
     parser.add_argument("--dry-run", action="store_true", help="Simulate pipeline without modifying files or uploading")
     parser.add_argument("--render-only", action="store_true", help="Render & verify MP4 locally without uploading")

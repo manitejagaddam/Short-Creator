@@ -39,9 +39,9 @@ jobs:
       channel: tiny_genius
       action: sunday_analytics
       dry_run: ${{ inputs.dry_run || 'false' }}
-      env_file: .env
+      env_file: tinygenius/.env
       env_prefix: ''
-      credentials_dir: credentials
+      credentials_dir: tinygenius/credentials
       youtube_secrets_filename: youtube_client_secrets.json
       youtube_token_filename: youtube_token.json
       default_channel_name: Tiny Genius
@@ -54,10 +54,10 @@ jobs:
       default_supabase_admin_email: 'tiny.genius.tiny@gmail.com'
       artifact_name_prefix: tiny-genius-sunday-analytics
       artifact_paths: |
-        data/weekly_report.md
-        data/weekly_report.json
-        logs/
-      commit_paths: 'data/insights_history.json data/content_brain.json data/slot_recommendations.json data/engagement_inbox.json data/weekly_report.json data/weekly_report.md'
+        tinygenius/data/weekly_report.md
+        tinygenius/data/weekly_report.json
+        tinygenius/logs/
+      commit_paths: 'tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
       commit_message: 'chore(analytics): update Tiny Genius weekly Sunday report [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:
@@ -84,9 +84,9 @@ jobs:
       channel: zinker
       action: sunday_analytics
       dry_run: ${{ inputs.dry_run || 'false' }}
-      env_file: stickman/.env
+      env_file: zinker/.env
       env_prefix: ZINKER_
-      credentials_dir: stickman/credentials
+      credentials_dir: zinker/credentials
       youtube_secrets_filename: youtube_client_secrets_zinker.json
       youtube_token_filename: youtube_token_zinker.json
       default_channel_name: Zinker
@@ -95,10 +95,10 @@ jobs:
       default_launch_start_date: '2026-12-08'
       artifact_name_prefix: zinker-sunday-analytics
       artifact_paths: |
-        stickman/data/weekly_report.md
-        stickman/data/weekly_report.json
-        zinker_v2/logs/
-      commit_paths: 'stickman/data/insights_history.json stickman/data/content_brain.json stickman/data/slot_recommendations.json stickman/data/engagement_inbox.json stickman/data/weekly_report.json stickman/data/weekly_report.md'
+        zinker/data/weekly_report.md
+        zinker/data/weekly_report.json
+        zinker/logs/
+      commit_paths: 'zinker/data/insights_history.json zinker/data/content_brain.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
       commit_message: 'chore(zinker): update Zinker weekly Sunday report [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:

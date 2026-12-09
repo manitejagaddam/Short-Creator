@@ -14,7 +14,7 @@ from typing import Any
 
 import yaml
 
-from shared.llm_router import LLMConfig
+from core.shared.llm_router import LLMConfig
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -352,7 +352,7 @@ def _build_channel_config(
 
 
 class ChannelRegistry:
-    """Loader and discovery registry for `channels/*/channel.yaml` manifests."""
+    """Loader and discovery registry for `core/channels/*/channel.yaml` manifests."""
 
     @classmethod
     def from_yaml(cls, yaml_path: Path, repo_root: Path = REPO_ROOT) -> ChannelConfig:
@@ -367,18 +367,18 @@ class ChannelRegistry:
 
     @classmethod
     def load(cls, slug: str, repo_root: Path = REPO_ROOT) -> ChannelConfig:
-        """Load a single channel manifest by `slug` from `channels/<slug>/channel.yaml`."""
+        """Load a single channel manifest by `slug` from `core/channels/<slug>/channel.yaml`."""
         norm_slug = str(slug or "").strip()
         if not norm_slug or norm_slug.startswith("_"):
             raise ValueError(f"Invalid channel slug: {slug!r}")
-        yaml_path = Path(repo_root) / "channels" / norm_slug / "channel.yaml"
+        yaml_path = Path(repo_root) / "core" / "channels" / norm_slug / "channel.yaml"
         return cls.from_yaml(yaml_path, repo_root=repo_root)
 
     @classmethod
     def load_all(cls, repo_root: Path = REPO_ROOT) -> list[ChannelConfig]:
-        """Discover and load all non-template channels under `channels/*/channel.yaml`."""
+        """Discover and load all non-template channels under `core/channels/*/channel.yaml`."""
         root = Path(repo_root)
-        channels_dir = root / "channels"
+        channels_dir = root / "core" / "channels"
         if not channels_dir.is_dir():
             return []
         configs: list[ChannelConfig] = []

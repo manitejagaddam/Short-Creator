@@ -15,7 +15,7 @@ from typing import Any
 import requests
 
 from core.config import ChannelConfig
-from shared.supabase_rest import (
+from core.shared.supabase_rest import (
     DEFAULT_TIMEOUT,
     SupabaseConfig,
     auth_headers,
@@ -655,7 +655,7 @@ class ChannelSupabaseStore(BaseSupabaseStore):
         """Compute channel-compatible Supabase Storage object key."""
         if not self._is_zinker_schema() and self.cfg.slug == "tiny_genius":
             try:
-                from demo_short.output_paths import storage_object_key as tg_storage_key
+                from tinygenius.output_paths import storage_object_key as tg_storage_key
 
                 return tg_storage_key(ep, kind=kind)
             except Exception:

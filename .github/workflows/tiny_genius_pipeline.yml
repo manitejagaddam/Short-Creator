@@ -113,9 +113,9 @@ jobs:
       ig_schedule_mode: ${{ inputs.ig_schedule_mode || 'queue' }}
       dry_run: ${{ inputs.dry_run || 'false' }}
       auto_prepare_script_batch: ${{ github.event_name == 'schedule' }}
-      env_file: .env
+      env_file: tinygenius/.env
       env_prefix: ''
-      credentials_dir: credentials
+      credentials_dir: tinygenius/credentials
       youtube_secrets_filename: youtube_client_secrets.json
       youtube_token_filename: youtube_token.json
       default_tts_provider: edge_tts
@@ -127,9 +127,9 @@ jobs:
       default_supabase_admin_email: 'tiny.genius.tiny@gmail.com'
       artifact_name_prefix: tiny-genius
       artifact_paths: |
-        output/**/*.mp4
-        logs/
-      commit_paths: 'data/episodes_status.json data/playlists.json data/insights_history.json data/content_brain.json data/token_health.json data/slot_recommendations.json data/engagement_inbox.json data/weekly_report.json data/weekly_report.md'
+        tinygenius/output/**/*.mp4
+        tinygenius/logs/
+      commit_paths: 'tinygenius/data/episodes_status.json tinygenius/data/playlists.json tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/token_health.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
       commit_message: 'chore: update episodes_status.json and playlists [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:

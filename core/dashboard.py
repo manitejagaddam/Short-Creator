@@ -30,7 +30,7 @@ from core.config import REPO_ROOT, ChannelConfig
 from core.storage import BaseSupabaseStore, ChannelSupabaseStore
 from core.telemetry import redact_secrets
 from core.uploaders import MetaChannelUploader, YouTubeChannelUploader
-from plugins.base import CreativePlugin
+from core.plugins.base import CreativePlugin
 
 try:
     from zoneinfo import ZoneInfo
@@ -504,6 +504,7 @@ class BaseDashboardApp:
         candidates = [
             logs_dir / f"{self.cfg.slug}_events.jsonl",
             logs_dir / "pipeline_events.jsonl",
+            logs_dir / "zinker_events.jsonl",
             logs_dir / "zinker_v2_events.jsonl",
         ]
         events: list[dict[str, Any]] = []

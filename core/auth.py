@@ -13,8 +13,8 @@ from typing import Any
 import requests
 
 from core.config import REPO_ROOT, ChannelConfig
-from shared.cloudinary_client import parse_cloudinary_url, probe_meta_fb, probe_meta_ig
-from shared.youtube_core import (
+from core.shared.cloudinary_client import parse_cloudinary_url, probe_meta_fb, probe_meta_ig
+from core.shared.youtube_core import (
     YT_API_BASE,
     load_client_config,
     refresh_access_token,
