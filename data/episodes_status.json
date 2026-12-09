@@ -61,7 +61,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 61,
@@ -110,7 +110,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 29,
@@ -169,7 +169,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 21,
@@ -228,7 +228,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 76,
@@ -277,7 +277,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 62,
@@ -326,7 +326,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 1,
@@ -386,7 +386,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 30,
@@ -429,24 +429,22 @@
         "curious kids"
       ],
       "instagram_caption": "🐝 Bees don't talk with words—they tell their friends where yummy flowers are by doing a booty-wiggle dance!\n\nHoneybees perform a figure-eight \"waggle dance\" inside the hive; the dance angle tells sisters which direction to fly relative to the Sun, and the waggle time tells how far!. A bee's figure-eight wiggle tells hive friends both the exact direction and distance to yummy flowers.\n\n💬 Ask your child: Can you invent a silly waggle dance to show someone where your favorite snack is hidden?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#WaggleDance #SaveTheBees #AnimalCommunication #NatureForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "output/03_amazing_animals_and_cool_inventions/ep_30_how_do_bees_talk_by_dancing_the_waggle_dance.mp4",
       "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796740211/tiny_genius/episodes/ep_30.mp4",
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/bx6mQPJSVhA",
       "youtube_playlist_id": "PLQWGD97tWyDk",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DguQkVEClmq/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1094518190267860",
       "facebook_scheduled_at": null,
       "critic_score": 86.9,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T14:36:54+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
+      "updated_at": "2026-12-09T15:00:01+05:30"
     },
     {
       "episode_id": 44,
@@ -489,24 +487,22 @@
         "curious kids"
       ],
       "instagram_caption": "🦁 Who's roaring inside your tummy right before lunch—is there a tiny lion in there?!\n\nEven when empty, your stomach and intestines squeeze air and digestive juices along to sweep up crumbs, echoing like water sloshing through a hollow pipe!. Your stomach muscles keep sweeping air and juices along empty pipes, making funny echoing rumbles!\n\n💬 Ask your child: What funny nickname should we give your tummy the next time it rumbles before dinner?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#HumanBody #TummyGrowl #ScienceForKids #EverydayScience #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "output/04_science_and_everyday_mysteries/ep_44_why_do_your_stomach_muscles_growl_when_you_re_hungry.mp4",
       "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796740221/tiny_genius/episodes/ep_44.mp4",
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/asKB3niB1U8",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DguQvZoKpLi/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1503406368431876",
       "facebook_scheduled_at": null,
       "critic_score": 72.4,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T14:36:55+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
+      "updated_at": "2026-12-09T15:01:29+05:30"
     },
     {
       "episode_id": 22,
@@ -549,24 +545,22 @@
         "curious kids"
       ],
       "instagram_caption": "🪐 Bring your spaceship to Jupiter—wait, where is the ground to land on?!\n\nJupiter is a \"gas giant\" made mostly of swirling hydrogen and helium clouds with no solid surface—and its Great Red Spot is a storm bigger than Earth!. Jupiter is a swirling gas giant with no solid ground—and its Great Red Spot storm is wider than Earth!\n\n💬 Ask your child: Would you rather explore a rocky planet with mountains or float above Jupiter's colorful clouds?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#Jupiter #GasGiant #PlanetsForKids #SpaceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "output/05_space_and_cosmic_adventures/ep_22_what_if_you_tried_to_stand_on_jupiter.mp4",
       "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796742829/tiny_genius/episodes/ep_22.mp4",
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/fvZ4lc5JALk",
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DguQ2aQvg3j/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1174981508402247",
       "facebook_scheduled_at": null,
       "critic_score": null,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T14:36:55+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
+      "updated_at": "2026-12-09T15:02:20+05:30"
     },
     {
       "episode_id": 77,
@@ -599,24 +593,22 @@
         "math shorts"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "output/06_magical_mathematics_and_brain_tricks/ep_77_the_9_times_table_finger_trick_that_never_fails.mp4",
       "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796742968/tiny_genius/episodes/ep_77.mp4",
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/-S0O9Q4Iqlg",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DguRDr5qccM/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1816193683846780",
       "facebook_scheduled_at": null,
       "critic_score": 78.7,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T14:36:56+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
+      "updated_at": "2026-12-09T15:04:12+05:30"
     },
     {
       "episode_id": 63,
@@ -649,24 +641,22 @@
         "indian stories"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "output/01_sacred_devi_maa_and_indian_god_stories/ep_63_saraswati_maa_the_sacred_river_of_music_and_books.mp4",
       "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796781832/tiny_genius/episodes/ep_63.mp4",
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/ptYqq6hHxIw",
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DguRMbbi9Ns/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/2437605860310354",
       "facebook_scheduled_at": null,
       "critic_score": 77.2,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T14:36:57+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
+      "updated_at": "2026-12-09T15:05:24+05:30"
     },
     {
       "episode_id": 3,
@@ -710,24 +700,22 @@
         "curious kids"
       ],
       "instagram_caption": "🦁 Why did a mighty emperor throw down his sword and start planting trees instead?\n\nAfter seeing how much pain war caused, Emperor Ashoka chose peace and kindness—carving helpful rules on stone pillars, planting shade trees, and building rest stops for travelers and animals. Ashoka's four-lion pillar at Sarnath became India's National Emblem and inspired the flag's Dharma Chakra.\n\n💬 Ask your child: What is one kind thing we can do for animals or travelers in our neighborhood this week?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#EmperorAshoka #IndianHistory #KindnessMatters #AncientIndia #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "output/02_indian_history_legends_and_world_wonders/ep_03_the_warrior_king_who_chose_kindness_emperor_ashoka.mp4",
       "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796792630/tiny_genius/episodes/ep_3.mp4",
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/DRy9O7f5a7w",
       "youtube_playlist_id": "PLHv3-74K5IjM",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DguRS_2seJS/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1966105418093475",
       "facebook_scheduled_at": null,
       "critic_score": 80.2,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T14:36:58+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
+      "updated_at": "2026-12-09T15:06:20+05:30"
     },
     {
       "episode_id": 31,
@@ -770,25 +758,22 @@
         "curious kids"
       ],
       "instagram_caption": "🦐 This colorful sea shrimp is smaller than a banana—yet its punch boils the water around it!\n\nThe peacock mantis shrimp stores energy in spring-loaded arms like a mini bow-and-arrow, snapping them so fast it creates tiny glowing bubbles to crack clam shells. The peacock mantis shrimp snaps spring-loaded arms so fast it creates glowing heat bubbles underwater.\n\n💬 Ask your child: Which ocean creature superpower is cooler—an octopus's camouflage or a mantis shrimp's snap?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#MantisShrimp #AnimalSuperpowers #OceanLife #AnimalsForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "output/03_amazing_animals_and_cool_inventions/ep_31_meet_the_tiny_shrimp_with_a_punch_faster_than_a_rocket.mp4",
       "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796807363/tiny_genius/episodes/ep_31.mp4",
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/F3hCWX0vi4U",
       "youtube_playlist_id": "PLQWGD97tWyDk",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DguRbRztEJq/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1196669323052183",
       "facebook_scheduled_at": null,
       "critic_score": 79.4,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T14:39:29+05:30",
-      "cloudinary_public_id": "tiny_genius/episodes/ep_31",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
+      "updated_at": "2026-12-09T15:07:26+05:30"
     },
     {
       "episode_id": 45,
@@ -847,7 +832,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 23,
@@ -907,7 +892,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 78,
@@ -956,7 +941,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 64,
@@ -1005,7 +990,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 4,
@@ -1064,7 +1049,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 32,
@@ -1123,7 +1108,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 46,
@@ -1182,7 +1167,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 24,
@@ -1241,7 +1226,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 79,
@@ -1290,7 +1275,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 65,
@@ -1339,7 +1324,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 5,
@@ -1398,7 +1383,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:20.086743+00:00"
+      "updated_at": "2026-12-09T09:09:30.853472+00:00"
     },
     {
       "episode_id": 33,
@@ -1457,7 +1442,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 47,
@@ -1516,7 +1501,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 25,
@@ -1575,7 +1560,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 80,
@@ -1624,7 +1609,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 66,
@@ -1673,7 +1658,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 6,
@@ -1732,7 +1717,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 34,
@@ -1791,7 +1776,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 48,
@@ -1850,7 +1835,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 26,
@@ -1909,7 +1894,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 81,
@@ -1958,7 +1943,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 67,
@@ -2007,7 +1992,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 7,
@@ -2067,7 +2052,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 35,
@@ -2126,7 +2111,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 49,
@@ -2185,7 +2170,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 27,
@@ -2244,7 +2229,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 82,
@@ -2293,7 +2278,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 68,
@@ -2342,7 +2327,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 8,
@@ -2401,7 +2386,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 36,
@@ -2460,7 +2445,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 50,
@@ -2519,7 +2504,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 28,
@@ -2578,7 +2563,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 83,
@@ -2627,7 +2612,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 69,
@@ -2676,7 +2661,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 9,
@@ -2735,7 +2720,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 37,
@@ -2794,7 +2779,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:21.030952+00:00"
+      "updated_at": "2026-12-09T09:09:31.858263+00:00"
     },
     {
       "episode_id": 71,
@@ -2843,7 +2828,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 86,
@@ -2892,7 +2877,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 84,
@@ -2941,7 +2926,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 70,
@@ -2990,7 +2975,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 10,
@@ -3049,7 +3034,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 38,
@@ -3108,7 +3093,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 72,
@@ -3157,7 +3142,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 87,
@@ -3206,7 +3191,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 85,
@@ -3255,7 +3240,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 11,
@@ -3314,7 +3299,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 39,
@@ -3373,7 +3358,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 73,
@@ -3422,7 +3407,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 12,
@@ -3481,7 +3466,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 40,
@@ -3540,7 +3525,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 13,
@@ -3599,7 +3584,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 41,
@@ -3658,7 +3643,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 14,
@@ -3717,7 +3702,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 42,
@@ -3776,7 +3761,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 15,
@@ -3835,7 +3820,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 43,
@@ -3894,7 +3879,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 16,
@@ -3953,7 +3938,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 17,
@@ -4012,7 +3997,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 18,
@@ -4071,7 +4056,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 19,
@@ -4130,7 +4115,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 20,
@@ -4189,7 +4174,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-09T08:02:22.190326+00:00"
+      "updated_at": "2026-12-09T09:09:32.898185+00:00"
     },
     {
       "episode_id": 51,
@@ -4248,7 +4233,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T08:02:22.948327+00:00"
+      "updated_at": "2026-12-09T09:09:33.583155+00:00"
     },
     {
       "episode_id": 52,
@@ -4307,7 +4292,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T08:02:22.948327+00:00"
+      "updated_at": "2026-12-09T09:09:33.583155+00:00"
     },
     {
       "episode_id": 53,
@@ -4366,7 +4351,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T08:02:22.948327+00:00"
+      "updated_at": "2026-12-09T09:09:33.583155+00:00"
     },
     {
       "episode_id": 54,
@@ -4425,7 +4410,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T08:02:22.948327+00:00"
+      "updated_at": "2026-12-09T09:09:33.583155+00:00"
     },
     {
       "episode_id": 55,
@@ -4484,7 +4469,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T08:02:22.948327+00:00"
+      "updated_at": "2026-12-09T09:09:33.583155+00:00"
     },
     {
       "episode_id": 56,
@@ -4543,7 +4528,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T08:02:22.948327+00:00"
+      "updated_at": "2026-12-09T09:09:33.583155+00:00"
     },
     {
       "episode_id": 57,
@@ -4602,7 +4587,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T08:02:22.948327+00:00"
+      "updated_at": "2026-12-09T09:09:33.583155+00:00"
     },
     {
       "episode_id": 58,
@@ -4661,7 +4646,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T08:02:22.948327+00:00"
+      "updated_at": "2026-12-09T09:09:33.583155+00:00"
     },
     {
       "episode_id": 59,
@@ -4719,7 +4704,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T08:02:22.948327+00:00"
+      "updated_at": "2026-12-09T09:09:33.583155+00:00"
     },
     {
       "episode_id": 60,
@@ -4778,7 +4763,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-09T08:02:22.948327+00:00"
+      "updated_at": "2026-12-09T09:09:33.583155+00:00"
     }
   ],
   "brand_name": "Tiny Genius",
