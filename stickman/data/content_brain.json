@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-08T20:49:29+05:30",
+  "updated_at": "2026-12-09T06:30:50+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -192,19 +192,19 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-08T20:49:29+05:30",
+    "last_synced_at": "2026-12-09T06:30:50+05:30",
     "total_remote_videos": 5,
     "total_comments_collected": 0,
     "top_performing_track": "daily_short",
     "track_performance": {
       "daily_short": {
         "videos": 1,
-        "reach_views": 583,
+        "reach_views": 1095,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "score": 595.0,
-        "avg_score": 595.0
+        "score": 1107.0,
+        "avg_score": 1107.0
       },
       "cringe_tease": {
         "videos": 2,
@@ -226,14 +226,10 @@
       }
     },
     "comment_themes": [
-      "More school‑class relatable moments",
-      "Friends teasing scenarios",
-      "Everyday kitchen mishap humor"
+      "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
+      "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
     ],
-    "dynamic_guidance": "Start each short with a punchy, everyday dilemma that viewers instantly recognize, then drop a quick twist within the first 3 seconds. Keep the pacing snappy, sprinkle local slang, and prompt viewers to tag a friend who’s done the same.",
-    "suggested_future_hooks": [
-      "Ever notice how the last five minutes of class feel like a forever loop?",
-      "When you wave back and realize it was the wrong person—who’s done that?"
-    ]
+    "dynamic_guidance": "Prioritize fluent conversational comedy in 'daily_short' pacing, punchy relatable hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments.",
+    "suggested_future_hooks": []
   }
 }
