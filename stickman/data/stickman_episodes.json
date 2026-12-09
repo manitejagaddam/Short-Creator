@@ -162,7 +162,7 @@
       "episode_code": "EP04",
       "rank": 4,
       "day": 2,
-      "scheduled_date": "2026-12-10",
+      "scheduled_date": "2026-12-09",
       "slot": "morning_0900",
       "publish_time_ist": "09:00",
       "playlist_key": "zinks_stickman_storytime",
@@ -199,7 +199,6 @@
       "facebook_url": null,
       "engine": "zinker_v2",
       "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares.",
-      "postponed_reason": "image_generation_failed: AI image generation unavailable for scene 1/5 (Cloudflare FLUX & Gemini Image failed or exhausted).",
       "updated_at": "2026-12-09T09:02:11+05:30"
     },
     {
@@ -1092,7 +1091,7 @@
       "episode_code": "EP23",
       "rank": 23,
       "day": 2,
-      "scheduled_date": "2026-12-10",
+      "scheduled_date": "2026-12-09",
       "slot": "morning_0900",
       "publish_time_ist": "09:00",
       "playlist_key": "zinks_stickman_storytime",
@@ -1227,7 +1226,6 @@
           }
         ]
       },
-      "postponed_reason": "image_generation_failed: AI image generation unavailable for scene 1/5 (Cloudflare FLUX & Gemini Image failed or exhausted).",
       "updated_at": "2026-12-09T09:02:12+05:30"
     },
     {

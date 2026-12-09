@@ -215,6 +215,7 @@ def _compose_vertical_9x16(raw_bytes: bytes, dst_png: Path) -> bool:
 
 def _generate_cloudflare_flux(prompt: str, seed: int, dst_png: Path) -> bool:
     """Call Cloudflare Workers AI image model with retries & model-aware parameters."""
+    load_zinker_env()
     acc_id = get_zinker_setting("ZINKER_CLOUDFLARE_ACCOUNT_ID")
     token = get_zinker_setting("ZINKER_CLOUDFLARE_API_TOKEN")
     if not acc_id or not token:
@@ -241,7 +242,7 @@ def _generate_cloudflare_flux(prompt: str, seed: int, dst_png: Path) -> bool:
 
     for body in candidate_bodies:
         schema_rejected = False
-        for attempt in range(3):
+        for attempt in range(4):
             try:
                 resp = requests.post(url, headers=headers, json=body, timeout=75)
                 if resp.status_code == 400:
@@ -250,10 +251,10 @@ def _generate_cloudflare_flux(prompt: str, seed: int, dst_png: Path) -> bool:
                 if resp.status_code == 429:
                     if "10,000 neurons" in (resp.text or "") or "daily free allocation" in (resp.text or "").lower():
                         return False
-                    time.sleep(1.5 * (attempt + 1))
+                    time.sleep(2.0 * (attempt + 1))
                     continue
                 if resp.status_code in (500, 502, 503, 504):
-                    time.sleep(1.5 * (attempt + 1))
+                    time.sleep(2.0 * (attempt + 1))
                     continue
                 if not resp.ok:
                     break
@@ -280,6 +281,7 @@ def _generate_cloudflare_flux(prompt: str, seed: int, dst_png: Path) -> bool:
 
 def _generate_gemini_image(prompt: str, dst_png: Path) -> bool:
     """Fallback image generator using ZINKER_GEMINI_API_KEY only."""
+    load_zinker_env()
     api_key = get_zinker_setting("ZINKER_GEMINI_API_KEY")
     if not api_key:
         return False
