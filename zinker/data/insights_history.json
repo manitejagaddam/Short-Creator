@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T20:02:21+05:30",
+  "updated_at": "2026-12-09T22:17:27+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -7,10 +7,21 @@
       "title": "Zinker",
       "views": 1108,
       "subscribers": 1,
-      "videos": 6
+      "videos": 7
     },
-    "videos_count": 6,
+    "videos_count": 7,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "wRnyfOVUy_8",
+        "url": "https://www.youtube.com/shorts/wRnyfOVUy_8",
+        "title": "Why the Last Five Minutes of Class Never End! #shorts",
+        "published_at": "2026-12-09T14:33:57Z",
+        "views": 416,
+        "likes": 6,
+        "comments": 2,
+        "episode_id": 4
+      },
       {
         "platform": "youtube",
         "video_id": "tnOcQvWNYw4",
@@ -61,7 +72,7 @@
         "url": "https://www.youtube.com/shorts/dtAFrUWWhl8",
         "title": "Why Your Backpack Always Hides Your Homework! #shorts",
         "published_at": "2026-12-08T11:26:18Z",
-        "views": 1108,
+        "views": 1116,
         "likes": 2,
         "comments": 0,
         "episode_id": 1
@@ -72,7 +83,7 @@
         "url": "https://www.youtube.com/shorts/XnIcwRt7vVU",
         "title": "97/100 Crying vs 36/100 Victory Dance! #shorts",
         "published_at": "2026-12-08T09:59:38Z",
-        "views": 1,
+        "views": 2,
         "likes": 1,
         "comments": 0,
         "episode_id": 2
@@ -81,77 +92,249 @@
     "errors": []
   },
   "instagram": {
-    "ok": false,
-    "media_count": 0,
-    "media": []
+    "ok": true,
+    "media_count": 6,
+    "media": [
+      {
+        "platform": "instagram",
+        "media_id": "18438656590151325",
+        "permalink": "https://www.instagram.com/reel/DguOU18M9Ry/",
+        "caption": "Have you ever waved happily at someone—only to realize they were waving behind you? 👇 Tag the friend who would never stop laughing if they saw you wave at the wrong person! 😂 Han",
+        "timestamp": "2026-12-09T09:09:58+0000",
+        "reach": 86,
+        "views": 93,
+        "plays": 93,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 4404,
+        "episode_id": 5
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18107477546029283",
+        "permalink": "https://www.instagram.com/reel/DguOHlNBt3W/",
+        "caption": "Test papers just came back in morning class—watch these two completely opposite reactions! 👇 Mention your friends who score bare pass marks and celebrate like they won the World C",
+        "timestamp": "2026-12-09T09:08:16+0000",
+        "reach": 101,
+        "views": 113,
+        "plays": 113,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 9127,
+        "episode_id": 2
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18514578277099017",
+        "permalink": "https://www.instagram.com/reel/Dgr_CMShFVT/",
+        "caption": "When social media apps start face-scanning your age... tag the baby-faced friend who is failing this test! 💀😂 #Zinker #Relatable #ReelsIndia #StickmanComedy",
+        "timestamp": "2026-12-08T12:18:13+0000",
+        "reach": 99,
+        "views": 115,
+        "plays": 115,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 9970,
+        "episode_id": 22
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18134610973627558",
+        "permalink": "https://www.instagram.com/reel/Dgr58_otNtn/",
+        "caption": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home? 👇 Tag that friend who always says they’re two minutes away but is still in bed! 😂 Ha",
+        "timestamp": "2026-12-08T11:33:35+0000",
+        "reach": 95,
+        "views": 110,
+        "plays": 110,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 5235,
+        "episode_id": 3
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18135999907745427",
+        "permalink": "https://www.instagram.com/reel/Dgr5K1EOLFK/",
+        "caption": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it? 👇 Tag your friend who always forgets the front pocket! 😂 Hand-drawn doodle stickman comed",
+        "timestamp": "2026-12-08T11:26:39+0000",
+        "reach": 110,
+        "views": 125,
+        "plays": 125,
+        "likes": 1,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 8376,
+        "episode_id": 1
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18119763491149577",
+        "permalink": "https://www.instagram.com/reel/DgrvRI5BJIU/",
+        "caption": "my friend stares at a 97/100 quiz, tears ready, while my friend hasn't even opened his sheet yet. Vibrant animated storytime for ages 4-10 — easy to enjoy with sound ON or OFF than",
+        "timestamp": "2026-12-08T10:00:07+0000",
+        "reach": 12,
+        "views": 11,
+        "plays": 11,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 1845,
+        "episode_id": null
+      }
+    ]
   },
   "facebook": {
-    "videos_count": 0,
-    "videos": []
+    "videos_count": 6,
+    "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "1859512028690959",
+        "url": "https://www.facebook.com/reel/1859512028690959",
+        "description": "Have you ever waved happily at someone—only to realize they were waving behind you? 👇 Tag the friend who would never stop laughing if they saw you wave at the",
+        "views": 2,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 5
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1143103475165551",
+        "url": "https://www.facebook.com/reel/1143103475165551",
+        "description": "Test papers just came back in morning class—watch these two completely opposite reactions! 👇 Mention your friends who score bare pass marks and celebrate like",
+        "views": 1,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 2
+      },
+      {
+        "platform": "facebook",
+        "video_id": "2239758166969383",
+        "url": "https://www.facebook.com/reel/2239758166969383",
+        "description": "Social media apps want face‑scan age checks now and your baby‑faced friend is sweating bullets! 👇 Tag your friend who always tries a crazy disguise for an age",
+        "views": 4,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 22
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1472169758317610",
+        "url": "https://www.facebook.com/reel/1472169758317610",
+        "description": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home? 👇 Tag that friend who always says they’re two minutes away but is",
+        "views": 3,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 3
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1670235551224463",
+        "url": "https://www.facebook.com/reel/1670235551224463",
+        "description": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it? 👇 Tag your friend who always forgets the front pocket! 😂 Watch these",
+        "views": 4,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": 1
+      },
+      {
+        "platform": "facebook",
+        "video_id": "1743522447127481",
+        "url": "https://www.facebook.com/reel/1743522447127481",
+        "description": "my friend stares at a 97/100 quiz, tears ready, while my friend hasn't even opened his sheet yet. Vibrant animated storytime for ages 4-10 — easy to enjoy with ",
+        "views": 3,
+        "likes": 0,
+        "comments": 0,
+        "episode_id": null
+      }
+    ]
   },
-  "recent_comments": [],
+  "recent_comments": [
+    {
+      "platform": "youtube",
+      "video_id": "wRnyfOVUy_8",
+      "title": "Why the Last Five Minutes of Class Never End! #shorts",
+      "text": "Tag the bench partner you always challenge during boring classes!",
+      "likes": 1
+    }
+  ],
   "track_performance": {
     "daily_short": {
-      "videos": 1,
-      "reach_views": 1108,
-      "likes": 2,
-      "comments": 0,
+      "videos": 4,
+      "reach_views": 1661,
+      "likes": 9,
+      "comments": 2,
       "shares": 0,
-      "like_view_ratio": 0.0018,
-      "score": 1120.0,
-      "avg_score": 1120.0
+      "like_view_ratio": 0.0054,
+      "score": 1751.0,
+      "avg_score": 437.75
     },
     "cringe_tease": {
-      "videos": 3,
-      "reach_views": 7,
+      "videos": 9,
+      "reach_views": 334,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.2857,
-      "score": 19.0,
-      "avg_score": 6.33
+      "like_view_ratio": 0.006,
+      "score": 346.0,
+      "avg_score": 38.44
     },
     "comedy_long": {
-      "videos": 2,
-      "reach_views": 9,
+      "videos": 6,
+      "reach_views": 139,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.2222,
-      "score": 21.0,
-      "avg_score": 10.5
+      "like_view_ratio": 0.0144,
+      "score": 151.0,
+      "avg_score": 25.17
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
-      "videos": 1,
-      "reach_views": 1108,
-      "likes": 2,
-      "comments": 0,
+      "videos": 4,
+      "reach_views": 1661,
+      "likes": 9,
+      "comments": 2,
       "shares": 0,
-      "like_view_ratio": 0.0018,
-      "score": 1120.0,
-      "avg_score": 1120.0
+      "like_view_ratio": 0.0054,
+      "score": 1751.0,
+      "avg_score": 437.75
     },
     "contrast_gag": {
-      "videos": 2,
-      "reach_views": 9,
+      "videos": 6,
+      "reach_views": 139,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.2222,
-      "score": 21.0,
-      "avg_score": 10.5
+      "like_view_ratio": 0.0144,
+      "score": 151.0,
+      "avg_score": 25.17
     },
     "friend_roast_snap": {
-      "videos": 3,
-      "reach_views": 7,
+      "videos": 9,
+      "reach_views": 334,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.2857,
-      "score": 19.0,
-      "avg_score": 6.33
+      "like_view_ratio": 0.006,
+      "score": 346.0,
+      "avg_score": 38.44
     },
     "rule_of_three_twist": {
       "videos": 0,
@@ -177,71 +360,71 @@
   "ranked_tracks": [
     {
       "key": "daily_short",
-      "videos": 1,
-      "reach_views": 1108,
-      "likes": 2,
-      "comments": 0,
+      "videos": 4,
+      "reach_views": 1661,
+      "likes": 9,
+      "comments": 2,
       "shares": 0,
-      "like_view_ratio": 0.0018,
-      "score": 1120.0,
-      "avg_score": 1120.0
-    },
-    {
-      "key": "comedy_long",
-      "videos": 2,
-      "reach_views": 9,
-      "likes": 2,
-      "comments": 0,
-      "shares": 0,
-      "like_view_ratio": 0.2222,
-      "score": 21.0,
-      "avg_score": 10.5
+      "like_view_ratio": 0.0054,
+      "score": 1751.0,
+      "avg_score": 437.75
     },
     {
       "key": "cringe_tease",
-      "videos": 3,
-      "reach_views": 7,
+      "videos": 9,
+      "reach_views": 334,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.2857,
-      "score": 19.0,
-      "avg_score": 6.33
+      "like_view_ratio": 0.006,
+      "score": 346.0,
+      "avg_score": 38.44
+    },
+    {
+      "key": "comedy_long",
+      "videos": 6,
+      "reach_views": 139,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0144,
+      "score": 151.0,
+      "avg_score": 25.17
     }
   ],
   "ranked_hooks": [
     {
       "key": "daily_relatable_snap",
-      "videos": 1,
-      "reach_views": 1108,
-      "likes": 2,
-      "comments": 0,
+      "videos": 4,
+      "reach_views": 1661,
+      "likes": 9,
+      "comments": 2,
       "shares": 0,
-      "like_view_ratio": 0.0018,
-      "score": 1120.0,
-      "avg_score": 1120.0
-    },
-    {
-      "key": "contrast_gag",
-      "videos": 2,
-      "reach_views": 9,
-      "likes": 2,
-      "comments": 0,
-      "shares": 0,
-      "like_view_ratio": 0.2222,
-      "score": 21.0,
-      "avg_score": 10.5
+      "like_view_ratio": 0.0054,
+      "score": 1751.0,
+      "avg_score": 437.75
     },
     {
       "key": "friend_roast_snap",
-      "videos": 3,
-      "reach_views": 7,
+      "videos": 9,
+      "reach_views": 334,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.2857,
-      "score": 19.0,
-      "avg_score": 6.33
+      "like_view_ratio": 0.006,
+      "score": 346.0,
+      "avg_score": 38.44
+    },
+    {
+      "key": "contrast_gag",
+      "videos": 6,
+      "reach_views": 139,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "like_view_ratio": 0.0144,
+      "score": 151.0,
+      "avg_score": 25.17
     },
     {
       "key": "rule_of_three_twist",
@@ -269,14 +452,13 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "More relatable school‑class end moments",
-    "Friends teasing each other in everyday situations",
-    "Funny bathroom mishaps that everyone has experienced"
+    "Encourage viewers to tag a friend in a relatable classroom or office scenario.",
+    "Ask for more everyday situations that make viewers laugh and want to share with friends."
   ],
-  "dynamic_guidance": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw rides, chai stalls, or weekend family chores—to my friend instant recognition and comment replies.",
+  "dynamic_guidance": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar cultural cues like chai breaks, metro rush, or weekend bills.",
   "suggested_future_hooks": [
-    "Ever notice how the last five minutes of class feel like a forever movie?",
-    "When you say “just one video” and the bathroom becomes a film set…"
+    "Ever opened a WhatsApp bill and heard your wallet scream ‘Bhai, thoda ruk!’?",
+    "When you try to selfie‑check ‘just act natural’ and end up looking like a startled pigeon."
   ],
   "meta_errors": []
 }

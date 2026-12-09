@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-09T20:02:21+05:30",
+  "updated_at": "2026-12-09T22:17:27+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -14,13 +14,13 @@
       "enabled": true,
       "analytics_rank": 1,
       "performance": {
-        "videos": 1,
-        "reach_views": 1108,
-        "likes": 2,
-        "comments": 0,
+        "videos": 4,
+        "reach_views": 1661,
+        "likes": 9,
+        "comments": 2,
         "shares": 0,
-        "like_view_ratio": 0.0018,
-        "avg_score": 1120.0
+        "like_view_ratio": 0.0054,
+        "avg_score": 437.75
       }
     },
     "contrast_gag": {
@@ -33,15 +33,15 @@
         "cringe_tease"
       ],
       "enabled": true,
-      "analytics_rank": 2,
+      "analytics_rank": 3,
       "performance": {
-        "videos": 2,
-        "reach_views": 9,
+        "videos": 6,
+        "reach_views": 139,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "like_view_ratio": 0.2222,
-        "avg_score": 10.5
+        "like_view_ratio": 0.0144,
+        "avg_score": 25.17
       }
     },
     "friend_roast_snap": {
@@ -53,15 +53,15 @@
         "daily_life_relatable"
       ],
       "enabled": true,
-      "analytics_rank": 3,
+      "analytics_rank": 2,
       "performance": {
-        "videos": 3,
-        "reach_views": 7,
+        "videos": 9,
+        "reach_views": 334,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "like_view_ratio": 0.2857,
-        "avg_score": 6.33
+        "like_view_ratio": 0.006,
+        "avg_score": 38.44
       }
     },
     "rule_of_three_twist": {
@@ -219,7 +219,7 @@
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
     "Use short, everyday Grade-5/6 English words (zero essay vocabulary or >=12-letter textbook jargon), keep all scripts strictly nameless, and open Scene 1 with a '?' question.",
-    "[Insights] Top hook 'daily_relatable_snap' (views=1108, like_ratio=0.2%, avg_score=1120.0): Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw rides, chai stalls, or weekend family chores—to my friend instant recognition and comment replies."
+    "[Insights] Top hook 'daily_relatable_snap' (views=1661, like_ratio=0.5%, avg_score=437.75): Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar cultural cues like chai breaks, metro rush, or weekend bills."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -253,73 +253,73 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-09T20:02:21+05:30",
-    "total_remote_videos": 6,
-    "total_comments_collected": 0,
+    "last_synced_at": "2026-12-09T22:17:27+05:30",
+    "total_remote_videos": 19,
+    "total_comments_collected": 1,
     "top_performing_track": "daily_short",
     "top_performing_hook": "daily_relatable_snap",
     "track_performance": {
       "daily_short": {
-        "videos": 1,
-        "reach_views": 1108,
-        "likes": 2,
-        "comments": 0,
+        "videos": 4,
+        "reach_views": 1661,
+        "likes": 9,
+        "comments": 2,
         "shares": 0,
-        "like_view_ratio": 0.0018,
-        "score": 1120.0,
-        "avg_score": 1120.0
+        "like_view_ratio": 0.0054,
+        "score": 1751.0,
+        "avg_score": 437.75
       },
       "cringe_tease": {
-        "videos": 3,
-        "reach_views": 7,
+        "videos": 9,
+        "reach_views": 334,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "like_view_ratio": 0.2857,
-        "score": 19.0,
-        "avg_score": 6.33
+        "like_view_ratio": 0.006,
+        "score": 346.0,
+        "avg_score": 38.44
       },
       "comedy_long": {
-        "videos": 2,
-        "reach_views": 9,
+        "videos": 6,
+        "reach_views": 139,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "like_view_ratio": 0.2222,
-        "score": 21.0,
-        "avg_score": 10.5
+        "like_view_ratio": 0.0144,
+        "score": 151.0,
+        "avg_score": 25.17
       }
     },
     "hook_performance": {
       "daily_relatable_snap": {
-        "videos": 1,
-        "reach_views": 1108,
-        "likes": 2,
-        "comments": 0,
+        "videos": 4,
+        "reach_views": 1661,
+        "likes": 9,
+        "comments": 2,
         "shares": 0,
-        "like_view_ratio": 0.0018,
-        "score": 1120.0,
-        "avg_score": 1120.0
+        "like_view_ratio": 0.0054,
+        "score": 1751.0,
+        "avg_score": 437.75
       },
       "contrast_gag": {
-        "videos": 2,
-        "reach_views": 9,
+        "videos": 6,
+        "reach_views": 139,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "like_view_ratio": 0.2222,
-        "score": 21.0,
-        "avg_score": 10.5
+        "like_view_ratio": 0.0144,
+        "score": 151.0,
+        "avg_score": 25.17
       },
       "friend_roast_snap": {
-        "videos": 3,
-        "reach_views": 7,
+        "videos": 9,
+        "reach_views": 334,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "like_view_ratio": 0.2857,
-        "score": 19.0,
-        "avg_score": 6.33
+        "like_view_ratio": 0.006,
+        "score": 346.0,
+        "avg_score": 38.44
       },
       "rule_of_three_twist": {
         "videos": 0,
@@ -345,71 +345,71 @@
     "ranked_tracks": [
       {
         "key": "daily_short",
-        "videos": 1,
-        "reach_views": 1108,
-        "likes": 2,
-        "comments": 0,
+        "videos": 4,
+        "reach_views": 1661,
+        "likes": 9,
+        "comments": 2,
         "shares": 0,
-        "like_view_ratio": 0.0018,
-        "score": 1120.0,
-        "avg_score": 1120.0
-      },
-      {
-        "key": "comedy_long",
-        "videos": 2,
-        "reach_views": 9,
-        "likes": 2,
-        "comments": 0,
-        "shares": 0,
-        "like_view_ratio": 0.2222,
-        "score": 21.0,
-        "avg_score": 10.5
+        "like_view_ratio": 0.0054,
+        "score": 1751.0,
+        "avg_score": 437.75
       },
       {
         "key": "cringe_tease",
-        "videos": 3,
-        "reach_views": 7,
+        "videos": 9,
+        "reach_views": 334,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "like_view_ratio": 0.2857,
-        "score": 19.0,
-        "avg_score": 6.33
+        "like_view_ratio": 0.006,
+        "score": 346.0,
+        "avg_score": 38.44
+      },
+      {
+        "key": "comedy_long",
+        "videos": 6,
+        "reach_views": 139,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0144,
+        "score": 151.0,
+        "avg_score": 25.17
       }
     ],
     "ranked_hooks": [
       {
         "key": "daily_relatable_snap",
-        "videos": 1,
-        "reach_views": 1108,
-        "likes": 2,
-        "comments": 0,
+        "videos": 4,
+        "reach_views": 1661,
+        "likes": 9,
+        "comments": 2,
         "shares": 0,
-        "like_view_ratio": 0.0018,
-        "score": 1120.0,
-        "avg_score": 1120.0
-      },
-      {
-        "key": "contrast_gag",
-        "videos": 2,
-        "reach_views": 9,
-        "likes": 2,
-        "comments": 0,
-        "shares": 0,
-        "like_view_ratio": 0.2222,
-        "score": 21.0,
-        "avg_score": 10.5
+        "like_view_ratio": 0.0054,
+        "score": 1751.0,
+        "avg_score": 437.75
       },
       {
         "key": "friend_roast_snap",
-        "videos": 3,
-        "reach_views": 7,
+        "videos": 9,
+        "reach_views": 334,
         "likes": 2,
         "comments": 0,
         "shares": 0,
-        "like_view_ratio": 0.2857,
-        "score": 19.0,
-        "avg_score": 6.33
+        "like_view_ratio": 0.006,
+        "score": 346.0,
+        "avg_score": 38.44
+      },
+      {
+        "key": "contrast_gag",
+        "videos": 6,
+        "reach_views": 139,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "like_view_ratio": 0.0144,
+        "score": 151.0,
+        "avg_score": 25.17
       },
       {
         "key": "rule_of_three_twist",
@@ -435,14 +435,13 @@
       }
     ],
     "comment_themes": [
-      "More relatable school‑class end moments",
-      "Friends teasing each other in everyday situations",
-      "Funny bathroom mishaps that everyone has experienced"
+      "Encourage viewers to tag a friend in a relatable classroom or office scenario.",
+      "Ask for more everyday situations that make viewers laugh and want to share with friends."
     ],
-    "dynamic_guidance": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw rides, chai stalls, or weekend family chores—to my friend instant recognition and comment replies.",
+    "dynamic_guidance": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar cultural cues like chai breaks, metro rush, or weekend bills.",
     "suggested_future_hooks": [
-      "Ever notice how the last five minutes of class feel like a forever movie?",
-      "When you say “just one video” and the bathroom becomes a film set…"
+      "Ever opened a WhatsApp bill and heard your wallet scream ‘Bhai, thoda ruk!’?",
+      "When you try to selfie‑check ‘just act natural’ and end up looking like a startled pigeon."
     ]
   }
 }

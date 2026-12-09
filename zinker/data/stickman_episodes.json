@@ -189,14 +189,14 @@
         "pen",
         "notebook"
       ],
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "zinker/output/zinks_stickman_storytime/ep_04_why_the_last_five_minutes_of_class_never_end.mp4",
       "youtube_url": "https://www.youtube.com/shorts/wRnyfOVUy_8",
-      "instagram_url": null,
-      "facebook_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DgvCwV9Bfl7/",
+      "facebook_url": "https://www.facebook.com/reel/1683834850046306",
       "engine": "zinker_v2",
       "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
-      "updated_at": "2026-12-09T20:03:40+05:30",
+      "updated_at": "2026-12-09T22:18:36+05:30",
       "hook": "Why does the clock crawl just before lunch break?",
       "story_override": {
         "title": "Why the Last Five Minutes of Class Never End!",
@@ -289,11 +289,8 @@
       "critic_score": 100,
       "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_04_why_the_last_five_minutes_of_class_never_end.mp4",
       "visual_verified": true,
-      "cloudinary_public_id": "zinker/episodes/ep_04",
-      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796826813/zinker/episodes/ep_04.mp4",
       "youtube_playlist_id": "PLJcUSj4ilzAM",
-      "last_uploaded_at": "2026-12-09T20:03:40+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
+      "last_uploaded_at": "2026-12-09T22:18:36+05:30"
     },
     {
       "episode_id": 5,
@@ -505,11 +502,11 @@
       },
       "critic_score": 97,
       "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_06_the_greatest_betrayal_in_every_home_kitchen.mp4",
-      "updated_at": "2026-12-09T20:05:32+05:30",
+      "updated_at": "2026-12-09T22:18:38+05:30",
       "visual_verified": true,
       "cloudinary_public_id": "zinker/episodes/ep_06",
       "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796826931/zinker/episodes/ep_06.mp4",
-      "postponed_reason": "Upload pacing active: wait ~89m (min_gap_minutes=90)"
+      "postponed_reason": "Upload pacing active: wait ~90m (min_gap_minutes=90)"
     },
     {
       "episode_id": 7,
@@ -525,17 +522,17 @@
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
       "setting_hint": "home hallway outside bathroom door with overflowing water puddle",
-      "title": "How 'Just One Video' Floods the Bathroom!",
-      "hook_line": "Why does watching 'just one short video' always turn a bathroom bucket into a flood?",
-      "problem": "You turn on the bathroom tap to fill a bucket and sit on your bed to check your phone for thirty seconds.",
+      "title": "When Bills Attack Your Wallet",
+      "hook_line": "Ever feel like your paycheck disappears into thin air?",
+      "problem": "You check your bank and see just enough for coffee. Your friend jokes you need a magic wallet.",
       "escalation": [
-        "Five hilarious comedy clips later, your friend points casually at water floating right past your slippers.",
-        "You rush to the door in pure panic right as Mom shouts down the hallway asking about the splash."
+        "You try to stretch a $5 pizza to last all week, ending up with cold crust art.",
+        "Your buddy starts a side hustle selling invisible socks, claiming they save money."
       ],
-      "twist": "You grab one tiny hand towel to mop up an entire indoor lake in slow-motion despair!",
-      "lesson": "Never unlock your phone while waiting for a water bucket to fill.",
-      "comment_cta": "Tag your phone-addicted friend who loses track of time during 'just one minute'!",
-      "next_tease": "Next up: when your friend says 'Just act natural!' before a group photo.",
+      "twist": "Turns out the 'invisible socks' are just your old socks you forgot you had.",
+      "lesson": "Teamwork and curiosity turn mix-ups into wins!",
+      "comment_cta": "Tag a friend who has ever tried to stretch a cheap pizza for a whole week!",
+      "next_tease": "Next time we see what happens when a chai stall runs out of sugar…",
       "characters": [
         "MainDoodle",
         "CalmFriend",
@@ -552,15 +549,15 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
-      "hook": "Why does a single video turn a simple bucket into a mini lake?",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar",
+      "hook": "Ever feel like your paycheck disappears into thin air?",
       "story_override": {
-        "title": "How One Video Turns a Bathroom Bucket into a Flood",
-        "hook": "Why does watching just one short video always flood the bathroom?",
-        "lesson": "Never unlock your phone while waiting for a water bucket to fill.",
-        "comment_cta": "Tag the friend who always gets distracted by videos and ends up in a puddle!",
-        "next_tease": "Next time I try to wash dishes while scrolling, watch what happens!",
-        "critic_score": 97,
+        "title": "When Bills Attack Your Wallet",
+        "hook": "Ever feel like your paycheck disappears into thin air?",
+        "lesson": "Teamwork and curiosity turn mix-ups into wins!",
+        "comment_cta": "Tag a friend who has ever tried to stretch a cheap pizza for a whole week!",
+        "next_tease": "Next time we see what happens when a chai stall runs out of sugar…",
+        "critic_score": 100,
         "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
         "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
         "runtime_mode": "daily_short",
@@ -568,9 +565,9 @@
           {
             "id": 1,
             "name": "Hook Panic",
-            "duration_hint": 4.3,
-            "pause_after_sec": 0.45,
-            "narration": "Why does a single video turn a simple bucket into a mini lake?",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.4,
+            "narration": "Why does your bank balance look like a single cup of chai?",
             "speaker": "Narrator",
             "camera_motion": "zoom_punch_in",
             "transition": "whip_pan",
@@ -578,71 +575,74 @@
             "speaker_badge": "STORY",
             "sfx": "pop_skid",
             "music_mood": "bouncy",
-            "image_prompt": "A narrow home hallway outside a bathroom door. A white circular-headed stickman with big eyes stands holding a phone, a half‑filled bucket sits on the floor, and a tiny puddle already glistens near the door, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles"
+            "image_prompt": "A stickman standing in front of a phone screen showing a tiny bank balance, cartoon eyes wide, simple line background of a small bedroom, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
           },
           {
             "id": 2,
-            "name": "Setup Phone Distraction",
+            "name": "Setup Friend Joke",
             "duration_hint": 5.0,
             "pause_after_sec": 0.6,
-            "narration": "You turn the tap, place the bucket, then sit on the bed to watch a funny clip for thirty seconds.",
+            "narration": "You check the app and see just enough for coffee, and your buddy laughs that you need a magic wallet.",
             "speaker": "MainDoodle",
-            "camera_motion": "pan_right",
+            "camera_motion": "pan_left",
             "transition": "slide_left",
-            "on_screen_text": "30 SEC",
+            "on_screen_text": "MAGIC?",
             "speaker_badge": "ME",
-            "sfx": "whoosh",
+            "sfx": "ding",
             "music_mood": "light",
-            "image_prompt": "The stickman sits cross‑legged on a simple bed, phone in hand, while water streams into the bucket. The hallway wall shows a small clock indicating a short wait, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+            "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, Two stickmen at a chai stall, one holding a phone with a low balance, the other gesturing with a playful grin, chai cups on a small table, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
           },
           {
             "id": 3,
-            "name": "Escalation with Friends",
-            "duration_hint": 5.2,
-            "pause_after_sec": 0.68,
-            "narration": "Five hilarious clips later, your hyper friend points at water floating past your slippers and shouts, \"Look, a river!\"",
-            "speaker": "HyperFriend",
+            "name": "Escalation Pizza",
+            "duration_hint": 6.0,
+            "pause_after_sec": 0.55,
+            "narration": "You try to stretch a five‑rupee pizza for the whole week, ending up with cold crust art on your plate.",
+            "speaker": "CalmFriend",
             "camera_motion": "ken_burns_in",
             "transition": "zoom_dissolve",
-            "on_screen_text": "RIVER!",
-            "speaker_badge": "BUDDY",
+            "on_screen_text": "CRUST ART",
+            "speaker_badge": "FRIEND",
             "sfx": "boing",
             "music_mood": "quirky",
-            "image_prompt": "A short, bouncy stickman with excited eyes gestures toward a growing puddle that now reaches the slippers. The main stickman looks shocked, phone still in hand, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+            "image_prompt": "A stickman sitting at a small kitchen table, a tiny pizza slice split into weird shapes, crust pieces arranged like doodles, steam fading, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
           },
           {
             "id": 4,
-            "name": "Mom's Voice and Panic",
-            "duration_hint": 4.8,
-            "pause_after_sec": 0.55,
-            "narration": "Mom’s voice booms from the kitchen, \"Who’s making a splash in the hallway?\" You dash to the bathroom door with panic.",
-            "speaker": "CalmFriend",
-            "camera_motion": "pan_left",
+            "name": "Invisible Socks Side Hustle",
+            "duration_hint": 6.5,
+            "pause_after_sec": 0.68,
+            "narration": "Your hyper buddy launches a side hustle selling invisible socks, saying they save you money on laundry.",
+            "speaker": "HyperFriend",
+            "camera_motion": "dramatic_tilt",
             "transition": "cut_flash",
-            "on_screen_text": "SPLASH!",
-            "speaker_badge": "FRIEND",
-            "sfx": "splash",
-            "music_mood": "tense",
-            "image_prompt": "A tall, slim stickman with glasses watches from the hallway as the main stickman rushes toward the bathroom door, water spilling over the floor, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+            "on_screen_text": "INVISIBLE!",
+            "speaker_badge": "BUDDY",
+            "sfx": "whoosh",
+            "music_mood": "upbeat",
+            "image_prompt": "A short stickman holding up an empty foot space, other stickmen looking puzzled, a chalkboard behind with the words 'INVISIBLE SOCKS' drawn, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
           },
           {
             "id": 5,
-            "name": "Twist Payoff and CTA",
+            "name": "Twist Payoff & CTA",
             "duration_hint": 5.5,
             "pause_after_sec": 0.4,
-            "narration": "You grab a single hand towel, wave it dramatically, and realize it can’t even dry a single drop—tag the friend who would try the same!",
+            "narration": "Turns out the 'invisible' socks are just the old pair you forgot in the drawer—tag a friend who has the same hidden stash!",
             "speaker": "Narrator",
-            "camera_motion": "dramatic_tilt",
+            "camera_motion": "ken_burns_out",
             "transition": "whip_pan",
-            "on_screen_text": "FAIL!",
+            "on_screen_text": "FOUND!",
             "speaker_badge": "STORY",
-            "sfx": "ding",
-            "music_mood": "comedic",
-            "image_prompt": "The main stickman holds a tiny hand towel up like a sword, water still flooding the hallway, while the hyper friend laughs and the calm friend rolls eyes, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+            "sfx": "yay",
+            "music_mood": "funny",
+            "image_prompt": "A stickman opening a drawer, a pile of dusty socks spilling out, another stickman facepalming with a grin, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
           }
         ]
       },
-      "critic_score": 97
+      "critic_score": 100,
+      "trend_topic": "Only half of full-time workers can afford to cover basic expenses, study finds",
+      "trend_source": "google_trends_US",
+      "updated_at": "2026-12-09T22:17:21+05:30"
     },
     {
       "episode_id": 8,
@@ -685,7 +685,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar",
       "hook": "Wait—why does your best friend forget how hands work the second a camera turns on?!"
     },
     {
@@ -731,7 +731,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar",
       "hook": "Why can you snooze seven alarms on Monday—then wake up at 6 AM on Sunday?!"
     },
     {
@@ -774,7 +774,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday problem that resolves in a surprise laugh within the first 3 seconds; keep the pacing snappy and end with a clear call‑to‑tag a friend who’s done the same. Use familiar Indian settings—auto‑rickshaw ",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar",
       "hook": "Wait—why does one tiny steel spoon sound like a bomb at 1 AM when everyone sleeps?!"
     },
     {
@@ -816,7 +816,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar"
     },
     {
       "episode_id": 12,
@@ -859,7 +860,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Start each short with a punchy, everyday problem that instantly clicks with Indian viewers, then drop a quick, witty twist within the first 3 seconds. Keep the pacing snappy, add a clear call‑to‑action to tag a friend, and weave in familiar"
     },
     {
       "episode_id": 13,
@@ -1537,12 +1539,12 @@
           }
         ]
       },
-      "updated_at": "2026-12-09T20:07:15+05:30",
+      "updated_at": "2026-12-09T22:18:40+05:30",
       "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_23_when_gta_6_updates_right_before_exams.mp4",
       "visual_verified": true,
       "cloudinary_public_id": "zinker/episodes/ep_23",
       "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796827033/zinker/episodes/ep_23.mp4",
-      "postponed_reason": "Upload pacing active: wait ~87m (min_gap_minutes=90)"
+      "postponed_reason": "Upload pacing active: wait ~90m (min_gap_minutes=90)"
     },
     {
       "episode_id": 24,
@@ -1718,11 +1720,11 @@
         ]
       },
       "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_24_why_everyone_sees_a_tiger_behind_every_bush.mp4",
-      "updated_at": "2026-12-09T20:09:15+05:30",
+      "updated_at": "2026-12-09T22:18:43+05:30",
       "visual_verified": true,
       "cloudinary_public_id": "zinker/episodes/ep_24",
       "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796827154/zinker/episodes/ep_24.mp4",
-      "postponed_reason": "Upload pacing active: wait ~85m (min_gap_minutes=90)"
+      "postponed_reason": "Upload pacing active: wait ~90m (min_gap_minutes=90)"
     }
   ]
 }
