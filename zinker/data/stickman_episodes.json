@@ -969,17 +969,17 @@
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
       "setting_hint": "dim moonlit kitchen counter with steel plates and snack jar",
-      "title": "Why Dropping One Spoon at Midnight Sounds Loud!",
-      "hook_line": "Why does dropping one tiny steel spoon at midnight sound louder than a thunderstorm?",
-      "problem": "You tiptoe silently across the dark kitchen at one in the morning looking for leftover sweets.",
+      "title": "When iOS Tries to Crash Your Android Party",
+      "hook_line": "Ever tried fitting an apple into an orange?",
+      "problem": "You download a weird app that says it will turn your Android into iOS. Your friend watches you fumble with the weird icons and wonders why your phone now talks like a robot.",
       "escalation": [
-        "One millimeter spoon drops onto the tile floor and echoes like a full wedding drum band.",
-        "Every bedroom light down the hallway switches on at the exact same second."
+        "The phone starts demanding you swipe right on every notification like a dating app.",
+        "Even the toaster starts showing you iOS style widgets and you end up ordering pizza from a watch."
       ],
-      "twist": "You freeze completely still on one foot holding a snack jar like a living statue.",
-      "lesson": "A midnight steel spoon is ten times louder than any morning alarm.",
-      "comment_cta": "Tag your midnight-snack partner who always drops the loudest plate in the kitchen!",
-      "next_tease": "Next up: why you should never tell your friend 'Don't look behind you!'",
+      "twist": "The app was just a prank and now your Android proudly displays an iOS logo on its boot screen.",
+      "lesson": "Teamwork and curiosity turn mix-ups into wins!",
+      "comment_cta": "Tag a friend who always tries weird apps and ends up in a tech mess!",
+      "next_tease": "Next time we see what happens when a smartwatch thinks it is a fridge!",
       "characters": [
         "MainDoodle",
         "CalmFriend"
@@ -995,8 +995,100 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and keep the pacing snappy with quick visual beats; embed a clear \"tag a friend\" call‑out that mirrors common college or family moments to boost shares and comments.",
-      "hook": "Wait—why does one tiny steel spoon sound like a bomb at 1 AM when everyone sleeps?!"
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments.",
+      "hook": "Ever tried fitting an apple into an orange?",
+      "story_override": {
+        "title": "When iOS Tries to Crash Your Android Party",
+        "hook": "Ever tried fitting an apple into an orange?",
+        "lesson": "Teamwork and curiosity turn mix-ups into wins!",
+        "comment_cta": "Tag a friend who always tries weird apps and ends up in a tech mess!",
+        "next_tease": "Next time we see what happens when a smartwatch thinks it is a fridge!",
+        "critic_score": 88,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "daily_short",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook Panic",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.4,
+            "narration": "Why does my phone suddenly sound like a robot chef?",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "A crowded college cafeteria table, MainDoodle holding a phone with bright icons, CalmFriend staring with wide eyes, doodle style, simple background, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "Setup",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "You download a weird app that promises to turn Android into iOS, and your buddy watches you tap the strange icons.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "slide_left",
+            "on_screen_text": "APP TIME",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "playful",
+            "image_prompt": "MainDoodle sitting on a bench, phone screen glowing, CalmFriend leaning over, doodle style, simple park setting, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Escalation",
+            "duration_hint": 6.2,
+            "pause_after_sec": 0.68,
+            "narration": "The phone starts demanding you swipe right on every notification like a dating app, and even the toaster shows iOS widgets.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "SWIPE RIGHT",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "quirky",
+            "image_prompt": "Kitchen scene, MainDoodle holding phone, toaster displaying tiny icons, a toast popping up with a heart, doodle style, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Freeze Contrast",
+            "duration_hint": 5.5,
+            "pause_after_sec": 0.55,
+            "narration": "You end up ordering pizza from a smartwatch that keeps asking for a face‑to‑face match before confirming.",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "PIZZA??",
+            "speaker_badge": "ME",
+            "sfx": "boing",
+            "music_mood": "silly",
+            "image_prompt": "Living room, MainDoodle looking at a wristwatch showing pizza menu, CalmFriend facepalming, doodle style, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Twist Payoff",
+            "duration_hint": 5.8,
+            "pause_after_sec": 0.6,
+            "narration": "The app was just a prank and now your Android proudly boots with an iOS logo—who fell for that? Tag your prank‑master buddy!",
+            "speaker": "Narrator",
+            "camera_motion": "ken_burns_out",
+            "transition": "whip_pan",
+            "on_screen_text": "BUSTED!",
+            "speaker_badge": "STORY",
+            "sfx": "yay",
+            "music_mood": "triumphant",
+            "image_prompt": "Phone screen showing bright iOS logo on boot, MainDoodle looking shocked, CalmFriend laughing, doodle style, simple bedroom background, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          }
+        ]
+      },
+      "trend_topic": "iOS 27 Runs on Android Phones in New Open-Source Project",
+      "trend_source": "google_trends_IN",
+      "critic_score": 88,
+      "updated_at": "2026-12-10T23:44:09+05:30"
     },
     {
       "episode_id": 11,
@@ -1038,7 +1130,98 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and keep the pacing snappy with quick visual beats; embed a clear \"tag a friend\" call‑out that mirrors common college or family moments to boost shares and comments."
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments.",
+      "story_override": {
+        "title": "Never Tell Your Best Friend 'Don't Look Now!'",
+        "hook": "Why does whispering 'look behind you' cause a canteen disaster?",
+        "lesson": "Never share top‑secret updates with a friend who has zero poker face.",
+        "comment_cta": "Tag the friend who always breaks quiet moments!",
+        "next_tease": "What happens when you try a secret whisper in the library?",
+        "critic_score": 98,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "cringe_tease",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook Question",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.4,
+            "narration": "Why does whispering 'look behind you' cause a canteen disaster?",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "Sunny college canteen, long wooden tables, snack plates with chips and tea cups. Three stickmen sit: one tall slim stickman with tiny round glasses holding a sky‑blue notebook, one short bouncy stickman with a crooked green paper crown, and one main stickman with big expressive eyes. All heads white circles, black ink outlines, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "Whisper Setup",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "You lean over the snack plate and whisper, 'Glance at the table behind you in a few seconds.'",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "SHH...",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "bouncy",
+            "image_prompt": "Close‑up of the same canteen table. Main stickman leans forward, mouth open, tiny . CalmFriend and HyperFriend watch, snack plates in front, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Head Spin",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "Your buddy snaps his head around full circle, eyes wide like a startled peacock.",
+            "speaker": "HyperFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "WHAT?!",
+            "speaker_badge": "BUDDY",
+            "sfx": "boing",
+            "music_mood": "bouncy",
+            "image_prompt": "HyperFriend stickman with head turned 180 degrees, arms flailing, eyes huge. CalmFriend looks shocked, MainDoodle still whispering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Wrong Target",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "He then points across the room shouting, 'Do you mean the guy in the blue shirt?!'",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_right",
+            "transition": "cut_flash",
+            "on_screen_text": "BUSTED!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "bouncy",
+            "image_prompt": "CalmFriend stickman pointing dramatically toward the far side of the canteen where a distant stickman in a blue shirt is visible. Others stare, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Tag Challenge",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.4,
+            "narration": "Now the canteen freezes, and you both stare, wondering who will tag the friend who always breaks quiet.",
+            "speaker": "Narrator",
+            "camera_motion": "ken_burns_out",
+            "transition": "whip_pan",
+            "on_screen_text": "TAG IT!",
+            "speaker_badge": "STORY",
+            "sfx": "yay",
+            "music_mood": "bouncy",
+            "image_prompt": "Entire canteen scene paused, all stickmen with frozen expressions. MainDoodle and HyperFriend looking at each other, speech lines implied. On‑screen text 'TAG IT!' appears, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          }
+        ]
+      },
+      "hook": "Why does whispering 'look behind you' cause a canteen disaster?",
+      "critic_score": 98,
+      "updated_at": "2026-12-10T23:44:17+05:30"
     },
     {
       "episode_id": 12,
@@ -1082,7 +1265,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and keep the pacing snappy with quick visual beats; embed a clear \"tag a friend\" call‑out that mirrors common college or family moments to boost shares and comments."
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
     },
     {
       "episode_id": 13,
@@ -1124,7 +1307,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and keep the pacing snappy with quick visual beats; embed a clear \"tag a friend\" call‑out that mirrors common college or family moments to boost shares and comments."
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
     },
     {
       "episode_id": 14,
@@ -1166,7 +1349,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and keep the pacing snappy with quick visual beats; embed a clear \"tag a friend\" call‑out that mirrors common college or family moments to boost shares and comments."
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
     },
     {
       "episode_id": 15,
@@ -1208,7 +1391,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
     },
     {
       "episode_id": 16,
