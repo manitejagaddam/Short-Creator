@@ -883,23 +883,24 @@
         "curious kids"
       ],
       "instagram_caption": "🛰️ Why did India send a tiny space rover to the coldest, darkest side of the Moon?\n\nIndia's Chandrayaan-3 landed safely near the Moon's South Pole, where deep shadowed craters may hide frozen water ice for future astronauts!. Vikram lander and Pragyan rover explored shadowed polar craters where frozen lunar ice may hide.\n\n💬 Ask your child: If you drove the Pragyan Moon rover by remote control, what would you name a lunar crater?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#Chandrayaan3 #ISRO #MoonLanding #SpaceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_23_how_chandrayaan_3_landed_near_the_moon_s_secret_south.mp4",
+      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_23_how_chandrayaan_3_landed_near_the_moon_s_secret_south_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/QuMdCm9Uogs",
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DgxU3kISIyT/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/2176810252923234",
       "facebook_scheduled_at": null,
       "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T06:01:57.38657+00:00"
+      "updated_at": "2026-12-10T19:35:42+05:30",
+      "visual_verified": true,
+      "last_uploaded_at": "2026-12-10T19:35:41+05:30"
     },
     {
       "episode_id": 78,
@@ -1178,7 +1179,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T17:32:48+05:30",
+      "updated_at": "2026-12-10T12:02:51.039813+00:00",
       "postponed_reason": "Could not generate real AI/fetched image for scene 6/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
@@ -1222,10 +1223,10 @@
         "curious kids"
       ],
       "instagram_caption": "⭐ Look up tonight—why do stars blink like fairy lights while planets shine steady?\n\nStars are so far away their light arrives as a tiny pinpoint, which gets wobbled by Earth's moving air—while closer planets send wider light beams that look steady. Distant stars look like tiny pinpoints wobbled by Earth's moving air, while closer planets have wider beams.\n\n💬 Ask your child: Tonight when we look outside, can we spot a steady planet and a twinkling star together?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#WhyStarsTwinkle #Stargazing #AstronomyForKids #SpaceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_24_why_do_stars_twinkle_when_planets_don_t.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796911655/tiny_genius/episodes/ep_24.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLcoX6XRadycc",
@@ -1234,11 +1235,14 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "critic_score": 81.6,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T06:01:57.38657+00:00"
+      "updated_at": "2026-12-10T19:37:37+05:30",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_24",
+      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
     },
     {
       "episode_id": 79,
@@ -4830,6 +4834,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-10T13:33:06+05:30",
-  "last_uploaded_ep_id": 4
+  "last_uploaded_at": "2026-12-10T19:35:41+05:30",
+  "last_uploaded_ep_id": 23
 }
