@@ -688,7 +688,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks li",
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and sprinkle a clear ‘tag a friend’ call‑to‑action. Keep the pacing snappy, use familiar slang, and focus on relatable moments like exams, street food, or shared chores.",
       "hook": "Why does 'just act natural' turn friends into robots?",
       "story_override": {
         "title": "When Friends Say 'Just Act Natural!' for a Photo",
@@ -824,8 +824,128 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks li",
-      "hook": "Why can you snooze seven alarms on Monday—then wake up at 6 AM on Sunday?!"
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and sprinkle a clear ‘tag a friend’ call‑to‑action. Keep the pacing snappy, use familiar slang, and focus on relatable moments like exams, street food, or shared chores.",
+      "hook": "Why does hitting snooze for five minutes turn into a Sunday sprint?",
+      "story_override": {
+        "title": "Snoozing Seven Alarms—Then Running on Sunday!",
+        "hook": "Why does hitting snooze for five minutes turn into a Sunday sprint?",
+        "lesson": "Always check the calendar before you race to school.",
+        "comment_cta": "Tag the buddy who always forgets the day and ends up sprinting!",
+        "next_tease": "What happens when the alarm goes off at midnight?",
+        "critic_score": 97,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "comedy_long",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook Panic",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.5,
+            "narration": "Why does your alarm feel like a fire drill at six thirty?",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "Cozy bedroom, stickman lying on a simple bed, alarm clock flashing, wall calendar showing Sunday, bright morning light through window, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "Setup Sloth",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "You slam the snooze button, then hit it again, and again.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_right",
+            "transition": "slide_left",
+            "on_screen_text": "SNOOZE",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "lazy",
+            "image_prompt": "Stickman sitting up in bed, hand repeatedly tapping a big alarm clock, calendar still visible on wall, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Attempt One Chaos",
+            "duration_hint": 6.0,
+            "pause_after_sec": 0.55,
+            "narration": "You jump out, put the right shoe on the left foot and run for the gate.",
+            "speaker": "MainDoodle",
+            "camera_motion": "ken_burns_in",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "WRONG FOOT",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "fast",
+            "image_prompt": "Stickman in bedroom doorway, one shoe on wrong foot, rushing out, hallway visible, wall calendar still showing Sunday, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Attempt Two Escalation",
+            "duration_hint": 6.5,
+            "pause_after_sec": 0.7,
+            "narration": "You dodge a scooter, jump over a barking dog, and slip on a stray mango peel.",
+            "speaker": "Narrator",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "OMG!",
+            "speaker_badge": "STORY",
+            "sfx": "boing",
+            "music_mood": "chaotic",
+            "image_prompt": "Street outside bedroom, stickman sprinting, scooter zooming past, dog barking, a peeled mango on the ground, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Deadpan Reaction",
+            "duration_hint": 5.2,
+            "pause_after_sec": 0.65,
+            "narration": "You crash into the school gate, breathless, backpack flopping like a sack of books.",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "whip_pan",
+            "on_screen_text": "FAIL",
+            "speaker_badge": "ME",
+            "sfx": "splash",
+            "music_mood": "dramatic",
+            "image_prompt": "Stickman hitting a heavy school gate, backpack open, books spilling, gate locked, calendar still on wall behind, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 6,
+            "name": "Twist Reveal",
+            "duration_hint": 5.8,
+            "pause_after_sec": 0.6,
+            "narration": "Calm friend strolls by with a cricket bat and points at the calendar, 'Today is Sunday, bro.'",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_out",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "SUNDAY!",
+            "speaker_badge": "FRIEND",
+            "sfx": "yay",
+            "music_mood": "light",
+            "image_prompt": "Stickman friend standing next to school gate, holding a cricket bat, pointing at wall calendar that clearly shows Sunday, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 7,
+            "name": "Payoff & Tag",
+            "duration_hint": 6.5,
+            "pause_after_sec": 0.8,
+            "narration": "Are you the one who runs for school on a holiday or the one who sleeps in? Tag your sleepy buddy!",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "TAG NOW",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "upbeat",
+            "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, Both stickmen standing by the locked gate, one laughing, the other looking embarrassed, calendar visible with Sunday highlighted, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text"
+          }
+        ]
+      },
+      "critic_score": 97,
+      "updated_at": "2026-12-10T10:48:53+05:30"
     },
     {
       "episode_id": 10,
@@ -867,7 +987,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks li",
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and sprinkle a clear ‘tag a friend’ call‑to‑action. Keep the pacing snappy, use familiar slang, and focus on relatable moments like exams, street food, or shared chores.",
       "hook": "Wait—why does one tiny steel spoon sound like a bomb at 1 AM when everyone sleeps?!"
     },
     {
@@ -910,7 +1030,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks li"
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and sprinkle a clear ‘tag a friend’ call‑to‑action. Keep the pacing snappy, use familiar slang, and focus on relatable moments like exams, street food, or shared chores."
     },
     {
       "episode_id": 12,
@@ -954,7 +1074,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks li"
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and sprinkle a clear ‘tag a friend’ call‑to‑action. Keep the pacing snappy, use familiar slang, and focus on relatable moments like exams, street food, or shared chores."
     },
     {
       "episode_id": 13,
@@ -995,7 +1115,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and sprinkle a clear ‘tag a friend’ call‑to‑action. Keep the pacing snappy, use familiar slang, and focus on relatable moments like exams, street food, or shared chores."
     },
     {
       "episode_id": 14,
@@ -1687,11 +1808,11 @@
         "GroupChat",
         "ComedySkit"
       ],
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "zinker/output/zinks_stickman_storytime/ep_24_why_everyone_sees_a_tiger_behind_every_bush.mp4",
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/kp5mwizHciQ",
+      "instagram_url": "https://www.instagram.com/reel/DgwY4GmBWAD/",
+      "facebook_url": "https://www.facebook.com/reel/1146300688018071",
       "engine": "zinker_v2",
       "story_override": {
         "title": "Why Everyone Sees a Tiger Behind Every Bush!",
@@ -1812,11 +1933,10 @@
         ]
       },
       "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_24_why_everyone_sees_a_tiger_behind_every_bush.mp4",
-      "updated_at": "2026-12-09T22:18:43+05:30",
+      "updated_at": "2026-12-10T10:51:07+05:30",
       "visual_verified": true,
-      "cloudinary_public_id": "zinker/episodes/ep_24",
-      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1796827154/zinker/episodes/ep_24.mp4",
-      "postponed_reason": "Upload pacing active: wait ~90m (min_gap_minutes=90)"
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-10T10:51:06+05:30"
     }
   ]
 }
