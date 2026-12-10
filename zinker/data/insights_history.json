@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T10:48:57+05:30",
+  "updated_at": "2026-12-10T14:31:34+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -7,18 +7,29 @@
       "title": "Zinker",
       "views": 1121,
       "subscribers": 1,
-      "videos": 10
+      "videos": 11
     },
-    "videos_count": 10,
+    "videos_count": 11,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "kp5mwizHciQ",
+        "url": "https://www.youtube.com/shorts/kp5mwizHciQ",
+        "title": "When Viral Tiger News Hits the Group Chat!",
+        "published_at": "2026-12-10T05:19:41Z",
+        "views": 308,
+        "likes": 2,
+        "comments": 1,
+        "episode_id": 24
+      },
       {
         "platform": "youtube",
         "video_id": "Qs5-ccrfUEI",
         "url": "https://www.youtube.com/shorts/Qs5-ccrfUEI",
         "title": "When Bills Attack Your Wallet #shorts",
         "published_at": "2026-12-10T03:34:15Z",
-        "views": 323,
-        "likes": 2,
+        "views": 378,
+        "likes": 3,
         "comments": 1,
         "episode_id": 7
       },
@@ -50,7 +61,7 @@
         "url": "https://www.youtube.com/shorts/wRnyfOVUy_8",
         "title": "Why the Last Five Minutes of Class Never End! #shorts",
         "published_at": "2026-12-09T14:33:57Z",
-        "views": 978,
+        "views": 980,
         "likes": 8,
         "comments": 2,
         "episode_id": 4
@@ -126,23 +137,40 @@
   },
   "instagram": {
     "ok": true,
-    "media_count": 10,
+    "media_count": 11,
     "media": [
+      {
+        "platform": "instagram",
+        "media_id": "18103971827435421",
+        "permalink": "https://www.instagram.com/reel/DgwY4GmBWAD/",
+        "caption": "After that viral zoo tiger meme wave, nobody trusts orange stripes anymore 🐯😂 Tag your most dramatic friend! #Zinker #ZooTiger #StickmanComedy #ReelsIndia",
+        "timestamp": "2026-12-10T05:20:42+0000",
+        "reach": 104,
+        "views": 120,
+        "plays": 120,
+        "likes": 0,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 11569,
+        "episode_id": 24
+      },
       {
         "platform": "instagram",
         "media_id": "18043231988891595",
         "permalink": "https://www.instagram.com/reel/DgwMuOMRk9O/",
         "caption": "✏️ [Part 7 of 24] Ever feel like your paycheck disappears into thin air? 👇 Tag a friend who has ever tried to stretch a cheap pizza for a whole week! 😂 📌 Saveable Takeaway (Share",
         "timestamp": "2026-12-10T03:34:28+0000",
-        "reach": 30,
-        "views": 42,
-        "plays": 42,
+        "reach": 104,
+        "views": 119,
+        "plays": 119,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 8368,
+        "avg_watch_ms": 7926,
         "episode_id": 7
       },
       {
@@ -151,15 +179,15 @@
         "permalink": "https://www.instagram.com/reel/DgvydhVhZt_/",
         "caption": "New GTA 6 update vs tomorrow's 8 AM exam... tag the friend who always says 'just one mission, bro!' 🎮📚 #GTA6 #ExamLife #Zinker #StickmanShorts",
         "timestamp": "2026-12-09T23:44:57+0000",
-        "reach": 50,
-        "views": 55,
-        "plays": 55,
+        "reach": 65,
+        "views": 72,
+        "plays": 72,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 5601,
+        "avg_watch_ms": 6237,
         "episode_id": 23
       },
       {
@@ -168,15 +196,15 @@
         "permalink": "https://www.instagram.com/reel/DgvQlQfurao/",
         "caption": "✏️ [Part 6 of 24] Do you know the instant heartbreak of opening a shiny blue cookie tin after school? 👇 Tag the friend who would raid the tin first and the one who would actually",
         "timestamp": "2026-12-09T18:48:58+0000",
-        "reach": 33,
-        "views": 39,
-        "plays": 39,
+        "reach": 49,
+        "views": 56,
+        "plays": 56,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 6711,
+        "avg_watch_ms": 8507,
         "episode_id": 6
       },
       {
@@ -185,15 +213,15 @@
         "permalink": "https://www.instagram.com/reel/DgvCwV9Bfl7/",
         "caption": "✏️ [Part 4 of 24] Why does the clock crawl just before lunch break? 👇 Tag your friend who always watches the clock or starts a pen duel! 😂 📌 Saveable Takeaway (Share with your sq",
         "timestamp": "2026-12-09T16:48:08+0000",
-        "reach": 46,
-        "views": 58,
-        "plays": 58,
+        "reach": 72,
+        "views": 90,
+        "plays": 90,
         "likes": 1,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 2,
-        "avg_watch_ms": 4482,
+        "avg_watch_ms": 6443,
         "episode_id": 4
       },
       {
@@ -202,15 +230,15 @@
         "permalink": "https://www.instagram.com/reel/DguOU18M9Ry/",
         "caption": "Have you ever waved happily at someone—only to realize they were waving behind you? 👇 Tag the friend who would never stop laughing if they saw you wave at the wrong person! 😂 Han",
         "timestamp": "2026-12-09T09:09:58+0000",
-        "reach": 88,
-        "views": 96,
-        "plays": 96,
+        "reach": 99,
+        "views": 106,
+        "plays": 106,
         "likes": 0,
         "comments": 0,
         "shares": 0,
         "saved": 0,
         "total_interactions": 0,
-        "avg_watch_ms": 4398,
+        "avg_watch_ms": 4629,
         "episode_id": 5
       },
       {
@@ -219,15 +247,15 @@
         "permalink": "https://www.instagram.com/reel/DguOHlNBt3W/",
         "caption": "Test papers just came back in morning class—watch these two completely opposite reactions! 👇 Mention your friends who score bare pass marks and celebrate like they won the World C",
         "timestamp": "2026-12-09T09:08:16+0000",
-        "reach": 101,
-        "views": 113,
-        "plays": 113,
+        "reach": 104,
+        "views": 116,
+        "plays": 116,
         "likes": 0,
         "comments": 0,
         "shares": 0,
         "saved": 0,
         "total_interactions": 0,
-        "avg_watch_ms": 9127,
+        "avg_watch_ms": 8975,
         "episode_id": 2
       },
       {
@@ -301,8 +329,18 @@
     ]
   },
   "facebook": {
-    "videos_count": 10,
+    "videos_count": 11,
     "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "1146300688018071",
+        "url": "https://www.facebook.com/reel/1146300688018071",
+        "description": "✏️ [Part 24 of 24] One viral escaped‑tiger alert hits the group chat—and suddenly every orange thing looks terrifying! 👇 Tag the friend who always panics over",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 24
+      },
       {
         "platform": "facebook",
         "video_id": "29517724534522941",
@@ -415,6 +453,13 @@
     },
     {
       "platform": "youtube",
+      "video_id": "kp5mwizHciQ",
+      "title": "When Viral Tiger News Hits the Group Chat!",
+      "text": "Tag your most overdramatic friend who panics over every viral WhatsApp forward!",
+      "likes": 0
+    },
+    {
+      "platform": "youtube",
       "video_id": "Qs5-ccrfUEI",
       "title": "When Bills Attack Your Wallet #shorts",
       "text": "Tag a friend who has ever tried to stretch a cheap pizza for a whole week!",
@@ -432,6 +477,13 @@
       "video_id": "zAMGR8vLhgo",
       "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
       "text": "Tag a friend who still opens the cookie tin hoping for real biscuits!",
+      "likes": 0
+    },
+    {
+      "platform": "instagram",
+      "media_id": "18103971827435421",
+      "permalink": "https://www.instagram.com/reel/DgwY4GmBWAD/",
+      "text": "Tag your most overdramatic friend who panics over every viral WhatsApp forward!",
       "likes": 0
     },
     {
@@ -466,75 +518,75 @@
   "track_performance": {
     "daily_short": {
       "videos": 12,
-      "reach_views": 2700,
-      "likes": 14,
+      "reach_views": 2883,
+      "likes": 15,
       "comments": 10,
       "shares": 0,
       "like_view_ratio": 0.0052,
-      "score": 2964.0,
-      "avg_score": 247.0
+      "score": 3153.0,
+      "avg_score": 262.75
     },
     "cringe_tease": {
       "videos": 9,
-      "reach_views": 337,
+      "reach_views": 347,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.0059,
-      "score": 349.0,
-      "avg_score": 38.78
+      "like_view_ratio": 0.0058,
+      "score": 359.0,
+      "avg_score": 39.89
     },
     "comedy_long": {
-      "videos": 9,
-      "reach_views": 1159,
-      "likes": 9,
-      "comments": 3,
+      "videos": 12,
+      "reach_views": 1607,
+      "likes": 11,
+      "comments": 6,
       "shares": 0,
-      "like_view_ratio": 0.0078,
-      "score": 1267.0,
-      "avg_score": 140.78
+      "like_view_ratio": 0.0068,
+      "score": 1781.0,
+      "avg_score": 148.42
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
       "videos": 11,
-      "reach_views": 2645,
-      "likes": 14,
+      "reach_views": 2811,
+      "likes": 15,
       "comments": 9,
       "shares": 0,
       "like_view_ratio": 0.0053,
-      "score": 2891.0,
-      "avg_score": 262.82
+      "score": 3063.0,
+      "avg_score": 278.45
     },
     "contrast_gag": {
       "videos": 7,
-      "reach_views": 190,
+      "reach_views": 210,
       "likes": 2,
       "comments": 1,
       "shares": 0,
-      "like_view_ratio": 0.0105,
-      "score": 220.0,
-      "avg_score": 31.43
+      "like_view_ratio": 0.0095,
+      "score": 240.0,
+      "avg_score": 34.29
     },
     "friend_roast_snap": {
       "videos": 9,
-      "reach_views": 337,
+      "reach_views": 347,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.0059,
-      "score": 349.0,
-      "avg_score": 38.78
+      "like_view_ratio": 0.0058,
+      "score": 359.0,
+      "avg_score": 39.89
     },
     "rule_of_three_twist": {
-      "videos": 3,
-      "reach_views": 1024,
-      "likes": 7,
-      "comments": 3,
+      "videos": 6,
+      "reach_views": 1469,
+      "likes": 9,
+      "comments": 6,
       "shares": 0,
-      "like_view_ratio": 0.0068,
-      "score": 1120.0,
-      "avg_score": 373.33
+      "like_view_ratio": 0.0061,
+      "score": 1631.0,
+      "avg_score": 271.83
     },
     "wonder_flip": {
       "videos": 0,
@@ -551,81 +603,81 @@
     {
       "key": "daily_short",
       "videos": 12,
-      "reach_views": 2700,
-      "likes": 14,
+      "reach_views": 2883,
+      "likes": 15,
       "comments": 10,
       "shares": 0,
       "like_view_ratio": 0.0052,
-      "score": 2964.0,
-      "avg_score": 247.0
+      "score": 3153.0,
+      "avg_score": 262.75
     },
     {
       "key": "comedy_long",
-      "videos": 9,
-      "reach_views": 1159,
-      "likes": 9,
-      "comments": 3,
+      "videos": 12,
+      "reach_views": 1607,
+      "likes": 11,
+      "comments": 6,
       "shares": 0,
-      "like_view_ratio": 0.0078,
-      "score": 1267.0,
-      "avg_score": 140.78
+      "like_view_ratio": 0.0068,
+      "score": 1781.0,
+      "avg_score": 148.42
     },
     {
       "key": "cringe_tease",
       "videos": 9,
-      "reach_views": 337,
+      "reach_views": 347,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.0059,
-      "score": 349.0,
-      "avg_score": 38.78
+      "like_view_ratio": 0.0058,
+      "score": 359.0,
+      "avg_score": 39.89
     }
   ],
   "ranked_hooks": [
     {
-      "key": "rule_of_three_twist",
-      "videos": 3,
-      "reach_views": 1024,
-      "likes": 7,
-      "comments": 3,
-      "shares": 0,
-      "like_view_ratio": 0.0068,
-      "score": 1120.0,
-      "avg_score": 373.33
-    },
-    {
       "key": "daily_relatable_snap",
       "videos": 11,
-      "reach_views": 2645,
-      "likes": 14,
+      "reach_views": 2811,
+      "likes": 15,
       "comments": 9,
       "shares": 0,
       "like_view_ratio": 0.0053,
-      "score": 2891.0,
-      "avg_score": 262.82
+      "score": 3063.0,
+      "avg_score": 278.45
+    },
+    {
+      "key": "rule_of_three_twist",
+      "videos": 6,
+      "reach_views": 1469,
+      "likes": 9,
+      "comments": 6,
+      "shares": 0,
+      "like_view_ratio": 0.0061,
+      "score": 1631.0,
+      "avg_score": 271.83
     },
     {
       "key": "friend_roast_snap",
       "videos": 9,
-      "reach_views": 337,
+      "reach_views": 347,
       "likes": 2,
       "comments": 0,
       "shares": 0,
-      "like_view_ratio": 0.0059,
-      "score": 349.0,
-      "avg_score": 38.78
+      "like_view_ratio": 0.0058,
+      "score": 359.0,
+      "avg_score": 39.89
     },
     {
       "key": "contrast_gag",
       "videos": 7,
-      "reach_views": 190,
+      "reach_views": 210,
       "likes": 2,
       "comments": 1,
       "shares": 0,
-      "like_view_ratio": 0.0105,
-      "score": 220.0,
-      "avg_score": 31.43
+      "like_view_ratio": 0.0095,
+      "score": 240.0,
+      "avg_score": 34.29
     },
     {
       "key": "wonder_flip",
@@ -640,17 +692,18 @@
     }
   ],
   "top_performing_track": "daily_short",
-  "top_performing_hook": "rule_of_three_twist",
+  "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Tag the classmate who turns boring lectures into a challenge",
-    "Tag the friend who stretches a cheap pizza for an entire week",
-    "Tag the buddy who interrupts study sessions with ‘just one mission’",
-    "Tag the pal who still hopes the cookie tin contains real biscuits"
+    "Friend‑tag challenges (ask viewers to name a buddy)",
+    "Relatable student/office moments (class, exams, study breaks)",
+    "Everyday food and budget jokes (stretching pizza, cookie tin hopes)",
+    "Gaming vs responsibility humor (mission during exam week)",
+    "Kitchen expectation vs reality (missing biscuits in tin)"
   ],
-  "dynamic_guidance": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and sprinkle a clear ‘tag a friend’ call‑to‑action. Keep the pacing snappy, use familiar slang, and focus on relatable moments like exams, street food, or shared chores.",
+  "dynamic_guidance": "Kick off each short with a 2‑second visual of a familiar Indian scenario—class bench, chai stall, or kitchen—then immediately flash a tag prompt that asks viewers to name a friend. Keep cuts tight, use Hindi‑English slang and everyday props to maintain a rapid pace that fuels shares and comments.",
   "suggested_future_hooks": [
-    "When the auto‑rickshaw driver says ‘no traffic today’ but you’re already late",
-    "Opening the fridge to find the last samosa gone and the whole house knows"
+    "When the chai stall runs out just as you reach for your last sip",
+    "Tag the cousin who always steals the last samosa from the plate"
   ],
   "meta_errors": []
 }
