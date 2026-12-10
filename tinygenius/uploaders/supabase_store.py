@@ -8,6 +8,7 @@ module-level functions and CLI flags (`--check`, `--push-all`, `--pull-all`).
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import sys
@@ -231,12 +232,41 @@ def push_full_local_state(
     return out
 
 
+_LOCAL_ONLY_EPISODE_FIELDS: tuple[str, ...] = (
+    "last_uploaded_at",
+    "postponed_reason",
+    "script_override",
+    "visual_verified",
+    "cloudinary_public_id",
+    "comment_cta",
+    "tts_lang",
+    "tts_voice",
+    "voice_gender",
+    "upload_targets",
+    "made_for_kids",
+)
+
+
+def _parse_iso_dt(raw: Any) -> dt.datetime | None:
+    text = str(raw or "").strip()
+    if not text:
+        return None
+    try:
+        norm = text.replace("Z", "+00:00")
+        parsed = dt.datetime.fromisoformat(norm)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed
+    except Exception:
+        return None
+
+
 def pull_cloud_state(
     episodes_path: Path = ROOT_DIR / "data" / "episodes_status.json",
     playlists_path: Path = ROOT_DIR / "data" / "playlists.json",
     brain_path: Path = ROOT_DIR / "data" / "content_brain.json",
 ) -> dict[str, int]:
-    """Pull latest playlists, episodes, and AI Content Brain from Supabase if reachable."""
+    """Pull latest playlists, episodes, studio config, and AI Content Brain from Supabase if reachable."""
     summary = {"episodes": 0, "playlists": 0, "brain": 0}
     store = _get_store()
     headers, _ = store.auth_headers()
@@ -266,6 +296,18 @@ def pull_cloud_state(
         playlists_path.write_text(json.dumps(existing_pl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         summary["playlists"] = len(merged_pls)
 
+    cloud_cfg: dict[str, Any] = {}
+    r_cfg = requests.get(
+        f"{base_url}/rest/v1/studio_config",
+        params={"id": "eq.default", "select": "config"},
+        headers=headers,
+        timeout=DEFAULT_TIMEOUT,
+    )
+    if r_cfg.ok and r_cfg.json():
+        raw_cfg = r_cfg.json()[0].get("config")
+        if isinstance(raw_cfg, dict):
+            cloud_cfg = raw_cfg
+
     r_ep = requests.get(
         f"{base_url}/rest/v1/episodes",
         params={"select": "*", "order": "sequence_no.asc"},
@@ -275,9 +317,39 @@ def pull_cloud_state(
     if r_ep.ok and r_ep.json():
         ep_rows = r_ep.json()
         state = json.loads(episodes_path.read_text(encoding="utf-8")) if episodes_path.is_file() else {}
-        state["episodes"] = ep_rows
+        old_by_id = {
+            int(e["episode_id"]): e
+            for e in (state.get("episodes") or [])
+            if isinstance(e, dict) and e.get("episode_id") is not None
+        }
+        merged_eps: list[dict[str, Any]] = []
+        for row in ep_rows:
+            eid = row.get("episode_id")
+            prev = old_by_id.get(int(eid), {}) if eid is not None else {}
+            for local_key in _LOCAL_ONLY_EPISODE_FIELDS:
+                if local_key not in row and local_key in prev and prev[local_key] is not None:
+                    row[local_key] = prev[local_key]
+            merged_eps.append(row)
+
+        cloud_last_up = str(cloud_cfg.get("last_uploaded_at") or "").strip()
+        cloud_last_ep = cloud_cfg.get("last_uploaded_ep_id")
+        cloud_dt = _parse_iso_dt(cloud_last_up)
+        local_dt = _parse_iso_dt(state.get("last_uploaded_at"))
+        if cloud_dt is not None:
+            if local_dt is None or cloud_dt > local_dt:
+                state["last_uploaded_at"] = cloud_last_up
+                if cloud_last_ep is not None:
+                    state["last_uploaded_ep_id"] = int(cloud_last_ep)
+            if cloud_last_ep is not None:
+                for row in merged_eps:
+                    if row.get("episode_id") == int(cloud_last_ep):
+                        row_dt = _parse_iso_dt(row.get("last_uploaded_at"))
+                        if row_dt is None or cloud_dt > row_dt:
+                            row["last_uploaded_at"] = cloud_last_up
+
+        state["episodes"] = merged_eps
         episodes_path.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        summary["episodes"] = len(ep_rows)
+        summary["episodes"] = len(merged_eps)
 
     r_br = requests.get(
         f"{base_url}/rest/v1/content_brain",

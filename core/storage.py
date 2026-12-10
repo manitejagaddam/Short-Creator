@@ -635,6 +635,10 @@ class ChannelSupabaseStore(BaseSupabaseStore):
             merged_cfg["notes"] = state.get("notes", existing_cfg.get("notes", ""))
         if "token_health" in state:
             merged_cfg["token_health"] = state["token_health"]
+        if state.get("last_uploaded_at"):
+            merged_cfg["last_uploaded_at"] = str(state["last_uploaded_at"])
+        if state.get("last_uploaded_ep_id") is not None:
+            merged_cfg["last_uploaded_ep_id"] = int(state["last_uploaded_ep_id"])
 
         payload: dict[str, Any] = {"id": row_id, "config": merged_cfg}
         if self._is_zinker_schema():

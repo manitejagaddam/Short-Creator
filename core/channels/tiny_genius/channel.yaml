@@ -89,6 +89,7 @@ extra:
   hashtag_suffix: "#Shorts #KidsEducation"
   require_youtube_channel_id: false
   upload_cover_thumbnails: true
+  upload_ig_cover_thumbnails: false
   upload_yt_captions: true
   seed_meta_comments: true
   script_batch_size: 2

@@ -179,6 +179,7 @@ class BasePipelineRunner:
         self._min_gap_override: int | None = None
         self._last_upload_at: dt.datetime | None = None
         self._last_upload_ep_id: int | None = None
+        self._loaded_episode_snapshots: dict[int, str] = {}
         self._logger: logging.Logger | None = None
 
     def now(self) -> dt.datetime:
@@ -288,12 +289,17 @@ class BasePipelineRunner:
         """Verify 1080x1920 H.264+AAC and duration bounds configured for this channel."""
         return verify_video_specs(video_path, duration_range=self.cfg.video_duration_range)
 
+    def _episode_snapshot(self, ep: dict[str, Any]) -> str:
+        payload = self.store.sanitize_episode(ep) if self.store is not None else ep
+        return json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str)
+
     def load_episodes(self, *, allow_missing: bool = False) -> dict[str, Any]:
         """Load channel episode tracker JSON atomically under lock."""
         ep_file = self.cfg.paths.episodes_file
         with self._state_lock:
             if not ep_file.is_file():
                 if allow_missing:
+                    self._loaded_episode_snapshots = {}
                     return {
                         "channel_name": self.cfg.display_name,
                         "launch_start_date": self.cfg.launch_start_date,
@@ -303,11 +309,34 @@ class BasePipelineRunner:
                         "episodes": [],
                     }
                 raise FileNotFoundError(f"Episode tracker not found for '{self.cfg.slug}': {ep_file}")
-            return json.loads(ep_file.read_text(encoding="utf-8"))
+            state = json.loads(ep_file.read_text(encoding="utf-8"))
+            self._loaded_episode_snapshots = {
+                int(ep["episode_id"]): self._episode_snapshot(ep)
+                for ep in (state.get("episodes") or [])
+                if isinstance(ep, dict) and ep.get("episode_id") is not None
+            }
+            return state
 
     def save_episodes(self, state: dict[str, Any], *, sync_supabase: bool = True) -> None:
-        """Atomically persist episode tracker JSON and sync to channel's Supabase."""
+        """Atomically persist episode tracker JSON and sync changed rows to Supabase."""
         ep_file = self.cfg.paths.episodes_file
+        episodes = state.get("episodes") or []
+        best_ts = _parse_iso_dt(state.get("last_uploaded_at"))
+        best_iso = str(state.get("last_uploaded_at") or "").strip() or None
+        best_id = state.get("last_uploaded_ep_id")
+        for item in episodes:
+            if not isinstance(item, dict):
+                continue
+            ep_ts = _parse_iso_dt(item.get("last_uploaded_at"))
+            if ep_ts is not None and (best_ts is None or ep_ts > best_ts):
+                best_ts = ep_ts
+                best_iso = str(item["last_uploaded_at"])
+                best_id = item.get("episode_id")
+        if best_iso:
+            state["last_uploaded_at"] = best_iso
+            if best_id is not None:
+                state["last_uploaded_ep_id"] = int(best_id)
+
         with self._state_lock:
             ep_file.parent.mkdir(parents=True, exist_ok=True)
             tmp_path = ep_file.with_suffix(ep_file.suffix + ".tmp")
@@ -317,11 +346,24 @@ class BasePipelineRunner:
             )
             tmp_path.replace(ep_file)
 
+            current_snaps: dict[int, str] = {}
+            changed_episodes: list[dict[str, Any]] = []
+            for item in episodes:
+                if not isinstance(item, dict) or item.get("episode_id") is None:
+                    continue
+                eid = int(item["episode_id"])
+                snap = self._episode_snapshot(item)
+                current_snaps[eid] = snap
+                if not self._loaded_episode_snapshots or self._loaded_episode_snapshots.get(eid) != snap:
+                    changed_episodes.append(item)
+
         if sync_supabase and self.store is not None:
             try:
                 if self.store.can_write():
                     self.store.upsert_config(state)
-                    self.store.upsert_episodes(state.get("episodes") or [])
+                    if changed_episodes:
+                        self.store.upsert_episodes(changed_episodes)
+                    self._loaded_episode_snapshots = current_snaps
             except Exception:
                 pass
 
@@ -392,23 +434,57 @@ class BasePipelineRunner:
             return max(0, int(self._min_gap_override))
         return max(0, int(self.cfg.min_gap_minutes))
 
-    def _seed_last_upload_from_episodes(self, episodes: list[dict[str, Any]], exclude_ep_id: int) -> None:
+    def _seed_last_upload_from_episodes(
+        self,
+        episodes: list[dict[str, Any]],
+        exclude_ep_id: int,
+        state: dict[str, Any] | None = None,
+    ) -> None:
         if self._last_upload_at is not None:
             return
         latest_dt: dt.datetime | None = None
         latest_id: int | None = None
+        has_explicit_upload_ts = False
+
         for item in episodes:
             if not isinstance(item, dict):
                 continue
             eid = item.get("episode_id")
-            if eid is None or int(eid) == exclude_ep_id:
+            if eid is None:
                 continue
             if not (item.get("youtube_url") or item.get("instagram_url") or item.get("facebook_url")):
                 continue
-            ts = _parse_iso_dt(item.get("last_uploaded_at") or item.get("updated_at"))
-            if ts is not None and (latest_dt is None or ts > latest_dt):
-                latest_dt = ts
-                latest_id = int(eid)
+            ts = _parse_iso_dt(item.get("last_uploaded_at"))
+            if ts is not None:
+                has_explicit_upload_ts = True
+                if int(eid) != exclude_ep_id and (latest_dt is None or ts > latest_dt):
+                    latest_dt = ts
+                    latest_id = int(eid)
+
+        state_ts = _parse_iso_dt((state or {}).get("last_uploaded_at"))
+        if state_ts is not None:
+            has_explicit_upload_ts = True
+            raw_sid = (state or {}).get("last_uploaded_ep_id")
+            sid = int(raw_sid) if raw_sid is not None else None
+            if sid != exclude_ep_id and (latest_dt is None or state_ts > latest_dt):
+                latest_dt = state_ts
+                latest_id = sid if sid is not None else latest_id
+
+        # Legacy fallback only when no explicit `last_uploaded_at` exists anywhere.
+        if not has_explicit_upload_ts:
+            for item in episodes:
+                if not isinstance(item, dict):
+                    continue
+                eid = item.get("episode_id")
+                if eid is None or int(eid) == exclude_ep_id:
+                    continue
+                if not (item.get("youtube_url") or item.get("instagram_url") or item.get("facebook_url")):
+                    continue
+                ts = _parse_iso_dt(item.get("updated_at"))
+                if ts is not None and (latest_dt is None or ts > latest_dt):
+                    latest_dt = ts
+                    latest_id = int(eid)
+
         if latest_dt is not None:
             self._last_upload_at = latest_dt
             self._last_upload_ep_id = latest_id
@@ -701,8 +777,20 @@ class BasePipelineRunner:
         yt_publish_at = publish_dt.isoformat() if is_future_publish else None
         fb_sched_ts = int(publish_dt.timestamp()) if is_future_publish else None
 
+        use_yt_cover = bool(
+            self.cfg.extra.get(
+                "upload_yt_cover_thumbnails",
+                self.cfg.extra.get("upload_cover_thumbnails", True),
+            )
+        )
+        use_ig_cover = bool(
+            self.cfg.extra.get(
+                "upload_ig_cover_thumbnails",
+                self.cfg.extra.get("upload_cover_thumbnails", True),
+            )
+        )
         cover_path: Path | None = None
-        if self.cfg.extra.get("upload_cover_thumbnails", True) and (need_yt or need_ig):
+        if (need_yt and use_yt_cover) or (need_ig and use_ig_cover):
             try:
                 cover_path = self.plugin.prepare_cover_media(ep, video_path, creative_ctx or None)
             except Exception as cov_exc:
@@ -728,7 +816,7 @@ class BasePipelineRunner:
                         title=yt_title,
                         description=yt_desc,
                         tags=yt_tags,
-                        thumbnail_path=cover_path,
+                        thumbnail_path=cover_path if use_yt_cover else None,
                         publish_at=yt_publish_at,
                         made_for_kids=ep.get("made_for_kids", self.cfg.made_for_kids),
                         comment_text=self.plugin.build_starter_comment(ep, meta, "youtube") or comment_cta,
@@ -792,7 +880,7 @@ class BasePipelineRunner:
                         ig_res = self.meta.upload_ig_reel(
                             video_path=video_path if video_path.is_file() else None,
                             caption=ig_caption,
-                            cover_path=cover_path,
+                            cover_path=cover_path if use_ig_cover else None,
                             video_url=cld_existing if "res.cloudinary.com" in cld_existing else None,
                         )
                         ep["instagram_url"] = ig_res["url"]
@@ -962,7 +1050,11 @@ class BasePipelineRunner:
             selected.append(ep)
 
         if selected:
-            self._seed_last_upload_from_episodes(episodes, int(selected[0].get("episode_id") or -1))
+            self._seed_last_upload_from_episodes(
+                episodes,
+                int(selected[0].get("episode_id") or -1),
+                state=state,
+            )
 
         processed = 0
         modified = False
@@ -1046,7 +1138,11 @@ class BasePipelineRunner:
             ]
 
         if selected:
-            self._seed_last_upload_from_episodes(episodes, int(selected[0].get("episode_id") or -1))
+            self._seed_last_upload_from_episodes(
+                episodes,
+                int(selected[0].get("episode_id") or -1),
+                state=state,
+            )
 
         processed = 0
         modified = False
