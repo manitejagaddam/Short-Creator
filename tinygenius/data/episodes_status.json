@@ -1326,26 +1326,24 @@
         "stem kids"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_79_why_bees_always_build_perfect_hexagons_nature_s_math.mp4",
-      "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796918702/tiny_genius/episodes/ep_79.mp4",
+      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_79_why_bees_always_build_perfect_hexagons_nature_s_math_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/CMMHA8aCzbo",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DgxwLhWBAXo/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/2034092983920123",
       "facebook_scheduled_at": null,
       "critic_score": 82.5,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T22:17:22+05:30",
-      "postponed_reason": "Upload pacing active: wait ~17m (min_gap_minutes=60)",
+      "updated_at": "2026-12-10T23:33:58+05:30",
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_79"
+      "last_uploaded_at": "2026-12-10T23:33:57+05:30"
     },
     {
       "episode_id": 65,
@@ -4939,6 +4937,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-10T21:33:34+05:30",
-  "last_uploaded_ep_id": 24
+  "last_uploaded_at": "2026-12-10T23:33:57+05:30",
+  "last_uploaded_ep_id": 79
 }
