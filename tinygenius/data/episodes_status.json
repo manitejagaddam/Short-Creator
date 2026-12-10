@@ -886,6 +886,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_23_how_chandrayaan_3_landed_near_the_moon_s_secret_south.mp4",
       "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_23_how_chandrayaan_3_landed_near_the_moon_s_secret_south_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/QuMdCm9Uogs",
       "youtube_playlist_id": "PLcoX6XRadycc",
@@ -898,9 +899,9 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T19:35:42+05:30",
-      "visual_verified": true,
-      "last_uploaded_at": "2026-12-10T19:35:41+05:30"
+      "updated_at": "2026-12-10T14:07:40.061055+00:00",
+      "last_uploaded_at": "2026-12-10T19:35:41+05:30",
+      "visual_verified": true
     },
     {
       "episode_id": 78,
@@ -1223,26 +1224,24 @@
         "curious kids"
       ],
       "instagram_caption": "⭐ Look up tonight—why do stars blink like fairy lights while planets shine steady?\n\nStars are so far away their light arrives as a tiny pinpoint, which gets wobbled by Earth's moving air—while closer planets send wider light beams that look steady. Distant stars look like tiny pinpoints wobbled by Earth's moving air, while closer planets have wider beams.\n\n💬 Ask your child: Tonight when we look outside, can we spot a steady planet and a twinkling star together?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#WhyStarsTwinkle #Stargazing #AstronomyForKids #SpaceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_24_why_do_stars_twinkle_when_planets_don_t.mp4",
-      "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796911655/tiny_genius/episodes/ep_24.mp4",
+      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_24_why_do_stars_twinkle_when_planets_don_t_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/z0zKOpu8W70",
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DgxiZVNBeuF/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1786194409109297",
       "facebook_scheduled_at": null,
       "critic_score": 81.6,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T19:37:37+05:30",
+      "updated_at": "2026-12-10T21:33:35+05:30",
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_24",
-      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
+      "last_uploaded_at": "2026-12-10T21:33:34+05:30"
     },
     {
       "episode_id": 79,
@@ -1275,10 +1274,10 @@
         "stem kids"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_79_why_bees_always_build_perfect_hexagons_nature_s_math.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796918702/tiny_genius/episodes/ep_79.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLPeR6DI-yjlA",
@@ -1287,11 +1286,14 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "critic_score": 82.5,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T06:01:57.38657+00:00"
+      "updated_at": "2026-12-10T21:35:04+05:30",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_79",
+      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
     },
     {
       "episode_id": 65,
@@ -4834,6 +4836,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-10T19:35:41+05:30",
-  "last_uploaded_ep_id": 23
+  "last_uploaded_at": "2026-12-10T21:33:34+05:30",
+  "last_uploaded_ep_id": 24
 }
