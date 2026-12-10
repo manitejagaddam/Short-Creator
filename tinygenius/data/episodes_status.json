@@ -996,11 +996,62 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": 95.2,
+      "critic_score": 91.9,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T06:01:57.38657+00:00"
+      "updated_at": "2026-12-10T16:47:15.894815+00:00",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Hook",
+          "narration": "What if tiny Baby Hanuman chased a glowing mango sunrise?",
+          "image_query": "baby hanuman sunrise",
+          "visual_prompt": "Full‑bleed 2D storybook art shows a chubby, glowing Baby Hanuman perched on a fluffy pink cloud, eyes wide, reaching toward a bright orange ball on the horizon that looks like a mango."
+        },
+        {
+          "id": 2,
+          "title": "Mango Sun",
+          "narration": "He spots the golden sun rising like a sweet mango.",
+          "image_query": "golden sun mango",
+          "visual_prompt": "Close‑up of Baby Hanuman’s face lit by warm light, the sun shaped like a ripe mango glowing behind gentle hills, with soft pastel sky and twinkling stars fading."
+        },
+        {
+          "id": 3,
+          "title": "Leaping Clouds",
+          "narration": "He leaps through rosy clouds, giggling—wait, nobody expected his next move!",
+          "image_query": "leaping through clouds",
+          "visual_prompt": "Dynamic wide shot of Baby Hanuman soaring between fluffy pink clouds, arms spread, a joyful grin, tiny birds cheering, the sky swirling in sunrise colors."
+        },
+        {
+          "id": 4,
+          "title": "Sun Turns Sage",
+          "narration": "Just as he grabs, the sun glows brighter, turning into wise Sage.",
+          "image_query": "sun turning sage",
+          "visual_prompt": "Mid‑air close‑up: the golden ball expands, shedding light, revealing a calm, smiling sage with a gentle aura, while Baby Hanuman hovers in awe."
+        },
+        {
+          "id": 5,
+          "title": "Teaching Wisdom",
+          "narration": "Sage smiles, saying brave curiosity fuels strength, but must guide wisely.",
+          "image_query": "wise sage teaching",
+          "visual_prompt": "The sage floats beside Baby Hanuman, hands open, golden dust swirling, conveying gentle words; the background shows a tranquil valley below."
+        },
+        {
+          "id": 6,
+          "title": "Vow to Protect",
+          "narration": "Little Hanuman nods, promising to protect friends with his fearless heart.",
+          "image_query": "hanuman vows protect",
+          "visual_prompt": "Baby Hanuman stands tall on a cloud ridge, fist raised, heart glowing, with silhouettes of animal friends watching from below."
+        },
+        {
+          "id": 7,
+          "title": "Open Question",
+          "narration": "So, will your curious spark become a hero’s bright light?",
+          "image_query": "heroic light question",
+          "visual_prompt": "Wide view of the sunrise now fully risen, Baby Hanuman silhouetted against it, a soft halo surrounding him, inviting viewers to imagine their own bright spark."
+        }
+      ]
     },
     {
       "episode_id": 4,
@@ -1227,6 +1278,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_24_why_do_stars_twinkle_when_planets_don_t.mp4",
       "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_24_why_do_stars_twinkle_when_planets_don_t_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/z0zKOpu8W70",
       "youtube_playlist_id": "PLcoX6XRadycc",
@@ -1239,9 +1291,9 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T21:33:35+05:30",
-      "visual_verified": true,
-      "last_uploaded_at": "2026-12-10T21:33:34+05:30"
+      "updated_at": "2026-12-10T16:05:07.499701+00:00",
+      "last_uploaded_at": "2026-12-10T21:33:34+05:30",
+      "visual_verified": true
     },
     {
       "episode_id": 79,
@@ -1290,10 +1342,10 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T21:35:04+05:30",
+      "updated_at": "2026-12-10T22:17:22+05:30",
+      "postponed_reason": "Upload pacing active: wait ~17m (min_gap_minutes=60)",
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_79",
-      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
+      "cloudinary_public_id": "tiny_genius/episodes/ep_79"
     },
     {
       "episode_id": 65,
@@ -1313,7 +1365,7 @@
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Little Krishna & The Entire Universe Inside His Mouth!",
-      "hook": "What if you looked inside a toddler's mouth and saw the entire shining universe?",
+      "hook": "What if you peeked inside Krishna's tiny mouth and saw?",
       "takeaway": "The greatest wonders can hide in the smallest, sweetest moments of everyday life!",
       "visual_idea": "Smiling Mother Yashoda peeking into Little Krishna's mouth filled with swirling galaxies and stars",
       "youtube_title": "✨ When Mother Yashoda Saw the Universe in Krishna's Mouth! #shorts",
@@ -1338,11 +1390,62 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 100.0,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T06:01:57.38657+00:00"
+      "updated_at": "2026-12-10T16:47:15.894815+00:00",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Hook",
+          "narration": "What if you peeked inside Krishna's tiny mouth and saw?",
+          "image_query": "Krishna mouth peek",
+          "visual_prompt": "Close‑up of little Krishna’s smiling face, his mouth open like a tiny cave, golden light spilling, tiny sparkles hinting at hidden worlds."
+        },
+        {
+          "id": 2,
+          "title": "Yashoda lifts cheek",
+          "narration": "Yashoda laughed, then lifted his cheek, revealing glittering stars.",
+          "image_query": "Yashoda lifts cheek",
+          "visual_prompt": "Mother Yashoda gently lifts Krishna’s cheek, her eyes twinkling, warm amber glow around a simple hut, a few twinkling stars beginning to appear inside his mouth."
+        },
+        {
+          "id": 3,
+          "title": "Comet tease",
+          "narration": "Suddenly, a bright comet zipped past, whispering a secret promise.",
+          "image_query": "Comet zooms",
+          "visual_prompt": "A bright, fiery comet darts across the open mouth, leaving a glowing trail, pastel nebula swirls swirl inside the mouth."
+        },
+        {
+          "id": 4,
+          "title": "Galaxies spill",
+          "narration": "The comet burst open, spilling whole galaxies into his giggling grin!",
+          "image_query": "Galaxies spill grin",
+          "visual_prompt": "The comet explodes, scattering colorful galaxies, nebulae, and shining planets that swirl into Krishna’s laughing grin, his eyes wide with joy."
+        },
+        {
+          "id": 5,
+          "title": "Tiny wonder",
+          "narration": "Krishna smiled, showing that tiny moments hold the biggest wonders.",
+          "image_query": "Krishna smiling wonder",
+          "visual_prompt": "Krishna beams, his smile radiating a cascade of tiny stars, the universe now dancing around his cheeks in warm golden light."
+        },
+        {
+          "id": 6,
+          "title": "Yashoda whispers",
+          "narration": "Mother Yashoda whispered, love shines brighter than any far‑away star.",
+          "image_query": "Yashoda whisper love",
+          "visual_prompt": "Yashoda leans close, whispering, a soft aura of love surrounds them, distant stars outside the mouth glow gently."
+        },
+        {
+          "id": 7,
+          "title": "Open curiosity",
+          "narration": "What tiny marvel will you discover when you look inside today?",
+          "image_query": "Kids looking curious",
+          "visual_prompt": "Wide view of a child at home, looking into their own mouth with wonder, tiny sparkles floating, inviting viewers to imagine hidden universes."
+        }
+      ]
     },
     {
       "episode_id": 5,
