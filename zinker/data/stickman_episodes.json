@@ -542,13 +542,13 @@
         "phone",
         "towel"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_07_when_bills_attack_your_wallet.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/Qs5-ccrfUEI",
+      "instagram_url": "https://www.instagram.com/reel/DgwMuOMRk9O/",
+      "facebook_url": "https://www.facebook.com/reel/29517724534522941",
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk",
+      "dynamic_insights_note": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks li",
       "hook": "Ever feel like your paycheck disappears into thin air?",
       "story_override": {
         "title": "When Bills Attack Your Wallet",
@@ -641,7 +641,11 @@
       "critic_score": 100,
       "trend_topic": "Only half of full-time workers can afford to cover basic expenses, study finds",
       "trend_source": "google_trends_US",
-      "updated_at": "2026-12-09T22:17:21+05:30"
+      "updated_at": "2026-12-10T09:04:54+05:30",
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_07_when_bills_attack_your_wallet.mp4",
+      "visual_verified": true,
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-10T09:04:54+05:30"
     },
     {
       "episode_id": 8,
@@ -684,7 +688,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk",
+      "dynamic_insights_note": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks li",
       "hook": "Why does 'just act natural' turn friends into robots?",
       "story_override": {
         "title": "When Friends Say 'Just Act Natural!' for a Photo",
@@ -820,7 +824,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk",
+      "dynamic_insights_note": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks li",
       "hook": "Why can you snooze seven alarms on Monday—then wake up at 6 AM on Sunday?!"
     },
     {
@@ -863,7 +867,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk",
+      "dynamic_insights_note": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks li",
       "hook": "Wait—why does one tiny steel spoon sound like a bomb at 1 AM when everyone sleeps?!"
     },
     {
@@ -906,7 +910,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk"
+      "dynamic_insights_note": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks li"
     },
     {
       "episode_id": 12,
@@ -950,7 +954,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirk"
+      "dynamic_insights_note": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks li"
     },
     {
       "episode_id": 13,

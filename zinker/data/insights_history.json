@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T05:13:34+05:30",
+  "updated_at": "2026-12-10T09:01:47+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -9,16 +9,27 @@
       "subscribers": 1,
       "videos": 8
     },
-    "videos_count": 8,
+    "videos_count": 9,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "uSxoR_hbHGg",
+        "url": "https://www.youtube.com/shorts/uSxoR_hbHGg",
+        "title": "GTA 6 New Update During Exam Week!",
+        "published_at": "2026-12-09T23:44:20Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 23
+      },
       {
         "platform": "youtube",
         "video_id": "zAMGR8vLhgo",
         "url": "https://www.youtube.com/shorts/zAMGR8vLhgo",
         "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
         "published_at": "2026-12-09T18:48:38Z",
-        "views": 711,
-        "likes": 9,
+        "views": 972,
+        "likes": 7,
         "comments": 1,
         "episode_id": 6
       },
@@ -28,7 +39,7 @@
         "url": "https://www.youtube.com/shorts/wRnyfOVUy_8",
         "title": "Why the Last Five Minutes of Class Never End! #shorts",
         "published_at": "2026-12-09T14:33:57Z",
-        "views": 963,
+        "views": 975,
         "likes": 8,
         "comments": 2,
         "episode_id": 4
@@ -104,23 +115,40 @@
   },
   "instagram": {
     "ok": true,
-    "media_count": 8,
+    "media_count": 9,
     "media": [
+      {
+        "platform": "instagram",
+        "media_id": "18403891591162024",
+        "permalink": "https://www.instagram.com/reel/DgvydhVhZt_/",
+        "caption": "New GTA 6 update vs tomorrow's 8 AM exam... tag the friend who always says 'just one mission, bro!' 🎮📚 #GTA6 #ExamLife #Zinker #StickmanShorts",
+        "timestamp": "2026-12-09T23:44:57+0000",
+        "reach": 47,
+        "views": 49,
+        "plays": 49,
+        "likes": 0,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 5182,
+        "episode_id": 23
+      },
       {
         "platform": "instagram",
         "media_id": "18036846344744901",
         "permalink": "https://www.instagram.com/reel/DgvQlQfurao/",
         "caption": "✏️ [Part 6 of 24] Do you know the instant heartbreak of opening a shiny blue cookie tin after school? 👇 Tag the friend who would raid the tin first and the one who would actually",
         "timestamp": "2026-12-09T18:48:58+0000",
-        "reach": 30,
-        "views": 36,
-        "plays": 36,
+        "reach": 32,
+        "views": 38,
+        "plays": 38,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 6248,
+        "avg_watch_ms": 5923,
         "episode_id": 6
       },
       {
@@ -129,15 +157,15 @@
         "permalink": "https://www.instagram.com/reel/DgvCwV9Bfl7/",
         "caption": "✏️ [Part 4 of 24] Why does the clock crawl just before lunch break? 👇 Tag your friend who always watches the clock or starts a pen duel! 😂 📌 Saveable Takeaway (Share with your sq",
         "timestamp": "2026-12-09T16:48:08+0000",
-        "reach": 41,
-        "views": 47,
-        "plays": 47,
+        "reach": 43,
+        "views": 49,
+        "plays": 49,
         "likes": 1,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 2,
-        "avg_watch_ms": 4684,
+        "avg_watch_ms": 4733,
         "episode_id": 4
       },
       {
@@ -245,8 +273,18 @@
     ]
   },
   "facebook": {
-    "videos_count": 8,
+    "videos_count": 9,
     "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "1483167750611960",
+        "url": "https://www.facebook.com/reel/1483167750611960",
+        "description": "✏️ [Part 23 of 24] GTA 6 just dropped a brand‑new December update and your final exam starts in eight hours! 👇 Tag the friend who always drags you into a game",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 23
+      },
       {
         "platform": "facebook",
         "video_id": "1174631732016544",
@@ -339,9 +377,23 @@
     },
     {
       "platform": "youtube",
+      "video_id": "uSxoR_hbHGg",
+      "title": "GTA 6 New Update During Exam Week!",
+      "text": "Tag the friend who ruins your exam revision with &#39;Just one mission, bro!&#39;",
+      "likes": 0
+    },
+    {
+      "platform": "youtube",
       "video_id": "zAMGR8vLhgo",
       "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
       "text": "Tag a friend who still opens the cookie tin hoping for real biscuits!",
+      "likes": 0
+    },
+    {
+      "platform": "instagram",
+      "media_id": "18403891591162024",
+      "permalink": "https://www.instagram.com/reel/DgvydhVhZt_/",
+      "text": "Tag the friend who ruins your exam revision with 'Just one mission, bro!'",
       "likes": 0
     },
     {
@@ -361,14 +413,14 @@
   ],
   "track_performance": {
     "daily_short": {
-      "videos": 6,
-      "reach_views": 2254,
+      "videos": 9,
+      "reach_views": 2317,
       "likes": 12,
-      "comments": 4,
+      "comments": 7,
       "shares": 0,
-      "like_view_ratio": 0.0053,
-      "score": 2398.0,
-      "avg_score": 399.67
+      "like_view_ratio": 0.0052,
+      "score": 2515.0,
+      "avg_score": 279.44
     },
     "cringe_tease": {
       "videos": 9,
@@ -382,35 +434,35 @@
     },
     "comedy_long": {
       "videos": 9,
-      "reach_views": 882,
-      "likes": 11,
+      "reach_views": 1145,
+      "likes": 9,
       "comments": 3,
       "shares": 0,
-      "like_view_ratio": 0.0125,
-      "score": 1002.0,
-      "avg_score": 111.33
+      "like_view_ratio": 0.0079,
+      "score": 1253.0,
+      "avg_score": 139.22
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
-      "videos": 6,
-      "reach_views": 2254,
+      "videos": 8,
+      "reach_views": 2268,
       "likes": 12,
-      "comments": 4,
+      "comments": 6,
       "shares": 0,
       "like_view_ratio": 0.0053,
-      "score": 2398.0,
-      "avg_score": 399.67
+      "score": 2448.0,
+      "avg_score": 306.0
     },
     "contrast_gag": {
-      "videos": 6,
-      "reach_views": 135,
+      "videos": 7,
+      "reach_views": 184,
       "likes": 2,
-      "comments": 0,
+      "comments": 1,
       "shares": 0,
-      "like_view_ratio": 0.0148,
-      "score": 147.0,
-      "avg_score": 24.5
+      "like_view_ratio": 0.0109,
+      "score": 214.0,
+      "avg_score": 30.57
     },
     "friend_roast_snap": {
       "videos": 9,
@@ -424,13 +476,13 @@
     },
     "rule_of_three_twist": {
       "videos": 3,
-      "reach_views": 747,
-      "likes": 9,
+      "reach_views": 1010,
+      "likes": 7,
       "comments": 3,
       "shares": 0,
-      "like_view_ratio": 0.012,
-      "score": 855.0,
-      "avg_score": 285.0
+      "like_view_ratio": 0.0069,
+      "score": 1106.0,
+      "avg_score": 368.67
     },
     "wonder_flip": {
       "videos": 0,
@@ -446,25 +498,25 @@
   "ranked_tracks": [
     {
       "key": "daily_short",
-      "videos": 6,
-      "reach_views": 2254,
+      "videos": 9,
+      "reach_views": 2317,
       "likes": 12,
-      "comments": 4,
+      "comments": 7,
       "shares": 0,
-      "like_view_ratio": 0.0053,
-      "score": 2398.0,
-      "avg_score": 399.67
+      "like_view_ratio": 0.0052,
+      "score": 2515.0,
+      "avg_score": 279.44
     },
     {
       "key": "comedy_long",
       "videos": 9,
-      "reach_views": 882,
-      "likes": 11,
+      "reach_views": 1145,
+      "likes": 9,
       "comments": 3,
       "shares": 0,
-      "like_view_ratio": 0.0125,
-      "score": 1002.0,
-      "avg_score": 111.33
+      "like_view_ratio": 0.0079,
+      "score": 1253.0,
+      "avg_score": 139.22
     },
     {
       "key": "cringe_tease",
@@ -480,26 +532,26 @@
   ],
   "ranked_hooks": [
     {
-      "key": "daily_relatable_snap",
-      "videos": 6,
-      "reach_views": 2254,
-      "likes": 12,
-      "comments": 4,
-      "shares": 0,
-      "like_view_ratio": 0.0053,
-      "score": 2398.0,
-      "avg_score": 399.67
-    },
-    {
       "key": "rule_of_three_twist",
       "videos": 3,
-      "reach_views": 747,
-      "likes": 9,
+      "reach_views": 1010,
+      "likes": 7,
       "comments": 3,
       "shares": 0,
-      "like_view_ratio": 0.012,
-      "score": 855.0,
-      "avg_score": 285.0
+      "like_view_ratio": 0.0069,
+      "score": 1106.0,
+      "avg_score": 368.67
+    },
+    {
+      "key": "daily_relatable_snap",
+      "videos": 8,
+      "reach_views": 2268,
+      "likes": 12,
+      "comments": 6,
+      "shares": 0,
+      "like_view_ratio": 0.0053,
+      "score": 2448.0,
+      "avg_score": 306.0
     },
     {
       "key": "friend_roast_snap",
@@ -514,14 +566,14 @@
     },
     {
       "key": "contrast_gag",
-      "videos": 6,
-      "reach_views": 135,
+      "videos": 7,
+      "reach_views": 184,
       "likes": 2,
-      "comments": 0,
+      "comments": 1,
       "shares": 0,
-      "like_view_ratio": 0.0148,
-      "score": 147.0,
-      "avg_score": 24.5
+      "like_view_ratio": 0.0109,
+      "score": 214.0,
+      "avg_score": 30.57
     },
     {
       "key": "wonder_flip",
@@ -536,15 +588,16 @@
     }
   ],
   "top_performing_track": "daily_short",
-  "top_performing_hook": "daily_relatable_snap",
+  "top_performing_hook": "rule_of_three_twist",
   "comment_themes": [
-    "Viewers love prompts to tag a bench‑partner for boring‑class challenges",
-    "Viewers enjoy jokes about opening a cookie tin hoping for real biscuits"
+    "Classroom boredom challenges – viewers love tagging the bench partner they compete with.",
+    "Exam‑time gaming distractions – friends who say “just one mission” get tagged.",
+    "Snack‑related betrayals – jokes about opening cookie tins for real biscuits."
   ],
-  "dynamic_guidance": "Start each short with a punchy, everyday hook that instantly sparks a ‘tag‑your‑friend’ reaction, then keep the pacing snappy (under 15 seconds) while weaving in familiar Indian scenarios like school benches, chai breaks, or household quirks.",
+  "dynamic_guidance": "Start each short with a punchy, relatable scenario (e.g., a class that never ends or a midnight snack fail) and drop a clear tag prompt within the first 3 seconds. Keep pacing snappy, under 15 seconds, and weave in everyday Indian quirks like chai breaks, auto‑rickshaw rides, or family group chats to boost shares.",
   "suggested_future_hooks": [
-    "Ever felt the electricity bill sneak up on you like a nosy aunt?",
-    "When you say ‘just one bite’ and the whole plate disappears in seconds"
+    "“Ever notice how the Wi‑Fi drops right when you’re about to send that meme?”",
+    "“When the neighbour’s dog starts barking the moment you hit play on a video…”"
   ],
   "meta_errors": []
 }
