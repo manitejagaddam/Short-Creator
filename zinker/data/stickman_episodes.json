@@ -822,13 +822,13 @@
         "cricket_bat",
         "calendar"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_09_snoozing_seven_alarms_then_running_on_sunday.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/CGdi0OLMjiw",
+      "instagram_url": "https://www.instagram.com/reel/DgxYY0lBtyk/",
+      "facebook_url": "https://www.facebook.com/reel/1661493362179971",
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Kick off each short with a 2‑second visual of a familiar Indian scenario—class bench, chai stall, or kitchen—then immediately flash a tag prompt that asks viewers to name a friend. Keep cuts tight, use Hindi‑English slang and everyday props",
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and keep the pacing snappy with quick visual beats; embed a clear \"tag a friend\" call‑out that mirrors common college or family moments to boost shares and comments.",
       "hook": "Why does hitting snooze for five minutes turn into a Sunday sprint?",
       "story_override": {
         "title": "Snoozing Seven Alarms—Then Running on Sunday!",
@@ -949,7 +949,11 @@
         ]
       },
       "critic_score": 97,
-      "updated_at": "2026-12-10T10:48:53+05:30"
+      "updated_at": "2026-12-10T20:06:27+05:30",
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_09_snoozing_seven_alarms_then_running_on_sunday.mp4",
+      "visual_verified": true,
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-10T20:06:27+05:30"
     },
     {
       "episode_id": 10,
@@ -991,7 +995,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Kick off each short with a 2‑second visual of a familiar Indian scenario—class bench, chai stall, or kitchen—then immediately flash a tag prompt that asks viewers to name a friend. Keep cuts tight, use Hindi‑English slang and everyday props",
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and keep the pacing snappy with quick visual beats; embed a clear \"tag a friend\" call‑out that mirrors common college or family moments to boost shares and comments.",
       "hook": "Wait—why does one tiny steel spoon sound like a bomb at 1 AM when everyone sleeps?!"
     },
     {
@@ -1034,7 +1038,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Kick off each short with a 2‑second visual of a familiar Indian scenario—class bench, chai stall, or kitchen—then immediately flash a tag prompt that asks viewers to name a friend. Keep cuts tight, use Hindi‑English slang and everyday props"
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and keep the pacing snappy with quick visual beats; embed a clear \"tag a friend\" call‑out that mirrors common college or family moments to boost shares and comments."
     },
     {
       "episode_id": 12,
@@ -1078,7 +1082,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Kick off each short with a 2‑second visual of a familiar Indian scenario—class bench, chai stall, or kitchen—then immediately flash a tag prompt that asks viewers to name a friend. Keep cuts tight, use Hindi‑English slang and everyday props"
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and keep the pacing snappy with quick visual beats; embed a clear \"tag a friend\" call‑out that mirrors common college or family moments to boost shares and comments."
     },
     {
       "episode_id": 13,
@@ -1120,7 +1124,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Kick off each short with a 2‑second visual of a familiar Indian scenario—class bench, chai stall, or kitchen—then immediately flash a tag prompt that asks viewers to name a friend. Keep cuts tight, use Hindi‑English slang and everyday props"
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and keep the pacing snappy with quick visual beats; embed a clear \"tag a friend\" call‑out that mirrors common college or family moments to boost shares and comments."
     },
     {
       "episode_id": 14,
@@ -1161,7 +1165,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Lead with a punchy, everyday Indian scenario in the first 3 seconds and keep the pacing snappy with quick visual beats; embed a clear \"tag a friend\" call‑out that mirrors common college or family moments to boost shares and comments."
     },
     {
       "episode_id": 15,
@@ -1943,6 +1948,6 @@
       "last_uploaded_at": "2026-12-10T10:51:06+05:30"
     }
   ],
-  "last_uploaded_at": "2026-12-10T14:34:10+05:30",
-  "last_uploaded_ep_id": 8
+  "last_uploaded_at": "2026-12-10T20:06:27+05:30",
+  "last_uploaded_ep_id": 9
 }
