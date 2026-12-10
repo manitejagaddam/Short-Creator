@@ -1329,6 +1329,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_79_why_bees_always_build_perfect_hexagons_nature_s_math.mp4",
       "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_79_why_bees_always_build_perfect_hexagons_nature_s_math_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/CMMHA8aCzbo",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
@@ -1341,9 +1342,9 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T23:33:58+05:30",
-      "visual_verified": true,
-      "last_uploaded_at": "2026-12-10T23:33:57+05:30"
+      "updated_at": "2026-12-10T18:03:59.900458+00:00",
+      "last_uploaded_at": "2026-12-10T23:33:57+05:30",
+      "visual_verified": true
     },
     {
       "episode_id": 65,
