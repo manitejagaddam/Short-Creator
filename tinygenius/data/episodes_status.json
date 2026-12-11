@@ -957,10 +957,10 @@
       "episode_id": 64,
       "sequence_no": 18,
       "playlist_key": "devotional_stories_v1",
-      "day": 5,
+      "day": 6,
       "week": 1,
       "week_label": "Week 1 (2026-12-07 to 2026-12-13)",
-      "scheduled_date": "2026-12-11",
+      "scheduled_date": "2026-12-12",
       "slot": "slot_1_0730",
       "publish_time_ist": "07:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -1000,7 +1000,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T16:47:15.894815+00:00",
+      "updated_at": "2026-12-11T07:32:19+05:30",
       "script_override": [
         {
           "id": 1,
@@ -1051,7 +1051,8 @@
           "image_query": "heroic light question",
           "visual_prompt": "Wide view of the sunrise now fully risen, Baby Hanuman silhouetted against it, a soft halo surrounding him, inviting viewers to imagine their own bright spark."
         }
-      ]
+      ],
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
       "episode_id": 4,
@@ -1377,23 +1378,22 @@
         "janmashtami story"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_65_little_krishna_the_entire_universe_inside_his_mouth.mp4",
+      "poster_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_65_little_krishna_the_entire_universe_inside_his_mouth_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/ImkuiU404qo",
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DgynbL-vytN/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/2283015095893562",
       "facebook_scheduled_at": null,
-      "critic_score": 100.0,
-      "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "critic_score": 89.6,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T16:47:15.894815+00:00",
+      "updated_at": "2026-12-11T07:36:49+05:30",
       "script_override": [
         {
           "id": 1,
@@ -1444,7 +1444,9 @@
           "image_query": "Kids looking curious",
           "visual_prompt": "Wide view of a child at home, looking into their own mouth with wonder, tiny sparkles floating, inviting viewers to imagine hidden universes."
         }
-      ]
+      ],
+      "visual_verified": true,
+      "last_uploaded_at": "2026-12-11T07:36:48+05:30"
     },
     {
       "episode_id": 5,
@@ -4938,6 +4940,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-10T23:33:57+05:30",
-  "last_uploaded_ep_id": 79
+  "last_uploaded_at": "2026-12-11T07:36:48+05:30",
+  "last_uploaded_ep_id": 65
 }
