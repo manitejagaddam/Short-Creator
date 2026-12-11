@@ -1761,7 +1761,7 @@
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Lakshmi Maa & The Legend of the Glowing Lotus Lamps!",
-      "hook": "Why do millions of glowing diyas welcome Lakshmi Maa on Diwali night across India?",
+      "hook": "Why do tiny glowing lamps dance around Lakshmi Maa tonight?",
       "takeaway": "Light, cleanliness, and sharing happily with others invite joy and abundance into any home!",
       "visual_idea": "Graceful Lakshmi Maa rising upon a luminous pink lotus surrounded by warm floating Diwali diyas",
       "youtube_title": "🪔 Why Glowing Diyas Welcome Lakshmi Maa! #shorts",
@@ -1786,11 +1786,63 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 91.3,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-11T21:50:03.591395+00:00",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Hook",
+          "narration": "Why do tiny glowing lamps dance around Lakshmi Maa tonight?",
+          "image_query": "glowing lamps question",
+          "visual_prompt": "Close‑up of a child’s amazed face, tiny golden diyas swirling around, soft night sky background, warm golden glow, no text."
+        },
+        {
+          "id": 2,
+          "title": "Lakshmi Rises",
+          "narration": "She lifts from a pink lotus, holding a golden coin.",
+          "image_query": "Lakshmi lotus",
+          "visual_prompt": "Wide view of a radiant Lakshmi standing on a large pink lotus, golden coin sparkling in her hand, floating diyas around her, gentle sunrise colors."
+        },
+        {
+          "id": 3,
+          "title": "Storm Threat",
+          "narration": "A dark storm tried to hide the lamps from every home.",
+          "image_query": "dark storm",
+          "visual_prompt": "Mid‑shot of swirling dark clouds and rain streaks sweeping over a village, diyas dimming, Lakshmi looking concerned, dramatic contrast of dark and soft light."
+        },
+        {
+          "id": 4,
+          "title": "Divine Whisper",
+          "narration": "Lakshmi whispered, ‘Clean hearts shine brighter than any thunder.’",
+          "image_query": "whispering Lakshmi",
+          "visual_prompt": "Close‑up of Lakshmi’s gentle face, lips slightly open, a faint golden ripple spreading, tiny hearts glowing near her, storm clouds receding."
+        },
+        {
+          "id": 5,
+          "title": "Family Action",
+          "narration": "Families swept floors, shared sweets, and lit each tiny diya together.",
+          "image_query": "family cleaning diyas",
+          "visual_prompt": "Cheerful family in a cozy home, children sweeping, elders handing sweets, rows of bright diyas being lit, warm interior light."
+        },
+        {
+          "id": 6,
+          "title": "Light Wins",
+          "narration": "The storm faded, and bright lights floated like stars inside homes.",
+          "image_query": "lights floating",
+          "visual_prompt": "Wide interior shot showing diyas glowing, floating gently upward like tiny stars, storm clouds disappearing outside, joyous faces looking up."
+        },
+        {
+          "id": 7,
+          "title": "Open Loop",
+          "narration": "Will you keep your home bright, clean, and full of sharing?",
+          "image_query": "bright home question",
+          "visual_prompt": "Pan out to a sparkling house at night, lanterns glowing, a gentle breeze moving curtains, Lakshmi’s silhouette blessing the scene, inviting viewer participation."
+        }
+      ],
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 6,
