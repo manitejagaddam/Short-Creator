@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-11T12:51:59+05:30",
+  "updated_at": "2026-12-11T14:31:28+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -15,12 +15,12 @@
       "analytics_rank": 1,
       "performance": {
         "videos": 14,
-        "reach_views": 3666,
+        "reach_views": 3719,
         "likes": 23,
         "comments": 12,
         "shares": 0,
-        "like_view_ratio": 0.0063,
-        "avg_score": 287.14
+        "like_view_ratio": 0.0062,
+        "avg_score": 290.93
       }
     },
     "contrast_gag": {
@@ -56,12 +56,12 @@
       "analytics_rank": 3,
       "performance": {
         "videos": 12,
-        "reach_views": 1590,
+        "reach_views": 1591,
         "likes": 8,
         "comments": 3,
         "shares": 0,
         "like_view_ratio": 0.005,
-        "avg_score": 141.0
+        "avg_score": 141.08
       }
     },
     "rule_of_three_twist": {
@@ -75,12 +75,12 @@
       "analytics_rank": 2,
       "performance": {
         "videos": 9,
-        "reach_views": 2049,
-        "likes": 15,
+        "reach_views": 2044,
+        "likes": 14,
         "comments": 9,
         "shares": 0,
-        "like_view_ratio": 0.0073,
-        "avg_score": 255.67
+        "like_view_ratio": 0.0068,
+        "avg_score": 254.44
       }
     },
     "wonder_flip": {
@@ -219,7 +219,7 @@
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
     "Use short, everyday Grade-5/6 English words (zero essay vocabulary or >=12-letter textbook jargon), keep all scripts strictly nameless, and open Scene 1 with a '?' question.",
-    "[Insights] Top hook 'daily_relatable_snap' (views=3666, like_ratio=0.6%, avg_score=287.14): Lead with a punchy, relatable scenario in the first 3 seconds and embed a clear \"tag a friend\" call‑to‑action that mirrors common Indian student life; keep pacing tight with quick cuts and end on a laugh‑worthy twist that encourages shares."
+    "[Insights] Top hook 'daily_relatable_snap' (views=3719, like_ratio=0.6%, avg_score=290.93): Lead with a punchy, everyday scenario that instantly sparks a \"tag your friend\" reaction, then keep the pacing tight with quick visual beats. Use familiar Indian settings—college canteens, chai stalls, shared Wi‑Fi rooms—to make the humor instantly relatable and shareable."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -253,7 +253,7 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-11T12:51:59+05:30",
+    "last_synced_at": "2026-12-11T14:31:28+05:30",
     "total_remote_videos": 42,
     "total_comments_collected": 16,
     "top_performing_track": "daily_short",
@@ -261,45 +261,45 @@
     "track_performance": {
       "daily_short": {
         "videos": 15,
-        "reach_views": 3796,
+        "reach_views": 3849,
         "likes": 23,
         "comments": 13,
         "shares": 0,
-        "like_view_ratio": 0.0061,
-        "score": 4168.0,
-        "avg_score": 277.87
+        "like_view_ratio": 0.006,
+        "score": 4221.0,
+        "avg_score": 281.4
       },
       "cringe_tease": {
         "videos": 12,
-        "reach_views": 1590,
+        "reach_views": 1591,
         "likes": 8,
         "comments": 3,
         "shares": 0,
         "like_view_ratio": 0.005,
-        "score": 1692.0,
-        "avg_score": 141.0
+        "score": 1693.0,
+        "avg_score": 141.08
       },
       "comedy_long": {
         "videos": 15,
-        "reach_views": 2187,
-        "likes": 17,
+        "reach_views": 2182,
+        "likes": 16,
         "comments": 9,
         "shares": 0,
-        "like_view_ratio": 0.0078,
-        "score": 2451.0,
-        "avg_score": 163.4
+        "like_view_ratio": 0.0073,
+        "score": 2440.0,
+        "avg_score": 162.67
       }
     },
     "hook_performance": {
       "daily_relatable_snap": {
         "videos": 14,
-        "reach_views": 3666,
+        "reach_views": 3719,
         "likes": 23,
         "comments": 12,
         "shares": 0,
-        "like_view_ratio": 0.0063,
-        "score": 4020.0,
-        "avg_score": 287.14
+        "like_view_ratio": 0.0062,
+        "score": 4073.0,
+        "avg_score": 290.93
       },
       "contrast_gag": {
         "videos": 7,
@@ -313,23 +313,23 @@
       },
       "friend_roast_snap": {
         "videos": 12,
-        "reach_views": 1590,
+        "reach_views": 1591,
         "likes": 8,
         "comments": 3,
         "shares": 0,
         "like_view_ratio": 0.005,
-        "score": 1692.0,
-        "avg_score": 141.0
+        "score": 1693.0,
+        "avg_score": 141.08
       },
       "rule_of_three_twist": {
         "videos": 9,
-        "reach_views": 2049,
-        "likes": 15,
+        "reach_views": 2044,
+        "likes": 14,
         "comments": 9,
         "shares": 0,
-        "like_view_ratio": 0.0073,
-        "score": 2301.0,
-        "avg_score": 255.67
+        "like_view_ratio": 0.0068,
+        "score": 2290.0,
+        "avg_score": 254.44
       },
       "wonder_flip": {
         "videos": 0,
@@ -346,70 +346,70 @@
       {
         "key": "daily_short",
         "videos": 15,
-        "reach_views": 3796,
+        "reach_views": 3849,
         "likes": 23,
         "comments": 13,
         "shares": 0,
-        "like_view_ratio": 0.0061,
-        "score": 4168.0,
-        "avg_score": 277.87
+        "like_view_ratio": 0.006,
+        "score": 4221.0,
+        "avg_score": 281.4
       },
       {
         "key": "comedy_long",
         "videos": 15,
-        "reach_views": 2187,
-        "likes": 17,
+        "reach_views": 2182,
+        "likes": 16,
         "comments": 9,
         "shares": 0,
-        "like_view_ratio": 0.0078,
-        "score": 2451.0,
-        "avg_score": 163.4
+        "like_view_ratio": 0.0073,
+        "score": 2440.0,
+        "avg_score": 162.67
       },
       {
         "key": "cringe_tease",
         "videos": 12,
-        "reach_views": 1590,
+        "reach_views": 1591,
         "likes": 8,
         "comments": 3,
         "shares": 0,
         "like_view_ratio": 0.005,
-        "score": 1692.0,
-        "avg_score": 141.0
+        "score": 1693.0,
+        "avg_score": 141.08
       }
     ],
     "ranked_hooks": [
       {
         "key": "daily_relatable_snap",
         "videos": 14,
-        "reach_views": 3666,
+        "reach_views": 3719,
         "likes": 23,
         "comments": 12,
         "shares": 0,
-        "like_view_ratio": 0.0063,
-        "score": 4020.0,
-        "avg_score": 287.14
+        "like_view_ratio": 0.0062,
+        "score": 4073.0,
+        "avg_score": 290.93
       },
       {
         "key": "rule_of_three_twist",
         "videos": 9,
-        "reach_views": 2049,
-        "likes": 15,
+        "reach_views": 2044,
+        "likes": 14,
         "comments": 9,
         "shares": 0,
-        "like_view_ratio": 0.0073,
-        "score": 2301.0,
-        "avg_score": 255.67
+        "like_view_ratio": 0.0068,
+        "score": 2290.0,
+        "avg_score": 254.44
       },
       {
         "key": "friend_roast_snap",
         "videos": 12,
-        "reach_views": 1590,
+        "reach_views": 1591,
         "likes": 8,
         "comments": 3,
         "shares": 0,
         "like_view_ratio": 0.005,
-        "score": 1692.0,
-        "avg_score": 141.0
+        "score": 1693.0,
+        "avg_score": 141.08
       },
       {
         "key": "contrast_gag",
@@ -435,15 +435,16 @@
       }
     ],
     "comment_themes": [
-      "Friend‑tag challenges that spotlight everyday school or college moments",
-      "Tech‑related mishaps that turn into funny group‑chat drama",
-      "Food‑stretch or budget‑saving jokes that hit home for students",
-      "Exam‑time distractions like gaming or random errands"
+      "Friends tagging for tech mishaps and app fails",
+      "Challenges to bench partners during boring classes",
+      "Funny Sunday morning rush to class or work",
+      "Over‑dramatic reactions to viral WhatsApp forwards",
+      "Stretching cheap food like pizza for a whole week"
     ],
-    "dynamic_guidance": "Lead with a punchy, relatable scenario in the first 3 seconds and embed a clear \"tag a friend\" call‑to‑action that mirrors common Indian student life; keep pacing tight with quick cuts and end on a laugh‑worthy twist that encourages shares.",
+    "dynamic_guidance": "Lead with a punchy, everyday scenario that instantly sparks a \"tag your friend\" reaction, then keep the pacing tight with quick visual beats. Use familiar Indian settings—college canteens, chai stalls, shared Wi‑Fi rooms—to make the humor instantly relatable and shareable.",
     "suggested_future_hooks": [
-      "Ever tried to finish a semester project in 5 minutes? Tag the friend who always says \"just 5 more minutes!\"",
-      "When the Wi‑Fi drops during a live stream and everyone panics – tag the buddy who always blames the router"
+      "Tag the friend who always says \"just one more episode\" and ends up binge‑watching till sunrise",
+      "Who’s the buddy that turns a simple grocery run into a full‑blown drama? Tag them now"
     ]
   }
 }
