@@ -1159,6 +1159,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_32_why_do_cats_always_land_on_their_feet.mp4",
       "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_32_why_do_cats_always_land_on_their_feet_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/eINC8Z8yEV0",
       "youtube_playlist_id": "PLQWGD97tWyDk",
@@ -1171,9 +1172,9 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-11T13:20:17+05:30",
-      "visual_verified": true,
-      "last_uploaded_at": "2026-12-11T13:20:17+05:30"
+      "updated_at": "2026-12-11T07:52:24.791257+00:00",
+      "last_uploaded_at": "2026-12-11T13:20:17+05:30",
+      "visual_verified": true
     },
     {
       "episode_id": 46,
@@ -1566,10 +1567,10 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-11T13:22:22+05:30",
+      "updated_at": "2026-12-11T13:32:26+05:30",
+      "postponed_reason": "Upload pacing active: wait ~48m (min_gap_minutes=60)",
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_33",
-      "postponed_reason": "Upload pacing active: wait ~58m (min_gap_minutes=60)"
+      "cloudinary_public_id": "tiny_genius/episodes/ep_33"
     },
     {
       "episode_id": 47,
