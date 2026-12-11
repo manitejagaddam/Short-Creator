@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-11T07:31:01+05:30",
+  "updated_at": "2026-12-11T09:01:44+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -219,7 +219,7 @@
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
     "Use short, everyday Grade-5/6 English words (zero essay vocabulary or >=12-letter textbook jargon), keep all scripts strictly nameless, and open Scene 1 with a '?' question.",
-    "[Insights] Top hook 'daily_relatable_snap' (views=3439, like_ratio=0.6%, avg_score=338.27): Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing tight with quick cuts and end on a funny, unexpected twist that sparks comments."
+    "[Insights] Top hook 'daily_relatable_snap' (views=3439, like_ratio=0.6%, avg_score=338.27): Lead with a punchy, relatable hook that mirrors a common Indian scenario within the first 3 seconds, then keep the pacing snappy with quick cuts and a clear call‑to‑action to tag a friend. Use everyday language and familiar settings—college benches, chai stalls, family Wi‑Fi battles—to my friend organic friend‑tag comments."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -253,7 +253,7 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-11T07:31:01+05:30",
+    "last_synced_at": "2026-12-11T09:01:44+05:30",
     "total_remote_videos": 39,
     "total_comments_collected": 14,
     "top_performing_track": "daily_short",
@@ -435,14 +435,15 @@
       }
     ],
     "comment_themes": [
-      "Tag‑your‑friend challenges that highlight everyday school or college moments",
-      "Humorous takes on common Indian habits like stretching cheap food or last‑minute study interruptions",
-      "Over‑the‑top reactions to viral news or game updates that friends share in group chats"
+      "Friends tagging for everyday mishaps (class boredom, photo fails, cheap pizza hacks)",
+      "Over‑dramatic reactions to viral news or WhatsApp forwards",
+      "Study‑vs‑gaming distractions during exam week",
+      "Unexpected household betrayals (empty cookie tin, surprise bills)"
     ],
-    "dynamic_guidance": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing tight with quick cuts and end on a funny, unexpected twist that sparks comments.",
+    "dynamic_guidance": "Lead with a punchy, relatable hook that mirrors a common Indian scenario within the first 3 seconds, then keep the pacing snappy with quick cuts and a clear call‑to‑action to tag a friend. Use everyday language and familiar settings—college benches, chai stalls, family Wi‑Fi battles—to my friend organic friend‑tag comments.",
     "suggested_future_hooks": [
-      "When the chai stall runs out right before your morning meeting – tag the friend who always saves you a cup",
-      "That moment the Wi‑Fi drops during a live video call and everyone pretends it’s a power outage – tag the friend who always blames the router"
+      "When the auto‑rickshaw driver cuts you off just before the office gate",
+      "When Mom asks for the Wi‑Fi password while you’re on a video call"
     ]
   }
 }

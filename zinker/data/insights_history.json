@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T07:31:01+05:30",
+  "updated_at": "2026-12-11T09:01:44+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -167,7 +167,7 @@
         "permalink": "https://www.instagram.com/reel/DgxYY0lBtyk/",
         "caption": "✏️ [Part 9 of 24] Why does hitting snooze for five minutes turn into a Sunday sprint? 👇 Tag the buddy who always forgets the day and ends up sprinting! 😂 📌 Saveable Takeaway (Sha",
         "timestamp": "2026-12-10T14:35:59+0000",
-        "reach": 31,
+        "reach": 33,
         "views": 36,
         "plays": 36,
         "likes": 0,
@@ -175,7 +175,7 @@
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 5009,
+        "avg_watch_ms": 4866,
         "episode_id": 9
       },
       {
@@ -798,14 +798,15 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Tag‑your‑friend challenges that highlight everyday school or college moments",
-    "Humorous takes on common Indian habits like stretching cheap food or last‑minute study interruptions",
-    "Over‑the‑top reactions to viral news or game updates that friends share in group chats"
+    "Friends tagging for everyday mishaps (class boredom, photo fails, cheap pizza hacks)",
+    "Over‑dramatic reactions to viral news or WhatsApp forwards",
+    "Study‑vs‑gaming distractions during exam week",
+    "Unexpected household betrayals (empty cookie tin, surprise bills)"
   ],
-  "dynamic_guidance": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing tight with quick cuts and end on a funny, unexpected twist that sparks comments.",
+  "dynamic_guidance": "Lead with a punchy, relatable hook that mirrors a common Indian scenario within the first 3 seconds, then keep the pacing snappy with quick cuts and a clear call‑to‑action to tag a friend. Use everyday language and familiar settings—college benches, chai stalls, family Wi‑Fi battles—to my friend organic friend‑tag comments.",
   "suggested_future_hooks": [
-    "When the chai stall runs out right before your morning meeting – tag the friend who always saves you a cup",
-    "That moment the Wi‑Fi drops during a live video call and everyone pretends it’s a power outage – tag the friend who always blames the router"
+    "When the auto‑rickshaw driver cuts you off just before the office gate",
+    "When Mom asks for the Wi‑Fi password while you’re on a video call"
   ],
   "meta_errors": []
 }
