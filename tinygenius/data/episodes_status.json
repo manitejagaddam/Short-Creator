@@ -1180,10 +1180,10 @@
       "episode_id": 46,
       "sequence_no": 21,
       "playlist_key": "science_mysteries_v1",
-      "day": 5,
+      "day": 6,
       "week": 1,
       "week_label": "Week 1 (2026-12-07 to 2026-12-13)",
-      "scheduled_date": "2026-12-11",
+      "scheduled_date": "2026-12-12",
       "slot": "slot_4_1630",
       "publish_time_ist": "16:30",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -1233,7 +1233,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T12:02:51.039813+00:00",
+      "updated_at": "2026-12-11T17:32:43+05:30",
       "postponed_reason": "Could not generate real AI/fetched image for scene 6/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
@@ -1554,6 +1554,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_33_how_trees_secretly_chat_underground_the_wood_wide_web.mp4",
       "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_33_how_trees_secretly_chat_underground_the_wood_wide_web_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/knoadznHoxk",
       "youtube_playlist_id": "PLQWGD97tWyDk",
@@ -1566,9 +1567,9 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-11T15:32:54+05:30",
-      "visual_verified": true,
-      "last_uploaded_at": "2026-12-11T15:32:54+05:30"
+      "updated_at": "2026-12-11T10:02:56.131291+00:00",
+      "last_uploaded_at": "2026-12-11T15:32:54+05:30",
+      "visual_verified": true
     },
     {
       "episode_id": 47,
@@ -1611,23 +1612,24 @@
         "curious kids"
       ],
       "instagram_caption": "😮 Hic! Why does your chest suddenly jump when you eat your favorite pizza too fast?!\n\nBelow your lungs sits a bouncy breathing muscle called the diaphragm; if it gets tickled or rushed, it spasms and snaps your vocal flap shut with a funny HIC!. A bouncy breathing muscle called the diaphragm gets startled and snaps your vocal flap shut with a HIC!\n\n💬 Ask your child: What silly safe trick works best when you try to calm down the hiccups?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#Hiccups #HumanBody #BreathingScience #ScienceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_47_why_do_you_hiccup_and_what_s_happening_inside.mp4",
+      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_47_why_do_you_hiccup_and_what_s_happening_inside_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/j2DGd9bXliQ",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dgzr_W0w1kM/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/935243952912271",
       "facebook_scheduled_at": null,
       "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-11T17:35:48+05:30",
+      "visual_verified": true,
+      "last_uploaded_at": "2026-12-11T17:35:48+05:30"
     },
     {
       "episode_id": 25,
@@ -4944,6 +4946,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-11T15:32:54+05:30",
-  "last_uploaded_ep_id": 33
+  "last_uploaded_at": "2026-12-11T17:35:48+05:30",
+  "last_uploaded_ep_id": 47
 }
