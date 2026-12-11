@@ -1453,10 +1453,10 @@
       "episode_id": 5,
       "sequence_no": 25,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 5,
+      "day": 6,
       "week": 1,
       "week_label": "Week 1 (2026-12-07 to 2026-12-13)",
-      "scheduled_date": "2026-12-11",
+      "scheduled_date": "2026-12-12",
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -1506,7 +1506,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T06:01:57.38657+00:00"
+      "updated_at": "2026-12-11T11:35:49+05:30",
+      "postponed_reason": "Could not generate real AI/fetched image for scene 6/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
       "episode_id": 33,
