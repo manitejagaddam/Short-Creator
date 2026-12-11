@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-11T09:01:44+05:30",
+  "updated_at": "2026-12-11T12:51:59+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -14,13 +14,13 @@
       "enabled": true,
       "analytics_rank": 1,
       "performance": {
-        "videos": 11,
-        "reach_views": 3439,
-        "likes": 20,
-        "comments": 9,
+        "videos": 14,
+        "reach_views": 3666,
+        "likes": 23,
+        "comments": 12,
         "shares": 0,
-        "like_view_ratio": 0.0058,
-        "avg_score": 338.27
+        "like_view_ratio": 0.0063,
+        "avg_score": 287.14
       }
     },
     "contrast_gag": {
@@ -75,12 +75,12 @@
       "analytics_rank": 2,
       "performance": {
         "videos": 9,
-        "reach_views": 2005,
+        "reach_views": 2049,
         "likes": 15,
         "comments": 9,
         "shares": 0,
-        "like_view_ratio": 0.0075,
-        "avg_score": 250.78
+        "like_view_ratio": 0.0073,
+        "avg_score": 255.67
       }
     },
     "wonder_flip": {
@@ -219,7 +219,7 @@
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
     "Use short, everyday Grade-5/6 English words (zero essay vocabulary or >=12-letter textbook jargon), keep all scripts strictly nameless, and open Scene 1 with a '?' question.",
-    "[Insights] Top hook 'daily_relatable_snap' (views=3439, like_ratio=0.6%, avg_score=338.27): Lead with a punchy, relatable hook that mirrors a common Indian scenario within the first 3 seconds, then keep the pacing snappy with quick cuts and a clear call‑to‑action to tag a friend. Use everyday language and familiar settings—college benches, chai stalls, family Wi‑Fi battles—to my friend organic friend‑tag comments."
+    "[Insights] Top hook 'daily_relatable_snap' (views=3666, like_ratio=0.6%, avg_score=287.14): Lead with a punchy, relatable scenario in the first 3 seconds and embed a clear \"tag a friend\" call‑to‑action that mirrors common Indian student life; keep pacing tight with quick cuts and end on a laugh‑worthy twist that encourages shares."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -253,21 +253,21 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-11T09:01:44+05:30",
-    "total_remote_videos": 39,
-    "total_comments_collected": 14,
+    "last_synced_at": "2026-12-11T12:51:59+05:30",
+    "total_remote_videos": 42,
+    "total_comments_collected": 16,
     "top_performing_track": "daily_short",
     "top_performing_hook": "daily_relatable_snap",
     "track_performance": {
       "daily_short": {
-        "videos": 12,
-        "reach_views": 3569,
-        "likes": 20,
-        "comments": 10,
+        "videos": 15,
+        "reach_views": 3796,
+        "likes": 23,
+        "comments": 13,
         "shares": 0,
-        "like_view_ratio": 0.0056,
-        "score": 3869.0,
-        "avg_score": 322.42
+        "like_view_ratio": 0.0061,
+        "score": 4168.0,
+        "avg_score": 277.87
       },
       "cringe_tease": {
         "videos": 12,
@@ -281,25 +281,25 @@
       },
       "comedy_long": {
         "videos": 15,
-        "reach_views": 2143,
+        "reach_views": 2187,
         "likes": 17,
         "comments": 9,
         "shares": 0,
-        "like_view_ratio": 0.0079,
-        "score": 2407.0,
-        "avg_score": 160.47
+        "like_view_ratio": 0.0078,
+        "score": 2451.0,
+        "avg_score": 163.4
       }
     },
     "hook_performance": {
       "daily_relatable_snap": {
-        "videos": 11,
-        "reach_views": 3439,
-        "likes": 20,
-        "comments": 9,
+        "videos": 14,
+        "reach_views": 3666,
+        "likes": 23,
+        "comments": 12,
         "shares": 0,
-        "like_view_ratio": 0.0058,
-        "score": 3721.0,
-        "avg_score": 338.27
+        "like_view_ratio": 0.0063,
+        "score": 4020.0,
+        "avg_score": 287.14
       },
       "contrast_gag": {
         "videos": 7,
@@ -323,13 +323,13 @@
       },
       "rule_of_three_twist": {
         "videos": 9,
-        "reach_views": 2005,
+        "reach_views": 2049,
         "likes": 15,
         "comments": 9,
         "shares": 0,
-        "like_view_ratio": 0.0075,
-        "score": 2257.0,
-        "avg_score": 250.78
+        "like_view_ratio": 0.0073,
+        "score": 2301.0,
+        "avg_score": 255.67
       },
       "wonder_flip": {
         "videos": 0,
@@ -345,25 +345,25 @@
     "ranked_tracks": [
       {
         "key": "daily_short",
-        "videos": 12,
-        "reach_views": 3569,
-        "likes": 20,
-        "comments": 10,
+        "videos": 15,
+        "reach_views": 3796,
+        "likes": 23,
+        "comments": 13,
         "shares": 0,
-        "like_view_ratio": 0.0056,
-        "score": 3869.0,
-        "avg_score": 322.42
+        "like_view_ratio": 0.0061,
+        "score": 4168.0,
+        "avg_score": 277.87
       },
       {
         "key": "comedy_long",
         "videos": 15,
-        "reach_views": 2143,
+        "reach_views": 2187,
         "likes": 17,
         "comments": 9,
         "shares": 0,
-        "like_view_ratio": 0.0079,
-        "score": 2407.0,
-        "avg_score": 160.47
+        "like_view_ratio": 0.0078,
+        "score": 2451.0,
+        "avg_score": 163.4
       },
       {
         "key": "cringe_tease",
@@ -380,25 +380,25 @@
     "ranked_hooks": [
       {
         "key": "daily_relatable_snap",
-        "videos": 11,
-        "reach_views": 3439,
-        "likes": 20,
-        "comments": 9,
+        "videos": 14,
+        "reach_views": 3666,
+        "likes": 23,
+        "comments": 12,
         "shares": 0,
-        "like_view_ratio": 0.0058,
-        "score": 3721.0,
-        "avg_score": 338.27
+        "like_view_ratio": 0.0063,
+        "score": 4020.0,
+        "avg_score": 287.14
       },
       {
         "key": "rule_of_three_twist",
         "videos": 9,
-        "reach_views": 2005,
+        "reach_views": 2049,
         "likes": 15,
         "comments": 9,
         "shares": 0,
-        "like_view_ratio": 0.0075,
-        "score": 2257.0,
-        "avg_score": 250.78
+        "like_view_ratio": 0.0073,
+        "score": 2301.0,
+        "avg_score": 255.67
       },
       {
         "key": "friend_roast_snap",
@@ -435,15 +435,15 @@
       }
     ],
     "comment_themes": [
-      "Friends tagging for everyday mishaps (class boredom, photo fails, cheap pizza hacks)",
-      "Over‑dramatic reactions to viral news or WhatsApp forwards",
-      "Study‑vs‑gaming distractions during exam week",
-      "Unexpected household betrayals (empty cookie tin, surprise bills)"
+      "Friend‑tag challenges that spotlight everyday school or college moments",
+      "Tech‑related mishaps that turn into funny group‑chat drama",
+      "Food‑stretch or budget‑saving jokes that hit home for students",
+      "Exam‑time distractions like gaming or random errands"
     ],
-    "dynamic_guidance": "Lead with a punchy, relatable hook that mirrors a common Indian scenario within the first 3 seconds, then keep the pacing snappy with quick cuts and a clear call‑to‑action to tag a friend. Use everyday language and familiar settings—college benches, chai stalls, family Wi‑Fi battles—to my friend organic friend‑tag comments.",
+    "dynamic_guidance": "Lead with a punchy, relatable scenario in the first 3 seconds and embed a clear \"tag a friend\" call‑to‑action that mirrors common Indian student life; keep pacing tight with quick cuts and end on a laugh‑worthy twist that encourages shares.",
     "suggested_future_hooks": [
-      "When the auto‑rickshaw driver cuts you off just before the office gate",
-      "When Mom asks for the Wi‑Fi password while you’re on a video call"
+      "Ever tried to finish a semester project in 5 minutes? Tag the friend who always says \"just 5 more minutes!\"",
+      "When the Wi‑Fi drops during a live stream and everyone panics – tag the buddy who always blames the router"
     ]
   }
 }

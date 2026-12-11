@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T09:01:44+05:30",
+  "updated_at": "2026-12-11T12:51:59+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -9,8 +9,19 @@
       "subscribers": 1,
       "videos": 13
     },
-    "videos_count": 13,
+    "videos_count": 14,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "GIjqRU_61TE",
+        "url": "https://www.youtube.com/shorts/GIjqRU_61TE",
+        "title": "When iOS Tries to Crash Your Android Party #shorts",
+        "published_at": "2026-12-11T03:34:33Z",
+        "views": 94,
+        "likes": 3,
+        "comments": 1,
+        "episode_id": 10
+      },
       {
         "platform": "youtube",
         "video_id": "CGdi0OLMjiw",
@@ -39,7 +50,7 @@
         "url": "https://www.youtube.com/shorts/kp5mwizHciQ",
         "title": "When Viral Tiger News Hits the Group Chat!",
         "published_at": "2026-12-10T05:19:41Z",
-        "views": 758,
+        "views": 781,
         "likes": 7,
         "comments": 1,
         "episode_id": 24
@@ -50,7 +61,7 @@
         "url": "https://www.youtube.com/shorts/Qs5-ccrfUEI",
         "title": "When Bills Attack Your Wallet #shorts",
         "published_at": "2026-12-10T03:34:15Z",
-        "views": 765,
+        "views": 782,
         "likes": 6,
         "comments": 1,
         "episode_id": 7
@@ -72,7 +83,7 @@
         "url": "https://www.youtube.com/shorts/zAMGR8vLhgo",
         "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
         "published_at": "2026-12-09T18:48:38Z",
-        "views": 973,
+        "views": 981,
         "likes": 7,
         "comments": 1,
         "episode_id": 6
@@ -159,23 +170,40 @@
   },
   "instagram": {
     "ok": true,
-    "media_count": 13,
+    "media_count": 14,
     "media": [
+      {
+        "platform": "instagram",
+        "media_id": "18066552992528908",
+        "permalink": "https://www.instagram.com/reel/DgyxiXKPguN/",
+        "caption": "✏️ [Part 10 of 24] Ever tried fitting an apple into an orange? 👇 Tag a friend who always tries weird apps and ends up in a tech mess! 😂 📌 Saveable Takeaway (Share with your squad",
+        "timestamp": "2026-12-11T03:34:39+0000",
+        "reach": 104,
+        "views": 116,
+        "plays": 116,
+        "likes": 0,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 9385,
+        "episode_id": 10
+      },
       {
         "platform": "instagram",
         "media_id": "18490498459113225",
         "permalink": "https://www.instagram.com/reel/DgxYY0lBtyk/",
         "caption": "✏️ [Part 9 of 24] Why does hitting snooze for five minutes turn into a Sunday sprint? 👇 Tag the buddy who always forgets the day and ends up sprinting! 😂 📌 Saveable Takeaway (Sha",
         "timestamp": "2026-12-10T14:35:59+0000",
-        "reach": 33,
-        "views": 36,
-        "plays": 36,
+        "reach": 44,
+        "views": 49,
+        "plays": 49,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 4866,
+        "avg_watch_ms": 4702,
         "episode_id": 9
       },
       {
@@ -385,8 +413,18 @@
     ]
   },
   "facebook": {
-    "videos_count": 13,
+    "videos_count": 14,
     "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "1696452351858312",
+        "url": "https://www.facebook.com/reel/1696452351858312",
+        "description": "✏️ [Part 10 of 24] Ever tried fitting an apple into an orange? 👇 Tag a friend who always tries weird apps and ends up in a tech mess! 😂 📌 Quick Takeaway: Team",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 10
+      },
       {
         "platform": "facebook",
         "video_id": "1661493362179971",
@@ -529,6 +567,13 @@
     },
     {
       "platform": "youtube",
+      "video_id": "GIjqRU_61TE",
+      "title": "When iOS Tries to Crash Your Android Party #shorts",
+      "text": "Tag a friend who always tries weird apps and ends up in a tech mess!",
+      "likes": 0
+    },
+    {
+      "platform": "youtube",
       "video_id": "CGdi0OLMjiw",
       "title": "Snoozing Seven Alarms—Then Running on Sunday! #shorts",
       "text": "Mention a friend who would actually get dressed and run to class on a Sunday morning!",
@@ -567,6 +612,13 @@
       "video_id": "zAMGR8vLhgo",
       "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
       "text": "Tag a friend who still opens the cookie tin hoping for real biscuits!",
+      "likes": 0
+    },
+    {
+      "platform": "instagram",
+      "media_id": "18066552992528908",
+      "permalink": "https://www.instagram.com/reel/DgyxiXKPguN/",
+      "text": "Tag a friend who always tries weird apps and ends up in a tech mess!",
       "likes": 0
     },
     {
@@ -621,14 +673,14 @@
   ],
   "track_performance": {
     "daily_short": {
-      "videos": 12,
-      "reach_views": 3569,
-      "likes": 20,
-      "comments": 10,
+      "videos": 15,
+      "reach_views": 3796,
+      "likes": 23,
+      "comments": 13,
       "shares": 0,
-      "like_view_ratio": 0.0056,
-      "score": 3869.0,
-      "avg_score": 322.42
+      "like_view_ratio": 0.0061,
+      "score": 4168.0,
+      "avg_score": 277.87
     },
     "cringe_tease": {
       "videos": 12,
@@ -642,25 +694,25 @@
     },
     "comedy_long": {
       "videos": 15,
-      "reach_views": 2143,
+      "reach_views": 2187,
       "likes": 17,
       "comments": 9,
       "shares": 0,
-      "like_view_ratio": 0.0079,
-      "score": 2407.0,
-      "avg_score": 160.47
+      "like_view_ratio": 0.0078,
+      "score": 2451.0,
+      "avg_score": 163.4
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
-      "videos": 11,
-      "reach_views": 3439,
-      "likes": 20,
-      "comments": 9,
+      "videos": 14,
+      "reach_views": 3666,
+      "likes": 23,
+      "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0058,
-      "score": 3721.0,
-      "avg_score": 338.27
+      "like_view_ratio": 0.0063,
+      "score": 4020.0,
+      "avg_score": 287.14
     },
     "contrast_gag": {
       "videos": 7,
@@ -684,13 +736,13 @@
     },
     "rule_of_three_twist": {
       "videos": 9,
-      "reach_views": 2005,
+      "reach_views": 2049,
       "likes": 15,
       "comments": 9,
       "shares": 0,
-      "like_view_ratio": 0.0075,
-      "score": 2257.0,
-      "avg_score": 250.78
+      "like_view_ratio": 0.0073,
+      "score": 2301.0,
+      "avg_score": 255.67
     },
     "wonder_flip": {
       "videos": 0,
@@ -706,25 +758,25 @@
   "ranked_tracks": [
     {
       "key": "daily_short",
-      "videos": 12,
-      "reach_views": 3569,
-      "likes": 20,
-      "comments": 10,
+      "videos": 15,
+      "reach_views": 3796,
+      "likes": 23,
+      "comments": 13,
       "shares": 0,
-      "like_view_ratio": 0.0056,
-      "score": 3869.0,
-      "avg_score": 322.42
+      "like_view_ratio": 0.0061,
+      "score": 4168.0,
+      "avg_score": 277.87
     },
     {
       "key": "comedy_long",
       "videos": 15,
-      "reach_views": 2143,
+      "reach_views": 2187,
       "likes": 17,
       "comments": 9,
       "shares": 0,
-      "like_view_ratio": 0.0079,
-      "score": 2407.0,
-      "avg_score": 160.47
+      "like_view_ratio": 0.0078,
+      "score": 2451.0,
+      "avg_score": 163.4
     },
     {
       "key": "cringe_tease",
@@ -741,25 +793,25 @@
   "ranked_hooks": [
     {
       "key": "daily_relatable_snap",
-      "videos": 11,
-      "reach_views": 3439,
-      "likes": 20,
-      "comments": 9,
+      "videos": 14,
+      "reach_views": 3666,
+      "likes": 23,
+      "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0058,
-      "score": 3721.0,
-      "avg_score": 338.27
+      "like_view_ratio": 0.0063,
+      "score": 4020.0,
+      "avg_score": 287.14
     },
     {
       "key": "rule_of_three_twist",
       "videos": 9,
-      "reach_views": 2005,
+      "reach_views": 2049,
       "likes": 15,
       "comments": 9,
       "shares": 0,
-      "like_view_ratio": 0.0075,
-      "score": 2257.0,
-      "avg_score": 250.78
+      "like_view_ratio": 0.0073,
+      "score": 2301.0,
+      "avg_score": 255.67
     },
     {
       "key": "friend_roast_snap",
@@ -798,15 +850,15 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Friends tagging for everyday mishaps (class boredom, photo fails, cheap pizza hacks)",
-    "Over‑dramatic reactions to viral news or WhatsApp forwards",
-    "Study‑vs‑gaming distractions during exam week",
-    "Unexpected household betrayals (empty cookie tin, surprise bills)"
+    "Friend‑tag challenges that spotlight everyday school or college moments",
+    "Tech‑related mishaps that turn into funny group‑chat drama",
+    "Food‑stretch or budget‑saving jokes that hit home for students",
+    "Exam‑time distractions like gaming or random errands"
   ],
-  "dynamic_guidance": "Lead with a punchy, relatable hook that mirrors a common Indian scenario within the first 3 seconds, then keep the pacing snappy with quick cuts and a clear call‑to‑action to tag a friend. Use everyday language and familiar settings—college benches, chai stalls, family Wi‑Fi battles—to my friend organic friend‑tag comments.",
+  "dynamic_guidance": "Lead with a punchy, relatable scenario in the first 3 seconds and embed a clear \"tag a friend\" call‑to‑action that mirrors common Indian student life; keep pacing tight with quick cuts and end on a laugh‑worthy twist that encourages shares.",
   "suggested_future_hooks": [
-    "When the auto‑rickshaw driver cuts you off just before the office gate",
-    "When Mom asks for the Wi‑Fi password while you’re on a video call"
+    "Ever tried to finish a semester project in 5 minutes? Tag the friend who always says \"just 5 more minutes!\"",
+    "When the Wi‑Fi drops during a live stream and everyone panics – tag the buddy who always blames the router"
   ],
   "meta_errors": []
 }
