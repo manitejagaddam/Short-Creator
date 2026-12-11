@@ -1294,17 +1294,17 @@
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
       "setting_hint": "cozy study bedroom desk with textbooks, pen, and ceiling fan",
-      "title": "Switching to Fake-Study Mode in 0.1 Seconds!",
-      "hook_line": "Have you ever switched from scrolling reels to fake-studying in zero point one seconds?",
-      "problem": "You lie sideways laughing at comedy videos while an unopened math textbook collects dust beside you.",
+      "title": "When Airport Cash Turns Into a Comedy",
+      "hook_line": "Why does a suitcase suddenly look like a money vault?",
+      "problem": "You and your buddy are waiting at the gate, dreaming about snacks. Suddenly a security guard shouts about a traveler who declared only $8,000 but had $110,000 hidden.",
       "escalation": [
-        "Suddenly, slipper footsteps echo right outside your bedroom door with half a second left to react.",
-        "The phone disappears under a pillow, the textbook snaps open, and you nod thoughtfully with a pen in hand."
+        "Your buddy pretends to be a secret agent, tiptoeing around the luggage carousel.",
+        "You start a mock auction, shouting bids for the mysterious cash like it's a garage sale."
       ],
-      "twist": "Mom smiles proudly at your focus—then calmly taps the desk: 'Sweetheart, your math book is upside-down.'",
-      "lesson": "At least flip your textbook the right way up before starting fake-study mode!",
-      "comment_cta": "Tag your friend who becomes a fake topper in half a second whenever parents enter!",
-      "next_tease": "Next up: saying 'What?' three times and then gambling on a fake laugh!",
+      "twist": "The traveler turns out to be a magician who vanished the extra money with a puff of confetti.",
+      "lesson": "Teamwork and curiosity turn mix-ups into wins!",
+      "comment_cta": "Tag your buddy who would start an auction at the airport!",
+      "next_tease": "Next time we see a lost passport turn into a dance floor…",
       "characters": [
         "MainDoodle",
         "CalmFriend"
@@ -1320,7 +1320,101 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that instantly sparks a \"tag your friend\" reaction, then deliver a rapid 3‑second payoff. Keep pacing snappy, use familiar Indian settings (college canteen, chai stall, metro) and sprinkle lo"
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag moment, then keep the pacing snappy—no longer than 15 seconds of pure relatable chaos. Use Indian‑specific settings (college canteen, auto‑rickshaw, family di",
+      "hook": "Why does a suitcase suddenly look like a money vault?",
+      "story_override": {
+        "title": "When Airport Cash Turns Into a Comedy",
+        "hook": "Why does a suitcase suddenly look like a money vault?",
+        "lesson": "Teamwork and curiosity turn mix-ups into wins!",
+        "comment_cta": "Tag your buddy who would start an auction at the airport!",
+        "next_tease": "Next time we see a lost passport turn into a dance floor…",
+        "critic_score": 100,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "daily_short",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook Panic",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.4,
+            "narration": "Why does a suitcase suddenly look like a money vault?",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "Airport gate area with stickman characters waiting, bright signage, luggage carousel in background, simple doodle style, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "Setup Snack Dream",
+            "duration_hint": 4.0,
+            "pause_after_sec": 0.55,
+            "narration": "You and your buddy are dreaming about chips while the guard shouts about hidden cash.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_right",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "CHIPS??",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "light",
+            "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, Two stickmen seated on airport floor, one rubbing stomach, a security guard pointing at a suitcase, cartoon, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Escalation Agent",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.6,
+            "narration": "Your buddy pretends to be a secret agent, tiptoeing around the carousel like a spy.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "AGENT!",
+            "speaker_badge": "FRIEND",
+            "sfx": "boing",
+            "music_mood": "silly",
+            "image_prompt": "Stickman in exaggerated spy pose, sneaking past luggage belts, exaggerated motion lines, airport backdrop, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Mock Auction",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.68,
+            "narration": "You start a mock auction, shouting bids for the cash like it is a garage sale.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "BID 10K!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "upbeat",
+            "image_prompt": "Stickman with megaphone, other stickman holding a price tag, suitcase open with cartoon money symbols, airport crowd watching, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Twist Magician",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.4,
+            "narration": "The traveler pulls a wand, blows confetti, and the extra cash vanishes—magician style! Tag a friend who does this!",
+            "speaker": "Narrator",
+            "camera_motion": "dramatic_tilt",
+            "transition": "whip_pan",
+            "on_screen_text": "POOF!",
+            "speaker_badge": "STORY",
+            "sfx": "yay",
+            "music_mood": "quirky",
+            "image_prompt": "Stickman magician waving wand, burst of confetti, empty suitcase, surprised stickmen around, airport lights sparkling, Featuring energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          }
+        ],
+        "hook_framework": "daily_relatable_snap"
+      },
+      "trend_topic": "fort lauderdale-hollywood international airport | context: CBP finds $110,000 in cash at Fort Lauderdale airport after traveler from Brazil declares $8,000",
+      "trend_source": "google_trends_US",
+      "critic_score": 100,
+      "updated_at": "2026-12-12T01:06:53+05:30"
     },
     {
       "episode_id": 14,
@@ -1362,7 +1456,115 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that instantly sparks a \"tag your friend\" reaction, then deliver a rapid 3‑second payoff. Keep pacing snappy, use familiar Indian settings (college canteen, chai stall, metro) and sprinkle lo"
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag moment, then keep the pacing snappy—no longer than 15 seconds of pure relatable chaos. Use Indian‑specific settings (college canteen, auto‑rickshaw, family di",
+      "story_override": {
+        "title": "Saying 'What?' Three Times—Then Fake Laughing!",
+        "hook": "Why do you keep asking 'what?' three times when the traffic roars?",
+        "lesson": "Never gamble on a confident fake laugh when you didn't hear a word!",
+        "comment_cta": "Tag your friend who always pretends to hear you in noisy places!",
+        "next_tease": "What happens when the bus driver joins the gossip?",
+        "critic_score": 100,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "cringe_tease",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook Question",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.4,
+            "narration": "Why do you keep asking 'what?' three times when the traffic roars?",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "A busy sunny bus stop with a line of stickmen waiting, traffic horns blowing, a bright orange scarfed stickman in the foreground, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "First Ask",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.55,
+            "narration": "Your friend leans in and whispers, 'My scooter broke this morning,' but the horns keep shouting.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "WHAT??",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "bouncy",
+            "image_prompt": "MainDoodle close up, leaning toward another stickman, traffic noise lines drawn, orange scarf fluttering, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Second Ask",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "You tilt your head and say, 'Wait, what?' The chubby friend just sighs and holds a sunny umbrella.",
+            "speaker": "ChillFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "REPEAT!",
+            "speaker_badge": "CHILL",
+            "sfx": "boing",
+            "music_mood": "bouncy",
+            "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, ChillFriend with half‑closed eyes, holding a yellow umbrella, standing under the bus shelter, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Third Ask",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.65,
+            "narration": "You grin, 'Sorry, one more time?' The tall friend pulls out a tiny blue notebook and flips to a page.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_out",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "LAST TRY",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "bouncy",
+            "image_prompt": "CalmFriend holding a small sky‑blue notebook, showing a doodle of a broken scooter, bus stop background, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Fake Laugh",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.5,
+            "narration": "You slap your knee, laugh loudly, and shout, 'Haha, that is so crazy!'",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "whip_pan",
+            "on_screen_text": "LOL!",
+            "speaker_badge": "ME",
+            "sfx": "yay",
+            "music_mood": "bouncy",
+            "image_prompt": "MainDoodle kneeling, laughing with exaggerated motion, orange scarf fluttering, bus stop crowd watching, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 6,
+            "name": "Friend Exposes",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.4,
+            "narration": "Your friend blinks slowly and says, 'Dude, I just told you my scooter broke,' while the notebook proves it! Tag THAT friend right now!",
+            "speaker": "CalmFriend",
+            "camera_motion": "zoom_punch_in",
+            "transition": "cut_flash",
+            "on_screen_text": "BUSTED!",
+            "speaker_badge": "FRIEND",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "CalmFriend holding up the notebook page with a doodle of a broken scooter, MainDoodle looking embarrassed, bus stop scene, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          }
+        ],
+        "hook_framework": "friend_roast_snap"
+      },
+      "hook": "Why do you keep asking 'what?' three times when the traffic roars?",
+      "critic_score": 100,
+      "hook_framework": "friend_roast_snap",
+      "updated_at": "2026-12-12T01:07:00+05:30"
     },
     {
       "episode_id": 15,
@@ -1405,7 +1607,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that instantly sparks a \"tag your friend\" reaction, then deliver a rapid 3‑second payoff. Keep pacing snappy, use familiar Indian settings (college canteen, chai stall, metro) and sprinkle lo"
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag moment, then keep the pacing snappy—no longer than 15 seconds of pure relatable chaos. Use Indian‑specific settings (college canteen, auto‑rickshaw, family di"
     },
     {
       "episode_id": 16,
@@ -1448,7 +1650,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that instantly sparks a \"tag your friend\" reaction, then deliver a rapid 3‑second payoff. Keep pacing snappy, use familiar Indian settings (college canteen, chai stall, metro) and sprinkle lo"
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag moment, then keep the pacing snappy—no longer than 15 seconds of pure relatable chaos. Use Indian‑specific settings (college canteen, auto‑rickshaw, family di"
     },
     {
       "episode_id": 17,
@@ -1490,7 +1692,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that instantly sparks a \"tag your friend\" reaction, then deliver a rapid 3‑second payoff. Keep pacing snappy, use familiar Indian settings (college canteen, chai stall, metro) and sprinkle lo"
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag moment, then keep the pacing snappy—no longer than 15 seconds of pure relatable chaos. Use Indian‑specific settings (college canteen, auto‑rickshaw, family di"
     },
     {
       "episode_id": 18,
@@ -1534,7 +1736,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag moment, then keep the pacing snappy—no longer than 15 seconds of pure relatable chaos. Use Indian‑specific settings (college canteen, auto‑rickshaw, family di"
     },
     {
       "episode_id": 19,
