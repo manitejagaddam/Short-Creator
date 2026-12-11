@@ -1193,8 +1193,8 @@
       "playlist_order": 3,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
-      "title": "Why Does Your Skin Wrinkle Like a Raisin in the Bath?!",
-      "hook": "Stay in the tub too long and your fingers turn into prunes—is your skin soaking up water like a sponge?",
+      "title": "Mystery Object Racing the Sun's Edge",
+      "hook": "What strange thing is speeding through the edge of our solar system?",
       "takeaway": "Actually, your nervous system *purposely* shrinks blood vessels under wet fingertips to make wrinkly treads—just like rain-tire grooves that help you grip slippery soap and toys!",
       "visual_idea": "Cheerful kid in a bubble bath inspecting wrinkly fingers; zoom-in turns finger wrinkles into tiny super-grip rubber tire treads catching a slippery rubber ducky.",
       "youtube_title": "🛁 Why Do Fingers Wrinkle Like Raisins in the Bath?! #shorts",
@@ -1230,10 +1230,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": null,
-      "llm_source": null,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-11T12:05:49.887309+00:00",
+      "updated_at": "2026-12-11T18:01:52.671841+00:00",
       "postponed_reason": "Could not generate real AI/fetched image for scene 6/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
@@ -1726,6 +1726,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_80_one_grain_of_rice_doubled_on_a_chessboard_trillions.mp4",
       "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_80_one_grain_of_rice_doubled_on_a_chessboard_trillions_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/2FaeY6gTi90",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
@@ -1738,9 +1739,9 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-11T21:35:52+05:30",
-      "visual_verified": true,
-      "last_uploaded_at": "2026-12-11T21:35:52+05:30"
+      "updated_at": "2026-12-11T16:05:55.407751+00:00",
+      "last_uploaded_at": "2026-12-11T21:35:52+05:30",
+      "visual_verified": true
     },
     {
       "episode_id": 66,
