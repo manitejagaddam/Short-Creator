@@ -1,0 +1,272 @@
+"""Shared Cloudflare Workers AI FLUX image generation client.
+
+Supports:
+  - FLUX.2 Klein / Dev (`@cf/black-forest-labs/flux-2-klein-4b`, `flux-2-klein-9b`)
+    via `multipart/form-data` with native 9:16 (`768x1344`) dimensions and optional
+    `input_image_0` reference image for multi-scene character/style continuity.
+  - Legacy FLUX.1 (`@cf/black-forest-labs/flux-1-schnell`) via JSON fallback when a
+    non-quota failure occurs on FLUX.2.
+  - Immediate bailout on daily 10,000-neuron quota exhaustion (`HTTP 429`).
+"""
+
+from __future__ import annotations
+
+import base64
+import time
+from pathlib import Path
+from typing import Any
+
+import requests
+
+DEFAULT_FLUX2_MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
+FALLBACK_FLUX1_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+
+
+def is_flux2_model(model: str) -> bool:
+    """Return True if `model` uses the Workers AI FLUX.2 multipart API."""
+    return "flux-2-" in str(model or "").lower()
+
+
+def _is_quota_exhausted(resp: requests.Response) -> bool:
+    if resp.status_code != 429:
+        return False
+    body = (resp.text or "").lower()
+    return "10,000 neurons" in body or "daily free allocation" in body
+
+
+def _decode_image_response(resp: requests.Response) -> bytes | None:
+    ct = (resp.headers.get("content-type") or "").lower()
+    if "application/json" in ct:
+        try:
+            data = resp.json()
+        except Exception:
+            return None
+        result = data.get("result") if isinstance(data, dict) else None
+        img_b64 = (result or {}).get("image") if isinstance(result, dict) else ""
+        if img_b64:
+            try:
+                raw = base64.b64decode(img_b64)
+                return raw if len(raw) > 4096 else None
+            except Exception:
+                return None
+        return None
+    if len(resp.content) > 4096:
+        return resp.content
+    return None
+
+
+def _run_flux2_multipart(
+    *,
+    account_id: str,
+    api_token: str,
+    model: str,
+    prompt: str,
+    width: int,
+    height: int,
+    ref_image_path: Path | None,
+    timeout: int,
+    max_retries: int,
+) -> tuple[bytes | None, bool]:
+    """Call Cloudflare FLUX.2 endpoint with multipart/form-data. Returns (bytes, quota_hit)."""
+    url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}"
+    headers = {"Authorization": f"Bearer {api_token}"}
+
+    ref_bytes: bytes | None = None
+    ref_name = "scene_ref.png"
+    ref_mime = "image/png"
+    if ref_image_path is not None and ref_image_path.is_file():
+        try:
+            raw_ref = ref_image_path.read_bytes()
+            if len(raw_ref) > 1024:
+                ref_bytes = raw_ref
+                ref_name = ref_image_path.name
+                if ref_image_path.suffix.lower() in (".jpg", ".jpeg"):
+                    ref_mime = "image/jpeg"
+        except Exception:
+            ref_bytes = None
+
+    use_ref_variants = [True, False] if ref_bytes is not None else [False]
+    for include_ref in use_ref_variants:
+        schema_rejected = False
+        for attempt in range(max(1, max_retries)):
+            multipart_fields: list[tuple[str, tuple[str | None, Any] | tuple[str, bytes, str]]] = [
+                ("prompt", (None, str(prompt))),
+                ("width", (None, str(int(width)))),
+                ("height", (None, str(int(height)))),
+            ]
+            if include_ref and ref_bytes is not None:
+                multipart_fields.append(("input_image_0", (ref_name, ref_bytes, ref_mime)))
+
+            try:
+                resp = requests.post(
+                    url,
+                    headers=headers,
+                    files=multipart_fields,
+                    timeout=timeout,
+                )
+            except Exception:
+                time.sleep(0.6 * (attempt + 1))
+                continue
+
+            if _is_quota_exhausted(resp):
+                return None, True
+            if resp.status_code == 400:
+                schema_rejected = True
+                break
+            if resp.status_code in (429, 500, 502, 503, 504):
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            if not resp.ok:
+                break
+
+            decoded = _decode_image_response(resp)
+            if decoded:
+                return decoded, False
+            break
+        if not schema_rejected:
+            break
+    return None, False
+
+
+def _run_flux_json(
+    *,
+    account_id: str,
+    api_token: str,
+    model: str,
+    prompt: str,
+    width: int,
+    height: int,
+    steps: int,
+    seed: int | None,
+    timeout: int,
+    max_retries: int,
+) -> tuple[bytes | None, bool]:
+    """Call Cloudflare FLUX JSON endpoint (e.g., flux-1-schnell). Returns (bytes, quota_hit)."""
+    url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}"
+    headers = {"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"}
+
+    is_schnell_v1 = model.rstrip("/").endswith("flux-1-schnell")
+    clamped_steps = max(4, min(8, int(steps)))
+    if is_schnell_v1:
+        candidate_bodies: list[dict[str, Any]] = [
+            {"prompt": prompt, "steps": clamped_steps},
+            {"prompt": prompt},
+        ]
+    else:
+        body_full: dict[str, Any] = {
+            "prompt": prompt,
+            "width": int(width),
+            "height": int(height),
+            "steps": clamped_steps,
+        }
+        if seed is not None:
+            body_full["seed"] = int(seed)
+        candidate_bodies = [
+            body_full,
+            {"prompt": prompt, "steps": clamped_steps},
+            {"prompt": prompt},
+        ]
+
+    for body in candidate_bodies:
+        schema_rejected = False
+        for attempt in range(max(1, max_retries)):
+            try:
+                resp = requests.post(
+                    url,
+                    headers=headers,
+                    json=body,
+                    timeout=timeout,
+                )
+            except Exception:
+                time.sleep(0.6 * (attempt + 1))
+                continue
+
+            if _is_quota_exhausted(resp):
+                return None, True
+            if resp.status_code == 400:
+                schema_rejected = True
+                break
+            if resp.status_code in (429, 500, 502, 503, 504):
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            if not resp.ok:
+                break
+
+            decoded = _decode_image_response(resp)
+            if decoded:
+                return decoded, False
+            break
+        if not schema_rejected:
+            break
+    return None, False
+
+
+def call_cloudflare_flux_image(
+    *,
+    account_id: str,
+    api_token: str,
+    prompt: str,
+    model: str = DEFAULT_FLUX2_MODEL,
+    width: int = 768,
+    height: int = 1344,
+    steps: int = 4,
+    seed: int | None = None,
+    ref_image_path: Path | None = None,
+    fallback_model: str = FALLBACK_FLUX1_MODEL,
+    timeout: int = 75,
+    max_retries: int = 3,
+) -> bytes | None:
+    """Generate raw image bytes using FLUX.2 multipart (`768x1344` + optional ref) or JSON fallback."""
+    acc = str(account_id or "").strip()
+    tok = str(api_token or "").strip()
+    clean_prompt = str(prompt or "").strip()
+    if not acc or not tok or not clean_prompt:
+        return None
+
+    chosen_model = str(model or DEFAULT_FLUX2_MODEL).strip() or DEFAULT_FLUX2_MODEL
+    if is_flux2_model(chosen_model):
+        raw, quota_hit = _run_flux2_multipart(
+            account_id=acc,
+            api_token=tok,
+            model=chosen_model,
+            prompt=clean_prompt,
+            width=width,
+            height=height,
+            ref_image_path=ref_image_path,
+            timeout=timeout,
+            max_retries=max_retries,
+        )
+        if raw:
+            return raw
+        if quota_hit:
+            return None
+        fb = str(fallback_model or "").strip()
+        if fb and fb != chosen_model and not is_flux2_model(fb):
+            raw_fb, _ = _run_flux_json(
+                account_id=acc,
+                api_token=tok,
+                model=fb,
+                prompt=clean_prompt,
+                width=width,
+                height=height,
+                steps=steps,
+                seed=seed,
+                timeout=timeout,
+                max_retries=max_retries,
+            )
+            return raw_fb
+        return None
+
+    raw_json, _ = _run_flux_json(
+        account_id=acc,
+        api_token=tok,
+        model=chosen_model,
+        prompt=clean_prompt,
+        width=width,
+        height=height,
+        steps=steps,
+        seed=seed,
+        timeout=timeout,
+        max_retries=max_retries,
+    )
+    return raw_json

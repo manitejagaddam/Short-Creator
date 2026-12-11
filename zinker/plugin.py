@@ -137,6 +137,10 @@ class ZinkerPlugin(CreativePlugin):
             rel_path = str(rendered)
         ep["v2_video_path"] = rel_path
         ep["engine"] = "zinker_v2"
+        if story.get("hook_framework") and not str(ep.get("hook_framework") or "").strip():
+            ep["hook_framework"] = str(story["hook_framework"])
+        if story.get("hook") and not str(ep.get("hook") or "").strip():
+            ep["hook"] = self._clean_nameless_text(story["hook"])
 
         srt_out = snapshot_dir / f"ep_{ep_id:02d}.srt"
         try:
@@ -164,6 +168,7 @@ class ZinkerPlugin(CreativePlugin):
             "srt_path": str(srt_out) if srt_out.is_file() else None,
             "expected_scenes": len(story.get("scenes") or []),
             "critic_score": story.get("critic_score"),
+            "hook_framework": story.get("hook_framework") or ep.get("hook_framework"),
             "runtime_mode": story.get("runtime_mode") or resolve_runtime_mode(ep),
         }
         return rendered, creative_ctx
@@ -472,6 +477,8 @@ class ZinkerPlugin(CreativePlugin):
         ep["story_override"] = story
         ep["hook"] = self._clean_nameless_text(story.get("hook") or first_narr or ep.get("hook") or "")
         ep["critic_score"] = story.get("critic_score")
+        if story.get("hook_framework") and not str(ep.get("hook_framework") or "").strip():
+            ep["hook_framework"] = str(story["hook_framework"])
         return True
 
     def generate_daily_trend_episode(

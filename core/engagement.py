@@ -16,7 +16,36 @@ from core.config import REPO_ROOT, ChannelConfig
 from core.telemetry import _channel_now, _load_json_safe, _save_json_atomic, redact_secrets
 from core.uploaders import MetaChannelUploader, YouTubeChannelUploader
 from core.plugins.base import CreativePlugin
+from core.shared.llm_router import LLMClient
 from core.shared.youtube_core import extract_video_id
+
+_SPAM_OR_UNSAFE_COMMENT_WORDS = (
+    "http://",
+    "https://",
+    "www.",
+    "telegram",
+    "whatsapp",
+    "crypto",
+    "forex",
+    "subscribe to my",
+    "check my channel",
+    "dm me",
+    "onlyfans",
+)
+
+_ZINKER_NAME_CLEAN_RE = None
+
+
+def _scrub_zinker_names(text: str) -> str:
+    global _ZINKER_NAME_CLEAN_RE
+    if _ZINKER_NAME_CLEAN_RE is None:
+        import re
+
+        _ZINKER_NAME_CLEAN_RE = re.compile(
+            r"\b(?:Zink|Plum|Boing|Pebble|Spark|Zen|MainDoodle|CalmFriend|HyperFriend|ChillFriend|InventorFriend)(?:'s|’s)?\b",
+            re.IGNORECASE,
+        )
+    return _ZINKER_NAME_CLEAN_RE.sub("our doodle buddy", str(text or "")).strip()
 
 
 class ChannelEngagementManager:
@@ -69,12 +98,19 @@ class ChannelEngagementManager:
             fb_insights = self.meta.fetch_fb_page_insights(period="days_28")
             ig_limit = self.meta.check_ig_publishing_limit()
 
+        prev_inbox = _load_json_safe(self.inbox_file, {})
+        replied_ids = [
+            str(cid)
+            for cid in (prev_inbox.get("replied_comment_ids") or [])
+            if str(cid or "").strip()
+        ]
         summary = {
             "channel": self.cfg.slug,
             "updated_at": now_iso,
             "dry_run": dry_run,
             "youtube_comments_count": len(yt_comments),
             "youtube_comments": yt_comments[:max_items],
+            "replied_comment_ids": replied_ids[-500:],
             "instagram_tags": {
                 "ok": bool((tags_rep.get("instagram") or {}).get("ok")),
                 "permission_missing": bool((tags_rep.get("instagram") or {}).get("permission_missing")),
@@ -96,7 +132,123 @@ class ChannelEngagementManager:
         }
         if not dry_run:
             _save_json_atomic(self.inbox_file, json.loads(redact_secrets(json.dumps(summary))))
+        if bool(self.cfg.extra.get("auto_reply_comments", False)):
+            summary["comment_replies"] = self.reply_to_new_comments(
+                comments=yt_comments,
+                dry_run=dry_run,
+                max_replies=3,
+            )
         return summary
+
+    def _build_safe_comment_reply(self, comment_text: str) -> str:
+        """Craft a warm, concise, policy-safe reply matched to the channel voice."""
+        is_zinker = self.cfg.slug == "zinker"
+        client = LLMClient(self.cfg.get_llm_config())
+        if client.config.groq_api_key or client.config.gemini_api_key:
+            sys_prompt = (
+                f"You manage viewer comments for {self.cfg.display_name}. "
+                "Write ONE warm, friendly, strictly G-rated YouTube Shorts comment reply in 8-20 words. "
+                + (
+                    "CRITICAL: NEVER use any character proper names (no Zink, Plum, Boing, Pebble, Tim, Sarah, etc.); speak warmly as the creator. "
+                    if is_zinker
+                    else "Keep tone encouraging for kids, parents, and teachers; optionally ask one tiny curiosity follow-up question. "
+                )
+                + "Return plain text only (no quotes, no links)."
+            )
+            user_prompt = f"Viewer comment: {comment_text[:280]}"
+            raw, _ = client.generate_text(
+                user_prompt,
+                system_prompt=sys_prompt,
+                timeout=20,
+                max_tokens=80,
+                temperature=0.65,
+            )
+            reply = " ".join(str(raw or "").strip().strip('"').strip("'").split())
+            if reply and 3 <= len(reply.split()) <= 28 and not any(
+                bad in reply.lower() for bad in _SPAM_OR_UNSAFE_COMMENT_WORDS
+            ):
+                return _scrub_zinker_names(reply) if is_zinker else reply[:200]
+
+        if is_zinker:
+            return "Haha love this reaction! Which friend in your group does this exact thing?"
+        return "So glad this sparked curiosity! What surprised your family or class most?"
+
+    def reply_to_new_comments(
+        self,
+        *,
+        comments: list[dict[str, Any]] | None = None,
+        dry_run: bool = True,
+        max_replies: int = 3,
+    ) -> dict[str, Any]:
+        """Reply safely to up to `max_replies` unanswered non-spam YouTube comments per run."""
+        inbox = _load_json_safe(self.inbox_file, {})
+        replied_ids = [
+            str(cid)
+            for cid in (inbox.get("replied_comment_ids") or [])
+            if str(cid or "").strip()
+        ]
+        replied_set = set(replied_ids)
+
+        source_comments = comments if comments is not None else list(inbox.get("youtube_comments") or [])
+        if comments is None and not source_comments and not dry_run:
+            try:
+                source_comments = self.yt.list_channel_comments(max_results=25)
+            except Exception:
+                source_comments = []
+
+        planned: list[dict[str, Any]] = []
+        sent: list[dict[str, Any]] = []
+        skipped_reason_counts: dict[str, int] = {}
+
+        for item in source_comments:
+            if len(planned) >= max_replies:
+                break
+            if not isinstance(item, dict):
+                continue
+            cid = str(item.get("top_comment_id") or item.get("comment_id") or "").strip()
+            text = " ".join(str(item.get("text") or "").split())
+            total_replies = int(item.get("total_replies") or 0)
+            if not cid or not text:
+                skipped_reason_counts["empty"] = skipped_reason_counts.get("empty", 0) + 1
+                continue
+            if cid in replied_set or total_replies > 0:
+                skipped_reason_counts["already_replied"] = skipped_reason_counts.get("already_replied", 0) + 1
+                continue
+            low = text.lower()
+            if any(bad in low for bad in _SPAM_OR_UNSAFE_COMMENT_WORDS):
+                skipped_reason_counts["filtered_spam"] = skipped_reason_counts.get("filtered_spam", 0) + 1
+                continue
+
+            reply_text = self._build_safe_comment_reply(text)
+            entry = {
+                "comment_id": cid,
+                "video_id": str(item.get("video_id") or ""),
+                "comment_preview": text[:100],
+                "reply_text": reply_text,
+            }
+            planned.append(entry)
+            if not dry_run:
+                res = self.yt.reply_to_comment(cid, reply_text)
+                if res and res.get("id"):
+                    replied_ids.append(cid)
+                    replied_set.add(cid)
+                    sent.append({**entry, "reply_id": res["id"]})
+
+        if not dry_run and sent:
+            inbox["replied_comment_ids"] = replied_ids[-500:]
+            inbox["last_reply_at"] = _channel_now(self.cfg.timezone).isoformat(timespec="seconds")
+            inbox["recent_replies"] = (list(inbox.get("recent_replies") or []) + sent)[-25:]
+            _save_json_atomic(self.inbox_file, json.loads(redact_secrets(json.dumps(inbox))))
+
+        return {
+            "channel": self.cfg.slug,
+            "dry_run": dry_run,
+            "planned_count": len(planned),
+            "replied_count": len(sent),
+            "planned": planned,
+            "sent": sent,
+            "skipped_counts": skipped_reason_counts,
+        }
 
     def refresh_low_view_titles(
         self,

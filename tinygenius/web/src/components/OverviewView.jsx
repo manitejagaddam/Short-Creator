@@ -128,6 +128,23 @@ export default function OverviewView({
 
   const nextUpEpisodeId = upcomingSorted[0]?.episode_id ?? null;
 
+  const weeklyReport = studioConfig?.weekly_report || null;
+  const slotRec = studioConfig?.slot_recommendations || weeklyReport?.slot_recommendations || null;
+  const sundayActions = weeklyReport?.sunday_actions || {};
+  const topTracks = weeklyReport?.hooks_and_tracks?.top_tracks || [];
+  const topHooks = weeklyReport?.hooks_and_tracks?.top_hooks || [];
+  const slotShifts = Array.isArray(sundayActions?.slots_applied?.updates)
+    ? sundayActions.slots_applied.updates
+    : Array.isArray(slotRec?.recommended_ist_us_windows)
+      ? slotRec.recommended_ist_us_windows
+      : [];
+  const hasSundaySummary =
+    Boolean(weeklyReport?.generated_at) ||
+    topTracks.length > 0 ||
+    topHooks.length > 0 ||
+    slotShifts.length > 0 ||
+    (sundayActions?.annotated_episode_ids?.length || 0) > 0;
+
   return (
     <div className="space-y-6">
       {/* Hidden automatically unless there is an actual warning or error */}
@@ -138,6 +155,70 @@ export default function OverviewView({
         variant="compact"
         onOpenSettings={onOpenSettings}
       />
+
+      {hasSundaySummary && (
+        <section
+          aria-label="Sunday analytics decisions and slot shifts"
+          className="studio-surface rounded-2xl border border-indigo-400/20 bg-indigo-950/20 px-4 py-3.5 sm:px-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-md border border-indigo-400/35 bg-indigo-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-indigo-100">
+                Sunday Brain
+              </span>
+              {weeklyReport?.window_end && (
+                <span className="font-mono text-[11px] text-slate-400">
+                  Report {weeklyReport.window_end}
+                </span>
+              )}
+              {(sundayActions?.annotated_episode_ids?.length || 0) > 0 && (
+                <span className="text-slate-200">
+                  Queued guidance on{' '}
+                  <strong className="font-semibold text-white">
+                    {sundayActions.annotated_episode_ids.length}
+                  </strong>{' '}
+                  pending eps
+                  {(sundayActions?.rewritten_hook_ids?.length || 0) > 0
+                    ? ` (${sundayActions.rewritten_hook_ids.length} hooks upgraded)`
+                    : ''}
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenInsights}
+              className="text-xs font-medium text-indigo-300 hover:text-indigo-200 transition-colors"
+            >
+              View full analytics →
+            </button>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
+            {topTracks[0]?.key && (
+              <span className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-200">
+                Top Series: <strong className="font-semibold">{shortSeriesName(topTracks[0].key)}</strong>
+              </span>
+            )}
+            {topHooks[0]?.key && (
+              <span className="rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-1 text-cyan-200">
+                Top Hook: <strong className="font-semibold">{topHooks[0].key}</strong>
+              </span>
+            )}
+            {slotShifts.slice(0, 2).map((shift, idx) => (
+              <span
+                key={idx}
+                className="rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 font-mono text-amber-200"
+              >
+                {shift.slot || 'Slot'}:{' '}
+                {shift.from_time_ist && shift.to_time_ist
+                  ? `${shift.from_time_ist} → ${shift.to_time_ist} IST`
+                  : `${shift.recommended_time_ist || shift.time_ist || ''} IST`}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Compact Top Action Bar */}
       <section

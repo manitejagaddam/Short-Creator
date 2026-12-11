@@ -34,8 +34,10 @@ const FILTER_OPTIONS = [
 ];
 
 function getSlotTimeLabel(ep) {
+  if (ep.publish_time_ist && /^\d{2}:\d{2}/.test(String(ep.publish_time_ist))) {
+    return `${String(ep.publish_time_ist).slice(0, 5)} IST`;
+  }
   if (SLOT_TIME_LABELS[ep.slot]) return SLOT_TIME_LABELS[ep.slot];
-  if (ep.publish_time_ist) return `${ep.publish_time_ist} IST`;
   return ep.slot || '—';
 }
 
@@ -45,6 +47,8 @@ function getPreviewCopy(ep) {
 
 export default function OverviewView({
   episodes = [],
+  studioConfig = {},
+  brainData = {},
   onEditEpisode,
   onRunEpisode,
   onOpenInsights,
@@ -80,6 +84,29 @@ export default function OverviewView({
 
   const nextUpId = upcomingEpisodes[0]?.episode_id ?? null;
 
+  const weeklyReport = studioConfig?.weekly_report || null;
+  const slotRec = studioConfig?.slot_recommendations || weeklyReport?.slot_recommendations || null;
+  const brainDecisions = brainData?.insights_summary?.sunday_decisions || {};
+  const sundayActions = weeklyReport?.sunday_actions || brainDecisions || {};
+  const topTracks = weeklyReport?.hooks_and_tracks?.top_tracks || [];
+  const topHooks = weeklyReport?.hooks_and_tracks?.top_hooks || [];
+  const slotShifts = Array.isArray(sundayActions?.slots_applied?.updates)
+    ? sundayActions.slots_applied.updates
+    : Array.isArray(slotRec?.recommended_ist_us_windows)
+      ? slotRec.recommended_ist_us_windows
+      : [];
+  const annotatedCount =
+    sundayActions?.annotated_episode_ids?.length ?? sundayActions?.annotated_count ?? 0;
+  const rewrittenCount =
+    sundayActions?.rewritten_hook_ids?.length ?? sundayActions?.rewritten_hook_count ?? 0;
+  const hasSundaySummary =
+    Boolean(weeklyReport?.generated_at) ||
+    topTracks.length > 0 ||
+    topHooks.length > 0 ||
+    slotShifts.length > 0 ||
+    annotatedCount > 0 ||
+    (sundayActions?.top_tracks?.length || 0) > 0;
+
   const filteredEpisodes = useMemo(() => {
     if (filterWindow === 'today') {
       return upcomingEpisodes.filter((ep) => ep.scheduled_date === todayIso);
@@ -101,6 +128,70 @@ export default function OverviewView({
 
   return (
     <div className="space-y-6">
+      {hasSundaySummary && (
+        <section
+          aria-label="Sunday analytics decisions and slot shifts"
+          className="rounded-2xl border border-orange-400/25 bg-orange-950/20 px-4 py-3.5 sm:px-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-md border border-orange-400/40 bg-orange-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-orange-100">
+                Sunday Brain
+              </span>
+              {weeklyReport?.window_end && (
+                <span className="font-mono text-[11px] text-slate-400">
+                  Report {weeklyReport.window_end}
+                </span>
+              )}
+              {annotatedCount > 0 && (
+                <span className="text-slate-200">
+                  Queued notes on <strong className="font-semibold text-white">{annotatedCount}</strong> pending eps
+                  {rewrittenCount > 0 ? ` (${rewrittenCount} hooks upgraded)` : ''}
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenInsights}
+              className="text-xs font-medium text-orange-300 hover:text-orange-200 transition-colors"
+            >
+              View full analytics →
+            </button>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
+            {(topTracks[0]?.key || sundayActions?.top_tracks?.[0]) && (
+              <span className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-200">
+                Top Format:{' '}
+                <strong className="font-semibold">
+                  {shortGenreName(topTracks[0]?.key || sundayActions?.top_tracks?.[0])}
+                </strong>
+              </span>
+            )}
+            {(topHooks[0]?.key || sundayActions?.top_hooks?.[0]) && (
+              <span className="rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-1 text-cyan-200">
+                Top Hook:{' '}
+                <strong className="font-semibold">
+                  {topHooks[0]?.key || sundayActions?.top_hooks?.[0]}
+                </strong>
+              </span>
+            )}
+            {slotShifts.slice(0, 2).map((shift, idx) => (
+              <span
+                key={idx}
+                className="rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 font-mono text-amber-200"
+              >
+                {shift.slot || 'Slot'}:{' '}
+                {shift.from_time_ist && shift.to_time_ist
+                  ? `${shift.from_time_ist} → ${shift.to_time_ist} IST`
+                  : `${shift.recommended_time_ist || shift.time_ist || ''} IST`}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Compact Top Action Bar */}
       <section
         aria-label="Upcoming shorts controls"

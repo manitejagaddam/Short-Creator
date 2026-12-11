@@ -603,6 +603,67 @@ def format_saveable_reels_caption(
     return out[:MAX_REELS_CAPTION_LEN]
 
 
+def _build_fb_hashtags(prof: dict[str, Any], max_tags: int = 4) -> list[str]:
+    """Return 3-4 broad Facebook Reels hashtags without Instagram-only spam tags."""
+    broad_defaults = ["#KidsLearning", "#ParentingTips", "#FunFacts", "#KidsStories"]
+    picked: list[str] = []
+    seen: set[str] = set()
+    candidates = [t for t in prof.get("base_hashtags", []) if "instagram" not in t.lower() and "ig" not in t.lower()]
+    for tag in candidates[:2] + broad_defaults:
+        norm = tag if tag.startswith("#") else f"#{tag}"
+        low = norm.lower()
+        if low in seen:
+            continue
+        seen.add(low)
+        picked.append(norm)
+        if len(picked) >= max(3, min(4, max_tags)):
+            break
+    return picked
+
+
+def format_facebook_reel_caption(
+    raw_caption: str = "",
+    *,
+    ep: dict[str, Any] | None = None,
+    prof: dict[str, Any] | None = None,
+    continuity: dict[str, Any] | None = None,
+) -> str:
+    """Build a dedicated Facebook Reels caption (punchy hook + CTA + 3-4 broad hashtags, no IG wall)."""
+    src = ep or {}
+    profile = prof or _series_profile(str(src.get("series", "")), str(src.get("series_key", "")))
+    cont = continuity if continuity is not None else resolve_series_continuity(src)
+    fb_tags = " ".join(_build_fb_hashtags(profile, max_tags=4))
+
+    cleaned_raw = str(raw_caption or "").strip()
+    if cleaned_raw:
+        lines = [ln.rstrip() for ln in cleaned_raw.splitlines() if ln.strip()]
+        if lines and lines[-1].strip().startswith("#"):
+            lines.pop()
+        lines = [ln for ln in lines if INSTAGRAM_HANDLE.lower() not in ln.lower()]
+        body = "\n".join(lines).strip()
+        if profile["question_prompt"] and "?" not in body:
+            body = f"{body}\n\n💬 {profile['question_prompt']}"
+        return f"{body}\n\n{fb_tags}"[:MAX_REELS_CAPTION_LEN]
+
+    hook = str(src.get("hook", "")).strip().replace("*", "") or str(src.get("title", "")).strip()
+    takeaway = str(src.get("takeaway", "")).strip().replace("*", "")
+    badge = cont.get("continuity_badge", "")
+    next_tease = cont.get("next_tease", "")
+    badge_prefix = f"[{badge}] " if badge else ""
+    line1 = f"{profile['emoji']} {badge_prefix}{hook}".strip()
+    summary_line = (
+        f"💡 {takeaway[0].upper()}{takeaway[1:]}"
+        if takeaway
+        else f"💡 A quick 30-second wonder story from {BRAND_NAME}!"
+    )
+    cta_line = f"💬 {profile['question_prompt']} Tell us in the comments!"
+    parts = [line1, "", summary_line, "", cta_line]
+    if next_tease:
+        parts.append(f"⏭️ {next_tease}")
+    parts.extend(["", fb_tags])
+    return "\n".join(parts)[:MAX_REELS_CAPTION_LEN]
+
+
 def _format_default_ig_caption(
     ep: dict[str, Any],
     prof: dict[str, Any],
@@ -695,16 +756,13 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
             quiz_prompt=prof["question_prompt"],
         )
 
-    facebook_caption = str(ep.get("facebook_caption") or "").strip()
-    if not facebook_caption:
-        facebook_caption = instagram_caption
-    else:
-        facebook_caption = format_saveable_reels_caption(
-            facebook_caption,
-            continuity_badge=continuity.get("continuity_badge", ""),
-            next_tease=continuity.get("next_tease", ""),
-            quiz_prompt=prof["question_prompt"],
-        )
+    raw_fb = str(ep.get("facebook_caption") or "").strip()
+    facebook_caption = format_facebook_reel_caption(
+        raw_fb,
+        ep=ep,
+        prof=prof,
+        continuity=continuity,
+    )
 
     youtube_comment_cta = build_youtube_comment_quiz(ep)
 

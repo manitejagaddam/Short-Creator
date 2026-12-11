@@ -666,6 +666,23 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, An
     }
     report = score_v2_script(story, ep)
     story["critic_score"] = int(report["overall_score"])
+    hook_fw = str(raw.get("hook_framework") or ep.get("hook_framework") or "").strip()
+    if not hook_fw:
+        try:
+            from zinker.insights_engine import classify_zinker_hook
+
+            hook_fw = classify_zinker_hook(
+                {**ep, "hook": story["hook"], "story_override": story},
+                title=story["title"],
+            )
+        except Exception:
+            hook_fw = ""
+    if (not hook_fw or hook_fw in {"other", "general", "direct_statement"}) and str(
+        ep.get("sunday_target_hook") or ""
+    ).strip():
+        hook_fw = str(ep["sunday_target_hook"]).strip()
+    if hook_fw:
+        story["hook_framework"] = hook_fw
     return story
 
 

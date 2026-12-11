@@ -32,6 +32,7 @@ from tinygenius.generate_audio import (
 from tinygenius.content_brain import (
     build_script_brain_context,
     build_visual_brain_context,
+    classify_hook_framework,
     critique_and_upgrade_script,
 )
 from tinygenius.llm_router import extract_json_payload, generate_text_best
@@ -43,6 +44,7 @@ from tinygenius.render_video import (
     OUT_W,
     TRANSITION_SEC,
     SparkleField,
+    apply_opening_hook_burst,
     load_watermark,
     overlay_subtitle,
     overlay_watermark,
@@ -420,16 +422,22 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
 
     used_urls: set[str] = set()
     sources_used: list[str] = []
+    first_scene_ref: Path | None = None
 
-    for s in scenes:
+    for idx, s in enumerate(scenes):
         sid = int(s["id"])
         dst = scenes_dir / f"scene_{sid}.png"
         dst.unlink(missing_ok=True)
+        ref_arg = first_scene_ref if idx > 0 else None
 
-        if generate_cloudflare_scene_image(ep, s, dst) and has_scene_visual_detail(dst):
+        if generate_cloudflare_scene_image(ep, s, dst, ref_image_path=ref_arg) and has_scene_visual_detail(dst):
+            if first_scene_ref is None:
+                first_scene_ref = dst
             sources_used.append("cloudflare_flux")
             continue
         if generate_gemini_scene_image(ep, s, dst) and has_scene_visual_detail(dst):
+            if first_scene_ref is None:
+                first_scene_ref = dst
             sources_used.append("gemini_image")
             continue
         src = fetch_scene_media(ep, s, dst, used_urls)
@@ -585,6 +593,19 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             meta["brain_source"] = brain_meta.get("source", "none")
             ep["llm_source"] = llm_src
             ep["critic_score"] = brain_meta.get("overall_score")
+            hook_line = str((scenes[0] if scenes else {}).get("narration") or ep.get("hook") or "").strip()
+            if hook_line and not ep.get("hook"):
+                ep["hook"] = hook_line
+            if not str(ep.get("hook_framework") or "").strip():
+                resolved_hf = classify_hook_framework({**ep, "hook": hook_line, "script_override": scenes})
+                if (
+                    (not resolved_hf or resolved_hf in {"other", "general", "direct_statement"})
+                    and str(ep.get("sunday_target_hook") or "").strip()
+                ):
+                    resolved_hf = str(ep["sunday_target_hook"]).strip()
+                if resolved_hf:
+                    ep["hook_framework"] = resolved_hf
+            meta["hook_framework"] = ep.get("hook_framework")
 
         # 2. TTS voiceover (single-call when uniform voice, per-scene when multi-voice) + music/SFX mix
         with stage_timer("episode.tts_mix", logger, ep_id, slot) as meta:
@@ -728,6 +749,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                             frame = cv2.addWeighted(
                                 nxt_frame, 1.0 - (time_to_end / TRANSITION_SEC), frame, time_to_end / TRANSITION_SEC, 0
                             )
+                    frame = apply_opening_hook_burst(frame, t, burst_sec=0.30)
                     sparkles.draw(frame, t)
                     overlay_watermark(frame, watermark)
                     for s_start, s_end, card in sub_cards:

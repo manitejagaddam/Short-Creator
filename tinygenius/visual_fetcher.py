@@ -19,6 +19,8 @@ import cv2
 import numpy as np
 import requests
 
+from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flux_image
+
 WIDTH = 1296
 HEIGHT = 2304
 USER_AGENT = "TinyGeniusShorts/2.0 (https://github.com/manitejagaddam/tiny-genius-shorts)"
@@ -209,51 +211,33 @@ def generate_cloudflare_scene_image(
     ep: dict[str, Any],
     scene: dict[str, Any],
     dst_png: Path,
+    ref_image_path: Path | None = None,
 ) -> bool:
-    """Generate cohesive 2D storybook artwork via Cloudflare Workers AI (10,000 Neurons/day free)."""
+    """Generate cohesive 9:16 2D storybook artwork via Cloudflare Workers AI (FLUX.2 Klein -> FLUX.1 fallback)."""
     acc_id = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
     token = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
     if not acc_id or not token:
         return False
-    model = os.getenv("CLOUDFLARE_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell").strip()
-    if not model:
-        model = "@cf/black-forest-labs/flux-1-schnell"
+    model = os.getenv("CLOUDFLARE_IMAGE_MODEL", "").strip() or DEFAULT_FLUX2_MODEL
 
-    url = f"https://api.cloudflare.com/client/v4/accounts/{acc_id}/ai/run/{model}"
     style = series_style_lock(ep)
     scene_visual = str(scene.get("visual_prompt") or scene.get("image_query") or ep.get("visual_idea") or ep.get("title") or "").strip()
     prompt = f"{scene_visual}. Scene focus: {scene.get('title', '')}. Style: {style}"[:950]
 
-    for body in (
-        {"prompt": prompt, "steps": 4},
-        {"prompt": prompt},
-    ):
-        try:
-            resp = requests.post(
-                url,
-                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-                json=body,
-                timeout=60,
-            )
-            if resp.status_code == 429:
-                if "10,000 neurons" in (resp.text or "") or "daily free allocation" in (resp.text or "").lower():
-                    return False
-                continue
-            if not resp.ok:
-                continue
-            ct = resp.headers.get("content-type", "")
-            raw_bytes: bytes | None = None
-            if "application/json" in ct:
-                img_b64 = resp.json().get("result", {}).get("image", "")
-                if img_b64:
-                    raw_bytes = base64.b64decode(img_b64)
-            elif len(resp.content) > 8000:
-                raw_bytes = resp.content
-
-            if raw_bytes and compose_vertical_photo_frame(raw_bytes, dst_png, str(ep.get("series", "")), full_bleed=True):
-                return True
-        except Exception:
-            continue
+    raw_bytes = call_cloudflare_flux_image(
+        account_id=acc_id,
+        api_token=token,
+        prompt=prompt,
+        model=model,
+        width=768,
+        height=1344,
+        steps=4,
+        ref_image_path=ref_image_path,
+        timeout=60,
+        max_retries=2,
+    )
+    if raw_bytes and compose_vertical_photo_frame(raw_bytes, dst_png, str(ep.get("series", "")), full_bleed=True):
+        return True
     return False
 
 

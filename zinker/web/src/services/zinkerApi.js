@@ -361,11 +361,31 @@ export async function syncStudioData(cfg) {
     runs = [];
   }
 
+  let weeklyReport = null;
+  try {
+    const wrRes = await ghFetch(cfg, `/repos/${owner}/${repo}/contents/zinker/data/weekly_report.json?ref=${branch}`);
+    weeklyReport = JSON.parse(decodeBase64Utf8(wrRes.content));
+  } catch {
+    weeklyReport = null;
+  }
+
+  let slotRecommendations = null;
+  try {
+    const srRes = await ghFetch(cfg, `/repos/${owner}/${repo}/contents/zinker/data/slot_recommendations.json?ref=${branch}`);
+    slotRecommendations = JSON.parse(decodeBase64Utf8(srRes.content));
+  } catch {
+    slotRecommendations = null;
+  }
+
   return {
     statusData,
     playlistsData,
     brainData,
     insightsData,
+    studioConfig: {
+      weekly_report: weeklyReport,
+      slot_recommendations: slotRecommendations,
+    },
     overview: null,
     runs,
     localJobs: [],

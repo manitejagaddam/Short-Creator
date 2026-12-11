@@ -423,13 +423,25 @@ def build_v2_metadata(ep: dict[str, Any], story: dict[str, Any]) -> dict[str, An
         f"{hashtag_line}"
     )[:MAX_REELS_CAPTION_LEN]
 
+    fb_hashtags = [
+        t
+        for t in hashtags
+        if t.lower() not in {"#reelsinstagram", "#instareels", "#igreels", "#explorepage"}
+    ][:4]
+    if len(fb_hashtags) < 3:
+        for fallback_tag in ("#ComedyShorts", "#Relatable", "#FunnyReels"):
+            if fallback_tag not in fb_hashtags:
+                fb_hashtags.append(fallback_tag)
+            if len(fb_hashtags) >= 3:
+                break
+    fb_hashtag_line = " ".join(fb_hashtags[:4])
+
     facebook_caption = _strip_names_multiline(
         f"✏️ {badge_prefix}{hook}\n\n"
-        f"👇 {comment_cta} 😂\n\n"
-        f"📌 Quick Takeaway: {lesson}"
+        f"💬 {comment_cta} Drop a 😂 below!\n\n"
+        f"💡 {lesson}"
         f"{tease_block}\n\n"
-        f"🔖 Save & share this relatable stickman short with friends & family!\n\n"
-        f"{hashtag_line}"
+        f"{fb_hashtag_line}"
     )[:MAX_REELS_CAPTION_LEN]
 
     youtube_comment_cta = build_zinker_comment_cta(ep, story)

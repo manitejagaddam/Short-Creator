@@ -821,6 +821,11 @@ def render_v2_cinema_episode(
                         trans_name = str(sc.get("transition") or nxt_sc.get("transition") or "zoom_dissolve")
                         frame = _apply_transition(frame, nxt_frame, trans_name, trans_p)
 
+                if t < 0.30:
+                    from core.shared.video_effects import apply_opening_hook_burst
+
+                    frame = apply_opening_hook_burst(frame, t, burst_sec=0.30)
+
                 # Subtle bottom atmospheric gradient scrim (y=1240..1920)
                 roi = frame[SCRIM_Y0:, :, :].astype(np.float32)
                 frame[SCRIM_Y0:, :, :] = (roi * inv_scrim_alpha + scrim_bgr).astype(np.uint8)

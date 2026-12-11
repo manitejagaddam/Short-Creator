@@ -26,6 +26,7 @@ from core.plugins.base import CreativePlugin
 from core.shared.llm_router import LLMClient
 from core.storage import ChannelSupabaseStore
 from core.telemetry import BaseAnalyticsCollector, TokenHealthMonitor
+from core.trends import generate_tiny_genius_trend_concept
 from tinygenius.content_brain import (
     EXPLAINER_SERIES_KEYS,
     STORYTELLING_SERIES_KEYS,
@@ -78,8 +79,8 @@ class TinyGeniusPlugin(CreativePlugin):
         except EpisodePostponeError:
             raise
 
-        for key in ("llm_source", "critic_score", "visual_source"):
-            if key in work_ep:
+        for key in ("llm_source", "critic_score", "visual_source", "hook_framework", "hook"):
+            if key in work_ep and work_ep[key]:
                 ep[key] = work_ep[key]
 
         poster_path: Path | None = None
@@ -98,6 +99,7 @@ class TinyGeniusPlugin(CreativePlugin):
             "llm_source": ep.get("llm_source"),
             "critic_score": ep.get("critic_score"),
             "visual_source": ep.get("visual_source"),
+            "hook_framework": ep.get("hook_framework"),
             "poster_path": str(poster_path) if poster_path else None,
             "poster_qa": poster_qa,
         }
@@ -157,6 +159,17 @@ class TinyGeniusPlugin(CreativePlugin):
         ep["visual_mode"] = work_ep["visual_mode"]
         ep["script_override"] = scenes
         ep["hook"] = str(scenes[0].get("narration") or ep.get("hook") or "").strip()
+        resolved_hf = classify_hook_framework(
+            {**work_ep, "hook": ep["hook"], "script_override": scenes},
+            brain=brain,
+        )
+        if (
+            (not resolved_hf or resolved_hf in {"other", "general", "direct_statement"})
+            and str(ep.get("sunday_target_hook") or "").strip()
+        ):
+            resolved_hf = str(ep["sunday_target_hook"]).strip()
+        if resolved_hf and not str(ep.get("hook_framework") or "").strip():
+            ep["hook_framework"] = resolved_hf
         ep["critic_score"] = brain_meta.get("overall_score")
         ep["llm_source"] = str(
             llm_src if llm_src and llm_src != "none" else (brain_meta.get("source") or "none")
@@ -613,6 +626,80 @@ class TinyGeniusPlugin(CreativePlugin):
             "annotated_episode_ids": annotated_ids,
             "rewritten_hook_ids": rewritten_ids,
             "comment_themes": comment_themes,
+        }
+
+    def generate_daily_trend_episode(
+        self,
+        episodes: list[dict[str, Any]],
+        *,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Inject a kid-safe Space/ISRO/Science/Animal live trend into 1 upcoming pending episode."""
+        pending = [
+            ep
+            for ep in episodes
+            if isinstance(ep, dict)
+            and str(ep.get("status") or "pending").strip().lower() == "pending"
+            and not (isinstance(ep.get("script_override"), list) and len(ep["script_override"]) == 7)
+        ]
+        if not pending:
+            return {
+                "ok": False,
+                "dry_run": dry_run,
+                "updated": False,
+                "reason": "no_unscripted_pending_episode",
+            }
+
+        brain = load_brain(self.cfg.paths.content_brain_file)
+        preferred_series = {"space_cosmos", "science_mysteries", "animal_world"}
+
+        def _sort_key(ep: dict[str, Any]) -> tuple[int, str, str, int]:
+            skey = resolve_series_key(ep, brain)
+            is_non_pref = 0 if skey in preferred_series else 1
+            return (
+                is_non_pref,
+                str(ep.get("scheduled_date") or "9999-99-99"),
+                str(ep.get("publish_time_ist") or "99:99"),
+                int(ep.get("episode_id") or 999999),
+            )
+
+        target_ep = min(pending, key=_sort_key)
+        ep_id = int(target_ep.get("episode_id") or 0)
+        skey = resolve_series_key(target_ep, brain)
+        expected_mascot = skey in EXPLAINER_SERIES_KEYS
+
+        concept = generate_tiny_genius_trend_concept(self.cfg, series_hint=skey)
+        trend_note = (
+            f"Kids Trend Spotlight ({concept.get('trend_source', 'live')}): "
+            f"{concept.get('verified_fact', '')}"
+        )[:220]
+
+        if not dry_run:
+            target_ep["title"] = str(concept.get("title") or target_ep.get("title") or "")
+            target_ep["hook"] = str(concept.get("hook") or target_ep.get("hook") or "")
+            target_ep["takeaway"] = str(concept.get("takeaway") or target_ep.get("takeaway") or "")
+            target_ep["visual_idea"] = str(concept.get("visual_idea") or target_ep.get("visual_idea") or "")
+            target_ep["trend_topic"] = str(concept.get("trend_headline") or target_ep["title"])
+            target_ep["trend_source"] = str(concept.get("trend_source") or "live_trends")
+            target_ep["dynamic_insights_note"] = trend_note
+            target_ep["use_mascot"] = expected_mascot
+            for stale_meta in ("youtube_title", "youtube_description", "instagram_caption", "facebook_caption"):
+                target_ep.pop(stale_meta, None)
+            self.prepare_episode_script(target_ep, force=True)
+
+        return {
+            "ok": True,
+            "channel": self.cfg.slug,
+            "dry_run": dry_run,
+            "updated": not dry_run,
+            "episode_id": ep_id,
+            "series_key": skey,
+            "use_mascot": expected_mascot,
+            "title": concept.get("title"),
+            "hook": concept.get("hook"),
+            "trend_headline": concept.get("trend_headline"),
+            "trend_source": concept.get("trend_source"),
+            "llm_source": concept.get("llm_source"),
         }
 
 

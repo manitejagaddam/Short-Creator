@@ -25,6 +25,7 @@ import numpy as np
 import requests
 from PIL import Image, ImageEnhance, ImageFilter
 
+from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flux_image
 from zinker.config import (
     HEIGHT,
     V2_CACHE_DIR,
@@ -38,7 +39,7 @@ from zinker.config import (
 class ZinkerVisualPostponeError(RuntimeError):
     """Raised when AI stickman image generation fails so the episode is postponed cleanly."""
 
-DEFAULT_CF_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+DEFAULT_CF_IMAGE_MODEL = DEFAULT_FLUX2_MODEL
 DEFAULT_STYLE_SUFFIX = (
     "hand-drawn 2D stickman doodle animation frame, lush watercolor storybook background "
     "with soft wet-on-wet washes, visible paper grain and gentle pigment bleeds, "
@@ -253,8 +254,13 @@ def _compose_vertical_9x16(raw_bytes: bytes, dst_png: Path) -> bool:
     return _is_valid_scene_png(dst_png)
 
 
-def _generate_cloudflare_flux(prompt: str, seed: int, dst_png: Path) -> bool:
-    """Call Cloudflare Workers AI image model with retries & model-aware parameters."""
+def _generate_cloudflare_flux(
+    prompt: str,
+    seed: int,
+    dst_png: Path,
+    ref_image_path: Path | None = None,
+) -> bool:
+    """Call Cloudflare Workers AI FLUX (native 9:16 FLUX.2 Klein multipart -> FLUX.1 fallback)."""
     load_zinker_env()
     acc_id = get_zinker_setting("ZINKER_CLOUDFLARE_ACCOUNT_ID")
     token = get_zinker_setting("ZINKER_CLOUDFLARE_API_TOKEN")
@@ -262,60 +268,21 @@ def _generate_cloudflare_flux(prompt: str, seed: int, dst_png: Path) -> bool:
         return False
 
     model = get_zinker_setting("ZINKER_CLOUDFLARE_IMAGE_MODEL") or DEFAULT_CF_IMAGE_MODEL
-    url = f"https://api.cloudflare.com/client/v4/accounts/{acc_id}/ai/run/{model}"
-    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-
-    # flux-1-schnell strictly allows {"prompt", "steps"} (4..8); other models may accept width/height/seed.
-    is_schnell_v1 = model.rstrip("/").endswith("flux-1-schnell")
-    if is_schnell_v1:
-        candidate_bodies: list[dict[str, Any]] = [
-            {"prompt": prompt, "steps": 4},
-            {"prompt": prompt},
-        ]
-    else:
-        candidate_bodies = [
-            {"prompt": prompt, "width": 768, "height": 1344, "steps": 5, "seed": seed},
-            {"prompt": prompt, "width": 720, "height": 1280, "num_steps": 5, "seed": seed},
-            {"prompt": prompt, "steps": 5},
-            {"prompt": prompt},
-        ]
-
-    for body in candidate_bodies:
-        schema_rejected = False
-        for attempt in range(4):
-            try:
-                resp = requests.post(url, headers=headers, json=body, timeout=75)
-                if resp.status_code == 400:
-                    schema_rejected = True
-                    break
-                if resp.status_code == 429:
-                    if "10,000 neurons" in (resp.text or "") or "daily free allocation" in (resp.text or "").lower():
-                        return False
-                    time.sleep(2.0 * (attempt + 1))
-                    continue
-                if resp.status_code in (500, 502, 503, 504):
-                    time.sleep(2.0 * (attempt + 1))
-                    continue
-                if not resp.ok:
-                    break
-
-                ct = (resp.headers.get("content-type") or "").lower()
-                raw_bytes: bytes | None = None
-                if "application/json" in ct:
-                    data = resp.json()
-                    img_b64 = (data.get("result") or {}).get("image") or ""
-                    if img_b64:
-                        raw_bytes = base64.b64decode(img_b64)
-                elif len(resp.content) > 4096:
-                    raw_bytes = resp.content
-
-                if raw_bytes and _compose_vertical_9x16(raw_bytes, dst_png):
-                    return True
-                break
-            except Exception:
-                time.sleep(0.6 * (attempt + 1))
-        if not schema_rejected:
-            break
+    raw_bytes = call_cloudflare_flux_image(
+        account_id=acc_id,
+        api_token=token,
+        prompt=prompt,
+        model=model,
+        width=768,
+        height=1344,
+        steps=4,
+        seed=seed,
+        ref_image_path=ref_image_path,
+        timeout=75,
+        max_retries=4,
+    )
+    if raw_bytes and _compose_vertical_9x16(raw_bytes, dst_png):
+        return True
     return False
 
 
@@ -417,6 +384,7 @@ def generate_scene_images(
     base_seed = _episode_seed(ep, story)
     out_paths: list[Path] = []
     provenance: list[dict[str, Any]] = []
+    first_scene_ref: Path | None = None
 
     for idx, scene in enumerate(scenes, start=1):
         sid = int(scene.get("id") or idx)
@@ -430,12 +398,15 @@ def generate_scene_images(
 
         if _is_valid_scene_png(cached_png) and _has_illustration_detail(cached_png):
             shutil.copyfile(cached_png, work_png)
+            if first_scene_ref is None:
+                first_scene_ref = work_png
             out_paths.append(work_png)
             provenance.append({"scene_id": sid, "source": "cached_exact", "file": cached_png.name})
             continue
 
         source = ""
-        generated = _generate_cloudflare_flux(prompt, scene_seed, cached_png)
+        ref_arg = first_scene_ref if idx > 1 else None
+        generated = _generate_cloudflare_flux(prompt, scene_seed, cached_png, ref_image_path=ref_arg)
         if generated:
             source = "cloudflare_flux"
         if not generated:
@@ -446,6 +417,8 @@ def generate_scene_images(
             reused = _find_cached_scene_fallback(ep_cache_dir, sid)
             if reused is not None:
                 shutil.copyfile(reused, work_png)
+                if first_scene_ref is None:
+                    first_scene_ref = work_png
                 out_paths.append(work_png)
                 provenance.append({"scene_id": sid, "source": "cached_reuse", "file": reused.name})
                 continue
@@ -459,6 +432,8 @@ def generate_scene_images(
             raise ZinkerVisualPostponeError(f"Generated image for scene {sid} failed stickman detail check.")
 
         shutil.copyfile(cached_png, work_png)
+        if first_scene_ref is None:
+            first_scene_ref = work_png
         out_paths.append(work_png)
         provenance.append({"scene_id": sid, "source": source, "file": cached_png.name})
 

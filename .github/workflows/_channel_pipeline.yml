@@ -67,6 +67,11 @@ on:
         required: false
         default: false
         type: boolean
+      auto_trend_days_ist:
+        description: 'Optional comma-separated IST weekday ints (0=Mon..6=Sun) gating auto_trend_daily (empty = every day)'
+        required: false
+        default: ''
+        type: string
       auto_collect_analytics:
         description: 'Run daily insights + slot recommendations sync before cron action'
         required: false
@@ -383,8 +388,26 @@ jobs:
           PYTHONUTF8: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
           INPUT_CHANNEL: ${{ inputs.channel }}
+          TREND_DAYS_IST: ${{ inputs.auto_trend_days_ist }}
         run: |
-          python -m core.runner --channel "$INPUT_CHANNEL" --trend-daily || echo "::warning::Daily trend prep skipped/failed; continuing pipeline."
+          RUN_TREND=$(python - <<'PY'
+          import datetime as dt, os
+          from zoneinfo import ZoneInfo
+
+          allowed_raw = os.environ.get("TREND_DAYS_IST", "").strip()
+          if not allowed_raw:
+              print("true")
+          else:
+              allowed = {s.strip() for s in allowed_raw.split(",") if s.strip()}
+              wd = str(dt.datetime.now(ZoneInfo("Asia/Kolkata")).weekday())
+              print("true" if wd in allowed else "false")
+          PY
+          )
+          if [ "$RUN_TREND" = "true" ]; then
+            python -m core.runner --channel "$INPUT_CHANNEL" --trend-daily || echo "::warning::Daily trend prep skipped/failed; continuing pipeline."
+          else
+            echo "Skipping trend prep today (IST weekday filter: ${TREND_DAYS_IST})."
+          fi
 
       - name: Daily insights & slot recommendations sync (cron)
         if: ${{ github.event_name == 'schedule' && inputs.auto_collect_analytics && inputs.dry_run != 'true' }}

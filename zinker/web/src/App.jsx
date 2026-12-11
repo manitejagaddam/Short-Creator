@@ -71,6 +71,7 @@ export default function App() {
     buildFallbackInsights(DEMO_ZINKER_STATUS.episodes, DEFAULT_ZINKER_BRAIN)
   );
   const [overview, setOverview] = useState(null);
+  const [studioConfig, setStudioConfig] = useState({});
   const [localJobs, setLocalJobs] = useState([]);
   const [logs, setLogs] = useState({ events: [], tail: '' });
   const [runs, setRuns] = useState([]);
@@ -126,6 +127,7 @@ export default function App() {
           res.insightsData || buildFallbackInsights(res.statusData?.episodes, res.brainData)
         );
         setOverview(res.overview);
+        setStudioConfig(res.studioConfig || {});
         setLocalJobs(res.localJobs || []);
         setLogs(res.logs || { events: [], tail: '' });
         setRuns(res.runs || []);
@@ -302,6 +304,8 @@ export default function App() {
               {activeTab === 'overview' && (
                 <OverviewView
                   episodes={episodes}
+                  studioConfig={studioConfig}
+                  brainData={brainData}
                   onEditEpisode={setEditingEpisode}
                   onRunEpisode={(ep, dry) =>
                     handleDispatch(

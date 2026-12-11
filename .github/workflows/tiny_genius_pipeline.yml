@@ -29,6 +29,7 @@ on:
           - collect_analytics
           - sunday_analytics
           - prepare_script_batch
+          - trend_daily
           - token_health
       ep:
         description: 'Optional Episode ID (e.g. 30, required for regenerate_ep)'
@@ -113,6 +114,8 @@ jobs:
       ig_schedule_mode: ${{ inputs.ig_schedule_mode || 'queue' }}
       dry_run: ${{ inputs.dry_run || 'false' }}
       auto_prepare_script_batch: ${{ github.event_name == 'schedule' }}
+      auto_trend_daily: ${{ github.event_name == 'schedule' && github.event.schedule == '4 2 * * *' }}
+      auto_trend_days_ist: '1,4'
       auto_collect_analytics: ${{ github.event_name == 'schedule' && github.event.schedule == '34 15 * * *' }}
       env_file: tinygenius/.env
       env_prefix: ''

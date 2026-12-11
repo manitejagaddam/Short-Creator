@@ -607,8 +607,155 @@ def generate_stickman_trend_concept(
     }
 
 
+_TG_KID_SAFE_RE = re.compile(
+    r"\b("
+    r"space|nasa|isro|moon|mars|jupiter|saturn|venus|rocket|astronaut|satellite|telescope|james webb|"
+    r"star|stars|galaxy|comet|asteroid|eclipse|solar|planet|planets|orbit|universe|cosmos|"
+    r"science|discovery|experiment|physics|chemistry|biology|dna|atom|quantum|laser|"
+    r"robot|robots|ai|invention|inventor|battery|solar panel|train|aircraft|"
+    r"animal|animals|ocean|whale|dolphin|octopus|butterfly|bee|bees|bird|birds|dinosaur|fossil|forest|tree|trees|nature|"
+    r"india|indian|chandrayaan|gaganyaan|aditya|math|maths|puzzle|geometry|brain|memory"
+    r")\b",
+    re.IGNORECASE,
+)
+
+_TG_OFFLINE_FALLBACK_TRENDS: tuple[dict[str, Any], ...] = (
+    {
+        "title": "ISRO and NASA track glowing solar storms lighting up skywatchers",
+        "source": "offline_tg_fallback",
+        "geo": "IN",
+        "context_headline": "Solar storms happen when the Sun sends harmless waves of charged particles toward Earth's magnetic shield",
+    },
+    {
+        "title": "Deep ocean robots discover glowing creatures thriving without sunlight",
+        "source": "offline_tg_fallback",
+        "geo": "GLOBAL",
+        "context_headline": "Bioluminescent sea animals make their own light miles beneath ocean waves using simple chemistry",
+    },
+)
+
+
+def _deterministic_tg_trend_fallback(candidate: dict[str, Any]) -> dict[str, Any]:
+    headline = _clean_text(candidate.get("title") or _TG_OFFLINE_FALLBACK_TRENDS[0]["title"])
+    source = _clean_text(candidate.get("source") or "offline_tg_fallback")
+    context = _clean_text(candidate.get("context_headline") or headline)
+    short_topic = " ".join(headline.split()[:7]).rstrip("?!.:,;-")
+    return {
+        "title": f"How {short_topic} Works!",
+        "hook": f"Did you know why scientists are amazed by {short_topic.lower()}?",
+        "takeaway": context,
+        "visual_idea": f"Bright 2D storybook scene showing {short_topic.lower()} up close with wide-eyed wonder.",
+        "trend_source": source,
+        "trend_headline": headline,
+        "verified_fact": context,
+        "llm_source": "fallback",
+    }
+
+
+def generate_tiny_genius_trend_concept(
+    cfg: ChannelConfig,
+    *,
+    geos: tuple[str, ...] | list[str] = ("IN", "US"),
+    limit: int = 25,
+    series_hint: str = "space_cosmos",
+    trends: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Select a strictly kid-safe Space/ISRO/NASA/Science/Animal trend for Tiny Genius."""
+    raw_candidates = (
+        filter_and_rank_trends(trends, limit=limit)
+        if trends is not None
+        else fetch_live_trends(geos=geos, limit=limit)
+    )
+    kid_safe = [
+        item
+        for item in raw_candidates
+        if _TG_KID_SAFE_RE.search(f"{item.get('title', '')} {item.get('context_headline', '')}")
+    ]
+    if not kid_safe:
+        kid_safe = [dict(item) for item in _TG_OFFLINE_FALLBACK_TRENDS]
+
+    top_slice = kid_safe[: min(10, len(kid_safe))]
+    numbered_lines = "\n".join(
+        f"{idx}. [{c.get('source', 'trend')}] {c.get('title', '')} | context: {c.get('context_headline', '')}"
+        for idx, c in enumerate(top_slice, start=1)
+    )
+
+    system_prompt = (
+        "You are the Tiny Genius Educational Kids Shorts Director (ages 6-13 + parents/teachers). "
+        "Pick ONE strictly kid-safe science, space (NASA/ISRO), animal, nature, invention, or India heritage trend "
+        "from the list and turn it into an inspiring, curiosity-sparking Short premise.\n"
+        "RULES:\n"
+        "1. Strictly G-rated, joyful, hopeful, educational. ZERO politics, crime, illness, money, or fear.\n"
+        "2. `hook` MUST be 8-14 words, Grade-5/6 simple English, and MUST end with '?'. Avoid clichés like 'Did you know' or 'Have you ever'.\n"
+        "3. `takeaway` and `verified_fact` MUST stay 100% faithful to the chosen headline (no invented numbers or fake stats).\n"
+        "4. Align tone gently with series_hint='" + str(series_hint or "space_cosmos") + "' without losing accuracy.\n"
+        "5. Return ONLY valid JSON."
+    )
+    user_prompt = (
+        "Pick the single best kid-friendly educational trend from these verified candidates:\n"
+        f"{numbered_lines}\n\n"
+        "Return ONLY JSON:\n"
+        "{\n"
+        '  "chosen_index": 1,\n'
+        '  "title": "short curious title (<= 55 chars)",\n'
+        '  "hook": "8-14 word wonder question ending with ? (not starting with Did you know)",\n'
+        '  "takeaway": "1-2 kid-friendly sentences explaining the real science or discovery",\n'
+        '  "visual_idea": "concrete storybook visual concept for 7 animated 9:16 frames",\n'
+        '  "trend_source": "exact source tag from chosen item",\n'
+        '  "trend_headline": "exact headline from chosen item",\n'
+        '  "verified_fact": "1 concise accurate sentence grounded strictly in chosen headline"\n'
+        "}"
+    )
+
+    client = LLMClient(cfg.get_llm_config())
+    parsed, llm_src = client.generate_json(
+        user_prompt,
+        system_prompt=system_prompt,
+        timeout=45,
+        max_tokens=900,
+        temperature=0.6,
+        expect_type=dict,
+    )
+
+    chosen_fallback = top_slice[0]
+    if not isinstance(parsed, dict):
+        return _deterministic_tg_trend_fallback(chosen_fallback)
+
+    chosen_idx = parsed.get("chosen_index")
+    chosen_item = chosen_fallback
+    if isinstance(chosen_idx, int) and 1 <= chosen_idx <= len(top_slice):
+        chosen_item = top_slice[chosen_idx - 1]
+
+    fb = _deterministic_tg_trend_fallback(chosen_item)
+    title = _clean_text(parsed.get("title") or fb["title"])[:62]
+    hook = _clean_text(parsed.get("hook") or fb["hook"])
+    if "?" not in hook:
+        hook = hook.rstrip(".! ") + "?"
+    takeaway = _clean_text(parsed.get("takeaway") or fb["takeaway"])
+    visual_idea = _clean_text(parsed.get("visual_idea") or fb["visual_idea"])
+    trend_source = _clean_text(parsed.get("trend_source") or chosen_item.get("source") or "live_trends")
+    trend_headline = _clean_text(parsed.get("trend_headline") or chosen_item.get("title") or fb["trend_headline"])
+    verified_fact = _clean_text(
+        parsed.get("verified_fact") or chosen_item.get("context_headline") or trend_headline
+    )
+    if _UNSAFE_OR_NOISE_RE.search(f"{title} {hook} {takeaway}"):
+        return fb
+
+    return {
+        "title": title,
+        "hook": hook,
+        "takeaway": takeaway,
+        "visual_idea": visual_idea,
+        "trend_source": trend_source,
+        "trend_headline": trend_headline,
+        "verified_fact": verified_fact,
+        "llm_source": llm_src,
+    }
+
+
 __all__ = [
     "fetch_live_trends",
     "filter_and_rank_trends",
     "generate_stickman_trend_concept",
+    "generate_tiny_genius_trend_concept",
 ]

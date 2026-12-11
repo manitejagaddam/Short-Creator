@@ -464,6 +464,7 @@ def probe_youtube_oauth(
         "token_valid": False,
         "has_refresh_token": False,
         "has_playlist_scope": False,
+        "has_analytics_scope": False,
         "refresh_ok": None,
         "channel_id": None,
         "channel_title": None,
@@ -525,6 +526,7 @@ def probe_youtube_oauth(
                 "youtube.force-ssl" in scope_str
                 or "https://www.googleapis.com/auth/youtube" in scope_str.split()
             )
+            report["has_analytics_scope"] = "yt-analytics.readonly" in scope_str
             report["token_valid"] = bool(report["has_refresh_token"] or tok_data.get("access_token") or tok_data.get("token"))
             if not report["has_refresh_token"]:
                 report["status"] = "warning"
@@ -546,6 +548,18 @@ def probe_youtube_oauth(
                         "code": "youtube_missing_playlist_scope",
                         "message": "YouTube OAuth token lacks youtube.force-ssl scope.",
                         "action": "Re-run YouTube OAuth to grant youtube.force-ssl.",
+                    }
+                )
+            if not report["has_analytics_scope"]:
+                if report["status"] == "ok":
+                    report["status"] = "warning"
+                alerts.append(
+                    {
+                        "service": "youtube",
+                        "severity": "warning",
+                        "code": "youtube_missing_analytics_scope",
+                        "message": "YouTube OAuth token lacks yt-analytics.readonly scope (averageViewPercentage limited).",
+                        "action": "Re-run YouTube OAuth consent flow to grant yt-analytics.readonly.",
                     }
                 )
             ref_exp_sec = int(tok_data.get("refresh_token_expires_in") or 0)

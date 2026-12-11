@@ -246,6 +246,7 @@ _LOCAL_ONLY_EPISODE_FIELDS: tuple[str, ...] = (
     "made_for_kids",
     "dynamic_insights_note",
     "sunday_target_hook",
+    "hook_framework",
     "slot_time_adjusted_from",
     "slot_time_adjusted_at",
     "slot_time_adjusted_reason",

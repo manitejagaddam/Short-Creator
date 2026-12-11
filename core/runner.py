@@ -1637,6 +1637,21 @@ class BasePipelineRunner:
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
 
+        if args.reply_comments:
+            from core.engagement import ChannelEngagementManager
+
+            eng = ChannelEngagementManager(
+                self.cfg,
+                self.plugin,
+                lock=self.lock,
+                yt=self.yt,
+                meta=self.meta,
+                repo_root=self.repo_root,
+            )
+            res = eng.reply_to_new_comments(dry_run=not args.live)
+            print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            return 0
+
         if args.refresh_low_views:
             from core.engagement import ChannelEngagementManager
 
@@ -1715,6 +1730,7 @@ def build_arg_parser(default_channel: str | None = None) -> argparse.ArgumentPar
     parser.add_argument("--batch-size", type=int, default=None, help="Max upcoming pending episodes to pre-script (default from channel.yaml)")
     parser.add_argument("--trend-daily", action="store_true", help="Inject live daily trend concept into 1 upcoming pending episode")
     parser.add_argument("--sync-engagement", action="store_true", help="Collect comments, tags, IG DM counts, and FB page insights")
+    parser.add_argument("--reply-comments", action="store_true", help="Safely auto-reply to up to 3 unanswered YouTube comments")
     parser.add_argument("--refresh-low-views", action="store_true", help="Preview/refresh low-view YouTube Shorts titles (<=25 views, >=48h)")
     parser.add_argument("--min-gap-minutes", type=int, default=None, help="Override upload-speed pacing gap in minutes")
     parser.add_argument("--schedule-days", type=int, default=None, help="Batch pre-schedule N days ahead")
