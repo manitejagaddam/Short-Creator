@@ -1506,7 +1506,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-11T11:35:49+05:30",
+      "updated_at": "2026-12-11T06:05:52.188159+00:00",
       "postponed_reason": "Could not generate real AI/fetched image for scene 6/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
