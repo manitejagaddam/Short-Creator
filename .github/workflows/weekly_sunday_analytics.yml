@@ -57,7 +57,7 @@ jobs:
         tinygenius/data/weekly_report.md
         tinygenius/data/weekly_report.json
         tinygenius/logs/
-      commit_paths: 'tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
+      commit_paths: 'tinygenius/data/episodes_status.json tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
       commit_message: 'chore(analytics): update Tiny Genius weekly Sunday report [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:
@@ -98,7 +98,7 @@ jobs:
         zinker/data/weekly_report.md
         zinker/data/weekly_report.json
         zinker/logs/
-      commit_paths: 'zinker/data/insights_history.json zinker/data/content_brain.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
+      commit_paths: 'zinker/data/stickman_episodes.json zinker/data/insights_history.json zinker/data/content_brain.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
       commit_message: 'chore(zinker): update Zinker weekly Sunday report [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:

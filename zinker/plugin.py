@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,7 @@ from typing import Any
 from core.config import REPO_ROOT, ChannelConfig
 from core.trends import generate_stickman_trend_concept
 from core.plugins.base import CreativePlugin
+from core.shared.llm_router import LLMClient
 from core.shared.whisper_align import build_srt_chunks
 from zinker.audio_engine import synthesize_v2_audio
 from zinker.cinema_renderer import render_v2_cinema_episode
@@ -586,6 +588,140 @@ class ZinkerPlugin(CreativePlugin):
             "scheduled_date": target_ep.get("scheduled_date"),
             "trend_concept": concept,
             "episode": target_ep,
+        }
+
+    def apply_sunday_decisions(
+        self,
+        episodes: list[dict[str, Any]],
+        *,
+        insights: dict[str, Any] | None = None,
+        engagement: dict[str, Any] | None = None,
+        slot_report: dict[str, Any] | None = None,
+        dry_run: bool = False,
+        max_pending: int = 10,
+        max_hook_rewrites: int = 2,
+    ) -> dict[str, Any]:
+        """Steer upcoming pending nameless Zinker episodes & Content Brain from Sunday analytics."""
+        bpath = self.cfg.paths.content_brain_file
+        brain: dict[str, Any] = {}
+        if bpath.is_file():
+            try:
+                brain = json.loads(bpath.read_text(encoding="utf-8"))
+            except Exception:
+                brain = {}
+
+        ins_sum = brain.get("insights_summary") or {}
+        top_track = str(
+            (insights or {}).get("top_performing_track")
+            or ins_sum.get("top_performing_track")
+            or "daily_short"
+        )
+        top_hook = str(
+            (insights or {}).get("top_performing_hook")
+            or ins_sum.get("top_performing_hook")
+            or "immediate_panic"
+        )
+        dyn_guidance = self._clean_nameless_text(
+            (insights or {}).get("dynamic_guidance")
+            or ins_sum.get("dynamic_guidance")
+            or f"Lead with '{top_hook}' in Scene 1, '{top_track}' pacing, simple everyday English, <=0.22s pauses, and friend-tag CTA."
+        )[:220]
+
+        raw_comments = (engagement or {}).get("youtube_comments") or []
+        comment_themes = [
+            self._clean_nameless_text(c.get("text"))[:140]
+            for c in raw_comments
+            if isinstance(c, dict) and str(c.get("text") or "").strip()
+        ][:3]
+        if comment_themes:
+            dyn_guidance = self._clean_nameless_text(f"{dyn_guidance} Viewer cue: {comment_themes[0][:70]}")[:240]
+
+        pending_eps = [
+            ep
+            for ep in episodes
+            if isinstance(ep, dict) and str(ep.get("status") or "pending").strip().lower() == "pending"
+        ]
+        pending_eps.sort(
+            key=lambda e: (
+                str(e.get("scheduled_date") or "9999-99-99"),
+                str(e.get("publish_time_ist") or "99:99"),
+                int(e.get("episode_id") or 0),
+            )
+        )
+        targets = pending_eps[:max_pending]
+
+        annotated_ids: list[int] = []
+        rewritten_ids: list[int] = []
+        llm_client = LLMClient(self.cfg.get_llm_config())
+
+        for ep in targets:
+            eid = int(ep.get("episode_id") or 0)
+            changed = False
+            if ep.get("dynamic_insights_note") != dyn_guidance:
+                if not dry_run:
+                    ep["dynamic_insights_note"] = dyn_guidance
+                changed = True
+            if ep.get("sunday_target_hook") != top_hook:
+                if not dry_run:
+                    ep["sunday_target_hook"] = top_hook
+                changed = True
+            if changed:
+                annotated_ids.append(eid)
+
+            has_story = isinstance(ep.get("story_override"), dict) and bool(ep["story_override"].get("scenes"))
+            cur_hook = str(ep.get("hook") or ep.get("hook_line") or "").strip()
+            is_weak = (not cur_hook) or ("?" not in cur_hook) or bool(
+                re.match(r"^(have you ever|did you know|today|in this)\b", cur_hook, re.I)
+            )
+            if (
+                not dry_run
+                and not has_story
+                and is_weak
+                and len(rewritten_ids) < max_hook_rewrites
+                and (llm_client.config.groq_api_key or llm_client.config.gemini_api_key)
+            ):
+                prompt = (
+                    f"Rewrite ONE fast relatable stickman comedy hook (7-13 words, simple everyday English, MUST end with '?', ZERO character names).\n"
+                    f"Title: {ep.get('title')}\nProblem: {ep.get('problem')}\n"
+                    f"Winning Hook Style: {top_hook}\nCurrent weak hook: {cur_hook}\n"
+                    f'Return ONLY JSON: {{"hook": "..."}}'
+                )
+                parsed, _ = llm_client.generate_json(
+                    prompt,
+                    system_prompt="You write nameless relatable comedy Shorts hooks. Never use proper character names. Return only JSON.",
+                    timeout=25,
+                    max_tokens=140,
+                    temperature=0.75,
+                    expect_type=dict,
+                )
+                cand = self._clean_nameless_text((parsed or {}).get("hook") or "")
+                if cand and "?" in cand and 4 <= len(cand.split()) <= 16:
+                    ep["hook"] = cand
+                    ep["hook_line"] = cand
+                    rewritten_ids.append(eid)
+
+        if not dry_run and isinstance(brain, dict) and brain:
+            b_sum = brain.setdefault("insights_summary", {})
+            if comment_themes:
+                b_sum["comment_themes"] = comment_themes
+            b_sum["sunday_decisions"] = {
+                "top_track": top_track,
+                "top_hook": top_hook,
+                "annotated_count": len(annotated_ids),
+                "rewritten_hook_count": len(rewritten_ids),
+            }
+            tmp_b = bpath.with_suffix(".json.tmp")
+            tmp_b.write_text(json.dumps(brain, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            tmp_b.replace(bpath)
+
+        return {
+            "ok": True,
+            "dry_run": dry_run,
+            "top_track": top_track,
+            "top_hook": top_hook,
+            "annotated_episode_ids": annotated_ids,
+            "rewritten_hook_ids": rewritten_ids,
+            "comment_themes": comment_themes,
         }
 
 

@@ -13,6 +13,7 @@ Supplies credentials and settings strictly from `ChannelConfig` (`cfg.setting`,
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,7 @@ from PIL import Image
 from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig
 from core.plugins.base import CreativePlugin
+from core.shared.llm_router import LLMClient
 from core.storage import ChannelSupabaseStore
 from core.telemetry import BaseAnalyticsCollector, TokenHealthMonitor
 from tinygenius.content_brain import (
@@ -33,6 +35,7 @@ from tinygenius.content_brain import (
     critique_and_upgrade_script,
     load_brain,
     resolve_series_key,
+    save_brain,
     tune_brain_from_analytics,
     validate_brain,
 )
@@ -468,6 +471,149 @@ class TinyGeniusPlugin(CreativePlugin):
             if p.is_file() and p.stat().st_size > 10:
                 return p, lang, label
         return None
+
+    @staticmethod
+    def _is_weak_tg_hook(hook_text: str) -> bool:
+        h = str(hook_text or "").strip()
+        if not h or "?" not in h:
+            return True
+        if re.match(r"^(long ago|in ancient|have you ever|did you know|once upon|today we)\b", h, re.I):
+            return True
+        return len(h.split()) > 18
+
+    def apply_sunday_decisions(
+        self,
+        episodes: list[dict[str, Any]],
+        *,
+        insights: dict[str, Any] | None = None,
+        engagement: dict[str, Any] | None = None,
+        slot_report: dict[str, Any] | None = None,
+        dry_run: bool = False,
+        max_pending: int = 12,
+        max_hook_rewrites: int = 3,
+    ) -> dict[str, Any]:
+        """Steer upcoming pending Tiny Genius episodes & Content Brain from Sunday analytics."""
+        bpath = self.cfg.paths.content_brain_file
+        brain = load_brain(bpath)
+        tuning = brain.get("analytics_tuning") or {}
+        top_series = list(tuning.get("top_series") or (insights or {}).get("top_series") or [])
+        top_hooks = list(tuning.get("top_hooks") or (insights or {}).get("top_hooks") or [])
+        series_ranking = list(tuning.get("series_ranking") or [])
+        weak_series = {
+            str(s.get("key"))
+            for s in series_ranking[-2:]
+            if isinstance(s, dict) and s.get("key") and s.get("key") not in top_series[:2]
+        }
+
+        raw_comments = (engagement or {}).get("youtube_comments") or []
+        comment_themes = [
+            str(c.get("text") or "").strip()[:140]
+            for c in raw_comments
+            if isinstance(c, dict) and str(c.get("text") or "").strip()
+        ][:3]
+
+        top_s_lbl = top_series[0] if top_series else "space_cosmos"
+        top_h_lbl = top_hooks[0] if top_hooks else "curiosity_gap"
+        note_parts = [
+            f"Sunday Brain: lead with '{top_h_lbl}' hook (0.0s sensory/number '?'), winning series '{top_s_lbl}', Grade-5/6 words, <=0.22s pauses."
+        ]
+        if comment_themes:
+            note_parts.append(f"Audience comment cue: {comment_themes[0][:90]}")
+        guidance_note = " ".join(note_parts)[:240]
+
+        pending_eps = [
+            ep
+            for ep in episodes
+            if isinstance(ep, dict) and str(ep.get("status") or "pending").strip().lower() == "pending"
+        ]
+        pending_eps.sort(
+            key=lambda e: (
+                str(e.get("scheduled_date") or "9999-99-99"),
+                str(e.get("publish_time_ist") or "99:99"),
+                int(e.get("episode_id") or 0),
+            )
+        )
+        targets = pending_eps[:max_pending]
+
+        annotated_ids: list[int] = []
+        rewritten_ids: list[int] = []
+        llm_client = LLMClient(self.cfg.get_llm_config())
+        hooks_cfg = brain.get("hook_frameworks") or {}
+        directives = brain.get("series_directives") or {}
+
+        for ep in targets:
+            eid = int(ep.get("episode_id") or 0)
+            skey = resolve_series_key(ep, brain)
+            pref = (directives.get(skey) or {}).get("hook_preference") or []
+            target_hook_key = str(pref[0] if pref else top_h_lbl)
+            changed = False
+            if ep.get("dynamic_insights_note") != guidance_note:
+                if not dry_run:
+                    ep["dynamic_insights_note"] = guidance_note
+                changed = True
+            if ep.get("sunday_target_hook") != target_hook_key:
+                if not dry_run:
+                    ep["sunday_target_hook"] = target_hook_key
+                changed = True
+            if changed:
+                annotated_ids.append(eid)
+
+            has_script = isinstance(ep.get("script_override"), list) and len(ep["script_override"]) == 7
+            cur_hook = str(ep.get("hook") or "").strip()
+            needs_hook_upgrade = (not has_script) and (
+                skey in weak_series or self._is_weak_tg_hook(cur_hook)
+            )
+            if (
+                not dry_run
+                and needs_hook_upgrade
+                and len(rewritten_ids) < max_hook_rewrites
+                and (llm_client.config.groq_api_key or llm_client.config.gemini_api_key)
+            ):
+                formula = str((hooks_cfg.get(target_hook_key) or {}).get("formula") or "")
+                prompt = (
+                    f"Rewrite ONE scroll-stopping 0-second kids Shorts hook (8-14 words, Grade-5/6 simple words, MUST end with '?').\n"
+                    f"Title: {ep.get('title')}\nCore Fact: {ep.get('takeaway')}\n"
+                    f"Current weak hook: {cur_hook}\nTarget Hook Style ({target_hook_key}): {formula}\n"
+                    f"Banned openers: Long ago, In ancient, Have you ever, Did you know, Once upon.\n"
+                    f'Return ONLY JSON: {{"hook": "..."}}'
+                )
+                parsed, _ = llm_client.generate_json(
+                    prompt,
+                    system_prompt="You write punchy kid-friendly educational Shorts hooks. Return only valid JSON.",
+                    timeout=25,
+                    max_tokens=160,
+                    temperature=0.7,
+                    expect_type=dict,
+                )
+                new_hook = str((parsed or {}).get("hook") or "").strip()
+                if new_hook and "?" in new_hook and 5 <= len(new_hook.split()) <= 18 and not self._is_weak_tg_hook(new_hook):
+                    ep["hook"] = new_hook
+                    rewritten_ids.append(eid)
+
+        if not dry_run:
+            ins_sum = brain.setdefault("insights_summary", {})
+            if comment_themes:
+                ins_sum["comment_themes"] = comment_themes
+            ins_sum["sunday_decisions"] = {
+                "top_series": top_series[:3],
+                "top_hooks": top_hooks[:3],
+                "weak_series": sorted(weak_series),
+                "annotated_count": len(annotated_ids),
+                "rewritten_hook_count": len(rewritten_ids),
+            }
+            if not validate_brain(brain):
+                save_brain(brain, path=bpath)
+
+        return {
+            "ok": True,
+            "dry_run": dry_run,
+            "top_series": top_series[:3],
+            "top_hooks": top_hooks[:3],
+            "weak_series": sorted(weak_series),
+            "annotated_episode_ids": annotated_ids,
+            "rewritten_hook_ids": rewritten_ids,
+            "comment_themes": comment_themes,
+        }
 
 
 __all__ = ["TinyGeniusPlugin"]

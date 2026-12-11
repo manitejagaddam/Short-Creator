@@ -122,5 +122,23 @@ class CreativePlugin(ABC):
         """Optional hook for injecting a daily live-trend premise into an upcoming pending slot."""
         return {"ok": True, "skipped": True, "reason": "not_implemented"}
 
+    def apply_sunday_decisions(
+        self,
+        episodes: list[dict[str, Any]],
+        *,
+        insights: dict[str, Any] | None = None,
+        engagement: dict[str, Any] | None = None,
+        slot_report: dict[str, Any] | None = None,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Optional Sunday hook to steer upcoming pending episodes and Content Brain."""
+        return {
+            "ok": True,
+            "skipped": True,
+            "reason": "not_implemented",
+            "annotated_episode_ids": [],
+            "rewritten_hook_ids": [],
+        }
+
 
 __all__ = ["CreativePlugin"]

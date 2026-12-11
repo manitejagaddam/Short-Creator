@@ -113,6 +113,7 @@ jobs:
       ig_schedule_mode: ${{ inputs.ig_schedule_mode || 'queue' }}
       dry_run: ${{ inputs.dry_run || 'false' }}
       auto_prepare_script_batch: ${{ github.event_name == 'schedule' }}
+      auto_collect_analytics: ${{ github.event_name == 'schedule' && github.event.schedule == '34 15 * * *' }}
       env_file: tinygenius/.env
       env_prefix: ''
       credentials_dir: tinygenius/credentials

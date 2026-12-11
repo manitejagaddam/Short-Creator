@@ -67,6 +67,11 @@ on:
         required: false
         default: false
         type: boolean
+      auto_collect_analytics:
+        description: 'Run daily insights + slot recommendations sync before cron action'
+        required: false
+        default: false
+        type: boolean
       env_file:
         description: 'Path to isolated channel .env file'
         required: false
@@ -380,6 +385,16 @@ jobs:
           INPUT_CHANNEL: ${{ inputs.channel }}
         run: |
           python -m core.runner --channel "$INPUT_CHANNEL" --trend-daily || echo "::warning::Daily trend prep skipped/failed; continuing pipeline."
+
+      - name: Daily insights & slot recommendations sync (cron)
+        if: ${{ github.event_name == 'schedule' && inputs.auto_collect_analytics && inputs.dry_run != 'true' }}
+        env:
+          PYTHONUTF8: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          INPUT_CHANNEL: ${{ inputs.channel }}
+        run: |
+          python -m core.runner --channel "$INPUT_CHANNEL" --sync-insights || echo "::warning::Daily insights sync skipped/failed; continuing pipeline."
+          python core/scripts/slot_optimizer.py --recommend --channel "$INPUT_CHANNEL" --persist || echo "::warning::Daily slot recommendation sync skipped/failed; continuing pipeline."
 
       - name: Alternate-day script batch prep (cron day_of_year % 2 == 0)
         if: ${{ github.event_name == 'schedule' && inputs.auto_prepare_script_batch && inputs.dry_run != 'true' }}

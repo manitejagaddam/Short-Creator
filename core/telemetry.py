@@ -1929,6 +1929,22 @@ def _ist_hour_to_cron_utc(hour_ist: int, minute_ist: int = 34) -> str:
     return f"{utc_dt.minute} {utc_dt.hour} * * *"
 
 
+def _hhmm_to_minutes(hhmm: str) -> int | None:
+    try:
+        hh_s, mm_s = str(hhmm or "").strip().split(":", 1)
+        hh, mm = int(hh_s), int(mm_s)
+        if 0 <= hh <= 23 and 0 <= mm <= 59:
+            return hh * 60 + mm
+    except Exception:
+        pass
+    return None
+
+
+def _minutes_to_hhmm(total_min: int) -> str:
+    clamped = max(6 * 60, min(22 * 60 + 30, int(total_min)))
+    return f"{clamped // 60:02d}:{clamped % 60:02d}"
+
+
 def _score_metric(
     views: int,
     likes: int,
@@ -2044,6 +2060,8 @@ class SlotOptimizer:
             skey: {
                 "slot": skey,
                 "publish_time_ist": sdef.time_ist,
+                "recommended_publish_time_ist": sdef.time_ist,
+                "slot_time_shift_minutes": 0,
                 "window_label": _ist_to_us_label(sdef.time_ist),
                 "current_cron_utc": sdef.cron_utc,
                 "recommended_cron_utc": sdef.cron_utc,
@@ -2165,10 +2183,17 @@ class SlotOptimizer:
             fvid = str(fv.get("video_id") or "")
             ep_id = fv.get("episode_id")
             ep = ep_by_id.get(int(ep_id)) if ep_id is not None else None
+            fb_dt = _parse_iso_dt(fv.get("created_time") or fv.get("updated_time"))
+            if fb_dt is None and ep and ep.get("publish_time_ist"):
+                try:
+                    d_str = str(ep.get("scheduled_date") or cfg.launch_start_date)
+                    fb_dt = dt.datetime.fromisoformat(f"{d_str}T{ep['publish_time_ist']}:00+05:30")
+                except Exception:
+                    fb_dt = None
             _record(
                 ("facebook", fvid or f"ep_{ep_id}"),
                 ep,
-                None,
+                fb_dt,
                 int(fv.get("views") or 0),
                 int(fv.get("likes") or 0),
                 int(fv.get("comments") or 0),
@@ -2205,10 +2230,66 @@ class SlotOptimizer:
             hourly_peaks.append(hb)
         hourly_peaks.sort(key=lambda item: (item["avg_score"], item["views"]), reverse=True)
 
+        slot_shift_candidates: list[dict[str, Any]] = []
+        reliable_peaks = [h for h in hourly_peaks if int(h.get("samples") or 0) >= 3] or hourly_peaks
+        if total_samples >= 12 and reliable_peaks and len(slot_rankings) >= 2:
+            min_gap = max(60, int(cfg.min_gap_minutes or 60))
+            occupied_mins = [
+                _hhmm_to_minutes(s["publish_time_ist"])
+                for s in slot_rankings
+                if _hhmm_to_minutes(s["publish_time_ist"]) is not None
+            ]
+            top_peak_hr = int(reliable_peaks[0]["hour_ist"])
+            top_peak_score = float(reliable_peaks[0]["avg_score"])
+            # Consider shifting the weakest bottom slots (those with samples) up to +-2h toward winning peak hour
+            for s in reversed(slot_rankings):
+                if len(slot_shift_candidates) >= 2:
+                    break
+                cur_min = _hhmm_to_minutes(s["publish_time_ist"])
+                if cur_min is None or s["samples"] <= 0:
+                    continue
+                if top_peak_score < max(1.0, float(s["avg_score"]) * 1.15):
+                    continue
+                cur_mm = cur_min % 60
+                peak_target_min = max(6 * 60, min(22 * 60 + 30, top_peak_hr * 60 + cur_mm))
+                delta = peak_target_min - cur_min
+                if abs(delta) < 45:
+                    continue
+                max_shift_min = 120
+                step_delta = max(-max_shift_min, min(max_shift_min, delta))
+                cand_min = max(6 * 60, min(22 * 60 + 30, cur_min + step_delta))
+                # Ensure proposed time stays spaced >= min_gap away from other slots
+                other_mins = [m for m in occupied_mins if m != cur_min]
+                if any(abs(cand_min - om) < min_gap for om in other_mins):
+                    # Try +/- 60m step toward peak if 120m collided
+                    half_step = 60 if step_delta > 0 else -60
+                    alt_min = max(6 * 60, min(22 * 60 + 30, cur_min + half_step))
+                    if abs(alt_min - cur_min) >= 30 and not any(abs(alt_min - om) < min_gap for om in other_mins):
+                        cand_min = alt_min
+                    else:
+                        continue
+                new_hhmm = _minutes_to_hhmm(cand_min)
+                if new_hhmm == s["publish_time_ist"]:
+                    continue
+                occupied_mins = [cand_min if m == cur_min else m for m in occupied_mins]
+                new_h, new_m = (int(x) for x in new_hhmm.split(":"))
+                s["recommended_publish_time_ist"] = new_hhmm
+                s["slot_time_shift_minutes"] = cand_min - cur_min
+                s["recommended_cron_utc"] = _ist_hour_to_cron_utc(new_h, minute_ist=new_m)
+                slot_shift_candidates.append(
+                    {
+                        "slot": s["slot"],
+                        "from_ist": s["publish_time_ist"],
+                        "to_ist": new_hhmm,
+                        "shift_minutes": cand_min - cur_min,
+                        "reason": f"Shift toward peak {top_peak_hr:02d}:00 IST window (avg_score {s['avg_score']} vs peak {top_peak_score})",
+                    }
+                )
+
         recommended_windows = [
             {
                 "window": s.get("audience_window") or s["window_label"],
-                "ist": f"{s['publish_time_ist']} IST",
+                "ist": f"{s['recommended_publish_time_ist']} IST",
                 "recommended_slots": [s["slot"]],
                 "cron_utc": [s["recommended_cron_utc"]] if s["recommended_cron_utc"] else [],
                 "composite_index": s["composite_index"],
@@ -2224,9 +2305,115 @@ class SlotOptimizer:
             "confidence": confidence,
             "insights_updated_at": insights_doc.get("updated_at"),
             "slot_rankings": slot_rankings,
+            "slot_shift_candidates": slot_shift_candidates,
             "observed_hourly_peaks": hourly_peaks[:5],
             "recommended_ist_us_windows": recommended_windows,
             "playlist_end_linking_readiness": _compute_playlist_readiness(episodes, playlists_doc),
+        }
+
+    def apply_slot_adjustments(
+        self,
+        cfg: ChannelConfig,
+        slot_channel: dict[str, Any],
+        *,
+        episodes: list[dict[str, Any]] | None = None,
+        dry_run: bool = False,
+        min_samples: int = 12,
+        max_shift_hours: int = 2,
+    ) -> dict[str, Any]:
+        """Apply bounded SlotOptimizer upload-time shifts to upcoming pending episodes only."""
+        sample_count = int(slot_channel.get("sample_count") or 0)
+        if sample_count < min_samples:
+            return {
+                "channel": cfg.slug,
+                "applied": False,
+                "dry_run": dry_run,
+                "skipped_reason": f"insufficient_samples ({sample_count} < {min_samples})",
+                "shifted_slots": [],
+                "updated_episode_ids": [],
+            }
+
+        rankings = slot_channel.get("slot_rankings") or []
+        target_by_slot: dict[str, dict[str, Any]] = {}
+        max_delta_min = max(60, int(max_shift_hours) * 60)
+        for s in rankings:
+            if not isinstance(s, dict):
+                continue
+            skey = str(s.get("slot") or "").strip()
+            cur_hhmm = str(s.get("publish_time_ist") or "").strip()
+            rec_hhmm = str(s.get("recommended_publish_time_ist") or cur_hhmm).strip()
+            cur_m = _hhmm_to_minutes(cur_hhmm)
+            rec_m = _hhmm_to_minutes(rec_hhmm)
+            if not skey or cur_m is None or rec_m is None or rec_hhmm == cur_hhmm:
+                continue
+            if abs(rec_m - cur_m) > max_delta_min:
+                continue
+            target_by_slot[skey] = {
+                "slot": skey,
+                "from_ist": cur_hhmm,
+                "to_ist": rec_hhmm,
+                "shift_minutes": rec_m - cur_m,
+            }
+
+        if not target_by_slot:
+            return {
+                "channel": cfg.slug,
+                "applied": False,
+                "dry_run": dry_run,
+                "skipped_reason": "no_slot_shifts_needed",
+                "shifted_slots": [],
+                "updated_episode_ids": [],
+            }
+
+        loaded_doc: dict[str, Any] | None = None
+        ep_list = episodes
+        if ep_list is None:
+            loaded_doc = _load_json_safe(cfg.paths.episodes_file, {"episodes": []})
+            ep_list = loaded_doc.get("episodes") if isinstance(loaded_doc.get("episodes"), list) else []
+
+        now_iso = _channel_now(cfg.timezone).isoformat(timespec="seconds")
+        today_iso = _channel_now(cfg.timezone).date().isoformat()
+        updated_ids: list[int] = []
+        used_slots: dict[str, dict[str, Any]] = {}
+
+        for ep in ep_list:
+            if not isinstance(ep, dict):
+                continue
+            if str(ep.get("status") or "pending").strip().lower() != "pending":
+                continue
+            sched_date = str(ep.get("scheduled_date") or "").strip()
+            if sched_date and sched_date < today_iso:
+                continue
+            skey = self._normalize_episode_slot(ep, cfg)
+            shift_info = target_by_slot.get(skey)
+            if not shift_info:
+                continue
+            cur_ep_time = str(ep.get("publish_time_ist") or shift_info["from_ist"]).strip()
+            if cur_ep_time == shift_info["to_ist"]:
+                continue
+            used_slots[skey] = shift_info
+            eid = int(ep.get("episode_id") or 0)
+            updated_ids.append(eid)
+            if not dry_run:
+                if not ep.get("slot_time_adjusted_from"):
+                    ep["slot_time_adjusted_from"] = cur_ep_time
+                ep["publish_time_ist"] = shift_info["to_ist"]
+                ep["slot_time_adjusted_at"] = now_iso
+                ep["slot_time_adjusted_reason"] = (
+                    f"Sunday SlotOptimizer shifted {skey} {cur_ep_time} -> {shift_info['to_ist']} IST"
+                )
+                ep["updated_at"] = now_iso
+
+        if not dry_run and updated_ids and loaded_doc is not None:
+            _save_json_atomic(cfg.paths.episodes_file, loaded_doc)
+
+        return {
+            "channel": cfg.slug,
+            "applied": bool(updated_ids) and not dry_run,
+            "dry_run": dry_run,
+            "skipped_reason": None if updated_ids else "no_matching_pending_episodes",
+            "shifted_slots": list(used_slots.values()),
+            "updated_episode_ids": updated_ids,
         }
 
     def recommend(self, channel_slug: str | None = None, *, persist: bool = False) -> dict[str, Any]:
@@ -2631,6 +2818,7 @@ class SundayAnalyticsReporter:
         insights: dict[str, Any] | None = None,
         engagement: dict[str, Any] | None = None,
         slot_report: dict[str, Any] | None = None,
+        sunday_actions: dict[str, Any] | None = None,
     ) -> tuple[dict[str, Any], str]:
         """Assemble redacted `(report_dict, markdown_text)` without mutating episode state."""
         secrets = _cfg_secret_values(self.cfg)
@@ -2739,6 +2927,7 @@ class SundayAnalyticsReporter:
                 },
                 "pause_and_simplicity_guidance": pause_simplicity,
                 "next_week_action_priorities": priorities,
+                "sunday_actions": sunday_actions or {},
             },
             secrets,
         )
@@ -2818,6 +3007,33 @@ class SundayAnalyticsReporter:
         for idx, pri in enumerate(rep.get("next_week_action_priorities") or [], start=1):
             lines.append(f"{idx}. {pri}")
 
+        actions = rep.get("sunday_actions") or {}
+        if actions:
+            slot_adj = actions.get("slot_adjustments") or {}
+            content_dec = actions.get("content_decisions") or {}
+            low_res = actions.get("low_view_refreshes") or {}
+            lines.extend(["", "## 6. Automated Sunday Actions Applied"])
+            if slot_adj.get("shifted_slots"):
+                shifts_txt = ", ".join(
+                    f"`{s['slot']}` {s['from_ist']}→{s['to_ist']} IST"
+                    for s in slot_adj["shifted_slots"]
+                )
+                lines.append(
+                    f"- **Upload Time Shifts:** {shifts_txt} (`{len(slot_adj.get('updated_episode_ids') or [])}` pending episodes updated)"
+                )
+            else:
+                lines.append(
+                    f"- **Upload Time Shifts:** none ({slot_adj.get('skipped_reason') or 'no change'})"
+                )
+            lines.append(
+                f"- **Pending Queue Decisions:** annotated `{len(content_dec.get('annotated_episode_ids') or [])}`, "
+                f"hook-upgraded `{len(content_dec.get('rewritten_hook_ids') or [])}` upcoming pending episodes"
+            )
+            lines.append(
+                f"- **Low-View Title Rescue:** refreshed `{int(low_res.get('updated_count') or 0)}` "
+                f"(candidates={len(low_res.get('candidates') or [])})"
+            )
+
         return "\n".join(lines).strip() + "\n"
 
     def generate(
@@ -2826,6 +3042,7 @@ class SundayAnalyticsReporter:
         insights: dict[str, Any] | None = None,
         engagement: dict[str, Any] | None = None,
         slot_report: dict[str, Any] | None = None,
+        sunday_actions: dict[str, Any] | None = None,
         dry_run: bool = False,
         emit_step_summary: bool = True,
         summary_path: str | Path | None = None,
@@ -2836,6 +3053,7 @@ class SundayAnalyticsReporter:
             insights=insights,
             engagement=engagement,
             slot_report=slot_report,
+            sunday_actions=sunday_actions,
         )
 
         persisted = {
@@ -2866,6 +3084,7 @@ class SundayAnalyticsReporter:
                     "top_track": (report_dict["hooks_and_tracks"]["top_tracks"] or [{}])[0].get("key"),
                     "top_hook": (report_dict["hooks_and_tracks"]["top_hooks"] or [{}])[0].get("key"),
                     "next_week_action_priorities": report_dict["next_week_action_priorities"],
+                    "sunday_actions": report_dict.get("sunday_actions") or {},
                 },
                 secrets,
             )

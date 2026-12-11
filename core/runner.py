@@ -1264,7 +1264,7 @@ class BasePipelineRunner:
         return bool(ep.get("script_override")) or bool(ep.get("story_override"))
 
     def run_sunday_analytics(self, dry_run: bool = False) -> dict[str, Any]:
-        """Collect insights, engagement, SlotOptimizer recs, and write weekly_report.md/.json."""
+        """Collect insights, engagement, SlotOptimizer recs, apply Sunday decisions, and write weekly_report."""
         from core.engagement import ChannelEngagementManager
         from core.telemetry import SlotOptimizer, SundayAnalyticsReporter
 
@@ -1291,6 +1291,55 @@ class BasePipelineRunner:
             opt_configs.append(self.cfg)
         optimizer = SlotOptimizer(opt_configs)
         slot_report = optimizer.recommend(channel_slug=self.cfg.slug, persist=not dry_run)
+        slot_channel = (slot_report.get("channels") or {}).get(self.cfg.slug, {})
+
+        state = self.load_episodes(allow_missing=True)
+        episodes: list[dict[str, Any]] = state.get("episodes") or []
+
+        try:
+            slot_adjustments = optimizer.apply_slot_adjustments(
+                self.cfg,
+                slot_channel,
+                episodes=episodes,
+                dry_run=dry_run,
+            )
+        except Exception as exc:
+            slot_adjustments = {"ok": False, "applied": False, "error": self.redact(str(exc))}
+
+        try:
+            content_decisions = self.plugin.apply_sunday_decisions(
+                episodes,
+                insights=insights_summary,
+                engagement=engagement_summary,
+                slot_report=slot_channel,
+                dry_run=dry_run,
+            )
+        except Exception as exc:
+            content_decisions = {"ok": False, "error": self.redact(str(exc))}
+
+        try:
+            low_view_refreshes = eng.refresh_low_view_titles(episodes, dry_run=dry_run)
+        except Exception as exc:
+            low_view_refreshes = {"ok": False, "updated_count": 0, "error": self.redact(str(exc))}
+
+        episodes_changed = bool(
+            not dry_run
+            and (
+                slot_adjustments.get("applied")
+                or content_decisions.get("annotated_episode_ids")
+                or content_decisions.get("rewritten_hook_ids")
+                or int(low_view_refreshes.get("updated_count") or 0) > 0
+            )
+        )
+        if episodes_changed:
+            self.save_episodes(state, sync_supabase=True)
+
+        sunday_actions = {
+            "slot_adjustments": slot_adjustments,
+            "content_decisions": content_decisions,
+            "low_view_refreshes": low_view_refreshes,
+            "episodes_saved": episodes_changed,
+        }
 
         reporter = SundayAnalyticsReporter(
             self.cfg,
@@ -1302,6 +1351,7 @@ class BasePipelineRunner:
         weekly_report = reporter.generate(
             engagement=engagement_summary,
             slot_report=slot_report,
+            sunday_actions=sunday_actions,
             dry_run=dry_run,
             emit_step_summary=True,
         )
@@ -1312,6 +1362,9 @@ class BasePipelineRunner:
             details={
                 "totals_7d": (weekly_report.get("platforms") or {}).get("totals_7d"),
                 "persisted": weekly_report.get("persisted"),
+                "slot_shifts": len(slot_adjustments.get("shifted_slots") or []),
+                "rewritten_hooks": len(content_decisions.get("rewritten_hook_ids") or []),
+                "low_view_refreshes": int(low_view_refreshes.get("updated_count") or 0),
             },
             sync_store=not dry_run,
         )
@@ -1324,7 +1377,8 @@ class BasePipelineRunner:
                 "youtube_comments_count": engagement_summary.get("youtube_comments_count", 0),
                 "instagram_conversations": engagement_summary.get("instagram_conversations"),
             },
-            "slot_recommendations": (slot_report.get("channels") or {}).get(self.cfg.slug, {}),
+            "slot_recommendations": slot_channel,
+            "sunday_actions": sunday_actions,
             "weekly_report": weekly_report,
         }
 
