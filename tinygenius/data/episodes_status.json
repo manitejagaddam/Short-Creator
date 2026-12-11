@@ -1156,24 +1156,24 @@
         "curious kids"
       ],
       "instagram_caption": "🐱 How does a clumsy-looking kitty flip upside down in mid-air like a tiny ninja?!\n\nCats have a super-flexible spine and inner-ear balance compass (\"righting reflex\") that lets them twist their front half first, then their back half, to land paws-down safely. A bendy spine and inner-ear balance sensor let kitties twist front-first, then back-first, mid-air.\n\n💬 Ask your child: Have you ever seen a kitty stretch its bendy back like a furry spring?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#CatFacts #KittyNinja #PetScience #AnimalsForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_32_why_do_cats_always_land_on_their_feet.mp4",
+      "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_32_why_do_cats_always_land_on_their_feet_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/eINC8Z8yEV0",
       "youtube_playlist_id": "PLQWGD97tWyDk",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DgzOvPgPKdq/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/28865119036495835",
       "facebook_scheduled_at": null,
-      "critic_score": 88.7,
+      "critic_score": 85.3,
       "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T08:03:44.683543+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 2/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
+      "updated_at": "2026-12-11T13:20:17+05:30",
+      "visual_verified": true,
+      "last_uploaded_at": "2026-12-11T13:20:17+05:30"
     },
     {
       "episode_id": 46,
@@ -1550,10 +1550,10 @@
         "curious kids"
       ],
       "instagram_caption": "🌳 Did you know tall forest trees share snacks and warning messages through an underground internet?!\n\nUnderground mushroom threads (mycorrhizae) connect tree roots together so big \"mother trees\" can pass extra sugar and water to baby saplings growing in the shade. Underground mushroom threads form a 'Wood Wide Web' that shares nutrients and water with baby saplings.\n\n💬 Ask your child: Next time we walk near big trees, what kind of messages do you think their roots are sharing?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#WoodWideWeb #ForestMagic #NatureForKids #TreesOfInstagram #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_33_how_trees_secretly_chat_underground_the_wood_wide_web.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1796975541/tiny_genius/episodes/ep_33.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLQWGD97tWyDk",
@@ -1562,11 +1562,14 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "critic_score": 92.1,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-11T13:22:22+05:30",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_33",
+      "postponed_reason": "Upload pacing active: wait ~58m (min_gap_minutes=60)"
     },
     {
       "episode_id": 47,
@@ -4942,6 +4945,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-11T07:36:48+05:30",
-  "last_uploaded_ep_id": 65
+  "last_uploaded_at": "2026-12-11T13:20:17+05:30",
+  "last_uploaded_ep_id": 32
 }
