@@ -1267,13 +1267,18 @@
         "green_chilli",
         "lassi_glass"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_12_when_your_friend_asks_for_just_one_small_bite.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/HDov1fp7LgE",
+      "instagram_url": "https://www.instagram.com/reel/Dgz9HcETg_T/",
+      "facebook_url": "https://www.facebook.com/reel/1198581186441555",
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday scenario that instantly sparks a \"tag your friend\" reaction, then keep the pacing tight with quick visual beats. Use familiar Indian settings—college canteens, chai stalls, shared Wi‑Fi rooms—to make the humor i"
+      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that instantly sparks a \"tag your friend\" reaction, then deliver a rapid 3‑second payoff. Keep pacing snappy, use familiar Indian settings (college canteen, chai stall, metro) and sprinkle lo",
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_12_when_your_friend_asks_for_just_one_small_bite.mp4",
+      "updated_at": "2026-12-11T20:05:47+05:30",
+      "visual_verified": true,
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-11T20:05:47+05:30"
     },
     {
       "episode_id": 13,
@@ -1315,7 +1320,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday scenario that instantly sparks a \"tag your friend\" reaction, then keep the pacing tight with quick visual beats. Use familiar Indian settings—college canteens, chai stalls, shared Wi‑Fi rooms—to make the humor i"
+      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that instantly sparks a \"tag your friend\" reaction, then deliver a rapid 3‑second payoff. Keep pacing snappy, use familiar Indian settings (college canteen, chai stall, metro) and sprinkle lo"
     },
     {
       "episode_id": 14,
@@ -1357,7 +1362,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday scenario that instantly sparks a \"tag your friend\" reaction, then keep the pacing tight with quick visual beats. Use familiar Indian settings—college canteens, chai stalls, shared Wi‑Fi rooms—to make the humor i"
+      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that instantly sparks a \"tag your friend\" reaction, then deliver a rapid 3‑second payoff. Keep pacing snappy, use familiar Indian settings (college canteen, chai stall, metro) and sprinkle lo"
     },
     {
       "episode_id": 15,
@@ -1400,7 +1405,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday scenario that instantly sparks a \"tag your friend\" reaction, then keep the pacing tight with quick visual beats. Use familiar Indian settings—college canteens, chai stalls, shared Wi‑Fi rooms—to make the humor i"
+      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that instantly sparks a \"tag your friend\" reaction, then deliver a rapid 3‑second payoff. Keep pacing snappy, use familiar Indian settings (college canteen, chai stall, metro) and sprinkle lo"
     },
     {
       "episode_id": 16,
@@ -1443,7 +1448,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, everyday scenario that instantly sparks a \"tag your friend\" reaction, then keep the pacing tight with quick visual beats. Use familiar Indian settings—college canteens, chai stalls, shared Wi‑Fi rooms—to make the humor i"
+      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that instantly sparks a \"tag your friend\" reaction, then deliver a rapid 3‑second payoff. Keep pacing snappy, use familiar Indian settings (college canteen, chai stall, metro) and sprinkle lo"
     },
     {
       "episode_id": 17,
@@ -1484,7 +1489,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Start each short with a punchy, everyday dilemma that instantly sparks a \"tag your friend\" reaction, then deliver a rapid 3‑second payoff. Keep pacing snappy, use familiar Indian settings (college canteen, chai stall, metro) and sprinkle lo"
     },
     {
       "episode_id": 18,
@@ -2141,6 +2147,6 @@
       "last_uploaded_at": "2026-12-10T10:51:06+05:30"
     }
   ],
-  "last_uploaded_at": "2026-12-11T14:34:34+05:30",
-  "last_uploaded_ep_id": 11
+  "last_uploaded_at": "2026-12-11T20:05:47+05:30",
+  "last_uploaded_ep_id": 12
 }
