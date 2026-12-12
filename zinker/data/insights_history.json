@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T01:07:02+05:30",
+  "updated_at": "2026-12-12T07:26:37+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -17,7 +17,7 @@
         "url": "https://www.youtube.com/shorts/HDov1fp7LgE",
         "title": "When Your Friend Asks for \"Just One Small Bite!\" #shorts",
         "published_at": "2026-12-11T14:34:43Z",
-        "views": 540,
+        "views": 919,
         "likes": 8,
         "comments": 1,
         "episode_id": 12
@@ -39,7 +39,7 @@
         "url": "https://www.youtube.com/shorts/GIjqRU_61TE",
         "title": "When iOS Tries to Crash Your Android Party #shorts",
         "published_at": "2026-12-11T03:34:33Z",
-        "views": 681,
+        "views": 851,
         "likes": 4,
         "comments": 1,
         "episode_id": 10
@@ -50,7 +50,7 @@
         "url": "https://www.youtube.com/shorts/CGdi0OLMjiw",
         "title": "Snoozing Seven Alarms—Then Running on Sunday! #shorts",
         "published_at": "2026-12-10T14:35:13Z",
-        "views": 2,
+        "views": 4,
         "likes": 1,
         "comments": 1,
         "episode_id": 9
@@ -61,7 +61,7 @@
         "url": "https://www.youtube.com/shorts/HsyBJN1w7d8",
         "title": "When Friends Say 'Just Act Natural!' for a Photo #shorts",
         "published_at": "2026-12-10T09:03:34Z",
-        "views": 1109,
+        "views": 1106,
         "likes": 6,
         "comments": 1,
         "episode_id": 8
@@ -72,7 +72,7 @@
         "url": "https://www.youtube.com/shorts/kp5mwizHciQ",
         "title": "When Viral Tiger News Hits the Group Chat!",
         "published_at": "2026-12-10T05:19:41Z",
-        "views": 827,
+        "views": 842,
         "likes": 6,
         "comments": 1,
         "episode_id": 24
@@ -83,7 +83,7 @@
         "url": "https://www.youtube.com/shorts/Qs5-ccrfUEI",
         "title": "When Bills Attack Your Wallet #shorts",
         "published_at": "2026-12-10T03:34:15Z",
-        "views": 828,
+        "views": 843,
         "likes": 7,
         "comments": 1,
         "episode_id": 7
@@ -94,7 +94,7 @@
         "url": "https://www.youtube.com/shorts/uSxoR_hbHGg",
         "title": "GTA 6 New Update During Exam Week!",
         "published_at": "2026-12-09T23:44:20Z",
-        "views": 1,
+        "views": 2,
         "likes": 1,
         "comments": 1,
         "episode_id": 23
@@ -105,7 +105,7 @@
         "url": "https://www.youtube.com/shorts/zAMGR8vLhgo",
         "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
         "published_at": "2026-12-09T18:48:38Z",
-        "views": 1087,
+        "views": 1090,
         "likes": 8,
         "comments": 1,
         "episode_id": 6
@@ -116,7 +116,7 @@
         "url": "https://www.youtube.com/shorts/wRnyfOVUy_8",
         "title": "Why the Last Five Minutes of Class Never End! #shorts",
         "published_at": "2026-12-09T14:33:57Z",
-        "views": 1031,
+        "views": 1032,
         "likes": 8,
         "comments": 2,
         "episode_id": 4
@@ -200,15 +200,15 @@
         "permalink": "https://www.instagram.com/reel/Dgz9HcETg_T/",
         "caption": "✏️ [Part 12 of 24] Why does \"just one small bite\" from your friend always cost half your plate? 👇 Tag the buddy who always steals your samosa bite! 😂 📌 Saveable Takeaway (Share w",
         "timestamp": "2026-12-11T14:35:20+0000",
-        "reach": 105,
-        "views": 112,
-        "plays": 112,
+        "reach": 106,
+        "views": 113,
+        "plays": 113,
         "likes": 1,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 2,
-        "avg_watch_ms": 7974,
+        "avg_watch_ms": 7906,
         "episode_id": 12
       },
       {
@@ -217,15 +217,15 @@
         "permalink": "https://www.instagram.com/reel/DgzXP24tVMf/",
         "caption": "✏️ [Part 11 of 24] Why does whispering 'look behind you' cause a canteen disaster? 👇 Tag the friend who always breaks quiet moments! 😂 📌 Saveable Takeaway (Share with your squad,",
         "timestamp": "2026-12-11T09:04:11+0000",
-        "reach": 127,
-        "views": 149,
-        "plays": 149,
+        "reach": 130,
+        "views": 152,
+        "plays": 152,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 8294,
+        "avg_watch_ms": 8157,
         "episode_id": 11
       },
       {
@@ -353,7 +353,7 @@
         "permalink": "https://www.instagram.com/reel/DgvCwV9Bfl7/",
         "caption": "✏️ [Part 4 of 24] Why does the clock crawl just before lunch break? 👇 Tag your friend who always watches the clock or starts a pen duel! 😂 📌 Saveable Takeaway (Share with your sq",
         "timestamp": "2026-12-09T16:48:08+0000",
-        "reach": 98,
+        "reach": 99,
         "views": 118,
         "plays": 118,
         "likes": 1,
@@ -768,13 +768,13 @@
   "track_performance": {
     "daily_short": {
       "videos": 15,
-      "reach_views": 4485,
+      "reach_views": 4672,
       "likes": 25,
       "comments": 13,
       "shares": 0,
-      "like_view_ratio": 0.0056,
-      "score": 4869.0,
-      "avg_score": 324.6
+      "like_view_ratio": 0.0054,
+      "score": 5056.0,
+      "avg_score": 337.07
     },
     "cringe_tease": {
       "videos": 15,
@@ -788,25 +788,25 @@
     },
     "comedy_long": {
       "videos": 17,
-      "reach_views": 2999,
+      "reach_views": 3399,
       "likes": 26,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0087,
-      "score": 3371.0,
-      "avg_score": 198.29
+      "like_view_ratio": 0.0076,
+      "score": 3771.0,
+      "avg_score": 221.82
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
       "videos": 14,
-      "reach_views": 4355,
+      "reach_views": 4542,
       "likes": 25,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0057,
-      "score": 4721.0,
-      "avg_score": 337.21
+      "like_view_ratio": 0.0055,
+      "score": 4908.0,
+      "avg_score": 350.57
     },
     "contrast_gag": {
       "videos": 6,
@@ -830,13 +830,13 @@
     },
     "rule_of_three_twist": {
       "videos": 12,
-      "reach_views": 2864,
+      "reach_views": 3264,
       "likes": 24,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0084,
-      "score": 3224.0,
-      "avg_score": 268.67
+      "like_view_ratio": 0.0074,
+      "score": 3624.0,
+      "avg_score": 302.0
     },
     "wonder_flip": {
       "videos": 0,
@@ -853,13 +853,24 @@
     {
       "key": "daily_short",
       "videos": 15,
-      "reach_views": 4485,
+      "reach_views": 4672,
       "likes": 25,
       "comments": 13,
       "shares": 0,
-      "like_view_ratio": 0.0056,
-      "score": 4869.0,
-      "avg_score": 324.6
+      "like_view_ratio": 0.0054,
+      "score": 5056.0,
+      "avg_score": 337.07
+    },
+    {
+      "key": "comedy_long",
+      "videos": 17,
+      "reach_views": 3399,
+      "likes": 26,
+      "comments": 12,
+      "shares": 0,
+      "like_view_ratio": 0.0076,
+      "score": 3771.0,
+      "avg_score": 221.82
     },
     {
       "key": "cringe_tease",
@@ -871,41 +882,30 @@
       "like_view_ratio": 0.0065,
       "score": 3000.0,
       "avg_score": 200.0
-    },
-    {
-      "key": "comedy_long",
-      "videos": 17,
-      "reach_views": 2999,
-      "likes": 26,
-      "comments": 12,
-      "shares": 0,
-      "like_view_ratio": 0.0087,
-      "score": 3371.0,
-      "avg_score": 198.29
     }
   ],
   "ranked_hooks": [
     {
       "key": "daily_relatable_snap",
       "videos": 14,
-      "reach_views": 4355,
+      "reach_views": 4542,
       "likes": 25,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0057,
-      "score": 4721.0,
-      "avg_score": 337.21
+      "like_view_ratio": 0.0055,
+      "score": 4908.0,
+      "avg_score": 350.57
     },
     {
       "key": "rule_of_three_twist",
       "videos": 12,
-      "reach_views": 2864,
+      "reach_views": 3264,
       "likes": 24,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0084,
-      "score": 3224.0,
-      "avg_score": 268.67
+      "like_view_ratio": 0.0074,
+      "score": 3624.0,
+      "avg_score": 302.0
     },
     {
       "key": "friend_roast_snap",
@@ -944,14 +944,10 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Tag‑your‑friend challenges centered on school/college moments (bench partner, accidental ‘Mom’ call).",
-    "Everyday food jokes that invite viewers to name the friend who stretches pizza or chases biscuits.",
-    "Tech and gaming mishaps (weird apps, game updates during exams) that my friend relatable tag requests."
+    "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
+    "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
   ],
-  "dynamic_guidance": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag moment, then keep the pacing snappy—no longer than 15 seconds of pure relatable chaos. Use Indian‑specific settings (college canteen, auto‑rickshaw, family dinner) and sprinkle a quick call‑to‑action like ‘Tag the friend who…’ to drive comments.",
-  "suggested_future_hooks": [
-    "When the auto‑rickshaw driver asks for ‘extra’ fare and you’re already late for the interview!",
-    "That moment you click a ‘free Wi‑Fi’ hotspot and end up on a 5‑hour video call with your cousin!"
-  ],
+  "dynamic_guidance": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments.",
+  "suggested_future_hooks": [],
   "meta_errors": []
 }
