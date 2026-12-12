@@ -1,23 +1,34 @@
 {
-  "updated_at": "2026-12-12T14:31:32+05:30",
+  "updated_at": "2026-12-12T20:01:40+05:30",
   "youtube": {
     "ok": true,
     "channel": {
       "id": "UC4t3S6Ulmqm4b_3McQcfjoQ",
       "title": "Zinker",
-      "views": 6379,
+      "views": 8981,
       "subscribers": 4,
-      "videos": 16
+      "videos": 17
     },
-    "videos_count": 17,
+    "videos_count": 18,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "-Hy93g4bW9s",
+        "url": "https://www.youtube.com/shorts/-Hy93g4bW9s",
+        "title": "Saying 'What?' Three Times—Then Fake Laughing! #shorts",
+        "published_at": "2026-12-12T09:04:32Z",
+        "views": 1,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 14
+      },
       {
         "platform": "youtube",
         "video_id": "c82ALgAcygw",
         "url": "https://www.youtube.com/shorts/c82ALgAcygw",
         "title": "When Airport Cash Turns Into a Comedy #shorts",
         "published_at": "2026-12-12T03:34:08Z",
-        "views": 0,
+        "views": 1,
         "likes": 0,
         "comments": 1,
         "episode_id": 13
@@ -28,7 +39,7 @@
         "url": "https://www.youtube.com/shorts/HDov1fp7LgE",
         "title": "When Your Friend Asks for \"Just One Small Bite!\" #shorts",
         "published_at": "2026-12-11T14:34:43Z",
-        "views": 927,
+        "views": 979,
         "likes": 9,
         "comments": 1,
         "episode_id": 12
@@ -50,7 +61,7 @@
         "url": "https://www.youtube.com/shorts/GIjqRU_61TE",
         "title": "When iOS Tries to Crash Your Android Party #shorts",
         "published_at": "2026-12-11T03:34:33Z",
-        "views": 859,
+        "views": 898,
         "likes": 4,
         "comments": 1,
         "episode_id": 10
@@ -72,8 +83,8 @@
         "url": "https://www.youtube.com/shorts/HsyBJN1w7d8",
         "title": "When Friends Say 'Just Act Natural!' for a Photo #shorts",
         "published_at": "2026-12-10T09:03:34Z",
-        "views": 1106,
-        "likes": 9,
+        "views": 1296,
+        "likes": 7,
         "comments": 1,
         "episode_id": 8
       },
@@ -127,7 +138,7 @@
         "url": "https://www.youtube.com/shorts/wRnyfOVUy_8",
         "title": "Why the Last Five Minutes of Class Never End! #shorts",
         "published_at": "2026-12-09T14:33:57Z",
-        "views": 1032,
+        "views": 1033,
         "likes": 8,
         "comments": 2,
         "episode_id": 4
@@ -203,23 +214,40 @@
   },
   "instagram": {
     "ok": true,
-    "media_count": 17,
+    "media_count": 18,
     "media": [
+      {
+        "platform": "instagram",
+        "media_id": "17916070989568867",
+        "permalink": "https://www.instagram.com/reel/Dg18HWjMlNG/",
+        "caption": "✏️ [Part 14 of 24] Why do you keep asking 'what?' three times when the traffic roars? 👇 Tag your friend who always pretends to hear you in noisy places! 😂 📌 Saveable Takeaway (Sh",
+        "timestamp": "2026-12-12T09:04:59+0000",
+        "reach": 109,
+        "views": 127,
+        "plays": 127,
+        "likes": 1,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 2,
+        "avg_watch_ms": 9090,
+        "episode_id": 14
+      },
       {
         "platform": "instagram",
         "media_id": "18475862566190978",
         "permalink": "https://www.instagram.com/reel/Dg1Wa26NpeI/",
         "caption": "✏️ [Part 13 of 24] Why does a suitcase suddenly look like a money vault? 👇 Tag your buddy who would start an auction at the airport! 😂 📌 Saveable Takeaway (Share with your squad,",
         "timestamp": "2026-12-12T03:35:23+0000",
-        "reach": 114,
-        "views": 126,
-        "plays": 126,
+        "reach": 116,
+        "views": 128,
+        "plays": 128,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 8613,
+        "avg_watch_ms": 8486,
         "episode_id": 13
       },
       {
@@ -501,6 +529,16 @@
     "videos": [
       {
         "platform": "facebook",
+        "video_id": "1135563982642987",
+        "url": "https://www.facebook.com/reel/1135563982642987",
+        "description": "✏️ [Part 14 of 24] Why do you keep asking 'what?' three times when the traffic roars? 💬 Tag your friend who always pretends to hear you in noisy places! Drop a",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 14
+      },
+      {
+        "platform": "facebook",
         "video_id": "1131964049621966",
         "url": "https://www.facebook.com/reel/1131964049621966",
         "description": "✏️ [Part 13 of 24] Why does a suitcase suddenly look like a money vault? 💬 Tag your buddy who would start an auction at the airport! Drop a 😂 below! 💡 Teamwor",
@@ -638,16 +676,6 @@
         "likes": 0,
         "comments": 0,
         "episode_id": 22
-      },
-      {
-        "platform": "facebook",
-        "video_id": "1472169758317610",
-        "url": "https://www.facebook.com/reel/1472169758317610",
-        "description": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home? 👇 Tag that friend who always says they’re two minutes away but is",
-        "views": 3,
-        "likes": 0,
-        "comments": 0,
-        "episode_id": 3
       }
     ]
   },
@@ -658,6 +686,13 @@
       "title": "Why the Last Five Minutes of Class Never End! #shorts",
       "text": "Tag the bench partner you always challenge during boring classes!",
       "likes": 1
+    },
+    {
+      "platform": "youtube",
+      "video_id": "-Hy93g4bW9s",
+      "title": "Saying 'What?' Three Times—Then Fake Laughing! #shorts",
+      "text": "Tag your friend who hits you with &#39;Haha totally!&#39; when they clearly missed the whole story!",
+      "likes": 0
     },
     {
       "platform": "youtube",
@@ -727,6 +762,13 @@
       "video_id": "zAMGR8vLhgo",
       "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
       "text": "Tag a friend who still opens the cookie tin hoping for real biscuits!",
+      "likes": 0
+    },
+    {
+      "platform": "instagram",
+      "media_id": "17916070989568867",
+      "permalink": "https://www.instagram.com/reel/Dg18HWjMlNG/",
+      "text": "Tag your friend who hits you with 'Haha totally!' when they clearly missed the whole story!",
       "likes": 0
     },
     {
@@ -810,45 +852,45 @@
   "track_performance": {
     "daily_short": {
       "videos": 17,
-      "reach_views": 4818,
+      "reach_views": 4861,
       "likes": 25,
       "comments": 16,
       "shares": 0,
-      "like_view_ratio": 0.0052,
-      "score": 5256.0,
-      "avg_score": 309.18
+      "like_view_ratio": 0.0051,
+      "score": 5299.0,
+      "avg_score": 311.71
     },
     "cringe_tease": {
-      "videos": 15,
-      "reach_views": 2785,
-      "likes": 21,
-      "comments": 6,
+      "videos": 17,
+      "reach_views": 3100,
+      "likes": 20,
+      "comments": 9,
       "shares": 0,
-      "like_view_ratio": 0.0075,
-      "score": 3019.0,
-      "avg_score": 201.27
+      "like_view_ratio": 0.0065,
+      "score": 3382.0,
+      "avg_score": 198.94
     },
     "comedy_long": {
       "videos": 17,
-      "reach_views": 3424,
+      "reach_views": 3476,
       "likes": 28,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0082,
-      "score": 3808.0,
-      "avg_score": 224.0
+      "like_view_ratio": 0.0081,
+      "score": 3860.0,
+      "avg_score": 227.06
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
       "videos": 16,
-      "reach_views": 4688,
+      "reach_views": 4731,
       "likes": 25,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.0053,
-      "score": 5108.0,
-      "avg_score": 319.25
+      "score": 5151.0,
+      "avg_score": 321.94
     },
     "contrast_gag": {
       "videos": 6,
@@ -861,24 +903,24 @@
       "avg_score": 49.17
     },
     "friend_roast_snap": {
-      "videos": 15,
-      "reach_views": 2785,
-      "likes": 21,
-      "comments": 6,
+      "videos": 17,
+      "reach_views": 3100,
+      "likes": 20,
+      "comments": 9,
       "shares": 0,
-      "like_view_ratio": 0.0075,
-      "score": 3019.0,
-      "avg_score": 201.27
+      "like_view_ratio": 0.0065,
+      "score": 3382.0,
+      "avg_score": 198.94
     },
     "rule_of_three_twist": {
       "videos": 12,
-      "reach_views": 3289,
+      "reach_views": 3341,
       "likes": 26,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0079,
-      "score": 3661.0,
-      "avg_score": 305.08
+      "like_view_ratio": 0.0078,
+      "score": 3713.0,
+      "avg_score": 309.42
     },
     "wonder_flip": {
       "videos": 0,
@@ -895,70 +937,70 @@
     {
       "key": "daily_short",
       "videos": 17,
-      "reach_views": 4818,
+      "reach_views": 4861,
       "likes": 25,
       "comments": 16,
       "shares": 0,
-      "like_view_ratio": 0.0052,
-      "score": 5256.0,
-      "avg_score": 309.18
+      "like_view_ratio": 0.0051,
+      "score": 5299.0,
+      "avg_score": 311.71
     },
     {
       "key": "comedy_long",
       "videos": 17,
-      "reach_views": 3424,
+      "reach_views": 3476,
       "likes": 28,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0082,
-      "score": 3808.0,
-      "avg_score": 224.0
+      "like_view_ratio": 0.0081,
+      "score": 3860.0,
+      "avg_score": 227.06
     },
     {
       "key": "cringe_tease",
-      "videos": 15,
-      "reach_views": 2785,
-      "likes": 21,
-      "comments": 6,
+      "videos": 17,
+      "reach_views": 3100,
+      "likes": 20,
+      "comments": 9,
       "shares": 0,
-      "like_view_ratio": 0.0075,
-      "score": 3019.0,
-      "avg_score": 201.27
+      "like_view_ratio": 0.0065,
+      "score": 3382.0,
+      "avg_score": 198.94
     }
   ],
   "ranked_hooks": [
     {
       "key": "daily_relatable_snap",
       "videos": 16,
-      "reach_views": 4688,
+      "reach_views": 4731,
       "likes": 25,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.0053,
-      "score": 5108.0,
-      "avg_score": 319.25
+      "score": 5151.0,
+      "avg_score": 321.94
     },
     {
       "key": "rule_of_three_twist",
       "videos": 12,
-      "reach_views": 3289,
+      "reach_views": 3341,
       "likes": 26,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0079,
-      "score": 3661.0,
-      "avg_score": 305.08
+      "like_view_ratio": 0.0078,
+      "score": 3713.0,
+      "avg_score": 309.42
     },
     {
       "key": "friend_roast_snap",
-      "videos": 15,
-      "reach_views": 2785,
-      "likes": 21,
-      "comments": 6,
+      "videos": 17,
+      "reach_views": 3100,
+      "likes": 20,
+      "comments": 9,
       "shares": 0,
-      "like_view_ratio": 0.0075,
-      "score": 3019.0,
-      "avg_score": 201.27
+      "like_view_ratio": 0.0065,
+      "score": 3382.0,
+      "avg_score": 198.94
     },
     {
       "key": "contrast_gag",
@@ -986,15 +1028,16 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Friend‑tag challenges that spotlight everyday quirks",
-    "Relatable school/college moments (class, exams, teachers)",
-    "Common Indian daily life scenarios (food, transport, tech glitches)",
-    "Humorous exaggerations of typical friend behavior"
+    "Friend‑tag challenges that invite viewers to point out a specific buddy",
+    "Everyday school/college moments that everyone has lived through",
+    "Food‑related jokes about sharing, stretching or stealing snacks",
+    "Tech or app mishaps that turn simple tasks into comedy",
+    "Over‑dramatic reactions to mundane events"
   ],
-  "dynamic_guidance": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark.",
+  "dynamic_guidance": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares.",
   "suggested_future_hooks": [
-    "When the auto‑rickshaw driver says ‘just one more turn’ and you end up in a different city – tag the friend who always gets lost",
-    "That moment you open the fridge, hear a ‘ding’, and realize it’s the timer for your mom’s curry – tag the roommate who always steals your leftovers"
+    "‘When the auto‑rickshaw driver insists on ‘just one more stop’ – tag the passenger who always says yes!’",
+    "‘That moment you open the fridge for the 5th time hoping the leftovers magically appear – who’s your forever‑hungry friend?’"
   ],
   "meta_errors": []
 }

@@ -1610,13 +1610,13 @@
         "glass_door",
         "shopping_bag"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_15_holding_the_door_open_when_they_re_far_away.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/CH--_DZHDeg",
+      "instagram_url": "https://www.instagram.com/reel/Dg2h5MWiE4s/",
+      "facebook_url": "https://www.facebook.com/reel/1952691285863932",
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark.",
+      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares.",
       "story_override": {
         "title": "Holding the Door Open When They're Far Away!",
         "hook": "Why does holding a heavy door for someone fifty feet away feel weird?",
@@ -1739,7 +1739,11 @@
       "hook": "Why does holding a heavy door for someone fifty feet away feel weird?",
       "critic_score": 88,
       "hook_framework": "rule_of_three_twist",
-      "updated_at": "2026-12-12T12:47:34+05:30"
+      "updated_at": "2026-12-12T20:05:40+05:30",
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_15_holding_the_door_open_when_they_re_far_away.mp4",
+      "visual_verified": true,
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-12T20:05:40+05:30"
     },
     {
       "episode_id": 16,
@@ -1782,7 +1786,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark."
+      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares."
     },
     {
       "episode_id": 17,
@@ -1824,7 +1828,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark."
+      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares."
     },
     {
       "episode_id": 18,
@@ -1869,7 +1873,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark."
+      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares."
     },
     {
       "episode_id": 19,
@@ -1910,7 +1914,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark."
+      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares."
     },
     {
       "episode_id": 20,
@@ -1951,7 +1955,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares."
     },
     {
       "episode_id": 21,
@@ -2483,6 +2488,6 @@
       "last_uploaded_at": "2026-12-10T10:51:06+05:30"
     }
   ],
-  "last_uploaded_at": "2026-12-12T14:35:22+05:30",
-  "last_uploaded_ep_id": 14
+  "last_uploaded_at": "2026-12-12T20:05:40+05:30",
+  "last_uploaded_ep_id": 15
 }
