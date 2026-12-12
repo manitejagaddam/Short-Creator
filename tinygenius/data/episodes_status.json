@@ -2079,6 +2079,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_26_a_day_on_venus_is_longer_than_its_whole_year.mp4",
       "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_26_a_day_on_venus_is_longer_than_its_whole_year_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/Ne4u-Ek9w6k",
       "youtube_playlist_id": "PLcoX6XRadycc",
@@ -2091,10 +2092,10 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-12T23:32:58+05:30",
+      "updated_at": "2026-12-12T18:03:02.965218+00:00",
+      "last_uploaded_at": "2026-12-12T23:32:58+05:30",
       "visual_verified": true,
-      "hook_framework": "curiosity_gap",
-      "last_uploaded_at": "2026-12-12T23:32:58+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 81,
@@ -2127,27 +2128,25 @@
         "stem shorts"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_81_how_one_stick_shadow_measured_the_whole_earth.mp4",
-      "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797091483/tiny_genius/episodes/ep_81.mp4",
+      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_81_how_one_stick_shadow_measured_the_whole_earth_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/-8jjOdRywWI",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg3K4LsBmPg/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/2348335729233373",
       "facebook_scheduled_at": null,
       "critic_score": 74.0,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-12T23:32:59+05:30",
-      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
+      "updated_at": "2026-12-13T02:03:34+05:30",
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_81",
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "last_uploaded_at": "2026-12-13T02:03:34+05:30"
     },
     {
       "episode_id": 67,
@@ -5022,6 +5021,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-12T23:32:58+05:30",
-  "last_uploaded_ep_id": 26
+  "last_uploaded_at": "2026-12-13T02:03:34+05:30",
+  "last_uploaded_ep_id": 81
 }
