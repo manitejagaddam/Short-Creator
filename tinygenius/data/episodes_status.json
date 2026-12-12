@@ -1220,6 +1220,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_46_mystery_object_racing_the_sun_s_edge.mp4",
       "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_46_mystery_object_racing_the_sun_s_edge_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/7ouHRG6zilI",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
@@ -1232,10 +1233,10 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-12T17:34:57+05:30",
-      "hook_framework": "curiosity_gap",
+      "updated_at": "2026-12-12T12:06:28.653838+00:00",
+      "last_uploaded_at": "2026-12-12T17:34:56+05:30",
       "visual_verified": true,
-      "last_uploaded_at": "2026-12-12T17:34:56+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 24,
@@ -1676,24 +1677,25 @@
         "curious kids"
       ],
       "instagram_caption": "💍 From far away Saturn's rings look like shiny hula hoops—but zoom in and they're icy snowballs!\n\nSaturn's gorgeous rings aren't solid—they are billions of floating chunks of ice, frost, and rock ranging from tiny sand grains to house-sized boulders. Instead of solid hoops, Saturn's rings are sparkling chunks of ice and rock orbiting in thin lanes.\n\n💬 Ask your child: If Saturn's rings are made of icy snowballs, do you think space snowmen could live there?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#SaturnsRings #SpaceSnowballs #SolarSystem #SpaceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_25_saturn_s_giant_rings_are_made_of_space_snowballs.mp4",
+      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_25_saturn_s_giant_rings_are_made_of_space_snowballs_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/MzBScyMCmEQ",
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg2eWtsSMS3/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/2236554517738386",
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "critic_score": 84.8,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-11T14:02:37.134546+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
+      "updated_at": "2026-12-12T19:34:27+05:30",
+      "hook_framework": "curiosity_gap",
+      "visual_verified": true,
+      "last_uploaded_at": "2026-12-12T19:34:26+05:30"
     },
     {
       "episode_id": 80,
@@ -2027,11 +2029,11 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-12T17:36:26+05:30",
-      "hook_framework": "curiosity_gap",
+      "updated_at": "2026-12-12T19:34:29+05:30",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_48",
-      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 26,
@@ -2074,10 +2076,10 @@
         "curious kids"
       ],
       "instagram_caption": "🌅 Imagine if your birthday came BEFORE bedtime on the planet next door!\n\nVenus spins backward super slowly—taking 243 Earth days to spin once, while orbiting the Sun in 225 Earth days—so a Venus day is longer than a Venus year!. Venus spins backward super slowly—taking 243 Earth days to spin once, but only 225 days to orbit the Sun.\n\n💬 Ask your child: What would you do if your birthday arrived before it was even bedtime on Venus?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#VenusFacts #WeirdSpace #SolarSystem #SpaceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_26_a_day_on_venus_is_longer_than_its_whole_year.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797084357/tiny_genius/episodes/ep_26.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLcoX6XRadycc",
@@ -2086,11 +2088,15 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "critic_score": 69.4,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-12T19:35:58+05:30",
+      "hook_framework": "curiosity_gap",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_26",
+      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
     },
     {
       "episode_id": 81,
@@ -5014,6 +5020,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-12T17:34:56+05:30",
-  "last_uploaded_ep_id": 46
+  "last_uploaded_at": "2026-12-12T19:34:26+05:30",
+  "last_uploaded_ep_id": 25
 }
