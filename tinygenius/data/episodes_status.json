@@ -1000,7 +1000,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-12T07:32:16+05:30",
+      "updated_at": "2026-12-12T02:02:35.769479+00:00",
       "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
       "script_override": [
         {
@@ -1790,7 +1790,8 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-12T07:32:33+05:30",
+      "updated_at": "2026-12-12T02:02:35.769479+00:00",
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
       "script_override": [
         {
           "id": 1,
@@ -1842,8 +1843,7 @@
           "visual_prompt": "Pan out to a sparkling house at night, lanterns glowing, a gentle breeze moving curtains, Lakshmi’s silhouette blessing the scene, inviting viewer participation."
         }
       ],
-      "hook_framework": "curiosity_gap",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 6,
