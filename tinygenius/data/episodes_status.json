@@ -1951,6 +1951,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_34_why_don_t_penguins_feet_freeze_on_antarctic_ice.mp4",
       "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_34_why_don_t_penguins_feet_freeze_on_antarctic_ice_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/4pnwVfD0c0M",
       "youtube_playlist_id": "PLQWGD97tWyDk",
@@ -1963,10 +1964,10 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-12T13:24:25+05:30",
-      "hook_framework": "myth_buster",
+      "updated_at": "2026-12-12T07:54:27.864277+00:00",
+      "last_uploaded_at": "2026-12-12T13:24:24+05:30",
       "visual_verified": true,
-      "last_uploaded_at": "2026-12-12T13:24:24+05:30"
+      "hook_framework": "myth_buster"
     },
     {
       "episode_id": 48,
