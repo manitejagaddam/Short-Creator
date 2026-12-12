@@ -2017,6 +2017,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_48_why_is_the_sky_blue_during_the_day_and_red_at_sunset.mp4",
       "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_48_why_is_the_sky_blue_during_the_day_and_red_at_sunset_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/NblWrE8S9sE",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
@@ -2029,10 +2030,10 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-12T21:33:00+05:30",
+      "updated_at": "2026-12-12T16:04:47.529029+00:00",
+      "last_uploaded_at": "2026-12-12T21:33:00+05:30",
       "visual_verified": true,
-      "hook_framework": "curiosity_gap",
-      "last_uploaded_at": "2026-12-12T21:33:00+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 26,
@@ -2091,8 +2092,8 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-12T21:33:01+05:30",
-      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
+      "updated_at": "2026-12-12T22:17:39+05:30",
+      "postponed_reason": "Upload pacing active: wait ~16m (min_gap_minutes=60)",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_26",
       "hook_framework": "curiosity_gap"
@@ -2144,11 +2145,11 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-12T21:34:46+05:30",
-      "hook_framework": "curiosity_gap",
+      "updated_at": "2026-12-12T22:17:41+05:30",
+      "postponed_reason": "Upload pacing active: wait ~16m (min_gap_minutes=60)",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_81",
-      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 67,
