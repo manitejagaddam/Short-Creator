@@ -1217,24 +1217,25 @@
         "curious kids"
       ],
       "instagram_caption": "🛁 Stay in the tub too long and your fingers turn into prunes—is your skin soaking up water like a sponge?\n\nActually, your nervous system purposely shrinks blood vessels under wet fingertips to make wrinkly treads—just like rain-tire grooves that help you grip slippery soap and toys!. Your nerves purposely wrinkle wet fingertips like rain-tire treads so you can grip slippery bath toys!\n\n💬 Ask your child: Next bath time, check your fingertips—can they grip a slippery toy better when wrinkly?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#BathTimeScience #HumanBody #SkinFacts #ScienceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_46_mystery_object_racing_the_sun_s_edge.mp4",
+      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_46_mystery_object_racing_the_sun_s_edge_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/7ouHRG6zilI",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg2QrLExPzC/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1949675615994837",
       "facebook_scheduled_at": null,
-      "critic_score": null,
+      "critic_score": 95.0,
       "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-11T18:01:52.671841+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 6/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
+      "updated_at": "2026-12-12T17:34:57+05:30",
+      "hook_framework": "curiosity_gap",
+      "visual_verified": true,
+      "last_uploaded_at": "2026-12-12T17:34:56+05:30"
     },
     {
       "episode_id": 24,
@@ -2010,10 +2011,10 @@
         "curious kids"
       ],
       "instagram_caption": "🌈 Sunlight looks white or yellow—so who painted the daytime sky bright blue and sunsets fiery orange?!\n\nSunlight holds every rainbow color; daytime air scatters short blue light waves everywhere overhead, while sunset light travels through thicker air that leaves reds and oranges shining through. Daytime air scatters bouncy blue light waves overhead, while sunset light filters through thicker air to glow red.\n\n💬 Ask your child: What was the prettiest sunset color you spotted in the sky this week?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#WhyTheSkyIsBlue #SunsetColors #LightScience #ScienceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_48_why_is_the_sky_blue_during_the_day_and_red_at_sunset.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797077185/tiny_genius/episodes/ep_48.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLXZPhFIfhl5o",
@@ -2022,11 +2023,15 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "critic_score": 7.9,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-12T17:36:26+05:30",
+      "hook_framework": "curiosity_gap",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_48",
+      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
     },
     {
       "episode_id": 26,
@@ -5009,6 +5014,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-12T13:24:24+05:30",
-  "last_uploaded_ep_id": 34
+  "last_uploaded_at": "2026-12-12T17:34:56+05:30",
+  "last_uploaded_ep_id": 46
 }
