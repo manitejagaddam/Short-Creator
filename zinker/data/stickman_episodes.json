@@ -1759,17 +1759,17 @@
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
       "setting_hint": "sunny classroom with chalkboard and startled classmates",
-      "title": "Accidentally Calling Your Teacher 'Mom' in Class!",
-      "hook_line": "Have you ever raised your hand in class and accidentally called your teacher 'Mom'?",
-      "problem": "It is Monday eight in the morning, and you raise your hand quickly to ask for an extra sheet.",
+      "title": "Hide Your Screen Like a Secret Island",
+      "hook_line": "What if your phone had a tiny privacy island?",
+      "problem": "You try to watch a meme on your phone, but everyone around you can see it. Your friend keeps peeking over your shoulder.",
       "escalation": [
-        "Instead of saying 'Ma'am, excuse me!', your sleepy brain loudly shouts 'MUMMY, EXTRA PAPER!' across a quiet room.",
-        "Every single classmate freezes instantly and turns around with giant wide eyes."
+        "You draw a tiny sandcastle on the screen and pretend it's a private beach.",
+        "The sandcastle grows into a full‑size island that even the cat tries to sail to."
       ],
-      "twist": "Even the back-row students burst out laughing while you slowly slide completely under your desk!",
-      "lesson": "Make sure your brain is awake before raising your hand at eight in the morning.",
-      "comment_cta": "Tag a classmate who once called a teacher 'Mom' or 'Dad' out loud!",
-      "next_tease": "Next up: the friend who cries 'I studied nothing!' and still tops the class!",
+      "twist": "The island turns into a real pop‑up ad asking you to buy a vacation.",
+      "lesson": "Teamwork and curiosity turn mix-ups into wins!",
+      "comment_cta": "Tag the buddy who always peeks over your shoulder!",
+      "next_tease": "Next time we turn a boring lecture into a popcorn fight!",
       "characters": [
         "MainDoodle",
         "CalmFriend",
@@ -1786,7 +1786,101 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares."
+      "dynamic_insights_note": "Lead with a punchy, relatable situation in the first 3 seconds and immediately ask viewers to tag the friend who does it; keep the pacing snappy with quick cuts and a surprise payoff. Use Indian‑specific contexts like chai breaks, auto ride",
+      "hook": "What if your phone had a tiny privacy island?",
+      "story_override": {
+        "title": "Hide Your Screen Like a Secret Island",
+        "hook": "What if your phone had a tiny privacy island?",
+        "lesson": "Teamwork and curiosity turn mix-ups into wins!",
+        "comment_cta": "Tag the buddy who always peeks over your shoulder!",
+        "next_tease": "Next time we turn a boring lecture into a popcorn fight!",
+        "critic_score": 100,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "daily_short",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook Panic",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.4,
+            "narration": "Why does everyone see the meme you are scrolling?",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "A crowded school hallway with stickmen, the main doodle holding a phone, friends crowded around, bright eyes, simple lines, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "Setup Friend Peeking",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "Your friend leans in, eyes glued, and you feel the heat of a thousand looks.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "slide_left",
+            "on_screen_text": "PEEK!",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "playful",
+            "image_prompt": "Close‑up of the main doodle at a tea stall table, phone screen visible, calm friend standing behind with a notebook, hyper friend giggling nearby, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Escalation Sandcastle",
+            "duration_hint": 6.5,
+            "pause_after_sec": 0.68,
+            "narration": "You quickly draw a tiny sandcastle on the screen and claim it is your private beach.",
+            "speaker": "MainDoodle",
+            "camera_motion": "ken_burns_in",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "🏖️",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "cheerful",
+            "image_prompt": "Phone screen showing a doodle sandcastle, main doodle drawing with finger, friends looking confused, a cat peeking from behind a stool, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Island Grows",
+            "duration_hint": 7.0,
+            "pause_after_sec": 0.55,
+            "narration": "The sandcastle swells into a full‑size island and even the cat tries to sail a paper boat toward it.",
+            "speaker": "HyperFriend",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "SIGH!",
+            "speaker_badge": "BUDDY",
+            "sfx": "splash",
+            "music_mood": "mischievous",
+            "image_prompt": "A huge doodle island emerging from the phone screen, a tiny cat on a paper boat, friends watching with wide eyes, stick limbs stretched in amazement, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Twist Pop‑up Ad",
+            "duration_hint": 5.5,
+            "pause_after_sec": 0.6,
+            "narration": "Suddenly a pop‑up ad pops up on the island, asking you to buy a vacation—tag the friend who would actually click it!",
+            "speaker": "Narrator",
+            "camera_motion": "ken_burns_out",
+            "transition": "whip_pan",
+            "on_screen_text": "BUY NOW!",
+            "speaker_badge": "STORY",
+            "sfx": "boing",
+            "music_mood": "funny",
+            "image_prompt": "Phone screen now shows a bright pop‑up ad on the doodle island, main doodle looking shocked, friends laughing, cat rolling its eyes, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          }
+        ],
+        "hook_framework": "daily_relatable_snap"
+      },
+      "trend_topic": "iPhone 21 Could Feature a 'Privacy Island' to Hide On-Screen Content",
+      "trend_source": "google_news_tech",
+      "critic_score": 100,
+      "updated_at": "2026-12-12T23:46:22+05:30"
     },
     {
       "episode_id": 17,
@@ -1828,7 +1922,100 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares."
+      "dynamic_insights_note": "Lead with a punchy, relatable situation in the first 3 seconds and immediately ask viewers to tag the friend who does it; keep the pacing snappy with quick cuts and a surprise payoff. Use Indian‑specific contexts like chai breaks, auto ride",
+      "story_override": {
+        "title": "Why the Zero‑Study Cryer Always Tops the Exam",
+        "hook": "Why does the friend crying 'I studied nothing!' always top the whole class exam?",
+        "lesson": "Never trust a top student who swears they barely opened the book.",
+        "comment_cta": "Tag the buddy who always shouts 'Zero study!' right before a test!",
+        "next_tease": "What happens when the same buddy tries to cheat with a doodle cheat‑sheet?",
+        "critic_score": 98,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "cringe_tease",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Panic Hook",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.45,
+            "narration": "Why does your best friend scream 'I didn't open a page!' right outside the exam hall?",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "Sunny school corridor outside an exam hall. Tall slim stickman with tiny round glasses holds a sky‑blue notebook, looking shocked. Round stickman with big eyes stands beside, arms stretched, mouth open. Short bouncy stickman jumps with a crooked green paper crown, eyes wide, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "Shameless Excuse",
+            "duration_hint": 5.2,
+            "pause_after_sec": 0.6,
+            "narration": "He waves his empty notebook and says, 'I was just busy dreaming about samosa stalls.'",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "slide_left",
+            "on_screen_text": "SAMOSA?",
+            "speaker_badge": "ME",
+            "sfx": "boing",
+            "music_mood": "playful",
+            "image_prompt": "Same corridor. The slim stickman waves a blank notebook, eyes half‑closed as if daydreaming. The round stickman laughs, holding a tiny imaginary samosa. The short stickman claps excitedly, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Reality Cut",
+            "duration_hint": 5.8,
+            "pause_after_sec": 0.7,
+            "narration": "You glance at the answer key on the wall and see his name with 99 out of 100.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "99/100!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "surprised",
+            "image_prompt": "Close‑up of a poster board showing a list of scores. The slim stickman's name shines with 99/100. The round stickman looks shocked, hand covering mouth, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Caught In The Act",
+            "duration_hint": 6.0,
+            "pause_after_sec": 0.55,
+            "narration": "You pull out your own paper, see a 38, and hold it up like a trophy.",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "38/100",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "comedic",
+            "image_prompt": "The round stickman lifts a crumpled sheet with a big 38 printed on it, eyes wide. The slim stickman watches, mouth forming an O. The short stickman looks confused, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Tag Challenge",
+            "duration_hint": 6.5,
+            "pause_after_sec": 0.65,
+            "narration": "Are you the one who cries zero study and still tops, or the one who actually studies? Tag that friend now!",
+            "speaker": "Narrator",
+            "camera_motion": "pan_right",
+            "transition": "whip_pan",
+            "on_screen_text": "TAG NOW!",
+            "speaker_badge": "STORY",
+            "sfx": "yay",
+            "music_mood": "upbeat",
+            "image_prompt": "All three stickmen stand side by side. The slim stickman holds a gold star, the round stickman holds the 38 paper, the short stickman points at the camera with a playful grin, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human); round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          }
+        ],
+        "hook_framework": "friend_roast_snap"
+      },
+      "hook": "Why does the friend crying 'I studied nothing!' always top the whole class exam?",
+      "critic_score": 98,
+      "hook_framework": "friend_roast_snap",
+      "updated_at": "2026-12-12T23:46:30+05:30"
     },
     {
       "episode_id": 18,
@@ -1873,7 +2060,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares."
+      "dynamic_insights_note": "Lead with a punchy, relatable situation in the first 3 seconds and immediately ask viewers to tag the friend who does it; keep the pacing snappy with quick cuts and a surprise payoff. Use Indian‑specific contexts like chai breaks, auto ride"
     },
     {
       "episode_id": 19,
@@ -1914,7 +2101,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares."
+      "dynamic_insights_note": "Lead with a punchy, relatable situation in the first 3 seconds and immediately ask viewers to tag the friend who does it; keep the pacing snappy with quick cuts and a surprise payoff. Use Indian‑specific contexts like chai breaks, auto ride"
     },
     {
       "episode_id": 20,
@@ -1956,7 +2143,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian daily life cues, and end with a quick visual gag that encourages shares."
+      "dynamic_insights_note": "Lead with a punchy, relatable situation in the first 3 seconds and immediately ask viewers to tag the friend who does it; keep the pacing snappy with quick cuts and a surprise payoff. Use Indian‑specific contexts like chai breaks, auto ride"
     },
     {
       "episode_id": 21,
@@ -2000,7 +2187,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Lead with a punchy, relatable situation in the first 3 seconds and immediately ask viewers to tag the friend who does it; keep the pacing snappy with quick cuts and a surprise payoff. Use Indian‑specific contexts like chai breaks, auto ride"
     },
     {
       "episode_id": 22,
