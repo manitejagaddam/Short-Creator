@@ -1491,24 +1491,25 @@
         "curious kids"
       ],
       "instagram_caption": "☀️ This ancient Indian temple looks like a giant chariot—and its stone wheels are actually giant clocks!\n\nBuilt 750+ years ago in Odisha, the Konark Sun Temple has 24 intricately carved stone wheels pulled by 7 stone horses; sunlight hits the wheel spokes to work as real sundials. Pulled by 7 carved horses on 24 stone wheels, sunlight on the spokes tells the real time of day.\n\n💬 Ask your child: Would you want a giant stone chariot sundial in your backyard to tell you when it's snack time?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#KonarkSunTemple #Odisha #AncientEngineering #IndianHistory #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_05_the_giant_stone_chariot_that_tells_time_konark_sun.mp4",
+      "poster_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_05_the_giant_stone_chariot_that_tells_time_konark_sun_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/GV2osCymI40",
       "youtube_playlist_id": "PLHv3-74K5IjM",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg1nvLNzkW4/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/2180458739505552",
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "critic_score": 92.4,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-11T06:05:52.188159+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 6/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
+      "updated_at": "2026-12-12T11:37:07+05:30",
+      "hook_framework": "curiosity_gap",
+      "visual_verified": true,
+      "last_uploaded_at": "2026-12-12T11:37:07+05:30"
     },
     {
       "episode_id": 33,
@@ -1849,10 +1850,10 @@
       "episode_id": 6,
       "sequence_no": 31,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 6,
+      "day": 7,
       "week": 1,
       "week_label": "Week 1 (2026-12-07 to 2026-12-13)",
-      "scheduled_date": "2026-12-12",
+      "scheduled_date": "2026-12-13",
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -1902,7 +1903,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-12T11:38:27+05:30",
+      "postponed_reason": "Could not generate real AI/fetched image for scene 3/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
       "episode_id": 34,
@@ -5003,6 +5005,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-11T21:35:52+05:30",
-  "last_uploaded_ep_id": 80
+  "last_uploaded_at": "2026-12-12T11:37:07+05:30",
+  "last_uploaded_ep_id": 5
 }
