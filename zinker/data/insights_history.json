@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T09:01:40+05:30",
+  "updated_at": "2026-12-12T12:47:38+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -9,16 +9,27 @@
       "subscribers": 4,
       "videos": 16
     },
-    "videos_count": 16,
+    "videos_count": 17,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "c82ALgAcygw",
+        "url": "https://www.youtube.com/shorts/c82ALgAcygw",
+        "title": "When Airport Cash Turns Into a Comedy #shorts",
+        "published_at": "2026-12-12T03:34:08Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 13
+      },
       {
         "platform": "youtube",
         "video_id": "HDov1fp7LgE",
         "url": "https://www.youtube.com/shorts/HDov1fp7LgE",
         "title": "When Your Friend Asks for \"Just One Small Bite!\" #shorts",
         "published_at": "2026-12-11T14:34:43Z",
-        "views": 919,
-        "likes": 8,
+        "views": 927,
+        "likes": 9,
         "comments": 1,
         "episode_id": 12
       },
@@ -39,7 +50,7 @@
         "url": "https://www.youtube.com/shorts/GIjqRU_61TE",
         "title": "When iOS Tries to Crash Your Android Party #shorts",
         "published_at": "2026-12-11T03:34:33Z",
-        "views": 856,
+        "views": 859,
         "likes": 4,
         "comments": 1,
         "episode_id": 10
@@ -72,8 +83,8 @@
         "url": "https://www.youtube.com/shorts/kp5mwizHciQ",
         "title": "When Viral Tiger News Hits the Group Chat!",
         "published_at": "2026-12-10T05:19:41Z",
-        "views": 842,
-        "likes": 6,
+        "views": 852,
+        "likes": 7,
         "comments": 1,
         "episode_id": 24
       },
@@ -83,7 +94,7 @@
         "url": "https://www.youtube.com/shorts/Qs5-ccrfUEI",
         "title": "When Bills Attack Your Wallet #shorts",
         "published_at": "2026-12-10T03:34:15Z",
-        "views": 854,
+        "views": 859,
         "likes": 7,
         "comments": 1,
         "episode_id": 7
@@ -192,23 +203,40 @@
   },
   "instagram": {
     "ok": true,
-    "media_count": 16,
+    "media_count": 17,
     "media": [
+      {
+        "platform": "instagram",
+        "media_id": "18475862566190978",
+        "permalink": "https://www.instagram.com/reel/Dg1Wa26NpeI/",
+        "caption": "✏️ [Part 13 of 24] Why does a suitcase suddenly look like a money vault? 👇 Tag your buddy who would start an auction at the airport! 😂 📌 Saveable Takeaway (Share with your squad,",
+        "timestamp": "2026-12-12T03:35:23+0000",
+        "reach": 114,
+        "views": 126,
+        "plays": 126,
+        "likes": 0,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 8613,
+        "episode_id": 13
+      },
       {
         "platform": "instagram",
         "media_id": "18183904336442750",
         "permalink": "https://www.instagram.com/reel/Dgz9HcETg_T/",
         "caption": "✏️ [Part 12 of 24] Why does \"just one small bite\" from your friend always cost half your plate? 👇 Tag the buddy who always steals your samosa bite! 😂 📌 Saveable Takeaway (Share w",
         "timestamp": "2026-12-11T14:35:20+0000",
-        "reach": 106,
-        "views": 113,
-        "plays": 113,
+        "reach": 108,
+        "views": 115,
+        "plays": 115,
         "likes": 1,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 2,
-        "avg_watch_ms": 7906,
+        "avg_watch_ms": 7812,
         "episode_id": 12
       },
       {
@@ -217,15 +245,15 @@
         "permalink": "https://www.instagram.com/reel/DgzXP24tVMf/",
         "caption": "✏️ [Part 11 of 24] Why does whispering 'look behind you' cause a canteen disaster? 👇 Tag the friend who always breaks quiet moments! 😂 📌 Saveable Takeaway (Share with your squad,",
         "timestamp": "2026-12-11T09:04:11+0000",
-        "reach": 130,
-        "views": 152,
-        "plays": 152,
+        "reach": 131,
+        "views": 153,
+        "plays": 153,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 8157,
+        "avg_watch_ms": 8099,
         "episode_id": 11
       },
       {
@@ -473,6 +501,16 @@
     "videos": [
       {
         "platform": "facebook",
+        "video_id": "1131964049621966",
+        "url": "https://www.facebook.com/reel/1131964049621966",
+        "description": "✏️ [Part 13 of 24] Why does a suitcase suddenly look like a money vault? 💬 Tag your buddy who would start an auction at the airport! Drop a 😂 below! 💡 Teamwor",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 13
+      },
+      {
+        "platform": "facebook",
         "video_id": "1198581186441555",
         "url": "https://www.facebook.com/reel/1198581186441555",
         "description": "✏️ [Part 12 of 24] Why does \"just one small bite\" from your friend always cost half your plate? 👇 Tag the buddy who always steals your samosa bite! 😂 📌 Quick",
@@ -610,16 +648,6 @@
         "likes": 0,
         "comments": 0,
         "episode_id": 3
-      },
-      {
-        "platform": "facebook",
-        "video_id": "1670235551224463",
-        "url": "https://www.facebook.com/reel/1670235551224463",
-        "description": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it? 👇 Tag your friend who always forgets the front pocket! 😂 Watch these",
-        "views": 4,
-        "likes": 0,
-        "comments": 0,
-        "episode_id": 1
       }
     ]
   },
@@ -630,6 +658,13 @@
       "title": "Why the Last Five Minutes of Class Never End! #shorts",
       "text": "Tag the bench partner you always challenge during boring classes!",
       "likes": 1
+    },
+    {
+      "platform": "youtube",
+      "video_id": "c82ALgAcygw",
+      "title": "When Airport Cash Turns Into a Comedy #shorts",
+      "text": "Tag your buddy who would start an auction at the airport!",
+      "likes": 0
     },
     {
       "platform": "youtube",
@@ -692,6 +727,13 @@
       "video_id": "zAMGR8vLhgo",
       "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
       "text": "Tag a friend who still opens the cookie tin hoping for real biscuits!",
+      "likes": 0
+    },
+    {
+      "platform": "instagram",
+      "media_id": "18475862566190978",
+      "permalink": "https://www.instagram.com/reel/Dg1Wa26NpeI/",
+      "text": "Tag your buddy who would start an auction at the airport!",
       "likes": 0
     },
     {
@@ -767,46 +809,46 @@
   ],
   "track_performance": {
     "daily_short": {
-      "videos": 15,
-      "reach_views": 4688,
+      "videos": 17,
+      "reach_views": 4818,
       "likes": 25,
-      "comments": 13,
+      "comments": 16,
       "shares": 0,
-      "like_view_ratio": 0.0053,
-      "score": 5072.0,
-      "avg_score": 338.13
+      "like_view_ratio": 0.0052,
+      "score": 5256.0,
+      "avg_score": 309.18
     },
     "cringe_tease": {
       "videos": 15,
-      "reach_views": 2784,
+      "reach_views": 2785,
       "likes": 18,
       "comments": 6,
       "shares": 0,
       "like_view_ratio": 0.0065,
-      "score": 3000.0,
-      "avg_score": 200.0
+      "score": 3001.0,
+      "avg_score": 200.07
     },
     "comedy_long": {
       "videos": 17,
-      "reach_views": 3400,
-      "likes": 26,
+      "reach_views": 3420,
+      "likes": 28,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0076,
-      "score": 3772.0,
-      "avg_score": 221.88
+      "like_view_ratio": 0.0082,
+      "score": 3804.0,
+      "avg_score": 223.76
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
-      "videos": 14,
-      "reach_views": 4558,
+      "videos": 16,
+      "reach_views": 4688,
       "likes": 25,
-      "comments": 12,
+      "comments": 15,
       "shares": 0,
-      "like_view_ratio": 0.0055,
-      "score": 4924.0,
-      "avg_score": 351.71
+      "like_view_ratio": 0.0053,
+      "score": 5108.0,
+      "avg_score": 319.25
     },
     "contrast_gag": {
       "videos": 6,
@@ -820,23 +862,23 @@
     },
     "friend_roast_snap": {
       "videos": 15,
-      "reach_views": 2784,
+      "reach_views": 2785,
       "likes": 18,
       "comments": 6,
       "shares": 0,
       "like_view_ratio": 0.0065,
-      "score": 3000.0,
-      "avg_score": 200.0
+      "score": 3001.0,
+      "avg_score": 200.07
     },
     "rule_of_three_twist": {
       "videos": 12,
-      "reach_views": 3265,
-      "likes": 24,
+      "reach_views": 3285,
+      "likes": 26,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0074,
-      "score": 3625.0,
-      "avg_score": 302.08
+      "like_view_ratio": 0.0079,
+      "score": 3657.0,
+      "avg_score": 304.75
     },
     "wonder_flip": {
       "videos": 0,
@@ -852,71 +894,71 @@
   "ranked_tracks": [
     {
       "key": "daily_short",
-      "videos": 15,
-      "reach_views": 4688,
+      "videos": 17,
+      "reach_views": 4818,
       "likes": 25,
-      "comments": 13,
+      "comments": 16,
       "shares": 0,
-      "like_view_ratio": 0.0053,
-      "score": 5072.0,
-      "avg_score": 338.13
+      "like_view_ratio": 0.0052,
+      "score": 5256.0,
+      "avg_score": 309.18
     },
     {
       "key": "comedy_long",
       "videos": 17,
-      "reach_views": 3400,
-      "likes": 26,
+      "reach_views": 3420,
+      "likes": 28,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0076,
-      "score": 3772.0,
-      "avg_score": 221.88
+      "like_view_ratio": 0.0082,
+      "score": 3804.0,
+      "avg_score": 223.76
     },
     {
       "key": "cringe_tease",
       "videos": 15,
-      "reach_views": 2784,
+      "reach_views": 2785,
       "likes": 18,
       "comments": 6,
       "shares": 0,
       "like_view_ratio": 0.0065,
-      "score": 3000.0,
-      "avg_score": 200.0
+      "score": 3001.0,
+      "avg_score": 200.07
     }
   ],
   "ranked_hooks": [
     {
       "key": "daily_relatable_snap",
-      "videos": 14,
-      "reach_views": 4558,
+      "videos": 16,
+      "reach_views": 4688,
       "likes": 25,
-      "comments": 12,
+      "comments": 15,
       "shares": 0,
-      "like_view_ratio": 0.0055,
-      "score": 4924.0,
-      "avg_score": 351.71
+      "like_view_ratio": 0.0053,
+      "score": 5108.0,
+      "avg_score": 319.25
     },
     {
       "key": "rule_of_three_twist",
       "videos": 12,
-      "reach_views": 3265,
-      "likes": 24,
+      "reach_views": 3285,
+      "likes": 26,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0074,
-      "score": 3625.0,
-      "avg_score": 302.08
+      "like_view_ratio": 0.0079,
+      "score": 3657.0,
+      "avg_score": 304.75
     },
     {
       "key": "friend_roast_snap",
       "videos": 15,
-      "reach_views": 2784,
+      "reach_views": 2785,
       "likes": 18,
       "comments": 6,
       "shares": 0,
       "like_view_ratio": 0.0065,
-      "score": 3000.0,
-      "avg_score": 200.0
+      "score": 3001.0,
+      "avg_score": 200.07
     },
     {
       "key": "contrast_gag",
@@ -944,14 +986,14 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Friend‑tag challenges that highlight everyday classroom or work moments",
-    "Humorous exaggerations of common Indian habits (food stretching, exam distractions, tech mishaps)",
-    "Cringe‑worthy reactions to over‑dramatic friends or awkward social cues"
+    "Calls to tag friends for specific, everyday quirks (airport auction, one‑bite friend, stealth‑less buddy).",
+    "Relatable school/college moments like boring classes, accidental teacher name mix‑ups, and exam distractions.",
+    "Common Indian life humor around food budgeting, tech glitches, and weekend hustle."
   ],
-  "dynamic_guidance": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing snappy with quick cuts and end on a visual gag that reinforces the tag prompt.",
+  "dynamic_guidance": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with a clear call‑to‑tag a friend who lives that moment.",
   "suggested_future_hooks": [
-    "‘Ever tried to pay the bill and the app crashes right before the waiter leaves?’ – tag the friend who always freezes the payment screen",
-    "‘When the bus driver announces “last stop” but you’re still on the road’ – tag the buddy who never knows when to get off"
+    "Ever tried to hide a snack during a Zoom call and the bag squeaked? Tag the friend who always gets caught.",
+    "When the auto‑pay app glitches right before the chai bill—who’s the one that ends up paying?"
   ],
   "meta_errors": []
 }

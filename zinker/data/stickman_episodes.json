@@ -1461,7 +1461,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing snappy with quick cuts and end on a visual gag that reinforces the tag prompt.",
+      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with",
       "story_override": {
         "title": "Saying 'What?' Three Times—Then Fake Laughing!",
         "hook": "Why do you keep asking 'what?' three times when the traffic roars?",
@@ -1612,7 +1612,130 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing snappy with quick cuts and end on a visual gag that reinforces the tag prompt."
+      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with",
+      "story_override": {
+        "title": "Holding the Door Open When They're Far Away!",
+        "hook": "Why does holding a heavy door for someone fifty feet away feel weird?",
+        "lesson": "Only hold the door within five steps—anything farther turns into an arm workout!",
+        "comment_cta": "Tag the friend who always holds the door for you from across the mall!",
+        "next_tease": "Next time we test the longest line at the snack stall—don’t miss it!",
+        "critic_score": 88,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "comedy_long",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.5,
+            "narration": "Why does holding a heavy door for someone fifty feet away feel weird?",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "Sunny mall entrance with big glass doors, a white round‑head stickman (MainDoodle) standing at the door, arms outstretched, bright tangerine scarf fluttering, courtyard visible behind, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "Setup",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.6,
+            "narration": "You see your buddy coming and you swing the door wide with a smile.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_right",
+            "transition": "slide_left",
+            "on_screen_text": "READY!",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "playful",
+            "image_prompt": "MainDoodle at the mall door, smiling, door fully open, courtyard with a short stickman (HyperFriend) far away, waving, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Attempt #1",
+            "duration_hint": 5.5,
+            "pause_after_sec": 0.55,
+            "narration": "But your friend is still on the other side of the courtyard, jogging slow like a lazy cat.",
+            "speaker": "Narrator",
+            "camera_motion": "ken_burns_in",
+            "transition": "cut_flash",
+            "on_screen_text": "WAIT??",
+            "speaker_badge": "STORY",
+            "sfx": "boing",
+            "music_mood": "silly",
+            "image_prompt": "HyperFriend far across the courtyard, doing a slow jog, while MainDoodle holds the door, arm shaking a little, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Attempt #2 Escalation",
+            "duration_hint": 5.8,
+            "pause_after_sec": 0.7,
+            "narration": "Three grandparents walk by, calm, while your arm trembles like jelly.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "JELLY!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "quirky",
+            "image_prompt": "Three elderly stickmen strolling past the open door, MainDoodle's arm wobbling, HyperFriend still far away, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Deadpan Reaction",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.65,
+            "narration": "Your calm friend watches, opens a notebook, and just nods.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_out",
+            "transition": "whip_pan",
+            "on_screen_text": "SMH",
+            "speaker_badge": "FRIEND",
+            "sfx": "pop_skid",
+            "music_mood": "chill",
+            "image_prompt": "Tall stickman (CalmFriend) standing near the door, holding a small sky‑blue notebook, giving a deadpan stare, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 6,
+            "name": "Twist",
+            "duration_hint": 5.3,
+            "pause_after_sec": 0.6,
+            "narration": "When they finally reach, they pull open the other door and shout thanks.",
+            "speaker": "HyperFriend",
+            "camera_motion": "dramatic_tilt",
+            "transition": "slide_left",
+            "on_screen_text": "WHAT?!",
+            "speaker_badge": "BUDDY",
+            "sfx": "yay",
+            "music_mood": "surprised",
+            "image_prompt": "HyperFriend arrives at the entrance, opens the second glass door, smiling, while MainDoodle looks confused, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 7,
+            "name": "Payoff & Tag",
+            "duration_hint": 5.9,
+            "pause_after_sec": 0.8,
+            "narration": "Are you the one who holds the door for a far friend or the one who opens the wrong one? Tag that buddy now!",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "TAG NOW!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "upbeat",
+            "image_prompt": "Both doors open, MainDoodle and HyperFriend on opposite sides, a comic split screen with a big question mark above, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          }
+        ],
+        "hook_framework": "rule_of_three_twist"
+      },
+      "hook": "Why does holding a heavy door for someone fifty feet away feel weird?",
+      "critic_score": 88,
+      "hook_framework": "rule_of_three_twist",
+      "updated_at": "2026-12-12T12:47:34+05:30"
     },
     {
       "episode_id": 16,
@@ -1655,7 +1778,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing snappy with quick cuts and end on a visual gag that reinforces the tag prompt."
+      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with"
     },
     {
       "episode_id": 17,
@@ -1697,7 +1820,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing snappy with quick cuts and end on a visual gag that reinforces the tag prompt."
+      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with"
     },
     {
       "episode_id": 18,
@@ -1742,7 +1865,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing snappy with quick cuts and end on a visual gag that reinforces the tag prompt."
+      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with"
     },
     {
       "episode_id": 19,
@@ -1782,7 +1905,8 @@
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
-      "engine": "zinker_v2"
+      "engine": "zinker_v2",
+      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with"
     },
     {
       "episode_id": 20,
