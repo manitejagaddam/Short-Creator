@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-12T12:47:38+05:30",
+  "updated_at": "2026-12-12T14:31:32+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -57,11 +57,11 @@
       "performance": {
         "videos": 15,
         "reach_views": 2785,
-        "likes": 18,
+        "likes": 21,
         "comments": 6,
         "shares": 0,
-        "like_view_ratio": 0.0065,
-        "avg_score": 200.07
+        "like_view_ratio": 0.0075,
+        "avg_score": 201.27
       }
     },
     "rule_of_three_twist": {
@@ -75,12 +75,12 @@
       "analytics_rank": 2,
       "performance": {
         "videos": 12,
-        "reach_views": 3285,
+        "reach_views": 3289,
         "likes": 26,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0079,
-        "avg_score": 304.75
+        "avg_score": 305.08
       }
     },
     "wonder_flip": {
@@ -219,7 +219,7 @@
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
     "Use short, everyday Grade-5/6 English words (zero essay vocabulary or >=12-letter textbook jargon), keep all scripts strictly nameless, and open Scene 1 with a '?' question.",
-    "[Insights] Top hook 'daily_relatable_snap' (views=4688, like_ratio=0.5%, avg_score=319.25): Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with a clear call‑to‑tag a friend who lives that moment."
+    "[Insights] Top hook 'daily_relatable_snap' (views=4688, like_ratio=0.5%, avg_score=319.25): Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -253,7 +253,7 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-12T12:47:38+05:30",
+    "last_synced_at": "2026-12-12T14:31:32+05:30",
     "total_remote_videos": 49,
     "total_comments_collected": 22,
     "top_performing_track": "daily_short",
@@ -272,22 +272,22 @@
       "cringe_tease": {
         "videos": 15,
         "reach_views": 2785,
-        "likes": 18,
+        "likes": 21,
         "comments": 6,
         "shares": 0,
-        "like_view_ratio": 0.0065,
-        "score": 3001.0,
-        "avg_score": 200.07
+        "like_view_ratio": 0.0075,
+        "score": 3019.0,
+        "avg_score": 201.27
       },
       "comedy_long": {
         "videos": 17,
-        "reach_views": 3420,
+        "reach_views": 3424,
         "likes": 28,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0082,
-        "score": 3804.0,
-        "avg_score": 223.76
+        "score": 3808.0,
+        "avg_score": 224.0
       }
     },
     "hook_performance": {
@@ -314,22 +314,22 @@
       "friend_roast_snap": {
         "videos": 15,
         "reach_views": 2785,
-        "likes": 18,
+        "likes": 21,
         "comments": 6,
         "shares": 0,
-        "like_view_ratio": 0.0065,
-        "score": 3001.0,
-        "avg_score": 200.07
+        "like_view_ratio": 0.0075,
+        "score": 3019.0,
+        "avg_score": 201.27
       },
       "rule_of_three_twist": {
         "videos": 12,
-        "reach_views": 3285,
+        "reach_views": 3289,
         "likes": 26,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0079,
-        "score": 3657.0,
-        "avg_score": 304.75
+        "score": 3661.0,
+        "avg_score": 305.08
       },
       "wonder_flip": {
         "videos": 0,
@@ -357,24 +357,24 @@
       {
         "key": "comedy_long",
         "videos": 17,
-        "reach_views": 3420,
+        "reach_views": 3424,
         "likes": 28,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0082,
-        "score": 3804.0,
-        "avg_score": 223.76
+        "score": 3808.0,
+        "avg_score": 224.0
       },
       {
         "key": "cringe_tease",
         "videos": 15,
         "reach_views": 2785,
-        "likes": 18,
+        "likes": 21,
         "comments": 6,
         "shares": 0,
-        "like_view_ratio": 0.0065,
-        "score": 3001.0,
-        "avg_score": 200.07
+        "like_view_ratio": 0.0075,
+        "score": 3019.0,
+        "avg_score": 201.27
       }
     ],
     "ranked_hooks": [
@@ -392,24 +392,24 @@
       {
         "key": "rule_of_three_twist",
         "videos": 12,
-        "reach_views": 3285,
+        "reach_views": 3289,
         "likes": 26,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0079,
-        "score": 3657.0,
-        "avg_score": 304.75
+        "score": 3661.0,
+        "avg_score": 305.08
       },
       {
         "key": "friend_roast_snap",
         "videos": 15,
         "reach_views": 2785,
-        "likes": 18,
+        "likes": 21,
         "comments": 6,
         "shares": 0,
-        "like_view_ratio": 0.0065,
-        "score": 3001.0,
-        "avg_score": 200.07
+        "like_view_ratio": 0.0075,
+        "score": 3019.0,
+        "avg_score": 201.27
       },
       {
         "key": "contrast_gag",
@@ -435,14 +435,15 @@
       }
     ],
     "comment_themes": [
-      "Calls to tag friends for specific, everyday quirks (airport auction, one‑bite friend, stealth‑less buddy).",
-      "Relatable school/college moments like boring classes, accidental teacher name mix‑ups, and exam distractions.",
-      "Common Indian life humor around food budgeting, tech glitches, and weekend hustle."
+      "Friend‑tag challenges that spotlight everyday quirks",
+      "Relatable school/college moments (class, exams, teachers)",
+      "Common Indian daily life scenarios (food, transport, tech glitches)",
+      "Humorous exaggerations of typical friend behavior"
     ],
-    "dynamic_guidance": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with a clear call‑to‑tag a friend who lives that moment.",
+    "dynamic_guidance": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark.",
     "suggested_future_hooks": [
-      "Ever tried to hide a snack during a Zoom call and the bag squeaked? Tag the friend who always gets caught.",
-      "When the auto‑pay app glitches right before the chai bill—who’s the one that ends up paying?"
+      "When the auto‑rickshaw driver says ‘just one more turn’ and you end up in a different city – tag the friend who always gets lost",
+      "That moment you open the fridge, hear a ‘ding’, and realize it’s the timer for your mom’s curry – tag the roommate who always steals your leftovers"
     ]
   }
 }

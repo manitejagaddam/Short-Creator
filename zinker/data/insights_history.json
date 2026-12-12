@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T12:47:38+05:30",
+  "updated_at": "2026-12-12T14:31:32+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -73,7 +73,7 @@
         "title": "When Friends Say 'Just Act Natural!' for a Photo #shorts",
         "published_at": "2026-12-10T09:03:34Z",
         "views": 1106,
-        "likes": 6,
+        "likes": 9,
         "comments": 1,
         "episode_id": 8
       },
@@ -83,7 +83,7 @@
         "url": "https://www.youtube.com/shorts/kp5mwizHciQ",
         "title": "When Viral Tiger News Hits the Group Chat!",
         "published_at": "2026-12-10T05:19:41Z",
-        "views": 852,
+        "views": 856,
         "likes": 7,
         "comments": 1,
         "episode_id": 24
@@ -821,22 +821,22 @@
     "cringe_tease": {
       "videos": 15,
       "reach_views": 2785,
-      "likes": 18,
+      "likes": 21,
       "comments": 6,
       "shares": 0,
-      "like_view_ratio": 0.0065,
-      "score": 3001.0,
-      "avg_score": 200.07
+      "like_view_ratio": 0.0075,
+      "score": 3019.0,
+      "avg_score": 201.27
     },
     "comedy_long": {
       "videos": 17,
-      "reach_views": 3420,
+      "reach_views": 3424,
       "likes": 28,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0082,
-      "score": 3804.0,
-      "avg_score": 223.76
+      "score": 3808.0,
+      "avg_score": 224.0
     }
   },
   "hook_performance": {
@@ -863,22 +863,22 @@
     "friend_roast_snap": {
       "videos": 15,
       "reach_views": 2785,
-      "likes": 18,
+      "likes": 21,
       "comments": 6,
       "shares": 0,
-      "like_view_ratio": 0.0065,
-      "score": 3001.0,
-      "avg_score": 200.07
+      "like_view_ratio": 0.0075,
+      "score": 3019.0,
+      "avg_score": 201.27
     },
     "rule_of_three_twist": {
       "videos": 12,
-      "reach_views": 3285,
+      "reach_views": 3289,
       "likes": 26,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0079,
-      "score": 3657.0,
-      "avg_score": 304.75
+      "score": 3661.0,
+      "avg_score": 305.08
     },
     "wonder_flip": {
       "videos": 0,
@@ -906,24 +906,24 @@
     {
       "key": "comedy_long",
       "videos": 17,
-      "reach_views": 3420,
+      "reach_views": 3424,
       "likes": 28,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0082,
-      "score": 3804.0,
-      "avg_score": 223.76
+      "score": 3808.0,
+      "avg_score": 224.0
     },
     {
       "key": "cringe_tease",
       "videos": 15,
       "reach_views": 2785,
-      "likes": 18,
+      "likes": 21,
       "comments": 6,
       "shares": 0,
-      "like_view_ratio": 0.0065,
-      "score": 3001.0,
-      "avg_score": 200.07
+      "like_view_ratio": 0.0075,
+      "score": 3019.0,
+      "avg_score": 201.27
     }
   ],
   "ranked_hooks": [
@@ -941,24 +941,24 @@
     {
       "key": "rule_of_three_twist",
       "videos": 12,
-      "reach_views": 3285,
+      "reach_views": 3289,
       "likes": 26,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0079,
-      "score": 3657.0,
-      "avg_score": 304.75
+      "score": 3661.0,
+      "avg_score": 305.08
     },
     {
       "key": "friend_roast_snap",
       "videos": 15,
       "reach_views": 2785,
-      "likes": 18,
+      "likes": 21,
       "comments": 6,
       "shares": 0,
-      "like_view_ratio": 0.0065,
-      "score": 3001.0,
-      "avg_score": 200.07
+      "like_view_ratio": 0.0075,
+      "score": 3019.0,
+      "avg_score": 201.27
     },
     {
       "key": "contrast_gag",
@@ -986,14 +986,15 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Calls to tag friends for specific, everyday quirks (airport auction, one‑bite friend, stealth‑less buddy).",
-    "Relatable school/college moments like boring classes, accidental teacher name mix‑ups, and exam distractions.",
-    "Common Indian life humor around food budgeting, tech glitches, and weekend hustle."
+    "Friend‑tag challenges that spotlight everyday quirks",
+    "Relatable school/college moments (class, exams, teachers)",
+    "Common Indian daily life scenarios (food, transport, tech glitches)",
+    "Humorous exaggerations of typical friend behavior"
   ],
-  "dynamic_guidance": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with a clear call‑to‑tag a friend who lives that moment.",
+  "dynamic_guidance": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark.",
   "suggested_future_hooks": [
-    "Ever tried to hide a snack during a Zoom call and the bag squeaked? Tag the friend who always gets caught.",
-    "When the auto‑pay app glitches right before the chai bill—who’s the one that ends up paying?"
+    "When the auto‑rickshaw driver says ‘just one more turn’ and you end up in a different city – tag the friend who always gets lost",
+    "That moment you open the fridge, hear a ‘ding’, and realize it’s the timer for your mom’s curry – tag the roommate who always steals your leftovers"
   ],
   "meta_errors": []
 }

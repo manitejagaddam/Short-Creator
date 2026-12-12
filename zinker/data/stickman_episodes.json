@@ -1455,13 +1455,13 @@
         "bus_stop",
         "auto_rickshaw"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_14_saying_what_three_times_then_fake_laughing.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/-Hy93g4bW9s",
+      "instagram_url": "https://www.instagram.com/reel/Dg18HWjMlNG/",
+      "facebook_url": "https://www.facebook.com/reel/1135563982642987",
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with",
+      "dynamic_insights_note": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark.",
       "story_override": {
         "title": "Saying 'What?' Three Times—Then Fake Laughing!",
         "hook": "Why do you keep asking 'what?' three times when the traffic roars?",
@@ -1569,7 +1569,11 @@
       "hook": "Why do you keep asking 'what?' three times when the traffic roars?",
       "critic_score": 100,
       "hook_framework": "friend_roast_snap",
-      "updated_at": "2026-12-12T01:07:00+05:30"
+      "updated_at": "2026-12-12T14:35:23+05:30",
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_14_saying_what_three_times_then_fake_laughing.mp4",
+      "visual_verified": true,
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-12T14:35:22+05:30"
     },
     {
       "episode_id": 15,
@@ -1612,7 +1616,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with",
+      "dynamic_insights_note": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark.",
       "story_override": {
         "title": "Holding the Door Open When They're Far Away!",
         "hook": "Why does holding a heavy door for someone fifty feet away feel weird?",
@@ -1778,7 +1782,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with"
+      "dynamic_insights_note": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark."
     },
     {
       "episode_id": 17,
@@ -1820,7 +1824,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with"
+      "dynamic_insights_note": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark."
     },
     {
       "episode_id": 18,
@@ -1865,7 +1869,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with"
+      "dynamic_insights_note": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark."
     },
     {
       "episode_id": 19,
@@ -1906,7 +1910,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Start each short with a punchy, visual hook that mirrors a daily Indian scenario within the first 2‑3 seconds, then quickly build to a funny, tag‑ready punchline. Keep the pacing snappy, use familiar slang and local references, and end with"
+      "dynamic_insights_note": "Lead with a punchy, 3‑second hook that mirrors a common Indian situation and immediately invites viewers to tag a specific friend; keep the pacing snappy, use quick cuts and a clear call‑to‑action before the 15‑second mark."
     },
     {
       "episode_id": 20,
@@ -2479,6 +2483,6 @@
       "last_uploaded_at": "2026-12-10T10:51:06+05:30"
     }
   ],
-  "last_uploaded_at": "2026-12-12T09:05:52+05:30",
-  "last_uploaded_ep_id": 13
+  "last_uploaded_at": "2026-12-12T14:35:22+05:30",
+  "last_uploaded_ep_id": 14
 }
