@@ -1680,6 +1680,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_25_saturn_s_giant_rings_are_made_of_space_snowballs.mp4",
       "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_25_saturn_s_giant_rings_are_made_of_space_snowballs_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/MzBScyMCmEQ",
       "youtube_playlist_id": "PLcoX6XRadycc",
@@ -1692,10 +1693,10 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-12T19:34:27+05:30",
-      "hook_framework": "curiosity_gap",
+      "updated_at": "2026-12-12T14:06:03.121439+00:00",
+      "last_uploaded_at": "2026-12-12T19:34:26+05:30",
       "visual_verified": true,
-      "last_uploaded_at": "2026-12-12T19:34:26+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 80,
@@ -2013,27 +2014,25 @@
         "curious kids"
       ],
       "instagram_caption": "🌈 Sunlight looks white or yellow—so who painted the daytime sky bright blue and sunsets fiery orange?!\n\nSunlight holds every rainbow color; daytime air scatters short blue light waves everywhere overhead, while sunset light travels through thicker air that leaves reds and oranges shining through. Daytime air scatters bouncy blue light waves overhead, while sunset light filters through thicker air to glow red.\n\n💬 Ask your child: What was the prettiest sunset color you spotted in the sky this week?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#WhyTheSkyIsBlue #SunsetColors #LightScience #ScienceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_48_why_is_the_sky_blue_during_the_day_and_red_at_sunset.mp4",
-      "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797077185/tiny_genius/episodes/ep_48.mp4",
+      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_48_why_is_the_sky_blue_during_the_day_and_red_at_sunset_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/NblWrE8S9sE",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg2r7IwxsqQ/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1664161725190675",
       "facebook_scheduled_at": null,
       "critic_score": 7.9,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-12T19:34:29+05:30",
-      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
+      "updated_at": "2026-12-12T21:33:00+05:30",
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_48",
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "last_uploaded_at": "2026-12-12T21:33:00+05:30"
     },
     {
       "episode_id": 26,
@@ -2092,11 +2091,11 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-12T19:35:58+05:30",
-      "hook_framework": "curiosity_gap",
+      "updated_at": "2026-12-12T21:33:01+05:30",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_26",
-      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 81,
@@ -2129,10 +2128,10 @@
         "stem shorts"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_81_how_one_stick_shadow_measured_the_whole_earth.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797091483/tiny_genius/episodes/ep_81.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLPeR6DI-yjlA",
@@ -2141,11 +2140,15 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "critic_score": 74.0,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-12T21:34:46+05:30",
+      "hook_framework": "curiosity_gap",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_81",
+      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
     },
     {
       "episode_id": 67,
@@ -5020,6 +5023,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-12T19:34:26+05:30",
-  "last_uploaded_ep_id": 25
+  "last_uploaded_at": "2026-12-12T21:33:00+05:30",
+  "last_uploaded_ep_id": 48
 }
