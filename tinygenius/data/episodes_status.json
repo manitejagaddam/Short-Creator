@@ -2131,6 +2131,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_81_how_one_stick_shadow_measured_the_whole_earth.mp4",
       "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_81_how_one_stick_shadow_measured_the_whole_earth_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/-8jjOdRywWI",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
@@ -2143,10 +2144,10 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T02:03:34+05:30",
+      "updated_at": "2026-12-12T20:33:37.272461+00:00",
+      "last_uploaded_at": "2026-12-13T02:03:34+05:30",
       "visual_verified": true,
-      "hook_framework": "curiosity_gap",
-      "last_uploaded_at": "2026-12-13T02:03:34+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 67,
