@@ -1948,23 +1948,25 @@
         "curious kids"
       ],
       "instagram_caption": "🐧 You wear thick boots in winter—so why don't penguins turn into ice cubes standing barefoot on snow?!\n\nPenguins have warm-cool blood-vessel heat exchangers in their legs that keep their feet just warm enough not to freeze without wasting body heat!. Special leg blood vessels swap warmth just enough to keep penguin toes unfrozen without wasting energy.\n\n💬 Ask your child: Would you ever want built-in warm-foot superpowers like an emperor penguin in winter?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#PenguinFacts #Antarctica #AnimalAdaptations #AnimalsForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_34_why_don_t_penguins_feet_freeze_on_antarctic_ice.mp4",
+      "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_34_why_don_t_penguins_feet_freeze_on_antarctic_ice_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/4pnwVfD0c0M",
       "youtube_playlist_id": "PLQWGD97tWyDk",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg10AqoRzjV/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1608318454381019",
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "critic_score": 91.3,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-12T13:24:25+05:30",
+      "hook_framework": "myth_buster",
+      "visual_verified": true,
+      "last_uploaded_at": "2026-12-12T13:24:24+05:30"
     },
     {
       "episode_id": 48,
@@ -5006,6 +5008,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-12T11:37:07+05:30",
-  "last_uploaded_ep_id": 5
+  "last_uploaded_at": "2026-12-12T13:24:24+05:30",
+  "last_uploaded_ep_id": 34
 }
