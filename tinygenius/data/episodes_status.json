@@ -1494,6 +1494,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_05_the_giant_stone_chariot_that_tells_time_konark_sun.mp4",
       "poster_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_05_the_giant_stone_chariot_that_tells_time_konark_sun_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/GV2osCymI40",
       "youtube_playlist_id": "PLHv3-74K5IjM",
@@ -1506,10 +1507,10 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-12T11:37:07+05:30",
-      "hook_framework": "curiosity_gap",
+      "updated_at": "2026-12-12T06:08:30.445186+00:00",
+      "last_uploaded_at": "2026-12-12T11:37:07+05:30",
       "visual_verified": true,
-      "last_uploaded_at": "2026-12-12T11:37:07+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 33,
@@ -1903,7 +1904,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-12T11:38:27+05:30",
+      "updated_at": "2026-12-12T06:08:30.445186+00:00",
       "postponed_reason": "Could not generate real AI/fetched image for scene 3/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
