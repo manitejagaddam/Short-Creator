@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T07:26:37+05:30",
+  "updated_at": "2026-12-12T09:01:40+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -39,7 +39,7 @@
         "url": "https://www.youtube.com/shorts/GIjqRU_61TE",
         "title": "When iOS Tries to Crash Your Android Party #shorts",
         "published_at": "2026-12-11T03:34:33Z",
-        "views": 851,
+        "views": 856,
         "likes": 4,
         "comments": 1,
         "episode_id": 10
@@ -83,7 +83,7 @@
         "url": "https://www.youtube.com/shorts/Qs5-ccrfUEI",
         "title": "When Bills Attack Your Wallet #shorts",
         "published_at": "2026-12-10T03:34:15Z",
-        "views": 843,
+        "views": 854,
         "likes": 7,
         "comments": 1,
         "episode_id": 7
@@ -105,7 +105,7 @@
         "url": "https://www.youtube.com/shorts/zAMGR8vLhgo",
         "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
         "published_at": "2026-12-09T18:48:38Z",
-        "views": 1090,
+        "views": 1091,
         "likes": 8,
         "comments": 1,
         "episode_id": 6
@@ -768,13 +768,13 @@
   "track_performance": {
     "daily_short": {
       "videos": 15,
-      "reach_views": 4672,
+      "reach_views": 4688,
       "likes": 25,
       "comments": 13,
       "shares": 0,
-      "like_view_ratio": 0.0054,
-      "score": 5056.0,
-      "avg_score": 337.07
+      "like_view_ratio": 0.0053,
+      "score": 5072.0,
+      "avg_score": 338.13
     },
     "cringe_tease": {
       "videos": 15,
@@ -788,25 +788,25 @@
     },
     "comedy_long": {
       "videos": 17,
-      "reach_views": 3399,
+      "reach_views": 3400,
       "likes": 26,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0076,
-      "score": 3771.0,
-      "avg_score": 221.82
+      "score": 3772.0,
+      "avg_score": 221.88
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
       "videos": 14,
-      "reach_views": 4542,
+      "reach_views": 4558,
       "likes": 25,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0055,
-      "score": 4908.0,
-      "avg_score": 350.57
+      "score": 4924.0,
+      "avg_score": 351.71
     },
     "contrast_gag": {
       "videos": 6,
@@ -830,13 +830,13 @@
     },
     "rule_of_three_twist": {
       "videos": 12,
-      "reach_views": 3264,
+      "reach_views": 3265,
       "likes": 24,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0074,
-      "score": 3624.0,
-      "avg_score": 302.0
+      "score": 3625.0,
+      "avg_score": 302.08
     },
     "wonder_flip": {
       "videos": 0,
@@ -853,24 +853,24 @@
     {
       "key": "daily_short",
       "videos": 15,
-      "reach_views": 4672,
+      "reach_views": 4688,
       "likes": 25,
       "comments": 13,
       "shares": 0,
-      "like_view_ratio": 0.0054,
-      "score": 5056.0,
-      "avg_score": 337.07
+      "like_view_ratio": 0.0053,
+      "score": 5072.0,
+      "avg_score": 338.13
     },
     {
       "key": "comedy_long",
       "videos": 17,
-      "reach_views": 3399,
+      "reach_views": 3400,
       "likes": 26,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0076,
-      "score": 3771.0,
-      "avg_score": 221.82
+      "score": 3772.0,
+      "avg_score": 221.88
     },
     {
       "key": "cringe_tease",
@@ -888,24 +888,24 @@
     {
       "key": "daily_relatable_snap",
       "videos": 14,
-      "reach_views": 4542,
+      "reach_views": 4558,
       "likes": 25,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0055,
-      "score": 4908.0,
-      "avg_score": 350.57
+      "score": 4924.0,
+      "avg_score": 351.71
     },
     {
       "key": "rule_of_three_twist",
       "videos": 12,
-      "reach_views": 3264,
+      "reach_views": 3265,
       "likes": 24,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0074,
-      "score": 3624.0,
-      "avg_score": 302.0
+      "score": 3625.0,
+      "avg_score": 302.08
     },
     {
       "key": "friend_roast_snap",
@@ -944,10 +944,14 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
-    "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
+    "Friend‑tag challenges that highlight everyday classroom or work moments",
+    "Humorous exaggerations of common Indian habits (food stretching, exam distractions, tech mishaps)",
+    "Cringe‑worthy reactions to over‑dramatic friends or awkward social cues"
   ],
-  "dynamic_guidance": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments.",
-  "suggested_future_hooks": [],
+  "dynamic_guidance": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing snappy with quick cuts and end on a visual gag that reinforces the tag prompt.",
+  "suggested_future_hooks": [
+    "‘Ever tried to pay the bill and the app crashes right before the waiter leaves?’ – tag the friend who always freezes the payment screen",
+    "‘When the bus driver announces “last stop” but you’re still on the road’ – tag the buddy who never knows when to get off"
+  ],
   "meta_errors": []
 }

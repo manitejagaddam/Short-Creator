@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-12T07:26:37+05:30",
+  "updated_at": "2026-12-12T09:01:40+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -15,12 +15,12 @@
       "analytics_rank": 1,
       "performance": {
         "videos": 14,
-        "reach_views": 4542,
+        "reach_views": 4558,
         "likes": 25,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0055,
-        "avg_score": 350.57
+        "avg_score": 351.71
       }
     },
     "contrast_gag": {
@@ -75,12 +75,12 @@
       "analytics_rank": 2,
       "performance": {
         "videos": 12,
-        "reach_views": 3264,
+        "reach_views": 3265,
         "likes": 24,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0074,
-        "avg_score": 302.0
+        "avg_score": 302.08
       }
     },
     "wonder_flip": {
@@ -219,7 +219,7 @@
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
     "Use short, everyday Grade-5/6 English words (zero essay vocabulary or >=12-letter textbook jargon), keep all scripts strictly nameless, and open Scene 1 with a '?' question.",
-    "[Insights] Top hook 'daily_relatable_snap' (views=4542, like_ratio=0.5%, avg_score=350.57): Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+    "[Insights] Top hook 'daily_relatable_snap' (views=4558, like_ratio=0.5%, avg_score=351.71): Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing snappy with quick cuts and end on a visual gag that reinforces the tag prompt."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -253,7 +253,7 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-12T07:26:37+05:30",
+    "last_synced_at": "2026-12-12T09:01:40+05:30",
     "total_remote_videos": 47,
     "total_comments_collected": 20,
     "top_performing_track": "daily_short",
@@ -261,13 +261,13 @@
     "track_performance": {
       "daily_short": {
         "videos": 15,
-        "reach_views": 4672,
+        "reach_views": 4688,
         "likes": 25,
         "comments": 13,
         "shares": 0,
-        "like_view_ratio": 0.0054,
-        "score": 5056.0,
-        "avg_score": 337.07
+        "like_view_ratio": 0.0053,
+        "score": 5072.0,
+        "avg_score": 338.13
       },
       "cringe_tease": {
         "videos": 15,
@@ -281,25 +281,25 @@
       },
       "comedy_long": {
         "videos": 17,
-        "reach_views": 3399,
+        "reach_views": 3400,
         "likes": 26,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0076,
-        "score": 3771.0,
-        "avg_score": 221.82
+        "score": 3772.0,
+        "avg_score": 221.88
       }
     },
     "hook_performance": {
       "daily_relatable_snap": {
         "videos": 14,
-        "reach_views": 4542,
+        "reach_views": 4558,
         "likes": 25,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0055,
-        "score": 4908.0,
-        "avg_score": 350.57
+        "score": 4924.0,
+        "avg_score": 351.71
       },
       "contrast_gag": {
         "videos": 6,
@@ -323,13 +323,13 @@
       },
       "rule_of_three_twist": {
         "videos": 12,
-        "reach_views": 3264,
+        "reach_views": 3265,
         "likes": 24,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0074,
-        "score": 3624.0,
-        "avg_score": 302.0
+        "score": 3625.0,
+        "avg_score": 302.08
       },
       "wonder_flip": {
         "videos": 0,
@@ -346,24 +346,24 @@
       {
         "key": "daily_short",
         "videos": 15,
-        "reach_views": 4672,
+        "reach_views": 4688,
         "likes": 25,
         "comments": 13,
         "shares": 0,
-        "like_view_ratio": 0.0054,
-        "score": 5056.0,
-        "avg_score": 337.07
+        "like_view_ratio": 0.0053,
+        "score": 5072.0,
+        "avg_score": 338.13
       },
       {
         "key": "comedy_long",
         "videos": 17,
-        "reach_views": 3399,
+        "reach_views": 3400,
         "likes": 26,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0076,
-        "score": 3771.0,
-        "avg_score": 221.82
+        "score": 3772.0,
+        "avg_score": 221.88
       },
       {
         "key": "cringe_tease",
@@ -381,24 +381,24 @@
       {
         "key": "daily_relatable_snap",
         "videos": 14,
-        "reach_views": 4542,
+        "reach_views": 4558,
         "likes": 25,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0055,
-        "score": 4908.0,
-        "avg_score": 350.57
+        "score": 4924.0,
+        "avg_score": 351.71
       },
       {
         "key": "rule_of_three_twist",
         "videos": 12,
-        "reach_views": 3264,
+        "reach_views": 3265,
         "likes": 24,
         "comments": 12,
         "shares": 0,
         "like_view_ratio": 0.0074,
-        "score": 3624.0,
-        "avg_score": 302.0
+        "score": 3625.0,
+        "avg_score": 302.08
       },
       {
         "key": "friend_roast_snap",
@@ -435,10 +435,14 @@
       }
     ],
     "comment_themes": [
-      "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
-      "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
+      "Friend‑tag challenges that highlight everyday classroom or work moments",
+      "Humorous exaggerations of common Indian habits (food stretching, exam distractions, tech mishaps)",
+      "Cringe‑worthy reactions to over‑dramatic friends or awkward social cues"
     ],
-    "dynamic_guidance": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments.",
-    "suggested_future_hooks": []
+    "dynamic_guidance": "Lead with a punchy, relatable scenario in the first 3 seconds and immediately ask viewers to tag a specific friend type; keep the pacing snappy with quick cuts and end on a visual gag that reinforces the tag prompt.",
+    "suggested_future_hooks": [
+      "‘Ever tried to pay the bill and the app crashes right before the waiter leaves?’ – tag the friend who always freezes the payment screen",
+      "‘When the bus driver announces “last stop” but you’re still on the road’ – tag the buddy who never knows when to get off"
+    ]
   }
 }
