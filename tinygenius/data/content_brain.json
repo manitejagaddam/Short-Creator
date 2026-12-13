@@ -13,12 +13,14 @@
         "space_cosmos"
       ],
       "performance": {
-        "likes": 9,
-        "score": 179.12,
-        "views": 674,
-        "comments": 9,
+        "likes": 7,
+        "score": 35.78,
+        "views": 430,
+        "comments": 0,
         "episode_count": 6,
-        "like_view_ratio": 0.0134,
+        "views_per_day": 14.73,
+        "like_view_ratio": 0.0163,
+        "insufficient_data": false,
         "avg_view_percentage": null
       },
       "analytics_rank": 2
@@ -34,12 +36,14 @@
         "space_cosmos"
       ],
       "performance": {
-        "likes": 12,
-        "score": 460.78,
-        "views": 1476,
-        "comments": 42,
+        "likes": 11,
+        "score": 37.37,
+        "views": 1024,
+        "comments": 0,
         "episode_count": 18,
-        "like_view_ratio": 0.0081,
+        "views_per_day": 19.12,
+        "like_view_ratio": 0.0107,
+        "insufficient_data": false,
         "avg_view_percentage": null
       },
       "analytics_rank": 1
@@ -56,14 +60,16 @@
       ],
       "performance": {
         "likes": 4,
-        "score": 64.91,
-        "views": 28,
+        "score": 45.14,
+        "views": 21,
         "comments": 0,
         "episode_count": 2,
-        "like_view_ratio": 0.1429,
+        "views_per_day": 2.4,
+        "like_view_ratio": 0.1905,
+        "insufficient_data": true,
         "avg_view_percentage": null
       },
-      "analytics_rank": 4
+      "analytics_rank": 3
     },
     "impossible_number": {
       "label": "Impossible Number",
@@ -78,14 +84,16 @@
       ],
       "performance": {
         "likes": 5,
-        "score": 128.4,
-        "views": 165,
-        "comments": 6,
+        "score": 36.87,
+        "views": 113,
+        "comments": 0,
         "episode_count": 4,
-        "like_view_ratio": 0.0303,
+        "views_per_day": 9.27,
+        "like_view_ratio": 0.0442,
+        "insufficient_data": true,
         "avg_view_percentage": null
       },
-      "analytics_rank": 3
+      "analytics_rank": 4
     }
   },
   "retention_rules": {
@@ -137,17 +145,19 @@
       "use_mascot": true,
       "performance": {
         "likes": 2,
-        "score": 164.58,
-        "views": 159,
-        "comments": 12,
+        "score": 30.26,
+        "views": 32,
+        "comments": 0,
         "episode_count": 6,
-        "like_view_ratio": 0.0126,
+        "views_per_day": 1.23,
+        "like_view_ratio": 0.0625,
+        "insufficient_data": false,
         "avg_view_percentage": null
       },
       "visual_mode": "explainer_mascot",
       "visual_focus": "Animated HTML5/SVG chunky number blocks, geometry folds, and bold callouts inside x=120..1176, y=280..1140 with Mascot ON.",
       "narrative_arc": "0.0s seemingly impossible math puzzle -> clever pattern reveal -> step-by-step visual proof -> instant trick -> try-it challenge",
-      "analytics_rank": 4,
+      "analytics_rank": 5,
       "hook_preference": [
         "impossible_number",
         "story_reversal"
@@ -159,22 +169,25 @@
       "use_mascot": true,
       "performance": {
         "likes": 2,
-        "score": 168.7,
-        "views": 234,
-        "comments": 12,
+        "score": 34.79,
+        "views": 135,
+        "comments": 0,
         "episode_count": 5,
-        "like_view_ratio": 0.0085,
+        "views_per_day": 12.97,
+        "like_view_ratio": 0.0148,
+        "insufficient_data": false,
         "avg_view_percentage": null
       },
       "visual_mode": "explainer_mascot",
       "visual_focus": "Animated HTML5/SVG orbital diagrams, planet cutaways, and scale comparisons inside x=120..1176, y=280..1140 with Mascot ON.",
       "narrative_arc": "0.0s cosmic contrast -> zoom into space -> physical law in action -> kid-scale comparison -> stargazing question",
-      "analytics_rank": 3,
+      "analytics_rank": 4,
       "hook_preference": [
+        "impossible_number",
         "curiosity_gap",
-        "myth_buster",
-        "impossible_number"
-      ]
+        "myth_buster"
+      ],
+      "exploration_hook": "impossible_number"
     },
     "science_mysteries": {
       "tone": "Curious, ultra-clear, hands-on STEM storytelling making invisible physics & biology effortless for kids.",
@@ -182,17 +195,19 @@
       "use_mascot": true,
       "performance": {
         "likes": 7,
-        "score": 174.44,
-        "views": 795,
-        "comments": 9,
+        "score": 43.29,
+        "views": 588,
+        "comments": 0,
         "episode_count": 5,
-        "like_view_ratio": 0.0088,
+        "views_per_day": 39.66,
+        "like_view_ratio": 0.0119,
+        "insufficient_data": false,
         "avg_view_percentage": null
       },
       "visual_mode": "explainer_mascot",
       "visual_focus": "Animated HTML5/SVG cross-section diagrams (arrows, thermal/pressure cues, bold callouts inside x=120..1176, y=280..1140) with Mascot ON.",
       "narrative_arc": "0.0s everyday paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge",
-      "analytics_rank": 2,
+      "analytics_rank": 1,
       "hook_preference": [
         "curiosity_gap",
         "myth_buster"
@@ -204,17 +219,19 @@
       "use_mascot": false,
       "performance": {
         "likes": 11,
-        "score": 189.07,
-        "views": 957,
-        "comments": 9,
+        "score": 41.94,
+        "views": 791,
+        "comments": 0,
         "episode_count": 6,
-        "like_view_ratio": 0.0115,
+        "views_per_day": 32.08,
+        "like_view_ratio": 0.0139,
+        "insufficient_data": false,
         "avg_view_percentage": null
       },
       "visual_mode": "hybrid_story_explainer",
       "visual_focus": "Dynamic 2D wildlife or inventor scenes showing clear action, close-up adaptations, or accidental eureka moments with NO mascot or text.",
       "narrative_arc": "0.0s surprising superpower -> everyday obstacle -> clever twist or mechanism -> real-world impact -> curiosity prompt",
-      "analytics_rank": 1,
+      "analytics_rank": 3,
       "hook_preference": [
         "myth_buster",
         "impossible_number"
@@ -225,18 +242,20 @@
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
       "use_mascot": false,
       "performance": {
-        "likes": 6,
-        "score": 155.26,
-        "views": 145,
-        "comments": 9,
+        "likes": 3,
+        "score": 42.11,
+        "views": 7,
+        "comments": 0,
         "episode_count": 5,
-        "like_view_ratio": 0.0414,
+        "views_per_day": 0.3,
+        "like_view_ratio": 0.4286,
+        "insufficient_data": false,
         "avg_view_percentage": null
       },
       "visual_mode": "storybook_ai",
       "visual_focus": "Full-bleed 2D Indian storybook art with warm golden-hour lighting, sacred symbols, expressive emotion, and NO mascot or embedded text.",
       "narrative_arc": "0.0s vivid moment -> challenge or wonder -> divine wisdom/courage -> heartwarming moral -> gentle reflection question",
-      "analytics_rank": 5,
+      "analytics_rank": 2,
       "hook_preference": [
         "curiosity_gap",
         "story_reversal"
@@ -248,11 +267,13 @@
       "use_mascot": false,
       "performance": {
         "likes": 2,
-        "score": 105.98,
-        "views": 53,
-        "comments": 6,
+        "score": 34.68,
+        "views": 35,
+        "comments": 0,
         "episode_count": 3,
-        "like_view_ratio": 0.0377,
+        "views_per_day": 3.32,
+        "like_view_ratio": 0.0571,
+        "insufficient_data": true,
         "avg_view_percentage": null
       },
       "visual_mode": "storybook_ai",
@@ -282,9 +303,9 @@
     "Vary camera framing across the 7 scenes: shocked close-up -> comic VS confrontation -> plot twist -> warm payoff.",
     "Keep devotional and Indian history frames respectful, emotionally vivid, and strictly free of mascot overlays.",
     "In Science, Space, and Math explainers, pair expressive 2D cartoon characters with animated diagram callouts.",
-    "[Analytics] Hook 'Curiosity Gap' (like_ratio=0.8%, views=1476): Open an irresistible unanswered question or hidden paradox in the first 3 seconds without giving away the twist.",
-    "[Analytics] Hook 'Myth Buster' (like_ratio=1.3%, views=674): Challenge a common everyday assumption kids believe and reveal the hidden truth right away.",
-    "[Analytics] Leading series 'animals_inventions' (like_ratio=1.1%, views=957, likes=11)."
+    "[Analytics] Hook 'Curiosity Gap' (like_ratio=1.1%, views/day=19.12, n=18): Open an irresistible unanswered question or hidden paradox in the first 3 seconds without giving away the twist.",
+    "[Analytics] Hook 'Myth Buster' (like_ratio=1.6%, views/day=14.73, n=6): Challenge a common everyday assumption kids believe and reveal the hidden truth right away.",
+    "[Analytics] Leading series 'science_mysteries' (like_ratio=1.2%, views/day=39.66, n=5)."
   ],
   "critic_rubric": {
     "presets": {
@@ -466,5 +487,5 @@
       }
     }
   },
-  "updated_at": "2026-12-13T06:04:38.484844+00:00"
+  "updated_at": "2026-12-13T13:44:37.525492+00:00"
 }

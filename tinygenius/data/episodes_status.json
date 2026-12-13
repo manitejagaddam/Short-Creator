@@ -2367,6 +2367,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_49_how_do_your_bones_heal_like_magic_when_they_break.mp4",
       "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_49_how_do_your_bones_heal_like_magic_when_they_break_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/2Ioomy_ghIM",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
@@ -2379,10 +2380,10 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T17:35:51+05:30",
-      "hook_framework": "curiosity_gap",
+      "updated_at": "2026-12-13T12:05:52.781804+00:00",
+      "last_uploaded_at": "2026-12-13T17:35:50+05:30",
       "visual_verified": true,
-      "last_uploaded_at": "2026-12-13T17:35:50+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 27,
@@ -2425,23 +2426,25 @@
         "curious kids"
       ],
       "instagram_caption": "🕳️ What's in space that's so super-sticky with gravity that not even a flashlight beam can escape?\n\nA black hole isn't a vacuum cleaner sucking up the universe—it's an ultra-heavy crushed star with super-strong gravity close up, where even light bends right back inside. Black holes aren't cosmic vacuums—they're ultra-dense stars whose close-up gravity bends even light.\n\n💬 Ask your child: Isn't it wild that light beams curve like marbles around a black hole's super-strong gravity?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#BlackHole #SpaceMysteries #CosmicScience #SpaceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_27_what_really_happens_inside_a_black_hole_kid_safe_edition.mp4",
+      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_27_what_really_happens_inside_a_black_hole_kid_safe_edition_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/1zwFUQR5lr8",
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg5DM7bBf-G/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/2426343908127773",
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
-      "visual_source": null,
+      "critic_score": 84.8,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-13T19:34:55+05:30",
+      "hook_framework": "curiosity_gap",
+      "visual_verified": true,
+      "last_uploaded_at": "2026-12-13T19:34:55+05:30"
     },
     {
       "episode_id": 82,
@@ -5030,6 +5033,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-13T17:35:50+05:30",
-  "last_uploaded_ep_id": 49
+  "last_uploaded_at": "2026-12-13T19:34:55+05:30",
+  "last_uploaded_ep_id": 27
 }
