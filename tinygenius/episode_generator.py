@@ -54,6 +54,7 @@ from tinygenius.render_video import (
     TRANSITION_SEC,
     SparkleField,
     apply_opening_hook_burst,
+    draw_living_motion_overlays,
     load_watermark,
     overlay_subtitle,
     overlay_watermark,
@@ -62,6 +63,7 @@ from tinygenius.render_video import (
 )
 from tinygenius.tts_providers import EdgeTTSProvider, get_tts_provider, resolve_edge_tts_voice
 from tinygenius.visual_fetcher import (
+    fetch_nasa_video_broll,
     fetch_scene_media,
     generate_cloudflare_scene_image,
     generate_gemini_scene_image,
@@ -373,10 +375,15 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
         with manifest_lock:
             manifest_path.write_text(json.dumps(manifest, indent=1), encoding="utf-8")
 
+    reuse_cached_local = os.getenv("TINYGENIUS_REUSE_CACHED_SCENES", "0").strip().lower() in {"1", "true", "yes"}
+
     def _cached(scene: dict[str, Any]) -> bool:
         sid = int(scene["id"])
         dst = scenes_dir / f"scene_{sid}.png"
         entry = manifest.get(str(sid)) or {}
+        if reuse_cached_local and has_scene_visual_detail(dst):
+            sources[sid] = str(entry.get("source") or "cached")
+            return True
         if entry.get("hash") == _scene_prompt_hash(ep, scene) and has_scene_visual_detail(dst):
             sources[sid] = str(entry.get("source") or "cached")
             return True
@@ -430,6 +437,22 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
             "(Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted); "
             "finished scenes are cached and will be reused on retry."
         )
+
+    # Blend real $0 NASA video B-roll into mid-video scenes (3, 5) on Space episodes without touching cached art
+    if os.getenv("TINYGENIUS_NASA_VIDEO_BROLL", "1").strip().lower() not in {"0", "false", "no"}:
+        series_blob = f"{ep.get('series', '')} {ep.get('series_key', '')}".lower()
+        if any(k in series_blob for k in ("space", "cosmos", "planet", "star")):
+            for s in scenes:
+                sid = int(s["id"])
+                if sid not in (3, 5):
+                    continue
+                broll_dst = scenes_dir / f"scene_{sid}_broll.mp4"
+                if broll_dst.is_file() and broll_dst.stat().st_size > 40_000:
+                    sources[sid] = f"{sources.get(sid, 'cached')}+nasa_video"
+                    continue
+                if fetch_nasa_video_broll(ep, s, broll_dst, used_urls):
+                    sources[sid] = f"{sources.get(sid, 'cached')}+nasa_video"
+
     return "+".join(sorted(set(sources.values())))
 
 
@@ -566,11 +589,36 @@ def _build_kinetic_subtitles_from_words(
     return timeline, sub_cards
 
 
+def _load_broll_frames(broll_mp4: Path, max_frames: int = 120) -> list[np.ndarray]:
+    """Load vertical 1080x1920 NASA B-roll frames with baked bottom caption readability scrim."""
+    if not broll_mp4.is_file() or broll_mp4.stat().st_size < 20_000:
+        return []
+    cap = cv2.VideoCapture(str(broll_mp4))
+    frames: list[np.ndarray] = []
+    scrim = np.linspace(0.0, 0.78, 720, dtype=np.float32)[:, None, None]
+    try:
+        while len(frames) < max_frames:
+            ok, f = cap.read()
+            if not ok or f is None:
+                break
+            if f.shape[1] != OUT_W or f.shape[0] != OUT_H:
+                f = cv2.resize(f, (OUT_W, OUT_H), interpolation=cv2.INTER_LINEAR)
+            f[-720:] = (f[-720:].astype(np.float32) * (1.0 - scrim)).astype(np.uint8)
+            frames.append(f)
+    finally:
+        cap.release()
+    return frames
+
+
 def _load_scene_visual_tracks(scenes_dir: Path, scenes: list[dict[str, Any]]) -> dict[int, list[np.ndarray]]:
-    """Load animated keyframe sequences when available, else single still frame per scene."""
+    """Load real NASA video B-roll or animated keyframe sequences when available, else still PNG."""
     out: dict[int, list[np.ndarray]] = {}
     for sc in scenes:
         sid = int(sc["id"])
+        broll_frames = _load_broll_frames(scenes_dir / f"scene_{sid}_broll.mp4")
+        if len(broll_frames) >= 12:
+            out[sid] = broll_frames
+            continue
         kfs = sorted(scenes_dir.glob(f"scene_{sid}_f*.jpg"))
         if kfs:
             loaded = [cv2.imread(str(p), cv2.IMREAD_COLOR) for p in kfs]
@@ -927,6 +975,14 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                                 nxt_frame, 1.0 - (time_to_end / TRANSITION_SEC), frame, time_to_end / TRANSITION_SEC, 0
                             )
                     frame = apply_opening_hook_burst(frame, t, burst_sec=0.30)
+                    frame = draw_living_motion_overlays(
+                        frame,
+                        t,
+                        scene_id=int(sc["id"]),
+                        scene_age=max(0.0, t - sc["start"]),
+                        series_key=str(ep.get("series_key") or ep.get("series") or ""),
+                        style="tiny_genius",
+                    )
                     sparkles.draw(frame, t)
                     overlay_watermark(frame, watermark)
                     for s_start, s_end, card in sub_cards:

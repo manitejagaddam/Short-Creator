@@ -369,3 +369,149 @@ def fetch_scene_media(
                 return source_name
 
     return None
+
+
+def _is_clean_nasa_video_item(item: dict[str, Any]) -> tuple[bool, int]:
+    """Score NASA video hits cleanly, rejecting talking-head/interview/briefing clips."""
+    data = (item.get("data") or [{}])[0]
+    title = str(data.get("title") or "").lower()
+    desc = str(data.get("description") or "").lower()
+    blob = f"{title} {desc}"
+    bad_terms = (
+        "interview", "briefing", "press conference", "q&a", "telecon", "panel",
+        "podcast", "webinar", "nasa live", "panelists", "remarks", "speech",
+        "highlights reel", "nasa this week", "town hall", "captioned", "audio described",
+    )
+    if any(b in blob for b in bad_terms):
+        return False, -100
+    score = 0
+    good_terms = (
+        "visualization", "animation", "simulation", "artist", "model",
+        "black hole", "nebula", "galaxy", "hubble", "webb", "jupiter",
+        "saturn", "mars", "solar", "sun", "orbit", "supernova", "planet", "cosmos", "stars", "rocket", "launch",
+    )
+    for g in good_terms:
+        if g in blob:
+            score += 2
+    return True, score
+
+
+def _frame_has_baked_caption(frame_bgr: np.ndarray) -> bool:
+    """Detect large high-contrast white text rows (e.g. NASA documentary lower-third/subtitles)."""
+    gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
+    h, w = gray.shape[:2]
+    # Check upper/mid/lower caption bands across horizontal strips
+    bright = (gray >= 225).astype(np.uint8)
+    edges = np.abs(gray[:, 1:].astype(np.int16) - gray[:, :-1].astype(np.int16)) >= 45
+    row_white = bright[:, int(w * 0.08) : int(w * 0.92)].mean(axis=1)
+    row_edge = edges[:, int(w * 0.08) : int(w * 0.92)].mean(axis=1)
+    text_rows = int(np.sum((row_white > 0.04) & (row_white < 0.45) & (row_edge > 0.03)))
+    return text_rows > int(h * 0.045)
+
+
+def fetch_nasa_video_broll(
+    ep: dict[str, Any],
+    scene: dict[str, Any],
+    dst_mp4: Path,
+    used_urls: set[str] | None = None,
+) -> bool:
+    """Fetch a muted 6s 1080x1920 public-domain NASA MP4 B-roll clip for Space episodes ($0, no key)."""
+    series_blob = f"{ep.get('series', '')} {ep.get('series_key', '')}".lower()
+    if not any(k in series_blob for k in ("space", "cosmos", "planet", "star")):
+        return False
+
+    import subprocess
+
+    seen = used_urls if used_urls is not None else set()
+    raw_queries = [
+        str(scene.get("image_query") or "").strip(),
+        " ".join(re.findall(r"[A-Za-z0-9]+", str(ep.get("title", "")))[:3]),
+        "deep space nebula cosmos",
+    ]
+    queries = [q for q in raw_queries if q]
+    candidates: list[tuple[int, str]] = []
+
+    for q in queries:
+        try:
+            resp = requests.get(
+                "https://images-api.nasa.gov/search",
+                params={"q": q, "media_type": "video"},
+                headers={"User-Agent": USER_AGENT},
+                timeout=15,
+            )
+            if not resp.ok:
+                continue
+            items = resp.json().get("collection", {}).get("items", []) or []
+            scored: list[tuple[int, dict[str, Any]]] = []
+            for it in items[:20]:
+                ok, sc_val = _is_clean_nasa_video_item(it)
+                if ok and it.get("href"):
+                    scored.append((sc_val, it))
+            scored.sort(key=lambda x: x[0], reverse=True)
+            for sc_val, it in scored[:4]:
+                href = str(it.get("href") or "")
+                if not href or href in seen:
+                    continue
+                assets_resp = requests.get(href, headers={"User-Agent": USER_AGENT}, timeout=12)
+                if not assets_resp.ok:
+                    continue
+                assets = assets_resp.json()
+                if not isinstance(assets, list):
+                    continue
+                mp4_urls = [str(u) for u in assets if isinstance(u, str) and u.lower().endswith(".mp4")]
+                picked_url = (
+                    next((u for u in mp4_urls if "~medium.mp4" in u.lower()), None)
+                    or next((u for u in mp4_urls if "~mobile.mp4" in u.lower()), None)
+                    or next((u for u in mp4_urls if "~small.mp4" in u.lower()), None)
+                    or (mp4_urls[0] if mp4_urls else None)
+                )
+                if picked_url and picked_url not in seen:
+                    candidates.append((sc_val, picked_url))
+            if candidates:
+                break
+        except Exception:
+            continue
+
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    dst_mp4.parent.mkdir(parents=True, exist_ok=True)
+    for _, mp4_url in candidates[:6]:
+        https_url = mp4_url.replace("http://", "https://", 1) if mp4_url.startswith("http://") else mp4_url
+        for ss in ("12", "4"):
+            try:
+                tmp_out = dst_mp4.with_suffix(".tmp.mp4")
+                cmd = [
+                    "ffmpeg", "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
+                    "-ss", ss, "-t", "6", "-i", https_url,
+                    "-an",
+                    "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,eq=contrast=1.06:saturation=1.10",
+                    "-r", "18", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+                    str(tmp_out),
+                ]
+                res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+                if res.returncode == 0 and tmp_out.is_file() and tmp_out.stat().st_size > 40_000:
+                    cap = cv2.VideoCapture(str(tmp_out))
+                    total_f = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+                    ok_first, frame0 = cap.read()
+                    ok_mid = False
+                    frame_mid = None
+                    if total_f >= 24:
+                        cap.set(cv2.CAP_PROP_POS_FRAMES, total_f // 2)
+                        ok_mid, frame_mid = cap.read()
+                    cap.release()
+                    clean_visual = (
+                        total_f >= 18
+                        and ok_first
+                        and frame0 is not None
+                        and float(cv2.cvtColor(frame0, cv2.COLOR_BGR2GRAY).mean()) > 8.0
+                        and not _frame_has_baked_caption(frame0)
+                        and not (ok_mid and frame_mid is not None and _frame_has_baked_caption(frame_mid))
+                    )
+                    if clean_visual:
+                        tmp_out.replace(dst_mp4)
+                        seen.add(mp4_url)
+                        return True
+                tmp_out.unlink(missing_ok=True)
+            except Exception:
+                dst_mp4.with_suffix(".tmp.mp4").unlink(missing_ok=True)
+                continue
+    return False

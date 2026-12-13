@@ -274,7 +274,7 @@ def overlay_watermark(
     frame_bgr[y:y1, x:x1] = blended.astype(np.uint8)
 
 
-from core.shared.video_effects import apply_opening_hook_burst
+from core.shared.video_effects import apply_opening_hook_burst, draw_living_motion_overlays
 
 
 class SparkleField:
