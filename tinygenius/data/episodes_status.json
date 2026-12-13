@@ -2429,6 +2429,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_27_what_really_happens_inside_a_black_hole_kid_safe_edition.mp4",
       "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_27_what_really_happens_inside_a_black_hole_kid_safe_edition_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/Qkp-_dEzQwg",
       "youtube_playlist_id": "PLcoX6XRadycc",
@@ -2441,7 +2442,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T21:22:39+05:30",
+      "updated_at": "2026-12-13T15:52:40.641773+00:00",
       "last_uploaded_at": "2026-12-13T21:22:39+05:30",
       "visual_verified": true,
       "hook_framework": "curiosity_gap"
@@ -2477,36 +2478,25 @@
         "tiny genius"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_82_the_magic_fibonacci_spiral_inside_every_sunflower.mp4",
-      "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797177251/tiny_genius/episodes/ep_82.mp4",
+      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_82_the_magic_fibonacci_spiral_inside_every_sunflower_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/7sGRAIYBgTk",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg5ejLmgrfV/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1179487481475375",
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T21:24:12+05:30",
-      "hook_framework": "impossible_number",
-      "quiz_question": "🌻 A: Sunflower spirals, B: Pineapple crowns – which hides more Fibonacci numbers? Comment A or B!",
-      "script_keywords": [
-        "sunflower",
-        "fibonacci",
-        "spirals",
-        "pineapple",
-        "seeds"
-      ],
-      "bgm_preset": "play_music_box",
+      "updated_at": "2026-12-13T23:34:10+05:30",
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_82",
-      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
+      "hook_framework": "impossible_number",
+      "last_uploaded_at": "2026-12-13T23:34:10+05:30"
     },
     {
       "episode_id": 68,
@@ -5046,6 +5036,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-13T21:22:39+05:30",
-  "last_uploaded_ep_id": 27
+  "last_uploaded_at": "2026-12-13T23:34:10+05:30",
+  "last_uploaded_ep_id": 82
 }

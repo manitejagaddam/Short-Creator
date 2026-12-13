@@ -2,13 +2,13 @@
   "days": {
     "2026-12-13": {
       "calls": {
-        "comment": 1,
-        "list": 1,
-        "playlist_insert": 1,
-        "thumbnail": 1,
-        "upload": 1
+        "comment": 2,
+        "list": 2,
+        "playlist_insert": 2,
+        "thumbnail": 2,
+        "upload": 2
       },
-      "used": 1756
+      "used": 3512
     }
   },
   "version": 1
