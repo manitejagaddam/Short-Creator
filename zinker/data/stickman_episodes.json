@@ -1780,13 +1780,13 @@
         "chalkboard",
         "exam_sheet"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_16_hide_your_screen_like_a_secret_island.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/eNmIMoBI7kI",
+      "instagram_url": "https://www.instagram.com/reel/Dg37C7OBQkD/",
+      "facebook_url": "https://www.facebook.com/reel/1734917684808817",
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead each short with a vivid, everyday hook that instantly shows the cringe or funny moment, then keep the punchline under 15 seconds while sprinkling a clear tag‑prompt. Use Indian campus, chai‑break, or local market settings to make the h",
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag challenge, then keep the punchline within 7‑10 seconds using fast cuts and familiar Indian college or household settings. Use colloquial Hindi‑English mix and",
       "hook": "What if your phone had a tiny privacy island?",
       "story_override": {
         "title": "Hide Your Screen Like a Secret Island",
@@ -1880,7 +1880,12 @@
       "trend_topic": "iPhone 21 Could Feature a 'Privacy Island' to Hide On-Screen Content",
       "trend_source": "google_news_tech",
       "critic_score": 100,
-      "updated_at": "2026-12-12T23:46:22+05:30"
+      "updated_at": "2026-12-13T09:04:22+05:30",
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_16_hide_your_screen_like_a_secret_island.mp4",
+      "hook_framework": "daily_relatable_snap",
+      "visual_verified": true,
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-13T09:04:21+05:30"
     },
     {
       "episode_id": 17,
@@ -1922,7 +1927,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead each short with a vivid, everyday hook that instantly shows the cringe or funny moment, then keep the punchline under 15 seconds while sprinkling a clear tag‑prompt. Use Indian campus, chai‑break, or local market settings to make the h",
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag challenge, then keep the punchline within 7‑10 seconds using fast cuts and familiar Indian college or household settings. Use colloquial Hindi‑English mix and",
       "story_override": {
         "title": "Why the Zero‑Study Cryer Always Tops the Exam",
         "hook": "Why does the friend crying 'I studied nothing!' always top the whole class exam?",
@@ -2060,7 +2065,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead each short with a vivid, everyday hook that instantly shows the cringe or funny moment, then keep the punchline under 15 seconds while sprinkling a clear tag‑prompt. Use Indian campus, chai‑break, or local market settings to make the h"
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag challenge, then keep the punchline within 7‑10 seconds using fast cuts and familiar Indian college or household settings. Use colloquial Hindi‑English mix and"
     },
     {
       "episode_id": 19,
@@ -2101,7 +2106,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead each short with a vivid, everyday hook that instantly shows the cringe or funny moment, then keep the punchline under 15 seconds while sprinkling a clear tag‑prompt. Use Indian campus, chai‑break, or local market settings to make the h"
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag challenge, then keep the punchline within 7‑10 seconds using fast cuts and familiar Indian college or household settings. Use colloquial Hindi‑English mix and"
     },
     {
       "episode_id": 20,
@@ -2143,7 +2148,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead each short with a vivid, everyday hook that instantly shows the cringe or funny moment, then keep the punchline under 15 seconds while sprinkling a clear tag‑prompt. Use Indian campus, chai‑break, or local market settings to make the h"
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag challenge, then keep the punchline within 7‑10 seconds using fast cuts and familiar Indian college or household settings. Use colloquial Hindi‑English mix and"
     },
     {
       "episode_id": 21,
@@ -2188,7 +2193,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead each short with a vivid, everyday hook that instantly shows the cringe or funny moment, then keep the punchline under 15 seconds while sprinkling a clear tag‑prompt. Use Indian campus, chai‑break, or local market settings to make the h"
+      "dynamic_insights_note": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag challenge, then keep the punchline within 7‑10 seconds using fast cuts and familiar Indian college or household settings. Use colloquial Hindi‑English mix and"
     },
     {
       "episode_id": 22,
@@ -2676,6 +2681,6 @@
       "last_uploaded_at": "2026-12-10T10:51:06+05:30"
     }
   ],
-  "last_uploaded_at": "2026-12-12T20:05:40+05:30",
-  "last_uploaded_ep_id": 15
+  "last_uploaded_at": "2026-12-13T09:04:21+05:30",
+  "last_uploaded_ep_id": 16
 }
