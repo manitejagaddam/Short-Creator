@@ -1,23 +1,34 @@
 {
-  "updated_at": "2026-12-13T14:31:30+05:30",
+  "updated_at": "2026-12-13T20:01:45+05:30",
   "youtube": {
     "ok": true,
     "channel": {
       "id": "UC4t3S6Ulmqm4b_3McQcfjoQ",
       "title": "Zinker",
-      "views": 9404,
+      "views": 10230,
       "subscribers": 6,
-      "videos": 19
+      "videos": 21
     },
-    "videos_count": 20,
+    "videos_count": 21,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "olvn4WDGo10",
+        "url": "https://www.youtube.com/shorts/olvn4WDGo10",
+        "title": "Why the Zero‑Study Cryer Always Tops the Exam #shorts",
+        "published_at": "2026-12-13T09:03:27Z",
+        "views": 462,
+        "likes": 1,
+        "comments": 1,
+        "episode_id": 17
+      },
       {
         "platform": "youtube",
         "video_id": "eNmIMoBI7kI",
         "url": "https://www.youtube.com/shorts/eNmIMoBI7kI",
         "title": "Hide Your Screen Like a Secret Island #shorts",
         "published_at": "2026-12-13T03:33:46Z",
-        "views": 0,
+        "views": 2,
         "likes": 0,
         "comments": 1,
         "episode_id": 16
@@ -72,7 +83,7 @@
         "url": "https://www.youtube.com/shorts/t4RmxMCh_RI",
         "title": "Never Tell Your Best Friend 'Don't Look Now!' #shorts",
         "published_at": "2026-12-11T09:03:59Z",
-        "views": 1044,
+        "views": 1046,
         "likes": 10,
         "comments": 1,
         "episode_id": 11
@@ -240,19 +251,36 @@
     "media": [
       {
         "platform": "instagram",
-        "media_id": "17983622261915523",
-        "permalink": "https://www.instagram.com/reel/Dg37C7OBQkD/",
-        "caption": "✏️ [Part 16 of 24] What if your phone had a tiny privacy island? 👇 Tag the buddy who always peeks over your shoulder! 😂 📌 Saveable Takeaway (Share with your squad, class, or fami",
-        "timestamp": "2026-12-13T03:33:56+0000",
-        "reach": 106,
-        "views": 124,
-        "plays": 124,
+        "media_id": "18150536350581997",
+        "permalink": "https://www.instagram.com/reel/Dg4gzSyhx-T/",
+        "caption": "✏️ [Part 17 of 24] Why does the friend crying 'I studied nothing!' always top the whole class exam? 👇 Tag the buddy who always shouts 'Zero study!' right before a test! 😂 📌 Savea",
+        "timestamp": "2026-12-13T09:03:51+0000",
+        "reach": 110,
+        "views": 127,
+        "plays": 127,
         "likes": 1,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 2,
-        "avg_watch_ms": 7283,
+        "avg_watch_ms": 8221,
+        "episode_id": 17
+      },
+      {
+        "platform": "instagram",
+        "media_id": "17983622261915523",
+        "permalink": "https://www.instagram.com/reel/Dg37C7OBQkD/",
+        "caption": "✏️ [Part 16 of 24] What if your phone had a tiny privacy island? 👇 Tag the buddy who always peeks over your shoulder! 😂 📌 Saveable Takeaway (Share with your squad, class, or fami",
+        "timestamp": "2026-12-13T03:33:56+0000",
+        "reach": 107,
+        "views": 125,
+        "plays": 125,
+        "likes": 1,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 2,
+        "avg_watch_ms": 7220,
         "episode_id": 16
       },
       {
@@ -560,29 +588,22 @@
         "total_interactions": 1,
         "avg_watch_ms": 8376,
         "episode_id": 1
-      },
-      {
-        "platform": "instagram",
-        "media_id": "18119763491149577",
-        "permalink": "https://www.instagram.com/reel/DgrvRI5BJIU/",
-        "caption": "my friend stares at a 97/100 quiz, tears ready, while my friend hasn't even opened his sheet yet. Vibrant animated storytime for ages 4-10 — easy to enjoy with sound ON or OFF than",
-        "timestamp": "2026-12-08T10:00:07+0000",
-        "reach": 12,
-        "views": 11,
-        "plays": 11,
-        "likes": 0,
-        "comments": 0,
-        "shares": 0,
-        "saved": 0,
-        "total_interactions": 0,
-        "avg_watch_ms": 1845,
-        "episode_id": null
       }
     ]
   },
   "facebook": {
     "videos_count": 15,
     "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "2452730348801762",
+        "url": "https://www.facebook.com/reel/2452730348801762",
+        "description": "✏️ [Part 17 of 24] Why does the friend crying 'I studied nothing!' always top the whole class exam? 💬 Tag the buddy who always shouts 'Zero study!' right befor",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 17
+      },
       {
         "platform": "facebook",
         "video_id": "1734917684808817",
@@ -722,16 +743,6 @@
         "likes": 0,
         "comments": 1,
         "episode_id": 4
-      },
-      {
-        "platform": "facebook",
-        "video_id": "1859512028690959",
-        "url": "https://www.facebook.com/reel/1859512028690959",
-        "description": "Have you ever waved happily at someone—only to realize they were waving behind you? 👇 Tag the friend who would never stop laughing if they saw you wave at the",
-        "views": 2,
-        "likes": 0,
-        "comments": 0,
-        "episode_id": 5
       }
     ]
   },
@@ -742,6 +753,13 @@
       "title": "Why the Last Five Minutes of Class Never End! #shorts",
       "text": "Tag the bench partner you always challenge during boring classes!",
       "likes": 1
+    },
+    {
+      "platform": "youtube",
+      "video_id": "olvn4WDGo10",
+      "title": "Why the Zero‑Study Cryer Always Tops the Exam #shorts",
+      "text": "Tag THAT friend who cries &#39;I studied nothing!&#39; and steals first rank every time!",
+      "likes": 0
     },
     {
       "platform": "youtube",
@@ -832,6 +850,13 @@
       "video_id": "zAMGR8vLhgo",
       "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
       "text": "Tag a friend who still opens the cookie tin hoping for real biscuits!",
+      "likes": 0
+    },
+    {
+      "platform": "instagram",
+      "media_id": "18150536350581997",
+      "permalink": "https://www.instagram.com/reel/Dg4gzSyhx-T/",
+      "text": "Tag THAT friend who cries 'I studied nothing!' and steals first rank every time!",
       "likes": 0
     },
     {
@@ -936,65 +961,65 @@
   "track_performance": {
     "daily_short": {
       "videos": 20,
-      "reach_views": 4986,
+      "reach_views": 4989,
       "likes": 26,
       "comments": 19,
       "shares": 0,
       "like_view_ratio": 0.0052,
-      "score": 5484.0,
-      "avg_score": 274.2
+      "score": 5487.0,
+      "avg_score": 274.35
     },
     "cringe_tease": {
-      "videos": 16,
-      "reach_views": 3111,
-      "likes": 20,
-      "comments": 9,
+      "videos": 18,
+      "reach_views": 3700,
+      "likes": 22,
+      "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0064,
-      "score": 3393.0,
-      "avg_score": 212.06
+      "like_view_ratio": 0.0059,
+      "score": 4048.0,
+      "avg_score": 224.89
     },
     "comedy_long": {
-      "videos": 19,
-      "reach_views": 4405,
+      "videos": 18,
+      "reach_views": 4393,
       "likes": 32,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.0073,
-      "score": 4867.0,
-      "avg_score": 256.16
+      "score": 4855.0,
+      "avg_score": 269.72
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
       "videos": 19,
-      "reach_views": 4856,
+      "reach_views": 4859,
       "likes": 26,
       "comments": 18,
       "shares": 0,
       "like_view_ratio": 0.0054,
-      "score": 5336.0,
-      "avg_score": 280.84
+      "score": 5339.0,
+      "avg_score": 281.0
     },
     "contrast_gag": {
-      "videos": 5,
-      "reach_views": 264,
+      "videos": 4,
+      "reach_views": 252,
       "likes": 2,
       "comments": 1,
       "shares": 0,
-      "like_view_ratio": 0.0076,
-      "score": 294.0,
-      "avg_score": 58.8
+      "like_view_ratio": 0.0079,
+      "score": 282.0,
+      "avg_score": 70.5
     },
     "friend_roast_snap": {
-      "videos": 16,
-      "reach_views": 3111,
-      "likes": 20,
-      "comments": 9,
+      "videos": 18,
+      "reach_views": 3700,
+      "likes": 22,
+      "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0064,
-      "score": 3393.0,
-      "avg_score": 212.06
+      "like_view_ratio": 0.0059,
+      "score": 4048.0,
+      "avg_score": 224.89
     },
     "rule_of_three_twist": {
       "videos": 15,
@@ -1021,35 +1046,35 @@
     {
       "key": "daily_short",
       "videos": 20,
-      "reach_views": 4986,
+      "reach_views": 4989,
       "likes": 26,
       "comments": 19,
       "shares": 0,
       "like_view_ratio": 0.0052,
-      "score": 5484.0,
-      "avg_score": 274.2
+      "score": 5487.0,
+      "avg_score": 274.35
     },
     {
       "key": "comedy_long",
-      "videos": 19,
-      "reach_views": 4405,
+      "videos": 18,
+      "reach_views": 4393,
       "likes": 32,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.0073,
-      "score": 4867.0,
-      "avg_score": 256.16
+      "score": 4855.0,
+      "avg_score": 269.72
     },
     {
       "key": "cringe_tease",
-      "videos": 16,
-      "reach_views": 3111,
-      "likes": 20,
-      "comments": 9,
+      "videos": 18,
+      "reach_views": 3700,
+      "likes": 22,
+      "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0064,
-      "score": 3393.0,
-      "avg_score": 212.06
+      "like_view_ratio": 0.0059,
+      "score": 4048.0,
+      "avg_score": 224.89
     }
   ],
   "ranked_hooks": [
@@ -1067,35 +1092,35 @@
     {
       "key": "daily_relatable_snap",
       "videos": 19,
-      "reach_views": 4856,
+      "reach_views": 4859,
       "likes": 26,
       "comments": 18,
       "shares": 0,
       "like_view_ratio": 0.0054,
-      "score": 5336.0,
-      "avg_score": 280.84
+      "score": 5339.0,
+      "avg_score": 281.0
     },
     {
       "key": "friend_roast_snap",
-      "videos": 16,
-      "reach_views": 3111,
-      "likes": 20,
-      "comments": 9,
+      "videos": 18,
+      "reach_views": 3700,
+      "likes": 22,
+      "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0064,
-      "score": 3393.0,
-      "avg_score": 212.06
+      "like_view_ratio": 0.0059,
+      "score": 4048.0,
+      "avg_score": 224.89
     },
     {
       "key": "contrast_gag",
-      "videos": 5,
-      "reach_views": 264,
+      "videos": 4,
+      "reach_views": 252,
       "likes": 2,
       "comments": 1,
       "shares": 0,
-      "like_view_ratio": 0.0076,
-      "score": 294.0,
-      "avg_score": 58.8
+      "like_view_ratio": 0.0079,
+      "score": 282.0,
+      "avg_score": 70.5
     },
     {
       "key": "wonder_flip",
@@ -1112,14 +1137,14 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "rule_of_three_twist",
   "comment_themes": [
-    "Friend‑tag prompts that ask viewers to name a specific buddy for a funny habit",
-    "Everyday Indian scenarios (class boredom, airport chaos, food sharing, exam stress)",
-    "Relatable cringe moments that invite viewers to laugh at their own friends"
+    "Tag‑a‑friend challenges that mirror everyday classroom or office moments",
+    "Funny exaggerations of common Indian habits like “just one bite” or “last‑minute exam panic”",
+    "Relatable tech or app mishaps that my friend quick, shareable reactions"
   ],
-  "dynamic_guidance": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑action for the tag comment.",
+  "dynamic_guidance": "Lead with a punchy, 3‑second visual that instantly shows a familiar Indian scenario, then drop a witty one‑liner that invites viewers to tag a specific friend. Keep the pacing snappy—cut every second, use quick zooms, and end with a clear call‑to‑action for a friend‑tag comment.",
   "suggested_future_hooks": [
-    "‘Ever seen someone hide their phone during a lecture? Tag the master of stealth!’",
-    "‘When the auto‑pay fails and the bill pops up – who’s the one that always says “just one more click”?’"
+    "“When the auto‑pay bill pops up right after you’ve emptied your wallet—who’s the real hero?”",
+    "“That moment you borrow a pen and it disappears like a magic trick—tag the ‘pen‑vanisher’ friend!”"
   ],
   "meta_errors": []
 }

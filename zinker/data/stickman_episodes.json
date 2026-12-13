@@ -2063,13 +2063,20 @@
         "dosa_plate",
         "phone"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_18_everyone_s_payment_app_fails_when_the_bill_arrives.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/dLYR0fQ3MBQ",
+      "instagram_url": "https://www.instagram.com/reel/Dg5Gqo8TXYA/",
+      "facebook_url": "https://www.facebook.com/reel/1882201969629759",
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑"
+      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that instantly shows a familiar Indian scenario, then drop a witty one‑liner that invites viewers to tag a specific friend. Keep the pacing snappy—cut every second, use quick zooms, and end with a clear c",
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_18_everyone_s_payment_app_fails_when_the_bill_arrives.mp4",
+      "hook_framework": "rule_of_three_twist",
+      "hook": "Why does everyone's payment app mysteriously stop working the second the bill arrives?",
+      "updated_at": "2026-12-13T20:05:08+05:30",
+      "visual_verified": true,
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-13T20:05:08+05:30"
     },
     {
       "episode_id": 19,
@@ -2110,7 +2117,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑"
+      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that instantly shows a familiar Indian scenario, then drop a witty one‑liner that invites viewers to tag a specific friend. Keep the pacing snappy—cut every second, use quick zooms, and end with a clear c"
     },
     {
       "episode_id": 20,
@@ -2152,7 +2159,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑"
+      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that instantly shows a familiar Indian scenario, then drop a witty one‑liner that invites viewers to tag a specific friend. Keep the pacing snappy—cut every second, use quick zooms, and end with a clear c"
     },
     {
       "episode_id": 21,
@@ -2197,7 +2204,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑"
+      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that instantly shows a familiar Indian scenario, then drop a witty one‑liner that invites viewers to tag a specific friend. Keep the pacing snappy—cut every second, use quick zooms, and end with a clear c"
     },
     {
       "episode_id": 22,
@@ -2685,6 +2692,6 @@
       "last_uploaded_at": "2026-12-10T10:51:06+05:30"
     }
   ],
-  "last_uploaded_at": "2026-12-13T14:34:15+05:30",
-  "last_uploaded_ep_id": 17
+  "last_uploaded_at": "2026-12-13T20:05:08+05:30",
+  "last_uploaded_ep_id": 18
 }
