@@ -2267,10 +2267,10 @@
       "episode_id": 35,
       "sequence_no": 38,
       "playlist_key": "animals_inventions_v1",
-      "day": 7,
-      "week": 1,
+      "day": 8,
+      "week": 2,
       "week_label": "Week 1 (2026-12-07 to 2026-12-13)",
-      "scheduled_date": "2026-12-13",
+      "scheduled_date": "2026-12-14",
       "slot": "slot_3_1330",
       "publish_time_ist": "13:30",
       "series": "Series 3: Amazing Animals & Cool Inventions",
@@ -2320,7 +2320,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-13T13:34:09+05:30",
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
       "episode_id": 49,
