@@ -1,16 +1,27 @@
 {
-  "updated_at": "2026-12-13T09:01:47+05:30",
+  "updated_at": "2026-12-13T11:15:02+05:30",
   "youtube": {
     "ok": true,
     "channel": {
       "id": "UC4t3S6Ulmqm4b_3McQcfjoQ",
       "title": "Zinker",
-      "views": 9404,
+      "views": 10230,
       "subscribers": 6,
-      "videos": 19
+      "videos": 20
     },
-    "videos_count": 19,
+    "videos_count": 20,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "eNmIMoBI7kI",
+        "url": "https://www.youtube.com/shorts/eNmIMoBI7kI",
+        "title": "Hide Your Screen Like a Secret Island #shorts",
+        "published_at": "2026-12-13T03:33:46Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 16
+      },
       {
         "platform": "youtube",
         "video_id": "CH--_DZHDeg",
@@ -225,8 +236,25 @@
   },
   "instagram": {
     "ok": true,
-    "media_count": 19,
+    "media_count": 20,
     "media": [
+      {
+        "platform": "instagram",
+        "media_id": "17983622261915523",
+        "permalink": "https://www.instagram.com/reel/Dg37C7OBQkD/",
+        "caption": "✏️ [Part 16 of 24] What if your phone had a tiny privacy island? 👇 Tag the buddy who always peeks over your shoulder! 😂 📌 Saveable Takeaway (Share with your squad, class, or fami",
+        "timestamp": "2026-12-13T03:33:56+0000",
+        "reach": 105,
+        "views": 123,
+        "plays": 123,
+        "likes": 1,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 2,
+        "avg_watch_ms": 7186,
+        "episode_id": 16
+      },
       {
         "platform": "instagram",
         "media_id": "18111492398529589",
@@ -250,15 +278,15 @@
         "permalink": "https://www.instagram.com/reel/Dg18HWjMlNG/",
         "caption": "✏️ [Part 14 of 24] Why do you keep asking 'what?' three times when the traffic roars? 👇 Tag your friend who always pretends to hear you in noisy places! 😂 📌 Saveable Takeaway (Sh",
         "timestamp": "2026-12-12T09:04:59+0000",
-        "reach": 110,
-        "views": 129,
-        "plays": 129,
+        "reach": 111,
+        "views": 130,
+        "plays": 130,
         "likes": 1,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 2,
-        "avg_watch_ms": 9196,
+        "avg_watch_ms": 9122,
         "episode_id": 14
       },
       {
@@ -557,6 +585,16 @@
     "videos": [
       {
         "platform": "facebook",
+        "video_id": "1734917684808817",
+        "url": "https://www.facebook.com/reel/1734917684808817",
+        "description": "✏️ [Part 16 of 24] What if your phone had a tiny privacy island? 💬 Tag the buddy who always peeks over your shoulder! Drop a 😂 below! 💡 Teamwork and curiosity",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 16
+      },
+      {
+        "platform": "facebook",
         "video_id": "1952691285863932",
         "url": "https://www.facebook.com/reel/1952691285863932",
         "description": "✏️ [Part 15 of 24] Why does holding a heavy door for someone fifty feet away feel weird? 💬 Tag the friend who always holds the door for you from across the mal",
@@ -694,16 +732,6 @@
         "likes": 0,
         "comments": 0,
         "episode_id": 5
-      },
-      {
-        "platform": "facebook",
-        "video_id": "1143103475165551",
-        "url": "https://www.facebook.com/reel/1143103475165551",
-        "description": "Test papers just came back in morning class—watch these two completely opposite reactions! 👇 Mention your friends who score bare pass marks and celebrate like",
-        "views": 1,
-        "likes": 0,
-        "comments": 0,
-        "episode_id": 2
       }
     ]
   },
@@ -714,6 +742,13 @@
       "title": "Why the Last Five Minutes of Class Never End! #shorts",
       "text": "Tag the bench partner you always challenge during boring classes!",
       "likes": 1
+    },
+    {
+      "platform": "youtube",
+      "video_id": "eNmIMoBI7kI",
+      "title": "Hide Your Screen Like a Secret Island #shorts",
+      "text": "Tag the buddy who always peeks over your shoulder!",
+      "likes": 0
     },
     {
       "platform": "youtube",
@@ -797,6 +832,13 @@
       "video_id": "zAMGR8vLhgo",
       "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
       "text": "Tag a friend who still opens the cookie tin hoping for real biscuits!",
+      "likes": 0
+    },
+    {
+      "platform": "instagram",
+      "media_id": "17983622261915523",
+      "permalink": "https://www.instagram.com/reel/Dg37C7OBQkD/",
+      "text": "Tag the buddy who always peeks over your shoulder!",
       "likes": 0
     },
     {
@@ -893,66 +935,66 @@
   ],
   "track_performance": {
     "daily_short": {
-      "videos": 17,
-      "reach_views": 4862,
-      "likes": 25,
-      "comments": 16,
+      "videos": 20,
+      "reach_views": 4985,
+      "likes": 26,
+      "comments": 19,
       "shares": 0,
-      "like_view_ratio": 0.0051,
-      "score": 5300.0,
-      "avg_score": 311.76
+      "like_view_ratio": 0.0052,
+      "score": 5483.0,
+      "avg_score": 274.15
     },
     "cringe_tease": {
       "videos": 16,
-      "reach_views": 3110,
+      "reach_views": 3111,
       "likes": 20,
       "comments": 9,
       "shares": 0,
       "like_view_ratio": 0.0064,
-      "score": 3392.0,
-      "avg_score": 212.0
+      "score": 3393.0,
+      "avg_score": 212.06
     },
     "comedy_long": {
-      "videos": 20,
-      "reach_views": 4403,
+      "videos": 19,
+      "reach_views": 4402,
       "likes": 32,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.0073,
-      "score": 4865.0,
-      "avg_score": 243.25
+      "score": 4864.0,
+      "avg_score": 256.0
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
-      "videos": 16,
-      "reach_views": 4732,
-      "likes": 25,
-      "comments": 15,
+      "videos": 19,
+      "reach_views": 4855,
+      "likes": 26,
+      "comments": 18,
       "shares": 0,
-      "like_view_ratio": 0.0053,
-      "score": 5152.0,
-      "avg_score": 322.0
+      "like_view_ratio": 0.0054,
+      "score": 5335.0,
+      "avg_score": 280.79
     },
     "contrast_gag": {
-      "videos": 6,
-      "reach_views": 265,
+      "videos": 5,
+      "reach_views": 264,
       "likes": 2,
       "comments": 1,
       "shares": 0,
-      "like_view_ratio": 0.0075,
-      "score": 295.0,
-      "avg_score": 49.17
+      "like_view_ratio": 0.0076,
+      "score": 294.0,
+      "avg_score": 58.8
     },
     "friend_roast_snap": {
       "videos": 16,
-      "reach_views": 3110,
+      "reach_views": 3111,
       "likes": 20,
       "comments": 9,
       "shares": 0,
       "like_view_ratio": 0.0064,
-      "score": 3392.0,
-      "avg_score": 212.0
+      "score": 3393.0,
+      "avg_score": 212.06
     },
     "rule_of_three_twist": {
       "videos": 15,
@@ -978,50 +1020,39 @@
   "ranked_tracks": [
     {
       "key": "daily_short",
-      "videos": 17,
-      "reach_views": 4862,
-      "likes": 25,
-      "comments": 16,
+      "videos": 20,
+      "reach_views": 4985,
+      "likes": 26,
+      "comments": 19,
       "shares": 0,
-      "like_view_ratio": 0.0051,
-      "score": 5300.0,
-      "avg_score": 311.76
+      "like_view_ratio": 0.0052,
+      "score": 5483.0,
+      "avg_score": 274.15
     },
     {
       "key": "comedy_long",
-      "videos": 20,
-      "reach_views": 4403,
+      "videos": 19,
+      "reach_views": 4402,
       "likes": 32,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.0073,
-      "score": 4865.0,
-      "avg_score": 243.25
+      "score": 4864.0,
+      "avg_score": 256.0
     },
     {
       "key": "cringe_tease",
       "videos": 16,
-      "reach_views": 3110,
+      "reach_views": 3111,
       "likes": 20,
       "comments": 9,
       "shares": 0,
       "like_view_ratio": 0.0064,
-      "score": 3392.0,
-      "avg_score": 212.0
+      "score": 3393.0,
+      "avg_score": 212.06
     }
   ],
   "ranked_hooks": [
-    {
-      "key": "daily_relatable_snap",
-      "videos": 16,
-      "reach_views": 4732,
-      "likes": 25,
-      "comments": 15,
-      "shares": 0,
-      "like_view_ratio": 0.0053,
-      "score": 5152.0,
-      "avg_score": 322.0
-    },
     {
       "key": "rule_of_three_twist",
       "videos": 15,
@@ -1034,26 +1065,37 @@
       "avg_score": 314.53
     },
     {
+      "key": "daily_relatable_snap",
+      "videos": 19,
+      "reach_views": 4855,
+      "likes": 26,
+      "comments": 18,
+      "shares": 0,
+      "like_view_ratio": 0.0054,
+      "score": 5335.0,
+      "avg_score": 280.79
+    },
+    {
       "key": "friend_roast_snap",
       "videos": 16,
-      "reach_views": 3110,
+      "reach_views": 3111,
       "likes": 20,
       "comments": 9,
       "shares": 0,
       "like_view_ratio": 0.0064,
-      "score": 3392.0,
-      "avg_score": 212.0
+      "score": 3393.0,
+      "avg_score": 212.06
     },
     {
       "key": "contrast_gag",
-      "videos": 6,
-      "reach_views": 265,
+      "videos": 5,
+      "reach_views": 264,
       "likes": 2,
       "comments": 1,
       "shares": 0,
-      "like_view_ratio": 0.0075,
-      "score": 295.0,
-      "avg_score": 49.17
+      "like_view_ratio": 0.0076,
+      "score": 294.0,
+      "avg_score": 58.8
     },
     {
       "key": "wonder_flip",
@@ -1068,18 +1110,12 @@
     }
   ],
   "top_performing_track": "daily_short",
-  "top_performing_hook": "daily_relatable_snap",
+  "top_performing_hook": "rule_of_three_twist",
   "comment_themes": [
-    "Friends love being tagged in relatable everyday mishaps",
-    "Classroom and exam scenarios generate high engagement",
-    "Food‑related jokes and cheap‑budget hacks attract comments",
-    "Tech and app fails resonate with the audience",
-    "Physical comedy like awkward jogs or door‑holding gets shares"
+    "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
+    "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
   ],
-  "dynamic_guidance": "Start each short with a punchy, everyday hook that instantly signals a friend‑tag challenge, then keep the punchline within 7‑10 seconds using fast cuts and familiar Indian college or household settings. Use colloquial Hindi‑English mix and visual cues (e.g., a phone screen, a cafeteria tray) to prompt viewers to tag the specific friend type you mention.",
-  "suggested_future_hooks": [
-    "When the canteen line moves slower than a Sunday morning traffic jam…",
-    "Ever tried to hide your phone screen during a surprise lecture? Watch this!"
-  ],
+  "dynamic_guidance": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'rule_of_three_twist' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments.",
+  "suggested_future_hooks": [],
   "meta_errors": []
 }
