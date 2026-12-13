@@ -1,41 +1,50 @@
 """Reusable end-to-end episode generator for high-retention 9:16 Kids Shorts & Reels.
 
 Visual & Script Pipeline (ZERO static scene templates or fallback gradients):
-  1. LLM script & scene visual prompts (`Groq openai/gpt-oss-120b` -> `Gemini`) + Content Brain critic
-  2. Real per-scene images: Cloudflare Workers AI FLUX -> Gemini Image API -> NASA/Pexels
-  3. Postpones cleanly (`EpisodePostponeError`) if LLM or image generation fails rather than posting unfinished shorts.
+  1. LLM script & scene visual prompts (`Groq openai/gpt-oss-120b` -> `Gemini`, JSON mode with fallback) +
+     deterministic Content Brain critic (LLM only rewrites failing scenes)
+  2. Real per-scene images (generated concurrently, cached by prompt hash, resumable):
+     Cloudflare Workers AI FLUX -> Gemini Image API -> NASA/Pexels
+  3. Voice: Edge-TTS (exact WordBoundary timings) with Whisper fallback on the DRY speech track
+  4. Smooth-ducked synthesised BGM + SFX placed on the real scene timeline, two-pass loudnorm to -14 LUFS
+  5. Postpones cleanly (`EpisodePostponeError`) if LLM or image generation fails rather than posting unfinished shorts.
 """
 
 from __future__ import annotations
 
+import difflib
+import hashlib
 import json
-import os
 import re
 import subprocess
-import time
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 import cv2
 import numpy as np
-import requests
 
+from core.shared.whisper_align import build_srt_chunks
+from tinygenius.content_brain import (
+    SCRIPT_SPEC,
+    build_script_brain_context,
+    build_visual_brain_context,
+    classify_hook_framework,
+    critique_and_upgrade_script,
+    script_spec_line,
+)
 from tinygenius.generate_audio import (
     SAMPLE_RATE,
     add_scene_sfx,
     add_stereo,
     build_background_music,
     decode_to_mono_f32,
+    select_bgm_preset,
     trim_silence,
     write_wav_stereo,
 )
-from tinygenius.content_brain import (
-    build_script_brain_context,
-    build_visual_brain_context,
-    classify_hook_framework,
-    critique_and_upgrade_script,
-)
-from tinygenius.llm_router import extract_json_payload, generate_text_best
+from tinygenius.llm_router import generate_json_best
 from tinygenius.output_paths import episode_media_rel
 from tinygenius.pipeline_logger import get_logger, log_event, stage_timer
 from tinygenius.render_video import (
@@ -53,12 +62,13 @@ from tinygenius.render_video import (
 )
 from tinygenius.tts_providers import EdgeTTSProvider, get_tts_provider, resolve_edge_tts_voice
 from tinygenius.visual_fetcher import (
-    HEIGHT,
-    WIDTH,
     fetch_scene_media,
     generate_cloudflare_scene_image,
     generate_gemini_scene_image,
     has_scene_visual_detail,
+    series_style_lock,
+    WIDTH,
+    HEIGHT,
 )
 from tinygenius.whisper_sync import transcribe_word_timestamps
 
@@ -66,27 +76,18 @@ from tinygenius.whisper_sync import transcribe_word_timestamps
 class EpisodePostponeError(RuntimeError):
     """Raised when LLM script or AI image generation fails so the episode is postponed cleanly."""
 
+
 ROOT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = ROOT_DIR.parent
 EPISODES_WORK_DIR = ROOT_DIR / "episodes"
 CUSTOM_SCENES_DIR = ROOT_DIR / "custom_scenes"
 OUTPUT_DIR = ROOT_DIR / "output"
 
-SERIES_PALETTES: dict[str, tuple[str, str, str]] = {
-    "devotional": ("#1f0c3a", "#511c74", "#ffd166"),
-    "indian": ("#1b1448", "#3c1b6e", "#ff9f1c"),
-    "space": ("#070b24", "#18225c", "#4cc9f0"),
-    "animal": ("#103b28", "#1b6b47", "#ffd166"),
-    "invention": ("#1b263b", "#415a77", "#ffca3a"),
-    "science": ("#0d2638", "#175470", "#7bf1a8"),
-    "math": ("#1b1742", "#2d2a78", "#ffd166"),
-    "wonder": ("#4a1c1a", "#9c4221", "#ffd166"),
-}
-
-STOPWORDS = {
-    "the", "and", "for", "with", "that", "this", "from", "into", "your", "you", "they",
-    "were", "was", "are", "have", "has", "just", "like", "what", "how", "why", "did",
-}
+VOICE_OFFSET_SEC = 0.15  # speech starts this far into the mix
+TAIL_SEC = 0.6  # music/visual tail after the last spoken word
+MIN_VIDEO_SEC = 24.2  # channel.yaml video_duration_range floor (24.0) + safety margin
+VISUAL_WORKERS = 3
+LOUDNESS_TARGET = {"I": -14.0, "TP": -1.5, "LRA": 11.0}
 
 _FEMALE_TOPIC_RE = re.compile(
     r"\b(maa\s+durga|saraswati|lakshmi|parvati|devi\s+maa|rani|lakshmibai|queen)\b",
@@ -107,8 +108,9 @@ _INDIA_TOPIC_RE = re.compile(
 def resolve_episode_voice_profile(ep: dict[str, Any]) -> tuple[str, str]:
     """Select `(voice_name, gender_role)` for a Tiny Genius episode.
 
-    Female voices default to `en-IN-NeerjaNeural` (with `en-GB-SoniaNeural` as
-    secondary female) and male-focused stories use `en-US-ChristopherNeural`.
+    Edge-TTS is the pinned default provider, so the brand voice stays consistent: female/most episodes use
+    `en-IN-NeerjaNeural` (with `en-GB-SoniaNeural` as secondary female) and male-focused stories use
+    `en-US-ChristopherNeural`, unless `tts_voice`/`voice_gender` is set explicitly on the episode.
     """
     explicit_voice = str(ep.get("tts_voice") or "").strip()
     if explicit_voice:
@@ -167,91 +169,42 @@ def _resolve_scene_voice(sc: dict[str, Any], default_voice: str, default_role: s
     return v
 
 
-def _series_palette(series: str) -> tuple[str, str, str]:
-    low = series.lower()
-    for key, pal in SERIES_PALETTES.items():
-        if key in low:
-            return pal
-    return ("#131946", "#2a2b70", "#ffd166")
+# ----------------------------------------------------------------------------------------------
+# Script generation (LLM JSON mode, shared pacing spec, daily context, topic-specific quiz)
+# ----------------------------------------------------------------------------------------------
+_CATEGORY_RULES = {
+    "god": (
+        "- GOD-INFORMATION RULES: respectful, factual, story-based and warm. Attribute beliefs and stories to their "
+        "tradition ('In the Ramayana...', 'Devotees celebrate...'). Never mock, never claim one tradition is better, "
+        "never tell kids to pray or worship, no preaching, no scary imagery. Keep it simple and joyful."
+    ),
+    "tech": (
+        "- TECH RULES: explain how the technology really works with ONE everyday analogy a 7-year-old knows "
+        "(school bus, pizza slice, cricket field). Facts must be correct; no brand promotion; no unsafe DIY."
+    ),
+}
 
 
-def _gemini_model_cascade() -> list[str]:
-    primary = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.5-flash-lite").strip()
-    cands = [primary, "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"]
-    seen: list[str] = []
-    for m in cands:
-        if m and m not in seen:
-            seen.append(m)
-    return seen
-
-
-def _call_gemini_text(prompt: str, timeout: int = 40) -> str | None:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return None
-    for model in _gemini_model_cascade():
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        for attempt in range(2):
-            try:
-                resp = requests.post(
-                    url,
-                    headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-                    json={"contents": [{"parts": [{"text": prompt}]}]},
-                    timeout=timeout,
-                )
-                if resp.ok:
-                    data = resp.json()
-                    cands = data.get("candidates") or []
-                    if cands:
-                        return cands[0]["content"]["parts"][0]["text"]
-                if resp.status_code in {429, 503} and attempt == 0:
-                    time.sleep(1.5)
-                    continue
-                break
-            except Exception:
-                break
-    return None
-
-
-def _default_7_scenes(ep: dict[str, Any]) -> list[dict[str, Any]]:
-    title = ep.get("title", "Amazing Discovery!")
-    hook = ep.get("hook", f"Wait! Have you ever wondered about {title}?")
-    takeaway = ep.get("takeaway", "Curiosity helps us discover amazing things!")
-    visual = ep.get("visual_idea", "")
-    series = ep.get("series", "Tiny Genius")
-
-    topic_words = [w for w in re.findall(r"[A-Za-z0-9]+", f"{title} {visual}") if w.lower() not in STOPWORDS]
-    base_q = " ".join(topic_words[:3]) or title
-    takeaway_words = [w for w in re.findall(r"[A-Za-z0-9]+", takeaway) if w.lower() not in STOPWORDS]
-
-    scenes_raw = [
-        (1, "Hook", hook, base_q),
-        (2, "Origin", f"Long ago, people discovered something awesome about {title}.", " ".join(topic_words[1:4]) or base_q),
-        (3, "Close Look", f"Here is the coolest part: {' '.join(takeaway.split()[:14])}", " ".join(takeaway_words[:3]) or base_q),
-        (4, "Secret Detail", f"Look closely! {' '.join(str(visual).split()[:12])}", " ".join(topic_words[2:5]) or base_q),
-        (5, "Big Reveal", takeaway, " ".join(takeaway_words[1:4]) or base_q),
-        (6, "Why It Matters", f"That is why {title} still amazes scientists and explorers today!", f"{series.split(':')[-1].strip()} discovery"),
-        (7, "Curiosity Loop", "What surprised you most? Tell someone today, and follow for more!", base_q),
-    ]
-    return [
-        {
-            "id": sid,
-            "title": stitle,
-            "narration": narr,
-            "image_query": q,
-            "visual_prompt": f"{visual} — {stitle}: {narr}",
-        }
-        for sid, stitle, narr, q in scenes_raw
-    ]
+def _parse_script_payload(parsed: Any) -> tuple[list[Any] | None, dict[str, Any]]:
+    """Accept a bare 7-scene JSON array (legacy) or `{"scenes": [...], "quiz_question": ..., "keywords": [...]}`."""
+    if isinstance(parsed, dict):
+        scenes = parsed.get("scenes")
+        extras = {k: parsed.get(k) for k in ("quiz_question", "keywords")}
+        return (scenes if isinstance(scenes, list) else None), extras
+    if isinstance(parsed, list):
+        return parsed, {}
+    return None, {}
 
 
 def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | None, str]:
+    """Generate the 7-scene script. Side effect: stores `quiz_question` / `script_keywords` on `ep` when produced."""
     visual_mode = str(ep.get("visual_mode") or "storybook_ai")
     is_explainer = visual_mode == "explainer_mascot"
     script_brain_ctx = build_script_brain_context(ep)
     visual_brain_ctx = build_visual_brain_context(ep)
     skey = str(ep.get("series_key") or ep.get("series") or "").lower()
     is_devotional = "devotional" in skey or "god" in skey or "devi" in skey
+    category = str(ep.get("topic_category") or ("god" if is_devotional else "")).strip().lower()
 
     system_prompt = (
         "You are a viral children's YouTube Shorts story director whose videos get millions of views. "
@@ -276,36 +229,53 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
         "expressive faces, dynamic camera close-ups vs wide shots, and dramatic action (ZERO embedded text)."
     )
 
+    lo_s, hi_s = SCRIPT_SPEC["words_per_scene"]
+    lo_t, hi_t = SCRIPT_SPEC["total_words"]
+    ctx_parts = [
+        str(ep.get("daily_context_block") or "").strip(),
+        (f"Why this topic is timely today: {ep['daily_context']}" if str(ep.get("daily_context") or "").strip() else ""),
+    ]
+    ctx_text = "\n".join(p for p in ctx_parts if p)
+    rules_extra = _CATEGORY_RULES.get(category, "")
+
     prompt = (
-        "Write a high-retention 28-32 second (68-86 spoken words total) 7-scene YouTube Short script for curious kids & families.\n"
+        f"Write a high-retention {script_spec_line()} YouTube Short script for curious kids & families.\n"
         f"Title: {ep.get('title')}\nSeries: {ep.get('series')}\n"
         f"Hook Seed: {ep.get('hook')}\nCore Fact / Moral: {ep.get('takeaway')}\nVisual Seed: {ep.get('visual_idea')}\n\n"
         f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
-        "Storytelling & Retention Rules (tuned from live watch-time & drop-off analytics):\n"
+        + (f"{ctx_text}\n(Weave today's context in ONLY if it fits naturally; never invent facts.)\n\n" if ctx_text else "")
+        + "Storytelling & Retention Rules (tuned from live watch-time & drop-off analytics):\n"
         "- Scene 1 (0.0s Sensory/Personal Question Hook — MANDATORY): Open immediately by putting the viewer INSIDE a weird sensory contrast, impossible number, or immediate action question in 8-13 words ending with '?'. BANNED openers: 'Long ago...', 'In ancient times...', 'Have you heard...', or textbook definitions.\n"
         f"{story_technique}\n"
-        "- Each scene has 9-13 tight, punchy spoken words (conversational read-aloud rhythm, 68-86 words total).\n"
+        f"- Each scene has {lo_s}-{hi_s} tight, punchy spoken words (conversational read-aloud rhythm, {lo_t}-{hi_t} words total).\n"
         "- Simple Everyday Words (Grade-5/6 Clarity — MANDATORY): Use short, natural spoken words kids and parents understand instantly. NEVER use formal textbook jargon or >=12-letter essay words (ban words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', 'catastrophic').\n"
         "- Scene 3 (7-second Retention Anchor): Drop a fast micro-tease before the reveal ('Wait—nobody expected what happened next!' or 'Look at the hidden catch!') so viewers stay past second 6.\n"
         "- Scene 4 or Scene 5: Deliver the jaw-dropping 'Wait—what?!' twist kids repeat at school.\n"
         f"{visual_instruction}\n"
         "- Each scene MUST have a unique 2-4 word `image_query`.\n"
         "- Scene 7 (Saveable Payoff & A-vs-B Comment Loop): End with one vivid parent/kid A-vs-B challenge or saveable question ending in '?' (never generic 'like and subscribe').\n"
-        "Return ONLY a valid JSON array of 7 objects with keys: id (1..7), title, narration, image_query, visual_prompt."
+        + (f"{rules_extra}\n" if rules_extra else "")
+        + "Also write `quiz_question`: ONE topic-specific A-or-B comment prompt for this exact topic (<=170 chars, "
+        "start with an emoji, name the two options, end with 'Comment A or B!'), and `keywords`: 4-6 lowercase search keywords "
+        "that actually appear in your script.\n"
+        'Return ONLY a valid JSON object: {"scenes": [7 objects with keys id (1..7), title, narration, image_query, visual_prompt], '
+        '"quiz_question": "...", "keywords": ["..."]}'
     )
-    txt, src = generate_text_best(
+    parsed, src = generate_json_best(
         prompt,
         system_prompt=system_prompt,
         timeout=65,
-        max_tokens=3600,
+        max_tokens=3800,
         temperature=0.82,
         reasoning_effort="medium",
+        expect_type=(dict, list),
+        retries=1,
     )
-    parsed = extract_json_payload(txt)
-    if not isinstance(parsed, list) or len(parsed) != 7:
+    raw_scenes, extras = _parse_script_payload(parsed)
+    if not isinstance(raw_scenes, list) or len(raw_scenes) != 7:
         return None, src
     out: list[dict[str, Any]] = []
-    for idx, item in enumerate(parsed, start=1):
+    for idx, item in enumerate(raw_scenes, start=1):
         if not isinstance(item, dict):
             return None, src
         narr = str(item.get("narration", "")).strip()
@@ -320,6 +290,12 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
                 "visual_prompt": str(item.get("visual_prompt") or ep.get("visual_idea") or "").strip(),
             }
         )
+    quiz = str(extras.get("quiz_question") or "").strip()
+    if quiz and 12 <= len(quiz) <= 260 and re.search(r"\bA\b", quiz) and re.search(r"\bB\b", quiz):
+        ep["quiz_question"] = quiz
+    kws = [str(k).strip().lower() for k in (extras.get("keywords") or []) if str(k).strip()][:6]
+    if kws:
+        ep["script_keywords"] = kws
     return out, src
 
 
@@ -340,71 +316,37 @@ def _prepare_custom_png(src_png: Path, dst_png: Path) -> None:
     cv2.imwrite(str(dst_png), cropped)
 
 
-def _llm_animated_explainer_stage(ep: dict[str, Any], scenes: list[dict[str, Any]]) -> str | None:
-    """Use Groq `openai/gpt-oss-120b` to build one cohesive 7-scene expressive cartoon HTML5/SVG story stage."""
-    c1, c2, accent = _series_palette(ep.get("series", ""))
-    visual_brain_ctx = build_visual_brain_context(ep)
-    scene_list_txt = "\n".join(
-        f"- Scene {s['id']} ({s['title']} | spoken: \"{s['narration']}\"): {s['visual_prompt']}"
-        for s in scenes
+# ----------------------------------------------------------------------------------------------
+# Scene visuals: concurrent, cached by prompt hash, resumable
+# ----------------------------------------------------------------------------------------------
+def _scene_prompt_hash(ep: dict[str, Any], scene: dict[str, Any]) -> str:
+    blob = "|".join(
+        [
+            series_style_lock(ep),
+            str(ep.get("series", "")),
+            str(scene.get("title", "")),
+            str(scene.get("visual_prompt") or scene.get("image_query") or ep.get("visual_idea") or ep.get("title") or ""),
+            str(scene.get("image_query", "")),
+        ]
     )
-    system_prompt = (
-        "You are an expert 2D YouTube Shorts cartoon animator and SVG illustrator. "
-        "Your SVG frames look like high-viewership viral comic/Kurzgesagt shorts: thick dark ink outlines, "
-        "expressive cartoon faces (big eyes, angled brows, sweat drops, tears, comic mouths), radiating speed lines, "
-        "bold visual contrasts, and crisp animated reveals."
-    )
-    prompt = (
-        f"Build a SINGLE self-contained HTML5 + SVG document (exact viewport width={WIDTH}px height={HEIGHT}px, overflow:hidden) "
-        f"that renders 7 expressive, bold, high-contrast 2D cartoon story + explainer scenes for:\n"
-        f"Title: {ep.get('title')}\nPalette: deep rich backdrop {c1}->{c2}, punchy highlight {accent}\n"
-        f"{visual_brain_ctx}\n"
-        f"Scenes:\n{scene_list_txt}\n\n"
-        "CRITICAL VISUAL STORYTELLING & LAYOUT CONTRACT:\n"
-        "1. Render a full-canvas atmospheric backdrop + illuminated rounded story stage frame inside x=60..1236, y=220..1210.\n"
-        "2. Inside <svg id='stage' viewBox='0 0 1296 2304' width='1296' height='2304'>, include reusable <defs> gradients and 7 scene groups: <g id='scene-1'> ... <g id='scene-7'>.\n"
-        "3. STYLE LIKE VIRAL 2D COMIC EXPLAINERS: Give key objects/planets/numbers/creatures expressive cartoon eyes, eyebrows, arms/props, speech/thought cues, or comic radial speed-lines when shocked/contrasted. Use chunky opaque fills and bold dark ink strokes (`stroke='#0f172a' stroke-width='7' stroke-linejoin='round'`). Keep EVERY artwork element clearly centered inside x=110..1186, y=260..1170!\n"
-        "4. Reserve top y=0..210 cleanly and bottom y=1220..2304 dark/clean for pop-up captions and the corner Mascot.\n"
-        "5. Define `window.__setScene(sceneId, p)` (`sceneId` 1..7, `p` 0.0..1.0): explicitly set `g.style.display = (id === sceneId ? 'block' : 'none')` AND visibly animate character expressions, bounce, scale pop, orbital paths, arrows, or comparison bars smoothly across `p=0..1`.\n"
-        "6. Keep any numeric/symbol callouts short & bold ONLY inside the art (e.g. 'VS', '4°C', 'x100', '?!'), font-size >= 52px font-weight='900'.\n"
-        "7. Return ONLY complete `<!doctype html>...</html>` markup."
-    )
-    txt, _src = generate_text_best(
-        prompt,
-        system_prompt=system_prompt,
-        timeout=90,
-        max_tokens=7600,
-        temperature=0.6,
-        reasoning_effort="medium",
-    )
-    if not txt:
-        return None
-    cleaned = re.sub(r"^```(?:html)?\s*|\s*```$", "", txt.strip(), flags=re.I | re.M).strip()
-    m = re.search(r"<!doctype html[\s\S]*</html>|<html[\s\S]*</html>", cleaned, re.I)
-    html = m.group(0) if m else None
-    if not html or "scene-1" not in html or "__setScene" not in html:
-        return None
-    return html
+    return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:16]
 
 
-def _gemini_svg_markup(scene: dict[str, Any], ep: dict[str, Any]) -> str | None:
-    prompt = (
-        f"Create a vibrant, layered, kid-friendly 2D storybook illustration as a standalone SVG "
-        f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {WIDTH} {HEIGHT}' width='{WIDTH}' height='{HEIGHT}'>...</svg> "
-        f"for scene {scene['id']}/7 of '{ep.get('title')}'.\n"
-        f"Scene action: {scene['visual_prompt']}\n"
-        "Use rich gradients, layered shapes, expressive props/landmarks/animals/objects (NO stick people), "
-        "NO text inside SVG, keep bottom 700px dark for captions. Return ONLY raw <svg>...</svg>."
-    )
-    txt, _src = generate_text_best(prompt, timeout=50, max_tokens=2800, temperature=0.65)
-    if not txt:
-        return None
-    match = re.search(r"<svg[\s\S]*?</svg>", txt, re.I)
-    return match.group(0) if match else None
+def _load_manifest(path: Path) -> dict[str, Any]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
 
 
 def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]], scenes_dir: Path) -> str:
-    """Generate/fetch real per-scene images for all 7 scenes (no static templates or blank gradients)."""
+    """Generate/fetch real per-scene images for all 7 scenes (no static templates or blank gradients).
+
+    Scene 1 is produced first (it is the continuity reference); scenes 2..N run on `VISUAL_WORKERS` threads.
+    Finished scenes are cached (prompt-hash manifest) so a retry after a partial failure only regenerates the
+    missing ones instead of deleting everything.
+    """
     scenes_dir.mkdir(parents=True, exist_ok=True)
     for old_kf in scenes_dir.glob("scene_*_f*.jpg"):
         old_kf.unlink(missing_ok=True)
@@ -420,92 +362,194 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
                 raise EpisodePostponeError(f"Custom scene {s['id']} lacks visual detail.")
         return f"custom_scenes/ep_{ep_id}"
 
+    manifest_path = scenes_dir / "manifest.json"
+    manifest = _load_manifest(manifest_path)
+    manifest_lock = threading.Lock()
+    fetch_lock = threading.Lock()
     used_urls: set[str] = set()
-    sources_used: list[str] = []
-    first_scene_ref: Path | None = None
+    sources: dict[int, str] = {}
 
-    for idx, s in enumerate(scenes):
-        sid = int(s["id"])
+    def _save_manifest() -> None:
+        with manifest_lock:
+            manifest_path.write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+
+    def _cached(scene: dict[str, Any]) -> bool:
+        sid = int(scene["id"])
+        dst = scenes_dir / f"scene_{sid}.png"
+        entry = manifest.get(str(sid)) or {}
+        if entry.get("hash") == _scene_prompt_hash(ep, scene) and has_scene_visual_detail(dst):
+            sources[sid] = str(entry.get("source") or "cached")
+            return True
+        return False
+
+    def _generate(scene: dict[str, Any], ref: Path | None) -> bool:
+        sid = int(scene["id"])
         dst = scenes_dir / f"scene_{sid}.png"
         dst.unlink(missing_ok=True)
-        ref_arg = first_scene_ref if idx > 0 else None
+        src_name: str | None = None
+        if generate_cloudflare_scene_image(ep, scene, dst, ref_image_path=ref) and has_scene_visual_detail(dst):
+            src_name = "cloudflare_flux"
+        elif generate_gemini_scene_image(ep, scene, dst) and has_scene_visual_detail(dst):
+            src_name = "gemini_image"
+        else:
+            with fetch_lock:
+                fetched = fetch_scene_media(ep, scene, dst, used_urls)
+            if fetched and has_scene_visual_detail(dst):
+                src_name = fetched
+        if not src_name:
+            dst.unlink(missing_ok=True)
+            return False
+        sources[sid] = src_name
+        with manifest_lock:
+            manifest[str(sid)] = {"hash": _scene_prompt_hash(ep, scene), "source": src_name}
+        _save_manifest()
+        return True
 
-        if generate_cloudflare_scene_image(ep, s, dst, ref_image_path=ref_arg) and has_scene_visual_detail(dst):
-            if first_scene_ref is None:
-                first_scene_ref = dst
-            sources_used.append("cloudflare_flux")
-            continue
-        if generate_gemini_scene_image(ep, s, dst) and has_scene_visual_detail(dst):
-            if first_scene_ref is None:
-                first_scene_ref = dst
-            sources_used.append("gemini_image")
-            continue
-        src = fetch_scene_media(ep, s, dst, used_urls)
-        if src and has_scene_visual_detail(dst):
-            sources_used.append(src)
-            continue
-
-        # Clean partial scenes so a later retry starts fresh, and postpone cleanly.
-        for p in scenes_dir.glob("scene_*.png"):
-            p.unlink(missing_ok=True)
+    first, rest = scenes[0], scenes[1:]
+    if not _cached(first) and not _generate(first, None):
         raise EpisodePostponeError(
-            f"Could not generate real AI/fetched image for scene {sid}/{len(scenes)} "
+            f"Could not generate real AI/fetched image for scene {first['id']}/{len(scenes)} "
             "(Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
         )
+    first_ref = scenes_dir / f"scene_{int(first['id'])}.png"
 
-    unique_sources = sorted(set(sources_used))
-    return "+".join(unique_sources)
+    todo = [s for s in rest if not _cached(s)]
+    failed: list[int] = []
+    if todo:
+        with ThreadPoolExecutor(max_workers=VISUAL_WORKERS, thread_name_prefix="scene") as pool:
+            futures = {pool.submit(_generate, s, first_ref): int(s["id"]) for s in todo}
+            for fut, sid in futures.items():
+                try:
+                    if not fut.result():
+                        failed.append(sid)
+                except Exception:
+                    failed.append(sid)
+    if failed:
+        raise EpisodePostponeError(
+            f"Could not generate real AI/fetched image for scene(s) {sorted(failed)}/{len(scenes)} "
+            "(Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted); "
+            "finished scenes are cached and will be reused on retry."
+        )
+    return "+".join(sorted(set(sources.values())))
 
 
-def _build_kinetic_subtitles_from_whisper(
-    whisper_words: list[dict[str, Any]],
+# ----------------------------------------------------------------------------------------------
+# Timing: word timelines, scene boundaries, subtitles
+# ----------------------------------------------------------------------------------------------
+def _norm_tok(tok: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(tok).lower())
+
+
+def align_boundaries_to_script(
+    boundaries: list[dict[str, Any]],
+    script_text: str,
+    *,
+    min_ratio: float = 0.9,
+) -> list[dict[str, Any]] | None:
+    """Attach script punctuation to Edge-TTS WordBoundary timings; None if the two token streams disagree."""
+    if not boundaries:
+        return None
+    script_tokens = script_text.split()
+    a = [_norm_tok(t) for t in script_tokens]
+    b = [_norm_tok(w.get("word", "")) for w in boundaries]
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    matched = sum(blk.size for blk in sm.get_matching_blocks())
+    if matched / max(1, len(a)) < min_ratio or matched / max(1, len(b)) < min_ratio:
+        return None
+    words = [dict(w) for w in boundaries]
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            words[blk.b + k]["word"] = script_tokens[blk.a + k]
+    return words
+
+
+def _scene_start_word_indices(words: list[dict[str, Any]], scenes: list[dict[str, Any]]) -> list[int]:
+    """Index in `words` of each scene's first spoken word (aligned by text, proportional only as last resort)."""
+    scene_tokens = [str(s.get("narration", "")).split() for s in scenes]
+    flat = [_norm_tok(t) for toks in scene_tokens for t in toks]
+    starts_flat: list[int] = []
+    cum = 0
+    for toks in scene_tokens:
+        starts_flat.append(cum)
+        cum += len(toks)
+    w_norm = [_norm_tok(w.get("word", "")) for w in words]
+    n_w = len(words)
+    sm = difflib.SequenceMatcher(None, flat, w_norm, autojunk=False)
+    amap: dict[int, int] = {}
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            amap[blk.a + k] = blk.b + k
+
+    out: list[int] = []
+    total = max(1, len(flat))
+    for si, st in enumerate(starts_flat):
+        end = starts_flat[si + 1] if si + 1 < len(starts_flat) else len(flat)
+        idx = next((amap[j] for j in range(st, end) if j in amap), None)
+        if idx is None:
+            idx = int(round(st / total * n_w))
+        out.append(max(0, min(n_w - 1, idx)))
+    for i in range(1, len(out)):  # strictly increasing
+        out[i] = max(out[i], out[i - 1] + 1) if out[i - 1] + 1 < n_w else out[i - 1]
+    return out
+
+
+def scene_boundaries_from_words(
+    words: list[dict[str, Any]],
+    scenes: list[dict[str, Any]],
+    total_dur: float,
+) -> list[float]:
+    """Scene cut times (len = n_scenes + 1) snapped to the natural pause between the last/first words of neighbours."""
+    n = len(scenes)
+    if not words:
+        return [round(i * total_dur / n, 3) for i in range(n + 1)]
+    starts = _scene_start_word_indices(words, scenes)
+    bounds = [0.0]
+    for w_idx in starts[1:]:
+        if w_idx <= 0:
+            cut = float(words[0]["start"])
+        else:
+            cut = (float(words[w_idx - 1]["end"]) + float(words[w_idx]["start"])) / 2.0
+        bounds.append(cut)
+    bounds.append(total_dur)
+    min_len = 0.9
+    for i in range(1, n):  # enforce monotonic + minimum scene length
+        bounds[i] = max(bounds[i], bounds[i - 1] + min_len)
+    for i in range(n - 1, 0, -1):
+        bounds[i] = min(bounds[i], bounds[i + 1] - min_len)
+    return [round(max(0.0, b), 3) for b in bounds]
+
+
+def _build_kinetic_subtitles_from_words(
+    words: list[dict[str, Any]],
     scenes: list[dict[str, Any]],
     total_dur: float,
 ) -> tuple[list[dict[str, Any]], list[tuple[float, float, np.ndarray]]]:
-    """Build exact 7-scene boundaries + snappy 2-3 word Whisper-aligned pop-up subtitles."""
+    """Exact scene boundaries (from word timings) + snappy 1-2 word pop-up subtitles."""
     n_scenes = len(scenes)
-    if not whisper_words:
-        # Fallback proportional boundaries
-        seg = total_dur / n_scenes
-        timeline = [
-            {"id": s["id"], "title": s["title"], "start": round(i * seg, 3), "end": round((i + 1) * seg, 3), "duration": round(seg, 3)}
-            for i, s in enumerate(scenes)
-        ]
-        cards = []
-        for i, s in enumerate(scenes):
-            words = s["narration"].split()
-            chunks = [" ".join(words[j : j + 3]) for j in range(0, len(words), 3)]
-            cs = seg / max(1, len(chunks))
-            for j, ch in enumerate(chunks):
-                cards.append((i * seg + j * cs, i * seg + (j + 1) * cs, render_subtitle_rgba(ch, [])))
-        return timeline, cards
-
-    # Partition Whisper words evenly across the 7 scenes by scene narration word counts
-    target_counts = [max(1, len(s["narration"].split())) for s in scenes]
-    total_target = sum(target_counts)
-    n_w = len(whisper_words)
-
-    boundaries: list[float] = [0.0]
-    cum = 0
-    for tc in target_counts[:-1]:
-        cum += tc
-        w_idx = min(n_w - 1, max(1, int(round((cum / total_target) * n_w))))
-        boundaries.append(float(whisper_words[w_idx]["start"]))
-    boundaries.append(total_dur)
-
+    bounds = scene_boundaries_from_words(words, scenes, total_dur)
     timeline: list[dict[str, Any]] = []
     for i, s in enumerate(scenes):
-        st = round(boundaries[i], 3)
-        en = round(max(st + 0.5, boundaries[i + 1]), 3)
-        timeline.append({"id": s["id"], "title": s["title"], "start": st, "end": en, "duration": round(en - st, 3)})
+        st, en = bounds[i], bounds[i + 1]
+        timeline.append({"id": s["id"], "title": s["title"], "start": st, "end": en, "duration": round(max(0.2, en - st), 3)})
 
-    # Group Whisper words into crisp 1-2 word viral center-punch pop captions
+    if not words:
+        cards: list[tuple[float, float, np.ndarray]] = []
+        for i, s in enumerate(scenes):
+            toks = s["narration"].split()
+            chunks = [" ".join(toks[j : j + 3]) for j in range(0, len(toks), 3)]
+            seg = timeline[i]["duration"]
+            cs = seg / max(1, len(chunks))
+            for j, ch in enumerate(chunks):
+                cards.append((timeline[i]["start"] + j * cs, timeline[i]["start"] + (j + 1) * cs, render_subtitle_rgba(ch, [])))
+        return timeline, cards
+
     sub_cards: list[tuple[float, float, np.ndarray]] = []
     idx = 0
+    n_w = len(words)
     while idx < n_w:
-        grp = whisper_words[idx : idx + 2]
+        grp = words[idx : idx + 2]
         for k, w in enumerate(grp):
-            if k >= 0 and any(p in str(w["word"]) for p in (".", "!", "?")):
+            if any(p in str(w["word"]) for p in (".", "!", "?")):
                 grp = grp[: k + 1]
                 break
         text = " ".join(str(w["word"]).strip() for w in grp).strip()
@@ -519,7 +563,6 @@ def _build_kinetic_subtitles_from_whisper(
             end_t = min(total_dur, float(grp[-1]["end"]) + 0.12)
             sub_cards.append((start_t, end_t, render_subtitle_rgba(text, highlights)))
         idx += len(grp)
-
     return timeline, sub_cards
 
 
@@ -559,6 +602,87 @@ def _sample_scene_frame(frames: list[np.ndarray], scene_id: int, progress: float
     return base.copy()
 
 
+# ----------------------------------------------------------------------------------------------
+# Audio helpers: trim offsets, smooth ducking, loudness
+# ----------------------------------------------------------------------------------------------
+def _trim_start_samples(samples: np.ndarray, threshold: float = 0.008, pre_pad_sec: float = 0.04) -> int:
+    """Leading samples removed by `trim_silence` (mirrors its formula) so word timings can be re-based."""
+    idx = np.where(np.abs(samples) > threshold)[0]
+    if len(idx) == 0:
+        return 0
+    return max(0, int(idx[0]) - int(pre_pad_sec * SAMPLE_RATE))
+
+
+def smooth_duck_gain(voice_mono: np.ndarray, duck: float = 0.55, threshold: float = 0.03) -> np.ndarray:
+    """Per-sample music gain: ducks under speech with a smooth (Hann) attack/release instead of a hard step."""
+    n = len(voice_mono)
+    hop = 441  # 10 ms
+    n_frames = max(1, n // hop)
+    env = np.abs(voice_mono[: n_frames * hop]).reshape(n_frames, hop).mean(axis=1)
+    sm = np.convolve(env, np.ones(15, dtype=np.float32) / 15.0, mode="same")  # ~150 ms RMS-ish smoothing
+    present = (sm > threshold).astype(np.float32)
+    k = np.hanning(21).astype(np.float32)
+    k /= k.sum()
+    present = np.convolve(present, k, mode="same")  # ~200 ms ramps
+    gain_frames = 1.0 - (1.0 - duck) * np.clip(present, 0.0, 1.0)
+    xp = (np.arange(n_frames) + 0.5) * hop
+    return np.interp(np.arange(n), xp, gain_frames).astype(np.float32)
+
+
+def _run_ffmpeg_quiet(args: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", *args], capture_output=True, text=True)
+
+
+def loudnorm_two_pass(in_wav: Path, out_wav: Path) -> dict[str, Any]:
+    """EBU R128 normalise to -14 LUFS / -1.5 dBTP / LRA 11 (measured pass + linear apply pass)."""
+    t = LOUDNESS_TARGET
+    base = f"loudnorm=I={t['I']}:TP={t['TP']}:LRA={t['LRA']}"
+    meas = _run_ffmpeg_quiet(["-i", str(in_wav), "-af", f"{base}:print_format=json", "-f", "null", "-"])
+    stats: dict[str, Any] = {}
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", meas.stderr or "", re.S)
+    if m:
+        try:
+            stats = json.loads(m.group(0))
+        except Exception:
+            stats = {}
+    if stats and stats.get("input_i") not in (None, "-inf"):
+        af = (
+            f"{base}:measured_I={stats['input_i']}:measured_TP={stats['input_tp']}:measured_LRA={stats['input_lra']}"
+            f":measured_thresh={stats['input_thresh']}:offset={stats['target_offset']}:linear=true:print_format=summary"
+        )
+    else:
+        af = base
+    res = _run_ffmpeg_quiet(["-y", "-i", str(in_wav), "-af", af, "-ar", str(SAMPLE_RATE), "-ac", "2", str(out_wav)])
+    if res.returncode != 0 or not out_wav.is_file():
+        raise RuntimeError(f"loudnorm failed: {(res.stderr or '')[-300:]}")
+    return {"input_lufs": stats.get("input_i"), "input_tp": stats.get("input_tp"), "two_pass": bool(stats)}
+
+
+def _atempo(speech: np.ndarray, tempo: float, audio_dir: Path) -> np.ndarray:
+    wav_in = audio_dir / "tmp_speed_in.wav"
+    wav_out = audio_dir / "tmp_speed_out.wav"
+    write_wav_stereo(wav_in, np.column_stack([speech, speech]))
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-i", str(wav_in), "-filter:a", f"atempo={tempo:.4f}", str(wav_out)],
+        check=True,
+    )
+    out = decode_to_mono_f32(wav_out)
+    wav_in.unlink(missing_ok=True)
+    wav_out.unlink(missing_ok=True)
+    return out
+
+
+def _set_final_hook(ep: dict[str, Any], scenes: list[dict[str, Any]], logger: Any) -> str:
+    """`ep["hook"]` must equal the spoken scene-1 narration so description/caption/hook_framework match the video."""
+    hook_line = str((scenes[0] if scenes else {}).get("narration") or ep.get("hook") or "").strip()
+    if hook_line:
+        if ep.get("hook") and str(ep["hook"]).strip() != hook_line:
+            ep["hook_seed"] = ep.get("hook_seed") or ep["hook"]
+            ep["hook_changed"] = True
+        ep["hook"] = hook_line
+    return hook_line
+
+
 def generate_episode(ep: dict[str, Any]) -> Path:
     """Generate a full 1080x1920 MP4 for `ep` and return the output MP4 path."""
     ep_id = int(ep["episode_id"])
@@ -573,8 +697,9 @@ def generate_episode(ep: dict[str, Any]) -> Path:
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     logger.info("Generating Ep %s (%s): %s", ep_id, slot, ep.get("title"))
 
+    visual_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="visuals")
     try:
-        # 1. Script via curated `script_override` or Groq/Gemini + Content Brain critic
+        # 1. Script via curated `script_override` or LLM JSON + deterministic Content Brain critic
         with stage_timer("episode.script", logger, ep_id, slot) as meta:
             override = ep.get("script_override")
             if isinstance(override, list) and len(override) == 7:
@@ -593,9 +718,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             meta["brain_source"] = brain_meta.get("source", "none")
             ep["llm_source"] = llm_src
             ep["critic_score"] = brain_meta.get("overall_score")
-            hook_line = str((scenes[0] if scenes else {}).get("narration") or ep.get("hook") or "").strip()
-            if hook_line and not ep.get("hook"):
-                ep["hook"] = hook_line
+            hook_line = _set_final_hook(ep, scenes, logger)
             if not str(ep.get("hook_framework") or "").strip():
                 resolved_hf = classify_hook_framework({**ep, "hook": hook_line, "script_override": scenes})
                 if (
@@ -607,8 +730,11 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                     ep["hook_framework"] = resolved_hf
             meta["hook_framework"] = ep.get("hook_framework")
 
-        # 2. TTS voiceover (single-call when uniform voice, per-scene when multi-voice) + music/SFX mix
-        with stage_timer("episode.tts_mix", logger, ep_id, slot) as meta:
+        # 2. Start scene visuals in the background (independent of audio) so they overlap TTS + alignment.
+        visual_future = visual_pool.submit(_render_scenes_for_episode, ep, scenes, scenes_dir)
+
+        # 3. TTS voiceover (edge-tts word timings when available) -> dry speech track
+        with stage_timer("episode.tts", logger, ep_id, slot) as meta:
             tts_lang = str(ep.get("tts_lang") or "").strip() or None
             ep_voice, ep_role = resolve_episode_voice_profile(ep)
             scene_voices = [_resolve_scene_voice(sc, ep_voice, ep_role, tts_lang) for sc in scenes]
@@ -617,20 +743,38 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             tts = get_tts_provider(lang=tts_lang, voice=ep_voice, gender=ep_role)
             active_tts_name = tts.name
             used_voices: list[str] = []
+            exact_words: list[dict[str, Any]] | None = None  # re-based to speech t=0
 
             if multi_voice and tts.name == "edge_tts":
                 parts: list[np.ndarray] = []
                 gap = np.zeros(int(0.08 * SAMPLE_RATE), dtype=np.float32)
+                cursor = 0.0
+                exact_words = []
+                ok_words = True
                 for idx, (sc, sc_voice) in enumerate(zip(scenes, scene_voices), start=1):
                     sc_mp3 = audio_dir / f"scene_{idx:02d}.mp3"
                     sc_tts = EdgeTTSProvider(lang=tts_lang, voice=sc_voice)
                     res = sc_tts.synthesize(sc["narration"].strip(), sc_mp3)
                     used_voices.append(res.voice)
-                    clip = trim_silence(decode_to_mono_f32(sc_mp3))
+                    raw_clip = decode_to_mono_f32(sc_mp3)
+                    lead = _trim_start_samples(raw_clip) / SAMPLE_RATE
+                    clip = trim_silence(raw_clip)
+                    sc_words = align_boundaries_to_script(sc_tts.last_word_boundaries, sc["narration"].strip())
+                    if sc_words is None:
+                        ok_words = False
+                    else:
+                        for w in sc_words:
+                            exact_words.append(
+                                {**w, "start": round(cursor + max(0.0, w["start"] - lead), 3), "end": round(cursor + max(0.0, w["end"] - lead), 3)}
+                            )
                     parts.append(clip)
+                    cursor += len(clip) / SAMPLE_RATE
                     if idx < len(scenes):
                         parts.append(gap)
+                        cursor += len(gap) / SAMPLE_RATE
                 speech = np.concatenate(parts) if parts else np.zeros(int(SAMPLE_RATE), dtype=np.float32)
+                if not ok_words:
+                    exact_words = None
             else:
                 full_text = " ".join(sc["narration"].strip() for sc in scenes)
                 raw_speech = audio_dir / "full_speech.mp3"
@@ -645,72 +789,102 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                     active_tts_name = "edge_tts (fallback)"
                     res = tts.synthesize(full_text, raw_speech)
                     used_voices.append(res.voice)
-                speech = trim_silence(decode_to_mono_f32(raw_speech))
+                raw = decode_to_mono_f32(raw_speech)
+                lead = _trim_start_samples(raw) / SAMPLE_RATE
+                speech = trim_silence(raw)
+                bounds = getattr(tts, "last_word_boundaries", None) if active_tts_name.startswith("edge_tts") else None
+                aligned = align_boundaries_to_script(bounds or [], full_text)
+                exact_words = (
+                    [{**w, "start": round(max(0.0, w["start"] - lead), 3), "end": round(max(0.0, w["end"] - lead), 3)} for w in aligned]
+                    if aligned
+                    else None
+                )
 
             active_voice_summary = ", ".join(dict.fromkeys(used_voices)) or ep_voice
             speech_dur = len(speech) / SAMPLE_RATE
 
-            # Keep duration tightly in high-retention 24s-36s Shorts sweet spot
+            # Keep duration inside the high-retention window: speed up very long reads (>38s) a little...
+            tempo = 1.0
             if speech_dur > 38.0:
                 tempo = min(1.35, speech_dur / 34.0)
-                wav_in = audio_dir / "tmp_speed_in.wav"
-                wav_out = audio_dir / "tmp_speed_out.wav"
-                write_wav_stereo(wav_in, np.column_stack([speech, speech]))
-                subprocess.run(
-                    ["ffmpeg", "-y", "-v", "error", "-i", str(wav_in), "-filter:a", f"atempo={tempo:.4f}", str(wav_out)],
-                    check=True,
-                )
-                speech = decode_to_mono_f32(wav_out)
-                wav_in.unlink(missing_ok=True)
-                wav_out.unlink(missing_ok=True)
+            # ...and, when a read is too short for the 24s channel floor, slow it slightly (<= 7%) before padding.
+            elif VOICE_OFFSET_SEC + speech_dur + TAIL_SEC < MIN_VIDEO_SEC:
+                tempo = max(0.93, speech_dur / (MIN_VIDEO_SEC - VOICE_OFFSET_SEC - TAIL_SEC))
+            if abs(tempo - 1.0) > 1e-3:
+                speech = _atempo(speech, tempo, audio_dir)
+                if exact_words:
+                    exact_words = [{**w, "start": round(w["start"] / tempo, 3), "end": round(w["end"] / tempo, 3)} for w in exact_words]
                 speech_dur = len(speech) / SAMPLE_RATE
 
-            total_dur = max(24.0, speech_dur + 0.75)
+            # Dead air is only added when still below the channel's 24s floor after the gentle slow-down.
+            total_dur = max(MIN_VIDEO_SEC, VOICE_OFFSET_SEC + speech_dur + TAIL_SEC)
             n_samples = int(np.ceil(total_dur * SAMPLE_RATE))
             voice_buf = np.zeros((n_samples, 2), dtype=np.float32)
-            sfx_buf = np.zeros((n_samples, 2), dtype=np.float32)
-
             peak = float(np.max(np.abs(speech))) or 1.0
-            add_stereo(voice_buf, speech * (0.80 / peak), 0.15, pan=0.0)
+            add_stereo(voice_buf, speech * (0.80 / peak), VOICE_OFFSET_SEC, pan=0.0)
 
-            # Subtle chimes across 7 scene cuts
-            seg_d = total_dur / len(scenes)
-            for idx, sc in enumerate(scenes):
-                add_scene_sfx(sfx_buf, sc["id"], idx * seg_d, seg_d)
-
-            music_buf = build_background_music(total_dur)
-            voice_env = np.abs(voice_buf[:, 0])
-            duck_win = int(0.15 * SAMPLE_RATE)
-            smooth_env = np.convolve(voice_env, np.ones(duck_win, dtype=np.float32) / duck_win, mode="same")
-            duck_gain = np.where(smooth_env > 0.03, 0.55, 1.0).astype(np.float32)[:, None]
-            mixed = np.tanh((voice_buf + music_buf * duck_gain * 0.42 + sfx_buf * 0.50) * 0.95) / np.tanh(0.95)
-            full_wav = audio_dir / "full_audio.wav"
-            write_wav_stereo(full_wav, mixed)
+            dry_wav = audio_dir / "speech_dry.wav"  # voice only (no music/SFX) -> clean input for Whisper
+            write_wav_stereo(dry_wav, voice_buf)
+            if exact_words:
+                exact_words = [
+                    {**w, "start": round(w["start"] + VOICE_OFFSET_SEC, 3), "end": round(w["end"] + VOICE_OFFSET_SEC, 3)}
+                    for w in exact_words
+                ]
             meta["tts_provider"] = active_tts_name
             meta["tts_voice"] = active_voice_summary
             meta["duration_sec"] = round(total_dur, 2)
+            meta["word_timing"] = "edge_wordboundary" if exact_words else "whisper"
 
-        # 3. Whisper word-level alignment -> exact scene boundaries & 2-3 word kinetic captions
-        with stage_timer("episode.whisper_sync", logger, ep_id, slot) as meta:
-            w_res = transcribe_word_timestamps(
-                audio_path=full_wav,
-                out_json=audio_dir / "whisper_words.json",
-                out_srt=audio_dir / "whisper_words.srt",
-            )
-            whisper_words = w_res.get("words", [])
-            timeline_scenes, sub_cards = _build_kinetic_subtitles_from_whisper(whisper_words, scenes, total_dur)
-            meta["word_count"] = len(whisper_words)
-            meta["backend"] = w_res.get("backend")
+        # 4. Word timeline -> scene boundaries & kinetic captions (WordBoundary exact, Whisper on the dry track otherwise)
+        with stage_timer("episode.word_sync", logger, ep_id, slot) as meta:
+            if exact_words:
+                words = exact_words
+                (audio_dir / "whisper_words.json").write_text(
+                    json.dumps({"backend": "edge-tts-wordboundary", "words": words}, indent=2, ensure_ascii=False), encoding="utf-8"
+                )
+                (audio_dir / "whisper_words.srt").write_text(build_srt_chunks(words), encoding="utf-8")
+                meta["backend"] = "edge-tts-wordboundary"
+            else:
+                w_res = transcribe_word_timestamps(
+                    audio_path=dry_wav,
+                    out_json=audio_dir / "whisper_words.json",
+                    out_srt=audio_dir / "whisper_words.srt",
+                )
+                words = w_res.get("words", [])
+                meta["backend"] = w_res.get("backend")
+            timeline_scenes, sub_cards = _build_kinetic_subtitles_from_words(words, scenes, total_dur)
+            meta["word_count"] = len(words)
 
-        # 4. Real per-scene images (AI generated / NASA / Pexels) — postpones if any scene lacks visual detail
+        # 5. Mix: music (per-episode preset) smooth-ducked under speech, SFX on the REAL scene timeline, loudnorm
+        with stage_timer("episode.mix", logger, ep_id, slot) as meta:
+            sfx_buf = np.zeros((n_samples, 2), dtype=np.float32)
+            for sc in timeline_scenes:
+                add_scene_sfx(sfx_buf, int(sc["id"]), float(sc["start"]), float(sc["duration"]))
+            preset = select_bgm_preset(ep)
+            music_buf = build_background_music(total_dur, seed=f"{ep_id}:{ep.get('series_key') or ep.get('series') or ''}", preset=preset)
+            duck_gain = smooth_duck_gain(voice_buf[:, 0])[:, None]
+            mixed = np.tanh((voice_buf + music_buf * duck_gain * 0.42 + sfx_buf * 0.50) * 0.95) / np.tanh(0.95)
+            full_wav = audio_dir / "full_audio.wav"
+            write_wav_stereo(full_wav, mixed)
+            norm_wav = audio_dir / "full_audio_norm.wav"
+            try:
+                ln = loudnorm_two_pass(full_wav, norm_wav)
+                meta.update({f"loudnorm_{k}": v for k, v in ln.items()})
+            except Exception as ln_exc:
+                logger.warning("loudnorm failed (%s); using un-normalised mix.", ln_exc)
+                norm_wav = full_wav
+            ep["bgm_preset"] = preset
+            meta["bgm_preset"] = preset
+
+        # 6. Real per-scene images (generated concurrently in the background since step 2)
         with stage_timer("episode.visuals", logger, ep_id, slot) as meta:
-            visual_used = _render_scenes_for_episode(ep, scenes, scenes_dir)
+            visual_used = visual_future.result()
             meta["visual_provider"] = visual_used
             meta["scene_count"] = len(scenes)
             ep["visual_source"] = visual_used
         print(f"  [episode_generator] Visuals={visual_used}, TTS={active_tts_name} ({active_voice_summary}), duration={total_dur:.2f}s")
 
-        # 5. FFmpeg 1080x1920 render (instant 0.0s motion hook, zero static mascot cutouts)
+        # 7. FFmpeg 1080x1920 render (instant 0.0s motion hook, zero static mascot cutouts)
         with stage_timer("episode.ffmpeg_render", logger, ep_id, slot) as meta:
             scene_tracks = _load_scene_visual_tracks(scenes_dir, scenes)
             sparkles = SparkleField()
@@ -720,9 +894,12 @@ def generate_episode(ep: dict[str, Any]) -> Path:
 
             cmd = [
                 "ffmpeg", "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-pix_fmt", "bgr24",
-                "-s", f"{OUT_W}x{OUT_H}", "-r", str(FPS), "-i", "pipe:0", "-i", str(full_wav),
-                "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
-                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
+                "-s", f"{OUT_W}x{OUT_H}", "-r", str(FPS), "-i", "pipe:0", "-i", str(norm_wav),
+                "-map", "0:v:0", "-map", "1:a:0",
+                "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-tune", "animation", "-profile:v", "high",
+                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+                "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
                 "-shortest", "-movflags", "+faststart", str(out_mp4),
             ]
             with open(ffmpeg_log, "w", encoding="utf-8") as log_f:
@@ -778,3 +955,5 @@ def generate_episode(ep: dict[str, Any]) -> Path:
         logger.exception("Episode generation failed for Ep %s (%s): %s", ep_id, slot, exc)
         log_event("episode.generate", episode_id=ep_id, slot=slot, status="error", details={"error": str(exc)})
         raise
+    finally:
+        visual_pool.shutdown(wait=False)

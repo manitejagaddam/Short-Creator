@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
+import copy
 import datetime as dt
 import json
 import os
 import re
+import tempfile
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ZINKER_ROOT = Path(__file__).resolve().parent
-STICKMAN_ROOT = ZINKER_ROOT
-V2_ROOT = ZINKER_ROOT
 
 DATA_DIR = ZINKER_ROOT / "data"
 OUTPUT_DIR = ZINKER_ROOT / "output"
@@ -21,19 +21,43 @@ CACHE_DIR = ZINKER_ROOT / "cache"
 CREDENTIALS_DIR = ZINKER_ROOT / "credentials"
 LOGS_DIR = ZINKER_ROOT / "logs"
 
-V2_OUTPUT_DIR = OUTPUT_DIR
 V2_CACHE_DIR = CACHE_DIR
 V2_LOGS_DIR = LOGS_DIR
 
 SERIES_BIBLE_FILE = DATA_DIR / "series_bible.json"
-BIBLE_FILE = SERIES_BIBLE_FILE
 PLAYLISTS_FILE = DATA_DIR / "playlists.json"
 EPISODES_FILE = DATA_DIR / "stickman_episodes.json"
 
 CHANNEL_NAME = "Zinker"
+# Playlist key/slug are internal (output folder + catalog key) and are kept stable so existing
+# renders and already-created YouTube playlists are never orphaned.
 DEFAULT_PLAYLIST_KEY = "zinks_stickman_storytime"
 DEFAULT_PLAYLIST_SLUG = "zinks_stickman_storytime"
-DEFAULT_PLAYLIST_NAME = "Zink's Stickman Storytime"
+# Public playlist name must be character-name free and not kid-targeted.
+DEFAULT_PLAYLIST_NAME = "Zinker Comedy Shorts"
+# Legacy public names that already exist on YouTube / in episode JSON. They are LOOKUP-ONLY aliases:
+# never create or rename a playlist with these, but keep resolving episodes that already carry them.
+LEGACY_PLAYLIST_NAMES = ("Zink's Stickman Storytime", "Zinker AI Storytime")
+
+# One playlist per comedy track instead of a fake serial "Part X of 24" (episodes are standalone skits
+# published out of order). key -> (slug, public name, public description)
+TRACK_PLAYLISTS: dict[str, tuple[str, str, str]] = {
+    "daily_short": (
+        "zinker_school_life",
+        "Zinker: School & College Life",
+        "Relatable Indian school, college and everyday-life skits told as hand-drawn stickman comedy. New shorts every day.",
+    ),
+    "cringe_tease": (
+        "zinker_friend_roast",
+        "Zinker: Friend Roast & Cringe",
+        "The friend who says one thing and does another, roasted in stickman comedy. Tag your friend.",
+    ),
+    "comedy_long": (
+        "zinker_chaos_comedy",
+        "Zinker: Chaos Comedy Skits",
+        "Slow-burn chaos, bad decisions and big twists in watercolour stickman comedy.",
+    ),
+}
 
 WIDTH = 1080
 HEIGHT = 1920
@@ -175,11 +199,6 @@ def ensure_zinker_dirs() -> None:
         directory.mkdir(parents=True, exist_ok=True)
 
 
-def ensure_stickman_dirs() -> None:
-    """Backward-compatible alias for `ensure_zinker_dirs()`."""
-    ensure_zinker_dirs()
-
-
 def ensure_v2_dirs() -> None:
     """Backward-compatible alias for `ensure_zinker_dirs()`."""
     ensure_zinker_dirs()
@@ -238,16 +257,84 @@ def load_playlists(path: Path = PLAYLISTS_FILE) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+# Story fields that are identical for every episode and therefore stored once per file
+# (top-level `story_defaults`) instead of ~9KB per `story_override`.
+_STORY_DEFAULT_KEYS = ("world_style", "character_bible_prompt")
+
+
+def compact_episodes_state(state: dict[str, Any]) -> dict[str, Any]:
+    """Return a copy of `state` with repeated story-level style blobs hoisted into `story_defaults`."""
+    out = copy.deepcopy(state)
+    episodes = out.get("episodes") if isinstance(out.get("episodes"), list) else []
+    defaults: dict[str, str] = dict(out.get("story_defaults") or {})
+    # Learn defaults from the most frequent value per key
+    for key in _STORY_DEFAULT_KEYS:
+        counts: dict[str, int] = {}
+        for ep in episodes:
+            story = ep.get("story_override") if isinstance(ep, dict) else None
+            val = story.get(key) if isinstance(story, dict) else None
+            if isinstance(val, str) and val:
+                counts[val] = counts.get(val, 0) + 1
+        if counts and key not in defaults:
+            defaults[key] = max(counts.items(), key=lambda kv: kv[1])[0]
+    for ep in episodes:
+        story = ep.get("story_override") if isinstance(ep, dict) else None
+        if not isinstance(story, dict):
+            continue
+        for key, default_val in defaults.items():
+            if story.get(key) == default_val:
+                story.pop(key, None)
+    if defaults:
+        out["story_defaults"] = defaults
+    return out
+
+
+def expand_episodes_state(state: dict[str, Any]) -> dict[str, Any]:
+    """Backward-compatible read: re-inflate hoisted story fields; old-format files pass through untouched."""
+    defaults = state.get("story_defaults")
+    if not isinstance(defaults, dict) or not defaults:
+        return state
+    state.pop("story_defaults", None)
+    for ep in state.get("episodes") or []:
+        story = ep.get("story_override") if isinstance(ep, dict) else None
+        if not isinstance(story, dict):
+            continue
+        for key, val in defaults.items():
+            if key not in story:
+                story[key] = val
+    return state
+
+
 def load_episodes_state(path: Path = EPISODES_FILE) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return expand_episodes_state(json.loads(path.read_text(encoding="utf-8")))
+
+
+def atomic_write_json(path: Path, payload: Any) -> None:
+    """Write JSON via temp file + `os.replace` so readers never see a half-written file."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    fd, tmp_name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
 def save_episodes_state(state: dict[str, Any], path: Path = EPISODES_FILE) -> None:
-    path.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    """Atomically persist episode state (compacting repeated `world_style`/`character_bible_prompt`)."""
+    atomic_write_json(path, compact_episodes_state(state))
 
 
 __all__ = [
-    "BIBLE_FILE",
     "CACHE_DIR",
     "CHANNEL_NAME",
     "CREDENTIALS_DIR",
@@ -258,6 +345,11 @@ __all__ = [
     "DEFAULT_PLAYLIST_NAME",
     "DEFAULT_PLAYLIST_SLUG",
     "DEFAULT_TIMEZONE",
+    "LEGACY_PLAYLIST_NAMES",
+    "TRACK_PLAYLISTS",
+    "atomic_write_json",
+    "compact_episodes_state",
+    "expand_episodes_state",
     "EPISODES_FILE",
     "FPS",
     "HEIGHT",
@@ -269,14 +361,10 @@ __all__ = [
     "SERIES_BIBLE_FILE",
     "SLOTS",
     "SLOT_TIMES_IST",
-    "STICKMAN_ROOT",
     "V2_CACHE_DIR",
     "V2_LOGS_DIR",
-    "V2_OUTPUT_DIR",
-    "V2_ROOT",
     "WIDTH",
     "ZINKER_ROOT",
-    "ensure_stickman_dirs",
     "ensure_v2_dirs",
     "ensure_zinker_dirs",
     "episode_v2_video_rel",

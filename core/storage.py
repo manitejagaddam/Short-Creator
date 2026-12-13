@@ -7,7 +7,7 @@ Each channel points to its own separate Supabase project (`cfg.supabase` +
 from __future__ import annotations
 
 import datetime as dt
-import re
+import logging
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
@@ -15,6 +15,7 @@ from typing import Any
 import requests
 
 from core.config import ChannelConfig
+from core.shared.util import SECRET_PATTERNS, apply_secret_patterns, slugify as _slugify  # noqa: F401
 from core.shared.supabase_rest import (
     DEFAULT_TIMEOUT,
     SupabaseConfig,
@@ -23,6 +24,18 @@ from core.shared.supabase_rest import (
     uniform_chunk,
     upload_media_file,
 )
+
+logger = logging.getLogger("core.storage")
+
+
+def log_http_failure(what: str, resp: Any) -> None:
+    """Log a failed Supabase HTTP call with status + truncated (redacted) body."""
+    try:
+        body = apply_secret_patterns(str(getattr(resp, "text", "") or "")[:300], SECRET_PATTERNS)
+        logger.warning("%s failed: HTTP %s %s", what, getattr(resp, "status_code", "?"), body)
+    except Exception:  # pragma: no cover - logging must never raise
+        pass
+
 
 _VALID_STATUSES = frozenset({"pending", "generated", "scheduled", "uploaded"})
 _VALID_ANALYTICS_PLATFORMS = frozenset({"youtube", "instagram", "facebook"})
@@ -87,13 +100,6 @@ TG_PLAYLIST_COLUMNS: tuple[str, ...] = (
 )
 
 
-def _slugify(text: str, max_len: int = 48, fallback: str = "story") -> str:
-    cleaned = re.sub(r"[^a-z0-9]+", "_", str(text or "").lower()).strip("_")
-    if not cleaned:
-        return fallback
-    return cleaned[:max_len].strip("_") or fallback
-
-
 class BaseSupabaseStore(ABC):
     """Abstract Supabase REST/Storage store bound to one isolated `ChannelConfig`."""
 
@@ -154,6 +160,8 @@ class BaseSupabaseStore(ABC):
             json=batch,
             timeout=20,
         )
+        if not resp.ok:
+            log_http_failure("Supabase episodes upsert", resp)
         return bool(resp.ok)
 
     def upsert_episodes(self, episodes: list[dict[str, Any]]) -> bool:
@@ -227,9 +235,87 @@ class BaseSupabaseStore(ABC):
                 json=[row],
                 timeout=6,
             )
+            if not resp.ok:
+                log_http_failure("Supabase runs insert", resp)
             return bool(resp.ok)
-        except Exception:
+        except Exception as exc:
+            logger.warning("Supabase runs insert error: %s", exc)
             return False
+
+    def record_runs_batch(self, events: list[dict[str, Any]], *, timeout: float = 10.0) -> bool:
+        """Insert many telemetry events in ONE request (used by the runner's end-of-run flush).
+
+        Each event dict may carry `event_type`, `episode_id`, `slot`, `status`, `details`,
+        `duration_sec` (same meaning as `record_run`).
+        """
+        table = self.cfg.supabase.runs_table
+        headers, _ = self.auth_headers({"Prefer": "return=minimal"})
+        if headers is None or not table or not events:
+            return False
+        rows: list[dict[str, Any]] = []
+        for ev in events:
+            details = dict(ev.get("details") or {})
+            row: dict[str, Any] = {
+                "event_type": str(ev.get("event_type") or "unknown"),
+                "episode_id": ev.get("episode_id"),
+                "slot": ev.get("slot"),
+                "status": str(ev.get("status") or "info"),
+                "details": details,
+            }
+            duration = ev.get("duration_sec")
+            if table == "pipeline_runs":
+                row["duration_sec"] = duration
+            elif duration is not None:
+                details.setdefault("duration_sec", duration)
+            rows.append(row)
+        try:
+            resp = requests.post(
+                f"{self.supabase_config.url}/rest/v1/{table}",
+                headers=headers,
+                json=rows,
+                timeout=timeout,
+            )
+            if not resp.ok:
+                log_http_failure("Supabase runs batch insert", resp)
+            return bool(resp.ok)
+        except Exception as exc:
+            logger.warning("Supabase runs batch insert error: %s", exc)
+            return False
+
+    def fetch_episode_rows(
+        self,
+        columns: list[str] | tuple[str, ...] | None = None,
+        *,
+        statuses: tuple[str, ...] | None = None,
+        timeout: float = 15.0,
+    ) -> list[dict[str, Any]] | None:
+        """GET episode rows (selected columns + `episode_id`, `status`, `updated_at`) or None on failure."""
+        table = self.cfg.supabase.episodes_table
+        headers, _ = self.auth_headers()
+        if headers is None or not table:
+            return None
+        wanted = ["episode_id", "status", "updated_at"]
+        for col in columns or ():
+            if col not in wanted:
+                wanted.append(col)
+        query: dict[str, str] = {"select": ",".join(wanted), "order": "episode_id.asc", "limit": "1000"}
+        if statuses:
+            query["status"] = f"in.({','.join(statuses)})"
+        try:
+            resp = requests.get(
+                f"{self.supabase_config.url}/rest/v1/{table}",
+                params=query,
+                headers=headers,
+                timeout=timeout,
+            )
+        except Exception as exc:
+            logger.warning("Supabase episodes fetch error: %s", exc)
+            return None
+        if not resp.ok:
+            log_http_failure("Supabase episodes fetch", resp)
+            return None
+        data = resp.json()
+        return data if isinstance(data, list) else None
 
     def storage_object_key(self, ep: dict[str, Any], kind: str = "video") -> str:
         """Compute object key inside this channel's Storage bucket."""
@@ -518,7 +604,10 @@ class ChannelSupabaseStore(BaseSupabaseStore):
             r_compat = requests.post(
                 endpoint, params=params, headers=headers, json=compat_batch, timeout=20
             )
+            if not r_compat.ok:
+                log_http_failure("Supabase zinker episodes upsert (compat slot)", r_compat)
             return bool(r_compat.ok)
+        log_http_failure("Supabase zinker episodes upsert", resp)
         return False
 
     def upsert_playlists(self, playlists: list[dict[str, Any]] | dict[str, Any]) -> bool:
@@ -585,6 +674,8 @@ class ChannelSupabaseStore(BaseSupabaseStore):
             json=uniform_chunk(rows),
             timeout=DEFAULT_TIMEOUT,
         )
+        if not resp.ok:
+            log_http_failure("Supabase playlists upsert", resp)
         return bool(resp.ok)
 
     def upsert_config(self, state: dict[str, Any]) -> bool:
@@ -607,8 +698,10 @@ class ChannelSupabaseStore(BaseSupabaseStore):
                 raw_cfg = r_get.json()[0].get("config")
                 if isinstance(raw_cfg, dict):
                     existing_cfg = dict(raw_cfg)
-        except Exception:
-            pass
+            elif not r_get.ok:
+                log_http_failure("Supabase config fetch", r_get)
+        except Exception as exc:
+            logger.warning("Supabase config fetch error: %s", exc)
 
         merged_cfg: dict[str, Any] = {
             **existing_cfg,
@@ -653,6 +746,8 @@ class ChannelSupabaseStore(BaseSupabaseStore):
             json=[payload],
             timeout=DEFAULT_TIMEOUT,
         )
+        if not resp.ok:
+            log_http_failure("Supabase config upsert", resp)
         return bool(resp.ok)
 
     def storage_object_key(self, ep: dict[str, Any], kind: str = "video") -> str:
@@ -662,8 +757,8 @@ class ChannelSupabaseStore(BaseSupabaseStore):
                 from tinygenius.output_paths import storage_object_key as tg_storage_key
 
                 return tg_storage_key(ep, kind=kind)
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("tinygenius storage key helper unavailable, using default: %s", exc)
         return super().storage_object_key(ep, kind=kind)
 
 
@@ -672,4 +767,5 @@ __all__ = [
     "ChannelSupabaseStore",
     "TG_EPISODE_COLUMNS",
     "TG_PLAYLIST_COLUMNS",
+    "log_http_failure",
 ]

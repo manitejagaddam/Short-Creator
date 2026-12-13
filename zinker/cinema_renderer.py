@@ -5,6 +5,10 @@ scene illustrations (zero static stickman cutouts or PNG mascot overlays),
 featuring eased camera trajectories, whip-pan/zoom-dissolve/cut-flash
 transitions, atmospheric bottom scrim, glass-pill title header, tilted comic
 SFX pop stamps, speaker pills, and 2-3 word karaoke captions.
+
+Performance: static overlays (bottom scrim, title header, speaker pills, karaoke cards at rest) are baked once
+into uint8 multiply/add tiles and applied with `cv2.multiply` + `cv2.add` instead of per-frame float32 blends.
+Loop-friendly ending: an on-screen end card (the CTA) in the last ~1.3s and a final dissolve back to frame 0.
 """
 
 from __future__ import annotations
@@ -29,6 +33,9 @@ from core.shared.media_qa import (
 from zinker.config import FPS, HEIGHT, WIDTH
 
 TRANSITION_SEC = 0.25
+END_CARD_SEC = 1.3
+END_CARD_CENTER_Y = 1548
+LOOP_BLEND_SEC = 0.30
 SCRIM_Y0 = 1240
 CAPTION_CENTER_Y = 1420
 SPEAKER_CENTER_Y = 1282
@@ -265,13 +272,52 @@ def _zoom_center_bgr(frame: np.ndarray, zoom: float) -> np.ndarray:
 
 
 def _build_bottom_scrim() -> tuple[np.ndarray, np.ndarray]:
-    """Precompute smooth atmospheric gradient scrim for y=1240..1920."""
+    """Bake the smooth bottom gradient scrim (y=1240..1920) into two uint8 tiles `(inv_alpha, add)`.
+
+    Applied per frame as `roi = roi * inv_alpha / 255 + add` via `cv2.multiply` + `cv2.add` (SIMD uint8)
+    instead of a float32 blend of a 680x1080x3 region every frame.
+    """
     scrim_h = HEIGHT - SCRIM_Y0
     ramp = np.linspace(0.0, 1.0, scrim_h, dtype=np.float32) ** 1.45
     alpha = (ramp * 0.74)[:, None, None]
-    inv_alpha = 1.0 - alpha
-    scrim_bgr = np.array([22.0, 13.0, 10.0], dtype=np.float32) * alpha
-    return inv_alpha, scrim_bgr
+    inv_row = np.clip(np.rint((1.0 - alpha) * 255.0), 0, 255).astype(np.uint8)  # (h,1,1)
+    add_row = np.clip(np.rint(np.array([22.0, 13.0, 10.0], dtype=np.float32) * alpha), 0, 255).astype(np.uint8)  # (h,1,3)
+    inv_tile = np.ascontiguousarray(np.broadcast_to(inv_row, (scrim_h, WIDTH, 3)))
+    add_tile = np.ascontiguousarray(np.broadcast_to(add_row, (scrim_h, WIDTH, 3)))
+    return inv_tile, add_tile
+
+
+def _apply_baked_scrim(frame: np.ndarray, inv_tile: np.ndarray, add_tile: np.ndarray) -> None:
+    roi = frame[SCRIM_Y0:, :, :]
+    cv2.multiply(roi, inv_tile, dst=roi, scale=1.0 / 255.0)
+    cv2.add(roi, add_tile, dst=roi)
+
+
+# Static overlays (opacity 1, scale 1) are baked once per render into `(x0, y0, x1, y1, inv_alpha, premult)`.
+_BAKED_OVERLAYS: dict[tuple[int, int, int], tuple[np.ndarray, tuple[int, int, int, int, np.ndarray, np.ndarray]]] = {}
+
+
+def _bake_overlay(card_rgba: np.ndarray, center_x: int, center_y: int) -> tuple[int, int, int, int, np.ndarray, np.ndarray] | None:
+    ch, cw = card_rgba.shape[:2]
+    x0 = int(round(center_x - cw * 0.5))
+    y0 = int(round(center_y - ch * 0.5))
+    x1 = min(WIDTH, x0 + cw)
+    y1 = min(HEIGHT, y0 + ch)
+    cx0 = max(0, -x0)
+    cy0 = max(0, -y0)
+    x0 = max(0, x0)
+    y0 = max(0, y0)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    patch = card_rgba[cy0 : cy0 + (y1 - y0), cx0 : cx0 + (x1 - x0)]
+    if patch.size == 0:
+        return None
+    alpha = patch[:, :, 3:4].astype(np.float32) / 255.0
+    inv = np.ascontiguousarray(np.repeat(np.clip(np.rint((1.0 - alpha) * 255.0), 0, 255).astype(np.uint8), 3, axis=2))
+    premult = np.ascontiguousarray(
+        np.clip(np.rint(patch[:, :, [2, 1, 0]].astype(np.float32) * alpha), 0, 255).astype(np.uint8)
+    )
+    return x0, y0, x1, y1, inv, premult
 
 
 def _composite_rgba(
@@ -284,6 +330,20 @@ def _composite_rgba(
 ) -> None:
     """Fast in-place alpha-composite of an RGBA card onto frame_bgr."""
     if opacity <= 0.01:
+        return
+    if abs(scale - 1.0) <= 0.01 and opacity >= 0.999:
+        key = (id(card_rgba), int(center_x), int(center_y))
+        hit = _BAKED_OVERLAYS.get(key)
+        if hit is None:
+            baked = _bake_overlay(card_rgba, center_x, center_y)
+            if baked is None:
+                return
+            # keep a reference to the card so its id() cannot be reused while cached
+            hit = _BAKED_OVERLAYS[key] = (card_rgba, baked)
+        bx0, by0, bx1, by1, inv, premult = hit[1]
+        roi = frame_bgr[by0:by1, bx0:bx1]
+        cv2.multiply(roi, inv, dst=roi, scale=1.0 / 255.0)
+        cv2.add(roi, premult, dst=roi)
         return
     ch, cw = card_rgba.shape[:2]
     if abs(scale - 1.0) > 0.01:
@@ -450,6 +510,38 @@ def _render_speaker_pill_rgba(badge_label: str) -> np.ndarray:
         label,
         font=font,
         fill=txt_col,
+    )
+    return np.array(card, dtype=np.uint8)
+
+
+def _render_end_card_rgba(text: str) -> np.ndarray | None:
+    """On-screen call-to-action pill shown in the last ~1.3s (replaces the spoken CTA)."""
+    label = _sanitize_display_text(str(text or "")).upper()[:36]
+    if not label:
+        return None
+    font = _resolve_font(_FONT_CANDIDATES, 40)
+    probe = Image.new("RGBA", (WIDTH, 120), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(probe)
+    bbox = pd.textbbox((0, 0), label, font=font, stroke_width=3)
+    tw = bbox[2] - bbox[0]
+    th = bbox[3] - bbox[1]
+    pill_w = min(WIDTH - 120, tw + 72)
+    pill_h = th + 36
+    card = Image.new("RGBA", (pill_w + 16, pill_h + 16), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(card)
+    cd.rounded_rectangle((10, 11, pill_w + 10, pill_h + 11), radius=pill_h // 2, fill=(0, 0, 0, 120))
+    cd.rounded_rectangle(
+        (6, 6, pill_w + 6, pill_h + 6),
+        radius=pill_h // 2,
+        fill=(255, 212, 71, 245),
+        outline=(15, 18, 30, 255),
+        width=4,
+    )
+    cd.text(
+        (6 + (pill_w - tw) * 0.5 - bbox[0], 6 + (pill_h - th) * 0.5 - bbox[1]),
+        label,
+        font=font,
+        fill=(17, 19, 28, 255),
     )
     return np.array(card, dtype=np.uint8)
 
@@ -693,9 +785,13 @@ def render_v2_cinema_episode(
         img_path = Path(scene_images[min(idx, len(scene_images) - 1)])
         loaded_imgs.append(_load_and_prepare_scene_image(img_path))
 
-    # Pre-render UI overlays
-    inv_scrim_alpha, scrim_bgr = _build_bottom_scrim()
+    # Pre-render UI overlays (static ones are baked to uint8 tiles once)
+    _BAKED_OVERLAYS.clear()
+    inv_scrim_tile, add_scrim_tile = _build_bottom_scrim()
     header_card = _render_header_pill_rgba(ep, story)
+    end_card = _render_end_card_rgba(str(story.get("end_card_text") or ""))
+    first_frame: np.ndarray | None = None
+    loop_frames = max(3, int(round(LOOP_BLEND_SEC * FPS)))
 
     sfx_cards: list[np.ndarray | None] = []
     speaker_cards: list[np.ndarray] = []
@@ -757,18 +853,36 @@ def render_v2_cinema_episode(
         "0:v:0",
         "-map",
         "1:a:0",
+        "-vf",
+        "scale=out_color_matrix=bt709:out_range=tv",
         "-c:v",
         "libx264",
         "-preset",
         "medium",
         "-crf",
-        "18",
+        "21",
+        "-tune",
+        "animation",
+        "-profile:v",
+        "high",
         "-pix_fmt",
         "yuv420p",
+        "-colorspace",
+        "bt709",
+        "-color_primaries",
+        "bt709",
+        "-color_trc",
+        "bt709",
+        "-color_range",
+        "tv",
+        "-x264-params",
+        "colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv",
+        "-af",
+        "loudnorm=I=-14:TP=-1.5:LRA=11",
         "-c:a",
         "aac",
         "-b:a",
-        "192k",
+        "128k",
         "-ar",
         "44100",
         "-shortest",
@@ -827,8 +941,7 @@ def render_v2_cinema_episode(
                     frame = apply_opening_hook_burst(frame, t, burst_sec=0.30)
 
                 # Subtle bottom atmospheric gradient scrim (y=1240..1920)
-                roi = frame[SCRIM_Y0:, :, :].astype(np.float32)
-                frame[SCRIM_Y0:, :, :] = (roi * inv_scrim_alpha + scrim_bgr).astype(np.uint8)
+                _apply_baked_scrim(frame, inv_scrim_tile, add_scrim_tile)
 
                 # Top glass-pill title header
                 hdr_opacity = min(1.0, (t + 0.04) / 0.25)
@@ -899,6 +1012,26 @@ def render_v2_cinema_episode(
                             scale=c_scale,
                         )
                         break
+
+                # On-screen CTA end card (the spoken last line stays the punchline)
+                if end_card is not None and total_dur > END_CARD_SEC + 1.0:
+                    ec_age = t - (total_dur - END_CARD_SEC)
+                    if ec_age >= 0.0:
+                        ec_opacity = min(1.0, ec_age / 0.18)
+                        _composite_rgba(
+                            frame,
+                            end_card,
+                            center_x=WIDTH // 2,
+                            center_y=END_CARD_CENTER_Y,
+                            opacity=ec_opacity,
+                        )
+
+                # Loop: dissolve the last frames back to frame 0 so the Short restarts seamlessly
+                if f_idx == 0:
+                    first_frame = frame.copy()
+                elif first_frame is not None and f_idx >= total_frames - loop_frames:
+                    p_loop = (f_idx - (total_frames - loop_frames) + 1) / float(loop_frames)
+                    frame = cv2.addWeighted(first_frame, p_loop, frame, 1.0 - p_loop, 0)
 
                 if snapshot_dir is not None and f_idx in keyframe_frames:
                     snap_idx = keyframe_frames[f_idx]

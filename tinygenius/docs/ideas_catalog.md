@@ -1,8 +1,10 @@
-# Little Wonder Makers: 60-Episode Kids Educational Shorts & Reels Content Catalog
+# Little Wonder Makers: Kids Educational Shorts & Reels Content Catalog (original 60-episode idea bank)
+
+> **Current operating model (supersedes the numbers below):** 6 uploads/day (07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST), 24-32 second videos (28-32s target, 68-86 spoken words, 9-13 words/scene), a live catalog of 85+ episodes in `tinygenius/data/episodes_status.json` that is auto-topped-up, and a fixed daily mix of 1 tech + 1 god-information + 4 free (LLM-chosen) episodes. Titles carry no literal `#shorts` (the hashtag lives in the description). This file is kept as the original idea bank for reference.
 
 > **Target Audience:** Curious kids ages **4–10** (and parents/educators who save and share wholesome, screen-smart learning videos)  
-> **Upload Cadence:** **2 Videos / Day** (14 videos/week · 60 episodes for a complete **30-Day Launch Calendar**)  
-> **Platforms:** **YouTube Shorts** & **Instagram Reels** (9:16 vertical · 35–50 seconds · AI-generated visuals + warm storybook narration)
+> **Upload Cadence:** **6 Videos / Day** (42 videos/week; the original 60-episode launch bank below was the 2/day plan and is now auto-extended)  
+> **Platforms:** **YouTube Shorts** & **Instagram Reels** (9:16 vertical · 24–32 seconds · AI-generated visuals + warm storybook narration)
 
 ---
 
@@ -28,7 +30,7 @@ Uploading twice daily builds fast algorithmic momentum without fatiguing young v
 | **End-of-Video Loop / CTA** | Avoid "Subscribe!" begging. Use a **curiosity question** (*"Would YOU ride a stone chariot? Tell someone at dinner!"*) or loop back into the opening line. | End with an interactive question for parent-child chat, paired with a caption CTA: *"Save for curious little minds & share with a parent!"* |
 
 ### 1.3 Sustainable 2x/Day Weekly Batch Workflow
-To publish **14 shorts/week** without burnout, batch in 3 focused blocks:
+Production is automated at 6 shorts/day (script batches of 12 every 2 days). The original manual 2/day batching blocks were:
 1. **Sunday (90 min) — Script & Prompt Batch:** Pick 14 episodes from the calendar, run the Voiceover Script Prompt (Section 3.2) for all 14, and generate 6–7 image prompts per episode (~90 images queued).
 2. **Monday & Thursday Evenings (60 min each) — AI Voice & Visual Render:** Generate TTS voiceovers (`edge-tts` / ElevenLabs), render 9:16 illustrations, and run an automated FFmpeg/MoviePy script for Ken Burns motion, kinetic subtitles, SFX chimes, and soft music.
 3. **Daily (10 min) — Schedule & Cross-Post:** Upload native clean `.mp4` masters to YouTube Studio (scheduled 7–14 days ahead) and Instagram/Meta Business Suite.
@@ -407,7 +409,7 @@ Write a 45-second educational YouTube Shorts & Instagram Reels voiceover script 
 - Visual Concept: <SCENE IDEA>
 
 Requirements:
-1. Total length: strictly 95 to 112 spoken words (~42-46 seconds at enthusiastic storyteller pace).
+1. Total length: strictly 68 to 86 spoken words across 7 scenes of 9-13 words each (~28-32 seconds at enthusiastic storyteller pace).
 2. Structure into 6 timed scenes:
    - Scene 1 (0-4s): Immediate curiosity hook (use the hook verbatim or punchier).
    - Scene 2-5 (4-39s): 1 clear, vivid mini-story with playful sound words ("WHOOSH!", "DING!", "BOING!") and simple words a 6-year-old understands.
@@ -429,8 +431,8 @@ Requirements:
 ### 3.3 Caption & Hashtag Formula (YouTube Shorts & Instagram Reels)
 
 #### YouTube Shorts Formula
-- **Title (<= 55 chars, front-loaded curiosity):** `[Emoji] <Punchy Question or Fact>! #shorts`  
-  *Example:* `⏳ Ancient India's Giant Stone Clock! (Konark) #shorts`
+- **Title (<= 70 visible chars, front-loaded curiosity, no `#shorts` suffix):** `[Emoji] <Punchy Question or Fact>!`  
+  *Example:* `⏳ Ancient India's Giant Stone Clock! (Konark)`
 - **Description (2 lines + tags):**
   ```text
   Did you know the carved wheels of Odisha's Konark Sun Temple actually work as real sundials? ☀️🛞

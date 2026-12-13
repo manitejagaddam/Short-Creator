@@ -6,8 +6,8 @@
   "hook_frameworks": {
     "daily_relatable_snap": {
       "label": "0.0s Daily Relatable Snap",
-      "formula": "Open at 0.0s by asking an irresistible question about the relatable dilemma (e.g., 'Do you know...?', 'What if...?', 'Why does your backpack...?') with zero greeting.",
-      "example": "Wait—why does your backpack suddenly swallow your homework right when teacher asks for it?",
+      "formula": "Open at 0.0s inside the relatable dilemma with zero greeting. A question is allowed but never required; a flat statement, confession or number works just as well.",
+      "example": "Teacher says 'homework out' and my bag turns into a black hole.",
       "best_for": [
         "daily_life_relatable"
       ],
@@ -102,6 +102,77 @@
         "like_view_ratio": 0.0,
         "avg_score": 0.0
       }
+    },
+    "confession": {
+      "label": "Confession",
+      "formula": "First-person admission of something embarrassing but universal ('I have never once...', 'I told everyone I was fine...').",
+      "example": "I said 'two minutes away' while still wearing my pyjamas.",
+      "best_for": [
+        "daily_life_relatable",
+        "cringe_tease"
+      ],
+      "enabled": true
+    },
+    "pov_scene": {
+      "label": "POV Scene",
+      "formula": "Start with 'POV:' then the exact painful/funny moment, present tense.",
+      "example": "POV: the teacher says 'you, last bench, come solve it'.",
+      "best_for": [
+        "daily_life_relatable",
+        "cringe_tease",
+        "comedy_slapstick"
+      ],
+      "enabled": true
+    },
+    "contradiction": {
+      "label": "Contradiction",
+      "formula": "State a confident claim and immediately undercut it ('He said he studied nothing. He scored 98.').",
+      "example": "Everyone swears they studied nothing, and somehow the topper cried at 94.",
+      "best_for": [
+        "cringe_tease",
+        "daily_life_relatable"
+      ],
+      "enabled": true
+    },
+    "number_hook": {
+      "label": "Number Hook",
+      "formula": "Lead with a specific, slightly absurd number ('7 alarms', '97/100 vs 36/100', '11 unread messages').",
+      "example": "Seven alarms, one snooze button, zero chance of waking up.",
+      "best_for": [
+        "daily_life_relatable",
+        "comedy_slapstick"
+      ],
+      "enabled": true
+    },
+    "cliffhanger_open": {
+      "label": "Cliffhanger Open",
+      "formula": "Start at the worst possible second, before the cause is explained ('The bill landed and every phone died at once.').",
+      "example": "The bill landed on the table, and three phones lost network together.",
+      "best_for": [
+        "comedy_slapstick",
+        "cringe_tease"
+      ],
+      "enabled": true
+    },
+    "statement_snap": {
+      "label": "Bold Statement",
+      "formula": "A short, flat, confident declaration of an unfair truth. No question mark needed.",
+      "example": "Every group has one friend who owes everyone money and remembers everyone else's.",
+      "best_for": [
+        "cringe_tease",
+        "daily_life_relatable"
+      ],
+      "enabled": true
+    },
+    "dialogue_open": {
+      "label": "Dialogue Open",
+      "formula": "Start inside a line of dialogue, as if the viewer walked in mid-argument.",
+      "example": "'I will pay you back tomorrow,' he said, for the ninth tomorrow in a row.",
+      "best_for": [
+        "cringe_tease",
+        "comedy_slapstick"
+      ],
+      "enabled": true
     }
   },
   "retention_rules": {
@@ -147,8 +218,8 @@
       "enabled": true
     },
     "question_hook_opener": {
-      "label": "0.0s Question Hook Rule",
-      "rule": "Every Zinker Short MUST open Scene 1 by directly asking an intriguing question about the reel ('Do you know...?', 'What if...?', 'Why do friends...?', 'Have you ever...?') ending with '?'.",
+      "label": "0.0s Varied Hook Rule",
+      "rule": "Scene 1 opens mid-action inside the problem in <= 14 words. Rotate hook styles (statement, confession, POV:, number, dialogue, cliffhanger, contradiction, question). Never open more than 2 of any 6 videos the same way and never default to 'Why does...?'.",
       "enabled": true
     },
     "frame1_panic_hook": {
@@ -158,7 +229,12 @@
     },
     "simple_everyday_words": {
       "label": "Simple Everyday Words (Grade-5/6 Clarity)",
-      "rule": "Use short, snappy everyday spoken English words kids and parents understand instantly—zero essay vocabulary or >=12-letter jargon (ban words like extraordinary, simultaneously, phenomenon, electromagnetic, catastrophic) + zero proper character names + '?' opener.",
+      "rule": "Use short, snappy everyday spoken English in a desi-teen voice (no essay vocabulary or >=12-letter jargon; ban words like extraordinary, simultaneously, phenomenon, electromagnetic, catastrophic) with zero proper character names.",
+      "enabled": true
+    },
+    "punchline_loop_end": {
+      "label": "Punchline Last, CTA On Screen",
+      "rule": "The last spoken line is the punchline and calls back to scene 1 so the Short loops. The engagement ask ('SEND THIS TO THE CULPRIT', 'WHICH ONE ARE YOU?') lives only on the on-screen end card; vary its wording.",
       "enabled": true
     }
   },
@@ -210,16 +286,26 @@
     "welcome back to our channel",
     "today we are going to",
     "in this video",
-    "don't forget to like and subscribe"
+    "don't forget to like and subscribe",
+    "hey guys",
+    "hello everyone",
+    "let's dive in",
+    "smash that like",
+    "you won't believe",
+    "what if i told you",
+    "little did they know",
+    "moral of the story",
+    "tag a friend who",
+    "tag your friend who",
+    "like and subscribe"
   ],
   "winning_patterns": [
     "Keep ONE continuous watercolor world style per Short with pure black-ink stickman/doodle-man figures (zero realistic humans).",
     "Never use proper character names anywhere—pair panicked 'me' against deadpan 'my calm friend' or hyped 'my chaotic bestie'.",
-    "Always end with a specific relatable friend-tag line in voiceover & caption to skyrocket IG/YT comments.",
+    "End the SPOKEN script on the punchline with a callback to scene 1 (so the Short loops); put the friend-tag / poll ask on the on-screen end card and in the caption, and vary its wording.",
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
-    "Use short, everyday Grade-5/6 English words (zero essay vocabulary or >=12-letter textbook jargon), keep all scripts strictly nameless, and open Scene 1 with a '?' question.",
-    "[Insights] Top hook 'rule_of_three_twist' (views=4271, like_ratio=0.7%, avg_score=314.73): Lead with a punchy, 3‑second visual that instantly shows a familiar Indian scenario, then drop a witty one‑liner that invites viewers to tag a specific friend. Keep the pacing snappy—cut every second, use quick zooms, and end with a clear call‑to‑action for a friend‑tag comment."
+    "Use short, everyday English words (no essay vocabulary), keep all scripts strictly nameless, and open Scene 1 mid-action in a varied style (statement, confession, POV:, number, dialogue, cliffhanger); a question mark is optional."
   ],
   "critic_rubric": {
     "min_pass_score": 84,

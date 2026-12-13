@@ -1,4 +1,7 @@
 -- Zinker Stickman Story Series Schema (Separate Supabase Project, Postgres 15+)
+-- Safe to re-run: heavy locks are only taken when something actually has to change.
+-- (Table policies are dropped/recreated; storage.objects policies are created only if missing -
+--  to change one of those, run `drop policy "<name>" on storage.objects;` first.)
 -- Run this inside the dedicated Zinker Supabase SQL Editor (never in Tiny Genius's project).
 
 create table if not exists public.zinker_config (
@@ -25,7 +28,7 @@ create table if not exists public.zinker_episodes (
   rank integer not null,
   day integer not null check (day >= 1),
   scheduled_date date not null,
-  slot text not null check (slot in ('morning_0900', 'evening_2000')),
+  slot text not null check (slot in ('morning_0900', 'afternoon_1430', 'evening_2000')),
   publish_time_ist text not null default '09:00',
   genre text not null default '',
   title text not null,
@@ -46,6 +49,23 @@ create table if not exists public.zinker_episodes (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Idempotent migration for projects created before the 3-slot schedule: allow the afternoon slot.
+-- (Only takes the heavy table lock when the constraint is missing or outdated, so re-runs cannot deadlock
+--  with Supabase's background Advisor queries.)
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'zinker_episodes_slot_check'
+      and conrelid = 'public.zinker_episodes'::regclass
+      and pg_get_constraintdef(oid) like '%afternoon_1430%'
+  ) then
+    alter table public.zinker_episodes drop constraint if exists zinker_episodes_slot_check;
+    alter table public.zinker_episodes add constraint zinker_episodes_slot_check
+      check (slot in ('morning_0900', 'afternoon_1430', 'evening_2000'));
+  end if;
+end $$;
 
 create index if not exists idx_zinker_episodes_day_slot on public.zinker_episodes (day, slot, episode_id);
 create index if not exists idx_zinker_episodes_status_date on public.zinker_episodes (status, scheduled_date);
@@ -75,31 +95,47 @@ begin
 end;
 $$;
 
-drop trigger if exists trg_zinker_config_updated_at on public.zinker_config;
-create trigger trg_zinker_config_updated_at before update on public.zinker_config for each row execute function public.tg_zinker_set_updated_at();
-
-drop trigger if exists trg_zinker_playlists_updated_at on public.zinker_playlists;
-create trigger trg_zinker_playlists_updated_at before update on public.zinker_playlists for each row execute function public.tg_zinker_set_updated_at();
-
-drop trigger if exists trg_zinker_episodes_updated_at on public.zinker_episodes;
-create trigger trg_zinker_episodes_updated_at before update on public.zinker_episodes for each row execute function public.tg_zinker_set_updated_at();
+do $$
+declare t text;
+begin
+  foreach t in array array['config', 'playlists', 'episodes'] loop
+    if not exists (
+      select 1 from pg_trigger
+      where tgname = 'trg_zinker_' || t || '_updated_at'
+        and tgrelid = ('public.zinker_' || t)::regclass
+        and not tgisinternal
+    ) then
+      execute format(
+        'create trigger trg_zinker_%1$s_updated_at before update on public.zinker_%1$s for each row execute function public.tg_zinker_set_updated_at()',
+        t
+      );
+    end if;
+  end loop;
+end $$;
 
 grant usage on schema public to authenticated, service_role;
 grant select, insert, update, delete on public.zinker_config, public.zinker_playlists, public.zinker_episodes, public.zinker_pipeline_runs to authenticated;
 grant all on public.zinker_config, public.zinker_playlists, public.zinker_episodes, public.zinker_pipeline_runs to service_role;
 grant usage, select on all sequences in schema public to authenticated, service_role;
 
-alter table public.zinker_config enable row level security;
-alter table public.zinker_playlists enable row level security;
-alter table public.zinker_episodes enable row level security;
-alter table public.zinker_pipeline_runs enable row level security;
+do $$
+declare t text;
+begin
+  foreach t in array array['zinker_config', 'zinker_playlists', 'zinker_episodes', 'zinker_pipeline_runs'] loop
+    if not (select relrowsecurity from pg_class where oid = ('public.' || t)::regclass) then
+      execute format('alter table public.%I enable row level security', t);
+    end if;
+  end loop;
+end $$;
 
 -- Authenticated non-anonymous creator access (set admin_email in zinker_config to pin strictly to one email)
+drop policy if exists "zinker_config_admin" on public.zinker_config;
 create policy "zinker_config_admin" on public.zinker_config
   for all to authenticated
   using (coalesce((((select auth.jwt()) ->> 'is_anonymous'))::boolean, false) = false)
   with check (coalesce((((select auth.jwt()) ->> 'is_anonymous'))::boolean, false) = false);
 
+drop policy if exists "zinker_playlists_admin" on public.zinker_playlists;
 create policy "zinker_playlists_admin" on public.zinker_playlists
   for all to authenticated
   using (
@@ -117,6 +153,7 @@ create policy "zinker_playlists_admin" on public.zinker_playlists
     )
   );
 
+drop policy if exists "zinker_episodes_admin" on public.zinker_episodes;
 create policy "zinker_episodes_admin" on public.zinker_episodes
   for all to authenticated
   using (
@@ -134,6 +171,7 @@ create policy "zinker_episodes_admin" on public.zinker_episodes
     )
   );
 
+drop policy if exists "zinker_runs_admin" on public.zinker_pipeline_runs;
 create policy "zinker_runs_admin" on public.zinker_pipeline_runs
   for all to authenticated
   using (
@@ -156,19 +194,47 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('zinker-media', 'zinker-media', true, 52428800, array['video/mp4', 'image/png', 'image/jpeg', 'image/webp'])
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
-create policy "zinker_media_public_read" on storage.objects
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'zinker_media_public_read') then
+    execute $p$
+      create policy "zinker_media_public_read" on storage.objects
   for select to public
-  using (bucket_id = 'zinker-media');
+  using (bucket_id = 'zinker-media')
+    $p$;
+  end if;
+end $$;
 
-create policy "zinker_media_admin_insert" on storage.objects
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'zinker_media_admin_insert') then
+    execute $p$
+      create policy "zinker_media_admin_insert" on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'zinker-media' and coalesce((((select auth.jwt()) ->> 'is_anonymous'))::boolean, false) = false);
+  with check (bucket_id = 'zinker-media' and coalesce((((select auth.jwt()) ->> 'is_anonymous'))::boolean, false) = false)
+    $p$;
+  end if;
+end $$;
 
-create policy "zinker_media_admin_update" on storage.objects
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'zinker_media_admin_update') then
+    execute $p$
+      create policy "zinker_media_admin_update" on storage.objects
   for update to authenticated
   using (bucket_id = 'zinker-media' and coalesce((((select auth.jwt()) ->> 'is_anonymous'))::boolean, false) = false)
-  with check (bucket_id = 'zinker-media' and coalesce((((select auth.jwt()) ->> 'is_anonymous'))::boolean, false) = false);
+  with check (bucket_id = 'zinker-media' and coalesce((((select auth.jwt()) ->> 'is_anonymous'))::boolean, false) = false)
+    $p$;
+  end if;
+end $$;
 
-create policy "zinker_media_admin_delete" on storage.objects
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'zinker_media_admin_delete') then
+    execute $p$
+      create policy "zinker_media_admin_delete" on storage.objects
   for delete to authenticated
-  using (bucket_id = 'zinker-media' and coalesce((((select auth.jwt()) ->> 'is_anonymous'))::boolean, false) = false);
+  using (bucket_id = 'zinker-media' and coalesce((((select auth.jwt()) ->> 'is_anonymous'))::boolean, false) = false)
+    $p$;
+  end if;
+end $$;

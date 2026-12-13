@@ -12,6 +12,7 @@ from __future__ import annotations
 import base64
 import os
 import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -151,40 +152,58 @@ def compose_vertical_photo_frame(
 
     ih, iw = img.shape[:2]
     dark_bg, _accent = _series_bgr(series)
+    aspect = iw / max(1, ih)
 
+    if aspect <= 0.85:
+        # Vertical art (FLUX 768x1344, Pexels portrait...): keep NATIVE resolution, only crop to 9:16 and bake the
+        # caption scrim. The single resample to 1080x1920 happens later inside the Ken Burns warp, so the image is
+        # no longer upscaled to 1296x2304 and then downscaled again.
+        target_ratio = WIDTH / HEIGHT
+        if aspect > target_ratio:
+            cw = max(2, int(round(ih * target_ratio)))
+            x0 = (iw - cw) // 2
+            canvas = img[:, x0 : x0 + cw].copy()
+        else:
+            ch = max(2, int(round(iw / target_ratio)))
+            y0 = (ih - ch) // 2
+            canvas = img[y0 : y0 + ch, :].copy()
+        scrim_h = int(round(canvas.shape[0] * 840 / HEIGHT))
+        alpha = np.linspace(0.0, 0.80, scrim_h, dtype=np.float32)[:, None, None]
+        canvas[-scrim_h:] = (canvas[-scrim_h:].astype(np.float32) * (1.0 - alpha)).astype(np.uint8)
+        dst_png.parent.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(dst_png), canvas)
+        return True
+
+    # Square / landscape sources: blurred ambient 1296x2304 backdrop (+ sharp feathered panel when full-bleed).
     bg_scale = max(WIDTH / iw, HEIGHT / ih)
     bw, bh = int(round(iw * bg_scale)), int(round(ih * bg_scale))
     bg = cv2.resize(img, (bw, bh), interpolation=cv2.INTER_LANCZOS4 if full_bleed else cv2.INTER_LINEAR)
     x0, y0 = (bw - WIDTH) // 2, (bh - HEIGHT) // 2
     bg = bg[y0 : y0 + HEIGHT, x0 : x0 + WIDTH].copy()
 
-    aspect = iw / max(1, ih)
-    if aspect <= 0.85 or full_bleed:
-        # Full-bleed vertical or square AI artwork with blurred vertical ambient top/bottom blend if square
-        if aspect <= 0.85:
-            canvas = bg
-        else:
-            blur_bg = cv2.GaussianBlur(bg, (75, 75), 0)
-            tint = np.full_like(blur_bg, dark_bg)
-            canvas = cv2.addWeighted(blur_bg, 0.55, tint, 0.45, 0)
-            # Fit sharp square/near-square artwork smoothly across middle-upper band (no harsh box border)
-            target_h = int(HEIGHT * 0.62)
-            fit_scale = max(WIDTH / iw, target_h / ih)
-            fw, fh = int(round(iw * fit_scale)), int(round(ih * fit_scale))
-            fg = cv2.resize(img, (fw, fh), interpolation=cv2.INTER_LANCZOS4)
-            cx0 = max(0, (fw - WIDTH) // 2)
-            cy0 = max(0, (fh - target_h) // 2)
-            panel = fg[cy0 : cy0 + target_h, cx0 : cx0 + WIDTH]
-            top_y = int(HEIGHT * 0.14)
-            # Soft feather top & bottom edges of panel into blurred ambient backdrop (BeMyWay style)
-            mask = np.ones((target_h, 1, 1), dtype=np.float32)
-            feather = 95
-            ramp = np.linspace(0.0, 1.0, feather, dtype=np.float32)[:, None, None]
-            mask[:feather] = ramp
-            mask[-feather:] = ramp[::-1]
-            roi = canvas[top_y : top_y + target_h, :WIDTH].astype(np.float32)
-            blended = roi * (1.0 - mask) + panel.astype(np.float32) * mask
-            canvas[top_y : top_y + target_h, :WIDTH] = blended.astype(np.uint8)
+    if full_bleed:
+        # Full-bleed square AI artwork with blurred vertical ambient top/bottom blend
+        blur_bg = cv2.GaussianBlur(bg, (75, 75), 0)
+        tint = np.full_like(blur_bg, dark_bg)
+        canvas = cv2.addWeighted(blur_bg, 0.55, tint, 0.45, 0)
+        # Fit sharp square/near-square artwork smoothly across middle-upper band (no harsh box border)
+        target_h = int(HEIGHT * 0.62)
+        fit_scale = max(WIDTH / iw, target_h / ih)
+        fw, fh = int(round(iw * fit_scale)), int(round(ih * fit_scale))
+        fg = cv2.resize(img, (fw, fh), interpolation=cv2.INTER_LANCZOS4)
+        cx0 = max(0, (fw - WIDTH) // 2)
+        cy0 = max(0, (fh - target_h) // 2)
+        panel = fg[cy0 : cy0 + target_h, cx0 : cx0 + WIDTH]
+        top_y = int(HEIGHT * 0.14)
+        # Soft feather top & bottom edges of panel into blurred ambient backdrop (BeMyWay style)
+        mask = np.ones((target_h, 1, 1), dtype=np.float32)
+        feather = 95
+        ramp = np.linspace(0.0, 1.0, feather, dtype=np.float32)[:, None, None]
+        mask[:feather] = ramp
+        mask[-feather:] = ramp[::-1]
+        roi = canvas[top_y : top_y + target_h, :WIDTH].astype(np.float32)
+        blended = roi * (1.0 - mask) + panel.astype(np.float32) * mask
+        canvas[top_y : top_y + target_h, :WIDTH] = blended.astype(np.uint8)
     else:
         blur_bg = cv2.GaussianBlur(bg, (65, 65), 0)
         bg_tint = np.full_like(blur_bg, dark_bg)
@@ -263,24 +282,39 @@ def generate_gemini_scene_image(
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]},
         }
-        try:
-            resp = requests.post(
-                url,
-                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-                json=payload,
-                timeout=45,
-            )
-            if not resp.ok:
+        for attempt in range(3):
+            try:
+                resp = requests.post(
+                    url,
+                    headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                    json=payload,
+                    timeout=45,
+                )
+            except Exception:
+                break
+            if resp.status_code in (429, 500, 502, 503, 504):
+                # Free-tier image quota: honour Retry-After, else exponential backoff (4s, 8s); then next model.
+                if attempt == 2:
+                    break
+                try:
+                    wait = float(resp.headers.get("Retry-After") or 0)
+                except (TypeError, ValueError):
+                    wait = 0.0
+                time.sleep(min(30.0, wait if wait > 0 else 4.0 * (2**attempt)))
                 continue
-            for cand in resp.json().get("candidates") or []:
-                for part in (cand.get("content") or {}).get("parts") or []:
-                    inline = part.get("inlineData") or part.get("inline_data")
-                    if inline and inline.get("data"):
-                        raw_bytes = base64.b64decode(inline["data"])
-                        if compose_vertical_photo_frame(raw_bytes, dst_png, str(ep.get("series", "")), full_bleed=True):
-                            return True
-        except Exception:
-            continue
+            if not resp.ok:
+                break
+            try:
+                for cand in resp.json().get("candidates") or []:
+                    for part in (cand.get("content") or {}).get("parts") or []:
+                        inline = part.get("inlineData") or part.get("inline_data")
+                        if inline and inline.get("data"):
+                            raw_bytes = base64.b64decode(inline["data"])
+                            if compose_vertical_photo_frame(raw_bytes, dst_png, str(ep.get("series", "")), full_bleed=True):
+                                return True
+            except Exception:
+                pass
+            break
     return False
 
 

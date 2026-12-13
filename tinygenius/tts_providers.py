@@ -1,11 +1,11 @@
 """Modular TTS provider adapters for warm, cheerful kids storyteller voiceovers.
 
-Supported providers (auto-selected via environment variables or TTS_PROVIDER):
-  1. Gemini TTS   (GEMINI_API_KEY; $0 Free Tier gemini-3.8-flash-tts / gemini-3.8-flash-lite-tts)
-  2. ElevenLabs   (ELEVENLABS_API_KEY; paid)
-  3. OpenAI TTS   (OPENAI_API_KEY; paid; supports gpt-4o-mini-tts & tts-1-hd)
-  4. Kokoro local (optional local `kokoro` package; $0 open-source)
-  5. Edge-TTS     (free fallback, $0)
+Supported providers (auto mode pins Edge-TTS first for brand-voice consistency; override with TTS_PROVIDER):
+  1. Edge-TTS     (default, $0, exact WordBoundary timings)
+  2. Gemini TTS   (GEMINI_API_KEY; $0 Free Tier gemini-3.8-flash-tts / gemini-3.8-flash-lite-tts)
+  3. ElevenLabs   (ELEVENLABS_API_KEY; paid)
+  4. OpenAI TTS   (OPENAI_API_KEY; paid; supports gpt-4o-mini-tts & tts-1-hd)
+  5. Kokoro local (optional local `kokoro` package; $0 open-source)
 """
 
 from __future__ import annotations
@@ -13,8 +13,11 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import logging
 import os
 import subprocess
+import threading
+import time
 import urllib.error
 import urllib.request
 import wave
@@ -23,6 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+
+_LOG = logging.getLogger("tinygenius.tts")
 
 DEFAULT_STORYTELLER_STYLE = (
     "Speak like a warm, cheerful, enthusiastic elder sister or fun teacher telling a "
@@ -159,6 +164,15 @@ class TTSProvider(ABC):
         """Synthesize `text` to `output_path` (MP3 or WAV)."""
 
 
+class TTSHTTPError(RuntimeError):
+    """HTTP failure from a TTS API carrying the status code and optional Retry-After seconds."""
+
+    def __init__(self, message: str, status: int, retry_after: float | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+        self.retry_after = retry_after
+
+
 def _http_post_json(url: str, payload: dict, headers: dict[str, str], timeout: int = 60) -> tuple[bytes, str]:
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", **headers}, method="POST")
@@ -167,7 +181,29 @@ def _http_post_json(url: str, payload: dict, headers: dict[str, str], timeout: i
             return resp.read(), resp.headers.get("Content-Type", "")
     except urllib.error.HTTPError as exc:
         err_body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {exc.code} from {url}: {err_body[:400]}") from exc
+        retry_after: float | None = None
+        try:
+            retry_after = float(exc.headers.get("Retry-After")) if exc.headers.get("Retry-After") else None
+        except (TypeError, ValueError):
+            retry_after = None
+        raise TTSHTTPError(f"HTTP {exc.code} from {url}: {err_body[:400]}", exc.code, retry_after) from exc
+
+
+def _retry_http(fn, *, attempts: int = 4, base_delay: float = 2.0, retry_statuses: tuple[int, ...] = (429, 500, 502, 503, 504)):
+    """Run `fn()` retrying transient HTTP failures with exponential backoff (honours Retry-After, capped 30s)."""
+    last: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            return fn()
+        except TTSHTTPError as exc:
+            last = exc
+            if exc.status not in retry_statuses or attempt == attempts - 1:
+                raise
+            delay = min(30.0, exc.retry_after if exc.retry_after else base_delay * (2**attempt))
+            _LOG.warning("TTS HTTP %s; retrying in %.1fs (attempt %d/%d)", exc.status, delay, attempt + 1, attempts)
+            time.sleep(delay)
+    assert last is not None
+    raise last
 
 
 def _convert_audio(src_audio: Path, dst_audio: Path) -> Path:
@@ -324,10 +360,8 @@ class GeminiTTSProvider(TTSProvider):
                 "speech_config": [{"voice": self.voice}],
             },
         }
-        raw_json, _ = _http_post_json(
-            url,
-            payload,
-            headers={"x-goog-api-key": self.api_key},
+        raw_json, _ = _retry_http(
+            lambda: _http_post_json(url, payload, headers={"x-goog-api-key": self.api_key})
         )
         data = json.loads(raw_json.decode("utf-8"))
         return self._extract_interactions_audio(data)
@@ -346,10 +380,8 @@ class GeminiTTSProvider(TTSProvider):
                 },
             },
         }
-        raw_json, _ = _http_post_json(
-            url,
-            payload,
-            headers={"x-goog-api-key": self.api_key},
+        raw_json, _ = _retry_http(
+            lambda: _http_post_json(url, payload, headers={"x-goog-api-key": self.api_key})
         )
         data = json.loads(raw_json.decode("utf-8"))
         part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
@@ -367,6 +399,21 @@ class GeminiTTSProvider(TTSProvider):
 
         _write_audio_bytes(audio_bytes, mime_type, output_path)
         return TTSResult(provider=self.name, voice=f"{self.model}:{self.voice}", output_path=output_path)
+
+
+_KOKORO_PIPELINE: Any = None
+_KOKORO_LOCK = threading.Lock()
+
+
+def _get_kokoro_pipeline() -> Any:
+    """Build the (heavy) Kokoro `KPipeline` once per process."""
+    global _KOKORO_PIPELINE
+    with _KOKORO_LOCK:
+        if _KOKORO_PIPELINE is None:
+            from kokoro import KPipeline  # type: ignore
+
+            _KOKORO_PIPELINE = KPipeline(lang_code="a")
+        return _KOKORO_PIPELINE
 
 
 class KokoroTTSProvider(TTSProvider):
@@ -387,10 +434,9 @@ class KokoroTTSProvider(TTSProvider):
         if not self.is_configured():
             raise RuntimeError("Local `kokoro` package is not installed.")
         import numpy as np
-        from kokoro import KPipeline  # type: ignore
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        pipeline = KPipeline(lang_code="a")
+        pipeline = _get_kokoro_pipeline()
         chunks = [audio for _, _, audio in pipeline(text, voice=self.voice, speed=1.0)]
         pcm = (np.clip(np.concatenate(chunks), -1.0, 1.0) * 32767.0).astype(np.int16)
         _write_audio_bytes(pcm.tobytes(), "audio/pcm", output_path)
@@ -416,6 +462,8 @@ class EdgeTTSProvider(TTSProvider):
         self.voice = resolved_voice
         self.rate = (rate or resolved_rate).strip()
         self.pitch = (pitch or resolved_pitch).strip()
+        # Exact `[{"word", "start", "end"}]` timings (seconds, relative to the raw MP3) from the last synthesize().
+        self.last_word_boundaries: list[dict[str, Any]] = []
 
     def is_configured(self) -> bool:
         try:
@@ -423,6 +471,50 @@ class EdgeTTSProvider(TTSProvider):
             return True
         except ImportError:
             return False
+
+    @staticmethod
+    async def _stream_to_file(
+        text: str, mp3_target: Path, voice: str, rate: str, pitch: str
+    ) -> list[dict[str, Any]]:
+        import edge_tts
+
+        try:
+            comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary")
+        except TypeError:  # edge-tts < 7 emits word boundaries by default and has no `boundary` kwarg
+            comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
+        words: list[dict[str, Any]] = []
+        got_audio = False
+        with open(mp3_target, "wb") as fh:
+            async for chunk in comm.stream():
+                ctype = chunk.get("type")
+                if ctype == "audio":
+                    got_audio = True
+                    fh.write(chunk["data"])
+                elif ctype == "WordBoundary":
+                    start = float(chunk.get("offset", 0)) / 1e7
+                    dur = float(chunk.get("duration", 0)) / 1e7
+                    words.append({"word": str(chunk.get("text") or "").strip(), "start": round(start, 3), "end": round(start + dur, 3)})
+        if not got_audio:
+            raise RuntimeError("edge-tts returned no audio (NoAudioReceived)")
+        return words
+
+    def _synthesize_with_backoff(
+        self, text: str, mp3_target: Path, voice: str, rate: str, pitch: str, attempts: int = 4
+    ) -> list[dict[str, Any]]:
+        """Exponential backoff (1s, 2s, 4s) for NoAudioReceived / 403 / transient websocket errors."""
+        last: Exception | None = None
+        for attempt in range(attempts):
+            try:
+                return asyncio.run(self._stream_to_file(text, mp3_target, voice, rate, pitch))
+            except Exception as exc:  # noqa: BLE001 - edge-tts raises many transport-specific types
+                last = exc
+                if attempt == attempts - 1:
+                    break
+                delay = 1.0 * (2**attempt)
+                _LOG.warning("edge-tts failed (%s); retry %d/%d in %.0fs", exc.__class__.__name__, attempt + 1, attempts - 1, delay)
+                time.sleep(delay)
+        assert last is not None
+        raise last
 
     def synthesize(
         self,
@@ -433,8 +525,6 @@ class EdgeTTSProvider(TTSProvider):
         voice: str | None = None,
         gender: str | None = None,
     ) -> TTSResult:
-        import edge_tts
-
         output_path.parent.mkdir(parents=True, exist_ok=True)
         mp3_target = output_path.with_suffix(".mp3")
 
@@ -445,17 +535,14 @@ class EdgeTTSProvider(TTSProvider):
         else:
             active_voice, active_rate, active_pitch = self.voice, self.rate, self.pitch
 
-        async def _run(v_name: str, v_rate: str, v_pitch: str) -> None:
-            comm = edge_tts.Communicate(text, v_name, rate=v_rate, pitch=v_pitch)
-            await comm.save(str(mp3_target))
-
         try:
-            asyncio.run(_run(active_voice, active_rate, active_pitch))
+            words = self._synthesize_with_backoff(text, mp3_target, active_voice, active_rate, active_pitch)
         except Exception:
             if (active_rate, active_pitch) != ("+0%", "+0Hz"):
-                asyncio.run(_run(active_voice, "+0%", "+0Hz"))
+                words = self._synthesize_with_backoff(text, mp3_target, active_voice, "+0%", "+0Hz", attempts=2)
             else:
                 raise
+        self.last_word_boundaries = words
         if output_path.suffix.lower() != ".mp3":
             _convert_audio(mp3_target, output_path)
             mp3_target.unlink(missing_ok=True)
@@ -471,8 +558,9 @@ PROVIDER_REGISTRY: dict[str, type[TTSProvider]] = {
     "edge_tts": EdgeTTSProvider,
 }
 
-AUTO_ORDER_ALL = ("gemini", "elevenlabs", "openai", "kokoro", "edge_tts")
-AUTO_ORDER_FREE = ("gemini", "kokoro", "edge_tts")
+# Edge-TTS is pinned first for brand-voice consistency (and exact word timings); set TTS_PROVIDER to override.
+AUTO_ORDER_ALL = ("edge_tts", "gemini", "elevenlabs", "openai", "kokoro")
+AUTO_ORDER_FREE = ("edge_tts", "gemini", "kokoro")
 
 
 def is_free_tier_only() -> bool:

@@ -9,6 +9,11 @@ Produces:
     ``voice_wav_path`` ONLY (zero Whisper hallucinations!)
 
 Uses ``+0Hz`` neutral pitch across all Edge TTS voices to prevent WebSocket drops.
+
+Soundtrack: every episode gets a deterministic BGM preset (key/mode/tempo/instruments/pattern, see
+``zinker.bgm_presets``), a 0.4s audio hook at t=0 and a meme stinger (vine boom / record scratch / rimshot)
+on the punchline. The music is ducked with a fast-attack / slow-release envelope and never fades to silence,
+so the Short loops cleanly.
 """
 
 from __future__ import annotations
@@ -16,6 +21,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import logging
 import os
 import re
 import subprocess
@@ -35,10 +41,13 @@ from core.shared.media_qa import (
     write_wav_stereo as _shared_write_wav_stereo,
 )
 from core.shared.whisper_align import decode_audio_ffmpeg as _shared_decode_whisper_16k, transcribe_words
+from zinker.bgm_presets import MODES, BgmPreset, pick_hook, pick_preset, pick_stinger, preset_seed
 from zinker.config import get_whisper_settings, get_zinker_setting, load_zinker_env
 
 if TYPE_CHECKING:
     from core.config import ChannelConfig
+
+logger = logging.getLogger(__name__)
 
 SAMPLE_RATE = _SHARED_SAMPLE_RATE
 DEFAULT_EDGE_VOICE = "en-US-ChristopherNeural"
@@ -46,19 +55,22 @@ FALLBACK_EDGE_VOICE = "en-IN-NeerjaNeural"
 DEFAULT_GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts"
 DEFAULT_GEMINI_TTS_VOICE = "Puck"
 
-# Cohesive +0Hz-safe Edge TTS cast: Neerja (primary female), Sonia (secondary female), Christopher (male)
+# +0Hz-safe Edge TTS cast with six DISTINCT voices (previously four roles shared Christopher):
+#   Narrator   Christopher (US male, storyteller)     MainDoodle     Prabhat (en-IN male lead)
+#   CalmFriend Neerja (en-IN female)                  HyperFriend    Guy (US male, energetic)
+#   ChillFriend Andrew (US male, relaxed)             InventorFriend Sonia (en-GB female)
 _SPEAKER_VOICE_CAST: dict[str, tuple[str, str, str]] = {
     "Narrator": ("en-US-ChristopherNeural", "+4%", "+0Hz"),
-    "MainDoodle": ("en-US-ChristopherNeural", "+6%", "+0Hz"),
+    "MainDoodle": ("en-IN-PrabhatNeural", "+6%", "+0Hz"),
     "CalmFriend": ("en-IN-NeerjaNeural", "+2%", "+0Hz"),
-    "HyperFriend": ("en-US-ChristopherNeural", "+10%", "+0Hz"),
-    "ChillFriend": ("en-US-ChristopherNeural", "-2%", "+0Hz"),
+    "HyperFriend": ("en-US-GuyNeural", "+10%", "+0Hz"),
+    "ChillFriend": ("en-US-AndrewMultilingualNeural", "-4%", "+0Hz"),
     "InventorFriend": ("en-GB-SoniaNeural", "+4%", "+0Hz"),
     # Legacy aliases map cleanly to the same distinct voices
-    "Zink": ("en-US-ChristopherNeural", "+6%", "+0Hz"),
+    "Zink": ("en-IN-PrabhatNeural", "+6%", "+0Hz"),
     "Plum": ("en-IN-NeerjaNeural", "+2%", "+0Hz"),
-    "Boing": ("en-US-ChristopherNeural", "+10%", "+0Hz"),
-    "Pebble": ("en-US-ChristopherNeural", "-2%", "+0Hz"),
+    "Boing": ("en-US-GuyNeural", "+10%", "+0Hz"),
+    "Pebble": ("en-US-AndrewMultilingualNeural", "-4%", "+0Hz"),
     "Spark": ("en-GB-SoniaNeural", "+4%", "+0Hz"),
 }
 
@@ -272,6 +284,7 @@ def _apply_ffmpeg_filter(samples: np.ndarray, af_filter: str) -> np.ndarray:
             check=True,
         )
         if not res.stdout:
+            logger.warning("ffmpeg filter %r produced no audio; using unfiltered samples", af_filter[:60])
             return samples
         out = np.frombuffer(res.stdout, dtype=np.float32).copy()
         if channels > 1:
@@ -282,7 +295,12 @@ def _apply_ffmpeg_filter(samples: np.ndarray, af_filter: str) -> np.ndarray:
         padded = np.zeros_like(samples)
         padded[: len(out)] = out
         return padded
-    except Exception:
+    except subprocess.CalledProcessError as exc:
+        err = (exc.stderr or b"").decode("utf-8", errors="replace").strip()[-300:]
+        logger.warning("ffmpeg audio filter %r failed (rc=%s): %s; using unfiltered samples", af_filter[:60], exc.returncode, err)
+        return samples
+    except Exception as exc:
+        logger.warning("ffmpeg audio filter %r raised %s: %s; using unfiltered samples", af_filter[:60], type(exc).__name__, exc)
         return samples
 
 
@@ -403,8 +421,8 @@ def _synthesize_scene_voice(
         if gem_key:
             try:
                 return _synthesize_gemini_tts(text, out_mp3, gem_key, channel_cfg=channel_cfg)
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Gemini TTS failed (%s: %s); falling back to Edge TTS", type(exc).__name__, exc)
     return _synthesize_edge_tts(text, out_mp3, speaker=speaker, lang=lang, channel_cfg=channel_cfg)
 
 
@@ -590,74 +608,300 @@ def _add_stereo(buf: np.ndarray, mono: np.ndarray, start_sec: float, pan: float 
     _shared_add_stereo(buf, mono, start_sec, pan=pan, sample_rate=SAMPLE_RATE)
 
 
-def _build_upbeat_bgm(total_dur: float, is_daily_short: bool) -> np.ndarray:
-    """Build upbeat acoustic ukulele + playful marimba + bass + shaker BGM."""
+def _midi_hz(midi: float) -> float:
+    return 440.0 * (2.0 ** ((midi - 69.0) / 12.0))
+
+
+def _degree_midi(preset: BgmPreset, degree: int) -> int:
+    """MIDI note of a scale degree (can be negative or exceed one octave) in the preset's key and mode."""
+    intervals = MODES.get(preset.mode, MODES["major"])
+    octave, idx = divmod(int(degree), len(intervals))
+    return preset.root_midi + intervals[idx] + 12 * octave
+
+
+def _soft_pad(freq: float, dur: float, amp: float = 0.05) -> np.ndarray:
+    n = max(16, int(SAMPLE_RATE * dur))
+    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
+    tone = (
+        np.sin(2.0 * np.pi * freq * t)
+        + 0.5 * np.sin(2.0 * np.pi * freq * 1.004 * t)
+        + 0.25 * np.sin(2.0 * np.pi * freq * 2.0 * t)
+    )
+    env = np.minimum(1.0, t / 0.06) * np.minimum(1.0, (dur - t) / 0.12)
+    return (amp * env * tone / 1.75).astype(np.float32)
+
+
+def _bell_tone(freq: float, dur: float = 0.5, amp: float = 0.09) -> np.ndarray:
+    n = max(16, int(SAMPLE_RATE * dur))
+    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
+    env = np.exp(-t * 7.0) * (1.0 - np.exp(-t * 500.0))
+    tone = (
+        np.sin(2.0 * np.pi * freq * t)
+        + 0.38 * np.sin(2.0 * np.pi * freq * 2.76 * t) * np.exp(-t * 10.0)
+        + 0.2 * np.sin(2.0 * np.pi * freq * 5.4 * t) * np.exp(-t * 16.0)
+    )
+    return (amp * env * tone / 1.4).astype(np.float32)
+
+
+def _square_blip(freq: float, dur: float = 0.16, amp: float = 0.06) -> np.ndarray:
+    n = max(16, int(SAMPLE_RATE * dur))
+    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
+    sq = np.sign(np.sin(2.0 * np.pi * freq * t)) * 0.7 + 0.3 * np.sin(2.0 * np.pi * freq * t)
+    env = np.exp(-t * 11.0) * (1.0 - np.exp(-t * 600.0))
+    return (amp * env * sq).astype(np.float32)
+
+
+def _chord_hit(instr: str, freqs: list[float], t_cur: float, music: np.ndarray, beat: int, step: float, seed: int, strong: bool) -> None:
+    amp_main = 0.14 if strong else 0.11
+    if instr == "pad":
+        for s_idx, f in enumerate(freqs):
+            _add_stereo(music, _soft_pad(f, step * 2.1, amp=0.05), t_cur, pan=-0.2 + s_idx * 0.13)
+        return
+    for s_idx, f in enumerate(freqs):
+        if instr == "pizzicato":
+            note = _karplus_strong_pluck(f, 0.20, amp=amp_main * 1.1, brightness=0.86, decay=0.990, seed=seed + s_idx)
+            stagger = 0.004
+        elif instr == "muted":
+            note = _karplus_strong_pluck(f, 0.13, amp=amp_main * 1.2, brightness=0.46, decay=0.985, seed=seed + s_idx)
+            stagger = 0.006
+        else:  # ukulele strum
+            note = _karplus_strong_pluck(f, 0.46, amp=amp_main, brightness=0.74, decay=0.9955, seed=seed + s_idx)
+            stagger = 0.012
+        _add_stereo(music, note, t_cur + s_idx * stagger, pan=-0.16 + s_idx * 0.10)
+
+
+def _build_preset_bgm(total_dur: float, preset: BgmPreset, seed: int = 0) -> np.ndarray:
+    """Synthesize an upbeat comedy BGM from a deterministic preset (all $0, no samples).
+
+    Same loudness contract as the old fixed ukulele loop (peak 0.22), a short anti-click ramp at the start
+    and end, NO fade-to-silence so the Short loops cleanly.
+    """
     n_samples = int(np.ceil(total_dur * SAMPLE_RATE))
     music = np.zeros((n_samples, 2), dtype=np.float32)
+    rng = np.random.default_rng(seed or 1)
 
-    chords = [
-        [261.63, 329.63, 392.00, 523.25],  # C
-        [196.00, 293.66, 392.00, 493.88],  # G
-        [220.00, 329.63, 440.00, 523.25],  # Am
-        [174.61, 261.63, 349.23, 440.00],  # F
-    ]
-    bass_roots = [130.81, 98.00, 110.00, 87.31]
-    melody = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 783.99, 1046.50]
+    # +/-3% tempo jitter and a melody phase offset from the episode seed keep same-preset episodes from sounding identical
+    step = preset.step * (1.0 + ((seed % 7) - 3) * 0.01)
+    mel_off = seed % len(preset.melody)
+    bass_base = preset.root_midi - 12
+    while bass_base > 52:
+        bass_base -= 12
 
-    # Slightly brisker bounce for daily shorts, cheeky groove for comedy
-    step = 0.285 if is_daily_short else 0.315
     t_cur = 0.0
     i = 0
-    while t_cur < max(0.35, total_dur - 0.30):
-        bar = (i // 4) % len(chords)
-        chord = chords[bar]
-        beat_in_bar = i % 4
+    horizon = max(0.35, total_dur - 0.12)
+    while t_cur < horizon:
+        bar = (i // 4) % len(preset.progression)
+        beat = i % 4
+        degree = preset.progression[bar]
+        swing_shift = preset.swing * step if beat % 2 == 1 else 0.0
+        t_now = t_cur + swing_shift
+        chord_midis = [_degree_midi(preset, degree + k) for k in (0, 2, 4, 7)]
+        chord_freqs = [_midi_hz(m) for m in chord_midis]
 
-        if beat_in_bar in (0, 2):
-            for s_idx, f in enumerate(chord):
-                note = _karplus_strong_pluck(
-                    f,
-                    0.46,
-                    amp=0.14 if beat_in_bar == 0 else 0.11,
-                    brightness=0.74,
-                    decay=0.9955,
-                    seed=100 + i * 7 + s_idx,
-                )
-                _add_stereo(music, note, t_cur + s_idx * 0.012, pan=-0.16 + s_idx * 0.10)
-        else:
-            arp_f = chord[(i + 1) % len(chord)]
-            note = _karplus_strong_pluck(arp_f, 0.38, amp=0.13, brightness=0.68, decay=0.995, seed=200 + i)
-            _add_stereo(music, note, t_cur, pan=0.14 if i % 2 else -0.14)
+        if beat in preset.chord_hits:
+            _chord_hit(preset.chord_instr, chord_freqs, t_now, music, beat, step, 100 + i * 7, strong=(beat == 0))
+        elif preset.chord_instr != "pad":
+            arp_f = chord_freqs[(i + 1) % len(chord_freqs)]
+            note = _karplus_strong_pluck(arp_f, 0.30 if preset.chord_instr == "ukulele" else 0.16, amp=0.12, brightness=0.68, decay=0.994, seed=200 + i)
+            _add_stereo(music, note, t_now, pan=0.14 if i % 2 else -0.14)
 
-        if beat_in_bar in (0, 2):
+        bass_tag = preset.bass_pattern[beat % len(preset.bass_pattern)]
+        if bass_tag:
+            if bass_tag == "5":
+                b_midi = _degree_midi(preset, degree + 4) - 12
+            elif bass_tag == "3":
+                b_midi = _degree_midi(preset, degree + 2) - 12
+            elif bass_tag == "o":
+                b_midi = _degree_midi(preset, degree) + 0
+            else:
+                b_midi = _degree_midi(preset, degree) - 12
+            while b_midi > bass_base + 14:
+                b_midi -= 12
+            while b_midi < bass_base - 14:
+                b_midi += 12
             _add_stereo(
                 music,
-                _warm_bass_pluck(bass_roots[bar], 0.42, amp=0.17 if beat_in_bar == 0 else 0.13, seed=300 + i),
-                t_cur,
+                _warm_bass_pluck(_midi_hz(b_midi), 0.42, amp=0.17 if beat == 0 else 0.13, seed=300 + i),
+                t_now,
                 pan=0.0,
             )
 
-        if beat_in_bar in (0, 3):
-            mel_f = melody[(i // 2) % len(melody)]
-            _add_stereo(music, _marimba_pop(mel_f, dur=0.24, amp=0.11), t_cur + step * 0.5, pan=0.12)
+        if beat in preset.lead_steps:
+            lead_deg = preset.melody[(i // 2 + mel_off) % len(preset.melody)]
+            if lead_deg < 7:
+                lead_deg += 7
+            lead_f = _midi_hz(_degree_midi(preset, lead_deg))
+            lead_t = t_now + step * 0.5
+            if preset.lead_instr == "bell":
+                lead = _bell_tone(lead_f, 0.5, amp=0.10)
+            elif preset.lead_instr == "square":
+                lead = _square_blip(lead_f, 0.16, amp=0.07)
+            elif preset.lead_instr == "pluck":
+                lead = _karplus_strong_pluck(lead_f, 0.26, amp=0.11, brightness=0.9, decay=0.992, seed=400 + i)
+            else:
+                lead = _marimba_pop(lead_f, dur=0.24, amp=0.11)
+            _add_stereo(music, lead, lead_t, pan=0.12)
 
-        shaker_amp = 0.044 if beat_in_bar in (0, 2) else 0.028
-        _add_stereo(music, _soft_shaker(0.055, amp=shaker_amp, seed=500 + i), t_cur, pan=-0.12 if i % 2 == 0 else 0.12)
+        if preset.shaker > 0.0 and (beat in (0, 2) or rng.random() < preset.shaker):
+            shaker_amp = (0.044 if beat in (0, 2) else 0.028) * (0.6 + 0.4 * preset.shaker)
+            _add_stereo(music, _soft_shaker(0.055, amp=shaker_amp, seed=500 + i), t_now, pan=-0.12 if i % 2 == 0 else 0.12)
 
         t_cur += step
         i += 1
 
     music = _apply_ffmpeg_filter(music, "lowpass=f=5000")
     peak = float(np.max(np.abs(music))) or 1.0
-    music = (music / peak) * 0.22
+    music = (music / peak) * (0.22 * preset.level)
 
-    fade_in = min(n_samples, int(0.25 * SAMPLE_RATE))
-    fade_out = min(n_samples, int(0.75 * SAMPLE_RATE))
-    if fade_in > 0:
-        music[:fade_in] *= np.linspace(0.0, 1.0, fade_in, dtype=np.float32)[:, None]
-    if fade_out > 0:
-        music[-fade_out:] *= np.linspace(1.0, 0.0, fade_out, dtype=np.float32)[:, None]
+    # Anti-click ramps only: the track keeps its level to the last frame so the loop point is seamless.
+    ramp_in = min(n_samples, int(0.03 * SAMPLE_RATE))
+    ramp_out = min(n_samples, int(0.06 * SAMPLE_RATE))
+    if ramp_in > 0:
+        music[:ramp_in] *= np.linspace(0.0, 1.0, ramp_in, dtype=np.float32)[:, None]
+    if ramp_out > 0:
+        music[-ramp_out:] *= np.linspace(1.0, 0.0, ramp_out, dtype=np.float32)[:, None]
     return music
+
+
+def _build_upbeat_bgm(total_dur: float, is_daily_short: bool) -> np.ndarray:
+    """Backward-compatible entry point: the classic sunny ukulele preset."""
+    return _build_preset_bgm(total_dur, pick_preset(0, "daily_short" if is_daily_short else "comedy_long"), seed=0)
+
+
+# --- Meme stingers (punchline) and the 0.4s audio hook (t=0) ---
+
+
+def _sfx_vine_boom(dur: float = 0.62, amp: float = 0.34) -> np.ndarray:
+    n = int(SAMPLE_RATE * dur)
+    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
+    freq = 46.0 + 70.0 * np.exp(-t * 9.0)
+    phase = 2.0 * np.pi * np.cumsum(freq) / SAMPLE_RATE
+    body = np.sin(phase) + 0.35 * np.sin(2.0 * phase) * np.exp(-t * 6.0)
+    rng = np.random.default_rng(77)
+    thump = np.convolve(rng.normal(0.0, 1.0, n).astype(np.float32), np.ones(24, dtype=np.float32) / 24.0, mode="same")
+    sig = body * np.exp(-t * 3.4) + 0.9 * thump * np.exp(-t * 38.0)
+    sig = np.tanh(2.4 * sig) / np.tanh(2.4)
+    sig *= 1.0 - np.exp(-t * 900.0)
+    rel = min(n, int(0.05 * SAMPLE_RATE))
+    sig[-rel:] *= np.linspace(1.0, 0.0, rel, dtype=np.float32)
+    return (amp * sig).astype(np.float32)
+
+
+def _sfx_record_scratch(dur: float = 0.46, amp: float = 0.24) -> np.ndarray:
+    n = int(SAMPLE_RATE * dur)
+    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
+    # scratch: fast pitch dip down then back up, rough buzzy waveform
+    freq = 1100.0 - 900.0 * np.abs(np.sin(np.pi * np.clip(t / 0.30, 0.0, 1.0))) ** 0.8
+    phase = 2.0 * np.pi * np.cumsum(freq) / SAMPLE_RATE
+    saw = 2.0 * ((phase / (2.0 * np.pi)) % 1.0) - 1.0
+    rng = np.random.default_rng(91)
+    grit = rng.normal(0.0, 1.0, n).astype(np.float32)
+    sig = (0.7 * saw + 0.35 * grit) * np.exp(-t * 4.0) * (1.0 - np.exp(-t * 400.0))
+    sig = np.tanh(1.8 * sig)
+    rel = min(n, int(0.04 * SAMPLE_RATE))
+    sig[-rel:] *= np.linspace(1.0, 0.0, rel, dtype=np.float32)
+    return (amp * sig).astype(np.float32)
+
+
+def _sfx_rimshot(dur: float = 0.62, amp: float = 0.30) -> np.ndarray:
+    n = int(SAMPLE_RATE * dur)
+    out = np.zeros(n, dtype=np.float32)
+    rng = np.random.default_rng(55)
+
+    def _hit(start: float, f0: float, noise_amt: float) -> None:
+        off = int(start * SAMPLE_RATE)
+        m = min(n - off, int(0.22 * SAMPLE_RATE))
+        if m <= 16:
+            return
+        tt = np.linspace(0.0, m / SAMPLE_RATE, m, endpoint=False, dtype=np.float32)
+        thump = np.sin(2.0 * np.pi * (f0 + 90.0 * np.exp(-tt * 40.0)) * tt) * np.exp(-tt * 16.0)
+        snap = rng.normal(0.0, 1.0, m).astype(np.float32) * np.exp(-tt * 34.0) * noise_amt
+        out[off : off + m] += thump + snap
+
+    _hit(0.0, 150.0, 0.55)
+    _hit(0.12, 120.0, 0.65)
+    off = int(0.26 * SAMPLE_RATE)
+    m = n - off
+    if m > 16:
+        tt = np.linspace(0.0, m / SAMPLE_RATE, m, endpoint=False, dtype=np.float32)
+        hiss = np.diff(rng.normal(0.0, 1.0, m + 1).astype(np.float32))
+        out[off:] += 0.5 * hiss * np.exp(-tt * 9.0) * (1.0 - np.exp(-tt * 300.0))
+    rel = min(n, int(0.04 * SAMPLE_RATE))
+    out[-rel:] *= np.linspace(1.0, 0.0, rel, dtype=np.float32)
+    peak = float(np.max(np.abs(out))) or 1.0
+    return (amp * out / peak).astype(np.float32)
+
+
+_STINGERS = {"vine_boom": _sfx_vine_boom, "record_scratch": _sfx_record_scratch, "rimshot": _sfx_rimshot}
+
+
+def _hook_sound(kind: str, dur: float = 0.4, amp: float = 0.20) -> np.ndarray:
+    """0.4s attention hook for t=0 (rising bloop, double pop or whip+tick)."""
+    n = int(SAMPLE_RATE * dur)
+    out = np.zeros(n, dtype=np.float32)
+    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
+    if kind == "pop_pop":
+        for off, f in ((0.0, 660.0), (0.13, 988.0)):
+            pop = _marimba_pop(f, dur=0.2, amp=amp * 1.8)
+            o = int(off * SAMPLE_RATE)
+            out[o : o + len(pop)] += pop[: max(0, n - o)]
+    elif kind == "whip_tick":
+        out += _sfx_whoosh(dur=dur, amp=amp * 0.9)[:n]
+        tick = _marimba_pop(1318.5, dur=0.12, amp=amp * 1.5)
+        o = int(0.24 * SAMPLE_RATE)
+        out[o : o + len(tick)] += tick[: max(0, n - o)]
+    else:  # bloop_rise
+        freq = 280.0 * np.exp(np.log(3.5) * np.clip(t / 0.26, 0.0, 1.0))
+        phase = 2.0 * np.pi * np.cumsum(freq) / SAMPLE_RATE
+        env = (1.0 - np.exp(-t * 300.0)) * np.exp(-np.maximum(0.0, t - 0.22) * 22.0)
+        out += amp * env * (0.8 * np.sin(phase) + 0.2 * np.sin(2.0 * phase))
+    rel = min(n, int(0.03 * SAMPLE_RATE))
+    out[-rel:] *= np.linspace(1.0, 0.0, rel, dtype=np.float32)
+    return out.astype(np.float32)
+
+
+def _duck_gain_curve(
+    voice_mono: np.ndarray,
+    *,
+    base: float = 0.86,
+    depth: float = 0.44,
+    hop_sec: float = 0.01,
+    window_sec: float = 0.04,
+    lookahead_sec: float = 0.08,
+    attack_sec: float = 0.025,
+    release_sec: float = 0.18,
+) -> np.ndarray:
+    """Music gain under the voice: cumsum moving-average level, lookahead, fast attack and slow release.
+
+    Replaces the old O(N*K) `np.convolve` with a 7938-sample kernel (symmetric ~0.18s ramps both ways).
+    Runs at a 100 Hz control rate (cumsum for the level, a tiny loop for the attack/release smoother) and is
+    linearly interpolated back to the sample rate.
+    """
+    n = len(voice_mono)
+    if n == 0:
+        return np.zeros(0, dtype=np.float32)
+    hop = max(1, int(hop_sec * SAMPLE_RATE))
+    half = max(1, int(window_sec * SAMPLE_RATE) // 2)
+    cs = np.concatenate(([0.0], np.cumsum(np.abs(voice_mono), dtype=np.float64)))
+    idx = np.arange(0, n, hop)
+    lo = np.clip(idx - half, 0, n)
+    hi = np.clip(idx + half, 0, n)
+    level = (cs[hi] - cs[lo]) / np.maximum(1, hi - lo)
+    activity = np.clip((level - 0.012) / 0.025, 0.0, 1.0)
+    la = int(round(lookahead_sec / hop_sec))
+    if la > 0 and len(activity) > la:
+        activity = np.concatenate((activity[la:], np.zeros(la)))
+    a_att = 1.0 - np.exp(-hop_sec / max(1e-3, attack_sec))
+    a_rel = 1.0 - np.exp(-hop_sec / max(1e-3, release_sec))
+    smoothed = np.empty_like(activity)
+    s = 0.0
+    for k, a in enumerate(activity):
+        s += (a_att if a > s else a_rel) * (a - s)
+        smoothed[k] = s
+    gain_ctrl = base - depth * smoothed
+    gain = np.interp(np.arange(n), idx, gain_ctrl)
+    return gain.astype(np.float32)
 
 
 def _place_scene_sfx(
@@ -849,33 +1093,6 @@ def _align_canonical_words(
     return word_timings
 
 
-def _build_captions(word_timings: list[dict[str, Any]], total_dur: float, max_words: int = 3) -> list[dict[str, Any]]:
-    captions: list[dict[str, Any]] = []
-    buf: list[dict[str, Any]] = []
-    for w in word_timings:
-        buf.append(w)
-        tok = str(w["word"]).strip()
-        ends_phrase = tok.endswith((".", "!", "?", ","))
-        scene_change = len(buf) >= 2 and buf[-1]["scene_id"] != buf[-2]["scene_id"]
-        if scene_change:
-            prev_buf = buf[:-1]
-            s_t = max(0.0, round(float(prev_buf[0]["start"]), 3))
-            e_t = min(total_dur, max(s_t + 0.16, round(float(prev_buf[-1]["end"]), 3)))
-            captions.append({"start": s_t, "end": e_t, "text": " ".join(x["word"] for x in prev_buf), "scene_id": prev_buf[0]["scene_id"]})
-            buf = [w]
-            continue
-        if len(buf) >= max_words or (ends_phrase and len(buf) >= 2):
-            s_t = max(0.0, round(float(buf[0]["start"]), 3))
-            e_t = min(total_dur, max(s_t + 0.16, round(float(buf[-1]["end"]), 3)))
-            captions.append({"start": s_t, "end": e_t, "text": " ".join(x["word"] for x in buf), "scene_id": buf[0]["scene_id"]})
-            buf = []
-    if buf:
-        s_t = max(0.0, round(float(buf[0]["start"]), 3))
-        e_t = min(total_dur, max(s_t + 0.16, round(float(buf[-1]["end"]), 3)))
-        captions.append({"start": s_t, "end": e_t, "text": " ".join(x["word"] for x in buf), "scene_id": buf[0]["scene_id"]})
-    return captions
-
-
 def synthesize_v2_audio(
     ep: dict[str, Any],
     story: dict[str, Any],
@@ -939,6 +1156,15 @@ def synthesize_v2_audio(
         or (slot_l == "morning_0900" and runtime_mode != "comedy_long")
     )
 
+    track_key = "cringe_tease" if is_cringe_tease else ("daily_short" if is_daily_short else "comedy_long")
+    try:
+        ep_num = int(ep.get("episode_id") or ep.get("id") or 0)
+    except (TypeError, ValueError):
+        ep_num = 0
+    bgm_preset = pick_preset(ep_num, track_key)
+    stinger_kind = pick_stinger(ep_num)
+    hook_kind = pick_hook(ep_num)
+
     if is_daily_short:
         lead_in = 0.16
         default_pause = 0.44
@@ -986,7 +1212,7 @@ def synthesize_v2_audio(
         if total_dur > max_target_dur:
             speech_floor = 10.0 if is_daily_short else (14.0 if is_cringe_tease else 20.0)
             target_speech = max(speech_floor, (max_target_dur - 0.25) - lead_in - sum(pads))
-            tempo = min(1.32, max(1.01, speech_total / target_speech))
+            tempo = min(1.18, max(1.01, speech_total / target_speech))
             sped_clips: list[tuple[dict[str, Any], Path, np.ndarray]] = []
             for sc, mp3_p, _ in raw_clips:
                 fast_p = mp3_p.with_name(mp3_p.stem + "_fast.mp3")
@@ -1031,7 +1257,13 @@ def synthesize_v2_audio(
         sc_speech_end = round(cursor + speech_dur, 3)
         sc_end = round(cursor + scene_dur, 3)
         sfx_tag = str(sc.get("sfx") or "ding").strip()
-        _place_scene_sfx(sfx_buf, sfx_tag, sc_start, sc_speech_end, sc_end, total_dur)
+        if idx == len(raw_clips):
+            # Punchline: a meme stinger right after the last spoken word replaces the generic scene SFX.
+            stinger = _STINGERS.get(stinger_kind, _sfx_vine_boom)()
+            cue = max(sc_start, min(sc_speech_end + 0.05, total_dur - len(stinger) / SAMPLE_RATE - 0.02))
+            _add_stereo(sfx_buf, stinger, max(0.0, cue), pan=0.0)
+        else:
+            _place_scene_sfx(sfx_buf, sfx_tag, sc_start, sc_speech_end, sc_end, total_dur)
 
         speaker = _normalize_speaker(sc.get("speaker"))
         voice_name, _, _ = _resolve_edge_voice(speaker, lang=tts_lang, channel_cfg=channel_cfg)
@@ -1063,11 +1295,9 @@ def synthesize_v2_audio(
 
     # Mix upbeat BGM ducked under voice + action-synced SFX
     voice_buf = np.stack([voice_mono, voice_mono], axis=1)
-    music_buf = _build_upbeat_bgm(total_dur, is_daily_short=is_daily_short)
-    duck_win = max(1, int(0.18 * SAMPLE_RATE))
-    smooth_env = np.convolve(np.abs(voice_mono), np.ones(duck_win, dtype=np.float32) / duck_win, mode="same")
-    speech_activity = np.clip((smooth_env - 0.012) / 0.025, 0.0, 1.0)
-    duck_gain = (0.86 - 0.44 * speech_activity).astype(np.float32)[:, None]
+    music_buf = _build_preset_bgm(total_dur, bgm_preset, seed=preset_seed(ep_num))
+    duck_gain = _duck_gain_curve(voice_mono)[:, None]
+    _add_stereo(sfx_buf, _hook_sound(hook_kind), 0.0, pan=0.0)
 
     mixed = voice_buf + (music_buf * duck_gain) + (sfx_buf * 0.62)
     mixed = np.tanh(mixed * 0.94) / np.tanh(0.94)
@@ -1084,11 +1314,17 @@ def synthesize_v2_audio(
             language=whisper_lang,
             channel_cfg=channel_cfg,
         )
-    except Exception:
+    except Exception as exc:
+        logger.warning(
+            "Whisper word alignment failed (%s: %s); falling back to weighted word timing for captions",
+            type(exc).__name__,
+            exc,
+        )
         whisper_raw = []
+    if not whisper_raw:
+        logger.info("Whisper returned no words for %s; captions use syllable-weighted timing", voice_wav_path.name)
 
     word_timings = _align_canonical_words(scenes, scenes_timing, whisper_raw)
-    captions = _build_captions(word_timings, total_dur=total_dur, max_words=3)
 
     unique_providers = list(dict.fromkeys(used_providers))
     tts_provider = " | ".join(unique_providers) if unique_providers else f"edge_tts:{DEFAULT_EDGE_VOICE}"
@@ -1102,8 +1338,10 @@ def synthesize_v2_audio(
         "scenes_timing": scenes_timing,
         "word_timings": word_timings,
         "words": word_timings,
-        "captions": captions,
         "tts_provider": tts_provider,
+        "bgm_preset": bgm_preset.name,
+        "stinger": stinger_kind,
+        "hook": hook_kind,
     }
 
 

@@ -36,6 +36,8 @@ slots:
     audience_window: "India prime evening + US morning"
 
 quotas:
+  # Enforced by the runner via <data_dir>/quota_ledger.json (Pacific-day ledger): upload=1600, captions=400,
+  # thumbnail/comment/playlist insert=50 each. Add the ledger to the workflow `commit_paths`.
   youtube_units_day: 10000
   cloudflare_neurons_day: 10000
   ig_posts_day: 25
@@ -71,7 +73,7 @@ extra:
   hashtag_suffix: "#Shorts"
   require_youtube_channel_id: true
   upload_cover_thumbnails: true
-  upload_yt_captions: true
+  upload_yt_captions: true  # costs 400 quota units per episode; set false for channels posting >4/day
   seed_meta_comments: true
   script_batch_size: 2
   batch_cadence_days: 2

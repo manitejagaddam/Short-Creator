@@ -27,12 +27,17 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: weekly-sunday-analytics
-  cancel-in-progress: false
+# Concurrency is applied PER JOB (below) using the SAME group names as the channel pipeline workflows,
+# because these jobs write the same state JSON (episodes, insights, brain, ...) as the pipeline ticks.
+# GitHub keeps only ONE pending run per group: a newer pending run replaces an older pending one. The
+# pipeline ticks are idempotent catch-up runs so that is harmless for them; if this weekly job is the
+# one replaced, re-run it via workflow_dispatch (it is idempotent too).
 
 jobs:
   tiny-genius-sunday-analytics:
+    concurrency:
+      group: tiny-genius-pipeline
+      cancel-in-progress: false
     if: ${{ github.event_name == 'schedule' || inputs.channel == 'all' || inputs.channel == 'tiny_genius' }}
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
@@ -57,7 +62,7 @@ jobs:
         tinygenius/data/weekly_report.md
         tinygenius/data/weekly_report.json
         tinygenius/logs/
-      commit_paths: 'tinygenius/data/episodes_status.json tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
+      commit_paths: 'tinygenius/data/episodes_status.json tinygenius/data/quota_ledger.json tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
       commit_message: 'chore(analytics): update Tiny Genius weekly Sunday report [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:
@@ -77,6 +82,9 @@ jobs:
       SUPABASE_ADMIN_PASSWORD: ${{ secrets.SUPABASE_ADMIN_PASSWORD }}
 
   zinker-sunday-analytics:
+    concurrency:
+      group: zinker-pipeline
+      cancel-in-progress: false
     needs: [tiny-genius-sunday-analytics]
     if: ${{ always() && (github.event_name == 'schedule' || inputs.channel == 'all' || inputs.channel == 'zinker') }}
     uses: ./.github/workflows/_channel_pipeline.yml
@@ -98,7 +106,7 @@ jobs:
         zinker/data/weekly_report.md
         zinker/data/weekly_report.json
         zinker/logs/
-      commit_paths: 'zinker/data/stickman_episodes.json zinker/data/insights_history.json zinker/data/content_brain.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
+      commit_paths: 'zinker/data/stickman_episodes.json zinker/data/quota_ledger.json zinker/data/insights_history.json zinker/data/content_brain.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
       commit_message: 'chore(zinker): update Zinker weekly Sunday report [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:

@@ -91,10 +91,21 @@ on:
         options:
           - 'false'
           - 'true'
+      due_gate:
+        description: 'Skip the heavy install/render steps when nothing is due (used by the Cloudflare cron worker; ignored for non-run_catchup actions)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 permissions:
   contents: write
 
+# One writer at a time for this channel's state JSON. weekly_sunday_analytics.yml uses the SAME group
+# (job-level) for its Tiny Genius job. GitHub keeps only ONE pending run per group (a newer pending run
+# replaces an older pending one); safe because ticks are idempotent `run_catchup` runs.
 concurrency:
   group: tiny-genius-pipeline
   cancel-in-progress: false
@@ -113,6 +124,7 @@ jobs:
       schedule_days: ${{ inputs.schedule_days || '3' }}
       ig_schedule_mode: ${{ inputs.ig_schedule_mode || 'queue' }}
       dry_run: ${{ inputs.dry_run || 'false' }}
+      due_gate: ${{ inputs.due_gate || 'false' }}
       auto_prepare_script_batch: ${{ github.event_name == 'schedule' }}
       auto_trend_daily: ${{ github.event_name == 'schedule' && github.event.schedule == '4 2 * * *' }}
       auto_trend_days_ist: '1,4'
@@ -133,7 +145,7 @@ jobs:
       artifact_paths: |
         tinygenius/output/**/*.mp4
         tinygenius/logs/
-      commit_paths: 'tinygenius/data/episodes_status.json tinygenius/data/playlists.json tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/token_health.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
+      commit_paths: 'tinygenius/data/episodes_status.json tinygenius/data/quota_ledger.json tinygenius/data/daily_context.json tinygenius/data/playlists.json tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/token_health.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
       commit_message: 'chore: update episodes_status.json and playlists [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:

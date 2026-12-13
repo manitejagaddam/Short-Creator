@@ -13,6 +13,7 @@ Supplies credentials and settings strictly from `ChannelConfig` (`cfg.setting`,
 from __future__ import annotations
 
 import json
+import logging
 import re
 import shutil
 from pathlib import Path
@@ -47,6 +48,8 @@ from tinygenius.output_paths import episode_media_rel, resolve_episode_media_rel
 from tinygenius.poster_generator import ensure_episode_poster, verify_poster_qa
 from tinygenius.tts_providers import normalize_edge_lang
 
+_LOG = logging.getLogger("tinygenius.plugin")
+
 
 class TinyGeniusPlugin(CreativePlugin):
     """Creative plugin for Tiny Genius educational & devotional Kids Shorts."""
@@ -79,7 +82,10 @@ class TinyGeniusPlugin(CreativePlugin):
         except EpisodePostponeError:
             raise
 
-        for key in ("llm_source", "critic_score", "visual_source", "hook_framework", "hook"):
+        for key in (
+            "llm_source", "critic_score", "visual_source", "hook_framework", "hook",
+            "quiz_question", "script_keywords", "bgm_preset",
+        ):
             if key in work_ep and work_ep[key]:
                 ep[key] = work_ep[key]
 
@@ -140,6 +146,15 @@ class TinyGeniusPlugin(CreativePlugin):
             work_ep.get("visual_mode") or ("explainer_mascot" if expected_mascot else "storybook_ai")
         )
 
+        # Today's context block (trends + grounded search, cached per day, never raises).
+        try:
+            from tinygenius.queue_planner import gather_daily_context, render_context_block
+
+            with using_llm_config(self.cfg.get_llm_config()):
+                work_ep["daily_context_block"] = render_context_block(gather_daily_context(self.cfg))
+        except Exception as ctx_exc:  # best effort
+            _LOG.debug("daily context unavailable for script prompt: %s", ctx_exc)
+
         with using_llm_config(self.cfg.get_llm_config()):
             llm_scenes, llm_src = _llm_generate_script(work_ep)
             if not isinstance(llm_scenes, list) or len(llm_scenes) != 7:
@@ -158,7 +173,15 @@ class TinyGeniusPlugin(CreativePlugin):
         ep["use_mascot"] = expected_mascot
         ep["visual_mode"] = work_ep["visual_mode"]
         ep["script_override"] = scenes
-        ep["hook"] = str(scenes[0].get("narration") or ep.get("hook") or "").strip()
+        new_hook = str(scenes[0].get("narration") or ep.get("hook") or "").strip()
+        if new_hook != str(ep.get("hook") or "").strip():
+            # Prefilled captions were built from the old hook; force the metadata builder to rebuild them.
+            for stale_meta in ("youtube_description", "instagram_caption", "facebook_caption"):
+                ep.pop(stale_meta, None)
+        ep["hook"] = new_hook
+        for carry in ("quiz_question", "script_keywords"):
+            if work_ep.get(carry):
+                ep[carry] = work_ep[carry]
         resolved_hf = classify_hook_framework(
             {**work_ep, "hook": ep["hook"], "script_override": scenes},
             brain=brain,
@@ -413,13 +436,15 @@ class TinyGeniusPlugin(CreativePlugin):
                 save=verify_live,
                 path=self.cfg.paths.content_brain_file,
             )
-            summary["top_hooks"] = [h["key"] for h in tuned["hook_ranking"][:3]]
-            summary["top_series"] = [s["key"] for s in tuned["series_ranking"][:3]]
+            tuning_blob = (tuned.get("brain") or {}).get("analytics_tuning") or {}
+            summary["top_hooks"] = list(tuning_blob.get("top_hooks") or [])
+            summary["top_series"] = list(tuning_blob.get("top_series") or [])
+            summary["tuning_min_samples"] = tuning_blob.get("min_samples")
         return summary
 
     def extra_editable_fields(self) -> set[str]:
         """Return additional Tiny Genius episode fields editable through Studio API."""
-        return {"series", "series_key", "visual_mode", "use_mascot", "playlist_name", "playlist_key"}
+        return {"series", "series_key", "visual_mode", "use_mascot", "playlist_name", "playlist_key", "topic_category"}
 
     def classify_episode_analytics(self, ep: dict[str, Any]) -> tuple[str, str]:
         """Classify Tiny Genius episode by `(series_key, hook_framework)`."""
@@ -512,11 +537,12 @@ class TinyGeniusPlugin(CreativePlugin):
         top_series = list(tuning.get("top_series") or (insights or {}).get("top_series") or [])
         top_hooks = list(tuning.get("top_hooks") or (insights or {}).get("top_hooks") or [])
         series_ranking = list(tuning.get("series_ranking") or [])
+        sampled_ranking = [s for s in series_ranking if isinstance(s, dict) and not s.get("insufficient_data")]
         weak_series = {
             str(s.get("key"))
-            for s in series_ranking[-2:]
-            if isinstance(s, dict) and s.get("key") and s.get("key") not in top_series[:2]
-        }
+            for s in sampled_ranking[-2:]
+            if s.get("key") and s.get("key") not in top_series[:2]
+        } if len(sampled_ranking) >= 4 else set()
 
         raw_comments = (engagement or {}).get("youtube_comments") or []
         comment_themes = [
@@ -627,6 +653,39 @@ class TinyGeniusPlugin(CreativePlugin):
             "rewritten_hook_ids": rewritten_ids,
             "comment_themes": comment_themes,
         }
+
+    def replenish_queue(
+        self,
+        state: dict[str, Any],
+        *,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Top up the pending queue so each upcoming IST day has 1 tech + 1 god + 4 free episodes.
+
+        Mutates `state["episodes"]` in place (appending LLM-written pending episodes and re-dating catalog
+        overflow) and returns a summary such as `{"added": N, "rescheduled": M, ...}`. Never raises: any
+        LLM/network failure results in a skipped gap, not a placeholder episode.
+        """
+        from tinygenius.queue_planner import replenish_daily_queue
+
+        try:
+            with using_llm_config(self.cfg.get_llm_config()):
+                summary = replenish_daily_queue(state, self.cfg, dry_run=dry_run)
+        except Exception as exc:  # pragma: no cover - defensive, core must keep running
+            _LOG.warning("replenish_queue failed: %s", exc)
+            return {"ok": False, "added": 0, "dry_run": dry_run, "error": str(exc)[:300]}
+
+        if not dry_run and (summary.get("added") or summary.get("rescheduled") or summary.get("classified")):
+            try:
+                from tinygenius.uploaders.playlist_replenisher import build_playlists_json_from_state
+
+                catalog = build_playlists_json_from_state(state, playlists_path=self.cfg.paths.playlists_file)
+                store = ChannelSupabaseStore(self.cfg)
+                if store.can_write():
+                    store.upsert_playlists(catalog.get("playlists", []))
+            except Exception as exc:
+                _LOG.warning("Playlist catalog refresh after replenish skipped: %s", exc)
+        return summary
 
     def generate_daily_trend_episode(
         self,

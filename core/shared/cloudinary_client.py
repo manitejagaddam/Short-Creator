@@ -16,7 +16,7 @@ from typing import Any
 
 import requests
 
-GRAPH_API_BASE = "https://graph.facebook.com/v21.0"
+from core.shared.util import GRAPH_API_BASE  # single Graph API version constant
 
 
 def parse_cloudinary_url(raw_url: str, var_name: str = "CLOUDINARY_URL") -> dict[str, str]:

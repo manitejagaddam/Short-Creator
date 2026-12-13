@@ -113,6 +113,24 @@ class CreativePlugin(ABC):
         """
         return False
 
+    def replenish_queue(
+        self,
+        state: dict[str, Any],
+        *,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Optional hook to append NEW pending episodes when the upcoming queue runs low.
+
+        Contract: the plugin mutates `state["episodes"]` IN PLACE (appending new episode dicts with
+        `status="pending"`, fresh unique `episode_id`s, scheduled dates/slots, and topics/scripts
+        chosen by the LLM from daily web context) and returns a summary dict, at minimum
+        `{"added": <int>, "reason": <str>}` (optionally `episode_ids`, `topics`). The runner calls
+        this FIRST in `prepare_script_batch` / `--trend-daily`, wraps it in try/except, saves state
+        when `added > 0 and not dry_run`, then continues its normal script-batch logic. With
+        `dry_run=True` the plugin should not make paid/side-effecting calls and may skip mutation.
+        """
+        return {"added": 0, "reason": "not_implemented"}
+
     def generate_daily_trend_episode(
         self,
         episodes: list[dict[str, Any]],

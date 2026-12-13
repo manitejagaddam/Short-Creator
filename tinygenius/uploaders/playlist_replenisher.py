@@ -1,4 +1,4 @@
-"""Independent per-playlist catalog shaper & LLM auto-replenisher (`openai/gpt-oss-120b`).
+"""Per-playlist catalog shaper + thin wrapper over the daily-mix queue planner (`tinygenius.queue_planner`).
 
 Supports 6 daily spaced slots (07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST):
   1. Devotional & Sacred Indian Stories (storybook_ai, NO mascot)
@@ -8,9 +8,8 @@ Supports 6 daily spaced slots (07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST):
   5. Space & Cosmic Adventures (explainer_mascot, Mascot ON)
   6. Magical Mathematics & Brain Tricks (explainer_mascot, Mascot ON)
 
-Whenever ANY single playlist runs low (`pending <= min_pending`), it independently
-uses Groq `openai/gpt-oss-120b` (with Gemini fallback) to generate Volume N+1
-without waiting on the other 5 playlists.
+Replenishment is delegated to `tinygenius.queue_planner.replenish_daily_queue`, which keeps every upcoming
+day at exactly 1 tech + 1 god + 4 free episodes and only asks the LLM for what is missing.
 """
 
 from __future__ import annotations
@@ -27,9 +26,7 @@ REPO_ROOT = ROOT_DIR.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from tinygenius.content_brain import load_brain  # noqa: E402
-from tinygenius.llm_router import extract_json_payload, generate_text_best  # noqa: E402
-from tinygenius.pipeline_logger import get_ist_now, get_logger, log_event  # noqa: E402
+from tinygenius.pipeline_logger import get_logger  # noqa: E402
 
 EPISODES_FILE = ROOT_DIR / "data" / "episodes_status.json"
 PLAYLISTS_FILE = ROOT_DIR / "data" / "playlists.json"
@@ -623,158 +620,32 @@ def reshape_to_6_daily_playlists(
     return build_playlists_json_from_state(state, playlists_path=playlists_path)
 
 
-def _generate_next_volume_with_llm(
-    track: dict[str, Any],
-    next_vol: int,
-    existing_titles: list[str],
-    count: int = 10,
-) -> tuple[str, str, list[dict[str, Any]]]:
-    """Use Groq `openai/gpt-oss-120b` (or Gemini fallback) + Content Brain directives to generate Volume N+1."""
-    avoid = "; ".join(existing_titles[-25:])
-    brain = load_brain()
-    skey = str(track.get("series_key") or "")
-    directive = (brain.get("series_directives") or {}).get(skey, {})
-    hooks_cfg = brain.get("hook_frameworks") or {}
-    pref_hooks = [
-        f"{hooks_cfg[hk].get('label', hk)}: {hooks_cfg[hk].get('formula', '')}"
-        for hk in (directive.get("hook_preference") or [])
-        if hk in hooks_cfg
-    ]
-    winning_notes = "; ".join(str(p) for p in (brain.get("winning_patterns") or [])[:3])
-    banned_notes = ", ".join(str(c) for c in (brain.get("banned_cliches") or []))
-    mascot_note = "Mascot ON + diagram focus" if directive.get("use_mascot", track.get("use_mascot")) else "Mascot OFF (pure storybook/scene)"
-
-    prompt = (
-        f"You are designing Volume {next_vol} of a viral kids educational YouTube Shorts series (ages 5-11).\n"
-        f"Pillar category: {track['series']}\n"
-        f"Visual mode: {directive.get('visual_mode', track['visual_mode'])} ({mascot_note})\n"
-        f"Series Tone: {directive.get('tone', track.get('description', ''))}\n"
-        f"Visual Focus: {directive.get('visual_focus', '')}\n"
-        f"Preferred Hooks: {' | '.join(pref_hooks) if pref_hooks else 'Curiosity Gap & Impossible Number'}\n"
-        f"Winning Patterns: {winning_notes}\n"
-        f"Banned Hook Cliches (NEVER use): {banned_notes}\n"
-        f"Avoid repeating these existing titles: {avoid}\n\n"
-        f"Generate a fresh playlist volume name, a short 1-sentence YouTube playlist description, and EXACTLY {count} "
-        "non-repeating, curiosity-driven, kid-safe Shorts episode ideas.\n"
-        "For Devotional series: cover beloved Indian Devi Maa (Durga, Kali, Saraswati, Lakshmi, Parvati) and Hindu epic/god wisdom tales with warmth and reverence.\n"
-        "For Math/Science/Space: pick surprising mysteries and visualizable paradoxes like MindKnowledgePower / BeMyWay.\n\n"
-        "Return ONLY valid JSON object:\n"
-        "{\n"
-        f'  "playlist_name": "Tiny Genius: ... (Vol. {next_vol})",\n'
-        '  "playlist_description": "...",\n'
-        '  "episodes": [\n'
-        "    {\n"
-        '      "title": "...",\n'
-        '      "hook": "Scroll-stopping 1-sentence opening hook",\n'
-        '      "takeaway": "Memorable kid-friendly explanation takeaway",\n'
-        '      "visual_idea": "Specific vivid visual scene description without text",\n'
-        '      "youtube_title": "Emoji + catchy title under 65 chars + #shorts",\n'
-        '      "youtube_tags": ["tag1", "tag2", "tag3", "tag4", "tag5"]\n'
-        "    }\n"
-        "  ]\n"
-        "}"
-    )
-    txt, source = generate_text_best(prompt, max_tokens=4096, temperature=0.8)
-    parsed = extract_json_payload(txt)
-    if isinstance(parsed, dict) and isinstance(parsed.get("episodes"), list) and len(parsed["episodes"]) >= 3:
-        pname = str(parsed.get("playlist_name") or f"{track['playlist_name']} (Vol. {next_vol})").strip()
-        pdesc = str(parsed.get("playlist_description") or track["description"]).strip()
-        clean_eps: list[dict[str, Any]] = []
-        for item in parsed["episodes"][:count]:
-            if isinstance(item, dict) and item.get("title") and item.get("hook") and item.get("takeaway"):
-                clean_eps.append(item)
-        if clean_eps:
-            log_event("playlist.llm_generate", status="ok", details={"series_key": track["series_key"], "volume": next_vol, "source": source, "count": len(clean_eps)})
-            return pname, pdesc, clean_eps
-
-    # Deterministic safe fallback if API unavailable
-    pname = f"{track['playlist_name']} (Vol. {next_vol})"
-    fallback_eps = []
-    for idx in range(1, count + 1):
-        fallback_eps.append(
-            {
-                "title": f"{track['series'].split(':')[-1].strip()} Mystery #{next_vol}.{idx}",
-                "hook": f"Wait—how does this surprising secret about {track['series'].split(':')[-1].strip()} actually work?",
-                "takeaway": "Curiosity turns everyday wonders into unforgettable Tiny Genius discoveries!",
-                "visual_idea": "Vibrant illustrated educational scene filled with wonder and glowing discovery details",
-                "youtube_title": f"✨ {track['series'].split(':')[-1].strip()} Mystery #{next_vol}.{idx} #shorts",
-                "youtube_tags": ["tiny genius", "kids education", "learning shorts", track["series_key"]],
-            }
-        )
-    return pname, track["description"], fallback_eps
-
-
 def check_and_replenish_playlists(
     *,
-    min_pending: int = 1,
-    batch_size: int = 10,
-    target_keys: list[str] | None = None,
+    min_pending: int = 1,  # noqa: ARG001 - kept for CLI/backward compatibility
+    batch_size: int = 10,  # noqa: ARG001 - kept for CLI/backward compatibility
+    target_keys: list[str] | None = None,  # noqa: ARG001 - kept for CLI/backward compatibility
     sync_youtube: bool = False,
     dry_run: bool = False,
 ) -> list[dict[str, Any]]:
-    """Independently check each of the 6 playlists; immediately create Vol N+1 for any playlist at <= min_pending."""
+    """Consolidated replenisher: delegates to the daily-mix queue planner (1 tech + 1 god + 4 free per day).
+
+    The former per-series "Volume N+1" generator (which injected generic "Mystery #N.M" episodes when the
+    LLM failed) has been removed: the planner asks the LLM only for what is missing and SKIPS any gap it
+    cannot fill. Returns a one-element list with the planner summary for CLI backward compatibility.
+    """
     logger = get_logger("playlist_replenisher")
+    from core.config import ChannelRegistry
+
+    from tinygenius.queue_planner import replenish_daily_queue
+
+    cfg = ChannelRegistry.load("tiny_genius", repo_root=REPO_ROOT)
     state = json.loads(EPISODES_FILE.read_text(encoding="utf-8"))
-    launch_start = dt.date.fromisoformat(str(state.get("launch_start_date", "2026-12-07")))
-    today_day = max(1, (get_ist_now().date() - launch_start).days + 1)
-    episodes = state.get("episodes", [])
+    summary = replenish_daily_queue(state, cfg, dry_run=dry_run)
+    if dry_run:
+        return [summary]
 
-    created_reports: list[dict[str, Any]] = []
-    max_ep_id = max((int(e["episode_id"]) for e in episodes), default=0)
-
-    for tr in SERIES_TRACKS:
-        skey = tr["series_key"]
-        if target_keys and skey not in target_keys:
-            continue
-        track_eps = [e for e in episodes if e.get("series_key") == skey]
-        pending_eps = [e for e in track_eps if e.get("status") == "pending"]
-        if len(pending_eps) > min_pending:
-            continue
-
-        cur_vol = max((int(e.get("playlist_volume", 1)) for e in track_eps), default=1)
-        next_vol = cur_vol + 1
-        last_day = max((int(e.get("day", 1)) for e in track_eps), default=today_day)
-        next_start_day = max(today_day + 1, last_day + 1)
-        existing_titles = [str(e.get("title", "")) for e in track_eps]
-
-        if dry_run:
-            created_reports.append(
-                {
-                    "series_key": skey,
-                    "dry_run": True,
-                    "pending_remaining": len(pending_eps),
-                    "would_create_volume": next_vol,
-                    "would_start_day": next_start_day,
-                }
-            )
-            continue
-
-        pname, pdesc, generated_list = _generate_next_volume_with_llm(tr, next_vol, existing_titles, count=batch_size)
-        for offset, base in enumerate(generated_list):
-            max_ep_id += 1
-            rec = _make_episode_record(
-                ep_id=max_ep_id,
-                day=next_start_day + offset,
-                track=tr,
-                base=base,
-                launch_start=launch_start,
-                playlist_volume=next_vol,
-                playlist_name=pname,
-            )
-            episodes.append(rec)
-
-        report = {
-            "series_key": skey,
-            "playlist_name": pname,
-            "volume": next_vol,
-            "episodes_added": len(generated_list),
-            "start_day": next_start_day,
-        }
-        created_reports.append(report)
-        logger.info("Replenished %s -> %s (%s eps from Day %s)", skey, pname, len(generated_list), next_start_day)
-
-    if created_reports and not dry_run:
-        _recompute_dates_and_orders(state)
+    if summary.get("added") or summary.get("rescheduled") or summary.get("classified"):
         EPISODES_FILE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         cat = build_playlists_json_from_state(state, playlists_path=PLAYLISTS_FILE)
         try:
@@ -783,8 +654,8 @@ def check_and_replenish_playlists(
             if can_write():
                 upsert_playlists(cat.get("playlists", []))
                 upsert_episodes(state.get("episodes", []))
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Supabase sync after replenish skipped: %s", exc)
         if sync_youtube:
             try:
                 from tinygenius.uploaders.youtube_playlist_manager import sync_all_playlists
@@ -792,14 +663,13 @@ def check_and_replenish_playlists(
                 sync_all_playlists()
             except Exception as exc:
                 logger.warning("YouTube playlist sync after replenish skipped: %s", exc)
-
-    return created_reports
+    return [summary]
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Tiny Genius 6-playlist shaper & independent LLM auto-replenisher.")
+    parser = argparse.ArgumentParser(description="Tiny Genius 6-playlist shaper & daily-mix queue replenisher.")
     parser.add_argument("--reshape", action="store_true", help="Reshape catalog into the 6 daily playlists (Devotional + Math included)")
-    parser.add_argument("--replenish", action="store_true", help="Check each playlist independently and generate Vol N+1 if low")
+    parser.add_argument("--replenish", action="store_true", help="Top up the upcoming daily queue (1 tech + 1 god + 4 free per day) via the LLM")
     parser.add_argument("--series-key", type=str, default=None, help="Optionally check/replenish only one series_key")
     parser.add_argument("--min-pending", type=int, default=1, help="Trigger threshold for pending episodes in a playlist")
     parser.add_argument("--dry-run", action="store_true", help="Preview replenishment without modifying files")

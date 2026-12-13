@@ -32,12 +32,8 @@ from core.shared.youtube_core import (  # noqa: E402
     post_top_comment,
     refresh_access_token as _shared_refresh_access_token,
 )
-from zinker.config import DATA_DIR, load_zinker_env  # noqa: E402
-from zinker.metadata_builder import (  # noqa: E402
-    _strip_names_multiline,
-    build_zinker_comment_cta,
-    resolve_zinker_continuity,
-)
+from zinker.config import DATA_DIR, DEFAULT_PLAYLIST_NAME, load_zinker_env  # noqa: E402
+from zinker.metadata_builder import _strip_names_multiline  # noqa: E402
 
 
 def _get_yt_uploader() -> tuple[ChannelConfig, YouTubeChannelUploader]:
@@ -111,46 +107,6 @@ def post_zinker_comment(
         return None
 
 
-def upload_zinker_short(
-    video_path: Path | str,
-    title: str,
-    description: str,
-    tags: list[str] | None = None,
-    privacy_status: str | None = None,
-    publish_at: str | None = None,
-    made_for_kids: bool = False,
-    comment_text: str | None = None,
-    auto_comment: bool = True,
-) -> dict[str, str]:
-    """Upload a vertical stickman story MP4 as a Short on the verified Zinker channel."""
-    _, yt = _get_yt_uploader()
-    clean_title = title.strip()[:100]
-    cta_text: str | None = None
-    if auto_comment:
-        cta_text = (
-            _strip_names_multiline(comment_text)
-            if (comment_text or "").strip()
-            else build_zinker_comment_cta(title=clean_title, description=description, tags=tags)
-        )
-
-    # Always publish Zinker Shorts publicly with comments enabled (never private or deferred via publishAt).
-    return yt.upload_short(
-        video_path=video_path,
-        title=title,
-        description=description,
-        tags=tags,
-        privacy_status="public",
-        publish_at=None,
-        made_for_kids=False,
-        comment_text=cta_text,
-        auto_comment=auto_comment,
-        default_tags=["Zinker", "StickmanStories", "KidsStories", "Shorts"],
-        category_id="24",
-        hashtag_suffix="#Shorts #Zinker #StickmanStories",
-        verify_live_lock=True,
-    )
-
-
 def list_zinker_youtube_playlists() -> list[dict[str, str]]:
     """Fetch existing playlists on the verified Zinker YouTube channel."""
     access_token = _assert_channel_lock_and_get_token()
@@ -196,12 +152,12 @@ def ensure_zinker_playlist_and_add(
         ep.get("playlist_name")
         or target_entry.get("playlist_name")
         or target_entry.get("title")
-        or "Zinker AI Storytime"
+        or DEFAULT_PLAYLIST_NAME
     ).strip()
     pl_desc = str(
         ep.get("playlist_description")
         or target_entry.get("description")
-        or "Bite-sized stickman story adventures for curious kids!"
+        or "Relatable Indian school and college comedy told with hand-drawn stickmen."
     ).strip()
     pl_privacy = str(ep.get("youtube_privacy") or target_entry.get("privacy") or "public").strip()
     if pl_privacy not in {"public", "unlisted", "private"}:
@@ -228,11 +184,6 @@ def ensure_zinker_playlist_and_add(
         ep["youtube_playlist_id"] = playlist_id
         ep["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={playlist_id}"
 
-    cont = resolve_zinker_continuity(ep)
-    if cont.get("continuity_badge"):
-        ep.setdefault("series_badge", cont["continuity_badge"])
-    if cont.get("next_tease") and not ep.get("next_tease"):
-        ep["next_tease"] = cont["next_tease"]
     return playlist_id
 
 

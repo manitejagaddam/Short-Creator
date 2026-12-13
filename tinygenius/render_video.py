@@ -18,8 +18,6 @@ from core.shared.media_qa import (
 
 BASE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BASE_DIR
-AUDIO_DIR = BASE_DIR / "assets" / "audio"
-SCENES_DIR = BASE_DIR / "assets" / "scenes"
 WATERMARK_PATH = ROOT_DIR / "assets" / "brand" / "tiny_genius_watermark.png"
 
 OUT_W = CANVAS_WIDTH
@@ -49,7 +47,7 @@ KEN_BURNS: dict[int, tuple[float, float, float, float, float, float]] = {
 
 
 def sample_ken_burns(img_bgr: np.ndarray, scene_id: int, progress: float) -> np.ndarray:
-    """Crop & resize 1296x2304 scene image smoothly to 1080x1920 via subpixel warpAffine."""
+    """Crop & resample a (native-resolution) 9:16 scene image to 1080x1920 in ONE subpixel warpAffine."""
     src_h, src_w = img_bgr.shape[:2]
     z0, z1, px0, px1, py0, py1 = KEN_BURNS.get(scene_id, (1.0, 1.1, 0.0, 0.0, 0.0, 0.0))
     p = ease_in_out(progress)
@@ -73,7 +71,10 @@ def sample_ken_burns(img_bgr: np.ndarray, scene_id: int, progress: float) -> np.
     sx = OUT_W / crop_w
     sy = OUT_H / crop_h
     mat = np.array([[sx, 0.0, -x0 * sx], [0.0, sy, -y0 * sy]], dtype=np.float32)
-    return cv2.warpAffine(img_bgr, mat, (OUT_W, OUT_H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    # Sources are stored at native resolution (e.g. FLUX 768x1344), so this is the only resample: use bicubic
+    # when upscaling for crisper edges, bilinear when downscaling.
+    flags = cv2.INTER_CUBIC if sx > 1.0 else cv2.INTER_LINEAR
+    return cv2.warpAffine(img_bgr, mat, (OUT_W, OUT_H), flags=flags, borderMode=cv2.BORDER_REPLICATE)
 
 
 def wrap_words_to_lines(

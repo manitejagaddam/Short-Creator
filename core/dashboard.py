@@ -28,6 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig
 from core.storage import BaseSupabaseStore, ChannelSupabaseStore
+from core.shared.util import channel_now as _channel_now, slugify as _shared_slugify
 from core.telemetry import redact_secrets
 from core.uploaders import MetaChannelUploader, YouTubeChannelUploader
 from core.plugins.base import CreativePlugin
@@ -87,16 +88,6 @@ BASE_SETTINGS_KEYS: tuple[str, ...] = (
 MAX_JOBS_HISTORY = 50
 
 
-def _channel_now(timezone_name: str = "Asia/Kolkata") -> dt.datetime:
-    tz_clean = (timezone_name or "Asia/Kolkata").strip() or "Asia/Kolkata"
-    if ZoneInfo is not None:
-        try:
-            return dt.datetime.now(ZoneInfo(tz_clean))
-        except Exception:
-            pass
-    return dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30)))
-
-
 def _safe_resolve_under(base_dir: Path, rel_path: str) -> Path | None:
     cleaned = unquote(rel_path).replace("\\", "/").lstrip("/")
     if not cleaned or "\x00" in cleaned:
@@ -146,8 +137,7 @@ def _read_env_dict(env_file: Path) -> dict[str, str]:
 
 
 def _slugify(text: str, max_len: int = 48, fallback: str = "playlist") -> str:
-    cleaned = re.sub(r"[^a-z0-9]+", "_", str(text or "").lower()).strip("_")
-    return (cleaned[:max_len].strip("_") or fallback) if cleaned else fallback
+    return _shared_slugify(text, max_len, fallback)
 
 
 class BaseDashboardApp:

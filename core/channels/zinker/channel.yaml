@@ -68,15 +68,16 @@ extra:
   default_youtube_token_file: ./zinker/credentials/youtube_token_zinker.json
   default_tags:
     - Zinker
-    - StickmanStories
-    - KidsStories
+    - StickmanComedy
+    - RelatableComedy
+    - IndianComedy
     - Shorts
-  hashtag_suffix: "#Shorts #Zinker #StickmanStories"
+  hashtag_suffix: "#Shorts #Zinker #StickmanComedy"
   require_youtube_channel_id: true
   upload_cover_thumbnails: true
-  upload_yt_captions: true
+  upload_yt_captions: false
   seed_meta_comments: true
   auto_reply_comments: true
-  script_batch_size: 2
+  script_batch_size: 6
   batch_cadence_days: 2
   sunday_analytics_cron_utc: "30 15 * * 0"

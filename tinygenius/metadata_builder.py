@@ -15,7 +15,7 @@ from typing import Any
 
 BRAND_NAME = "Tiny Genius"
 INSTAGRAM_HANDLE = "@tiny_genius_001"
-MAX_YT_TITLE_LEN = 75
+MAX_YT_TITLE_LEN = 70  # visible chars; the old literal " #shorts" suffix is gone (hashtag lives in the description)
 MAX_YT_TAGS_JOINED_LEN = 460
 MAX_REELS_CAPTION_LEN = 2200
 
@@ -181,22 +181,33 @@ _COMMON_YT_TAGS = [
     "youtube shorts kids",
 ]
 
-_COMMON_IG_HASHTAGS = [
-    "#TinyGenius",
-    "#KidsLearning",
-    "#FunFactsForKids",
-    "#CuriousMinds",
-    "#EarlyLearning",
-    "#HomeschoolIdeas",
-    "#ParentingTips",
-    "#TeachersOfInstagram",
-    "#SaveForLater",
-    "#SmartScreenTime",
-    "#LearningIsFun",
-    "#KidsEducation",
-    "#StorytimeReels",
-    "#LittleExplorers",
-]
+_MAX_IG_HASHTAGS = 5  # 3-5 targeted tags: 2 series tags + up to 2 topic tags + #TinyGenius
+_MIN_IG_HASHTAGS = 3
+
+# Per-series emoji pool (rotated by episode id; an empty entry means "no emoji" so the feed is not a wall of the same icon)
+_SERIES_EMOJI_POOL: dict[str, list[str]] = {
+    "devotional_stories": ["🪔", "🌸", "", "✨"],
+    "indian_history_wonders": ["🏛️", "🗺️", "", "👑"],
+    "animals_inventions": ["🐙", "💡", "", "🦉"],
+    "science_mysteries": ["🔬", "⚡", "", "🌈"],
+    "space_cosmos": ["🚀", "🪐", "", "🌙"],
+    "magical_math": ["🧮", "🎲", "", "🔢"],
+}
+
+# Topic-neutral A/B answer pairs per series, used only when the script generator produced no `quiz_question`.
+_QUIZ_OPTIONS: dict[str, list[tuple[str, str]]] = {
+    "devotional_stories": [("quiet courage", "kind wisdom"), ("being brave", "being gentle"), ("sharing", "helping")],
+    "indian_history_wonders": [("the clever builders", "the brave leaders"), ("the big idea", "the hidden detail")],
+    "animals_inventions": [("the animal's trick", "the human invention"), ("nature's design", "our copy of it")],
+    "science_mysteries": [("the surprising cause", "the simple explanation"), ("it is magic-like", "it is just science")],
+    "space_cosmos": [("the biggest fact", "the strangest fact"), ("too far to imagine", "closer than you think")],
+    "magical_math": [("I spotted the trick", "I need to rewatch"), ("the shortcut", "the pattern")],
+}
+_QUIZ_PHRASINGS = (
+    "{emoji} Quick quiz on \"{subject}\": which part amazed you more? A) {a} or B) {b}? Comment A or B!",
+    "{emoji} Family vote about \"{subject}\": A) {a} or B) {b}? Tell us in the comments!",
+    "{emoji} Your turn! After \"{subject}\", are you team A) {a} or team B) {b}? Comment below!",
+)
 
 _STOPWORDS = {
     "about", "after", "ancient", "around", "because", "before", "build", "built",
@@ -206,6 +217,11 @@ _STOPWORDS = {
     "story", "than", "that", "their", "them", "there", "these", "they", "this",
     "through", "today", "used", "wait", "what", "when", "where", "which",
     "while", "with", "without", "world", "would", "year", "years", "your",
+    "also", "been", "were", "will", "here", "does", "kids", "kid", "much", "many", "most",
+    "even", "ever", "some", "something", "thing", "things", "look", "wait", "comment",
+    "scientists", "nobody", "everyone", "picture", "twist", "would", "could", "other", "then",
+    "next", "each", "same", "very", "back", "come", "comes", "came", "being", "going", "gets",
+    "baby", "last", "magic", "happens", "happen", "thought", "really", "tiny", "super", "amazing",
 }
 
 
@@ -348,14 +364,42 @@ def resolve_series_continuity(ep: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+_DANGLING_WORDS = {"a", "an", "the", "of", "to", "was", "is", "who", "and", "in", "on", "with", "for", "at", "by", "or"}
+
+
 def _subject_from_title(raw_title: str) -> str:
     core = _clean_title_core(raw_title)
     # Strip leading emoji/punctuation cleanly for natural inline quoting
     core = re.sub(r"^[^\w\"'(]+", "", core).strip()
+    segment = re.split(r"\s*[:?!(\u2014\u2013]\s*", core, maxsplit=1)[0].strip()
+    if len(segment) >= 12:
+        core = segment
+    core = core.rstrip(" .!?")
     if len(core) > 48:
-        trimmed = core[:47].rsplit(" ", 1)[0].rstrip(" ,;:-(")
-        core = (trimmed or core[:47]) + "…"
+        words = core[:48].rsplit(" ", 1)[0].split()
+        while words and words[-1].lower() in _DANGLING_WORDS:
+            words.pop()
+        core = " ".join(words) + "…" if words else core[:47] + "…"
     return core or "today's Tiny Genius discovery"
+
+
+def _template_quiz(ep: dict[str, Any], series_key: str, prof: dict[str, Any], subject: str) -> str:
+    """Fallback A/B prompt (only when the script generator supplied no `quiz_question`).
+
+    Phrasing and option pair are picked from the episode id + subject hash so consecutive comments never read identically.
+    """
+    skey = series_key if series_key in _QUIZ_OPTIONS else next(
+        (k for k, v in _SERIES_PROFILES.items() if v is prof), "indian_history_wonders"
+    )
+    options = _QUIZ_OPTIONS.get(skey) or [("the big idea", "the small detail")]
+    try:
+        base = int(ep.get("episode_id") or 0)
+    except (TypeError, ValueError):
+        base = 0
+    h = base + sum(ord(c) for c in subject)
+    a, b = options[h % len(options)]
+    phrasing = _QUIZ_PHRASINGS[(h // 2) % len(_QUIZ_PHRASINGS)]
+    return phrasing.format(emoji=prof["emoji"], subject=subject, a=a, b=b)
 
 
 def build_youtube_comment_quiz(
@@ -397,7 +441,7 @@ def build_youtube_comment_quiz(
         quiz_line = explicit_cta
     else:
         subject = _subject_from_title(resolved_title)
-        quiz_line = prof["quiz_template"].format(subject=subject)
+        quiz_line = _template_quiz(ep_data, series_key or str(ep_data.get("series_key") or ""), prof, subject)
 
     badge = continuity.get("continuity_badge", "")
     next_tease = continuity.get("next_tease", "")
@@ -424,33 +468,100 @@ def build_youtube_comment_quiz(
     return quiz_line
 
 
-def format_youtube_title(raw_title: str, emoji: str = "") -> str:
-    """Return a punchy YouTube Shorts title <= 75 chars ending with `#shorts`."""
-    suffix = " #shorts"
+def _visible_len(text: str) -> int:
+    """Approximate on-screen length: emoji variation selectors / ZWJ do not take a visible cell."""
+    return len(re.sub("[\ufe0f\u200d]", "", text))
+
+
+def _pick_series_emoji(prof: dict[str, Any], series_key: str, episode_id: Any) -> str:
+    pool = _SERIES_EMOJI_POOL.get(series_key) or [prof["emoji"]]
+    try:
+        idx = int(episode_id)
+    except (TypeError, ValueError):
+        idx = 0
+    return pool[idx % len(pool)]
+
+
+def _fit_title(text: str, limit: int) -> str:
+    text = re.sub(r"\s+", " ", text).strip()
+    if _visible_len(text) <= limit:
+        return text
+    cut = text[: max(1, limit - 1)]
+    trimmed = cut.rsplit(" ", 1)[0].rstrip(" ,;:-(") if " " in cut else cut
+    return (trimmed or cut).rstrip() + "…"
+
+
+def format_youtube_title(
+    raw_title: str,
+    emoji: str = "",
+    *,
+    hook: str = "",
+) -> str:
+    """Return a Shorts title <= 70 visible chars, with NO literal `#shorts` (that hashtag lives in the description).
+
+    The characters freed by dropping ` #shorts` are spent on curiosity: when the title is not already a question and
+    the spoken scene-1 hook is a short question, the hook is appended (or used) so the title carries the keyword
+    plus the curiosity gap.
+    """
     core = _clean_title_core(raw_title)
     has_leading_emoji = bool(core) and ord(core[0]) > 127
-    if emoji and not has_leading_emoji and not core.startswith(emoji):
-        candidate = f"{emoji} {core}"
-    else:
-        candidate = core
+    lead = emoji if (emoji and not has_leading_emoji and not core.startswith(emoji)) else ""
+    prefix = f"{lead} " if lead else ""
+    budget = MAX_YT_TITLE_LEN - _visible_len(prefix)
 
-    max_core = MAX_YT_TITLE_LEN - len(suffix)
-    if len(candidate) > max_core:
-        # Try without emoji first if that avoids truncation, else trim on word boundary.
-        if len(core) <= max_core:
-            candidate = core
-        else:
-            trimmed = candidate[: max_core - 1].rsplit(" ", 1)[0].rstrip(" ,;:-(")
-            candidate = (trimmed if trimmed else candidate[: max_core - 1]) + "…"
-    return f"{candidate}{suffix}"
+    candidate = core
+    hook_q = re.sub(r"\s+", " ", str(hook or "").replace("*", "")).strip()
+    if hook_q.endswith("?") and "?" not in core and hook_q.lower() != core.lower():
+        core_words = {w for w in re.findall(r"[a-z]{4,}", core.lower()) if w not in _STOPWORDS}
+        hook_low = hook_q.lower()
+        hook_has_kw = any(w in hook_low for w in core_words) if core_words else False
+        if hook_has_kw and _visible_len(hook_q) <= budget:
+            candidate = hook_q
+        elif _visible_len(core) + 2 + _visible_len(hook_q) <= budget:
+            candidate = f"{core}: {hook_q}"
+    if _visible_len(candidate) > budget:
+        if lead and _visible_len(core) <= MAX_YT_TITLE_LEN:
+            # Drop the emoji before truncating words.
+            return _fit_title(candidate if _visible_len(candidate) <= MAX_YT_TITLE_LEN else core, MAX_YT_TITLE_LEN)
+        candidate = _fit_title(candidate, budget)
+    return f"{prefix}{candidate}".strip()
+
+
+def _script_text(ep: dict[str, Any]) -> str:
+    """Spoken narration of the episode: curated/LLM script first, then the Whisper/WordBoundary transcript."""
+    scenes = ep.get("script_override")
+    if isinstance(scenes, list) and scenes:
+        txt = " ".join(str(sc.get("narration", "")) for sc in scenes if isinstance(sc, dict)).strip()
+        if txt:
+            return txt
+    ep_id = ep.get("episode_id")
+    if ep_id is not None:
+        words_file = _ROOT_DIR / "episodes" / f"ep_{ep_id}" / "audio" / "whisper_words.json"
+        doc = _safe_load_json(words_file)
+        words = doc.get("words") if isinstance(doc.get("words"), list) else []
+        txt = " ".join(str(w.get("word", "")) for w in words if isinstance(w, dict)).strip()
+        if txt:
+            return txt
+    return ""
 
 
 def _extract_topic_keywords(ep: dict[str, Any], max_kw: int = 6) -> list[str]:
-    text = f"{ep.get('title', '')} {ep.get('takeaway', '')}".lower()
-    words = re.findall(r"[a-z][a-z0-9'-]{2,}", text)
+    """Topic keywords: LLM-provided `script_keywords`, then title words, then frequent script/takeaway words."""
+    ordered: list[str] = []
+    for kw in ep.get("script_keywords") or []:
+        for tok in re.findall(r"[a-z][a-z0-9'-]{2,}", str(kw).lower()):
+            ordered.append(tok)
+    title_words = re.findall(r"[a-z][a-z0-9'-]{2,}", str(ep.get("title", "")).lower())
+    ordered.extend(title_words)
+    body = f"{ep.get('takeaway', '')} {_script_text(ep)}".lower()
+    freq: dict[str, int] = {}
+    for w in re.findall(r"[a-z][a-z0-9'-]{3,}", body):
+        freq[w.strip("'-")] = freq.get(w.strip("'-"), 0) + 1
+    ordered.extend(sorted(freq, key=lambda w: (-freq[w], body.find(w))))
+
     seen: set[str] = set()
     keywords: list[str] = []
-    for w in words:
+    for w in ordered:
         w_clean = w.strip("'-")
         if len(w_clean) < 4 or w_clean in _STOPWORDS or w_clean in seen:
             continue
@@ -533,29 +644,64 @@ def _enrich_yt_description(desc: str, continuity: dict[str, Any]) -> str:
     return f"{text}\n" + "\n".join(add_lines)
 
 
+def _keyword_hook_line(ep: dict[str, Any], keywords: list[str]) -> str:
+    """Line 1: the spoken hook, prefixed with the topic keyword when the hook itself never names the topic."""
+    hook = re.sub(r"\s+", " ", str(ep.get("hook", "")).replace("*", "")).strip()
+    title_core = _clean_title_core(str(ep.get("title", "")))
+    title_core = re.sub(r"^[^\w\"'(]+", "", title_core).strip()
+    if not hook:
+        return title_core
+    hook_low = hook.lower()
+    title_words = [w for w in re.findall(r"[a-z]{4,}", title_core.lower()) if w not in _STOPWORDS]
+    names_topic = any(w in hook_low for w in title_words) or any(k in hook_low for k in keywords[:3])
+    if names_topic or not title_core:
+        return hook
+    return f"{title_core}: {hook}"
+
+
+def _keyword_summary_lines(ep: dict[str, Any], keywords: list[str]) -> list[str]:
+    """Two keyword-rich summary lines built from the takeaway and the real script/transcript words."""
+    takeaway = re.sub(r"\s+", " ", str(ep.get("takeaway", "")).replace("*", "")).strip()
+    if not takeaway:
+        scenes = ep.get("script_override")
+        if isinstance(scenes, list) and len(scenes) >= 5 and isinstance(scenes[4], dict):
+            takeaway = str(scenes[4].get("narration", "")).strip()
+    line1 = f"In this Short: {takeaway}" if takeaway else f"In this Short: {_clean_title_core(str(ep.get('title', '')))}"
+    kw = ", ".join(keywords[:5])
+    line2 = f"Learn about: {kw} | fun facts for kids ages 4-10" if kw else "Fun facts for kids ages 4-10"
+    return [line1, line2]
+
+
+def _description_hashtags(ep: dict[str, Any], prof: dict[str, Any], keywords: list[str]) -> str:
+    tags = ["#Shorts", "#TinyGenius"] + prof["base_hashtags"][:2] + [f"#{k.capitalize()}" for k in keywords[:1]]
+    seen: set[str] = set()
+    out: list[str] = []
+    for t in tags:
+        if t.lower() not in seen:
+            seen.add(t.lower())
+            out.append(t)
+    return " ".join(out[:5])
+
+
 def _format_default_yt_description(
     ep: dict[str, Any],
     prof: dict[str, Any],
     continuity: dict[str, Any] | None = None,
 ) -> str:
-    hook = str(ep.get("hook", "")).strip().replace("*", "")
-    takeaway = str(ep.get("takeaway", "")).strip().replace("*", "")
-    series_name = prof["short_name"]
+    """Hook line (keyworded) + 2-line keyword summary + continuity + brand footer + hashtags (incl. #Shorts)."""
+    keywords = _extract_topic_keywords(ep, max_kw=6)
     cont = continuity if continuity is not None else resolve_series_continuity(ep)
     cont_lines = _build_continuity_lines(cont)
-    hashtags = " ".join(["#shorts", "#TinyGenius", "#KidsEducation"] + prof["base_hashtags"][:3])
 
-    header = f"{prof['emoji']} {BRAND_NAME} | {series_name}"
-
-    parts = [
-        header,
-        hook,
-        f"• Kid-Friendly Takeaway: {takeaway}",
-        f"• Built for curious minds ages 4–10! Follow {BRAND_NAME} for daily mini-adventures.",
-    ]
-    parts.extend(cont_lines)
-    parts.append(hashtags)
-    return "\n".join(p for p in parts if p)
+    parts = [_keyword_hook_line(ep, keywords)]
+    parts.extend(_keyword_summary_lines(ep, keywords))
+    if cont_lines:
+        parts.append("")
+        parts.extend(cont_lines)
+    parts.append("")
+    parts.append(f"{prof['emoji']} {BRAND_NAME} | {prof['short_name']}: daily mini-adventures for curious kids. Follow for more!")
+    parts.append(_description_hashtags(ep, prof, keywords))
+    return "\n".join(parts)
 
 
 def format_saveable_reels_caption(
@@ -565,6 +711,7 @@ def format_saveable_reels_caption(
     next_tease: str = "",
     quiz_prompt: str = "",
     handle: str = INSTAGRAM_HANDLE,
+    hashtags: str = "",
 ) -> str:
     """Ensure a Reels caption (IG/FB) includes continuity badge & parent/teacher saveable CTA."""
     text = (caption or "").strip()
@@ -580,6 +727,8 @@ def format_saveable_reels_caption(
     tail_tags = ""
     if lines and lines[-1].strip().startswith("#"):
         tail_tags = lines.pop().strip()
+    if hashtags:  # retarget legacy 14-16 tag walls to 3-5 relevant ones
+        tail_tags = hashtags
 
     body = "\n".join(lines).strip()
     additions: list[str] = []
@@ -664,6 +813,29 @@ def format_facebook_reel_caption(
     return "\n".join(parts)[:MAX_REELS_CAPTION_LEN]
 
 
+def _targeted_ig_hashtags(ep: dict[str, Any], prof: dict[str, Any]) -> str:
+    """3-5 targeted hashtags: 2 series tags + up to 2 topic-keyword tags + #TinyGenius (no generic engagement bait)."""
+    picks: list[str] = list(prof["base_hashtags"][:2])
+    for kw in _extract_topic_keywords(ep, max_kw=4):
+        if len(picks) >= _MAX_IG_HASHTAGS - 1:
+            break
+        picks.append(f"#{kw.capitalize()}")
+    picks.append("#TinyGenius")
+    seen: set[str] = set()
+    out: list[str] = []
+    for t in picks:
+        norm = t if t.startswith("#") else f"#{t}"
+        if norm.lower() not in seen:
+            seen.add(norm.lower())
+            out.append(norm)
+    for extra in ("#KidsLearning", "#FunFactsForKids"):  # pad up to the minimum only
+        if len(out) >= _MIN_IG_HASHTAGS:
+            break
+        if extra.lower() not in seen:
+            out.append(extra)
+    return " ".join(out[:_MAX_IG_HASHTAGS])
+
+
 def _format_default_ig_caption(
     ep: dict[str, Any],
     prof: dict[str, Any],
@@ -672,18 +844,7 @@ def _format_default_ig_caption(
     hook = str(ep.get("hook", "")).strip().replace("*", "")
     takeaway = str(ep.get("takeaway", "")).strip().replace("*", "")
     title_core = _clean_title_core(str(ep.get("title", "")))
-    kw_tags = [f"#{w.capitalize()}" for w in _extract_topic_keywords(ep, max_kw=3)]
     cont = continuity if continuity is not None else resolve_series_continuity(ep)
-
-    all_hashtags: list[str] = []
-    seen_h: set[str] = set()
-    for tag in prof["base_hashtags"] + kw_tags + _COMMON_IG_HASHTAGS:
-        norm = tag if tag.startswith("#") else f"#{tag}"
-        if norm.lower() not in seen_h:
-            seen_h.add(norm.lower())
-            all_hashtags.append(norm)
-        if len(all_hashtags) >= 16:
-            break
 
     badge = cont.get("continuity_badge", "")
     next_tease = cont.get("next_tease", "")
@@ -707,7 +868,7 @@ def _format_default_ig_caption(
         f"🔖 Save this Reel for bedtime or classroom curiosity & share with a parent or teacher! Follow {INSTAGRAM_HANDLE}"
     )
     lines.append("")
-    lines.append(" ".join(all_hashtags))
+    lines.append(_targeted_ig_hashtags(ep, prof))
     return "\n".join(lines)[:MAX_REELS_CAPTION_LEN]
 
 
@@ -722,17 +883,30 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
     prof = _series_profile(str(ep.get("series", "")), str(ep.get("series_key", "")))
     continuity = resolve_series_continuity(ep)
 
+    skey_resolved = str(ep.get("series_key") or next((k for k, v in _SERIES_PROFILES.items() if v is prof), ""))
+    hook_for_title = str(ep.get("hook") or "")
     raw_yt_title = str(ep.get("youtube_title") or "").strip()
     if raw_yt_title:
-        youtube_title = format_youtube_title(raw_yt_title)
+        youtube_title = format_youtube_title(raw_yt_title, hook=hook_for_title)
     else:
-        youtube_title = format_youtube_title(str(ep.get("title") or "Tiny Genius Wonder Fact"), emoji=prof["emoji"])
+        youtube_title = format_youtube_title(
+            str(ep.get("title") or "Tiny Genius Wonder Fact"),
+            emoji=_pick_series_emoji(prof, skey_resolved, ep.get("episode_id")),
+            hook=hook_for_title,
+        )
 
     youtube_description = str(ep.get("youtube_description") or "").strip()
     if not youtube_description:
         youtube_description = _format_default_yt_description(ep, prof, continuity=continuity)
     else:
         youtube_description = _enrich_yt_description(youtube_description, continuity)
+        if "#shorts" not in youtube_description.lower():
+            lines = youtube_description.splitlines()
+            if lines and lines[-1].strip().startswith("#"):
+                lines[-1] = "#Shorts " + lines[-1].strip()
+                youtube_description = "\n".join(lines)
+            else:
+                youtube_description = f"{youtube_description}\n#Shorts #TinyGenius"
 
     raw_tags = ep.get("youtube_tags")
     if isinstance(raw_tags, list) and raw_tags:
@@ -754,6 +928,7 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
             continuity_badge=continuity.get("continuity_badge", ""),
             next_tease=continuity.get("next_tease", ""),
             quiz_prompt=prof["question_prompt"],
+            hashtags=_targeted_ig_hashtags(ep, prof),
         )
 
     raw_fb = str(ep.get("facebook_caption") or "").strip()

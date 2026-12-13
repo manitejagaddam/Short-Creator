@@ -7,11 +7,14 @@ Supports:
   - Legacy FLUX.1 (`@cf/black-forest-labs/flux-1-schnell`) via JSON fallback when a
     non-quota failure occurs on FLUX.2.
   - Immediate bailout on daily 10,000-neuron quota exhaustion (`HTTP 429`).
+  - Bounded retries: exponential backoff with jitter (honouring `Retry-After`) for transient 429/5xx/network
+    errors, capped by `max_total_sec` so concurrent callers can never hang a pipeline run.
 """
 
 from __future__ import annotations
 
 import base64
+import random
 import time
 from pathlib import Path
 from typing import Any
@@ -25,6 +28,23 @@ FALLBACK_FLUX1_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 def is_flux2_model(model: str) -> bool:
     """Return True if `model` uses the Workers AI FLUX.2 multipart API."""
     return "flux-2-" in str(model or "").lower()
+
+
+def _backoff_sleep(attempt: int, resp: requests.Response | None, deadline: float | None, base: float = 1.5, cap: float = 20.0) -> bool:
+    """Sleep with exponential backoff + jitter (or `Retry-After`). Returns False when the deadline leaves no room to retry."""
+    delay = min(cap, base * (2 ** attempt))
+    if resp is not None:
+        ra = resp.headers.get("retry-after") if hasattr(resp, "headers") else None
+        try:
+            if ra:
+                delay = min(cap, max(delay, float(ra)))
+        except (TypeError, ValueError):
+            pass
+    delay *= 0.75 + 0.5 * random.random()
+    if deadline is not None and time.monotonic() + delay >= deadline:
+        return False
+    time.sleep(delay)
+    return True
 
 
 def _is_quota_exhausted(resp: requests.Response) -> bool:
@@ -66,6 +86,7 @@ def _run_flux2_multipart(
     ref_image_path: Path | None,
     timeout: int,
     max_retries: int,
+    deadline: float | None = None,
 ) -> tuple[bytes | None, bool]:
     """Call Cloudflare FLUX.2 endpoint with multipart/form-data. Returns (bytes, quota_hit)."""
     url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}"
@@ -97,6 +118,8 @@ def _run_flux2_multipart(
             if include_ref and ref_bytes is not None:
                 multipart_fields.append(("input_image_0", (ref_name, ref_bytes, ref_mime)))
 
+            if deadline is not None and time.monotonic() >= deadline:
+                return None, False
             try:
                 resp = requests.post(
                     url,
@@ -105,7 +128,8 @@ def _run_flux2_multipart(
                     timeout=timeout,
                 )
             except Exception:
-                time.sleep(0.6 * (attempt + 1))
+                if not _backoff_sleep(attempt, None, deadline, base=0.8):
+                    return None, False
                 continue
 
             if _is_quota_exhausted(resp):
@@ -114,7 +138,8 @@ def _run_flux2_multipart(
                 schema_rejected = True
                 break
             if resp.status_code in (429, 500, 502, 503, 504):
-                time.sleep(1.5 * (attempt + 1))
+                if not _backoff_sleep(attempt, resp, deadline):
+                    return None, False
                 continue
             if not resp.ok:
                 break
@@ -140,6 +165,7 @@ def _run_flux_json(
     seed: int | None,
     timeout: int,
     max_retries: int,
+    deadline: float | None = None,
 ) -> tuple[bytes | None, bool]:
     """Call Cloudflare FLUX JSON endpoint (e.g., flux-1-schnell). Returns (bytes, quota_hit)."""
     url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}"
@@ -170,6 +196,8 @@ def _run_flux_json(
     for body in candidate_bodies:
         schema_rejected = False
         for attempt in range(max(1, max_retries)):
+            if deadline is not None and time.monotonic() >= deadline:
+                return None, False
             try:
                 resp = requests.post(
                     url,
@@ -178,7 +206,8 @@ def _run_flux_json(
                     timeout=timeout,
                 )
             except Exception:
-                time.sleep(0.6 * (attempt + 1))
+                if not _backoff_sleep(attempt, None, deadline, base=0.8):
+                    return None, False
                 continue
 
             if _is_quota_exhausted(resp):
@@ -187,7 +216,8 @@ def _run_flux_json(
                 schema_rejected = True
                 break
             if resp.status_code in (429, 500, 502, 503, 504):
-                time.sleep(1.5 * (attempt + 1))
+                if not _backoff_sleep(attempt, resp, deadline):
+                    return None, False
                 continue
             if not resp.ok:
                 break
@@ -215,8 +245,13 @@ def call_cloudflare_flux_image(
     fallback_model: str = FALLBACK_FLUX1_MODEL,
     timeout: int = 75,
     max_retries: int = 3,
+    max_total_sec: float | None = None,
 ) -> bytes | None:
-    """Generate raw image bytes using FLUX.2 multipart (`768x1344` + optional ref) or JSON fallback."""
+    """Generate raw image bytes using FLUX.2 multipart (`768x1344` + optional ref) or JSON fallback.
+
+    `max_total_sec` bounds the whole call (all retries and the FLUX.1 fallback); None keeps the legacy unbounded behaviour.
+    """
+    deadline = (time.monotonic() + float(max_total_sec)) if max_total_sec else None
     acc = str(account_id or "").strip()
     tok = str(api_token or "").strip()
     clean_prompt = str(prompt or "").strip()
@@ -235,6 +270,7 @@ def call_cloudflare_flux_image(
             ref_image_path=ref_image_path,
             timeout=timeout,
             max_retries=max_retries,
+            deadline=deadline,
         )
         if raw:
             return raw
@@ -253,6 +289,7 @@ def call_cloudflare_flux_image(
                 seed=seed,
                 timeout=timeout,
                 max_retries=max_retries,
+                deadline=deadline,
             )
             return raw_fb
         return None
@@ -268,5 +305,6 @@ def call_cloudflare_flux_image(
         seed=seed,
         timeout=timeout,
         max_retries=max_retries,
+        deadline=deadline,
     )
     return raw_json

@@ -1,17 +1,28 @@
 {
   "channel_name": "Zinker",
-  "series_name": "Zinker AI Storytime",
+  "series_name": "Zinker Comedy Shorts",
   "playlist_key": "zinks_stickman_storytime",
-  "target_age_range": "All Ages (Kid & Advertiser Safe)",
+  "target_age_range": "Indian teens and college students (15-25); advertiser-friendly, no kid-directed content",
   "format": {
     "aspect_ratio": "9:16",
     "width": 1080,
     "height": 1920,
     "fps": 30,
-    "target_runtime_sec": [14.5, 50.0],
+    "target_runtime_sec": [
+      14.5,
+      50.0
+    ],
     "daily_quota": 3,
-    "slots": ["morning_0900", "afternoon_1430", "evening_2000"],
-    "publish_times_ist": ["09:00", "14:30", "20:00"]
+    "slots": [
+      "morning_0900",
+      "afternoon_1430",
+      "evening_2000"
+    ],
+    "publish_times_ist": [
+      "09:00",
+      "14:30",
+      "20:00"
+    ]
   },
   "visual_style": {
     "backdrop": {
@@ -58,15 +69,12 @@
       "id": "zink",
       "name": "Zink",
       "role": "main",
-      "archetype": "Curious Problem-Flipper",
+      "archetype": "The overconfident lead: always has a plan, always makes it worse, never admits it.",
       "height_scale": 1.0,
       "head_shape": "circle",
       "head_radius_px": 58,
       "posture": "upright_energetic",
-      "personality": "Boundlessly curious, optimistic, dramatic in a sweet way, and fiercely kind-hearted.",
-      "voice_style": "Ooh! Wait—what if we try THIS?!",
-      "flaw": "Jumps before measuring — charges into every puzzle, craft, or mystery at 100 mph, immediately creating a harmless, goofy mix-up.",
-      "superpower": "Wonder-Flip Vision — turns any 'uh-oh!' mistake into an even better invention, game, or kind surprise within seconds (3-line black ink idea sparkle above head).",
+      "personality": "Charges into every exam, deadline and group plan at full speed and talks his way into trouble.",
       "prop": {
         "id": "scarf",
         "name": "Tiny fluttering tangerine-orange scarf",
@@ -74,20 +82,21 @@
         "color_name": "Tangerine Pop",
         "placement": "Looped once at the neck with two short ribbon tails that trail movement, stretch on dashes, and float upward on jumps."
       },
-      "visual_signature": "Round black-ink circle head (radius 58px at 1080x1920), smooth flexible single-stroke stick body/limbs with rounded nub ends (no fingers, no shoes, no eyebrows, no nose), plus fluttering #FF6B35 tangerine scarf."
+      "visual_signature": "Round black-ink circle head (radius 58px at 1080x1920), smooth flexible single-stroke stick body/limbs with rounded nub ends (no fingers, no shoes, no eyebrows, no nose), plus fluttering #FF6B35 tangerine scarf.",
+      "role_id": "MainDoodle",
+      "internal_name": "Zink",
+      "dynamic_with_lead": "Gets caught by his own excuse."
     },
     {
       "id": "plum",
       "name": "Plum",
       "role": "side",
-      "archetype": "The Gentle Planner",
+      "archetype": "The organised one: dry, patient, quietly judging.",
       "height_scale": 1.25,
       "head_shape": "tall_oval",
       "head_radius_px": 58,
       "posture": "calm_upright",
-      "personality": "Thoughtful, organized, warm, and encouraging.",
-      "quirk": "Loves neat 3-step lists and whispering fun clues ('Step 1, Step 2... oh, Zink already ran to Step 9!').",
-      "dynamic_with_zink": "Patient, supportive anchor. Never scolds Zink's mistakes—instead calmly holds out the missing clue or shares half a snack, turning Zink's whirlwind into teamwork.",
+      "personality": "Has the notes, the receipts and the screenshots; delivers the deadpan reality check.",
       "prop": {
         "id": "notebook",
         "name": "Small sky-blue notebook",
@@ -95,20 +104,21 @@
         "color_name": "Sky Story Blue",
         "placement": "Carried cleanly in hand or held open when reading clues."
       },
-      "visual_signature": "1.25x Zink's height, slightly taller oval head, calm upright posture, strictly black-ink stick limbs, carrying 1 small #2D9CDB sky-blue notebook."
+      "visual_signature": "1.25x Zink's height, slightly taller oval head, calm upright posture, strictly black-ink stick limbs, carrying 1 small #2D9CDB sky-blue notebook.",
+      "role_id": "CalmFriend",
+      "internal_name": "Plum",
+      "dynamic_with_lead": "Gives the calm line that exposes the lie."
     },
     {
       "id": "boing",
       "name": "Boing",
       "role": "side",
-      "archetype": "The Bouncy Optimist",
+      "archetype": "The chaos friend: loud, dramatic, overreacts to everything.",
       "height_scale": 0.75,
       "head_shape": "circle",
       "head_radius_px": 54,
       "posture": "forward_lean_12deg",
-      "personality": "Exuberant, springy, cheerful, and easily amazed.",
-      "quirk": "Cannot stand still—hops everywhere and celebrates ordinary things like giant treasures ('A WOODEN SPOON?! BEST DAY EVER!').",
-      "dynamic_with_zink": "Comedy hype-partner. Copies Zink's wild plans at double speed, triggering harmless domino mix-ups that make both giggle and spot the real answer together.",
+      "personality": "Turns every small problem into a full panic and drags the group into it.",
       "prop": {
         "id": "paper_hat",
         "name": "Small mint-green paper-boat hat",
@@ -116,20 +126,21 @@
         "color_name": "Mint Sprout Green",
         "placement": "Perched cleanly above the head."
       },
-      "visual_signature": "0.75x Zink's height, joyful 12-degree forward lean, giant saucer eyes, strictly black-ink stick limbs, wearing 1 small #27AE60 mint-green paper-boat hat."
+      "visual_signature": "0.75x Zink's height, joyful 12-degree forward lean, giant saucer eyes, strictly black-ink stick limbs, wearing 1 small #27AE60 mint-green paper-boat hat.",
+      "role_id": "HyperFriend",
+      "internal_name": "Boing",
+      "dynamic_with_lead": "Escalates the situation by copying the lead's plan at double speed."
     },
     {
       "id": "pebble",
       "name": "Pebble",
       "role": "side",
-      "archetype": "The Slow-Blink Wonderer",
+      "archetype": "The unbothered one: slow blink, zero stress, sees the obvious thing.",
       "height_scale": 0.85,
       "head_shape": "circle",
       "head_radius_px": 56,
       "posture": "wide_steady_stance",
-      "personality": "Unflappable, observant, gentle, and quietly funny.",
-      "quirk": "Moves and reacts in calm slow-motion and always notices the simple detail everyone else zoomed past (like the door already being open).",
-      "dynamic_with_zink": "Deadpan kindness & comic foil. Quietly taps the obvious solution with the yellow umbrella while Zink & Boing overcomplicate things, then initiates a warm group high-five.",
+      "personality": "Notices the simple fact everybody else missed and says it flatly.",
       "prop": {
         "id": "umbrella",
         "name": "Small sunny-yellow pocket umbrella",
@@ -137,20 +148,21 @@
         "color_name": "Sunny Wonder Yellow",
         "placement": "Held neatly at side, opened overhead, or flipped upside-down as a boat."
       },
-      "visual_signature": "0.85x Zink's height, wide steady stance, unhurried half-blinking eyes that pop huge when amazed, strictly black-ink stick limbs, carrying 1 small #F2C94C sunny-yellow pocket umbrella."
+      "visual_signature": "0.85x Zink's height, wide steady stance, unhurried half-blinking eyes that pop huge when amazed, strictly black-ink stick limbs, carrying 1 small #F2C94C sunny-yellow pocket umbrella.",
+      "role_id": "ChillFriend",
+      "internal_name": "Pebble",
+      "dynamic_with_lead": "Delivers the deadpan twist."
     },
     {
       "id": "spark",
       "name": "Spark",
       "role": "side",
-      "archetype": "The Clever Tinkerer",
+      "archetype": "The jugaad genius: builds a ridiculous hack for any problem.",
       "height_scale": 0.92,
       "head_shape": "circle",
       "head_radius_px": 55,
       "posture": "agile_curious_2deg",
-      "personality": "Inventive, quick-thinking, playful, and always excited to fold, clip, or tinker parts together.",
-      "quirk": "Twists two springy antenna-curls whenever an idea clicks and turns scrap paper into clever gadgets.",
-      "dynamic_with_zink": "Builds Zink's wild ideas into working contraptions alongside Plum's measurements.",
+      "personality": "Fixes things with tape, a pen cap and confidence; sometimes it even works.",
       "prop": {
         "id": "bandana",
         "name": "Berry-violet headband with trailing ribbon tails",
@@ -158,7 +170,10 @@
         "color_name": "Berry Violet",
         "placement": "Tied neatly across the forehead with two short fluttering ribbon tails behind the head."
       },
-      "visual_signature": "0.92x Zink's height, round black-ink head (r=55px) with twin springy antenna curls, strictly black-ink stick limbs, wearing 1 #8B5CF6 berry-violet headband."
+      "visual_signature": "0.92x Zink's height, round black-ink head (r=55px) with twin springy antenna curls, strictly black-ink stick limbs, wearing 1 #8B5CF6 berry-violet headband.",
+      "role_id": "InventorFriend",
+      "internal_name": "Spark",
+      "dynamic_with_lead": "Brings the hack that creates the final chaos."
     }
   ],
   "expressions": [
@@ -237,27 +252,60 @@
       }
     },
     "limbs": "Smooth quadratic Bezier rubber-hose curves for arms and legs during waves, runs, and reaches; rounded nub ends, no fingers or shoes.",
-    "readability_hold_sec": [0.35, 0.6],
-    "readability_hold_frames": [10, 18],
+    "readability_hold_sec": [
+      0.35,
+      0.6
+    ],
+    "readability_hold_frames": [
+      10,
+      18
+    ],
     "face_rules": "Strictly eyes and mouth ONLY — ZERO eyebrows, noses, ears, or blush blobs."
   },
-  "kid_safety_rules": {
+  "positioning": "Relatable Indian school, college and friend-group comedy told with hand-drawn watercolour stickmen. Short roast-style skits about exams, canteen, hostel, group chats and money awkwardness.",
+  "audience": "Indian teens and college students who send reels to their friend group.",
+  "tone": "Fast, dry, affectionate roast humour in simple desi-teen English. Observational, never preachy, never mean. The humour is in the specific detail (UPI split, proxy attendance, last-bench excuses).",
+  "logline": "Three stickman friends survive college and school: one makes the plan, one panics, one is unbothered.",
+  "comedy_rules": [
+    "Open mid-action in the first line; vary the opener style (statement, confession, POV, number, dialogue, cliffhanger)",
+    "Rule of three with an escalation, then a twist that flips the viewer's expectation",
+    "The last spoken line is the punchline and calls back to an object or phrase from the first scene",
+    "The call-to-action lives on the on-screen end card, never in the spoken punchline",
+    "Specific beats everywhere: name the exact object, amount, place and time instead of generic words",
+    "Roast the behaviour, never the person's body, caste, religion, region, gender or looks"
+  ],
+  "content_rules": [
+    "Never use character proper names in any title, narration, caption, comment or playlist name; refer to roles or 'you' / 'my friend'",
+    "No slurs, no real people or brands attacked, no politics or religion, no self-harm or exam-suicide jokes",
+    "Characters are always hand-drawn stickmen (round head, black ink, big eyes), never realistic humans",
+    "No text, speech bubbles or watermarks inside generated images",
+    "Every episode is a standalone skit: no 'Part X of Y' and no cliffhangers that require another episode"
+  ],
+  "settings_bank": [
+    "college canteen with steel plates and a chai counter",
+    "last-bench classroom with a ceiling fan and chalk dust",
+    "hostel room at 2am with an instant noodle pot",
+    "metro coach at peak hour",
+    "chai tapri outside campus with a handwritten price board",
+    "library table with a hidden phone and a topper next to it",
+    "exam hall with a wall clock and a strict invigilator",
+    "group-chat meetup at a cafe where the bill has just arrived"
+  ],
+  "brand_safety_rules": {
     "allowed_gags": [
-      "Harmless physics surprises (floating gently with Pebble's umbrella, bouncy spring-hops, harmless bubble/confetti pops)",
-      "Comical scale flips (giant paper plane vs tiny block)",
-      "Literal misunderstandings (asking for 'a hand' and getting a paper cutout hand)",
-      "Playful teamwork dominoes"
+      "Embarrassing-but-harmless social situations (proxy attendance, forgotten wallet, 'two minutes away')",
+      "Exaggerated reactions and cartoon physics with no injury",
+      "Deadpan callbacks and literal misunderstandings",
+      "Affectionate friend roasts"
     ],
     "strictly_forbidden": [
-      "Hitting or bonking",
-      "Painful falls",
-      "Dizziness stars",
-      "Explosions",
-      "Sharp objects",
-      "Scary monsters or darkness",
-      "Mean teasing",
-      "Injury-for-laughs"
+      "Violence or injury-for-laughs",
+      "Slurs, hate, sexual content, drugs or alcohol",
+      "Politics, religion, caste or region mockery",
+      "Real people or real brand attacks",
+      "Self-harm or exam-pressure suicide jokes",
+      "Character proper names in any public text"
     ],
-    "resolution_rule": "Every mistake resolves with a giggle, kindness, and curiosity."
+    "resolution_rule": "Every skit ends on a punchline that roasts the behaviour, not the person."
   }
 }

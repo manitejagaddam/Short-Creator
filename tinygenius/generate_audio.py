@@ -1,9 +1,13 @@
-"""Reusable audio DSP, cheerful marimba/flute BGM, and scene SFX helpers for Tiny Genius."""
+"""Reusable audio DSP, per-episode synthesised BGM presets (tech / god / playful), and scene SFX helpers for Tiny Genius."""
 
 from __future__ import annotations
 
-import subprocess
+import hashlib
+import json
+import random
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -17,28 +21,8 @@ from core.shared.media_qa import (
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-AUDIO_DIR = BASE_DIR / "assets" / "audio"
 SAMPLE_RATE = _SHARED_SAMPLE_RATE
 VOICE = "en-IN-NeerjaNeural"
-
-
-def probe_duration(path: Path) -> float:
-    res = subprocess.run(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "default=noprint_wrappers=1:nokey=1",
-            str(path),
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return float(res.stdout.strip())
 
 
 def decode_to_mono_f32(path: Path) -> np.ndarray:
@@ -154,37 +138,316 @@ def add_stereo(buf: np.ndarray, mono: np.ndarray, start_sec: float, pan: float =
     _shared_add_stereo(buf, mono, start_sec, pan=pan, sample_rate=SAMPLE_RATE)
 
 
-def build_background_music(total_dur: float) -> np.ndarray:
+# ----------------------------------------------------------------------------------------------
+# Additional synthesised instruments (all $0, pure numpy)
+# ----------------------------------------------------------------------------------------------
+def _t(dur: float) -> np.ndarray:
+    return np.linspace(0, dur, max(1, int(SAMPLE_RATE * dur)), endpoint=False)
+
+
+def pluck_note(freq: float, dur: float, amp: float = 0.1) -> np.ndarray:
+    """Bright decaying pluck (guitar/veena-ish) built from decaying harmonics."""
+    t = _t(dur)
+    sig = np.zeros_like(t)
+    for k in range(1, 7):
+        sig += (1.0 / k**1.25) * np.sin(2 * np.pi * freq * k * t) * np.exp(-t * (5.0 + 3.2 * k))
+    env = 1.0 - np.exp(-t * 600.0)
+    return (amp * env * sig).astype(np.float32)
+
+
+def synth_pluck_note(freq: float, dur: float, amp: float = 0.1) -> np.ndarray:
+    """Soft chip/synth pluck: gently clipped sine + octave with fast filter-like decay."""
+    t = _t(dur)
+    body = np.tanh(2.0 * np.sin(2 * np.pi * freq * t)) * np.exp(-t * 9.0)
+    top = 0.35 * np.sin(2 * np.pi * freq * 2.0 * t) * np.exp(-t * 16.0)
+    return (amp * (1.0 - np.exp(-t * 400.0)) * (0.7 * body + top)).astype(np.float32)
+
+
+def bell_note(freq: float, dur: float, amp: float = 0.08) -> np.ndarray:
+    """Temple-bell / glockenspiel tone using inharmonic partials with long decay."""
+    t = _t(dur)
+    sig = np.zeros_like(t)
+    for ratio, a, decay in ((1.0, 1.0, 2.4), (2.76, 0.55, 3.4), (5.40, 0.3, 4.8), (8.93, 0.16, 6.5)):
+        sig += a * np.sin(2 * np.pi * freq * ratio * t) * np.exp(-t * decay)
+    return (amp * (1.0 - np.exp(-t * 500.0)) * sig / 1.6).astype(np.float32)
+
+
+def kalimba_note(freq: float, dur: float, amp: float = 0.1) -> np.ndarray:
+    t = _t(dur)
+    sig = np.sin(2 * np.pi * freq * t) + 0.25 * np.sin(2 * np.pi * freq * 5.4 * t) * np.exp(-t * 30.0)
+    return (amp * (1.0 - np.exp(-t * 700.0)) * np.exp(-t * 6.0) * sig).astype(np.float32)
+
+
+def music_box_note(freq: float, dur: float, amp: float = 0.08) -> np.ndarray:
+    t = _t(dur)
+    sig = np.sin(2 * np.pi * freq * t) + 0.3 * np.sin(2 * np.pi * freq * 3.0 * t) * np.exp(-t * 8.0)
+    return (amp * (1.0 - np.exp(-t * 900.0)) * np.exp(-t * 4.2) * sig).astype(np.float32)
+
+
+def sine_bass_note(freq: float, dur: float, amp: float = 0.09) -> np.ndarray:
+    t = _t(dur)
+    env = np.minimum(1.0, t / 0.02) * np.exp(-t * 2.6)
+    return (amp * env * (np.sin(2 * np.pi * freq * t) + 0.18 * np.sin(2 * np.pi * freq * 2.0 * t))).astype(np.float32)
+
+
+def pad_note(freq: float, dur: float, amp: float = 0.05) -> np.ndarray:
+    """Slow-attack detuned pad for the soft 'god' moods."""
+    t = _t(dur)
+    env = np.minimum(1.0, t / min(0.9, dur * 0.4)) * np.minimum(1.0, (dur - t) / min(1.2, dur * 0.5))
+    sig = sum(np.sin(2 * np.pi * freq * d * t) for d in (0.997, 1.0, 1.003)) / 3.0
+    sig += 0.25 * np.sin(2 * np.pi * freq * 2.0 * t)
+    return (amp * env * sig).astype(np.float32)
+
+
+def tanpura_pluck(freq: float, dur: float, amp: float = 0.05) -> np.ndarray:
+    """Drone string with 'jivari' buzz (many close harmonics) and a long shimmering decay."""
+    t = _t(dur)
+    sig = np.zeros_like(t)
+    for k in range(1, 9):
+        sig += (1.0 / k**0.9) * np.sin(2 * np.pi * freq * k * t + 0.4 * k) * np.exp(-t * (0.9 + 0.35 * k))
+    shimmer = 1.0 + 0.08 * np.sin(2 * np.pi * 5.0 * t)
+    return (amp * (1.0 - np.exp(-t * 90.0)) * shimmer * sig / 2.0).astype(np.float32)
+
+
+_INSTRUMENTS = {
+    "marimba": marimba_note,
+    "flute": flute_note,
+    "pluck": pluck_note,
+    "synth": synth_pluck_note,
+    "bell": bell_note,
+    "kalimba": kalimba_note,
+    "musicbox": music_box_note,
+    "bass": sine_bass_note,
+    "pad": pad_note,
+    "tanpura": tanpura_pluck,
+}
+
+_SCALES: dict[str, tuple[int, ...]] = {
+    "major": (0, 2, 4, 5, 7, 9, 11),
+    "mixolydian": (0, 2, 4, 5, 7, 9, 10),
+    "dorian": (0, 2, 3, 5, 7, 9, 10),
+    "minor": (0, 2, 3, 5, 7, 8, 10),
+    "lydian": (0, 2, 4, 6, 7, 9, 11),
+    "bhairavi": (0, 1, 3, 5, 7, 8, 10),  # Indian-flavoured, soft
+    "yaman": (0, 2, 4, 6, 7, 9, 11),
+    "pentatonic": (0, 2, 4, 7, 9),
+}
+_PROGRESSIONS: tuple[tuple[int, ...], ...] = (
+    (0, 4, 5, 3),
+    (0, 3, 4, 3),
+    (5, 3, 0, 4),
+    (0, 2, 3, 4),
+    (0, 5, 3, 4),
+    (0, 3, 0, 4),
+)
+_ARP_PATTERNS: tuple[tuple[int, ...], ...] = (
+    (0, 1, 2, 3),
+    (0, 2, 1, 3),
+    (0, 1, 2, 1),
+    (0, 2, 3, 2),
+    (3, 2, 1, 0),
+    (0, 3, 1, 2),
+)
+
+
+@dataclass(frozen=True)
+class BGMPreset:
+    name: str
+    family: str  # "tech" | "god" | "play"
+    bpm: tuple[int, int]
+    modes: tuple[str, ...]
+    comp: str  # arpeggio instrument
+    bass: str
+    lead: str
+    step_beats: float = 0.5
+    lead_every: int = 4
+    comp_amp: float = 0.095
+    bass_amp: float = 0.075
+    lead_amp: float = 0.05
+    drone: bool = False
+    bells: bool = False
+    pad: bool = False
+    swing: float = 0.0
+    root_semis: tuple[int, ...] = (-5, -3, -2, 0, 2, 3, 5)  # transposition from C4 pitch classes
+
+
+BGM_PRESETS: dict[str, BGMPreset] = {
+    p.name: p
+    for p in (
+        # --- tech: bright pluck / synth-ish -------------------------------------------------
+        BGMPreset("tech_pluck_arp", "tech", (116, 132), ("mixolydian", "dorian", "minor"), "pluck", "bass", "synth", 0.5, 4, 0.10, 0.07, 0.05),
+        BGMPreset("tech_chip_pulse", "tech", (122, 140), ("major", "mixolydian", "pentatonic"), "synth", "bass", "bell", 0.5, 4, 0.085, 0.07, 0.045, swing=0.0),
+        BGMPreset("tech_glass_bells", "tech", (104, 118), ("lydian", "major", "dorian"), "bell", "bass", "synth", 0.5, 8, 0.075, 0.065, 0.05, pad=True),
+        # --- god: soft flute / bells / tanpura drone ---------------------------------------
+        BGMPreset("god_flute_drone", "god", (66, 80), ("bhairavi", "yaman", "major"), "pluck", "tanpura", "flute", 1.0, 2, 0.05, 0.06, 0.07, drone=True),
+        BGMPreset("god_temple_bells", "god", (60, 74), ("yaman", "pentatonic", "major"), "bell", "tanpura", "flute", 1.0, 4, 0.06, 0.05, 0.06, drone=True, bells=True, pad=True),
+        BGMPreset("god_veena_pad", "god", (70, 84), ("bhairavi", "dorian", "yaman"), "pluck", "pad", "flute", 0.5, 4, 0.06, 0.05, 0.06, drone=True, pad=True),
+        # --- playful marimba family --------------------------------------------------------
+        BGMPreset("play_marimba_classic", "play", (150, 164), ("major", "pentatonic"), "marimba", "marimba", "flute", 0.5, 4, 0.095, 0.075, 0.048),
+        BGMPreset("play_marimba_bounce", "play", (132, 148), ("mixolydian", "major", "lydian"), "marimba", "bass", "kalimba", 0.5, 2, 0.09, 0.07, 0.07, swing=0.18),
+        BGMPreset("play_music_box", "play", (112, 126), ("major", "lydian", "pentatonic"), "musicbox", "marimba", "kalimba", 0.5, 4, 0.07, 0.06, 0.08),
+        BGMPreset("play_kalimba_skip", "play", (124, 138), ("pentatonic", "major", "dorian"), "kalimba", "bass", "marimba", 0.5, 4, 0.09, 0.065, 0.07, bells=True),
+    )
+}
+BGM_FAMILY_ORDER = {
+    "tech": ("tech_pluck_arp", "tech_chip_pulse", "tech_glass_bells"),
+    "god": ("god_flute_drone", "god_temple_bells", "god_veena_pad"),
+    "play": ("play_marimba_classic", "play_marimba_bounce", "play_music_box", "play_kalimba_skip"),
+}
+_BGM_TARGET_RMS = 0.0209  # matches the legacy marimba/flute bed so the existing duck/mix levels keep working
+
+
+def bgm_family_for(ep: dict[str, Any]) -> str:
+    """Map an episode to a mood family: tech -> bright pluck/synth, god -> flute/bells/drone, else playful marimba."""
+    cat = str(ep.get("topic_category") or "").strip().lower()
+    skey = str(ep.get("series_key") or "").strip().lower()
+    if cat == "god" or "devotional" in skey:
+        return "god"
+    if cat == "tech":
+        return "tech"
+    return "play"
+
+
+def _publish_sort_key(e: dict[str, Any]) -> tuple[str, str, int]:
+    return (str(e.get("scheduled_date") or ""), str(e.get("publish_time_ist") or ""), int(e.get("episode_id") or 0))
+
+
+def select_bgm_preset(ep: dict[str, Any], episodes: list[dict[str, Any]] | None = None) -> str:
+    """Deterministically pick a preset name for `ep`.
+
+    Presets rotate within the mood family in PUBLISH order (date, time, id), so two consecutive episodes of the
+    same family never share a preset, and different families never share one either.
+    """
+    family = bgm_family_for(ep)
+    pool = BGM_FAMILY_ORDER[family]
+    ep_id = int(ep.get("episode_id") or 0)
+    if episodes is None:
+        try:
+            doc = json.loads((BASE_DIR / "data" / "episodes_status.json").read_text(encoding="utf-8"))
+            episodes = [e for e in doc.get("episodes", []) if isinstance(e, dict)]
+        except Exception:
+            episodes = []
+    same = sorted(
+        [e for e in episodes if bgm_family_for(e) == family and int(e.get("episode_id") or 0) != ep_id] + [ep],
+        key=_publish_sort_key,
+    )
+    try:
+        rank = next(i for i, e in enumerate(same) if int(e.get("episode_id") or 0) == ep_id)
+    except StopIteration:
+        rank = ep_id
+    return pool[rank % len(pool)]
+
+
+def _bgm_seed(seed: Any) -> int:
+    return int(hashlib.sha1(str(seed).encode("utf-8")).hexdigest()[:8], 16)
+
+
+def _scale_freq(root_hz: float, scale: tuple[int, ...], degree: int) -> float:
+    octave, idx = divmod(degree, len(scale))
+    return root_hz * (2.0 ** ((scale[idx] + 12 * octave) / 12.0))
+
+
+def build_background_music(
+    total_dur: float,
+    seed: Any = None,
+    preset: str | None = None,
+) -> np.ndarray:
+    """Synthesise a stereo BGM bed. `seed` (e.g. f"{episode_id}:{series_key}") varies key/mode/tempo/pattern.
+
+    Without `seed`/`preset` this renders the classic playful marimba bed (backward compatible). Output level is
+    RMS-normalised to the legacy bed so the existing ducking / mix gains stay valid.
+    """
     n_samples = int(np.ceil(total_dur * SAMPLE_RATE))
     music = np.zeros((n_samples, 2), dtype=np.float32)
+    spec = BGM_PRESETS.get(preset or "play_marimba_classic", BGM_PRESETS["play_marimba_classic"])
+    rng = random.Random(_bgm_seed(seed if seed is not None else "default"))
 
-    # Playful C-major pentatonic / cheerful Indian-inspired bright progression (C - G - Am - F)
-    chords = [
-        [261.63, 329.63, 392.00, 523.25],  # C
-        [196.00, 293.66, 392.00, 493.88],  # G
-        [220.00, 329.63, 440.00, 523.25],  # Am
-        [174.61, 261.63, 349.23, 440.00],  # F
-    ]
-    melody_notes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 440.00]
-    step = 0.375  # 160 BPM eighth-note sparkle feel
+    if seed is None and preset is None:
+        root_semi, mode, bpm = 0, "major", 160
+        prog = _PROGRESSIONS[0]
+        arp = _ARP_PATTERNS[0]
+    else:
+        root_semi = rng.choice(spec.root_semis)
+        mode = rng.choice(spec.modes)
+        bpm = rng.randint(*spec.bpm)
+        prog = rng.choice(_PROGRESSIONS)
+        arp = rng.choice(_ARP_PATTERNS)
+    scale = _SCALES[mode]
+    root_hz = 261.63 * (2.0 ** (root_semi / 12.0))
+    step = 60.0 / bpm * spec.step_beats
+    motif_len = 8
+    # seeded stepwise melodic motif (scale degrees), always resolving near the tonic
+    motif: list[int] = []
+    deg = rng.choice((2, 4, 7))
+    for _ in range(motif_len - 1):
+        motif.append(deg)
+        deg = max(0, min(len(scale) + 3, deg + rng.choice((-2, -1, -1, 0, 1, 1, 2))))
+    motif.append(rng.choice((0, 2, 4)) + len(scale))
+    motif = [m + len(scale) if m < 2 else m for m in motif]
+
+    chord_degs = [[c, c + 2, c + 4, c + 7] for c in prog]
+    bar_steps = max(2, int(round(4 / spec.step_beats)))  # one chord per bar
     t_cur = 0.0
     i = 0
+    last_chord = -1
     while t_cur < total_dur - 0.5:
-        chord = chords[(i // 4) % len(chords)]
-        # Marimba arpeggio
-        note_freq = chord[i % len(chord)]
-        add_stereo(music, marimba_note(note_freq, 0.45, amp=0.095), t_cur, pan=-0.18 if i % 2 == 0 else 0.18)
-        # Gentle bass pulse on beat 0 & 2
-        if i % 2 == 0:
-            add_stereo(music, marimba_note(chord[0] * 0.5, 0.5, amp=0.075), t_cur, pan=0.0)
-        # Soft bansuri-style flute phrase every 4 steps
-        if i % 4 == 0:
-            f_note = melody_notes[(i // 4) % len(melody_notes)]
-            add_stereo(music, flute_note(f_note, 0.85, amp=0.048), t_cur, pan=0.10)
+        ci = (i // bar_steps) % len(prog)
+        cd = chord_degs[ci]
+        chord_start = i % bar_steps == 0
+        swing_off = step * spec.swing if i % 2 == 1 else 0.0
+        t_note = t_cur + swing_off
+        pan = -0.18 if i % 2 == 0 else 0.18
+
+        comp_f = _scale_freq(root_hz, scale, cd[arp[i % len(arp)] % len(cd)])
+        comp_dur = 0.45 if spec.family != "god" else 0.9
+        add_stereo(music, _INSTRUMENTS[spec.comp](comp_f, comp_dur, spec.comp_amp), t_note, pan=pan)
+
+        if spec.bass == "tanpura":
+            pass  # drone handled below
+        elif spec.bass == "pad":
+            if chord_start:
+                for dg in cd[:3]:
+                    add_stereo(music, pad_note(_scale_freq(root_hz, scale, dg) * 0.5, step * bar_steps, spec.bass_amp * 0.6), t_note)
+        elif i % 2 == 0:
+            bass_f = _scale_freq(root_hz, scale, cd[0]) * 0.5
+            add_stereo(music, _INSTRUMENTS[spec.bass](bass_f, 0.5, spec.bass_amp), t_note)
+
+        if spec.pad and spec.bass != "pad" and chord_start:
+            for dg in cd[:3]:
+                add_stereo(music, pad_note(_scale_freq(root_hz, scale, dg), step * bar_steps, 0.035), t_note)
+
+        if i % spec.lead_every == 0:
+            lead_f = _scale_freq(root_hz, scale, motif[(i // spec.lead_every) % len(motif)]) * (1.0 if spec.family != "god" else 1.0)
+            lead_dur = 0.85 if spec.lead in ("flute", "bell") else 0.6
+            add_stereo(music, _INSTRUMENTS[spec.lead](lead_f, lead_dur, spec.lead_amp), t_note, pan=0.10)
+
+        if spec.bells and chord_start and ci != last_chord:
+            add_stereo(music, bell_note(_scale_freq(root_hz, scale, cd[2]) * 2.0, 2.2, 0.05), t_note, pan=-0.12)
+        last_chord = ci if chord_start else last_chord
         t_cur += step
         i += 1
 
-    # Gentle fade in and fade out
+    if spec.drone:
+        drone_root = root_hz * 0.5
+        interval = 60.0 / bpm * 4.0
+        td = 0.0
+        k = 0
+        while td < total_dur - 0.8:
+            for off, mult in ((0.0, 1.0), (0.35, 1.4983), (0.7, 2.0), (1.05, 1.0)):
+                add_stereo(music, tanpura_pluck(drone_root * mult, 3.2, spec.bass_amp * 0.9), td + off, pan=-0.05 + 0.1 * (k % 2))
+            td += max(2.4, interval)
+            k += 1
+
+    # RMS-normalise the body so every mood sits at the same level as the legacy bed.
+    lo, hi = int(0.8 * SAMPLE_RATE), max(int(0.8 * SAMPLE_RATE) + 1, n_samples - int(1.5 * SAMPLE_RATE))
+    body = music[lo:hi] if hi > lo else music
+    rms = float(np.sqrt(np.mean(body**2))) if body.size else 0.0
+    if rms > 1e-6:
+        music *= _BGM_TARGET_RMS / rms
+    peak = float(np.max(np.abs(music))) if music.size else 0.0
+    if peak > 0.35:  # protect against rare transient spikes after normalisation
+        music *= 0.35 / peak
+
     fade_in = min(n_samples, int(0.6 * SAMPLE_RATE))
     fade_out = min(n_samples, int(1.5 * SAMPLE_RATE))
     music[:fade_in] *= np.linspace(0.0, 1.0, fade_in)[:, None]

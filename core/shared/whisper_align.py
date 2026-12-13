@@ -8,10 +8,36 @@ from __future__ import annotations
 
 import json
 import subprocess
+import threading
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+_MODEL_CACHE: dict[tuple[str, str, str], Any] = {}
+_MODEL_LOCK = threading.Lock()
+
+
+def _get_faster_whisper_model(model_size: str, device: str, compute_type: str) -> Any:
+    """Load a `WhisperModel` once per process (keyed by size/device/compute) instead of once per call."""
+    from faster_whisper import WhisperModel
+
+    key = (model_size, device, compute_type)
+    with _MODEL_LOCK:
+        model = _MODEL_CACHE.get(key)
+        if model is not None:
+            return model
+        try:
+            model = WhisperModel(model_size, device=device, compute_type=compute_type)
+        except Exception:
+            if device != "cpu" or compute_type != "int8":
+                key = (model_size, "cpu", "int8")
+                model = _MODEL_CACHE.get(key) or WhisperModel(model_size, device="cpu", compute_type="int8")
+            else:
+                raise
+        _MODEL_CACHE[key] = model
+        _MODEL_CACHE[(model_size, device, compute_type)] = model
+        return model
 
 
 def format_srt_time(seconds: float) -> str:
@@ -95,15 +121,7 @@ def _transcribe_faster_whisper(
     compute_type: str,
     language: str | None,
 ) -> dict[str, Any]:
-    from faster_whisper import WhisperModel
-
-    try:
-        model = WhisperModel(model_size, device=device, compute_type=compute_type)
-    except Exception:
-        if device != "cpu" or compute_type != "int8":
-            model = WhisperModel(model_size, device="cpu", compute_type="int8")
-        else:
-            raise
+    model = _get_faster_whisper_model(model_size, device, compute_type)
 
     audio_arr = decode_audio_ffmpeg(audio_path)
     audio_input: np.ndarray | str = audio_arr if audio_arr is not None else str(audio_path)

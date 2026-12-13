@@ -6,7 +6,9 @@ resolved API keys and model names. Never reads `.env` or `os.environ`.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import logging
 import re
 import threading
 import time
@@ -18,6 +20,8 @@ import requests
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+logger = logging.getLogger("core.llm_router")
+
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_GEMINI_CASCADE: tuple[str, ...] = (
@@ -83,23 +87,122 @@ class LLMConfig:
         )
 
 
+_FENCE_RE = re.compile(r"```(?:json)?\s*([\s\S]*?)```", re.I)
+_MAX_JSON_START_CANDIDATES = 60
+
+
 def extract_json_payload(raw_text: str | None) -> Any | None:
-    """Robustly extract the first JSON array or object from raw LLM text."""
+    """Extract the outermost JSON array/object that parses from raw LLM text.
+
+    Strategy: (1) whole text, (2) fenced ```json blocks, (3) `raw_decode` from each `{`/`[` in
+    order of appearance -- the earliest start that parses is the outermost structure, so an object
+    containing arrays is never mistaken for its inner array (the old regex tried `[...]` first).
+    """
     if not raw_text:
         return None
-    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip(), flags=re.I | re.M).strip()
+    text = str(raw_text).strip()
+    if not text:
+        return None
     try:
-        return json.loads(cleaned)
+        return json.loads(text)
     except Exception:
         pass
-    for pat in (r"\[[\s\S]*\]", r"\{[\s\S]*\}"):
-        match = re.search(pat, cleaned)
-        if match:
+    candidates = [text]
+    candidates.extend(m.group(1).strip() for m in _FENCE_RE.finditer(text))
+    stripped = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.I | re.M).strip()
+    if stripped and stripped != text:
+        candidates.append(stripped)
+    decoder = json.JSONDecoder()
+    for cand in candidates:
+        if cand is not text:
             try:
-                return json.loads(match.group(0))
+                return json.loads(cand)
+            except Exception:
+                pass
+        tried = 0
+        for m in re.finditer(r"[\[{]", cand):
+            tried += 1
+            if tried > _MAX_JSON_START_CANDIDATES:
+                break
+            try:
+                obj, _end = decoder.raw_decode(cand, m.start())
             except Exception:
                 continue
+            if isinstance(obj, (dict, list)):
+                return obj
     return None
+
+
+_DAILY_LIMIT_RE = re.compile(r"per day|\(TPD\)|\(RPD\)|tokens per day|requests per day", re.I)
+_RETRY_IN_RE = re.compile(r"try again in\s*(?:(\d+)h)?\s*(?:(\d+)m(?!s))?\s*(?:([\d.]+)s)?", re.I)
+GROQ_CONSECUTIVE_FAILURE_LIMIT = 4
+GROQ_FAILURE_COOLDOWN_SEC = 900.0
+GROQ_MAX_INLINE_WAIT_SEC = 15.0
+# gpt-oss "thinks" before answering and reasoning tokens count against max_tokens, so tiny budgets
+# (e.g. 80) return finish_reason=length with EMPTY content. Add headroom + retry once with more.
+REASONING_HEADROOM_TOKENS = 600
+MAX_TOKENS_CEILING = 12000
+
+
+class _CircuitBreaker:
+    """Per-process Groq circuit breaker (shared by all `LLMClient`s using the same API key)."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.open_until = 0.0  # time.monotonic(); float("inf") = rest of process
+        self.reason = ""
+        self.consecutive_failures = 0
+
+    def is_open(self) -> bool:
+        with self._lock:
+            return time.monotonic() < self.open_until
+
+    def trip(self, seconds: float | None, reason: str) -> None:
+        with self._lock:
+            self.open_until = float("inf") if seconds is None else time.monotonic() + max(0.0, seconds)
+            self.reason = reason
+        logger.warning("Groq circuit breaker OPEN (%s); skipping Groq %s.", reason,
+                       "for the rest of this process" if seconds is None else f"for {int(seconds)}s")
+
+    def record_success(self) -> None:
+        with self._lock:
+            self.consecutive_failures = 0
+
+    def record_failure(self) -> None:
+        with self._lock:
+            self.consecutive_failures += 1
+            tripped = self.consecutive_failures >= GROQ_CONSECUTIVE_FAILURE_LIMIT
+        if tripped:
+            self.trip(GROQ_FAILURE_COOLDOWN_SEC, f"{GROQ_CONSECUTIVE_FAILURE_LIMIT} consecutive Groq failures")
+            with self._lock:
+                self.consecutive_failures = 0
+
+
+_BREAKERS: dict[str, _CircuitBreaker] = {}
+_BREAKERS_LOCK = threading.Lock()
+
+
+def _breaker_for(api_key: str) -> _CircuitBreaker:
+    fp = hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:12]
+    with _BREAKERS_LOCK:
+        br = _BREAKERS.get(fp)
+        if br is None:
+            br = _BREAKERS[fp] = _CircuitBreaker()
+        return br
+
+
+def reset_circuit_breakers() -> None:
+    """Clear all breaker state (tests / long-lived processes)."""
+    with _BREAKERS_LOCK:
+        _BREAKERS.clear()
+
+
+def _parse_retry_seconds(text: str) -> float | None:
+    m = _RETRY_IN_RE.search(text or "")
+    if not m or not any(m.groups()):
+        return None
+    hours, minutes, seconds = m.groups()
+    return float(hours or 0) * 3600 + float(minutes or 0) * 60 + float(seconds or 0)
 
 
 class LLMClient:
@@ -109,6 +212,17 @@ class LLMClient:
         self.config = config
         self._groq_lock = threading.Lock()
         self._last_groq_ts = 0.0
+        self._tls = threading.local()
+
+    @property
+    def groq_available(self) -> bool:
+        """False when no key is configured or the per-process circuit breaker is open."""
+        key = self.config.groq_api_key
+        return bool(key) and not _breaker_for(key).is_open()
+
+    def last_groq_truncated(self) -> bool:
+        """True if the most recent `call_groq` on this thread ended with finish_reason=length."""
+        return bool(getattr(self._tls, "truncated", False))
 
     def gemini_model_cascade(self) -> list[str]:
         """Return deduplicated ordered Gemini fallback model list."""
@@ -130,9 +244,18 @@ class LLMClient:
         reasoning_effort: str | None = None,
         min_interval_sec: float | None = None,
     ) -> str | None:
-        """Call Groq OpenAI-compatible chat endpoint with rate-limiter lock and backoff."""
+        """Call Groq OpenAI-compatible chat endpoint with rate-limiter lock, backoff and circuit breaker.
+
+        Returns the message content, or None on failure/breaker-open. If the model hit its token
+        limit (reasoning models spending the budget on thinking), the request is retried once with
+        a doubled budget; `last_groq_truncated()` reports a still-truncated answer.
+        """
+        self._tls.truncated = False
         api_key = self.config.groq_api_key
         if not api_key:
+            return None
+        breaker = _breaker_for(api_key)
+        if breaker.is_open():
             return None
 
         model = self.config.groq_model
@@ -141,13 +264,16 @@ class LLMClient:
             messages.append({"role": "system", "content": system_prompt})
         messages.append({"role": "user", "content": prompt})
 
+        requested = self.config.max_tokens if max_tokens is None else int(max_tokens)
+        is_reasoning = "gpt-oss" in model.lower()
+        budget = requested + (REASONING_HEADROOM_TOKENS if is_reasoning else 0)
         payload: dict[str, Any] = {
             "model": model,
             "messages": messages,
-            "max_tokens": self.config.max_tokens if max_tokens is None else max_tokens,
+            "max_tokens": min(budget, MAX_TOKENS_CEILING),
             "temperature": self.config.temperature if temperature is None else temperature,
         }
-        if "gpt-oss" in model.lower():
+        if is_reasoning:
             payload["reasoning_effort"] = (
                 self.config.reasoning_effort if reasoning_effort is None else reasoning_effort
             )
@@ -159,7 +285,9 @@ class LLMClient:
         )
         req_timeout = self.config.groq_timeout if timeout is None else timeout
 
-        for attempt in range(3):
+        grew = False
+        attempt = 0
+        while attempt < 3:
             with self._groq_lock:
                 wait = interval - (time.monotonic() - self._last_groq_ts)
                 if wait > 0:
@@ -181,26 +309,58 @@ class LLMClient:
                     if choices:
                         msg = choices[0].get("message", {})
                         content = str(msg.get("content") or "").strip()
+                        finish = str(choices[0].get("finish_reason") or "")
+                        if finish == "length":
+                            if not grew and payload["max_tokens"] < MAX_TOKENS_CEILING:
+                                grew = True
+                                payload["max_tokens"] = min(MAX_TOKENS_CEILING, int(payload["max_tokens"]) * 2)
+                                logger.info("Groq finish_reason=length (content %s); retrying with max_tokens=%s",
+                                            "empty" if not content else "partial", payload["max_tokens"])
+                                continue
+                            self._tls.truncated = True
                         if content:
+                            breaker.record_success()
                             return content
+                    breaker.record_failure()  # ok-but-empty answer
                     break
                 if resp.status_code == 429:
-                    raw_retry = resp.headers.get("retry-after", "3.0") or "3.0"
-                    try:
-                        retry_after = float(raw_retry)
-                    except ValueError:
-                        retry_after = 3.0
-                    time.sleep(min(15.0, max(2.0, retry_after)))
+                    body = (resp.text or "")[:600]
+                    if _DAILY_LIMIT_RE.search(body):
+                        breaker.trip(None, "Groq daily token/request quota exhausted (HTTP 429)")
+                        return None
+                    retry_after = _parse_retry_seconds(body)
+                    if retry_after is None:
+                        try:
+                            retry_after = float(resp.headers.get("retry-after", "3.0") or "3.0")
+                        except ValueError:
+                            retry_after = 3.0
+                    if retry_after > 120:
+                        breaker.trip(retry_after, f"Groq rate limit asks to wait {int(retry_after)}s")
+                        return None
+                    if retry_after > GROQ_MAX_INLINE_WAIT_SEC + 5:
+                        # Not worth stalling the pipeline; let the caller fall back to Gemini.
+                        breaker.record_failure()
+                        return None
+                    time.sleep(min(GROQ_MAX_INLINE_WAIT_SEC, max(2.0, retry_after)))
+                    attempt += 1
                     continue
                 if resp.status_code in {500, 502, 503, 504} and attempt < 2:
                     time.sleep(2.0)
+                    attempt += 1
                     continue
+                logger.warning("Groq HTTP %s: %s", resp.status_code, (resp.text or "")[:200])
+                breaker.record_failure()
                 break
-            except Exception:
+            except Exception as exc:
                 if attempt < 2:
                     time.sleep(1.5)
+                    attempt += 1
                     continue
+                logger.warning("Groq request error: %s", exc)
+                breaker.record_failure()
                 break
+        else:
+            breaker.record_failure()
         return None
 
     def _call_gemini_with_model(
@@ -209,6 +369,7 @@ class LLMClient:
         *,
         system_prompt: str | None = None,
         timeout: int | None = None,
+        json_mode: bool = False,
     ) -> tuple[str | None, str]:
         api_key = self.config.gemini_api_key
         if not api_key:
@@ -216,30 +377,40 @@ class LLMClient:
         full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
         req_timeout = self.config.gemini_timeout if timeout is None else timeout
 
+        use_json_mode = json_mode
         for model in self.gemini_model_cascade():
             url = f"{GEMINI_API_BASE}/{model}:generateContent"
             for attempt in range(2):
                 try:
+                    body: dict[str, Any] = {"contents": [{"parts": [{"text": full_prompt}]}]}
+                    if use_json_mode:
+                        body["generationConfig"] = {"responseMimeType": "application/json"}
                     resp = requests.post(
                         url,
                         headers={
                             "Content-Type": "application/json",
                             "x-goog-api-key": api_key,
                         },
-                        json={"contents": [{"parts": [{"text": full_prompt}]}]},
+                        json=body,
                         timeout=req_timeout,
                     )
                     if resp.ok:
                         cands = resp.json().get("candidates") or []
                         if cands:
                             parts = cands[0].get("content", {}).get("parts") or []
-                            if parts and parts[0].get("text"):
-                                return str(parts[0]["text"]).strip(), model
+                            text = "".join(str(pt.get("text") or "") for pt in parts if isinstance(pt, dict)).strip()
+                            if text:
+                                return text, model
+                    elif resp.status_code == 400 and use_json_mode:
+                        # Some models/versions reject responseMimeType; fall back to plain text mode.
+                        use_json_mode = False
+                        continue
                     if resp.status_code in {429, 503} and attempt == 0:
                         time.sleep(1.5)
                         continue
                     break
-                except Exception:
+                except Exception as exc:
+                    logger.warning("Gemini %s request error: %s", model, exc)
                     break
         return None, ""
 
@@ -268,7 +439,7 @@ class LLMClient:
         temperature: float | None = None,
         reasoning_effort: str | None = None,
     ) -> tuple[str | None, str]:
-        """Generate text via Groq primary with Gemini cascade fallback."""
+        """Generate text via Groq primary with Gemini cascade fallback (also when Groq output is truncated)."""
         txt = self.call_groq(
             prompt,
             system_prompt=system_prompt,
@@ -277,7 +448,8 @@ class LLMClient:
             temperature=temperature,
             reasoning_effort=reasoning_effort,
         )
-        if txt:
+        truncated = bool(txt) and self.last_groq_truncated()
+        if txt and not truncated:
             return txt, f"groq:{self.config.groq_model}"
 
         gem_txt, gem_model = self._call_gemini_with_model(
@@ -287,6 +459,8 @@ class LLMClient:
         )
         if gem_txt:
             return gem_txt, f"gemini:{gem_model or self.config.gemini_model}"
+        if txt:  # truncated Groq text beats nothing
+            return txt, f"groq:{self.config.groq_model}"
         return None, "none"
 
     def generate_json(
@@ -300,7 +474,8 @@ class LLMClient:
         reasoning_effort: str | None = None,
         expect_type: type | tuple[type, ...] | None = None,
     ) -> tuple[Any | None, str]:
-        """Generate and parse JSON via Groq primary, falling back to Gemini if invalid JSON."""
+        """Generate and parse JSON via Groq primary, falling back to Gemini (JSON mode) when the Groq
+        answer is empty, truncated (finish_reason=length), unparseable, or of the wrong type."""
         raw_groq = self.call_groq(
             prompt,
             system_prompt=system_prompt,
@@ -309,7 +484,8 @@ class LLMClient:
             temperature=temperature,
             reasoning_effort=reasoning_effort,
         )
-        parsed = extract_json_payload(raw_groq)
+        truncated = bool(raw_groq) and self.last_groq_truncated()
+        parsed = None if truncated else extract_json_payload(raw_groq)
         if parsed is not None and (expect_type is None or isinstance(parsed, expect_type)):
             return parsed, f"groq:{self.config.groq_model}"
 
@@ -317,6 +493,7 @@ class LLMClient:
             prompt,
             system_prompt=system_prompt,
             timeout=timeout,
+            json_mode=True,
         )
         parsed_gem = extract_json_payload(raw_gem)
         if parsed_gem is not None and (expect_type is None or isinstance(parsed_gem, expect_type)):
@@ -333,4 +510,5 @@ __all__ = [
     "LLMClient",
     "LLMConfig",
     "extract_json_payload",
+    "reset_circuit_breakers",
 ]

@@ -7,12 +7,14 @@ Preserves 100% of Zinker's creative rules:
   - `voice_only.wav` Whisper word alignment (zero BGM/SFX hallucinations)
   - OpenCV/Pillow/FFmpeg 9:16 cinema renderer (`dramatic_tilt`, speaker pills, tilted SFX stamps)
   - Visual quality gates (`verify_episode_visuals` + `ZinkerVisualPostponeError`)
-  - Strictly zero character proper names (`_strip_names` / `strip_character_names`)
+  - Strictly zero character proper names (`zinker.name_scrub`, the single source of truth)
+  - `replenish_queue`: keeps the pending queue stocked with fresh, daily-context-aware premises
 """
 
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import re
 import tempfile
@@ -24,6 +26,7 @@ from core.trends import generate_stickman_trend_concept
 from core.plugins.base import CreativePlugin
 from core.shared.llm_router import LLMClient
 from core.shared.whisper_align import build_srt_chunks
+from zinker import queue_extender
 from zinker.audio_engine import synthesize_v2_audio
 from zinker.cinema_renderer import render_v2_cinema_episode
 from zinker.config import (
@@ -45,6 +48,8 @@ from zinker.insights_engine import (
     sync_zinker_insights,
 )
 from zinker.metadata_builder import _strip_names, build_v2_metadata
+from zinker.name_scrub import NameLeakError, scrub_episode_overrides, scrub_text
+from zinker.playlists import sync_playlists_file
 from zinker.story_engine import (
     ZinkerScriptPostponeError,
     generate_v2_story,
@@ -59,6 +64,7 @@ ZINKER_EXTRA_EDITABLE_FIELDS: frozenset[str] = frozenset(
         "twist",
         "lesson",
         "next_tease",
+        "hook_framework",
         "characters",
         "props_used",
         "custom_storyline",
@@ -137,6 +143,10 @@ class ZinkerPlugin(CreativePlugin):
             rel_path = str(rendered)
         ep["v2_video_path"] = rel_path
         ep["engine"] = "zinker_v2"
+        try:
+            ep["duration_sec"] = round(float(audio_info.get("total_duration") or 0.0), 1) or ep.get("duration_sec")
+        except (TypeError, ValueError):
+            pass
         if story.get("hook_framework") and not str(ep.get("hook_framework") or "").strip():
             ep["hook_framework"] = str(story["hook_framework"])
         if story.get("hook") and not str(ep.get("hook") or "").strip():
@@ -218,7 +228,17 @@ class ZinkerPlugin(CreativePlugin):
         if not story and isinstance(ep.get("story_override"), dict):
             story = ep["story_override"]
 
-        meta = build_v2_metadata(ep, story)
+        # Core publishes episode-level overrides verbatim: scrub them in place BEFORE core reads them.
+        scrub_episode_overrides(ep)
+
+        duration = None
+        if isinstance(creative_ctx, dict):
+            duration = (creative_ctx.get("audio_info") or {}).get("total_duration")
+        try:
+            meta = build_v2_metadata(ep, story, duration_sec=duration)
+        except NameLeakError:
+            # Last-resort gate: wipe the story-derived text and rebuild from the (already scrubbed) episode only.
+            meta = build_v2_metadata(ep, {}, duration_sec=duration)
         meta["comment_cta"] = meta.get("youtube_comment_cta") or ""
         return meta
 
@@ -240,13 +260,21 @@ class ZinkerPlugin(CreativePlugin):
                 if isinstance(chars, dict)
                 else {str(c.get("name", "")) for c in chars}
             )
-            ok = bible.get("channel_name") == "Zinker" and {
-                "Zink",
-                "Plum",
-                "Boing",
-                "Pebble",
-            }.issubset(char_names)
-            rec("series_bible.json", ok, f"channel={bible.get('channel_name')}, characters={sorted(char_names)}")
+            role_ids = (
+                {str(c.get("role_id") or "") for c in chars if isinstance(c, dict)}
+                if isinstance(chars, list)
+                else set()
+            )
+            required_roles = {"MainDoodle", "CalmFriend", "HyperFriend", "ChillFriend"}
+            legacy_names = {"Zink", "Plum", "Boing", "Pebble"}
+            ok = bible.get("channel_name") == "Zinker" and (
+                required_roles.issubset(role_ids | char_names) or legacy_names.issubset(char_names)
+            )
+            rec(
+                "series_bible.json",
+                ok,
+                f"channel={bible.get('channel_name')}, roles={sorted(role_ids or char_names)}",
+            )
         except Exception as exc:
             rec("series_bible.json", False, str(exc))
 
@@ -300,7 +328,7 @@ class ZinkerPlugin(CreativePlugin):
 
     def sync_insights(self, verify_live: bool = True) -> dict[str, Any]:
         """Collect Zinker YT/IG/FB insights & comments and update Content Brain."""
-        return sync_zinker_insights(apply_to_queue=True, dry_run=not verify_live)
+        return sync_zinker_insights(apply_to_queue=True, dry_run=not verify_live, channel_cfg=self.cfg)
 
     def extra_editable_fields(self) -> set[str]:
         """Return Zinker-specific editable episode JSON fields."""
@@ -407,11 +435,14 @@ class ZinkerPlugin(CreativePlugin):
 
     @staticmethod
     def _clean_nameless_text(text: Any) -> str:
-        return _strip_names(strip_character_names(str(text or "")))
+        return _strip_names(scrub_text(str(text or "")))
 
     def _sanitize_story(self, story: dict[str, Any]) -> dict[str, Any]:
+        """Scrub names and drop constants that `_normalize_v2_story` re-adds on load (keeps episodes JSON small)."""
         cleaned = copy.deepcopy(story)
-        for field in ("title", "hook", "lesson", "comment_cta", "next_tease"):
+        for const_key in ("world_style", "character_bible_prompt"):
+            cleaned.pop(const_key, None)
+        for field in ("title", "hook", "lesson", "comment_cta", "next_tease", "end_card_text"):
             if cleaned.get(field) is not None:
                 cleaned[field] = self._clean_nameless_text(cleaned.get(field))
         scenes = cleaned.get("scenes")
@@ -479,7 +510,62 @@ class ZinkerPlugin(CreativePlugin):
         ep["critic_score"] = story.get("critic_score")
         if story.get("hook_framework") and not str(ep.get("hook_framework") or "").strip():
             ep["hook_framework"] = str(story["hook_framework"])
+        scrub_episode_overrides(ep)
         return True
+
+    def _build_queue_client(self) -> LLMClient | None:
+        """LLM client for premise generation (bigger token budget, a bit hotter); None without any API key."""
+        try:
+            base = self.cfg.get_llm_config()
+        except Exception:
+            return None
+        if not (getattr(base, "groq_api_key", "") or getattr(base, "gemini_api_key", "")):
+            return None
+        try:
+            return LLMClient(dataclasses.replace(base, max_tokens=4500, temperature=0.85))
+        except Exception:
+            return LLMClient(base)
+
+    def replenish_queue(self, state: dict[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
+        """Append 6-9 fresh pending premises (2-day horizon x 3/day plus a buffer) to `state["episodes"]`.
+
+        Called by core `prepare_script_batch` before scripts are generated. Uses the daily context (grounded web
+        search -> Google Trends/News RSS -> seasonal hints), the content brain, the series bible and the last ~40
+        titles/openers for de-duplication. Never raises: any failure returns `{"added": 0, "reason": ...}`.
+        """
+        try:
+            client = None if dry_run else self._build_queue_client()
+            llm_json = None
+            if client is not None:
+
+                def llm_json(user_prompt: str, system_prompt: str) -> tuple[Any, str]:
+                    return client.generate_json(
+                        user_prompt,
+                        system_prompt=system_prompt,
+                        timeout=75,
+                        max_tokens=4500,
+                        temperature=0.85,
+                    )
+
+            summary = queue_extender.replenish(
+                self.cfg,
+                state,
+                llm_json=llm_json,
+                client=client,
+                dry_run=dry_run,
+            )
+            if not dry_run and int(summary.get("added") or 0) > 0:
+                try:
+                    sync_playlists_file(
+                        self.cfg.paths.playlists_file,
+                        [e for e in (state.get("episodes") or []) if isinstance(e, dict)],
+                        write=True,
+                    )
+                except Exception as exc:  # playlists.json is a derived view; never fail the batch over it
+                    summary["playlists_sync_error"] = f"{type(exc).__name__}: {str(exc)[:120]}"
+            return summary
+        except Exception as exc:
+            return {"added": 0, "ok": False, "reason": f"replenish_failed: {type(exc).__name__}: {str(exc)[:160]}"}
 
     def generate_daily_trend_episode(
         self,
@@ -500,8 +586,6 @@ class ZinkerPlugin(CreativePlugin):
         concept = generate_stickman_trend_concept(self.cfg)
         title = self._clean_nameless_text(concept.get("title") or target_ep.get("title") or "")
         hook = self._clean_nameless_text(concept.get("hook") or target_ep.get("hook") or "")
-        if "?" not in hook:
-            hook = hook.rstrip(".! ") + "?"
         problem = self._clean_nameless_text(concept.get("problem") or target_ep.get("problem") or "")
         escalation = [
             self._clean_nameless_text(item)
@@ -565,7 +649,7 @@ class ZinkerPlugin(CreativePlugin):
             "twist": twist,
             "lesson": self._clean_nameless_text(story.get("lesson") or ""),
             "comment_cta": self._clean_nameless_text(story.get("comment_cta") or ""),
-            "next_tease": self._clean_nameless_text(story.get("next_tease") or ""),
+            "next_tease": "",
             "story_override": story,
             "trend_topic": trend_topic,
             "trend_source": trend_source,
@@ -631,7 +715,7 @@ class ZinkerPlugin(CreativePlugin):
         dyn_guidance = self._clean_nameless_text(
             (insights or {}).get("dynamic_guidance")
             or ins_sum.get("dynamic_guidance")
-            or f"Lead with '{top_hook}' in Scene 1, '{top_track}' pacing, simple everyday English, <=0.22s pauses, and friend-tag CTA."
+            or f"Lead with '{top_hook}' in Scene 1, '{top_track}' pacing, simple everyday English, punchline as the last spoken line."
         )[:220]
 
         raw_comments = (engagement or {}).get("youtube_comments") or []
@@ -677,9 +761,9 @@ class ZinkerPlugin(CreativePlugin):
 
             has_story = isinstance(ep.get("story_override"), dict) and bool(ep["story_override"].get("scenes"))
             cur_hook = str(ep.get("hook") or ep.get("hook_line") or "").strip()
-            is_weak = (not cur_hook) or ("?" not in cur_hook) or bool(
-                re.match(r"^(have you ever|did you know|today|in this)\b", cur_hook, re.I)
-            )
+            is_weak = (not cur_hook) or bool(
+                re.match(r"^(have you ever|did you know|today|in this|hey guys|hello)\b", cur_hook, re.I)
+            ) or len(cur_hook.split()) > 18
             if (
                 not dry_run
                 and not has_story
@@ -688,7 +772,7 @@ class ZinkerPlugin(CreativePlugin):
                 and (llm_client.config.groq_api_key or llm_client.config.gemini_api_key)
             ):
                 prompt = (
-                    f"Rewrite ONE fast relatable stickman comedy hook (7-13 words, simple everyday English, MUST end with '?', ZERO character names).\n"
+                    f"Rewrite ONE fast relatable stickman comedy hook (7-13 words, simple everyday English, any style: statement, confession, POV:, number or dialogue; a question mark is optional, ZERO character names).\n"
                     f"Title: {ep.get('title')}\nProblem: {ep.get('problem')}\n"
                     f"Winning Hook Style: {top_hook}\nCurrent weak hook: {cur_hook}\n"
                     f'Return ONLY JSON: {{"hook": "..."}}'
@@ -702,7 +786,7 @@ class ZinkerPlugin(CreativePlugin):
                     expect_type=dict,
                 )
                 cand = self._clean_nameless_text((parsed or {}).get("hook") or "")
-                if cand and "?" in cand and 4 <= len(cand.split()) <= 16:
+                if cand and 4 <= len(cand.split()) <= 16:
                     ep["hook"] = cand
                     ep["hook_line"] = cand
                     rewritten_ids.append(eid)

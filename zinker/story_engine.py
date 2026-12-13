@@ -1,13 +1,15 @@
-"""Zinker V2 AI Cinema Story Engine with Immutable Character Bible & Built-In Critic.
+"""Zinker V2 story engine: LLM scripts for hand-drawn watercolour stickman comedy Shorts + built-in critic.
 
-Generates 3D stylized Pixar-style / vibrant storybook animated film scripts for
-9:16 vertical Shorts (`daily_short`: 4 beats, 14.5-19.6s; `comedy_long`: 6-7
-beats, 26-50s).
+Product: Indian teen / school / college relatable & roast comedy (not kid-science).
+Tracks: `daily_short` (4-6 beats), `cringe_tease` (4-6 beats), `comedy_long` (6-7 beats); real runtime ~22-38s.
 
 LLM routing (strictly isolated from Tiny Genius keys):
   1. `ZINKER_GROQ_API_KEY` (`ZINKER_GROQ_MODEL`, default `openai/gpt-oss-120b`)
   2. `ZINKER_GEMINI_API_KEY` (`ZINKER_GEMINI_TEXT_MODEL`, default `gemini-3.5-flash-lite`)
-  3. Deterministic rich fallback (including bespoke V2 EP01 & EP02 scripts)
+  3. If both fail the episode is POSTPONED (`ZinkerScriptPostponeError`) - no canned templates are shipped.
+
+Script prompts are fed by the Content Brain (hook frameworks, winning patterns, banned clichés, critic rubric),
+the series bible, the last 15 openers/titles ("do not repeat") and the daily context block.
 """
 
 from __future__ import annotations
@@ -17,13 +19,27 @@ import json
 import re
 from typing import TYPE_CHECKING, Any
 
-from core.shared.llm_router import LLMClient, LLMConfig, extract_json_payload
+from core.shared.llm_router import LLMClient, LLMConfig
+from zinker.brain import (
+    banned_cliches,
+    bible_digest,
+    critic_rubric,
+    episode_digest,
+    hook_frameworks,
+    load_bible,
+    load_brain,
+    load_episodes_doc,
+    similarity,
+    tokens as _brain_tokens,
+    winning_patterns,
+)
 from zinker.config import get_zinker_setting, load_zinker_env
+from zinker.daily_context import context_block, get_daily_context
+from zinker.name_scrub import find_names, has_name, scrub_text
 
 if TYPE_CHECKING:
     from core.config import ChannelConfig
 
-GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
@@ -111,7 +127,6 @@ _BADGE_BY_SPEAKER = {
     "Pebble": "CHILL",
     "Spark": "GENIUS",
 }
-_NAME_BAN_RE = re.compile(r"\b(?:Zink|Plum|Boing|Pebble|Spark|Zen)(?:'s|’s)?\b", re.IGNORECASE)
 VALID_CAMERA_MOTIONS = (
     "zoom_punch_in",
     "ken_burns_in",
@@ -331,12 +346,11 @@ def _clean_text(raw: Any) -> str:
 
 
 def _strip_character_names(raw: Any, role_fallback: str = "one buddy") -> str:
+    """Scrub character proper names via the shared context-aware `zinker.name_scrub`."""
     txt = _clean_text(raw)
     if not txt:
         return ""
-    txt = re.sub(r"\b(?:Zink|Plum|Boing|Pebble|Spark|Zen)(?:'s|’s)\b", "my", txt, flags=re.IGNORECASE)
-    txt = re.sub(r"\b(?:Zink|Plum|Boing|Pebble|Spark|Zen)\b", role_fallback, txt, flags=re.IGNORECASE)
-    return _clean_text(txt)
+    return _clean_text(scrub_text(txt, role_fallback))
 
 
 def _normalize_speaker(raw: Any) -> str:
@@ -397,7 +411,7 @@ def _normalize_on_screen_text(raw: Any, idx: int) -> str:
 
 def _normalize_speaker_badge(raw: Any, speaker: str) -> str:
     txt = _strip_character_names(raw, "")
-    if not txt or _NAME_BAN_RE.search(str(raw or "")) or txt.lower() in _SPEAKER_ALIASES:
+    if not txt or has_name(str(raw or "")) or txt.lower() in _SPEAKER_ALIASES:
         txt = _BADGE_BY_SPEAKER.get(speaker, "STORY")
     allowed = {"STORY", "POV", "ME", "FRIEND", "BESTIE", "BUDDY", "CHILL", "GENIUS", "CLASSMATE"}
     if txt.upper() not in allowed:
@@ -540,7 +554,42 @@ def _rescale_scene_durations(scenes: list[dict[str, Any]], mode: str) -> None:
                 break
 
 
-def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]:
+# ---------------------------------------------------------------------------
+# End card (CTA lives on screen, NOT in the spoken punchline)
+# ---------------------------------------------------------------------------
+
+_END_CARD_VARIANTS = (
+    "TAG THE FRIEND WHO DOES THIS",
+    "SEND THIS TO THE CULPRIT",
+    "WHICH ONE ARE YOU?",
+    "BE HONEST. WHO IS THIS?",
+    "SAVE THIS FOR YOUR GROUP CHAT",
+    "COMMENT YOUR WORST EXCUSE",
+    "RATE THIS EXCUSE OUT OF 10",
+    "FORWARD TO YOUR BESTIE",
+)
+_CTA_VERBS_RE = re.compile(r"\b(tag|mention|comment|share|follow|subscribe|like|send this|drop a)\b", re.IGNORECASE)
+_TWIST_MARKERS = (
+    "but ", "turns out", "instead", "actually", "until", "plot twist", "only to", "suddenly", "except", "wait", "—", "-", "?!", "...",
+)
+
+
+def _pick_end_card(raw: dict[str, Any], ep: dict[str, Any], last_narration: str) -> str:
+    """On-screen end-card CTA (<= 34 chars, uppercase). Legacy scripts whose speech already holds a CTA get none."""
+    if _CTA_VERBS_RE.search(last_narration or ""):
+        return ""
+    cand = _strip_character_names(raw.get("end_card_text") or raw.get("end_card") or "", "").upper()
+    cand = re.sub(r"[^A-Z0-9 ?!.,'/-]", "", cand).strip()
+    if 3 <= len(cand) <= 34:
+        return cand
+    try:
+        idx = int(ep.get("episode_id") or ep.get("id") or 0)
+    except (TypeError, ValueError):
+        idx = 0
+    return _END_CARD_VARIANTS[idx % len(_END_CARD_VARIANTS)]
+
+
+def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any], *, ctx: dict[str, Any] | None = None) -> dict[str, Any]:
     """Normalize an LLM or override payload into the strict Zinker V2 story schema."""
     mode = resolve_runtime_mode(ep)
     raw_scenes = raw.get("scenes")
@@ -566,10 +615,11 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, An
         default_dur, lo_dur, hi_dur = 5.8, 4.2, 8.5
         default_pause, lo_pause, hi_pause = 0.78, 0.50, 1.15
 
-    ep_chars = [str(c).strip() for c in (ep.get("characters") or ["Zink", "Plum", "Boing"])]
+    ep_chars = [str(c).strip() for c in (ep.get("characters") or ["MainDoodle", "CalmFriend", "HyperFriend"])]
     setting_hint = _clean_text(ep.get("setting_hint") or raw.get("setting_hint") or "")
 
     scenes: list[dict[str, Any]] = []
+    raw_image_prompts: list[str] = []
     for idx, sc in enumerate(selected_raw, start=1):
         if not isinstance(sc, dict):
             raise ValueError(f"Scene {idx} is not an object")
@@ -581,6 +631,7 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, An
         duration_hint = round(_clamp(sc.get("duration_hint"), lo_dur, hi_dur, default_dur), 2)
         pause_after = round(_clamp(sc.get("pause_after_sec"), lo_pause, hi_pause, default_pause), 2)
         raw_img = _clean_text(sc.get("image_prompt") or sc.get("visual_prompt"))
+        raw_image_prompts.append(raw_img)  # scored BEFORE anchors/style are appended below
         image_prompt = _sanitize_image_prompt(
             raw_img,
             narration,
@@ -589,6 +640,7 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, An
             setting_hint,
             ep_chars,
         )
+        scene_chars = _detect_scene_characters(image_prompt, narration, speaker, ep_chars)
         scenes.append(
             {
                 "id": idx,
@@ -603,68 +655,36 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, An
                 "speaker_badge": _normalize_speaker_badge(sc.get("speaker_badge"), speaker),
                 "sfx": _normalize_sfx(sc.get("sfx")),
                 "music_mood": _clean_text(sc.get("music_mood") or "playful").lower()[:32],
+                "characters": scene_chars,
                 "image_prompt": image_prompt,
             }
         )
 
     _rescale_scene_durations(scenes, mode)
 
-    default_cta = _strip_character_names(
-        ep.get("comment_cta")
-        or (
-            "Mention a friend who turns bare pass marks into a full World Cup celebration!"
-            if "36" in _clean_text(raw.get("title") or ep.get("title"))
-            else "Tag that friend who always misses what's right in front of them!"
-        ),
+    comment_cta = _strip_character_names(
+        raw.get("comment_cta") or ep.get("comment_cta") or "Which one are you? Be honest.",
         "your friend",
     )
-    comment_cta = _strip_character_names(raw.get("comment_cta") or default_cta, "your friend")
-    if not any(tok in comment_cta.lower() for tok in ("tag", "mention", "comment", "drop", "who")):
-        comment_cta = f"Tag a friend who relates! {comment_cta}"
-
-    # Ensure the final scene spoken line naturally closes with a snappy relatable engagement kicker
-    # when not already ending in a tag/mention prompt (keeping daily_short crisp under word budget).
+    # NOTE: the CTA is no longer glued onto the spoken last line. The last spoken line is the punchline
+    # (so the Short loops cleanly) and the ask lives on an on-screen end card.
     last_narr = _clean_text(scenes[-1].get("narration"))
-    if not any(tok in last_narr.lower() for tok in ("tag ", "mention ", "comment ", "who tries", "relates")):
-        if mode == "daily_short":
-            short_kicker = "Tag a friend who does this!"
-        elif mode == "cringe_tease":
-            short_kicker = "Tag THAT friend right now!"
-        else:
-            short_kicker = "Mention a friend who celebrates just like this!"
-        clean_base = last_narr.rstrip(".!?'\"").rstrip(" .!?")
-        punct = "?" if last_narr.rstrip("'\"").endswith("?") else "!"
-        if last_narr.rstrip().endswith(("'", '"')) and len(last_narr) >= 2:
-            qchar = last_narr.rstrip()[-1]
-            clean_base = f"{last_narr.rstrip()[:-1].rstrip('.!?')}{punct}{qchar}"
-        else:
-            clean_base = f"{clean_base}{punct}"
-        if mode == "daily_short":
-            words_last = last_narr.split()
-            if len(words_last) <= 22:
-                scenes[-1]["narration"] = f"{clean_base} {short_kicker}"
-        else:
-            scenes[-1]["narration"] = f"{clean_base} {short_kicker}"
+    end_card_text = _pick_end_card(raw, ep, last_narr)
 
     story: dict[str, Any] = {
         "title": _strip_character_names(raw.get("title") or ep.get("title") or "Wait Until You See This!", "My"),
         "hook": _strip_character_names(raw.get("hook") or ep.get("hook_line") or scenes[0]["narration"], "my friend"),
-        "lesson": _strip_character_names(
-            raw.get("lesson") or ep.get("lesson") or "Teamwork and curiosity turn mix-ups into wins!",
-            "everyone",
-        ),
+        "lesson": _strip_character_names(raw.get("lesson") or ep.get("lesson") or "", "everyone"),
         "comment_cta": comment_cta,
-        "next_tease": _strip_character_names(
-            raw.get("next_tease") or ep.get("next_tease") or "What wild doodle idea happens next?!",
-            "someone",
-        ),
+        "end_card_text": end_card_text,
+        "next_tease": "",
         "critic_score": 0,
         "world_style": WORLD_STYLE,
         "character_bible_prompt": CHARACTER_BIBLE_PROMPT,
         "runtime_mode": mode,
         "scenes": scenes,
     }
-    report = score_v2_script(story, ep)
+    report = score_v2_script(story, ep, ctx=ctx, raw_image_prompts=raw_image_prompts)
     story["critic_score"] = int(report["overall_score"])
     hook_fw = str(raw.get("hook_framework") or ep.get("hook_framework") or "").strip()
     if not hook_fw:
@@ -686,17 +706,34 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, An
     return story
 
 
-def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]:
-    """Evaluate a Zinker V2 script on 0.0s hook, clichés, Rule of Three, visual prompts & runtime."""
+def _content_words(text: str) -> set[str]:
+    return {t for t in _brain_tokens(text) if len(t) >= 4}
+
+
+def score_v2_script(
+    story: dict[str, Any],
+    ep: dict[str, Any],
+    *,
+    ctx: dict[str, Any] | None = None,
+    raw_image_prompts: list[str] | None = None,
+) -> dict[str, Any]:
+    """Evaluate hook variety, punchline/callback/twist craft, hygiene, visual prompts and runtime.
+
+    `ctx` may carry `recent_openers` (list[str]) and `rubric` (`critic_rubric()` output).
+    `raw_image_prompts` are the LLM's prompts BEFORE `_sanitize_image_prompt` appended style/anchors, so
+    the visual score measures what the model actually wrote instead of what we padded in.
+    """
+    ctx = ctx or {}
+    rubric = ctx.get("rubric") or {}
     mode = resolve_runtime_mode(ep)
     scenes = story.get("scenes") if isinstance(story.get("scenes"), list) else []
     findings: list[str] = []
 
-    # 1. 0.0s Hook Strength (0-100)
+    # 1. Hook strength (0-100). Hooks may be statements, confessions, POV, numbers, dialogue, cliffhangers...
     hook_score = 100.0
     hook_line = _clean_text((scenes[0].get("narration") if scenes else "") or story.get("hook"))
     hook_words = re.findall(r"[A-Za-z0-9']+", hook_line)
-    max_hook_w = 13 if mode == "daily_short" else 16
+    max_hook_w = 14 if mode == "daily_short" else 17
     if not hook_words:
         hook_score = 0.0
         findings.append("Scene 1 narration is empty.")
@@ -710,19 +747,30 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
                 hook_score -= 45.0
                 findings.append(f"Slow cliché opener detected: '{opener}'. Start mid-action at 0.0s.")
                 break
-        if not any(ch in hook_line for ch in ("?", "!", "—", "-", "...")) and not re.search(r"\d", hook_line):
-            hook_score -= 12.0
-            findings.append("Scene 1 needs sharper tension ('?', '!', '—', or a number).")
-        if "?" not in hook_line:
-            hook_score -= 45.0
-            findings.append("Scene 1 MUST open by asking a direct question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why do friends...?', 'Have you ever...?') ending with '?'.")
+        if not any(ch in hook_line for ch in ("?", "!", "—", "-", "...", ":", "'", '"')) and not re.search(r"\d", hook_line):
+            hook_score -= 8.0
+            findings.append("Scene 1 needs a sharper pull: tension, a number, a quote or a contradiction.")
+        recent = [str(o) for o in (ctx.get("recent_openers") or []) if str(o).strip()]
+        if recent:
+            first2 = " ".join(low_hook.split()[:2])
+            same_start = sum(1 for o in recent if " ".join(o.lower().split()[:2]) == first2)
+            if same_start >= 2:
+                hook_score -= 25.0
+                findings.append(f"Opener starts with '{first2}' like {same_start} of the last {len(recent)} videos. Use a different hook style (statement, confession, POV:, number, dialogue, cliffhanger).")
+            elif low_hook.startswith("why ") and sum(1 for o in recent if o.lower().startswith("why ")) >= 3:
+                hook_score -= 18.0
+                findings.append("Too many recent videos open with 'Why...?'. Pick another hook style.")
+            top_sim = max((similarity(hook_line, o) for o in recent), default=0.0)
+            if top_sim >= 0.7:
+                hook_score -= 25.0
+                findings.append("Opener is almost identical to a recent video's opener.")
     hook_score = max(0.0, round(hook_score, 1))
 
-    # 2. Cliché Ban & Kid-Safe Hygiene (0-100)
+    # 2. Cliché ban & brand-safety hygiene (0-100)
     hygiene_score = 100.0
     all_narr = " ".join(_clean_text(s.get("narration")) for s in scenes).lower()
-    for phrase in _BANNED_CLICHES:
-        if phrase in all_narr:
+    for phrase in list(_BANNED_CLICHES) + [c.lower() for c in (ctx.get("banned_cliches") or [])]:
+        if phrase and phrase in all_narr:
             hygiene_score -= 35.0
             findings.append(f"Banned filler cliché found: '{phrase}'.")
     for w_phrase in _WESTERN_MISMATCH_CLICHES:
@@ -732,7 +780,7 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
     for bad in _UNSAFE_WORDS:
         if re.search(rf"\b{re.escape(bad)}\b", all_narr):
             hygiene_score -= 45.0
-            findings.append(f"Non-kid-safe term detected: '{bad}'.")
+            findings.append(f"Brand-unsafe term detected: '{bad}'.")
     for leak_word in ("hoodie", "cardigan", "raincoat", "bandana", "goggles"):
         if leak_word in all_narr and leak_word not in _clean_text(ep.get("problem")).lower():
             hygiene_score -= 10.0
@@ -740,9 +788,9 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
     name_check_blob = f"{all_narr} {_clean_text(story.get('title'))} " + " ".join(
         _clean_text(s.get("speaker_badge")) for s in scenes
     )
-    if _NAME_BAN_RE.search(name_check_blob):
+    if has_name(name_check_blob):
         hygiene_score -= 35.0
-        findings.append("Never mention character names (Zink/Plum/Boing/Pebble/Spark/Zen)—tell the story namelessly!")
+        findings.append("Never mention character names (Zink/Plum/Boing/Pebble/Spark/Zen or human names)—tell the story namelessly!")
     complex_words = _find_complex_words(f"{all_narr} {_clean_text(story.get('title'))} {_clean_text(story.get('hook'))}")
     if complex_words:
         hygiene_score -= min(65.0, len(complex_words) * 30.0)
@@ -751,7 +799,7 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
         )
     hygiene_score = max(0.0, round(hygiene_score, 1))
 
-    # 3. Rule of Three / Contrast Punch & Craft (0-100)
+    # 3. Comedy craft: contrast, punchline, twist, callback (0-100)
     craft_score = 100.0
     if complex_words:
         craft_score -= min(45.0, len(complex_words) * 20.0)
@@ -770,9 +818,23 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
             findings.append("Vary transitions (whip_pan, zoom_dissolve, slide_left, cut_flash).")
 
         closing = _clean_text(scenes[-1].get("narration"))
-        if not any(ch in closing for ch in ("!", "?")):
-            craft_score -= 12.0
-            findings.append("Final beat should land a punchy payoff ('!' or '?').")
+        closing_words = re.findall(r"[A-Za-z0-9']+", closing)
+        if _CTA_VERBS_RE.search(closing):
+            craft_score -= 20.0
+            findings.append("The spoken last line must be the PUNCHLINE, not a call-to-action. Move the ask to `end_card_text`.")
+        if len(closing_words) > 18:
+            craft_score -= 10.0
+            findings.append(f"Punchline is {len(closing_words)} words; land it in <= 14-16 words.")
+        if len(scenes) >= 4:
+            second_half = " ".join(_clean_text(s.get("narration")) for s in scenes[len(scenes) // 2 :]).lower()
+            if not any(m in second_half for m in _TWIST_MARKERS):
+                craft_score -= 10.0
+                findings.append("No visible twist/reversal in the second half (use 'but', 'turns out', 'instead', 'until'...).")
+        first_words = _content_words(_clean_text(scenes[0].get("narration")) + " " + _clean_text(story.get("title")))
+        last_words = _content_words(closing)
+        if first_words and last_words and not (first_words & last_words):
+            craft_score -= 6.0
+            findings.append("Add a callback: echo an object/phrase from scene 1 in the punchline so the video loops.")
 
         bad_pop = sum(
             1
@@ -792,7 +854,6 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
             craft_score -= min(15.0, bad_badge * 5.0)
             findings.append("Keep every scene's speaker_badge non-empty and <= 24 chars.")
 
-        # Check escalation/twist energy for comedy_long
         if mode == "comedy_long" and len(scenes) >= 6:
             mid_text = " ".join(_clean_text(s.get("narration")) for s in scenes[1:-1])
             if not any(ch in mid_text for ch in ("!", "?", "—")):
@@ -802,20 +863,21 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
         craft_score = 0.0
     craft_score = max(0.0, round(craft_score, 1))
 
-    # 4. Rich Visual `image_prompt` Detail (0-100)
+    # 4. Rich visual `image_prompt` detail (0-100) measured on the model's RAW prompts when available
     visual_score = 100.0
     if not scenes:
         visual_score = 0.0
     else:
+        prompts = list(raw_image_prompts) if raw_image_prompts else [_clean_text(sc.get("image_prompt")) for sc in scenes]
         weak_prompts = 0
         text_leaks = 0
         missing_style = 0
-        for sc in scenes:
-            img_p = _clean_text(sc.get("image_prompt"))
+        for img_p in prompts:
+            img_p = _clean_text(img_p)
             low_p = img_p.lower()
-            if len(img_p.split()) < 14 or len(img_p) < 80:
+            if len(img_p.split()) < 12 or len(img_p) < 70:
                 weak_prompts += 1
-            if not any(tok in low_p for tok in ("stickman", "doodle", "stick-figure", "stick figure", "black ink")):
+            if not any(tok in low_p for tok in ("stickman", "doodle", "stick-figure", "stick figure", "black ink", "stick ")):
                 missing_style += 1
             cleaned_for_leak = low_p
             for neg in _NEGATIVE_ART_CLAUSES:
@@ -833,7 +895,7 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
             findings.append("Remove any request to draw text, speech bubbles, or watermarks inside image_prompt.")
     visual_score = max(0.0, round(visual_score, 1))
 
-    # 5. Split Runtime & Scene Count Target (0-100)
+    # 5. Runtime & scene count. Word ceilings fit ~22-38s total so atempo > 1.0x is never needed.
     runtime_score = 100.0
     total_dur = round(sum(float(s.get("duration_hint") or 0.0) for s in scenes), 2)
     total_words = sum(len(re.findall(r"[A-Za-z0-9']+", _clean_text(s.get("narration")))) for s in scenes)
@@ -844,9 +906,9 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
         if not (18.0 <= total_dur <= 34.0):
             runtime_score -= 35.0
             findings.append(f"daily_short duration_hint sum {total_dur}s outside 18.0-34.0s.")
-        if total_words < 34 or total_words > 95:
+        if total_words < 34 or total_words > 75:
             runtime_score -= 20.0
-            findings.append(f"daily_short word count {total_words}w should sit around 45-85w for full natural sentences.")
+            findings.append(f"daily_short word count {total_words}w should sit around 40-70w (~20-26s of speech).")
     elif mode == "cringe_tease":
         if len(scenes) not in (4, 5, 6):
             runtime_score -= 45.0
@@ -854,9 +916,9 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
         if not (24.0 <= total_dur <= 42.0):
             runtime_score -= 35.0
             findings.append(f"cringe_tease duration_hint sum {total_dur}s outside 24.0-42.0s.")
-        if total_words < 45 or total_words > 115:
+        if total_words < 44 or total_words > 86:
             runtime_score -= 20.0
-            findings.append(f"cringe_tease word count {total_words}w should sit around 55-100w for complete comedy beats.")
+            findings.append(f"cringe_tease word count {total_words}w should sit around 50-80w.")
     else:
         if len(scenes) not in (6, 7):
             runtime_score -= 45.0
@@ -864,24 +926,40 @@ def score_v2_script(story: dict[str, Any], ep: dict[str, Any]) -> dict[str, Any]
         if not (30.0 <= total_dur <= 55.0):
             runtime_score -= 35.0
             findings.append(f"comedy_long duration_hint sum {total_dur}s outside 30-55s.")
-        if total_words < 55 or total_words > 135:
+        if total_words < 55 or total_words > 98:
             runtime_score -= 20.0
-            findings.append(f"comedy_long word count {total_words}w should sit around 65-120w.")
+            findings.append(f"comedy_long word count {total_words}w should sit around 62-92w.")
     runtime_score = max(0.0, round(runtime_score, 1))
 
+    w = {
+        "hook_strength": 0.25,
+        "name_free_hygiene": 0.15,
+        "craft_punchiness": 0.20,
+        "stickman_visual_specificity": 0.25,
+        "runtime_pacing": 0.15,
+    }
+    for key, val in (rubric.get("weights") or {}).items():
+        if key in w and isinstance(val, (int, float)) and val >= 0:
+            w[key] = float(val)
+    w_sum = sum(w.values()) or 1.0
     overall = int(
         round(
-            0.25 * hook_score
-            + 0.15 * hygiene_score
-            + 0.20 * craft_score
-            + 0.25 * visual_score
-            + 0.15 * runtime_score
+            (
+                w["hook_strength"] * hook_score
+                + w["name_free_hygiene"] * hygiene_score
+                + w["craft_punchiness"] * craft_score
+                + w["stickman_visual_specificity"] * visual_score
+                + w["runtime_pacing"] * runtime_score
+            )
+            / w_sum
         )
     )
+    min_pass = int(rubric.get("min_pass_score", 84))
     return {
         "overall_score": overall,
         "score": overall,
-        "passed": overall >= 84,
+        "passed": overall >= min_pass,
+        "min_pass_score": min_pass,
         "runtime_mode": mode,
         "scene_count": len(scenes),
         "total_duration_hint": total_dur,
@@ -934,37 +1012,6 @@ def _resolve_llm_client(
     )
 
 
-def _call_zinker_groq(
-    prompt: str,
-    system_prompt: str,
-    temperature: float = 0.65,
-    *,
-    channel_cfg: ChannelConfig | None = None,
-) -> str | None:
-    client = _resolve_llm_client(channel_cfg, temperature=temperature)
-    return client.call_groq(
-        prompt,
-        system_prompt=system_prompt,
-        temperature=temperature,
-        max_tokens=3800,
-        reasoning_effort="low",
-    )
-
-
-def _call_zinker_gemini(
-    prompt: str,
-    *,
-    channel_cfg: ChannelConfig | None = None,
-) -> str | None:
-    client = _resolve_llm_client(channel_cfg)
-    return client.call_gemini(prompt)
-
-
-def _extract_json_obj(raw: str | None) -> dict[str, Any] | None:
-    parsed = extract_json_payload(raw)
-    return parsed if isinstance(parsed, dict) else None
-
-
 def _call_llm_json(
     user_prompt: str,
     system_prompt: str,
@@ -984,575 +1031,77 @@ def _call_llm_json(
     return parsed if isinstance(parsed, dict) else None
 
 
-def _deterministic_ep01_v2(ep: dict[str, Any]) -> dict[str, Any]:
-    """Fluent 5-beat nameless stickman/doodle-man script for EP01 (Backpack Hides Homework)."""
-    setting = (
-        "bright sunlit classroom doorway with wooden floor, chalkboard, sunny windows, and watercolor wash"
-    )
-    lead_art = _DOODLE_ARCHETYPES["MainDoodle"]
-    calm_art = _DOODLE_ARCHETYPES["CalmFriend"]
-    hyper_art = _DOODLE_ARCHETYPES["HyperFriend"]
-    raw = {
-        "title": "Why Your Backpack Always Hides Your Homework!",
-        "hook": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it?",
-        "lesson": "Always check the tiny front pocket before dumping your whole bag on the floor.",
-        "comment_cta": "Tag that friend who empties their entire bag before checking the small front zip!",
-        "next_tease": "Quiz results next: ninety-seven out of a hundred crying versus thirty-six out of a hundred celebrating!",
-        "scenes": [
-            {
-                "id": 1,
-                "name": "Morning Bag Panic",
-                "duration_hint": 4.6,
-                "pause_after_sec": 0.42,
-                "narration": "Your teacher asks for yesterday's homework right now—so why has your backpack suddenly swallowed it?",
-                "speaker": "Narrator",
-                "camera_motion": "zoom_punch_in",
-                "transition": "whip_pan",
-                "on_screen_text": "HUH?!",
-                "speaker_badge": "STORY",
-                "sfx": "pop_skid",
-                "music_mood": "bouncy",
-                "image_prompt": (
-                    f"Wide comic shot in a {setting}, a {lead_art} kneeling in exaggerated wide-eyed panic digging wildly inside an orange backpack, "
-                    f"while a {calm_art} watches beside and a {hyper_art} leans in amazed, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 2,
-                "name": "Everything Pops Out",
-                "duration_hint": 4.8,
-                "pause_after_sec": 0.44,
-                "narration": "You pull out a gigantic pillow, three old notebooks, and somehow even a sleepy yellow rubber duck!",
-                "speaker": "MainDoodle",
-                "camera_motion": "pan_right",
-                "transition": "cut_flash",
-                "on_screen_text": "QUACK?!",
-                "speaker_badge": "ME",
-                "sfx": "boing",
-                "music_mood": "playful",
-                "image_prompt": (
-                    f"Dynamic action shot in a {setting}, the {lead_art} yanking a giant puffy pillow and a yellow rubber duck flying mid-air out of the bag, "
-                    f"the {hyper_art} hopping with saucer-wide cartoon eyes, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 3,
-                "name": "Upside Down Panic",
-                "duration_hint": 4.6,
-                "pause_after_sec": 0.48,
-                "narration": "You shake the entire bag completely upside down in pure panic, and still zero homework falls out!",
-                "speaker": "Narrator",
-                "camera_motion": "dramatic_tilt",
-                "transition": "zoom_dissolve",
-                "on_screen_text": "EMPTY?!",
-                "speaker_badge": "STORY",
-                "sfx": "whoosh",
-                "music_mood": "mystery",
-                "image_prompt": (
-                    f"Tight comic reaction close-up in a {setting}, the {lead_art} holding the empty backpack upside down with spinning panic eyes and dropped jaw, "
-                    f"as the {calm_art} smirks knowingly, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 4,
-                "name": "Front Pocket Twist",
-                "duration_hint": 4.8,
-                "pause_after_sec": 0.48,
-                "narration": "Your calm bench partner simply points at the tiny front zip—and there it is, tucked neatly inside all along!",
-                "speaker": "CalmFriend",
-                "camera_motion": "ken_burns_in",
-                "transition": "whip_pan",
-                "on_screen_text": "FOUND IT!",
-                "speaker_badge": "FRIEND",
-                "sfx": "ding",
-                "music_mood": "eureka",
-                "image_prompt": (
-                    f"Medium comic reveal shot in a {setting}, the {calm_art} calmly pointing a stick arm at a neat folded white sheet sticking out of the backpack front zip, "
-                    f"while the {lead_art} freezes with huge amazed eyes, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 5,
-                "name": "Front Pocket Lesson",
-                "duration_hint": 4.6,
-                "pause_after_sec": 0.48,
-                "narration": "Always check that little front pocket first before emptying your bag! Tag a friend who does this!",
-                "speaker": "Narrator",
-                "camera_motion": "ken_burns_out",
-                "transition": "zoom_dissolve",
-                "on_screen_text": "TAG THEM!",
-                "speaker_badge": "STORY",
-                "sfx": "yay",
-                "music_mood": "celebration",
-                "image_prompt": (
-                    f"Joyful two-shot in a {setting}, the {calm_art}, {lead_art}, and {hyper_art} bursting into huge cartoon laughter "
-                    f"with confetti stars around the neatly rescued homework paper, {WORLD_STYLE}"
-                ),
-            },
-        ],
+# ---------------------------------------------------------------------------
+# Prompt building (brain + bible + history + daily context)
+# ---------------------------------------------------------------------------
+
+_TRACK_SERIES = {"daily_short": "daily_life_relatable", "cringe_tease": "cringe_tease", "comedy_long": "comedy_slapstick"}
+
+
+def build_generation_context(
+    ep: dict[str, Any],
+    mode: str,
+    *,
+    channel_cfg: ChannelConfig | None = None,
+    bible: dict[str, Any] | None = None,
+    allow_network_context: bool = False,
+) -> dict[str, Any]:
+    """Collect everything the prompts and the critic need (brain, bible, history, hook style, daily context)."""
+    brain = load_brain(channel_cfg)
+    bible_doc = bible if isinstance(bible, dict) and bible else load_bible(channel_cfg)
+    doc = load_episodes_doc(channel_cfg)
+    episodes = [e for e in (doc.get("episodes") or []) if isinstance(e, dict)]
+    try:
+        cur_id = int(ep.get("episode_id") or ep.get("id") or 0)
+    except (TypeError, ValueError):
+        cur_id = 0
+    history = [e for e in episodes if int(e.get("episode_id") or 0) != cur_id]
+    digest = episode_digest(history, 40)
+    openers = [r["opener"] for r in digest[-15:] if r["opener"]]
+
+    frameworks = hook_frameworks(brain)
+    series_key = _TRACK_SERIES.get(mode, "")
+    used_recent = {r["framework"] for r in digest[-6:] if r["framework"]}
+    chosen = str(ep.get("hook_framework") or "").strip()
+    if chosen not in frameworks:
+        pool = [k for k, v in frameworks.items() if series_key in (v.get("best_for") or [series_key]) and k not in used_recent]
+        pool = pool or [k for k in frameworks if k not in used_recent] or list(frameworks)
+        pool.sort()
+        chosen = pool[cur_id % len(pool)] if pool else ""
+
+    try:
+        ctx_data = get_daily_context(channel_cfg, allow_network=allow_network_context)
+    except Exception:
+        ctx_data = {}
+    ctx_txt = context_block(ctx_data, topic=str(ep.get("trend_topic") or ""))
+    return {
+        "brain": brain,
+        "bible": bible_doc,
+        "digest": digest,
+        "recent_openers": openers,
+        "frameworks": frameworks,
+        "hook_framework": chosen,
+        "banned_cliches": banned_cliches(brain),
+        "rubric": critic_rubric(brain),
+        "daily_context_block": ctx_txt,
     }
-    return _normalize_v2_story(raw, ep)
 
 
-def _deterministic_ep02_v2(ep: dict[str, Any]) -> dict[str, Any]:
-    """Fluent 6-beat nameless stickman/doodle-man comedy script for EP02 (97 vs 36)."""
-    setting = (
-        "sunny school classroom with wooden desks, warm sunbeams from tall windows, and green chalkboard"
-    )
-    lead_art = _DOODLE_ARCHETYPES["MainDoodle"]
-    calm_art = _DOODLE_ARCHETYPES["CalmFriend"]
-    hyper_art = _DOODLE_ARCHETYPES["HyperFriend"]
-    raw = {
-        "title": "97/100 Crying vs 36/100 Victory Dance!",
-        "hook": "Test papers just came back—why are these two friends reacting like total opposites?!",
-        "lesson": "Celebrate every honest win with your friends instead of stressing over three tiny points.",
-        "comment_cta": "Mention your friends who score bare pass marks and celebrate like they won the World Cup!",
-        "next_tease": "Next up: why the last five minutes before the school bell seem to move backwards!",
-        "scenes": [
-            {
-                "id": 1,
-                "name": "Quiz Handoff Tension",
-                "duration_hint": 5.4,
-                "pause_after_sec": 0.72,
-                "narration": "Test papers just came back in class—why are these two friends reacting like total opposites?!",
-                "speaker": "Narrator",
-                "camera_motion": "ken_burns_out",
-                "transition": "whip_pan",
-                "on_screen_text": "RESULTS!",
-                "speaker_badge": "STORY",
-                "sfx": "ding",
-                "music_mood": "bouncy",
-                "image_prompt": (
-                    f"Wide classroom shot in a {setting}, the {calm_art} clutching a blank folded test sheet nervously at one desk "
-                    f"while the {lead_art} and {hyper_art} hover eagerly over another paper at the next desk, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 2,
-                "name": "97 Percent Tragedy",
-                "duration_hint": 6.0,
-                "pause_after_sec": 0.85,
-                "narration": "At the front desk, the topper scores ninety-seven out of a hundred and starts crying as if the world ended!",
-                "speaker": "CalmFriend",
-                "camera_motion": "zoom_punch_in",
-                "transition": "cut_flash",
-                "on_screen_text": "97/100?!",
-                "speaker_badge": "FRIEND",
-                "sfx": "boing",
-                "music_mood": "mystery",
-                "image_prompt": (
-                    f"Dramatic close-up in a {setting}, the {calm_art} sobbing waterfall cartoon doodle tears over a graded test sheet "
-                    f"while the {lead_art} peeks over in blank confusion with wide eyes, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 3,
-                "name": "Slow Back-Row Peek",
-                "duration_hint": 6.0,
-                "pause_after_sec": 0.90,
-                "narration": "Meanwhile in the back row, your best friend slowly lifts one corner of his sheet and whispers... thirty-six?!",
-                "speaker": "Narrator",
-                "camera_motion": "dramatic_tilt",
-                "transition": "zoom_dissolve",
-                "on_screen_text": "36/100?!",
-                "speaker_badge": "STORY",
-                "sfx": "whoosh",
-                "music_mood": "playful",
-                "image_prompt": (
-                    f"Suspenseful close-up in a {setting}, the {lead_art} lifting one corner of a blank white paper with trembling stick hands "
-                    f"and giant saucer-wide frozen cartoon eyes, the {calm_art} peeking in disbelief, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 4,
-                "name": "The Victory Party",
-                "duration_hint": 6.0,
-                "pause_after_sec": 0.78,
-                "narration": "He actually passed by a single mark, and turns the whole back row into a World Cup stadium parade!",
-                "speaker": "MainDoodle",
-                "camera_motion": "pan_right",
-                "transition": "whip_pan",
-                "on_screen_text": "PARTY!!",
-                "speaker_badge": "ME",
-                "sfx": "yay",
-                "music_mood": "celebration",
-                "image_prompt": (
-                    f"High-energy low-angle two-shot in a {setting}, the {lead_art} leaping high in a superhero victory pose "
-                    f"while the {hyper_art} cheers and tosses colorful confetti stars in the air, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 5,
-                "name": "Top Scorer Cracks Up",
-                "duration_hint": 5.8,
-                "pause_after_sec": 0.72,
-                "narration": "Even the class topper bursts out laughing, wondering why she spent an hour crying over missing three tiny points!",
-                "speaker": "CalmFriend",
-                "camera_motion": "ken_burns_in",
-                "transition": "slide_left",
-                "on_screen_text": "HAHAHA!",
-                "speaker_badge": "FRIEND",
-                "sfx": "pop_skid",
-                "music_mood": "upbeat",
-                "image_prompt": (
-                    f"Medium comic reaction shot in a {setting}, the {calm_art} wiping away fake gloom and bursting into a giant cartoon laugh "
-                    f"while the {lead_art} and {hyper_art} strike goofy disco poses behind, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 6,
-                "name": "Squad Celebration",
-                "duration_hint": 5.4,
-                "pause_after_sec": 0.75,
-                "narration": "Mention your friends who get bare pass marks and celebrate like champions!",
-                "speaker": "Narrator",
-                "camera_motion": "ken_burns_out",
-                "transition": "zoom_dissolve",
-                "on_screen_text": "TEAM WIN!",
-                "speaker_badge": "STORY",
-                "sfx": "yay",
-                "music_mood": "celebration",
-                "image_prompt": (
-                    f"Wide sunny finale shot in a {setting}, the {calm_art}, {lead_art}, and {hyper_art} jumping in a joyful trio high-five "
-                    f"with golden ink sparkles and confetti all around, {WORLD_STYLE}"
-                ),
-            },
-        ],
-    }
-    return _normalize_v2_story(raw, ep)
-
-
-def _deterministic_fallback_story(ep: dict[str, Any]) -> dict[str, Any]:
-    """Build a nameless stickman/doodle-man fallback script when LLMs are unavailable."""
-    ep_id = int(ep.get("episode_id") or ep.get("id") or 0)
-    custom_storyline = _clean_text(ep.get("custom_storyline") or ep.get("user_storyline"))
-    if ep_id == 1 and not custom_storyline:
-        return _deterministic_ep01_v2(ep)
-    if ep_id == 2 and not custom_storyline:
-        return _deterministic_ep02_v2(ep)
-
-    mode = resolve_runtime_mode(ep)
-    chars_in = [str(c).strip() for c in (ep.get("characters") or ["MainDoodle", "CalmFriend", "HyperFriend"])]
-    mapped_roles = []
-    for c in chars_in:
-        r = _SPEAKER_ALIASES.get(c.lower())
-        if r and r in _DOODLE_ARCHETYPES and r not in mapped_roles:
-            mapped_roles.append(r)
-    valid_chars = mapped_roles or ["MainDoodle", "CalmFriend", "HyperFriend"]
-    lead = valid_chars[0]
-    friend_a = valid_chars[1] if len(valid_chars) > 1 else ("CalmFriend" if lead != "CalmFriend" else "MainDoodle")
-    friend_b = valid_chars[2] if len(valid_chars) > 2 else ("HyperFriend" if lead != "HyperFriend" and friend_a != "HyperFriend" else "ChillFriend")
-
-    lead_badge = _BADGE_BY_SPEAKER.get(lead, "ME")
-    a_badge = _BADGE_BY_SPEAKER.get(friend_a, "FRIEND")
-    b_badge = _BADGE_BY_SPEAKER.get(friend_b, "BUDDY")
-
-    title = _strip_character_names(ep.get("title") or "Wait Until You See This!", "My")
-    setting = _clean_text(ep.get("setting_hint")) or "sunny colorful neighborhood courtyard watercolor world"
-    hook = _strip_character_names(ep.get("hook_line"), "my friend") or (
-        f"Whoa—{custom_storyline[:65]}!" if custom_storyline else "Wait—why is everyone panicking right now?!"
-    )
-    problem = _strip_character_names(ep.get("problem"), "everyone") or _strip_character_names(custom_storyline, "my friend") or "A wild everyday puzzle goes sideways!"
-    escalations = ep.get("escalation") if isinstance(ep.get("escalation"), list) else []
-    esc1 = _strip_character_names(escalations[0], "my buddy") if len(escalations) > 0 else "Attempt one bounces sideways—oops!"
-    esc2 = _strip_character_names(escalations[1], "everyone") if len(escalations) > 1 else "Attempt two flips completely upside down!"
-    twist = _strip_character_names(ep.get("twist"), "my friend") or "Someone spots the tiny obvious detail nobody noticed!"
-    lesson = _strip_character_names(ep.get("lesson"), "everyone") or "Pause, laugh together, and flip every mix-up into a win!"
-    next_tease = _strip_character_names(ep.get("next_tease"), "someone") or "Wait until tomorrow's doodle chaos!"
-
-    def _cap(txt: str, max_w: int = 22) -> str:
-        eff = max(max_w, 22)
-        words = txt.split()
-        return " ".join(words) if len(words) <= eff else " ".join(words[:eff]).rstrip(",;:-") + "!"
-
+def _beat_rule(mode: str) -> str:
     if mode == "daily_short":
-        scenes = [
-            {
-                "id": 1,
-                "name": "Instant Hook",
-                "duration_hint": 4.2,
-                "pause_after_sec": 0.42,
-                "narration": _cap(hook, 10),
-                "speaker": "Narrator",
-                "camera_motion": "zoom_punch_in",
-                "transition": "whip_pan",
-                "on_screen_text": "WHOA?!",
-                "speaker_badge": "STORY",
-                "sfx": "pop_skid",
-                "music_mood": "bouncy",
-                "image_prompt": (
-                    f"Wide stickman doodle opening shot in a {setting}, {_DOODLE_ARCHETYPES[lead]} frozen mid-dash "
-                    f"with huge wide-eyed surprise as {_DOODLE_ARCHETYPES[friend_a]} leans forward curiously, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 2,
-                "name": "Silly Escalation",
-                "duration_hint": 4.3,
-                "pause_after_sec": 0.44,
-                "narration": _cap(f"{problem} {esc1}", 10),
-                "speaker": lead,
-                "camera_motion": "pan_right",
-                "transition": "cut_flash",
-                "on_screen_text": "BOING!",
-                "speaker_badge": lead_badge,
-                "sfx": "boing",
-                "music_mood": "playful",
-                "image_prompt": (
-                    f"Dynamic stickman doodle medium shot in a {setting}, {_DOODLE_ARCHETYPES[lead]} tumbling comedically "
-                    f"while trying a wild shortcut as {_DOODLE_ARCHETYPES[friend_b]} gasps with wide cartoon eyes, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 3,
-                "name": "Clever Flip",
-                "duration_hint": 4.3,
-                "pause_after_sec": 0.48,
-                "narration": _cap(f"Wait—{twist}", 10),
-                "speaker": friend_a,
-                "camera_motion": "dramatic_tilt",
-                "transition": "zoom_dissolve",
-                "on_screen_text": "AHA!!",
-                "speaker_badge": a_badge,
-                "sfx": "ding",
-                "music_mood": "eureka",
-                "image_prompt": (
-                    f"Tight stickman reaction close-up in a {setting}, {_DOODLE_ARCHETYPES[friend_a]} smirking and pointing "
-                    f"at a clever solution while {_DOODLE_ARCHETYPES[lead]} blinks in stunned amazement, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 4,
-                "name": "Payoff Smile",
-                "duration_hint": 4.4,
-                "pause_after_sec": 0.48,
-                "narration": _cap(f"Boom! {lesson}", 10),
-                "speaker": "Narrator",
-                "camera_motion": "ken_burns_in",
-                "transition": "whip_pan",
-                "on_screen_text": "NAILED IT!",
-                "speaker_badge": "STORY",
-                "sfx": "yay",
-                "music_mood": "celebration",
-                "image_prompt": (
-                    f"Joyful stickman finale shot in a {setting}, {_DOODLE_ARCHETYPES[lead]}, {_DOODLE_ARCHETYPES[friend_a]}, "
-                    f"and {_DOODLE_ARCHETYPES[friend_b]} celebrating with giant grins and ink confetti, {WORLD_STYLE}"
-                ),
-            },
-        ]
-    elif mode == "cringe_tease":
-        scenes = [
-            {
-                "id": 1,
-                "name": "Caught In 4K",
-                "duration_hint": 4.2,
-                "pause_after_sec": 0.48,
-                "narration": _cap(hook, 10),
-                "speaker": "Narrator",
-                "camera_motion": "zoom_punch_in",
-                "transition": "whip_pan",
-                "on_screen_text": "BRO REALLY?!",
-                "speaker_badge": "STORY",
-                "sfx": "pop_skid",
-                "music_mood": "bouncy",
-                "image_prompt": (
-                    f"Wide stickman doodle comedy shot in a {setting}, {_DOODLE_ARCHETYPES[lead]} acting overly dramatic "
-                    f"while {_DOODLE_ARCHETYPES[friend_a]} gives a hilarious side-eye stare, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 2,
-                "name": "Zero Shame Flex",
-                "duration_hint": 4.4,
-                "pause_after_sec": 0.52,
-                "narration": _cap(f"{problem} {esc1}", 11),
-                "speaker": lead,
-                "camera_motion": "pan_right",
-                "transition": "cut_flash",
-                "on_screen_text": "CRINGE?!",
-                "speaker_badge": lead_badge,
-                "sfx": "boing",
-                "music_mood": "playful",
-                "image_prompt": (
-                    f"Dynamic stickman doodle medium shot in a {setting}, {_DOODLE_ARCHETYPES[lead]} posing with absurd unearned confidence "
-                    f"while {_DOODLE_ARCHETYPES[friend_b]} covers eyes in secondhand embarrassment, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 3,
-                "name": "Receipt Exposed",
-                "duration_hint": 4.2,
-                "pause_after_sec": 0.55,
-                "narration": _cap(esc2, 10),
-                "speaker": friend_a,
-                "camera_motion": "dramatic_tilt",
-                "transition": "whip_pan",
-                "on_screen_text": "EXPOSED!!",
-                "speaker_badge": a_badge,
-                "sfx": "record_scratch",
-                "music_mood": "deadpan",
-                "image_prompt": (
-                    f"Tight stickman reaction close-up in a {setting}, {_DOODLE_ARCHETYPES[friend_a]} pointing a giant doodle finger "
-                    f"at obvious evidence while {_DOODLE_ARCHETYPES[lead]} sweats cartoonish drops, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 4,
-                "name": "Shameless Twist",
-                "duration_hint": 4.2,
-                "pause_after_sec": 0.60,
-                "narration": _cap(f"Plot twist—{twist}", 10),
-                "speaker": friend_b,
-                "camera_motion": "zoom_punch_in",
-                "transition": "zoom_dissolve",
-                "on_screen_text": "NO WAY!!",
-                "speaker_badge": b_badge,
-                "sfx": "gasp_pop",
-                "music_mood": "eureka",
-                "image_prompt": (
-                    f"Punchy stickman doodle two-shot in a {setting}, {_DOODLE_ARCHETYPES[lead]} casually doubling down with zero regrets "
-                    f"as {_DOODLE_ARCHETYPES[friend_b]} falls backward in disbelief, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 5,
-                "name": "Tag That Friend",
-                "duration_hint": 4.5,
-                "pause_after_sec": 0.58,
-                "narration": _cap(f"{lesson} Tag THAT friend right now!", 11),
-                "speaker": "Narrator",
-                "camera_motion": "ken_burns_in",
-                "transition": "whip_pan",
-                "on_screen_text": "TAG THEM!!",
-                "speaker_badge": "STORY",
-                "sfx": "yay",
-                "music_mood": "celebration",
-                "image_prompt": (
-                    f"Joyful wide stickman finale shot in a {setting}, {_DOODLE_ARCHETYPES[friend_a]} and {_DOODLE_ARCHETYPES[friend_b]} "
-                    f"laughing hysterically while pointing at {_DOODLE_ARCHETYPES[lead]} doing a goofy victory pose, {WORLD_STYLE}"
-                ),
-            },
-        ]
-    else:
-        scenes = [
-            {
-                "id": 1,
-                "name": "0.0s Hook",
-                "duration_hint": 5.2,
-                "pause_after_sec": 0.72,
-                "narration": _cap(hook, 11),
-                "speaker": "Narrator",
-                "camera_motion": "ken_burns_out",
-                "transition": "whip_pan",
-                "on_screen_text": "WAIT WHAT?!",
-                "speaker_badge": "STORY",
-                "sfx": "pop_skid",
-                "music_mood": "bouncy",
-                "image_prompt": (
-                    f"Wide stickman doodle establishing shot in a {setting}, {_DOODLE_ARCHETYPES[lead]} staring wide-eyed "
-                    f"at a sudden funny predicament while {_DOODLE_ARCHETYPES[friend_a]} scribbles notes, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 2,
-                "name": "Try Number One",
-                "duration_hint": 5.5,
-                "pause_after_sec": 0.78,
-                "narration": _cap(f"Attempt one! {problem}", 11),
-                "speaker": lead,
-                "camera_motion": "zoom_punch_in",
-                "transition": "cut_flash",
-                "on_screen_text": "TRY #1!",
-                "speaker_badge": lead_badge,
-                "sfx": "boing",
-                "music_mood": "playful",
-                "image_prompt": (
-                    f"Medium stickman doodle action shot in a {setting}, {_DOODLE_ARCHETYPES[lead]} charging forward with an overconfident grin "
-                    f"while {_DOODLE_ARCHETYPES[friend_b]} hops excitedly behind, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 3,
-                "name": "Try Number Two",
-                "duration_hint": 5.6,
-                "pause_after_sec": 0.78,
-                "narration": _cap(f"Uh-oh—{esc1} {esc2}", 11),
-                "speaker": friend_b,
-                "camera_motion": "pan_left",
-                "transition": "slide_left",
-                "on_screen_text": "WHOOPS!",
-                "speaker_badge": b_badge,
-                "sfx": "whoosh",
-                "music_mood": "mystery",
-                "image_prompt": (
-                    f"Dramatic stickman slapstick shot in a {setting}, {_DOODLE_ARCHETYPES[lead]} and {_DOODLE_ARCHETYPES[friend_b]} "
-                    f"tangled in a goofy comedic wobble with shocked cartoon doodle eyes, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 4,
-                "name": "Deadpan Reaction",
-                "duration_hint": 5.4,
-                "pause_after_sec": 0.85,
-                "narration": "Wait—why did nobody check the obvious clue right there?!",
-                "speaker": friend_a,
-                "camera_motion": "dramatic_tilt",
-                "transition": "zoom_dissolve",
-                "on_screen_text": "REALLY?!",
-                "speaker_badge": a_badge,
-                "sfx": "ding",
-                "music_mood": "eureka",
-                "image_prompt": (
-                    f"Tight stickman deadpan reaction close-up in a {setting}, {_DOODLE_ARCHETYPES[friend_a]} tilting head calmly "
-                    f"pointing toward an overlooked detail as {_DOODLE_ARCHETYPES[lead]} freezes mid-blink, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 5,
-                "name": "Plot Twist",
-                "duration_hint": 5.6,
-                "pause_after_sec": 0.78,
-                "narration": _cap(f"Plot twist! {twist}", 11),
-                "speaker": "Narrator",
-                "camera_motion": "pan_right",
-                "transition": "whip_pan",
-                "on_screen_text": "GENIUS!!",
-                "speaker_badge": "STORY",
-                "sfx": "ding",
-                "music_mood": "upbeat",
-                "image_prompt": (
-                    f"Low-angle heroic stickman doodle shot in a {setting}, {_DOODLE_ARCHETYPES[lead]} and {_DOODLE_ARCHETYPES[friend_a]} "
-                    f"pulling off the clever solution together with golden sparkles, {WORLD_STYLE}"
-                ),
-            },
-            {
-                "id": 6,
-                "name": "Squad Victory",
-                "duration_hint": 5.2,
-                "pause_after_sec": 0.75,
-                "narration": _cap(f"{lesson} Who tries this next?!", 11),
-                "speaker": lead,
-                "camera_motion": "ken_burns_in",
-                "transition": "zoom_dissolve",
-                "on_screen_text": "WIN!!",
-                "speaker_badge": lead_badge,
-                "sfx": "yay",
-                "music_mood": "celebration",
-                "image_prompt": (
-                    f"Sunny wide stickman finale shot in a {setting}, {_DOODLE_ARCHETYPES[lead]}, {_DOODLE_ARCHETYPES[friend_a]}, "
-                    f"and {_DOODLE_ARCHETYPES[friend_b]} doing a high-five jump surrounded by confetti, {WORLD_STYLE}"
-                ),
-            },
-        ]
-
-    raw = {
-        "title": title,
-        "hook": hook,
-        "lesson": lesson,
-        "next_tease": next_tease,
-        "scenes": scenes,
-    }
-    return _normalize_v2_story(raw, ep)
+        return (
+            "4 to 6 punchy scenes, `duration_hint` total 18-30s. Each scene 7-14 spoken words, 40-70 words in total, "
+            "`pause_after_sec` 0.35-0.55. Beat flow: 1=Hook -> 2=Setup -> 3=Escalation -> 4=Reaction/Contrast -> last=PUNCHLINE twist."
+        )
+    if mode == "cringe_tease":
+        return (
+            "5 or 6 scenes, `duration_hint` total 24-34s. Each scene 8-14 spoken words, 50-80 words in total, "
+            "`pause_after_sec` 0.40-0.65. Beat flow: 1=Hook/claim -> 2=Absurd flex -> 3=Reality cut -> 4=Caught -> 5=Friend exposes it -> last=PUNCHLINE that doubles down."
+        )
+    return (
+        "6 or 7 scenes, `duration_hint` total 28-38s. Each scene 8-14 spoken words, 62-92 words in total, "
+        "`pause_after_sec` 0.55-0.90. Beat flow: 1=Hook -> 2=Setup -> 3=Attempt #1 -> 4=Attempt #2 (bigger) -> 5=Deadpan reaction -> 6=Twist -> last=PUNCHLINE/callback."
+    )
 
 
 def _build_generation_prompts(
@@ -1561,57 +1110,49 @@ def _build_generation_prompts(
     mode: str,
     *,
     channel_cfg: ChannelConfig | None = None,
+    gen_ctx: dict[str, Any] | None = None,
 ) -> tuple[str, str]:
+    gen = gen_ctx or build_generation_context(ep, mode, channel_cfg=channel_cfg, bible=bible)
     custom_storyline = _strip_character_names(ep.get("custom_storyline") or ep.get("user_storyline"), "my friend")
     setting_hint = _clean_text(ep.get("setting_hint"))
-
-    if mode == "daily_short":
-        beat_rule = (
-            "4 to 6 punchy, well-paced scenes totaling 18.0 to 34.0 seconds `duration_hint` "
-            "(each scene 9-16 natural spoken words, 48-85 total words across all scenes, `pause_after_sec` 0.35-0.60s). "
-            "NEVER sacrifice script clarity or full grammar just to be short—let the setup and joke breathe past 20s if needed! "
-            "Beat flow: 1=Relatable Hook -> 2=Clear Setup -> 3=Escalation -> 4=Funny Freeze/Contrast -> 5=Sharp Twist Payoff!"
-        )
-    elif mode == "cringe_tease":
-        beat_rule = (
-            "5 or 6 hilarious, crystal-clear secondhand-cringe & playful friend-teasing scenes totaling 24.0 to 42.0 seconds `duration_hint` "
-            "(each scene 10-18 complete conversational words, 58-105 total words, `pause_after_sec` 0.40-0.70s). "
-            "Beat flow: 1=Relatable Setup -> 2=Shameless Claim/Excuse -> 3=Contrast Cut Showing Reality -> 4=Caught-In-The-Act Arrival -> 5=Friend Exposes Proof & 'Tag THAT friend!' Payoff! "
-            "Take the full 24-40s needed so the story flows like a mini comedy sketch with zero rushed jumps."
-        )
-    else:
-        beat_rule = (
-            "6 or 7 hilarious cinematic scenes totaling 30.0 to 55.0 seconds `duration_hint` "
-            "(each scene 10-18 complete spoken words, 65-120 total words, `pause_after_sec` 0.65-1.05s). "
-            "Beat flow: 1=0.0s Hook -> 2=Setup -> 3=Attempt #1 -> 4=Attempt #2 Escalation -> 5=Deadpan Reaction -> 6=Twist -> 7=Payoff & Friend-Tag!"
-        )
 
     custom_block = ""
     if custom_storyline:
         custom_block = (
-            f"USER CUSTOM STORYLINE (MUST follow every plot beat, prop, and twist faithfully WITHOUT using any character proper names):\n"
+            "USER CUSTOM STORYLINE (follow every plot beat, prop and twist faithfully, WITHOUT any character proper names):\n"
             f"{custom_storyline}\n"
         )
     setting_block = f"REQUIRED SETTING/WORLD: {setting_hint}\n" if setting_hint else ""
-    insights_block = ""
-    try:
-        from zinker.insights_engine import BRAIN_FILE
 
-        brain_path = channel_cfg.paths.content_brain_file if channel_cfg is not None else BRAIN_FILE
-        brain_doc = json.loads(brain_path.read_text(encoding="utf-8")) if brain_path.is_file() else {}
-        ins_sum = brain_doc.get("insights_summary") if isinstance(brain_doc, dict) else None
-        dyn_note = _clean_text(ep.get("dynamic_insights_note"))
-        if isinstance(ins_sum, dict) and (ins_sum.get("dynamic_guidance") or dyn_note):
-            guidance = _clean_text(ins_sum.get("dynamic_guidance") or dyn_note)
-            themes = "; ".join(str(t) for t in (ins_sum.get("comment_themes") or [])[:3])
-            best_t = str(ins_sum.get("top_performing_track") or "")
-            insights_block = (
-                "LIVE AUDIENCE & COMMENT INSIGHTS (dynamically adapt script hook, comedy & friend-tag ending to boost reach & comments):\n"
-                f"- Top Track: {best_t} | Guidance: {guidance}\n"
-                + (f"- Audience Themes/Requests: {themes}\n" if themes else "")
-            )
-    except Exception:
-        pass
+    insights_block = ""
+    brain = gen["brain"]
+    ins_sum = brain.get("insights_summary") if isinstance(brain.get("insights_summary"), dict) else None
+    dyn_note = _clean_text(ep.get("dynamic_insights_note"))
+    if isinstance(ins_sum, dict) and (ins_sum.get("dynamic_guidance") or dyn_note):
+        guidance = scrub_text(_clean_text(ins_sum.get("dynamic_guidance") or dyn_note))
+        themes = "; ".join(scrub_text(str(t)) for t in (ins_sum.get("comment_themes") or [])[:3])
+        insights_block = (
+            f"LIVE AUDIENCE SIGNAL: {guidance}" + (f" | viewers ask for: {themes}" if themes else "")
+            + " (Any call-to-action belongs ONLY in `end_card_text`, never in spoken narration.)\n"
+        )
+
+    fw_key = gen.get("hook_framework") or ""
+    fw = gen["frameworks"].get(fw_key, {})
+    fw_lines = "\n".join(
+        f"- {k}: {v.get('formula', '')} e.g. \"{v.get('example', '')}\"" for k, v in list(gen["frameworks"].items())[:12]
+    )
+    required_hook = (
+        f"REQUIRED HOOK STYLE for this episode: `{fw_key}` - {fw.get('formula', '')} Example: \"{fw.get('example', '')}\". "
+        "Set `hook_framework` to this key. A '?' is optional; do NOT default to 'Why does...?'.\n"
+        if fw_key
+        else ""
+    )
+    patterns = "\n".join(f"- {scrub_text(p)[:220]}" for p in winning_patterns(brain, 6))
+    openers = gen.get("recent_openers") or []
+    openers_txt = "\n".join(f"- {o[:110]}" for o in openers[-15:])
+    titles_txt = "; ".join(r["title"][:60] for r in gen["digest"][-40:])
+    cliches = ", ".join(gen["banned_cliches"][:16])
+
     clean_esc = [_strip_character_names(x, "one friend") for x in (ep.get("escalation") or []) if _clean_text(x)]
     clean_ep = {
         "episode_id": ep.get("episode_id"),
@@ -1622,7 +1163,6 @@ def _build_generation_prompts(
         "problem": _strip_character_names(ep.get("problem"), "everyone"),
         "escalation": clean_esc,
         "twist": _strip_character_names(ep.get("twist"), "my friend"),
-        "lesson": _strip_character_names(ep.get("lesson"), "everyone"),
     }
 
     req_roles: list[str] = []
@@ -1635,42 +1175,49 @@ def _build_generation_prompts(
     archetype_lines = "\n".join(f"- {r}: {_DOODLE_ARCHETYPES[r]}" for r in req_roles)
 
     system_prompt = (
-        "You are an elite stickman & doodle-man Shorts comedy writer blending Rico Animations comedic pacing with authentic, deeply relatable INDIAN everyday & friend-group psychology. "
-        "CRITICAL RULES: "
-        "1) SCRIPT QUALITY & FLAWLESS ENGLISH FIRST: Never compromise script quality or grammar! Write 100% fluent, natural, grammatically complete conversational English—NEVER write broken or clipped English, NEVER drop articles ('the', 'a', 'his'), NEVER use awkward shorthand phrases like 'chappal on' or 'screams lying'. "
-        "Make the comedy feel like a hilarious friend telling a real story in smooth, sharp English. Use 20 to 45 seconds whenever needed so the story flows naturally without rushing! "
-        "2) ALL characters MUST be hand-drawn STICKMEN / DOODLE-MEN (white circular heads with black ink outlines, big cartoon eyes, stretchy stick limbs—NEVER realistic or 3D humans!). "
-        "3) SIMPLE EVERYDAY GRADE-5/6 ENGLISH: Use short, snappy everyday spoken words kids and parents understand instantly—NEVER use formal essay vocabulary or >=12-letter jargon ('extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', 'catastrophic'). "
-        "4) NEVER use ANY proper character names ('Zink', 'Plum', 'Boing', 'Pebble', 'Spark', 'Zen', or human names like 'Tim'/'Sarah') anywhere in title, narration, captions, or speaker_badge! Use clean natural POV ('you', 'your best friend', 'my friend', 'the class topper', 'everyone'). "
-        "5) INDIAN RELATABLE REALISM & LOGICAL SCENES: Root situations in real Indian daily life (waiting at a tea stall, traffic signals, bedroom ceiling fans, exams, dinner bill splits, parents checking on you—NEVER irrelevant Western clichés like 'elevator traffic' or 'iced latte'). Keep locations logical per beat (never put a bed inside a park!). "
-        "NEVER mention outfit accessories (scarf, glasses, umbrella, crown, goggles) in spoken `narration`. "
-        "Return ONLY valid JSON matching the exact schema, zero markdown."
+        "You are the head writer of Zinker: hand-drawn watercolour stickman comedy for Indian teens and college students (15-25). "
+        "Think sharp Indian group-chat humour, Rico/Alan-Becker pacing, affectionate roasts, zero preaching. "
+        "RULES: 1) Fluent, natural, grammatically complete spoken English with a desi-teen voice (contractions fine). Short everyday words; no essay vocabulary. "
+        "2) Every character is a hand-drawn STICKMAN (white round head, black ink, big eyes, stretchy limbs), never a realistic or 3D human. "
+        "3) NEVER use any character proper names (Zink, Plum, Boing, Pebble, Spark, Zen, or human names like Rohan/Priya/Tim/Sarah) in title, narration, captions or badges; say 'you', 'my friend', 'the topper', 'Mom'. "
+        "4) Root jokes in real Indian life (chai tapri, canteen, tuition, hostel, metro, UPI splits, exams, group chats), logical rooms per beat. "
+        "5) Never recite outfit accessories (scarf, glasses, crown, umbrella, goggles) in spoken narration. "
+        "6) The LAST spoken line is the PUNCHLINE. No call-to-action in speech. "
+        "Return ONLY valid JSON matching the schema, no markdown."
     )
 
     user_prompt = (
-        f"Write a hilarious, crystal-clear, grammatically flawless Stickman/Doodle-Man Short JSON for mode `{mode}`.\n"
-        f"{custom_block}{setting_block}{insights_block}"
-        f"Episode Premise: {json.dumps(clean_ep, ensure_ascii=False)}\n\n"
-        "ACTIVE DOODLE STICKMEN FOR THIS EPISODE (describe visually in `image_prompt` ONLY—never recite names or accessories in spoken `narration`):\n"
+        f"Write a Short script as JSON for mode `{mode}`.\n"
+        f"{custom_block}{setting_block}"
+        f"SHOW BIBLE:\n{bible_digest(gen['bible'], 1400)}\n\n"
+        f"{gen.get('daily_context_block') or ''}\n"
+        f"{insights_block}"
+        f"Episode premise: {json.dumps(clean_ep, ensure_ascii=False)}\n\n"
+        f"{required_hook}"
+        f"HOOK STYLES AVAILABLE:\n{fw_lines}\n\n"
+        f"WINNING PATTERNS:\n{patterns or '- n/a'}\n\n"
+        f"DO NOT REPEAT - openers of the last {len(openers[-15:])} videos (use a clearly different first line):\n{openers_txt or '- none'}\n"
+        f"Titles already used (never reuse a situation): {titles_txt or 'none'}\n"
+        f"BANNED CLICHES: {cliches}\n\n"
+        "ACTIVE STICKMEN (describe visually in `image_prompt` only):\n"
         f"{archetype_lines}\n\n"
-        "STORY & VISUAL RULES:\n"
-        f"1. {beat_rule}\n"
-        "2. FLAWLESS SPOKEN ENGLISH & SIMPLE EVERYDAY WORDS: Every `narration` line MUST read like a smooth, complete, natural Grade-5/6 English sentence (never telegraphic fragments, never formal essay vocabulary or >=12-letter jargon!). Never drop 'the/a/is/are'.\n"
-        "3. INDIAN PSYCHOLOGY & CLEAR STORY ARC: Capture authentic Indian friend, school, and home psychology with smooth cause-and-effect so anyone understands every joke immediately on first watch.\n"
-        "4. ZERO NAMES: Zero character names in `title`, `hook`, `narration`, `on_screen_text`, or `speaker_badge`! Use 'you', 'your friend', 'my buddy', 'the topper', 'Mom'.\n"
-        "5. 0.0s Frame-1 Panic/Contrast Question Hook (MANDATORY): Scene 1 MUST throw the viewer into an instant school/phone/friend crisis or outrageous contrast in 7-12 words ending in '?' (e.g., 'Wait—why did the app just call you 47 years old?!', 'Why does your best friend freeze when test papers drop?!'). NEVER use slow passive openers ('Have you ever noticed...'). Zero greetings.\n"
-        "6. Speakers & Badges: Pick from `speaker`: ['Narrator', 'MainDoodle', 'CalmFriend', 'HyperFriend', 'ChillFriend', 'InventorFriend'] and `speaker_badge`: ['STORY', 'ME', 'FRIEND', 'BUDDY', 'CHILL', 'GENIUS'].\n"
-        "7. Fast Escalation & Comedy Silence: Escalate chaos every 2-3 seconds across Scenes 2-4, put a `pause_after_sec` of 0.55-0.75 right before the punchline beat, and alternate camera angles.\n"
-        "8. Logical Visual Continuity: Every `image_prompt` MUST describe a coherent 2D hand-drawn stickman & doodle-man scene matching THAT beat's exact room/place (no bed in a park! no realistic humans, no text/speech bubbles/watermarks).\n"
-        "9. Engagement Ending & Split A-vs-B Comment CTA: End the LAST scene's spoken `narration` with a crisp A-vs-B choice or friend-tag dare (e.g., 'Are you the 97/100 crier or the 36/100 dancer—tag yours!') AND generate `comment_cta` matching this episode. ZERO character names!\n"
-        f"10. Valid enums: camera_motion={list(VALID_CAMERA_MOTIONS)}, transition={list(VALID_TRANSITIONS)}, sfx={list(VALID_SFX)}. `on_screen_text` <=18 chars (e.g. 'REALLY?!', 'BUSTED!', '97/100?!').\n\n"
+        "RULES:\n"
+        f"1. {_beat_rule(mode)}\n"
+        "2. Scene 1 narration is the hook (<= 14 words), mid-action, in the required style. Zero greetings.\n"
+        "3. Escalate every 2-3 seconds; put a `pause_after_sec` beat right before the punchline.\n"
+        "4. The LAST scene `narration` is the punchline (<= 14 words) with a CALLBACK to an object/phrase from scene 1 so the video loops. NO 'tag/comment/follow/share' in speech.\n"
+        "5. The engagement ask goes ONLY in `end_card_text` (<= 34 chars, e.g. 'SEND THIS TO THE CULPRIT', 'WHICH ONE ARE YOU?', 'RATE THE EXCUSE /10': vary the wording, do not always say 'tag a friend') and `comment_cta` (one friendly line).\n"
+        "6. `title` is a curiosity-gap YouTube title <= 62 chars (no hashtags, no 'Part N', no names).\n"
+        "7. Every `image_prompt` (>= 22 words) describes THAT beat's room/action/expression/camera as a watercolour stickman scene, keeps each character's signature accessory identical across scenes, and asks for no text/speech bubbles.\n"
+        f"8. Enums: camera_motion={list(VALID_CAMERA_MOTIONS)}, transition={list(VALID_TRANSITIONS)}, sfx={list(VALID_SFX)}. `on_screen_text` <= 18 chars. Speakers from ['Narrator','MainDoodle','CalmFriend','HyperFriend','ChillFriend','InventorFriend']; badges from ['STORY','ME','FRIEND','BUDDY','CHILL','GENIUS'].\n\n"
         "Return ONLY JSON:\n"
         "{\n"
         '  "title": "...",\n'
         '  "hook": "...",\n'
-        '  "lesson": "...",\n'
-        '  "comment_cta": "Tag your friend who ...",\n'
-        '  "next_tease": "...",\n'
+        f'  "hook_framework": "{fw_key or "confession"}",\n'
+        '  "lesson": "one dry line, optional",\n'
+        '  "comment_cta": "...",\n'
+        '  "end_card_text": "...",\n'
         '  "scenes": [\n'
         "    {\n"
         '      "id": 1, "name": "...", "duration_hint": 4.2, "pause_after_sec": 0.4,\n'
@@ -1684,38 +1231,42 @@ def _build_generation_prompts(
     return system_prompt, user_prompt
 
 
-def _rewrite_once_with_critic(
+def _rewrite_with_critic(
     story: dict[str, Any],
     report: dict[str, Any],
     ep: dict[str, Any],
     *,
     channel_cfg: ChannelConfig | None = None,
+    gen_ctx: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
-    """Ask the LLM once to fix specific critic findings without breaking schema."""
+    """Ask the LLM to fix specific critic findings without breaking the schema."""
     mode = resolve_runtime_mode(ep)
-    if mode == "daily_short":
-        target_desc = "4-6 scenes totaling 18-34s (48-85 words in complete fluent English)"
-    elif mode == "cringe_tease":
-        target_desc = "5-6 scenes totaling 24-42s (58-105 words in complete fluent English)"
-    else:
-        target_desc = "6-7 scenes totaling 30-55s (65-120 words in complete fluent English)"
+    target_desc = {
+        "daily_short": "4-6 scenes, 40-70 words, 18-30s",
+        "cringe_tease": "5-6 scenes, 50-80 words, 24-34s",
+        "comedy_long": "6-7 scenes, 62-92 words, 28-38s",
+    }.get(mode, "")
+    min_pass = int((report or {}).get("min_pass_score") or 84)
     system_prompt = (
-        "You are the Stickman Doodle Comedy Script Doctor. Fix every critic finding cleanly in ONE pass. "
-        "Ensure 100% fluent, natural, simple Grade-5/6 conversational English (zero essay/textbook jargon or >=12-letter complex words, never broken or clipped fragments!), "
-        "authentic relatable Indian everyday/friend psychology, a '?' question opener at 0.0s, logical room-by-room visuals, stickman art only, and ZERO character names. Return ONLY JSON."
+        "You are the Zinker comedy script doctor (Indian teen stickman comedy). Fix every critic finding in ONE pass: "
+        "fluent simple spoken English, a hook in a NON-repeated style (statement/confession/POV/number/dialogue/cliffhanger; '?' optional), "
+        "last spoken line = punchline with a callback and NO call-to-action (the ask lives in `end_card_text`), "
+        "logical room-by-room visuals, stickman art only, and ZERO character names. Return ONLY JSON."
     )
+    openers = "\n".join(f"- {o[:100]}" for o in ((gen_ctx or {}).get("recent_openers") or [])[-15:])
     user_prompt = (
-        f"The draft scored {report['overall_score']}/100 (target >= 84) for mode `{mode}` ({target_desc}).\n"
-        f"Critic Findings to Fix:\n- " + "\n- ".join(report.get("findings") or ["Sharpen hook, remove all names, and ensure stickman visual style."]) + "\n\n"
-        f"Doodle Anchors:\n{CHARACTER_BIBLE_PROMPT}\n\n"
-        f"Draft JSON:\n{json.dumps(story, ensure_ascii=False)}\n\n"
+        f"The draft scored {report['overall_score']}/100 (target >= {min_pass}) for mode `{mode}` ({target_desc}).\n"
+        "Critic findings to fix:\n- " + "\n- ".join(report.get("findings") or ["Sharpen the hook, punchline and visuals."]) + "\n\n"
+        + (f"Recent openers to avoid echoing:\n{openers}\n\n" if openers else "")
+        + f"Doodle anchors:\n{CHARACTER_BIBLE_PROMPT}\n\n"
+        f"Draft JSON:\n{json.dumps({k: v for k, v in story.items() if k not in {'world_style', 'character_bible_prompt'}}, ensure_ascii=False)}\n\n"
         "Return the improved full JSON object with the exact same schema (no markdown)."
     )
-    parsed = _call_llm_json(user_prompt, system_prompt, temperature=0.45, channel_cfg=channel_cfg)
+    parsed = _call_llm_json(user_prompt, system_prompt, temperature=0.5, channel_cfg=channel_cfg)
     if not parsed:
         return None
     try:
-        return _normalize_v2_story(parsed, ep)
+        return _normalize_v2_story(parsed, ep, ctx=gen_ctx)
     except Exception:
         return None
 
@@ -1726,34 +1277,47 @@ def generate_v2_story(
     *,
     channel_cfg: ChannelConfig | None = None,
 ) -> dict[str, Any]:
-    """Generate, normalize, and critic-verify a Zinker V2 AI Cinema story script."""
+    """Generate, normalize, and critic-verify a Zinker V2 story script (honours the brain's critic_rubric)."""
     if isinstance(ep.get("story_override"), dict) and ep["story_override"].get("scenes"):
         return _normalize_v2_story(copy.deepcopy(ep["story_override"]), ep)
 
     mode = resolve_runtime_mode(ep)
-    sys_prompt, usr_prompt = _build_generation_prompts(ep, bible, mode, channel_cfg=channel_cfg)
-    parsed = _call_llm_json(usr_prompt, sys_prompt, temperature=0.72, channel_cfg=channel_cfg)
+    gen_ctx = build_generation_context(ep, mode, channel_cfg=channel_cfg, bible=bible)
+    sys_prompt, usr_prompt = _build_generation_prompts(ep, bible, mode, channel_cfg=channel_cfg, gen_ctx=gen_ctx)
+    parsed = _call_llm_json(usr_prompt, sys_prompt, temperature=0.8, channel_cfg=channel_cfg)
 
     candidate: dict[str, Any] | None = None
     if parsed:
         try:
-            candidate = _normalize_v2_story(parsed, ep)
+            candidate = _normalize_v2_story(parsed, ep, ctx=gen_ctx)
         except Exception:
             candidate = None
 
     if candidate is None:
         raise ZinkerScriptPostponeError("llm_script_failed: Groq and Gemini LLM endpoints unavailable or returned invalid JSON.")
 
-    report = score_v2_script(candidate, ep)
-    hook_dim = float((report.get("dimensions") or {}).get("hook_strength") or 100.0)
-    if int(report["overall_score"]) < 84 or hook_dim < 80.0:
-        rewritten = _rewrite_once_with_critic(candidate, report, ep, channel_cfg=channel_cfg)
-        if rewritten is not None:
-            rew_rep = score_v2_script(rewritten, ep)
-            rew_hook = float((rew_rep.get("dimensions") or {}).get("hook_strength") or 0.0)
-            if (rew_hook >= 80.0 and hook_dim < 80.0) or int(rewritten.get("critic_score", 0)) >= int(candidate.get("critic_score", 0)):
-                candidate = rewritten
+    rubric = gen_ctx["rubric"]
+    min_pass = int(rubric["min_pass_score"])
+    report = score_v2_script(candidate, ep, ctx=gen_ctx)
 
+    def _needs_fix(rep: dict[str, Any]) -> bool:
+        hook_dim = float((rep.get("dimensions") or {}).get("hook_strength") or 0.0)
+        return int(rep["overall_score"]) < min_pass or hook_dim < 75.0
+
+    attempts = 0
+    while _needs_fix(report) and attempts < int(rubric["max_regen_attempts"]):
+        attempts += 1
+        rewritten = _rewrite_with_critic(candidate, report, ep, channel_cfg=channel_cfg, gen_ctx=gen_ctx)
+        if rewritten is None:
+            break
+        rew_rep = score_v2_script(rewritten, ep, ctx=gen_ctx)
+        better = int(rew_rep["overall_score"]) >= int(report["overall_score"]) or (
+            float(rew_rep["dimensions"]["hook_strength"]) >= 75.0 > float(report["dimensions"]["hook_strength"])
+        )
+        if better:
+            candidate, report = rewritten, rew_rep
+    candidate["critic_score"] = int(report["overall_score"])
+    candidate["critic_attempts"] = attempts
     return candidate
 
 
@@ -1766,6 +1330,7 @@ __all__ = [
     "VALID_TRANSITIONS",
     "WORLD_STYLE",
     "ZinkerScriptPostponeError",
+    "build_generation_context",
     "generate_v2_story",
     "resolve_runtime_mode",
     "score_v2_script",

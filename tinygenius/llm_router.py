@@ -123,6 +123,35 @@ def generate_text_best(
     )
 
 
+def generate_json_best(
+    prompt: str,
+    *,
+    system_prompt: str | None = None,
+    timeout: int = 60,
+    max_tokens: int = 4096,
+    temperature: float = 0.7,
+    reasoning_effort: str = "low",
+    expect_type: type | tuple[type, ...] | None = None,
+    retries: int = 1,
+    llm_config: LLMConfig | None = None,
+) -> tuple[Any | None, str]:
+    """Groq -> Gemini JSON generation (falls back on EMPTY *or* invalid JSON) with `retries` extra attempts."""
+    client = _get_client(llm_config)
+    for _ in range(max(0, int(retries)) + 1):
+        parsed, src = client.generate_json(
+            prompt,
+            system_prompt=system_prompt,
+            timeout=timeout,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            reasoning_effort=reasoning_effort,
+            expect_type=expect_type,
+        )
+        if parsed is not None:
+            return parsed, src
+    return None, "none"
+
+
 __all__ = [
     "DEFAULT_GEMINI_TEXT_CASCADE",
     "DEFAULT_GROQ_MODEL",
@@ -131,6 +160,7 @@ __all__ = [
     "call_gemini_text",
     "call_groq_text",
     "extract_json_payload",
+    "generate_json_best",
     "generate_text_best",
     "using_llm_config",
 ]

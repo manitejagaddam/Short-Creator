@@ -1,6 +1,16 @@
-# Tiny Genius — 2x/Day Shorts & Reels Automation Flow
+# Tiny Genius — 6/Day Shorts & Reels Automation Flow
 
-End-to-end **$0 Free-Tier** production and publishing pipeline for **Tiny Genius** (`@tiny_genius_001`), delivering 2 vertical (`1080x1920`) educational videos per day across a 30-day launch calendar (`2026-12-07` to `2027-01-05`, 60 episodes total).
+End-to-end **$0 Free-Tier** production and publishing pipeline for **Tiny Genius** (`@tiny_genius_001`), delivering 6 vertical (`1080x1920`, 24-32s) educational videos per day (one per slot: 07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST). The launch calendar starts `2026-12-07`; the catalog in `tinygenius/data/episodes_status.json` currently holds 85 episodes and is topped up automatically (see Daily Mix).
+
+### Daily Mix (every day = exactly 6 slots)
+
+| Share | `topic_category` | Series (Mascot) | Notes |
+|---|---|---|---|
+| 1 | `tech` | Series 4 Science Mysteries (Mascot ON) | How everyday technology works, one kid-friendly analogy |
+| 1 | `god` | Series 1 Devotional Stories (Mascot OFF) | Respectful, factual, story-based god/festival information |
+| 4 | `free` | LLM-chosen from today's context (trends + grounded search + Content Brain winners) | Distinct series preferred; Mascot OFF = Series 1-3, Mascot ON = Series 4-6 |
+
+`TinyGeniusPlugin.replenish_queue` (`tinygenius/queue_planner.py`) runs at the start of every script batch: it reuses catalog episodes where they fit, generates only the missing slots with the LLM, dedupes against ALL existing titles by normalised-token overlap, keeps slot/time/playlist consistency, and never inserts generic placeholder titles (a failed LLM call simply leaves the slot for the next run).
 
 ---
 
@@ -17,13 +27,13 @@ flowchart TD
     G --> H{"Video Generated?"}
 
     H -- "No (status=pending)" --> I["tinygenius/episode_generator.py"]
-    I --> J["Script: Gemini 3.8 Flash Free Tier or Template"]
+    I --> J["Script: Groq/Gemini JSON mode (+1 retry) + deterministic Content Brain critic (LLM only rewrites failing scenes); no static template"]
     J --> K["TTS: Gemini 3.8 Flash TTS (Kore) / Edge-TTS Fallback"]
-    K --> L["Word Sync: faster-whisper (base) -> whisper_words.json + .srt"]
+    K --> L["Word Sync: Edge-TTS WordBoundary (exact) or faster-whisper on the dry speech track -> whisper_words.json + .srt"]
     L --> M{"tinygenius/custom_scenes/ep_ID/ exists?"}
     M -- "Yes" --> N["Use Colab T4 PNGs"]
-    M -- "No" --> O["Fallback: gemini_svg -> playwright_svg"]
-    N --> P["FFmpeg 1080x1920 Render + Ken Burns + Subtitles + Tiny Genius Watermark"]
+    M -- "No" --> O["Concurrent per-scene visuals (cached by prompt hash): Cloudflare FLUX -> Gemini Image -> NASA/Pexels"]
+    N --> P["Mix (per-episode BGM preset, smooth ducking, loudnorm -14 LUFS) + FFmpeg 1080x1920 CRF21 Render + Ken Burns + Subtitles + Watermark"]
     O --> P
     P --> Q["ffprobe Verification (1080x1920, 24-60s, H.264 + AAC)"]
 
@@ -49,7 +59,7 @@ flowchart TD
    ```powershell
    Expand-Archive -Path "$env:USERPROFILE\Downloads\week_1_scenes.zip" -DestinationPath ".\tinygenius\custom_scenes" -Force
    ```
-   *(If `tinygenius/custom_scenes/ep_<ID>/` is not present for an episode, `tinygenius/episode_generator.py` automatically falls back to `gemini_svg` or local `playwright_svg`.)*
+   *(If `tinygenius/custom_scenes/ep_<ID>/` is not present for an episode, `tinygenius/episode_generator.py` automatically generates concurrent AI visuals (Cloudflare FLUX, Gemini Image, NASA/Pexels; finished scenes are cached by prompt hash and resumed after a partial failure).)*
 
 ---
 
@@ -59,7 +69,7 @@ flowchart TD
   ```powershell
   python -m tinygenius.automation.preflight_check
   ```
-- **Inspect Week 1–5 schedule & counts (`Asia/Kolkata`, starting `2026-12-07`):**
+- **Inspect schedule & counts (`Asia/Kolkata`, starting `2026-12-07`):**
   ```powershell
   python -m tinygenius.daily_runner --status
   ```

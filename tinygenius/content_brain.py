@@ -1,15 +1,19 @@
-"""AI Content Brain: creator intelligence store, prompt context builder, and single-pass critic.
+"""AI Content Brain: creator intelligence store, prompt context builder, and targeted script critic.
 
-Backed by `tinygenius/data/content_brain.json` and powered by `tinygenius.llm_router.generate_text_best`
-(`openai/gpt-oss-120b` on Groq primary with Gemini fallback).
+Backed by `tinygenius/data/content_brain.json` and powered by `tinygenius.llm_router.generate_json_best`
+(`openai/gpt-oss-120b` on Groq primary, Gemini fallback on empty OR invalid JSON). The LLM critic only runs
+when the deterministic micro-critics fail, and only rewrites the failing scenes.
 """
 
 from __future__ import annotations
 
 import argparse
 import copy
+import datetime as dt
 import json
+import logging
 import math
+import random
 import re
 import sys
 from pathlib import Path
@@ -20,8 +24,30 @@ REPO_ROOT = ROOT_DIR.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from tinygenius.llm_router import extract_json_payload, generate_text_best  # noqa: E402
+from tinygenius.llm_router import generate_json_best  # noqa: E402
 from tinygenius.pipeline_logger import get_ist_now, log_event  # noqa: E402
+
+_LOG = logging.getLogger("tinygenius.content_brain")
+
+# --- Single source of truth for script pacing (generator prompt, critic prompt, micro-critic targets) ---
+SCRIPT_SPEC: dict[str, Any] = {
+    "scenes": 7,
+    "duration_sec": (28, 32),
+    "total_words": (68, 86),
+    "words_per_scene": (9, 13),
+}
+
+
+def script_spec_line() -> str:
+    """Human-readable pacing contract shared by every prompt that mentions length."""
+    lo_d, hi_d = SCRIPT_SPEC["duration_sec"]
+    lo_t, hi_t = SCRIPT_SPEC["total_words"]
+    lo_s, hi_s = SCRIPT_SPEC["words_per_scene"]
+    return (
+        f"{lo_d}-{hi_d} second vertical Short, {lo_t}-{hi_t} spoken words total across "
+        f"{SCRIPT_SPEC['scenes']} scenes ({lo_s}-{hi_s} words per scene)"
+    )
+
 
 BRAIN_PATH = ROOT_DIR / "data" / "content_brain.json"
 EPISODES_PATH = ROOT_DIR / "data" / "episodes_status.json"
@@ -87,12 +113,12 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         "enabled": True,
         "severity": "high",
         "weight": 0.18,
-        "target_scene_words": [10, 15],
-        "target_total_words": [80, 100],
-        "rule": "Write crisp spoken sentences (10-15 words/scene, 80-100 words total) so Whisper renders snappy 1-2 word pop captions.",
+        "target_scene_words": list(SCRIPT_SPEC["words_per_scene"]),
+        "target_total_words": list(SCRIPT_SPEC["total_words"]),
+        "rule": "Write crisp spoken sentences (9-13 words/scene, 68-86 words total) so Whisper renders snappy 1-2 word pop captions.",
         "checks": [
-            "10-15 words per scene average",
-            "80-100 total script words across 7 scenes",
+            "9-13 words per scene average",
+            "68-86 total script words across 7 scenes",
             "Short rhythmic clauses without run-ons",
         ],
     },
@@ -157,13 +183,13 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         "enabled": True,
         "severity": "high",
         "weight": 0.12,
-        "max_title_chars": 75,
+        "max_title_chars": 70,
         "max_tags_bytes": 460,
         "min_tags_count": 4,
-        "rule": "Keep youtube_title <= 75 chars ending in #shorts, and maintain >= 4 clean youtube_tags with joined length <= 460 bytes.",
+        "rule": "Keep youtube_title <= 70 visible chars with a curiosity keyword (no literal #shorts; the hashtag lives in the description), and maintain >= 4 clean youtube_tags with joined length <= 460 bytes.",
         "checks": [
-            "youtube_title <= 75 characters",
-            "youtube_title ends with #shorts",
+            "youtube_title <= 70 characters",
+            "youtube_title has no wasted '#shorts' suffix",
             "youtube_tags >= 4 items and <= 460 bytes",
         ],
     },
@@ -428,6 +454,54 @@ def _merge_defaults(raw: dict[str, Any]) -> dict[str, Any]:
     return _sync_micro_critics(merged)
 
 
+_TUNING_SIDECAR_KEY = "brain_tuning"
+
+
+def _tuning_sidecar_path(brain_path: Path) -> Path:
+    return brain_path.parent / "insights_history.json"
+
+
+def _hydrate_tuning_from_sidecar(brain: dict[str, Any], path: Path) -> dict[str, Any]:
+    """Restore `analytics_tuning`/`insights_summary` lost when a Supabase pull overwrites the brain file.
+
+    The `content_brain` cloud table has no column for these keys, so `pull_cloud_state` rewrites the local
+    file without them. We mirror them inside `insights_history.json` (never pulled from the cloud).
+    """
+    if brain.get("analytics_tuning"):
+        return brain
+    side = _tuning_sidecar_path(path)
+    try:
+        if side.is_file():
+            blob = (json.loads(side.read_text(encoding="utf-8")) or {}).get(_TUNING_SIDECAR_KEY) or {}
+            if isinstance(blob.get("analytics_tuning"), dict):
+                brain["analytics_tuning"] = blob["analytics_tuning"]
+            if isinstance(blob.get("insights_summary"), dict) and not brain.get("insights_summary"):
+                brain["insights_summary"] = blob["insights_summary"]
+    except Exception as exc:
+        _LOG.warning("Could not hydrate analytics tuning from %s: %s", side, exc)
+    return brain
+
+
+def _persist_tuning_sidecar(brain: dict[str, Any], path: Path) -> None:
+    tuning = brain.get("analytics_tuning")
+    side = _tuning_sidecar_path(path)
+    if not tuning or not side.is_file():
+        return
+    try:
+        doc = json.loads(side.read_text(encoding="utf-8"))
+        if not isinstance(doc, dict):
+            return
+        doc[_TUNING_SIDECAR_KEY] = {
+            "analytics_tuning": tuning,
+            "insights_summary": brain.get("insights_summary") or {},
+        }
+        tmp = side.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(side)
+    except Exception as exc:
+        _LOG.warning("Could not mirror analytics tuning into %s: %s", side, exc)
+
+
 def load_brain(path: Path = BRAIN_PATH) -> dict[str, Any]:
     """Load `data/content_brain.json` with safe schema defaults if absent or partial."""
     if not path.is_file():
@@ -436,7 +510,7 @@ def load_brain(path: Path = BRAIN_PATH) -> dict[str, Any]:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return copy.deepcopy(DEFAULT_BRAIN)
-    return _merge_defaults(raw)
+    return _hydrate_tuning_from_sidecar(_merge_defaults(raw), path)
 
 
 def save_brain(data: dict[str, Any], path: Path = BRAIN_PATH) -> dict[str, Any]:
@@ -447,13 +521,14 @@ def save_brain(data: dict[str, Any], path: Path = BRAIN_PATH) -> dict[str, Any]:
     tmp_path = path.with_suffix(".json.tmp")
     tmp_path.write_text(json.dumps(normalized, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     tmp_path.replace(path)
+    _persist_tuning_sidecar(normalized, path)
     try:
         from tinygenius.uploaders.supabase_store import can_write, upsert_content_brain
 
-        if can_write():
-            upsert_content_brain(normalized)
-    except Exception:
-        pass
+        if can_write() and not upsert_content_brain(normalized):
+            _LOG.warning("Supabase content_brain upsert returned a non-OK response (local brain saved).")
+    except Exception as exc:
+        _LOG.warning("Supabase content_brain upsert failed (local brain saved): %s", exc)
     return normalized
 
 
@@ -690,8 +765,9 @@ def _eval_caption_pop_rhythm(
     scenes: list[dict[str, Any]],
     cfg: dict[str, Any],
 ) -> tuple[float, list[str], dict[str, Any]]:
-    scene_range = cfg.get("target_scene_words") or [10, 15]
-    total_range = cfg.get("target_total_words") or [80, 100]
+    # Targets come from SCRIPT_SPEC (single source of truth) so stale stored/cloud brain values cannot drift.
+    scene_range = list(SCRIPT_SPEC["words_per_scene"])
+    total_range = list(SCRIPT_SPEC["total_words"])
     min_s, max_s = int(scene_range[0]), int(scene_range[1])
     min_t, max_t = int(total_range[0]), int(total_range[1])
 
@@ -899,7 +975,7 @@ def _eval_seo_hygiene(
 ) -> tuple[float, list[str], dict[str, Any]]:
     yt_title = str(ep.get("youtube_title") or ep.get("title") or "").strip()
     tags = ep.get("youtube_tags") if isinstance(ep.get("youtube_tags"), list) else []
-    max_chars = int(cfg.get("max_title_chars", 75))
+    max_chars = min(int(cfg.get("max_title_chars", 70)), 70)
     max_bytes = int(cfg.get("max_tags_bytes", 460))
     min_tags = int(cfg.get("min_tags_count", 4))
     joined_bytes = len(",".join(str(t).strip() for t in tags).encode("utf-8"))
@@ -910,12 +986,9 @@ def _eval_seo_hygiene(
         score -= 40.0
         findings.append("Missing youtube_title")
     else:
-        if len(yt_title) > max_chars:
+        if len(yt_title) > max_chars + 8:  # legacy titles carried ' #shorts' (8 chars); builder trims them
             score -= 25.0
             findings.append(f"youtube_title {len(yt_title)}/{max_chars} chars (over limit)")
-        if not yt_title.lower().endswith("#shorts"):
-            score -= 22.0
-            findings.append("youtube_title must end with #shorts")
     if len(tags) < min_tags:
         score -= 22.0
         findings.append(f"Only {len(tags)} youtube_tags (need >= {min_tags})")
@@ -923,7 +996,7 @@ def _eval_seo_hygiene(
         score -= 25.0
         findings.append(f"youtube_tags {joined_bytes}/{max_bytes}B (over limit)")
     if not findings:
-        findings.append(f"SEO clean: {len(yt_title)}/{max_chars}ch #shorts, {len(tags)} tags ({joined_bytes}/{max_bytes}B)")
+        findings.append(f"SEO clean: {len(yt_title)}/{max_chars}ch title, {len(tags)} tags ({joined_bytes}/{max_bytes}B)")
     return max(0.0, round(score, 1)), findings, {
         "title_chars": len(yt_title),
         "tags_count": len(tags),
@@ -1009,51 +1082,68 @@ def score_micro_critics(
     }
 
 
-def _compute_weighted_score(scores: dict[str, Any], weights: dict[str, Any]) -> float:
-    total_w = 0.0
-    weighted = 0.0
-    for k in REQUIRED_WEIGHT_KEYS:
-        val = max(0.0, min(100.0, float(scores.get(k, 0.0))))
-        w = max(0.0, float(weights.get(k, 0.25)))
-        weighted += val * w
-        total_w += w
-    if total_w <= 0:
-        return 0.0
-    return round(weighted / total_w, 1)
-
-
 def _find_banned_cliches(scenes: list[dict[str, Any]], banned: list[str]) -> list[str]:
     joined = " ".join(str(s.get("narration", "")) for s in scenes).lower()
     return [phrase for phrase in banned if phrase and phrase.lower() in joined]
 
 
-def _validate_upgraded_scenes(
-    candidate: Any,
-    originals: list[dict[str, Any]],
-    banned: list[str],
-) -> list[dict[str, Any]] | None:
-    if not isinstance(candidate, list) or len(candidate) != len(originals):
-        return None
-    cleaned: list[dict[str, Any]] = []
-    for idx, (orig, item) in enumerate(zip(originals, candidate), start=1):
-        if not isinstance(item, dict):
-            return None
-        narr = str(item.get("narration") or "").strip()
-        vis = str(item.get("visual_prompt") or "").strip()
-        if len(narr.split()) < 4 or len(vis) < 8:
-            return None
-        cleaned.append(
-            {
-                "id": int(orig.get("id", idx)),
-                "title": str(item.get("title") or orig.get("title") or f"Scene {idx}").strip(),
-                "narration": narr,
-                "image_query": str(item.get("image_query") or orig.get("image_query") or "").strip(),
-                "visual_prompt": vis,
-            }
-        )
-    if _find_banned_cliches(cleaned, banned):
-        return None
-    return cleaned
+_DIMENSION_OF_CRITIC = {
+    "zero_sec_hook_punch": "hook_strength",
+    "seo_title_tag_hygiene": "hook_strength",
+    "age_4_10_clarity": "clarity_for_ages_5_11",
+    "simple_words": "clarity_for_ages_5_11",
+    "visual_mascot_framing": "visual_specificity",
+    "caption_pop_rhythm": "retention_pacing",
+    "open_curiosity_loop": "retention_pacing",
+}
+
+
+def _dimension_scores(micro_report: dict[str, Any]) -> dict[str, float]:
+    buckets: dict[str, list[float]] = {k: [] for k in REQUIRED_WEIGHT_KEYS}
+    for cid, c in (micro_report.get("critics") or {}).items():
+        dim = c.get("dimension") or _DIMENSION_OF_CRITIC.get(cid)
+        if c.get("enabled") and c.get("score") is not None and dim in buckets:
+            buckets[dim].append(float(c["score"]))
+    return {k: round(sum(v) / len(v), 1) if v else 100.0 for k, v in buckets.items()}
+
+
+def _failing_scene_ids(
+    micro_report: dict[str, Any],
+    scenes: list[dict[str, Any]],
+    cliche_hits: list[str],
+) -> tuple[list[int], list[str]]:
+    """Map failing deterministic micro-critics onto the specific scenes that need rewriting."""
+    critics = micro_report.get("critics") or {}
+
+    def _bad(cid: str) -> bool:
+        c = critics.get(cid) or {}
+        return bool(c.get("enabled")) and c.get("status") in ("warn", "fail")
+
+    lo_s, hi_s = SCRIPT_SPEC["words_per_scene"]
+    ids: set[int] = set()
+    problems: list[str] = []
+    for idx, sc in enumerate(scenes, start=1):
+        sid = int(sc.get("id", idx))
+        narr = str(sc.get("narration", ""))
+        n_words = len(re.findall(r"[A-Za-z0-9']+", narr))
+        low = narr.lower()
+        if _bad("caption_pop_rhythm") and (n_words < lo_s or n_words > hi_s):
+            ids.add(sid)
+            problems.append(f"Scene {sid}: {n_words} words (target {lo_s}-{hi_s})")
+        if (_bad("simple_words") or _bad("age_4_10_clarity")) and _find_complex_words(narr):
+            ids.add(sid)
+            problems.append(f"Scene {sid}: replace complex words {', '.join(_find_complex_words(narr)[:3])}")
+        if any(c.lower() in low for c in cliche_hits):
+            ids.add(sid)
+            problems.append(f"Scene {sid}: contains banned cliche")
+    if _bad("zero_sec_hook_punch") and scenes:
+        ids.add(int(scenes[0].get("id", 1)))
+        problems.append("Scene 1: " + "; ".join((critics.get("zero_sec_hook_punch") or {}).get("findings") or ["weak 0.0s hook"]))
+    if _bad("open_curiosity_loop") and scenes:
+        last = int(scenes[-1].get("id", len(scenes)))
+        ids.add(last)
+        problems.append(f"Scene {last}: " + "; ".join((critics.get("open_curiosity_loop") or {}).get("findings") or ["needs open ? loop"]))
+    return sorted(ids), problems
 
 
 def critique_and_upgrade_script(
@@ -1061,15 +1151,16 @@ def critique_and_upgrade_script(
     scenes: list[dict[str, Any]],
     brain: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Score 7-scene script (0-100) and sharpen weak hooks/visuals in ONE structured pass if < threshold.
+    """Deterministically score the 7-scene script; ask the LLM ONLY for targeted rewrites when it fails.
 
-    Guarantees zero regression: if the LLM is unavailable or returns malformed data, returns the
-    original `scenes` untouched along with a structured status report.
+    * Micro-critics pass and no banned cliches -> zero LLM calls (the generator already received the brain).
+    * Otherwise -> ONE compact call that rewrites just the failing scenes (no second brain-context dump).
+    Guarantees zero regression: malformed/unavailable LLM output, or a rewrite that scores lower, returns the
+    original `scenes` untouched.
     """
     b = brain or load_brain()
     rubric = b.get("critic_rubric", {})
     min_score = float(rubric.get("min_score", 82))
-    weights = rubric.get("weights", DEFAULT_BRAIN["critic_rubric"]["weights"])
     banned = [str(x) for x in b.get("banned_cliches", [])]
 
     draft_summary = [
@@ -1085,90 +1176,107 @@ def critique_and_upgrade_script(
 
     cliche_hits = _find_banned_cliches(draft_summary, banned)
     micro_report = score_micro_critics(ep, draft_summary, b)
-    micro_warnings = [
-        f"{c['label']} ({c['score']}/100): {'; '.join(c['findings'])}"
-        for c in micro_report["critics"].values()
-        if c["enabled"] and c["status"] != "pass"
-    ]
-    script_ctx = build_script_brain_context(ep, b)
-    visual_ctx = build_visual_brain_context(ep, b)
+    scores = _dimension_scores(micro_report)
 
-    prompt = (
-        "You are the Tiny Genius AI Content Brain Critic.\n"
-        f"Episode Title: {ep.get('title')}\n"
-        f"Target Ages: 5-11 | Format: 38s vertical 9:16 Short (80-100 words total across 7 scenes).\n\n"
-        f"{script_ctx}\n\n{visual_ctx}\n\n"
-        f"Rubric Threshold: {min_score}/100 | Deterministic Micro-Critics Score: {micro_report['overall_score']}/100.\n"
-        f"Micro-Critic Findings to Fix: {micro_warnings or 'All active micro-critics passed'}\n"
-        f"Detected Banned Cliches in Draft: {cliche_hits or 'None'}\n\n"
-        f"Draft 7 Scenes JSON:\n{json.dumps(draft_summary, ensure_ascii=False)}\n\n"
-        "TASK (ONE STRUCTURED PASS):\n"
-        "1. Score the draft 0-100 on each criterion:\n"
-        "   - hook_strength (0.0s hook impact, zero slow intro, curiosity pull)\n"
-        "   - clarity_for_ages_5_11 (simple Grade-5/6 everyday spoken words, zero textbook jargon or >=12-letter complex words, clear story/explanation)\n"
-        "   - visual_specificity (concrete props/diagrams/actions, no cluttered text, matches series mascot rule)\n"
-        "   - retention_pacing (10-15 punchy words/scene for 1-2 word pop captions, open curiosity loop in Scene 7)\n"
-        f"2. If ANY score is weak, weighted overall < {min_score}, micro-critic findings exist, or a banned cliche is present, "
-        "return `upgraded_scenes` with all 7 scenes sharpened (especially Scene 1 hook, concrete `visual_prompt`s, and Scene 7 curiosity loop). "
-        f"If the draft already scores >= {min_score} with zero cliche issues, set `upgraded_scenes` to null.\n\n"
-        "Return ONLY a valid JSON object:\n"
-        "{\n"
-        '  "scores": {"hook_strength": 0, "clarity_for_ages_5_11": 0, "visual_specificity": 0, "retention_pacing": 0},\n'
-        '  "critique_notes": ["short specific note 1", "short specific note 2"],\n'
-        '  "upgraded_scenes": null | [{"id": 1, "title": "...", "narration": "...", "image_query": "...", "visual_prompt": "..."}]\n'
-        "}"
-    )
-
-    raw_txt, source = generate_text_best(prompt, timeout=55, max_tokens=3200, temperature=0.45)
-    parsed = extract_json_payload(raw_txt)
-    if not isinstance(parsed, dict) or not isinstance(parsed.get("scores"), dict):
-        report = {
-            "scored": False,
+    def _report(source: str, final_micro: dict[str, Any], upgraded: bool, notes: list[str], scored: bool = True) -> dict[str, Any]:
+        return {
+            "scored": scored,
             "source": source,
             "min_score": min_score,
-            "overall_score": None,
-            "scores": {},
-            "micro_critics": micro_report,
+            "overall_score": final_micro.get("overall_score"),
+            "scores": _dimension_scores(final_micro),
+            "micro_critics": final_micro,
             "cliche_hits": cliche_hits,
-            "upgraded": False,
-            "critique_notes": ["LLM critic unavailable or invalid JSON; preserved original scenes."],
+            "upgraded": upgraded,
+            "critique_notes": notes,
         }
-        log_event("content_brain.critique", status="skipped", episode_id=ep.get("episode_id"), details=report)
+
+    if micro_report["passed"] and not cliche_hits:
+        report = _report("deterministic", micro_report, False, ["Deterministic micro-critics passed; LLM critic skipped."])
+        log_event("content_brain.critique", status="skipped_pass", episode_id=ep.get("episode_id"), details={"overall_score": report["overall_score"]})
         return scenes, report
 
-    raw_scores = parsed["scores"]
-    scores = {k: round(max(0.0, min(100.0, float(raw_scores.get(k, 0.0)))), 1) for k in REQUIRED_WEIGHT_KEYS}
-    overall = _compute_weighted_score(scores, weights)
-    notes = [str(n).strip() for n in (parsed.get("critique_notes") or []) if str(n).strip()][:4]
+    fail_ids, problems = _failing_scene_ids(micro_report, draft_summary, cliche_hits)
+    if not fail_ids:
+        # Failing critics are not scene-text problems (visual/SEO); nothing a script rewrite can fix.
+        notes = [f"{c['label']}: {'; '.join(c['findings'])}" for c in micro_report["critics"].values() if c["enabled"] and c["status"] != "pass"]
+        return scenes, _report("deterministic", micro_report, False, notes[:4])
 
-    needs_upgrade = overall < min_score or bool(cliche_hits) or not micro_report["passed"]
-    upgraded_scenes: list[dict[str, Any]] | None = None
-    if needs_upgrade and parsed.get("upgraded_scenes") is not None:
-        upgraded_scenes = _validate_upgraded_scenes(parsed.get("upgraded_scenes"), draft_summary, banned)
+    skey = resolve_series_key(ep, b)
+    d = (b.get("series_directives") or {}).get(skey, {})
+    mascot = "ON (diagram/explainer art)" if d.get("use_mascot") else "OFF (pure storybook art)"
+    to_fix = [s for s in draft_summary if s["id"] in fail_ids]
+    others = " | ".join(f"{s['id']}: {s['narration'][:70]}" for s in draft_summary if s["id"] not in fail_ids)
+    prompt = (
+        "You are the Tiny Genius script editor. Rewrite ONLY the scenes in 'scenes_to_fix' to solve the listed problems.\n"
+        f"Episode: {ep.get('title')} | Series tone: {d.get('tone', 'curiosity-driven, kid-safe')} | Mascot {mascot}\n"
+        f"Pacing spec: {script_spec_line()}. Simple Grade-5/6 spoken words, no word of 12+ letters.\n"
+        "Scene 1 must be a punchy sensory/number curiosity question ending in '?'; Scene 7 must end with an open A-vs-B or curiosity '?'.\n"
+        f"Banned cliches (never use): {' | '.join(banned) or 'none'}\n"
+        f"Problems: {json.dumps(problems, ensure_ascii=False)}\n"
+        f"Unchanged scenes (for continuity only): {others}\n"
+        f"scenes_to_fix: {json.dumps(to_fix, ensure_ascii=False)}\n\n"
+        'Return ONLY JSON: {"scenes": [{"id": 1, "title": "...", "narration": "...", "image_query": "...", "visual_prompt": "..."}]} '
+        "containing exactly the ids in scenes_to_fix."
+    )
+    parsed, source = generate_json_best(
+        prompt,
+        system_prompt="You edit kids' educational Shorts scripts. Return only valid JSON.",
+        timeout=55,
+        max_tokens=1800,
+        temperature=0.45,
+        expect_type=(dict, list),
+    )
+    items = parsed.get("scenes") if isinstance(parsed, dict) else parsed
+    rewrites: dict[int, dict[str, Any]] = {}
+    if isinstance(items, list):
+        for it in items:
+            if isinstance(it, dict) and str(it.get("id", "")).strip().lstrip("-").isdigit():
+                rewrites[int(it["id"])] = it
 
-    final_scenes = upgraded_scenes if upgraded_scenes is not None else scenes
-    final_micro = score_micro_critics(ep, final_scenes, b) if upgraded_scenes is not None else micro_report
-    report = {
-        "scored": True,
-        "source": source,
-        "min_score": min_score,
-        "overall_score": overall,
-        "scores": scores,
-        "micro_critics": final_micro,
-        "cliche_hits": cliche_hits,
-        "upgraded": upgraded_scenes is not None,
-        "critique_notes": notes,
-    }
+    if not rewrites:
+        notes = ["LLM critic unavailable or invalid JSON; preserved original scenes."]
+        log_event("content_brain.critique", status="skipped", episode_id=ep.get("episode_id"), details={"source": source, "problems": problems[:4]})
+        return scenes, _report(source, micro_report, False, notes + problems[:3], scored=True)
+
+    merged: list[dict[str, Any]] = []
+    for orig in draft_summary:
+        item = rewrites.get(orig["id"])
+        if item is None:
+            merged.append(orig)
+            continue
+        narr = str(item.get("narration") or "").strip()
+        vis = str(item.get("visual_prompt") or "").strip() or orig["visual_prompt"]
+        if len(narr.split()) < 4:
+            merged.append(orig)
+            continue
+        merged.append(
+            {
+                "id": orig["id"],
+                "title": str(item.get("title") or orig["title"]).strip(),
+                "narration": narr,
+                "image_query": str(item.get("image_query") or orig["image_query"]).strip(),
+                "visual_prompt": vis,
+            }
+        )
+    upgraded_ok = not _find_banned_cliches(merged, banned)
+    new_micro = score_micro_critics(ep, merged, b) if upgraded_ok else micro_report
+    if upgraded_ok and (new_micro["overall_score"] > micro_report["overall_score"] or (new_micro["passed"] and not micro_report["passed"])):
+        final_scenes, final_micro, upgraded = merged, new_micro, True
+    else:
+        final_scenes, final_micro, upgraded = scenes, micro_report, False
+    notes = problems[:4] if upgraded else ["Targeted rewrite did not improve the micro-critic score; kept original scenes."]
+    report = _report(source, final_micro, upgraded, notes)
     log_event(
         "content_brain.critique",
         status="ok",
         episode_id=ep.get("episode_id"),
         details={
             "source": source,
-            "overall_score": overall,
+            "overall_score": report["overall_score"],
             "min_score": min_score,
-            "upgraded": report["upgraded"],
-            "scores": scores,
+            "upgraded": upgraded,
+            "rewritten_scene_ids": sorted(rewrites),
         },
     )
     return final_scenes, report
@@ -1207,36 +1315,120 @@ def classify_hook_framework(ep: dict[str, Any], brain: dict[str, Any] | None = N
     return next(iter(hooks.keys()), "curiosity_gap")
 
 
-def _score_analytics_bucket(bucket: dict[str, Any]) -> tuple[float, float, float]:
-    """Compute composite ranking key prioritizing avg_view_percentage, like/view ratio, and engagement."""
+# --- Analytics tuning hardening -------------------------------------------------------------
+MIN_BUCKET_SAMPLES = 5  # episodes per hook/series bucket before it may steer the brain
+OWNER_SEED_COMMENTS = 1  # the channel's own starter quiz comment is counted by the platforms
+VELOCITY_MIN_HOURS = 12.0  # age-normalise views: views / clamp(age_h, MIN, MAX) * 24
+VELOCITY_MAX_HOURS = 168.0
+SHRINK_EPISODES = 3.0  # pseudo-episodes of prior for Bayesian shrinkage toward the global mean
+SHRINK_VIEWS = 20.0  # pseudo-views of prior for the like-rate
+EXPLORATION_EPSILON = 0.15  # chance (seeded per day+series) to lead with an under-sampled hook
+
+
+def _parse_row_time(raw: Any) -> dt.datetime | None:
+    if not raw:
+        return None
+    try:
+        txt = str(raw).strip().replace("Z", "+00:00")
+        t = dt.datetime.fromisoformat(txt)
+        return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
+    except Exception:
+        return None
+
+
+def _aggregate_episode_rows(
+    analytics_rows: list[dict[str, Any]],
+    ep_by_id: dict[int, dict[str, Any]],
+    now: dt.datetime,
+) -> dict[int, dict[str, Any]]:
+    """Collapse per-platform rows into one age-normalised, owner-comment-free record per episode."""
+    per_ep: dict[int, dict[str, Any]] = {}
+    for row in analytics_rows or []:
+        if not isinstance(row, dict) or row.get("episode_id") is None:
+            continue
+        try:
+            eid = int(row["episode_id"])
+        except (TypeError, ValueError):
+            continue
+        rec = per_ep.setdefault(
+            eid, {"row": row, "views": 0, "vel": 0.0, "likes": 0, "comments": 0, "ret": []}
+        )
+        views = max(0, int(row.get("views") or 0))
+        likes = max(0, int(row.get("likes") or 0))
+        raw_comments = max(0, int(row.get("comments") or 0))
+        owner = int(row.get("owner_comments", OWNER_SEED_COMMENTS) or 0) + int(row.get("owner_replies") or 0)
+        comments = max(0, raw_comments - owner)
+
+        t = _parse_row_time(row.get("published_at") or row.get("timestamp") or row.get("created_time"))
+        if t is None:
+            ep = ep_by_id.get(eid) or {}
+            t = _parse_row_time(ep.get("last_uploaded_at") or ep.get("youtube_scheduled_at"))
+        hours = (now - t).total_seconds() / 3600.0 if t else 72.0
+        hours = min(VELOCITY_MAX_HOURS, max(VELOCITY_MIN_HOURS, hours))
+        rec["views"] += views
+        rec["vel"] += views / hours * 24.0
+        rec["likes"] += likes
+        rec["comments"] += comments
+        raw_ret = row.get("avg_view_percentage")
+        if raw_ret is not None and raw_ret != "":
+            try:
+                rec["ret"].append(float(raw_ret))
+            except (TypeError, ValueError):
+                pass
+    return per_ep
+
+
+def _score_analytics_bucket(bucket: dict[str, Any], priors: dict[str, float | None] | None = None) -> tuple[float, float, float]:
+    """Shrinkage-smoothed composite for a hook/series bucket (per-episode normalised, owner comments removed)."""
+    pri = priors or {}
+    n = len(bucket.get("episodes") or ()) or int(bucket.get("records") or 0)
     views = int(bucket.get("views") or 0)
     likes = int(bucket.get("likes") or 0)
-    comments = int(bucket.get("comments") or 0)
     ret_vals = bucket.get("_ret_vals") or []
+    vel_vals = bucket.get("_vel_vals") or []
+    comments = int(bucket.get("comments") or 0)
+
+    g_ret = pri.get("ret")
+    g_vel = pri.get("vel") or 0.0
+    g_like = pri.get("like") or 0.0
+    g_com = pri.get("comments") or 0.0
+
     avg_ret = round(sum(ret_vals) / len(ret_vals), 2) if ret_vals else None
-    like_ratio = round(likes / views, 4) if views > 0 else (0.05 if likes > 0 else 0.0)
-    smoothed_like_ratio = (likes / (views + 20.0)) if views > 0 else 0.0
-
-    if avg_ret is not None:
-        composite = avg_ret * 2.0 + (smoothed_like_ratio * 100.0) * 1.5 + math.log1p(views) * 10.0 + comments * 5.0
+    like_ratio = round(likes / views, 4) if views > 0 else 0.0
+    like_s = (likes + SHRINK_VIEWS * g_like) / (views + SHRINK_VIEWS)
+    vel_s = (sum(vel_vals) + SHRINK_EPISODES * g_vel) / (len(vel_vals) + SHRINK_EPISODES)
+    com_s = (comments + SHRINK_EPISODES * g_com) / (n + SHRINK_EPISODES)
+    if ret_vals and g_ret is not None:
+        ret_s: float | None = (sum(ret_vals) + SHRINK_EPISODES * g_ret) / (len(ret_vals) + SHRINK_EPISODES)
     else:
-        composite = (smoothed_like_ratio * 100.0) * 1.5 + math.log1p(views) * 12.0 + likes * 3.0 + comments * 8.0
+        ret_s = avg_ret
 
+    composite = (ret_s or 0.0) * 2.0 + like_s * 100.0 * 1.5 + math.log1p(max(0.0, vel_s)) * 12.0 + com_s * 5.0
     bucket["avg_view_percentage"] = avg_ret
     bucket["like_view_ratio"] = like_ratio
+    bucket["views_per_day"] = round(sum(vel_vals) / len(vel_vals), 2) if vel_vals else 0.0
     bucket["score"] = round(composite, 2)
-    return (avg_ret if avg_ret is not None else -1.0, composite, smoothed_like_ratio)
+    bucket["insufficient_data"] = n < MIN_BUCKET_SAMPLES
+    return (ret_s if ret_s is not None else -1.0, composite, like_s)
 
 
 def rank_hooks_and_series(
     analytics_rows: list[dict[str, Any]],
     episodes: list[dict[str, Any]] | None = None,
     brain: dict[str, Any] | None = None,
+    now: dt.datetime | None = None,
 ) -> dict[str, Any]:
-    """Aggregate `episode_analytics` rows to rank `hook_frameworks` and `series_directives`."""
+    """Aggregate `episode_analytics` rows to rank `hook_frameworks` and `series_directives`.
+
+    Robustness: one record per episode, views age-normalised (views/day over a capped 12h-7d window), the
+    owner's own comments (starter quiz + auto-replies) removed, Bayesian shrinkage toward the channel-wide
+    mean, and buckets with fewer than `MIN_BUCKET_SAMPLES` episodes flagged `insufficient_data` and ranked
+    behind well-sampled ones.
+    """
     b = brain or load_brain()
     hooks_cfg = b.get("hook_frameworks") or {}
     series_cfg = b.get("series_directives") or {}
+    now = now or dt.datetime.now(dt.timezone.utc)
 
     ep_list = episodes
     if ep_list is None and EPISODES_PATH.is_file():
@@ -1260,6 +1452,7 @@ def rank_hooks_and_series(
             "likes": 0,
             "comments": 0,
             "_ret_vals": [],
+            "_vel_vals": [],
             "avg_view_percentage": None,
             "like_view_ratio": 0.0,
             "score": 0.0,
@@ -1276,46 +1469,43 @@ def rank_hooks_and_series(
         if isinstance(cfg, dict)
     }
 
-    for row in analytics_rows or []:
-        if not isinstance(row, dict):
-            continue
-        ep_id = row.get("episode_id")
-        ep = ep_by_id.get(int(ep_id)) if ep_id is not None else None
+    per_ep = _aggregate_episode_rows(analytics_rows, ep_by_id, now)
+    all_ret = [sum(r["ret"]) / len(r["ret"]) for r in per_ep.values() if r["ret"]]
+    all_views = sum(r["views"] for r in per_ep.values())
+    priors: dict[str, float | None] = {
+        "ret": (sum(all_ret) / len(all_ret)) if all_ret else None,
+        "vel": (sum(r["vel"] for r in per_ep.values()) / len(per_ep)) if per_ep else 0.0,
+        "like": (sum(r["likes"] for r in per_ep.values()) / all_views) if all_views else 0.0,
+        "comments": (sum(r["comments"] for r in per_ep.values()) / len(per_ep)) if per_ep else 0.0,
+    }
+
+    for eid, rec in per_ep.items():
+        row = rec["row"]
+        ep = ep_by_id.get(eid)
         skey = str(row.get("series_key") or "").strip()
         if skey not in series_buckets:
             skey = resolve_series_key(ep or row, b)
-        hkey = str(row.get("hook_framework") or "").strip()
+        hkey = str(row.get("hook_framework") or (ep or {}).get("hook_framework") or "").strip()
         if hkey not in hook_buckets:
             hkey = classify_hook_framework(ep or row, b)
-
-        views = max(0, int(row.get("views") or 0))
-        likes = max(0, int(row.get("likes") or 0))
-        comments = max(0, int(row.get("comments") or 0))
-        raw_ret = row.get("avg_view_percentage")
-        ret_val: float | None = None
-        if raw_ret is not None and raw_ret != "":
-            try:
-                ret_val = float(raw_ret)
-            except (TypeError, ValueError):
-                ret_val = None
-
+        ep_ret = (sum(rec["ret"]) / len(rec["ret"])) if rec["ret"] else None
         for target_map, target_key in ((hook_buckets, hkey), (series_buckets, skey)):
             bucket = target_map.get(target_key)
             if bucket is None:
                 continue
             bucket["records"] += 1
-            if ep_id is not None:
-                bucket["episodes"].add(int(ep_id))
-            bucket["views"] += views
-            bucket["likes"] += likes
-            bucket["comments"] += comments
-            if ret_val is not None:
-                bucket["_ret_vals"].append(ret_val)
+            bucket["episodes"].add(eid)
+            bucket["views"] += rec["views"]
+            bucket["likes"] += rec["likes"]
+            bucket["comments"] += rec["comments"]
+            bucket["_vel_vals"].append(rec["vel"])
+            if ep_ret is not None:
+                bucket["_ret_vals"].append(ep_ret)
 
     def _finalize(buckets: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
-        ranked_items: list[tuple[tuple[int, float, float, float], dict[str, Any]]] = []
+        ranked_items: list[tuple[tuple[int, int, float, float], dict[str, Any]]] = []
         for bucket in buckets.values():
-            ret_sort, ratio_sort, comp_sort = _score_analytics_bucket(bucket)
+            ret_sort, comp_sort, like_s = _score_analytics_bucket(bucket, priors)
             has_signal = 1 if (bucket["views"] > 0 or bucket["likes"] > 0 or bucket["comments"] > 0 or ret_sort >= 0) else 0
             clean = {
                 "key": bucket["key"],
@@ -1323,13 +1513,16 @@ def rank_hooks_and_series(
                 "records": bucket["records"],
                 "episode_count": len(bucket["episodes"]),
                 "views": bucket["views"],
+                "views_per_day": bucket["views_per_day"],
                 "likes": bucket["likes"],
                 "comments": bucket["comments"],
                 "avg_view_percentage": bucket["avg_view_percentage"],
                 "like_view_ratio": bucket["like_view_ratio"],
                 "score": bucket["score"],
+                "insufficient_data": bucket["insufficient_data"],
             }
-            ranked_items.append(((has_signal, ret_sort, ratio_sort, comp_sort), clean))
+            sufficient = 0 if bucket["insufficient_data"] else 1
+            ranked_items.append(((sufficient, has_signal, comp_sort, like_s), clean))
         ranked_items.sort(key=lambda item: item[0], reverse=True)
         out: list[dict[str, Any]] = []
         for rank_idx, (_, item) in enumerate(ranked_items, start=1):
@@ -1343,6 +1536,10 @@ def rank_hooks_and_series(
     }
 
 
+def _has_signal(item: dict[str, Any]) -> bool:
+    return item["views"] > 0 or item["likes"] > 0 or item["avg_view_percentage"] is not None
+
+
 def tune_brain_from_analytics(
     analytics_rows: list[dict[str, Any]],
     episodes: list[dict[str, Any]] | None = None,
@@ -1350,59 +1547,68 @@ def tune_brain_from_analytics(
     insights_summary: dict[str, Any] | None = None,
     save: bool = True,
     path: Path = BRAIN_PATH,
+    now: dt.datetime | None = None,
 ) -> dict[str, Any]:
-    """Rank hooks & series from `episode_analytics` and promote top hooks into `winning_patterns`.
+    """Rank hooks & series from `episode_analytics` and promote WELL-SAMPLED winners into `winning_patterns`.
 
-    Strictly preserves Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON on
-    explainers (Series 4-6).
+    Only buckets with >= `MIN_BUCKET_SAMPLES` episodes steer hook preference / winning patterns; under-sampled
+    hook frameworks get a small seeded epsilon chance to lead a series' preference so they are tried at all.
+    Strictly preserves Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON on explainers (Series 4-6).
     """
     b = _merge_defaults(copy.deepcopy(brain) if brain is not None else load_brain(path))
-    rankings = rank_hooks_and_series(analytics_rows, episodes=episodes, brain=b)
+    rankings = rank_hooks_and_series(analytics_rows, episodes=episodes, brain=b, now=now)
     hook_ranking = rankings["hook_ranking"]
     series_ranking = rankings["series_ranking"]
+
+    def _perf(item: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "episode_count": item["episode_count"],
+            "views": item["views"],
+            "views_per_day": item["views_per_day"],
+            "likes": item["likes"],
+            "comments": item["comments"],
+            "avg_view_percentage": item["avg_view_percentage"],
+            "like_view_ratio": item["like_view_ratio"],
+            "score": item["score"],
+            "insufficient_data": item["insufficient_data"],
+        }
 
     hooks_cfg = b.setdefault("hook_frameworks", {})
     for item in hook_ranking:
         hk = item["key"]
         if isinstance(hooks_cfg.get(hk), dict):
             hooks_cfg[hk]["analytics_rank"] = item["rank"]
-            hooks_cfg[hk]["performance"] = {
-                "episode_count": item["episode_count"],
-                "views": item["views"],
-                "likes": item["likes"],
-                "comments": item["comments"],
-                "avg_view_percentage": item["avg_view_percentage"],
-                "like_view_ratio": item["like_view_ratio"],
-                "score": item["score"],
-            }
+            hooks_cfg[hk]["performance"] = _perf(item)
 
     directives = b.setdefault("series_directives", {})
-    top_hook_keys = [
+    top_hook_keys = [item["key"] for item in hook_ranking if not item["insufficient_data"] and _has_signal(item)]
+    under_hooks = [
         item["key"]
         for item in hook_ranking
-        if item["views"] > 0 or item["likes"] > 0 or item["avg_view_percentage"] is not None
+        if item["insufficient_data"] and isinstance(hooks_cfg.get(item["key"]), dict) and hooks_cfg[item["key"]].get("enabled", True)
     ]
+    today_tag = (now or dt.datetime.now(dt.timezone.utc)).date().isoformat()
     for item in series_ranking:
         sk = item["key"]
         d = directives.get(sk)
         if not isinstance(d, dict):
             continue
         d["analytics_rank"] = item["rank"]
-        d["performance"] = {
-            "episode_count": item["episode_count"],
-            "views": item["views"],
-            "likes": item["likes"],
-            "comments": item["comments"],
-            "avg_view_percentage": item["avg_view_percentage"],
-            "like_view_ratio": item["like_view_ratio"],
-            "score": item["score"],
-        }
-        # Re-order hook_preference using winning hooks that fit this series while keeping all hooks valid
+        d["performance"] = _perf(item)
         existing_pref = [str(x) for x in (d.get("hook_preference") or []) if x in hooks_cfg]
-        if top_hook_keys and existing_pref:
+        if not existing_pref:
+            continue
+        merged_pref = list(existing_pref)
+        if top_hook_keys:
             fitting = [hk for hk in top_hook_keys if sk in (hooks_cfg.get(hk, {}).get("best_for") or [])]
             merged_pref = list(dict.fromkeys(fitting + existing_pref))
-            d["hook_preference"] = merged_pref[:3]
+        d.pop("exploration_hook", None)
+        explore_pool = [hk for hk in under_hooks if hk not in merged_pref[:1]]
+        if explore_pool and random.Random(f"{today_tag}:{sk}").random() < EXPLORATION_EPSILON:
+            pick = explore_pool[random.Random(f"{today_tag}:{sk}:pick").randrange(len(explore_pool))]
+            merged_pref = [pick] + [h for h in merged_pref if h != pick]
+            d["exploration_hook"] = pick
+        d["hook_preference"] = merged_pref[:3]
 
     # Strictly preserve Mascot gating policy: OFF for Series 1-3, ON for Series 4-6
     for sk in STORYTELLING_SERIES_KEYS:
@@ -1413,35 +1619,36 @@ def tune_brain_from_analytics(
             directives[sk]["use_mascot"] = True
             directives[sk]["visual_mode"] = "explainer_mascot"
 
-    # Promote top-ranked hooks & top series into winning_patterns without duplicating old auto entries
+    # Promote top-ranked, well-sampled hooks & series into winning_patterns without duplicating old auto entries
     base_patterns = [
         str(p).strip()
         for p in (b.get("winning_patterns") or [])
         if str(p).strip() and not str(p).strip().startswith(ANALYTICS_PATTERN_PREFIX)
     ]
     promoted: list[str] = []
-    for item in hook_ranking[:2]:
-        if item["views"] <= 0 and item["likes"] <= 0 and item["avg_view_percentage"] is None:
-            continue
+    for item in [h for h in hook_ranking if not h["insufficient_data"] and _has_signal(h)][:2]:
         hk = item["key"]
         formula = str((hooks_cfg.get(hk) or {}).get("formula") or "").strip()
         ret_str = f"avg_view_pct={item['avg_view_percentage']}%, " if item["avg_view_percentage"] is not None else ""
         promoted.append(
-            f"{ANALYTICS_PATTERN_PREFIX} Hook '{item['label']}' ({ret_str}like_ratio={item['like_view_ratio']:.1%}, views={item['views']}): {formula}"
+            f"{ANALYTICS_PATTERN_PREFIX} Hook '{item['label']}' ({ret_str}like_ratio={item['like_view_ratio']:.1%}, "
+            f"views/day={item['views_per_day']}, n={item['episode_count']}): {formula}"
         )
-    if series_ranking:
-        top_s = series_ranking[0]
-        if top_s["views"] > 0 or top_s["likes"] > 0 or top_s["avg_view_percentage"] is not None:
-            ret_str = f"avg_view_pct={top_s['avg_view_percentage']}%, " if top_s["avg_view_percentage"] is not None else ""
-            promoted.append(
-                f"{ANALYTICS_PATTERN_PREFIX} Leading series '{top_s['key']}' ({ret_str}like_ratio={top_s['like_view_ratio']:.1%}, views={top_s['views']}, likes={top_s['likes']})."
-            )
+    leaders = [s_ for s_ in series_ranking if not s_["insufficient_data"] and _has_signal(s_)]
+    if leaders:
+        top_s = leaders[0]
+        ret_str = f"avg_view_pct={top_s['avg_view_percentage']}%, " if top_s["avg_view_percentage"] is not None else ""
+        promoted.append(
+            f"{ANALYTICS_PATTERN_PREFIX} Leading series '{top_s['key']}' ({ret_str}like_ratio={top_s['like_view_ratio']:.1%}, "
+            f"views/day={top_s['views_per_day']}, n={top_s['episode_count']})."
+        )
 
     b["winning_patterns"] = (base_patterns[:6] + promoted)[:9]
     b["analytics_tuning"] = {
         "tuned_at": get_ist_now().isoformat(timespec="seconds"),
-        "top_hooks": [h["key"] for h in hook_ranking[:3]],
-        "top_series": [s["key"] for s in series_ranking[:3]],
+        "min_samples": MIN_BUCKET_SAMPLES,
+        "top_hooks": [h["key"] for h in hook_ranking if not h["insufficient_data"]][:3],
+        "top_series": [s_["key"] for s_ in series_ranking if not s_["insufficient_data"]][:3],
         "hook_ranking": hook_ranking,
         "series_ranking": series_ranking,
     }

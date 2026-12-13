@@ -35,7 +35,6 @@ from zinker.config import (  # noqa: E402
     V2_LOGS_DIR,
     WIDTH,
     ensure_v2_dirs,
-    episode_v2_video_rel,
     get_ist_now,
     get_zinker_setting,
     load_zinker_env,
@@ -116,14 +115,6 @@ def _log_event(
         fh.write(line + "\n")
 
 
-def _resolve_v2_video_path(ep: dict[str, Any]) -> Path:
-    rel = episode_v2_video_rel(ep).replace("\\", "/")
-    p = Path(rel)
-    if p.is_absolute():
-        return p
-    return REPO_ROOT / p
-
-
 def verify_video_specs(video_path: Path) -> tuple[bool, str]:
     """Run ffprobe to verify 1080x1920 H.264+AAC and Shorts duration (10-60s)."""
     return _core_verify_video_specs(video_path, duration_range=(10.0, 60.0))
@@ -131,7 +122,6 @@ def verify_video_specs(video_path: Path) -> tuple[bool, str]:
 
 def render_v2_episode(
     ep: dict[str, Any],
-    bible: dict[str, Any] | None = None,
     logger: logging.Logger | None = None,
 ) -> tuple[Path, dict[str, Any]]:
     """Generate story, AI scene visuals, TTS+Whisper audio, and render 9:16 cinema MP4."""
@@ -151,11 +141,9 @@ def render_v2_episode(
 
 def process_v2_episode(
     ep: dict[str, Any],
-    bible: dict[str, Any] | None = None,
     dry_run: bool = False,
     render_only: bool = False,
     force: bool = False,
-    logger: logging.Logger | None = None,
 ) -> bool:
     """Process one Zinker V2 episode via `BasePipelineRunner`. Returns True if modified."""
     _, _, runner = _build_zinker_runner()
@@ -338,7 +326,6 @@ __all__ = [
     "_get_logger",
     "_log_event",
     "_redact",
-    "_resolve_v2_video_path",
     "build_arg_parser",
     "main",
     "process_v2_episode",

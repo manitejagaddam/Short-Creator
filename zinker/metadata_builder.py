@@ -1,7 +1,8 @@
-"""Metadata builder for Zinker V2 AI Cinema Shorts (YouTube Shorts & Instagram/FB Reels).
+"""Metadata builder for Zinker Shorts / Reels.
 
-Produces curiosity-driven, kid-safe, mute-friendly metadata completely
-isolated from Tiny Genius branding.
+Public copy is aimed at Indian teens and college students (relatable school/college/friend comedy),
+is honest about what the video is, and NEVER contains a character proper name. Every public string
+passes through `zinker.name_scrub` and the final result is gated by `assert_nameless`.
 """
 
 from __future__ import annotations
@@ -11,15 +12,36 @@ import re
 from pathlib import Path
 from typing import Any
 
+from zinker.config import DEFAULT_PLAYLIST_NAME, LEGACY_PLAYLIST_NAMES, TRACK_PLAYLISTS
+from zinker.name_scrub import (
+    assert_nameless,
+    scrub_multiline,
+    scrub_text,
+)
+
 CHANNEL_NAME = "Zinker"
-PLAYLIST_NAME = "Zinker AI Storytime"
-MAX_YT_TITLE_LEN = 59  # Strictly < 60 chars
+PLAYLIST_NAME = DEFAULT_PLAYLIST_NAME
+MAX_YT_TITLE_LEN = 66  # YouTube truncates around 70 on mobile; no ` #shorts` suffix any more
 MAX_YT_TAGS_JOINED_LEN = 460
 MAX_REELS_CAPTION_LEN = 2200
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _ZINKER_PLAYLISTS_FILE = _REPO_ROOT / "zinker" / "data" / "playlists.json"
-_ZINKER_EPISODES_FILE = _REPO_ROOT / "zinker" / "data" / "stickman_episodes.json"
+
+_SLOT_TRACK = {"morning_0900": "daily_short", "afternoon_1430": "cringe_tease", "evening_2000": "comedy_long"}
+
+_TRACK_HASHTAGS: dict[str, list[str]] = {
+    "daily_short": ["#RelatableComedy", "#CollegeLife"],
+    "cringe_tease": ["#FriendRoast", "#DesiHumor"],
+    "comedy_long": ["#FunnyShorts", "#SchoolLife"],
+}
+_TRACK_KEYWORDS: dict[str, str] = {
+    "daily_short": "relatable Indian school and college life",
+    "cringe_tease": "friends roasting each other (cringe, desi humor, group chat energy)",
+    "comedy_long": "chaotic Indian school and college life",
+}
+
+_DEFAULT_TITLE = "You Have Done This Too, Admit It"
 
 
 def _clean_text(text: Any) -> str:
@@ -27,21 +49,12 @@ def _clean_text(text: Any) -> str:
 
 
 def _strip_names(text: Any) -> str:
-    cleaned = str(text or "")
-    replacements = (
-        (r"\b(?:Zink|Plum|Boing|Pebble|Spark|Zen)(?:'s|’s)\b", "their"),
-        (r"\b(?:Zink|Plum|Boing|Pebble|Spark|Zen)\b", "this doodle buddy"),
-        (r"\b(?:MainDoodle|CalmFriend|HyperFriend|ChillFriend|InventorFriend)(?:'s|’s)\b", "this friend's"),
-        (r"\b(?:MainDoodle|CalmFriend|HyperFriend|ChillFriend|InventorFriend)\b", "this friend"),
-    )
-    for pat, repl in replacements:
-        cleaned = re.sub(pat, repl, cleaned, flags=re.IGNORECASE)
-    return _clean_text(cleaned)
+    """Single-line name scrub (kept as an importable name for plugin/uploaders)."""
+    return _clean_text(scrub_text(str(text or "")))
 
 
 def _strip_names_multiline(text: Any) -> str:
-    lines = str(text or "").splitlines()
-    return "\n".join(_strip_names(line) for line in lines).strip()
+    return scrub_multiline(str(text or "")).strip()
 
 
 def _safe_load_json(path: Path) -> dict[str, Any]:
@@ -55,76 +68,69 @@ def _safe_load_json(path: Path) -> dict[str, Any]:
     return {}
 
 
+def _track_of(ep: dict[str, Any]) -> str:
+    mode = str(ep.get("runtime_mode") or "").strip().lower()
+    if mode in _TRACK_HASHTAGS:
+        return mode
+    return _SLOT_TRACK.get(str(ep.get("slot") or "").strip().lower(), "daily_short")
+
+
 def _format_yt_title(raw_title: str) -> str:
-    """Return a curiosity-driven nameless title strictly < 60 chars ending in `#shorts`."""
+    """Nameless curiosity title <= MAX_YT_TITLE_LEN chars. No hashtags (the #Shorts tag lives in the description)."""
     base = _strip_names(raw_title)
-    base = re.sub(r"\s*#shorts\b", "", base, flags=re.IGNORECASE).strip(" -|:")
+    base = re.sub(r"\s*#\w+", "", base).strip(" -|:")
+    base = re.sub(r"\s*\(?\bpart\s+\d+(\s+of\s+\d+)?\)?", "", base, flags=re.IGNORECASE).strip(" -|:")
     if not base:
-        base = "Stickman Doodle Story Surprise!"
-    suffix = " #shorts"
-    max_base = MAX_YT_TITLE_LEN - len(suffix)
-    if len(base) > max_base:
-        clipped = base[:max_base].rsplit(" ", 1)[0].rstrip(" ,;:-")
-        if len(clipped) < 15:
-            clipped = base[:max_base].rstrip()
-        if base.endswith("?!") and len(clipped) + 2 <= max_base:
+        base = _DEFAULT_TITLE
+    if len(base) > MAX_YT_TITLE_LEN:
+        clipped = base[:MAX_YT_TITLE_LEN].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        if len(clipped) < 18:
+            clipped = base[:MAX_YT_TITLE_LEN].rstrip()
+        if base.endswith("?!") and len(clipped) + 2 <= MAX_YT_TITLE_LEN:
             clipped = f"{clipped}?!"
-        elif base.endswith("?") and len(clipped) + 1 <= max_base:
+        elif base.endswith("?") and len(clipped) + 1 <= MAX_YT_TITLE_LEN:
             clipped = f"{clipped}?"
         base = clipped
-    return f"{base}{suffix}"
+    return base
 
 
 def _build_hashtags(ep: dict[str, Any]) -> list[str]:
-    genre = _clean_text(ep.get("genre")).lower()
-    slot = _clean_text(ep.get("slot")).lower()
-    tags = [
-        "#Zinker",
-        "#StickmanComedy",
-        "#AnimatedShorts",
-        "#DoodleAnimation",
-    ]
-    if any(tok in genre for tok in ("cringe", "teas", "roast")) or slot == "afternoon_1430":
-        tags.extend(["#FriendRoast", "#RelatableFriends", "#TagYourFriend"])
-    elif "comedy" in genre or "slapstick" in genre:
-        tags.extend(["#FunnyShorts", "#SchoolComedy"])
-    elif "science" in genre or "puzzle" in genre or "what if" in genre:
-        tags.extend(["#CuriousMinds", "#FunShorts"])
-    elif "kindness" in genre or "moral" in genre:
-        tags.extend(["#FriendshipGoals", "#FamilyFriendly"])
-    else:
-        tags.extend(["#DailyLife", "#RelatableShorts"])
-    tags.append("#SaveThisReel")
-    tags.append("#Shorts")
-
-    deduped: list[str] = []
+    """3-5 targeted hashtags (YouTube ignores all hashtags when there are more than 15 and the first 3 show above the title)."""
+    track = _track_of(ep)
+    tags = ["#Shorts", "#Zinker", "#StickmanComedy", *_TRACK_HASHTAGS.get(track, [])]
+    out: list[str] = []
     seen: set[str] = set()
     for tag in tags:
         key = tag.lower()
         if key not in seen:
             seen.add(key)
-            deduped.append(tag)
-    return deduped[:9]
+            out.append(tag)
+    return out[:5]
 
 
 def _build_youtube_tags(ep: dict[str, Any], hashtags: list[str]) -> list[str]:
+    track = _track_of(ep)
     candidates = [
-        "stickman",
-        "doodle man animation",
-        "stick figure comedy",
-        "funny stickman shorts",
-        "daily life relatable shorts",
-        "tag your friend comedy",
-        "relatable cringe shorts",
-        "friend teasing comedy",
-        "stickman storytime",
-        "youtube shorts comedy",
+        "stickman comedy",
+        "stick figure animation",
+        "indian college comedy",
+        "relatable shorts",
+        "school life comedy",
+        "funny shorts india",
+        "desi humor",
+        "friend group comedy",
         "doodle animation",
+        "zinker",
     ]
+    if track == "cringe_tease":
+        candidates.insert(2, "friend roast")
+    if track == "comedy_long":
+        candidates.insert(2, "funny skit")
     for h in hashtags:
         clean = _strip_names(h.lstrip("#"))
-        if clean:
+        if clean and clean.lower() != "shorts":
             candidates.append(re.sub(r"([a-z])([A-Z])", r"\1 \2", clean).lower())
+    candidates.append("shorts")
 
     final_tags: list[str] = []
     seen: set[str] = set()
@@ -142,116 +148,78 @@ def _build_youtube_tags(ep: dict[str, Any], hashtags: list[str]) -> list[str]:
     return final_tags
 
 
+def _estimate_duration_sec(story: dict[str, Any] | None, ep: dict[str, Any], duration_sec: float | None) -> int:
+    """Real duration when known (audio_info total), else the story's scene-timing sum; 0 when unknown."""
+    for cand in (duration_sec, (story or {}).get("total_duration"), ep.get("duration_sec")):
+        try:
+            val = float(cand)
+        except (TypeError, ValueError):
+            continue
+        if val > 0:
+            return int(round(val))
+    scenes = (story or {}).get("scenes") or []
+    total = 0.0
+    for sc in scenes:
+        if isinstance(sc, dict):
+            try:
+                total += float(sc.get("duration_hint") or 0.0) + float(sc.get("pause_after_sec") or 0.0)
+            except (TypeError, ValueError):
+                continue
+    return int(round(total)) if total > 0 else 0
+
+
+def _duration_phrase(seconds: int) -> str:
+    if seconds <= 0:
+        return "short"
+    rounded = int(round(seconds / 5.0) * 5)
+    return f"{max(rounded, 15)}-second"
+
+
 def resolve_zinker_continuity(
     ep: dict[str, Any],
     story: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Resolve `Part X of Y`, playlist URL, and nameless next-episode tease for Zinker."""
+    """Resolve the (per-track) playlist for an episode.
+
+    Episodes are standalone skits published out of order, so there is NO `Part X of Y` badge and no
+    next-episode tease any more; `continuity_badge` / `next_tease` are kept in the result as empty strings
+    for older importers.
+    """
     pl_doc = _safe_load_json(_ZINKER_PLAYLISTS_FILE)
     playlists = pl_doc.get("playlists") if isinstance(pl_doc.get("playlists"), list) else []
-
     ep_pl_key = str(ep.get("playlist_key") or ep.get("playlist_slug") or "").strip()
     ep_pl_name = _strip_names(ep.get("playlist_name") or "")
+
     matched_pl: dict[str, Any] | None = None
     for pl in playlists:
         if not isinstance(pl, dict):
             continue
-        if ep_pl_key and pl.get("key") == ep_pl_key:
+        if ep_pl_key and ep_pl_key in {str(pl.get("key") or ""), str(pl.get("slug") or "")}:
             matched_pl = pl
             break
         if ep_pl_name and _strip_names(pl.get("playlist_name")) == ep_pl_name:
             matched_pl = pl
             break
-    if matched_pl is None and playlists and isinstance(playlists[0], dict):
-        matched_pl = playlists[0]
 
-    episode_ids: list[int] = []
-    if matched_pl and isinstance(matched_pl.get("episode_ids"), list):
-        episode_ids = [int(x) for x in matched_pl["episode_ids"] if str(x).isdigit()]
-
-    part_num = 0
-    for key in ("playlist_order", "part_number", "series_part", "rank"):
-        val = ep.get(key)
-        if val is not None and str(val).strip().isdigit() and int(val) > 0:
-            part_num = int(val)
-            break
-    if part_num <= 0:
-        code = str(ep.get("episode_code") or "").strip()
-        m = re.match(r"^EP0*(\d+)$", code, flags=re.IGNORECASE)
-        if m:
-            part_num = int(m.group(1))
-    ep_id = ep.get("episode_id")
-    if part_num <= 0 and ep_id is not None and str(ep_id).isdigit() and int(ep_id) in episode_ids:
-        part_num = episode_ids.index(int(ep_id)) + 1
-
-    total_parts = 0
-    explicit_total = False
-    for key in ("series_total", "playlist_total", "episode_count"):
-        val = ep.get(key)
-        if val is not None and str(val).strip().isdigit() and int(val) > 0:
-            total_parts = int(val)
-            explicit_total = True
-            break
-
-    ep_doc = _safe_load_json(_ZINKER_EPISODES_FILE)
-    all_eps = ep_doc.get("episodes") if isinstance(ep_doc.get("episodes"), list) else []
-    matching_eps = [
-        item for item in all_eps
-        if isinstance(item, dict)
-        and (
-            not ep_pl_key
-            or item.get("playlist_key") == ep_pl_key
-            or item.get("playlist_slug") == ep_pl_key
-        )
-    ]
-
-    if not explicit_total:
-        pl_total = (len(episode_ids) or int(matched_pl.get("episode_count") or 0)) if matched_pl else 0
-        total_parts = max(pl_total, len(matching_eps))
-        if part_num > total_parts and total_parts > 0:
-            total_parts = part_num
-
-    playlist_name = _strip_names(
-        ep.get("playlist_name")
-        or (matched_pl or {}).get("playlist_name")
-        or PLAYLIST_NAME
-    ) or PLAYLIST_NAME
-    playlist_id = str(
-        ep.get("youtube_playlist_id") or (matched_pl or {}).get("youtube_playlist_id") or ""
-    ).strip()
+    playlist_name = ep_pl_name or _strip_names((matched_pl or {}).get("playlist_name"))
+    if not playlist_name:
+        track_pl = TRACK_PLAYLISTS.get(_track_of(ep))
+        playlist_name = track_pl[1] if track_pl else DEFAULT_PLAYLIST_NAME
+    # Legacy names are lookup-only aliases; they still resolve for episodes that carry them.
+    playlist_id = str(ep.get("youtube_playlist_id") or (matched_pl or {}).get("youtube_playlist_id") or "").strip()
     playlist_url = (
         str(ep.get("youtube_playlist_url") or (matched_pl or {}).get("youtube_playlist_url") or "").strip()
         or (f"https://www.youtube.com/playlist?list={playlist_id}" if playlist_id else "")
     )
-
-    continuity_badge = ""
-    if part_num >= 1 and total_parts >= part_num:
-        continuity_badge = f"Part {part_num} of {total_parts}"
-
-    next_tease = _strip_names((story or {}).get("next_tease") or ep.get("next_tease") or "")
-    if not next_tease and 1 <= part_num < total_parts:
-        next_ep_id = episode_ids[part_num] if part_num < len(episode_ids) else None
-        next_item = None
-        if next_ep_id is not None:
-            next_item = next((i for i in all_eps if isinstance(i, dict) and i.get("episode_id") == next_ep_id), None)
-        if next_item is None and part_num < len(matching_eps):
-            next_item = matching_eps[part_num]
-        if next_item:
-            next_title = _strip_names(next_item.get("title") or "")
-            next_title = re.sub(r"\s*#shorts\b", "", next_title, flags=re.IGNORECASE).strip()
-            if next_title:
-                next_tease = f"Next up (Part {part_num + 1} of {total_parts}): {next_title}"
-    if not next_tease and part_num >= 1 and total_parts > 1 and part_num == total_parts:
-        next_tease = f"Season highlight! Rewatch from Part 1 in {playlist_name}."
-
     return {
-        "part_num": part_num,
-        "total_parts": total_parts,
-        "continuity_badge": continuity_badge,
+        "part_num": 0,
+        "total_parts": 0,
+        "continuity_badge": "",
         "playlist_name": playlist_name,
         "playlist_id": playlist_id,
         "playlist_url": playlist_url,
-        "next_tease": next_tease,
+        "next_tease": "",
+        "legacy_playlist": playlist_name in LEGACY_PLAYLIST_NAMES,
     }
 
 
@@ -263,67 +231,21 @@ def build_zinker_comment_cta(
     description: str = "",
     tags: list[str] | None = None,
 ) -> str:
-    """Build an engaging nameless quiz/poll + friend-tag comment CTA for Zinker YouTube Shorts."""
+    """Pinned-comment prompt: one concrete question (poll or tag), nameless."""
     ep_data = dict(ep or {})
     story_data = dict(story or {})
+    track = _track_of(ep_data) if ep_data else "daily_short"
 
-    raw_title = _strip_names(story_data.get("title") or ep_data.get("title") or title or "")
-    raw_title = re.sub(r"\s*#shorts\b", "", raw_title, flags=re.IGNORECASE).strip()
-    if len(raw_title) > 48:
-        raw_title = (raw_title[:47].rsplit(" ", 1)[0].rstrip(" ,;:-") or raw_title[:47]) + "…"
-    subject = raw_title or "this doodle moment"
-
-    explicit_cta = _strip_names(
-        story_data.get("comment_cta")
-        or ep_data.get("youtube_comment_cta")
-        or ep_data.get("comment_cta")
-        or ""
+    explicit = _strip_names(
+        story_data.get("comment_cta") or ep_data.get("youtube_comment_cta") or ep_data.get("comment_cta") or ""
     )
-
-    genre = _clean_text(ep_data.get("genre") or " ".join(tags or []) + " " + description).lower()
-    if any(tok in genre for tok in ("cringe", "teas", "roast")):
-        poll_line = (
-            f"😂 Quick Poll on \"{subject}\"! Which one is YOU in your group: "
-            "A) The calm roaster, or B) The friend getting roasted? Vote A or B!"
-        )
-    elif any(tok in genre for tok in ("science", "puzzle", "what if")):
-        poll_line = (
-            f"🧠 Quick Quiz on \"{subject}\"! Did you predict the twist before the last 3 seconds? "
-            "Comment A) Called it! or B) Totally fooled!"
-        )
-    else:
-        poll_line = (
-            f"😂 Quick Poll on \"{subject}\"! Are you A) the panicked one, or "
-            "B) the chill friend watching it happen? Vote A or B!"
-        )
-
-    if explicit_cta:
-        main_line = f"👇 {explicit_cta} | {poll_line}"
-    else:
-        main_line = f"{poll_line} 👇 Tag the friend who does this every single time!"
-
-    cont = resolve_zinker_continuity(ep_data, story_data) if ep_data else {}
-    badge = cont.get("continuity_badge", "")
-    next_tease = cont.get("next_tease", "")
-    playlist_url = cont.get("playlist_url", "")
-
-    if not badge and description:
-        m = re.search(r"\b(Part\s+\d+\s+of\s+\d+)\b", description, flags=re.IGNORECASE)
-        if m:
-            badge = m.group(1)
-
-    extra: list[str] = []
-    if badge and next_tease:
-        extra.append(f"📺 {badge} • {next_tease}")
-    elif badge:
-        extra.append(f"📺 {badge} in {cont.get('playlist_name', PLAYLIST_NAME)}")
-    elif next_tease:
-        extra.append(f"⏭️ {next_tease}")
-    if playlist_url:
-        extra.append(f"Binge playlist: {playlist_url}")
-
-    result = f"{main_line}\n" + " | ".join(extra) if extra else main_line
-    return _strip_names_multiline(result)
+    if explicit:
+        return explicit
+    if track == "cringe_tease":
+        return "Which one are you in your group: the roaster or the one getting roasted? Reply A or B."
+    if track == "comedy_long":
+        return "Rate the chaos out of 10. Did you see the ending coming?"
+    return "Be honest: have you done this too? Tell us your version."
 
 
 def format_zinker_saveable_caption(
@@ -333,49 +255,47 @@ def format_zinker_saveable_caption(
     next_tease: str = "",
     lesson: str = "",
 ) -> str:
-    """Ensure a Zinker IG/FB Reels caption is nameless, saveable, and has continuity cues."""
+    """Nameless IG/FB caption with a save cue appended once (badge / tease are ignored: no fake serialization)."""
     text = _strip_names_multiline(caption)
     if not text:
         return text
-
     lines = text.splitlines()
-    if continuity_badge and continuity_badge.lower() not in text.lower() and lines:
-        lines[0] = f"{lines[0].rstrip()} ({continuity_badge})"
-
     tail_tags = ""
     if lines and lines[-1].strip().startswith("#"):
         tail_tags = lines.pop().strip()
-
     body = "\n".join(lines).strip()
-    low = body.lower()
-    additions: list[str] = []
-
-    if lesson and "takeaway" not in low:
-        additions.append(f"📌 Saveable Takeaway: {_strip_names(lesson)}")
-    if next_tease and "next up" not in low and "season highlight" not in low:
-        additions.append(f"⏭️ {_strip_names(next_tease)}")
-    if "save" not in low and "🔖" not in body:
-        additions.append("🔖 Save & share this Reel with your friend group, classmates, or family!")
-
-    if additions:
-        body = f"{body}\n\n" + "\n".join(additions)
+    if "save" not in body.lower():
+        body = f"{body}\n\nSave this for your group chat."
     out = f"{body}\n\n{tail_tags}" if tail_tags else body
     return _strip_names_multiline(out)[:MAX_REELS_CAPTION_LEN]
 
 
-def build_v2_metadata(ep: dict[str, Any], story: dict[str, Any]) -> dict[str, Any]:
-    """Build nameless YouTube Shorts, Reels & Comment Quiz metadata for Zinker V2."""
-    raw_title = _strip_names(story.get("title") or ep.get("title") or "Stickman Doodle Surprise!")
-    hook = _strip_names(story.get("hook") or ep.get("hook_line") or raw_title)
-    lesson = _strip_names(
-        story.get("lesson")
-        or ep.get("lesson")
-        or "Curiosity and teamwork turn every mix-up into a win!"
-    )
+def _hook_sentence(hook: str, title: str) -> str:
+    h = _strip_names(hook) or _strip_names(title)
+    h = re.sub(r"\s*#\w+", "", h).strip()
+    if len(h) > 150:
+        h = h[:150].rsplit(" ", 1)[0].rstrip(" ,;:-") + "..."
+    if h and h[-1] not in ".?!\"'":
+        h += "."
+    return h
+
+
+def build_v2_metadata(
+    ep: dict[str, Any],
+    story: dict[str, Any],
+    *,
+    duration_sec: float | None = None,
+) -> dict[str, Any]:
+    """Build nameless YouTube Shorts, Reels and comment metadata. Final gate: `assert_nameless`."""
+    story = story or {}
+    track = _track_of(ep)
+    raw_title = _strip_names(story.get("title") or ep.get("title") or _DEFAULT_TITLE)
+    hook = _hook_sentence(story.get("hook") or ep.get("hook") or ep.get("hook_line") or "", raw_title)
+    lesson = _strip_names(story.get("lesson") or ep.get("lesson") or "")
+    if len(lesson) > 140:
+        lesson = ""
 
     continuity = resolve_zinker_continuity(ep, story)
-    badge = continuity["continuity_badge"]
-    next_tease = continuity["next_tease"]
     playlist_name = continuity["playlist_name"]
     playlist_url = continuity["playlist_url"]
 
@@ -385,79 +305,53 @@ def build_v2_metadata(ep: dict[str, Any], story: dict[str, Any]) -> dict[str, An
     youtube_tags = _build_youtube_tags(ep, hashtags)
 
     comment_cta = _strip_names(
-        story.get("comment_cta")
-        or ep.get("comment_cta")
-        or "Mention your friend who would react EXACTLY like this!"
+        story.get("comment_cta") or ep.get("comment_cta") or build_zinker_comment_cta(ep, story)
     )
-    parent_question = f"💬 {comment_cta} Drop a 😂 in the comments!"
+    secs = _estimate_duration_sec(story, ep, duration_sec)
+    dur = _duration_phrase(secs)
+    kind = _TRACK_KEYWORDS.get(track, _TRACK_KEYWORDS["daily_short"])
 
-    cont_parts: list[str] = []
-    if badge:
-        cont_parts.append(f"📺 {badge} • {playlist_name}")
-    else:
-        cont_parts.append(f"📺 Playlist: {playlist_name}")
-    if next_tease:
-        cont_parts.append(f"⏭️ {next_tease}")
-    if playlist_url:
-        cont_parts.append(f"▶️ Watch full series: {playlist_url}")
-    cont_block = "\n".join(cont_parts)
+    desc_parts = [
+        f"{hook} A {dur} stickman comedy about {kind}.",
+        f"{comment_cta}",
+    ]
+    if lesson:
+        desc_parts.append(f"Real talk: {lesson}")
+    playlist_line = f"More like this: {playlist_name}" + (f" - {playlist_url}" if playlist_url else "")
+    desc_parts.append(playlist_line)
+    desc_parts.append(hashtag_line)
+    youtube_description = _strip_names_multiline("\n\n".join(p for p in desc_parts if p))
 
-    youtube_description = _strip_names_multiline(
-        f"{hook}\n\n"
-        f"{parent_question}\n\n"
-        f"Relatable stickman & doodle-man animated comedy short—zero confusing names, pure visual fun! "
-        f"Takeaway: {lesson}\n\n"
-        f"{cont_block} | 100% Kid-Safe & Mute-Friendly Pop Captions\n"
-        f"{hashtag_line}"
-    )
-
-    badge_prefix = f"[{badge}] " if badge else ""
-    tease_block = f"\n⏭️ {next_tease}" if next_tease else ""
-
+    dur_cap = f"{secs}-sec" if secs > 0 else "short"
     instagram_caption = _strip_names_multiline(
-        f"✏️ {badge_prefix}{hook}\n\n"
-        f"👇 {comment_cta} 😂\n\n"
-        f"📌 Saveable Takeaway (Share with your squad, class, or family): {lesson}"
-        f"{tease_block}\n\n"
-        f"🔖 Save this 20-sec doodle story for an instant laugh & tag a friend who needs to see it!\n\n"
+        f"{hook}\n\n"
+        f"{comment_cta}\n\n"
+        f"Save this {dur_cap} doodle story and send it to the friend who needs to see it.\n\n"
         f"{hashtag_line}"
     )[:MAX_REELS_CAPTION_LEN]
 
-    fb_hashtags = [
-        t
-        for t in hashtags
-        if t.lower() not in {"#reelsinstagram", "#instareels", "#igreels", "#explorepage"}
-    ][:4]
-    if len(fb_hashtags) < 3:
-        for fallback_tag in ("#ComedyShorts", "#Relatable", "#FunnyReels"):
-            if fallback_tag not in fb_hashtags:
-                fb_hashtags.append(fallback_tag)
-            if len(fb_hashtags) >= 3:
-                break
-    fb_hashtag_line = " ".join(fb_hashtags[:4])
-
+    fb_hashtags = [t for t in hashtags if t.lower() != "#shorts"][:4]
     facebook_caption = _strip_names_multiline(
-        f"✏️ {badge_prefix}{hook}\n\n"
-        f"💬 {comment_cta} Drop a 😂 below!\n\n"
-        f"💡 {lesson}"
-        f"{tease_block}\n\n"
-        f"{fb_hashtag_line}"
+        f"{hook}\n\n"
+        f"{comment_cta}\n\n"
+        f"{' '.join(fb_hashtags)}"
     )[:MAX_REELS_CAPTION_LEN]
 
-    youtube_comment_cta = build_zinker_comment_cta(ep, story)
-
-    return {
+    meta = {
         "youtube_title": youtube_title,
         "youtube_description": youtube_description,
         "youtube_tags": youtube_tags,
         "instagram_caption": instagram_caption,
         "facebook_caption": facebook_caption,
-        "youtube_comment_cta": youtube_comment_cta,
-        "series_badge": badge,
-        "next_tease": next_tease,
+        "youtube_comment_cta": comment_cta,
+        "series_badge": "",
+        "next_tease": "",
         "playlist_url": playlist_url,
+        "playlist_name": playlist_name,
         "hashtags": hashtags,
     }
+    assert_nameless(meta)
+    return meta
 
 
 __all__ = [

@@ -37,6 +37,7 @@ from core.shared.youtube_core import (
     list_channel_comment_threads,
     list_my_playlists,
     list_playlist_videos,
+    list_recent_uploads,
     load_client_config,
     post_top_comment,
     refresh_access_token,
@@ -183,6 +184,45 @@ class YouTubeChannelUploader:
                 res["comment_url"] = comment_res.get("comment_url", "")
 
         return res
+
+    def find_recent_upload_by_title(
+        self,
+        title: str,
+        *,
+        max_age_hours: float = 72.0,
+        exclude_video_ids: set[str] | frozenset[str] | None = None,
+        max_results: int = 25,
+    ) -> dict[str, str] | None:
+        """Duplicate-upload guard: look for a just-uploaded video with the same title (1 quota unit).
+
+        Reads the channel's uploads playlist. Returns the matching `{video_id, title, published_at}`
+        or None. Raises on API/auth errors; callers must treat any failure as "not found".
+        """
+        channel_id = self.cfg.resolved_youtube_channel_id
+        if not channel_id:
+            return None
+        wanted = " ".join(str(title or "").split()).casefold()
+        if not wanted:
+            return None
+        access_token = self._assert_lock_and_token(verify_live=False)
+        excluded = set(exclude_video_ids or ())
+        cutoff = None
+        if max_age_hours and max_age_hours > 0:
+            import datetime as _dt
+
+            cutoff = _dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(hours=float(max_age_hours))
+        from core.shared.util import parse_iso_dt
+
+        for item in list_recent_uploads(access_token, channel_id, max_results=max_results):
+            if item["video_id"] in excluded:
+                continue
+            if " ".join(item["title"].split()).casefold() != wanted:
+                continue
+            published = parse_iso_dt(item.get("published_at"))
+            if cutoff is not None and published is not None and published < cutoff:
+                continue
+            return item
+        return None
 
     def ensure_playlist_and_add(
         self,

@@ -9,6 +9,19 @@
  *       Active IST catch-up ticks at 06:00..18:00 UTC (11:30..23:30 IST),
  *       covering all 3 daily slots (09:00, 14:30, 20:00 IST).
  *
+ * De-duplication (IMPORTANT): the GitHub workflows ALSO have native `schedule:` crons
+ * (tiny: 02:04/05:04/08:04/11:04/13:34/15:34 UTC; zinker: 03:17/08:47/14:47 UTC). This worker's ticks
+ * therefore overlap the same slots. To avoid dispatching the same slot twice, `scheduled()` first asks
+ * GitHub whether the target workflow already has a run created within `DEDUPE_WINDOW_MIN` minutes
+ * (any event: schedule / workflow_dispatch) and skips the dispatch if so. The lookup is fail-open
+ * (an API error still dispatches). A native cron that fires AFTER this worker's tick cannot be
+ * seen here, so it still runs -- but the workflow's early "anything due?" gate
+ * (`core/scripts/due_check.py`, enabled for these dispatches via `due_gate: "true"`) makes that second
+ * run finish in seconds without installing Playwright/ffmpeg when nothing is due.
+ * NOTE: `due_gate` must exist as a workflow_dispatch input (added to tiny_genius_pipeline.yml and
+ * zinker_pipeline.yml); redeploy this worker only after those workflow changes are on the default branch,
+ * otherwise GitHub rejects the dispatch with HTTP 422.
+ *
  * Required Wrangler Secret:
  *   - `GITHUB_TOKEN`: Fine-grained PAT with `Actions: Read & Write` on the repo.
  * Optional Wrangler Secret:
@@ -34,6 +47,38 @@ const ZINKER_UTC_SLOTS = {
   "15:00": { slot: "catchup_2030", ist: "20:30 IST" },
   "18:00": { slot: "catchup_2330", ist: "23:30 IST" },
 };
+
+const DEDUPE_WINDOW_MIN = 25;
+
+/**
+ * Return true if `workflowFile` already has a run created in the last `windowMin` minutes.
+ * Fail-open: any error (rate limit, network) returns false so the dispatch still happens.
+ */
+export async function hasRecentRun(env, workflowFile, windowMin = DEDUPE_WINDOW_MIN, nowMs = Date.now()) {
+  try {
+    const owner = (env.GITHUB_OWNER || "manitejagaddam").trim();
+    const repo = (env.GITHUB_REPO || "tiny-genius-shorts").trim();
+    const token = (env.GITHUB_TOKEN || "").trim();
+    if (!token) return false;
+    const since = new Date(nowMs - windowMin * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const url =
+      `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(workflowFile)}` +
+      `/runs?per_page=5&created=${encodeURIComponent(">=" + since)}`;
+    const resp = await fetch(url, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${token}`,
+        "User-Agent": "TinyGenius-Zinker-Cloudflare-Cron/1.0",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+    });
+    if (!resp.ok) return false;
+    const data = await resp.json();
+    return Number(data.total_count || 0) > 0;
+  } catch (_err) {
+    return false;
+  }
+}
 
 export function utcKeyFromTimestamp(scheduledTime) {
   const d = new Date(scheduledTime || Date.now());
@@ -123,13 +168,18 @@ export default {
     }
 
     const work = Promise.allSettled(
-      jobs.map((job) => {
+      jobs.map(async (job) => {
         const wf = env[job.workflowEnvKey] || job.defaultWorkflow;
+        if (await hasRecentRun(env, wf, DEDUPE_WINDOW_MIN, event.scheduledTime || Date.now())) {
+          console.log(`[cron] ${utcKey} UTC (${job.ist}): ${job.channel} already ran in the last ${DEDUPE_WINDOW_MIN}m -> skipping duplicate dispatch.`);
+          return { workflowFile: wf, skipped: "recent_run" };
+        }
         console.log(`[cron] ${utcKey} UTC (${job.ist}): triggering ${job.channel} -> ${wf} (slot=${job.slot})`);
         return dispatchWorkflow(env, wf, {
           action: "run_catchup",
           slot: "all",
           dry_run: "false",
+          due_gate: "true",
         });
       })
     ).then((results) => {

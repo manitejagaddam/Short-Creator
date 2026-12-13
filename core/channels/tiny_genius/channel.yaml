@@ -90,9 +90,16 @@ extra:
   require_youtube_channel_id: false
   upload_cover_thumbnails: true
   upload_ig_cover_thumbnails: false
-  upload_yt_captions: true
+  upload_yt_captions: false  # captions are burned into the video; saves 400 YT quota units/episode
   seed_meta_comments: true
   auto_reply_comments: true
-  script_batch_size: 2
+  script_batch_size: 12  # 2 days x 6 slots (cadence below is every 2nd IST day)
   batch_cadence_days: 2
+  # Daily topic mix: exactly 1 tech + 1 god-info + 4 LLM-chosen free topics per day.
+  queue_horizon_days: 6
+  queue_fresh_free_per_day: 1
+  queue_daily_mix:
+    tech: 1
+    god: 1
+    free: 4
   sunday_analytics_cron_utc: "30 15 * * 0"

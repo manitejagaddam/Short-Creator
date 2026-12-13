@@ -4,8 +4,13 @@ Generates 1 vertical 1080x1920 RGB PNG illustration per beat in ``story["scenes"
   1. Primary: Cloudflare Workers AI (``ZINKER_CLOUDFLARE_ACCOUNT_ID``,
      ``ZINKER_CLOUDFLARE_API_TOKEN``, ``ZINKER_CLOUDFLARE_IMAGE_MODEL``).
   2. Fallback: Gemini image generation via ``ZINKER_GEMINI_API_KEY``.
-  3. No static fallback gradients: raises ``ZinkerVisualPostponeError`` if AI image
-     generation fails so the runner postpones instead of posting unfinished shorts.
+  3. No static fallback gradients and NO reuse of another scene's / a stale image: raises
+     ``ZinkerVisualPostponeError`` if AI image generation fails so the runner postpones instead of
+     posting unfinished shorts.
+
+Scene 1 is generated first (it is the character/style reference for the rest); the remaining scenes are
+generated 2-3 at a time (``ZINKER_IMAGE_CONCURRENCY``, default 2) with bounded retry/backoff in
+``core.shared.cloudflare_flux``.
 """
 
 from __future__ import annotations
@@ -13,17 +18,17 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-import math
 import re
 import shutil
-import time
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from io import BytesIO
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import requests
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image, ImageFilter
 
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flux_image
 from zinker.config import (
@@ -50,7 +55,7 @@ DEFAULT_STYLE_SUFFIX = (
     "single clear focal subject, layered foreground midground background depth, "
     "soft cinematic storybook lighting, uncluttered composition with generous negative space, "
     "props drawn as clean blank objects, vertical 9:16 portrait framing, "
-    "premium children's picture-book illustration quality, crisp, highly detailed, consistent character design"
+    "premium hand-drawn comedy animation quality, crisp, highly detailed, consistent character design"
 )
 
 DEFAULT_NEGATIVE_PROMPT = (
@@ -84,12 +89,52 @@ CAST = {
     "prof": "tall stickman with an oval head, tiny round glasses and a blue notebook",
     "zip": "small bouncy stickman with a green origami paper crown",
     "deadpan": "calm round stickman holding a sunny-yellow umbrella",
-    "sneak": "smirking stickman with a purple bandana",
+    "sneak": "smirking stickman with a purple headband and round goggles",
+}
+# Story role ids (set per scene by `story_engine`) -> the compact anchors above
+_ROLE_TO_CAST = {
+    "maindoodle": "doodle",
+    "calmfriend": "prof",
+    "hyperfriend": "zip",
+    "chillfriend": "deadpan",
+    "inventorfriend": "sneak",
 }
 
-def _cast_text(scene):
-    keys = scene.get("characters") or ["doodle"]
-    return "; ".join(CAST[k] for k in keys if k in CAST)
+
+def _scene_cast_keys(scene: dict[str, Any], ep: dict[str, Any] | None = None) -> list[str]:
+    """Resolve CAST keys for a scene from `scene["characters"]` (role ids or legacy keys).
+
+    Older saved stories have no per-scene `characters`; fall back to detecting them from the scene prompt
+    and then to the episode cast so the character anchors always reach the image prompt.
+    """
+    raw = scene.get("characters")
+    keys: list[str] = []
+    for item in raw if isinstance(raw, list) else []:
+        low = str(item).strip().lower()
+        key = _ROLE_TO_CAST.get(low, low)
+        if key in CAST and key not in keys:
+            keys.append(key)
+    if not keys:
+        try:
+            from zinker.story_engine import _detect_scene_characters
+
+            detected = _detect_scene_characters(
+                str(scene.get("image_prompt") or ""),
+                str(scene.get("narration") or ""),
+                str(scene.get("speaker") or ""),
+                [str(c) for c in ((ep or {}).get("characters") or [])],
+            )
+            for role in detected:
+                key = _ROLE_TO_CAST.get(str(role).strip().lower())
+                if key and key not in keys:
+                    keys.append(key)
+        except Exception:
+            keys = []
+    return keys[:3] or ["doodle"]
+
+
+def _cast_text(scene: dict[str, Any], ep: dict[str, Any] | None = None) -> str:
+    return "; ".join(CAST[k] for k in _scene_cast_keys(scene, ep))
 
 
 
@@ -141,7 +186,9 @@ def _scene_prompt_text(ep: dict[str, Any], story: dict[str, Any], scene: dict[st
     #     f"Render style: {DEFAULT_STYLE_SUFFIX}."
     # )
 
-    full_prompt = f"{scene_desc}. {_cast_text(scene)}. Background: {world_style}. {STYLE_COMPACT}"
+    # Character anchors + style lock go into the ACTUAL image prompt (the cast sits right after the scene action
+    # so truncation to the T5 context never drops it); `style_lock` also feeds the cache key.
+    full_prompt = f"{scene_desc}. Cast: {_cast_text(scene, ep)}. Background: {world_style}. {STYLE_COMPACT}"
 
     if len(full_prompt) > 1200:
         full_prompt = full_prompt[:1196].rsplit(" ", 1)[0] + "."
@@ -165,6 +212,23 @@ def _is_valid_scene_png(path: Path) -> bool:
         return float(np.std(arr)) >= 4.0
     except Exception:
         return False
+
+
+def _extend_vertical(fg: Image.Image, top_pad: int, bot_pad: int) -> Image.Image:
+    """Pad `fg` above/below with a mirrored, progressively blurred continuation of itself (no dead blur band)."""
+    arr = np.asarray(fg.convert("RGB"), dtype=np.uint8)
+    fh = arr.shape[0]
+    padded = np.pad(arr, ((top_pad, bot_pad), (0, 0), (0, 0)), mode="reflect")
+    total_h = padded.shape[0]
+    blurred = np.asarray(
+        Image.fromarray(padded, mode="RGB").filter(ImageFilter.GaussianBlur(radius=22)), dtype=np.float32
+    )
+    rows = np.arange(total_h, dtype=np.float32)
+    dist = np.maximum(0.0, np.maximum(top_pad - rows, rows - (top_pad + fh - 1)))
+    m = np.clip(dist / 140.0, 0.0, 1.0)[:, None, None]
+    out = padded.astype(np.float32) * (1.0 - m) + blurred * m
+    out *= 1.0 - 0.14 * m  # gentle darkening so the extension reads as soft ground / sky
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), mode="RGB")
 
 
 def _compose_vertical_9x16(raw_bytes: bytes, dst_png: Path) -> bool:
@@ -194,60 +258,22 @@ def _compose_vertical_9x16(raw_bytes: bytes, dst_png: Path) -> bool:
         y0 = max(0, int((nh - HEIGHT) * 0.40))
         canvas = resized.crop((x0, y0, x0 + WIDTH, y0 + HEIGHT))
     else:
-        # Case 2: Square (1024x1024 from flux-1-schnell) or wider -> seamless ambient vertical blend
-        # Avoids cropping side characters/hands while eliminating black letterbox bars completely.
-        bg_scale = max(WIDTH / iw, HEIGHT / ih)
-        bw = max(WIDTH, int(round(iw * bg_scale)))
-        bh = max(HEIGHT, int(round(ih * bg_scale)))
-        bg_cover = im.resize((bw, bh), Image.Resampling.LANCZOS)
-        bx0 = max(0, (bw - WIDTH) // 2)
-        by0 = max(0, (bh - HEIGHT) // 2)
-        bg = bg_cover.crop((bx0, by0, bx0 + WIDTH, by0 + HEIGHT))
-        bg = bg.filter(ImageFilter.GaussianBlur(radius=58))
-        bg = ImageEnhance.Brightness(bg).enhance(0.86)
-        bg = ImageEnhance.Color(bg).enhance(1.12)
+        # Case 2: Square (1024x1024 from flux-1-schnell / Gemini) or wider. Scale the art up so it fills most of the
+        # frame (cropping a little off the sides) and extend the remaining top/bottom bands with a blurred,
+        # mirrored continuation of the art instead of a flat blurred copy, so there is no dead band under the scene.
+        target_fh = 1380 if aspect <= 1.15 else 1200
+        fg_scale = max(WIDTH / iw, target_fh / ih)
+        fw = int(round(iw * fg_scale))
+        fh_full = int(round(ih * fg_scale))
+        fg_resized = im.resize((fw, fh_full), Image.Resampling.LANCZOS)
+        fx0 = max(0, (fw - WIDTH) // 2)
+        fh = min(fh_full, target_fh)
+        fy0 = max(0, (fh_full - fh) // 2)
+        fg = fg_resized.crop((fx0, fy0, fx0 + WIDTH, fy0 + fh))
 
-        # Upscale hero square artwork smoothly to full 1080px width (only 1.05x from 1024px)
-        if aspect <= 1.15:
-            fg_scale = WIDTH / iw
-            fw = WIDTH
-            fh = min(1240, max(WIDTH, int(round(ih * fg_scale))))
-            fg_resized = im.resize((fw, int(round(ih * fg_scale))), Image.Resampling.LANCZOS)
-            if fg_resized.height > fh:
-                fy0 = (fg_resized.height - fh) // 2
-                fg = fg_resized.crop((0, fy0, WIDTH, fy0 + fh))
-            else:
-                fg = fg_resized
-        else:
-            # Mild landscape fallback: fit height=1100 and gentle center-crop to 1080
-            target_fh = 1100
-            fg_scale = max(WIDTH / iw, target_fh / ih)
-            fw = int(round(iw * fg_scale))
-            fh_full = int(round(ih * fg_scale))
-            fg_resized = im.resize((fw, fh_full), Image.Resampling.LANCZOS)
-            fx0 = max(0, (fw - WIDTH) // 2)
-            fy0 = max(0, (fh_full - target_fh) // 2)
-            fg = fg_resized.crop((fx0, fy0, fx0 + WIDTH, fy0 + target_fh))
-            fh = target_fh
-
-        # Cosine-feathered alpha mask so top sky and bottom ground blend invisibly into ambient frame
-        top_feather = min(180, fh // 4)
-        bot_feather = min(200, fh // 4)
-        alpha_col = np.ones((fh,), dtype=np.float32)
-        if top_feather > 1:
-            t_ramp = np.linspace(0.0, math.pi, top_feather, dtype=np.float32)
-            alpha_col[:top_feather] = 0.5 - 0.5 * np.cos(t_ramp)
-        if bot_feather > 1:
-            b_ramp = np.linspace(0.0, math.pi, bot_feather, dtype=np.float32)
-            alpha_col[-bot_feather:] = 0.5 + 0.5 * np.cos(b_ramp)
-
-        top_y = max(160, min(310, int(HEIGHT * 0.145)))
-        bg_arr = np.asarray(bg, dtype=np.float32)
-        fg_arr = np.asarray(fg, dtype=np.float32)
-        mask = alpha_col[:, None, None]
-        roi = bg_arr[top_y : top_y + fh, :WIDTH]
-        bg_arr[top_y : top_y + fh, :WIDTH] = roi * (1.0 - mask) + fg_arr * mask
-        canvas = Image.fromarray(np.clip(bg_arr, 0, 255).astype(np.uint8), mode="RGB")
+        top_y = max(150, min(300, (HEIGHT - fh) // 3))
+        bot_pad = max(0, HEIGHT - (top_y + fh))
+        canvas = _extend_vertical(fg, top_y, bot_pad)
 
     dst_png.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(dst_png, format="PNG")
@@ -278,8 +304,9 @@ def _generate_cloudflare_flux(
         steps=4,
         seed=seed,
         ref_image_path=ref_image_path,
-        timeout=75,
-        max_retries=4,
+        timeout=60,
+        max_retries=3,
+        max_total_sec=150.0,
     )
     if raw_bytes and _compose_vertical_9x16(raw_bytes, dst_png):
         return True
@@ -338,22 +365,34 @@ def _has_illustration_detail(path: Path) -> bool:
         return False
 
 
-def _find_cached_scene_fallback(ep_cache_dir: Path, sid: int) -> Path | None:
-    """Reuse an already-generated real AI stickman illustration from this episode when daily API quota 429s."""
-    if not ep_cache_dir.is_dir():
-        return None
-    valid_files = [
-        p for p in ep_cache_dir.glob("s*.png")
-        if p.is_file() and _is_valid_scene_png(p) and _has_illustration_detail(p)
-    ]
-    if not valid_files:
-        return None
-    exact = sorted((p for p in valid_files if p.name.startswith(f"s{sid:02d}_")), key=lambda p: p.stat().st_mtime, reverse=True)
-    if exact:
-        return exact[0]
-    # Map scene sid onto nearest cached scene slot cleanly
-    valid_sorted = sorted(valid_files, key=lambda p: p.stat().st_mtime, reverse=True)
-    return valid_sorted[(sid - 1) % len(valid_sorted)]
+def _image_concurrency() -> int:
+    raw = get_zinker_setting("ZINKER_IMAGE_CONCURRENCY") or "2"
+    try:
+        return max(1, min(3, int(raw)))
+    except (TypeError, ValueError):
+        return 2
+
+
+def _generate_one_scene(
+    task: dict[str, Any],
+    ref_image_path: Path | None,
+    abort: threading.Event,
+) -> str:
+    """Generate one scene into its cache path. Returns the provider name, or '' when every provider failed."""
+    if abort.is_set():
+        return ""
+    cached_png: Path = task["cached_png"]
+    if _generate_cloudflare_flux(task["prompt"], task["seed"], cached_png, ref_image_path=ref_image_path):
+        if _is_valid_scene_png(cached_png) and _has_illustration_detail(cached_png):
+            return "cloudflare_flux"
+        cached_png.unlink(missing_ok=True)
+    if abort.is_set():
+        return ""
+    if _generate_gemini_image(task["prompt"], cached_png):
+        if _is_valid_scene_png(cached_png) and _has_illustration_detail(cached_png):
+            return "gemini_image"
+        cached_png.unlink(missing_ok=True)
+    return ""
 
 
 def generate_scene_images(
@@ -363,8 +402,10 @@ def generate_scene_images(
 ) -> list[Path]:
     """Generate 1 fresh 1080x1920 vertical AI illustration per beat in ``story['scenes']``.
 
-    Caches valid results under ``zinker/cache/ep_<id>/`` keyed by exact prompt,
-    style lock, model, dimensions, and episode seed so script edits always regenerate.
+    Caches valid results under ``zinker/cache/ep_<id>/`` keyed by exact prompt, style lock, model, dimensions and
+    episode seed so script edits always regenerate. Scene 1 is generated first (character/style reference), the
+    rest 2-3 at a time. A scene that cannot be generated is an ERROR (``ZinkerVisualPostponeError``): we never
+    substitute another scene's or a stale image.
     """
     load_zinker_env()
     ensure_v2_dirs()
@@ -382,66 +423,82 @@ def generate_scene_images(
 
     model = get_zinker_setting("ZINKER_CLOUDFLARE_IMAGE_MODEL") or DEFAULT_CF_IMAGE_MODEL
     base_seed = _episode_seed(ep, story)
-    out_paths: list[Path] = []
-    provenance: list[dict[str, Any]] = []
-    first_scene_ref: Path | None = None
 
+    tasks: list[dict[str, Any]] = []
     for idx, scene in enumerate(scenes, start=1):
         sid = int(scene.get("id") or idx)
         scene_seed = (base_seed + sid * 1009) & 0x7FFFFFFF
         prompt, style_lock = _scene_prompt_text(ep, story, scene)
         cache_key = _prompt_cache_key(prompt, style_lock, model, scene_seed)
-
         safe_tag = re.sub(r"[^a-z0-9]+", "_", str(scene.get("name") or f"scene_{sid}").lower()).strip("_")[:24]
-        cached_png = ep_cache_dir / f"s{sid:02d}_{safe_tag}_{cache_key}.png"
-        work_png = work_path / f"scene_{sid:02d}.png"
+        tasks.append(
+            {
+                "idx": idx,
+                "sid": sid,
+                "seed": scene_seed,
+                "prompt": prompt,
+                "cached_png": ep_cache_dir / f"s{sid:02d}_{safe_tag}_{cache_key}.png",
+                "work_png": work_path / f"scene_{sid:02d}.png",
+                "source": "",
+            }
+        )
 
-        if _is_valid_scene_png(cached_png) and _has_illustration_detail(cached_png):
-            shutil.copyfile(cached_png, work_png)
-            if first_scene_ref is None:
-                first_scene_ref = work_png
-            out_paths.append(work_png)
-            provenance.append({"scene_id": sid, "source": "cached_exact", "file": cached_png.name})
-            continue
+    def _finish(task: dict[str, Any], source: str) -> None:
+        shutil.copyfile(task["cached_png"], task["work_png"])
+        task["source"] = source
 
-        source = ""
-        ref_arg = first_scene_ref if idx > 1 else None
-        generated = _generate_cloudflare_flux(prompt, scene_seed, cached_png, ref_image_path=ref_arg)
-        if generated:
-            source = "cloudflare_flux"
-        if not generated:
-            generated = _generate_gemini_image(prompt, cached_png)
-            if generated:
-                source = "gemini_image"
-        if not generated:
-            reused = _find_cached_scene_fallback(ep_cache_dir, sid)
-            if reused is not None:
-                shutil.copyfile(reused, work_png)
-                if first_scene_ref is None:
-                    first_scene_ref = work_png
-                out_paths.append(work_png)
-                provenance.append({"scene_id": sid, "source": "cached_reuse", "file": reused.name})
-                continue
-            raise ZinkerVisualPostponeError(
-                f"image_generation_failed: AI image generation unavailable for scene {sid}/{len(scenes)} "
-                "(Cloudflare FLUX & Gemini Image failed or exhausted)."
-            )
+    # Pass 1: exact cache hits
+    for task in tasks:
+        if _is_valid_scene_png(task["cached_png"]) and _has_illustration_detail(task["cached_png"]):
+            _finish(task, "cached_exact")
 
-        if not _is_valid_scene_png(cached_png) or not _has_illustration_detail(cached_png):
-            cached_png.unlink(missing_ok=True)
-            raise ZinkerVisualPostponeError(f"Generated image for scene {sid} failed stickman detail check.")
+    def _fail(task: dict[str, Any]) -> ZinkerVisualPostponeError:
+        return ZinkerVisualPostponeError(
+            f"image_generation_failed: AI image generation unavailable for scene {task['sid']}/{len(scenes)} "
+            "(Cloudflare FLUX & Gemini Image failed or exhausted); not reusing another scene's image."
+        )
 
-        shutil.copyfile(cached_png, work_png)
-        if first_scene_ref is None:
-            first_scene_ref = work_png
-        out_paths.append(work_png)
-        provenance.append({"scene_id": sid, "source": source, "file": cached_png.name})
+    abort = threading.Event()
 
+    # Pass 2: scene 1 first (reference for the others), serially
+    first = tasks[0]
+    if not first["source"]:
+        src = _generate_one_scene(first, None, abort)
+        if not src:
+            raise _fail(first)
+        _finish(first, src)
+    first_ref: Path = first["work_png"]
+
+    # Pass 3: remaining scenes with bounded concurrency
+    pending = [t for t in tasks[1:] if not t["source"]]
+    if pending:
+        workers = min(_image_concurrency(), len(pending))
+        failed: dict[str, Any] | None = None
+        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="zinker-img") as pool:
+            futures = {pool.submit(_generate_one_scene, t, first_ref, abort): t for t in pending}
+            for fut in as_completed(futures):
+                task = futures[fut]
+                try:
+                    src = fut.result()
+                except Exception:
+                    src = ""
+                if not src:
+                    if failed is None:
+                        failed = task
+                    abort.set()  # stop spending quota on an episode that will be postponed anyway
+                    continue
+                _finish(task, src)
+        if failed is not None:
+            raise _fail(failed)
+
+    provenance = [
+        {"scene_id": t["sid"], "source": t["source"], "file": t["cached_png"].name} for t in tasks
+    ]
     (ep_cache_dir / "visual_provenance.json").write_text(
         json.dumps({"episode_id": ep_id, "scenes": provenance}, indent=2) + "\n",
         encoding="utf-8",
     )
-    return out_paths
+    return [t["work_png"] for t in tasks]
 
 
 def verify_episode_visuals(
@@ -454,9 +511,13 @@ def verify_episode_visuals(
     if prov_path.is_file():
         try:
             prov = json.loads(prov_path.read_text(encoding="utf-8"))
-            bad = [s.get("scene_id") for s in prov.get("scenes", []) if s.get("source") == "atmospheric_fallback"]
+            bad = [
+                s.get("scene_id")
+                for s in prov.get("scenes", [])
+                if s.get("source") in {"atmospheric_fallback", "cached_reuse"}
+            ]
             if bad:
-                return False, f"Scenes {bad} used blank atmospheric_fallback (API quota exhausted)."
+                return False, f"Scenes {bad} used a stale/blank fallback image (atmospheric_fallback or cached_reuse)."
         except Exception as exc:
             return False, f"Could not read visual_provenance.json: {exc}"
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,8 @@ from core.uploaders import MetaChannelUploader, YouTubeChannelUploader
 from core.plugins.base import CreativePlugin
 from core.shared.llm_router import LLMClient
 from core.shared.youtube_core import extract_video_id
+
+logger = logging.getLogger("core.engagement")
 
 _SPAM_OR_UNSAFE_COMMENT_WORDS = (
     "http://",
@@ -84,7 +87,8 @@ class ChannelEngagementManager:
         if not dry_run:
             try:
                 yt_comments = self.yt.list_channel_comments(max_results=max_items)
-            except Exception:
+            except Exception as exc:
+                logger.warning("YouTube comment sync failed: %s", redact_secrets(str(exc))[:300])
                 yt_comments = []
 
         tags_rep: dict[str, Any] = {"instagram": {"ok": False, "items": []}, "facebook": {"ok": False, "items": []}}
@@ -160,7 +164,7 @@ class ChannelEngagementManager:
                 user_prompt,
                 system_prompt=sys_prompt,
                 timeout=20,
-                max_tokens=80,
+                max_tokens=400,
                 temperature=0.65,
             )
             reply = " ".join(str(raw or "").strip().strip('"').strip("'").split())
@@ -193,7 +197,8 @@ class ChannelEngagementManager:
         if comments is None and not source_comments and not dry_run:
             try:
                 source_comments = self.yt.list_channel_comments(max_results=25)
-            except Exception:
+            except Exception as exc:
+                logger.warning("YouTube comment listing failed: %s", redact_secrets(str(exc))[:300])
                 source_comments = []
 
         planned: list[dict[str, Any]] = []
@@ -290,8 +295,8 @@ class ChannelEngagementManager:
                         ts = ts.replace(tzinfo=dt.timezone.utc)
                     if (now_utc - ts.astimezone(dt.timezone.utc)).total_seconds() < (min_age_hours * 3600):
                         continue
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("Ep %s: unparseable upload timestamp %r (%s); not age-gating.", ep.get("episode_id"), stamp_raw, exc)
 
             fresh_meta = self.plugin.build_metadata(ep, {"refresh_reason": "low_views"})
             new_title = str(fresh_meta.get("youtube_title") or "").strip()[:100]

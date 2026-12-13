@@ -35,11 +35,13 @@ from core.runner import BasePipelineRunner, verify_video_specs  # noqa: E402
 from zinker.config import (  # noqa: E402
     DEFAULT_PLAYLIST_NAME,
     DEFAULT_PLAYLIST_SLUG,
+    TRACK_PLAYLISTS,
     ZINKER_ROOT,
     load_zinker_env,
     slugify,
 )
 from zinker.metadata_builder import build_v2_metadata  # noqa: E402
+from zinker.name_scrub import scrub_episode_overrides, scrub_text  # noqa: E402
 from zinker.plugin import ZinkerPlugin  # noqa: E402
 from zinker.story_engine import generate_v2_story  # noqa: E402
 
@@ -99,8 +101,14 @@ def _build_draft_episode_from_storyline(
     else:
         genre = "Comedy Slapstick"
 
-    playlist_name = str(payload.get("playlist_name") or DEFAULT_PLAYLIST_NAME).strip() or DEFAULT_PLAYLIST_NAME
-    playlist_slug = slugify(playlist_name, max_len=48, fallback=DEFAULT_PLAYLIST_SLUG)
+    track_for_playlist = style_mode if style_mode in TRACK_PLAYLISTS else {
+        "morning_0900": "daily_short",
+        "afternoon_1430": "cringe_tease",
+    }.get(slot, "comedy_long")
+    track_slug, track_name, _track_desc = TRACK_PLAYLISTS.get(track_for_playlist, (DEFAULT_PLAYLIST_SLUG, DEFAULT_PLAYLIST_NAME, ""))
+    # Public playlist names are name-free; an explicit name from the form is scrubbed too.
+    playlist_name = scrub_text(str(payload.get("playlist_name") or "").strip()) or track_name or DEFAULT_PLAYLIST_NAME
+    playlist_slug = slugify(playlist_name, max_len=48, fallback=track_slug)
 
     rough_title = str(payload.get("title_override") or payload.get("title") or "").strip()
     if not rough_title:
@@ -124,7 +132,7 @@ def _build_draft_episode_from_storyline(
         "problem": storyline,
         "escalation": [storyline],
         "twist": "",
-        "lesson": str(payload.get("lesson") or "Stay curious and laugh together!"),
+        "lesson": scrub_text(str(payload.get("lesson") or "")),
         "next_tease": "",
         "characters": chars,
         "props_used": ["scarf", "notebook"],
@@ -173,17 +181,17 @@ def _handle_post_storyline_create(app: BaseDashboardApp, payload: dict[str, Any]
     ep, _ = _build_draft_episode_from_storyline(app, payload)
 
     if payload.get("title"):
-        ep["title"] = str(payload["title"]).strip()[:59]
+        ep["title"] = scrub_text(str(payload["title"]).strip())[:66]
     if payload.get("hook_line"):
-        ep["hook_line"] = str(payload["hook_line"]).strip()
+        ep["hook_line"] = scrub_text(str(payload["hook_line"]).strip())
     if payload.get("lesson"):
-        ep["lesson"] = str(payload["lesson"]).strip()
+        ep["lesson"] = scrub_text(str(payload["lesson"]).strip())
     if isinstance(payload.get("story_override"), dict) and payload["story_override"].get("scenes"):
         ep["story_override"] = payload["story_override"]
         if payload["story_override"].get("title"):
-            ep["title"] = str(payload["story_override"]["title"]).strip()[:59]
+            ep["title"] = scrub_text(str(payload["story_override"]["title"]).strip())[:66]
         if payload["story_override"].get("hook"):
-            ep["hook_line"] = str(payload["story_override"]["hook"]).strip()
+            ep["hook_line"] = scrub_text(str(payload["story_override"]["hook"]).strip())
 
     for meta_k in ("youtube_title", "youtube_description", "instagram_caption", "youtube_privacy", "youtube_publish_at"):
         if payload.get(meta_k):
@@ -192,6 +200,8 @@ def _handle_post_storyline_create(app: BaseDashboardApp, payload: dict[str, Any]
         ep["youtube_tags"] = [str(t).strip() for t in payload["youtube_tags"] if str(t).strip()]
     elif isinstance(payload.get("youtube_tags_str"), str) and payload["youtube_tags_str"].strip():
         ep["youtube_tags"] = [t.strip() for t in payload["youtube_tags_str"].split(",") if t.strip()]
+    # Core publishes these overrides verbatim: scrub character names before they are persisted.
+    scrub_episode_overrides(ep)
     ep["made_for_kids"] = bool(payload.get("made_for_kids", False))
 
     targets: list[str] = []
@@ -280,9 +290,9 @@ def _handle_post_storyline_create(app: BaseDashboardApp, payload: dict[str, Any]
             ep_curr["updated_at"] = app.now().isoformat(timespec="seconds")
             story = creative_ctx.get("story") or {}
             if story.get("title"):
-                ep_curr["title"] = str(story["title"]).strip()[:59]
+                ep_curr["title"] = scrub_text(str(story["title"]).strip())[:66]
             if story.get("hook"):
-                ep_curr["hook_line"] = str(story["hook"]).strip()
+                ep_curr["hook_line"] = scrub_text(str(story["hook"]).strip())
 
             st2 = app.load_episodes_state()
             for i, e in enumerate(st2.get("episodes", [])):

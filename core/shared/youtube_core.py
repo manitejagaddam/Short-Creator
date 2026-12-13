@@ -33,6 +33,62 @@ YOUTUBE_RESUMABLE_UPLOAD_URL = (
 YOUTUBE_COMMENT_THREADS_URL = f"{YT_API_BASE}/commentThreads?part=snippet"
 
 
+YT_TITLE_MAX_CHARS = 100
+YT_TAGS_MAX_TOTAL_CHARS = 500
+YT_TAG_MAX_CHARS = 100
+YT_DESCRIPTION_MAX_BYTES = 5000
+
+
+def clip_title(title: str, max_chars: int = YT_TITLE_MAX_CHARS) -> str:
+    """Clip a YouTube title to `max_chars` at a word boundary (also drops `<`/`>`, which YouTube rejects)."""
+    text = re.sub(r"[<>]", "", " ".join(str(title or "").split()))
+    if len(text) <= max_chars:
+        return text
+    cut = text[:max_chars]
+    if text[max_chars] != " ":
+        sp = cut.rfind(" ")
+        # Only snap back to a word boundary when it does not discard most of the title.
+        if sp >= max_chars // 2:
+            cut = cut[:sp]
+    return cut.rstrip(" ,;:-\u2013\u2014")
+
+
+def clip_tags(tags: list[str] | None, max_total: int = YT_TAGS_MAX_TOTAL_CHARS) -> list[str]:
+    """Dedupe tags and keep as many as fit YouTube's ~500-char total (quotes for spaced tags + commas)."""
+    out: list[str] = []
+    seen: set[str] = set()
+    total = 0
+    for raw in tags or []:
+        tag = re.sub(r"[<>,]", "", str(raw or "").strip().lstrip("#"))[:YT_TAG_MAX_CHARS].strip()
+        key = tag.lower()
+        if not tag or key in seen:
+            continue
+        cost = len(tag) + (2 if " " in tag else 0) + (1 if out else 0)
+        if total + cost > max_total:
+            continue
+        out.append(tag)
+        seen.add(key)
+        total += cost
+    return out
+
+
+def clip_description(text: str, max_bytes: int = YT_DESCRIPTION_MAX_BYTES, *, suffix: str = "") -> str:
+    """Clip description (+ optional protected `suffix`) to `max_bytes` UTF-8 bytes; drops `<`/`>`."""
+    body = re.sub(r"[<>]", "", str(text or "")).rstrip()
+    tail = f"\n\n{suffix}" if suffix else ""
+    budget = max_bytes - len(tail.encode("utf-8"))
+    raw = body.encode("utf-8")
+    if len(raw) > budget:
+        body = raw[: max(0, budget)].decode("utf-8", errors="ignore")
+        nl = body.rfind("\n")
+        sp = body.rfind(" ")
+        boundary = max(nl, sp)
+        if boundary >= len(body) // 2:
+            body = body[:boundary]
+        body = body.rstrip()
+    return f"{body}{tail}"
+
+
 def pick_redirect_uri(client_type: str, cfg: dict[str, Any]) -> tuple[str, int, str]:
     """Choose loopback `(host, port, path)` compatible with `installed` or `web` OAuth clients."""
     for uri in cfg.get("redirect_uris", []):
@@ -297,9 +353,12 @@ def upload_short_video(
     if not vpath.exists():
         raise FileNotFoundError(f"Video file not found: {vpath}")
 
-    clean_title = title.strip()[:100]
+    clean_title = clip_title(title) or "Untitled"
     if "#shorts" not in description.lower() and hashtag_suffix:
-        description = f"{description.rstrip()}\n\n{hashtag_suffix}"
+        description = clip_description(description, suffix=hashtag_suffix)
+    else:
+        description = clip_description(description)
+    clean_tags = clip_tags(tags or default_tags or ["KidsEducation", "Shorts"])
 
     status_obj: dict[str, Any] = {
         "privacyStatus": "private" if publish_at else privacy_status,
@@ -312,7 +371,7 @@ def upload_short_video(
         "snippet": {
             "title": clean_title,
             "description": description,
-            "tags": tags or default_tags or ["KidsEducation", "Shorts"],
+            "tags": clean_tags,
             "categoryId": category_id,
         },
         "status": status_obj,
@@ -353,7 +412,9 @@ def upload_short_video(
 
     video_id = str(put_resp.json()["id"])
 
+    thumbnail_attempted = False
     if thumbnail_path and Path(thumbnail_path).exists():
+        thumbnail_attempted = True
         tpath = Path(thumbnail_path)
         mime = "image/png" if tpath.suffix.lower() == ".png" else "image/jpeg"
         try:
@@ -378,6 +439,9 @@ def upload_short_video(
         "url": f"https://www.youtube.com/shorts/{video_id}",
         "privacy_status": status_obj["privacyStatus"],
     }
+    if thumbnail_attempted:
+        # Lets callers charge the 50-unit thumbnails.set call to the quota ledger.
+        out["thumbnail_attempted"] = "1"
     if publish_at:
         out["scheduled_at"] = publish_at
     return out
@@ -389,6 +453,48 @@ def extract_video_id(youtube_url: str | None) -> str | None:
         return None
     m = re.search(r"(?:shorts/|v=|youtu\.be/)([A-Za-z0-9_-]{6,})", str(youtube_url))
     return m.group(1) if m else None
+
+
+def list_recent_uploads(
+    access_token: str,
+    channel_id: str,
+    *,
+    max_results: int = 25,
+    timeout: int = 20,
+) -> list[dict[str, str]]:
+    """Return recent uploads (`video_id`, `title`, `published_at`) via the uploads playlist (1 quota unit).
+
+    The uploads playlist id is the channel id with the `UC` prefix swapped for `UU`.
+    """
+    cid = str(channel_id or "").strip()
+    if not access_token or not cid.startswith("UC"):
+        return []
+    resp = requests.get(
+        f"{YT_API_BASE}/playlistItems",
+        params={
+            "part": "snippet,contentDetails",
+            "playlistId": "UU" + cid[2:],
+            "maxResults": max(1, min(50, int(max_results))),
+        },
+        headers={"Authorization": f"Bearer {access_token}"},
+        timeout=timeout,
+    )
+    if not resp.ok:
+        raise RuntimeError(f"YouTube playlistItems.list (uploads) failed ({resp.status_code}): {resp.text[:200]}")
+    out: list[dict[str, str]] = []
+    for item in resp.json().get("items") or []:
+        sn = item.get("snippet") or {}
+        cd = item.get("contentDetails") or {}
+        vid = str(cd.get("videoId") or (sn.get("resourceId") or {}).get("videoId") or "")
+        if vid:
+            out.append(
+                {
+                    "video_id": vid,
+                    "title": str(sn.get("title") or ""),
+                    "published_at": str(cd.get("videoPublishedAt") or sn.get("publishedAt") or ""),
+                }
+            )
+    return out
 
 
 def list_my_playlists(access_token: str) -> dict[str, str]:
@@ -618,11 +724,11 @@ def update_video_metadata(
         raise RuntimeError(f"YouTube video {video_id} not found for metadata update.")
     snippet = dict(items[0].get("snippet") or {})
     if title:
-        snippet["title"] = str(title).strip()[:100]
+        snippet["title"] = clip_title(title)
     if description is not None:
-        snippet["description"] = str(description).strip()
+        snippet["description"] = clip_description(str(description).strip())
     if tags is not None:
-        snippet["tags"] = [str(t).strip() for t in tags if str(t).strip()][:30]
+        snippet["tags"] = clip_tags(tags)
     if category_id:
         snippet["categoryId"] = str(category_id)
     put_resp = requests.put(

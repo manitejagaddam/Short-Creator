@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -120,7 +121,9 @@ def check_catalog_and_metadata(results: list[tuple[str, str, str]]) -> None:
                 errors.append(f"Ep {ep_id}: blank {req}")
 
         yt_title = str(ep.get("youtube_title", "")).strip()
-        if not yt_title or len(yt_title) > 75 or not yt_title.lower().endswith("#shorts"):
+        # Legacy catalog titles end with " #shorts" (+8 chars); the metadata builder strips it at upload time.
+        yt_visible = len(re.sub(r"\s*#shorts\b", "", yt_title, flags=re.IGNORECASE))
+        if not yt_title or yt_visible > 70 or len(yt_title) > 78:
             errors.append(f"Ep {ep_id}: invalid youtube_title (len={len(yt_title)})")
 
         yt_tags = ep.get("youtube_tags", [])

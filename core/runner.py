@@ -27,13 +27,16 @@ from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig, ChannelRegistry
 from core.storage import BaseSupabaseStore, ChannelSupabaseStore
 from core.uploaders import MetaChannelUploader, YouTubeChannelUploader
-from core.plugins import resolve_plugin_class
 from core.plugins.base import CreativePlugin
-
-try:
-    from zoneinfo import ZoneInfo
-except ImportError:  # pragma: no cover
-    ZoneInfo = None  # type: ignore
+from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS, YouTubeQuotaLedger
+from core.shared.util import (
+    SECRET_PATTERNS as _SECRET_PATTERNS,
+    channel_now as _channel_now,
+    parse_iso_dt as _parse_iso_dt,
+    resolve_plugin_class as _util_resolve_plugin_class,
+)
+from core.shared.youtube_core import clip_title as _clip_yt_title
+from core.studio_readback import readback_studio_edits
 
 _TARGET_ALIASES: dict[str, str] = {
     "yt": "yt",
@@ -44,42 +47,20 @@ _TARGET_ALIASES: dict[str, str] = {
     "facebook": "fb",
 }
 
-_SECRET_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"AIza[0-9A-Za-z_\-]{20,}"), "[REDACTED_GOOGLE_KEY]"),
-    (re.compile(r"gsk_[0-9A-Za-z_\-]{16,}"), "[REDACTED_GROQ_KEY]"),
-    (re.compile(r"sb_secret_[0-9A-Za-z_\-]{12,}"), "[REDACTED_SUPABASE_SECRET]"),
-    (re.compile(r"hf_[0-9A-Za-z]{16,}"), "[REDACTED_HF_TOKEN]"),
-    (re.compile(r"ya29\.[0-9A-Za-z_\-\.]+"), "[REDACTED_OAUTH_TOKEN]"),
-    (re.compile(r"EAA[0-9A-Za-z]{12,}"), "[REDACTED_META_TOKEN]"),
-    (re.compile(r"cloudinary://[^\s\"']+"), "cloudinary://[REDACTED]"),
-    (re.compile(r"(?i)(Bearer\s+)[0-9A-Za-z\._\-]{12,}"), r"\1[REDACTED]"),
+# Failed render/verify/gate/upload attempts before an episode is quarantined (kept `pending`
+# with `quarantined: true`; clear with `--ep <id> --force`). Quota/budget postponements and
+# plugin `PostponeError` ("not due yet") never count.
+MAX_FAILED_ATTEMPTS = 3
+EVENTS_LOG_MAX_BYTES = 5 * 1024 * 1024
+EVENTS_LOG_BACKUPS = 2
+EVENT_FLUSH_BATCH = 25
+EVENT_FLUSH_TIME_CAP_SEC = 20.0
+
+_TRANSIENT_ERROR_RE = re.compile(
+    r"quota|rate.?limit|too many requests|\b429\b|timed? ?out|timeout|connection|temporar|"
+    r"\b50[0234]\b|backend.?error|service unavailable|try again",
+    re.I,
 )
-
-
-def _channel_now(timezone_name: str) -> dt.datetime:
-    tz_clean = (timezone_name or "Asia/Kolkata").strip() or "Asia/Kolkata"
-    if ZoneInfo is not None:
-        try:
-            return dt.datetime.now(ZoneInfo(tz_clean))
-        except Exception:
-            pass
-    return dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30)))
-
-
-def _parse_iso_dt(raw: str | None) -> dt.datetime | None:
-    text = str(raw or "").strip()
-    if not text:
-        return None
-    try:
-        norm = text.replace("Z", "+00:00")
-        if re.search(r"[+-]\d{4}$", norm):
-            norm = f"{norm[:-2]}:{norm[-2:]}"
-        parsed = dt.datetime.fromisoformat(norm)
-        if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=dt.timezone.utc)
-        return parsed
-    except Exception:
-        return None
 
 
 def verify_video_specs(
@@ -149,7 +130,7 @@ def _extract_video_id(url: str | None) -> str:
 
 def _resolve_plugin_class(plugin_name: str) -> type[CreativePlugin]:
     """Dynamically load a `CreativePlugin` subclass via `core.plugins`."""
-    return resolve_plugin_class(plugin_name)
+    return _util_resolve_plugin_class(plugin_name)
 
 
 class BasePipelineRunner:
@@ -180,7 +161,52 @@ class BasePipelineRunner:
         self._last_upload_at: dt.datetime | None = None
         self._last_upload_ep_id: int | None = None
         self._loaded_episode_snapshots: dict[int, str] = {}
+        self._synced_config_sig: str | None = None
         self._logger: logging.Logger | None = None
+        self._quota: YouTubeQuotaLedger | None = None
+        self._pending_events: list[dict[str, Any]] = []
+        self._events_lock = threading.Lock()
+        self._checkpoint_cb: Any = None
+        self._state_ref: dict[str, Any] | None = None
+        self._yt_reserve_units: int = 0
+
+    @property
+    def quota(self) -> YouTubeQuotaLedger:
+        """Lazy per-channel YouTube quota ledger (`<data_dir>/quota_ledger.json`, Pacific-day keyed)."""
+        if self._quota is None:
+            self._quota = YouTubeQuotaLedger(
+                self.cfg.paths.data_dir / "quota_ledger.json",
+                self.cfg.quotas.youtube_units_day,
+            )
+        return self._quota
+
+    def _warn(self, msg: str, *args: Any) -> None:
+        """Log a warning to the run log and echo it (redacted) to stdout so CI logs show it."""
+        text = msg % args if args else msg
+        try:
+            self._get_logger().warning(text)
+        except Exception:
+            pass
+        self._safe_print(f"  [warn] {self.redact(text)}")
+
+    @staticmethod
+    def _safe_print(text: str) -> None:
+        """print() that never raises on consoles that cannot encode the text (e.g. cp1252)."""
+        try:
+            print(text)
+        except UnicodeEncodeError:
+            print(text.encode("ascii", "replace").decode("ascii"))
+
+    def _log_msg(self, level: str, msg: str) -> None:
+        """Adapter for helpers (e.g. Studio read-back) that take a `(level, message)` logger."""
+        if level in {"warning", "error"}:
+            self._warn(msg)
+        else:
+            try:
+                self._get_logger().info(msg)
+            except Exception:
+                pass
+            self._safe_print(f"  [info] {self.redact(msg)}")
 
     def now(self) -> dt.datetime:
         """Return current timezone-aware datetime for this channel."""
@@ -230,7 +256,11 @@ class BasePipelineRunner:
         return logger
 
     def close(self) -> None:
-        """Close any open file logging handlers owned by this runner."""
+        """Flush buffered telemetry and close any open file logging handlers owned by this runner."""
+        try:
+            self.flush_events()
+        except Exception:
+            pass
         if self._logger is not None:
             for h in list(self._logger.handlers):
                 self._logger.removeHandler(h)
@@ -267,23 +297,82 @@ class BasePipelineRunner:
             entry["details"] = json.loads(self.redact(json.dumps(details, ensure_ascii=False)))
 
         events_file = self.cfg.paths.logs_dir / f"{self.cfg.slug}_events.jsonl"
+        self._rotate_events_file(events_file)
         with open(events_file, "a", encoding="utf-8") as fh:
             fh.write(self.redact(json.dumps(entry, ensure_ascii=False)) + "\n")
 
         if sync_store and self.store is not None:
-            try:
-                if self.store.can_write():
-                    self.store.record_run(
-                        event_type,
-                        episode_id=episode_id,
-                        slot=slot,
-                        status=status,
-                        details=entry.get("details"),
-                        duration_sec=duration_sec,
-                    )
-            except Exception:
-                pass
+            # Buffer and flush in one batched request (end of run / every EVENT_FLUSH_BATCH events)
+            # so slow Supabase calls never stall the pipeline per event.
+            with self._events_lock:
+                self._pending_events.append(
+                    {
+                        "event_type": event_type,
+                        "episode_id": episode_id,
+                        "slot": slot,
+                        "status": status,
+                        "details": entry.get("details"),
+                        "duration_sec": duration_sec,
+                    }
+                )
+                flush_now = len(self._pending_events) >= EVENT_FLUSH_BATCH
+            if flush_now:
+                self.flush_events()
         return entry
+
+    @staticmethod
+    def _rotate_events_file(events_file: Path) -> None:
+        """Rotate `<slug>_events.jsonl` -> `.1` -> `.2` once it exceeds EVENTS_LOG_MAX_BYTES."""
+        try:
+            if not events_file.is_file() or events_file.stat().st_size < EVENTS_LOG_MAX_BYTES:
+                return
+            for idx in range(EVENTS_LOG_BACKUPS, 0, -1):
+                src = events_file if idx == 1 else events_file.with_name(f"{events_file.name}.{idx - 1}")
+                dst = events_file.with_name(f"{events_file.name}.{idx}")
+                if src.is_file():
+                    if dst.is_file():
+                        dst.unlink()
+                    src.replace(dst)
+        except OSError:
+            pass
+
+    def flush_events(self, *, time_cap_sec: float = EVENT_FLUSH_TIME_CAP_SEC) -> int:
+        """Send buffered telemetry events to Supabase in one batch (best-effort, time-capped).
+
+        Returns the number of events sent. Never raises.
+        """
+        with self._events_lock:
+            batch = self._pending_events
+            self._pending_events = []
+        if not batch or self.store is None:
+            return 0
+        started = time.monotonic()
+        try:
+            if not self.store.can_write():
+                return 0
+            sent = 0
+            batch_fn = getattr(self.store, "record_runs_batch", None)
+            if callable(batch_fn):
+                for i in range(0, len(batch), 50):
+                    if time.monotonic() - started > time_cap_sec:
+                        break
+                    chunk = batch[i : i + 50]
+                    if batch_fn(chunk, timeout=max(3.0, min(10.0, time_cap_sec - (time.monotonic() - started)))):
+                        sent += len(chunk)
+                    else:
+                        break
+            else:  # legacy stores without batch support
+                for ev in batch:
+                    if time.monotonic() - started > time_cap_sec:
+                        break
+                    if self.store.record_run(**ev):
+                        sent += 1
+            if sent < len(batch):
+                self._warn("Telemetry flush sent %d/%d events to Supabase (dropped the rest).", sent, len(batch))
+            return sent
+        except Exception as exc:
+            self._warn("Telemetry flush to Supabase failed: %s", exc)
+            return 0
 
     def verify_video_specs(self, video_path: Path | str) -> tuple[bool, str]:
         """Verify 1080x1920 H.264+AAC and duration bounds configured for this channel."""
@@ -360,12 +449,26 @@ class BasePipelineRunner:
         if sync_supabase and self.store is not None:
             try:
                 if self.store.can_write():
-                    self.store.upsert_config(state)
+                    cfg_sig = json.dumps(
+                        {k: v for k, v in state.items() if k != "episodes"},
+                        sort_keys=True,
+                        default=str,
+                    )
+                    if cfg_sig != self._synced_config_sig:
+                        if self.store.upsert_config(state):
+                            self._synced_config_sig = cfg_sig
+                    ep_ok = True
                     if changed_episodes:
-                        self.store.upsert_episodes(changed_episodes)
-                    self._loaded_episode_snapshots = current_snaps
-            except Exception:
-                pass
+                        ep_ok = self.store.upsert_episodes(changed_episodes)
+                    if ep_ok:
+                        self._loaded_episode_snapshots = current_snaps
+                    else:
+                        self._warn(
+                            "Supabase episode sync incomplete for %d changed episode(s); will retry on next save.",
+                            len(changed_episodes),
+                        )
+            except Exception as exc:
+                self._warn("Supabase state sync failed (local JSON was saved): %s", exc)
 
     def _launch_start_date(self, state: dict[str, Any] | None = None) -> dt.date:
         raw = (
@@ -532,9 +635,157 @@ class BasePipelineRunner:
             return
         try:
             if self.store.can_write():
-                self.store.upsert_episodes([ep])
-        except Exception:
-            pass
+                if self.store.upsert_episodes([ep]) and ep.get("episode_id") is not None:
+                    self._loaded_episode_snapshots[int(ep["episode_id"])] = self._episode_snapshot(ep)
+        except Exception as exc:
+            self._warn("Supabase upsert for Ep %s failed: %s", ep.get("episode_id"), exc)
+
+    # ------------------------------------------------------------------
+    # Failure tracking / quarantine (bounded retries, no infinite re-render)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _is_transient_error(message: str) -> bool:
+        return bool(_TRANSIENT_ERROR_RE.search(str(message or "")))
+
+    def _record_failure(self, ep: dict[str, Any], error: Any, *, count: bool = True) -> bool:
+        """Store `last_error` on `ep`; when `count`, bump `attempts` and quarantine at the cap.
+
+        Returns True if the episode is now quarantined.
+        """
+        msg = self.redact(str(error))[:300]
+        ep["last_error"] = msg
+        ep["updated_at"] = self.now().isoformat(timespec="seconds")
+        ep_id = int(ep.get("episode_id") or 0)
+        if not count:
+            return bool(ep.get("quarantined"))
+        attempts = int(ep.get("attempts") or 0) + 1
+        ep["attempts"] = attempts
+        if attempts >= MAX_FAILED_ATTEMPTS and not ep.get("quarantined"):
+            ep["quarantined"] = True
+            ep["quarantined_at"] = self.now().isoformat(timespec="seconds")
+            ep["postponed_reason"] = (
+                f"Quarantined after {attempts} failed attempts: {msg[:160]} "
+                f"(clear with: --ep {ep_id} --force)"
+            )
+            self._warn(
+                "!! QUARANTINED Ep %s after %d failed attempts (last error: %s). It is skipped by catch-up; "
+                "re-run with `--ep %s --force` to clear attempts and retry.",
+                ep_id,
+                attempts,
+                msg[:200],
+                ep_id,
+            )
+            self.log_event(
+                "episode.quarantined",
+                episode_id=ep_id,
+                slot=str(ep.get("slot") or ""),
+                status="error",
+                details={"attempts": attempts, "last_error": msg},
+            )
+            return True
+        self._warn("Ep %s failed attempt %d/%d: %s", ep_id, attempts, MAX_FAILED_ATTEMPTS, msg[:200])
+        return bool(ep.get("quarantined"))
+
+    @staticmethod
+    def _clear_failure_state(ep: dict[str, Any]) -> bool:
+        changed = False
+        for key in ("attempts", "last_error", "quarantined", "quarantined_at"):
+            if key in ep:
+                ep.pop(key, None)
+                changed = True
+        return changed
+
+    def _is_quota_blocked(self, ep: dict[str, Any]) -> bool:
+        raw = ep.get("quota_blocked_until")
+        until = _parse_iso_dt(raw)
+        if until is None:
+            return False
+        return dt.datetime.now(dt.timezone.utc) < until.astimezone(dt.timezone.utc)
+
+    # ------------------------------------------------------------------
+    # YouTube quota budgeting
+    # ------------------------------------------------------------------
+    def _yt_upload_need_units(self) -> int:
+        return COST_TABLE["upload"] + READ_MARGIN_UNITS
+
+    def _yt_reserve_for_due(self, episodes: list[dict[str, Any]], current: dict[str, Any]) -> int:
+        """Units to hold back for the required uploads of OTHER episodes still due before the quota resets."""
+        try:
+            launch_start = self._launch_start_date(self._state_ref)
+            now = self.now()
+            today = now.date().isoformat()
+            reset = self.quota.next_reset_utc()
+            units = 0
+            for other in episodes:
+                if other is current or not isinstance(other, dict) or other.get("episode_id") is None:
+                    continue
+                if str(other.get("status") or "").lower() == "uploaded" or other.get("youtube_url"):
+                    continue
+                if other.get("quarantined") or self._is_quota_blocked(other):
+                    continue
+                if "yt" not in self._effective_targets(other):
+                    continue
+                sched = self._episode_scheduled_date(other, launch_start)
+                if sched > today:
+                    continue
+                pub = self._slot_publish_datetime(sched, str(other.get("slot") or ""), other)
+                if pub.astimezone(dt.timezone.utc) >= reset:
+                    continue
+                units += self._yt_upload_need_units()
+            return units
+        except Exception as exc:
+            self._warn("YouTube quota reserve estimate failed (using 0): %s", exc)
+            return 0
+
+    def _postpone_for_quota(self, ep: dict[str, Any], reason: str, slot: str) -> bool:
+        """Clean quota postponement: no attempt increment, date unchanged, retried after the PT reset."""
+        reset = self.quota.next_reset_utc()
+        ep["postponed_reason"] = reason
+        ep["quota_blocked_until"] = reset.isoformat(timespec="seconds")
+        ep["updated_at"] = self.now().isoformat(timespec="seconds")
+        ep_id = int(ep.get("episode_id") or 0)
+        self._warn("Postponed Ep %s [%s] (YouTube quota): %s", ep_id, slot, reason)
+        self.log_event(
+            "episode.quota_postponed",
+            episode_id=ep_id,
+            slot=slot,
+            status="postponed",
+            details={"reason": reason, "retry_after_utc": ep["quota_blocked_until"]},
+        )
+        return True
+
+    def _claimed_youtube_ids(self) -> set[str]:
+        ids: set[str] = set()
+        for item in (self._state_ref or {}).get("episodes") or []:
+            if isinstance(item, dict) and item.get("youtube_url"):
+                vid = _extract_video_id(item.get("youtube_url"))
+                if vid:
+                    ids.add(vid)
+        return ids
+
+    def _find_existing_youtube_upload(self, ep: dict[str, Any], title: str) -> dict[str, str] | None:
+        """Duplicate guard (1 quota unit): same-title upload in the last 72h not claimed by another episode."""
+        finder = getattr(self.yt, "find_recent_upload_by_title", None)
+        if not callable(finder):
+            return None
+        try:
+            found = finder(title, exclude_video_ids=self._claimed_youtube_ids())
+            if found:
+                self.quota.record(COST_TABLE["list"], "list")
+            return found
+        except Exception as exc:
+            self._get_logger().warning("Duplicate-upload lookup skipped for Ep %s: %s", ep.get("episode_id"), exc)
+            return None
+
+    def _checkpoint(self) -> None:
+        """Persist state to disk right after a successful platform upload (crash safety)."""
+        cb = self._checkpoint_cb
+        if cb is None:
+            return
+        try:
+            cb()
+        except Exception as exc:
+            self._warn("State checkpoint failed: %s", exc)
 
     def process_episode(
         self,
@@ -577,16 +828,31 @@ class BasePipelineRunner:
                 "storage_video_url",
                 "cloudinary_public_id",
                 "visual_verified",
+                "quota_blocked_until",
             ):
                 ep.pop(stale_k, None)
+            self._clear_failure_state(ep)  # --force clears attempts/last_error/quarantine
             ep["status"] = "pending"
             status = "pending"
             existing_local = self.plugin.resolve_media_path(ep)
             if existing_local and existing_local.is_file():
                 try:
                     existing_local.unlink()
-                except OSError:
-                    pass
+                except OSError as exc:
+                    logger.warning("Could not delete stale local MP4 %s: %s", existing_local, exc)
+            modified = True
+
+        if not force and ep.get("quarantined"):
+            print(
+                f"  [quarantined] Ep {ep_id} failed {int(ep.get('attempts') or 0)} attempts "
+                f"(last: {str(ep.get('last_error') or 'n/a')[:120]}). Use `--ep {ep_id} --force` to retry."
+            )
+            return False
+        if not force and self._is_quota_blocked(ep):
+            print(f"  [quota-wait] Ep {ep_id} waits for YouTube quota reset ({ep.get('quota_blocked_until')}).")
+            return False
+        if ep.get("quota_blocked_until") and not self._is_quota_blocked(ep):
+            ep.pop("quota_blocked_until", None)
             modified = True
 
         targets = self._effective_targets(ep)
@@ -626,6 +892,16 @@ class BasePipelineRunner:
             )
             return False
 
+        yt_quota_block: str | None = None
+        if need_yt and not render_only and not self.quota.can_spend(self._yt_upload_need_units(), optional=False):
+            yt_quota_block = (
+                f"YouTube quota budget exhausted ({self.quota.summary()}); upload needs "
+                f"{self._yt_upload_need_units()} units, retry after PT midnight reset"
+            )
+            if not (need_ig or need_fb):
+                # Nothing else to publish: postpone before spending a render on it.
+                return self._postpone_for_quota(ep, yt_quota_block, slot) or modified
+
         has_cld_url = "res.cloudinary.com" in str(ep.get("storage_video_url") or "")
         need_local_mp4 = force or status == "pending" or render_only or need_yt or need_fb or not has_cld_url
 
@@ -636,6 +912,11 @@ class BasePipelineRunner:
                     video_path.parent.mkdir(parents=True, exist_ok=True)
                     video_path.write_bytes(dl.content)
                     print(f"  [cloud-cache] Downloaded MP4 -> {video_path.name}")
+                else:
+                    logger.warning(
+                        "Cached MP4 download for Ep %s not usable: HTTP %s, %d bytes, body=%r",
+                        ep_id, dl.status_code, len(dl.content), dl.text[:120] if len(dl.content) < 2000 else "<binary>",
+                    )
             except Exception as exc:
                 logger.warning("Failed downloading cached MP4 for Ep %s: %s", ep_id, exc)
 
@@ -662,6 +943,8 @@ class BasePipelineRunner:
                     status="blocked",
                     details={"reason": gate_msg},
                 )
+                if self._record_failure(ep, f"Creative gate blocked: {gate_msg}"):
+                    return True
                 return self._postpone_episode(ep, f"Creative gate blocked: {gate_msg}", launch_start)
 
             spec_ok, spec_msg = self.verify_video_specs(video_path)
@@ -675,7 +958,12 @@ class BasePipelineRunner:
             )
             if not spec_ok:
                 print(f"  [verify-failed] {spec_msg}")
-                return modified
+                try:  # drop the bad render so the next (bounded) attempt starts clean
+                    video_path.unlink(missing_ok=True)
+                except OSError as exc:
+                    logger.warning("Could not delete invalid render %s: %s", video_path, exc)
+                self._record_failure(ep, f"Video verify failed: {spec_msg}")
+                return True
 
             try:
                 ep["video_path"] = video_path.resolve().relative_to(self.repo_root.resolve()).as_posix()
@@ -691,10 +979,25 @@ class BasePipelineRunner:
             spec_ok, spec_msg = self.verify_video_specs(video_path)
             print(f"  [verify] {spec_msg}")
             if not spec_ok:
-                return modified
+                # Previously this returned silently forever. Drop the invalid cache, force a
+                # fresh (attempt-counted) render next run, and stop trusting the cloud copy.
+                try:
+                    video_path.unlink(missing_ok=True)
+                except OSError as exc:
+                    logger.warning("Could not delete invalid cached MP4 %s: %s", video_path, exc)
+                for stale_k in ("storage_video_url", "cloudinary_public_id", "visual_verified"):
+                    ep.pop(stale_k, None)
+                if ep.get("status") in {"generated", "scheduled"} and not (
+                    ep.get("youtube_url") or ep.get("instagram_url") or ep.get("facebook_url")
+                ):
+                    ep["status"] = "pending"
+                self._record_failure(ep, f"Cached video failed verification: {spec_msg}")
+                return True
             if not ep.get("visual_verified"):
                 gate_ok, gate_msg = self.plugin.verify_creative_gates(ep, creative_ctx)
                 if not gate_ok:
+                    if self._record_failure(ep, f"Creative gate blocked: {gate_msg}"):
+                        return True
                     return self._postpone_episode(ep, f"Creative gate blocked: {gate_msg}", launch_start)
                 ep["visual_verified"] = True
                 modified = True
@@ -718,8 +1021,8 @@ class BasePipelineRunner:
                 try:
                     if self.store.sync_media(ep, video_path=video_path):
                         modified = True
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("Supabase media sync skipped for Ep %s: %s", ep_id, exc)
 
         if render_only:
             if modified:
@@ -800,46 +1103,110 @@ class BasePipelineRunner:
         if self.cfg.extra.get("upload_yt_captions", True) and need_yt:
             try:
                 caption_info = self.plugin.resolve_caption_srt(ep, creative_ctx or None)
-            except Exception:
+            except Exception as cap_exc:
+                logger.warning("Caption SRT resolution skipped for Ep %s: %s", ep_id, cap_exc)
                 caption_info = None
 
         seed_meta_comments = bool(self.cfg.extra.get("seed_meta_comments", True)) and not is_future_publish
 
         uploaded_any_now = False
 
-        if need_yt:
+        # Duplicate-upload guard: a previous run may have uploaded this video but lost state.
+        if need_yt and not force and not yt_quota_block:
+            dup = self._find_existing_youtube_upload(ep, _clip_yt_title(yt_title))
+            if dup:
+                ep["youtube_url"] = f"https://www.youtube.com/shorts/{dup['video_id']}"
+                ep["updated_at"] = self.now().isoformat(timespec="seconds")
+                modified = True
+                need_yt = False
+                self._warn(
+                    "Ep %s: found existing YouTube upload %s with the same title; skipping duplicate upload.",
+                    ep_id,
+                    dup["video_id"],
+                )
+                self.log_event(
+                    "youtube.duplicate_guard",
+                    episode_id=ep_id,
+                    slot=slot,
+                    status="skipped",
+                    details={"video_id": dup["video_id"], "title": dup.get("title")},
+                )
+                self._checkpoint()
+
+        if need_yt and yt_quota_block:
+            print(f"  [youtube] Skipped (quota): {yt_quota_block}")
+        elif need_yt:
             yt_rep = self.yt.check_youtube_config(verify_live=True)
             if yt_rep.get("ready_to_upload") and not yt_rep.get("collision_blocked"):
+                # Budget plan: the 1600-unit upload is required; every optional call must leave
+                # enough headroom for the other still-due uploads (`self._yt_reserve_units`).
+                kids = bool(ep.get("made_for_kids", self.cfg.made_for_kids))
+                planned = self._yt_upload_need_units()
+
+                def _optional_ok(label: str, cost: int) -> bool:
+                    nonlocal planned
+                    if self.quota.can_spend(planned + cost, optional=True, reserve=self._yt_reserve_units):
+                        planned += cost
+                        return True
+                    logger.info(
+                        "Skipping optional YouTube %s for Ep %s (quota: %s, reserved %d)",
+                        label,
+                        ep_id,
+                        self.quota.summary(),
+                        self._yt_reserve_units,
+                    )
+                    return False
+
+                playlist_ok = _optional_ok("playlist", COST_TABLE["playlist_insert"] + COST_TABLE["list"])
+                thumb_ok = bool(use_yt_cover and cover_path) and _optional_ok("thumbnail", COST_TABLE["thumbnail"])
+                starter_comment = self.plugin.build_starter_comment(ep, meta, "youtube") or comment_cta
+                comment_ok = (
+                    bool(starter_comment) and not kids and _optional_ok("comment", COST_TABLE["comment"])
+                )
+                caption_ok = caption_info is not None and _optional_ok("captions", COST_TABLE["caption"])
                 try:
                     yt_res = self.yt.upload_short(
                         video_path=video_path,
                         title=yt_title,
                         description=yt_desc,
                         tags=yt_tags,
-                        thumbnail_path=cover_path if use_yt_cover else None,
+                        thumbnail_path=cover_path if thumb_ok else None,
                         publish_at=yt_publish_at,
                         made_for_kids=ep.get("made_for_kids", self.cfg.made_for_kids),
-                        comment_text=self.plugin.build_starter_comment(ep, meta, "youtube") or comment_cta,
+                        comment_text=starter_comment if comment_ok else None,
                         logger=logger,
                     )
+                    self.quota.record(COST_TABLE["upload"], "upload")
+                    if yt_res.get("thumbnail_attempted"):
+                        self.quota.record(COST_TABLE["thumbnail"], "thumbnail")
+                    if comment_ok:
+                        self.quota.record(COST_TABLE["comment"], "comment")
+                    self.quota.record(READ_MARGIN_UNITS, "list")
                     ep["youtube_url"] = yt_res["url"]
                     if yt_publish_at:
                         ep["youtube_scheduled_at"] = yt_publish_at
                     ep["updated_at"] = self.now().isoformat(timespec="seconds")
                     modified = True
                     uploaded_any_now = True
+                    self._checkpoint()  # URL is on disk before any optional follow-up call
                     vid = yt_res.get("video_id") or _extract_video_id(yt_res.get("url"))
-                    try:
-                        if vid:
+                    if vid and playlist_ok:
+                        try:
                             pl_id = self.yt.ensure_playlist_and_add(ep, video_id=vid)
+                            self.quota.record(COST_TABLE["playlist_insert"] + COST_TABLE["list"], "playlist_insert")
                             if pl_id:
                                 ep["youtube_playlist_id"] = pl_id
-                    except Exception as pl_exc:
-                        logger.warning("Playlist assignment skipped for Ep %s: %s", ep_id, pl_exc)
-                    if vid and caption_info is not None:
+                        except Exception as pl_exc:
+                            logger.warning("Playlist assignment skipped for Ep %s: %s", ep_id, pl_exc)
+                    elif vid:
+                        print("  [youtube] Playlist assignment deferred (quota budget); run sync_playlists later.")
+                    if vid and caption_info is not None and caption_ok:
                         try:
                             cap_path, cap_lang, cap_name = caption_info
-                            self.yt.upload_caption(vid, cap_path, language=cap_lang, name=cap_name, logger=logger)
+                            cap_res = self.yt.upload_caption(vid, cap_path, language=cap_lang, name=cap_name, logger=logger)
+                            self.quota.record(COST_TABLE["caption"], "caption")
+                            if not cap_res:
+                                logger.warning("Caption upload returned no result for Ep %s", ep_id)
                         except Exception as cap_exc:
                             logger.warning("Caption upload skipped for Ep %s: %s", ep_id, cap_exc)
                     self.log_event(
@@ -847,11 +1214,16 @@ class BasePipelineRunner:
                         episode_id=ep_id,
                         slot=slot,
                         status="ok",
-                        details={"url": yt_res["url"], "publish_at": yt_publish_at},
+                        details={"url": yt_res["url"], "publish_at": yt_publish_at, "quota": self.quota.summary()},
                     )
-                    print(f"  [youtube] Uploaded: {yt_res['url']}")
+                    print(f"  [youtube] Uploaded: {yt_res['url']} | {self.quota.summary()}")
                 except Exception as exc:
                     logger.error("YouTube upload failed for Ep %s: %s", ep_id, exc)
+                    if re.search(r"quota ?exceeded|exceeded your .*quota|dailyLimitExceeded", str(exc), re.I):
+                        # Google says today's budget is gone: align the ledger so later slots postpone cleanly.
+                        self.quota.record(self.quota.remaining(), "quota_exceeded_signal")
+                    self._record_failure(ep, f"YouTube upload failed: {exc}", count=not self._is_transient_error(str(exc)))
+                    modified = True
                     self.log_event(
                         "youtube.upload",
                         episode_id=ep_id,
@@ -887,6 +1259,7 @@ class BasePipelineRunner:
                         ep["updated_at"] = self.now().isoformat(timespec="seconds")
                         modified = True
                         uploaded_any_now = True
+                        self._checkpoint()
                         if seed_meta_comments and ig_res.get("media_id"):
                             ig_starter = self.plugin.build_starter_comment(ep, meta, "instagram")
                             if ig_starter:
@@ -903,6 +1276,8 @@ class BasePipelineRunner:
                         print(f"  [instagram] Uploaded: {ig_res['url']}")
                     except Exception as exc:
                         logger.error("Instagram upload failed for Ep %s: %s", ep_id, exc)
+                        self._record_failure(ep, f"Instagram upload failed: {exc}", count=not self._is_transient_error(str(exc)))
+                        modified = True
                         self.log_event(
                             "instagram.upload",
                             episode_id=ep_id,
@@ -929,6 +1304,7 @@ class BasePipelineRunner:
                     ep["updated_at"] = self.now().isoformat(timespec="seconds")
                     modified = True
                     uploaded_any_now = True
+                    self._checkpoint()
                     if seed_meta_comments and fb_res.get("video_id"):
                         fb_starter = self.plugin.build_starter_comment(ep, meta, "facebook")
                         if fb_starter:
@@ -945,6 +1321,8 @@ class BasePipelineRunner:
                     print(f"  [facebook] Uploaded: {fb_res['url']}")
                 except Exception as exc:
                     logger.error("Facebook upload failed for Ep %s: %s", ep_id, exc)
+                    self._record_failure(ep, f"Facebook upload failed: {exc}", count=not self._is_transient_error(str(exc)))
+                    modified = True
                     self.log_event(
                         "facebook.upload",
                         episode_id=ep_id,
@@ -978,6 +1356,8 @@ class BasePipelineRunner:
         if not missing_platforms and (has_yt or has_ig or has_fb):
             ep["status"] = "scheduled" if is_future_publish else "uploaded"
             ep.pop("postponed_reason", None)
+            self._clear_failure_state(ep)
+            ep.pop("quota_blocked_until", None)
             if ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
                 try:
                     if self.meta.delete_cloudinary_cache(ep):
@@ -989,6 +1369,8 @@ class BasePipelineRunner:
         elif has_yt or has_ig or has_fb or ep.get("storage_video_url"):
             ep["status"] = "scheduled" if (is_future_publish and (has_yt or has_fb)) else "generated"
             note = f"Retained in Cloudinary for auto-retry ({', '.join(missing_platforms)} pending)"
+            if yt_quota_block:
+                note = f"{note}; {yt_quota_block}"
             if ep.get("postponed_reason") != note:
                 ep["postponed_reason"] = note
                 ep["updated_at"] = self.now().isoformat(timespec="seconds")
@@ -998,6 +1380,127 @@ class BasePipelineRunner:
             self._sync_episode_to_store(ep)
 
         return modified
+
+    def _apply_studio_readback(self, state: dict[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
+        """Merge Studio (Supabase) edits for not-yet-uploaded episodes into `state` (best-effort)."""
+        if dry_run:
+            return {"ok": True, "skipped": True, "reason": "dry_run", "merged": {}}
+        try:
+            res = readback_studio_edits(
+                self.store,
+                self.plugin,
+                state,
+                now=self.now(),
+                launch_start=self._launch_start_date(state),
+                log=self._log_msg,
+            )
+            if res.get("merged"):
+                self.save_episodes(state)
+                self.log_event(
+                    "studio.readback",
+                    status="ok",
+                    details={"merged": {str(k): v for k, v in res["merged"].items()}},
+                )
+            return res
+        except Exception as exc:
+            self._warn("Studio read-back failed (continuing with local state): %s", exc)
+            return {"ok": False, "skipped": True, "reason": str(exc), "merged": {}}
+
+    def _run_replenish(self, state: dict[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
+        """Call `plugin.replenish_queue` (new pending episodes from daily web context); never raises."""
+        fn = getattr(self.plugin, "replenish_queue", None)
+        if not callable(fn):
+            return {"added": 0, "reason": "plugin_has_no_replenish_queue"}
+        try:
+            res = fn(state, dry_run=dry_run)
+            res = dict(res) if isinstance(res, dict) else {"added": 0, "reason": "invalid_result"}
+        except Exception as exc:
+            self._warn("replenish_queue failed (continuing): %s", exc)
+            return {"added": 0, "reason": f"error: {exc}"}
+        try:
+            added = int(res.get("added") or 0)
+        except (TypeError, ValueError):
+            added = 0
+        if added > 0:
+            self._log_msg("info", f"replenish_queue added {added} episode(s){' (dry-run)' if dry_run else ''}.")
+            if not dry_run:
+                self.save_episodes(state, sync_supabase=True)
+            self.log_event(
+                "queue.replenished",
+                status="dry_run" if dry_run else "ok",
+                details={k: v for k, v in res.items() if k in {"added", "reason", "episode_ids", "topics"}},
+                sync_store=not dry_run,
+            )
+        elif res.get("modified") and not dry_run:
+            # Plugin rescheduled/reclassified episodes without appending new ones.
+            self._log_msg("info", "replenish_queue modified queue state; saving.")
+            self.save_episodes(state, sync_supabase=True)
+        return res
+
+    def _process_episodes_safely(
+        self,
+        state: dict[str, Any],
+        selected: list[dict[str, Any]],
+        *,
+        dry_run: bool,
+        render_only: bool,
+        force: bool,
+        schedule_mode: bool,
+        ig_schedule_mode: str = "queue",
+    ) -> tuple[int, bool]:
+        """Run `process_episode` for each selected episode with crash isolation.
+
+        After EACH episode the state JSON is written and changed rows are synced to Supabase,
+        so an exception/timeout at episode N never loses the uploaded URLs of 1..N-1. A failing
+        episode records `last_error`/`attempts` and the loop continues.
+        """
+        episodes = state.get("episodes") or []
+        self._state_ref = state
+        self._checkpoint_cb = (
+            None if dry_run else (lambda: self.save_episodes(state, sync_supabase=False))
+        )
+        processed = 0
+        modified = False
+        try:
+            for ep in selected:
+                processed += 1
+                try:
+                    self._yt_reserve_units = self._yt_reserve_for_due(episodes, ep) if not dry_run else 0
+                    changed = self.process_episode(
+                        ep,
+                        dry_run=dry_run,
+                        render_only=render_only,
+                        force=force,
+                        schedule_mode=schedule_mode,
+                        ig_schedule_mode=ig_schedule_mode,
+                    )
+                except Exception as exc:
+                    ep_id = ep.get("episode_id")
+                    self._warn("Ep %s raised %s: %s", ep_id, exc.__class__.__name__, exc)
+                    try:
+                        self._get_logger().exception("Unhandled error processing Ep %s", ep_id)
+                    except Exception:
+                        pass
+                    changed = False
+                    if not dry_run:
+                        self._record_failure(ep, f"{exc.__class__.__name__}: {exc}")
+                        self.log_event(
+                            "episode.error",
+                            episode_id=int(ep_id) if ep_id is not None else None,
+                            slot=str(ep.get("slot") or ""),
+                            status="error",
+                            details={"error": f"{exc.__class__.__name__}: {exc}"},
+                        )
+                        changed = True
+                if changed:
+                    modified = True
+                    if not dry_run:
+                        self.save_episodes(state)
+        finally:
+            self._checkpoint_cb = None
+            self._yt_reserve_units = 0
+            self.flush_events()
+        return processed, modified
 
     def _resolve_target_date(
         self,
@@ -1027,6 +1530,7 @@ class BasePipelineRunner:
     ) -> dict[str, Any]:
         """Process incomplete episodes scheduled on or before `target_date`."""
         state = self.load_episodes()
+        self._apply_studio_readback(state, dry_run=dry_run)
         episodes = state.get("episodes") or []
         launch_start = self._launch_start_date(state)
         resolved_date, _ = self._resolve_target_date(state, explicit_date=target_date)
@@ -1040,6 +1544,8 @@ class BasePipelineRunner:
             if self._episode_scheduled_date(ep, launch_start) > cutoff:
                 continue
             if ep.get("status") == "uploaded" and not force:
+                continue
+            if not force and (ep.get("quarantined") or self._is_quota_blocked(ep)):
                 continue
             ep_slot = str(ep.get("slot") or "")
             pub_dt = self._slot_publish_datetime(self._episode_scheduled_date(ep, launch_start), ep_slot, ep)
@@ -1056,21 +1562,14 @@ class BasePipelineRunner:
                 state=state,
             )
 
-        processed = 0
-        modified = False
-        for ep in selected:
-            processed += 1
-            if self.process_episode(
-                ep,
-                dry_run=dry_run,
-                render_only=render_only,
-                force=force,
-                schedule_mode=False,
-            ):
-                modified = True
-
-        if modified and not dry_run:
-            self.save_episodes(state)
+        processed, modified = self._process_episodes_safely(
+            state,
+            selected,
+            dry_run=dry_run,
+            render_only=render_only,
+            force=force,
+            schedule_mode=False,
+        )
 
         return {
             "channel": self.cfg.slug,
@@ -1097,6 +1596,7 @@ class BasePipelineRunner:
     ) -> dict[str, Any]:
         """Process episodes matching `--ep`, `--day`, `--date`, `--week`, `--schedule-days`, or `--slot`."""
         state = self.load_episodes()
+        self._apply_studio_readback(state, dry_run=dry_run)
         episodes = state.get("episodes") or []
         launch_start = self._launch_start_date(state)
         target_date, target_day = self._resolve_target_date(state, explicit_date=date, explicit_day=day)
@@ -1144,22 +1644,15 @@ class BasePipelineRunner:
                 state=state,
             )
 
-        processed = 0
-        modified = False
-        for ep in selected:
-            processed += 1
-            if self.process_episode(
-                ep,
-                dry_run=dry_run,
-                render_only=render_only,
-                force=force,
-                schedule_mode=schedule_mode,
-                ig_schedule_mode=ig_schedule_mode,
-            ):
-                modified = True
-
-        if modified and not dry_run:
-            self.save_episodes(state)
+        processed, modified = self._process_episodes_safely(
+            state,
+            selected,
+            dry_run=dry_run,
+            render_only=render_only,
+            force=force,
+            schedule_mode=schedule_mode,
+            ig_schedule_mode=ig_schedule_mode,
+        )
 
         return {
             "channel": self.cfg.slug,
@@ -1393,6 +1886,12 @@ class BasePipelineRunner:
             int(batch_size if batch_size is not None else self.cfg.extra.get("script_batch_size", 2) or 2),
         )
         prepare_fn = getattr(self.plugin, "prepare_episode_script", None)
+
+        state = self.load_episodes()
+        # Plugin hook FIRST: let the channel append new pending episodes (topics/scripts chosen by
+        # the LLM from daily web context) before we decide how many scripts still need preparing.
+        replenish_res = self._run_replenish(state, dry_run=dry_run)
+        self._apply_studio_readback(state, dry_run=dry_run)
         if not callable(prepare_fn):
             return {
                 "channel": self.cfg.slug,
@@ -1401,9 +1900,9 @@ class BasePipelineRunner:
                 "skipped": True,
                 "reason": "plugin_missing_prepare_episode_script",
                 "dry_run": dry_run,
+                "replenish": replenish_res,
             }
 
-        state = self.load_episodes()
         episodes: list[dict[str, Any]] = state.get("episodes") or []
         launch_start = self._launch_start_date(state)
 
@@ -1437,12 +1936,17 @@ class BasePipelineRunner:
                 "already_scripted_ids": [ep.get("episode_id") for ep in already_scripted],
                 "planned_episode_ids": [ep.get("episode_id") for ep in candidates],
                 "generated_episode_ids": [],
+                "replenish": replenish_res,
             }
 
         generated_ids: list[Any] = []
         modified = False
         for ep in candidates:
-            ok = bool(prepare_fn(ep))
+            try:
+                ok = bool(prepare_fn(ep))
+            except Exception as exc:
+                self._warn("prepare_episode_script failed for Ep %s: %s", ep.get("episode_id"), exc)
+                continue
             ep["status"] = "pending"
             if ok:
                 ep["updated_at"] = self.now().isoformat(timespec="seconds")
@@ -1472,6 +1976,7 @@ class BasePipelineRunner:
             "already_scripted_count": len(already_scripted),
             "generated_episode_ids": generated_ids,
             "modified": modified,
+            "replenish": replenish_res,
         }
 
     def run_trend_daily(self, dry_run: bool = False) -> dict[str, Any]:
@@ -1488,6 +1993,7 @@ class BasePipelineRunner:
             }
 
         state = self.load_episodes()
+        self._run_replenish(state, dry_run=dry_run)
         episodes: list[dict[str, Any]] = state.get("episodes") or []
         orig_statuses = {
             int(ep["episode_id"]): str(ep.get("status") or "pending").strip().lower()
@@ -1574,6 +2080,12 @@ class BasePipelineRunner:
 
     def run_cli(self, argv: list[str] | None = None) -> int:
         """Parse standard runner CLI flags and execute the requested operation."""
+        try:
+            return self._run_cli_inner(argv)
+        finally:
+            self.flush_events()
+
+    def _run_cli_inner(self, argv: list[str] | None = None) -> int:
         parser = build_arg_parser(default_channel=self.cfg.slug)
         args = parser.parse_args(argv)
 
@@ -1719,7 +2231,14 @@ def build_arg_parser(default_channel: str | None = None) -> argparse.ArgumentPar
     parser.add_argument("--date", type=str, default=None, help="Target scheduled date (YYYY-MM-DD)")
     parser.add_argument("--week", type=int, default=None, help="Target week number")
     parser.add_argument("--ep", type=int, default=None, help="Target specific episode_id")
-    parser.add_argument("--force", action="store_true", help="Force regenerate MP4 & overwrite Cloudinary cache")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help=(
+            "Force regenerate MP4 & overwrite Cloudinary cache. With --ep <id> it also clears "
+            "`attempts`/`last_error`/`quarantined` (episodes quarantined after 3 failed attempts)"
+        ),
+    )
     parser.add_argument("--preflight", action="store_true", help="Run isolated channel preflight checks")
     parser.add_argument("--auth-check", action="store_true", help="Verify N-way env isolation & live channel locks")
     parser.add_argument("--status", action="store_true", help="Print catalog status summary")

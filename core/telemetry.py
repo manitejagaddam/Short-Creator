@@ -24,6 +24,14 @@ from core.config import ChannelConfig, ChannelRegistry
 from core.storage import BaseSupabaseStore, ChannelSupabaseStore
 from core.plugins import resolve_plugin_class
 from core.plugins.base import CreativePlugin
+from core.shared.util import (
+    GRAPH_API_BASE,
+    IST_TZ,
+    SECRET_PATTERNS_WITH_PARAMS as _SECRET_PATTERNS,
+    channel_now as _channel_now,
+    parse_iso_dt as _parse_iso_dt,
+    resolve_plugin_class as _util_resolve_plugin_class,
+)
 from core.shared.youtube_core import YT_API_BASE, load_client_config, refresh_access_token
 
 try:
@@ -31,7 +39,6 @@ try:
 except ImportError:  # pragma: no cover
     ZoneInfo = None  # type: ignore
 
-GRAPH_API_BASE = "https://graph.facebook.com/v21.0"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 YOUTUBE_CHANNELS_URL = f"{YT_API_BASE}/channels"
 YT_ANALYTICS_URL = "https://youtubeanalytics.googleapis.com/v2/reports"
@@ -42,53 +49,8 @@ CLOUDFLARE_VERIFY_URL = "https://api.cloudflare.com/client/v4/user/tokens/verify
 EST_NEURONS_PER_SCENE = 240
 EST_SCENES_PER_EPISODE = 7
 
-IST_TZ = dt.timezone(dt.timedelta(hours=5, minutes=30))
 US_ET_TZ = dt.timezone(dt.timedelta(hours=-5))
 US_PT_TZ = dt.timezone(dt.timedelta(hours=-8))
-
-_SECRET_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"AIza[0-9A-Za-z_\-]{20,}"), "[REDACTED_GOOGLE_KEY]"),
-    (re.compile(r"gsk_[0-9A-Za-z_\-]{16,}"), "[REDACTED_GROQ_KEY]"),
-    (re.compile(r"sb_secret_[0-9A-Za-z_\-]{12,}"), "[REDACTED_SUPABASE_SECRET]"),
-    (re.compile(r"hf_[0-9A-Za-z]{16,}"), "[REDACTED_HF_TOKEN]"),
-    (re.compile(r"ya29\.[0-9A-Za-z_\-\.]+"), "[REDACTED_OAUTH_TOKEN]"),
-    (re.compile(r"EAA[0-9A-Za-z]{12,}"), "[REDACTED_META_TOKEN]"),
-    (re.compile(r"cloudinary://[^\s\"']+"), "cloudinary://[REDACTED]"),
-    (re.compile(r"(?i)(Bearer\s+)[0-9A-Za-z\._\-]{12,}"), r"\1[REDACTED]"),
-    (
-        re.compile(r"(?i)(access_token=|refresh_token=|client_secret=|api_key=|key=)[^\s&\"']+"),
-        r"\1[REDACTED]",
-    ),
-)
-
-
-def _channel_now(timezone_name: str = "Asia/Kolkata") -> dt.datetime:
-    tz_clean = (timezone_name or "Asia/Kolkata").strip() or "Asia/Kolkata"
-    if ZoneInfo is not None:
-        try:
-            return dt.datetime.now(ZoneInfo(tz_clean))
-        except Exception:
-            pass
-    return dt.datetime.now(IST_TZ)
-
-
-def _parse_iso_dt(raw: str | None) -> dt.datetime | None:
-    text = str(raw or "").strip()
-    if not text:
-        return None
-    try:
-        if len(text) == 10 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
-            return dt.datetime.fromisoformat(f"{text}T00:00:00+00:00")
-        norm = text.replace("Z", "+00:00")
-        if re.search(r"[+-]\d{4}$", norm):
-            norm = f"{norm[:-2]}:{norm[-2:]}"
-        parsed = dt.datetime.fromisoformat(norm)
-        if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=dt.timezone.utc)
-        return parsed
-    except Exception:
-        return None
-
 
 def _load_json_safe(path: Path, default: Any) -> Any:
     try:
@@ -3135,7 +3097,7 @@ class SundayAnalyticsReporter:
 
 
 def _resolve_plugin_class(plugin_name: str) -> type[CreativePlugin]:
-    return resolve_plugin_class(plugin_name)
+    return _util_resolve_plugin_class(plugin_name)
 
 
 def main(argv: list[str] | None = None) -> int:

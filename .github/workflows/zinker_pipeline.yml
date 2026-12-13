@@ -59,10 +59,21 @@ on:
         options:
           - 'false'
           - 'true'
+      due_gate:
+        description: 'Skip the heavy install/render steps when nothing is due (used by the Cloudflare cron worker; ignored for non-run_catchup actions)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 permissions:
   contents: write
 
+# One writer at a time for this channel's state JSON. weekly_sunday_analytics.yml uses the SAME group
+# (job-level) for its Zinker job. GitHub keeps only ONE pending run per group (a newer pending run
+# replaces an older pending one); safe because ticks are idempotent `run_catchup` runs.
 concurrency:
   group: zinker-pipeline
   cancel-in-progress: false
@@ -77,6 +88,7 @@ jobs:
       force: ${{ inputs.force || 'false' }}
       slot: ${{ inputs.slot || 'all' }}
       dry_run: ${{ inputs.dry_run || 'false' }}
+      due_gate: ${{ inputs.due_gate || 'false' }}
       auto_prepare_script_batch: ${{ github.event_name == 'schedule' }}
       auto_trend_daily: ${{ github.event_name == 'schedule' && github.event.schedule == '17 3 * * *' }}
       env_file: zinker/.env
@@ -92,7 +104,7 @@ jobs:
       artifact_paths: |
         zinker/output/**/*.mp4
         zinker/logs/
-      commit_paths: 'zinker/data/stickman_episodes.json zinker/data/playlists.json zinker/data/content_brain.json zinker/data/insights_history.json zinker/data/token_health.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
+      commit_paths: 'zinker/data/stickman_episodes.json zinker/data/quota_ledger.json zinker/data/daily_context.json zinker/data/playlists.json zinker/data/content_brain.json zinker/data/insights_history.json zinker/data/token_health.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
       commit_message: 'chore(zinker): update episodes, insights, and Content Brain [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:

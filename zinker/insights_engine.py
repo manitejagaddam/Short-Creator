@@ -11,6 +11,7 @@ Strictly isolated from Tiny Genius:
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import re
 from pathlib import Path
@@ -18,47 +19,23 @@ from typing import Any
 
 import requests
 
-from zinker.config import DATA_DIR, EPISODES_FILE, get_ist_now, get_zinker_setting, load_zinker_env
+from zinker.config import DATA_DIR, EPISODES_FILE, atomic_write_json, get_ist_now, get_zinker_setting, load_zinker_env
+from zinker.name_scrub import BANNED_CHARACTER_NAMES, scrub_text
 
 BRAIN_FILE = DATA_DIR / "content_brain.json"
 INSIGHTS_FILE = DATA_DIR / "insights_history.json"
 GRAPH_API_BASE = "https://graph.facebook.com/v21.0"
 YT_API_BASE = "https://www.googleapis.com/youtube/v3"
-GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 
-BANNED_CHARACTER_NAMES = (
-    "Zink",
-    "Plum",
-    "Boing",
-    "Pebble",
-    "Spark",
-    "Zen",
-    "Tim",
-    "Sarah",
-    "Rohan",
-    "Priya",
-    "Aarav",
-    "Meera",
-)
-_BANNED_NAME_POSSESSIVE_RE = re.compile(
-    r"\b(?:" + "|".join(re.escape(n) for n in BANNED_CHARACTER_NAMES) + r")(?:'s|’s)\b",
-    flags=re.IGNORECASE,
-)
-_BANNED_NAME_RE = re.compile(
-    r"\b(?:" + "|".join(re.escape(n) for n in BANNED_CHARACTER_NAMES) + r")\b",
-    flags=re.IGNORECASE,
-)
+# Analytics hygiene
+MIN_RANK_VIDEOS = 8  # a track / hook needs at least this many matched videos before it can be ranked "best"
+MATURITY_HOURS = 72.0  # views are normalised to a 24h-equivalent over min(age, 72h): young videos are not under-rated
 _INSIGHTS_PATTERN_PREFIX = "[Insights]"
 
 
 def strip_character_names(raw: Any, role_fallback: str = "my friend") -> str:
-    """Scrub legacy Zinker or proper character names so outputs stay 100% character-name-free."""
-    txt = re.sub(r"\s+", " ", str(raw or "")).strip()
-    if not txt:
-        return ""
-    txt = _BANNED_NAME_POSSESSIVE_RE.sub("my", txt)
-    txt = _BANNED_NAME_RE.sub(role_fallback, txt)
-    return re.sub(r"\s+", " ", txt).strip()
+    """Scrub proper character names (single shared implementation in `zinker.name_scrub`)."""
+    return scrub_text(raw, role_fallback)
 
 
 def _sanitize_text_list(items: list[Any], role_fallback: str = "my friend") -> list[str]:
@@ -80,10 +57,36 @@ def _load_json_safe(path: Path, default: Any) -> Any:
 
 
 def _save_json_atomic(path: Path, payload: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(path)
+    atomic_write_json(path, payload)
+
+
+def _parse_ts(raw: Any) -> dt.datetime | None:
+    txt = str(raw or "").strip()
+    if not txt:
+        return None
+    txt = re.sub(r"Z$", "+00:00", txt)
+    txt = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", txt)  # IG: +0000
+    try:
+        parsed = dt.datetime.fromisoformat(txt)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=dt.timezone.utc)
+    return parsed
+
+
+def _age_hours(raw_ts: Any, now: dt.datetime | None = None) -> float | None:
+    parsed = _parse_ts(raw_ts)
+    if parsed is None:
+        return None
+    ref = now or dt.datetime.now(dt.timezone.utc)
+    return max(0.0, (ref - parsed).total_seconds() / 3600.0)
+
+
+def _normalized_views(views: int, age_h: float | None) -> float:
+    """24h-equivalent views: young videos are divided by their (>=6h) age, mature ones by the 72h plateau."""
+    exposure = MATURITY_HOURS if age_h is None else min(MATURITY_HOURS, max(6.0, age_h))
+    return float(views) / exposure * 24.0
 
 
 def _extract_yt_id(url_or_id: str | None) -> str:
@@ -158,67 +161,79 @@ def _collect_youtube_insights() -> dict[str, Any]:
             out["ok"] = True
             return out
 
-        pi_resp = requests.get(
-            f"{YT_API_BASE}/playlistItems",
-            headers=headers,
-            params={"part": "contentDetails", "playlistId": uploads_id, "maxResults": 25},
-            timeout=20,
-        )
-        vid_ids = [
-            str(it["contentDetails"]["videoId"])
-            for it in (pi_resp.json().get("items") or [])
-            if (it.get("contentDetails") or {}).get("videoId")
-        ] if pi_resp.ok else []
+        vid_ids: list[str] = []
+        page_token = ""
+        for _page in range(6):  # up to 150 uploads (the API caps a page at 50)
+            params: dict[str, Any] = {"part": "contentDetails", "playlistId": uploads_id, "maxResults": 50}
+            if page_token:
+                params["pageToken"] = page_token
+            pi_resp = requests.get(f"{YT_API_BASE}/playlistItems", headers=headers, params=params, timeout=20)
+            if not pi_resp.ok:
+                out["errors"].append(f"playlistItems.list HTTP {pi_resp.status_code}")
+                break
+            body = pi_resp.json()
+            vid_ids.extend(
+                str(it["contentDetails"]["videoId"])
+                for it in (body.get("items") or [])
+                if (it.get("contentDetails") or {}).get("videoId")
+            )
+            page_token = str(body.get("nextPageToken") or "")
+            if not page_token:
+                break
 
-        if vid_ids:
+        comment_budget = 30  # commentThreads calls per sync (newest videos first)
+        for b0 in range(0, len(vid_ids), 50):
             v_resp = requests.get(
                 f"{YT_API_BASE}/videos",
                 headers=headers,
-                params={"part": "snippet,statistics", "id": ",".join(vid_ids[:25])},
+                params={"part": "snippet,statistics", "id": ",".join(vid_ids[b0 : b0 + 50])},
                 timeout=20,
             )
-            if v_resp.ok:
-                for v in v_resp.json().get("items") or []:
-                    vid = str(v.get("id") or "")
-                    sn = v.get("snippet") or {}
-                    st = v.get("statistics") or {}
-                    c_cnt = int(st.get("commentCount") or 0)
-                    out["videos"].append(
-                        {
-                            "platform": "youtube",
-                            "video_id": vid,
-                            "url": f"https://www.youtube.com/shorts/{vid}",
-                            "title": str(sn.get("title") or "").strip(),
-                            "published_at": str(sn.get("publishedAt") or ""),
-                            "views": int(st.get("viewCount") or 0),
-                            "likes": int(st.get("likeCount") or 0),
-                            "comments": c_cnt,
-                        }
-                    )
-                    if c_cnt > 0 or len(out["comments"]) < 20:
-                        try:
-                            ct_resp = requests.get(
-                                f"{YT_API_BASE}/commentThreads",
-                                headers=headers,
-                                params={"part": "snippet", "videoId": vid, "maxResults": 10, "order": "relevance"},
-                                timeout=15,
-                            )
-                            if ct_resp.ok:
-                                for thr in ct_resp.json().get("items") or []:
-                                    top = ((thr.get("snippet") or {}).get("topLevelComment") or {}).get("snippet") or {}
-                                    txt = str(top.get("textDisplay") or top.get("textOriginal") or "").strip()
-                                    if txt:
-                                        out["comments"].append(
-                                            {
-                                                "platform": "youtube",
-                                                "video_id": vid,
-                                                "title": str(sn.get("title") or "").strip(),
-                                                "text": re.sub(r"<[^>]+>", " ", txt).strip()[:280],
-                                                "likes": int(top.get("likeCount") or 0),
-                                            }
-                                        )
-                        except Exception:
-                            pass
+            if not v_resp.ok:
+                out["errors"].append(f"videos.list HTTP {v_resp.status_code}")
+                continue
+            for v in v_resp.json().get("items") or []:
+                vid = str(v.get("id") or "")
+                sn = v.get("snippet") or {}
+                st = v.get("statistics") or {}
+                c_cnt = int(st.get("commentCount") or 0)
+                out["videos"].append(
+                    {
+                        "platform": "youtube",
+                        "video_id": vid,
+                        "url": f"https://www.youtube.com/shorts/{vid}",
+                        "title": str(sn.get("title") or "").strip(),
+                        "published_at": str(sn.get("publishedAt") or ""),
+                        "views": int(st.get("viewCount") or 0),
+                        "likes": int(st.get("likeCount") or 0),
+                        "comments": c_cnt,
+                    }
+                )
+                if comment_budget > 0 and c_cnt > 0:
+                    comment_budget -= 1
+                    try:
+                        ct_resp = requests.get(
+                            f"{YT_API_BASE}/commentThreads",
+                            headers=headers,
+                            params={"part": "snippet", "videoId": vid, "maxResults": 10, "order": "relevance"},
+                            timeout=15,
+                        )
+                        if ct_resp.ok:
+                            for thr in ct_resp.json().get("items") or []:
+                                top = ((thr.get("snippet") or {}).get("topLevelComment") or {}).get("snippet") or {}
+                                txt = str(top.get("textDisplay") or top.get("textOriginal") or "").strip()
+                                if txt:
+                                    out["comments"].append(
+                                        {
+                                            "platform": "youtube",
+                                            "video_id": vid,
+                                            "title": str(sn.get("title") or "").strip(),
+                                            "text": re.sub(r"<[^>]+>", " ", txt).strip()[:280],
+                                            "likes": int(top.get("likeCount") or 0),
+                                        }
+                                    )
+                    except Exception as exc:
+                        out["errors"].append(f"commentThreads error for {vid}: {str(exc)[:80]}")
         out["ok"] = True
     except Exception as exc:
         out["errors"].append(str(exc)[:220])
@@ -355,7 +370,7 @@ def _collect_meta_insights() -> dict[str, Any]:
             fb_resp = requests.get(
                 f"{GRAPH_API_BASE}/{fb_id}/videos",
                 params={
-                    "fields": "id,title,description,views,likes.summary(true),comments.summary(true)",
+                    "fields": "id,title,description,created_time,views,likes.summary(true),comments.summary(true)",
                     "limit": 15,
                     "access_token": page_tok,
                 },
@@ -371,6 +386,7 @@ def _collect_meta_insights() -> dict[str, Any]:
                             "video_id": str(v.get("id") or ""),
                             "url": f"https://www.facebook.com/reel/{v.get('id')}",
                             "description": str(v.get("description") or v.get("title") or "")[:160],
+                            "created_time": str(v.get("created_time") or ""),
                             "views": int(v.get("views") or 0),
                             "likes": int(likes_s),
                             "comments": int(comm_s),
@@ -387,11 +403,18 @@ def _llm_synthesize_insights(
     track_scores: dict[str, dict[str, Any]],
     comments: list[dict[str, Any]],
     upcoming_pending: list[dict[str, Any]],
+    *,
+    channel_cfg: Any | None = None,
 ) -> dict[str, Any] | None:
-    api_key = get_zinker_setting("ZINKER_GROQ_API_KEY", "").strip()
-    if not api_key:
+    """Ask the shared `LLMClient` (Groq primary, Gemini fallback, circuit breakers) for audience guidance."""
+    try:
+        from zinker.story_engine import _resolve_llm_client
+
+        client = _resolve_llm_client(channel_cfg, temperature=0.4)
+    except Exception:
         return None
-    model = get_zinker_setting("ZINKER_GROQ_MODEL", "openai/gpt-oss-120b") or "openai/gpt-oss-120b"
+    if not (client.config.groq_api_key or client.config.gemini_api_key):
+        return None
     prompt = (
         "You are Zinker's audience growth strategist. Analyze live channel metrics and viewer comments across YouTube Shorts, Instagram Reels, and Facebook Reels.\n"
         f"Track Performance: {json.dumps(track_scores, ensure_ascii=False)}\n"
@@ -401,55 +424,36 @@ def _llm_synthesize_insights(
         "{\n"
         '  "top_performing_track": "cringe_tease|daily_short|comedy_long",\n'
         '  "comment_themes": ["short clear viewer pattern or request 1", "..."],\n'
-        '  "dynamic_guidance": "2 concise sentences guiding script writers on what hooks, pacing, and relatable Indian topics drive maximum reach & friend-tag comments.",\n'
+        '  "dynamic_guidance": "2 concise sentences guiding script writers on what hooks, pacing, and relatable Indian topics drive maximum reach and shares. The engagement ask belongs on the on-screen end card, never in the spoken punchline.",\n'
         '  "suggested_future_hooks": ["short relatable hook idea 1", "short hook idea 2"]\n'
         "}"
     )
     try:
-        resp = requests.post(
-            GROQ_API_URL,
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={
-                "model": model,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": "Return strict JSON only. Zero markdown. Keep all suggestions 100% fluent English, zero character names, relatable Indian everyday/friend comedy.",
-                    },
-                    {"role": "user", "content": prompt},
-                ],
-                "temperature": 0.4,
-                "max_tokens": 900,
-            },
+        parsed, _src = client.generate_json(
+            prompt,
+            system_prompt=(
+                "Return strict JSON only. Zero markdown. Keep all suggestions 100% fluent English, zero character names, "
+                "relatable Indian school/college/friend comedy for teens and college students."
+            ),
             timeout=35,
+            max_tokens=900,
+            temperature=0.4,
+            expect_type=dict,
         )
-        if resp.ok:
-            txt = str((resp.json().get("choices") or [{}])[0].get("message", {}).get("content") or "").strip()
-            txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.I | re.M).strip()
-            obj = json.loads(txt)
-            if isinstance(obj, dict):
-                return obj
     except Exception:
-        pass
-    return None
+        return None
+    return parsed if isinstance(parsed, dict) else None
 
 
-def sync_zinker_insights(apply_to_queue: bool = True, dry_run: bool = False) -> dict[str, Any]:
-    """Collect live YT/IG/FB analytics + comments and dynamically adapt Content Brain & upcoming queue."""
-    load_zinker_env()
-    now_iso = get_ist_now().isoformat(timespec="seconds")
-    yt_data = _collect_youtube_insights()
-    meta_data = _collect_meta_insights()
-
-    ep_state = _load_json_safe(EPISODES_FILE, {"episodes": []})
-    episodes: list[dict[str, Any]] = ep_state.get("episodes") or []
-
-    # Index episodes by remote IDs / URLs / normalized titles
+def _index_episodes(episodes: list[dict[str, Any]]) -> dict[str, dict[str, dict[str, Any]]]:
+    """Index episodes by remote ids/urls/normalised titles (single implementation used everywhere)."""
     by_yt: dict[str, dict[str, Any]] = {}
     by_ig: dict[str, dict[str, Any]] = {}
     by_fb: dict[str, dict[str, Any]] = {}
     by_title: dict[str, dict[str, Any]] = {}
-    for ep in episodes:
+    for ep in episodes or []:
+        if not isinstance(ep, dict):
+            continue
         yid = _extract_yt_id(ep.get("youtube_url"))
         if yid:
             by_yt[yid] = ep
@@ -462,6 +466,26 @@ def sync_zinker_insights(apply_to_queue: bool = True, dry_run: bool = False) -> 
         t_clean = re.sub(r"[^a-z0-9]+", " ", str(ep.get("title") or "").lower()).strip()
         if t_clean:
             by_title[t_clean] = ep
+    return {"by_yt": by_yt, "by_ig": by_ig, "by_fb": by_fb, "by_title": by_title}
+
+
+def sync_zinker_insights(
+    apply_to_queue: bool = True,
+    dry_run: bool = False,
+    *,
+    channel_cfg: Any | None = None,
+) -> dict[str, Any]:
+    """Collect live YT/IG/FB analytics + comments and dynamically adapt Content Brain & upcoming queue."""
+    load_zinker_env()
+    now_iso = get_ist_now().isoformat(timespec="seconds")
+    yt_data = _collect_youtube_insights()
+    meta_data = _collect_meta_insights()
+
+    ep_state = _load_json_safe(EPISODES_FILE, {"episodes": []})
+    episodes: list[dict[str, Any]] = ep_state.get("episodes") or []
+
+    idx = _index_episodes(episodes)
+    by_yt, by_ig, by_fb, by_title = idx["by_yt"], idx["by_ig"], idx["by_fb"], idx["by_title"]
 
     track_stats: dict[str, dict[str, Any]] = {
         "daily_short": {"videos": 0, "reach_views": 0, "likes": 0, "comments": 0, "shares": 0, "score": 0.0},
@@ -497,20 +521,20 @@ def sync_zinker_insights(apply_to_queue: bool = True, dry_run: bool = False) -> 
     all_comments.sort(key=lambda c: int(c.get("likes") or 0), reverse=True)
 
     pending_future = [ep for ep in episodes if ep.get("status") == "pending" and int(ep.get("day") or 1) >= 2]
-    llm_syn = _llm_synthesize_insights(track_stats, all_comments, pending_future)
+    llm_syn = _llm_synthesize_insights(track_stats, all_comments, pending_future, channel_cfg=channel_cfg)
 
     comment_themes = _sanitize_text_list(
         (llm_syn or {}).get("comment_themes")
         or [
-            "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
-            "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat.",
+            "Relatable college, exam and friend-group moments earn the most shares and friend-tag replies.",
+            "Keep everyday setups crisp and recognizable so viewers recognise a friend in the first three seconds.",
         ]
     )
     dynamic_guidance = strip_character_names(
         (llm_syn or {}).get("dynamic_guidance")
         or (
             f"Prioritize fluent conversational comedy in '{best_track}' pacing with '{best_hook}' hooks in Scene 1, "
-            "and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+            "a punchline as the last spoken line, and the friend-tag ask on the on-screen end card."
         )
     )
     suggested_hooks = _sanitize_text_list((llm_syn or {}).get("suggested_future_hooks") or [])
@@ -573,7 +597,7 @@ def sync_zinker_insights(apply_to_queue: bool = True, dry_run: bool = False) -> 
             for p in (brain.get("winning_patterns") or [])
             if str(p).strip() and not str(p).strip().startswith(_INSIGHTS_PATTERN_PREFIX)
         ]
-        if ranked_hooks and ranked_hooks[0]["score"] > 0:
+        if ranked_hooks and ranked_hooks[0].get("qualified") and ranked_hooks[0]["score"] > 0:
             top_h = ranked_hooks[0]
             existing_patterns.append(
                 strip_character_names(
@@ -629,9 +653,10 @@ def classify_zinker_hook(
     b = brain or {}
     hooks = b.get("hook_frameworks") or {}
     if ep:
-        explicit = str(ep.get("hook_framework") or "").strip()
-        if explicit and (not hooks or explicit in hooks):
-            return explicit
+        so = ep.get("story_override") if isinstance(ep.get("story_override"), dict) else {}
+        for explicit in (str(ep.get("hook_framework") or "").strip(), str(so.get("hook_framework") or "").strip()):
+            if explicit and (not hooks or explicit in hooks):
+                return explicit
 
     blob = strip_character_names(
         f"{title} {(ep or {}).get('title', '')} {(ep or {}).get('hook_line', '')} {(ep or {}).get('genre', '')}"
@@ -666,23 +691,8 @@ def rank_zinker_tracks_and_hooks(
 ) -> dict[str, Any]:
     """Deterministically match videos & rank Zinker tracks (`daily_short`, `cringe_tease`, `comedy_long`) and hooks."""
     if by_yt is None or by_ig is None or by_fb is None or by_title is None:
-        by_yt = {}
-        by_ig = {}
-        by_fb = {}
-        by_title = {}
-        for ep in episodes or []:
-            yid = _extract_yt_id(ep.get("youtube_url"))
-            if yid:
-                by_yt[yid] = ep
-            if ep.get("instagram_url"):
-                by_ig[str(ep["instagram_url"]).rstrip("/")] = ep
-            if ep.get("facebook_url"):
-                m_fb = re.search(r"(\d+)$", str(ep["facebook_url"]).rstrip("/"))
-                if m_fb:
-                    by_fb[m_fb.group(1)] = ep
-            t_clean = re.sub(r"[^a-z0-9]+", " ", str(ep.get("title") or "").lower()).strip()
-            if t_clean:
-                by_title[t_clean] = ep
+        idx = _index_episodes(episodes)
+        by_yt, by_ig, by_fb, by_title = idx["by_yt"], idx["by_ig"], idx["by_fb"], idx["by_title"]
 
     track_stats: dict[str, dict[str, Any]] = {
         "daily_short": {"videos": 0, "reach_views": 0, "likes": 0, "comments": 0, "shares": 0, "like_view_ratio": 0.0, "score": 0.0, "avg_score": 0.0},
@@ -701,9 +711,7 @@ def rank_zinker_tracks_and_hooks(
         for hk in hook_keys
     }
 
-    def _mode_for_ep(ep: dict[str, Any] | None) -> str:
-        if not ep:
-            return "comedy_long"
+    def _mode_for_ep(ep: dict[str, Any]) -> str:
         rm = str(ep.get("runtime_mode") or "").lower()
         if rm in track_stats:
             return rm
@@ -721,12 +729,15 @@ def rank_zinker_tracks_and_hooks(
         likes: int,
         comments: int,
         shares: int = 0,
+        age_h: float | None = None,
     ) -> None:
+        if ep is None:
+            return  # unmatched remote videos cannot be attributed to a track / hook: never guess
         m = _mode_for_ep(ep)
         hk = classify_zinker_hook(ep, title=title, brain=brain)
         if hk not in hook_stats:
             hook_stats[hk] = {"videos": 0, "reach_views": 0, "likes": 0, "comments": 0, "shares": 0, "like_view_ratio": 0.0, "score": 0.0, "avg_score": 0.0}
-        delta = float(views + 6 * likes + 18 * comments + 25 * shares)
+        delta = _normalized_views(views, age_h) + float(6 * likes + 18 * comments + 25 * shares)
         for bucket in (track_stats[m], hook_stats[hk]):
             bucket["videos"] += 1
             bucket["reach_views"] += views
@@ -743,7 +754,14 @@ def rank_zinker_tracks_and_hooks(
         v["episode_id"] = matched.get("episode_id") if matched else None
         if v.get("title"):
             v["title"] = strip_character_names(v["title"])
-        _add_metric(matched, str(v.get("title") or ""), int(v.get("views") or 0), int(v.get("likes") or 0), int(v.get("comments") or 0))
+        _add_metric(
+            matched,
+            str(v.get("title") or ""),
+            int(v.get("views") or 0),
+            int(v.get("likes") or 0),
+            int(v.get("comments") or 0),
+            age_h=_age_hours(v.get("published_at")),
+        )
 
     for m in ig_media or []:
         matched = by_ig.get(str(m.get("permalink") or "").rstrip("/"))
@@ -751,14 +769,29 @@ def rank_zinker_tracks_and_hooks(
         if m.get("caption"):
             m["caption"] = strip_character_names(m["caption"])[:180]
         reach_or_plays = max(int(m.get("views") or 0), int(m.get("plays") or 0), int(m.get("reach") or 0))
-        _add_metric(matched, str(m.get("caption") or ""), reach_or_plays, int(m.get("likes") or 0), int(m.get("comments") or 0), int(m.get("shares") or 0))
+        _add_metric(
+            matched,
+            str(m.get("caption") or ""),
+            reach_or_plays,
+            int(m.get("likes") or 0),
+            int(m.get("comments") or 0),
+            int(m.get("shares") or 0),
+            age_h=_age_hours(m.get("timestamp")),
+        )
 
     for fv in fb_videos or []:
         matched = by_fb.get(str(fv.get("video_id") or ""))
         fv["episode_id"] = matched.get("episode_id") if matched else None
         if fv.get("description"):
             fv["description"] = strip_character_names(fv["description"])[:160]
-        _add_metric(matched, str(fv.get("description") or ""), int(fv.get("views") or 0), int(fv.get("likes") or 0), int(fv.get("comments") or 0))
+        _add_metric(
+            matched,
+            str(fv.get("description") or ""),
+            int(fv.get("views") or 0),
+            int(fv.get("likes") or 0),
+            int(fv.get("comments") or 0),
+            age_h=_age_hours(fv.get("created_time")),
+        )
 
     for bucket_map in (track_stats, hook_stats):
         for bucket in bucket_map.values():
@@ -769,24 +802,16 @@ def rank_zinker_tracks_and_hooks(
                 bucket["avg_score"] = 0.0
                 bucket["like_view_ratio"] = 0.0
 
-    ranked_tracks = [
-        {"key": k, **v}
-        for k, v in sorted(
-            track_stats.items(),
-            key=lambda kv: (kv[1]["avg_score"], kv[1]["like_view_ratio"], kv[1]["comments"]),
-            reverse=True,
-        )
-    ]
-    ranked_hooks = [
-        {"key": k, **v}
-        for k, v in sorted(
-            hook_stats.items(),
-            key=lambda kv: (kv[1]["avg_score"], kv[1]["like_view_ratio"], kv[1]["comments"]),
-            reverse=True,
-        )
-    ]
-    best_track = ranked_tracks[0]["key"] if ranked_tracks and ranked_tracks[0]["score"] > 0 else "cringe_tease"
-    best_hook = ranked_hooks[0]["key"] if ranked_hooks and ranked_hooks[0]["score"] > 0 else "daily_relatable_snap"
+    def _rank(stats: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+        rows = [{"key": k, **v, "qualified": v["videos"] >= MIN_RANK_VIDEOS} for k, v in stats.items()]
+        # Qualified (n >= MIN_RANK_VIDEOS) buckets first; small samples are listed but never win.
+        rows.sort(key=lambda r: (r["qualified"], r["avg_score"], r["like_view_ratio"], r["comments"]), reverse=True)
+        return rows
+
+    ranked_tracks = _rank(track_stats)
+    ranked_hooks = _rank(hook_stats)
+    best_track = next((r["key"] for r in ranked_tracks if r["qualified"] and r["score"] > 0), "cringe_tease")
+    best_hook = next((r["key"] for r in ranked_hooks if r["qualified"] and r["score"] > 0), "daily_relatable_snap")
 
     return {
         "track_performance": track_stats,
@@ -801,6 +826,7 @@ def rank_zinker_tracks_and_hooks(
 __all__ = [
     "BANNED_CHARACTER_NAMES",
     "BRAIN_FILE",
+    "MIN_RANK_VIDEOS",
     "INSIGHTS_FILE",
     "classify_zinker_hook",
     "rank_zinker_tracks_and_hooks",

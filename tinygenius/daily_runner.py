@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import logging
 import os
 import sys
 from pathlib import Path
@@ -36,6 +37,8 @@ from tinygenius.pipeline_logger import (  # noqa: E402
     read_recent_events,
 )
 from tinygenius.tts_providers import is_free_tier_only, list_provider_status  # noqa: E402
+
+_LOG = logging.getLogger("tinygenius.daily_runner")
 
 
 def _parse_env_stdlib(env_path: Path) -> None:
@@ -120,8 +123,8 @@ def save_episodes_state(state: dict[str, Any], path: Path = DATA_FILE) -> None:
         if can_write():
             upsert_studio_config(state)
             upsert_episodes(state.get("episodes", []))
-    except Exception:
-        pass
+    except Exception as exc:
+        _LOG.warning("Supabase upsert after save_episodes_state failed (local state saved): %s", exc)
 
 
 def _get_launch_start_date(state: dict[str, Any]) -> dt.date:
@@ -192,19 +195,6 @@ def check_facebook_credentials() -> tuple[bool, str]:
 def verify_video_specs(video_path: Path) -> tuple[bool, str]:
     """Verify 1080x1920 H.264+AAC and 24-60s Tiny Genius Shorts window via `core.runner`."""
     return _core_verify_video_specs(video_path, duration_range=(24.0, 60.0))
-
-
-def _build_caption(ep: dict[str, Any]) -> str:
-    title = ep.get("title", "")
-    hook = ep.get("hook", "")
-    takeaway = ep.get("takeaway", "")
-    series = ep.get("series", "KidsEducation").replace(" ", "").replace("&", "")
-    return (
-        f"{title}\n\n"
-        f"{hook}\n{takeaway}\n\n"
-        f"Question for you: What was your favorite part? Comment below!\n\n"
-        f"#KidsEducation #{series} #LearningIsFun #Shorts #ReelsKids"
-    )
 
 
 def _slot_publish_datetime_ist(
@@ -489,20 +479,9 @@ def main(argv: list[str] | None = None) -> None:
             return
 
         if result.get("modified") and not dry_run:
+            # Queue replenishment (1 tech + 1 god + 4 free per day) is handled by the plugin's
+            # `replenish_queue` hook inside the core script-batch step, not after every run.
             print(f"\nUpdated {DATA_FILE}")
-            try:
-                from tinygenius.uploaders.playlist_replenisher import check_and_replenish_playlists
-
-                repl = check_and_replenish_playlists(
-                    min_pending=1,
-                    batch_size=10,
-                    sync_youtube=True,
-                    dry_run=False,
-                )
-                if repl:
-                    print(f"[auto-replenish] Created next playlist volumes independently: {repl}")
-            except Exception as exc:
-                runner_logger.warning("Playlist auto-replenish skipped: %s", exc)
         elif dry_run:
             print("\n[dry-run] Complete. No files or API states were modified.")
     finally:
