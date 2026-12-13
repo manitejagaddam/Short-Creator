@@ -1921,13 +1921,13 @@
         "exam_paper",
         "highlighter"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_17_the_friend_who_cries_zero_study_still_tops_class.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/olvn4WDGo10",
+      "instagram_url": "https://www.instagram.com/reel/Dg4gzSyhx-T/",
+      "facebook_url": "https://www.facebook.com/reel/2452730348801762",
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'rule_of_three_twist' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments.",
+      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑",
       "story_override": {
         "title": "Why the Zero‑Study Cryer Always Tops the Exam",
         "hook": "Why does the friend crying 'I studied nothing!' always top the whole class exam?",
@@ -2020,7 +2020,11 @@
       "hook": "Why does the friend crying 'I studied nothing!' always top the whole class exam?",
       "critic_score": 98,
       "hook_framework": "friend_roast_snap",
-      "updated_at": "2026-12-12T23:46:30+05:30"
+      "updated_at": "2026-12-13T14:34:16+05:30",
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_17_the_friend_who_cries_zero_study_still_tops_class.mp4",
+      "visual_verified": true,
+      "youtube_playlist_id": "PLJcUSj4ilzAM",
+      "last_uploaded_at": "2026-12-13T14:34:15+05:30"
     },
     {
       "episode_id": 18,
@@ -2065,7 +2069,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'rule_of_three_twist' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑"
     },
     {
       "episode_id": 19,
@@ -2106,7 +2110,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'rule_of_three_twist' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑"
     },
     {
       "episode_id": 20,
@@ -2148,7 +2152,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'rule_of_three_twist' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑"
     },
     {
       "episode_id": 21,
@@ -2193,7 +2197,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'rule_of_three_twist' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑"
     },
     {
       "episode_id": 22,
@@ -2681,6 +2685,6 @@
       "last_uploaded_at": "2026-12-10T10:51:06+05:30"
     }
   ],
-  "last_uploaded_at": "2026-12-13T09:04:21+05:30",
-  "last_uploaded_ep_id": 16
+  "last_uploaded_at": "2026-12-13T14:34:15+05:30",
+  "last_uploaded_ep_id": 17
 }

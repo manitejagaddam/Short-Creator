@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-13T11:15:02+05:30",
+  "updated_at": "2026-12-13T14:31:30+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -15,12 +15,12 @@
       "analytics_rank": 2,
       "performance": {
         "videos": 19,
-        "reach_views": 4855,
+        "reach_views": 4856,
         "likes": 26,
         "comments": 18,
         "shares": 0,
         "like_view_ratio": 0.0054,
-        "avg_score": 280.79
+        "avg_score": 280.84
       }
     },
     "contrast_gag": {
@@ -75,12 +75,12 @@
       "analytics_rank": 1,
       "performance": {
         "videos": 15,
-        "reach_views": 4268,
+        "reach_views": 4271,
         "likes": 30,
         "comments": 15,
         "shares": 0,
         "like_view_ratio": 0.007,
-        "avg_score": 314.53
+        "avg_score": 314.73
       }
     },
     "wonder_flip": {
@@ -219,7 +219,7 @@
     "Root EVERY script in authentic Indian everyday & friend psychology (chai stall, traffic signal, ceiling-fan bedroom, samosa, UPI bill split, mummy/tuition, exam marks) with crystal-clear 0.5s storytelling and logical room changes (never mix a bed into a park).",
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
     "Use short, everyday Grade-5/6 English words (zero essay vocabulary or >=12-letter textbook jargon), keep all scripts strictly nameless, and open Scene 1 with a '?' question.",
-    "[Insights] Top hook 'rule_of_three_twist' (views=4268, like_ratio=0.7%, avg_score=314.53): Prioritize fluent conversational comedy in 'daily_short' pacing with 'rule_of_three_twist' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments."
+    "[Insights] Top hook 'rule_of_three_twist' (views=4271, like_ratio=0.7%, avg_score=314.73): Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑action for the tag comment."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -253,7 +253,7 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-13T11:15:02+05:30",
+    "last_synced_at": "2026-12-13T14:31:30+05:30",
     "total_remote_videos": 55,
     "total_comments_collected": 28,
     "top_performing_track": "daily_short",
@@ -261,13 +261,13 @@
     "track_performance": {
       "daily_short": {
         "videos": 20,
-        "reach_views": 4985,
+        "reach_views": 4986,
         "likes": 26,
         "comments": 19,
         "shares": 0,
         "like_view_ratio": 0.0052,
-        "score": 5483.0,
-        "avg_score": 274.15
+        "score": 5484.0,
+        "avg_score": 274.2
       },
       "cringe_tease": {
         "videos": 16,
@@ -281,25 +281,25 @@
       },
       "comedy_long": {
         "videos": 19,
-        "reach_views": 4402,
+        "reach_views": 4405,
         "likes": 32,
         "comments": 15,
         "shares": 0,
         "like_view_ratio": 0.0073,
-        "score": 4864.0,
-        "avg_score": 256.0
+        "score": 4867.0,
+        "avg_score": 256.16
       }
     },
     "hook_performance": {
       "daily_relatable_snap": {
         "videos": 19,
-        "reach_views": 4855,
+        "reach_views": 4856,
         "likes": 26,
         "comments": 18,
         "shares": 0,
         "like_view_ratio": 0.0054,
-        "score": 5335.0,
-        "avg_score": 280.79
+        "score": 5336.0,
+        "avg_score": 280.84
       },
       "contrast_gag": {
         "videos": 5,
@@ -323,13 +323,13 @@
       },
       "rule_of_three_twist": {
         "videos": 15,
-        "reach_views": 4268,
+        "reach_views": 4271,
         "likes": 30,
         "comments": 15,
         "shares": 0,
         "like_view_ratio": 0.007,
-        "score": 4718.0,
-        "avg_score": 314.53
+        "score": 4721.0,
+        "avg_score": 314.73
       },
       "wonder_flip": {
         "videos": 0,
@@ -346,24 +346,24 @@
       {
         "key": "daily_short",
         "videos": 20,
-        "reach_views": 4985,
+        "reach_views": 4986,
         "likes": 26,
         "comments": 19,
         "shares": 0,
         "like_view_ratio": 0.0052,
-        "score": 5483.0,
-        "avg_score": 274.15
+        "score": 5484.0,
+        "avg_score": 274.2
       },
       {
         "key": "comedy_long",
         "videos": 19,
-        "reach_views": 4402,
+        "reach_views": 4405,
         "likes": 32,
         "comments": 15,
         "shares": 0,
         "like_view_ratio": 0.0073,
-        "score": 4864.0,
-        "avg_score": 256.0
+        "score": 4867.0,
+        "avg_score": 256.16
       },
       {
         "key": "cringe_tease",
@@ -381,24 +381,24 @@
       {
         "key": "rule_of_three_twist",
         "videos": 15,
-        "reach_views": 4268,
+        "reach_views": 4271,
         "likes": 30,
         "comments": 15,
         "shares": 0,
         "like_view_ratio": 0.007,
-        "score": 4718.0,
-        "avg_score": 314.53
+        "score": 4721.0,
+        "avg_score": 314.73
       },
       {
         "key": "daily_relatable_snap",
         "videos": 19,
-        "reach_views": 4855,
+        "reach_views": 4856,
         "likes": 26,
         "comments": 18,
         "shares": 0,
         "like_view_ratio": 0.0054,
-        "score": 5335.0,
-        "avg_score": 280.79
+        "score": 5336.0,
+        "avg_score": 280.84
       },
       {
         "key": "friend_roast_snap",
@@ -435,10 +435,14 @@
       }
     ],
     "comment_themes": [
-      "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
-      "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
+      "Friend‑tag prompts that ask viewers to name a specific buddy for a funny habit",
+      "Everyday Indian scenarios (class boredom, airport chaos, food sharing, exam stress)",
+      "Relatable cringe moments that invite viewers to laugh at their own friends"
     ],
-    "dynamic_guidance": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'rule_of_three_twist' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments.",
-    "suggested_future_hooks": []
+    "dynamic_guidance": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑action for the tag comment.",
+    "suggested_future_hooks": [
+      "‘Ever seen someone hide their phone during a lecture? Tag the master of stealth!’",
+      "‘When the auto‑pay fails and the bill pops up – who’s the one that always says “just one more click”?’"
+    ]
   }
 }

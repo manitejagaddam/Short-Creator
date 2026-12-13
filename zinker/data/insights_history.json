@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-13T11:15:02+05:30",
+  "updated_at": "2026-12-13T14:31:30+05:30",
   "youtube": {
     "ok": true,
     "channel": {
       "id": "UC4t3S6Ulmqm4b_3McQcfjoQ",
       "title": "Zinker",
-      "views": 10230,
+      "views": 9404,
       "subscribers": 6,
-      "videos": 20
+      "videos": 19
     },
     "videos_count": 20,
     "videos": [
@@ -28,7 +28,7 @@
         "url": "https://www.youtube.com/shorts/CH--_DZHDeg",
         "title": "Holding the Door Open When They're Far Away! #shorts",
         "published_at": "2026-12-12T14:34:36Z",
-        "views": 808,
+        "views": 811,
         "likes": 4,
         "comments": 1,
         "episode_id": 15
@@ -244,15 +244,15 @@
         "permalink": "https://www.instagram.com/reel/Dg37C7OBQkD/",
         "caption": "✏️ [Part 16 of 24] What if your phone had a tiny privacy island? 👇 Tag the buddy who always peeks over your shoulder! 😂 📌 Saveable Takeaway (Share with your squad, class, or fami",
         "timestamp": "2026-12-13T03:33:56+0000",
-        "reach": 105,
-        "views": 123,
-        "plays": 123,
+        "reach": 106,
+        "views": 124,
+        "plays": 124,
         "likes": 1,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 2,
-        "avg_watch_ms": 7186,
+        "avg_watch_ms": 7283,
         "episode_id": 16
       },
       {
@@ -936,13 +936,13 @@
   "track_performance": {
     "daily_short": {
       "videos": 20,
-      "reach_views": 4985,
+      "reach_views": 4986,
       "likes": 26,
       "comments": 19,
       "shares": 0,
       "like_view_ratio": 0.0052,
-      "score": 5483.0,
-      "avg_score": 274.15
+      "score": 5484.0,
+      "avg_score": 274.2
     },
     "cringe_tease": {
       "videos": 16,
@@ -956,25 +956,25 @@
     },
     "comedy_long": {
       "videos": 19,
-      "reach_views": 4402,
+      "reach_views": 4405,
       "likes": 32,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.0073,
-      "score": 4864.0,
-      "avg_score": 256.0
+      "score": 4867.0,
+      "avg_score": 256.16
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
       "videos": 19,
-      "reach_views": 4855,
+      "reach_views": 4856,
       "likes": 26,
       "comments": 18,
       "shares": 0,
       "like_view_ratio": 0.0054,
-      "score": 5335.0,
-      "avg_score": 280.79
+      "score": 5336.0,
+      "avg_score": 280.84
     },
     "contrast_gag": {
       "videos": 5,
@@ -998,13 +998,13 @@
     },
     "rule_of_three_twist": {
       "videos": 15,
-      "reach_views": 4268,
+      "reach_views": 4271,
       "likes": 30,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.007,
-      "score": 4718.0,
-      "avg_score": 314.53
+      "score": 4721.0,
+      "avg_score": 314.73
     },
     "wonder_flip": {
       "videos": 0,
@@ -1021,24 +1021,24 @@
     {
       "key": "daily_short",
       "videos": 20,
-      "reach_views": 4985,
+      "reach_views": 4986,
       "likes": 26,
       "comments": 19,
       "shares": 0,
       "like_view_ratio": 0.0052,
-      "score": 5483.0,
-      "avg_score": 274.15
+      "score": 5484.0,
+      "avg_score": 274.2
     },
     {
       "key": "comedy_long",
       "videos": 19,
-      "reach_views": 4402,
+      "reach_views": 4405,
       "likes": 32,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.0073,
-      "score": 4864.0,
-      "avg_score": 256.0
+      "score": 4867.0,
+      "avg_score": 256.16
     },
     {
       "key": "cringe_tease",
@@ -1056,24 +1056,24 @@
     {
       "key": "rule_of_three_twist",
       "videos": 15,
-      "reach_views": 4268,
+      "reach_views": 4271,
       "likes": 30,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.007,
-      "score": 4718.0,
-      "avg_score": 314.53
+      "score": 4721.0,
+      "avg_score": 314.73
     },
     {
       "key": "daily_relatable_snap",
       "videos": 19,
-      "reach_views": 4855,
+      "reach_views": 4856,
       "likes": 26,
       "comments": 18,
       "shares": 0,
       "like_view_ratio": 0.0054,
-      "score": 5335.0,
-      "avg_score": 280.79
+      "score": 5336.0,
+      "avg_score": 280.84
     },
     {
       "key": "friend_roast_snap",
@@ -1112,10 +1112,14 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "rule_of_three_twist",
   "comment_themes": [
-    "Friend-tagging CTAs drive highest reply engagement on college, signal-traffic, and exam-score relatable moments.",
-    "Keep everyday setups crisp and recognizable so viewers tag their closest friend within the last beat."
+    "Friend‑tag prompts that ask viewers to name a specific buddy for a funny habit",
+    "Everyday Indian scenarios (class boredom, airport chaos, food sharing, exam stress)",
+    "Relatable cringe moments that invite viewers to laugh at their own friends"
   ],
-  "dynamic_guidance": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'rule_of_three_twist' hooks in Scene 1, and a natural friend-tag payoff that turns viewer recognition into Instagram and YouTube comments.",
-  "suggested_future_hooks": [],
+  "dynamic_guidance": "Lead with a punchy, 3‑second visual that shows the quirky habit, then quickly ask viewers to tag the friend who does it. Keep the pacing snappy, use familiar Indian settings (college canteen, metro, chai stall) and end with a clear call‑to‑action for the tag comment.",
+  "suggested_future_hooks": [
+    "‘Ever seen someone hide their phone during a lecture? Tag the master of stealth!’",
+    "‘When the auto‑pay fails and the bill pops up – who’s the one that always says “just one more click”?’"
+  ],
   "meta_errors": []
 }
