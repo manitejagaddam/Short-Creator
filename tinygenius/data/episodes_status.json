@@ -1909,7 +1909,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T10:52:29+05:30",
+      "updated_at": "2026-12-13T05:23:31.473136+00:00",
       "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
@@ -2260,7 +2260,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T10:53:29+05:30",
+      "updated_at": "2026-12-13T05:23:31.473136+00:00",
       "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
