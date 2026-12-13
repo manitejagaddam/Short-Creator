@@ -217,6 +217,7 @@ def main(argv: list[str] | None = None) -> None:
         if args.sync_playlists:
             state = runner.load_episodes()
             res = runner.yt.sync_playlists(state.get("episodes") or [], logger=runner._get_logger())
+            runner._persist_synced_playlists(res.get("playlists") or [])
             runner.save_episodes(state)
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return

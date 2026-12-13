@@ -2078,6 +2078,35 @@ class BasePipelineRunner:
             out["plugin_result"] = res
         return out
 
+    def _persist_synced_playlists(self, entries: list[dict[str, Any]]) -> None:
+        """Persist updated playlist IDs/URLs to playlists_file and Supabase playlists table."""
+        if not entries:
+            return
+        pfile = self.cfg.paths.playlists_file
+        try:
+            if pfile.is_file():
+                existing = json.loads(pfile.read_text(encoding="utf-8"))
+                if isinstance(existing, dict):
+                    existing["playlists"] = entries
+                    payload: Any = existing
+                else:
+                    payload = entries
+            else:
+                payload = {"playlists": entries}
+            with self._state_lock:
+                pfile.parent.mkdir(parents=True, exist_ok=True)
+                tmp = pfile.with_suffix(pfile.suffix + ".tmp")
+                tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                tmp.replace(pfile)
+        except Exception as exc:
+            self._get_logger().warning("Could not persist playlists file %s: %s", pfile, exc)
+
+        if self.store.can_write():
+            try:
+                self.store.upsert_playlists(entries)
+            except Exception as exc:
+                self._get_logger().warning("Could not upsert synced playlists to Supabase: %s", exc)
+
     def run_cli(self, argv: list[str] | None = None) -> int:
         """Parse standard runner CLI flags and execute the requested operation."""
         try:
@@ -2108,6 +2137,7 @@ class BasePipelineRunner:
         if args.sync_playlists:
             state = self.load_episodes()
             res = self.yt.sync_playlists(state.get("episodes") or [], logger=self._get_logger())
+            self._persist_synced_playlists(res.get("playlists") or [])
             self.save_episodes(state)
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
