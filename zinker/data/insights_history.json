@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T23:46:32+05:30",
+  "updated_at": "2026-12-13T06:05:16+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -17,8 +17,8 @@
         "url": "https://www.youtube.com/shorts/CH--_DZHDeg",
         "title": "Holding the Door Open When They're Far Away! #shorts",
         "published_at": "2026-12-12T14:34:36Z",
-        "views": 605,
-        "likes": 5,
+        "views": 808,
+        "likes": 4,
         "comments": 1,
         "episode_id": 15
       },
@@ -28,7 +28,7 @@
         "url": "https://www.youtube.com/shorts/-Hy93g4bW9s",
         "title": "Saying 'What?' Three Times—Then Fake Laughing! #shorts",
         "published_at": "2026-12-12T09:04:32Z",
-        "views": 2,
+        "views": 3,
         "likes": 0,
         "comments": 1,
         "episode_id": 14
@@ -39,7 +39,7 @@
         "url": "https://www.youtube.com/shorts/c82ALgAcygw",
         "title": "When Airport Cash Turns Into a Comedy #shorts",
         "published_at": "2026-12-12T03:34:08Z",
-        "views": 1,
+        "views": 3,
         "likes": 0,
         "comments": 1,
         "episode_id": 13
@@ -50,7 +50,7 @@
         "url": "https://www.youtube.com/shorts/HDov1fp7LgE",
         "title": "When Your Friend Asks for \"Just One Small Bite!\" #shorts",
         "published_at": "2026-12-11T14:34:43Z",
-        "views": 988,
+        "views": 981,
         "likes": 9,
         "comments": 1,
         "episode_id": 12
@@ -61,7 +61,7 @@
         "url": "https://www.youtube.com/shorts/t4RmxMCh_RI",
         "title": "Never Tell Your Best Friend 'Don't Look Now!' #shorts",
         "published_at": "2026-12-11T09:03:59Z",
-        "views": 1050,
+        "views": 1044,
         "likes": 10,
         "comments": 1,
         "episode_id": 11
@@ -94,7 +94,7 @@
         "url": "https://www.youtube.com/shorts/HsyBJN1w7d8",
         "title": "When Friends Say 'Just Act Natural!' for a Photo #shorts",
         "published_at": "2026-12-10T09:03:34Z",
-        "views": 1304,
+        "views": 1306,
         "likes": 7,
         "comments": 1,
         "episode_id": 8
@@ -105,7 +105,7 @@
         "url": "https://www.youtube.com/shorts/kp5mwizHciQ",
         "title": "When Viral Tiger News Hits the Group Chat!",
         "published_at": "2026-12-10T05:19:41Z",
-        "views": 857,
+        "views": 859,
         "likes": 7,
         "comments": 1,
         "episode_id": 24
@@ -149,7 +149,7 @@
         "url": "https://www.youtube.com/shorts/wRnyfOVUy_8",
         "title": "Why the Last Five Minutes of Class Never End! #shorts",
         "published_at": "2026-12-09T14:33:57Z",
-        "views": 1033,
+        "views": 1034,
         "likes": 8,
         "comments": 2,
         "episode_id": 4
@@ -250,7 +250,7 @@
         "permalink": "https://www.instagram.com/reel/Dg18HWjMlNG/",
         "caption": "✏️ [Part 14 of 24] Why do you keep asking 'what?' three times when the traffic roars? 👇 Tag your friend who always pretends to hear you in noisy places! 😂 📌 Saveable Takeaway (Sh",
         "timestamp": "2026-12-12T09:04:59+0000",
-        "reach": 109,
+        "reach": 110,
         "views": 129,
         "plays": 129,
         "likes": 1,
@@ -258,7 +258,7 @@
         "shares": 0,
         "saved": 0,
         "total_interactions": 2,
-        "avg_watch_ms": 9090,
+        "avg_watch_ms": 9196,
         "episode_id": 14
       },
       {
@@ -267,7 +267,7 @@
         "permalink": "https://www.instagram.com/reel/Dg1Wa26NpeI/",
         "caption": "✏️ [Part 13 of 24] Why does a suitcase suddenly look like a money vault? 👇 Tag your buddy who would start an auction at the airport! 😂 📌 Saveable Takeaway (Share with your squad,",
         "timestamp": "2026-12-12T03:35:23+0000",
-        "reach": 116,
+        "reach": 117,
         "views": 128,
         "plays": 128,
         "likes": 0,
@@ -894,45 +894,45 @@
   "track_performance": {
     "daily_short": {
       "videos": 17,
-      "reach_views": 4858,
+      "reach_views": 4861,
       "likes": 25,
       "comments": 16,
       "shares": 0,
       "like_view_ratio": 0.0051,
-      "score": 5296.0,
-      "avg_score": 311.53
+      "score": 5299.0,
+      "avg_score": 311.71
     },
     "cringe_tease": {
       "videos": 16,
-      "reach_views": 3113,
+      "reach_views": 3110,
       "likes": 20,
       "comments": 9,
       "shares": 0,
       "like_view_ratio": 0.0064,
-      "score": 3395.0,
-      "avg_score": 212.19
+      "score": 3392.0,
+      "avg_score": 212.0
     },
     "comedy_long": {
       "videos": 20,
-      "reach_views": 4205,
-      "likes": 33,
+      "reach_views": 4403,
+      "likes": 32,
       "comments": 15,
       "shares": 0,
-      "like_view_ratio": 0.0078,
-      "score": 4673.0,
-      "avg_score": 233.65
+      "like_view_ratio": 0.0073,
+      "score": 4865.0,
+      "avg_score": 243.25
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
       "videos": 16,
-      "reach_views": 4728,
+      "reach_views": 4731,
       "likes": 25,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.0053,
-      "score": 5148.0,
-      "avg_score": 321.75
+      "score": 5151.0,
+      "avg_score": 321.94
     },
     "contrast_gag": {
       "videos": 6,
@@ -946,23 +946,23 @@
     },
     "friend_roast_snap": {
       "videos": 16,
-      "reach_views": 3113,
+      "reach_views": 3110,
       "likes": 20,
       "comments": 9,
       "shares": 0,
       "like_view_ratio": 0.0064,
-      "score": 3395.0,
-      "avg_score": 212.19
+      "score": 3392.0,
+      "avg_score": 212.0
     },
     "rule_of_three_twist": {
       "videos": 15,
-      "reach_views": 4070,
-      "likes": 31,
+      "reach_views": 4268,
+      "likes": 30,
       "comments": 15,
       "shares": 0,
-      "like_view_ratio": 0.0076,
-      "score": 4526.0,
-      "avg_score": 301.73
+      "like_view_ratio": 0.007,
+      "score": 4718.0,
+      "avg_score": 314.53
     },
     "wonder_flip": {
       "videos": 0,
@@ -979,70 +979,70 @@
     {
       "key": "daily_short",
       "videos": 17,
-      "reach_views": 4858,
+      "reach_views": 4861,
       "likes": 25,
       "comments": 16,
       "shares": 0,
       "like_view_ratio": 0.0051,
-      "score": 5296.0,
-      "avg_score": 311.53
+      "score": 5299.0,
+      "avg_score": 311.71
     },
     {
       "key": "comedy_long",
       "videos": 20,
-      "reach_views": 4205,
-      "likes": 33,
+      "reach_views": 4403,
+      "likes": 32,
       "comments": 15,
       "shares": 0,
-      "like_view_ratio": 0.0078,
-      "score": 4673.0,
-      "avg_score": 233.65
+      "like_view_ratio": 0.0073,
+      "score": 4865.0,
+      "avg_score": 243.25
     },
     {
       "key": "cringe_tease",
       "videos": 16,
-      "reach_views": 3113,
+      "reach_views": 3110,
       "likes": 20,
       "comments": 9,
       "shares": 0,
       "like_view_ratio": 0.0064,
-      "score": 3395.0,
-      "avg_score": 212.19
+      "score": 3392.0,
+      "avg_score": 212.0
     }
   ],
   "ranked_hooks": [
     {
       "key": "daily_relatable_snap",
       "videos": 16,
-      "reach_views": 4728,
+      "reach_views": 4731,
       "likes": 25,
       "comments": 15,
       "shares": 0,
       "like_view_ratio": 0.0053,
-      "score": 5148.0,
-      "avg_score": 321.75
+      "score": 5151.0,
+      "avg_score": 321.94
     },
     {
       "key": "rule_of_three_twist",
       "videos": 15,
-      "reach_views": 4070,
-      "likes": 31,
+      "reach_views": 4268,
+      "likes": 30,
       "comments": 15,
       "shares": 0,
-      "like_view_ratio": 0.0076,
-      "score": 4526.0,
-      "avg_score": 301.73
+      "like_view_ratio": 0.007,
+      "score": 4718.0,
+      "avg_score": 314.53
     },
     {
       "key": "friend_roast_snap",
       "videos": 16,
-      "reach_views": 3113,
+      "reach_views": 3110,
       "likes": 20,
       "comments": 9,
       "shares": 0,
       "like_view_ratio": 0.0064,
-      "score": 3395.0,
-      "avg_score": 212.19
+      "score": 3392.0,
+      "avg_score": 212.0
     },
     {
       "key": "contrast_gag",
@@ -1070,15 +1070,14 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Friends tagging for specific goofy habits",
-    "Everyday Indian college/office scenarios",
-    "Exaggerated reactions to mundane moments",
-    "Calls to action that invite viewers to name a buddy"
+    "Calls to tag a specific friend for a relatable, everyday cringe moment",
+    "Highlighting common Indian friend‑group quirks (slow jog, fake laughs, food fights)",
+    "Short, punchy scenarios that invite viewers to picture themselves in the joke"
   ],
-  "dynamic_guidance": "Lead with a punchy, relatable situation in the first 3 seconds and immediately ask viewers to tag the friend who does it; keep the pacing snappy with quick cuts and a surprise payoff. Use Indian‑specific contexts like chai breaks, auto rides, or exam stress to boost shareability.",
+  "dynamic_guidance": "Lead each short with a vivid, everyday hook that instantly shows the cringe or funny moment, then keep the punchline under 15 seconds while sprinkling a clear tag‑prompt. Use Indian campus, chai‑break, or local market settings to make the humor instantly recognizable and shareable.",
   "suggested_future_hooks": [
-    "‘Ever seen someone pretend to study while actually scrolling Instagram? Tag that sneaky mate!’",
-    "‘When the auto‑rickshaw driver plays the same song on repeat for 10 minutes—who’s your soundtrack buddy?’"
+    "When the auto‑rickshaw driver plays ‘stop‑the‑music’ every time you open the window",
+    "That one friend who pretends to know every Bollywood dance move during a wedding rehearsal"
   ],
   "meta_errors": []
 }
