@@ -27,8 +27,8 @@
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLC1gFbEMGAD0",
       "episode_count": 24,
-      "pending_count": 4,
-      "uploaded_count": 20,
+      "pending_count": 3,
+      "uploaded_count": 21,
       "episode_ids": [
         1,
         2,
@@ -73,9 +73,13 @@
       "visual_mode": "zinker_v2",
       "description": "Relatable Indian school, college and everyday-life skits told as hand-drawn stickman comedy. New shorts every day.",
       "privacy": "public",
-      "episode_ids": [],
-      "episode_count": 0,
-      "pending_count": 0,
+      "episode_ids": [
+        25,
+        28,
+        31
+      ],
+      "episode_count": 3,
+      "pending_count": 3,
       "uploaded_count": 0,
       "youtube_playlist_id": "PLeIDVk2dIMk0",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLeIDVk2dIMk0"
@@ -97,9 +101,13 @@
       "visual_mode": "zinker_v2",
       "description": "The friend who says one thing and does another, roasted in stickman comedy. Tag your friend.",
       "privacy": "public",
-      "episode_ids": [],
-      "episode_count": 0,
-      "pending_count": 0,
+      "episode_ids": [
+        26,
+        29,
+        32
+      ],
+      "episode_count": 3,
+      "pending_count": 3,
       "uploaded_count": 0,
       "youtube_playlist_id": "PLH8olUuuxry0",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLH8olUuuxry0"
@@ -121,9 +129,13 @@
       "visual_mode": "zinker_v2",
       "description": "Slow-burn chaos, bad decisions and big twists in watercolour stickman comedy.",
       "privacy": "public",
-      "episode_ids": [],
-      "episode_count": 0,
-      "pending_count": 0,
+      "episode_ids": [
+        27,
+        30,
+        33
+      ],
+      "episode_count": 3,
+      "pending_count": 3,
       "uploaded_count": 0,
       "youtube_playlist_id": "PLfPDYdFcoC5s",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLfPDYdFcoC5s"
