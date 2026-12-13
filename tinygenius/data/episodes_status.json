@@ -967,7 +967,7 @@
       "series_key": "devotional_stories",
       "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
       "playlist_volume": 1,
-      "playlist_order": 4,
+      "playlist_order": 7,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Baby Hanuman Who Thought the Glowing Sun Was a Mango!",
@@ -1052,7 +1052,8 @@
           "image_query": "heroic light question",
           "visual_prompt": "Wide view of the sunrise now fully risen, Baby Hanuman silhouetted against it, a soft halo surrounding him, inviting viewers to imagine their own bright spark."
         }
-      ]
+      ],
+      "topic_category": "god"
     },
     {
       "episode_id": 4,
@@ -1190,7 +1191,7 @@
       "series_key": "science_mysteries",
       "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
       "playlist_volume": 1,
-      "playlist_order": 3,
+      "playlist_order": 4,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Mystery Object Racing the Sun's Edge",
@@ -1364,7 +1365,7 @@
       "series_key": "devotional_stories",
       "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
       "playlist_volume": 1,
-      "playlist_order": 5,
+      "playlist_order": 4,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Little Krishna & The Entire Universe Inside His Mouth!",
@@ -1589,7 +1590,7 @@
       "series_key": "science_mysteries",
       "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
       "playlist_volume": 1,
-      "playlist_order": 4,
+      "playlist_order": 3,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Why Do You Hiccup—and What's Happening Inside?",
@@ -1763,7 +1764,7 @@
       "series_key": "devotional_stories",
       "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
       "playlist_volume": 1,
-      "playlist_order": 6,
+      "playlist_order": 5,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Lakshmi Maa & The Legend of the Glowing Lotus Lamps!",
@@ -1870,11 +1871,10 @@
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Ancient Mega-Library of Nalanda",
-      "hook": "Do you know India had a nine-story mega-library with palm-leaf books 1,500 years ago?",
+      "hook": "Could you imagine a school library standing nine tall stories high?",
       "takeaway": "Nalanda University in ancient Bihar welcomed students from all across Asia to study math, medicine, stars, and stories, proving sharing knowledge connects the whole world.",
       "visual_idea": "Lush red-brick courtyard of ancient Nalanda filled with glowing oil lamps, smiling young scholars walking across stone bridges, and towering shelves of neatly tied palm-leaf manuscripts.",
       "youtube_title": "📚 Nalanda: India's Ancient 9-Story Mega-Library! #shorts",
-      "youtube_description": "📚 Tiny Genius | Indian History, Culture & Legends\nPicture a library nine stories tall filled with thousands of palm-leaf books—1,500 years ago!\n• Nalanda University in ancient Bihar welcomed students from all across Asia to study math, medicine, stars, and stories, proving sharing knowledge connects the whole world.\n• Scholars traveled across Asia to study astronomy, medicine, math, and wisdom at Nalanda University.\nFollow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)! #shorts #TinyGenius #KidsEducation #NalandaUniversity #AncientIndia #LoveReading",
       "youtube_tags": [
         "nalanda university",
         "ancient indian library",
@@ -1892,7 +1892,6 @@
         "storytime for kids",
         "curious kids"
       ],
-      "instagram_caption": "📚 Picture a library nine stories tall filled with thousands of palm-leaf books—1,500 years ago!\n\nNalanda University in ancient Bihar welcomed students from all across Asia to study math, medicine, stars, and stories, proving sharing knowledge connects the whole world. Scholars traveled across Asia to study astronomy, medicine, math, and wisdom at Nalanda University.\n\n💬 Ask your child: If you visited Nalanda's giant library, which subject would you explore first—stars, math, or stories?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#NalandaUniversity #AncientIndia #LoveReading #IndianHistory #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -1905,12 +1904,87 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 100.0,
+      "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T05:23:31.473136+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
+      "updated_at": "2026-12-14T01:19:48+05:30",
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
+      "topic_category": "free",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "The Nine-Story Tower",
+          "narration": "Could you imagine a school library standing nine tall stories high?",
+          "delivery": "curious, leaning in",
+          "image_query": "tower library ancient india",
+          "visual_prompt": "A majestic nine-story brick tower library glowing under golden hour sunlight with lush trees surrounding it.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 2,
+          "title": "Rivers of Palm Leaves",
+          "narration": "Nobody printed books on paper back then.",
+          "delivery": "suspenseful whisper",
+          "image_query": "palm leaf manuscripts",
+          "visual_prompt": "Scholars gently tying delicate dried palm-leaf pages together with fine silk cords inside a cool stone hall.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 3,
+          "title": "Travelers From Afar",
+          "narration": "Ten thousand eager students rode horses across vast mountains just to read here.",
+          "delivery": "excited gasp",
+          "image_query": "ancient students traveling",
+          "visual_prompt": "Diverse young travelers in colorful robes arriving at stone gates with smiling faces and packs.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 4,
+          "title": "The Secret Names",
+          "narration": "They called the three tallest book towers Ratna Sagar, meaning Ocean of Jewels.",
+          "delivery": "mysterious tone",
+          "image_query": "jeweled tower library",
+          "visual_prompt": "Close-up of a carved stone archway leading into a massive shadowy room filled with towering wooden book racks.",
+          "pause_after_sec": 0.4
+        },
+        {
+          "id": 5,
+          "title": "Lost Knowledge",
+          "narration": "Then a sudden roaring fire swept through, turning ancient wisdom to ash.",
+          "delivery": "dramatic pause",
+          "image_query": "glowing embers night",
+          "visual_prompt": "Soft glowing embers drifting upward into a starry night sky above peaceful ancient brick ruins.",
+          "pause_after_sec": 0.16
+        },
+        {
+          "id": 6,
+          "title": "Living On",
+          "narration": "Yet their big ideas traveled across the whole world and never truly faded.",
+          "delivery": "warm wonder",
+          "image_query": "glowing spark ideas",
+          "visual_prompt": "A glowing golden spark of light jumping from an ancient palm leaf into the hands of a modern child.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 7,
+          "title": "Rewatch Question",
+          "narration": "Would you rather study stars or medicine in those nine towers?",
+          "delivery": "playful challenge",
+          "image_query": "stargazing ancient scholar",
+          "visual_prompt": "A smiling young scholar looking up at a bright night sky through a stone window.",
+          "pause_after_sec": 0.1
+        }
+      ],
+      "quiz_question": "📚 Would you rather study stars or medicine in the nine-story library towers? Comment A for stars or B for medicine!",
+      "script_keywords": [
+        "library",
+        "students",
+        "towers",
+        "wisdom",
+        "world"
+      ],
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 34,
@@ -2164,7 +2238,7 @@
       "series_key": "devotional_stories",
       "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
       "playlist_volume": 1,
-      "playlist_order": 7,
+      "playlist_order": 6,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Shiva's Crescent Moon & How the River Ganga Landed Softly!",
@@ -2220,11 +2294,10 @@
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Chanakya: The Clever Teacher Who Built an Empire",
-      "hook": "How did one quiet teacher with zero army outsmart a giant kingdom using only his brain?",
+      "hook": "How could a quiet teacher beat a giant kingdom?",
       "takeaway": "Wise teacher Chanakya mentored young Chandragupta Maurya and showed that good planning, fairness, and teamwork are stronger than loud boasting.",
       "visual_idea": "Cozy candlelit study at ancient Takshashila; a sharp-eyed teacher in simple robes moves carved wooden game pieces across a map while a young student watches with wide eyes.",
       "youtube_title": "🧠 How Wise Teacher Chanakya Outsmarted a Kingdom! #shorts",
-      "youtube_description": "🧠 Tiny Genius | Indian History, Culture & Legends\nHow did one quiet teacher with zero army outsmart a giant kingdom using only his brain?\n• Wise teacher Chanakya mentored young Chandragupta Maurya and showed that good planning, fairness, and teamwork are stronger than loud boasting.\n• Chanakya taught young Chandragupta Maurya that smart planning and fairness beat loud boasting.\nFollow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)! #shorts #TinyGenius #KidsEducation #Chanakya #AncientIndia #SmartThinking",
       "youtube_tags": [
         "chanakya",
         "kautilya",
@@ -2243,7 +2316,6 @@
         "storytime for kids",
         "curious kids"
       ],
-      "instagram_caption": "🧠 How did one quiet teacher with zero army outsmart a giant kingdom using only his brain?\n\nWise teacher Chanakya mentored young Chandragupta Maurya and showed that good planning, fairness, and teamwork are stronger than loud boasting. Chanakya taught young Chandragupta Maurya that smart planning and fairness beat loud boasting.\n\n💬 Ask your child: When have you solved a tricky puzzle by thinking calmly instead of rushing?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#Chanakya #AncientIndia #SmartThinking #IndianHistory #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2256,12 +2328,88 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 100.0,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T05:23:31.473136+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
+      "updated_at": "2026-12-14T01:20:13+05:30",
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
+      "topic_category": "free",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Hook Question",
+          "narration": "How could a quiet teacher beat a giant kingdom?",
+          "delivery": "curious, leaning in",
+          "image_query": "teacher vs empire",
+          "visual_prompt": "A candlelit study in ancient Takshashila. Sharp‑eyed Chanakya in simple robes moves carved wooden pieces on a map. Young Chandragupta watches with wide, amazed eyes. Warm firelight flickers, shadows dance on stone walls.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 2,
+          "title": "Board of Plans",
+          "narration": "In Takshashila, Chanakya placed tiny wooden soldiers on a map, whispering strategies.",
+          "delivery": "calm",
+          "image_query": "wooden soldiers map",
+          "visual_prompt": "Close‑up of a wooden board with tiny soldier figures arranged on a parchment map. Chanakya's hand hovers, guiding pieces. The candle glows, highlighting the careful placement.",
+          "pause_after_sec": 0.14
+        },
+        {
+          "id": 3,
+          "title": "No Soldiers",
+          "narration": "No army needed. Just clever thoughts.",
+          "delivery": "confident",
+          "image_query": "empty battlefield",
+          "visual_prompt": "A wide, empty battlefield under a bright sky. In the foreground, Chanakya and Chandragupta stand, smiling, with no soldiers in sight, emphasizing the power of ideas.",
+          "pause_after_sec": 0.13
+        },
+        {
+          "id": 4,
+          "title": "Game to War",
+          "narration": "He turned a tiny board game into a battle plan.",
+          "delivery": "intrigued",
+          "image_query": "board turns battle",
+          "visual_prompt": "The wooden board expands into a sprawling battlefield. Pieces transform into real forts and roads. Chanakya points, and the map glows, showing a hidden strategy forming.",
+          "pause_after_sec": 0.45
+        },
+        {
+          "id": 5,
+          "title": "Surprise Twist",
+          "narration": "Wait—what? The kingdom fell without a single sword clashing!",
+          "delivery": "shocked",
+          "image_query": "peaceful victory",
+          "visual_prompt": "A massive palace crumbles peacefully as flags lower. No warriors fight; instead, messengers bow. Chandragupta stands with Chanakya, both smiling at the quiet triumph.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 6,
+          "title": "Lesson Learned",
+          "narration": "Chanakya taught fairness, teamwork, and careful plans beat loud boasting.",
+          "delivery": "warm",
+          "image_query": "wise teacher lesson",
+          "visual_prompt": "Chanakya and Chandragupta shake hands over the map. Around them, villagers cheer, holding tools and books, showing fairness and teamwork spreading across the land.",
+          "pause_after_sec": 0.1
+        },
+        {
+          "id": 7,
+          "title": "Open Loop",
+          "narration": "What clever plan would you use to outsmart a giant?",
+          "delivery": "inquisitive",
+          "image_query": "kids planning",
+          "visual_prompt": "A bright classroom scene with modern kids gathered around a giant chessboard, dreaming up plans. In the background, a faint silhouette of the ancient empire looms, inviting imagination.",
+          "pause_after_sec": 0.1
+        }
+      ],
+      "quiz_question": "🧠 Would you pick a clever teacher or a huge army to win? Comment A or B!",
+      "script_keywords": [
+        "chanakya",
+        "chandragupta",
+        "strategy",
+        "teacher",
+        "empire",
+        "plan"
+      ],
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 35,
@@ -2281,11 +2429,10 @@
       "visual_mode": "hybrid_story_explainer",
       "use_mascot": false,
       "title": "The Gecko's Sticky-Free Superpower Feet!",
-      "hook": "How can a tiny gecko sprint upside down on slippery glass without using a single drop of glue?!",
+      "hook": "Why can a teeny gecko race upside‑down on glass without any glue?",
       "takeaway": "Gecko toes are covered in millions of microscopic hairs that create tiny electrical cling forces (*van der Waals* forces), letting them stick and unstick effortlessly.",
       "visual_idea": "Bright neon-green gecko smiling upside down on a window; dramatic microscope zoom shows tiny tree-like toe hairs gripping invisible bumpy glass molecules.",
       "youtube_title": "🦎 How Geckos Sprint Upside Down With Zero Glue! #shorts",
-      "youtube_description": "🦎 Tiny Genius | Amazing Animals & Wild Nature\nHow can a tiny gecko sprint upside down on slippery glass without using a single drop of glue?!\n• Gecko toes are covered in millions of microscopic hairs that create tiny electrical cling forces (van der Waals forces), letting them stick and unstick effortlessly.\n• Millions of microscopic toe hairs grip surfaces with tiny atomic cling forces and release effortlessly.\nFollow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)! #shorts #TinyGenius #KidsEducation #GeckoPower #Biomimicry #ReptileFacts",
       "youtube_tags": [
         "gecko feet sticky",
         "how geckos climb glass",
@@ -2303,7 +2450,6 @@
         "storytime for kids",
         "curious kids"
       ],
-      "instagram_caption": "🦎 How can a tiny gecko sprint upside down on slippery glass without using a single drop of glue?!\n\nGecko toes are covered in millions of microscopic hairs that create tiny electrical cling forces (van der Waals forces), letting them stick and unstick effortlessly. Millions of microscopic toe hairs grip surfaces with tiny atomic cling forces and release effortlessly.\n\n💬 Ask your child: If you had gecko-grip toes, what wall or tree would you climb first?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#GeckoPower #Biomimicry #ReptileFacts #AnimalsForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2316,12 +2462,87 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 100.0,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T08:04:10.331966+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
+      "updated_at": "2026-12-14T01:21:01+05:30",
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
+      "topic_category": "free",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Hook Question",
+          "narration": "Why can a teeny gecko race upside‑down on glass without any glue?",
+          "delivery": "curious fast",
+          "image_query": "gecko question",
+          "visual_prompt": "A neon‑green gecko clings upside‑down on a bright window, eyes wide with excitement, the world below looking like a kitchen scene.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 2,
+          "title": "Gecko Zoom",
+          "narration": "It darts across the kitchen window, laughing as Mom’s coffee mug slides by.",
+          "delivery": "excited playful",
+          "image_query": "gecko window dash",
+          "visual_prompt": "Close‑up of the gecko sprinting along the glass, a steaming coffee mug wobbling on the sill, steam swirling.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 3,
+          "title": "Punch Line",
+          "narration": "Tiny toe magic!",
+          "delivery": "surprised shout",
+          "image_query": "tiny toe magic",
+          "visual_prompt": "Zoom on the gecko’s feet, tiny hairs shimmering like sparkles, a comic‑style “whoosh” effect.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 4,
+          "title": "Mystery Hint",
+          "narration": "Invisible bumpy grip!",
+          "delivery": "mysterious whisper",
+          "image_query": "invisible bumps",
+          "visual_prompt": "The glass surface glows faintly, showing tiny invisible bumps that only the gecko can feel.",
+          "pause_after_sec": 0.45
+        },
+        {
+          "id": 5,
+          "title": "Science Reveal",
+          "narration": "Millions of tiny hairs make electric pulls, letting the gecko stick and release fast.",
+          "delivery": "excited reveal",
+          "image_query": "microscopic hairs",
+          "visual_prompt": "A dramatic microscope view reveals tree‑like hairs on the toe, each hair reaching toward tiny glass molecules.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 6,
+          "title": "Real‑World Impact",
+          "narration": "Engineers copy this trick for wall‑climbing robots that help clean tall windows.",
+          "delivery": "proud inventor",
+          "image_query": "climbing robot",
+          "visual_prompt": "A friendly robot with gecko‑style feet slides up a skyscraper window, water droplets sparkling.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 7,
+          "title": "Open Loop",
+          "narration": "What other animal superpowers could power tomorrow’s gadgets?",
+          "delivery": "thoughtful question",
+          "image_query": "future gadget wonder",
+          "visual_prompt": "A collage of animal silhouettes (octopus, beetle, hummingbird) with glowing question marks hovering above a bright horizon.",
+          "pause_after_sec": 0.2
+        }
+      ],
+      "quiz_question": "🐦 Gecko toes vs Super‑glue – which would you trust to climb a wall? Comment A or B!",
+      "script_keywords": [
+        "gecko",
+        "hairs",
+        "stick",
+        "robot",
+        "glue"
+      ],
+      "hook_framework": "story_reversal"
     },
     {
       "episode_id": 49,
@@ -2516,11 +2737,10 @@
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Navratri: The Magical Meaning of Nine Nights of Devi Maa!",
-      "hook": "Why is Navratri celebrated for nine whole nights with nine different colors and dances?!",
+      "hook": "Why do nine bright lamps glow while we dance each night?",
       "takeaway": "Every day brings a fresh chance to honor strength, knowledge, music, and gratitude!",
       "visual_idea": "Vibrant traditional Navratri lamps and nine glowing lotus petals under festive golden temple arches",
       "youtube_title": "🌺 Why Navratri Honors Devi Maa for Nine Nights! #shorts",
-      "youtube_description": "",
       "youtube_tags": [
         "navratri story kids",
         "devi maa nine nights",
@@ -2528,7 +2748,6 @@
         "durga puja story",
         "kids culture"
       ],
-      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2541,11 +2760,87 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 96.6,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-14T01:19:39+05:30",
+      "topic_category": "god",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Hook Question",
+          "narration": "Why do nine bright lamps glow while we dance each night?",
+          "delivery": "curious gasp",
+          "image_query": "glowing lamp question",
+          "visual_prompt": "Close‑up of nine shining Navratri lamps against a dark temple doorway, a child’s wide eyes reflected in the light, warm golden glow.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 2,
+          "title": "Maya Sees Lamp",
+          "narration": "Maya sees the first lamp!",
+          "delivery": "excited shout",
+          "image_query": "Maya sees lamp",
+          "visual_prompt": "Little girl Maya in a bright sari, standing at a temple entrance, the first lamp blazing, her face lit with amazement, soft sunrise behind.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 3,
+          "title": "Durga’s Strength",
+          "narration": "Devi Durga steps forward, red veil shining, whispering, ‘Strength lives in brave hearts.’",
+          "delivery": "warm awe",
+          "image_query": "Durga red veil",
+          "visual_prompt": "Devi Durga in a flowing red veil, powerful pose, golden aura, gentle smile, tiny fireflies swirling, children watching respectfully.",
+          "pause_after_sec": 0.13
+        },
+        {
+          "id": 4,
+          "title": "Saraswati’s Surprise",
+          "narration": "Wait—what? The next sunrise swaps red for blue, and Goddess Saraswati appears with a golden veena!",
+          "delivery": "surprised gasp",
+          "image_query": "Saraswati blue sunrise",
+          "visual_prompt": "Morning sky turning blue, Goddess Saraswati in a serene blue sari, holding a golden veena, music notes floating, kids’ eyes widen.",
+          "pause_after_sec": 0.45
+        },
+        {
+          "id": 5,
+          "title": "Lakshmi’s Gratitude",
+          "narration": "On night three, green glows, and wise Goddess Lakshmi spreads coins, teaching gratitude.",
+          "delivery": "bright smile",
+          "image_query": "Lakshmi green coins",
+          "visual_prompt": "Green‑lit night, Goddess Lakshmi with a gentle smile, golden coins raining down, a family of children clapping gratefully.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 6,
+          "title": "Lesson of Colors",
+          "narration": "Each night’s color gifts us strength, knowledge, music, and thankfulness—choose your bright power.",
+          "delivery": "gentle encouragement",
+          "image_query": "nine colors lesson",
+          "visual_prompt": "Nine lotus petals each a different color, floating around a glowing temple, families holding hands, soft light highlighting each virtue.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 7,
+          "title": "Open Loop Question",
+          "narration": "Which night’s glow will you follow first—red bravery or blue wisdom?",
+          "delivery": "thoughtful ask",
+          "image_query": "choice night glow",
+          "visual_prompt": "Two glowing paths—one red, one blue—lead into a starry night, a child pointing, a shimmering question mark hovering above.",
+          "pause_after_sec": 0.12
+        }
+      ],
+      "quiz_question": "🎨 Which color would you pick for your Navratri night – red bravery or blue wisdom? Comment A or B!",
+      "script_keywords": [
+        "navratri",
+        "lamp",
+        "goddess",
+        "color",
+        "strength",
+        "gratitude"
+      ],
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 8,
@@ -2565,11 +2860,10 @@
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Panchatantra: The Clever Bunny & the Grumpy Lion",
-      "hook": "How could a tiny fluffy rabbit defeat the scariest lion in the jungle without fighting?",
+      "hook": "Could a tiny fluffy rabbit defeat a roaring lion without fighting?",
       "takeaway": "In this classic Indian Panchatantra fable, a smart rabbit tricks a greedy lion into roaring at his own reflection in a deep well, teaching kids that brains beat bullying.",
       "visual_idea": "Expressive 3D storybook forest; a cute wide-eared bunny points nervously into a mossy stone well while a cartoonish puffy-maned lion peeks in and gets startled by his own rippling reflection.",
       "youtube_title": "🐰 Panchatantra: How a Tiny Bunny Outsmarted a Lion! #shorts",
-      "youtube_description": "🐰 Tiny Genius | Indian History, Culture & Legends\nHow could a tiny fluffy rabbit defeat the scariest lion in the jungle without fighting?\n• In this classic Indian Panchatantra fable, a smart rabbit tricks a greedy lion into roaring at his own reflection in a deep well, teaching kids that brains beat bullying.\n• Ancient Sanskrit Panchatantra fables use clever animals to teach kids calm, creative problem-solving.\nFollow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)! #shorts #TinyGenius #KidsEducation #Panchatantra #MoralStories #IndianFables",
       "youtube_tags": [
         "panchatantra stories",
         "clever rabbit and lion",
@@ -2587,7 +2881,6 @@
         "storytime for kids",
         "curious kids"
       ],
-      "instagram_caption": "🐰 How could a tiny fluffy rabbit defeat the scariest lion in the jungle without fighting?\n\nIn this classic Indian Panchatantra fable, a smart rabbit tricks a greedy lion into roaring at his own reflection in a deep well, teaching kids that brains beat bullying. Ancient Sanskrit Panchatantra fables use clever animals to teach kids calm, creative problem-solving.\n\n💬 Ask your child: If a grumpy lion blocked your path, what clever trick would you use like the little bunny?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#Panchatantra #MoralStories #IndianFables #BedtimeStories #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2600,11 +2893,87 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 100.0,
+      "llm_source": "gemini:gemini-3.6-flash",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-14T01:20:54+05:30",
+      "topic_category": "free",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "The Impossible Challenge",
+          "narration": "Could a tiny fluffy rabbit defeat a roaring lion without fighting?",
+          "delivery": "intrigued, leaning in",
+          "image_query": "cute rabbit roaring lion",
+          "visual_prompt": "Expressive 2D storybook art showing a tiny brave rabbit with long wide ears standing heroically in front of a giant cartoonish lion with a huge puffy mane looking fierce.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 2,
+          "title": "The Jungle Threat",
+          "narration": "A mean lion was threatening to gobble up the whole jungle.",
+          "delivery": "dramatic, low tone",
+          "image_query": "scary lion golden forest",
+          "visual_prompt": "2D storybook illustration of a huge grumpy lion standing on a sunlit rock, scaring shivering little forest animals in a lush green Indian jungle.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 3,
+          "title": "The Underdog Steps Up",
+          "narration": "Then came one tiny bunny.",
+          "delivery": "snappy tension, dramatic",
+          "image_query": "brave rabbit walking",
+          "visual_prompt": "Close-up 2D storybook artwork of a cute fluffy rabbit walking slowly with a clever smile on its face across a mossy forest path.",
+          "pause_after_sec": 0.4
+        },
+        {
+          "id": 4,
+          "title": "The Clever Lie",
+          "narration": "The smart rabbit pretended another huge lion was hiding nearby.",
+          "delivery": "whispering, sly secrecy",
+          "image_query": "rabbit talking to lion",
+          "visual_prompt": "Dynamic side-profile 2D storybook render of the small rabbit whispering to the angry lion, pointing off towards a dark grove of ancient trees.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 5,
+          "title": "The Trap is Set",
+          "narration": "He pointed into a dark, mossy stone well.",
+          "delivery": "tense anticipation, building",
+          "image_query": "mossy stone well forest",
+          "visual_prompt": "Medium shot of an ancient circular mossy stone well surrounded by overgrown green foliage, with glowing water visible deep down inside.",
+          "pause_after_sec": 0.45
+        },
+        {
+          "id": 6,
+          "title": "The Tricked King",
+          "narration": "The angry king roared at his own reflection and jumped in!",
+          "delivery": "excited gasp, fast pace",
+          "image_query": "lion jumping into well",
+          "visual_prompt": "Action-packed 2D storybook scene of the foolish lion leaping into the deep stone well, seeing his own reflection roaring back up at him in the water.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 7,
+          "title": "Brains Over Brawn",
+          "narration": "Smart brains beat big bullies! Could you trick a lion using your mind?",
+          "delivery": "warm wonder, triumphant",
+          "image_query": "happy bunny forest crown",
+          "visual_prompt": "Warm, bright 2D storybook visual of the happy rabbit sitting atop the mossy stone well while joyful jungle animals celebrate in the background.",
+          "pause_after_sec": 0.2
+        }
+      ],
+      "quiz_question": "🐰 Who wins in a tough jungle battle: A) The strongest lion with sharp claws, or B) The smartest rabbit with big ideas? Comment A or B!",
+      "script_keywords": [
+        "rabbit",
+        "lion",
+        "jungle",
+        "brains",
+        "well",
+        "bullies"
+      ],
+      "hook_framework": "story_reversal"
     },
     {
       "episode_id": 36,
@@ -2659,11 +3028,86 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 97.5,
+      "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-14T01:21:09+05:30",
+      "topic_category": "free",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "The Big Question",
+          "narration": "Do you know why an elephant's giant flapping ears work like built-in air conditioners?",
+          "delivery": "curious, leaning in",
+          "image_query": "baby elephant flapping ears",
+          "visual_prompt": "A joyful baby Asian elephant splashing in a sunlit river, flapping wide ears with gentle breezy cooling wind swirls turning warm orange lines into cool sky-blue lines.",
+          "pause_after_sec": 0.4
+        },
+        {
+          "id": 2,
+          "title": "Too Hot",
+          "narration": "Under the blazing hot jungle sun, these gentle giants sweat very little.",
+          "delivery": "warm wonder",
+          "image_query": "elephant under hot sun",
+          "visual_prompt": "A majestic African elephant walking across a golden savanna with shimmering heat waves rising from the dry ground under a bright yellow sun.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 3,
+          "title": "The Secret Engine",
+          "narration": "So how do they stay cool?",
+          "delivery": "suspenseful whisper",
+          "image_query": "elephant ear close up",
+          "visual_prompt": "A detailed close-up of a giant elephant ear showing a beautiful network of pink and red blood vessels glowing softly beneath the skin.",
+          "pause_after_sec": 0.45
+        },
+        {
+          "id": 4,
+          "title": "The Radiator Twist",
+          "narration": "They pump warm blood right through thin skin.",
+          "delivery": "excited gasp",
+          "image_query": "blood cooling diagram art",
+          "visual_prompt": "A magical cutaway style view showing warm red fluid entering the ear flap and turning bright cool blue as the breeze hits it.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 5,
+          "title": "The Breeze",
+          "narration": "Flapping creates a refreshing breeze that chills the blood instantly.",
+          "delivery": "playful energy",
+          "image_query": "elephant flapping ears happily",
+          "visual_prompt": "A smiling elephant flapping its massive ears back and forth, creating sparkling wind gusts that swirl around its head like cool mist.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 6,
+          "title": "Back to the Body",
+          "narration": "Cooled blood flows back, keeping their whole huge body comfortable.",
+          "delivery": "amazed tone",
+          "image_query": "happy elephant herd",
+          "visual_prompt": "A happy elephant family strolling together by a sparkling lake, looking completely relaxed and refreshed as cool blue energy flows through them.",
+          "pause_after_sec": 0.4
+        },
+        {
+          "id": 7,
+          "title": "The Rewatch Challenge",
+          "narration": "Would you rather cool off with giant ears or an ice cream cone?",
+          "delivery": "fun playful challenge",
+          "image_query": "elephant and ice cream",
+          "visual_prompt": "A cute cartoon elephant holding a giant ice cream cone with its trunk while wiggling its big ears playfully against a bright sky.",
+          "pause_after_sec": 0.2
+        }
+      ],
+      "quiz_question": "🐘 Would you rather cool off with (A) giant flapping ears or (B) an ice cream cone? Comment A or B!",
+      "script_keywords": [
+        "elephants",
+        "ears",
+        "cooling",
+        "blood",
+        "breeze"
+      ],
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 50,
@@ -2683,11 +3127,10 @@
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Why Do We Yawn—and Why Is It Contagious?!",
-      "hook": "Try watching this video without yawning once... wait, why do yawns jump from person to person?!",
+      "hook": "Why does a tiny yawn hop from puppy to kid like magic?",
       "takeaway": "Yawning stretches your jaw and draws cool air to wake up or cool down your brain—and seeing someone else yawn triggers mirror-empathy circuits in our social brains!",
       "visual_idea": "Cozy afternoon classroom where one sleepy puppy yawns, sending floating pastel-blue \"yawn sparkles\" across the room to a kid and a parrot who yawn too!",
       "youtube_title": "🥱 Try Watching Without Yawning! Why Are Yawns Contagious? #shorts",
-      "youtube_description": "🥱 Tiny Genius | Human Body & Everyday Science\nTry watching this video without yawning once... wait, why do yawns jump from person to person?!\n• Yawning stretches your jaw and draws cool air to wake up or cool down your brain—and seeing someone else yawn triggers mirror-empathy circuits in our social brains!\n• Yawning stretches your jaw and cools your brain—and mirror circuits make yawns jump between friends!\nFollow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)! #shorts #TinyGenius #KidsEducation #WhyWeYawn #BrainFacts #HumanBody",
       "youtube_tags": [
         "why do we yawn",
         "contagious yawning",
@@ -2705,7 +3148,6 @@
         "storytime for kids",
         "curious kids"
       ],
-      "instagram_caption": "🥱 Try watching this video without yawning once... wait, why do yawns jump from person to person?!\n\nYawning stretches your jaw and draws cool air to wake up or cool down your brain—and seeing someone else yawn triggers mirror-empathy circuits in our social brains!. Yawning stretches your jaw and cools your brain—and mirror circuits make yawns jump between friends!\n\n💬 Ask your child: Be honest—did you or your grown-up catch a yawn while watching this video?!\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#WhyWeYawn #BrainFacts #HumanBody #ScienceForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2718,11 +3160,86 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 100.0,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-14T01:21:16+05:30",
+      "topic_category": "free",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Hook",
+          "narration": "Why does a tiny yawn hop from puppy to kid like magic?",
+          "delivery": "curious, fast",
+          "image_query": "puppy yawning",
+          "visual_prompt": "Close‑up of a sleepy cartoon puppy in a classroom, mouth wide open, pastel‑blue sparkles drifting out. Kids and a parrot in background, eyes wide.",
+          "pause_after_sec": 0.13
+        },
+        {
+          "id": 2,
+          "title": "Cool Breeze",
+          "narration": "The sleepy puppy opens wide, letting a cool breeze tickle its brain.",
+          "delivery": "excited",
+          "image_query": "puppy breath",
+          "visual_prompt": "Side view of puppy yawning, arrows showing cool air flowing into head, tiny thermometer icon cooling. Mascot in corner pointing.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 3,
+          "title": "Sparkles",
+          "narration": "Yawn sparkles fly!",
+          "delivery": "playful gasp",
+          "image_query": "sparkle burst",
+          "visual_prompt": "Pastel‑blue sparkles burst from puppy’s mouth, swirling across room, hitting a kid and a bright‑feathered parrot.",
+          "pause_after_sec": 0.1
+        },
+        {
+          "id": 4,
+          "title": "Brain Cool",
+          "narration": "Wait—what? The yawn sends cool air straight into the brain’s engine.",
+          "delivery": "dramatic pause",
+          "image_query": "brain cooling",
+          "visual_prompt": "Zoomed cross‑section of a cartoon brain, blue airflow entering, gears turning faster. Mirror‑empathy circuit highlighted in green.",
+          "pause_after_sec": 0.45
+        },
+        {
+          "id": 5,
+          "title": "Mirror Switch",
+          "narration": "When we see a yawn, our brain’s mirror switch flips, copying it instantly.",
+          "delivery": "wonderful",
+          "image_query": "mirror neurons",
+          "visual_prompt": "Two heads side by side, one yawning, the other lighting up with mirrored lines, showing a tiny switch icon turning on.",
+          "pause_after_sec": 0.14
+        },
+        {
+          "id": 6,
+          "title": "Chain Reaction",
+          "narration": "The kid yawns, the parrot copies, and the whole room bursts with blue sparkles.",
+          "delivery": "joyful",
+          "image_query": "classroom yawn",
+          "visual_prompt": "Wide shot of classroom, kid yawning, parrot yawning, sparkles filling air, mascot cheering in corner.",
+          "pause_after_sec": 0.13
+        },
+        {
+          "id": 7,
+          "title": "Challenge",
+          "narration": "So next time you yawn, watch the sparkles—who will catch them next?",
+          "delivery": "inquisitive",
+          "image_query": "yawn question",
+          "visual_prompt": "Close‑up of a kid’s eyes, sparkles hovering, question mark appearing, mascot pointing to viewer.",
+          "pause_after_sec": 0.15
+        }
+      ],
+      "quiz_question": "🤔 Does a yawn spread like magic sparkles or like a cool breeze? Comment A or B!",
+      "script_keywords": [
+        "yawning",
+        "contagious",
+        "brain",
+        "cool air",
+        "sparkles"
+      ],
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 28,
@@ -2742,11 +3259,10 @@
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "You Are Literally Made of Stardust!",
-      "hook": "Hold up your hand—did you know the stuff inside your bones was cooked inside ancient stars?!",
+      "hook": "Did you know the tiny pieces inside your bones were actually baked inside ancient stars?",
       "takeaway": "Giant stars long ago forged elements like carbon, calcium, and iron before bursting into space clouds that later formed our Sun, Earth, and every living thing!",
       "visual_idea": "Magical shimmering nebula bursting into colorful stardust sparkles that swirl down onto Earth, forming a glowing golden apple and a smiling kid's hand.",
       "youtube_title": "✨ You Are Literally Made of Ancient Stardust! #shorts",
-      "youtube_description": "✨ Tiny Genius | Space & Cosmic Adventures\nHold up your hand—did you know the stuff inside your bones was cooked inside ancient stars?!\n• Giant stars long ago forged elements like carbon, calcium, and iron before bursting into space clouds that later formed our Sun, Earth, and every living thing!\n• Giant stars forged calcium, carbon, and iron long ago before spreading stardust that formed Earth and us.\nFollow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)! #shorts #TinyGenius #KidsEducation #Stardust #CosmicWonder #SpaceForKids",
       "youtube_tags": [
         "made of stardust",
         "how stars make elements",
@@ -2764,7 +3280,6 @@
         "storytime for kids",
         "curious kids"
       ],
-      "instagram_caption": "✨ Hold up your hand—did you know the stuff inside your bones was cooked inside ancient stars?!\n\nGiant stars long ago forged elements like carbon, calcium, and iron before bursting into space clouds that later formed our Sun, Earth, and every living thing!. Giant stars forged calcium, carbon, and iron long ago before spreading stardust that formed Earth and us.\n\n💬 Ask your child: Does knowing your bones carry tiny stardust atoms make you feel like a cosmic superhero?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#Stardust #CosmicWonder #SpaceForKids #ScienceMagic #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2777,11 +3292,86 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 99.6,
+      "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-14T01:21:24+05:30",
+      "topic_category": "free",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "The Stardust Question",
+          "narration": "Did you know the tiny pieces inside your bones were actually baked inside ancient stars?",
+          "delivery": "curious, leaning in",
+          "image_query": "glowing hand cosmic dust",
+          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 pointing at a glowing hand with floating star sparkles and bright neon speed lines.",
+          "pause_after_sec": 0.45
+        },
+        {
+          "id": 2,
+          "title": "The Giant Furnace",
+          "narration": "Billions of years ago, giant space suns burned hotter than a mega volcano!",
+          "delivery": "excited gasp",
+          "image_query": "huge burning star furnace",
+          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 with a giant cartoon star sweating and glowing orange-red with bubbling heat waves.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 3,
+          "title": "The Big Boom",
+          "narration": "Then, BOOM! They popped like giant cosmic fireworks, blasting colorful glitter everywhere!",
+          "delivery": "dramatic shock",
+          "image_query": "supernova star explosion",
+          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 reacting to a bright cartoon star popping with glowing rings and star bits.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 4,
+          "title": "The Secret Ingredients",
+          "narration": "That sparkling space dust floated across the dark galaxy for ages.",
+          "delivery": "mysterious whisper",
+          "image_query": "swirling nebula stardust clouds",
+          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 looking at swirling purple and gold dust clouds floating in deep space.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 5,
+          "title": "Building Earth",
+          "narration": "Until finally, it clumped together to make our planet, your tasty apple snack, and YOU!",
+          "delivery": "playful reveal",
+          "image_query": "glowing earth apple kid",
+          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 holding a glowing golden apple next to a smiling child icon.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 6,
+          "title": "Stellar Connection",
+          "narration": "Every single breath you take carries pieces of ancient stardust.",
+          "delivery": "warm wonder",
+          "image_query": "child stargazing night sky",
+          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 looking up at a starry night sky with big starry eyes.",
+          "pause_after_sec": 0.14
+        },
+        {
+          "id": 7,
+          "title": "Open Loop",
+          "narration": "Are you made more of star iron or star carbon? Tell me your guess!",
+          "delivery": "cheeky grin",
+          "image_query": "cartoon mascot questioning",
+          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 shrugging with giant question marks floating around.",
+          "pause_after_sec": 0.2
+        }
+      ],
+      "quiz_question": "✨ Are you made more of star iron or star carbon? Comment A for Iron or B for Carbon!",
+      "script_keywords": [
+        "stardust",
+        "stars",
+        "bones",
+        "space",
+        "earth"
+      ],
+      "hook_framework": "myth_buster"
     },
     {
       "episode_id": 83,
@@ -2801,11 +3391,10 @@
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Why Every Triangle Makes Bridges Nearly Unbreakable!",
-      "hook": "Push on a square frame and it wobbles flat—push on a triangle and it refuses to budge! Why?",
+      "hook": "Why does a square frame wobble flat the second you push its side?",
       "takeaway": "A triangle's three sides lock every angle tight, spreading heavy weight evenly across bridges!",
       "visual_idea": "Animated force arrows showing a square collapsing sideways while a crisp truss triangle stays rock solid",
       "youtube_title": "🔺 Why Bridges Use Triangles Instead of Squares! #shorts",
-      "youtube_description": "",
       "youtube_tags": [
         "why triangles are strong",
         "bridge math kids",
@@ -2813,7 +3402,6 @@
         "engineering for kids",
         "math shorts"
       ],
-      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2826,11 +3414,86 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 99.1,
+      "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-14T01:21:33+05:30",
+      "topic_category": "free",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "The Square Wobble",
+          "narration": "Why does a square frame wobble flat the second you push its side?",
+          "delivery": "curious, leaning in",
+          "image_query": "wobbly square frame",
+          "visual_prompt": "Animated 2D cartoon square frame collapsing sideways under a push hand, big worried eyes, bright colors, diagram safe zone x=120..1176 y=280..1140, mascot ON in lower corner",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 2,
+          "title": "The Triangle Challenger",
+          "narration": "But build a triangle and it refuses to budge an inch!",
+          "delivery": "excited gasp",
+          "image_query": "stiff triangle truss",
+          "visual_prompt": "Side-by-side comparison showing a solid triangle laughing at a squished square, energetic motion lines, diagram safe zone x=120..1176 y=280..1140, mascot ON",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 3,
+          "title": "The Secret Lock",
+          "narration": "No matter how hard you shove, those three straight sides lock every angle tight.",
+          "delivery": "suspenseful whisper",
+          "image_query": "locked geometric angles",
+          "visual_prompt": "Zoomed cross-section of triangle corners glowing with bright neon lock icons, diagram safe zone x=120..1176 y=280..1140, mascot ON",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 4,
+          "title": "The Heavy Weight",
+          "narration": "Heavy weight!",
+          "delivery": "punchy, dramatic",
+          "image_query": "giant school bus weight",
+          "visual_prompt": "A heavy cartoon school bus landing on top of a single tiny triangle, dramatic pause, diagram safe zone x=120..1176 y=280..1140, mascot ON",
+          "pause_after_sec": 0.4
+        },
+        {
+          "id": 5,
+          "title": "Spreading the Load",
+          "narration": "Instead of breaking, the triangle shares that giant load down both legs evenly.",
+          "delivery": "amazed tone",
+          "image_query": "force arrows splitting",
+          "visual_prompt": "Bright colorful force arrows splitting evenly down the two sides of the triangle, diagram safe zone x=120..1176 y=280..1140, mascot ON",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 6,
+          "title": "Bridge Builders",
+          "narration": "That is why giant steel bridges use thousands of triangles to stay unbreakable.",
+          "delivery": "warm wonder",
+          "image_query": "steel bridge triangles",
+          "visual_prompt": "Chunky animated cartoon bridge made of glowing crisscross triangles over a blue river, diagram safe zone x=120..1176 y=280..1140, mascot ON",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 7,
+          "title": "The Rewatch Question",
+          "narration": "Can you spot three triangles hiding in your bicycle right now?",
+          "delivery": "playful challenge",
+          "image_query": "bicycle frame triangles",
+          "visual_prompt": "A bicycle blinking bright star highlights on its frame triangles, inviting rewatch, diagram safe zone x=120..1176 y=280..1140, mascot ON",
+          "pause_after_sec": 0.15
+        }
+      ],
+      "quiz_question": "🌉 Which shape makes bridges unbreakable? A) Square B) Triangle. Comment A or B!",
+      "script_keywords": [
+        "triangle",
+        "square",
+        "bridge",
+        "weight",
+        "shape"
+      ],
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 69,
@@ -2850,11 +3513,10 @@
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Young Prahlad & Why True Courage Needs Zero Fear!",
-      "hook": "How did one brave little boy stay completely calm even when facing a roaring fiery palace?!",
+      "hook": "Can a tiny boy stay calm inside a roaring fire?",
       "takeaway": "When your heart holds truth and kindness, courage shows up right when you need it most!",
       "visual_idea": "Calm glowing young Prahlad praying peacefully inside a sunlit golden palace courtyard",
       "youtube_title": "🌟 How Brave Little Prahlad Defeated Fear! #shorts",
-      "youtube_description": "",
       "youtube_tags": [
         "prahlad story for kids",
         "holi story kids",
@@ -2862,7 +3524,6 @@
         "moral story kids",
         "courage"
       ],
-      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2875,11 +3536,86 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 100.0,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-14T01:22:00+05:30",
+      "topic_category": "god",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Hook Question",
+          "narration": "Can a tiny boy stay calm inside a roaring fire?",
+          "delivery": "curious, urgent",
+          "image_query": "fire palace question",
+          "visual_prompt": "A vivid 2D storybook view of a massive flaming palace interior. Bright orange and red flames swirl around towering columns. In the foreground, a small boy with wide eyes stands, his hand raised in wonder. The camera is a close‑up on his face, capturing the shock and curiosity.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 2,
+          "title": "Prahlad Prays",
+          "narration": "Young Prahlad whispered a prayer, his heart glowing like sunrise, steady as a river.",
+          "delivery": "soft, reverent",
+          "image_query": "Prahlad prayer sunrise",
+          "visual_prompt": "Wide shot of a golden palace courtyard bathed in soft sunrise light. Prahlad kneels on a stone slab, eyes closed, lips moving in prayer. A gentle golden aura surrounds his chest, shimmering like a calm river. Birds perch nearby, watching the serene scene.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 3,
+          "title": "Palace Cracks",
+          "narration": "The palace walls cracked.",
+          "delivery": "dramatic gasp",
+          "image_query": "cracking palace walls",
+          "visual_prompt": "Close‑up of massive stone walls beginning to split. Cracks glow with faint firelight, spreading outward. Dust falls, and the camera pans to show the magnitude of the damage, emphasizing the danger.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 4,
+          "title": "Fire Bowing",
+          "narration": "Wait— the fire bowed down, whispering his name softly.",
+          "delivery": "surprised gasp",
+          "image_query": "fire bows softly",
+          "visual_prompt": "The raging flames transform into gentle, curling ribbons that lean toward Prahlad. Their colors shift from fierce red to calm amber. Prahlad remains seated, eyes bright but unshaken, as the fire seems to sing his name.",
+          "pause_after_sec": 0.45
+        },
+        {
+          "id": 5,
+          "title": "Truth Beats Fear",
+          "narration": "Because his heart held truth, fear vanished like mist, leaving pure light.",
+          "delivery": "warm wonder",
+          "image_query": "heart truth light",
+          "visual_prompt": "A luminous heart-shaped aura expands from Prahlad’s chest, pushing away dark mist that represents fear. The mist dissolves into sparkling particles, and a bright, pure light fills the courtyard.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 6,
+          "title": "Courage Inside",
+          "narration": "Courage lives inside.",
+          "delivery": "soft confident",
+          "image_query": "courage inside",
+          "visual_prompt": "A gentle zoom on Prahlad’s smiling face, now surrounded by a soft golden glow that hints at inner strength. The background fades, focusing on his confident expression.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 7,
+          "title": "Takeaway Question",
+          "narration": "So true bravery needs zero fear—what would you stay calm about when the world roars?",
+          "delivery": "thoughtful invite",
+          "image_query": "bravery curiosity ask",
+          "visual_prompt": "Prahlad stands with arms open in the calm palace courtyard. In the distance, faint silhouettes of fire swirl harmlessly. A subtle question mark forms in the sky, inviting viewers to think.",
+          "pause_after_sec": 0.12
+        }
+      ],
+      "quiz_question": "🧡 A) Stay calm like Prahlad, B) Run away. Comment A or B!",
+      "script_keywords": [
+        "prahlad",
+        "courage",
+        "fear",
+        "truth",
+        "fire"
+      ],
+      "hook_framework": "impossible_number"
     },
     {
       "episode_id": 9,
@@ -2899,11 +3635,10 @@
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Panchatantra: The Monkey Who Left His Heart on a Tree!",
-      "hook": "Wait—did a clever monkey really trick a crocodile by saying he forgot his heart at home?!",
+      "hook": "Wait—did a clever monkey really leave his heart high up in a tree?!",
       "takeaway": "When a crocodile tried to betray his monkey friend, the quick-thinking monkey stayed calm and joked his heart was hanging on the berry tree—showing how staying calm helps you solve tricky problems.",
       "visual_idea": "Vibrant tropical river; a playful cinnamon-colored monkey rides on the back of a goofy green crocodile before leaping safely up into a tree full of glowing purple jamun berries.",
       "youtube_title": "🐒 Panchatantra: The Monkey Who Forgot His Heart! #shorts",
-      "youtube_description": "🐒 Tiny Genius | Indian History, Culture & Legends\nWait—did a clever monkey really trick a crocodile by saying he forgot his heart at home?!\n• When a crocodile tried to betray his monkey friend, the quick-thinking monkey stayed calm and joked his heart was hanging on the berry tree—showing how staying calm helps you solve tricky problems.\n• Staying calm under pressure helped the quick-thinking monkey turn a scary trap into a safe escape.\nFollow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)! #shorts #TinyGenius #KidsEducation #Panchatantra #MonkeyAndCrocodile #IndianFolktales",
       "youtube_tags": [
         "monkey and crocodile",
         "panchatantra",
@@ -2921,7 +3656,6 @@
         "storytime for kids",
         "curious kids"
       ],
-      "instagram_caption": "🐒 Wait—did a clever monkey really trick a crocodile by saying he forgot his heart at home?!\n\nWhen a crocodile tried to betray his monkey friend, the quick-thinking monkey stayed calm and joked his heart was hanging on the berry tree—showing how staying calm helps you solve tricky problems. Staying calm under pressure helped the quick-thinking monkey turn a scary trap into a safe escape.\n\n💬 Ask your child: Why do you think staying calm helps your brain find smart ideas faster?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#Panchatantra #MonkeyAndCrocodile #IndianFolktales #KidsStories #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2934,11 +3668,86 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 98.9,
+      "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-14T01:22:04+05:30",
+      "topic_category": "free",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "The Trap",
+          "narration": "Wait—did a clever monkey really leave his heart high up in a tree?!",
+          "delivery": "curious, leaning in",
+          "image_query": "cinnamon monkey river bank",
+          "visual_prompt": "Vibrant 2D storybook style, a playful cinnamon-colored monkey perched on a lush riverbank staring wide-eyed at a river.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 2,
+          "title": "The Ride",
+          "narration": "A hungry green crocodile offered his furry pal a sweet fruit ride across the roaring river.",
+          "delivery": "friendly whisper",
+          "image_query": "crocodile swimming river monkey",
+          "visual_prompt": "Close-up of a goofy green crocodile swimming happily through sparkling blue water with the tiny monkey riding on his scaly back.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 3,
+          "title": "The Secret Plan",
+          "narration": "Then everything stopped.",
+          "delivery": "sudden suspense",
+          "image_query": "crocodile evil grin river",
+          "visual_prompt": "Dramatic camera angle showing the crocodile smiling mischievously while stopping mid-stream with heavy storm clouds gathering.",
+          "pause_after_sec": 0.45
+        },
+        {
+          "id": 4,
+          "title": "The Betrayal",
+          "narration": "The sneaky beast growled that his queen wanted to eat the monkey's beating heart for dinner!",
+          "delivery": "scary villain voice",
+          "image_query": "scared monkey big eyes",
+          "visual_prompt": "The monkey gasps in utter shock, paws clutched to his chest, balanced precariously on the snapping crocodile's snout.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 5,
+          "title": "The Clever Trick",
+          "narration": "Instead of crying, the quick-thinking monkey stayed totally calm and spun a hilarious fib.",
+          "delivery": "sly clever grin",
+          "image_query": "smart monkey smiling pointing",
+          "visual_prompt": "The smart monkey points playfully toward the shore with a cheeky wink, looking completely unfazed by the danger.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 6,
+          "title": "The Safe Escape",
+          "narration": "He laughed that his heart was hanging safely on the berry branch back home!",
+          "delivery": "excited burst",
+          "image_query": "monkey leaping tree jamun",
+          "visual_prompt": "Action shot of the monkey soaring through the air, leaping high up into a massive tree packed with glowing purple jamun berries.",
+          "pause_after_sec": 0.14
+        },
+        {
+          "id": 7,
+          "title": "The Lesson",
+          "narration": "Staying calm beats any monster! Would you trick a snappy croc or swim away fast?",
+          "delivery": "warm wonder challenge",
+          "image_query": "monkey safe tree smiling",
+          "visual_prompt": "A warm golden-hour scene of the happy monkey munching sweet berries safely in the upper branches, looking down and waving.",
+          "pause_after_sec": 0.1
+        }
+      ],
+      "quiz_question": "🐒 Would you trick the croc with a story or race him back to shore? Comment A or B!",
+      "script_keywords": [
+        "monkey",
+        "crocodile",
+        "heart",
+        "river",
+        "berries"
+      ],
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 37,
@@ -2997,7 +3806,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-10T06:01:58.305406+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 71,
@@ -3046,23 +3856,24 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 86,
       "sequence_no": 52,
       "playlist_key": "space_cosmos_v1",
-      "day": 9,
+      "day": 13,
       "week": 2,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-15",
+      "scheduled_date": "2026-12-19",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
       "series": "Series 5: Space & Cosmic Adventures",
       "series_key": "space_cosmos",
       "playlist_name": "Tiny Genius: Space & Cosmic Adventures",
       "playlist_volume": 1,
-      "playlist_order": 9,
+      "playlist_order": 10,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Why Does Mars Glow Rusty Red Like an Old Bicycle?!",
@@ -3095,16 +3906,17 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 84,
       "sequence_no": 53,
       "playlist_key": "magical_math_v1",
-      "day": 9,
+      "day": 12,
       "week": 2,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-15",
+      "scheduled_date": "2026-12-18",
       "slot": "slot_6_2100",
       "publish_time_ist": "21:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
@@ -3144,7 +3956,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 70,
@@ -3193,7 +4006,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "god"
     },
     {
       "episode_id": 10,
@@ -3252,7 +4066,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 38,
@@ -3311,7 +4126,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 72,
@@ -3327,7 +4143,7 @@
       "series_key": "science_mysteries",
       "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
       "playlist_volume": 1,
-      "playlist_order": 9,
+      "playlist_order": 10,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "How Giant Airplanes Stay Up Without Flapping Wings!",
@@ -3360,23 +4176,24 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 87,
       "sequence_no": 58,
       "playlist_key": "space_cosmos_v1",
-      "day": 10,
+      "day": 9,
       "week": 2,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-16",
-      "slot": "slot_5_1900",
-      "publish_time_ist": "19:00",
+      "scheduled_date": "2026-12-15",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
       "series": "Series 5: Space & Cosmic Adventures",
       "series_key": "space_cosmos",
       "playlist_name": "Tiny Genius: Space & Cosmic Adventures",
       "playlist_volume": 1,
-      "playlist_order": 10,
+      "playlist_order": 9,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "One Teaspoon of a Neutron Star Weighs as Much as a Mountain!",
@@ -3409,23 +4226,24 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 85,
       "sequence_no": 59,
       "playlist_key": "magical_math_v1",
-      "day": 10,
+      "day": 14,
       "week": 2,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-16",
+      "scheduled_date": "2026-12-20",
       "slot": "slot_6_2100",
       "publish_time_ist": "21:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "playlist_order": 10,
+      "playlist_order": 11,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "The Pizza Slice Trick That Proves What Pi (π) Really Is!",
@@ -3458,7 +4276,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 11,
@@ -3474,7 +4293,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 11,
+      "playlist_order": 12,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Upside-Down Water Palace! (Rani ki Vav Stepwell)",
@@ -3517,7 +4336,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 39,
@@ -3576,7 +4396,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 73,
@@ -3592,7 +4413,7 @@
       "series_key": "science_mysteries",
       "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
       "playlist_volume": 1,
-      "playlist_order": 10,
+      "playlist_order": 12,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "What Happens Inside a Popcorn Kernel Right Before POP?!",
@@ -3625,7 +4446,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 12,
@@ -3641,7 +4463,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 12,
+      "playlist_order": 13,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Temple Carved From ONE Single Mountain! (Kailasa at Ellora)",
@@ -3684,7 +4506,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 40,
@@ -3700,7 +4523,7 @@
       "series_key": "animals_inventions",
       "playlist_name": "Tiny Genius: Amazing Animals & Cool Inventions",
       "playlist_volume": 1,
-      "playlist_order": 12,
+      "playlist_order": 13,
       "visual_mode": "hybrid_story_explainer",
       "use_mascot": false,
       "title": "Why Do Helicopters Need That Little Tail Spinner?!",
@@ -3743,7 +4566,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 13,
@@ -3759,7 +4583,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 13,
+      "playlist_order": 15,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Living Bridges That Grow Stronger Every Year! (Meghalaya)",
@@ -3802,7 +4626,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 41,
@@ -3818,7 +4643,7 @@
       "series_key": "animals_inventions",
       "playlist_name": "Tiny Genius: Amazing Animals & Cool Inventions",
       "playlist_volume": 1,
-      "playlist_order": 13,
+      "playlist_order": 14,
       "visual_mode": "hybrid_story_explainer",
       "use_mascot": false,
       "title": "How Traffic Lights Learned to Think! (Garrett Morgan)",
@@ -3861,7 +4686,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 14,
@@ -3877,7 +4703,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 14,
+      "playlist_order": 16,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "How Ancient India Invented Chess! (Chaturanga)",
@@ -3920,7 +4746,8 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 42,
@@ -3936,7 +4763,7 @@
       "series_key": "animals_inventions",
       "playlist_name": "Tiny Genius: Amazing Animals & Cool Inventions",
       "playlist_volume": 1,
-      "playlist_order": 14,
+      "playlist_order": 15,
       "visual_mode": "hybrid_story_explainer",
       "use_mascot": false,
       "title": "How Does a Magnet Know Which Way Is North?!",
@@ -3979,23 +4806,24 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 15,
       "sequence_no": 69,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 15,
-      "week": 3,
-      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-21",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "day": 10,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-16",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 15,
+      "playlist_order": 11,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Musical Stone Pillars of Hampi",
@@ -4038,23 +4866,24 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 43,
       "sequence_no": 70,
       "playlist_key": "animals_inventions_v1",
-      "day": 15,
-      "week": 3,
-      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-21",
-      "slot": "slot_3_1330",
-      "publish_time_ist": "13:30",
+      "day": 11,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-17",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
       "series": "Series 3: Amazing Animals & Cool Inventions",
       "series_key": "animals_inventions",
       "playlist_name": "Tiny Genius: Amazing Animals & Cool Inventions",
       "playlist_volume": 1,
-      "playlist_order": 15,
+      "playlist_order": 12,
       "visual_mode": "hybrid_story_explainer",
       "use_mascot": false,
       "title": "How Bubble Wrap Was Supposed to Be Fancy Wallpaper!",
@@ -4097,23 +4926,24 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 16,
       "sequence_no": 71,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 16,
-      "week": 3,
-      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-22",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "day": 12,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-18",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 16,
+      "playlist_order": 14,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Giant Stone Clock of Jaipur! (Jantar Mantar)",
@@ -4156,18 +4986,19 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 17,
       "sequence_no": 72,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 17,
-      "week": 3,
-      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-23",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "day": 14,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-20",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -4215,16 +5046,17 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 18,
       "sequence_no": 73,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 18,
+      "day": 15,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-24",
+      "scheduled_date": "2026-12-21",
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -4274,18 +5106,19 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 19,
       "sequence_no": 74,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 19,
+      "day": 15,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-25",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "scheduled_date": "2026-12-21",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -4333,18 +5166,19 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 20,
       "sequence_no": 75,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 20,
+      "day": 15,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-26",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "scheduled_date": "2026-12-21",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -4392,16 +5226,17 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 51,
       "sequence_no": 76,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 21,
+      "day": 16,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-27",
+      "scheduled_date": "2026-12-22",
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -4451,18 +5286,19 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00"
+      "updated_at": "2026-12-10T06:02:00.027655+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 52,
       "sequence_no": 77,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 22,
-      "week": 4,
-      "week_label": "Week 4 (2026-12-28 to 2027-01-03)",
-      "scheduled_date": "2026-12-28",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "day": 16,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-22",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -4510,18 +5346,19 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00"
+      "updated_at": "2026-12-10T06:02:00.027655+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 53,
       "sequence_no": 78,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 23,
-      "week": 4,
-      "week_label": "Week 4 (2026-12-28 to 2027-01-03)",
-      "scheduled_date": "2026-12-29",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "day": 16,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-22",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -4569,16 +5406,17 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00"
+      "updated_at": "2026-12-10T06:02:00.027655+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 54,
       "sequence_no": 79,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 24,
-      "week": 4,
-      "week_label": "Week 4 (2026-12-28 to 2027-01-03)",
-      "scheduled_date": "2026-12-30",
+      "day": 17,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-23",
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -4628,18 +5466,19 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00"
+      "updated_at": "2026-12-10T06:02:00.027655+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 55,
       "sequence_no": 80,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 25,
-      "week": 4,
-      "week_label": "Week 4 (2026-12-28 to 2027-01-03)",
-      "scheduled_date": "2026-12-31",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "day": 17,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-23",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -4687,18 +5526,19 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00"
+      "updated_at": "2026-12-10T06:02:00.027655+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 56,
       "sequence_no": 81,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 26,
-      "week": 4,
-      "week_label": "Week 4 (2026-12-28 to 2027-01-03)",
-      "scheduled_date": "2027-01-01",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "day": 17,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-23",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -4746,16 +5586,17 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00"
+      "updated_at": "2026-12-10T06:02:00.027655+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 57,
       "sequence_no": 82,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 27,
-      "week": 4,
-      "week_label": "Week 4 (2026-12-28 to 2027-01-03)",
-      "scheduled_date": "2027-01-02",
+      "day": 18,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-24",
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -4805,18 +5646,19 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00"
+      "updated_at": "2026-12-10T06:02:00.027655+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 58,
       "sequence_no": 83,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 28,
-      "week": 4,
-      "week_label": "Week 4 (2026-12-28 to 2027-01-03)",
-      "scheduled_date": "2027-01-03",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "day": 18,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-24",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -4864,18 +5706,19 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00"
+      "updated_at": "2026-12-10T06:02:00.027655+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 59,
       "sequence_no": 84,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 29,
-      "week": 5,
-      "week_label": "Week 5 (2027-01-04 to 2027-01-10)",
-      "scheduled_date": "2027-01-04",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "day": 18,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-24",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -4922,16 +5765,17 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00"
+      "updated_at": "2026-12-10T06:02:00.027655+00:00",
+      "topic_category": "free"
     },
     {
       "episode_id": 60,
       "sequence_no": 85,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 30,
-      "week": 5,
-      "week_label": "Week 5 (2027-01-04 to 2027-01-10)",
-      "scheduled_date": "2027-01-05",
+      "day": 19,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-25",
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -4981,7 +5825,336 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00"
+      "updated_at": "2026-12-10T06:02:00.027655+00:00",
+      "topic_category": "free"
+    },
+    {
+      "episode_id": 88,
+      "sequence_no": 86,
+      "playlist_key": "science_mysteries_v1",
+      "day": 9,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-15",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
+      "playlist_volume": 1,
+      "playlist_order": 9,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "How AI Toys Learn to Play Like Friends",
+      "hook": "Can a toy robot decide which game to play next?",
+      "takeaway": "AI-enabled toys use sensors and simple machine‑learning models to recognize actions and choose responses. The data they collect stays on the device unless parents enable cloud syncing.",
+      "visual_idea": "A bright bedroom where a plush robot waves its arms, scans a child’s Lego car, and a floating thought bubble shows a tiny brain icon choosing a game.",
+      "youtube_title": "How AI Toys Learn to Play Like Friends",
+      "youtube_tags": [
+        "ai toys for kids",
+        "how robots learn",
+        "kid friendly technology",
+        "machine learning basics",
+        "smart toys safety"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "updated_at": null,
+      "topic_category": "tech",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "created_at": "2026-12-14T01:18:11+05:30",
+      "daily_context": "AI‑enabled toys are in the news as holidays approach, sparking interest and safety discussions."
+    },
+    {
+      "episode_id": 89,
+      "sequence_no": 87,
+      "playlist_key": "science_mysteries_v1",
+      "day": 10,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-16",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
+      "playlist_volume": 1,
+      "playlist_order": 11,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "When Toys Get Too Smart: Inside AI Playtime",
+      "hook": "What happens when a robot teddy learns to hide your socks?",
+      "takeaway": "AI toys use machine‑learning algorithms to adapt to a child's behavior, offering personalized play. Safety guidelines recommend parental controls and data limits.",
+      "visual_idea": "A bright bedroom where a cuddly robot teddy scans a pile of toys, a holographic brain icon appears above it, and a pair of socks vanish into thin air.",
+      "youtube_title": "When Toys Get Too Smart: Inside AI Playtime",
+      "youtube_tags": [
+        "ai toys",
+        "kid safety",
+        "machine learning toys",
+        "smart robot",
+        "technology for kids"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "updated_at": null,
+      "topic_category": "tech",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "created_at": "2026-12-14T01:18:13+05:30",
+      "daily_context": "Experts sound the alarm about AI‑enabled toys ahead of the holiday season."
+    },
+    {
+      "episode_id": 90,
+      "sequence_no": 88,
+      "playlist_key": "science_mysteries_v1",
+      "day": 11,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-17",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
+      "playlist_volume": 1,
+      "playlist_order": 13,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "Why AI‑Powered Toys Might Out‑Think Kids This Holiday?",
+      "hook": "A smart robot teddy bears a secret—can it out‑smart a school bus?",
+      "takeaway": "AI-enabled toys use machine‑learning models that adapt to a child's behavior. Experts warn they can collect personal data and influence decisions, so parental oversight is essential.",
+      "visual_idea": "A colorful playroom where a cute robot teddy talks to a child while a glowing data‑cloud hovers above, with a parent watching on a tablet showing warning icons.",
+      "youtube_title": "Why AI‑Powered Toys Might Out‑Think Kids This Holiday?",
+      "youtube_tags": [
+        "ai toys safety",
+        "children technology 2026",
+        "smart toys explanation",
+        "parent guide ai toys",
+        "holiday tech tips"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "updated_at": null,
+      "topic_category": "tech",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "created_at": "2026-12-14T01:18:15+05:30",
+      "daily_context": "Experts sound the alarm about AI‑enabled toys ahead of the holidays."
+    },
+    {
+      "episode_id": 91,
+      "sequence_no": 89,
+      "playlist_key": "devotional_stories_v1",
+      "day": 11,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-17",
+      "slot": "slot_1_0730",
+      "publish_time_ist": "07:30",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
+      "playlist_volume": 1,
+      "playlist_order": 11,
+      "visual_mode": "storybook_ai",
+      "use_mascot": false,
+      "title": "How Kartikeya Became the Young Warrior of the Skies",
+      "hook": "A brave boy rides a peacock—why does the sky tremble when he battles?",
+      "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
+      "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
+      "youtube_title": "How Kartikeya Became the Young Warrior of the Skies",
+      "youtube_tags": [
+        "kartikeya myth",
+        "murugan story kids",
+        "hindu gods explained",
+        "skanda shashti festival",
+        "indian mythology short"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "updated_at": null,
+      "topic_category": "god",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "created_at": "2026-12-14T01:18:15+05:30",
+      "daily_context": "Kartikeya (Murugan) is a least‑covered subject and fits today’s mythic focus."
+    },
+    {
+      "episode_id": 92,
+      "sequence_no": 90,
+      "playlist_key": "science_mysteries_v1",
+      "day": 12,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-18",
+      "slot": "slot_4_1630",
+      "publish_time_ist": "16:30",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
+      "playlist_volume": 1,
+      "playlist_order": 14,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "When AI Toys Turn Mischievous: Holiday Safety Secrets",
+      "hook": "A robot teddy bear refuses bedtime—should we worry about AI toys?",
+      "takeaway": "Experts warn that AI-enabled toys can collect data and make unsupervised decisions. Parents should check privacy settings and supervise play, especially during the holiday season.",
+      "visual_idea": "A cute robot teddy sits on a kid's bedroom floor, its eyes glowing red while a worried parent watches from the doorway.",
+      "youtube_title": "When AI Toys Turn Mischievous: Holiday Safety Secrets",
+      "youtube_tags": [
+        "ai toys safety",
+        "kids technology",
+        "holiday gadgets",
+        "robotics kids",
+        "ai ethics kids"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "updated_at": null,
+      "topic_category": "tech",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "created_at": "2026-12-14T01:18:24+05:30",
+      "daily_context": "Experts sound the alarm about AI-enabled toys ahead of the holidays."
+    },
+    {
+      "episode_id": 93,
+      "sequence_no": 91,
+      "playlist_key": "science_mysteries_v1",
+      "day": 13,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-19",
+      "slot": "slot_4_1630",
+      "publish_time_ist": "16:30",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
+      "playlist_volume": 1,
+      "playlist_order": 15,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "When a Giant Robot Learns to Solve Puzzles",
+      "hook": "What happens when a school bus-sized robot learns to solve puzzles?",
+      "takeaway": "Robots use sensors and simple code to detect objects and decide actions. Kids can program similar behaviors using block-based languages like Scratch.",
+      "visual_idea": "A friendly, colorful robot the size of a school bus rolls into a classroom, eyes blinking, then picks up puzzle pieces and places them correctly while kids cheer.",
+      "youtube_title": "When a Giant Robot Learns to Solve Puzzles",
+      "youtube_tags": [
+        "robotics for kids",
+        "coding basics",
+        "lego league",
+        "kid friendly robots",
+        "stem learning"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "updated_at": null,
+      "topic_category": "tech",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "created_at": "2026-12-14T01:18:48+05:30",
+      "daily_context": "Ties to recent Junior Robotics competition wrapping up and growing interest in AI-enabled toys."
+    },
+    {
+      "episode_id": 94,
+      "sequence_no": 92,
+      "playlist_key": "magical_math_v1",
+      "day": 13,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-19",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
+      "playlist_volume": 1,
+      "playlist_order": 10,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "The Pizza Slice That Hides a Fibonacci Secret",
+      "hook": "Can a single pizza slice hide the secret of Fibonacci numbers?",
+      "takeaway": "If you cut a pizza slice and arrange its crust and toppings in a spiral, the pattern often follows the Fibonacci sequence, where each number equals the sum of the two before it.",
+      "visual_idea": "A close‑up of a pizza slice being sliced, then the crust and toppings are rearranged into a golden spiral that glows, showing the Fibonacci curve.",
+      "youtube_title": "The Pizza Slice That Hides a Fibonacci Secret",
+      "youtube_tags": [
+        "fibonacci for kids",
+        "math tricks",
+        "pizza math",
+        "spiral numbers",
+        "kid friendly math"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "updated_at": null,
+      "topic_category": "free",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "created_at": "2026-12-14T01:18:48+05:30",
+      "daily_context": "Uses the popular pizza analogy to spark curiosity, aligning with today’s interest in fun, relatable math."
+    },
+    {
+      "episode_id": 95,
+      "sequence_no": 93,
+      "playlist_key": "science_mysteries_v1",
+      "day": 14,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-20",
+      "slot": "slot_4_1630",
+      "publish_time_ist": "16:30",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
+      "playlist_volume": 1,
+      "playlist_order": 16,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "When Toys Think: Inside AI‑Powered Playthings",
+      "hook": "A robot doll whispers secrets—could smart toys become sneaky spies?",
+      "takeaway": "AI toys use voice recognition and cloud data to respond and can collect personal information. Experts warn that this raises privacy and safety concerns for children.",
+      "visual_idea": "A bright bedroom with a cute robot doll glowing, speech bubbles appearing, and a detective magnifying glass hovering over it as a parent watches skeptically.",
+      "youtube_title": "When Toys Think: Inside AI‑Powered Playthings",
+      "youtube_tags": [
+        "ai toys safety",
+        "kids technology",
+        "smart toys explained",
+        "privacy for children",
+        "robot doll"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "updated_at": null,
+      "topic_category": "tech",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "created_at": "2026-12-14T01:19:05+05:30",
+      "daily_context": "Experts sound the alarm about AI‑enabled toys ahead of the holidays."
     }
   ],
   "brand_name": "Tiny Genius",
