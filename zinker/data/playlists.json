@@ -76,7 +76,9 @@
       "episode_ids": [],
       "episode_count": 0,
       "pending_count": 0,
-      "uploaded_count": 0
+      "uploaded_count": 0,
+      "youtube_playlist_id": "PLeIDVk2dIMk0",
+      "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLeIDVk2dIMk0"
     },
     {
       "key": "zinker_friend_roast",
@@ -98,7 +100,9 @@
       "episode_ids": [],
       "episode_count": 0,
       "pending_count": 0,
-      "uploaded_count": 0
+      "uploaded_count": 0,
+      "youtube_playlist_id": "PLH8olUuuxry0",
+      "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLH8olUuuxry0"
     },
     {
       "key": "zinker_chaos_comedy",
@@ -120,7 +124,9 @@
       "episode_ids": [],
       "episode_count": 0,
       "pending_count": 0,
-      "uploaded_count": 0
+      "uploaded_count": 0,
+      "youtube_playlist_id": "PLfPDYdFcoC5s",
+      "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLfPDYdFcoC5s"
     }
   ]
 }
