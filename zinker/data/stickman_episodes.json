@@ -2092,17 +2092,17 @@
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
       "setting_hint": "cozy room sofa holding glowing phone with chat bubbles",
-      "title": "Writing Ten Lines—and Getting 'Okay.' Back!",
-      "hook_line": "Have you ever typed ten excited lines—and only gotten a cold 'Okay.' back?",
-      "problem": "You pour all your energy into a detailed message with weekend timings, food spots, and cheerful emojis.",
+      "title": "When Your Space Car Runs Out of Gas",
+      "hook_line": "Ever feel like your gadget just gave up on you?",
+      "problem": "You notice your phone battery dying faster than usual. Your friend jokes that even a 25‑year‑old space probe is out of fuel.",
       "escalation": [
-        "Those little typing bubbles bounce up and down for four whole minutes—clearly an epic reply is coming!",
-        "Your phone chimes loudly... and the entire reply is a single dry letter: 'k.'"
+        "You start treating the Mars orbiter like a lazy roommate who never refills the fridge.",
+        "Your buddy pretends to call NASA for a fuel delivery, complete with a fake mission control headset."
       ],
-      "twist": "You slowly flop upside-down onto the sofa cushions questioning the entire friendship!",
-      "lesson": "Save your paragraphs—nobody deserves an essay when they reply with one letter.",
-      "comment_cta": "Tag your dry-texter friend who replies 'k.' or 'hmm' to your longest messages!",
-      "next_tease": "Next up: never lend your favorite pen to that one friend!",
+      "twist": "Turns out the orbiter just needed a good old reboot, just like your phone.",
+      "lesson": "Even space gear needs a simple restart.",
+      "comment_cta": "Tag someone whose phone battery dies instantly.",
+      "next_tease": "",
       "characters": [
         "MainDoodle",
         "ChillFriend"
@@ -2118,7 +2118,117 @@
       "facebook_url": null,
       "engine": "zinker_v2",
       "dynamic_insights_note": "Lead with a punchy, 3‑second visual that instantly shows a familiar Indian scenario, then drop a witty one‑liner that invites viewers to tag a specific friend. Keep the pacing snappy—cut every second, use quick zooms, and end with a clear c",
-      "youtube_playlist_id": "PLC1gFbEMGAD0"
+      "youtube_playlist_id": "PLC1gFbEMGAD0",
+      "hook": "Ever feel like your gadget just gave up on you?",
+      "story_override": {
+        "title": "When Your Space Car Runs Out of Gas",
+        "hook": "Ever feel like your gadget just gave up on you?",
+        "lesson": "Even space gear needs a simple restart.",
+        "comment_cta": "Tag someone whose phone battery dies instantly.",
+        "end_card_text": "",
+        "next_tease": "",
+        "critic_score": 94,
+        "runtime_mode": "daily_short",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook Scene",
+            "duration_hint": 4.0,
+            "pause_after_sec": 0.4,
+            "narration": "My phone battery dies faster than a gossiping hostel warden.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "DEAD BATTERY",
+            "speaker_badge": "ME",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Watercolour wash background of a cluttered hostel desk, hand-drawn white-headed stickman staring in absolute shock at a blinking black-ink smartphone screen showing one percent charge, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 2,
+            "name": "Setup Scene",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.4,
+            "narration": "My friend jokes that even a twenty-five-year-old space probe ran out of fuel.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "SPACE PROBE",
+            "speaker_badge": "FRIEND",
+            "sfx": "whoosh",
+            "music_mood": "bouncy",
+            "characters": [
+              "CalmFriend",
+              "ChillFriend"
+            ],
+            "image_prompt": "Hand-drawn stickman holding a yellow umbrella pointing casually at a messy notebook doodle of a tiny cartoon Mars spacecraft floating in messy watercolour blue ink swirls, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 3,
+            "name": "Escalation Scene",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.4,
+            "narration": "We start treating the Mars orbiter like a lazy roommate who never refills the fridge.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "LAZY ROOMMATE",
+            "speaker_badge": "ME",
+            "sfx": "boing",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Two expressive stickman characters standing inside a hostel dorm room shouting aggressively at a taped-up drawing of a satellite on the peeling wall, surrounded by scattered biscuit packets, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 4,
+            "name": "Escalation Two",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.4,
+            "narration": "My buddy pretends to call NASA with a fake mission control headset made from earphones.",
+            "speaker": "CalmFriend",
+            "camera_motion": "dramatic_tilt",
+            "transition": "slide_left",
+            "on_screen_text": "MISSION CONTROL",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "bouncy",
+            "characters": [
+              "CalmFriend"
+            ],
+            "image_prompt": "Stickman character wearing tangled white earphone wires over his round white head like a pilot headset, holding a chai paper cup like a radio walkie-talkie with a dramatic serious expression, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          },
+          {
+            "id": 5,
+            "name": "Punchline Twist",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.4,
+            "narration": "Turns out the orbiter just needed a good old reboot, just like your phone.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "JUST REBOOT IT",
+            "speaker_badge": "ME",
+            "sfx": "yay",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, Two watercolour stickmen celebrating happily as a smartphone screen lights up brightly with a big restart logo, matching the exact battery panic setup from scene one, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
+          }
+        ],
+        "hook_framework": "statement_snap",
+        "critic_attempts": 0
+      },
+      "trend_topic": "NASA’s Mars Odyssey orbiter runs out of fuel after 25 years",
+      "trend_source": "google_news_science",
+      "critic_score": 94,
+      "updated_at": "2026-12-13T23:16:06+05:30"
     },
     {
       "episode_id": 20,
@@ -2693,6 +2803,447 @@
       "visual_verified": true,
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "last_uploaded_at": "2026-12-10T10:51:06+05:30"
+    },
+    {
+      "episode_id": 25,
+      "episode_code": "EP25",
+      "rank": 25,
+      "day": 8,
+      "scheduled_date": "2026-12-15",
+      "slot": "morning_0900",
+      "publish_time_ist": "09:00",
+      "playlist_key": "zinker_school_life",
+      "playlist_slug": "zinker_school_life",
+      "playlist_name": "Zinker: School & College Life",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "setting_hint": "College bus stop with rain‑soaked benches and a steaming chai cup on a vendor cart.",
+      "title": "The 5‑Minute Bus Chase Before Lecture",
+      "hook_line": "The bus doors shut and my phone buzzes at 8:57.",
+      "problem": "You miss the campus bus by seconds and the professor just started the lecture.",
+      "escalation": [
+        "You sprint, slip on a puddle, and drop your notebook in a puddle of chai.",
+        "The professor asks a question, you raise your hand, but your voice is drowned by the bus horn."
+      ],
+      "twist": "The bus driver waves you back, saying he saved your seat because you were the only one with a charger.",
+      "lesson": "Timing wins over panic.",
+      "comment_cta": "Which excuse would you give the professor?",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "chai_cup",
+        "notebook"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-13T23:15:41+05:30",
+      "hook_framework": "statement_snap",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 26,
+      "episode_code": "EP26",
+      "rank": 26,
+      "day": 8,
+      "scheduled_date": "2026-12-15",
+      "slot": "afternoon_1430",
+      "publish_time_ist": "14:30",
+      "playlist_key": "zinker_friend_roast",
+      "playlist_slug": "zinker_friend_roast",
+      "playlist_name": "Zinker: Friend Roast & Cringe",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "setting_hint": "College canteen with plastic trays, a neon menu board, and a QR code poster.",
+      "title": "The 'I Got 10% Discount' Flex Gone Wrong",
+      "hook_line": "\"I scored a 10% discount on the canteen bill,\" he bragged.",
+      "problem": "Friend claims he negotiated a massive discount on the canteen’s combo meal.",
+      "escalation": [
+        "He shows a screenshot of a 10% off coupon that actually expired yesterday.",
+        "The canteen cashier laughs, points to the QR code, and says the discount applies to a different dish."
+      ],
+      "twist": "He then pays the full amount, but insists the discount saved him \"emotional money\".",
+      "lesson": "Flexing cheap tricks is the cheapest way to look broke.",
+      "comment_cta": "Tag the friend who always 'gets' discounts.",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "receipt"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-13T23:15:41+05:30",
+      "hook_framework": "friend_roast_snap",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 27,
+      "episode_code": "EP27",
+      "rank": 27,
+      "day": 8,
+      "scheduled_date": "2026-12-15",
+      "slot": "evening_2000",
+      "publish_time_ist": "20:00",
+      "playlist_key": "zinker_chaos_comedy",
+      "playlist_slug": "zinker_chaos_comedy",
+      "playlist_name": "Zinker: Chaos Comedy Skits",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "setting_hint": "Hostel room with laptops, a flickering ceiling fan, and a half‑eaten samosa.",
+      "title": "Group Project: Three Deadlines, One Disaster",
+      "hook_line": "Three tasks, three panics, zero progress.",
+      "problem": "A three‑member group must submit a presentation, a code repo, and a budget sheet by midnight.",
+      "escalation": [
+        "Member A uploads a half‑finished slide deck and claims it’s ‘good enough’.",
+        "Member B pushes a buggy code commit that crashes the demo.",
+        "Member C sends a budget PDF with all amounts in rupees but the currency symbol is a dollar sign."
+      ],
+      "twist": "The professor grades them all zero, but awards extra points for 'creative chaos' because the deadline was a joke.",
+      "lesson": "When everyone panics, the result is a surprise twist.",
+      "comment_cta": "Rate the chaos from 1 to 10.",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "laptop",
+        "notebook",
+        "samosa"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-13T23:15:41+05:30",
+      "hook_framework": "rule_of_three_twist",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 28,
+      "episode_code": "EP28",
+      "rank": 28,
+      "day": 9,
+      "scheduled_date": "2026-12-16",
+      "slot": "morning_0900",
+      "publish_time_ist": "09:00",
+      "playlist_key": "zinker_school_life",
+      "playlist_slug": "zinker_school_life",
+      "playlist_name": "Zinker: School & College Life",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "setting_hint": "Hostel dorm with bunk beds, a single desk lamp, and a buzzing ceiling fan.",
+      "title": "Late‑Night Revision Turns Into a Power Outage",
+      "hook_line": "Midnight, the lights flicker, and my notes glow faintly.",
+      "problem": "You stay up revising for a semester exam, but the hostel power cuts at 2 AM.",
+      "escalation": [
+        "You light a phone flashlight, but the battery dies after five minutes.",
+        "You borrow a neighbor’s charger, only to realize it’s for a laptop, not your phone."
+      ],
+      "twist": "The next morning, the exam paper is printed on the same paper you used for doodles, giving you a free hint.",
+      "lesson": "Sometimes chaos writes the answer.",
+      "comment_cta": "Who’s the real night‑owl in your batch?",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "charger",
+        "paper"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-13T23:15:41+05:30",
+      "hook_framework": "confession",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 29,
+      "episode_code": "EP29",
+      "rank": 29,
+      "day": 9,
+      "scheduled_date": "2026-12-16",
+      "slot": "afternoon_1430",
+      "publish_time_ist": "14:30",
+      "playlist_key": "zinker_friend_roast",
+      "playlist_slug": "zinker_friend_roast",
+      "playlist_name": "Zinker: Friend Roast & Cringe",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "setting_hint": "College canteen table with empty plates, a buzzing fan, and a shared UPI QR code on the wall.",
+      "title": "The 'I’m a Pro at UPI' Showoff",
+      "hook_line": "\"I can split any bill in under five seconds,\" she boasted.",
+      "problem": "Friend claims she can split any group bill instantly using UPI.",
+      "escalation": [
+        "She opens the app, types a random amount, and hits send.",
+        "The group chat erupts with “Why did you pay 0?” and “You owe us 200 rupees!”"
+      ],
+      "twist": "She then shows a screenshot of a ‘payment successful’ meme she copied from the internet.",
+      "lesson": "Flexing tech skills without testing is a fast track to embarrassment.",
+      "comment_cta": "Send this to the friend who thinks they’re a UPI wizard.",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "receipt"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-13T23:15:41+05:30",
+      "hook_framework": "friend_roast_snap",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 30,
+      "episode_code": "EP30",
+      "rank": 30,
+      "day": 9,
+      "scheduled_date": "2026-12-16",
+      "slot": "evening_2000",
+      "publish_time_ist": "20:00",
+      "playlist_key": "zinker_chaos_comedy",
+      "playlist_slug": "zinker_chaos_comedy",
+      "playlist_name": "Zinker: Chaos Comedy Skits",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "setting_hint": "Exam hall with wooden desks, a ticking clock, and a dusty ceiling fan.",
+      "title": "Exam Hall: The Three Unexpected Interruptions",
+      "hook_line": "First the sneeze, then the phone, then the fire alarm.",
+      "problem": "During a crucial exam, three unrelated disruptions occur.",
+      "escalation": [
+        "A student sneezes loudly, causing the invigilator to pause the paper.",
+        "Someone’s phone rings with a Bollywood ringtone, echoing across the hall.",
+        "The fire alarm blares, and everyone evacuates, leaving half the paper unwritten."
+      ],
+      "twist": "The professor later announces the exam will be re‑held, but only for those who survived the chaos.",
+      "lesson": "Surviving chaos earns you a second chance.",
+      "comment_cta": "Which interruption would you blame for a low score?",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "exam_paper",
+        "alarm"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-13T23:15:41+05:30",
+      "hook_framework": "rule_of_three_twist",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 31,
+      "episode_code": "EP31",
+      "rank": 31,
+      "day": 10,
+      "scheduled_date": "2026-12-17",
+      "slot": "morning_0900",
+      "publish_time_ist": "09:00",
+      "playlist_key": "zinker_school_life",
+      "playlist_slug": "zinker_school_life",
+      "playlist_name": "Zinker: School & College Life",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "setting_hint": "Metro carriage with standing passengers, a digital display showing 08:45, and a reusable bottle on a hook.",
+      "title": "Metro Rush: The Missing Ticket Panic",
+      "hook_line": "The metro doors close and my ticket is nowhere.",
+      "problem": "You’re late for class, board the metro, but realize you didn’t buy a ticket.",
+      "escalation": [
+        "You fumble for cash, only to find your wallet empty.",
+        "The conductor spots you and asks for fare, you start negotiating a discount."
+      ],
+      "twist": "He lets you ride free because you’re the only one with a reusable water bottle and he’s eco‑conscious.",
+      "lesson": "Sometimes a random habit saves the day.",
+      "comment_cta": "Ever missed a ticket? Share your story!",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "ticket",
+        "water_bottle"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-13T23:15:41+05:30",
+      "hook_framework": "cliffhanger_open",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 32,
+      "episode_code": "EP32",
+      "rank": 32,
+      "day": 10,
+      "scheduled_date": "2026-12-17",
+      "slot": "afternoon_1430",
+      "publish_time_ist": "14:30",
+      "playlist_key": "zinker_friend_roast",
+      "playlist_slug": "zinker_friend_roast",
+      "playlist_name": "Zinker: Friend Roast & Cringe",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "setting_hint": "College courtyard with a chai tapri, a bulletin board, and a clock tower.",
+      "title": "The ‘I Never Miss a Class’ Lie",
+      "hook_line": "\"I never miss a class,\" he claimed, sipping chai.",
+      "problem": "Friend boasts about perfect attendance while always being late.",
+      "escalation": [
+        "He arrives 15 minutes after the lecture starts, claiming the bus was delayed.",
+        "He pulls out a screenshot of the bus tracker showing ‘on time’ but the time stamp is from a week ago."
+      ],
+      "twist": "The professor smiles and says, “Great, you finally made it, you’re on time for the next one—next semester.”",
+      "lesson": "Bragging without proof lands you in the next lecture.",
+      "comment_cta": "Tag the ‘always‑late’ friend who needs this.",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "chai_cup"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-13T23:15:41+05:30",
+      "hook_framework": "friend_roast_snap",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 33,
+      "episode_code": "EP33",
+      "rank": 33,
+      "day": 10,
+      "scheduled_date": "2026-12-17",
+      "slot": "evening_2000",
+      "publish_time_ist": "20:00",
+      "playlist_key": "zinker_chaos_comedy",
+      "playlist_slug": "zinker_chaos_comedy",
+      "playlist_name": "Zinker: Chaos Comedy Skits",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "setting_hint": "College rooftop with a single table, string lights, a gusty wind, and a stray dog.",
+      "title": "Rooftop Hangout: Three Snacks, One Disaster",
+      "hook_line": "We ordered three plates, but only one survived.",
+      "problem": "A rooftop gathering orders samosas, pakoras, and vada pav for a chill evening.",
+      "escalation": [
+        "The wind blows the samosa tray, scattering them like confetti.",
+        "A neighbor’s dog snatches the pakoras, leaving crumbs on the railing.",
+        "A sudden rain splash drenches the vada pav, turning it soggy."
+      ],
+      "twist": "Everyone ends up sharing a single dry biscuit they found under the table, calling it ‘the real snack of the night’.",
+      "lesson": "Expect the unexpected, even on a rooftop.",
+      "comment_cta": "Rate the snack survival skill from 1‑10.",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "samosa",
+        "pakora",
+        "vada_pav",
+        "biscuit"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-13T23:15:41+05:30",
+      "hook_framework": "rule_of_three_twist",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
     }
   ],
   "last_uploaded_at": "2026-12-13T20:05:08+05:30",
