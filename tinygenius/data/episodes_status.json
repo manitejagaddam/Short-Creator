@@ -2181,27 +2181,25 @@
         "sacred stories"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_67_shiva_s_crescent_moon_how_the_river_ganga_landed_softly.mp4",
-      "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797127653/tiny_genius/episodes/ep_67.mp4",
+      "poster_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_67_shiva_s_crescent_moon_how_the_river_ganga_landed_softly_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/2UiS2EBYNGc",
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg3-T42SC7l/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/3767142236777094",
       "facebook_scheduled_at": null,
       "critic_score": 91.9,
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T08:14:19+05:30",
-      "postponed_reason": "Upload pacing active: wait ~21m (min_gap_minutes=60)",
+      "updated_at": "2026-12-13T09:32:54+05:30",
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_67",
-      "hook_framework": "myth_buster"
+      "hook_framework": "myth_buster",
+      "last_uploaded_at": "2026-12-13T09:32:53+05:30"
     },
     {
       "episode_id": 7,
@@ -5027,6 +5025,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-13T07:35:20+05:30",
-  "last_uploaded_ep_id": 66
+  "last_uploaded_at": "2026-12-13T09:32:53+05:30",
+  "last_uploaded_ep_id": 67
 }
