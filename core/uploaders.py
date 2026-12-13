@@ -248,6 +248,7 @@ class YouTubeChannelUploader:
         ).strip()
         pl_id = str(ep.get("youtube_playlist_id") or "").strip()
 
+        freshly_created = False
         if not pl_id:
             known = existing_playlists if existing_playlists is not None else list_my_playlists(access_token)
             pl_id = known.get(pname, "")
@@ -258,11 +259,16 @@ class YouTubeChannelUploader:
                 playlist_description,
                 privacy=privacy or self.cfg.default_privacy or "public",
             )
+            freshly_created = True
         ep["youtube_playlist_id"] = pl_id
 
         if vid:
-            items = list_playlist_videos(access_token, pl_id)
+            items: dict[str, Any] = {} if freshly_created else list_playlist_videos(access_token, pl_id)
             if vid not in items:
+                if freshly_created:
+                    import time as _time
+
+                    _time.sleep(2.5)
                 raw_pos = position if position is not None else (int(ep.get("playlist_order") or 1) - 1)
                 pos = min(len(items), max(0, int(raw_pos)))
                 add_video_to_playlist(access_token, pl_id, vid, position=pos)
@@ -309,6 +315,7 @@ class YouTubeChannelUploader:
             if not pname:
                 continue
             pl_id = str(pl.get("youtube_playlist_id") or existing.get(pname) or "").strip()
+            freshly_created = False
             if not pl_id:
                 pl_id = create_playlist(
                     access_token,
@@ -316,6 +323,7 @@ class YouTubeChannelUploader:
                     str(pl.get("description") or ""),
                     privacy=str(pl.get("privacy") or self.cfg.default_privacy or "public"),
                 )
+                freshly_created = True
                 created_count += 1
                 existing[pname] = pl_id
                 if logger is not None:
@@ -324,7 +332,10 @@ class YouTubeChannelUploader:
             pl["youtube_playlist_id"] = pl_id
             pl["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={pl_id}"
 
-            existing_items = list_playlist_videos(access_token, pl_id)
+            if freshly_created:
+                existing_items = {}
+            else:
+                existing_items = list_playlist_videos(access_token, pl_id)
             ep_ids = pl.get("episode_ids")
             if isinstance(ep_ids, list) and ep_ids:
                 target_eps = [ep_by_id[int(eid)] for eid in ep_ids if int(eid) in ep_by_id]
