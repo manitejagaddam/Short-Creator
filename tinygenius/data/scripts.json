@@ -2407,5 +2407,56 @@
     "script": null,
     "video_generated": false,
     "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 96,
+      "title": "When Galaxies Collide: Cosmic Fireworks Unveiled",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "topic_category": "free",
+      "hook": "A exploding star argues with a sleepy galaxy: Who shines brighter?",
+      "takeaway": "The Roman Space Telescope captured vivid images of two galaxies merging, showing bright starbursts and swirling gas. Such collisions trigger new star formation and reshape the galaxies over billions of years.",
+      "visual_idea": "Animated scene of two colorful spiral galaxies approaching, colliding with bursts of light, while a friendly cartoon telescope points and records the spectacle.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 97,
+      "title": "Ayyappa’s First Journey: The Hidden Forest Trail",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "topic_category": "god",
+      "hook": "What tiny footprints vanished into a glowing forest mystery?",
+      "takeaway": "In the Kerala legend, Ayyappa, son of Shiva, trekked through a dense forest to find a sacred shrine. Devotees celebrate his bravery during the pilgrimage to Sabarimala.",
+      "visual_idea": "A young, bright-eyed Ayyappa in simple cloth walks beside a sparkling river, with towering trees forming a tunnel; a golden glow hints at the hidden shrine ahead.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 98,
+      "title": "Vishnu's Ten Avatars: Heroes of Every Age",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "topic_category": "god",
+      "hook": "Which avatar saved the world like a brave superhero today?",
+      "takeaway": "In Hindu tradition, Vishnu incarnates ten times to restore balance, known as the Dashavatara. Each avatar, from Matsya the fish to Kalki the future warrior, represents a different era and lesson.",
+      "visual_idea": "A bright, colorful scroll unfurls showing ten distinct characters: a fish swimming, a turtle on a hill, a boar charging, a half-man half-lion, a dwarf with a bow, a prince on a horse, a king with a sword, a farmer with a plow, a child with a flute, and a radiant rider on a white horse, all standing on a map of the world.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
   }
 ]

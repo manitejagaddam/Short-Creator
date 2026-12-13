@@ -15,8 +15,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLdIYYZopqE2g",
-      "episode_count": 11,
-      "pending_count": 5,
+      "episode_count": 13,
+      "pending_count": 7,
       "uploaded_count": 6,
       "episode_ids": [
         61,
@@ -29,7 +29,9 @@
         68,
         69,
         70,
-        91
+        91,
+        97,
+        98
       ]
     },
     {
@@ -167,8 +169,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLcoX6XRadycc",
-      "episode_count": 10,
-      "pending_count": 3,
+      "episode_count": 11,
+      "pending_count": 4,
       "uploaded_count": 7,
       "episode_ids": [
         21,
@@ -180,7 +182,8 @@
         27,
         28,
         86,
-        87
+        87,
+        96
       ]
     },
     {
