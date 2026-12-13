@@ -36,6 +36,11 @@ from core.shared.util import (
     resolve_plugin_class as _util_resolve_plugin_class,
 )
 from core.shared.youtube_core import clip_title as _clip_yt_title
+from core.scripts_store import (
+    has_prepared_script,
+    hydrate_episodes_from_scripts_file,
+    sync_scripts_file,
+)
 from core.studio_readback import readback_studio_edits
 
 _TARGET_ALIASES: dict[str, str] = {
@@ -404,6 +409,7 @@ class BasePipelineRunner:
                 for ep in (state.get("episodes") or [])
                 if isinstance(ep, dict) and ep.get("episode_id") is not None
             }
+            hydrate_episodes_from_scripts_file(self.cfg, state)
             return state
 
     def save_episodes(self, state: dict[str, Any], *, sync_supabase: bool = True) -> None:
@@ -434,6 +440,7 @@ class BasePipelineRunner:
                 encoding="utf-8",
             )
             tmp_path.replace(ep_file)
+            sync_scripts_file(self.cfg, state)
 
             current_snaps: dict[int, str] = {}
             changed_episodes: list[dict[str, Any]] = []
@@ -754,6 +761,29 @@ class BasePipelineRunner:
         )
         return True
 
+    def _postpone_missing_script(self, ep: dict[str, Any]) -> bool:
+        """Skip video generation when no pre-generated script exists in scripts.json (no direct LLM->video)."""
+        ep_id = int(ep.get("episode_id") or 0)
+        slot = str(ep.get("slot") or "")
+        scripts_name = self.cfg.paths.scripts_file.name
+        reason = f"Waiting for pre-generated script in {scripts_name} (run --prepare-script-batch first)"
+        print(f"  [script-wait] Ep {ep_id} [{slot}] skipped: {reason}")
+        modified = False
+        if ep.get("postponed_reason") != reason:
+            ep["postponed_reason"] = reason
+            ep["updated_at"] = self.now().isoformat(timespec="seconds")
+            modified = True
+        self.log_event(
+            "episode.script_missing",
+            episode_id=ep_id,
+            slot=slot,
+            status="skipped",
+            details={"reason": reason, "scripts_file": str(self.cfg.paths.scripts_file)},
+        )
+        if modified:
+            self._sync_episode_to_store(ep)
+        return modified
+
     def _claimed_youtube_ids(self) -> set[str]:
         ids: set[str] = set()
         for item in (self._state_ref or {}).get("episodes") or []:
@@ -869,15 +899,22 @@ class BasePipelineRunner:
             return False
 
         video_path = self.plugin.resolve_media_path(ep) or self._default_local_video_target(ep)
+        has_cld_url = "res.cloudinary.com" in str(ep.get("storage_video_url") or "")
+        needs_render = force or status == "pending" or (not video_path.is_file() and not has_cld_url)
 
         if dry_run:
             meta = self.plugin.build_metadata(ep, None)
             yt_rep = self.yt.check_youtube_config(verify_live=False) if yt_enabled else {"ready_to_upload": False, "errors": ["disabled"]}
             ig_rep = self.meta.check_instagram_config(verify_live=False) if ig_enabled else {"ready_to_upload": False, "errors": ["disabled"]}
             fb_rep = self.meta.check_facebook_config(verify_live=False) if fb_enabled else {"ready_to_upload": False, "errors": ["disabled"]}
-            if video_path.is_file():
+            if video_path.is_file() and not force:
                 spec_ok, spec_msg = self.verify_video_specs(video_path)
                 print(f"  [dry-run] Video verify: {spec_msg} (ok={spec_ok})")
+            elif needs_render and not self._has_curated_script(ep):
+                print(
+                    f"  [dry-run] Skipped video generation: no prepared script in "
+                    f"{self.cfg.paths.scripts_file.name} (run --prepare-script-batch first)"
+                )
             else:
                 print(f"  [dry-run] Would generate via plugin '{self.cfg.creative_plugin}' -> {video_path}")
             print(f"  [dry-run] YT title: {meta.get('youtube_title', title)}")
@@ -887,7 +924,11 @@ class BasePipelineRunner:
                 episode_id=ep_id,
                 slot=slot,
                 status="dry_run",
-                details={"targets": sorted(targets), "youtube_title": meta.get("youtube_title")},
+                details={
+                    "targets": sorted(targets),
+                    "youtube_title": meta.get("youtube_title"),
+                    "has_prepared_script": self._has_curated_script(ep),
+                },
                 sync_store=False,
             )
             return False
@@ -902,7 +943,6 @@ class BasePipelineRunner:
                 # Nothing else to publish: postpone before spending a render on it.
                 return self._postpone_for_quota(ep, yt_quota_block, slot) or modified
 
-        has_cld_url = "res.cloudinary.com" in str(ep.get("storage_video_url") or "")
         need_local_mp4 = force or status == "pending" or render_only or need_yt or need_fb or not has_cld_url
 
         if not force and status in {"generated", "scheduled"} and not video_path.is_file() and ep.get("storage_video_url") and need_local_mp4:
@@ -922,7 +962,9 @@ class BasePipelineRunner:
 
         creative_ctx: dict[str, Any] = {}
         just_rendered = False
-        if force or status == "pending" or (not video_path.is_file() and not has_cld_url):
+        if needs_render:
+            if not self._has_curated_script(ep):
+                return self._postpone_missing_script(ep) or modified
             t0 = time.monotonic()
             try:
                 rendered_path, creative_ctx = self.plugin.generate_episode_media(ep, force=force)
@@ -1752,9 +1794,8 @@ class BasePipelineRunner:
         )
         return {"channel": self.cfg.slug, "total": len(episodes), "counts": counts}
 
-    @staticmethod
-    def _has_curated_script(ep: dict[str, Any]) -> bool:
-        return bool(ep.get("script_override")) or bool(ep.get("story_override"))
+    def _has_curated_script(self, ep: dict[str, Any]) -> bool:
+        return has_prepared_script(ep, self.cfg.creative_plugin)
 
     def run_sunday_analytics(self, dry_run: bool = False) -> dict[str, Any]:
         """Collect insights, engagement, SlotOptimizer recs, apply Sunday decisions, and write weekly_report."""
@@ -1955,6 +1996,8 @@ class BasePipelineRunner:
 
         if modified:
             self.save_episodes(state, sync_supabase=True)
+        elif not dry_run and not self.cfg.paths.scripts_file.is_file():
+            sync_scripts_file(self.cfg, state)
 
         self.log_event(
             "scripts.batch_prepared",
@@ -2159,6 +2202,23 @@ class BasePipelineRunner:
             print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
             return 0
 
+        if args.sync_scripts:
+            state = self.load_episodes()
+            out_path = sync_scripts_file(self.cfg, state)
+            print(
+                json.dumps(
+                    {
+                        "channel": self.cfg.slug,
+                        "mode": "sync_scripts",
+                        "scripts_file": str(out_path),
+                        "total": len(state.get("episodes") or []),
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                )
+            )
+            return 0
+
         if args.trend_daily:
             res = self.run_trend_daily(dry_run=bool(args.dry_run))
             print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
@@ -2276,6 +2336,7 @@ def build_arg_parser(default_channel: str | None = None) -> argparse.ArgumentPar
     parser.add_argument("--sync-insights", action="store_true", help="Run creative plugin insights sync")
     parser.add_argument("--sunday-analytics", action="store_true", help="Run weekly Sunday analytics report (insights + engagement + slot recs)")
     parser.add_argument("--prepare-script-batch", action="store_true", help="Pre-script up to --batch-size upcoming pending episodes")
+    parser.add_argument("--sync-scripts", action="store_true", help="Sync/rebuild channel scripts.json from episode state")
     parser.add_argument("--batch-size", type=int, default=None, help="Max upcoming pending episodes to pre-script (default from channel.yaml)")
     parser.add_argument("--trend-daily", action="store_true", help="Inject live daily trend concept into 1 upcoming pending episode")
     parser.add_argument("--sync-engagement", action="store_true", help="Collect comments, tags, IG DM counts, and FB page insights")

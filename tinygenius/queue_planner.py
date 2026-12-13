@@ -26,8 +26,6 @@ from typing import Any, Callable
 
 from tinygenius.content_brain import (
     ALL_SERIES_KEYS,
-    EXPLAINER_SERIES_KEYS,
-    STORYTELLING_SERIES_KEYS,
     load_brain,
 )
 from tinygenius.pipeline_logger import get_ist_now, get_logger, log_event
@@ -717,7 +715,6 @@ def replenish_daily_queue(
     extra = getattr(cfg, "extra", {}) or {}
     mix = dict(DEFAULT_DAILY_MIX)
     mix.update({k: int(v) for k, v in (daily_mix or extra.get("queue_daily_mix") or {}).items() if k in CATEGORIES})
-    quota = sum(mix.values())
     horizon = int(horizon_days if horizon_days is not None else extra.get("queue_horizon_days", 6) or 6)
     fresh = int(fresh_free_per_day if fresh_free_per_day is not None else extra.get("queue_fresh_free_per_day", 1) or 0)
     fresh = max(0, min(fresh, mix[CAT_FREE]))

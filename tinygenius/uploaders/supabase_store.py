@@ -27,14 +27,11 @@ from core.shared.supabase_rest import (  # noqa: E402
     DEFAULT_TIMEOUT,
     SupabaseConfig,
     fetch_password_jwt as _shared_fetch_password_jwt,
-    uniform_chunk as _uniform_chunk,
     upload_media_file as _shared_upload_media_file,
 )
-from core.storage import (  # noqa: E402
-    TG_EPISODE_COLUMNS as EPISODE_COLUMNS,
-    TG_PLAYLIST_COLUMNS as PLAYLIST_COLUMNS,
-    ChannelSupabaseStore,
-)
+from core.shared.supabase_rest import uniform_chunk as _uniform_chunk  # noqa: F401, E402
+from core.storage import ChannelSupabaseStore  # noqa: E402
+from core.storage import TG_EPISODE_COLUMNS as EPISODE_COLUMNS, TG_PLAYLIST_COLUMNS as PLAYLIST_COLUMNS  # noqa: F401, E402
 
 DEFAULT_BUCKET = "studio-media"
 

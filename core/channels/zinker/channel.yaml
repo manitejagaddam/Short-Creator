@@ -62,6 +62,7 @@ paths:
   insights_history_file: zinker/data/insights_history.json
   token_health_file: zinker/data/token_health.json
   slot_recommendations_file: zinker/data/slot_recommendations.json
+  scripts_file: zinker/data/scripts.json
 
 extra:
   default_youtube_secrets_file: ./zinker/credentials/youtube_client_secrets_zinker.json

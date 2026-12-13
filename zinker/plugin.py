@@ -24,6 +24,7 @@ from typing import Any
 from core.config import REPO_ROOT, ChannelConfig
 from core.trends import generate_stickman_trend_concept
 from core.plugins.base import CreativePlugin
+from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 from core.shared.llm_router import LLMClient
 from core.shared.whisper_align import build_srt_chunks
 from zinker import queue_extender
@@ -124,9 +125,13 @@ class ZinkerPlugin(CreativePlugin):
         snapshot_dir = self.cfg.paths.logs_dir / f"ep_{ep_id:02d}_keyframes"
         snapshot_dir.mkdir(parents=True, exist_ok=True)
 
+        cf_ledger = CloudflareNeuronLedger(
+            self.cfg.paths.data_dir / "cloudflare_ledger.json",
+            self.cfg.quotas.cloudflare_neurons_day,
+        )
         with tempfile.TemporaryDirectory(prefix=f"zinker_v2_ep_{ep_id:02d}_") as tmp:
             work_dir = Path(tmp)
-            scene_images = generate_scene_images(ep, story, work_dir)
+            scene_images = generate_scene_images(ep, story, work_dir, cf_ledger=cf_ledger)
             audio_info = synthesize_v2_audio(ep, story, work_dir, channel_cfg=self.cfg)
             rendered = render_v2_cinema_episode(
                 ep=ep,
@@ -151,6 +156,8 @@ class ZinkerPlugin(CreativePlugin):
             ep["hook_framework"] = str(story["hook_framework"])
         if story.get("hook") and not str(ep.get("hook") or "").strip():
             ep["hook"] = self._clean_nameless_text(story["hook"])
+        if not (isinstance(ep.get("story_override"), dict) and ep["story_override"].get("scenes")):
+            ep["story_override"] = self._sanitize_story(story)
 
         srt_out = snapshot_dir / f"ep_{ep_id:02d}.srt"
         try:

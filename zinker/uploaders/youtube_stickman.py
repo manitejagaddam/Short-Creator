@@ -21,17 +21,13 @@ from core.auth import ChannelLockValidator  # noqa: E402
 from core.config import ChannelConfig, ChannelRegistry  # noqa: E402
 from core.uploaders import YouTubeChannelUploader  # noqa: E402
 from core.shared.youtube_core import (  # noqa: E402
-    YOUTUBE_SCOPES,
-    add_video_to_playlist,
-    create_playlist as _create_playlist,
     extract_video_id,
-    list_my_playlists as _list_my_playlists,
     list_my_playlists_detailed,
     list_playlist_videos,
-    load_client_config as _load_client_config,
     post_top_comment,
     refresh_access_token as _shared_refresh_access_token,
 )
+from core.shared.youtube_core import YOUTUBE_SCOPES, add_video_to_playlist, create_playlist as _create_playlist, list_my_playlists as _list_my_playlists, load_client_config as _load_client_config  # noqa: F401, E402
 from zinker.config import DATA_DIR, DEFAULT_PLAYLIST_NAME, load_zinker_env  # noqa: E402
 from zinker.metadata_builder import _strip_names_multiline  # noqa: E402
 

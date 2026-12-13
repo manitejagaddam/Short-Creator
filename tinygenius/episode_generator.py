@@ -15,6 +15,7 @@ from __future__ import annotations
 import difflib
 import hashlib
 import json
+import os
 import re
 import subprocess
 import threading
@@ -32,6 +33,7 @@ from tinygenius.content_brain import (
     build_visual_brain_context,
     classify_hook_framework,
     critique_and_upgrade_script,
+    score_micro_critics,
     script_spec_line,
 )
 from tinygenius.generate_audio import (
@@ -246,21 +248,23 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
         f"Hook Seed: {ep.get('hook')}\nCore Fact / Moral: {ep.get('takeaway')}\nVisual Seed: {ep.get('visual_idea')}\n\n"
         f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
         + (f"{ctx_text}\n(Weave today's context in ONLY if it fits naturally; never invent facts.)\n\n" if ctx_text else "")
-        + "Storytelling & Retention Rules (tuned from live watch-time & drop-off analytics):\n"
-        "- Scene 1 (0.0s Sensory/Personal Question Hook — MANDATORY): Open immediately by putting the viewer INSIDE a weird sensory contrast, impossible number, or immediate action question in 8-13 words ending with '?'. BANNED openers: 'Long ago...', 'In ancient times...', 'Have you heard...', or textbook definitions.\n"
+        + "Storytelling & Retention Rules (what separates viral storytellers from flat reading):\n"
+        "- Scene 1 (0.0s Sensory/Personal Question Hook — MANDATORY): Drop straight into an immediate mystery, weird sensory contrast, or impossible number in 7-13 words ending with '?'. BANNED openers: 'Long ago...', 'In ancient times...', 'Have you heard...', or textbook definitions.\n"
         f"{story_technique}\n"
-        f"- Each scene has {lo_s}-{hi_s} tight, punchy spoken words (conversational read-aloud rhythm, {lo_t}-{hi_t} words total).\n"
-        "- Simple Everyday Words (Grade-5/6 Clarity — MANDATORY): Use short, natural spoken words kids and parents understand instantly. NEVER use formal textbook jargon or >=12-letter essay words (ban words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', 'catastrophic').\n"
-        "- Scene 3 (7-second Retention Anchor): Drop a fast micro-tease before the reveal ('Wait—nobody expected what happened next!' or 'Look at the hidden catch!') so viewers stay past second 6.\n"
-        "- Scene 4 or Scene 5: Deliver the jaw-dropping 'Wait—what?!' twist kids repeat at school.\n"
+        "- Scene 2 MUST continue the story/action — NEVER write a dry dictionary definition like 'A black hole is a giant star...'. Put a character, creature, or object in trouble or motion.\n"
+        "- RHYTHMIC CONTRAST (MANDATORY): Mix 9-14 word story beats with at least ONE sharp 3-5 word tension/punch line (e.g., 'Nobody touched it.', 'Then everything stopped.', 'Except one tiny catch.') so the narration breathes like a real storyteller.\n"
+        "- SHOW IN VISUAL, TELL IN STORY: NEVER read picture colors or background details out loud (never 'purple-gold whirlwinds swirl'). Put visual details in `visual_prompt`, and tell the meaning/emotion/action in `narration`.\n"
+        f"- Total spoken length: {lo_t}-{hi_t} words across 7 scenes ({lo_s}-{hi_s} words/scene), Grade-5/6 everyday words (zero >=12-letter textbook jargon).\n"
+        "- Scene 4 or Scene 5: Deliver a jaw-dropping 'Wait—what?!' twist kids repeat at school, with a dramatic pause right before the reveal.\n"
+        "- Per-scene `delivery` (2-4 words acting note for voiceover, e.g. 'curious, leaning in', 'suspenseful whisper', 'excited gasp', 'warm wonder') and `pause_after_sec` (0.10-0.16s fast cut, 0.40-0.50s right before the reveal).\n"
         f"{visual_instruction}\n"
         "- Each scene MUST have a unique 2-4 word `image_query`.\n"
-        "- Scene 7 (Saveable Payoff & A-vs-B Comment Loop): End with one vivid parent/kid A-vs-B challenge or saveable question ending in '?' (never generic 'like and subscribe').\n"
+        "- Scene 7 (Saveable Payoff & Rewatch/Comment Loop): End with one vivid parent/kid A-vs-B challenge or visual-clue rewatch question ending in '?' (never generic 'like and subscribe').\n"
         + (f"{rules_extra}\n" if rules_extra else "")
         + "Also write `quiz_question`: ONE topic-specific A-or-B comment prompt for this exact topic (<=170 chars, "
         "start with an emoji, name the two options, end with 'Comment A or B!'), and `keywords`: 4-6 lowercase search keywords "
         "that actually appear in your script.\n"
-        'Return ONLY a valid JSON object: {"scenes": [7 objects with keys id (1..7), title, narration, image_query, visual_prompt], '
+        'Return ONLY a valid JSON object: {"scenes": [7 objects with keys id (1..7), title, narration, delivery, pause_after_sec, image_query, visual_prompt], '
         '"quiz_question": "...", "keywords": ["..."]}'
     )
     parsed, src = generate_json_best(
@@ -283,15 +287,22 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
         narr = str(item.get("narration", "")).strip()
         if not narr:
             return None, src
-        out.append(
-            {
-                "id": idx,
-                "title": str(item.get("title", f"Scene {idx}")).strip(),
-                "narration": narr,
-                "image_query": str(item.get("image_query") or ep.get("title") or "").strip(),
-                "visual_prompt": str(item.get("visual_prompt") or ep.get("visual_idea") or "").strip(),
-            }
-        )
+        raw_pause = item.get("pause_after_sec")
+        try:
+            pause_val = max(0.08, min(0.65, float(raw_pause))) if raw_pause is not None else None
+        except (TypeError, ValueError):
+            pause_val = None
+        sc_obj: dict[str, Any] = {
+            "id": idx,
+            "title": str(item.get("title", f"Scene {idx}")).strip(),
+            "narration": narr,
+            "delivery": str(item.get("delivery") or "").strip(),
+            "image_query": str(item.get("image_query") or ep.get("title") or "").strip(),
+            "visual_prompt": str(item.get("visual_prompt") or ep.get("visual_idea") or "").strip(),
+        }
+        if pause_val is not None:
+            sc_obj["pause_after_sec"] = round(pause_val, 2)
+        out.append(sc_obj)
     quiz = str(extras.get("quiz_question") or "").strip()
     if quiz and 12 <= len(quiz) <= 260 and re.search(r"\bA\b", quiz) and re.search(r"\bB\b", quiz):
         ep["quiz_question"] = quiz
@@ -548,7 +559,6 @@ def _build_kinetic_subtitles_from_words(
     total_dur: float,
 ) -> tuple[list[dict[str, Any]], list[tuple[float, float, np.ndarray]]]:
     """Exact scene boundaries (from word timings) + snappy 1-2 word pop-up subtitles."""
-    n_scenes = len(scenes)
     bounds = scene_boundaries_from_words(words, scenes, total_dur)
     timeline: list[dict[str, Any]] = []
     for i, s in enumerate(scenes):
@@ -566,21 +576,27 @@ def _build_kinetic_subtitles_from_words(
                 cards.append((timeline[i]["start"] + j * cs, timeline[i]["start"] + (j + 1) * cs, render_subtitle_rgba(ch, [])))
         return timeline, cards
 
+    _SUBTITLE_STOPWORDS = frozenset({
+        "about", "after", "again", "around", "because", "before", "being", "between",
+        "could", "every", "first", "inside", "little", "other", "really", "since",
+        "still", "their", "there", "these", "thing", "things", "those", "through",
+        "under", "until", "where", "which", "while", "would",
+    })
     sub_cards: list[tuple[float, float, np.ndarray]] = []
     idx = 0
     n_w = len(words)
     while idx < n_w:
         grp = words[idx : idx + 2]
         for k, w in enumerate(grp):
-            if any(p in str(w["word"]) for p in (".", "!", "?")):
+            if any(p in str(w["word"]) for p in (".", "!", "?", "—")):
                 grp = grp[: k + 1]
                 break
         text = " ".join(str(w["word"]).strip() for w in grp).strip()
         if text:
+            cleaned = [str(w["word"]).strip(".,!?\"—'") for w in grp]
             highlights = [
-                str(w["word"]).strip(".,!?\"")
-                for w in grp
-                if any(ch.isdigit() for ch in str(w["word"])) or len(str(w["word"]).strip(".,!?\"")) >= 5
+                cw for cw in cleaned
+                if any(ch.isdigit() for ch in cw) or (len(cw) >= 4 and cw.lower() not in _SUBTITLE_STOPWORDS)
             ][:1]
             start_t = max(0.0, float(grp[0]["start"]) - 0.04)
             end_t = min(total_dur, float(grp[-1]["end"]) + 0.12)
@@ -661,7 +677,172 @@ def _trim_start_samples(samples: np.ndarray, threshold: float = 0.008, pre_pad_s
     return max(0, int(idx[0]) - int(pre_pad_sec * SAMPLE_RATE))
 
 
-def smooth_duck_gain(voice_mono: np.ndarray, duck: float = 0.55, threshold: float = 0.03) -> np.ndarray:
+def _apply_voice_clarity_eq(voice_mono: np.ndarray) -> np.ndarray:
+    """Apply gentle broadcast vocal presence EQ & compression so speech cuts cleanly through BGM."""
+    if len(voice_mono) == 0:
+        return voice_mono
+    raw_in = np.ascontiguousarray(voice_mono, dtype=np.float32).tobytes()
+    af = "highpass=f=85,equalizer=f=3100:t=q:w=1.4:g=2.5,acompressor=threshold=-16dB:ratio=2.8:attack=10:release=120"
+    try:
+        res = subprocess.run(
+            [
+                "ffmpeg", "-nostdin", "-v", "error",
+                "-f", "f32le", "-ac", "1", "-ar", str(SAMPLE_RATE), "-i", "pipe:0",
+                "-af", af,
+                "-f", "f32le", "-acodec", "pcm_f32le", "-ac", "1", "-ar", str(SAMPLE_RATE), "pipe:1",
+            ],
+            input=raw_in,
+            capture_output=True,
+            check=True,
+        )
+        if res.stdout:
+            out = np.frombuffer(res.stdout, dtype=np.float32).copy()
+            if len(out) >= len(voice_mono):
+                return out[: len(voice_mono)]
+            padded = np.zeros_like(voice_mono)
+            padded[: len(out)] = out
+            return padded
+    except Exception:
+        pass
+    return voice_mono
+
+
+_SCENE_DEFAULT_STYLES = (
+    "curious, leaning in, hook listener right away",
+    "lively storyteller building tension",
+    "intrigued, conspiratorial, keeping pace brisk",
+    "dramatic suspense, slightly hushed before the reveal",
+    "amazed and energetic, delivering the big twist",
+    "clear, warm, smiling wonder",
+    "warm, playful curiosity inviting the child to guess",
+)
+_SCENE_EDGE_RATES = ("+4%", "+1%", "+2%", "-3%", "+4%", "+1%", "+0%")
+
+
+def _scene_pause_after(sc: dict[str, Any], idx: int, total_scenes: int) -> float:
+    raw = sc.get("pause_after_sec")
+    if raw is not None:
+        try:
+            return max(0.08, min(0.65, float(raw)))
+        except (TypeError, ValueError):
+            pass
+    if idx == total_scenes:
+        return 0.0
+    if idx == 4:
+        return 0.42  # intentional breath right before the Scene 5 twist/reveal
+    n_words = len(str(sc.get("narration") or "").split())
+    if n_words <= 6:
+        return 0.24  # let short punch lines land
+    return 0.14
+
+
+def _synthesize_edge_scenes(
+    scenes: list[dict[str, Any]],
+    scene_voices: list[str],
+    tts_lang: str | None,
+    audio_dir: Path,
+) -> tuple[np.ndarray, list[dict[str, Any]] | None, list[str]]:
+    """Synthesize Edge-TTS scene-by-scene with beat-aware prosody rates and storytelling pauses."""
+    parts: list[np.ndarray] = []
+    used_voices: list[str] = []
+    exact_words: list[dict[str, Any]] = []
+    cursor = 0.0
+    ok_words = True
+    n_sc = len(scenes)
+    for idx, (sc, sc_voice) in enumerate(zip(scenes, scene_voices), start=1):
+        sc_mp3 = audio_dir / f"scene_{idx:02d}.mp3"
+        rate = _SCENE_EDGE_RATES[min(idx - 1, len(_SCENE_EDGE_RATES) - 1)]
+        sc_tts = EdgeTTSProvider(lang=tts_lang, voice=sc_voice, rate=rate)
+        narr = sc["narration"].strip()
+        res = sc_tts.synthesize(narr, sc_mp3)
+        used_voices.append(res.voice)
+        raw_clip = decode_to_mono_f32(sc_mp3)
+        lead = _trim_start_samples(raw_clip) / SAMPLE_RATE
+        clip = trim_silence(raw_clip)
+        sc_words = align_boundaries_to_script(sc_tts.last_word_boundaries, narr)
+        if sc_words is None:
+            ok_words = False
+        else:
+            for w in sc_words:
+                exact_words.append(
+                    {**w, "start": round(cursor + max(0.0, w["start"] - lead), 3), "end": round(cursor + max(0.0, w["end"] - lead), 3)}
+                )
+        parts.append(clip)
+        cursor += len(clip) / SAMPLE_RATE
+        gap_sec = _scene_pause_after(sc, idx, n_sc)
+        if idx < n_sc and gap_sec > 0.01:
+            gap = np.zeros(int(round(gap_sec * SAMPLE_RATE)), dtype=np.float32)
+            parts.append(gap)
+            cursor += len(gap) / SAMPLE_RATE
+    speech = np.concatenate(parts) if parts else np.zeros(int(SAMPLE_RATE), dtype=np.float32)
+    return speech, (exact_words if ok_words else None), used_voices
+
+
+def _resolve_gemini_voice(role: str) -> str:
+    override = os.getenv("GEMINI_TTS_VOICE", "").strip()
+    if override and role == "primary":
+        return override
+    if role == "male":
+        return "Achird"
+    if role == "secondary":
+        return "Leda"
+    return override or "Sulafat"
+
+
+def _apply_voice_and_edge_tts(
+    ep: dict[str, Any],
+    scenes: list[dict[str, Any]],
+    audio_dir: Path,
+    logger: Any | None = None,
+) -> tuple[np.ndarray, list[dict[str, Any]] | None, str, str]:
+    log = logger or get_logger("episode_generator", episode_id=int(ep.get("episode_id") or 0), slot=str(ep.get("slot") or ""))
+    tts_lang = str(ep.get("tts_lang") or "").strip() or None
+    ep_voice, ep_role = resolve_episode_voice_profile(ep)
+    scene_voices = [_resolve_scene_voice(sc, ep_voice, ep_role, tts_lang) for sc in scenes]
+    tts = get_tts_provider(lang=tts_lang, voice=ep_voice, gender=ep_role)
+    active_tts_name = tts.name
+    used_voices: list[str] = []
+    exact_words: list[dict[str, Any]] | None = None
+
+    if tts.name == "gemini" and hasattr(tts, "synthesize_turns"):
+        turns: list[dict[str, Any]] = []
+        for idx, sc in enumerate(scenes, start=1):
+            narr = sc["narration"].strip()
+            if idx == 5:
+                narr = f"<short pause> {narr}"
+            style = str(sc.get("delivery") or _SCENE_DEFAULT_STYLES[min(idx - 1, len(_SCENE_DEFAULT_STYLES) - 1)]).strip()
+            turns.append({"text": narr, "style": style})
+        raw_speech = audio_dir / "full_speech.wav"
+        gem_voice = _resolve_gemini_voice(ep_role)
+        try:
+            res = tts.synthesize_turns(turns, raw_speech, voice=gem_voice)
+            used_voices.append(res.voice)
+            speech = trim_silence(decode_to_mono_f32(raw_speech))
+            return speech, None, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or gem_voice
+        except Exception as tts_exc:
+            log.warning("Gemini TTS failed (%s); falling back to per-scene edge_tts.", tts_exc)
+            active_tts_name = "edge_tts (fallback)"
+            speech, exact_words, used_voices = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir)
+            return speech, exact_words, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or ep_voice
+
+    if tts.name == "edge_tts":
+        speech, exact_words, used_voices = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir)
+        return speech, exact_words, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or ep_voice
+
+    full_text = " ".join(sc["narration"].strip() for sc in scenes)
+    raw_speech = audio_dir / "full_speech.mp3"
+    try:
+        res = tts.synthesize(full_text, raw_speech)
+        used_voices.append(res.voice)
+        speech = trim_silence(decode_to_mono_f32(raw_speech))
+    except Exception as tts_exc:
+        log.warning("Primary TTS '%s' failed (%s); falling back to edge_tts.", tts.name, tts_exc)
+        active_tts_name = "edge_tts (fallback)"
+        speech, exact_words, used_voices = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir)
+    return speech, exact_words, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or ep_voice
+
+
+def smooth_duck_gain(voice_mono: np.ndarray, duck: float = 0.45, threshold: float = 0.03) -> np.ndarray:
     """Per-sample music gain: ducks under speech with a smooth (Hann) attack/release instead of a hard step."""
     n = len(voice_mono)
     hop = 441  # 10 ms
@@ -758,7 +939,17 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                 raise EpisodePostponeError(
                     "LLM script generation failed (Groq & Gemini unavailable); postponing instead of using static template."
                 )
-            scenes, brain_meta = critique_and_upgrade_script(ep, llm_scenes)
+            if llm_src == "script_override":
+                micro_report = score_micro_critics(ep, llm_scenes)
+                scenes = llm_scenes
+                brain_meta = {
+                    "overall_score": micro_report.get("overall_score"),
+                    "upgraded": False,
+                    "source": "deterministic_pre_script",
+                }
+            else:
+                scenes, brain_meta = critique_and_upgrade_script(ep, llm_scenes)
+                ep["script_override"] = scenes
             meta["source"] = llm_src
             meta["scene_count"] = len(scenes)
             meta["brain_score"] = brain_meta.get("overall_score")
@@ -781,74 +972,12 @@ def generate_episode(ep: dict[str, Any]) -> Path:
         # 2. Start scene visuals in the background (independent of audio) so they overlap TTS + alignment.
         visual_future = visual_pool.submit(_render_scenes_for_episode, ep, scenes, scenes_dir)
 
-        # 3. TTS voiceover (edge-tts word timings when available) -> dry speech track
+        # 3. TTS voiceover (Gemini 3.8 expressive turns or per-scene Edge-TTS prosody) -> clarity-EQ'd dry speech
         with stage_timer("episode.tts", logger, ep_id, slot) as meta:
-            tts_lang = str(ep.get("tts_lang") or "").strip() or None
-            ep_voice, ep_role = resolve_episode_voice_profile(ep)
-            scene_voices = [_resolve_scene_voice(sc, ep_voice, ep_role, tts_lang) for sc in scenes]
-            multi_voice = len(set(scene_voices)) > 1
-
-            tts = get_tts_provider(lang=tts_lang, voice=ep_voice, gender=ep_role)
-            active_tts_name = tts.name
-            used_voices: list[str] = []
-            exact_words: list[dict[str, Any]] | None = None  # re-based to speech t=0
-
-            if multi_voice and tts.name == "edge_tts":
-                parts: list[np.ndarray] = []
-                gap = np.zeros(int(0.08 * SAMPLE_RATE), dtype=np.float32)
-                cursor = 0.0
-                exact_words = []
-                ok_words = True
-                for idx, (sc, sc_voice) in enumerate(zip(scenes, scene_voices), start=1):
-                    sc_mp3 = audio_dir / f"scene_{idx:02d}.mp3"
-                    sc_tts = EdgeTTSProvider(lang=tts_lang, voice=sc_voice)
-                    res = sc_tts.synthesize(sc["narration"].strip(), sc_mp3)
-                    used_voices.append(res.voice)
-                    raw_clip = decode_to_mono_f32(sc_mp3)
-                    lead = _trim_start_samples(raw_clip) / SAMPLE_RATE
-                    clip = trim_silence(raw_clip)
-                    sc_words = align_boundaries_to_script(sc_tts.last_word_boundaries, sc["narration"].strip())
-                    if sc_words is None:
-                        ok_words = False
-                    else:
-                        for w in sc_words:
-                            exact_words.append(
-                                {**w, "start": round(cursor + max(0.0, w["start"] - lead), 3), "end": round(cursor + max(0.0, w["end"] - lead), 3)}
-                            )
-                    parts.append(clip)
-                    cursor += len(clip) / SAMPLE_RATE
-                    if idx < len(scenes):
-                        parts.append(gap)
-                        cursor += len(gap) / SAMPLE_RATE
-                speech = np.concatenate(parts) if parts else np.zeros(int(SAMPLE_RATE), dtype=np.float32)
-                if not ok_words:
-                    exact_words = None
-            else:
-                full_text = " ".join(sc["narration"].strip() for sc in scenes)
-                raw_speech = audio_dir / "full_speech.mp3"
-                try:
-                    res = tts.synthesize(full_text, raw_speech)
-                    used_voices.append(res.voice)
-                except Exception as tts_exc:
-                    if tts.name == "edge_tts":
-                        raise
-                    logger.warning("Primary TTS '%s' failed (%s); falling back to edge_tts.", tts.name, tts_exc)
-                    tts = EdgeTTSProvider(lang=tts_lang, voice=ep_voice, gender=ep_role)
-                    active_tts_name = "edge_tts (fallback)"
-                    res = tts.synthesize(full_text, raw_speech)
-                    used_voices.append(res.voice)
-                raw = decode_to_mono_f32(raw_speech)
-                lead = _trim_start_samples(raw) / SAMPLE_RATE
-                speech = trim_silence(raw)
-                bounds = getattr(tts, "last_word_boundaries", None) if active_tts_name.startswith("edge_tts") else None
-                aligned = align_boundaries_to_script(bounds or [], full_text)
-                exact_words = (
-                    [{**w, "start": round(max(0.0, w["start"] - lead), 3), "end": round(max(0.0, w["end"] - lead), 3)} for w in aligned]
-                    if aligned
-                    else None
-                )
-
-            active_voice_summary = ", ".join(dict.fromkeys(used_voices)) or ep_voice
+            speech, exact_words, active_tts_name, active_voice_summary = _apply_voice_and_edge_tts(
+                ep, scenes, audio_dir, logger=logger
+            )
+            speech = _apply_voice_clarity_eq(speech)
             speech_dur = len(speech) / SAMPLE_RATE
 
             # Keep duration inside the high-retention window: speed up very long reads (>38s) a little...
@@ -869,7 +998,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             n_samples = int(np.ceil(total_dur * SAMPLE_RATE))
             voice_buf = np.zeros((n_samples, 2), dtype=np.float32)
             peak = float(np.max(np.abs(speech))) or 1.0
-            add_stereo(voice_buf, speech * (0.80 / peak), VOICE_OFFSET_SEC, pan=0.0)
+            add_stereo(voice_buf, speech * (0.84 / peak), VOICE_OFFSET_SEC, pan=0.0)
 
             dry_wav = audio_dir / "speech_dry.wav"  # voice only (no music/SFX) -> clean input for Whisper
             write_wav_stereo(dry_wav, voice_buf)
@@ -910,8 +1039,16 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                 add_scene_sfx(sfx_buf, int(sc["id"]), float(sc["start"]), float(sc["duration"]))
             preset = select_bgm_preset(ep)
             music_buf = build_background_music(total_dur, seed=f"{ep_id}:{ep.get('series_key') or ep.get('series') or ''}", preset=preset)
-            duck_gain = smooth_duck_gain(voice_buf[:, 0])[:, None]
-            mixed = np.tanh((voice_buf + music_buf * duck_gain * 0.42 + sfx_buf * 0.50) * 0.95) / np.tanh(0.95)
+            duck_gain = smooth_duck_gain(voice_buf[:, 0])
+            # Momentary dramatic BGM dip right before the Scene 5 reveal so the twist lands cleanly
+            if len(timeline_scenes) >= 5:
+                rev_t = float(timeline_scenes[4]["start"])
+                i0 = max(0, int((rev_t - 0.35) * SAMPLE_RATE))
+                i1 = min(n_samples, int((rev_t + 0.08) * SAMPLE_RATE))
+                if i1 > i0:
+                    dip = 1.0 - 0.65 * np.hanning(i1 - i0).astype(np.float32)
+                    duck_gain[i0:i1] *= dip
+            mixed = np.tanh((voice_buf + music_buf * duck_gain[:, None] * 0.34 + sfx_buf * 0.48) * 0.95) / np.tanh(0.95)
             full_wav = audio_dir / "full_audio.wav"
             write_wav_stereo(full_wav, mixed)
             norm_wav = audio_dir / "full_audio_norm.wav"

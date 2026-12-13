@@ -77,6 +77,7 @@ paths:
   insights_history_file: tinygenius/data/insights_history.json
   token_health_file: tinygenius/data/token_health.json
   slot_recommendations_file: tinygenius/data/slot_recommendations.json
+  scripts_file: tinygenius/data/scripts.json
 
 extra:
   default_youtube_secrets_file: ./tinygenius/credentials/youtube_client_secrets.json

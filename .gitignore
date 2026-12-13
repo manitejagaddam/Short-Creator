@@ -38,5 +38,7 @@ zinker/web/node_modules/
 tinygenius/web/node_modules/
 tmp/
 .wrangler/
+pyrefly.toml
+.vscode/
 
 

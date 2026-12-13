@@ -52,8 +52,23 @@ logger = logging.getLogger(__name__)
 SAMPLE_RATE = _SHARED_SAMPLE_RATE
 DEFAULT_EDGE_VOICE = "en-US-ChristopherNeural"
 FALLBACK_EDGE_VOICE = "en-IN-NeerjaNeural"
-DEFAULT_GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts"
-DEFAULT_GEMINI_TTS_VOICE = "Puck"
+DEFAULT_GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
+FALLBACK_GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts"
+DEFAULT_GEMINI_TTS_VOICE = "Charon"
+
+_GEMINI_SPEAKER_CAST: dict[str, tuple[str, str]] = {
+    "Narrator": ("Charon", "crisp, expressive comedy storyteller with snappy timing"),
+    "MainDoodle": ("Puck", "lively relatable teen reacting with expressive comic panic"),
+    "CalmFriend": ("Sulafat", "calm, composed, dry deadpan wit"),
+    "HyperFriend": ("Fenrir", "fast, dramatic, panicked excitement"),
+    "ChillFriend": ("Zubenelgenubi", "laid-back, unbothered, dry sarcasm"),
+    "InventorFriend": ("Leda", "bright, excited nerdy energy"),
+    "Zink": ("Puck", "lively relatable teen reacting with expressive comic panic"),
+    "Plum": ("Sulafat", "calm, composed, dry deadpan wit"),
+    "Boing": ("Fenrir", "fast, dramatic, panicked excitement"),
+    "Pebble": ("Zubenelgenubi", "laid-back, unbothered, dry sarcasm"),
+    "Spark": ("Leda", "bright, excited nerdy energy"),
+}
 
 # +0Hz-safe Edge TTS cast with six DISTINCT voices (previously four roles shared Christopher):
 #   Narrator   Christopher (US male, storyteller)     MainDoodle     Prabhat (en-IN male lead)
@@ -356,42 +371,30 @@ def _synthesize_edge_tts(
     raise RuntimeError(f"Edge TTS failed for speaker={speaker}")
 
 
-def _synthesize_gemini_tts(
-    text: str,
-    out_path: Path,
-    api_key: str,
-    *,
-    channel_cfg: ChannelConfig | None = None,
-) -> str:
-    model = (
-        _cfg_setting("ZINKER_GEMINI_TTS_MODEL", DEFAULT_GEMINI_TTS_MODEL, channel_cfg=channel_cfg)
-        or DEFAULT_GEMINI_TTS_MODEL
-    )
-    voice = (
-        _cfg_setting("ZINKER_GEMINI_TTS_VOICE", DEFAULT_GEMINI_TTS_VOICE, channel_cfg=channel_cfg)
-        or DEFAULT_GEMINI_TTS_VOICE
-    )
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    payload = {
-        "contents": [{"parts": [{"text": f"Speak in a lively, warm, conversational Indian English comedy storytelling tone:\n{text}"}]}],
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
-        },
-    }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=45) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
-    raw_bytes = base64.b64decode(part["data"])
-    mime = (part.get("mimeType") or "audio/pcm").lower()
-    if "mp3" in mime or "mpeg" in mime:
+def _extract_gemini_interactions_audio(data: dict[str, Any]) -> tuple[bytes, str]:
+    output_audio = data.get("output_audio")
+    if isinstance(output_audio, dict) and output_audio.get("data"):
+        return base64.b64decode(output_audio["data"]), str(output_audio.get("mime_type") or "audio/wav")
+    for step in data.get("steps") or []:
+        for item in step.get("content") or []:
+            if not isinstance(item, dict):
+                continue
+            if item.get("data"):
+                return base64.b64decode(item["data"]), str(item.get("mime_type") or "audio/wav")
+            inline = item.get("inlineData") or item.get("inline_data")
+            if isinstance(inline, dict) and inline.get("data"):
+                return base64.b64decode(inline["data"]), str(inline.get("mimeType") or inline.get("mime_type") or "audio/wav")
+    raise RuntimeError(f"No audio payload found in Gemini TTS response: {list(data.keys())}")
+
+
+def _write_decoded_gemini_audio(raw_bytes: bytes, mime: str, out_path: Path) -> None:
+    low_m = (mime or "").lower()
+    if "mp3" in low_m or "mpeg" in low_m:
         out_path.write_bytes(raw_bytes)
+        return
+    if "wav" in low_m or raw_bytes[:4] == b"RIFF":
+        wav_tmp = out_path.with_suffix(".tmp.wav")
+        wav_tmp.write_bytes(raw_bytes)
     else:
         wav_tmp = out_path.with_suffix(".tmp.wav")
         with wave.open(str(wav_tmp), "wb") as wf:
@@ -399,9 +402,85 @@ def _synthesize_gemini_tts(
             wf.setsampwidth(2)
             wf.setframerate(24000)
             wf.writeframes(raw_bytes)
-        subprocess.run(["ffmpeg", "-y", "-nostdin", "-v", "error", "-i", str(wav_tmp), str(out_path)], check=True)
-        wav_tmp.unlink(missing_ok=True)
-    return f"gemini:{model}:{voice}"
+    subprocess.run(["ffmpeg", "-y", "-nostdin", "-v", "error", "-i", str(wav_tmp), str(out_path)], check=True)
+    wav_tmp.unlink(missing_ok=True)
+
+
+def _synthesize_gemini_tts(
+    text: str,
+    out_path: Path,
+    api_key: str,
+    *,
+    speaker: str = "Narrator",
+    delivery: str = "",
+    channel_cfg: ChannelConfig | None = None,
+) -> str:
+    model = (
+        _cfg_setting("ZINKER_GEMINI_TTS_MODEL", DEFAULT_GEMINI_TTS_MODEL, channel_cfg=channel_cfg)
+        or DEFAULT_GEMINI_TTS_MODEL
+    ).strip()
+    canon = _normalize_speaker(speaker)
+    cast_voice, cast_style = _GEMINI_SPEAKER_CAST.get(canon, (DEFAULT_GEMINI_TTS_VOICE, "expressive comedy storyteller"))
+    voice_override = _cfg_setting("ZINKER_GEMINI_TTS_VOICE", "", channel_cfg=channel_cfg).strip()
+    voice = voice_override if (canon == "Narrator" and voice_override) else cast_voice
+    style = f"{cast_style}; {delivery}".strip("; ") if delivery else cast_style
+
+    if "2.5" in model:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        payload = {
+            "contents": [{"parts": [{"text": f"Speak in style ({style}):\n{text}"}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
+            },
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+        _write_decoded_gemini_audio(base64.b64decode(part["data"]), part.get("mimeType") or "audio/pcm", out_path)
+        return f"gemini:{model}:{voice}"
+
+    url = "https://generativelanguage.googleapis.com/v1beta/interactions"
+
+    def _call_model(m_name: str) -> tuple[bytes, str]:
+        content_item: dict[str, Any] = {
+            "type": "text",
+            "text": text,
+            "annotations": [{"type": "speech_metadata", "style": style}],
+        }
+        payload = {
+            "model": m_name,
+            "input": [{"type": "user_input", "content": [content_item]}],
+            "response_format": {"type": "audio"},
+            "generation_config": {"speech_config": [{"voice": voice}]},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return _extract_gemini_interactions_audio(data)
+
+    used_model = model
+    try:
+        raw_bytes, mime = _call_model(model)
+    except Exception:
+        if FALLBACK_GEMINI_TTS_MODEL and model != FALLBACK_GEMINI_TTS_MODEL:
+            used_model = FALLBACK_GEMINI_TTS_MODEL
+            raw_bytes, mime = _call_model(used_model)
+        else:
+            raise
+    _write_decoded_gemini_audio(raw_bytes, mime, out_path)
+    return f"gemini:{used_model}:{voice}"
 
 
 def _synthesize_scene_voice(
@@ -410,17 +489,26 @@ def _synthesize_scene_voice(
     speaker: str,
     lang: str | None = None,
     *,
+    delivery: str = "",
     channel_cfg: ChannelConfig | None = None,
 ) -> str:
     v2_tts = (
         _cfg_setting("ZINKER_V2_TTS", "", channel_cfg=channel_cfg)
-        or ("" if channel_cfg is not None else os.getenv("ZINKER_V2_TTS", ""))
+        or _cfg_setting("ZINKER_TTS_PROVIDER", "", channel_cfg=channel_cfg)
+        or ("" if channel_cfg is not None else (os.getenv("ZINKER_V2_TTS", "") or os.getenv("ZINKER_TTS_PROVIDER", "")))
     ).strip().lower()
-    if v2_tts == "gemini":
+    if v2_tts in {"", "auto", "gemini"}:
         gem_key = _cfg_setting("ZINKER_GEMINI_API_KEY", "", channel_cfg=channel_cfg)
         if gem_key:
             try:
-                return _synthesize_gemini_tts(text, out_mp3, gem_key, channel_cfg=channel_cfg)
+                return _synthesize_gemini_tts(
+                    text,
+                    out_mp3,
+                    gem_key,
+                    speaker=speaker,
+                    delivery=delivery,
+                    channel_cfg=channel_cfg,
+                )
             except Exception as exc:
                 logger.warning("Gemini TTS failed (%s: %s); falling back to Edge TTS", type(exc).__name__, exc)
     return _synthesize_edge_tts(text, out_mp3, speaker=speaker, lang=lang, channel_cfg=channel_cfg)
@@ -864,8 +952,8 @@ def _hook_sound(kind: str, dur: float = 0.4, amp: float = 0.20) -> np.ndarray:
 def _duck_gain_curve(
     voice_mono: np.ndarray,
     *,
-    base: float = 0.86,
-    depth: float = 0.44,
+    base: float = 0.58,
+    depth: float = 0.36,
     hop_sec: float = 0.01,
     window_sec: float = 0.04,
     lookahead_sec: float = 0.08,
@@ -1135,6 +1223,7 @@ def synthesize_v2_audio(
             clip_mp3,
             speaker=speaker,
             lang=tts_lang,
+            delivery=str(sc.get("delivery") or "").strip(),
             channel_cfg=channel_cfg,
         )
         used_providers.append(provider_tag)
@@ -1145,18 +1234,26 @@ def synthesize_v2_audio(
     runtime_mode = str(ep.get("runtime_mode") or "").strip().lower()
     genre_l = str(ep.get("genre") or "").strip().lower()
     slot_l = str(ep.get("slot") or "").strip().lower()
+    is_long_special = runtime_mode in {"long_special", "long_16x9", "long_story"} or bool(ep.get("is_long_episode"))
     is_cringe_tease = (
-        runtime_mode == "cringe_tease"
-        or any(tok in genre_l for tok in ("cringe", "teas", "roast"))
-        or (slot_l == "afternoon_1430" and runtime_mode not in {"daily_short", "comedy_long"})
+        not is_long_special
+        and (
+            runtime_mode == "cringe_tease"
+            or any(tok in genre_l for tok in ("cringe", "teas", "roast"))
+            or (slot_l == "afternoon_1430" and runtime_mode not in {"daily_short", "comedy_long"})
+        )
     )
-    is_daily_short = not is_cringe_tease and (
+    is_daily_short = not is_long_special and not is_cringe_tease and (
         runtime_mode == "daily_short"
         or ("daily" in genre_l)
         or (slot_l == "morning_0900" and runtime_mode != "comedy_long")
     )
 
-    track_key = "cringe_tease" if is_cringe_tease else ("daily_short" if is_daily_short else "comedy_long")
+    track_key = (
+        "comedy_long"
+        if is_long_special
+        else ("cringe_tease" if is_cringe_tease else ("daily_short" if is_daily_short else "comedy_long"))
+    )
     try:
         ep_num = int(ep.get("episode_id") or ep.get("id") or 0)
     except (TypeError, ValueError):
@@ -1165,27 +1262,34 @@ def synthesize_v2_audio(
     stinger_kind = pick_stinger(ep_num)
     hook_kind = pick_hook(ep_num)
 
-    if is_daily_short:
-        lead_in = 0.16
-        default_pause = 0.44
-        end_pad = 0.55
-        min_target_dur = 17.5
+    if is_long_special:
+        lead_in = 0.22
+        default_pause = 0.34
+        end_pad = 0.85
+        min_target_dur = 120.0
+        max_target_dur = 176.0
+        min_pause, max_pause = 0.12, 1.05
+    elif is_daily_short:
+        lead_in = 0.12
+        default_pause = 0.22
+        end_pad = 0.45
+        min_target_dur = 14.5
         max_target_dur = 34.0
-        min_pause, max_pause = 0.28, 0.60
+        min_pause, max_pause = 0.08, 0.72
     elif is_cringe_tease:
-        lead_in = 0.18
-        default_pause = 0.50
-        end_pad = 0.65
-        min_target_dur = 23.0
+        lead_in = 0.14
+        default_pause = 0.26
+        end_pad = 0.55
+        min_target_dur = 19.0
         max_target_dur = 42.0
-        min_pause, max_pause = 0.32, 0.72
+        min_pause, max_pause = 0.08, 0.80
     else:
-        lead_in = 0.20
-        default_pause = 0.62
-        end_pad = 0.78
-        min_target_dur = 28.0
+        lead_in = 0.16
+        default_pause = 0.32
+        end_pad = 0.65
+        min_target_dur = 24.0
         max_target_dur = 55.0
-        min_pause, max_pause = 0.36, 0.90
+        min_pause, max_pause = 0.10, 1.00
 
     pads: list[float] = []
     for i, (sc, _, _) in enumerate(raw_clips):
@@ -1203,14 +1307,14 @@ def synthesize_v2_audio(
 
     if total_dur > max_target_dur:
         # Step 1: tighten pauses cleanly before adjusting speech speed
-        tight_inter = 0.28 if is_daily_short else (0.32 if is_cringe_tease else 0.38)
-        tight_end = 0.44 if is_daily_short else (0.50 if is_cringe_tease else 0.58)
+        tight_inter = 0.24 if is_long_special else (0.28 if is_daily_short else (0.32 if is_cringe_tease else 0.38))
+        tight_end = 0.55 if is_long_special else (0.44 if is_daily_short else (0.50 if is_cringe_tease else 0.58))
         pads = [tight_inter if i < len(pads) - 1 else tight_end for i in range(len(pads))]
         total_dur = lead_in + speech_total + sum(pads)
 
         # Step 2: apply smooth FFmpeg atempo if still above max_target_dur
         if total_dur > max_target_dur:
-            speech_floor = 10.0 if is_daily_short else (14.0 if is_cringe_tease else 20.0)
+            speech_floor = 70.0 if is_long_special else (10.0 if is_daily_short else (14.0 if is_cringe_tease else 20.0))
             target_speech = max(speech_floor, (max_target_dur - 0.25) - lead_in - sum(pads))
             tempo = min(1.18, max(1.01, speech_total / target_speech))
             sped_clips: list[tuple[dict[str, Any], Path, np.ndarray]] = []
@@ -1293,13 +1397,21 @@ def synthesize_v2_audio(
     voice_wav_path = work_path / "voice_only.wav"
     _write_wav(voice_wav_path, voice_mono)
 
-    # Mix upbeat BGM ducked under voice + action-synced SFX
+    # Mix upbeat BGM ducked under voice + action-synced SFX (with pre-punchline breath dip)
     voice_buf = np.stack([voice_mono, voice_mono], axis=1)
     music_buf = _build_preset_bgm(total_dur, bgm_preset, seed=preset_seed(ep_num))
-    duck_gain = _duck_gain_curve(voice_mono)[:, None]
+    duck_gain = _duck_gain_curve(voice_mono)
+    if len(scenes_timing) >= 3:
+        pre_p = float(scenes_timing[-2]["speech_end"])
+        punch_s = float(scenes_timing[-1]["start"])
+        i0 = max(0, int((pre_p - 0.05) * SAMPLE_RATE))
+        i1 = min(n_samples, int((punch_s + 0.06) * SAMPLE_RATE))
+        if i1 > i0:
+            dip = 1.0 - 0.68 * np.hanning(i1 - i0).astype(np.float32)
+            duck_gain[i0:i1] *= dip
     _add_stereo(sfx_buf, _hook_sound(hook_kind), 0.0, pan=0.0)
 
-    mixed = voice_buf + (music_buf * duck_gain) + (sfx_buf * 0.62)
+    mixed = voice_buf + (music_buf * duck_gain[:, None]) + (sfx_buf * 0.58)
     mixed = np.tanh(mixed * 0.94) / np.tanh(0.94)
 
     mixed_wav_path = work_path / "mixed_audio.wav"

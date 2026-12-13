@@ -64,6 +64,7 @@ paths:
   insights_history_file: core/channels/__SLUG__/data/insights_history.json
   token_health_file: core/channels/__SLUG__/data/token_health.json
   slot_recommendations_file: core/channels/__SLUG__/data/slot_recommendations.json
+  scripts_file: core/channels/__SLUG__/data/scripts.json
 
 extra:
   default_youtube_secrets_file: ./core/channels/__SLUG__/credentials/youtube_client_secrets.json

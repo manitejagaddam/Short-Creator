@@ -662,7 +662,6 @@ def _render_karaoke_card_rgba(chunk_words: list[dict[str, Any]], active_idx: int
         for idx_in_chunk, wb in zip(l_idxs, wboxes):
             w_txt = tokens[idx_in_chunk]
             ww = wb[2] - wb[0]
-            wh = wb[3] - wb[1]
             is_active = idx_in_chunk == active_idx
 
             if is_active:
@@ -954,15 +953,17 @@ def render_v2_cinema_episode(
                 # Subtle bottom atmospheric gradient scrim (y=1240..1920)
                 _apply_baked_scrim(frame, inv_scrim_tile, add_scrim_tile)
 
-                # Top glass-pill title header
-                hdr_opacity = min(1.0, (t + 0.04) / 0.25)
-                _composite_rgba(
-                    frame,
-                    header_card,
-                    center_x=WIDTH // 2,
-                    center_y=HEADER_TOP_Y + 34,
-                    opacity=hdr_opacity,
-                )
+                # Top glass-pill title header (opening 2.2s hook intro, then fades out so artwork breathes)
+                if t <= 2.20:
+                    hdr_in = min(1.0, (t + 0.04) / 0.25)
+                    hdr_out = min(1.0, max(0.0, (2.20 - t) / 0.35))
+                    _composite_rgba(
+                        frame,
+                        header_card,
+                        center_x=WIDTH // 2,
+                        center_y=HEADER_TOP_Y + 34,
+                        opacity=min(hdr_in, hdr_out),
+                    )
 
                 # Floating tilted Comic SFX Pop stamp during scene punch window
                 sfx_card = sfx_cards[cur_idx]
@@ -990,16 +991,18 @@ def render_v2_cinema_episode(
                             opacity=fade_out,
                         )
 
-                # Crisp Speaker Pill above captions
-                sp_age = max(0.0, t - tm["start"])
-                sp_scale = 0.88 + 0.16 * math.sin(min(1.0, sp_age / 0.12) * math.pi * 0.65) if sp_age < 0.12 else 1.0
-                _composite_rgba(
-                    frame,
-                    speaker_cards[cur_idx],
-                    center_x=WIDTH // 2,
-                    center_y=SPEAKER_CENTER_Y,
-                    scale=sp_scale,
-                )
+                # Crisp Speaker Pill above captions (shown for character dialogue turns, hidden on STORY narrator beats)
+                sp_badge_key = str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip().upper()
+                if sp_badge_key not in {"STORY", "POV", "NARRATOR"}:
+                    sp_age = max(0.0, t - tm["start"])
+                    sp_scale = 0.88 + 0.16 * math.sin(min(1.0, sp_age / 0.12) * math.pi * 0.65) if sp_age < 0.12 else 1.0
+                    _composite_rgba(
+                        frame,
+                        speaker_cards[cur_idx],
+                        center_x=WIDTH // 2,
+                        center_y=SPEAKER_CENTER_Y,
+                        scale=sp_scale,
+                    )
 
                 # Animated 2-3 word Pop-Highlighted Karaoke Captions
                 for c_idx, ch in enumerate(chunks):

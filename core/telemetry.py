@@ -22,7 +22,6 @@ import requests
 from core.auth import ChannelLockValidator
 from core.config import ChannelConfig, ChannelRegistry
 from core.storage import BaseSupabaseStore, ChannelSupabaseStore
-from core.plugins import resolve_plugin_class
 from core.plugins.base import CreativePlugin
 from core.shared.util import (
     GRAPH_API_BASE,

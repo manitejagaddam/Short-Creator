@@ -35,7 +35,7 @@ from zinker.brain import (
 )
 from zinker.config import get_zinker_setting, load_zinker_env
 from zinker.daily_context import context_block, get_daily_context
-from zinker.name_scrub import find_names, has_name, scrub_text
+from zinker.name_scrub import has_name, scrub_text
 
 if TYPE_CHECKING:
     from core.config import ChannelConfig
@@ -509,14 +509,14 @@ def _sanitize_image_prompt(
 def _rescale_scene_durations(scenes: list[dict[str, Any]], mode: str) -> None:
     """Ensure total `duration_hint` sits within mode's un-cramped runtime envelope."""
     if mode == "daily_short":
-        lo_total, hi_total = (18.0, 34.0)
-        lo_scene, hi_scene = (3.8, 7.0)
+        lo_total, hi_total = (16.0, 34.0)
+        lo_scene, hi_scene = (2.4, 7.0)
     elif mode == "cringe_tease":
-        lo_total, hi_total = (24.0, 42.0)
-        lo_scene, hi_scene = (4.2, 7.8)
+        lo_total, hi_total = (22.0, 42.0)
+        lo_scene, hi_scene = (2.6, 7.8)
     else:
-        lo_total, hi_total = (30.0, 55.0)
-        lo_scene, hi_scene = (4.2, 8.5)
+        lo_total, hi_total = (26.0, 55.0)
+        lo_scene, hi_scene = (2.8, 8.5)
 
     total = sum(float(s["duration_hint"]) for s in scenes)
     if total <= 0:
@@ -559,10 +559,10 @@ def _rescale_scene_durations(scenes: list[dict[str, Any]], mode: str) -> None:
 # ---------------------------------------------------------------------------
 
 _END_CARD_VARIANTS = (
-    "TAG THE FRIEND WHO DOES THIS",
     "SEND THIS TO THE CULPRIT",
     "WHICH ONE ARE YOU?",
     "BE HONEST. WHO IS THIS?",
+    "DID YOU SPOT THE CLUE?",
     "SAVE THIS FOR YOUR GROUP CHAT",
     "COMMENT YOUR WORST EXCUSE",
     "RATE THIS EXCUSE OUT OF 10",
@@ -571,6 +571,12 @@ _END_CARD_VARIANTS = (
 _CTA_VERBS_RE = re.compile(r"\b(tag|mention|comment|share|follow|subscribe|like|send this|drop a)\b", re.IGNORECASE)
 _TWIST_MARKERS = (
     "but ", "turns out", "instead", "actually", "until", "plot twist", "only to", "suddenly", "except", "wait", "—", "-", "?!", "...",
+)
+_THIRD_PERSON_ACTION_RE = re.compile(
+    r"\b(?:my\s+(?:hyper|calm|chill|chaotic|inventor)?\s*(?:buddy|friend|bestie)|"
+    r"(?:calm|hyper|chill|chaotic)\s+(?:buddy|friend|bestie))\b.*\b(?:flails|dives|flips|scans|smirks|pats|shouting|yelling|whispers|claims)\b"
+    r"|\b(?:pats\s+every|flails\s+his|smirks\s+at|flips\s+his|dives\s+under|shouting\s+['\"]|yelling\s+['\"])\b",
+    re.IGNORECASE,
 )
 
 
@@ -600,20 +606,20 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any], *, ctx: dict[st
         if len(raw_scenes) < 4:
             raise ValueError(f"daily_short requires 4-6 scenes, got {len(raw_scenes)}")
         selected_raw = raw_scenes[:6]
-        default_dur, lo_dur, hi_dur = 5.0, 3.8, 7.0
-        default_pause, lo_pause, hi_pause = 0.48, 0.30, 0.68
+        default_dur, lo_dur, hi_dur = 4.6, 2.4, 7.0
+        default_pause, lo_pause, hi_pause = 0.24, 0.08, 0.72
     elif mode == "cringe_tease":
         if len(raw_scenes) < 4:
             raise ValueError(f"cringe_tease requires 4-6 scenes, got {len(raw_scenes)}")
         selected_raw = raw_scenes[:6]
-        default_dur, lo_dur, hi_dur = 5.4, 4.0, 7.8
-        default_pause, lo_pause, hi_pause = 0.55, 0.35, 0.78
+        default_dur, lo_dur, hi_dur = 5.0, 2.6, 7.8
+        default_pause, lo_pause, hi_pause = 0.28, 0.08, 0.80
     else:
         if len(raw_scenes) < 6:
             raise ValueError(f"comedy_long requires 6-7 scenes, got {len(raw_scenes)}")
         selected_raw = raw_scenes[:7]
-        default_dur, lo_dur, hi_dur = 5.8, 4.2, 8.5
-        default_pause, lo_pause, hi_pause = 0.78, 0.50, 1.15
+        default_dur, lo_dur, hi_dur = 5.4, 2.8, 8.5
+        default_pause, lo_pause, hi_pause = 0.34, 0.10, 1.00
 
     ep_chars = [str(c).strip() for c in (ep.get("characters") or ["MainDoodle", "CalmFriend", "HyperFriend"])]
     setting_hint = _clean_text(ep.get("setting_hint") or raw.get("setting_hint") or "")
@@ -641,24 +647,26 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any], *, ctx: dict[st
             ep_chars,
         )
         scene_chars = _detect_scene_characters(image_prompt, narration, speaker, ep_chars)
-        scenes.append(
-            {
-                "id": idx,
-                "name": name,
-                "duration_hint": duration_hint,
-                "pause_after_sec": pause_after,
-                "narration": narration,
-                "speaker": speaker,
-                "camera_motion": _normalize_camera_motion(sc.get("camera_motion"), idx),
-                "transition": _normalize_transition(sc.get("transition"), idx),
-                "on_screen_text": _strip_character_names(_normalize_on_screen_text(sc.get("on_screen_text"), idx), "WHOA!").upper()[:18],
-                "speaker_badge": _normalize_speaker_badge(sc.get("speaker_badge"), speaker),
-                "sfx": _normalize_sfx(sc.get("sfx")),
-                "music_mood": _clean_text(sc.get("music_mood") or "playful").lower()[:32],
-                "characters": scene_chars,
-                "image_prompt": image_prompt,
-            }
-        )
+        sc_obj: dict[str, Any] = {
+            "id": idx,
+            "name": name,
+            "duration_hint": duration_hint,
+            "pause_after_sec": pause_after,
+            "narration": narration,
+            "speaker": speaker,
+            "camera_motion": _normalize_camera_motion(sc.get("camera_motion"), idx),
+            "transition": _normalize_transition(sc.get("transition"), idx),
+            "on_screen_text": _strip_character_names(_normalize_on_screen_text(sc.get("on_screen_text"), idx), "WHOA!").upper()[:18],
+            "speaker_badge": _normalize_speaker_badge(sc.get("speaker_badge"), speaker),
+            "sfx": _normalize_sfx(sc.get("sfx")),
+            "music_mood": _clean_text(sc.get("music_mood") or "playful").lower()[:32],
+            "characters": scene_chars,
+            "image_prompt": image_prompt,
+        }
+        delivery = _clean_text(sc.get("delivery"))[:60]
+        if delivery:
+            sc_obj["delivery"] = delivery
+        scenes.append(sc_obj)
 
     _rescale_scene_durations(scenes, mode)
 
@@ -859,6 +867,25 @@ def score_v2_script(
             if not any(ch in mid_text for ch in ("!", "?", "—")):
                 craft_score -= 15.0
                 findings.append("Middle beats need Rule-of-Three escalation and contrast reaction.")
+
+        # Detect 3rd-person picture/caption reading on character turns (tell dialogue/thought, let art show action)
+        caption_reads = 0
+        for s in scenes:
+            sp = _normalize_speaker(s.get("speaker"))
+            txt = _clean_text(s.get("narration"))
+            if sp != "Narrator" and _THIRD_PERSON_ACTION_RE.search(txt):
+                caption_reads += 1
+        if caption_reads:
+            craft_score -= min(35.0, caption_reads * 14.0)
+            findings.append(
+                f"{caption_reads} character line(s) narrate 3rd-person picture actions ('flails his phone', 'flips notebook'). "
+                "Let the drawing show the action and make characters speak raw 1st-person dialogue or thoughts."
+            )
+
+        word_counts = [len(re.findall(r"[A-Za-z0-9']+", _clean_text(s.get("narration")))) for s in scenes]
+        if len(word_counts) >= 4 and min(word_counts) >= 8:
+            craft_score -= 8.0
+            findings.append("Add at least one crisp 2-6 word punch/suspense beat for comedic rhythm instead of equal-length sentences.")
     else:
         craft_score = 0.0
     craft_score = max(0.0, round(craft_score, 1))
@@ -903,32 +930,32 @@ def score_v2_script(
         if len(scenes) not in (4, 5, 6):
             runtime_score -= 45.0
             findings.append(f"daily_short requires 4-6 scenes (got {len(scenes)}).")
-        if not (18.0 <= total_dur <= 34.0):
+        if not (16.0 <= total_dur <= 34.0):
             runtime_score -= 35.0
-            findings.append(f"daily_short duration_hint sum {total_dur}s outside 18.0-34.0s.")
-        if total_words < 34 or total_words > 75:
+            findings.append(f"daily_short duration_hint sum {total_dur}s outside 16.0-34.0s.")
+        if total_words < 32 or total_words > 75:
             runtime_score -= 20.0
-            findings.append(f"daily_short word count {total_words}w should sit around 40-70w (~20-26s of speech).")
+            findings.append(f"daily_short word count {total_words}w should sit around 36-68w.")
     elif mode == "cringe_tease":
         if len(scenes) not in (4, 5, 6):
             runtime_score -= 45.0
             findings.append(f"cringe_tease requires 4-6 scenes (got {len(scenes)}).")
-        if not (24.0 <= total_dur <= 42.0):
+        if not (22.0 <= total_dur <= 42.0):
             runtime_score -= 35.0
-            findings.append(f"cringe_tease duration_hint sum {total_dur}s outside 24.0-42.0s.")
-        if total_words < 44 or total_words > 86:
+            findings.append(f"cringe_tease duration_hint sum {total_dur}s outside 22.0-42.0s.")
+        if total_words < 42 or total_words > 86:
             runtime_score -= 20.0
-            findings.append(f"cringe_tease word count {total_words}w should sit around 50-80w.")
+            findings.append(f"cringe_tease word count {total_words}w should sit around 46-78w.")
     else:
         if len(scenes) not in (6, 7):
             runtime_score -= 45.0
             findings.append(f"comedy_long requires 6-7 scenes (got {len(scenes)}).")
-        if not (30.0 <= total_dur <= 55.0):
+        if not (26.0 <= total_dur <= 55.0):
             runtime_score -= 35.0
-            findings.append(f"comedy_long duration_hint sum {total_dur}s outside 30-55s.")
-        if total_words < 55 or total_words > 98:
+            findings.append(f"comedy_long duration_hint sum {total_dur}s outside 26.0-55.0s.")
+        if total_words < 52 or total_words > 98:
             runtime_score -= 20.0
-            findings.append(f"comedy_long word count {total_words}w should sit around 62-92w.")
+            findings.append(f"comedy_long word count {total_words}w should sit around 56-88w.")
     runtime_score = max(0.0, round(runtime_score, 1))
 
     w = {
@@ -1090,17 +1117,17 @@ def build_generation_context(
 def _beat_rule(mode: str) -> str:
     if mode == "daily_short":
         return (
-            "4 to 6 punchy scenes, `duration_hint` total 18-30s. Each scene 7-14 spoken words, 40-70 words in total, "
-            "`pause_after_sec` 0.35-0.55. Beat flow: 1=Hook -> 2=Setup -> 3=Escalation -> 4=Reaction/Contrast -> last=PUNCHLINE twist."
+            "4 to 6 punchy scenes, `duration_hint` total 16-30s. Mix 2-5 word punch beats with 8-13 word beats (36-68 words total), "
+            "`pause_after_sec` 0.10-0.25 (and 0.55s right before the twist). Beat flow: 1=Hook -> 2=Attempt/Dialogue -> 3=Escalation -> 4=Deadpan cut -> last=PUNCHLINE twist."
         )
     if mode == "cringe_tease":
         return (
-            "5 or 6 scenes, `duration_hint` total 24-34s. Each scene 8-14 spoken words, 50-80 words in total, "
-            "`pause_after_sec` 0.40-0.65. Beat flow: 1=Hook/claim -> 2=Absurd flex -> 3=Reality cut -> 4=Caught -> 5=Friend exposes it -> last=PUNCHLINE that doubles down."
+            "5 or 6 scenes, `duration_hint` total 22-34s. Mix 2-5 word punch beats with 8-14 word beats (46-78 words total), "
+            "`pause_after_sec` 0.10-0.28 (and 0.60s right before the punchline). Beat flow: 1=Hook -> 2=Shameless dialogue flex -> 3=Reality cut -> 4=Caught -> 5=Friend receipt -> last=PUNCHLINE."
         )
     return (
-        "6 or 7 scenes, `duration_hint` total 28-38s. Each scene 8-14 spoken words, 62-92 words in total, "
-        "`pause_after_sec` 0.55-0.90. Beat flow: 1=Hook -> 2=Setup -> 3=Attempt #1 -> 4=Attempt #2 (bigger) -> 5=Deadpan reaction -> 6=Twist -> last=PUNCHLINE/callback."
+        "6 or 7 scenes, `duration_hint` total 26-38s. Mix 2-5 word punch beats with 8-14 word beats (56-88 words total), "
+        "`pause_after_sec` 0.12-0.35 (and 0.65s right before the punchline). Beat flow: 1=Hook -> 2=Setup -> 3=Attempt #1 -> 4=Attempt #2 (bigger) -> 5=Deadpan reaction -> 6=Twist -> last=PUNCHLINE/callback."
     )
 
 
@@ -1176,13 +1203,15 @@ def _build_generation_prompts(
 
     system_prompt = (
         "You are the head writer of Zinker: hand-drawn watercolour stickman comedy for Indian teens and college students (15-25). "
-        "Think sharp Indian group-chat humour, Rico/Alan-Becker pacing, affectionate roasts, zero preaching. "
-        "RULES: 1) Fluent, natural, grammatically complete spoken English with a desi-teen voice (contractions fine). Short everyday words; no essay vocabulary. "
-        "2) Every character is a hand-drawn STICKMAN (white round head, black ink, big eyes, stretchy limbs), never a realistic or 3D human. "
-        "3) NEVER use any character proper names (Zink, Plum, Boing, Pebble, Spark, Zen, or human names like Rohan/Priya/Tim/Sarah) in title, narration, captions or badges; say 'you', 'my friend', 'the topper', 'Mom'. "
-        "4) Root jokes in real Indian life (chai tapri, canteen, tuition, hostel, metro, UPI splits, exams, group chats), logical rooms per beat. "
-        "5) Never recite outfit accessories (scarf, glasses, crown, umbrella, goggles) in spoken narration. "
-        "6) The LAST spoken line is the PUNCHLINE. No call-to-action in speech. "
+        "Think sharp Indian group-chat humour, Rico/Alan-Becker pacing, crisp acted dialogue, zero preaching. "
+        "RULES: 1) SHOW IN VISUAL, ACT IN AUDIO: never read 3rd-person picture descriptions aloud ('My buddy flails his phone, shouting...'). "
+        "When speaker is MainDoodle/CalmFriend/HyperFriend/ChillFriend/InventorFriend, write raw 1st-person spoken dialogue or inner thought ('Bro, my UPI literally died!' / 'Relax. Page four.'). "
+        "2) Fluent, natural spoken English with a desi-teen rhythm: mix short 2-5 word punch lines ('Zero signal.', 'Nobody blinked.') with 8-13 word setups; no essay vocabulary. "
+        "3) Every character is a hand-drawn STICKMAN (white round head, black ink, big eyes, stretchy limbs), never a realistic or 3D human. "
+        "4) NEVER use any character proper names (Zink, Plum, Boing, Pebble, Spark, Zen, or human names like Rohan/Priya/Tim/Sarah) in title, narration, captions or badges; say 'you', 'my friend', 'the topper', 'Mom'. "
+        "5) Root jokes in real Indian life (chai tapri, canteen, tuition, hostel, metro, UPI splits, exams, group chats), logical rooms per beat. "
+        "6) Never recite outfit accessories (scarf, glasses, crown, umbrella, goggles) in spoken narration. "
+        "7) The LAST spoken line is the PUNCHLINE. No call-to-action in speech. "
         "Return ONLY valid JSON matching the schema, no markdown."
     )
 
@@ -1204,12 +1233,14 @@ def _build_generation_prompts(
         "RULES:\n"
         f"1. {_beat_rule(mode)}\n"
         "2. Scene 1 narration is the hook (<= 14 words), mid-action, in the required style. Zero greetings.\n"
-        "3. Escalate every 2-3 seconds; put a `pause_after_sec` beat right before the punchline.\n"
-        "4. The LAST scene `narration` is the punchline (<= 14 words) with a CALLBACK to an object/phrase from scene 1 so the video loops. NO 'tag/comment/follow/share' in speech.\n"
-        "5. The engagement ask goes ONLY in `end_card_text` (<= 34 chars, e.g. 'SEND THIS TO THE CULPRIT', 'WHICH ONE ARE YOU?', 'RATE THE EXCUSE /10': vary the wording, do not always say 'tag a friend') and `comment_cta` (one friendly line).\n"
-        "6. `title` is a curiosity-gap YouTube title <= 62 chars (no hashtags, no 'Part N', no names).\n"
-        "7. Every `image_prompt` (>= 22 words) describes THAT beat's room/action/expression/camera as a watercolour stickman scene, keeps each character's signature accessory identical across scenes, and asks for no text/speech bubbles.\n"
-        f"8. Enums: camera_motion={list(VALID_CAMERA_MOTIONS)}, transition={list(VALID_TRANSITIONS)}, sfx={list(VALID_SFX)}. `on_screen_text` <= 18 chars. Speakers from ['Narrator','MainDoodle','CalmFriend','HyperFriend','ChillFriend','InventorFriend']; badges from ['STORY','ME','FRIEND','BUDDY','CHILL','GENIUS'].\n\n"
+        "3. Escalate every 2-3 seconds with a clear motif or Rule-of-Three; put `pause_after_sec` 0.10-0.20s for snappy dialogue, and 0.55-0.70s right before the punchline.\n"
+        "4. Character speakers MUST speak 1st-person dialogue/inner thought — NEVER narrate picture actions like 'he dives under the table' or 'calm friend smirks'. Put those actions in `image_prompt`.\n"
+        "5. Include at least ONE 2-5 word punch/twist beat and a short `delivery` acting cue per scene (e.g. 'panicked, fast', 'deadpan calm', 'dramatic gasp').\n"
+        "6. The LAST scene `narration` is the punchline (<= 14 words) with a CALLBACK to an object/phrase from scene 1 so the video loops. NO 'tag/comment/follow/share' in speech.\n"
+        "7. The engagement ask goes ONLY in `end_card_text` (<= 34 chars, e.g. 'SEND THIS TO THE CULPRIT', 'WHICH ONE ARE YOU?', 'DID YOU SPOT THE CLUE?') and `comment_cta` (one friendly line).\n"
+        "8. `title` is a curiosity-gap YouTube title <= 62 chars (no hashtags, no 'Part N', no names).\n"
+        "9. Every `image_prompt` (>= 22 words) describes THAT beat's room/action/expression/camera as a watercolour stickman scene, keeps each character's signature accessory identical across scenes, and asks for no text/speech bubbles.\n"
+        f"10. Enums: camera_motion={list(VALID_CAMERA_MOTIONS)}, transition={list(VALID_TRANSITIONS)}, sfx={list(VALID_SFX)}. `on_screen_text` <= 18 chars. Speakers from ['Narrator','MainDoodle','CalmFriend','HyperFriend','ChillFriend','InventorFriend']; badges from ['STORY','ME','FRIEND','BUDDY','CHILL','GENIUS'].\n\n"
         "Return ONLY JSON:\n"
         "{\n"
         '  "title": "...",\n'
@@ -1220,8 +1251,8 @@ def _build_generation_prompts(
         '  "end_card_text": "...",\n'
         '  "scenes": [\n'
         "    {\n"
-        '      "id": 1, "name": "...", "duration_hint": 4.2, "pause_after_sec": 0.4,\n'
-        '      "narration": "...", "speaker": "Narrator", "camera_motion": "zoom_punch_in",\n'
+        '      "id": 1, "name": "...", "duration_hint": 3.8, "pause_after_sec": 0.16,\n'
+        '      "narration": "...", "delivery": "urgent whisper", "speaker": "Narrator", "camera_motion": "zoom_punch_in",\n'
         '      "transition": "whip_pan", "on_screen_text": "HUH?!", "speaker_badge": "STORY",\n'
         '      "sfx": "pop_skid", "music_mood": "bouncy", "image_prompt": "..."\n'
         "    }\n"
@@ -1249,7 +1280,8 @@ def _rewrite_with_critic(
     min_pass = int((report or {}).get("min_pass_score") or 84)
     system_prompt = (
         "You are the Zinker comedy script doctor (Indian teen stickman comedy). Fix every critic finding in ONE pass: "
-        "fluent simple spoken English, a hook in a NON-repeated style (statement/confession/POV/number/dialogue/cliffhanger; '?' optional), "
+        "fluent simple spoken English, 1st-person acted dialogue on character turns (NO 3rd-person picture narration like 'flails his phone'), "
+        "rhythmic contrast with at least one 2-5 word punch beat, a hook in a NON-repeated style, "
         "last spoken line = punchline with a callback and NO call-to-action (the ask lives in `end_card_text`), "
         "logical room-by-room visuals, stickman art only, and ZERO character names. Return ONLY JSON."
     )

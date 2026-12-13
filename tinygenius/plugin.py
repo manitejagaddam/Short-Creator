@@ -84,7 +84,7 @@ class TinyGeniusPlugin(CreativePlugin):
 
         for key in (
             "llm_source", "critic_score", "visual_source", "hook_framework", "hook",
-            "quiz_question", "script_keywords", "bgm_preset",
+            "quiz_question", "script_keywords", "bgm_preset", "script_override",
         ):
             if key in work_ep and work_ep[key]:
                 ep[key] = work_ep[key]

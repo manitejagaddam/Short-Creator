@@ -20,7 +20,6 @@ if str(REPO_ROOT) not in sys.path:
 from core.config import ChannelRegistry  # noqa: E402
 from core.storage import ChannelSupabaseStore  # noqa: E402
 from core.shared.supabase_rest import (  # noqa: E402
-    DEFAULT_TIMEOUT,
     SupabaseConfig,
     fetch_password_jwt as _shared_fetch_password_jwt,
 )

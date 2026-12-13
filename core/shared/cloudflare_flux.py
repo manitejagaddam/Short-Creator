@@ -246,6 +246,7 @@ def call_cloudflare_flux_image(
     timeout: int = 75,
     max_retries: int = 3,
     max_total_sec: float | None = None,
+    on_quota_exhausted: Any = None,
 ) -> bytes | None:
     """Generate raw image bytes using FLUX.2 multipart (`768x1344` + optional ref) or JSON fallback.
 
@@ -275,10 +276,15 @@ def call_cloudflare_flux_image(
         if raw:
             return raw
         if quota_hit:
+            if callable(on_quota_exhausted):
+                try:
+                    on_quota_exhausted()
+                except Exception:
+                    pass
             return None
         fb = str(fallback_model or "").strip()
         if fb and fb != chosen_model and not is_flux2_model(fb):
-            raw_fb, _ = _run_flux_json(
+            raw_fb, fb_quota = _run_flux_json(
                 account_id=acc,
                 api_token=tok,
                 model=fb,
@@ -291,10 +297,15 @@ def call_cloudflare_flux_image(
                 max_retries=max_retries,
                 deadline=deadline,
             )
+            if fb_quota and callable(on_quota_exhausted):
+                try:
+                    on_quota_exhausted()
+                except Exception:
+                    pass
             return raw_fb
         return None
 
-    raw_json, _ = _run_flux_json(
+    raw_json, json_quota = _run_flux_json(
         account_id=acc,
         api_token=tok,
         model=chosen_model,
@@ -307,4 +318,9 @@ def call_cloudflare_flux_image(
         max_retries=max_retries,
         deadline=deadline,
     )
+    if json_quota and callable(on_quota_exhausted):
+        try:
+            on_quota_exhausted()
+        except Exception:
+            pass
     return raw_json

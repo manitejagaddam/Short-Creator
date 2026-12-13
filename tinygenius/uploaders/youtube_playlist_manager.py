@@ -19,7 +19,6 @@ if str(REPO_ROOT) not in sys.path:
 
 from core.auth import ChannelLockValidator  # noqa: E402
 from core.config import ChannelRegistry  # noqa: E402
-from core.shared.youtube_core import extract_video_id  # noqa: E402
 from core.uploaders import YouTubeChannelUploader  # noqa: E402
 from tinygenius.daily_runner import load_env  # noqa: E402
 from tinygenius.metadata_builder import resolve_series_continuity  # noqa: E402

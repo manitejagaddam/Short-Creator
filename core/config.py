@@ -120,6 +120,7 @@ class ChannelPaths:
     insights_history_file: Path
     token_health_file: Path
     slot_recommendations_file: Path
+    scripts_file: Path
 
 
 @dataclass(frozen=True)
@@ -274,6 +275,11 @@ def _build_channel_config(
         slot_recommendations_file=resolve_repo_path(
             raw_paths.get("slot_recommendations_file"),
             data_dir / "slot_recommendations.json",
+            repo_root=repo_root,
+        ),
+        scripts_file=resolve_repo_path(
+            raw_paths.get("scripts_file"),
+            data_dir / "scripts.json",
             repo_root=repo_root,
         ),
     )

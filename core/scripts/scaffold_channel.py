@@ -41,7 +41,7 @@ def _build_env_example(slug: str, env_prefix: str, display_name: str, plugin: st
     lines = [
         f"# Isolated environment template for {display_name} ({slug})",
         f"# Creative plugin: {plugin}",
-        f"# Never share credentials across channels.",
+        "# Never share credentials across channels.",
         "",
         f"{p}DRY_RUN=true",
         f"{p}FREE_TIER_ONLY=true",

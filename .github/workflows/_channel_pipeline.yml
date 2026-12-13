@@ -89,6 +89,11 @@ on:
         required: false
         default: false
         type: boolean
+      auto_long_cycle:
+        description: 'Run Zinker 2-day staggered long-episode prep (odd IST day) / publish (even IST day)'
+        required: false
+        default: false
+        type: boolean
       env_file:
         description: 'Path to isolated channel .env file'
         required: false
@@ -122,7 +127,7 @@ on:
       default_tts_provider:
         description: 'Default TTS provider'
         required: false
-        default: 'edge_tts'
+        default: 'auto'
         type: string
       default_edge_tts_voice:
         description: 'Default Edge TTS voice'
@@ -259,12 +264,15 @@ jobs:
           INPUT_DAY: ${{ inputs.day }}
           INPUT_DATE: ${{ inputs.date }}
           INPUT_DUE_GATE: ${{ inputs.due_gate }}
+          INPUT_AUTO_LONG: ${{ inputs.auto_long_cycle }}
         run: |
           # Only a plain scheduled (or cron-worker `due_gate`) run_catchup may be skipped.
-          # Manual workflow_dispatch runs and every other action ALWAYS proceed.
+          # Manual workflow_dispatch runs, long-episode cycles, and every other action ALWAYS proceed.
           skip=false
           action="${INPUT_ACTION:-run_catchup}"
-          if [ "$action" = "run_catchup" ] && [ "$INPUT_DRY_RUN" != "true" ] && [ "$INPUT_FORCE" != "true" ] \
+          if [ "$INPUT_AUTO_LONG" = "true" ]; then
+            echo "Long-episode 2-day cycle enabled -> full run."
+          elif [ "$action" = "run_catchup" ] && [ "$INPUT_DRY_RUN" != "true" ] && [ "$INPUT_FORCE" != "true" ] \
              && [ -z "$INPUT_EP" ] && [ -z "$INPUT_DAY" ] && [ -z "$INPUT_DATE" ] \
              && { [ "$EVENT_NAME" = "schedule" ] || [ "$INPUT_DUE_GATE" = "true" ]; }; then
             rc=0
@@ -395,8 +403,8 @@ jobs:
               f"{k('GEMINI_TEXT_MODEL')}=gemini-3.5-flash-lite",
               f"{k('GEMINI_IMAGE_MODEL')}=gemini-2.5-flash-image",
               f"{k('GEMINI_TTS_MODEL')}=gemini-3.8-flash-tts",
-              f"{k('GEMINI_TTS_VOICE')}=Kore",
-              f"{k('TTS_PROVIDER')}={os.environ.get('CFG_TTS_PROVIDER') or 'edge_tts'}",
+              f"{k('GEMINI_TTS_VOICE')}={'Charon' if prefix else 'Sulafat'}",
+              f"{k('TTS_PROVIDER')}={os.environ.get('CFG_TTS_PROVIDER') or 'auto'}",
               f"{k('EDGE_TTS_VOICE')}={os.environ.get('CFG_EDGE_VOICE') or 'en-IN-NeerjaNeural'}",
               f"{k('YOUTUBE_CHANNEL_ID')}={os.environ.get('YOUTUBE_CHANNEL_ID', '')}",
               f"{k('YOUTUBE_CLIENT_SECRETS_FILE')}={yt_sec_rel}",
@@ -604,6 +612,19 @@ jobs:
               sync_playlists)
                 python -m zinker.runner --sync-playlists
                 ;;
+              long_prep)
+                python -m zinker.runner --long-prep "${DRY_OPT[@]}"
+                ;;
+              long_publish)
+                if [ "$INPUT_DRY_RUN" = "true" ]; then
+                  python -m zinker.runner --long-publish --dry-run "${ARGS[@]}"
+                else
+                  python -m zinker.runner --long-publish --live "${ARGS[@]}"
+                fi
+                ;;
+              long_status)
+                python -m zinker.runner --long-status
+                ;;
               dry_run)
                 python -m zinker.runner --dry-run "${ARGS[@]}"
                 ;;
@@ -751,6 +772,28 @@ jobs:
                 exit 1
                 ;;
             esac
+          fi
+
+      - name: Zinker 2-day staggered long-episode cycle (cron)
+        if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && inputs.channel == 'zinker' && inputs.dry_run != 'true' }}
+        env:
+          PYTHONUTF8: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          IS_EVEN=$(python - <<'PY'
+          import datetime as dt
+          from zoneinfo import ZoneInfo
+
+          yday = dt.datetime.now(ZoneInfo("Asia/Kolkata")).timetuple().tm_yday
+          print("true" if yday % 2 == 0 else "false")
+          PY
+          )
+          if [ "$IS_EVEN" = "true" ]; then
+            echo "Long episode cycle: Day 2 (even IST day) -> --long-publish"
+            python -m zinker.runner --long-publish --live || echo "::warning::Long-episode publish skipped/deferred; continuing pipeline."
+          else
+            echo "Long episode cycle: Day 1 (odd IST day) -> --long-prep"
+            python -m zinker.runner --long-prep --live || echo "::warning::Long-episode prep skipped/deferred; continuing pipeline."
           fi
 
       - name: Scrub temporary secrets before artifacts or commit

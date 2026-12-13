@@ -32,9 +32,9 @@ _LOG = logging.getLogger("tinygenius.content_brain")
 # --- Single source of truth for script pacing (generator prompt, critic prompt, micro-critic targets) ---
 SCRIPT_SPEC: dict[str, Any] = {
     "scenes": 7,
-    "duration_sec": (28, 32),
-    "total_words": (68, 86),
-    "words_per_scene": (9, 13),
+    "duration_sec": (26, 35),
+    "total_words": (64, 88),
+    "words_per_scene": (3, 16),
 }
 
 
@@ -45,7 +45,7 @@ def script_spec_line() -> str:
     lo_s, hi_s = SCRIPT_SPEC["words_per_scene"]
     return (
         f"{lo_d}-{hi_d} second vertical Short, {lo_t}-{hi_t} spoken words total across "
-        f"{SCRIPT_SPEC['scenes']} scenes ({lo_s}-{hi_s} words per scene)"
+        f"{SCRIPT_SPEC['scenes']} scenes ({lo_s}-{hi_s} words per scene; mix short 3-5 word punch lines with 9-14 word story lines)"
     )
 
 
@@ -108,18 +108,18 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         ],
     },
     "caption_pop_rhythm": {
-        "label": "1-2 Word Pop Caption Rhythm",
+        "label": "Storytelling Rhythm & Pop Captions",
         "dimension": "retention_pacing",
         "enabled": True,
         "severity": "high",
         "weight": 0.18,
         "target_scene_words": list(SCRIPT_SPEC["words_per_scene"]),
         "target_total_words": list(SCRIPT_SPEC["total_words"]),
-        "rule": "Write crisp spoken sentences (9-13 words/scene, 68-86 words total) so Whisper renders snappy 1-2 word pop captions.",
+        "rule": "Mix short 3-5 word tension/punch lines with 9-14 word story lines (64-88 words total across 7 scenes) — never flat textbook definitions or visual-color reading.",
         "checks": [
-            "9-13 words per scene average",
-            "68-86 total script words across 7 scenes",
-            "Short rhythmic clauses without run-ons",
+            "Rhythmic sentence contrast (includes >=1 short punch line <=6 words)",
+            "64-88 total script words across 7 scenes",
+            "Active storytelling (no dry 'X is a...' definitions or visual color narration)",
         ],
     },
     "age_4_10_clarity": {
@@ -760,6 +760,13 @@ def _eval_zero_sec_hook(
     return max(0.0, round(score, 1)), findings, {"hook_words": len(words), "max_words": max_words, "has_question": "?" in hook_text}
 
 
+_DRY_DEF_RE = re.compile(r"^(?:a|an|the)\s+[a-z][a-z\s-]{2,28}\s+is\s+(?:a|an|the)\b", re.IGNORECASE)
+_VISUAL_FLUFF_RE = re.compile(
+    r"\b(?:purple-gold|pink-blue|golden glow|warm glow|neon lights|tiny yellow lights|pastel background|bright colors)\b",
+    re.IGNORECASE,
+)
+
+
 def _eval_caption_pop_rhythm(
     ep: dict[str, Any],
     scenes: list[dict[str, Any]],
@@ -787,17 +794,31 @@ def _eval_caption_pop_rhythm(
         if total_words < min_t or total_words > max_t:
             diff = (min_t - total_words) if total_words < min_t else (total_words - max_t)
             score -= min(35.0, diff * 1.4)
-            findings.append(f"Total script {total_words}w (target {min_t}-{max_t}w for 1-2w pop captions)")
+            findings.append(f"Total script {total_words}w (target {min_t}-{max_t}w)")
         out_of_band = sum(1 for c in counts if c < min_s or c > max_s)
         if out_of_band:
             score -= min(28.0, out_of_band * 6.0)
             findings.append(f"{out_of_band}/{len(counts)} scenes outside {min_s}-{max_s} words")
+        if len(counts) >= 5 and min(counts) > 7 and (max(counts) - min(counts)) < 4:
+            score -= 14.0
+            findings.append("Every scene has almost the same word count — add a crisp 3-6 word punch/suspense beat for story rhythm")
+        if len(scenes) >= 2 and _DRY_DEF_RE.match(str(scenes[1].get("narration", "")).strip()):
+            score -= 14.0
+            findings.append("Scene 2 opens like a textbook definition ('A ... is a ...') — start action or mystery instead")
+        vis_leaks = [
+            int(s.get("id", idx))
+            for idx, s in enumerate(scenes, start=1)
+            if _VISUAL_FLUFF_RE.search(str(s.get("narration", "")))
+        ]
+        if vis_leaks:
+            score -= min(20.0, len(vis_leaks) * 10.0)
+            findings.append(f"Scene(s) {vis_leaks} read visual color descriptions aloud instead of telling the story")
     else:
         if total_words < 12:
             score -= 20.0
             findings.append(f"Metadata sample {total_words}w is brief; expand hook/takeaway cues")
     if not findings:
-        findings.append(f"Crisp pop-caption cadence ({total_words}w total, avg {avg_scene}w/scene)")
+        findings.append(f"Dynamic storytelling cadence ({total_words}w total, range {min(counts)}-{max(counts)}w/scene)")
     return max(0.0, round(score, 1)), findings, {"total_words": total_words, "avg_scene_words": avg_scene}
 
 
@@ -1127,15 +1148,28 @@ def _failing_scene_ids(
         narr = str(sc.get("narration", ""))
         n_words = len(re.findall(r"[A-Za-z0-9']+", narr))
         low = narr.lower()
-        if _bad("caption_pop_rhythm") and (n_words < lo_s or n_words > hi_s):
-            ids.add(sid)
-            problems.append(f"Scene {sid}: {n_words} words (target {lo_s}-{hi_s})")
+        if _bad("caption_pop_rhythm"):
+            if n_words < lo_s or n_words > hi_s:
+                ids.add(sid)
+                problems.append(f"Scene {sid}: {n_words} words (target {lo_s}-{hi_s})")
+            if idx == 2 and _DRY_DEF_RE.match(narr.strip()):
+                ids.add(sid)
+                problems.append(f"Scene {sid}: rewrite textbook definition opener into active storytelling")
+            if _VISUAL_FLUFF_RE.search(narr):
+                ids.add(sid)
+                problems.append(f"Scene {sid}: tell the story action instead of reading visual colors aloud")
         if (_bad("simple_words") or _bad("age_4_10_clarity")) and _find_complex_words(narr):
             ids.add(sid)
             problems.append(f"Scene {sid}: replace complex words {', '.join(_find_complex_words(narr)[:3])}")
         if any(c.lower() in low for c in cliche_hits):
             ids.add(sid)
             problems.append(f"Scene {sid}: contains banned cliche")
+    if _bad("caption_pop_rhythm") and len(scenes) >= 5:
+        counts_all = [len(re.findall(r"[A-Za-z0-9']+", str(s.get("narration", "")))) for s in scenes]
+        if min(counts_all) > 7 and (max(counts_all) - min(counts_all)) < 4:
+            mid_sid = int(scenes[2].get("id", 3))
+            ids.add(mid_sid)
+            problems.append(f"Scene {mid_sid}: shorten to a crisp 3-5 word tension/punch line for story rhythm")
     if _bad("zero_sec_hook_punch") and scenes:
         ids.add(int(scenes[0].get("id", 1)))
         problems.append("Scene 1: " + "; ".join((critics.get("zero_sec_hook_punch") or {}).get("findings") or ["weak 0.0s hook"]))
@@ -1168,6 +1202,8 @@ def critique_and_upgrade_script(
             "id": int(s.get("id", i)),
             "title": str(s.get("title", f"Scene {i}")),
             "narration": str(s.get("narration", "")),
+            "delivery": str(s.get("delivery", "")),
+            "pause_after_sec": s.get("pause_after_sec"),
             "image_query": str(s.get("image_query", "")),
             "visual_prompt": str(s.get("visual_prompt", "")),
         }
@@ -1176,7 +1212,6 @@ def critique_and_upgrade_script(
 
     cliche_hits = _find_banned_cliches(draft_summary, banned)
     micro_report = score_micro_critics(ep, draft_summary, b)
-    scores = _dimension_scores(micro_report)
 
     def _report(source: str, final_micro: dict[str, Any], upgraded: bool, notes: list[str], scored: bool = True) -> dict[str, Any]:
         return {
@@ -1210,13 +1245,15 @@ def critique_and_upgrade_script(
     prompt = (
         "You are the Tiny Genius script editor. Rewrite ONLY the scenes in 'scenes_to_fix' to solve the listed problems.\n"
         f"Episode: {ep.get('title')} | Series tone: {d.get('tone', 'curiosity-driven, kid-safe')} | Mascot {mascot}\n"
-        f"Pacing spec: {script_spec_line()}. Simple Grade-5/6 spoken words, no word of 12+ letters.\n"
+        f"Pacing spec: {script_spec_line()}. Simple Grade-5/6 spoken words, no word of 12+ letters. "
+        "Never read visual colors aloud or open Scene 2 with a textbook 'A ... is a ...' definition. "
+        "Include at least one short 3-5 word punch/suspense beat and optional `delivery` acting cue.\n"
         "Scene 1 must be a punchy sensory/number curiosity question ending in '?'; Scene 7 must end with an open A-vs-B or curiosity '?'.\n"
         f"Banned cliches (never use): {' | '.join(banned) or 'none'}\n"
         f"Problems: {json.dumps(problems, ensure_ascii=False)}\n"
         f"Unchanged scenes (for continuity only): {others}\n"
         f"scenes_to_fix: {json.dumps(to_fix, ensure_ascii=False)}\n\n"
-        'Return ONLY JSON: {"scenes": [{"id": 1, "title": "...", "narration": "...", "image_query": "...", "visual_prompt": "..."}]} '
+        'Return ONLY JSON: {"scenes": [{"id": 1, "title": "...", "narration": "...", "delivery": "curious whisper", "image_query": "...", "visual_prompt": "..."}]} '
         "containing exactly the ids in scenes_to_fix."
     )
     parsed, source = generate_json_best(
@@ -1255,6 +1292,8 @@ def critique_and_upgrade_script(
                 "id": orig["id"],
                 "title": str(item.get("title") or orig["title"]).strip(),
                 "narration": narr,
+                "delivery": str(item.get("delivery") or orig.get("delivery") or "").strip(),
+                "pause_after_sec": item.get("pause_after_sec") if item.get("pause_after_sec") is not None else orig.get("pause_after_sec"),
                 "image_query": str(item.get("image_query") or orig["image_query"]).strip(),
                 "visual_prompt": vis,
             }
@@ -1689,7 +1728,7 @@ def _build_draft_scenes_for_test(ep: dict[str, Any]) -> list[dict[str, Any]]:
         {
             "id": 3,
             "title": "Challenge",
-            "narration": f"At first, the challenge seemed impossible for anyone to solve.",
+            "narration": "At first, the challenge seemed impossible for anyone to solve.",
             "image_query": base_q,
             "visual_prompt": f"Close-up dramatic moment of {visual}",
         },

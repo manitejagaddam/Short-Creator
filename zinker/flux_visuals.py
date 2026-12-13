@@ -195,18 +195,25 @@ def _scene_prompt_text(ep: dict[str, Any], story: dict[str, Any], scene: dict[st
     return full_prompt, style_lock
 
 
-def _prompt_cache_key(prompt: str, style_lock: str, model: str, seed: int) -> str:
-    payload = f"{prompt}|{style_lock}|{model}|{WIDTH}x{HEIGHT}|{seed}"
+def _prompt_cache_key(
+    prompt: str,
+    style_lock: str,
+    model: str,
+    seed: int,
+    target_w: int = WIDTH,
+    target_h: int = HEIGHT,
+) -> str:
+    payload = f"{prompt}|{style_lock}|{model}|{target_w}x{target_h}|{seed}"
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
 
 
-def _is_valid_scene_png(path: Path) -> bool:
-    """Verify file exists, is exact 1080x1920 RGB, and has non-blank visual variance."""
+def _is_valid_scene_png(path: Path, target_w: int = WIDTH, target_h: int = HEIGHT) -> bool:
+    """Verify file exists, matches `(target_w, target_h)` RGB, and has non-blank visual variance."""
     if not path.exists() or path.stat().st_size < 4096:
         return False
     try:
         with Image.open(path) as im:
-            if im.size != (WIDTH, HEIGHT):
+            if im.size != (target_w, target_h):
                 return False
             arr = np.asarray(im.convert("RGB"), dtype=np.uint8)
         return float(np.std(arr)) >= 4.0
@@ -231,8 +238,14 @@ def _extend_vertical(fg: Image.Image, top_pad: int, bot_pad: int) -> Image.Image
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), mode="RGB")
 
 
-def _compose_vertical_9x16(raw_bytes: bytes, dst_png: Path) -> bool:
-    """Convert raw AI image bytes into a crisp 1080x1920 RGB PNG with zero black bars."""
+def _compose_scene_image(
+    raw_bytes: bytes,
+    dst_png: Path,
+    *,
+    target_w: int = WIDTH,
+    target_h: int = HEIGHT,
+) -> bool:
+    """Convert raw AI image bytes into a crisp `(target_w, target_h)` RGB PNG with zero black bars."""
     try:
         with Image.open(BytesIO(raw_bytes)) as src_im:
             im = src_im.convert("RGB")
@@ -247,37 +260,61 @@ def _compose_vertical_9x16(raw_bytes: bytes, dst_png: Path) -> bool:
 
     aspect = iw / max(1, ih)
 
-    # Case 1: Native portrait image (e.g. 768x1344 or 9:16) -> full-bleed LANCZOS cover-crop
-    if aspect <= 0.80:
-        scale = max(WIDTH / iw, HEIGHT / ih)
-        nw = max(WIDTH, int(round(iw * scale)))
-        nh = max(HEIGHT, int(round(ih * scale)))
+    # Landscape 16:9 target (e.g. 1344x768 or 1920x1080)
+    if target_w > target_h:
+        if aspect >= 1.25:
+            scale = max(target_w / iw, target_h / ih)
+            nw = max(target_w, int(round(iw * scale)))
+            nh = max(target_h, int(round(ih * scale)))
+            resized = im.resize((nw, nh), Image.Resampling.LANCZOS)
+            x0 = max(0, (nw - target_w) // 2)
+            y0 = max(0, int((nh - target_h) * 0.42))
+            canvas = resized.crop((x0, y0, x0 + target_w, y0 + target_h))
+        else:
+            # Square/portrait fallback image -> blurred landscape backdrop + centered crisp art
+            bg_scale = max(target_w / iw, target_h / ih)
+            bg = im.resize((int(round(iw * bg_scale)), int(round(ih * bg_scale))), Image.Resampling.LANCZOS)
+            bx0 = max(0, (bg.width - target_w) // 2)
+            by0 = max(0, (bg.height - target_h) // 2)
+            bg_crop = bg.crop((bx0, by0, bx0 + target_w, by0 + target_h)).filter(ImageFilter.GaussianBlur(radius=24))
+            bg_arr = (np.asarray(bg_crop, dtype=np.float32) * 0.72).astype(np.uint8)
+            canvas = Image.fromarray(bg_arr, mode="RGB")
+            fg_scale = min((target_w * 0.84) / iw, target_h / ih)
+            fg = im.resize((max(1, int(round(iw * fg_scale))), max(1, int(round(ih * fg_scale)))), Image.Resampling.LANCZOS)
+            canvas.paste(fg, ((target_w - fg.width) // 2, (target_h - fg.height) // 2))
+    elif aspect <= 0.80:
+        # Case 1: Native portrait image (e.g. 768x1344 or 9:16) -> full-bleed LANCZOS cover-crop
+        scale = max(target_w / iw, target_h / ih)
+        nw = max(target_w, int(round(iw * scale)))
+        nh = max(target_h, int(round(ih * scale)))
         resized = im.resize((nw, nh), Image.Resampling.LANCZOS)
-        x0 = max(0, (nw - WIDTH) // 2)
+        x0 = max(0, (nw - target_w) // 2)
         # Slightly upper-biased vertical crop so character heads have breathing room
-        y0 = max(0, int((nh - HEIGHT) * 0.40))
-        canvas = resized.crop((x0, y0, x0 + WIDTH, y0 + HEIGHT))
+        y0 = max(0, int((nh - target_h) * 0.40))
+        canvas = resized.crop((x0, y0, x0 + target_w, y0 + target_h))
     else:
-        # Case 2: Square (1024x1024 from flux-1-schnell / Gemini) or wider. Scale the art up so it fills most of the
-        # frame (cropping a little off the sides) and extend the remaining top/bottom bands with a blurred,
-        # mirrored continuation of the art instead of a flat blurred copy, so there is no dead band under the scene.
-        target_fh = 1380 if aspect <= 1.15 else 1200
-        fg_scale = max(WIDTH / iw, target_fh / ih)
+        # Case 2: Square (1024x1024 from flux-1-schnell / Gemini) or wider -> mirrored blurred vertical continuation.
+        target_fh = int(round(target_h * (1380 / 1920.0 if aspect <= 1.15 else 1200 / 1920.0)))
+        fg_scale = max(target_w / iw, target_fh / ih)
         fw = int(round(iw * fg_scale))
         fh_full = int(round(ih * fg_scale))
         fg_resized = im.resize((fw, fh_full), Image.Resampling.LANCZOS)
-        fx0 = max(0, (fw - WIDTH) // 2)
+        fx0 = max(0, (fw - target_w) // 2)
         fh = min(fh_full, target_fh)
         fy0 = max(0, (fh_full - fh) // 2)
-        fg = fg_resized.crop((fx0, fy0, fx0 + WIDTH, fy0 + fh))
+        fg = fg_resized.crop((fx0, fy0, fx0 + target_w, fy0 + fh))
 
-        top_y = max(150, min(300, (HEIGHT - fh) // 3))
-        bot_pad = max(0, HEIGHT - (top_y + fh))
+        top_y = max(int(round(target_h * 0.08)), min(int(round(target_h * 0.16)), (target_h - fh) // 3))
+        bot_pad = max(0, target_h - (top_y + fh))
         canvas = _extend_vertical(fg, top_y, bot_pad)
 
     dst_png.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(dst_png, format="PNG")
-    return _is_valid_scene_png(dst_png)
+    return _is_valid_scene_png(dst_png, target_w=target_w, target_h=target_h)
+
+
+def _compose_vertical_9x16(raw_bytes: bytes, dst_png: Path) -> bool:
+    return _compose_scene_image(raw_bytes, dst_png, target_w=WIDTH, target_h=HEIGHT)
 
 
 def _generate_cloudflare_flux(
@@ -285,12 +322,20 @@ def _generate_cloudflare_flux(
     seed: int,
     dst_png: Path,
     ref_image_path: Path | None = None,
+    *,
+    cf_width: int = 768,
+    cf_height: int = 1344,
+    target_w: int = WIDTH,
+    target_h: int = HEIGHT,
+    cf_ledger: Any = None,
 ) -> bool:
-    """Call Cloudflare Workers AI FLUX (native 9:16 FLUX.2 Klein multipart -> FLUX.1 fallback)."""
+    """Call Cloudflare Workers AI FLUX (native 9:16 or 16:9 FLUX.2 Klein multipart -> FLUX.1 fallback)."""
     load_zinker_env()
     acc_id = get_zinker_setting("ZINKER_CLOUDFLARE_ACCOUNT_ID")
     token = get_zinker_setting("ZINKER_CLOUDFLARE_API_TOKEN")
     if not acc_id or not token:
+        return False
+    if cf_ledger is not None and not cf_ledger.can_spend_images(1):
         return False
 
     model = get_zinker_setting("ZINKER_CLOUDFLARE_IMAGE_MODEL") or DEFAULT_CF_IMAGE_MODEL
@@ -299,33 +344,43 @@ def _generate_cloudflare_flux(
         api_token=token,
         prompt=prompt,
         model=model,
-        width=768,
-        height=1344,
+        width=cf_width,
+        height=cf_height,
         steps=4,
         seed=seed,
         ref_image_path=ref_image_path,
         timeout=60,
         max_retries=3,
         max_total_sec=150.0,
+        on_quota_exhausted=(lambda: cf_ledger.mark_exhausted("cf_429")) if cf_ledger is not None else None,
     )
-    if raw_bytes and _compose_vertical_9x16(raw_bytes, dst_png):
+    if raw_bytes and _compose_scene_image(raw_bytes, dst_png, target_w=target_w, target_h=target_h):
+        if cf_ledger is not None:
+            cf_ledger.record_image("flux_scene")
         return True
     return False
 
 
-def _generate_gemini_image(prompt: str, dst_png: Path) -> bool:
+def _generate_gemini_image(
+    prompt: str,
+    dst_png: Path,
+    *,
+    target_w: int = WIDTH,
+    target_h: int = HEIGHT,
+) -> bool:
     """Fallback image generator using ZINKER_GEMINI_API_KEY only."""
     load_zinker_env()
     api_key = get_zinker_setting("ZINKER_GEMINI_API_KEY")
     if not api_key:
         return False
 
+    aspect_label = "16:9 horizontal landscape" if target_w > target_h else "9:16 vertical"
     env_model = get_zinker_setting("ZINKER_GEMINI_IMAGE_MODEL")
     candidates = [env_model] if env_model else ["gemini-2.5-flash-image", "gemini-3.1-flash-lite-image"]
     for model in candidates:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         payload = {
-            "contents": [{"parts": [{"text": f"Generate a 9:16 vertical 2D stickman animation frame: {prompt}"}]}],
+            "contents": [{"parts": [{"text": f"Generate a {aspect_label} 2D stickman animation frame: {prompt}"}]}],
             "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]},
         }
         try:
@@ -343,7 +398,7 @@ def _generate_gemini_image(prompt: str, dst_png: Path) -> bool:
                     inline = part.get("inlineData") or part.get("inline_data")
                     if inline and inline.get("data"):
                         raw_bytes = base64.b64decode(inline["data"])
-                        if _compose_vertical_9x16(raw_bytes, dst_png):
+                        if _compose_scene_image(raw_bytes, dst_png, target_w=target_w, target_h=target_h):
                             return True
         except Exception:
             continue
@@ -355,8 +410,10 @@ def _has_illustration_detail(path: Path) -> bool:
     try:
         with Image.open(path) as im:
             gray = np.asarray(im.convert("L"), dtype=np.int16)
-        # Focus on central story frame (y=180..1500) away from top/bottom overlays
-        roi = gray[180:1500, 40:1040]
+        h, w = gray.shape[:2]
+        y0, y1 = int(h * 0.10), int(h * 0.85)
+        x0, x1 = int(w * 0.04), int(w * 0.96)
+        roi = gray[y0:y1, x0:x1]
         dx = np.abs(roi[:, 1:] - roi[:, :-1])
         dy = np.abs(roi[1:, :] - roi[:-1, :])
         edge_ratio = float((dx[:-1, :] >= 18).mean() + (dy[:, :-1] >= 18).mean()) * 0.5
@@ -377,19 +434,35 @@ def _generate_one_scene(
     task: dict[str, Any],
     ref_image_path: Path | None,
     abort: threading.Event,
+    *,
+    cf_width: int = 768,
+    cf_height: int = 1344,
+    target_w: int = WIDTH,
+    target_h: int = HEIGHT,
+    cf_ledger: Any = None,
 ) -> str:
     """Generate one scene into its cache path. Returns the provider name, or '' when every provider failed."""
     if abort.is_set():
         return ""
     cached_png: Path = task["cached_png"]
-    if _generate_cloudflare_flux(task["prompt"], task["seed"], cached_png, ref_image_path=ref_image_path):
-        if _is_valid_scene_png(cached_png) and _has_illustration_detail(cached_png):
+    if _generate_cloudflare_flux(
+        task["prompt"],
+        task["seed"],
+        cached_png,
+        ref_image_path=ref_image_path,
+        cf_width=cf_width,
+        cf_height=cf_height,
+        target_w=target_w,
+        target_h=target_h,
+        cf_ledger=cf_ledger,
+    ):
+        if _is_valid_scene_png(cached_png, target_w=target_w, target_h=target_h) and _has_illustration_detail(cached_png):
             return "cloudflare_flux"
         cached_png.unlink(missing_ok=True)
     if abort.is_set():
         return ""
-    if _generate_gemini_image(task["prompt"], cached_png):
-        if _is_valid_scene_png(cached_png) and _has_illustration_detail(cached_png):
+    if _generate_gemini_image(task["prompt"], cached_png, target_w=target_w, target_h=target_h):
+        if _is_valid_scene_png(cached_png, target_w=target_w, target_h=target_h) and _has_illustration_detail(cached_png):
             return "gemini_image"
         cached_png.unlink(missing_ok=True)
     return ""
@@ -399,13 +472,19 @@ def generate_scene_images(
     ep: dict[str, Any],
     story: dict[str, Any],
     work_dir: Path | str,
+    *,
+    target_w: int = WIDTH,
+    target_h: int = HEIGHT,
+    cf_width: int | None = None,
+    cf_height: int | None = None,
+    cache_subdir: str | None = None,
+    max_new_images: int | None = None,
+    cf_ledger: Any = None,
 ) -> list[Path]:
-    """Generate 1 fresh 1080x1920 vertical AI illustration per beat in ``story['scenes']``.
+    """Generate fresh AI illustrations per beat in ``story['scenes']``.
 
-    Caches valid results under ``zinker/cache/ep_<id>/`` keyed by exact prompt, style lock, model, dimensions and
-    episode seed so script edits always regenerate. Scene 1 is generated first (character/style reference), the
-    rest 2-3 at a time. A scene that cannot be generated is an ERROR (``ZinkerVisualPostponeError``): we never
-    substitute another scene's or a stale image.
+    Supports both vertical 9:16 Shorts (`1080x1920`, default) and horizontal 16:9 long episodes
+    (`1344x768` / `1920x1080`), plus partial staged generation via `max_new_images`.
     """
     load_zinker_env()
     ensure_v2_dirs()
@@ -418,8 +497,11 @@ def generate_scene_images(
         raise ValueError("Story contains no scenes for visual generation.")
 
     ep_id = int(ep.get("episode_id") or ep.get("id") or 0)
-    ep_cache_dir = V2_CACHE_DIR / f"ep_{ep_id:02d}"
+    ep_cache_dir = V2_CACHE_DIR / (cache_subdir or f"ep_{ep_id:02d}")
     ep_cache_dir.mkdir(parents=True, exist_ok=True)
+
+    resolved_cf_w = int(cf_width or (1344 if target_w > target_h else 768))
+    resolved_cf_h = int(cf_height or (768 if target_w > target_h else 1344))
 
     model = get_zinker_setting("ZINKER_CLOUDFLARE_IMAGE_MODEL") or DEFAULT_CF_IMAGE_MODEL
     base_seed = _episode_seed(ep, story)
@@ -429,7 +511,7 @@ def generate_scene_images(
         sid = int(scene.get("id") or idx)
         scene_seed = (base_seed + sid * 1009) & 0x7FFFFFFF
         prompt, style_lock = _scene_prompt_text(ep, story, scene)
-        cache_key = _prompt_cache_key(prompt, style_lock, model, scene_seed)
+        cache_key = _prompt_cache_key(prompt, style_lock, model, scene_seed, target_w=target_w, target_h=target_h)
         safe_tag = re.sub(r"[^a-z0-9]+", "_", str(scene.get("name") or f"scene_{sid}").lower()).strip("_")[:24]
         tasks.append(
             {
@@ -449,7 +531,7 @@ def generate_scene_images(
 
     # Pass 1: exact cache hits
     for task in tasks:
-        if _is_valid_scene_png(task["cached_png"]) and _has_illustration_detail(task["cached_png"]):
+        if _is_valid_scene_png(task["cached_png"], target_w=target_w, target_h=target_h) and _has_illustration_detail(task["cached_png"]):
             _finish(task, "cached_exact")
 
     def _fail(task: dict[str, Any]) -> ZinkerVisualPostponeError:
@@ -459,23 +541,49 @@ def generate_scene_images(
         )
 
     abort = threading.Event()
+    budget = max_new_images if max_new_images is not None else len(tasks)
+    generated_now = 0
 
     # Pass 2: scene 1 first (reference for the others), serially
     first = tasks[0]
-    if not first["source"]:
-        src = _generate_one_scene(first, None, abort)
+    if not first["source"] and budget > 0:
+        src = _generate_one_scene(
+            first,
+            None,
+            abort,
+            cf_width=resolved_cf_w,
+            cf_height=resolved_cf_h,
+            target_w=target_w,
+            target_h=target_h,
+            cf_ledger=cf_ledger,
+        )
         if not src:
             raise _fail(first)
         _finish(first, src)
-    first_ref: Path = first["work_png"]
+        generated_now += 1
+    first_ref: Path | None = first["work_png"] if first["work_png"].is_file() else None
 
-    # Pass 3: remaining scenes with bounded concurrency
-    pending = [t for t in tasks[1:] if not t["source"]]
+    # Pass 3: remaining scenes with bounded concurrency (honouring `max_new_images` for staged 2-day prep)
+    remaining_budget = max(0, budget - generated_now)
+    pending = [t for t in tasks[1:] if not t["source"]][:remaining_budget]
     if pending:
         workers = min(_image_concurrency(), len(pending))
         failed: dict[str, Any] | None = None
         with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="zinker-img") as pool:
-            futures = {pool.submit(_generate_one_scene, t, first_ref, abort): t for t in pending}
+            futures = {
+                pool.submit(
+                    _generate_one_scene,
+                    t,
+                    first_ref,
+                    abort,
+                    cf_width=resolved_cf_w,
+                    cf_height=resolved_cf_h,
+                    target_w=target_w,
+                    target_h=target_h,
+                    cf_ledger=cf_ledger,
+                ): t
+                for t in pending
+            }
             for fut in as_completed(futures):
                 task = futures[fut]
                 try:
@@ -485,20 +593,21 @@ def generate_scene_images(
                 if not src:
                     if failed is None:
                         failed = task
-                    abort.set()  # stop spending quota on an episode that will be postponed anyway
+                    abort.set()
                     continue
                 _finish(task, src)
         if failed is not None:
             raise _fail(failed)
 
     provenance = [
-        {"scene_id": t["sid"], "source": t["source"], "file": t["cached_png"].name} for t in tasks
+        {"scene_id": t["sid"], "source": t["source"] or "pending", "file": t["cached_png"].name}
+        for t in tasks
     ]
     (ep_cache_dir / "visual_provenance.json").write_text(
         json.dumps({"episode_id": ep_id, "scenes": provenance}, indent=2) + "\n",
         encoding="utf-8",
     )
-    return [t["work_png"] for t in tasks]
+    return [t["work_png"] for t in tasks if t["work_png"].is_file()]
 
 
 def verify_episode_visuals(

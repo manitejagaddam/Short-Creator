@@ -2,9 +2,10 @@ name: Zinker 3x/Day Stickman Shorts & Reels Pipeline
 
 on:
   schedule:
-    # ~08:47 IST (Daily <20s), ~14:17 IST (Cringe/Tease 16-26s), ~20:17 IST (Comedy 26-50s)
+    # ~08:47 IST (Daily <20s), ~14:17 IST (Cringe/Tease 16-26s), ~17:47 IST (Every-2-days Long Special), ~20:17 IST (Comedy 26-50s)
     - cron: '17 3 * * *'
     - cron: '47 8 * * *'
+    - cron: '17 12 * * *'
     - cron: '47 14 * * *'
   workflow_dispatch:
     inputs:
@@ -28,6 +29,9 @@ on:
           - prepare_script_batch
           - trend_daily
           - token_health
+          - long_prep
+          - long_publish
+          - long_status
       ep:
         description: 'Optional episode_id (e.g. 1, required for regenerate_ep)'
         required: false
@@ -91,20 +95,21 @@ jobs:
       due_gate: ${{ inputs.due_gate || 'false' }}
       auto_prepare_script_batch: ${{ github.event_name == 'schedule' }}
       auto_trend_daily: ${{ github.event_name == 'schedule' && github.event.schedule == '17 3 * * *' }}
+      auto_long_cycle: ${{ github.event_name == 'schedule' && github.event.schedule == '17 12 * * *' }}
       env_file: zinker/.env
       env_prefix: ZINKER_
       credentials_dir: zinker/credentials
       youtube_secrets_filename: youtube_client_secrets_zinker.json
       youtube_token_filename: youtube_token_zinker.json
       default_channel_name: Zinker
-      default_tts_provider: edge_tts
+      default_tts_provider: auto
       default_edge_tts_voice: en-US-ChristopherNeural
       default_launch_start_date: '2026-12-08'
       artifact_name_prefix: zinker
       artifact_paths: |
         zinker/output/**/*.mp4
         zinker/logs/
-      commit_paths: 'zinker/data/stickman_episodes.json zinker/data/quota_ledger.json zinker/data/daily_context.json zinker/data/playlists.json zinker/data/content_brain.json zinker/data/insights_history.json zinker/data/token_health.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
+      commit_paths: 'zinker/data/stickman_episodes.json zinker/data/scripts.json zinker/data/long_episodes.json zinker/data/quota_ledger.json zinker/data/cloudflare_ledger.json zinker/data/daily_context.json zinker/data/playlists.json zinker/data/content_brain.json zinker/data/insights_history.json zinker/data/token_health.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
       commit_message: 'chore(zinker): update episodes, insights, and Content Brain [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:

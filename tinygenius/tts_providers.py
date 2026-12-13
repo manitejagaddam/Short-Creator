@@ -1,8 +1,8 @@
 """Modular TTS provider adapters for warm, cheerful kids storyteller voiceovers.
 
-Supported providers (auto mode pins Edge-TTS first for brand-voice consistency; override with TTS_PROVIDER):
-  1. Edge-TTS     (default, $0, exact WordBoundary timings)
-  2. Gemini TTS   (GEMINI_API_KEY; $0 Free Tier gemini-3.8-flash-tts / gemini-3.8-flash-lite-tts)
+Supported providers (auto mode tries Gemini 3.8 Flash TTS first when GEMINI_API_KEY is set, with $0 Edge-TTS fallback):
+  1. Gemini TTS   (GEMINI_API_KEY; $0 Free Tier gemini-3.8-flash-tts / gemini-3.8-flash-lite-tts)
+  2. Edge-TTS     ($0, exact WordBoundary timings, per-scene prosody fallback)
   3. ElevenLabs   (ELEVENLABS_API_KEY; paid)
   4. OpenAI TTS   (OPENAI_API_KEY; paid; supports gpt-4o-mini-tts & tts-1-hd)
   5. Kokoro local (optional local `kokoro` package; $0 open-source)
@@ -30,8 +30,8 @@ from typing import Any
 _LOG = logging.getLogger("tinygenius.tts")
 
 DEFAULT_STORYTELLER_STYLE = (
-    "Speak like a warm, cheerful, enthusiastic elder sister or fun teacher telling a "
-    "magical story to 5-to-9-year-old children. Keep pacing clear with playful wonder."
+    "Speak like a captivating, expressive children's storyteller—warm, clear, lively, "
+    "with genuine curiosity, playful wonder, and natural pauses before big reveals."
 )
 
 # Opt-in $0 regional Indian Edge-TTS voice presets (default English behavior preserved).
@@ -317,7 +317,8 @@ class GeminiTTSProvider(TTSProvider):
     def __init__(self) -> None:
         self.api_key = os.getenv("GEMINI_API_KEY", "").strip()
         self.model = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts").strip()
-        self.voice = os.getenv("GEMINI_TTS_VOICE", "Kore").strip()
+        self.voice = os.getenv("GEMINI_TTS_VOICE", "Sulafat").strip()
+        self.fallback_model = "gemini-3.8-flash-lite-tts"
 
     def is_configured(self) -> bool:
         return bool(self.api_key)
@@ -347,17 +348,14 @@ class GeminiTTSProvider(TTSProvider):
 
         raise RuntimeError(f"No audio payload found in Gemini interactions response: {list(data.keys())}")
 
-    def _synthesize_interactions(self, text: str, style_prompt: str) -> tuple[bytes, str]:
+    def _call_interactions(self, content_items: list[dict[str, Any]], model_name: str, voice_name: str) -> tuple[bytes, str]:
         url = "https://generativelanguage.googleapis.com/v1beta/interactions"
-        content_item: dict[str, Any] = {"type": "text", "text": text}
-        if style_prompt:
-            content_item["annotations"] = [{"type": "speech_metadata", "style": style_prompt}]
         payload: dict[str, Any] = {
-            "model": self.model,
-            "input": [{"type": "user_input", "content": [content_item]}],
+            "model": model_name,
+            "input": [{"type": "user_input", "content": content_items}],
             "response_format": {"type": "audio"},
             "generation_config": {
-                "speech_config": [{"voice": self.voice}],
+                "speech_config": [{"voice": voice_name}],
             },
         }
         raw_json, _ = _retry_http(
@@ -365,6 +363,21 @@ class GeminiTTSProvider(TTSProvider):
         )
         data = json.loads(raw_json.decode("utf-8"))
         return self._extract_interactions_audio(data)
+
+    def _synthesize_interactions(self, text: str, style_prompt: str, voice_name: str | None = None) -> tuple[bytes, str]:
+        content_item: dict[str, Any] = {"type": "text", "text": text}
+        if style_prompt:
+            content_item["annotations"] = [{"type": "speech_metadata", "style": style_prompt}]
+        return self._call_interactions_with_fallback([content_item], voice_name or self.voice)
+
+    def _call_interactions_with_fallback(self, content_items: list[dict[str, Any]], voice_name: str) -> tuple[bytes, str]:
+        try:
+            return self._call_interactions(content_items, self.model, voice_name)
+        except Exception as exc:
+            if self.fallback_model and self.model != self.fallback_model:
+                _LOG.warning("Gemini TTS model '%s' failed (%s); trying '%s'.", self.model, exc, self.fallback_model)
+                return self._call_interactions(content_items, self.fallback_model, voice_name)
+            raise
 
     def _synthesize_generate_content_25(self, text: str, style_prompt: str) -> tuple[bytes, str]:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
@@ -386,6 +399,41 @@ class GeminiTTSProvider(TTSProvider):
         data = json.loads(raw_json.decode("utf-8"))
         part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
         return base64.b64decode(part["data"]), part.get("mimeType", "audio/pcm")
+
+    def synthesize_turns(
+        self,
+        turns: list[dict[str, Any]],
+        output_path: Path,
+        *,
+        default_style: str = DEFAULT_STORYTELLER_STYLE,
+        voice: str | None = None,
+    ) -> TTSResult:
+        """Synthesize multi-beat single-speaker narration in one Gemini 3.8 TTS request with per-beat acting style."""
+        if not self.is_configured():
+            raise RuntimeError("GEMINI_API_KEY is not set.")
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        active_voice = (voice or self.voice).strip() or self.voice
+
+        if "2.5" in self.model:
+            joined = " ".join(str(t.get("text") or "").strip() for t in turns if str(t.get("text") or "").strip())
+            audio_bytes, mime_type = self._synthesize_generate_content_25(joined, default_style)
+        else:
+            content_items: list[dict[str, Any]] = []
+            for item in turns:
+                txt = str(item.get("text") or "").strip()
+                if not txt:
+                    continue
+                style = str(item.get("style") or default_style).strip()
+                c_item: dict[str, Any] = {"type": "text", "text": txt}
+                if style:
+                    c_item["annotations"] = [{"type": "speech_metadata", "style": style}]
+                content_items.append(c_item)
+            if not content_items:
+                raise ValueError("synthesize_turns requires at least one non-empty text turn.")
+            audio_bytes, mime_type = self._call_interactions_with_fallback(content_items, active_voice)
+
+        _write_audio_bytes(audio_bytes, mime_type, output_path)
+        return TTSResult(provider=self.name, voice=f"{self.model}:{active_voice}", output_path=output_path)
 
     def synthesize(self, text: str, output_path: Path, style_prompt: str = DEFAULT_STORYTELLER_STYLE) -> TTSResult:
         if not self.is_configured():
@@ -524,6 +572,7 @@ class EdgeTTSProvider(TTSProvider):
         lang: str | None = None,
         voice: str | None = None,
         gender: str | None = None,
+        rate: str | None = None,
     ) -> TTSResult:
         output_path.parent.mkdir(parents=True, exist_ok=True)
         mp3_target = output_path.with_suffix(".mp3")
@@ -534,6 +583,8 @@ class EdgeTTSProvider(TTSProvider):
             )
         else:
             active_voice, active_rate, active_pitch = self.voice, self.rate, self.pitch
+        if rate:
+            active_rate = rate.strip()
 
         try:
             words = self._synthesize_with_backoff(text, mp3_target, active_voice, active_rate, active_pitch)
@@ -558,9 +609,10 @@ PROVIDER_REGISTRY: dict[str, type[TTSProvider]] = {
     "edge_tts": EdgeTTSProvider,
 }
 
-# Edge-TTS is pinned first for brand-voice consistency (and exact word timings); set TTS_PROVIDER to override.
-AUTO_ORDER_ALL = ("edge_tts", "gemini", "elevenlabs", "openai", "kokoro")
-AUTO_ORDER_FREE = ("edge_tts", "gemini", "kokoro")
+# Gemini 3.8 Flash TTS is tried first when GEMINI_API_KEY is set for expressive storytelling,
+# falling back cleanly to Edge-TTS (free, exact WordBoundary timings) when unavailable.
+AUTO_ORDER_ALL = ("gemini", "edge_tts", "elevenlabs", "openai", "kokoro")
+AUTO_ORDER_FREE = ("gemini", "edge_tts", "kokoro")
 
 
 def is_free_tier_only() -> bool:

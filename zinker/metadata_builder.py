@@ -354,7 +354,98 @@ def build_v2_metadata(
     return meta
 
 
+def _format_timestamp(seconds: float) -> str:
+    sec = max(0, int(round(seconds)))
+    return f"{sec // 60}:{sec % 60:02d}"
+
+
+def build_long_episode_metadata(
+    ep: dict[str, Any],
+    story: dict[str, Any],
+    *,
+    scenes_timing: list[dict[str, Any]] | None = None,
+    duration_sec: float | None = None,
+    playlist_name: str = "Zinker Comedy Specials",
+) -> dict[str, Any]:
+    """Build nameless YouTube Video (non-Short, with Timestamp Chapters), IG Reels, and FB metadata."""
+    story = story or {}
+    raw_title = _strip_names(story.get("title") or ep.get("title") or _DEFAULT_TITLE)
+    youtube_title = _format_yt_title(raw_title)
+    hook = _hook_sentence(story.get("hook") or ep.get("hook") or "", raw_title)
+    comment_cta = _strip_names(
+        story.get("comment_cta") or ep.get("comment_cta") or "Which act hit closest to your group? Tell us below!"
+    )
+
+    # Build YouTube Timestamp Chapters (never #Shorts!)
+    scenes = [s for s in (story.get("scenes") or []) if isinstance(s, dict)]
+    chapter_lines: list[str] = []
+    if scenes_timing and len(scenes_timing) == len(scenes):
+        last_act = ""
+        for sc, tm in zip(scenes, scenes_timing):
+            act = _strip_names(sc.get("act") or "")
+            chap = _strip_names(sc.get("chapter_title") or sc.get("name") or "")
+            label = f"{act} - {chap}" if (act and act != last_act and chap) else (chap or act)
+            if not chapter_lines or (act and act != last_act):
+                ts = _format_timestamp(0.0 if not chapter_lines else float(tm.get("start") or 0.0))
+                if label:
+                    chapter_lines.append(f"{ts} {label[:55]}")
+                last_act = act
+
+    secs = _estimate_duration_sec(story, ep, duration_sec)
+    yt_hashtags = ["#Zinker", "#StickmanComedy", "#IndianComedy", "#CollegeLife", "#AnimatedStory"]
+    ig_hashtags = ["#Zinker", "#StickmanComedy", "#IndianComedy", "#CollegeLife", "#ReelsIndia"]
+
+    desc_parts = [
+        f"{hook} Full {max(1, secs // 60)}-minute stickman comedy special about Indian school, college and friend-group chaos.",
+        comment_cta,
+    ]
+    if chapter_lines:
+        desc_parts.append("Chapters:\n" + "\n".join(chapter_lines))
+    desc_parts.append(f"Playlist: {playlist_name}")
+    desc_parts.append(" ".join(yt_hashtags))
+    youtube_description = _strip_names_multiline("\n\n".join(p for p in desc_parts if p))
+
+    youtube_tags = [
+        "stickman comedy",
+        "stick figure animation",
+        "indian college comedy",
+        "school life comedy",
+        "desi humor",
+        "animated comedy story",
+        "doodle animation",
+        "zinker comedy special",
+    ]
+    youtube_tags = [_strip_names(t) for t in youtube_tags if _strip_names(t)]
+
+    instagram_caption = _strip_names_multiline(
+        f"{hook}\n\n"
+        f"{comment_cta}\n\n"
+        "Save this full stickman special & send it to your group chat!\n\n"
+        + " ".join(ig_hashtags)
+    )[:MAX_REELS_CAPTION_LEN]
+
+    facebook_caption = _strip_names_multiline(
+        f"{hook}\n\n"
+        f"{comment_cta}\n\n"
+        + " ".join(yt_hashtags[:4])
+    )[:MAX_REELS_CAPTION_LEN]
+
+    meta = {
+        "youtube_title": youtube_title,
+        "youtube_description": youtube_description,
+        "youtube_tags": youtube_tags,
+        "instagram_caption": instagram_caption,
+        "facebook_caption": facebook_caption,
+        "youtube_comment_cta": comment_cta,
+        "playlist_name": _strip_names(playlist_name),
+        "hashtags": yt_hashtags,
+    }
+    assert_nameless(meta)
+    return meta
+
+
 __all__ = [
+    "build_long_episode_metadata",
     "build_v2_metadata",
     "build_zinker_comment_cta",
     "format_zinker_saveable_caption",

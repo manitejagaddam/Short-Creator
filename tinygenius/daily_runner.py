@@ -25,7 +25,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from core.auth import ChannelLockValidator  # noqa: E402
-from core.config import ChannelConfig, ChannelRegistry  # noqa: E402
+from core.config import ChannelRegistry  # noqa: E402
 from core.plugins import get_plugin  # noqa: E402
 from core.runner import BasePipelineRunner, verify_video_specs as _core_verify_video_specs  # noqa: E402
 from core.storage import ChannelSupabaseStore  # noqa: E402

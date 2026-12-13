@@ -134,7 +134,7 @@ jobs:
       credentials_dir: tinygenius/credentials
       youtube_secrets_filename: youtube_client_secrets.json
       youtube_token_filename: youtube_token.json
-      default_tts_provider: edge_tts
+      default_tts_provider: auto
       default_edge_tts_voice: en-IN-NeerjaNeural
       default_visual_provider: hybrid
       default_launch_start_date: '2026-12-07'
@@ -145,7 +145,7 @@ jobs:
       artifact_paths: |
         tinygenius/output/**/*.mp4
         tinygenius/logs/
-      commit_paths: 'tinygenius/data/episodes_status.json tinygenius/data/quota_ledger.json tinygenius/data/daily_context.json tinygenius/data/playlists.json tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/token_health.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
+      commit_paths: 'tinygenius/data/episodes_status.json tinygenius/data/scripts.json tinygenius/data/quota_ledger.json tinygenius/data/daily_context.json tinygenius/data/playlists.json tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/token_health.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
       commit_message: 'chore: update episodes_status.json and playlists [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:
