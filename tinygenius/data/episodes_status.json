@@ -2443,6 +2443,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_35_the_gecko_s_sticky_free_superpower_feet.mp4",
       "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_35_the_gecko_s_sticky_free_superpower_feet_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/68BnnR7jybc",
       "youtube_playlist_id": "PLQWGD97tWyDk",
@@ -2455,7 +2456,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T17:33:08+05:30",
+      "updated_at": "2026-12-14T12:03:09.041109+00:00",
+      "last_uploaded_at": "2026-12-14T17:33:08+05:30",
       "script_override": [
         {
           "id": 1,
@@ -2522,8 +2524,7 @@
         }
       ],
       "visual_verified": true,
-      "hook_framework": "story_reversal",
-      "last_uploaded_at": "2026-12-14T17:33:08+05:30"
+      "hook_framework": "story_reversal"
     },
     {
       "episode_id": 49,
@@ -2732,25 +2733,23 @@
         "kids culture"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_68_navratri_the_magical_meaning_of_nine_nights_of_devi_maa.mp4",
       "poster_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_68_navratri_the_magical_meaning_of_nine_nights_of_devi_maa_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797213980/tiny_genius/episodes/ep_68.mp4",
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/zsoc0pQS6kA",
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg7n4A-hgKz/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/2715477472207844",
       "facebook_scheduled_at": null,
       "critic_score": 96.6,
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T10:03:04.645863+00:00",
-      "last_uploaded_at": "2026-12-14T09:35:33+05:30",
-      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
+      "updated_at": "2026-12-14T19:34:02+05:30",
+      "last_uploaded_at": "2026-12-14T19:34:01+05:30",
       "script_override": [
         {
           "id": 1,
@@ -2817,7 +2816,6 @@
         }
       ],
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_68",
       "hook_framework": "curiosity_gap"
     },
     {
@@ -3133,7 +3131,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T17:34:46+05:30",
+      "updated_at": "2026-12-14T19:34:08+05:30",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3199,12 +3198,9 @@
           "pause_after_sec": 0.15
         }
       ],
-      "hook_framework": "curiosity_gap",
-      "quiz_question": "🤔 Does a yawn spread like magic sparkles or like a cool breeze? Comment A or B!",
-      "bgm_preset": "play_marimba_classic",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_50",
-      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 28,
@@ -3247,10 +3243,10 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_you_are_literally_made_of_stardust.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797257168/tiny_genius/episodes/ep_28.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLcoX6XRadycc",
@@ -3260,10 +3256,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 99.6,
-      "llm_source": "gemini:gemini-3.5-flash-lite",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-13T19:52:04.333345+00:00",
+      "updated_at": "2026-12-14T19:36:10+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3330,7 +3326,11 @@
         }
       ],
       "hook_framework": "myth_buster",
-      "quiz_question": "✨ Are you made more of star iron or star carbon? Comment A for Iron or B for Carbon!"
+      "quiz_question": "✨ Are you made more of star iron or star carbon? Comment A for Iron or B for Carbon!",
+      "bgm_preset": "play_marimba_bounce",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_28",
+      "postponed_reason": "Upload pacing active: wait ~58m (min_gap_minutes=60)"
     },
     {
       "episode_id": 83,
@@ -6704,6 +6704,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-14T17:33:08+05:30",
-  "last_uploaded_ep_id": 35
+  "last_uploaded_at": "2026-12-14T19:34:01+05:30",
+  "last_uploaded_ep_id": 68
 }

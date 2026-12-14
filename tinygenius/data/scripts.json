@@ -1246,7 +1246,6 @@
       "hook": "Why does a tiny yawn hop from puppy to kid like magic?",
       "takeaway": "Yawning stretches your jaw and draws cool air to wake up or cool down your brain—and seeing someone else yawn triggers mirror-empathy circuits in our social brains!",
       "visual_idea": "Cozy afternoon classroom where one sleepy puppy yawns, sending floating pastel-blue \"yawn sparkles\" across the room to a kid and a parrot who yawn too!",
-      "quiz_question": "🤔 Does a yawn spread like magic sparkles or like a cool breeze? Comment A or B!",
       "full_story": "Why does a tiny yawn hop from puppy to kid like magic? The sleepy puppy opens wide, letting a cool breeze tickle its brain. Yawn sparkles fly! Wait—what? The yawn sends cool air straight into the brain’s engine. When we see a yawn, our brain’s mirror switch flips, copying it instantly. The kid yawns, the parrot copies, and the whole room bursts with blue sparkles. So next time you yawn, watch the sparkles—who will catch them next?"
     },
     "transcript": "Why does a tiny yawn hop from puppy to kid like magic?\nThe sleepy puppy opens wide, letting a cool breeze tickle its brain.\nYawn sparkles fly!\nWait—what? The yawn sends cool air straight into the brain’s engine.\nWhen we see a yawn, our brain’s mirror switch flips, copying it instantly.\nThe kid yawns, the parrot copies, and the whole room bursts with blue sparkles.\nSo next time you yawn, watch the sparkles—who will catch them next?",
@@ -1396,8 +1395,8 @@
         "pause_after_sec": 0.2
       }
     ],
-    "video_generated": false,
-    "video_title": null
+    "video_generated": true,
+    "video_title": "✨ You Are Literally Made of Ancient Stardust! #shorts"
   },
   {
     "story": {
