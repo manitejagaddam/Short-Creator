@@ -2447,13 +2447,13 @@
         "sunglasses",
         "bakery_box"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_21_pulling_a_giant_push_door_while_friends_watch.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/ejuf5g_YlKk",
+      "instagram_url": "https://www.instagram.com/reel/Dg7u-V0BBpt/",
+      "facebook_url": "https://www.facebook.com/reel/4391661857795805",
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a hyper‑relatable school or campus scenario that flips unexpectedly. Keep the pacing snappy, end with a quick on‑screen tag prompt; never deliver the call‑to‑action in the spoken pu",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "story_override": {
         "title": "Why Do We Always Pull a Giant PUSH Door?",
@@ -2588,11 +2588,15 @@
       "hook": "\"Watch me walk in like a hero,\" I mutter to the empty hallway.",
       "critic_score": 93,
       "hook_framework": "dialogue_open",
-      "updated_at": "2026-12-14T11:26:17+05:30",
+      "updated_at": "2026-12-14T20:36:03+05:30",
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
-      "sunday_target_hook": "rule_of_three_twist"
+      "sunday_target_hook": "rule_of_three_twist",
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_21_pulling_a_giant_push_door_while_friends_watch.mp4",
+      "duration_sec": 34.5,
+      "visual_verified": true,
+      "last_uploaded_at": "2026-12-14T20:36:03+05:30"
     },
     {
       "episode_id": 22,
@@ -3221,7 +3225,7 @@
       "hook": "The bus doors shut and my phone buzzes at 8:57.",
       "critic_score": 98,
       "updated_at": "2026-12-14T05:40:39+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a hyper‑relatable school or campus scenario that flips unexpectedly. Keep the pacing snappy, end with a quick on‑screen tag prompt; never deliver the call‑to‑action in the spoken pu",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -3365,7 +3369,7 @@
       "hook": "Claiming you scored a massive discount on lunch while digging through your pockets for loose ten-rupee coins.",
       "critic_score": 95,
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a hyper‑relatable school or campus scenario that flips unexpectedly. Keep the pacing snappy, end with a quick on‑screen tag prompt; never deliver the call‑to‑action in the spoken pu",
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
@@ -3571,7 +3575,7 @@
       "hook": "Slides half-done, code crashing, budget in dollars... and midnight is right now!",
       "critic_score": 84,
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a hyper‑relatable school or campus scenario that flips unexpectedly. Keep the pacing snappy, end with a quick on‑screen tag prompt; never deliver the call‑to‑action in the spoken pu",
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
@@ -3625,7 +3629,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a hyper‑relatable school or campus scenario that flips unexpectedly. Keep the pacing snappy, end with a quick on‑screen tag prompt; never deliver the call‑to‑action in the spoken pu",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -3679,7 +3683,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a hyper‑relatable school or campus scenario that flips unexpectedly. Keep the pacing snappy, end with a quick on‑screen tag prompt; never deliver the call‑to‑action in the spoken pu",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -4361,6 +4365,6 @@
       "updated_at": "2026-12-14T11:26:17+05:30"
     }
   ],
-  "last_uploaded_at": "2026-12-14T17:32:30+05:30",
-  "last_uploaded_ep_id": 20
+  "last_uploaded_at": "2026-12-14T20:36:03+05:30",
+  "last_uploaded_ep_id": 21
 }

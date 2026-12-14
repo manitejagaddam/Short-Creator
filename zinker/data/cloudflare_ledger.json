@@ -2,10 +2,10 @@
   "days": {
     "2026-12-14": {
       "calls": {
-        "flux_scene": 10
+        "flux_scene": 16
       },
-      "images": 10,
-      "used": 2600
+      "images": 16,
+      "used": 4160
     }
   },
   "version": 1
