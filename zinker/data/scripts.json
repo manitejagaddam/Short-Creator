@@ -16,9 +16,9 @@
       "lesson": "Always check the little front pocket first before emptying your entire bag on the floor!",
       "comment_cta": "Tag a friend whose bag swallows homework every single morning!",
       "next_tease": "Next up: test papers return in class—ninety-seven crying versus thirty-six celebrating!",
-      "full_story": "The teacher stands at the door and says, Where is your homework? You yank the bag open and a mountain of random items bursts out onto the floor. In panic you flip the entire backpack upside down. Hoping the homework will magically tumble out. Come friend just points at the tiny front pocket and smiles. You pull the pocket open and the crisp homework sheet is right there. While everyone else is still looking for a rubber duck."
+      "full_story": null
     },
-    "transcript": "The teacher stands at the door and says, Where is your homework? You yank the bag open and a mountain of random items bursts out onto the floor. In panic you flip the entire backpack upside down. Hoping the homework will magically tumble out. Come friend just points at the tiny front pocket and smiles. You pull the pocket open and the crisp homework sheet is right there. While everyone else is still looking for a rubber duck.",
+    "transcript": null,
     "script": null,
     "video_generated": true,
     "video_title": "Why Your Backpack Always Hides Your Homework!"
@@ -40,9 +40,9 @@
       "lesson": "Celebrate every honest milestone with your friends instead of stressing over three tiny points.",
       "comment_cta": "Mention your friends who score bare pass marks and celebrate like they won the World Cup!",
       "next_tease": "Next up: why the last five minutes before the school bell seem to move backwards!",
-      "full_story": "The teacher hands back the test papers and the whole class holds its breath. The topper in the front row opens his sheet and sees 97 out of 100 then his eyes turn into a dramatic waterfall. He dramatically wipes his cheeks, declares the three missing points as a personal tragedy and sighs like a Bollywood hero. Meanwhile, your best friend in the back row slowly lifts one corner of his paper and discovers 36 out of 100 barely passing. He jumps up, throws his arms wide and starts a victory dance as if he just scored the winning goal in the World Cup. The whole back row joins a parade, turning the classroom into a stadium and even the top of bursts out laughing, wiping away his fictures. The lesson is clear, celebrate every honest milestone, no matter the score and tag the friend who always turns a low mark into a celebration."
+      "full_story": null
     },
-    "transcript": "The teacher hands back the test papers and the whole class holds its breath. The topper in the front row opens his sheet and sees 97 out of 100 then his eyes turn into a dramatic waterfall. He dramatically wipes his cheeks, declares the three missing points as a personal tragedy and sighs like a Bollywood hero. Meanwhile, your best friend in the back row slowly lifts one corner of his paper and discovers 36 out of 100 barely passing. He jumps up, throws his arms wide and starts a victory dance as if he just scored the winning goal in the World Cup. The whole back row joins a parade, turning the classroom into a stadium and even the top of bursts out laughing, wiping away his fictures. The lesson is clear, celebrate every honest milestone, no matter the score and tag the friend who always turns a low mark into a celebration.",
+    "transcript": null,
     "script": null,
     "video_generated": true,
     "video_title": "97/100 Crying vs 36/100 Victory Dance!"
@@ -64,9 +64,9 @@
       "lesson": "At least wash your face before blaming the traffic signal!",
       "comment_cta": "Tag that friend whose 'just two minutes away' really means they are still in bed!",
       "next_tease": "Tomorrow morning: why the last five minutes of class move backwards!",
-      "full_story": "It is a scorching afternoon and we are waiting at the tiny roadside T -stall, sitting sweet, chai and swearing at the heat. My buddy shouts into the phone, I am just two minutes away, I'm at the signal while we stare at the empty road. We got straight to his bedroom, where he is fast asleep under a warm blanket, a ceiling fan lazily rotating above his head. 14 minutes later he strolls up to the stall, waving his arms and blaming the crazy traffic on the main road. His annoyed friends point at his face and reveal a giant pillow crease across his cheek. Shouting, you still look like you just woke up. Turn that friend right now."
+      "full_story": null
     },
-    "transcript": "It is a scorching afternoon and we are waiting at the tiny roadside T -stall, sitting sweet, chai and swearing at the heat. My buddy shouts into the phone, I am just two minutes away, I'm at the signal while we stare at the empty road. We got straight to his bedroom, where he is fast asleep under a warm blanket, a ceiling fan lazily rotating above his head. 14 minutes later he strolls up to the stall, waving his arms and blaming the crazy traffic on the main road. His annoyed friends point at his face and reveal a giant pillow crease across his cheek. Shouting, you still look like you just woke up. Turn that friend right now.",
+    "transcript": null,
     "script": null,
     "video_generated": true,
     "video_title": "Why Friends Say 'I'm Just Two Minutes Away!'"
@@ -1458,9 +1458,9 @@
       "lesson": "Pay your share on time, because the quiet friend keeps eternal receipts!",
       "comment_cta": "Tag your friend whose payment app magically stops working only when the food bill arrives!",
       "next_tease": "Tomorrow morning: typing a ten-line paragraph and getting 'Okay.' back!",
-      "full_story": "POV: the QR code lands on the table just as the bill hits. My hyper buddy flails his phone, shouting 'No signal! My app died!' He dives under the table, pretends to tie an invisible shoelace for drama. I claim my wallet's at home, pat every empty pocket like a detective. Calm friend flips his sky‑blue notebook, shows a table of everyone's IOUs. Chill buddy scans the QR, pays in one tap, smirks at the chaos. And the QR code? Still blinking, waiting for my hyper friend's app to wake."
+      "full_story": null
     },
-    "transcript": "POV: the QR code lands on the table just as the bill hits. My hyper buddy flails his phone, shouting 'No signal! My app died!' He dives under the table, pretends to tie an invisible shoelace for drama. I claim my wallet's at home, pat every empty pocket like a detective. Calm friend flips his sky‑blue notebook, shows a table of everyone's IOUs. Chill buddy scans the QR, pays in one tap, smirks at the chaos. And the QR code? Still blinking, waiting for my hyper friend's app to wake.",
+    "transcript": null,
     "script": null,
     "video_generated": true,
     "video_title": "Everyone's Payment App Fails When the Bill Arrives!"
@@ -1588,8 +1588,8 @@
       "episode_code": "EP20",
       "genre": "Cringe & Teasing Friends",
       "runtime_mode": "cringe_tease",
-      "title": "Never Lend Your Favorite Pen to That One Friend!",
-      "hook": "Why does lending your brand-new lucky pen before an exam always end in regret?",
+      "title": "Lucky Pen Turns Into a Disaster Before the Quiz",
+      "hook": "Everyone swears a lucky pen never fails, until it meets my panic friend.",
       "problem": "Right before a quiz, your classmate begs sweetly: 'Bro, just for one hour, I promise to keep it safe!'",
       "escalation": [
         "Hours later, you finally track them down after school to rescue your shiny pen.",
@@ -1597,12 +1597,114 @@
       ],
       "twist": "They happily hand back the broken stick smiling: 'Thanks man, it writes super smoothly!'",
       "lesson": "Always carry a cheap spare pen strictly for lending out to friends.",
-      "comment_cta": "Tag THAT friend who borrows a brand-new pen and returns it chewed up without the cap!",
+      "comment_cta": "Tag the one who always borrows your pen!",
       "next_tease": "Evening finale: pulling a giant PUSH door with full strength while everyone watches!",
-      "full_story": null
+      "critic_score": 96,
+      "full_story": "Everyone swears a lucky pen never fails, until it meets my panic friend. Bro, I need that pen for the quiz, just an hour, promise! Later, I find it in the hallway, cap missing, spring bent. He hands it back, grinning: \"Writes super smooth now!\" Turns out, lucky pens only work when they stay in the pocket."
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "Everyone swears a lucky pen never fails, until it meets my panic friend.\nBro, I need that pen for the quiz, just an hour, promise!\nLater, I find it in the hallway, cap missing, spring bent.\nHe hands it back, grinning: \"Writes super smooth now!\"\nTurns out, lucky pens only work when they stay in the pocket.",
+    "script": [
+      {
+        "id": 1,
+        "name": "Hook",
+        "duration_hint": 3.8,
+        "pause_after_sec": 0.16,
+        "narration": "Everyone swears a lucky pen never fails, until it meets my panic friend.",
+        "speaker": "Narrator",
+        "camera_motion": "zoom_punch_in",
+        "transition": "whip_pan",
+        "on_screen_text": "HUH?!",
+        "speaker_badge": "STORY",
+        "sfx": "pop_skid",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "A sunny classroom with watercolor walls, rows of desks, a bright orange neck scarf on doodle stickman sitting at the front, his lucky pen glinting. doodle stickman leans over, eyes wide, hand outstretched. doodle stickman at the back, notebook open, watching. Sunlight streams through windows, chalk dust in air, all stickmen drawn with bold black ink, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "urgent whisper"
+      },
+      {
+        "id": 2,
+        "name": "Flex",
+        "duration_hint": 4.2,
+        "pause_after_sec": 0.12,
+        "narration": "Bro, I need that pen for the quiz, just an hour, promise!",
+        "speaker": "HyperFriend",
+        "camera_motion": "pan_left",
+        "transition": "cut_flash",
+        "on_screen_text": "PLEASE!",
+        "speaker_badge": "BUDDY",
+        "sfx": "boing",
+        "music_mood": "tense",
+        "characters": [
+          "CalmFriend",
+          "HyperFriend"
+        ],
+        "image_prompt": "Close-up on doodle stickman with crooked green paper crown, frantic expression, arms stretched toward doodle stickman's desk. doodle stickman holds the pen, eyebrows raised. doodle stickman glances over, sipping water from a cup, notebook still. The teacher's clock ticks loudly on the wall, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "hyper fast"
+      },
+      {
+        "id": 3,
+        "name": "Reality Cut",
+        "duration_hint": 4.0,
+        "pause_after_sec": 0.15,
+        "narration": "Later, I find it in the hallway, cap missing, spring bent.",
+        "speaker": "CalmFriend",
+        "camera_motion": "ken_burns_in",
+        "transition": "zoom_dissolve",
+        "on_screen_text": "OUCH",
+        "speaker_badge": "FRIEND",
+        "sfx": "ding",
+        "music_mood": "dry",
+        "characters": [
+          "CalmFriend"
+        ],
+        "image_prompt": "Hallway with watercolor tiles, doodle stickman crouching, holding a broken pen, cap gone, spring twisted. doodle stickman looks shocked, hands on hips. doodle stickman stands aside, notebook open, raising an eyebrow. Light flickers from a ceiling fan, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "deadpan"
+      },
+      {
+        "id": 4,
+        "name": "Caught",
+        "duration_hint": 4.5,
+        "pause_after_sec": 0.18,
+        "narration": "He hands it back, grinning: \"Writes super smooth now!\"",
+        "speaker": "HyperFriend",
+        "camera_motion": "dramatic_tilt",
+        "transition": "slide_left",
+        "on_screen_text": "SMOOTH",
+        "speaker_badge": "BUDDY",
+        "sfx": "yay",
+        "music_mood": "sarcastic",
+        "characters": [
+          "CalmFriend",
+          "HyperFriend"
+        ],
+        "image_prompt": "Back in the classroom, doodle stickman proudly extends the broken pen to doodle stickman, crooked crown wobbling. doodle stickman's eyes widen, hand recoils. doodle stickman folds arms, smirks, notebook pages fluttering. The teacher's desk is visible with a stack of quizzes, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human); short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no watermarks",
+        "delivery": "mock pride"
+      },
+      {
+        "id": 5,
+        "name": "Punchline",
+        "duration_hint": 5.5,
+        "pause_after_sec": 0.6,
+        "narration": "Turns out, lucky pens only work when they stay in the pocket.",
+        "speaker": "MainDoodle",
+        "camera_motion": "ken_burns_out",
+        "transition": "cut_flash",
+        "on_screen_text": "LOL",
+        "speaker_badge": "ME",
+        "sfx": "pop_skid",
+        "music_mood": "light",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend",
+          "HyperFriend"
+        ],
+        "image_prompt": "doodle stickman sitting at his desk, holding the busted pen, looking resigned. doodle stickman shrugs, green crown askew. doodle stickman leans back, notebook closed, giving a deadpan stare. Sunlight highlights the broken pen's tip, emphasizing the irony, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
+        "delivery": "dry punch"
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -1612,8 +1714,8 @@
       "episode_code": "EP21",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "title": "Pulling a Giant 'PUSH' Door While Friends Watch!",
-      "hook": "Why do we always pull a giant 'PUSH' door with full gym strength while friends watch?",
+      "title": "Why Do We Always Pull a Giant PUSH Door?",
+      "hook": "\"Watch me walk in like a hero,\" I mutter to the empty hallway.",
       "problem": "You strut toward the bakery entrance wearing imaginary cool shades to impress your friends waiting inside.",
       "escalation": [
         "You grab the handle and yank backward with everything you've got—the glass door won't budge a millimeter!",
@@ -1621,13 +1723,131 @@
         "Meanwhile, your friends inside press their faces against the glass laughing hysterically!"
       ],
       "twist": "A tiny five-year-old walks calmly up, pushes gently with one finger—and the door swings open effortlessly!",
-      "lesson": "Read the four-letter sign BEFORE trying to look cool outside a glass cafe!",
-      "comment_cta": "Tag your confident friend who pulls a PUSH door twice and blames the lock!",
+      "lesson": "Read the sign before you flex.",
+      "comment_cta": "Tag that one friend who always tries to push a pull door!",
       "next_tease": "Drop your wildest friend story idea inside Storyline Studio for next week!",
-      "full_story": null
+      "critic_score": 93,
+      "full_story": "\"Watch me walk in like a hero,\" I whisper to nobody. \"I grab the handle, pull hard, and...\" I grunt, \"nothing!\" \"I plant my feet, lean forward, and...\" I sigh, \"still stuck!\" \"I swing my arms, shout, and...\" I gasp, \"the door stays closed!\" \"A kid steps up, points, and pushes with one finger.\" I stare, \"Whoa!\" \"The door swings wide, and I whisper, 'I should have read the sign.'\" I grin, \"Push‑pull, meet push‑pull!\""
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "\"Watch me walk in like a hero,\" I whisper to nobody.\n\"I grab the handle, pull hard, and...\" I grunt, \"nothing!\"\n\"I plant my feet, lean forward, and...\" I sigh, \"still stuck!\"\n\"I swing my arms, shout, and...\" I gasp, \"the door stays closed!\"\n\"A kid steps up, points, and pushes with one finger.\" I stare, \"Whoa!\"\n\"The door swings wide, and I whisper, 'I should have read the sign.'\" I grin, \"Push‑pull, meet push‑pull!\"",
+    "script": [
+      {
+        "id": 1,
+        "name": "The Strut",
+        "duration_hint": 5.43,
+        "pause_after_sec": 0.15,
+        "narration": "\"Watch me walk in like a hero,\" I whisper to nobody.",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "cut_flash",
+        "on_screen_text": "MAIN CHARACTER",
+        "speaker_badge": "ME",
+        "sfx": "pop_skid",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman wearing a fluttering bright tangerine neck scarf struts toward a sunny city bakery glass door entrance with friends watching inside, bold black ink lines, sketchy washes, soft pastel backdrop, wide angle, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no speech bubbles, no watermarks, no realistic humans, no human skin",
+        "delivery": "confident, smug"
+      },
+      {
+        "id": 2,
+        "name": "The First Pull",
+        "duration_hint": 6.0,
+        "pause_after_sec": 0.16,
+        "narration": "\"I grab the handle, pull hard, and...\" I grunt, \"nothing!\"",
+        "speaker": "MainDoodle",
+        "camera_motion": "ken_burns_in",
+        "transition": "slide_left",
+        "on_screen_text": "FULL STRENGTH",
+        "speaker_badge": "ME",
+        "sfx": "whoosh",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman wearing a fluttering bright tangerine neck scarf grabs a giant glass bakery door handle and pulls with strained arms, friends peeking from inside, bold ink, pastel wash, vertical 9:16 portrait framing, no text, no speech bubbles, no watermarks, no realistic humans, no human skin",
+        "delivery": "straining, intense"
+      },
+      {
+        "id": 3,
+        "name": "The Second Try",
+        "duration_hint": 6.43,
+        "pause_after_sec": 0.18,
+        "narration": "\"I plant my feet, lean forward, and...\" I sigh, \"still stuck!\"",
+        "speaker": "MainDoodle",
+        "camera_motion": "dramatic_tilt",
+        "transition": "whip_pan",
+        "on_screen_text": "TUG OF WAR",
+        "speaker_badge": "ME",
+        "sfx": "boing",
+        "music_mood": "upbeat",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman wearing a bright tangerine scarf plants both feet against a bakery doorframe, stretching limbs, while a stickman with tiny round glasses holds a sky‑blue notebook inside, bold ink lines, pastel wash, vertical 9:16 portrait framing, no text, no speech bubbles, no watermarks, no realistic humans, no human skin",
+        "delivery": "panicked, breathless"
+      },
+      {
+        "id": 4,
+        "name": "The Third Shock",
+        "duration_hint": 5.71,
+        "pause_after_sec": 0.2,
+        "narration": "\"I swing my arms, shout, and...\" I gasp, \"the door stays closed!\"",
+        "speaker": "MainDoodle",
+        "camera_motion": "ken_burns_out",
+        "transition": "cut_flash",
+        "on_screen_text": "NO MOVE",
+        "speaker_badge": "ME",
+        "sfx": "ding",
+        "music_mood": "chill",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman with a bright tangerine scarf flails arms at a bakery door while two friends inside press faces against the glass, bold black ink, pastel background, vertical 9:16 portrait framing, no text, no speech bubbles, no watermarks, no realistic humans, no human skin",
+        "delivery": "exasperated, loud"
+      },
+      {
+        "id": 5,
+        "name": "The Tiny Hero",
+        "duration_hint": 6.43,
+        "pause_after_sec": 0.65,
+        "narration": "\"A kid steps up, points, and pushes with one finger.\" I stare, \"Whoa!\"",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "whip_pan",
+        "on_screen_text": "ONE FINGER",
+        "speaker_badge": "ME",
+        "sfx": "pop_skid",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle",
+          "HyperFriend"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman with sleepy eyes watches a tiny stick‑kid in a green paper crown gently push the bakery door with a single finger, bold ink lines, pastel splashes, vertical 9:16 portrait framing, no text, no speech bubbles, no watermarks, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin",
+        "delivery": "quiet disbelief"
+      },
+      {
+        "id": 6,
+        "name": "The Punchline",
+        "duration_hint": 6.0,
+        "pause_after_sec": 0.2,
+        "narration": "\"The door swings wide, and I whisper, 'I should have read the sign.'\" I grin, \"Push‑pull, meet push‑pull!\"",
+        "speaker": "MainDoodle",
+        "camera_motion": "ken_burns_in",
+        "transition": "cut_flash",
+        "on_screen_text": "IT SAID PUSH",
+        "speaker_badge": "ME",
+        "sfx": "yay",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman wearing a bright tangerine neck scarf stands frozen as the bakery door swings open from a gentle push, friends inside laughing, bold ink, pastel wash, vertical 9:16 portrait framing, no text, no speech bubbles, no watermarks, no realistic humans, no human skin",
+        "delivery": "defeated whisper, punchline loop"
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -1986,7 +2206,7 @@
       "episode_code": "EP25",
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
-      "title": "The 5‑Minute Bus Chase Before Lecture",
+      "title": "The Campus Bus Doesn't Wait for Anyone",
       "hook": "The bus doors shut and my phone buzzes at 8:57.",
       "problem": "You miss the campus bus by seconds and the professor just started the lecture.",
       "escalation": [
@@ -1994,13 +2214,92 @@
         "The professor asks a question, you raise your hand, but your voice is drowned by the bus horn."
       ],
       "twist": "The bus driver waves you back, saying he saved your seat because you were the only one with a charger.",
-      "lesson": "Timing wins over panic.",
-      "comment_cta": "Which excuse would you give the professor?",
+      "lesson": "Never trust a college bus timer.",
+      "comment_cta": "Tag your friend who is always sprinting behind the bus!",
       "next_tease": null,
-      "full_story": null
+      "critic_score": 98,
+      "full_story": "The bus doors shut and my phone buzzes at 8:57. Bro, my notebook just took a swim in the chai puddle! Relax. The lecture hasn't even started yet. Get in. The bus doors shut and my phone buzzes at 8:57."
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "The bus doors shut and my phone buzzes at 8:57.\nBro, my notebook just took a swim in the chai puddle!\nRelax. The lecture hasn't even started yet.\nGet in. The bus doors shut and my phone buzzes at 8:57.",
+    "script": [
+      {
+        "id": 1,
+        "name": "Bus Departure",
+        "duration_hint": 3.8,
+        "pause_after_sec": 0.16,
+        "narration": "The bus doors shut and my phone buzzes at 8:57.",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "whip_pan",
+        "on_screen_text": "8:57 AM",
+        "speaker_badge": "ME",
+        "sfx": "whoosh",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Hand-drawn watercolour sketch of a rainy college bus stop with grey wet benches, a steaming chai cart, and a white round-headed stickman character watching tail lights vanish, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "flat panic"
+      },
+      {
+        "id": 2,
+        "name": "The Puddle Slip",
+        "duration_hint": 4.2,
+        "pause_after_sec": 0.18,
+        "narration": "Bro, my notebook just took a swim in the chai puddle!",
+        "speaker": "MainDoodle",
+        "camera_motion": "pan_left",
+        "transition": "cut_flash",
+        "on_screen_text": "NOTEBOOK DOWN",
+        "speaker_badge": "ME",
+        "sfx": "splash",
+        "music_mood": "comic",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolour stickman slipping dramatically near a muddy puddle by the roadside vendor cart while papers fly everywhere in slow motion, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "desperate speed"
+      },
+      {
+        "id": 3,
+        "name": "Calm Reality Check",
+        "duration_hint": 4.0,
+        "pause_after_sec": 0.55,
+        "narration": "Relax. The lecture hasn't even started yet.",
+        "speaker": "CalmFriend",
+        "camera_motion": "ken_burns_in",
+        "transition": "slide_left",
+        "on_screen_text": "CHILL",
+        "speaker_badge": "FRIEND",
+        "sfx": "ding",
+        "music_mood": "chill",
+        "characters": [
+          "CalmFriend"
+        ],
+        "image_prompt": "Tall slim stickman wearing tiny round glasses, casually sipping hot cutting chai from a small glass while holding a sky-blue notebook under one arm, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "deadpan calm"
+      },
+      {
+        "id": 4,
+        "name": "The Bus Loop Twist",
+        "duration_hint": 4.5,
+        "pause_after_sec": 0.2,
+        "narration": "Get in. The bus doors shut and my phone buzzes at 8:57.",
+        "speaker": "CalmFriend",
+        "camera_motion": "zoom_punch_in",
+        "transition": "zoom_dissolve",
+        "on_screen_text": "SAVED",
+        "speaker_badge": "FRIEND",
+        "sfx": "boing",
+        "music_mood": "upbeat",
+        "characters": [
+          "CalmFriend"
+        ],
+        "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, The same rain-soaked college bus stop where the big yellow bus has reversed back with open doors, and the driver is waving our stickmen inside, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "triumphant grin"
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -2010,21 +2309,100 @@
       "episode_code": "EP26",
       "genre": "Cringe & Teasing Friends",
       "runtime_mode": "cringe_tease",
-      "title": "The 'I Got 10% Discount' Flex Gone Wrong",
-      "hook": "\"I scored a 10% discount on the canteen bill,\" he bragged.",
+      "title": "The Ten Percent Canteen Bill Discount That Cost Us Everything",
+      "hook": "Claiming you scored a massive discount on lunch while digging through your pockets for loose ten-rupee coins.",
       "problem": "Friend claims he negotiated a massive discount on the canteen’s combo meal.",
       "escalation": [
         "He shows a screenshot of a 10% off coupon that actually expired yesterday.",
         "The canteen cashier laughs, points to the QR code, and says the discount applies to a different dish."
       ],
       "twist": "He then pays the full amount, but insists the discount saved him \"emotional money\".",
-      "lesson": "Flexing cheap tricks is the cheapest way to look broke.",
-      "comment_cta": "Tag the friend who always 'gets' discounts.",
+      "lesson": "Confidence without a coupon is just loud guessing.",
+      "comment_cta": "Tag that one friend who always negotiates a bill that cannot be negotiated.",
       "next_tease": null,
-      "full_story": null
+      "critic_score": 95,
+      "full_story": "I just negotiated a flat ten percent discount on this entire canteen tray. Bro, that coupon expired yesterday morning and it was only valid for cold milk. The discount applies to the tea stall down the lane, not our samosas. Yeah, but think about all the emotional money I saved us by even trying."
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "I just negotiated a flat ten percent discount on this entire canteen tray.\nBro, that coupon expired yesterday morning and it was only valid for cold milk.\nThe discount applies to the tea stall down the lane, not our samosas.\nYeah, but think about all the emotional money I saved us by even trying.",
+    "script": [
+      {
+        "id": 1,
+        "name": "The Flex",
+        "duration_hint": 6.36,
+        "pause_after_sec": 0.16,
+        "narration": "I just negotiated a flat ten percent discount on this entire canteen tray.",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "whip_pan",
+        "on_screen_text": "10% OFF DEAL",
+        "speaker_badge": "ME",
+        "sfx": "ding",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "A hand-drawn watercolour stickman with a bright tangerine neck scarf stands proudly in a college canteen with plastic trays, holding a cafeteria bill with a smug expression, bold black ink lines, white round head, big expressive cartoon eyes, messy background of a neon menu board and a QR code poster on the wall, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "smug, overconfident"
+      },
+      {
+        "id": 2,
+        "name": "The Receipt Reveal",
+        "duration_hint": 6.81,
+        "pause_after_sec": 0.18,
+        "narration": "Bro, that coupon expired yesterday morning and it was only valid for cold milk.",
+        "speaker": "CalmFriend",
+        "camera_motion": "pan_left",
+        "transition": "slide_left",
+        "on_screen_text": "EXPIRED YESTERDAY",
+        "speaker_badge": "FRIEND",
+        "sfx": "pop_skid",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "A tall slim white oval-headed stickman doodle character wearing tiny round glasses and holding a small sky-blue notebook points a stretchy finger at an expired coupon paper across a plastic canteen table, while the doodle with the tangerine scarf looks sideways in sudden panic, hand-drawn watercolour ink style with no realistic humans, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "deadpan calm"
+      },
+      {
+        "id": 3,
+        "name": "Cashier Reality Check",
+        "duration_hint": 7.26,
+        "pause_after_sec": 0.15,
+        "narration": "The discount applies to the tea stall down the lane, not our samosas.",
+        "speaker": "CalmFriend",
+        "camera_motion": "ken_burns_in",
+        "transition": "cut_flash",
+        "on_screen_text": "WRONG SHOP",
+        "speaker_badge": "FRIEND",
+        "sfx": "whoosh",
+        "music_mood": "bouncy",
+        "characters": [
+          "CalmFriend"
+        ],
+        "image_prompt": "A hand-drawn watercolour stickman cashier behind a canteen counter points a long ink-drawn finger at a large QR code poster, laughing silently while two stickman friends stand by the plastic trays looking confused in a sketchy ink-and-wash aesthetic, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "sharp, amused"
+      },
+      {
+        "id": 4,
+        "name": "The Emotional Logic",
+        "duration_hint": 7.57,
+        "pause_after_sec": 0.65,
+        "narration": "Yeah, but think about all the emotional money I saved us by even trying.",
+        "speaker": "MainDoodle",
+        "camera_motion": "dramatic_tilt",
+        "transition": "zoom_dissolve",
+        "on_screen_text": "EMOTIONAL SAVINGS",
+        "speaker_badge": "ME",
+        "sfx": "boing",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "A hand-drawn watercolour stickman with a bright tangerine scarf throws his stretchy arms up in wild justification across a canteen table scattered with plastic trays and half-eaten samosas, while his tall friend facepalms with an ink-drawn hand, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "defensive, scrambling"
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -2035,7 +2413,7 @@
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
       "title": "Group Project: Three Deadlines, One Disaster",
-      "hook": "Three tasks, three panics, zero progress.",
+      "hook": "Slides half-done, code crashing, budget in dollars... and midnight is right now!",
       "problem": "A three‑member group must submit a presentation, a code repo, and a budget sheet by midnight.",
       "escalation": [
         "Member A uploads a half‑finished slide deck and claims it’s ‘good enough’.",
@@ -2044,12 +2422,148 @@
       ],
       "twist": "The professor grades them all zero, but awards extra points for 'creative chaos' because the deadline was a joke.",
       "lesson": "When everyone panics, the result is a surprise twist.",
-      "comment_cta": "Rate the chaos from 1 to 10.",
+      "comment_cta": "Tag your legendary group project survival squad right now!",
       "next_tease": null,
-      "full_story": null
+      "critic_score": 84,
+      "full_story": "Out flies a half-eaten samosa, out flies a burning laptop... and the presentation file is named final_final_v9! Bro, I just uploaded slide three and claimed it is good enough. Then I pushed a buggy code commit that instantly crashed the demo server. And my budget PDF has all amounts in rupees, but the currency symbol is a dollar sign. Relax. Page four says the deadline was actually yesterday. Professor gave us zero, plus extra points for creative chaos. Out flies a half-eaten samosa."
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "Out flies a half-eaten samosa, out flies a burning laptop... and the presentation file is named final_final_v9!\nBro, I just uploaded slide three and claimed it is good enough.\nThen I pushed a buggy code commit that instantly crashed the demo server.\nAnd my budget PDF has all amounts in rupees, but the currency symbol is a dollar sign.\nRelax. Page four says the deadline was actually yesterday.\nProfessor gave us zero, plus extra points for creative chaos.\nOut flies a half-eaten samosa.",
+    "script": [
+      {
+        "id": 1,
+        "name": "Hostel Panic Hook",
+        "duration_hint": 3.8,
+        "pause_after_sec": 0.16,
+        "narration": "Out flies a half-eaten samosa, out flies a burning laptop... and the presentation file is named final_final_v9!",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "whip_pan",
+        "on_screen_text": "MIDNIGHT PANIC",
+        "speaker_badge": "ME",
+        "sfx": "pop_skid",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman in a messy hostel room with a flickering ceiling fan, frantically juggling a smoking laptop and a half-eaten samosa, sketched in bold black ink with watercolour splashes, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "frantic panic"
+      },
+      {
+        "id": 2,
+        "name": "Setup Slide Deck",
+        "duration_hint": 4.2,
+        "pause_after_sec": 0.18,
+        "narration": "Bro, I just uploaded slide three and claimed it is good enough.",
+        "speaker": "MainDoodle",
+        "camera_motion": "ken_burns_in",
+        "transition": "slide_left",
+        "on_screen_text": "SLIDE THREE",
+        "speaker_badge": "ME",
+        "sfx": "whoosh",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman pointing eagerly at a laptop screen showing a chaotic slide deck with stick figures drawn in black ink against a pale wash background, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "defensive rush"
+      },
+      {
+        "id": 3,
+        "name": "Attempt Code Crash",
+        "duration_hint": 4.5,
+        "pause_after_sec": 0.2,
+        "narration": "Then I pushed a buggy code commit that instantly crashed the demo server.",
+        "speaker": "HyperFriend",
+        "camera_motion": "dramatic_tilt",
+        "transition": "cut_flash",
+        "on_screen_text": "ERROR 404",
+        "speaker_badge": "BUDDY",
+        "sfx": "boing",
+        "music_mood": "bouncy",
+        "characters": [
+          "HyperFriend"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman pulling his hair out in absolute shock as red error lines explode across a glowing monitor in a cluttered hostel room, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "panicked gasp"
+      },
+      {
+        "id": 4,
+        "name": "Attempt Budget Dollars",
+        "duration_hint": 4.8,
+        "pause_after_sec": 0.22,
+        "narration": "And my budget PDF has all amounts in rupees, but the currency symbol is a dollar sign.",
+        "speaker": "ChillFriend",
+        "camera_motion": "pan_left",
+        "transition": "whip_pan",
+        "on_screen_text": "DOLLAR RUPEE?!",
+        "speaker_badge": "CHILL",
+        "sfx": "ding",
+        "music_mood": "bouncy",
+        "characters": [
+          "ChillFriend"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman staring blankly at a spreadsheet showing giant dollar signs next to tiny hostel canteen snack prices, painted with soft watercolours, Featuring chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "sweating hard"
+      },
+      {
+        "id": 5,
+        "name": "Deadpan Reality Check",
+        "duration_hint": 4.0,
+        "pause_after_sec": 0.25,
+        "narration": "Relax. Page four says the deadline was actually yesterday.",
+        "speaker": "CalmFriend",
+        "camera_motion": "ken_burns_out",
+        "transition": "slide_left",
+        "on_screen_text": "PAGE FOUR",
+        "speaker_badge": "FRIEND",
+        "sfx": "whoosh",
+        "music_mood": "bouncy",
+        "characters": [
+          "CalmFriend"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman adjusting tiny round glasses while holding up a small sky-blue notebook with absolute serenity in the hostel room, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "deadpan calm"
+      },
+      {
+        "id": 6,
+        "name": "The Twist",
+        "duration_hint": 4.5,
+        "pause_after_sec": 0.65,
+        "narration": "Professor gave us zero, plus extra points for creative chaos.",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "cut_flash",
+        "on_screen_text": "ZERO PLUS BONUS",
+        "speaker_badge": "ME",
+        "sfx": "yay",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman and friends cheering wildly as a glowing grading sheet flies through the air past a flickering ceiling fan, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "relieved sigh"
+      },
+      {
+        "id": 7,
+        "name": "Punchline Loop",
+        "duration_hint": 3.5,
+        "pause_after_sec": 0.2,
+        "narration": "Out flies a half-eaten samosa.",
+        "speaker": "Narrator",
+        "camera_motion": "zoom_punch_in",
+        "transition": "whip_pan",
+        "on_screen_text": "SAMOSA LOOP",
+        "speaker_badge": "STORY",
+        "sfx": "splash",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman doodle stickman watching a flying half-eaten samosa loop back into his open backpack in a comical hand-drawn black ink and wash frame, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "quick snap"
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -2191,6 +2705,151 @@
       "twist": "Everyone ends up sharing a single dry biscuit they found under the table, calling it ‘the real snack of the night’.",
       "lesson": "Expect the unexpected, even on a rooftop.",
       "comment_cta": "Rate the snack survival skill from 1‑10.",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 34,
+      "episode_code": "EP34",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "title": "When the Hostel Wi‑Fi Drops Right Before Class",
+      "hook": "The Wi‑Fi died as soon as I opened the lecture PDF.",
+      "problem": "You need the PDF for the 9 am class, but the hostel router flickers off.",
+      "escalation": [
+        "You sprint to the corner where the router blinks red.",
+        "You beg the senior to reset it, but he’s already on his phone scrolling memes."
+      ],
+      "twist": "The PDF was already saved on the group chat, sent by the calm friend 5 minutes ago.",
+      "lesson": "Always have a backup in the chat.",
+      "comment_cta": "Who’s your secret PDF savior?",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 35,
+      "episode_code": "EP35",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "title": "The ‘I Can Do All The Coding’ Friend Flex",
+      "hook": "\"I can finish the whole project in an hour,\" he bragged.",
+      "problem": "Group project deadline is 5 pm, and the confident friend claims he’ll code everything.",
+      "escalation": [
+        "He opens his laptop, types a single line, then says ‘debugging’ takes forever.",
+        "He pulls out a stack of coffee cups, claiming caffeine will speed up the code."
+      ],
+      "twist": "He ends up sending the calm friend a screenshot of a ‘Hello World’ file as the final deliverable.",
+      "lesson": "Talk is cheap, compile faster.",
+      "comment_cta": "Rate that excuse out of 10.",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 36,
+      "episode_code": "EP36",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "title": "Rooftop Hangout Turns Into a Snack War",
+      "hook": "First the chips fell, then the soda spilled, then the wind stole the napkins.",
+      "problem": "Three friends are chilling on a rooftop at 8 pm, sharing plates of pakoras.",
+      "escalation": [
+        "A gust knocks the chip bowl onto the floor.",
+        "Someone tries to catch the soda, but it bursts and drenches the board.",
+        "The wind snatches the napkin stack, scattering them across the balcony."
+      ],
+      "twist": "Calm friend pulls out a fresh roll of paper towels from his bag and says, ‘I always carry backups.’",
+      "lesson": "Preparedness wins rooftop battles.",
+      "comment_cta": "Which disaster would you survive?",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 37,
+      "episode_code": "EP37",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "title": "Canteen Line vs. Late‑Morning Lecture",
+      "hook": "The canteen line stretched past the lecture hall door.",
+      "problem": "You’re 5 minutes late for a 9 am lecture, but the canteen queue is endless.",
+      "escalation": [
+        "You speed‑walk, but the queue moves at a snail’s pace.",
+        "You try cutting, but the vendor’s ‘no line‑jumpers’ sign stops you."
+      ],
+      "twist": "The calm friend already ate the same samosa at home and shares the leftover with you.",
+      "lesson": "Never rely on a canteen for punctuality.",
+      "comment_cta": "Send this to the friend who always ‘just one more bite’.",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 38,
+      "episode_code": "EP38",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "title": "The 100% Guaranteed Hack That Always Fails",
+      "hook": "I have never failed an exam because I simply refuse to read the syllabus.",
+      "problem": "Mid-semester exams start in five minutes, and one friend claims his secret cheat-sheet strategy works 100 percent of the time.",
+      "escalation": [
+        "He pulls out a tiny folded paper the size of a postage stamp containing three entire chapters of physics.",
+        "He squints so close to the paper his nose touches the ink while the hall supervisor walks down the aisle."
+      ],
+      "twist": "The paper doesn't contain formulas at all—it's just a doodle of a cat wearing sunglasses saying 'good luck'.",
+      "lesson": "Confidence without preparation is just high-speed panic.",
+      "comment_cta": "Be honest, who is this?",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 39,
+      "episode_code": "EP39",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "title": "The Great Hostel Maggi Barter Economy",
+      "hook": "Three packets of instant noodles, two plastic forks, and zero rupees in our collective wallet.",
+      "problem": "Late-night hunger hits the hostel room at midnight, but the canteen is shut and nobody has cash for delivery.",
+      "escalation": [
+        "They try to boil water using an immersion rod that immediately trips the entire floor's electricity fuse.",
+        "They attempt to barter an old engineering textbook to the neighbor in exchange for half a packet of masala."
+      ],
+      "twist": "The neighbor accepts the textbook, but hands over raw noodles without the tastemaker spice sachet.",
+      "lesson": "Hostel survival depends entirely on the kindness of neighbors who also have bad grades.",
+      "comment_cta": "Send this to your hostel roommate right now.",
       "next_tease": null,
       "full_story": null
     },

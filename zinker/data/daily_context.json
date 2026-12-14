@@ -1,55 +1,54 @@
 {
-  "fetched_at": "2026-12-13T23:15:41+05:30",
-  "summary": "Today: Sunday 13 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.\nTalking about right now (web-grounded):\n- Junior Student Extorted By Seniors In Bengaluru College\n- From AI Mode to fandoms and meme culture, what India looked for in 2026\n- Year Ender 2026: Saif Ali Khan's Ghee Reaction To Salman Khan's Viral Remark, Memes We Loved!\n- From ‘67’ To Ragebait: India’s Top 10 Trending ‘Meaning’ Searches Of 2026, Explained\n- UConn students see big victory over Kansas after waiting days outside Gampel Pavilion\n- 'Players must pay hefty compensation': Ashwin reacts as Mitchell Marsh swaps IPL for PSL\nTrending headlines (use only as a loose relatable hook, never invent facts):\n- NASA’s Roman Space Telescope reveals the stunning aftermath of a galactic collision\n- panthers game today\n- bruins vs hurricanes\n- Mainz 05 - SC Freiburg: Prognose, Übertragung, Anstoßzeit und Aufstellungen 13-12-2026\n- real sociedad vs getafe\n- Un terremoto preliminar de magnitud 3.4 sacude cerca de Cabazon",
-  "season": "Sunday 13 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.",
+  "fetched_at": "2026-12-14T05:39:38+05:30",
+  "summary": "Today: Monday 14 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.\nTalking about right now (web-grounded):\n- Junior Student Extorted By Seniors In Bengaluru College\n- ISRO invites students for free space science training, registration dates announced\n- NTA releases dress code for UGC-NET exams set to begin on ...\n- India-Canada mobility pact for easing movement of students ...\n- HPBOSE Special Exam Revaluation 2026: Apply ...\nTrending headlines (use only as a loose relatable hook, never invent facts):\n- Why Met office scientists 'truly shocked' by record 2027 heat forecast\n- The SØPHIA Android app can spot undercover cop cars using WiFi and Bluetooth\n- NASA's Mars Odyssey orbiter ends its record-setting 25-year mission at the Red Planet\n- AI is writing the equivalent of the public internet every 15 days\n- nc state vs unc\n- tutu atwell",
+  "season": "Monday 14 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.",
   "grounded": [
     "Junior Student Extorted By Seniors In Bengaluru College",
-    "From AI Mode to fandoms and meme culture, what India looked for in 2026",
-    "Year Ender 2026: Saif Ali Khan's Ghee Reaction To Salman Khan's Viral Remark, Memes We Loved!",
-    "From ‘67’ To Ragebait: India’s Top 10 Trending ‘Meaning’ Searches Of 2026, Explained",
-    "UConn students see big victory over Kansas after waiting days outside Gampel Pavilion",
-    "'Players must pay hefty compensation': Ashwin reacts as Mitchell Marsh swaps IPL for PSL"
+    "ISRO invites students for free space science training, registration dates announced",
+    "NTA releases dress code for UGC-NET exams set to begin on ...",
+    "India-Canada mobility pact for easing movement of students ...",
+    "HPBOSE Special Exam Revaluation 2026: Apply ..."
   ],
   "trends": [
     {
-      "title": "NASA’s Roman Space Telescope reveals the stunning aftermath of a galactic collision",
+      "title": "Why Met office scientists 'truly shocked' by record 2027 heat forecast",
+      "source": "google_trends_IN",
+      "context": "Why Met office scientists 'truly shocked' by record 2027 heat forecast"
+    },
+    {
+      "title": "The SØPHIA Android app can spot undercover cop cars using WiFi and Bluetooth",
+      "source": "hacker_news",
+      "context": "The SØPHIA Android app can spot undercover cop cars using WiFi and Bluetooth"
+    },
+    {
+      "title": "NASA's Mars Odyssey orbiter ends its record-setting 25-year mission at the Red Planet",
       "source": "google_news_science",
-      "context": "NASA’s Roman Space Telescope reveals the stunning aftermath of a galactic collision - Science Daily"
+      "context": "NASA's Mars Odyssey orbiter ends its record-setting 25-year mission at the Red Planet - Space"
     },
     {
-      "title": "panthers game today",
+      "title": "AI is writing the equivalent of the public internet every 15 days",
+      "source": "hacker_news",
+      "context": "AI is writing the equivalent of the public internet every 15 days"
+    },
+    {
+      "title": "nc state vs unc",
       "source": "google_trends_US",
-      "context": "Week 14 Inactives vs. New Orleans: No Darren Waller this week"
+      "context": "NC State 80-49 UNC Greensboro (Dec 11, 2026) Game Recap"
     },
     {
-      "title": "bruins vs hurricanes",
+      "title": "tutu atwell",
       "source": "google_trends_US",
-      "context": "NHL Tonight: What to watch in each of Sunday's four games"
+      "context": "NFL star Tutu Atwell Jr.’s nonprofit hosts Christmas toy drive for South Florida children"
     },
     {
-      "title": "Mainz 05 - SC Freiburg: Prognose, Übertragung, Anstoßzeit und Aufstellungen 13-12-2026",
-      "source": "google_trends_IN",
-      "context": "Mainz 05 - SC Freiburg: Prognose, Übertragung, Anstoßzeit und Aufstellungen 13-12-2026"
-    },
-    {
-      "title": "real sociedad vs getafe",
-      "source": "google_trends_IN",
-      "context": "Siete cambios respecto a Europa en la Real y Bordalás continua con el nuevo esquema"
-    },
-    {
-      "title": "Un terremoto preliminar de magnitud 3.4 sacude cerca de Cabazon",
+      "title": "santa fe - bucaramanga",
       "source": "google_trends_US",
-      "context": "Un terremoto preliminar de magnitud 3.4 sacude cerca de Cabazon"
+      "context": "🔴 EN VIVO: Santa Fe vs. Bucaramanga - minuto a minuto y goles (final ida)"
     },
     {
       "title": "Firefight Winter Update: Firefight, Theater, and more",
       "source": "google_news_tech",
       "context": "Firefight Winter Update: Firefight, Theater, and more - Halo Waypoint"
-    },
-    {
-      "title": "New NASA mission finds mysterious structure moving at the edge of the solar system",
-      "source": "google_news_science",
-      "context": "New NASA mission finds mysterious structure moving at the edge of the solar system - Live Science"
     }
   ],
   "sources": [
