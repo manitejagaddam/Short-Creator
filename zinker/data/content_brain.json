@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-14T11:23:54+05:30",
+  "updated_at": "2026-12-14T11:31:17+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -15,12 +15,12 @@
       "analytics_rank": 3,
       "performance": {
         "videos": 17,
-        "reach_views": 4230,
+        "reach_views": 4329,
         "likes": 25,
         "comments": 17,
         "shares": 0,
-        "like_view_ratio": 0.0059,
-        "avg_score": 109.86
+        "like_view_ratio": 0.0058,
+        "avg_score": 111.8
       }
     },
     "contrast_gag": {
@@ -53,15 +53,15 @@
         "daily_life_relatable"
       ],
       "enabled": true,
-      "analytics_rank": 2,
+      "analytics_rank": 1,
       "performance": {
         "videos": 18,
-        "reach_views": 3210,
+        "reach_views": 3337,
         "likes": 23,
         "comments": 12,
         "shares": 0,
-        "like_view_ratio": 0.0072,
-        "avg_score": 111.67
+        "like_view_ratio": 0.0069,
+        "avg_score": 119.44
       }
     },
     "rule_of_three_twist": {
@@ -72,7 +72,7 @@
         "comedy_slapstick"
       ],
       "enabled": true,
-      "analytics_rank": 1,
+      "analytics_rank": 2,
       "performance": {
         "videos": 18,
         "reach_views": 3964,
@@ -80,7 +80,7 @@
         "comments": 18,
         "shares": 0,
         "like_view_ratio": 0.0081,
-        "avg_score": 118.74
+        "avg_score": 118.61
       }
     },
     "wonder_flip": {
@@ -377,7 +377,7 @@
     "Morning 09:00 runs 18-34s, Afternoon 14:30 runs 24-42s, Evening 20:00 delivers 30-55s—never compress or break English grammar just to shorten a great story.",
     "Use short, everyday English words (no essay vocabulary), keep all scripts strictly nameless, and open Scene 1 mid-action in a varied style (statement, confession, POV:, number, dialogue, cliffhanger); a question mark is optional.",
     "Show physical comedy in the drawing and act 1st-person dialogue in the voice—never read 3rd-person picture descriptions aloud, and mix 2-5 word punch lines with 8-13 word setups.",
-    "[Insights] Top hook 'rule_of_three_twist' (views=3964, like_ratio=0.8%, avg_score=118.74): Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (tag a friend) on a bold on‑screen end card, not in the spoken dialogue, to keep the joke tight and share‑ready."
+    "[Insights] Top hook 'friend_roast_snap' (views=3337, like_ratio=0.7%, avg_score=119.44): Lead with a punchy visual hook in the first 3 seconds that mirrors a familiar campus moment, then keep the pacing tight with rapid‑fire punchlines and a clear on‑screen tag‑prompt at the end card. Avoid spoken calls‑to‑action; let the on‑screen text drive the tagging and sharing."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -411,31 +411,31 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-14T11:23:54+05:30",
+    "last_synced_at": "2026-12-14T11:31:17+05:30",
     "total_remote_videos": 58,
     "total_comments_collected": 33,
-    "top_performing_track": "comedy_long",
-    "top_performing_hook": "rule_of_three_twist",
+    "top_performing_track": "cringe_tease",
+    "top_performing_hook": "friend_roast_snap",
     "track_performance": {
       "daily_short": {
         "videos": 19,
-        "reach_views": 4230,
+        "reach_views": 4329,
         "likes": 25,
         "comments": 19,
         "shares": 0,
-        "like_view_ratio": 0.0059,
-        "score": 1903.5829706316615,
-        "avg_score": 100.19
+        "like_view_ratio": 0.0058,
+        "score": 1936.571117765869,
+        "avg_score": 101.92
       },
       "cringe_tease": {
         "videos": 18,
-        "reach_views": 3210,
+        "reach_views": 3337,
         "likes": 23,
         "comments": 12,
         "shares": 0,
-        "like_view_ratio": 0.0072,
-        "score": 2010.0631474860143,
-        "avg_score": 111.67
+        "like_view_ratio": 0.0069,
+        "score": 2149.8620953594746,
+        "avg_score": 119.44
       },
       "comedy_long": {
         "videos": 21,
@@ -444,20 +444,20 @@
         "comments": 18,
         "shares": 0,
         "like_view_ratio": 0.0086,
-        "score": 2151.4046588173605,
-        "avg_score": 102.45
+        "score": 2148.945619734104,
+        "avg_score": 102.33
       }
     },
     "hook_performance": {
       "daily_relatable_snap": {
         "videos": 17,
-        "reach_views": 4230,
+        "reach_views": 4329,
         "likes": 25,
         "comments": 17,
         "shares": 0,
-        "like_view_ratio": 0.0059,
-        "score": 1867.5829706316615,
-        "avg_score": 109.86
+        "like_view_ratio": 0.0058,
+        "score": 1900.571117765869,
+        "avg_score": 111.8
       },
       "contrast_gag": {
         "videos": 4,
@@ -471,13 +471,13 @@
       },
       "friend_roast_snap": {
         "videos": 18,
-        "reach_views": 3210,
+        "reach_views": 3337,
         "likes": 23,
         "comments": 12,
         "shares": 0,
-        "like_view_ratio": 0.0072,
-        "score": 2010.0631474860143,
-        "avg_score": 111.67
+        "like_view_ratio": 0.0069,
+        "score": 2149.8620953594746,
+        "avg_score": 119.44
       },
       "rule_of_three_twist": {
         "videos": 18,
@@ -486,8 +486,8 @@
         "comments": 18,
         "shares": 0,
         "like_view_ratio": 0.0081,
-        "score": 2137.4046588173605,
-        "avg_score": 118.74
+        "score": 2134.945619734104,
+        "avg_score": 118.61
       },
       "wonder_flip": {
         "videos": 0,
@@ -574,13 +574,13 @@
       {
         "key": "cringe_tease",
         "videos": 18,
-        "reach_views": 3210,
+        "reach_views": 3337,
         "likes": 23,
         "comments": 12,
         "shares": 0,
-        "like_view_ratio": 0.0072,
-        "score": 2010.0631474860143,
-        "avg_score": 111.67,
+        "like_view_ratio": 0.0069,
+        "score": 2149.8620953594746,
+        "avg_score": 119.44,
         "qualified": true
       },
       {
@@ -591,24 +591,36 @@
         "comments": 18,
         "shares": 0,
         "like_view_ratio": 0.0086,
-        "score": 2151.4046588173605,
-        "avg_score": 102.45,
+        "score": 2148.945619734104,
+        "avg_score": 102.33,
         "qualified": true
       },
       {
         "key": "daily_short",
         "videos": 19,
-        "reach_views": 4230,
+        "reach_views": 4329,
         "likes": 25,
         "comments": 19,
         "shares": 0,
-        "like_view_ratio": 0.0059,
-        "score": 1903.5829706316615,
-        "avg_score": 100.19,
+        "like_view_ratio": 0.0058,
+        "score": 1936.571117765869,
+        "avg_score": 101.92,
         "qualified": true
       }
     ],
     "ranked_hooks": [
+      {
+        "key": "friend_roast_snap",
+        "videos": 18,
+        "reach_views": 3337,
+        "likes": 23,
+        "comments": 12,
+        "shares": 0,
+        "like_view_ratio": 0.0069,
+        "score": 2149.8620953594746,
+        "avg_score": 119.44,
+        "qualified": true
+      },
       {
         "key": "rule_of_three_twist",
         "videos": 18,
@@ -617,32 +629,20 @@
         "comments": 18,
         "shares": 0,
         "like_view_ratio": 0.0081,
-        "score": 2137.4046588173605,
-        "avg_score": 118.74,
-        "qualified": true
-      },
-      {
-        "key": "friend_roast_snap",
-        "videos": 18,
-        "reach_views": 3210,
-        "likes": 23,
-        "comments": 12,
-        "shares": 0,
-        "like_view_ratio": 0.0072,
-        "score": 2010.0631474860143,
-        "avg_score": 111.67,
+        "score": 2134.945619734104,
+        "avg_score": 118.61,
         "qualified": true
       },
       {
         "key": "daily_relatable_snap",
         "videos": 17,
-        "reach_views": 4230,
+        "reach_views": 4329,
         "likes": 25,
         "comments": 17,
         "shares": 0,
-        "like_view_ratio": 0.0059,
-        "score": 1867.5829706316615,
-        "avg_score": 109.86,
+        "like_view_ratio": 0.0058,
+        "score": 1900.571117765869,
+        "avg_score": 111.8,
         "qualified": true
       },
       {
@@ -755,22 +755,16 @@
       }
     ],
     "comment_themes": [
-      "Tag‑friend challenges that highlight common classroom antics",
-      "Payment‑app or phone‑battery failures at bill time",
+      "Tag‑your‑friend challenges that highlight common school/college quirks",
+      "Payment‑app or tech glitches that happen only at the worst moment",
       "Zero‑study bragging that still lands top marks",
-      "Sneaky screen‑peeking or door‑holding jokes",
-      "‘Just one bite’ food‑sharing humor"
+      "Sneaky peeking, door‑holding jogs, and fake laughs in group settings",
+      "Food‑related bargaining and ‘just one bite’ jokes"
     ],
-    "dynamic_guidance": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (tag a friend) on a bold on‑screen end card, not in the spoken dialogue, to keep the joke tight and share‑ready.",
+    "dynamic_guidance": "Lead with a punchy visual hook in the first 3 seconds that mirrors a familiar campus moment, then keep the pacing tight with rapid‑fire punchlines and a clear on‑screen tag‑prompt at the end card. Avoid spoken calls‑to‑action; let the on‑screen text drive the tagging and sharing.",
     "suggested_future_hooks": [
-      "‘When the professor says ‘no phones’ but the Wi‑Fi still works…’",
-      "‘That one friend who always borrows your pen and never returns it…’"
-    ],
-    "sunday_decisions": {
-      "top_track": "comedy_long",
-      "top_hook": "rule_of_three_twist",
-      "annotated_count": 10,
-      "rewritten_hook_count": 0
-    }
+      "‘When the professor says ‘pop quiz’ and the whole class freezes like statues’",
+      "‘That friend who always promises to share notes but disappears after the exam’"
+    ]
   }
 }
