@@ -563,8 +563,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-14T11:22:58+05:30",
-      "title_refreshed": true
+      "updated_at": "2026-12-14T05:53:03.460424+00:00"
     },
     {
       "episode_id": 77,
@@ -613,8 +612,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-14T11:22:59+05:30",
-      "title_refreshed": true
+      "updated_at": "2026-12-14T05:53:03.460424+00:00"
     },
     {
       "episode_id": 63,
@@ -663,8 +661,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-14T11:23:01+05:30",
-      "title_refreshed": true
+      "updated_at": "2026-12-14T05:53:03.460424+00:00"
     },
     {
       "episode_id": 3,
@@ -1898,12 +1895,12 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_06_the_ancient_mega_library_of_nalanda.mp4",
+      "poster_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_06_the_ancient_mega_library_of_nalanda_poster.png",
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797228001/tiny_genius/episodes/ep_6.mp4",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/iFp2e7lLgpc",
       "youtube_playlist_id": "PLHv3-74K5IjM",
       "youtube_scheduled_at": null,
       "instagram_url": null,
@@ -1911,11 +1908,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
-      "llm_source": "gemini:gemini-3.5-flash-lite",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T19:52:04.333345+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
+      "updated_at": "2026-12-14T11:32:52+05:30",
       "script_override": [
         {
           "id": 1,
@@ -1983,8 +1979,13 @@
       ],
       "hook_framework": "curiosity_gap",
       "quiz_question": "📚 Would you rather study stars or medicine in the nine-story library towers? Comment A for stars or B for medicine!",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "impossible_number"
+      "bgm_preset": "play_kalimba_skip",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_6",
+      "last_error": "Facebook upload failed: FB rupload binary upload failed (400): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
+      "attempts": 1,
+      "last_uploaded_at": "2026-12-14T11:32:52+05:30",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
     },
     {
       "episode_id": 34,
@@ -2318,10 +2319,10 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_07_chanakya_the_clever_teacher_who_built_an_empire.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797228284/tiny_genius/episodes/ep_7.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLHv3-74K5IjM",
@@ -2331,11 +2332,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
-      "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T19:52:04.333345+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
+      "updated_at": "2026-12-14T11:34:45+05:30",
       "script_override": [
         {
           "id": 1,
@@ -2403,8 +2403,10 @@
       ],
       "hook_framework": "curiosity_gap",
       "quiz_question": "🧠 Would you pick a clever teacher or a huge army to win? Comment A or B!",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "impossible_number"
+      "bgm_preset": "play_marimba_classic",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_7",
+      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
     },
     {
       "episode_id": 35,
@@ -2531,9 +2533,7 @@
         }
       ],
       "hook_framework": "story_reversal",
-      "quiz_question": "🐦 Gecko toes vs Super‑glue – which would you trust to climb a wall? Comment A or B!",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "myth_buster"
+      "quiz_question": "🐦 Gecko toes vs Super‑glue – which would you trust to climb a wall? Comment A or B!"
     },
     {
       "episode_id": 49,
@@ -2758,9 +2758,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T10:06:31+05:30",
+      "updated_at": "2026-12-14T11:34:46+05:30",
       "last_uploaded_at": "2026-12-14T09:35:33+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)",
+      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -2828,9 +2828,7 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_68",
-      "hook_framework": "curiosity_gap",
-      "last_error": "Facebook upload failed: FB rupload binary upload failed (400): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
-      "attempts": 1
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 8,
@@ -2873,10 +2871,10 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_08_panchatantra_the_clever_bunny_the_grumpy_lion.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797228404/tiny_genius/episodes/ep_8.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLHv3-74K5IjM",
@@ -2886,10 +2884,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
-      "llm_source": "gemini:gemini-3.6-flash",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T19:52:04.333345+00:00",
+      "updated_at": "2026-12-14T11:36:45+05:30",
       "script_override": [
         {
           "id": 1,
@@ -2957,8 +2955,10 @@
       ],
       "hook_framework": "story_reversal",
       "quiz_question": "🐰 Who wins in a tough jungle battle: A) The strongest lion with sharp claws, or B) The smartest rabbit with big ideas? Comment A or B!",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "impossible_number"
+      "bgm_preset": "play_marimba_bounce",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_8",
+      "postponed_reason": "Upload pacing active: wait ~57m (min_gap_minutes=60)"
     },
     {
       "episode_id": 36,
@@ -3084,9 +3084,7 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🐘 Would you rather cool off with (A) giant flapping ears or (B) an ice cream cone? Comment A or B!",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "myth_buster"
+      "quiz_question": "🐘 Would you rather cool off with (A) giant flapping ears or (B) an ice cream cone? Comment A or B!"
     },
     {
       "episode_id": 50,
@@ -3212,9 +3210,7 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🤔 Does a yawn spread like magic sparkles or like a cool breeze? Comment A or B!",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "curiosity_gap"
+      "quiz_question": "🤔 Does a yawn spread like magic sparkles or like a cool breeze? Comment A or B!"
     },
     {
       "episode_id": 28,
@@ -3340,9 +3336,7 @@
         }
       ],
       "hook_framework": "myth_buster",
-      "quiz_question": "✨ Are you made more of star iron or star carbon? Comment A for Iron or B for Carbon!",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "curiosity_gap"
+      "quiz_question": "✨ Are you made more of star iron or star carbon? Comment A for Iron or B for Carbon!"
     },
     {
       "episode_id": 83,
@@ -3391,7 +3385,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
+      "updated_at": "2026-12-14T05:58:01.264478+00:00",
       "script_override": [
         {
           "id": 1,
@@ -3458,12 +3452,7 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🌉 Which shape makes bridges unbreakable? A) Square B) Triangle. Comment A or B!",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "impossible_number"
+      "quiz_question": "🌉 Which shape makes bridges unbreakable? A) Square B) Triangle. Comment A or B!"
     },
     {
       "episode_id": 69,
@@ -3512,7 +3501,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
+      "updated_at": "2026-12-14T05:58:01.264478+00:00",
       "script_override": [
         {
           "id": 1,
@@ -3579,12 +3568,7 @@
         }
       ],
       "hook_framework": "impossible_number",
-      "quiz_question": "🧡 A) Stay calm like Prahlad, B) Run away. Comment A or B!",
-      "slot_time_adjusted_from": "07:30",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "curiosity_gap"
+      "quiz_question": "🧡 A) Stay calm like Prahlad, B) Run away. Comment A or B!"
     },
     {
       "episode_id": 9,
@@ -3710,9 +3694,7 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🐒 Would you trick the croc with a story or race him back to shore? Comment A or B!",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "impossible_number"
+      "quiz_question": "🐒 Would you trick the croc with a story or race him back to shore? Comment A or B!"
     },
     {
       "episode_id": 37,
@@ -3838,9 +3820,7 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🦴✨ Velcro sneakers or burr‑powered shoes? Which would you pick? Comment A or B!",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "myth_buster"
+      "quiz_question": "🦴✨ Velcro sneakers or burr‑powered shoes? Which would you pick? Comment A or B!"
     },
     {
       "episode_id": 71,
@@ -3956,9 +3936,7 @@
         }
       ],
       "hook_framework": "myth_buster",
-      "quiz_question": "🧊 Would you rather swim in the icy top layer or the warm bottom water? Comment A for top or B for bottom!",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
-      "sunday_target_hook": "curiosity_gap"
+      "quiz_question": "🧊 Would you rather swim in the icy top layer or the warm bottom water? Comment A for top or B for bottom!"
     },
     {
       "episode_id": 86,
@@ -3974,7 +3952,7 @@
       "series_key": "space_cosmos",
       "playlist_name": "Tiny Genius: Space & Cosmic Adventures",
       "playlist_volume": 1,
-      "playlist_order": 11,
+      "playlist_order": 12,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Why Does Mars Glow Rusty Red Like an Old Bicycle?!",
@@ -4007,18 +3985,18 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 84,
       "sequence_no": 53,
       "playlist_key": "magical_math_v1",
-      "day": 11,
+      "day": 12,
       "week": 2,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-17",
-      "slot": "slot_4_1630",
-      "publish_time_ist": "16:30",
+      "scheduled_date": "2026-12-18",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
@@ -4056,7 +4034,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 70,
@@ -4105,10 +4083,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "07:30",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "updated_at": "2026-12-14T05:58:01.264478+00:00"
     },
     {
       "episode_id": 10,
@@ -4232,12 +4207,12 @@
       "episode_id": 72,
       "sequence_no": 57,
       "playlist_key": "science_mysteries_v1",
-      "day": 16,
+      "day": 17,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-22",
+      "scheduled_date": "2026-12-23",
       "slot": "slot_6_2100",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "21:00",
       "series": "Series 4: Science & Everyday Mysteries",
       "series_key": "science_mysteries",
       "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
@@ -4275,10 +4250,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 87,
@@ -4333,17 +4305,17 @@
       "episode_id": 85,
       "sequence_no": 59,
       "playlist_key": "magical_math_v1",
-      "day": 12,
+      "day": 14,
       "week": 2,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-18",
+      "scheduled_date": "2026-12-20",
       "slot": "slot_6_2100",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "21:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "playlist_order": 10,
+      "playlist_order": 11,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "The Pizza Slice Trick That Proves What Pi (π) Really Is!",
@@ -4376,10 +4348,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 11,
@@ -4503,10 +4472,10 @@
       "episode_id": 73,
       "sequence_no": 62,
       "playlist_key": "science_mysteries_v1",
-      "day": 17,
+      "day": 18,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-23",
+      "scheduled_date": "2026-12-24",
       "slot": "slot_4_1630",
       "publish_time_ist": "16:30",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -4546,7 +4515,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 12,
@@ -4959,10 +4928,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
+      "updated_at": "2026-12-14T05:58:01.264478+00:00"
     },
     {
       "episode_id": 43,
@@ -5021,10 +4987,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
+      "updated_at": "2026-12-14T05:58:01.264478+00:00"
     },
     {
       "episode_id": 16,
@@ -5207,17 +5170,17 @@
       "episode_id": 19,
       "sequence_no": 74,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 15,
+      "day": 16,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-21",
+      "scheduled_date": "2026-12-22",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 19,
+      "playlist_order": 20,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Sushruta: The Ancient Doctor Who Studied Lotus Leaves!",
@@ -5260,7 +5223,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-13T19:49:11.292698+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 20,
@@ -5276,7 +5239,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 20,
+      "playlist_order": 19,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Why Sir C.V. Raman Stared at the Blue Sea!",
@@ -5319,23 +5282,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 51,
       "sequence_no": 76,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 16,
+      "day": 17,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-22",
+      "scheduled_date": "2026-12-23",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 21,
+      "playlist_order": 22,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "How Did Ancient Egyptians Move Pyramid Stones Without Cranes?!",
@@ -5378,7 +5341,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 52,
@@ -5388,13 +5351,13 @@
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
       "scheduled_date": "2026-12-23",
-      "slot": "slot_5_1900",
-      "publish_time_ist": "19:00",
+      "slot": "slot_2_1030",
+      "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 22,
+      "playlist_order": 21,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Rose-Red City Carved Inside a Desert Cliff! (Petra)",
@@ -5437,23 +5400,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 53,
       "sequence_no": 78,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 17,
+      "day": 18,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-23",
+      "scheduled_date": "2026-12-24",
       "slot": "slot_6_2100",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "21:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 23,
+      "playlist_order": 24,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Why Does the Leaning Tower of Pisa Not Fall Over?!",
@@ -5496,10 +5459,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 54,
@@ -5515,7 +5475,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 24,
+      "playlist_order": 23,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Machu Picchu: The Cloud City Built With Zero Glue!",
@@ -5558,23 +5518,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 55,
       "sequence_no": 80,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 18,
+      "day": 19,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-24",
+      "scheduled_date": "2026-12-25",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 25,
+      "playlist_order": 26,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Great Wall of China Used Sticky Rice to Stick Stones!",
@@ -5617,23 +5577,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 56,
       "sequence_no": 81,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 18,
+      "day": 19,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-24",
+      "scheduled_date": "2026-12-25",
       "slot": "slot_6_2100",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "21:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 26,
+      "playlist_order": 27,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Angkor Wat: The Giant Jungle Temple Surrounded by a Moat!",
@@ -5676,10 +5636,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 57,
@@ -5695,7 +5652,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 27,
+      "playlist_order": 25,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Mysterious Giant Statues of Easter Island (Moai)",
@@ -5738,23 +5695,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 58,
       "sequence_no": 83,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 19,
+      "day": 20,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-25",
+      "scheduled_date": "2026-12-26",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 28,
+      "playlist_order": 29,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "How Roman Roads Lasted 2,000 Years Without Potholes!",
@@ -5797,23 +5754,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 59,
       "sequence_no": 84,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 19,
+      "day": 20,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-25",
+      "scheduled_date": "2026-12-26",
       "slot": "slot_6_2100",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "21:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 29,
+      "playlist_order": 30,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Ancient Greek Lighthouse That Guided Ships From Miles Away! (Alexandria)",
@@ -5855,10 +5812,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 60,
@@ -5874,7 +5828,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 30,
+      "playlist_order": 28,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Underground Clay Army Guarding an Emperor! (Terracotta Warriors)",
@@ -5917,7 +5871,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 88,
@@ -6113,10 +6067,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "07:30",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "updated_at": "2026-12-14T05:58:01.264478+00:00"
     },
     {
       "episode_id": 92,
@@ -6220,17 +6171,17 @@
       "episode_id": 94,
       "sequence_no": 92,
       "playlist_key": "magical_math_v1",
-      "day": 15,
+      "day": 16,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-21",
+      "scheduled_date": "2026-12-22",
       "slot": "slot_6_2100",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "21:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "playlist_order": 13,
+      "playlist_order": 14,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "The Pizza Slice That Hides a Fibonacci Secret",
@@ -6263,10 +6214,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 95,
@@ -6364,10 +6312,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T23:44:06.354157+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
+      "updated_at": "2026-12-14T05:58:01.264478+00:00"
     },
     {
       "episode_id": 97,
@@ -6416,10 +6361,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T23:44:06.354157+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "07:30",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "updated_at": "2026-12-14T05:58:01.264478+00:00"
     },
     {
       "episode_id": 98,
@@ -6468,21 +6410,18 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T23:44:06.826301+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "07:30",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "updated_at": "2026-12-14T05:58:01.264478+00:00"
     },
     {
       "episode_id": 99,
       "sequence_no": 97,
       "playlist_key": "magical_math_v1",
-      "day": 14,
-      "week": 2,
-      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-20",
-      "slot": "slot_6_2100",
-      "publish_time_ist": "20:00",
+      "day": 15,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-21",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
@@ -6520,10 +6459,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-14T02:26:59.303896+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     },
     {
       "episode_id": 100,
@@ -6572,26 +6508,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-14T02:26:59.303896+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "07:30",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "updated_at": "2026-12-14T05:58:01.264478+00:00"
     },
     {
       "episode_id": 101,
       "sequence_no": 99,
       "playlist_key": "magical_math_v1",
-      "day": 13,
-      "week": 2,
-      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-19",
+      "day": 15,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-21",
       "slot": "slot_6_2100",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "21:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "playlist_order": 11,
+      "playlist_order": 13,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "How Snowflakes Hide a Secret Math Pattern",
@@ -6624,10 +6557,105 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-14T04:33:50.580395+00:00",
-      "updated_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_from": "21:00",
-      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
+    },
+    {
+      "episode_id": 102,
+      "sequence_no": 100,
+      "playlist_key": "space_cosmos_v1",
+      "day": 11,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-17",
+      "slot": "slot_4_1630",
+      "publish_time_ist": "16:30",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "playlist_name": "Tiny Genius: Space & Cosmic Adventures",
+      "playlist_volume": 1,
+      "playlist_order": 11,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "How a Starburst Lights Up After Two Galaxies Smash",
+      "hook": "What happens when two swirling galaxies slam together like giant fireworks?",
+      "takeaway": "When galaxies collide, their gas clouds compress, triggering massive bursts of new stars. The collision also creates tidal tails and can eventually merge into a larger galaxy.",
+      "visual_idea": "Two bright, colorful spiral galaxies spin toward each other, collide, and explode into a cascade of sparkling new stars, with glowing tidal tails stretching outward.",
+      "youtube_title": "How a Starburst Lights Up After Two Galaxies Smash",
+      "youtube_description": "",
+      "youtube_tags": [
+        "galaxy collision",
+        "starburst galaxies",
+        "space science short",
+        "nasa roman telescope",
+        "astronomy camp"
+      ],
+      "instagram_caption": "",
+      "status": "pending",
+      "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
+      "instagram_url": null,
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-14T05:57:59.455873+00:00",
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
+    },
+    {
+      "episode_id": 103,
+      "sequence_no": 101,
+      "playlist_key": "magical_math_v1",
+      "day": 13,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-19",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
+      "playlist_volume": 1,
+      "playlist_order": 10,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "When a Snowy Owl Beats a School Bus in Speed",
+      "hook": "What if a snowy owl outruns a school bus on a windy day?",
+      "takeaway": "Snowy owls can fly up to 80 km/h, roughly twice the cruising speed of a typical school bus (about 40 km/h). Their silent flight comes from special serrated feather edges that break up air turbulence.",
+      "visual_idea": "A bright snowy owl glides above a yellow school bus on a country road, with motion blur lines showing the owl ahead, gusts of wind swirling around the bus wheels, and a playful speedometer overlay comparing their speeds.",
+      "youtube_title": "When a Snowy Owl Beats a School Bus in Speed",
+      "youtube_description": "",
+      "youtube_tags": [
+        "snowy owl speed",
+        "animal vs vehicle comparison",
+        "kids science birds",
+        "how owls fly silently",
+        "fun physics for kids"
+      ],
+      "instagram_caption": "",
+      "status": "pending",
+      "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
+      "instagram_url": null,
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-14T05:57:59.455873+00:00",
+      "updated_at": "2026-12-14T05:57:59.455873+00:00"
     }
   ],
   "brand_name": "Tiny Genius",
@@ -6682,6 +6710,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-14T09:35:33+05:30",
-  "last_uploaded_ep_id": 68
+  "last_uploaded_at": "2026-12-14T11:32:52+05:30",
+  "last_uploaded_ep_id": 6
 }

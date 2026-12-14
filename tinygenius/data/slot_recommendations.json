@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-14T11:22:54+05:30",
+  "generated_at": "2026-12-14T11:27:17+05:30",
   "channel": "tiny_genius",
   "display_name": "Tiny Genius",
   "daily_quota": 6,
   "sample_count": 193,
   "confidence": "high",
-  "insights_updated_at": "2026-12-14T11:19:49+05:30",
+  "insights_updated_at": "2026-12-14T11:23:57+05:30",
   "slot_rankings": [
     {
       "slot": "slot_4_1630",
@@ -21,10 +21,10 @@
       "views": 2191,
       "likes": 14,
       "comments": 24,
-      "total_score": 3127.92,
-      "avg_score": 86.89,
+      "total_score": 3102.36,
+      "avg_score": 86.18,
       "avg_views": 60.9,
-      "avg_view_percentage": 57.49,
+      "avg_view_percentage": 79.84,
       "composite_index": 97.0
     },
     {
@@ -45,7 +45,7 @@
       "avg_score": 79.09,
       "avg_views": 59.1,
       "avg_view_percentage": 9.63,
-      "composite_index": 84.5
+      "composite_index": 85.1
     },
     {
       "slot": "slot_5_1900",
@@ -65,7 +65,7 @@
       "avg_score": 33.28,
       "avg_views": 14.3,
       "avg_view_percentage": 6.78,
-      "composite_index": 52.7
+      "composite_index": 53.0
     },
     {
       "slot": "slot_2_1030",
@@ -81,11 +81,11 @@
       "views": 329,
       "likes": 6,
       "comments": 12,
-      "total_score": 696.92,
+      "total_score": 696.9200000000001,
       "avg_score": 36.68,
       "avg_views": 17.3,
       "avg_view_percentage": 19.98,
-      "composite_index": 49.7
+      "composite_index": 49.9
     },
     {
       "slot": "slot_1_0730",
@@ -98,14 +98,14 @@
       "audience_window": "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)",
       "prior_weight": 0.85,
       "samples": 39,
-      "views": 345,
+      "views": 343,
       "likes": 21,
       "comments": 22,
-      "total_score": 1134.34,
-      "avg_score": 29.09,
+      "total_score": 1132.34,
+      "avg_score": 29.03,
       "avg_views": 8.8,
       "avg_view_percentage": 22.67,
-      "composite_index": 46.4
+      "composite_index": 46.5
     },
     {
       "slot": "slot_6_2100",
@@ -121,11 +121,11 @@
       "views": 124,
       "likes": 3,
       "comments": 30,
-      "total_score": 841.9,
-      "avg_score": 22.75,
+      "total_score": 872.24,
+      "avg_score": 23.57,
       "avg_views": 3.4,
-      "avg_view_percentage": 15.65,
-      "composite_index": 43.1
+      "avg_view_percentage": 20.71,
+      "composite_index": 44.0
     }
   ],
   "slot_shift_candidates": [
@@ -134,14 +134,14 @@
       "from_ist": "21:00",
       "to_ist": "20:00",
       "shift_minutes": -60,
-      "reason": "Shift toward peak 16:00 IST window (avg_score 22.75 vs peak 94.43)"
+      "reason": "Shift toward peak 16:00 IST window (avg_score 23.57 vs peak 93.51)"
     },
     {
       "slot": "slot_1_0730",
       "from_ist": "07:30",
       "to_ist": "09:30",
       "shift_minutes": 120,
-      "reason": "Shift toward peak 16:00 IST window (avg_score 29.09 vs peak 94.43)"
+      "reason": "Shift toward peak 16:00 IST window (avg_score 29.03 vs peak 93.51)"
     }
   ],
   "observed_hourly_peaks": [
@@ -164,8 +164,8 @@
       "views": 1875,
       "likes": 13,
       "comments": 16,
-      "total_score": 2643.92,
-      "avg_score": 94.43,
+      "total_score": 2618.36,
+      "avg_score": 93.51,
       "avg_views": 67.0,
       "suggested_cron_utc": "4 11 * * *"
     },
@@ -200,7 +200,7 @@
       "views": 301,
       "likes": 6,
       "comments": 8,
-      "total_score": 588.92,
+      "total_score": 588.9200000000001,
       "avg_score": 39.26,
       "avg_views": 20.1,
       "suggested_cron_utc": "4 5 * * *"
@@ -216,7 +216,9 @@
       "cron_utc": [
         "4 11 * * *"
       ],
-      "composite_index": 97.0
+      "composite_index": 97.0,
+      "us_et": "06:00 EST",
+      "us_pt": "03:00 PST"
     },
     {
       "window": "India afternoon post-school transition (13:30 IST / 03:00 EST)",
@@ -227,7 +229,9 @@
       "cron_utc": [
         "4 8 * * *"
       ],
-      "composite_index": 84.5
+      "composite_index": 85.1,
+      "us_et": "03:00 EST",
+      "us_pt": "00:00 PST"
     },
     {
       "window": "India prime family evening + US East morning wakeup (08:30 EST / 05:30 PST)",
@@ -238,7 +242,9 @@
       "cron_utc": [
         "34 13 * * *"
       ],
-      "composite_index": 52.7
+      "composite_index": 53.0,
+      "us_et": "08:30 EST",
+      "us_pt": "05:30 PST"
     }
   ],
   "playlist_end_linking_readiness": {

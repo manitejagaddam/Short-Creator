@@ -1,6 +1,6 @@
 {
   "channel": "tiny_genius",
-  "updated_at": "2026-12-14T11:19:49+05:30",
+  "updated_at": "2026-12-14T11:23:57+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -18,7 +18,7 @@
         "url": "https://www.youtube.com/shorts/zsoc0pQS6kA",
         "title": "🌺 Why Navratri Honors Devi Maa for Nine Nights! #shorts",
         "published_at": "2026-12-14T04:02:14Z",
-        "views": 1,
+        "views": 0,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
@@ -340,7 +340,7 @@
         "platform": "youtube",
         "video_id": "ptYqq6hHxIw",
         "url": "https://www.youtube.com/shorts/ptYqq6hHxIw",
-        "title": "🎶 Why Saraswati Maa Sits With a Swan & Veena! #shorts",
+        "title": "🎶 Why Saraswati Maa Sits With a Swan & Veena!",
         "published_at": "2026-12-09T02:04:22Z",
         "views": 6,
         "likes": 1,
@@ -352,7 +352,7 @@
         "platform": "youtube",
         "video_id": "-S0O9Q4Iqlg",
         "url": "https://www.youtube.com/shorts/-S0O9Q4Iqlg",
-        "title": "🖐️ The 9-Times Table Finger Trick Every Kid Loves! #shorts",
+        "title": "🖐️ The 9-Times Table Finger Trick Every Kid Loves!",
         "published_at": "2026-12-08T15:16:36Z",
         "views": 22,
         "likes": 1,
@@ -364,7 +364,7 @@
         "platform": "youtube",
         "video_id": "fvZ4lc5JALk",
         "url": "https://www.youtube.com/shorts/fvZ4lc5JALk",
-        "title": "🪐 What Happens If You Try to Stand on Jupiter?! #shorts",
+        "title": "🪐 What Happens If You Try to Stand on Jupiter?!",
         "published_at": "2026-12-08T15:14:17Z",
         "views": 10,
         "likes": 0,
@@ -521,7 +521,7 @@
         "comments": 1,
         "shares": 0,
         "saved": 0,
-        "total_interactions": 1,
+        "total_interactions": 0,
         "avg_watch_ms": 0,
         "total_watch_ms": 0,
         "episode_id": 81
@@ -611,7 +611,7 @@
         "comments": 1,
         "shares": 0,
         "saved": 0,
-        "total_interactions": 1,
+        "total_interactions": 0,
         "avg_watch_ms": 0,
         "total_watch_ms": 0,
         "episode_id": 34
@@ -648,7 +648,7 @@
         "shares": 0,
         "saved": 0,
         "total_interactions": 0,
-        "avg_watch_ms": 0,
+        "avg_watch_ms": 8677,
         "total_watch_ms": 459904,
         "episode_id": 80
       },
@@ -757,7 +757,7 @@
         "saved": 0,
         "total_interactions": 0,
         "avg_watch_ms": 0,
-        "total_watch_ms": 9330,
+        "total_watch_ms": 0,
         "episode_id": 24
       },
       {
@@ -773,7 +773,7 @@
         "comments": 1,
         "shares": 0,
         "saved": 0,
-        "total_interactions": 1,
+        "total_interactions": 0,
         "avg_watch_ms": 0,
         "total_watch_ms": 0,
         "episode_id": 23
@@ -784,7 +784,7 @@
         "permalink": "https://www.instagram.com/reel/DgwraV4M34y/",
         "caption": "🐎 Can you imagine riding a horse so fast you leap straight off a giant stone fort?!\n\nYoung Manu grew up reading books and mastering horse riding, becoming Rani Lakshmibai of Jhansi",
         "timestamp": "2026-12-10T08:02:34+0000",
-        "reach": 9,
+        "reach": 0,
         "views": 10,
         "plays": 10,
         "likes": 0,
@@ -810,7 +810,7 @@
         "shares": 0,
         "saved": 0,
         "total_interactions": 0,
-        "avg_watch_ms": 4125,
+        "avg_watch_ms": 0,
         "total_watch_ms": 119628,
         "episode_id": 78
       },
@@ -828,8 +828,8 @@
         "shares": 0,
         "saved": 0,
         "total_interactions": 0,
-        "avg_watch_ms": 3833,
-        "total_watch_ms": 333495,
+        "avg_watch_ms": 0,
+        "total_watch_ms": 0,
         "episode_id": 45
       }
     ],
@@ -1322,13 +1322,13 @@
     "devotional_stories": {
       "key": "devotional_stories",
       "videos": 14,
-      "views": 7,
+      "views": 6,
       "likes": 7,
       "comments": 11,
       "shares": 0,
       "saved": 0,
-      "score": 247.0,
-      "avg_score": 17.64
+      "score": 246.0,
+      "avg_score": 17.57
     },
     "magical_math": {
       "key": "magical_math",
@@ -1390,13 +1390,13 @@
     "curiosity_gap": {
       "key": "curiosity_gap",
       "videos": 57,
-      "views": 1348,
+      "views": 1347,
       "likes": 14,
       "comments": 50,
       "shares": 0,
       "saved": 0,
-      "score": 2332.0,
-      "avg_score": 40.91
+      "score": 2331.0,
+      "avg_score": 40.89
     },
     "impossible_number": {
       "key": "impossible_number",
@@ -1491,26 +1491,26 @@
     {
       "key": "devotional_stories",
       "videos": 14,
-      "views": 7,
+      "views": 6,
       "likes": 7,
       "comments": 11,
       "shares": 0,
       "saved": 0,
-      "score": 247.0,
-      "avg_score": 17.64
+      "score": 246.0,
+      "avg_score": 17.57
     }
   ],
   "hook_ranking": [
     {
       "key": "curiosity_gap",
       "videos": 57,
-      "views": 1348,
+      "views": 1347,
       "likes": 14,
       "comments": 50,
       "shares": 0,
       "saved": 0,
-      "score": 2332.0,
-      "avg_score": 40.91
+      "score": 2331.0,
+      "avg_score": 40.89
     },
     {
       "key": "story_reversal",
@@ -1558,7 +1558,7 @@
   },
   "brain_tuning": {
     "analytics_tuning": {
-      "tuned_at": "2026-12-14T11:22:39+05:30",
+      "tuned_at": "2026-12-14T11:27:16+05:30",
       "min_samples": 5,
       "top_hooks": [
         "curiosity_gap",
@@ -1575,13 +1575,13 @@
           "label": "Curiosity Gap",
           "records": 21,
           "episode_count": 21,
-          "views": 1348,
-          "views_per_day": 19.42,
+          "views": 1347,
+          "views_per_day": 19.3,
           "likes": 14,
           "comments": 0,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0104,
-          "score": 37.43,
+          "score": 37.36,
           "insufficient_data": false,
           "rank": 1
         },
@@ -1596,7 +1596,7 @@
           "comments": 0,
           "avg_view_percentage": null,
           "like_view_ratio": 0.1111,
-          "score": 35.59,
+          "score": 35.53,
           "insufficient_data": false,
           "rank": 2
         },
@@ -1611,7 +1611,7 @@
           "comments": 0,
           "avg_view_percentage": null,
           "like_view_ratio": 0.1,
-          "score": 39.53,
+          "score": 39.47,
           "insufficient_data": true,
           "rank": 3
         },
@@ -1621,12 +1621,12 @@
           "records": 3,
           "episode_count": 3,
           "views": 104,
-          "views_per_day": 9.48,
+          "views_per_day": 9.47,
           "likes": 2,
           "comments": 0,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0192,
-          "score": 33.72,
+          "score": 33.68,
           "insufficient_data": true,
           "rank": 4
         }
@@ -1637,13 +1637,13 @@
           "label": "Series 1: Sacred Devi Maa & Indian God Stories",
           "records": 6,
           "episode_count": 6,
-          "views": 7,
-          "views_per_day": 0.53,
+          "views": 6,
+          "views_per_day": 0.19,
           "likes": 7,
           "comments": 0,
           "avg_view_percentage": null,
-          "like_view_ratio": 1.0,
-          "score": 62.63,
+          "like_view_ratio": 1.1667,
+          "score": 63.71,
           "insufficient_data": false,
           "rank": 1
         },
@@ -1653,12 +1653,12 @@
           "records": 5,
           "episode_count": 5,
           "views": 410,
-          "views_per_day": 33.08,
+          "views_per_day": 33.04,
           "likes": 1,
           "comments": 0,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0024,
-          "score": 40.12,
+          "score": 40.09,
           "insufficient_data": false,
           "rank": 2
         },
@@ -1668,12 +1668,12 @@
           "records": 6,
           "episode_count": 6,
           "views": 216,
-          "views_per_day": 15.66,
+          "views_per_day": 15.64,
           "likes": 2,
           "comments": 0,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0093,
-          "score": 35.03,
+          "score": 35.0,
           "insufficient_data": false,
           "rank": 3
         },
@@ -1688,7 +1688,7 @@
           "comments": 0,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0312,
-          "score": 26.84,
+          "score": 26.79,
           "insufficient_data": false,
           "rank": 4
         },
@@ -1698,12 +1698,12 @@
           "records": 4,
           "episode_count": 4,
           "views": 795,
-          "views_per_day": 41.26,
+          "views_per_day": 41.23,
           "likes": 9,
           "comments": 0,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0113,
-          "score": 42.9,
+          "score": 42.88,
           "insufficient_data": true,
           "rank": 5
         },
@@ -1718,30 +1718,12 @@
           "comments": 0,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0417,
-          "score": 33.1,
+          "score": 33.05,
           "insufficient_data": true,
           "rank": 6
         }
       ]
     },
-    "insights_summary": {
-      "sunday_decisions": {
-        "top_series": [
-          "devotional_stories",
-          "science_mysteries",
-          "space_cosmos"
-        ],
-        "top_hooks": [
-          "curiosity_gap",
-          "myth_buster"
-        ],
-        "weak_series": [
-          "magical_math",
-          "space_cosmos"
-        ],
-        "annotated_count": 12,
-        "rewritten_hook_count": 0
-      }
-    }
+    "insights_summary": {}
   }
 }

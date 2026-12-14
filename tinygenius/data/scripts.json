@@ -707,8 +707,8 @@
         "pause_after_sec": 0.1
       }
     ],
-    "video_generated": false,
-    "video_title": null
+    "video_generated": true,
+    "video_title": "📚 Nalanda: India's Ancient 9-Story Mega-Library! #shorts"
   },
   {
     "story": {
@@ -868,8 +868,8 @@
         "pause_after_sec": 0.1
       }
     ],
-    "video_generated": false,
-    "video_title": null
+    "video_generated": true,
+    "video_title": "🧠 How Wise Teacher Chanakya Outsmarted a Kingdom! #shorts"
   },
   {
     "story": {
@@ -1158,8 +1158,8 @@
         "pause_after_sec": 0.2
       }
     ],
-    "video_generated": false,
-    "video_title": null
+    "video_generated": true,
+    "video_title": "🐰 Panchatantra: How a Tiny Bunny Outsmarted a Lion! #shorts"
   },
   {
     "story": {
@@ -2570,6 +2570,38 @@
       "hook": "Can a tiny snowflake hold a swirling math mystery inside?",
       "takeaway": "Snowflakes grow as hexagonal crystals. Each arm branches following simple fractal rules, creating beautiful, repeatable patterns that can be described with basic math.",
       "visual_idea": "A close‑up of a sparkling snowflake landing on a leaf, then animated lines trace its six arms as they split like tiny trees, highlighting the repeating angles and shapes.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 102,
+      "title": "How a Starburst Lights Up After Two Galaxies Smash",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "What happens when two swirling galaxies slam together like giant fireworks?",
+      "takeaway": "When galaxies collide, their gas clouds compress, triggering massive bursts of new stars. The collision also creates tidal tails and can eventually merge into a larger galaxy.",
+      "visual_idea": "Two bright, colorful spiral galaxies spin toward each other, collide, and explode into a cascade of sparkling new stars, with glowing tidal tails stretching outward.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 103,
+      "title": "When a Snowy Owl Beats a School Bus in Speed",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "What if a snowy owl outruns a school bus on a windy day?",
+      "takeaway": "Snowy owls can fly up to 80 km/h, roughly twice the cruising speed of a typical school bus (about 40 km/h). Their silent flight comes from special serrated feather edges that break up air turbulence.",
+      "visual_idea": "A bright snowy owl glides above a yellow school bus on a country road, with motion blur lines showing the owl ahead, gusts of wind swirling around the bus wheels, and a playful speedometer overlay comparing their speeds.",
       "full_story": null
     },
     "transcript": null,
