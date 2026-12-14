@@ -1,9 +1,10 @@
 {
   "channel": "tiny_genius",
-  "updated_at": "2026-12-09T17:41:19+05:30",
+  "updated_at": "2026-12-14T11:22:40+05:30",
   "dry_run": false,
   "youtube_comments_count": 0,
   "youtube_comments": [],
+  "replied_comment_ids": [],
   "instagram_tags": {
     "ok": true,
     "permission_missing": false,
@@ -11,8 +12,8 @@
     "items": []
   },
   "facebook_tagged": {
-    "ok": false,
-    "permission_missing": true,
+    "ok": true,
+    "permission_missing": false,
     "count": 0,
     "items": []
   },
@@ -22,9 +23,9 @@
   },
   "instagram_publishing_limit": {
     "ok": true,
-    "quota_usage": 9,
+    "quota_usage": 5,
     "quota_total": 100,
-    "remaining": 91,
+    "remaining": 95,
     "quota_duration": 86400
   },
   "facebook_page_insights": {}

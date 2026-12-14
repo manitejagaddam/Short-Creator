@@ -1,112 +1,113 @@
 {
   "version": "1.0.0",
+  "updated_at": "2026-12-14T11:22:57+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
-    "myth_buster": {
-      "label": "Myth Buster",
-      "enabled": true,
-      "example": "Cold things sink—so why doesn't a winter lake freeze solid from the bottom up and trap the fish?",
-      "formula": "Challenge a common everyday assumption kids believe and reveal the hidden truth right away.",
-      "best_for": [
-        "science_mysteries",
-        "animals_inventions",
-        "space_cosmos"
-      ],
-      "performance": {
-        "likes": 7,
-        "score": 35.78,
-        "views": 430,
-        "comments": 0,
-        "episode_count": 6,
-        "views_per_day": 14.73,
-        "like_view_ratio": 0.0163,
-        "insufficient_data": false,
-        "avg_view_percentage": null
-      },
-      "analytics_rank": 2
-    },
     "curiosity_gap": {
       "label": "Curiosity Gap",
-      "enabled": true,
-      "example": "Why does a giant river from heaven land gently on Earth without flooding a single village?",
       "formula": "Open an irresistible unanswered question or hidden paradox in the first 3 seconds without giving away the twist.",
+      "example": "Why does a giant river from heaven land gently on Earth without flooding a single village?",
       "best_for": [
         "devotional_stories",
         "science_mysteries",
         "space_cosmos"
       ],
+      "enabled": true,
       "performance": {
-        "likes": 11,
-        "score": 37.37,
-        "views": 1024,
+        "episode_count": 21,
+        "views": 1348,
+        "views_per_day": 19.42,
+        "likes": 14,
         "comments": 0,
-        "episode_count": 18,
-        "views_per_day": 19.12,
-        "like_view_ratio": 0.0107,
-        "insufficient_data": false,
-        "avg_view_percentage": null
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0104,
+        "score": 37.43,
+        "insufficient_data": false
       },
       "analytics_rank": 1
     },
-    "story_reversal": {
-      "label": "Story Reversal",
-      "enabled": true,
-      "example": "Kartikeya flew around the whole Earth in a flash—yet Little Ganesha won the race without leaving home!",
-      "formula": "Start mid-action where the underdog or unexpected character flips everyone's assumption.",
-      "best_for": [
-        "devotional_stories",
-        "indian_history_wonders",
-        "magical_math"
-      ],
-      "performance": {
-        "likes": 4,
-        "score": 45.14,
-        "views": 21,
-        "comments": 0,
-        "episode_count": 2,
-        "views_per_day": 2.4,
-        "like_view_ratio": 0.1905,
-        "insufficient_data": true,
-        "avg_view_percentage": null
-      },
-      "analytics_rank": 3
-    },
     "impossible_number": {
       "label": "Impossible Number",
-      "enabled": true,
-      "example": "A 10-year-old boy added every number from 1 to 100 in FIVE seconds—before his teacher even sat down!",
       "formula": "Lead with a jaw-dropping number, speed, or scale contrast kids can picture instantly.",
+      "example": "A 10-year-old boy added every number from 1 to 100 in FIVE seconds—before his teacher even sat down!",
       "best_for": [
         "magical_math",
         "space_cosmos",
         "indian_history_wonders",
         "animals_inventions"
       ],
+      "enabled": true,
       "performance": {
-        "likes": 5,
-        "score": 36.87,
-        "views": 113,
+        "episode_count": 3,
+        "views": 104,
+        "views_per_day": 9.48,
+        "likes": 2,
         "comments": 0,
-        "episode_count": 4,
-        "views_per_day": 9.27,
-        "like_view_ratio": 0.0442,
-        "insufficient_data": true,
-        "avg_view_percentage": null
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0192,
+        "score": 33.72,
+        "insufficient_data": true
       },
       "analytics_rank": 4
+    },
+    "story_reversal": {
+      "label": "Story Reversal",
+      "formula": "Start mid-action where the underdog or unexpected character flips everyone's assumption.",
+      "example": "Kartikeya flew around the whole Earth in a flash—yet Little Ganesha won the race without leaving home!",
+      "best_for": [
+        "devotional_stories",
+        "indian_history_wonders",
+        "magical_math"
+      ],
+      "enabled": true,
+      "performance": {
+        "episode_count": 1,
+        "views": 20,
+        "views_per_day": 3.97,
+        "likes": 2,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.1,
+        "score": 39.53,
+        "insufficient_data": true
+      },
+      "analytics_rank": 3
+    },
+    "myth_buster": {
+      "label": "Myth Buster",
+      "formula": "Challenge a common everyday assumption kids believe and reveal the hidden truth right away.",
+      "example": "Cold things sink—so why doesn't a winter lake freeze solid from the bottom up and trap the fish?",
+      "best_for": [
+        "science_mysteries",
+        "animals_inventions",
+        "space_cosmos"
+      ],
+      "enabled": true,
+      "performance": {
+        "episode_count": 5,
+        "views": 36,
+        "views_per_day": 1.37,
+        "likes": 4,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.1111,
+        "score": 35.59,
+        "insufficient_data": false
+      },
+      "analytics_rank": 2
     }
   },
   "retention_rules": {
     "zero_sec_hook": {
-      "rule": "Start speaking immediately at 0.0s by asking an engaging curiosity question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why does...?', 'Have you ever...?') ending with '?'. Zero greetings.",
       "label": "0.0s Question Hook Rule",
-      "enabled": true,
-      "max_hook_words": 18
+      "rule": "Start speaking immediately at 0.0s by asking an engaging curiosity question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why does...?', 'Have you ever...?') ending with '?'. Zero greetings.",
+      "max_hook_words": 18,
+      "enabled": true
     },
     "caption_pacing": {
-      "rule": "Write punchy conversational storytelling lines (9-13 words per scene, 68-86 words total) so Shorts stay 26-34s with snappy 1-2 word pop captions.",
       "label": "1-2 Word Pop Caption Pacing",
-      "enabled": true,
+      "rule": "Write punchy conversational storytelling lines (9-13 words per scene, 68-86 words total) so Shorts stay 26-34s with snappy 1-2 word pop captions.",
+      "target_words_per_caption": "1-2",
       "target_scene_words": [
         9,
         13
@@ -115,175 +116,174 @@
         68,
         86
       ],
-      "target_words_per_caption": "1-2"
+      "enabled": true
     },
     "visual_cut_rhythm": {
-      "rule": "Build 7 distinct visual beats (~4.5-6.5s each) that escalate scale and detail across scenes with zero repeated compositions.",
       "label": "Visual Cut Rhythm",
-      "enabled": true,
+      "rule": "Build 7 distinct visual beats (~4.5-6.5s each) that escalate scale and detail across scenes with zero repeated compositions.",
       "scene_count": 7,
       "beat_seconds_range": [
         4.5,
         6.5
-      ]
+      ],
+      "enabled": true
     },
     "open_curiosity_loop": {
-      "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question that sparks discussion and rewatches.",
       "label": "Open Curiosity Loop Ending",
+      "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question that sparks discussion and rewatches.",
       "enabled": true
     },
     "simple_everyday_words": {
-      "rule": "Write in crisp Grade-5/6 conversational English using everyday words kids and parents understand instantly; never use formal textbook jargon or >=12-letter complex words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
       "label": "Simple Everyday Words (Grade-5/6 Clarity)",
+      "rule": "Write in crisp Grade-5/6 conversational English using everyday words kids and parents understand instantly; never use formal textbook jargon or >=12-letter complex words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
       "enabled": true
     }
   },
   "series_directives": {
-    "magical_math": {
-      "tone": "Clever, playful, empowering—turning numbers and geometry into instant superpowers kids can test immediately.",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "use_mascot": true,
+    "devotional_stories": {
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "visual_mode": "storybook_ai",
+      "use_mascot": false,
+      "tone": "Warm, reverent, wondrous, family-safe Indian devotional storytelling filled with courage and kindness.",
+      "hook_preference": [
+        "curiosity_gap",
+        "story_reversal"
+      ],
+      "visual_focus": "Full-bleed 2D Indian storybook art with warm golden-hour lighting, sacred symbols, expressive emotion, and NO mascot or embedded text.",
+      "narrative_arc": "0.0s vivid moment -> challenge or wonder -> divine wisdom/courage -> heartwarming moral -> gentle reflection question",
       "performance": {
-        "likes": 2,
-        "score": 30.26,
-        "views": 32,
-        "comments": 0,
         "episode_count": 6,
-        "views_per_day": 1.23,
-        "like_view_ratio": 0.0625,
-        "insufficient_data": false,
-        "avg_view_percentage": null
+        "views": 7,
+        "views_per_day": 0.53,
+        "likes": 7,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 1.0,
+        "score": 62.63,
+        "insufficient_data": false
       },
-      "visual_mode": "explainer_mascot",
-      "visual_focus": "Animated HTML5/SVG chunky number blocks, geometry folds, and bold callouts inside x=120..1176, y=280..1140 with Mascot ON.",
-      "narrative_arc": "0.0s seemingly impossible math puzzle -> clever pattern reveal -> step-by-step visual proof -> instant trick -> try-it challenge",
-      "analytics_rank": 5,
+      "analytics_rank": 1
+    },
+    "indian_history_wonders": {
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "visual_mode": "storybook_ai",
+      "use_mascot": false,
+      "tone": "Cinematic, proud, awe-inspiring historical storytelling tailored for curious ages 5-11.",
       "hook_preference": [
         "impossible_number",
         "story_reversal"
-      ]
-    },
-    "space_cosmos": {
-      "tone": "Awe-struck, crystal-clear cosmic exploration turning massive astronomical scales into kid-friendly comparisons.",
-      "series": "Series 5: Space & Cosmic Adventures",
-      "use_mascot": true,
-      "performance": {
-        "likes": 2,
-        "score": 34.79,
-        "views": 135,
-        "comments": 0,
-        "episode_count": 5,
-        "views_per_day": 12.97,
-        "like_view_ratio": 0.0148,
-        "insufficient_data": false,
-        "avg_view_percentage": null
-      },
-      "visual_mode": "explainer_mascot",
-      "visual_focus": "Animated HTML5/SVG orbital diagrams, planet cutaways, and scale comparisons inside x=120..1176, y=280..1140 with Mascot ON.",
-      "narrative_arc": "0.0s cosmic contrast -> zoom into space -> physical law in action -> kid-scale comparison -> stargazing question",
-      "analytics_rank": 4,
-      "hook_preference": [
-        "impossible_number",
-        "curiosity_gap",
-        "myth_buster"
       ],
-      "exploration_hook": "impossible_number"
-    },
-    "science_mysteries": {
-      "tone": "Curious, ultra-clear, hands-on STEM storytelling making invisible physics & biology effortless for kids.",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "use_mascot": true,
+      "visual_focus": "Rich 2D storybook scenes of ancient architecture, carved stone details, explorers, and dramatic scale with NO mascot or embedded text.",
+      "narrative_arc": "0.0s astonishing feat -> historical puzzle -> ingenious craft/bravery -> enduring legacy -> wonder question",
       "performance": {
-        "likes": 7,
-        "score": 43.29,
-        "views": 588,
+        "episode_count": 3,
+        "views": 48,
+        "views_per_day": 3.79,
+        "likes": 2,
         "comments": 0,
-        "episode_count": 5,
-        "views_per_day": 39.66,
-        "like_view_ratio": 0.0119,
-        "insufficient_data": false,
-        "avg_view_percentage": null
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0417,
+        "score": 33.1,
+        "insufficient_data": true
       },
-      "visual_mode": "explainer_mascot",
-      "visual_focus": "Animated HTML5/SVG cross-section diagrams (arrows, thermal/pressure cues, bold callouts inside x=120..1176, y=280..1140) with Mascot ON.",
-      "narrative_arc": "0.0s everyday paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge",
-      "analytics_rank": 1,
-      "hook_preference": [
-        "curiosity_gap",
-        "myth_buster"
-      ]
+      "analytics_rank": 6
     },
     "animals_inventions": {
-      "tone": "Playful, energetic, wow-factor discovery connecting wildlife superpowers and ingenious inventions.",
       "series": "Series 3: Amazing Animals & Cool Inventions",
-      "use_mascot": false,
-      "performance": {
-        "likes": 11,
-        "score": 41.94,
-        "views": 791,
-        "comments": 0,
-        "episode_count": 6,
-        "views_per_day": 32.08,
-        "like_view_ratio": 0.0139,
-        "insufficient_data": false,
-        "avg_view_percentage": null
-      },
       "visual_mode": "hybrid_story_explainer",
-      "visual_focus": "Dynamic 2D wildlife or inventor scenes showing clear action, close-up adaptations, or accidental eureka moments with NO mascot or text.",
-      "narrative_arc": "0.0s surprising superpower -> everyday obstacle -> clever twist or mechanism -> real-world impact -> curiosity prompt",
-      "analytics_rank": 3,
+      "use_mascot": false,
+      "tone": "Playful, energetic, wow-factor discovery connecting wildlife superpowers and ingenious inventions.",
       "hook_preference": [
         "myth_buster",
         "impossible_number"
-      ]
-    },
-    "devotional_stories": {
-      "tone": "Warm, reverent, wondrous, family-safe Indian devotional storytelling filled with courage and kindness.",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "use_mascot": false,
+      ],
+      "visual_focus": "Dynamic 2D wildlife or inventor scenes showing clear action, close-up adaptations, or accidental eureka moments with NO mascot or text.",
+      "narrative_arc": "0.0s surprising superpower -> everyday obstacle -> clever twist or mechanism -> real-world impact -> curiosity prompt",
       "performance": {
-        "likes": 3,
-        "score": 42.11,
-        "views": 7,
+        "episode_count": 4,
+        "views": 795,
+        "views_per_day": 41.26,
+        "likes": 9,
         "comments": 0,
-        "episode_count": 5,
-        "views_per_day": 0.3,
-        "like_view_ratio": 0.4286,
-        "insufficient_data": false,
-        "avg_view_percentage": null
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0113,
+        "score": 42.9,
+        "insufficient_data": true
       },
-      "visual_mode": "storybook_ai",
-      "visual_focus": "Full-bleed 2D Indian storybook art with warm golden-hour lighting, sacred symbols, expressive emotion, and NO mascot or embedded text.",
-      "narrative_arc": "0.0s vivid moment -> challenge or wonder -> divine wisdom/courage -> heartwarming moral -> gentle reflection question",
-      "analytics_rank": 2,
+      "analytics_rank": 5
+    },
+    "science_mysteries": {
+      "series": "Series 4: Science & Everyday Mysteries",
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "tone": "Curious, ultra-clear, hands-on STEM storytelling making invisible physics & biology effortless for kids.",
       "hook_preference": [
         "curiosity_gap",
-        "story_reversal"
-      ]
-    },
-    "indian_history_wonders": {
-      "tone": "Cinematic, proud, awe-inspiring historical storytelling tailored for curious ages 5-11.",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "use_mascot": false,
+        "myth_buster"
+      ],
+      "visual_focus": "Animated HTML5/SVG cross-section diagrams (arrows, thermal/pressure cues, bold callouts inside x=120..1176, y=280..1140) with Mascot ON.",
+      "narrative_arc": "0.0s everyday paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge",
       "performance": {
-        "likes": 2,
-        "score": 34.68,
-        "views": 35,
+        "episode_count": 5,
+        "views": 410,
+        "views_per_day": 33.08,
+        "likes": 1,
         "comments": 0,
-        "episode_count": 3,
-        "views_per_day": 3.32,
-        "like_view_ratio": 0.0571,
-        "insufficient_data": true,
-        "avg_view_percentage": null
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0024,
+        "score": 40.12,
+        "insufficient_data": false
       },
-      "visual_mode": "storybook_ai",
-      "visual_focus": "Rich 2D storybook scenes of ancient architecture, carved stone details, explorers, and dramatic scale with NO mascot or embedded text.",
-      "narrative_arc": "0.0s astonishing feat -> historical puzzle -> ingenious craft/bravery -> enduring legacy -> wonder question",
-      "analytics_rank": 6,
+      "analytics_rank": 2
+    },
+    "space_cosmos": {
+      "series": "Series 5: Space & Cosmic Adventures",
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "tone": "Awe-struck, crystal-clear cosmic exploration turning massive astronomical scales into kid-friendly comparisons.",
+      "hook_preference": [
+        "curiosity_gap",
+        "myth_buster",
+        "impossible_number"
+      ],
+      "visual_focus": "Animated HTML5/SVG orbital diagrams, planet cutaways, and scale comparisons inside x=120..1176, y=280..1140 with Mascot ON.",
+      "narrative_arc": "0.0s cosmic contrast -> zoom into space -> physical law in action -> kid-scale comparison -> stargazing question",
+      "performance": {
+        "episode_count": 6,
+        "views": 216,
+        "views_per_day": 15.66,
+        "likes": 2,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0093,
+        "score": 35.03,
+        "insufficient_data": false
+      },
+      "analytics_rank": 3
+    },
+    "magical_math": {
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "tone": "Clever, playful, empowering—turning numbers and geometry into instant superpowers kids can test immediately.",
       "hook_preference": [
         "impossible_number",
         "story_reversal"
-      ]
+      ],
+      "visual_focus": "Animated HTML5/SVG chunky number blocks, geometry folds, and bold callouts inside x=120..1176, y=280..1140 with Mascot ON.",
+      "narrative_arc": "0.0s seemingly impossible math puzzle -> clever pattern reveal -> step-by-step visual proof -> instant trick -> try-it challenge",
+      "performance": {
+        "episode_count": 6,
+        "views": 32,
+        "views_per_day": 1.34,
+        "likes": 1,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0312,
+        "score": 26.84,
+        "insufficient_data": false
+      },
+      "analytics_rank": 4
     }
   },
   "banned_cliches": [
@@ -303,122 +303,210 @@
     "Vary camera framing across the 7 scenes: shocked close-up -> comic VS confrontation -> plot twist -> warm payoff.",
     "Keep devotional and Indian history frames respectful, emotionally vivid, and strictly free of mascot overlays.",
     "In Science, Space, and Math explainers, pair expressive 2D cartoon characters with animated diagram callouts.",
-    "[Analytics] Hook 'Curiosity Gap' (like_ratio=1.1%, views/day=19.12, n=18): Open an irresistible unanswered question or hidden paradox in the first 3 seconds without giving away the twist.",
-    "[Analytics] Hook 'Myth Buster' (like_ratio=1.6%, views/day=14.73, n=6): Challenge a common everyday assumption kids believe and reveal the hidden truth right away.",
-    "[Analytics] Leading series 'science_mysteries' (like_ratio=1.2%, views/day=39.66, n=5)."
+    "[Analytics] Hook 'Curiosity Gap' (like_ratio=1.0%, views/day=19.42, n=21): Open an irresistible unanswered question or hidden paradox in the first 3 seconds without giving away the twist.",
+    "[Analytics] Hook 'Myth Buster' (like_ratio=11.1%, views/day=1.37, n=5): Challenge a common everyday assumption kids believe and reveal the hidden truth right away.",
+    "[Analytics] Leading series 'devotional_stories' (like_ratio=100.0%, views/day=0.53, n=6)."
   ],
+  "micro_critics": {
+    "zero_sec_hook_punch": {
+      "label": "0.0s Hook Punch",
+      "dimension": "hook_strength",
+      "enabled": true,
+      "severity": "critical",
+      "weight": 0.22,
+      "max_words": 18,
+      "rule": "Start speaking immediately at 0.0s with action, tension, or surprise in <= 18 words. Zero greetings or slow channel intros.",
+      "checks": [
+        "Scene 1 hook <= 18 words",
+        "Zero greeting or banned cliche opener",
+        "Concrete action, contrast, or number in first 5 words"
+      ]
+    },
+    "caption_pop_rhythm": {
+      "label": "1-2 Word Pop Caption Rhythm",
+      "dimension": "retention_pacing",
+      "enabled": true,
+      "severity": "high",
+      "weight": 0.18,
+      "target_scene_words": [
+        9,
+        13
+      ],
+      "target_total_words": [
+        68,
+        86
+      ],
+      "rule": "Write crisp, rhythmic storytelling sentences (9-13 words/scene, 68-86 words total) so Shorts stay fast-paced (26-34s) with snappy pop captions.",
+      "checks": [
+        "9-13 words per scene average",
+        "68-86 total script words across 7 scenes",
+        "Character conflict or sensory twist in mid-story"
+      ]
+    },
+    "age_4_10_clarity": {
+      "label": "Age 4-10 Clarity",
+      "dimension": "clarity_for_ages_5_11",
+      "enabled": true,
+      "severity": "high",
+      "weight": 0.18,
+      "max_avg_word_len": 5.6,
+      "rule": "Use concrete, kid-relatable scale anchors (school bus, pizza slice, cricket field) and short everyday words ages 4-10 understand immediately.",
+      "checks": [
+        "Average word length <= 5.6 characters",
+        "Minimal dense academic jargon (>12 chars)",
+        "Kid-friendly & family-safe tone"
+      ]
+    },
+    "simple_words": {
+      "label": "Simple Everyday Words",
+      "dimension": "clarity_for_ages_5_11",
+      "enabled": true,
+      "severity": "high",
+      "weight": 0.16,
+      "min_word_chars": 12,
+      "rule": "Use Grade-5/6 everyday spoken words kids and parents understand instantly. NEVER use formal textbook jargon or >= 12-letter multi-syllable words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
+      "checks": [
+        "Zero formal textbook jargon words",
+        "Zero heavy >= 12-letter multi-syllable words",
+        "Natural Grade-5/6 conversational English"
+      ]
+    },
+    "visual_mascot_framing": {
+      "label": "Visual & Lady Mascot Framing",
+      "dimension": "visual_specificity",
+      "enabled": true,
+      "severity": "critical",
+      "weight": 0.18,
+      "safe_zone": "x=120..1176, y=280..1140",
+      "rule": "Enforce Lady Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON + diagram safe zone (x=120..1176, y=280..1140) on explainers (Series 4-6).",
+      "checks": [
+        "Series mascot policy strictly enforced",
+        "Explainers keep diagrams inside safe zone",
+        "Zero cluttered baked-in text on storybook art"
+      ]
+    },
+    "open_curiosity_loop": {
+      "label": "Open Curiosity Loop",
+      "dimension": "retention_pacing",
+      "enabled": true,
+      "severity": "medium",
+      "weight": 0.12,
+      "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question ('?') that sparks comments and rewatches.",
+      "checks": [
+        "Scene 7 ends with an open '?' question",
+        "Memorable takeaway included before signoff",
+        "No dead-end 'like and subscribe' filler"
+      ]
+    },
+    "seo_title_tag_hygiene": {
+      "label": "SEO Title & Tag Hygiene",
+      "dimension": "hook_strength",
+      "enabled": true,
+      "severity": "high",
+      "weight": 0.12,
+      "max_title_chars": 75,
+      "max_tags_bytes": 460,
+      "min_tags_count": 4,
+      "rule": "Keep youtube_title <= 75 chars ending in #shorts, and maintain >= 4 clean youtube_tags with joined length <= 460 bytes.",
+      "checks": [
+        "youtube_title <= 75 characters",
+        "youtube_title ends with #shorts",
+        "youtube_tags >= 4 items and <= 460 bytes"
+      ]
+    }
+  },
   "critic_rubric": {
+    "min_score": 82,
+    "active_preset": "balanced_studio",
+    "weights": {
+      "hook_strength": 0.3,
+      "clarity_for_ages_5_11": 0.25,
+      "visual_specificity": 0.25,
+      "retention_pacing": 0.2
+    },
     "presets": {
-      "stem_explainer": {
-        "label": "STEM Explainer",
-        "weights": {
-          "hook_strength": 0.25,
-          "retention_pacing": 0.15,
-          "visual_specificity": 0.35,
-          "clarity_for_ages_5_11": 0.25
-        },
-        "min_score": 84,
-        "description": "Focuses on Lady Mascot + SVG diagram safe zones (x=120..1176, y=280..1140) and crystal-clear kid analogies.",
-        "micro_weights": {
-          "simple_words": 0.14,
-          "age_4_10_clarity": 0.22,
-          "caption_pop_rhythm": 0.14,
-          "open_curiosity_loop": 0.08,
-          "zero_sec_hook_punch": 0.2,
-          "seo_title_tag_hygiene": 0.08,
-          "visual_mascot_framing": 0.28
-        }
-      },
       "viral_hook_focus": {
         "label": "Viral Hook Focus",
+        "description": "Prioritizes 0.0s scroll-stopping hooks, tight pop captions, and high-retention loops.",
+        "min_score": 85,
         "weights": {
           "hook_strength": 0.4,
-          "retention_pacing": 0.2,
+          "clarity_for_ages_5_11": 0.2,
           "visual_specificity": 0.2,
-          "clarity_for_ages_5_11": 0.2
+          "retention_pacing": 0.2
         },
-        "min_score": 85,
-        "description": "Prioritizes 0.0s scroll-stopping hooks, tight pop captions, and high-retention loops.",
         "micro_weights": {
-          "simple_words": 0.12,
-          "age_4_10_clarity": 0.1,
-          "caption_pop_rhythm": 0.2,
-          "open_curiosity_loop": 0.16,
           "zero_sec_hook_punch": 0.3,
-          "seo_title_tag_hygiene": 0.1,
-          "visual_mascot_framing": 0.14
+          "caption_pop_rhythm": 0.2,
+          "age_4_10_clarity": 0.1,
+          "simple_words": 0.12,
+          "visual_mascot_framing": 0.14,
+          "open_curiosity_loop": 0.16,
+          "seo_title_tag_hygiene": 0.1
         }
       },
       "kid_safe_storyteller": {
         "label": "Kid-Safe Storyteller",
+        "description": "Maximizes warm age 4-10 clarity, storybook framing, and strict Lady Mascot OFF safety on Series 1-3.",
+        "min_score": 82,
         "weights": {
           "hook_strength": 0.25,
-          "retention_pacing": 0.15,
+          "clarity_for_ages_5_11": 0.35,
           "visual_specificity": 0.25,
-          "clarity_for_ages_5_11": 0.35
+          "retention_pacing": 0.15
         },
-        "min_score": 82,
-        "description": "Maximizes warm age 4-10 clarity, storybook framing, and strict Lady Mascot OFF safety on Series 1-3.",
         "micro_weights": {
-          "simple_words": 0.16,
-          "age_4_10_clarity": 0.28,
-          "caption_pop_rhythm": 0.12,
-          "open_curiosity_loop": 0.1,
           "zero_sec_hook_punch": 0.18,
-          "seo_title_tag_hygiene": 0.08,
-          "visual_mascot_framing": 0.24
+          "caption_pop_rhythm": 0.12,
+          "age_4_10_clarity": 0.28,
+          "simple_words": 0.16,
+          "visual_mascot_framing": 0.24,
+          "open_curiosity_loop": 0.1,
+          "seo_title_tag_hygiene": 0.08
+        }
+      },
+      "stem_explainer": {
+        "label": "STEM Explainer",
+        "description": "Focuses on Lady Mascot + SVG diagram safe zones (x=120..1176, y=280..1140) and crystal-clear kid analogies.",
+        "min_score": 84,
+        "weights": {
+          "hook_strength": 0.25,
+          "clarity_for_ages_5_11": 0.25,
+          "visual_specificity": 0.35,
+          "retention_pacing": 0.15
+        },
+        "micro_weights": {
+          "zero_sec_hook_punch": 0.2,
+          "caption_pop_rhythm": 0.14,
+          "age_4_10_clarity": 0.22,
+          "simple_words": 0.14,
+          "visual_mascot_framing": 0.28,
+          "open_curiosity_loop": 0.08,
+          "seo_title_tag_hygiene": 0.08
         }
       }
     },
-    "weights": {
-      "hook_strength": 0.3,
-      "retention_pacing": 0.2,
-      "visual_specificity": 0.25,
-      "clarity_for_ages_5_11": 0.25
-    },
-    "min_score": 82,
-    "active_preset": "balanced_studio",
     "micro_critics": {
-      "simple_words": {
-        "rule": "Use Grade-5/6 everyday spoken words kids and parents understand instantly. NEVER use formal textbook jargon or >= 12-letter multi-syllable words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
-        "label": "Simple Everyday Words",
-        "checks": [
-          "Zero formal textbook jargon words",
-          "Zero heavy >= 12-letter multi-syllable words",
-          "Natural Grade-5/6 conversational English"
-        ],
-        "weight": 0.16,
+      "zero_sec_hook_punch": {
+        "label": "0.0s Hook Punch",
+        "dimension": "hook_strength",
         "enabled": true,
-        "severity": "high",
-        "dimension": "clarity_for_ages_5_11",
-        "min_word_chars": 12
-      },
-      "age_4_10_clarity": {
-        "rule": "Use concrete, kid-relatable scale anchors (school bus, pizza slice, cricket field) and short everyday words ages 4-10 understand immediately.",
-        "label": "Age 4-10 Clarity",
+        "severity": "critical",
+        "weight": 0.22,
+        "max_words": 18,
+        "rule": "Start speaking immediately at 0.0s with action, tension, or surprise in <= 18 words. Zero greetings or slow channel intros.",
         "checks": [
-          "Average word length <= 5.6 characters",
-          "Minimal dense academic jargon (>12 chars)",
-          "Kid-friendly & family-safe tone"
-        ],
-        "weight": 0.18,
-        "enabled": true,
-        "severity": "high",
-        "dimension": "clarity_for_ages_5_11",
-        "max_avg_word_len": 5.6
+          "Scene 1 hook <= 18 words",
+          "Zero greeting or banned cliche opener",
+          "Concrete action, contrast, or number in first 5 words"
+        ]
       },
       "caption_pop_rhythm": {
-        "rule": "Write crisp, rhythmic storytelling sentences (9-13 words/scene, 68-86 words total) so Shorts stay fast-paced (26-34s) with snappy pop captions.",
         "label": "1-2 Word Pop Caption Rhythm",
-        "checks": [
-          "9-13 words per scene average",
-          "68-86 total script words across 7 scenes",
-          "Character conflict or sensory twist in mid-story"
-        ],
-        "weight": 0.18,
+        "dimension": "retention_pacing",
         "enabled": true,
         "severity": "high",
-        "dimension": "retention_pacing",
+        "weight": 0.18,
         "target_scene_words": [
           9,
           13
@@ -426,66 +514,271 @@
         "target_total_words": [
           68,
           86
+        ],
+        "rule": "Write crisp, rhythmic storytelling sentences (9-13 words/scene, 68-86 words total) so Shorts stay fast-paced (26-34s) with snappy pop captions.",
+        "checks": [
+          "9-13 words per scene average",
+          "68-86 total script words across 7 scenes",
+          "Character conflict or sensory twist in mid-story"
         ]
       },
-      "open_curiosity_loop": {
-        "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question ('?') that sparks comments and rewatches.",
-        "label": "Open Curiosity Loop",
-        "checks": [
-          "Scene 7 ends with an open '?' question",
-          "Memorable takeaway included before signoff",
-          "No dead-end 'like and subscribe' filler"
-        ],
-        "weight": 0.12,
-        "enabled": true,
-        "severity": "medium",
-        "dimension": "retention_pacing"
-      },
-      "zero_sec_hook_punch": {
-        "rule": "Start speaking immediately at 0.0s with action, tension, or surprise in <= 18 words. Zero greetings or slow channel intros.",
-        "label": "0.0s Hook Punch",
-        "checks": [
-          "Scene 1 hook <= 18 words",
-          "Zero greeting or banned cliche opener",
-          "Concrete action, contrast, or number in first 5 words"
-        ],
-        "weight": 0.22,
-        "enabled": true,
-        "severity": "critical",
-        "dimension": "hook_strength",
-        "max_words": 18
-      },
-      "seo_title_tag_hygiene": {
-        "rule": "Keep youtube_title <= 75 chars ending in #shorts, and maintain >= 4 clean youtube_tags with joined length <= 460 bytes.",
-        "label": "SEO Title & Tag Hygiene",
-        "checks": [
-          "youtube_title <= 75 characters",
-          "youtube_title ends with #shorts",
-          "youtube_tags >= 4 items and <= 460 bytes"
-        ],
-        "weight": 0.12,
+      "age_4_10_clarity": {
+        "label": "Age 4-10 Clarity",
+        "dimension": "clarity_for_ages_5_11",
         "enabled": true,
         "severity": "high",
-        "dimension": "hook_strength",
-        "max_tags_bytes": 460,
-        "min_tags_count": 4,
-        "max_title_chars": 75
+        "weight": 0.18,
+        "max_avg_word_len": 5.6,
+        "rule": "Use concrete, kid-relatable scale anchors (school bus, pizza slice, cricket field) and short everyday words ages 4-10 understand immediately.",
+        "checks": [
+          "Average word length <= 5.6 characters",
+          "Minimal dense academic jargon (>12 chars)",
+          "Kid-friendly & family-safe tone"
+        ]
+      },
+      "simple_words": {
+        "label": "Simple Everyday Words",
+        "dimension": "clarity_for_ages_5_11",
+        "enabled": true,
+        "severity": "high",
+        "weight": 0.16,
+        "min_word_chars": 12,
+        "rule": "Use Grade-5/6 everyday spoken words kids and parents understand instantly. NEVER use formal textbook jargon or >= 12-letter multi-syllable words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
+        "checks": [
+          "Zero formal textbook jargon words",
+          "Zero heavy >= 12-letter multi-syllable words",
+          "Natural Grade-5/6 conversational English"
+        ]
       },
       "visual_mascot_framing": {
-        "rule": "Enforce Lady Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON + diagram safe zone (x=120..1176, y=280..1140) on explainers (Series 4-6).",
         "label": "Visual & Lady Mascot Framing",
+        "dimension": "visual_specificity",
+        "enabled": true,
+        "severity": "critical",
+        "weight": 0.18,
+        "safe_zone": "x=120..1176, y=280..1140",
+        "rule": "Enforce Lady Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON + diagram safe zone (x=120..1176, y=280..1140) on explainers (Series 4-6).",
         "checks": [
           "Series mascot policy strictly enforced",
           "Explainers keep diagrams inside safe zone",
           "Zero cluttered baked-in text on storybook art"
-        ],
-        "weight": 0.18,
+        ]
+      },
+      "open_curiosity_loop": {
+        "label": "Open Curiosity Loop",
+        "dimension": "retention_pacing",
         "enabled": true,
-        "severity": "critical",
-        "dimension": "visual_specificity",
-        "safe_zone": "x=120..1176, y=280..1140"
+        "severity": "medium",
+        "weight": 0.12,
+        "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question ('?') that sparks comments and rewatches.",
+        "checks": [
+          "Scene 7 ends with an open '?' question",
+          "Memorable takeaway included before signoff",
+          "No dead-end 'like and subscribe' filler"
+        ]
+      },
+      "seo_title_tag_hygiene": {
+        "label": "SEO Title & Tag Hygiene",
+        "dimension": "hook_strength",
+        "enabled": true,
+        "severity": "high",
+        "weight": 0.12,
+        "max_title_chars": 75,
+        "max_tags_bytes": 460,
+        "min_tags_count": 4,
+        "rule": "Keep youtube_title <= 75 chars ending in #shorts, and maintain >= 4 clean youtube_tags with joined length <= 460 bytes.",
+        "checks": [
+          "youtube_title <= 75 characters",
+          "youtube_title ends with #shorts",
+          "youtube_tags >= 4 items and <= 460 bytes"
+        ]
       }
     }
   },
-  "updated_at": "2026-12-13T13:44:37.525492+00:00"
+  "analytics_tuning": {
+    "tuned_at": "2026-12-14T11:22:39+05:30",
+    "min_samples": 5,
+    "top_hooks": [
+      "curiosity_gap",
+      "myth_buster"
+    ],
+    "top_series": [
+      "devotional_stories",
+      "science_mysteries",
+      "space_cosmos"
+    ],
+    "hook_ranking": [
+      {
+        "key": "curiosity_gap",
+        "label": "Curiosity Gap",
+        "records": 21,
+        "episode_count": 21,
+        "views": 1348,
+        "views_per_day": 19.42,
+        "likes": 14,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0104,
+        "score": 37.43,
+        "insufficient_data": false,
+        "rank": 1
+      },
+      {
+        "key": "myth_buster",
+        "label": "Myth Buster",
+        "records": 5,
+        "episode_count": 5,
+        "views": 36,
+        "views_per_day": 1.37,
+        "likes": 4,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.1111,
+        "score": 35.59,
+        "insufficient_data": false,
+        "rank": 2
+      },
+      {
+        "key": "story_reversal",
+        "label": "Story Reversal",
+        "records": 1,
+        "episode_count": 1,
+        "views": 20,
+        "views_per_day": 3.97,
+        "likes": 2,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.1,
+        "score": 39.53,
+        "insufficient_data": true,
+        "rank": 3
+      },
+      {
+        "key": "impossible_number",
+        "label": "Impossible Number",
+        "records": 3,
+        "episode_count": 3,
+        "views": 104,
+        "views_per_day": 9.48,
+        "likes": 2,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0192,
+        "score": 33.72,
+        "insufficient_data": true,
+        "rank": 4
+      }
+    ],
+    "series_ranking": [
+      {
+        "key": "devotional_stories",
+        "label": "Series 1: Sacred Devi Maa & Indian God Stories",
+        "records": 6,
+        "episode_count": 6,
+        "views": 7,
+        "views_per_day": 0.53,
+        "likes": 7,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 1.0,
+        "score": 62.63,
+        "insufficient_data": false,
+        "rank": 1
+      },
+      {
+        "key": "science_mysteries",
+        "label": "Series 4: Science & Everyday Mysteries",
+        "records": 5,
+        "episode_count": 5,
+        "views": 410,
+        "views_per_day": 33.08,
+        "likes": 1,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0024,
+        "score": 40.12,
+        "insufficient_data": false,
+        "rank": 2
+      },
+      {
+        "key": "space_cosmos",
+        "label": "Series 5: Space & Cosmic Adventures",
+        "records": 6,
+        "episode_count": 6,
+        "views": 216,
+        "views_per_day": 15.66,
+        "likes": 2,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0093,
+        "score": 35.03,
+        "insufficient_data": false,
+        "rank": 3
+      },
+      {
+        "key": "magical_math",
+        "label": "Series 6: Magical Mathematics & Brain Tricks",
+        "records": 6,
+        "episode_count": 6,
+        "views": 32,
+        "views_per_day": 1.34,
+        "likes": 1,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0312,
+        "score": 26.84,
+        "insufficient_data": false,
+        "rank": 4
+      },
+      {
+        "key": "animals_inventions",
+        "label": "Series 3: Amazing Animals & Cool Inventions",
+        "records": 4,
+        "episode_count": 4,
+        "views": 795,
+        "views_per_day": 41.26,
+        "likes": 9,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0113,
+        "score": 42.9,
+        "insufficient_data": true,
+        "rank": 5
+      },
+      {
+        "key": "indian_history_wonders",
+        "label": "Series 2: Indian History, Legends & World Wonders",
+        "records": 3,
+        "episode_count": 3,
+        "views": 48,
+        "views_per_day": 3.79,
+        "likes": 2,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0417,
+        "score": 33.1,
+        "insufficient_data": true,
+        "rank": 6
+      }
+    ]
+  },
+  "insights_summary": {
+    "sunday_decisions": {
+      "top_series": [
+        "devotional_stories",
+        "science_mysteries",
+        "space_cosmos"
+      ],
+      "top_hooks": [
+        "curiosity_gap",
+        "myth_buster"
+      ],
+      "weak_series": [
+        "magical_math",
+        "space_cosmos"
+      ],
+      "annotated_count": 12,
+      "rewritten_hook_count": 0
+    }
+  }
 }

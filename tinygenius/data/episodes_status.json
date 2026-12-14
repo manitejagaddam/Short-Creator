@@ -527,7 +527,7 @@
       "hook": "Bring your spaceship to Jupiter—wait, where is the ground to land on?!",
       "takeaway": "Jupiter is a \"gas giant\" made mostly of swirling hydrogen and helium clouds with no solid surface—and its Great Red Spot is a storm bigger than Earth!",
       "visual_idea": "Cartoon astronaut kid stepping off a little yellow spacecraft onto fluffy swirling orange-and-cream Jupiter clouds, gently bouncing like on giant cotton candy.",
-      "youtube_title": "🪐 What Happens If You Try to Stand on Jupiter?! #shorts",
+      "youtube_title": "🪐 What Happens If You Try to Stand on Jupiter?!",
       "youtube_description": "🪐 Tiny Genius | Space & Cosmic Adventures\nBring your spaceship to Jupiter—wait, where is the ground to land on?!\n• Jupiter is a \"gas giant\" made mostly of swirling hydrogen and helium clouds with no solid surface—and its Great Red Spot is a storm bigger than Earth!\n• Jupiter is a swirling gas giant with no solid ground—and its Great Red Spot storm is wider than Earth!\nFollow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)! #shorts #TinyGenius #KidsEducation #Jupiter #GasGiant #PlanetsForKids",
       "youtube_tags": [
         "jupiter facts for kids",
@@ -563,7 +563,8 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-10T06:01:57.38657+00:00"
+      "updated_at": "2026-12-14T11:22:58+05:30",
+      "title_refreshed": true
     },
     {
       "episode_id": 77,
@@ -586,7 +587,7 @@
       "hook": "Forget memorizing! Did you know your own 10 fingers are a secret 9-times table calculator?!",
       "takeaway": "Fold down finger N: fingers on the left are tens, fingers on the right are ones!",
       "visual_idea": "Playful cartoon hands holding up 10 fingers with glowing 3x9=27 highlighted blocks",
-      "youtube_title": "🖐️ The 9-Times Table Finger Trick Every Kid Loves! #shorts",
+      "youtube_title": "🖐️ The 9-Times Table Finger Trick Every Kid Loves!",
       "youtube_description": "",
       "youtube_tags": [
         "9 times table trick",
@@ -612,7 +613,8 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-10T06:01:57.38657+00:00"
+      "updated_at": "2026-12-14T11:22:59+05:30",
+      "title_refreshed": true
     },
     {
       "episode_id": 63,
@@ -635,7 +637,7 @@
       "hook": "Why is Goddess Saraswati always pictured holding a Veena beside a gentle snow-white swan?",
       "takeaway": "Just like a swan separates milk from water, true learning helps us choose kindness and truth!",
       "visual_idea": "Serene Saraswati Maa playing golden Veena on a blooming white lotus beside a graceful swan",
-      "youtube_title": "🎶 Why Saraswati Maa Sits With a Swan & Veena! #shorts",
+      "youtube_title": "🎶 Why Saraswati Maa Sits With a Swan & Veena!",
       "youtube_description": "",
       "youtube_tags": [
         "saraswati maa story",
@@ -661,7 +663,8 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:10.438033+00:00",
-      "updated_at": "2026-12-10T06:01:57.38657+00:00"
+      "updated_at": "2026-12-14T11:23:01+05:30",
+      "title_refreshed": true
     },
     {
       "episode_id": 3,
@@ -1979,7 +1982,9 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "📚 Would you rather study stars or medicine in the nine-story library towers? Comment A for stars or B for medicine!"
+      "quiz_question": "📚 Would you rather study stars or medicine in the nine-story library towers? Comment A for stars or B for medicine!",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "impossible_number"
     },
     {
       "episode_id": 34,
@@ -2397,7 +2402,9 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🧠 Would you pick a clever teacher or a huge army to win? Comment A or B!"
+      "quiz_question": "🧠 Would you pick a clever teacher or a huge army to win? Comment A or B!",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "impossible_number"
     },
     {
       "episode_id": 35,
@@ -2524,7 +2531,9 @@
         }
       ],
       "hook_framework": "story_reversal",
-      "quiz_question": "🐦 Gecko toes vs Super‑glue – which would you trust to climb a wall? Comment A or B!"
+      "quiz_question": "🐦 Gecko toes vs Super‑glue – which would you trust to climb a wall? Comment A or B!",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "myth_buster"
     },
     {
       "episode_id": 49,
@@ -2947,7 +2956,9 @@
         }
       ],
       "hook_framework": "story_reversal",
-      "quiz_question": "🐰 Who wins in a tough jungle battle: A) The strongest lion with sharp claws, or B) The smartest rabbit with big ideas? Comment A or B!"
+      "quiz_question": "🐰 Who wins in a tough jungle battle: A) The strongest lion with sharp claws, or B) The smartest rabbit with big ideas? Comment A or B!",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "impossible_number"
     },
     {
       "episode_id": 36,
@@ -3073,7 +3084,9 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🐘 Would you rather cool off with (A) giant flapping ears or (B) an ice cream cone? Comment A or B!"
+      "quiz_question": "🐘 Would you rather cool off with (A) giant flapping ears or (B) an ice cream cone? Comment A or B!",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "myth_buster"
     },
     {
       "episode_id": 50,
@@ -3199,7 +3212,9 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🤔 Does a yawn spread like magic sparkles or like a cool breeze? Comment A or B!"
+      "quiz_question": "🤔 Does a yawn spread like magic sparkles or like a cool breeze? Comment A or B!",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "curiosity_gap"
     },
     {
       "episode_id": 28,
@@ -3325,7 +3340,9 @@
         }
       ],
       "hook_framework": "myth_buster",
-      "quiz_question": "✨ Are you made more of star iron or star carbon? Comment A for Iron or B for Carbon!"
+      "quiz_question": "✨ Are you made more of star iron or star carbon? Comment A for Iron or B for Carbon!",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "curiosity_gap"
     },
     {
       "episode_id": 83,
@@ -3336,7 +3353,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-14",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
@@ -3374,7 +3391,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-13T19:52:04.333345+00:00",
+      "updated_at": "2026-12-14T11:22:57+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3441,7 +3458,12 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🌉 Which shape makes bridges unbreakable? A) Square B) Triangle. Comment A or B!"
+      "quiz_question": "🌉 Which shape makes bridges unbreakable? A) Square B) Triangle. Comment A or B!",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "impossible_number"
     },
     {
       "episode_id": 69,
@@ -3452,7 +3474,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-15",
       "slot": "slot_1_0730",
-      "publish_time_ist": "07:30",
+      "publish_time_ist": "09:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
       "series_key": "devotional_stories",
       "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
@@ -3490,7 +3512,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-13T19:52:04.333345+00:00",
+      "updated_at": "2026-12-14T11:22:57+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3557,7 +3579,12 @@
         }
       ],
       "hook_framework": "impossible_number",
-      "quiz_question": "🧡 A) Stay calm like Prahlad, B) Run away. Comment A or B!"
+      "quiz_question": "🧡 A) Stay calm like Prahlad, B) Run away. Comment A or B!",
+      "slot_time_adjusted_from": "07:30",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "curiosity_gap"
     },
     {
       "episode_id": 9,
@@ -3683,7 +3710,9 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🐒 Would you trick the croc with a story or race him back to shore? Comment A or B!"
+      "quiz_question": "🐒 Would you trick the croc with a story or race him back to shore? Comment A or B!",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "impossible_number"
     },
     {
       "episode_id": 37,
@@ -3809,7 +3838,9 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🦴✨ Velcro sneakers or burr‑powered shoes? Which would you pick? Comment A or B!"
+      "quiz_question": "🦴✨ Velcro sneakers or burr‑powered shoes? Which would you pick? Comment A or B!",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "myth_buster"
     },
     {
       "episode_id": 71,
@@ -3925,7 +3956,9 @@
         }
       ],
       "hook_framework": "myth_buster",
-      "quiz_question": "🧊 Would you rather swim in the icy top layer or the warm bottom water? Comment A for top or B for bottom!"
+      "quiz_question": "🧊 Would you rather swim in the icy top layer or the warm bottom water? Comment A for top or B for bottom!",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'devotional_stories', Grade-5/6 words, <=0.22s pauses.",
+      "sunday_target_hook": "curiosity_gap"
     },
     {
       "episode_id": 86,
@@ -4034,7 +4067,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-16",
       "slot": "slot_1_0730",
-      "publish_time_ist": "07:30",
+      "publish_time_ist": "09:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
       "series_key": "devotional_stories",
       "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
@@ -4072,7 +4105,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "07:30",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
     },
     {
       "episode_id": 10,
@@ -4201,7 +4237,7 @@
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
       "scheduled_date": "2026-12-22",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 4: Science & Everyday Mysteries",
       "series_key": "science_mysteries",
       "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
@@ -4239,7 +4275,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
     },
     {
       "episode_id": 87,
@@ -4299,7 +4338,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-18",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
@@ -4337,7 +4376,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
     },
     {
       "episode_id": 11,
@@ -4869,7 +4911,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-16",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -4917,7 +4959,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-13T19:49:11.292698+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
     },
     {
       "episode_id": 43,
@@ -4928,7 +4973,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-17",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 3: Amazing Animals & Cool Inventions",
       "series_key": "animals_inventions",
       "playlist_name": "Tiny Genius: Amazing Animals & Cool Inventions",
@@ -4976,7 +5021,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-13T19:49:11.292698+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
     },
     {
       "episode_id": 16,
@@ -5400,7 +5448,7 @@
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
       "scheduled_date": "2026-12-23",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -5448,7 +5496,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
     },
     {
       "episode_id": 54,
@@ -5577,7 +5628,7 @@
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
       "scheduled_date": "2026-12-24",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -5625,7 +5676,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
     },
     {
       "episode_id": 57,
@@ -5754,7 +5808,7 @@
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
       "scheduled_date": "2026-12-25",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
@@ -5801,7 +5855,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
     },
     {
       "episode_id": 60,
@@ -6018,7 +6075,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-17",
       "slot": "slot_1_0730",
-      "publish_time_ist": "07:30",
+      "publish_time_ist": "09:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
       "series_key": "devotional_stories",
       "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
@@ -6056,7 +6113,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-13T19:49:12.465055+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "07:30",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
     },
     {
       "episode_id": 92,
@@ -6165,7 +6225,7 @@
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
       "scheduled_date": "2026-12-21",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
@@ -6203,7 +6263,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
     },
     {
       "episode_id": 95,
@@ -6263,7 +6326,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-15",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 5: Space & Cosmic Adventures",
       "series_key": "space_cosmos",
       "playlist_name": "Tiny Genius: Space & Cosmic Adventures",
@@ -6301,7 +6364,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T23:44:06.354157+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
     },
     {
       "episode_id": 97,
@@ -6312,7 +6378,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-18",
       "slot": "slot_1_0730",
-      "publish_time_ist": "07:30",
+      "publish_time_ist": "09:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
       "series_key": "devotional_stories",
       "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
@@ -6350,7 +6416,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T23:44:06.354157+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "07:30",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
     },
     {
       "episode_id": 98,
@@ -6361,7 +6430,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-19",
       "slot": "slot_1_0730",
-      "publish_time_ist": "07:30",
+      "publish_time_ist": "09:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
       "series_key": "devotional_stories",
       "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
@@ -6399,7 +6468,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T23:44:06.826301+00:00",
-      "updated_at": "2026-12-13T23:44:06.826301+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "07:30",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
     },
     {
       "episode_id": 99,
@@ -6410,7 +6482,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-20",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
@@ -6448,7 +6520,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-14T02:26:59.303896+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
     },
     {
       "episode_id": 100,
@@ -6459,7 +6534,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-20",
       "slot": "slot_1_0730",
-      "publish_time_ist": "07:30",
+      "publish_time_ist": "09:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
       "series_key": "devotional_stories",
       "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
@@ -6497,7 +6572,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-14T02:26:59.303896+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "07:30",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
     },
     {
       "episode_id": 101,
@@ -6508,7 +6586,7 @@
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-19",
       "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "publish_time_ist": "20:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
@@ -6546,7 +6624,10 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-14T04:33:50.580395+00:00",
-      "updated_at": "2026-12-14T04:33:50.580395+00:00"
+      "updated_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_from": "21:00",
+      "slot_time_adjusted_at": "2026-12-14T11:22:57+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_6_2100 21:00 -> 20:00 IST"
     }
   ],
   "brand_name": "Tiny Genius",
