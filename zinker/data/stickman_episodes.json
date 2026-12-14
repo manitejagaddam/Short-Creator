@@ -2275,11 +2275,11 @@
         "gel_pen",
         "notebook"
       ],
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "zinker/output/zinks_stickman_storytime/ep_20_never_lend_your_favorite_pen_to_that_one_friend.mp4",
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/xnEorInOYoU",
+      "instagram_url": "https://www.instagram.com/reel/Dg7aAUohmwP/",
+      "facebook_url": "https://www.facebook.com/reel/2542143532860305",
       "engine": "zinker_v2",
       "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a daily Indian campus moment within the first 3 seconds, then tighten the pacing with rapid cuts and a clear, relatable punchline. Place the call‑to‑action (tag a friend, comment your ",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
@@ -2400,7 +2400,7 @@
       "hook": "Everyone swears a lucky pen never fails, until it meets my panic friend.",
       "critic_score": 96,
       "hook_framework": "contradiction",
-      "updated_at": "2026-12-14T14:33:48+05:30",
+      "updated_at": "2026-12-14T17:32:31+05:30",
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
@@ -2408,9 +2408,7 @@
       "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_20_never_lend_your_favorite_pen_to_that_one_friend.mp4",
       "duration_sec": 21.4,
       "visual_verified": true,
-      "cloudinary_public_id": "zinker/episodes/ep_20",
-      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1797239027/zinker/episodes/ep_20.mp4",
-      "postponed_reason": "Upload pacing active: wait ~89m (min_gap_minutes=90)"
+      "last_uploaded_at": "2026-12-14T17:32:30+05:30"
     },
     {
       "episode_id": 21,
@@ -2455,7 +2453,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a daily Indian campus moment within the first 3 seconds, then tighten the pacing with rapid cuts and a clear, relatable punchline. Place the call‑to‑action (tag a friend, comment your ",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "story_override": {
         "title": "Why Do We Always Pull a Giant PUSH Door?",
@@ -3223,7 +3221,7 @@
       "hook": "The bus doors shut and my phone buzzes at 8:57.",
       "critic_score": 98,
       "updated_at": "2026-12-14T05:40:39+05:30",
-      "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a daily Indian campus moment within the first 3 seconds, then tighten the pacing with rapid cuts and a clear, relatable punchline. Place the call‑to‑action (tag a friend, comment your ",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -3367,7 +3365,7 @@
       "hook": "Claiming you scored a massive discount on lunch while digging through your pockets for loose ten-rupee coins.",
       "critic_score": 95,
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a daily Indian campus moment within the first 3 seconds, then tighten the pacing with rapid cuts and a clear, relatable punchline. Place the call‑to‑action (tag a friend, comment your ",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
@@ -3573,7 +3571,7 @@
       "hook": "Slides half-done, code crashing, budget in dollars... and midnight is right now!",
       "critic_score": 84,
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a daily Indian campus moment within the first 3 seconds, then tighten the pacing with rapid cuts and a clear, relatable punchline. Place the call‑to‑action (tag a friend, comment your ",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
@@ -3627,7 +3625,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a daily Indian campus moment within the first 3 seconds, then tighten the pacing with rapid cuts and a clear, relatable punchline. Place the call‑to‑action (tag a friend, comment your ",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -3681,7 +3679,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end car",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -4363,6 +4361,6 @@
       "updated_at": "2026-12-14T11:26:17+05:30"
     }
   ],
-  "last_uploaded_at": "2026-12-14T14:32:46+05:30",
-  "last_uploaded_ep_id": 19
+  "last_uploaded_at": "2026-12-14T17:32:30+05:30",
+  "last_uploaded_ep_id": 20
 }

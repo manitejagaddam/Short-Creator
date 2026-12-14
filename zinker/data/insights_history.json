@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T14:31:37+05:30",
+  "updated_at": "2026-12-14T17:31:10+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -39,8 +39,8 @@
         "url": "https://www.youtube.com/shorts/olvn4WDGo10",
         "title": "Why the Zero‑Study Cryer Always Tops the Exam #shorts",
         "published_at": "2026-12-13T09:03:27Z",
-        "views": 701,
-        "likes": 2,
+        "views": 713,
+        "likes": 3,
         "comments": 1,
         "episode_id": 17
       },
@@ -61,7 +61,7 @@
         "url": "https://www.youtube.com/shorts/CH--_DZHDeg",
         "title": "Holding the Door Open When They're Far Away! #shorts",
         "published_at": "2026-12-12T14:34:36Z",
-        "views": 810,
+        "views": 867,
         "likes": 4,
         "comments": 1,
         "episode_id": 15
@@ -116,7 +116,7 @@
         "url": "https://www.youtube.com/shorts/GIjqRU_61TE",
         "title": "When iOS Tries to Crash Your Android Party #shorts",
         "published_at": "2026-12-11T03:34:33Z",
-        "views": 894,
+        "views": 895,
         "likes": 4,
         "comments": 1,
         "episode_id": 10
@@ -273,19 +273,36 @@
     "media": [
       {
         "platform": "instagram",
+        "media_id": "17992772984879249",
+        "permalink": "https://www.instagram.com/reel/Dg7FcTvPHzL/",
+        "caption": "Ever feel like your gadget just gave up on you?\n\nTag someone whose phone battery dies instantly.\n\nSave this 28-sec doodle story and send it to the friend who needs to see it.\n\n#Sho",
+        "timestamp": "2026-12-14T09:02:27+0000",
+        "reach": 7,
+        "views": 7,
+        "plays": 7,
+        "likes": 0,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 11245,
+        "episode_id": 19
+      },
+      {
+        "platform": "instagram",
         "media_id": "18136724437682633",
         "permalink": "https://www.instagram.com/reel/Dg5Gqo8TXYA/",
         "caption": "✏️ [Part 18 of 24] Why does everyone's payment app mysteriously stop working the second the bill arrives?\n\n👇 Tag the buddy who always pretends his phone died when the bill shows up",
         "timestamp": "2026-12-13T14:34:44+0000",
-        "reach": 104,
-        "views": 126,
-        "plays": 126,
+        "reach": 109,
+        "views": 129,
+        "plays": 129,
         "likes": 2,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 3,
-        "avg_watch_ms": 10103,
+        "avg_watch_ms": 10236,
         "episode_id": 18
       },
       {
@@ -593,29 +610,23 @@
         "total_interactions": 0,
         "avg_watch_ms": 9970,
         "episode_id": 22
-      },
-      {
-        "platform": "instagram",
-        "media_id": "18134610973627558",
-        "permalink": "https://www.instagram.com/reel/Dgr58_otNtn/",
-        "caption": "Why does your friend always claim, 'I just crossed the signal!' while still snoozing at home?\n\n👇 Tag that friend who always says they’re two minutes away but is still in bed! 😂\n\nHa",
-        "timestamp": "2026-12-08T11:33:35+0000",
-        "reach": 95,
-        "views": 110,
-        "plays": 110,
-        "likes": 0,
-        "comments": 0,
-        "shares": 0,
-        "saved": 0,
-        "total_interactions": 0,
-        "avg_watch_ms": 5235,
-        "episode_id": 3
       }
     ]
   },
   "facebook": {
     "videos_count": 15,
     "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "2469459830460145",
+        "url": "https://www.facebook.com/reel/2469459830460145",
+        "description": "Ever feel like your gadget just gave up on you?\n\nTag someone whose phone battery dies instantly.\n\n#Zinker #StickmanComedy #RelatableComedy #CollegeLife",
+        "created_time": "2026-12-14T09:02:36+0000",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 19
+      },
       {
         "platform": "facebook",
         "video_id": "1882201969629759",
@@ -769,17 +780,6 @@
         "likes": 0,
         "comments": 1,
         "episode_id": 23
-      },
-      {
-        "platform": "facebook",
-        "video_id": "1174631732016544",
-        "url": "https://www.facebook.com/reel/1174631732016544",
-        "description": "✏️ [Part 6 of 24] Do you know the instant heartbreak of opening a shiny blue cookie tin after school?\n\n👇 Tag the friend who would raid the tin first and the one",
-        "created_time": "2026-12-09T18:49:12+0000",
-        "views": 0,
-        "likes": 0,
-        "comments": 1,
-        "episode_id": 6
       }
     ]
   },
@@ -905,6 +905,13 @@
     },
     {
       "platform": "instagram",
+      "media_id": "17992772984879249",
+      "permalink": "https://www.instagram.com/reel/Dg7FcTvPHzL/",
+      "text": "Tag someone whose phone battery dies instantly.",
+      "likes": 0
+    },
+    {
+      "platform": "instagram",
       "media_id": "18136724437682633",
       "permalink": "https://www.instagram.com/reel/Dg5Gqo8TXYA/",
       "text": "Tag your friend whose payment app magically stops working only when the food bill arrives!",
@@ -1018,46 +1025,46 @@
   ],
   "track_performance": {
     "daily_short": {
-      "videos": 19,
-      "reach_views": 4863,
+      "videos": 21,
+      "reach_views": 4871,
       "likes": 25,
-      "comments": 19,
+      "comments": 21,
       "shares": 0,
       "like_view_ratio": 0.0051,
-      "score": 2189.7502284865504,
-      "avg_score": 115.25
+      "score": 2241.3492704488267,
+      "avg_score": 106.73
     },
     "cringe_tease": {
-      "videos": 18,
-      "reach_views": 3939,
-      "likes": 23,
+      "videos": 17,
+      "reach_views": 3841,
+      "likes": 24,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0058,
-      "score": 2242.348722864715,
-      "avg_score": 124.57
+      "like_view_ratio": 0.0062,
+      "score": 2126.2453475416164,
+      "avg_score": 125.07
     },
     "comedy_long": {
-      "videos": 21,
-      "reach_views": 4518,
+      "videos": 20,
+      "reach_views": 4578,
       "likes": 34,
-      "comments": 18,
+      "comments": 17,
       "shares": 0,
-      "like_view_ratio": 0.0075,
-      "score": 2400.7292256798123,
-      "avg_score": 114.32
+      "like_view_ratio": 0.0074,
+      "score": 2341.8476305325325,
+      "avg_score": 117.09
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
       "videos": 17,
-      "reach_views": 4733,
+      "reach_views": 4734,
       "likes": 25,
       "comments": 17,
       "shares": 0,
       "like_view_ratio": 0.0053,
-      "score": 2110.4168951532174,
-      "avg_score": 124.14
+      "score": 2098.015937115493,
+      "avg_score": 123.41
     },
     "contrast_gag": {
       "videos": 4,
@@ -1070,24 +1077,24 @@
       "avg_score": 28.5
     },
     "friend_roast_snap": {
-      "videos": 18,
-      "reach_views": 3939,
-      "likes": 23,
+      "videos": 17,
+      "reach_views": 3841,
+      "likes": 24,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0058,
-      "score": 2242.348722864715,
-      "avg_score": 124.57
+      "like_view_ratio": 0.0062,
+      "score": 2126.2453475416164,
+      "avg_score": 125.07
     },
     "rule_of_three_twist": {
-      "videos": 18,
-      "reach_views": 4396,
+      "videos": 17,
+      "reach_views": 4456,
       "likes": 32,
-      "comments": 18,
+      "comments": 17,
       "shares": 0,
-      "like_view_ratio": 0.0073,
-      "score": 2348.062559013146,
-      "avg_score": 130.45
+      "like_view_ratio": 0.0072,
+      "score": 2289.1809638658665,
+      "avg_score": 134.66
     },
     "wonder_flip": {
       "videos": 0,
@@ -1150,14 +1157,14 @@
       "avg_score": 0.0
     },
     "statement_snap": {
-      "videos": 1,
-      "reach_views": 0,
+      "videos": 3,
+      "reach_views": 7,
       "likes": 0,
-      "comments": 1,
+      "comments": 3,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 18.0,
-      "avg_score": 18.0
+      "score": 82.0,
+      "avg_score": 27.33
     },
     "dialogue_open": {
       "videos": 0,
@@ -1173,76 +1180,76 @@
   "ranked_tracks": [
     {
       "key": "cringe_tease",
-      "videos": 18,
-      "reach_views": 3939,
-      "likes": 23,
+      "videos": 17,
+      "reach_views": 3841,
+      "likes": 24,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0058,
-      "score": 2242.348722864715,
-      "avg_score": 124.57,
-      "qualified": true
-    },
-    {
-      "key": "daily_short",
-      "videos": 19,
-      "reach_views": 4863,
-      "likes": 25,
-      "comments": 19,
-      "shares": 0,
-      "like_view_ratio": 0.0051,
-      "score": 2189.7502284865504,
-      "avg_score": 115.25,
+      "like_view_ratio": 0.0062,
+      "score": 2126.2453475416164,
+      "avg_score": 125.07,
       "qualified": true
     },
     {
       "key": "comedy_long",
-      "videos": 21,
-      "reach_views": 4518,
+      "videos": 20,
+      "reach_views": 4578,
       "likes": 34,
-      "comments": 18,
+      "comments": 17,
       "shares": 0,
-      "like_view_ratio": 0.0075,
-      "score": 2400.7292256798123,
-      "avg_score": 114.32,
+      "like_view_ratio": 0.0074,
+      "score": 2341.8476305325325,
+      "avg_score": 117.09,
+      "qualified": true
+    },
+    {
+      "key": "daily_short",
+      "videos": 21,
+      "reach_views": 4871,
+      "likes": 25,
+      "comments": 21,
+      "shares": 0,
+      "like_view_ratio": 0.0051,
+      "score": 2241.3492704488267,
+      "avg_score": 106.73,
       "qualified": true
     }
   ],
   "ranked_hooks": [
     {
       "key": "rule_of_three_twist",
-      "videos": 18,
-      "reach_views": 4396,
+      "videos": 17,
+      "reach_views": 4456,
       "likes": 32,
-      "comments": 18,
+      "comments": 17,
       "shares": 0,
-      "like_view_ratio": 0.0073,
-      "score": 2348.062559013146,
-      "avg_score": 130.45,
+      "like_view_ratio": 0.0072,
+      "score": 2289.1809638658665,
+      "avg_score": 134.66,
       "qualified": true
     },
     {
       "key": "friend_roast_snap",
-      "videos": 18,
-      "reach_views": 3939,
-      "likes": 23,
+      "videos": 17,
+      "reach_views": 3841,
+      "likes": 24,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0058,
-      "score": 2242.348722864715,
-      "avg_score": 124.57,
+      "like_view_ratio": 0.0062,
+      "score": 2126.2453475416164,
+      "avg_score": 125.07,
       "qualified": true
     },
     {
       "key": "daily_relatable_snap",
       "videos": 17,
-      "reach_views": 4733,
+      "reach_views": 4734,
       "likes": 25,
       "comments": 17,
       "shares": 0,
       "like_view_ratio": 0.0053,
-      "score": 2110.4168951532174,
-      "avg_score": 124.14,
+      "score": 2098.015937115493,
+      "avg_score": 123.41,
       "qualified": true
     },
     {
@@ -1259,14 +1266,14 @@
     },
     {
       "key": "statement_snap",
-      "videos": 1,
-      "reach_views": 0,
+      "videos": 3,
+      "reach_views": 7,
       "likes": 0,
-      "comments": 1,
+      "comments": 3,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 18.0,
-      "avg_score": 18.0,
+      "score": 82.0,
+      "avg_score": 27.33,
       "qualified": false
     },
     {
@@ -1354,19 +1361,18 @@
       "qualified": false
     }
   ],
-  "top_performing_track": "comedy_long",
+  "top_performing_track": "cringe_tease",
   "top_performing_hook": "rule_of_three_twist",
   "comment_themes": [
-    "Tag‑friend challenges that highlight common classroom quirks",
-    "Payment‑app or phone‑battery failures at the moment of bill settlement",
-    "Last‑minute rushes to catch a bus or submit an assignment",
-    "Fake‑laugh reactions to missed jokes or stories",
-    "Door‑holding awkwardness and over‑the‑top gestures"
+    "Tag‑your‑friend prompts that highlight common school/college quirks",
+    "Short jokes about tech glitches (battery death, payment app fails)",
+    "Relatable classroom moments like last‑minute studying or fake laughs",
+    "Everyday mishaps such as holding doors, airport chaos, and food‑sharing drama"
   ],
-  "dynamic_guidance": "Lead each short with a punchy, visual hook that mirrors a daily Indian campus moment within the first 3 seconds, then tighten the pacing with rapid cuts and a clear, relatable punchline. Place the call‑to‑action (tag a friend, comment your story) on a bold on‑screen end card, not in the spoken dialogue.",
+  "dynamic_guidance": "Lead with a punchy visual hook in the first 3 seconds that mirrors a typical Indian campus scenario, then keep the pacing snappy with rapid cuts and a clear on‑screen tag prompt at the end card. Avoid spoken calls‑to‑action; let the end card handle the \"tag a friend\" ask.",
   "suggested_future_hooks": [
-    "‘When the professor says ‘no phones’ but the Wi‑Fi is down…’",
-    "‘That one friend who always borrows your charger and never returns it…’"
+    "\"When the professor says ‘no phones’ but the Wi‑Fi is faster than your brain\"",
+    "\"The moment the canteen line turns into a sprint for the last samosa\""
   ],
   "meta_errors": []
 }
