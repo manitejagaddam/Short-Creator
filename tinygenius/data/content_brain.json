@@ -104,16 +104,16 @@
       "max_hook_words": 18
     },
     "caption_pacing": {
-      "rule": "Mix crisp 3-5 word tension/punch beats with 9-14 word story beats (64-88 words total) so Shorts sound like natural storytelling with snappy 1-2 word pop captions.",
-      "label": "Storytelling Rhythm & Pop Captions",
+      "rule": "Write punchy conversational storytelling lines (9-13 words per scene, 68-86 words total) so Shorts stay 26-34s with snappy 1-2 word pop captions.",
+      "label": "1-2 Word Pop Caption Pacing",
       "enabled": true,
       "target_scene_words": [
-        3,
-        16
+        9,
+        13
       ],
       "target_total_words": [
-        64,
-        88
+        68,
+        86
       ],
       "target_words_per_caption": "1-2"
     },
@@ -408,24 +408,24 @@
         "max_avg_word_len": 5.6
       },
       "caption_pop_rhythm": {
-        "rule": "Mix short 3-5 word tension/punch lines with 9-14 word story lines (64-88 words total across 7 scenes) — never flat textbook definitions or visual-color reading.",
-        "label": "Storytelling Rhythm & Pop Captions",
+        "rule": "Write crisp, rhythmic storytelling sentences (9-13 words/scene, 68-86 words total) so Shorts stay fast-paced (26-34s) with snappy pop captions.",
+        "label": "1-2 Word Pop Caption Rhythm",
         "checks": [
-          "Rhythmic sentence contrast (includes >=1 short punch line <=6 words)",
-          "64-88 total script words across 7 scenes",
-          "Active storytelling (no dry 'X is a...' definitions or visual color narration)"
+          "9-13 words per scene average",
+          "68-86 total script words across 7 scenes",
+          "Character conflict or sensory twist in mid-story"
         ],
         "weight": 0.18,
         "enabled": true,
         "severity": "high",
         "dimension": "retention_pacing",
         "target_scene_words": [
-          3,
-          16
+          9,
+          13
         ],
         "target_total_words": [
-          64,
-          88
+          68,
+          86
         ]
       },
       "open_curiosity_loop": {

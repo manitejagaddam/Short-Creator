@@ -3,12 +3,12 @@
     "2026-12-13": {
       "calls": {
         "comment": 2,
-        "list": 2,
+        "list": 3,
         "playlist_insert": 2,
         "thumbnail": 2,
-        "upload": 2
+        "upload": 3
       },
-      "used": 3512
+      "used": 5117
     }
   },
   "version": 1

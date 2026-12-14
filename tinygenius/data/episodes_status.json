@@ -984,24 +984,22 @@
         "ramayana stories"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_64_baby_hanuman_who_thought_the_glowing_sun_was_a_mango.mp4",
+      "poster_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_64_baby_hanuman_who_thought_the_glowing_sun_was_a_mango_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/Fy9NRLnD-dg",
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg6VleMtb68/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1219170110673682",
       "facebook_scheduled_at": null,
-      "critic_score": 91.9,
-      "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "critic_score": 97.8,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-13T02:07:37.829634+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
+      "updated_at": "2026-12-14T07:34:41+05:30",
       "script_override": [
         {
           "id": 1,
@@ -1053,7 +1051,10 @@
           "visual_prompt": "Wide view of the sunrise now fully risen, Baby Hanuman silhouetted against it, a soft halo surrounding him, inviting viewers to imagine their own bright spark."
         }
       ],
-      "topic_category": "god"
+      "hook_framework": "curiosity_gap",
+      "bgm_preset": "god_flute_drone",
+      "visual_verified": true,
+      "last_uploaded_at": "2026-12-14T07:34:41+05:30"
     },
     {
       "episode_id": 4,
@@ -1234,7 +1235,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-12T12:06:28.653838+00:00",
+      "updated_at": "2026-12-13T19:49:11.292698+00:00",
       "last_uploaded_at": "2026-12-12T17:34:56+05:30",
       "visual_verified": true,
       "hook_framework": "curiosity_gap"
@@ -1398,7 +1399,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-11T02:06:51.411627+00:00",
+      "updated_at": "2026-12-13T19:49:11.292698+00:00",
       "last_uploaded_at": "2026-12-11T07:36:48+05:30",
       "script_override": [
         {
@@ -1633,7 +1634,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-11T12:05:49.887309+00:00",
+      "updated_at": "2026-12-13T19:49:11.292698+00:00",
       "last_uploaded_at": "2026-12-11T17:35:48+05:30",
       "visual_verified": true
     },
@@ -1797,7 +1798,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-13T02:07:37.829634+00:00",
+      "updated_at": "2026-12-13T19:49:11.292698+00:00",
       "last_uploaded_at": "2026-12-13T07:35:20+05:30",
       "script_override": [
         {
@@ -1875,6 +1876,7 @@
       "takeaway": "Nalanda University in ancient Bihar welcomed students from all across Asia to study math, medicine, stars, and stories, proving sharing knowledge connects the whole world.",
       "visual_idea": "Lush red-brick courtyard of ancient Nalanda filled with glowing oil lamps, smiling young scholars walking across stone bridges, and towering shelves of neatly tied palm-leaf manuscripts.",
       "youtube_title": "📚 Nalanda: India's Ancient 9-Story Mega-Library! #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "nalanda university",
         "ancient indian library",
@@ -1892,6 +1894,7 @@
         "storytime for kids",
         "curious kids"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -1908,9 +1911,8 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T01:19:48+05:30",
+      "updated_at": "2026-12-13T19:52:04.333345+00:00",
       "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
-      "topic_category": "free",
       "script_override": [
         {
           "id": 1,
@@ -1976,15 +1978,8 @@
           "pause_after_sec": 0.1
         }
       ],
-      "quiz_question": "📚 Would you rather study stars or medicine in the nine-story library towers? Comment A for stars or B for medicine!",
-      "script_keywords": [
-        "library",
-        "students",
-        "towers",
-        "wisdom",
-        "world"
-      ],
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "quiz_question": "📚 Would you rather study stars or medicine in the nine-story library towers? Comment A for stars or B for medicine!"
     },
     {
       "episode_id": 34,
@@ -2271,7 +2266,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T04:02:56.762635+00:00",
+      "updated_at": "2026-12-13T19:49:11.292698+00:00",
       "last_uploaded_at": "2026-12-13T09:32:53+05:30",
       "visual_verified": true,
       "hook_framework": "myth_buster"
@@ -2298,6 +2293,7 @@
       "takeaway": "Wise teacher Chanakya mentored young Chandragupta Maurya and showed that good planning, fairness, and teamwork are stronger than loud boasting.",
       "visual_idea": "Cozy candlelit study at ancient Takshashila; a sharp-eyed teacher in simple robes moves carved wooden game pieces across a map while a young student watches with wide eyes.",
       "youtube_title": "🧠 How Wise Teacher Chanakya Outsmarted a Kingdom! #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "chanakya",
         "kautilya",
@@ -2316,6 +2312,7 @@
         "storytime for kids",
         "curious kids"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2332,9 +2329,8 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T01:20:13+05:30",
+      "updated_at": "2026-12-13T19:52:04.333345+00:00",
       "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
-      "topic_category": "free",
       "script_override": [
         {
           "id": 1,
@@ -2400,16 +2396,8 @@
           "pause_after_sec": 0.1
         }
       ],
-      "quiz_question": "🧠 Would you pick a clever teacher or a huge army to win? Comment A or B!",
-      "script_keywords": [
-        "chanakya",
-        "chandragupta",
-        "strategy",
-        "teacher",
-        "empire",
-        "plan"
-      ],
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "quiz_question": "🧠 Would you pick a clever teacher or a huge army to win? Comment A or B!"
     },
     {
       "episode_id": 35,
@@ -2433,6 +2421,7 @@
       "takeaway": "Gecko toes are covered in millions of microscopic hairs that create tiny electrical cling forces (*van der Waals* forces), letting them stick and unstick effortlessly.",
       "visual_idea": "Bright neon-green gecko smiling upside down on a window; dramatic microscope zoom shows tiny tree-like toe hairs gripping invisible bumpy glass molecules.",
       "youtube_title": "🦎 How Geckos Sprint Upside Down With Zero Glue! #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "gecko feet sticky",
         "how geckos climb glass",
@@ -2450,6 +2439,7 @@
         "storytime for kids",
         "curious kids"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2466,9 +2456,8 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T01:21:01+05:30",
+      "updated_at": "2026-12-13T19:52:04.333345+00:00",
       "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
-      "topic_category": "free",
       "script_override": [
         {
           "id": 1,
@@ -2534,15 +2523,8 @@
           "pause_after_sec": 0.2
         }
       ],
-      "quiz_question": "🐦 Gecko toes vs Super‑glue – which would you trust to climb a wall? Comment A or B!",
-      "script_keywords": [
-        "gecko",
-        "hairs",
-        "stick",
-        "robot",
-        "glue"
-      ],
-      "hook_framework": "story_reversal"
+      "hook_framework": "story_reversal",
+      "quiz_question": "🐦 Gecko toes vs Super‑glue – which would you trust to climb a wall? Comment A or B!"
     },
     {
       "episode_id": 49,
@@ -2702,6 +2684,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_82_the_magic_fibonacci_spiral_inside_every_sunflower.mp4",
       "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_82_the_magic_fibonacci_spiral_inside_every_sunflower_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/7sGRAIYBgTk",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
@@ -2714,10 +2697,10 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T23:34:10+05:30",
+      "updated_at": "2026-12-13T18:04:11.299406+00:00",
+      "last_uploaded_at": "2026-12-13T23:34:10+05:30",
       "visual_verified": true,
-      "hook_framework": "impossible_number",
-      "last_uploaded_at": "2026-12-13T23:34:10+05:30"
+      "hook_framework": "impossible_number"
     },
     {
       "episode_id": 68,
@@ -2741,6 +2724,7 @@
       "takeaway": "Every day brings a fresh chance to honor strength, knowledge, music, and gratitude!",
       "visual_idea": "Vibrant traditional Navratri lamps and nine glowing lotus petals under festive golden temple arches",
       "youtube_title": "🌺 Why Navratri Honors Devi Maa for Nine Nights! #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "navratri story kids",
         "devi maa nine nights",
@@ -2748,10 +2732,11 @@
         "durga puja story",
         "kids culture"
       ],
-      "status": "pending",
-      "video_path": null,
+      "instagram_caption": "",
+      "status": "generated",
+      "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_68_navratri_the_magical_meaning_of_nine_nights_of_devi_maa.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797213980/tiny_genius/episodes/ep_68.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLdIYYZopqE2g",
@@ -2761,11 +2746,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 96.6,
-      "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T01:19:39+05:30",
-      "topic_category": "god",
+      "updated_at": "2026-12-14T07:36:21+05:30",
       "script_override": [
         {
           "id": 1,
@@ -2831,16 +2815,12 @@
           "pause_after_sec": 0.12
         }
       ],
+      "hook_framework": "curiosity_gap",
       "quiz_question": "🎨 Which color would you pick for your Navratri night – red bravery or blue wisdom? Comment A or B!",
-      "script_keywords": [
-        "navratri",
-        "lamp",
-        "goddess",
-        "color",
-        "strength",
-        "gratitude"
-      ],
-      "hook_framework": "curiosity_gap"
+      "bgm_preset": "god_temple_bells",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_68",
+      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
     },
     {
       "episode_id": 8,
@@ -2864,6 +2844,7 @@
       "takeaway": "In this classic Indian Panchatantra fable, a smart rabbit tricks a greedy lion into roaring at his own reflection in a deep well, teaching kids that brains beat bullying.",
       "visual_idea": "Expressive 3D storybook forest; a cute wide-eared bunny points nervously into a mossy stone well while a cartoonish puffy-maned lion peeks in and gets startled by his own rippling reflection.",
       "youtube_title": "🐰 Panchatantra: How a Tiny Bunny Outsmarted a Lion! #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "panchatantra stories",
         "clever rabbit and lion",
@@ -2881,6 +2862,7 @@
         "storytime for kids",
         "curious kids"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -2897,8 +2879,7 @@
       "llm_source": "gemini:gemini-3.6-flash",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T01:20:54+05:30",
-      "topic_category": "free",
+      "updated_at": "2026-12-13T19:52:04.333345+00:00",
       "script_override": [
         {
           "id": 1,
@@ -2964,16 +2945,8 @@
           "pause_after_sec": 0.2
         }
       ],
-      "quiz_question": "🐰 Who wins in a tough jungle battle: A) The strongest lion with sharp claws, or B) The smartest rabbit with big ideas? Comment A or B!",
-      "script_keywords": [
-        "rabbit",
-        "lion",
-        "jungle",
-        "brains",
-        "well",
-        "bullies"
-      ],
-      "hook_framework": "story_reversal"
+      "hook_framework": "story_reversal",
+      "quiz_question": "🐰 Who wins in a tough jungle battle: A) The strongest lion with sharp claws, or B) The smartest rabbit with big ideas? Comment A or B!"
     },
     {
       "episode_id": 36,
@@ -3032,8 +3005,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T01:21:09+05:30",
-      "topic_category": "free",
+      "updated_at": "2026-12-13T19:52:04.333345+00:00",
       "script_override": [
         {
           "id": 1,
@@ -3099,15 +3071,8 @@
           "pause_after_sec": 0.2
         }
       ],
-      "quiz_question": "🐘 Would you rather cool off with (A) giant flapping ears or (B) an ice cream cone? Comment A or B!",
-      "script_keywords": [
-        "elephants",
-        "ears",
-        "cooling",
-        "blood",
-        "breeze"
-      ],
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "quiz_question": "🐘 Would you rather cool off with (A) giant flapping ears or (B) an ice cream cone? Comment A or B!"
     },
     {
       "episode_id": 50,
@@ -3131,6 +3096,7 @@
       "takeaway": "Yawning stretches your jaw and draws cool air to wake up or cool down your brain—and seeing someone else yawn triggers mirror-empathy circuits in our social brains!",
       "visual_idea": "Cozy afternoon classroom where one sleepy puppy yawns, sending floating pastel-blue \"yawn sparkles\" across the room to a kid and a parrot who yawn too!",
       "youtube_title": "🥱 Try Watching Without Yawning! Why Are Yawns Contagious? #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "why do we yawn",
         "contagious yawning",
@@ -3148,6 +3114,7 @@
         "storytime for kids",
         "curious kids"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -3164,8 +3131,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T01:21:16+05:30",
-      "topic_category": "free",
+      "updated_at": "2026-12-13T19:52:04.333345+00:00",
       "script_override": [
         {
           "id": 1,
@@ -3231,15 +3197,8 @@
           "pause_after_sec": 0.15
         }
       ],
-      "quiz_question": "🤔 Does a yawn spread like magic sparkles or like a cool breeze? Comment A or B!",
-      "script_keywords": [
-        "yawning",
-        "contagious",
-        "brain",
-        "cool air",
-        "sparkles"
-      ],
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "quiz_question": "🤔 Does a yawn spread like magic sparkles or like a cool breeze? Comment A or B!"
     },
     {
       "episode_id": 28,
@@ -3263,6 +3222,7 @@
       "takeaway": "Giant stars long ago forged elements like carbon, calcium, and iron before bursting into space clouds that later formed our Sun, Earth, and every living thing!",
       "visual_idea": "Magical shimmering nebula bursting into colorful stardust sparkles that swirl down onto Earth, forming a glowing golden apple and a smiling kid's hand.",
       "youtube_title": "✨ You Are Literally Made of Ancient Stardust! #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "made of stardust",
         "how stars make elements",
@@ -3280,6 +3240,7 @@
         "storytime for kids",
         "curious kids"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -3296,8 +3257,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T01:21:24+05:30",
-      "topic_category": "free",
+      "updated_at": "2026-12-13T19:52:04.333345+00:00",
       "script_override": [
         {
           "id": 1,
@@ -3363,15 +3323,8 @@
           "pause_after_sec": 0.2
         }
       ],
-      "quiz_question": "✨ Are you made more of star iron or star carbon? Comment A for Iron or B for Carbon!",
-      "script_keywords": [
-        "stardust",
-        "stars",
-        "bones",
-        "space",
-        "earth"
-      ],
-      "hook_framework": "myth_buster"
+      "hook_framework": "myth_buster",
+      "quiz_question": "✨ Are you made more of star iron or star carbon? Comment A for Iron or B for Carbon!"
     },
     {
       "episode_id": 83,
@@ -3395,6 +3348,7 @@
       "takeaway": "A triangle's three sides lock every angle tight, spreading heavy weight evenly across bridges!",
       "visual_idea": "Animated force arrows showing a square collapsing sideways while a crisp truss triangle stays rock solid",
       "youtube_title": "🔺 Why Bridges Use Triangles Instead of Squares! #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "why triangles are strong",
         "bridge math kids",
@@ -3402,6 +3356,7 @@
         "engineering for kids",
         "math shorts"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -3418,8 +3373,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T01:21:33+05:30",
-      "topic_category": "free",
+      "updated_at": "2026-12-13T19:52:04.333345+00:00",
       "script_override": [
         {
           "id": 1,
@@ -3485,15 +3439,8 @@
           "pause_after_sec": 0.15
         }
       ],
-      "quiz_question": "🌉 Which shape makes bridges unbreakable? A) Square B) Triangle. Comment A or B!",
-      "script_keywords": [
-        "triangle",
-        "square",
-        "bridge",
-        "weight",
-        "shape"
-      ],
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "quiz_question": "🌉 Which shape makes bridges unbreakable? A) Square B) Triangle. Comment A or B!"
     },
     {
       "episode_id": 69,
@@ -3517,6 +3464,7 @@
       "takeaway": "When your heart holds truth and kindness, courage shows up right when you need it most!",
       "visual_idea": "Calm glowing young Prahlad praying peacefully inside a sunlit golden palace courtyard",
       "youtube_title": "🌟 How Brave Little Prahlad Defeated Fear! #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "prahlad story for kids",
         "holi story kids",
@@ -3524,6 +3472,7 @@
         "moral story kids",
         "courage"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -3540,8 +3489,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T01:22:00+05:30",
-      "topic_category": "god",
+      "updated_at": "2026-12-13T19:52:04.333345+00:00",
       "script_override": [
         {
           "id": 1,
@@ -3607,15 +3555,8 @@
           "pause_after_sec": 0.12
         }
       ],
-      "quiz_question": "🧡 A) Stay calm like Prahlad, B) Run away. Comment A or B!",
-      "script_keywords": [
-        "prahlad",
-        "courage",
-        "fear",
-        "truth",
-        "fire"
-      ],
-      "hook_framework": "impossible_number"
+      "hook_framework": "impossible_number",
+      "quiz_question": "🧡 A) Stay calm like Prahlad, B) Run away. Comment A or B!"
     },
     {
       "episode_id": 9,
@@ -3639,6 +3580,7 @@
       "takeaway": "When a crocodile tried to betray his monkey friend, the quick-thinking monkey stayed calm and joked his heart was hanging on the berry tree—showing how staying calm helps you solve tricky problems.",
       "visual_idea": "Vibrant tropical river; a playful cinnamon-colored monkey rides on the back of a goofy green crocodile before leaping safely up into a tree full of glowing purple jamun berries.",
       "youtube_title": "🐒 Panchatantra: The Monkey Who Forgot His Heart! #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "monkey and crocodile",
         "panchatantra",
@@ -3656,6 +3598,7 @@
         "storytime for kids",
         "curious kids"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -3672,8 +3615,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T01:22:04+05:30",
-      "topic_category": "free",
+      "updated_at": "2026-12-13T19:52:04.333345+00:00",
       "script_override": [
         {
           "id": 1,
@@ -3739,15 +3681,8 @@
           "pause_after_sec": 0.1
         }
       ],
-      "quiz_question": "🐒 Would you trick the croc with a story or race him back to shore? Comment A or B!",
-      "script_keywords": [
-        "monkey",
-        "crocodile",
-        "heart",
-        "river",
-        "berries"
-      ],
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "quiz_question": "🐒 Would you trick the croc with a story or race him back to shore? Comment A or B!"
     },
     {
       "episode_id": 37,
@@ -3806,8 +3741,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-10T06:01:58.305406+00:00"
     },
     {
       "episode_id": 71,
@@ -3856,8 +3790,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00"
     },
     {
       "episode_id": 86,
@@ -3906,8 +3839,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 84,
@@ -3956,8 +3888,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 70,
@@ -4006,8 +3937,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "god"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00"
     },
     {
       "episode_id": 10,
@@ -4066,8 +3996,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00"
     },
     {
       "episode_id": 38,
@@ -4126,8 +4055,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00"
     },
     {
       "episode_id": 72,
@@ -4176,8 +4104,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 87,
@@ -4226,8 +4153,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 85,
@@ -4276,8 +4202,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 11,
@@ -4336,8 +4261,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 39,
@@ -4396,8 +4320,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-10T06:01:59.288138+00:00"
     },
     {
       "episode_id": 73,
@@ -4446,8 +4369,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 12,
@@ -4506,8 +4428,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 40,
@@ -4566,8 +4487,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 13,
@@ -4626,8 +4546,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 41,
@@ -4686,8 +4605,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 14,
@@ -4746,8 +4664,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 42,
@@ -4806,8 +4723,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 15,
@@ -4866,8 +4782,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 43,
@@ -4926,8 +4841,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 16,
@@ -4986,8 +4900,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 17,
@@ -5046,8 +4959,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 18,
@@ -5106,8 +5018,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 19,
@@ -5166,8 +5077,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T19:49:11.292698+00:00"
     },
     {
       "episode_id": 20,
@@ -5226,8 +5136,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 51,
@@ -5286,8 +5195,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 52,
@@ -5346,8 +5254,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 53,
@@ -5406,8 +5313,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 54,
@@ -5466,8 +5372,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 55,
@@ -5526,8 +5431,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 56,
@@ -5586,8 +5490,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 57,
@@ -5646,8 +5549,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 58,
@@ -5706,8 +5608,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 59,
@@ -5765,8 +5666,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 60,
@@ -5825,8 +5725,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-10T06:02:00.027655+00:00",
-      "topic_category": "free"
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 88,
@@ -5850,6 +5749,7 @@
       "takeaway": "AI-enabled toys use sensors and simple machine‑learning models to recognize actions and choose responses. The data they collect stays on the device unless parents enable cloud syncing.",
       "visual_idea": "A bright bedroom where a plush robot waves its arms, scans a child’s Lego car, and a floating thought bubble shows a tiny brain icon choosing a game.",
       "youtube_title": "How AI Toys Learn to Play Like Friends",
+      "youtube_description": "",
       "youtube_tags": [
         "ai toys for kids",
         "how robots learn",
@@ -5857,17 +5757,24 @@
         "machine learning basics",
         "smart toys safety"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
       "instagram_url": null,
+      "instagram_schedule_note": null,
       "facebook_url": null,
-      "updated_at": null,
-      "topic_category": "tech",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "created_at": "2026-12-14T01:18:11+05:30",
-      "daily_context": "AI‑enabled toys are in the news as holidays approach, sparking interest and safety discussions."
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-13T19:49:12.465055+00:00",
+      "updated_at": "2026-12-13T19:49:12.465055+00:00"
     },
     {
       "episode_id": 89,
@@ -5891,6 +5798,7 @@
       "takeaway": "AI toys use machine‑learning algorithms to adapt to a child's behavior, offering personalized play. Safety guidelines recommend parental controls and data limits.",
       "visual_idea": "A bright bedroom where a cuddly robot teddy scans a pile of toys, a holographic brain icon appears above it, and a pair of socks vanish into thin air.",
       "youtube_title": "When Toys Get Too Smart: Inside AI Playtime",
+      "youtube_description": "",
       "youtube_tags": [
         "ai toys",
         "kid safety",
@@ -5898,17 +5806,24 @@
         "smart robot",
         "technology for kids"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
       "instagram_url": null,
+      "instagram_schedule_note": null,
       "facebook_url": null,
-      "updated_at": null,
-      "topic_category": "tech",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "created_at": "2026-12-14T01:18:13+05:30",
-      "daily_context": "Experts sound the alarm about AI‑enabled toys ahead of the holiday season."
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-13T19:49:12.465055+00:00",
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 90,
@@ -5932,6 +5847,7 @@
       "takeaway": "AI-enabled toys use machine‑learning models that adapt to a child's behavior. Experts warn they can collect personal data and influence decisions, so parental oversight is essential.",
       "visual_idea": "A colorful playroom where a cute robot teddy talks to a child while a glowing data‑cloud hovers above, with a parent watching on a tablet showing warning icons.",
       "youtube_title": "Why AI‑Powered Toys Might Out‑Think Kids This Holiday?",
+      "youtube_description": "",
       "youtube_tags": [
         "ai toys safety",
         "children technology 2026",
@@ -5939,17 +5855,24 @@
         "parent guide ai toys",
         "holiday tech tips"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
       "instagram_url": null,
+      "instagram_schedule_note": null,
       "facebook_url": null,
-      "updated_at": null,
-      "topic_category": "tech",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "created_at": "2026-12-14T01:18:15+05:30",
-      "daily_context": "Experts sound the alarm about AI‑enabled toys ahead of the holidays."
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-13T19:49:12.465055+00:00",
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 91,
@@ -5973,6 +5896,7 @@
       "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
       "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
       "youtube_title": "How Kartikeya Became the Young Warrior of the Skies",
+      "youtube_description": "",
       "youtube_tags": [
         "kartikeya myth",
         "murugan story kids",
@@ -5980,17 +5904,24 @@
         "skanda shashti festival",
         "indian mythology short"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
       "instagram_url": null,
+      "instagram_schedule_note": null,
       "facebook_url": null,
-      "updated_at": null,
-      "topic_category": "god",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "created_at": "2026-12-14T01:18:15+05:30",
-      "daily_context": "Kartikeya (Murugan) is a least‑covered subject and fits today’s mythic focus."
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-13T19:49:12.465055+00:00",
+      "updated_at": "2026-12-13T19:49:12.465055+00:00"
     },
     {
       "episode_id": 92,
@@ -6014,6 +5945,7 @@
       "takeaway": "Experts warn that AI-enabled toys can collect data and make unsupervised decisions. Parents should check privacy settings and supervise play, especially during the holiday season.",
       "visual_idea": "A cute robot teddy sits on a kid's bedroom floor, its eyes glowing red while a worried parent watches from the doorway.",
       "youtube_title": "When AI Toys Turn Mischievous: Holiday Safety Secrets",
+      "youtube_description": "",
       "youtube_tags": [
         "ai toys safety",
         "kids technology",
@@ -6021,17 +5953,24 @@
         "robotics kids",
         "ai ethics kids"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
       "instagram_url": null,
+      "instagram_schedule_note": null,
       "facebook_url": null,
-      "updated_at": null,
-      "topic_category": "tech",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "created_at": "2026-12-14T01:18:24+05:30",
-      "daily_context": "Experts sound the alarm about AI-enabled toys ahead of the holidays."
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-13T19:49:12.465055+00:00",
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 93,
@@ -6055,6 +5994,7 @@
       "takeaway": "Robots use sensors and simple code to detect objects and decide actions. Kids can program similar behaviors using block-based languages like Scratch.",
       "visual_idea": "A friendly, colorful robot the size of a school bus rolls into a classroom, eyes blinking, then picks up puzzle pieces and places them correctly while kids cheer.",
       "youtube_title": "When a Giant Robot Learns to Solve Puzzles",
+      "youtube_description": "",
       "youtube_tags": [
         "robotics for kids",
         "coding basics",
@@ -6062,17 +6002,24 @@
         "kid friendly robots",
         "stem learning"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
       "instagram_url": null,
+      "instagram_schedule_note": null,
       "facebook_url": null,
-      "updated_at": null,
-      "topic_category": "tech",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "created_at": "2026-12-14T01:18:48+05:30",
-      "daily_context": "Ties to recent Junior Robotics competition wrapping up and growing interest in AI-enabled toys."
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-13T19:49:12.465055+00:00",
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 94,
@@ -6096,6 +6043,7 @@
       "takeaway": "If you cut a pizza slice and arrange its crust and toppings in a spiral, the pattern often follows the Fibonacci sequence, where each number equals the sum of the two before it.",
       "visual_idea": "A close‑up of a pizza slice being sliced, then the crust and toppings are rearranged into a golden spiral that glows, showing the Fibonacci curve.",
       "youtube_title": "The Pizza Slice That Hides a Fibonacci Secret",
+      "youtube_description": "",
       "youtube_tags": [
         "fibonacci for kids",
         "math tricks",
@@ -6103,17 +6051,24 @@
         "spiral numbers",
         "kid friendly math"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
       "instagram_url": null,
+      "instagram_schedule_note": null,
       "facebook_url": null,
-      "updated_at": null,
-      "topic_category": "free",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "created_at": "2026-12-14T01:18:48+05:30",
-      "daily_context": "Uses the popular pizza analogy to spark curiosity, aligning with today’s interest in fun, relatable math."
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-13T19:49:12.465055+00:00",
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 95,
@@ -6137,6 +6092,7 @@
       "takeaway": "AI toys use voice recognition and cloud data to respond and can collect personal information. Experts warn that this raises privacy and safety concerns for children.",
       "visual_idea": "A bright bedroom with a cute robot doll glowing, speech bubbles appearing, and a detective magnifying glass hovering over it as a parent watches skeptically.",
       "youtube_title": "When Toys Think: Inside AI‑Powered Playthings",
+      "youtube_description": "",
       "youtube_tags": [
         "ai toys safety",
         "kids technology",
@@ -6144,17 +6100,24 @@
         "privacy for children",
         "robot doll"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
       "instagram_url": null,
+      "instagram_schedule_note": null,
       "facebook_url": null,
-      "updated_at": null,
-      "topic_category": "tech",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "created_at": "2026-12-14T01:19:05+05:30",
-      "daily_context": "Experts sound the alarm about AI‑enabled toys ahead of the holidays."
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-13T19:49:12.465055+00:00",
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 96,
@@ -6178,6 +6141,7 @@
       "takeaway": "The Roman Space Telescope captured vivid images of two galaxies merging, showing bright starbursts and swirling gas. Such collisions trigger new star formation and reshape the galaxies over billions of years.",
       "visual_idea": "Animated scene of two colorful spiral galaxies approaching, colliding with bursts of light, while a friendly cartoon telescope points and records the spectacle.",
       "youtube_title": "When Galaxies Collide: Cosmic Fireworks Unveiled",
+      "youtube_description": "",
       "youtube_tags": [
         "galactic collision",
         "roman space telescope",
@@ -6185,17 +6149,24 @@
         "galaxy collision video",
         "astronomy short"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
       "instagram_url": null,
+      "instagram_schedule_note": null,
       "facebook_url": null,
-      "updated_at": null,
-      "topic_category": "free",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "created_at": "2026-12-14T05:13:24+05:30",
-      "daily_context": "Today NASA released stunning Roman Telescope images of a galactic collision, perfect for a fresh space short."
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-13T23:44:06.354157+00:00",
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 97,
@@ -6219,6 +6190,7 @@
       "takeaway": "In the Kerala legend, Ayyappa, son of Shiva, trekked through a dense forest to find a sacred shrine. Devotees celebrate his bravery during the pilgrimage to Sabarimala.",
       "visual_idea": "A young, bright-eyed Ayyappa in simple cloth walks beside a sparkling river, with towering trees forming a tunnel; a golden glow hints at the hidden shrine ahead.",
       "youtube_title": "Ayyappa’s First Journey: The Hidden Forest Trail",
+      "youtube_description": "",
       "youtube_tags": [
         "ayyappa legend",
         "sabarimala pilgrimage",
@@ -6226,17 +6198,24 @@
         "kerala deity story",
         "devotional stories"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
       "instagram_url": null,
+      "instagram_schedule_note": null,
       "facebook_url": null,
-      "updated_at": null,
-      "topic_category": "god",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "created_at": "2026-12-14T05:13:30+05:30",
-      "daily_context": "Ayyappa is a lesser‑covered deity; sharing his tale aligns with upcoming festival discussions."
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-13T23:44:06.354157+00:00",
+      "updated_at": "2026-12-13T23:44:06.354157+00:00"
     },
     {
       "episode_id": 98,
@@ -6260,6 +6239,7 @@
       "takeaway": "In Hindu tradition, Vishnu incarnates ten times to restore balance, known as the Dashavatara. Each avatar, from Matsya the fish to Kalki the future warrior, represents a different era and lesson.",
       "visual_idea": "A bright, colorful scroll unfurls showing ten distinct characters: a fish swimming, a turtle on a hill, a boar charging, a half-man half-lion, a dwarf with a bow, a prince on a horse, a king with a sword, a farmer with a plow, a child with a flute, and a radiant rider on a white horse, all standing on a map of the world.",
       "youtube_title": "Vishnu's Ten Avatars: Heroes of Every Age",
+      "youtube_description": "",
       "youtube_tags": [
         "vishnu avatars",
         "dashavatara story",
@@ -6267,17 +6247,24 @@
         "vedic legends explained",
         "indian gods for children"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
       "instagram_url": null,
+      "instagram_schedule_note": null,
       "facebook_url": null,
-      "updated_at": null,
-      "topic_category": "god",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "created_at": "2026-12-14T05:13:45+05:30",
-      "daily_context": "Timely as the festival season approaches, reminding families of Vishnu's protective role."
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-13T23:44:06.826301+00:00",
+      "updated_at": "2026-12-13T23:44:06.826301+00:00"
     }
   ],
   "brand_name": "Tiny Genius",
@@ -6332,6 +6319,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-13T23:34:10+05:30",
-  "last_uploaded_ep_id": 82
+  "last_uploaded_at": "2026-12-14T07:34:41+05:30",
+  "last_uploaded_ep_id": 64
 }
