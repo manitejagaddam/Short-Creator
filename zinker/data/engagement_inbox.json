@@ -1,9 +1,10 @@
 {
   "channel": "zinker",
-  "updated_at": "2026-12-09T17:46:32+05:30",
+  "updated_at": "2026-12-14T11:26:06+05:30",
   "dry_run": false,
   "youtube_comments_count": 0,
   "youtube_comments": [],
+  "replied_comment_ids": [],
   "instagram_tags": {
     "ok": true,
     "permission_missing": false,
@@ -22,9 +23,9 @@
   },
   "instagram_publishing_limit": {
     "ok": true,
-    "quota_usage": 3,
+    "quota_usage": 2,
     "quota_total": 100,
-    "remaining": 97,
+    "remaining": 98,
     "quota_duration": 86400
   },
   "facebook_page_insights": {}

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T10:51:49+05:30",
+  "updated_at": "2026-12-14T11:23:54+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -7,10 +7,21 @@
       "title": "Zinker",
       "views": 10910,
       "subscribers": 6,
-      "videos": 22
+      "videos": 23
     },
-    "videos_count": 22,
+    "videos_count": 23,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "Geq5-JwIkDI",
+        "url": "https://www.youtube.com/shorts/Geq5-JwIkDI",
+        "title": "When Your Space Car Runs Out of Gas",
+        "published_at": "2026-12-14T05:25:44Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 19
+      },
       {
         "platform": "youtube",
         "video_id": "dLYR0fQ3MBQ",
@@ -409,7 +420,7 @@
         "comments": 1,
         "shares": 0,
         "saved": 0,
-        "total_interactions": 0,
+        "total_interactions": 1,
         "avg_watch_ms": 0,
         "episode_id": 10
       },
@@ -478,7 +489,7 @@
         "shares": 0,
         "saved": 0,
         "total_interactions": 0,
-        "avg_watch_ms": 7800,
+        "avg_watch_ms": 0,
         "episode_id": 7
       },
       {
@@ -580,7 +591,7 @@
         "shares": 0,
         "saved": 0,
         "total_interactions": 0,
-        "avg_watch_ms": 9970,
+        "avg_watch_ms": 0,
         "episode_id": 22
       },
       {
@@ -597,7 +608,7 @@
         "shares": 0,
         "saved": 0,
         "total_interactions": 0,
-        "avg_watch_ms": 5235,
+        "avg_watch_ms": 0,
         "episode_id": 3
       }
     ]
@@ -779,6 +790,13 @@
       "title": "Why the Last Five Minutes of Class Never End! #shorts",
       "text": "Tag the bench partner you always challenge during boring classes!",
       "likes": 1
+    },
+    {
+      "platform": "youtube",
+      "video_id": "Geq5-JwIkDI",
+      "title": "When Your Space Car Runs Out of Gas",
+      "text": "Tag someone whose phone battery dies instantly.",
+      "likes": 0
     },
     {
       "platform": "youtube",
@@ -1000,14 +1018,14 @@
   ],
   "track_performance": {
     "daily_short": {
-      "videos": 18,
+      "videos": 19,
       "reach_views": 4230,
       "likes": 25,
-      "comments": 18,
+      "comments": 19,
       "shares": 0,
       "like_view_ratio": 0.0059,
-      "score": 1885.636007156637,
-      "avg_score": 104.76
+      "score": 1903.5829706316615,
+      "avg_score": 100.19
     },
     "cringe_tease": {
       "videos": 18,
@@ -1016,8 +1034,8 @@
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0072,
-      "score": 2034.3662853173817,
-      "avg_score": 113.02
+      "score": 2010.0631474860143,
+      "avg_score": 111.67
     },
     "comedy_long": {
       "videos": 21,
@@ -1026,8 +1044,8 @@
       "comments": 18,
       "shares": 0,
       "like_view_ratio": 0.0086,
-      "score": 2162.334442238731,
-      "avg_score": 102.97
+      "score": 2151.4046588173605,
+      "avg_score": 102.45
     }
   },
   "hook_performance": {
@@ -1038,7 +1056,7 @@
       "comments": 17,
       "shares": 0,
       "like_view_ratio": 0.0059,
-      "score": 1867.636007156637,
+      "score": 1867.5829706316615,
       "avg_score": 109.86
     },
     "contrast_gag": {
@@ -1058,8 +1076,8 @@
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0072,
-      "score": 2034.3662853173817,
-      "avg_score": 113.02
+      "score": 2010.0631474860143,
+      "avg_score": 111.67
     },
     "rule_of_three_twist": {
       "videos": 18,
@@ -1068,8 +1086,8 @@
       "comments": 18,
       "shares": 0,
       "like_view_ratio": 0.0081,
-      "score": 2148.334442238731,
-      "avg_score": 119.35
+      "score": 2137.4046588173605,
+      "avg_score": 118.74
     },
     "wonder_flip": {
       "videos": 0,
@@ -1132,14 +1150,14 @@
       "avg_score": 0.0
     },
     "statement_snap": {
-      "videos": 0,
+      "videos": 1,
       "reach_views": 0,
       "likes": 0,
-      "comments": 0,
+      "comments": 1,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 0.0,
-      "avg_score": 0.0
+      "score": 18.0,
+      "avg_score": 18.0
     },
     "dialogue_open": {
       "videos": 0,
@@ -1161,20 +1179,8 @@
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0072,
-      "score": 2034.3662853173817,
-      "avg_score": 113.02,
-      "qualified": true
-    },
-    {
-      "key": "daily_short",
-      "videos": 18,
-      "reach_views": 4230,
-      "likes": 25,
-      "comments": 18,
-      "shares": 0,
-      "like_view_ratio": 0.0059,
-      "score": 1885.636007156637,
-      "avg_score": 104.76,
+      "score": 2010.0631474860143,
+      "avg_score": 111.67,
       "qualified": true
     },
     {
@@ -1185,8 +1191,20 @@
       "comments": 18,
       "shares": 0,
       "like_view_ratio": 0.0086,
-      "score": 2162.334442238731,
-      "avg_score": 102.97,
+      "score": 2151.4046588173605,
+      "avg_score": 102.45,
+      "qualified": true
+    },
+    {
+      "key": "daily_short",
+      "videos": 19,
+      "reach_views": 4230,
+      "likes": 25,
+      "comments": 19,
+      "shares": 0,
+      "like_view_ratio": 0.0059,
+      "score": 1903.5829706316615,
+      "avg_score": 100.19,
       "qualified": true
     }
   ],
@@ -1199,8 +1217,8 @@
       "comments": 18,
       "shares": 0,
       "like_view_ratio": 0.0081,
-      "score": 2148.334442238731,
-      "avg_score": 119.35,
+      "score": 2137.4046588173605,
+      "avg_score": 118.74,
       "qualified": true
     },
     {
@@ -1211,8 +1229,8 @@
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0072,
-      "score": 2034.3662853173817,
-      "avg_score": 113.02,
+      "score": 2010.0631474860143,
+      "avg_score": 111.67,
       "qualified": true
     },
     {
@@ -1223,9 +1241,21 @@
       "comments": 17,
       "shares": 0,
       "like_view_ratio": 0.0059,
-      "score": 1867.636007156637,
+      "score": 1867.5829706316615,
       "avg_score": 109.86,
       "qualified": true
+    },
+    {
+      "key": "statement_snap",
+      "videos": 1,
+      "reach_views": 0,
+      "likes": 0,
+      "comments": 1,
+      "shares": 0,
+      "like_view_ratio": 0.0,
+      "score": 18.0,
+      "avg_score": 18.0,
+      "qualified": false
     },
     {
       "key": "contrast_gag",
@@ -1312,18 +1342,6 @@
       "qualified": false
     },
     {
-      "key": "statement_snap",
-      "videos": 0,
-      "reach_views": 0,
-      "likes": 0,
-      "comments": 0,
-      "shares": 0,
-      "like_view_ratio": 0.0,
-      "score": 0.0,
-      "avg_score": 0.0,
-      "qualified": false
-    },
-    {
       "key": "dialogue_open",
       "videos": 0,
       "reach_views": 0,
@@ -1339,16 +1357,16 @@
   "top_performing_track": "comedy_long",
   "top_performing_hook": "rule_of_three_twist",
   "comment_themes": [
-    "Tag‑your‑friend challenges that highlight everyday classroom or campus quirks",
-    "Payment‑app or tech glitches that happen at the worst moment",
-    "Zero‑study bragging and surprise exam wins",
-    "Sneaky screen‑peeking or door‑holding antics",
-    "Over‑the‑top reactions to simple requests like ‘just one bite’"
+    "Tag‑friend challenges that highlight common classroom antics",
+    "Payment‑app or phone‑battery failures at bill time",
+    "Zero‑study bragging that still lands top marks",
+    "Sneaky screen‑peeking or door‑holding jokes",
+    "‘Just one bite’ food‑sharing humor"
   ],
-  "dynamic_guidance": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag prompt on the final frame, never as spoken dialogue.",
+  "dynamic_guidance": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (tag a friend) on a bold on‑screen end card, not in the spoken dialogue, to keep the joke tight and share‑ready.",
   "suggested_future_hooks": [
-    "‘Ever watched the clock melt during a 5‑minute bus chase to the lecture hall?’",
-    "‘When the “10% discount” brag turns into a campus‑wide meme…’"
+    "‘When the professor says ‘no phones’ but the Wi‑Fi still works…’",
+    "‘That one friend who always borrows your pen and never returns it…’"
   ],
   "meta_errors": []
 }

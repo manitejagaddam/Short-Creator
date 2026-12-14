@@ -104,8 +104,10 @@
       "runtime_mode": "comedy_long",
       "comment_cta": "Mention your friends who score bare pass marks and celebrate like they won the World Cup!",
       "setting_hint": "sunny classroom with wooden desks, warm sunbeams, and green chalkboard",
-      "updated_at": "2026-12-09T14:38:33+05:30",
-      "visual_verified": true
+      "updated_at": "2026-12-14T11:26:18+05:30",
+      "visual_verified": true,
+      "title_refreshed": true,
+      "youtube_title": "97/100 Crying vs 36/100 Victory Dance!"
     },
     {
       "episode_id": 3,
@@ -150,9 +152,11 @@
       "facebook_url": "https://www.facebook.com/reel/1472169758317610",
       "engine": "zinker_v2",
       "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_03_why_friends_say_i_m_just_two_minutes_away.mp4",
-      "updated_at": "2026-12-08T17:04:16+05:30",
+      "updated_at": "2026-12-14T11:26:19+05:30",
       "storage_video_url": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/episodes/ep_03/ep_03_why_friends_say_i_m_just_two_minutes_away.mp4",
-      "youtube_playlist_id": "PLC1gFbEMGAD0"
+      "youtube_playlist_id": "PLC1gFbEMGAD0",
+      "title_refreshed": true,
+      "youtube_title": "Why Friends Say 'I'm Just Two Minutes Away!'"
     },
     {
       "episode_id": 4,
@@ -334,9 +338,11 @@
       "engine": "zinker_v2",
       "dynamic_insights_note": "Start with a punchy, everyday scenario that sparks instant recognition, then tighten the pacing with quick cuts and a surprise twist. Tag friends and ask a simple question to prompt comments and shares.",
       "v2_video_path": "zinker_v2/output/zinks_stickman_storytime/ep_05_when_you_wave_back_and_it_wasn_t_for_you.mp4",
-      "updated_at": "2026-12-09T14:40:15+05:30",
+      "updated_at": "2026-12-14T11:26:20+05:30",
       "visual_verified": true,
-      "youtube_playlist_id": "PLC1gFbEMGAD0"
+      "youtube_playlist_id": "PLC1gFbEMGAD0",
+      "title_refreshed": true,
+      "youtube_title": "When You Wave Back—and It Wasn't for You!"
     },
     {
       "episode_id": 6,
@@ -2247,7 +2253,7 @@
       "day": 7,
       "scheduled_date": "2026-12-14",
       "slot": "afternoon_1430",
-      "publish_time_ist": "14:30",
+      "publish_time_ist": "12:30",
       "playlist_key": "zinks_stickman_storytime",
       "playlist_slug": "zinks_stickman_storytime",
       "playlist_name": "Zinker AI Storytime",
@@ -2280,7 +2286,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag ",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "story_override": {
         "title": "Lucky Pen Turns Into a Disaster Before the Quiz",
@@ -2399,7 +2405,11 @@
       "hook": "Everyone swears a lucky pen never fails, until it meets my panic friend.",
       "critic_score": 96,
       "hook_framework": "contradiction",
-      "updated_at": "2026-12-14T05:40:09+05:30"
+      "updated_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_from": "14:30",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
+      "sunday_target_hook": "rule_of_three_twist"
     },
     {
       "episode_id": 21,
@@ -2408,7 +2418,7 @@
       "day": 7,
       "scheduled_date": "2026-12-14",
       "slot": "evening_2000",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "18:00",
       "playlist_key": "zinks_stickman_storytime",
       "playlist_slug": "zinks_stickman_storytime",
       "playlist_name": "Zinker AI Storytime",
@@ -2444,7 +2454,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag ",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "story_override": {
         "title": "Why Do We Always Pull a Giant PUSH Door?",
@@ -2579,7 +2589,11 @@
       "hook": "\"Watch me walk in like a hero,\" I mutter to the empty hallway.",
       "critic_score": 93,
       "hook_framework": "dialogue_open",
-      "updated_at": "2026-12-14T05:40:34+05:30"
+      "updated_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_from": "20:00",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
+      "sunday_target_hook": "rule_of_three_twist"
     },
     {
       "episode_id": 22,
@@ -3208,7 +3222,8 @@
       "hook": "The bus doors shut and my phone buzzes at 8:57.",
       "critic_score": 98,
       "updated_at": "2026-12-14T05:40:39+05:30",
-      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag "
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
+      "sunday_target_hook": "rule_of_three_twist"
     },
     {
       "episode_id": 26,
@@ -3217,7 +3232,7 @@
       "day": 8,
       "scheduled_date": "2026-12-15",
       "slot": "afternoon_1430",
-      "publish_time_ist": "14:30",
+      "publish_time_ist": "12:30",
       "playlist_key": "zinker_friend_roast",
       "playlist_slug": "zinker_friend_roast",
       "playlist_name": "Zinker: Friend Roast & Cringe",
@@ -3350,8 +3365,12 @@
       },
       "hook": "Claiming you scored a massive discount on lunch while digging through your pockets for loose ten-rupee coins.",
       "critic_score": 95,
-      "updated_at": "2026-12-14T05:40:48+05:30",
-      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag "
+      "updated_at": "2026-12-14T11:26:17+05:30",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
+      "slot_time_adjusted_from": "14:30",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
+      "sunday_target_hook": "rule_of_three_twist"
     },
     {
       "episode_id": 27,
@@ -3360,7 +3379,7 @@
       "day": 8,
       "scheduled_date": "2026-12-15",
       "slot": "evening_2000",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "18:00",
       "playlist_key": "zinker_chaos_comedy",
       "playlist_slug": "zinker_chaos_comedy",
       "playlist_name": "Zinker: Chaos Comedy Skits",
@@ -3552,8 +3571,12 @@
       },
       "hook": "Slides half-done, code crashing, budget in dollars... and midnight is right now!",
       "critic_score": 84,
-      "updated_at": "2026-12-14T05:40:52+05:30",
-      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag "
+      "updated_at": "2026-12-14T11:26:17+05:30",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
+      "slot_time_adjusted_from": "20:00",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
+      "sunday_target_hook": "rule_of_three_twist"
     },
     {
       "episode_id": 28,
@@ -3602,7 +3625,9 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
+      "sunday_target_hook": "rule_of_three_twist"
     },
     {
       "episode_id": 29,
@@ -3611,7 +3636,7 @@
       "day": 9,
       "scheduled_date": "2026-12-16",
       "slot": "afternoon_1430",
-      "publish_time_ist": "14:30",
+      "publish_time_ist": "12:30",
       "playlist_key": "zinker_friend_roast",
       "playlist_slug": "zinker_friend_roast",
       "playlist_name": "Zinker: Friend Roast & Cringe",
@@ -3650,7 +3675,13 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "slot_time_adjusted_from": "14:30",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
+      "updated_at": "2026-12-14T11:26:17+05:30",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
+      "sunday_target_hook": "rule_of_three_twist"
     },
     {
       "episode_id": 30,
@@ -3659,7 +3690,7 @@
       "day": 9,
       "scheduled_date": "2026-12-16",
       "slot": "evening_2000",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "18:00",
       "playlist_key": "zinker_chaos_comedy",
       "playlist_slug": "zinker_chaos_comedy",
       "playlist_name": "Zinker: Chaos Comedy Skits",
@@ -3700,7 +3731,13 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "slot_time_adjusted_from": "20:00",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
+      "updated_at": "2026-12-14T11:26:17+05:30",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
+      "sunday_target_hook": "rule_of_three_twist"
     },
     {
       "episode_id": 31,
@@ -3748,7 +3785,9 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
+      "sunday_target_hook": "rule_of_three_twist"
     },
     {
       "episode_id": 32,
@@ -3757,7 +3796,7 @@
       "day": 10,
       "scheduled_date": "2026-12-17",
       "slot": "afternoon_1430",
-      "publish_time_ist": "14:30",
+      "publish_time_ist": "12:30",
       "playlist_key": "zinker_friend_roast",
       "playlist_slug": "zinker_friend_roast",
       "playlist_name": "Zinker: Friend Roast & Cringe",
@@ -3796,7 +3835,13 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "slot_time_adjusted_from": "14:30",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
+      "updated_at": "2026-12-14T11:26:17+05:30",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
+      "sunday_target_hook": "rule_of_three_twist"
     },
     {
       "episode_id": 33,
@@ -3805,7 +3850,7 @@
       "day": 10,
       "scheduled_date": "2026-12-17",
       "slot": "evening_2000",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "18:00",
       "playlist_key": "zinker_chaos_comedy",
       "playlist_slug": "zinker_chaos_comedy",
       "playlist_name": "Zinker: Chaos Comedy Skits",
@@ -3847,7 +3892,11 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "slot_time_adjusted_from": "20:00",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
+      "updated_at": "2026-12-14T11:26:17+05:30"
     },
     {
       "episode_id": 34,
@@ -3904,7 +3953,7 @@
       "day": 11,
       "scheduled_date": "2026-12-18",
       "slot": "afternoon_1430",
-      "publish_time_ist": "14:30",
+      "publish_time_ist": "12:30",
       "playlist_key": "zinker_friend_roast",
       "playlist_slug": "zinker_friend_roast",
       "playlist_name": "Zinker: Friend Roast & Cringe",
@@ -3943,7 +3992,11 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "slot_time_adjusted_from": "14:30",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
+      "updated_at": "2026-12-14T11:26:17+05:30"
     },
     {
       "episode_id": 36,
@@ -3952,7 +4005,7 @@
       "day": 11,
       "scheduled_date": "2026-12-18",
       "slot": "evening_2000",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "18:00",
       "playlist_key": "zinker_chaos_comedy",
       "playlist_slug": "zinker_chaos_comedy",
       "playlist_name": "Zinker: Chaos Comedy Skits",
@@ -3993,7 +4046,11 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "slot_time_adjusted_from": "20:00",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
+      "updated_at": "2026-12-14T11:26:17+05:30"
     },
     {
       "episode_id": 37,
@@ -4050,7 +4107,7 @@
       "day": 12,
       "scheduled_date": "2026-12-19",
       "slot": "afternoon_1430",
-      "publish_time_ist": "14:30",
+      "publish_time_ist": "12:30",
       "playlist_key": "zinker_friend_roast",
       "playlist_slug": "zinker_friend_roast",
       "playlist_name": "Zinker: Friend Roast & Cringe",
@@ -4090,7 +4147,11 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "slot_time_adjusted_from": "14:30",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
+      "updated_at": "2026-12-14T11:26:17+05:30"
     },
     {
       "episode_id": 39,
@@ -4099,7 +4160,7 @@
       "day": 12,
       "scheduled_date": "2026-12-19",
       "slot": "evening_2000",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "18:00",
       "playlist_key": "zinker_chaos_comedy",
       "playlist_slug": "zinker_chaos_comedy",
       "playlist_name": "Zinker: Chaos Comedy Skits",
@@ -4140,7 +4201,11 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "slot_time_adjusted_from": "20:00",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
+      "updated_at": "2026-12-14T11:26:17+05:30"
     },
     {
       "episode_id": 40,
@@ -4197,7 +4262,7 @@
       "day": 13,
       "scheduled_date": "2026-12-20",
       "slot": "afternoon_1430",
-      "publish_time_ist": "14:30",
+      "publish_time_ist": "12:30",
       "playlist_key": "zinker_friend_roast",
       "playlist_slug": "zinker_friend_roast",
       "playlist_name": "Zinker: Friend Roast & Cringe",
@@ -4236,7 +4301,11 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "slot_time_adjusted_from": "14:30",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
+      "updated_at": "2026-12-14T11:26:17+05:30"
     },
     {
       "episode_id": 42,
@@ -4245,7 +4314,7 @@
       "day": 13,
       "scheduled_date": "2026-12-20",
       "slot": "evening_2000",
-      "publish_time_ist": "20:00",
+      "publish_time_ist": "18:00",
       "playlist_key": "zinker_chaos_comedy",
       "playlist_slug": "zinker_chaos_comedy",
       "playlist_name": "Zinker: Chaos Comedy Skits",
@@ -4286,7 +4355,11 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "slot_time_adjusted_from": "20:00",
+      "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
+      "updated_at": "2026-12-14T11:26:17+05:30"
     }
   ],
   "last_uploaded_at": "2026-12-14T10:57:41+05:30",

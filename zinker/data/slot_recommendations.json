@@ -1,0 +1,192 @@
+{
+  "generated_at": "2026-12-14T11:26:15+05:30",
+  "channel": "zinker",
+  "display_name": "Zinker",
+  "daily_quota": 3,
+  "sample_count": 58,
+  "confidence": "high",
+  "insights_updated_at": "2026-12-14T11:23:54+05:30",
+  "slot_rankings": [
+    {
+      "slot": "morning_0900",
+      "publish_time_ist": "09:00",
+      "recommended_publish_time_ist": "09:00",
+      "slot_time_shift_minutes": 0,
+      "window_label": "09:00 IST (22:30 EST / 19:30 PST)",
+      "current_cron_utc": "17 3 * * *",
+      "recommended_cron_utc": "17 3 * * *",
+      "audience_window": "India morning commute + US prime evening (22:30 EST / 19:30 PST)",
+      "prior_weight": 0.86,
+      "samples": 19,
+      "views": 4230,
+      "likes": 25,
+      "comments": 19,
+      "total_score": 4810.0,
+      "avg_score": 253.16,
+      "avg_views": 222.6,
+      "avg_view_percentage": null,
+      "composite_index": 96.5
+    },
+    {
+      "slot": "evening_2000",
+      "publish_time_ist": "20:00",
+      "recommended_publish_time_ist": "18:00",
+      "slot_time_shift_minutes": -120,
+      "window_label": "20:00 IST (09:30 EST / 06:30 PST)",
+      "current_cron_utc": "47 14 * * *",
+      "recommended_cron_utc": "34 12 * * *",
+      "audience_window": "India peak evening comedy + US morning (09:30 EST / 06:30 PST)",
+      "prior_weight": 0.95,
+      "samples": 21,
+      "views": 3970,
+      "likes": 34,
+      "comments": 18,
+      "total_score": 4602.0,
+      "avg_score": 219.14,
+      "avg_views": 189.0,
+      "avg_view_percentage": null,
+      "composite_index": 88.7
+    },
+    {
+      "slot": "afternoon_1430",
+      "publish_time_ist": "14:30",
+      "recommended_publish_time_ist": "12:30",
+      "slot_time_shift_minutes": -120,
+      "window_label": "14:30 IST (04:00 EST / 01:00 PST)",
+      "current_cron_utc": "47 8 * * *",
+      "recommended_cron_utc": "4 7 * * *",
+      "audience_window": "India afternoon break / post-class scroll (16:45 IST alt vs 14:30 IST)",
+      "prior_weight": 0.8,
+      "samples": 18,
+      "views": 3210,
+      "likes": 23,
+      "comments": 12,
+      "total_score": 3634.0,
+      "avg_score": 201.89,
+      "avg_views": 178.3,
+      "avg_view_percentage": null,
+      "composite_index": 79.8
+    }
+  ],
+  "slot_shift_candidates": [
+    {
+      "slot": "afternoon_1430",
+      "from_ist": "14:30",
+      "to_ist": "12:30",
+      "shift_minutes": -120,
+      "reason": "Shift toward peak 00:00 IST window (avg_score 201.89 vs peak 405.0)"
+    },
+    {
+      "slot": "evening_2000",
+      "from_ist": "20:00",
+      "to_ist": "18:00",
+      "shift_minutes": -120,
+      "reason": "Shift toward peak 00:00 IST window (avg_score 219.14 vs peak 405.0)"
+    }
+  ],
+  "observed_hourly_peaks": [
+    {
+      "hour_ist": 16,
+      "window_label": "16:00 IST (05:30 EST / 02:30 PST)",
+      "samples": 1,
+      "views": 1330,
+      "likes": 3,
+      "comments": 0,
+      "total_score": 1354.0,
+      "avg_score": 1354.0,
+      "avg_views": 1330.0,
+      "suggested_cron_utc": "4 11 * * *"
+    },
+    {
+      "hour_ist": 0,
+      "window_label": "00:00 IST (13:30 EST / 10:30 PST)",
+      "samples": 3,
+      "views": 1091,
+      "likes": 8,
+      "comments": 3,
+      "total_score": 1215.0,
+      "avg_score": 405.0,
+      "avg_views": 363.7,
+      "suggested_cron_utc": "4 19 * * *"
+    },
+    {
+      "hour_ist": 10,
+      "window_label": "10:00 IST (23:30 EST / 20:30 PST)",
+      "samples": 4,
+      "views": 964,
+      "likes": 7,
+      "comments": 4,
+      "total_score": 1100.0,
+      "avg_score": 275.0,
+      "avg_views": 241.0,
+      "suggested_cron_utc": "4 5 * * *"
+    },
+    {
+      "hour_ist": 20,
+      "window_label": "20:00 IST (09:30 EST / 06:30 PST)",
+      "samples": 13,
+      "views": 2943,
+      "likes": 25,
+      "comments": 14,
+      "total_score": 3423.0,
+      "avg_score": 263.31,
+      "avg_views": 226.4,
+      "suggested_cron_utc": "4 15 * * *"
+    },
+    {
+      "hour_ist": 14,
+      "window_label": "14:00 IST (03:30 EST / 00:30 PST)",
+      "samples": 15,
+      "views": 3205,
+      "likes": 21,
+      "comments": 12,
+      "total_score": 3613.0,
+      "avg_score": 240.87,
+      "avg_views": 213.7,
+      "suggested_cron_utc": "4 9 * * *"
+    }
+  ],
+  "recommended_ist_us_windows": [
+    {
+      "window": "India morning commute + US prime evening (22:30 EST / 19:30 PST)",
+      "ist": "09:00 IST",
+      "recommended_slots": [
+        "morning_0900"
+      ],
+      "cron_utc": [
+        "17 3 * * *"
+      ],
+      "composite_index": 96.5
+    },
+    {
+      "window": "India peak evening comedy + US morning (09:30 EST / 06:30 PST)",
+      "ist": "18:00 IST",
+      "recommended_slots": [
+        "evening_2000"
+      ],
+      "cron_utc": [
+        "34 12 * * *"
+      ],
+      "composite_index": 88.7
+    },
+    {
+      "window": "India afternoon break / post-class scroll (16:45 IST alt vs 14:30 IST)",
+      "ist": "12:30 IST",
+      "recommended_slots": [
+        "afternoon_1430"
+      ],
+      "cron_utc": [
+        "4 7 * * *"
+      ],
+      "composite_index": 79.8
+    }
+  ],
+  "playlist_end_linking_readiness": {
+    "playlists_count": 4,
+    "playlists_with_youtube_id": 4,
+    "uploaded_episodes": 22,
+    "uploaded_with_playlist_id": 22,
+    "playlist_coverage_pct": 100.0,
+    "sequential_next_links_ready": 20
+  }
+}
