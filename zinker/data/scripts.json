@@ -1579,8 +1579,8 @@
         "image_prompt": "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, Two watercolour stickmen celebrating happily as a smartphone screen lights up brightly with a big restart logo, matching the exact battery panic setup from scene one, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks"
       }
     ],
-    "video_generated": false,
-    "video_title": null
+    "video_generated": true,
+    "video_title": "When Your Space Car Runs Out of Gas"
   },
   {
     "story": {
@@ -2850,6 +2850,79 @@
       "twist": "The neighbor accepts the textbook, but hands over raw noodles without the tastemaker spice sachet.",
       "lesson": "Hostel survival depends entirely on the kindness of neighbors who also have bad grades.",
       "comment_cta": "Send this to your hostel roommate right now.",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 40,
+      "episode_code": "EP40",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "title": "Canteen Line: The One‑Bite Snack Heist",
+      "hook": "He says 'just one bite' and the tray disappears.",
+      "problem": "Your friend grabs a plate of pakoras and promises he’ll only take one bite before sharing.",
+      "escalation": [
+        "He takes that bite, then another, then a third, and the plate is empty.",
+        "He offers you the empty plate, saying ‘your turn’."
+      ],
+      "twist": "The canteen manager smiles and says, ‘That’s the free sample today, enjoy!’",
+      "lesson": "Never trust a ‘one‑bite’ promise at the canteen.",
+      "comment_cta": "Send this to the one‑bite thief in your group!",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 41,
+      "episode_code": "EP41",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "title": "The 'I Can Cook 5-Star Curry' Flex Gone Wrong",
+      "hook": "\"I can make a 5‑star curry in five minutes,\" he bragged.",
+      "problem": "Your confident friend insists he’ll whip up a gourmet curry for the hostel mess lunch.",
+      "escalation": [
+        "He throws a handful of garam masala, a packet of instant noodles, and a mystery spice into a pot.",
+        "The mess line backs up as the smell turns the kitchen into a smoke alarm audition."
+      ],
+      "twist": "He serves the ‘curry’ on a tray of pre‑packed samosas and calls it fusion.",
+      "lesson": "Confidence is great until the smoke alarm votes you off the menu.",
+      "comment_cta": "Which friend thinks they’re a masterchef?",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 42,
+      "episode_code": "EP42",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "title": "Rooftop Hangout: Snacks, Wind, and the Great Escape",
+      "hook": "First the chips fly, then the soda spills, then the wind steals the napkins.",
+      "problem": "Three friends chill on the hostel rooftop with snacks while planning tomorrow’s cricket match.",
+      "escalation": [
+        "A gust blows the packet of chips across the balcony.",
+        "Your soda topples, drenching the notebook with match strategies.",
+        "The wind snatches the napkins, scattering them like confetti."
+      ],
+      "twist": "The rooftop manager walks in, sees the mess, and offers you a free chai for cleaning up.",
+      "lesson": "Even a disaster can earn you a free drink.",
+      "comment_cta": "Be honest, who caused the wind chaos?",
       "next_tease": null,
       "full_story": null
     },

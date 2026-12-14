@@ -2111,13 +2111,13 @@
         "phone",
         "sofa_cushion"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
+      "status": "generated",
+      "video_path": "zinker/output/zinks_stickman_storytime/ep_19_when_your_space_car_runs_out_of_gas.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/Geq5-JwIkDI",
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that instantly shows a familiar Indian scenario, then drop a witty one‑liner that invites viewers to tag a specific friend. Keep the pacing snappy—cut every second, use quick zooms, and end with a clear c",
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag ",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "hook": "Ever feel like your gadget just gave up on you?",
       "story_override": {
@@ -2228,7 +2228,17 @@
       "trend_topic": "NASA’s Mars Odyssey orbiter runs out of fuel after 25 years",
       "trend_source": "google_news_science",
       "critic_score": 94,
-      "updated_at": "2026-12-13T23:16:06+05:30"
+      "updated_at": "2026-12-14T10:57:41+05:30",
+      "v2_video_path": "zinker/output/zinks_stickman_storytime/ep_19_when_your_space_car_runs_out_of_gas.mp4",
+      "duration_sec": 27.9,
+      "hook_framework": "statement_snap",
+      "visual_verified": true,
+      "cloudinary_public_id": "zinker/episodes/ep_19",
+      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1797225908/zinker/episodes/ep_19.mp4",
+      "last_error": "Facebook upload failed: FB rupload binary upload failed (400): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
+      "attempts": 1,
+      "last_uploaded_at": "2026-12-14T10:57:41+05:30",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
     },
     {
       "episode_id": 20,
@@ -2270,7 +2280,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that instantly shows a familiar Indian scenario, then drop a witty one‑liner that invites viewers to tag a specific friend. Keep the pacing snappy—cut every second, use quick zooms, and end with a clear c",
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag ",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "story_override": {
         "title": "Lucky Pen Turns Into a Disaster Before the Quiz",
@@ -2278,7 +2288,7 @@
         "lesson": "Always carry a cheap spare pen strictly for lending out to friends.",
         "comment_cta": "Tag the one who always borrows your pen!",
         "end_card_text": "SEND THIS TO THE PEN BURNER",
-        "next_tease": "",
+        "next_tease": "Evening finale: pulling a giant PUSH door with full strength while everyone watches!",
         "critic_score": 96,
         "runtime_mode": "cringe_tease",
         "scenes": [
@@ -2434,7 +2444,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual that instantly shows a familiar Indian scenario, then drop a witty one‑liner that invites viewers to tag a specific friend. Keep the pacing snappy—cut every second, use quick zooms, and end with a clear c",
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag ",
       "youtube_playlist_id": "PLC1gFbEMGAD0",
       "story_override": {
         "title": "Why Do We Always Pull a Giant PUSH Door?",
@@ -2442,7 +2452,7 @@
         "lesson": "Read the sign before you flex.",
         "comment_cta": "Tag that one friend who always tries to push a pull door!",
         "end_card_text": "SEND TO THE PULLER",
-        "next_tease": "",
+        "next_tease": "Drop your wildest friend story idea inside Storyline Studio for next week!",
         "critic_score": 93,
         "runtime_mode": "comedy_long",
         "scenes": [
@@ -3197,7 +3207,8 @@
       },
       "hook": "The bus doors shut and my phone buzzes at 8:57.",
       "critic_score": 98,
-      "updated_at": "2026-12-14T05:40:39+05:30"
+      "updated_at": "2026-12-14T05:40:39+05:30",
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag "
     },
     {
       "episode_id": 26,
@@ -3339,7 +3350,8 @@
       },
       "hook": "Claiming you scored a massive discount on lunch while digging through your pockets for loose ten-rupee coins.",
       "critic_score": 95,
-      "updated_at": "2026-12-14T05:40:48+05:30"
+      "updated_at": "2026-12-14T05:40:48+05:30",
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag "
     },
     {
       "episode_id": 27,
@@ -3540,7 +3552,8 @@
       },
       "hook": "Slides half-done, code crashing, budget in dollars... and midnight is right now!",
       "critic_score": 84,
-      "updated_at": "2026-12-14T05:40:52+05:30"
+      "updated_at": "2026-12-14T05:40:52+05:30",
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common Indian campus scenario within the first 2‑3 seconds, then jump to rapid‑fire dialogue that escalates the cringe or slapstick. Keep the call‑to‑action as a silent on‑screen tag "
     },
     {
       "episode_id": 28,
@@ -4128,8 +4141,154 @@
         "duckduckgo_search",
         "core.trends"
       ]
+    },
+    {
+      "episode_id": 40,
+      "episode_code": "EP40",
+      "rank": 40,
+      "day": 13,
+      "scheduled_date": "2026-12-20",
+      "slot": "morning_0900",
+      "publish_time_ist": "09:00",
+      "playlist_key": "zinker_school_life",
+      "playlist_slug": "zinker_school_life",
+      "playlist_name": "Zinker: School & College Life",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "setting_hint": "College canteen, metal tray, pakora plate, morning rush.",
+      "title": "Canteen Line: The One‑Bite Snack Heist",
+      "hook_line": "He says 'just one bite' and the tray disappears.",
+      "problem": "Your friend grabs a plate of pakoras and promises he’ll only take one bite before sharing.",
+      "escalation": [
+        "He takes that bite, then another, then a third, and the plate is empty.",
+        "He offers you the empty plate, saying ‘your turn’."
+      ],
+      "twist": "The canteen manager smiles and says, ‘That’s the free sample today, enjoy!’",
+      "lesson": "Never trust a ‘one‑bite’ promise at the canteen.",
+      "comment_cta": "Send this to the one‑bite thief in your group!",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "plate",
+        "pakora"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-14T10:51:29+05:30",
+      "hook_framework": "statement_snap",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 41,
+      "episode_code": "EP41",
+      "rank": 41,
+      "day": 13,
+      "scheduled_date": "2026-12-20",
+      "slot": "afternoon_1430",
+      "publish_time_ist": "14:30",
+      "playlist_key": "zinker_friend_roast",
+      "playlist_slug": "zinker_friend_roast",
+      "playlist_name": "Zinker: Friend Roast & Cringe",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "setting_hint": "Hostel mess kitchen, gas stove, instant noodle packet, garam masala jar.",
+      "title": "The 'I Can Cook 5-Star Curry' Flex Gone Wrong",
+      "hook_line": "\"I can make a 5‑star curry in five minutes,\" he bragged.",
+      "problem": "Your confident friend insists he’ll whip up a gourmet curry for the hostel mess lunch.",
+      "escalation": [
+        "He throws a handful of garam masala, a packet of instant noodles, and a mystery spice into a pot.",
+        "The mess line backs up as the smell turns the kitchen into a smoke alarm audition."
+      ],
+      "twist": "He serves the ‘curry’ on a tray of pre‑packed samosas and calls it fusion.",
+      "lesson": "Confidence is great until the smoke alarm votes you off the menu.",
+      "comment_cta": "Which friend thinks they’re a masterchef?",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "spice_jar",
+        "instant_noodles"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-14T10:51:29+05:30",
+      "hook_framework": "friend_roast_snap",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 42,
+      "episode_code": "EP42",
+      "rank": 42,
+      "day": 13,
+      "scheduled_date": "2026-12-20",
+      "slot": "evening_2000",
+      "publish_time_ist": "20:00",
+      "playlist_key": "zinker_chaos_comedy",
+      "playlist_slug": "zinker_chaos_comedy",
+      "playlist_name": "Zinker: Chaos Comedy Skits",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "setting_hint": "Hostel rooftop, evening breeze, chip packet, soda bottle, notebook, chai tapri nearby.",
+      "title": "Rooftop Hangout: Snacks, Wind, and the Great Escape",
+      "hook_line": "First the chips fly, then the soda spills, then the wind steals the napkins.",
+      "problem": "Three friends chill on the hostel rooftop with snacks while planning tomorrow’s cricket match.",
+      "escalation": [
+        "A gust blows the packet of chips across the balcony.",
+        "Your soda topples, drenching the notebook with match strategies.",
+        "The wind snatches the napkins, scattering them like confetti."
+      ],
+      "twist": "The rooftop manager walks in, sees the mess, and offers you a free chai for cleaning up.",
+      "lesson": "Even a disaster can earn you a free drink.",
+      "comment_cta": "Be honest, who caused the wind chaos?",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "chips",
+        "soda",
+        "napkin"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-14T10:51:29+05:30",
+      "hook_framework": "rule_of_three_twist",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
     }
   ],
-  "last_uploaded_at": "2026-12-13T20:05:08+05:30",
-  "last_uploaded_ep_id": 18
+  "last_uploaded_at": "2026-12-14T10:57:41+05:30",
+  "last_uploaded_ep_id": 19
 }
