@@ -16,7 +16,7 @@
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLdIYYZopqE2g",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-13T23:44:03.20846+00:00",
+      "updated_at": "2026-12-14T02:26:56.784232+00:00",
       "episode_ids": [
         61,
         62,
@@ -30,7 +30,8 @@
         70,
         91,
         97,
-        98
+        98,
+        100
       ]
     },
     {
@@ -48,7 +49,7 @@
       "youtube_playlist_id": "PLHv3-74K5IjM",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLHv3-74K5IjM",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-13T23:44:03.20846+00:00",
+      "updated_at": "2026-12-14T02:26:56.784232+00:00",
       "episode_ids": [
         2,
         1,
@@ -97,7 +98,7 @@
       "youtube_playlist_id": "PLQWGD97tWyDk",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLQWGD97tWyDk",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-13T23:44:03.20846+00:00",
+      "updated_at": "2026-12-14T02:26:56.784232+00:00",
       "episode_ids": [
         29,
         30,
@@ -131,7 +132,7 @@
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLXZPhFIfhl5o",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-13T23:44:03.20846+00:00",
+      "updated_at": "2026-12-14T02:26:56.784232+00:00",
       "episode_ids": [
         44,
         45,
@@ -166,7 +167,7 @@
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLcoX6XRadycc",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-13T23:44:03.20846+00:00",
+      "updated_at": "2026-12-14T02:26:56.784232+00:00",
       "episode_ids": [
         21,
         22,
@@ -196,7 +197,7 @@
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLPeR6DI-yjlA",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-13T23:44:03.20846+00:00",
+      "updated_at": "2026-12-14T02:26:56.784232+00:00",
       "episode_ids": [
         76,
         77,
@@ -208,7 +209,8 @@
         83,
         84,
         85,
-        94
+        94,
+        99
       ]
     }
   ]

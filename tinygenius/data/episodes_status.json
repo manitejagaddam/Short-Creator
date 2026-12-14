@@ -987,6 +987,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_64_baby_hanuman_who_thought_the_glowing_sun_was_a_mango.mp4",
       "poster_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_64_baby_hanuman_who_thought_the_glowing_sun_was_a_mango_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/Fy9NRLnD-dg",
       "youtube_playlist_id": "PLdIYYZopqE2g",
@@ -999,7 +1000,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:11.375353+00:00",
-      "updated_at": "2026-12-14T07:34:41+05:30",
+      "updated_at": "2026-12-14T02:04:42.436748+00:00",
+      "last_uploaded_at": "2026-12-14T07:34:41+05:30",
       "script_override": [
         {
           "id": 1,
@@ -1051,10 +1053,8 @@
           "visual_prompt": "Wide view of the sunrise now fully risen, Baby Hanuman silhouetted against it, a soft halo surrounding him, inviting viewers to imagine their own bright spark."
         }
       ],
-      "hook_framework": "curiosity_gap",
-      "bgm_preset": "god_flute_drone",
       "visual_verified": true,
-      "last_uploaded_at": "2026-12-14T07:34:41+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 4,
@@ -2749,7 +2749,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T07:36:21+05:30",
+      "updated_at": "2026-12-14T07:58:06+05:30",
+      "postponed_reason": "Upload pacing active: wait ~37m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -2815,12 +2816,9 @@
           "pause_after_sec": 0.12
         }
       ],
-      "hook_framework": "curiosity_gap",
-      "quiz_question": "🎨 Which color would you pick for your Navratri night – red bravery or blue wisdom? Comment A or B!",
-      "bgm_preset": "god_temple_bells",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_68",
-      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 8,
@@ -3702,11 +3700,11 @@
       "visual_mode": "hybrid_story_explainer",
       "use_mascot": false,
       "title": "How Burrs on a Dog's Fur Invented Velcro!",
-      "hook": "Do you know how sticky burrs on a grumpy dog's fur inspired Velcro on your sneakers?",
+      "hook": "What if a grumpy dog’s burrs invented the straps on your sneakers?",
       "takeaway": "In 1941, Swiss engineer George de Mestral zoomed in on sticky burrs under a microscope, saw tiny hooks grabbing fur loops, and copied nature to invent Velcro!",
       "visual_idea": "Cheerful hiker and shaggy golden dog in a meadow; a microscope bubble zooms into tiny J-shaped plant hooks latching onto fuzzy wool loops, morphing into colorful kid sneaker straps.",
       "youtube_title": "👟 How Prickly Dog Burrs Invented Your Sneaker Velcro! #shorts",
-      "youtube_description": "👟 Tiny Genius | Cool Inventions & Genius Makers\nOne grumpy walk pulling prickly plant burrs off a dog's coat led to the invention on your sneakers!\n• In 1941, Swiss engineer George de Mestral zoomed in on sticky burrs under a microscope, saw tiny hooks grabbing fur loops, and copied nature to invent Velcro!\n• Engineer George de Mestral zoomed in on tiny plant hooks catching dog fur and copied nature's design.\nFollow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)! #shorts #TinyGenius #KidsEducation #Velcro #Biomimicry #InventionsForKids",
+      "youtube_description": "",
       "youtube_tags": [
         "how velcro was invented",
         "biomimicry for kids",
@@ -3724,7 +3722,7 @@
         "storytime for kids",
         "curious kids"
       ],
-      "instagram_caption": "👟 One grumpy walk pulling prickly plant burrs off a dog's coat led to the invention on your sneakers!\n\nIn 1941, Swiss engineer George de Mestral zoomed in on sticky burrs under a microscope, saw tiny hooks grabbing fur loops, and copied nature to invent Velcro!. Engineer George de Mestral zoomed in on tiny plant hooks catching dog fur and copied nature's design.\n\n💬 Ask your child: Look around outside today—what cool plant or bug could inspire a brand-new invention?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#Velcro #Biomimicry #InventionsForKids #STEMForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -3737,11 +3735,78 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 100.0,
+      "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:58.305406+00:00"
+      "updated_at": "2026-12-14T02:28:00.38721+00:00",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Hook Question",
+          "narration": "What if a grumpy dog’s burrs invented the straps on your sneakers?",
+          "delivery": "curious upbeat",
+          "image_query": "dog burr question",
+          "visual_prompt": "Close‑up of a golden dog with bright red burrs tangled in its fur, eyes wide in surprise; soft meadow background fades behind.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 2,
+          "title": "Hiker and Pup",
+          "narration": "A happy hiker trekked a meadow, his golden pup shaking off prickly burrs.",
+          "delivery": "excited adventure",
+          "image_query": "hiker dog meadow",
+          "visual_prompt": "Wide shot of a cheerful hiker in bright gear walking through a sunny meadow, golden dog trotting beside, burrs falling off.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 3,
+          "title": "Burrs Cling",
+          "narration": "Burrs cling tight!",
+          "delivery": "surprised gasp",
+          "image_query": "burrs cling closeup",
+          "visual_prompt": "Extreme close‑up of a burr clinging to a fur loop, tiny hooks visibly gripping; the dog’s fur sways.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 4,
+          "title": "Microscope Discovery",
+          "narration": "Swiss engineer George gasped, seeing each hook like a tiny hand snapping onto fur.",
+          "delivery": "inquisitive whisper",
+          "image_query": "microscope hooks",
+          "visual_prompt": "Inside a cartoon microscope bubble, Swiss engineer George with round glasses examines a magnified burr; tiny J‑shaped hooks glitter.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 5,
+          "title": "Eureka Moment",
+          "narration": "Wait—what? He copied those hooks into cloth, creating Velcro for shoes!",
+          "delivery": "excited gasp",
+          "image_query": "inventor lightbulb",
+          "visual_prompt": "George leaps with an ‘Eureka!’ expression, sketching hooks onto fabric; the scene morphs into colorful sneaker straps snapping together.",
+          "pause_after_sec": 0.45
+        },
+        {
+          "id": 6,
+          "title": "Velcro Sneakers",
+          "narration": "Now sneakers zip on and off, just like burrs on a dog’s coat.",
+          "delivery": "warm wonder",
+          "image_query": "sneakers Velcro",
+          "visual_prompt": "Kids running, shoes with bright Velcro straps easily snapping on and off, background shows the dog happily shaking off burrs.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 7,
+          "title": "Open Loop",
+          "narration": "Do you think other animal tricks could become the next cool gadget?",
+          "delivery": "playful question",
+          "image_query": "curiosity loop",
+          "visual_prompt": "Group of kids looking at a dog and sneakers, pointing and wondering, with a thought bubble of possible animal inventions.",
+          "pause_after_sec": 0.12
+        }
+      ],
+      "hook_framework": "curiosity_gap",
+      "quiz_question": "🦴✨ Velcro sneakers or burr‑powered shoes? Which would you pick? Comment A or B!"
     },
     {
       "episode_id": 71,
@@ -3761,7 +3826,7 @@
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Why Lakes Freeze ONLY on Top—Never From the Bottom!",
-      "hook": "If cold things sink, why doesn't a lake freeze solid from the bottom up and trap the fish?!",
+      "hook": "If cold things sink, why doesn't a frozen lake freeze solid from the bottom up?",
       "takeaway": "Water gets heaviest at 4°C, while lighter ice floats on top like a cozy blanket protecting fish below!",
       "visual_idea": "Clean cross-section diagram of a winter lake: ice layer on top, pine trees, and fish swimming safely in 4°C water below",
       "youtube_title": "❄️ Why Lakes Never Freeze Solid From the Bottom! #shorts",
@@ -3786,11 +3851,78 @@
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": null,
-      "llm_source": null,
+      "critic_score": 100.0,
+      "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-10T06:01:59.288138+00:00"
+      "updated_at": "2026-12-14T02:28:00.38721+00:00",
+      "script_override": [
+        {
+          "id": 1,
+          "title": "The Icy Riddle",
+          "narration": "If cold things sink, why doesn't a frozen lake freeze solid from the bottom up?",
+          "delivery": "curious, leaning in",
+          "image_query": "shocked fish looking up",
+          "visual_prompt": "Mascot ON pointing at a frozen lake surface with cartoon fish looking up in total confusion inside safe zone.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 2,
+          "title": "The Sinking Trap",
+          "narration": "Most chilly liquids get heavier and plunge straight to the floor.",
+          "delivery": "suspenseful whisper",
+          "image_query": "heavy rock sinking",
+          "visual_prompt": "Mascot ON watching heavy blue blocks sink rapidly to the bottom of an animated glass container.",
+          "pause_after_sec": 0.12
+        },
+        {
+          "id": 3,
+          "title": "Water's Secret Rule",
+          "narration": "Water plays by totally different rules.",
+          "delivery": "excited gasp",
+          "image_query": "water molecule puzzle",
+          "visual_prompt": "Mascot ON examining cute dancing water droplets wearing tiny temperature crowns near a glowing thermometer.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 4,
+          "title": "The Magical Four Degrees",
+          "narration": "At four degrees, water gets super heavy and plunges down.",
+          "delivery": "mysterious tone",
+          "image_query": "thermometer plunging down",
+          "visual_prompt": "Mascot ON watching a big glowing number 4 drop down a vertical temperature scale with motion arrows.",
+          "pause_after_sec": 0.45
+        },
+        {
+          "id": 5,
+          "title": "The Great Float",
+          "narration": "Then it turns icy cold and floats right back up!",
+          "delivery": "mind-blown shout",
+          "image_query": "ice cube floating up",
+          "visual_prompt": "Mascot ON cheering as light blue ice crystals zoom upward and form a thick cozy roof on top of the water.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 6,
+          "title": "Cozy Winter Blanket",
+          "narration": "That icy roof acts like a warm blanket keeping fish safe below.",
+          "delivery": "warm wonder",
+          "image_query": "happy fish under ice",
+          "visual_prompt": "Mascot ON smiling at a safe cross-section lake diagram showing happy fish swimming in warm 4 degree water.",
+          "pause_after_sec": 0.15
+        },
+        {
+          "id": 7,
+          "title": "The Grand Question",
+          "narration": "Would you rather swim in the chilly top ice or warm bottom water?",
+          "delivery": "playful challenge",
+          "image_query": "split lake choice",
+          "visual_prompt": "Mascot ON holding up two signs pointing at top ice versus bottom water with a bright question mark.",
+          "pause_after_sec": 0.15
+        }
+      ],
+      "hook_framework": "myth_buster",
+      "quiz_question": "🧊 Would you rather swim in the icy top layer or the warm bottom water? Comment A for top or B for bottom!"
     },
     {
       "episode_id": 86,
@@ -4061,10 +4193,10 @@
       "episode_id": 72,
       "sequence_no": 57,
       "playlist_key": "science_mysteries_v1",
-      "day": 14,
-      "week": 2,
-      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-20",
+      "day": 15,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-21",
       "slot": "slot_6_2100",
       "publish_time_ist": "21:00",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -4104,7 +4236,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 87,
@@ -4326,10 +4458,10 @@
       "episode_id": 73,
       "sequence_no": 62,
       "playlist_key": "science_mysteries_v1",
-      "day": 15,
+      "day": 16,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-21",
+      "scheduled_date": "2026-12-22",
       "slot": "slot_4_1630",
       "publish_time_ist": "16:30",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -4369,7 +4501,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 12,
@@ -5093,7 +5225,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 22,
+      "playlist_order": 21,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Why Sir C.V. Raman Stared at the Blue Sea!",
@@ -5136,7 +5268,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 51,
@@ -5201,17 +5333,17 @@
       "episode_id": 52,
       "sequence_no": 77,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 16,
+      "day": 17,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-22",
+      "scheduled_date": "2026-12-23",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 21,
+      "playlist_order": 23,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Rose-Red City Carved Inside a Desert Cliff! (Petra)",
@@ -5254,7 +5386,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 53,
@@ -5270,7 +5402,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 25,
+      "playlist_order": 24,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Why Does the Leaning Tower of Pisa Not Fall Over?!",
@@ -5313,7 +5445,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 54,
@@ -5329,7 +5461,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 23,
+      "playlist_order": 22,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Machu Picchu: The Cloud City Built With Zero Glue!",
@@ -5372,23 +5504,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 55,
       "sequence_no": 80,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 17,
+      "day": 18,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-23",
+      "scheduled_date": "2026-12-24",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 24,
+      "playlist_order": 26,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Great Wall of China Used Sticky Rice to Stick Stones!",
@@ -5431,7 +5563,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 56,
@@ -5447,7 +5579,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 28,
+      "playlist_order": 27,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Angkor Wat: The Giant Jungle Temple Surrounded by a Moat!",
@@ -5490,7 +5622,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 57,
@@ -5506,7 +5638,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 26,
+      "playlist_order": 25,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Mysterious Giant Statues of Easter Island (Moai)",
@@ -5549,23 +5681,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 58,
       "sequence_no": 83,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 18,
+      "day": 19,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-24",
+      "scheduled_date": "2026-12-25",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 27,
+      "playlist_order": 29,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "How Roman Roads Lasted 2,000 Years Without Potholes!",
@@ -5608,7 +5740,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 59,
@@ -5682,7 +5814,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 29,
+      "playlist_order": 28,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Underground Clay Army Guarding an Emperor! (Terracotta Warriors)",
@@ -5725,7 +5857,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 88,
@@ -6025,17 +6157,17 @@
       "episode_id": 94,
       "sequence_no": 92,
       "playlist_key": "magical_math_v1",
-      "day": 13,
+      "day": 14,
       "week": 2,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-19",
+      "scheduled_date": "2026-12-20",
       "slot": "slot_6_2100",
       "publish_time_ist": "21:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "playlist_order": 11,
+      "playlist_order": 12,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "The Pizza Slice That Hides a Fibonacci Secret",
@@ -6068,7 +6200,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     },
     {
       "episode_id": 95,
@@ -6265,6 +6397,104 @@
       "visual_source": null,
       "created_at": "2026-12-13T23:44:06.826301+00:00",
       "updated_at": "2026-12-13T23:44:06.826301+00:00"
+    },
+    {
+      "episode_id": 99,
+      "sequence_no": 97,
+      "playlist_key": "magical_math_v1",
+      "day": 13,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-19",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
+      "playlist_volume": 1,
+      "playlist_order": 11,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "How a School Bus Turns Into a Giant Number Puzzle",
+      "hook": "What happens when a school bus transforms into a massive math maze?",
+      "takeaway": "Each digit in a number stands for a different value – ones, tens, hundreds, thousands, and so on. Understanding place value lets us read huge numbers just like reading words.",
+      "visual_idea": "A bright yellow school bus rolls onto a playground, then magically reshapes into a towering 3‑D puzzle made of numbered blocks. Children climb onto the blocks, pointing at the digit on each level as the bus‑puzzle glows.",
+      "youtube_title": "How a School Bus Turns Into a Giant Number Puzzle",
+      "youtube_description": "",
+      "youtube_tags": [
+        "math puzzles for kids",
+        "place value explained",
+        "fun math short",
+        "school bus math",
+        "learning numbers"
+      ],
+      "instagram_caption": "",
+      "status": "pending",
+      "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
+      "instagram_url": null,
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-14T02:26:59.303896+00:00",
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+    },
+    {
+      "episode_id": 100,
+      "sequence_no": 98,
+      "playlist_key": "devotional_stories_v1",
+      "day": 14,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-20",
+      "slot": "slot_1_0730",
+      "publish_time_ist": "07:30",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
+      "playlist_volume": 1,
+      "playlist_order": 14,
+      "visual_mode": "storybook_ai",
+      "use_mascot": false,
+      "title": "Venkateswara’s Secret: How a Mountain Became a Temple",
+      "hook": "What tiny stone turned a hill into a divine palace?",
+      "takeaway": "Devotees believe Lord Venkateswara appeared on Tirumala hill, and a shrine was built there centuries ago. The temple’s main sanctum sits at about 4,500 feet above sea level.",
+      "visual_idea": "A cheerful child‑sized explorer climbs a bright green hill; as they reach the summit, the hill transforms into a golden temple with swirling clouds and smiling deities.",
+      "youtube_title": "Venkateswara’s Secret: How a Mountain Became a Temple",
+      "youtube_description": "",
+      "youtube_tags": [
+        "venkateswara temple",
+        "tirumala story",
+        "hindu mythology",
+        "indian festivals",
+        "temple legends"
+      ],
+      "instagram_caption": "",
+      "status": "pending",
+      "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
+      "instagram_url": null,
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-14T02:26:59.303896+00:00",
+      "updated_at": "2026-12-14T02:26:59.303896+00:00"
     }
   ],
   "brand_name": "Tiny Genius",

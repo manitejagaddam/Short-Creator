@@ -1009,7 +1009,6 @@
       "hook": "Why do nine bright lamps glow while we dance each night?",
       "takeaway": "Every day brings a fresh chance to honor strength, knowledge, music, and gratitude!",
       "visual_idea": "Vibrant traditional Navratri lamps and nine glowing lotus petals under festive golden temple arches",
-      "quiz_question": "🎨 Which color would you pick for your Navratri night – red bravery or blue wisdom? Comment A or B!",
       "full_story": "Why do nine bright lamps glow while we dance each night? Maya sees the first lamp! Devi Durga steps forward, red veil shining, whispering, ‘Strength lives in brave hearts.’ Wait—what? The next sunrise swaps red for blue, and Goddess Saraswati appears with a golden veena! On night three, green glows, and wise Goddess Lakshmi spreads coins, teaching gratitude. Each night’s color gifts us strength, knowledge, music, and thankfulness—choose your bright power. Which night’s glow will you follow first—red bravery or blue wisdom?"
     },
     "transcript": "Why do nine bright lamps glow while we dance each night?\nMaya sees the first lamp!\nDevi Durga steps forward, red veil shining, whispering, ‘Strength lives in brave hearts.’\nWait—what? The next sunrise swaps red for blue, and Goddess Saraswati appears with a golden veena!\nOn night three, green glows, and wise Goddess Lakshmi spreads coins, teaching gratitude.\nEach night’s color gifts us strength, knowledge, music, and thankfulness—choose your bright power.\nWhich night’s glow will you follow first—red bravery or blue wisdom?",
@@ -1654,13 +1653,78 @@
       "title": "How Burrs on a Dog's Fur Invented Velcro!",
       "series": "Series 3: Amazing Animals & Cool Inventions",
       "series_key": "animals_inventions",
-      "hook": "Do you know how sticky burrs on a grumpy dog's fur inspired Velcro on your sneakers?",
+      "hook": "What if a grumpy dog’s burrs invented the straps on your sneakers?",
       "takeaway": "In 1941, Swiss engineer George de Mestral zoomed in on sticky burrs under a microscope, saw tiny hooks grabbing fur loops, and copied nature to invent Velcro!",
       "visual_idea": "Cheerful hiker and shaggy golden dog in a meadow; a microscope bubble zooms into tiny J-shaped plant hooks latching onto fuzzy wool loops, morphing into colorful kid sneaker straps.",
-      "full_story": null
+      "quiz_question": "🦴✨ Velcro sneakers or burr‑powered shoes? Which would you pick? Comment A or B!",
+      "full_story": "What if a grumpy dog’s burrs invented the straps on your sneakers? A happy hiker trekked a meadow, his golden pup shaking off prickly burrs. Burrs cling tight! Swiss engineer George gasped, seeing each hook like a tiny hand snapping onto fur. Wait—what? He copied those hooks into cloth, creating Velcro for shoes! Now sneakers zip on and off, just like burrs on a dog’s coat. Do you think other animal tricks could become the next cool gadget?"
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "What if a grumpy dog’s burrs invented the straps on your sneakers?\nA happy hiker trekked a meadow, his golden pup shaking off prickly burrs.\nBurrs cling tight!\nSwiss engineer George gasped, seeing each hook like a tiny hand snapping onto fur.\nWait—what? He copied those hooks into cloth, creating Velcro for shoes!\nNow sneakers zip on and off, just like burrs on a dog’s coat.\nDo you think other animal tricks could become the next cool gadget?",
+    "script": [
+      {
+        "id": 1,
+        "title": "Hook Question",
+        "narration": "What if a grumpy dog’s burrs invented the straps on your sneakers?",
+        "delivery": "curious upbeat",
+        "image_query": "dog burr question",
+        "visual_prompt": "Close‑up of a golden dog with bright red burrs tangled in its fur, eyes wide in surprise; soft meadow background fades behind.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 2,
+        "title": "Hiker and Pup",
+        "narration": "A happy hiker trekked a meadow, his golden pup shaking off prickly burrs.",
+        "delivery": "excited adventure",
+        "image_query": "hiker dog meadow",
+        "visual_prompt": "Wide shot of a cheerful hiker in bright gear walking through a sunny meadow, golden dog trotting beside, burrs falling off.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "Burrs Cling",
+        "narration": "Burrs cling tight!",
+        "delivery": "surprised gasp",
+        "image_query": "burrs cling closeup",
+        "visual_prompt": "Extreme close‑up of a burr clinging to a fur loop, tiny hooks visibly gripping; the dog’s fur sways.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 4,
+        "title": "Microscope Discovery",
+        "narration": "Swiss engineer George gasped, seeing each hook like a tiny hand snapping onto fur.",
+        "delivery": "inquisitive whisper",
+        "image_query": "microscope hooks",
+        "visual_prompt": "Inside a cartoon microscope bubble, Swiss engineer George with round glasses examines a magnified burr; tiny J‑shaped hooks glitter.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 5,
+        "title": "Eureka Moment",
+        "narration": "Wait—what? He copied those hooks into cloth, creating Velcro for shoes!",
+        "delivery": "excited gasp",
+        "image_query": "inventor lightbulb",
+        "visual_prompt": "George leaps with an ‘Eureka!’ expression, sketching hooks onto fabric; the scene morphs into colorful sneaker straps snapping together.",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 6,
+        "title": "Velcro Sneakers",
+        "narration": "Now sneakers zip on and off, just like burrs on a dog’s coat.",
+        "delivery": "warm wonder",
+        "image_query": "sneakers Velcro",
+        "visual_prompt": "Kids running, shoes with bright Velcro straps easily snapping on and off, background shows the dog happily shaking off burrs.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 7,
+        "title": "Open Loop",
+        "narration": "Do you think other animal tricks could become the next cool gadget?",
+        "delivery": "playful question",
+        "image_query": "curiosity loop",
+        "visual_prompt": "Group of kids looking at a dog and sneakers, pointing and wondering, with a thought bubble of possible animal inventions.",
+        "pause_after_sec": 0.12
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -1670,13 +1734,78 @@
       "title": "Why Lakes Freeze ONLY on Top—Never From the Bottom!",
       "series": "Series 4: Science & Everyday Mysteries",
       "series_key": "science_mysteries",
-      "hook": "If cold things sink, why doesn't a lake freeze solid from the bottom up and trap the fish?!",
+      "hook": "If cold things sink, why doesn't a frozen lake freeze solid from the bottom up?",
       "takeaway": "Water gets heaviest at 4°C, while lighter ice floats on top like a cozy blanket protecting fish below!",
       "visual_idea": "Clean cross-section diagram of a winter lake: ice layer on top, pine trees, and fish swimming safely in 4°C water below",
-      "full_story": null
+      "quiz_question": "🧊 Would you rather swim in the icy top layer or the warm bottom water? Comment A for top or B for bottom!",
+      "full_story": "If cold things sink, why doesn't a frozen lake freeze solid from the bottom up? Most chilly liquids get heavier and plunge straight to the floor. Water plays by totally different rules. At four degrees, water gets super heavy and plunges down. Then it turns icy cold and floats right back up! That icy roof acts like a warm blanket keeping fish safe below. Would you rather swim in the chilly top ice or warm bottom water?"
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "If cold things sink, why doesn't a frozen lake freeze solid from the bottom up?\nMost chilly liquids get heavier and plunge straight to the floor.\nWater plays by totally different rules.\nAt four degrees, water gets super heavy and plunges down.\nThen it turns icy cold and floats right back up!\nThat icy roof acts like a warm blanket keeping fish safe below.\nWould you rather swim in the chilly top ice or warm bottom water?",
+    "script": [
+      {
+        "id": 1,
+        "title": "The Icy Riddle",
+        "narration": "If cold things sink, why doesn't a frozen lake freeze solid from the bottom up?",
+        "delivery": "curious, leaning in",
+        "image_query": "shocked fish looking up",
+        "visual_prompt": "Mascot ON pointing at a frozen lake surface with cartoon fish looking up in total confusion inside safe zone.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 2,
+        "title": "The Sinking Trap",
+        "narration": "Most chilly liquids get heavier and plunge straight to the floor.",
+        "delivery": "suspenseful whisper",
+        "image_query": "heavy rock sinking",
+        "visual_prompt": "Mascot ON watching heavy blue blocks sink rapidly to the bottom of an animated glass container.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "Water's Secret Rule",
+        "narration": "Water plays by totally different rules.",
+        "delivery": "excited gasp",
+        "image_query": "water molecule puzzle",
+        "visual_prompt": "Mascot ON examining cute dancing water droplets wearing tiny temperature crowns near a glowing thermometer.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 4,
+        "title": "The Magical Four Degrees",
+        "narration": "At four degrees, water gets super heavy and plunges down.",
+        "delivery": "mysterious tone",
+        "image_query": "thermometer plunging down",
+        "visual_prompt": "Mascot ON watching a big glowing number 4 drop down a vertical temperature scale with motion arrows.",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 5,
+        "title": "The Great Float",
+        "narration": "Then it turns icy cold and floats right back up!",
+        "delivery": "mind-blown shout",
+        "image_query": "ice cube floating up",
+        "visual_prompt": "Mascot ON cheering as light blue ice crystals zoom upward and form a thick cozy roof on top of the water.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 6,
+        "title": "Cozy Winter Blanket",
+        "narration": "That icy roof acts like a warm blanket keeping fish safe below.",
+        "delivery": "warm wonder",
+        "image_query": "happy fish under ice",
+        "visual_prompt": "Mascot ON smiling at a safe cross-section lake diagram showing happy fish swimming in warm 4 degree water.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 7,
+        "title": "The Grand Question",
+        "narration": "Would you rather swim in the chilly top ice or warm bottom water?",
+        "delivery": "playful challenge",
+        "image_query": "split lake choice",
+        "visual_prompt": "Mascot ON holding up two signs pointing at top ice versus bottom water with a bright question mark.",
+        "pause_after_sec": 0.15
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -2393,6 +2522,38 @@
       "hook": "Which avatar saved the world like a brave superhero today?",
       "takeaway": "In Hindu tradition, Vishnu incarnates ten times to restore balance, known as the Dashavatara. Each avatar, from Matsya the fish to Kalki the future warrior, represents a different era and lesson.",
       "visual_idea": "A bright, colorful scroll unfurls showing ten distinct characters: a fish swimming, a turtle on a hill, a boar charging, a half-man half-lion, a dwarf with a bow, a prince on a horse, a king with a sword, a farmer with a plow, a child with a flute, and a radiant rider on a white horse, all standing on a map of the world.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 99,
+      "title": "How a School Bus Turns Into a Giant Number Puzzle",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "What happens when a school bus transforms into a massive math maze?",
+      "takeaway": "Each digit in a number stands for a different value – ones, tens, hundreds, thousands, and so on. Understanding place value lets us read huge numbers just like reading words.",
+      "visual_idea": "A bright yellow school bus rolls onto a playground, then magically reshapes into a towering 3‑D puzzle made of numbered blocks. Children climb onto the blocks, pointing at the digit on each level as the bus‑puzzle glows.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 100,
+      "title": "Venkateswara’s Secret: How a Mountain Became a Temple",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "What tiny stone turned a hill into a divine palace?",
+      "takeaway": "Devotees believe Lord Venkateswara appeared on Tirumala hill, and a shrine was built there centuries ago. The temple’s main sanctum sits at about 4,500 feet above sea level.",
+      "visual_idea": "A cheerful child‑sized explorer climbs a bright green hill; as they reach the summit, the hill transforms into a golden temple with swirling clouds and smiling deities.",
       "full_story": null
     },
     "transcript": null,
