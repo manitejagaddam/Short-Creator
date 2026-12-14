@@ -1895,23 +1895,23 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_06_the_ancient_mega_library_of_nalanda.mp4",
       "poster_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_06_the_ancient_mega_library_of_nalanda_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797228001/tiny_genius/episodes/ep_6.mp4",
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/iFp2e7lLgpc",
       "youtube_playlist_id": "PLHv3-74K5IjM",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg6-mOQBaVc/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/997557339743652",
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T11:32:52+05:30",
+      "updated_at": "2026-12-14T13:33:04+05:30",
+      "last_uploaded_at": "2026-12-14T13:33:04+05:30",
       "script_override": [
         {
           "id": 1,
@@ -1977,15 +1977,8 @@
           "pause_after_sec": 0.1
         }
       ],
-      "hook_framework": "curiosity_gap",
-      "quiz_question": "📚 Would you rather study stars or medicine in the nine-story library towers? Comment A for stars or B for medicine!",
-      "bgm_preset": "play_kalimba_skip",
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_6",
-      "last_error": "Facebook upload failed: FB rupload binary upload failed (400): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
-      "attempts": 1,
-      "last_uploaded_at": "2026-12-14T11:32:52+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 34,
@@ -2335,7 +2328,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T11:34:45+05:30",
+      "updated_at": "2026-12-14T13:33:07+05:30",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -2401,12 +2395,9 @@
           "pause_after_sec": 0.1
         }
       ],
-      "hook_framework": "curiosity_gap",
-      "quiz_question": "🧠 Would you pick a clever teacher or a huge army to win? Comment A or B!",
-      "bgm_preset": "play_marimba_classic",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_7",
-      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 35,
@@ -2449,10 +2440,10 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_35_the_gecko_s_sticky_free_superpower_feet.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797235481/tiny_genius/episodes/ep_35.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLQWGD97tWyDk",
@@ -2462,11 +2453,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
-      "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T19:52:04.333345+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
+      "updated_at": "2026-12-14T13:34:43+05:30",
       "script_override": [
         {
           "id": 1,
@@ -2533,7 +2523,11 @@
         }
       ],
       "hook_framework": "story_reversal",
-      "quiz_question": "🐦 Gecko toes vs Super‑glue – which would you trust to climb a wall? Comment A or B!"
+      "quiz_question": "🐦 Gecko toes vs Super‑glue – which would you trust to climb a wall? Comment A or B!",
+      "bgm_preset": "play_music_box",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_35",
+      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
     },
     {
       "episode_id": 49,
@@ -2758,7 +2752,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T11:34:46+05:30",
+      "updated_at": "2026-12-14T06:04:46.457329+00:00",
       "last_uploaded_at": "2026-12-14T09:35:33+05:30",
       "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)",
       "script_override": [
@@ -2887,7 +2881,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T11:36:45+05:30",
+      "updated_at": "2026-12-14T13:34:45+05:30",
+      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -2953,12 +2948,9 @@
           "pause_after_sec": 0.2
         }
       ],
-      "hook_framework": "story_reversal",
-      "quiz_question": "🐰 Who wins in a tough jungle battle: A) The strongest lion with sharp claws, or B) The smartest rabbit with big ideas? Comment A or B!",
-      "bgm_preset": "play_marimba_bounce",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_8",
-      "postponed_reason": "Upload pacing active: wait ~57m (min_gap_minutes=60)"
+      "hook_framework": "story_reversal"
     },
     {
       "episode_id": 36,
@@ -3001,10 +2993,10 @@
         "curious kids"
       ],
       "instagram_caption": "🐘 An elephant's giant ears aren't just for listening—they're built-in natural air conditioners!\n\nIndian and African elephants pump warm blood through thin blood vessels in their big ears; flapping them cools the blood like a radiator before it returns to the body. Flapping giant ears cools warm blood rushing through thin vessels before it flows back through the body.\n\n💬 Ask your child: What other animals have clever built-in ways to stay cool on hot sunny days?\n🔖 Save this Reel for bedtime curiosity & follow @tiny_genius_001 (Tiny Genius) for 2 daily mini-adventures!\n\n#ElephantFacts #NatureScience #WildlifeForKids #AnimalsForKids #TinyGenius #KidsLearning #FunFactsForKids #CuriousMinds #EarlyLearning #HomeschoolIdeas #ParentingTips #SmartScreenTime #LearningIsFun #KidsEducation #StorytimeReels #LittleExplorers",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_36_why_do_elephants_flapping_their_ears_keep_cool.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797235603/tiny_genius/episodes/ep_36.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLQWGD97tWyDk",
@@ -3014,10 +3006,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 97.5,
-      "llm_source": "gemini:gemini-3.5-flash-lite",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-13T19:52:04.333345+00:00",
+      "updated_at": "2026-12-14T13:36:44+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3084,7 +3076,11 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🐘 Would you rather cool off with (A) giant flapping ears or (B) an ice cream cone? Comment A or B!"
+      "quiz_question": "🐘 Would you rather cool off with (A) giant flapping ears or (B) an ice cream cone? Comment A or B!",
+      "bgm_preset": "play_kalimba_skip",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_36",
+      "postponed_reason": "Upload pacing active: wait ~57m (min_gap_minutes=60)"
     },
     {
       "episode_id": 50,
@@ -6710,6 +6706,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-14T11:32:52+05:30",
+  "last_uploaded_at": "2026-12-14T13:33:04+05:30",
   "last_uploaded_ep_id": 6
 }
