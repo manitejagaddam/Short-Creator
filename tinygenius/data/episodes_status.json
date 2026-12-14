@@ -2735,10 +2735,10 @@
       "instagram_caption": "",
       "status": "generated",
       "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_68_navratri_the_magical_meaning_of_nine_nights_of_devi_maa.mp4",
-      "poster_path": null,
+      "poster_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_68_navratri_the_magical_meaning_of_nine_nights_of_devi_maa_poster.png",
       "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797213980/tiny_genius/episodes/ep_68.mp4",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/zsoc0pQS6kA",
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_scheduled_at": null,
       "instagram_url": null,
@@ -2749,8 +2749,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T07:58:06+05:30",
-      "postponed_reason": "Upload pacing active: wait ~37m (min_gap_minutes=60)",
+      "updated_at": "2026-12-14T09:35:33+05:30",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)",
       "script_override": [
         {
           "id": 1,
@@ -2818,7 +2818,10 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_68",
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "last_error": "Facebook upload failed: FB rupload binary upload failed (400): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
+      "attempts": 2,
+      "last_uploaded_at": "2026-12-14T09:35:33+05:30"
     },
     {
       "episode_id": 8,
@@ -6549,6 +6552,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-14T07:34:41+05:30",
-  "last_uploaded_ep_id": 64
+  "last_uploaded_at": "2026-12-14T09:35:33+05:30",
+  "last_uploaded_ep_id": 68
 }
