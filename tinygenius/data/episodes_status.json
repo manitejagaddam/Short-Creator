@@ -2749,7 +2749,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T09:35:33+05:30",
+      "updated_at": "2026-12-14T10:06:31+05:30",
+      "last_uploaded_at": "2026-12-14T09:35:33+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (Instagram, Facebook pending)",
       "script_override": [
         {
@@ -2820,8 +2821,7 @@
       "cloudinary_public_id": "tiny_genius/episodes/ep_68",
       "hook_framework": "curiosity_gap",
       "last_error": "Facebook upload failed: FB rupload binary upload failed (400): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
-      "attempts": 2,
-      "last_uploaded_at": "2026-12-14T09:35:33+05:30"
+      "attempts": 1
     },
     {
       "episode_id": 8,
@@ -4196,10 +4196,10 @@
       "episode_id": 72,
       "sequence_no": 57,
       "playlist_key": "science_mysteries_v1",
-      "day": 15,
+      "day": 16,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-21",
+      "scheduled_date": "2026-12-22",
       "slot": "slot_6_2100",
       "publish_time_ist": "21:00",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -4239,7 +4239,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 87,
@@ -4461,10 +4461,10 @@
       "episode_id": 73,
       "sequence_no": 62,
       "playlist_key": "science_mysteries_v1",
-      "day": 16,
+      "day": 17,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-22",
+      "scheduled_date": "2026-12-23",
       "slot": "slot_4_1630",
       "publish_time_ist": "16:30",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -4504,7 +4504,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:15.936903+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 12,
@@ -5222,13 +5222,13 @@
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
       "scheduled_date": "2026-12-22",
-      "slot": "slot_6_2100",
-      "publish_time_ist": "21:00",
+      "slot": "slot_2_1030",
+      "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 21,
+      "playlist_order": 20,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Why Sir C.V. Raman Stared at the Blue Sea!",
@@ -5271,7 +5271,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 51,
@@ -5281,13 +5281,13 @@
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
       "scheduled_date": "2026-12-22",
-      "slot": "slot_2_1030",
-      "publish_time_ist": "10:30",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 20,
+      "playlist_order": 21,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "How Did Ancient Egyptians Move Pyramid Stones Without Cranes?!",
@@ -5330,7 +5330,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 52,
@@ -5346,7 +5346,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 23,
+      "playlist_order": 22,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Rose-Red City Carved Inside a Desert Cliff! (Petra)",
@@ -5389,7 +5389,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 53,
@@ -5405,7 +5405,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 24,
+      "playlist_order": 23,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Why Does the Leaning Tower of Pisa Not Fall Over?!",
@@ -5448,23 +5448,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 54,
       "sequence_no": 79,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 17,
+      "day": 18,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-23",
+      "scheduled_date": "2026-12-24",
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 22,
+      "playlist_order": 24,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Machu Picchu: The Cloud City Built With Zero Glue!",
@@ -5507,7 +5507,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 55,
@@ -5523,7 +5523,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 26,
+      "playlist_order": 25,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Great Wall of China Used Sticky Rice to Stick Stones!",
@@ -5566,7 +5566,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 56,
@@ -5582,7 +5582,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 27,
+      "playlist_order": 26,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "Angkor Wat: The Giant Jungle Temple Surrounded by a Moat!",
@@ -5625,23 +5625,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 57,
       "sequence_no": 82,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 18,
+      "day": 19,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-24",
+      "scheduled_date": "2026-12-25",
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 25,
+      "playlist_order": 27,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Mysterious Giant Statues of Easter Island (Moai)",
@@ -5684,7 +5684,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 58,
@@ -5700,7 +5700,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 29,
+      "playlist_order": 28,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "How Roman Roads Lasted 2,000 Years Without Potholes!",
@@ -5743,7 +5743,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 59,
@@ -5759,7 +5759,7 @@
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 30,
+      "playlist_order": 29,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Ancient Greek Lighthouse That Guided Ships From Miles Away! (Alexandria)",
@@ -5801,23 +5801,23 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-13T23:44:06.354157+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 60,
       "sequence_no": 85,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 19,
+      "day": 20,
       "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-25",
+      "scheduled_date": "2026-12-26",
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
       "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
       "playlist_volume": 1,
-      "playlist_order": 28,
+      "playlist_order": 30,
       "visual_mode": "storybook_ai",
       "use_mascot": false,
       "title": "The Underground Clay Army Guarding an Emperor! (Terracotta Warriors)",
@@ -5860,7 +5860,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-07T17:20:18.570232+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 88,
@@ -6160,17 +6160,17 @@
       "episode_id": 94,
       "sequence_no": 92,
       "playlist_key": "magical_math_v1",
-      "day": 14,
-      "week": 2,
-      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-20",
+      "day": 15,
+      "week": 3,
+      "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
+      "scheduled_date": "2026-12-21",
       "slot": "slot_6_2100",
       "publish_time_ist": "21:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "playlist_order": 12,
+      "playlist_order": 13,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "The Pizza Slice That Hides a Fibonacci Secret",
@@ -6203,7 +6203,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 95,
@@ -6405,17 +6405,17 @@
       "episode_id": 99,
       "sequence_no": 97,
       "playlist_key": "magical_math_v1",
-      "day": 13,
+      "day": 14,
       "week": 2,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-19",
+      "scheduled_date": "2026-12-20",
       "slot": "slot_6_2100",
       "publish_time_ist": "21:00",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "playlist_order": 11,
+      "playlist_order": 12,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "How a School Bus Turns Into a Giant Number Puzzle",
@@ -6448,7 +6448,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-14T02:26:59.303896+00:00",
-      "updated_at": "2026-12-14T02:26:59.303896+00:00"
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     },
     {
       "episode_id": 100,
@@ -6498,6 +6498,55 @@
       "visual_source": null,
       "created_at": "2026-12-14T02:26:59.303896+00:00",
       "updated_at": "2026-12-14T02:26:59.303896+00:00"
+    },
+    {
+      "episode_id": 101,
+      "sequence_no": 99,
+      "playlist_key": "magical_math_v1",
+      "day": 13,
+      "week": 2,
+      "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
+      "scheduled_date": "2026-12-19",
+      "slot": "slot_6_2100",
+      "publish_time_ist": "21:00",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
+      "playlist_volume": 1,
+      "playlist_order": 11,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "How Snowflakes Hide a Secret Math Pattern",
+      "hook": "Can a tiny snowflake hold a swirling math mystery inside?",
+      "takeaway": "Snowflakes grow as hexagonal crystals. Each arm branches following simple fractal rules, creating beautiful, repeatable patterns that can be described with basic math.",
+      "visual_idea": "A close‑up of a sparkling snowflake landing on a leaf, then animated lines trace its six arms as they split like tiny trees, highlighting the repeating angles and shapes.",
+      "youtube_title": "How Snowflakes Hide a Secret Math Pattern",
+      "youtube_description": "",
+      "youtube_tags": [
+        "snowflake math",
+        "fractals kids",
+        "hexagonal crystals",
+        "nature patterns",
+        "math in nature"
+      ],
+      "instagram_caption": "",
+      "status": "pending",
+      "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": null,
+      "youtube_playlist_id": null,
+      "youtube_scheduled_at": null,
+      "instagram_url": null,
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": null,
+      "llm_source": null,
+      "visual_source": null,
+      "created_at": "2026-12-14T04:33:50.580395+00:00",
+      "updated_at": "2026-12-14T04:33:50.580395+00:00"
     }
   ],
   "brand_name": "Tiny Genius",

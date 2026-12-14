@@ -2560,5 +2560,21 @@
     "script": null,
     "video_generated": false,
     "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 101,
+      "title": "How Snowflakes Hide a Secret Math Pattern",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Can a tiny snowflake hold a swirling math mystery inside?",
+      "takeaway": "Snowflakes grow as hexagonal crystals. Each arm branches following simple fractal rules, creating beautiful, repeatable patterns that can be described with basic math.",
+      "visual_idea": "A close‑up of a sparkling snowflake landing on a leaf, then animated lines trace its six arms as they split like tiny trees, highlighting the repeating angles and shapes.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
   }
 ]
