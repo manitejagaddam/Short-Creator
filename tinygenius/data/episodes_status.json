@@ -2736,6 +2736,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_68_navratri_the_magical_meaning_of_nine_nights_of_devi_maa.mp4",
       "poster_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_68_navratri_the_magical_meaning_of_nine_nights_of_devi_maa_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/zsoc0pQS6kA",
       "youtube_playlist_id": "PLdIYYZopqE2g",
@@ -2748,7 +2749,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T19:34:02+05:30",
+      "updated_at": "2026-12-14T14:04:03.440257+00:00",
       "last_uploaded_at": "2026-12-14T19:34:01+05:30",
       "script_override": [
         {
@@ -2861,22 +2862,22 @@
       "instagram_caption": "",
       "status": "generated",
       "video_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_08_panchatantra_the_clever_bunny_the_grumpy_lion.mp4",
-      "poster_path": null,
+      "poster_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_08_panchatantra_the_clever_bunny_the_grumpy_lion_poster.png",
       "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797228404/tiny_genius/episodes/ep_8.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLHv3-74K5IjM",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg71hOGs9nx/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1046054231090560",
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T10:03:05.88314+00:00",
-      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
+      "updated_at": "2026-12-14T21:33:01+05:30",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -2944,7 +2945,8 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_8",
-      "hook_framework": "story_reversal"
+      "hook_framework": "story_reversal",
+      "last_uploaded_at": "2026-12-14T21:33:01+05:30"
     },
     {
       "episode_id": 36,
@@ -3131,7 +3133,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T19:34:08+05:30",
+      "updated_at": "2026-12-14T14:04:08.89096+00:00",
       "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
@@ -3259,7 +3261,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T19:36:10+05:30",
+      "updated_at": "2026-12-14T21:33:06+05:30",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3325,12 +3328,9 @@
           "pause_after_sec": 0.2
         }
       ],
-      "hook_framework": "myth_buster",
-      "quiz_question": "✨ Are you made more of star iron or star carbon? Comment A for Iron or B for Carbon!",
-      "bgm_preset": "play_marimba_bounce",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_28",
-      "postponed_reason": "Upload pacing active: wait ~58m (min_gap_minutes=60)"
+      "hook_framework": "myth_buster"
     },
     {
       "episode_id": 83,
@@ -3363,10 +3363,10 @@
         "math shorts"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_every_triangle_makes_bridges_nearly_unbreakable.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797264292/tiny_genius/episodes/ep_83.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLPeR6DI-yjlA",
@@ -3376,10 +3376,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 99.1,
-      "llm_source": "gemini:gemini-3.5-flash-lite",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T05:58:01.264478+00:00",
+      "updated_at": "2026-12-14T21:34:53+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3446,7 +3446,11 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🌉 Which shape makes bridges unbreakable? A) Square B) Triangle. Comment A or B!"
+      "quiz_question": "🌉 Which shape makes bridges unbreakable? A) Square B) Triangle. Comment A or B!",
+      "bgm_preset": "play_music_box",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_83",
+      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
     },
     {
       "episode_id": 69,
@@ -6704,6 +6708,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-14T19:34:01+05:30",
-  "last_uploaded_ep_id": 68
+  "last_uploaded_at": "2026-12-14T21:33:01+05:30",
+  "last_uploaded_ep_id": 8
 }

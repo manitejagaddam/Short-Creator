@@ -1326,7 +1326,6 @@
       "hook": "Did you know the tiny pieces inside your bones were actually baked inside ancient stars?",
       "takeaway": "Giant stars long ago forged elements like carbon, calcium, and iron before bursting into space clouds that later formed our Sun, Earth, and every living thing!",
       "visual_idea": "Magical shimmering nebula bursting into colorful stardust sparkles that swirl down onto Earth, forming a glowing golden apple and a smiling kid's hand.",
-      "quiz_question": "✨ Are you made more of star iron or star carbon? Comment A for Iron or B for Carbon!",
       "full_story": "Did you know the tiny pieces inside your bones were actually baked inside ancient stars? Billions of years ago, giant space suns burned hotter than a mega volcano! Then, BOOM! They popped like giant cosmic fireworks, blasting colorful glitter everywhere! That sparkling space dust floated across the dark galaxy for ages. Until finally, it clumped together to make our planet, your tasty apple snack, and YOU! Every single breath you take carries pieces of ancient stardust. Are you made more of star iron or star carbon? Tell me your guess!"
     },
     "transcript": "Did you know the tiny pieces inside your bones were actually baked inside ancient stars?\nBillions of years ago, giant space suns burned hotter than a mega volcano!\nThen, BOOM! They popped like giant cosmic fireworks, blasting colorful glitter everywhere!\nThat sparkling space dust floated across the dark galaxy for ages.\nUntil finally, it clumped together to make our planet, your tasty apple snack, and YOU!\nEvery single breath you take carries pieces of ancient stardust.\nAre you made more of star iron or star carbon? Tell me your guess!",
@@ -1476,8 +1475,8 @@
         "pause_after_sec": 0.15
       }
     ],
-    "video_generated": false,
-    "video_title": null
+    "video_generated": true,
+    "video_title": "🔺 Why Bridges Use Triangles Instead of Squares! #shorts"
   },
   {
     "story": {
