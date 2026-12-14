@@ -1406,7 +1406,6 @@
       "hook": "Why does a square frame wobble flat the second you push its side?",
       "takeaway": "A triangle's three sides lock every angle tight, spreading heavy weight evenly across bridges!",
       "visual_idea": "Animated force arrows showing a square collapsing sideways while a crisp truss triangle stays rock solid",
-      "quiz_question": "🌉 Which shape makes bridges unbreakable? A) Square B) Triangle. Comment A or B!",
       "full_story": "Why does a square frame wobble flat the second you push its side? But build a triangle and it refuses to budge an inch! No matter how hard you shove, those three straight sides lock every angle tight. Heavy weight! Instead of breaking, the triangle shares that giant load down both legs evenly. That is why giant steel bridges use thousands of triangles to stay unbreakable. Can you spot three triangles hiding in your bicycle right now?"
     },
     "transcript": "Why does a square frame wobble flat the second you push its side?\nBut build a triangle and it refuses to budge an inch!\nNo matter how hard you shove, those three straight sides lock every angle tight.\nHeavy weight!\nInstead of breaking, the triangle shares that giant load down both legs evenly.\nThat is why giant steel bridges use thousands of triangles to stay unbreakable.\nCan you spot three triangles hiding in your bicycle right now?",
@@ -1840,13 +1839,78 @@
       "title": "Parvati Maa & The Secret of the Mountain's Patient Love!",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
       "series_key": "devotional_stories",
-      "hook": "Did you know Parvati Maa means 'Daughter of the Mountains'—and why patience made her unstoppable?",
+      "hook": "Did you know Parvati Maa means Daughter of the Mountains?",
       "takeaway": "Standing steady like a mountain helps you achieve even the hardest goals with kindness!",
       "visual_idea": "Peaceful Parvati Maa meditating gracefully among sunlit Himalayan snow peaks and blooming flowers",
-      "full_story": null
+      "quiz_question": "🏔️ What is your superpower when facing a hard challenge? A) Climbing fast like a hiker! B) Standing steady like a mountain! Comment A or B!",
+      "full_story": "Did you know Parvati Maa means Daughter of the Mountains? She wanted to achieve the hardest goal in the whole universe. Instead of rushing, she stood completely steady like a solid rock. Wait—what?! Her quiet patience became her superpower, stronger than any loud storm. Standing steady with kindness helps you win every single challenge today. Would you rather climb a high mountain or wait like a quiet rock?"
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "Did you know Parvati Maa means Daughter of the Mountains?\nShe wanted to achieve the hardest goal in the whole universe.\nInstead of rushing, she stood completely steady like a solid rock.\nWait—what?!\nHer quiet patience became her superpower, stronger than any loud storm.\nStanding steady with kindness helps you win every single challenge today.\nWould you rather climb a high mountain or wait like a quiet rock?",
+    "script": [
+      {
+        "id": 1,
+        "title": "The Mountain Question",
+        "narration": "Did you know Parvati Maa means Daughter of the Mountains?",
+        "delivery": "curious, leaning in",
+        "image_query": "parvati maa mountain",
+        "visual_prompt": "Warm 2D storybook art of young Parvati smiling gently beside towering snow-capped Himalayan peaks under a glowing golden sunrise with blooming mountain flowers.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 2,
+        "title": "A Great Test",
+        "narration": "She wanted to achieve the hardest goal in the whole universe.",
+        "delivery": "mysterious whisper",
+        "image_query": "devine meditation glow",
+        "visual_prompt": "Vibrant 2D art showing Parvati sitting peacefully in deep meditation beneath a sacred tree while soft sparkling light swirls around her calmly.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 3,
+        "title": "Waiting Patiently",
+        "narration": "Instead of rushing, she stood completely steady like a solid rock.",
+        "delivery": "warm wonder",
+        "image_query": "steady rock mountain",
+        "visual_prompt": "Charming 2D storybook illustration of sturdy mountain cliffs and gentle wildlife resting peacefully near a serene forest stream.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 4,
+        "title": "The Big Twist",
+        "narration": "Wait—what?!",
+        "delivery": "excited gasp",
+        "image_query": "surprised wise sage",
+        "visual_prompt": "Expressive 2D art of wise sages looking up with wide, amazed eyes as soft golden light radiates upward from the quiet mountain peak.",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 5,
+        "title": "Unstoppable Strength",
+        "narration": "Her quiet patience became her superpower, stronger than any loud storm.",
+        "delivery": "proud and strong",
+        "image_query": "strong mountain storm",
+        "visual_prompt": "Dynamic 2D cartoon art of gentle winds blowing past vibrant mountain flowers that bend softly without breaking in the bright sunlight.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 6,
+        "title": "The Moral Lesson",
+        "narration": "Standing steady with kindness helps you win every single challenge today.",
+        "delivery": "inspiring smile",
+        "image_query": "kind mountain hero",
+        "visual_prompt": "Heartwarming 2D storybook scene of happy children looking up at the majestic mountains with bright smiles and cheerful glowing lanterns.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 7,
+        "title": "Open Loop Question",
+        "narration": "Would you rather climb a high mountain or wait like a quiet rock?",
+        "delivery": "playful challenge",
+        "image_query": "mountain path choice",
+        "visual_prompt": "Bright 2D split-view art showing a winding mountain hiking trail on one side and a peaceful meditating figure on the other under a starry sky.",
+        "pause_after_sec": 0.12
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -1856,13 +1920,77 @@
       "title": "The Iron Pillar That Never Rusts! (Delhi)",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "Why hasn't this 1,600-year-old metal pillar turned rusty even after a thousand monsoon rains?",
+      "hook": "Why hasn't this sixteen hundred year old metal pillar ever rusted?",
       "takeaway": "Ancient Indian metalworkers crafted Delhi's Iron Pillar with a special mix of iron and phosphorus that forms an invisible protective shield against rust.",
       "visual_idea": "Time-lapse storybook animation of monsoon raindrops, snow, and sunshine bouncing off a tall gleaming dark-metal pillar like tiny sparkling bubbles off an invisible umbrella.",
-      "full_story": null
+      "full_story": "Why hasn't this sixteen hundred year old metal pillar ever rusted? Thousands of wild storms beat down on it. Any normal iron fence turns into crumbly orange dust. Not this giant. Ancient metal masters mixed a secret trick. They added extra phosphorus inside. That magic recipe creates an untouchable rust armor coat. Could you build a bicycle out of this magic metal?"
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "Why hasn't this sixteen hundred year old metal pillar ever rusted?\nThousands of wild storms beat down on it.\nAny normal iron fence turns into crumbly orange dust.\nNot this giant. Ancient metal masters mixed a secret trick.\nThey added extra phosphorus inside.\nThat magic recipe creates an untouchable rust armor coat.\nCould you build a bicycle out of this magic metal?",
+    "script": [
+      {
+        "id": 1,
+        "title": "The Mystery Hook",
+        "narration": "Why hasn't this sixteen hundred year old metal pillar ever rusted?",
+        "delivery": "curious, leaning in",
+        "image_query": "ancient iron pillar monsoon rain",
+        "visual_prompt": "Storybook illustration of a tall dark metal pillar standing in an ancient Indian courtyard while heavy monsoon raindrops bounce off it like tiny sparkling bubbles.",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 2,
+        "title": "The Weather Test",
+        "narration": "Thousands of wild storms beat down on it.",
+        "delivery": "dramatic whisper",
+        "image_query": "fierce storm lightning flashes",
+        "visual_prompt": "Cinematic 2D view of flashing lightning and swirling storm clouds crashing down around the gleaming metal tower.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 3,
+        "title": "The Rust Trap",
+        "narration": "Any normal iron fence turns into crumbly orange dust.",
+        "delivery": "surprised gasp",
+        "image_query": "rusty old metal gate",
+        "visual_prompt": "A side-by-side storybook shot of an ordinary garden gate covered in rough, flaky orange rust.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 4,
+        "title": "The Secret Formula",
+        "narration": "Not this giant. Ancient metal masters mixed a secret trick.",
+        "delivery": "mysterious smile",
+        "image_query": "ancient smith working glowing metal",
+        "visual_prompt": "Warm storybook scene inside an ancient workshop where a clever craftsperson pours glowing molten metal into a stone mold.",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 5,
+        "title": "The Invisible Shield",
+        "narration": "They added extra phosphorus inside.",
+        "delivery": "excited reveal",
+        "image_query": "glowing magical shield sparks",
+        "visual_prompt": "Close-up art of the metal surface forming a shimmering, invisible protective shield that makes raindrops slide right off.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 6,
+        "title": "The Magic Armor",
+        "narration": "That magic recipe creates an untouchable rust armor coat.",
+        "delivery": "proud voice",
+        "image_query": "shield blocking water drops",
+        "visual_prompt": "Wide storybook view of the majestic dark pillar looking brand new and shiny under the bright golden sun.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 7,
+        "title": "The Open Question",
+        "narration": "Could you build a bicycle out of this magic metal?",
+        "delivery": "playful challenge",
+        "image_query": "child looking at shiny metal tower",
+        "visual_prompt": "A curious child looking up in wonder at the towering ancient pillar with a bright blue sky overhead.",
+        "pause_after_sec": 0.2
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -1872,13 +2000,78 @@
       "title": "How an 11-Year-Old Kid Invented the Popsicle by Accident!",
       "series": "Series 3: Amazing Animals & Cool Inventions",
       "series_key": "animals_inventions",
-      "hook": "What happens when an 11-year-old leaves his sugary drink outside on a freezing winter night?",
+      "hook": "What happens when an eleven year old leaves his sugary drink outside on a freezing winter night?",
       "takeaway": "In 1905, young Frank Epperson accidentally left fruit soda and a wooden stirring stick on his porch overnight—creating the very first frozen ice pop by morning!",
       "visual_idea": "Cozy snowy 1900s porch; a curious boy in a wool scarf pulls a sparkling frozen berry-red pop straight out of a frosted cup and takes a delighted lick.",
-      "full_story": null
+      "quiz_question": "🧊 Would you eat a fruit pop left outside in the snow, or do you prefer them store-bought? Comment A or B!",
+      "full_story": "What happens when an eleven year old leaves his sugary drink outside on a freezing winter night? He left a wooden stirring stick right inside his sweet fruit soda, completely forgetting about it. Then the temperature dropped super low. By morning, ice locked the sweet drink solid. When he pulled the wooden stick, out popped a delicious treat. He called it an Eppsicle, and kids went wild for it years later. Would you eat a frozen juice pop left outside overnight? Comment your favorite flavor below."
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "What happens when an eleven year old leaves his sugary drink outside on a freezing winter night?\nHe left a wooden stirring stick right inside his sweet fruit soda, completely forgetting about it.\nThen the temperature dropped super low.\nBy morning, ice locked the sweet drink solid.\nWhen he pulled the wooden stick, out popped a delicious treat.\nHe called it an Eppsicle, and kids went wild for it years later.\nWould you eat a frozen juice pop left outside overnight? Comment your favorite flavor below.",
+    "script": [
+      {
+        "id": 1,
+        "title": "The Forgotten Cup",
+        "narration": "What happens when an eleven year old leaves his sugary drink outside on a freezing winter night?",
+        "delivery": "curious, leaning in",
+        "image_query": "boy on porch",
+        "visual_prompt": "Cozy snowy 1900s wooden porch at dusk, a young boy in a wool hat holding a glass cup filled with liquid and a stirring stick.",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 2,
+        "title": "The Cold Trap",
+        "narration": "He left a wooden stirring stick right inside his sweet fruit soda, completely forgetting about it.",
+        "delivery": "mischievous whisper",
+        "image_query": "forgotten cup soda",
+        "visual_prompt": "Close-up of a glass tumbler resting on a snowy wooden railing, glittering under moonlight with a wooden stick poking out.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "Freezing Midnight",
+        "narration": "Then the temperature dropped super low.",
+        "delivery": "suspenseful pause",
+        "image_query": "frosty winter night",
+        "visual_prompt": "Dramatic wide shot of a quiet winter neighborhood blanketed in thick snow under a starry night sky with frosty breath clouds.",
+        "pause_after_sec": 0.4
+      },
+      {
+        "id": 4,
+        "title": "Morning Magic",
+        "narration": "By morning, ice locked the sweet drink solid.",
+        "delivery": "excited gasp",
+        "image_query": "frozen ice pop",
+        "visual_prompt": "Bright morning sun shining on the frosted cup, transforming the liquid into a sparkling ruby-red ice block frozen tight around the wooden stick.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 5,
+        "title": "The First Pull",
+        "narration": "When he pulled the wooden stick, out popped a delicious treat.",
+        "delivery": "playful wonder",
+        "image_query": "pulling frozen treat",
+        "visual_prompt": "The boy pulling a bright berry-red frozen pop straight up out of the cracked glass cup with wide amazed eyes.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 6,
+        "title": "A Sweet Hit",
+        "narration": "He called it an Eppsicle, and kids went wild for it years later.",
+        "delivery": "energetic grin",
+        "image_query": "kids eating popsicles",
+        "visual_prompt": "A joyful group of vintage children laughing and holding colorful frozen treats on wooden sticks in a sunny park.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 7,
+        "title": "Rewatch Hook",
+        "narration": "Would you eat a frozen juice pop left outside overnight? Comment your favorite flavor below.",
+        "delivery": "fun challenge",
+        "image_query": "colorful popsicle close up",
+        "visual_prompt": "Vibrant glowing close-up of a melting fruit pop sparkling in the sun with colorful fruit chunks embedded inside.",
+        "pause_after_sec": 0.2
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -1904,13 +2097,78 @@
       "title": "One Teaspoon of a Neutron Star Weighs as Much as a Mountain!",
       "series": "Series 5: Space & Cosmic Adventures",
       "series_key": "space_cosmos",
-      "hook": "What if one tiny teaspoon of a collapsed star weighed as much as Mount Everest?",
+      "hook": "What if a tiny teaspoon could crush a whole mountain?",
       "takeaway": "A neutron star crushes the mass of a whole sun into a glowing spinning city-sized ball!",
       "visual_idea": "Cutaway diagram comparing a pulsing glowing neutron star the size of a city to a giant mountain on a scale",
-      "full_story": null
+      "quiz_question": "🔭 Teaspoon of a neutron star or real Mount Everest—Which would you lift? Comment A or B!",
+      "full_story": "What if a tiny teaspoon could crush a whole mountain? Meet Nova, a glowing neutron star the size of a city, humming like a giant drum. Its gravity squeezes a Sun’s mass into a ball denser than any rock. Wait—what?! One teaspoon of that stuff weighs as much as Mount Everest! Imagine holding a mountain in your hand—your wrist would snap instantly! Scientists use this crazy weight to study super‑strong matter and space ripples. So, would you rather lift a teaspoon of a star or a real mountain?"
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "What if a tiny teaspoon could crush a whole mountain?\nMeet Nova, a glowing neutron star the size of a city, humming like a giant drum.\nIts gravity squeezes a Sun’s mass into a ball denser than any rock.\nWait—what?! One teaspoon of that stuff weighs as much as Mount Everest!\nImagine holding a mountain in your hand—your wrist would snap instantly!\nScientists use this crazy weight to study super‑strong matter and space ripples.\nSo, would you rather lift a teaspoon of a star or a real mountain?",
+    "script": [
+      {
+        "id": 1,
+        "title": "Hook Question",
+        "narration": "What if a tiny teaspoon could crush a whole mountain?",
+        "delivery": "curious, leaning",
+        "image_query": "mountain vs teaspoon",
+        "visual_prompt": "Close‑up of a cartoon mountain frowning at a tiny sparkling teaspoon, bold question mark pops up, Lady Mascot peeks from corner with a curious expression.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 2,
+        "title": "Meet Nova",
+        "narration": "Meet Nova, a glowing neutron star the size of a city, humming like a giant drum.",
+        "delivery": "excited gasp",
+        "image_query": "glowing city star",
+        "visual_prompt": "Side view of a bright, pulsing sphere the size of a city, musical notes swirl around, Lady Mascot points with a conductor’s baton.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "Gravity Squeeze",
+        "narration": "Its gravity squeezes a Sun’s mass into a ball denser than any rock.",
+        "delivery": "wonderful awe",
+        "image_query": "gravity squeeze diagram",
+        "visual_prompt": "Cutaway diagram showing a huge Sun compressed into a tiny dense ball, arrows show crushing force, Lady Mascot holds a ruler measuring the tiny ball.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 4,
+        "title": "Shock Twist",
+        "narration": "Wait—what?! One teaspoon of that stuff weighs as much as Mount Everest!",
+        "delivery": "shocked gasp",
+        "image_query": "teaspoon weight shock",
+        "visual_prompt": "Comic split screen: a tiny teaspoon on one side, towering Mount Everest on the other, both with equal weight icons, Lady Mascot’s eyes widen dramatically.",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 5,
+        "title": "Hand Mountain",
+        "narration": "Imagine holding a mountain in your hand—your wrist would snap instantly!",
+        "delivery": "playful disbelief",
+        "image_query": "hand holding mountain",
+        "visual_prompt": "Cartoon kid trying to grip a massive mountain that bends the wrist, crack lines appear, Lady Mascot winces with a bandaged wrist.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 6,
+        "title": "Science Uses",
+        "narration": "Scientists use this crazy weight to study super‑strong matter and space ripples.",
+        "delivery": "thoughtful whisper",
+        "image_query": "scientist space lab",
+        "visual_prompt": "Animated lab with scientists examining a tiny glowing ball, wave patterns ripple out, Lady Mascot holds a notebook noting “super‑strong”.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 7,
+        "title": "Open Loop Question",
+        "narration": "So, would you rather lift a teaspoon of a star or a real mountain?",
+        "delivery": "inviting challenge",
+        "image_query": "choice question scale",
+        "visual_prompt": "Two cartoon doors: one labeled ‘Teaspoon Star’, the other ‘Mount Everest’, kids debating, Lady Mascot points to both, question mark glows above.",
+        "pause_after_sec": 0.12
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -2083,10 +2341,75 @@
       "hook": "What happens when you gently tap these solid granite temple pillars in South India?",
       "takeaway": "Ancient stone-carvers in Hampi shaped hollow-sounding granite pillars at the Vittala Temple so each column rings out a different musical note like a stone xylophone!",
       "visual_idea": "Golden-hour temple pavilion; a curious kid lightly taps slender carved stone pillars with a wooden stick, sending colorful floating musical notes (`Sa, Re, Ga, Ma`) drifting into the air.",
-      "full_story": null
+      "quiz_question": "🏛️ Would you rather play a song on (A) the musical stone pillars of Hampi or (B) a regular wooden xylophone? Comment A or B!",
+      "full_story": "What happens when you gently tap these solid granite temple pillars in South India? They are not made of wood or metal. They are heavy rocks. Nobody expected solid rock to ring out a tune. Wait—what?! Each column sings a different musical note like a giant stone xylophone! Clever stone-carvers carved hollow spots inside so music echoes through every column. Hundreds of years later, these magic pillars still play sweet songs for visitors today. Would you rather play a drum or tap this musical stone pillar?"
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "What happens when you gently tap these solid granite temple pillars in South India?\nThey are not made of wood or metal. They are heavy rocks.\nNobody expected solid rock to ring out a tune.\nWait—what?! Each column sings a different musical note like a giant stone xylophone!\nClever stone-carvers carved hollow spots inside so music echoes through every column.\nHundreds of years later, these magic pillars still play sweet songs for visitors today.\nWould you rather play a drum or tap this musical stone pillar?",
+    "script": [
+      {
+        "id": 1,
+        "title": "The Tapping Mystery",
+        "narration": "What happens when you gently tap these solid granite temple pillars in South India?",
+        "delivery": "curious, leaning in",
+        "image_query": "temple pillars tapping",
+        "visual_prompt": "Golden-hour temple pavilion; a curious kid lightly taps slender carved stone pillars with a wooden stick, sending colorful floating musical notes into the air.",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 2,
+        "title": "Solid Stone",
+        "narration": "They are not made of wood or metal. They are heavy rocks.",
+        "delivery": "suspenseful whisper",
+        "image_query": "heavy granite rocks",
+        "visual_prompt": "Close up of rough, thick grey granite stone columns standing tall inside an ancient temple hall under soft morning sunlight.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 3,
+        "title": "The Ringing Secret",
+        "narration": "Nobody expected solid rock to ring out a tune.",
+        "delivery": "mysterious surprise",
+        "image_query": "surprised stonemason",
+        "visual_prompt": "An ancient master carver wearing traditional robes looks astonished as his simple hammer strike creates visible glowing sound waves.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 4,
+        "title": "Stone Xylophone",
+        "narration": "Wait—what?! Each column sings a different musical note like a giant stone xylophone!",
+        "delivery": "excited gasp",
+        "image_query": "musical stone notes",
+        "visual_prompt": "Vibrant musical notes Sa, Re, Ga, Ma bouncing off intricately carved temple pillars while birds fly past the open stone arches.",
+        "pause_after_sec": 0.48
+      },
+      {
+        "id": 5,
+        "title": "Ancient Craft",
+        "narration": "Clever stone-carvers carved hollow spots inside so music echoes through every column.",
+        "delivery": "impressed explanation",
+        "image_query": "carving stone pillars",
+        "visual_prompt": "Cross-section fantasy view showing secret hollow chambers and tiny chisels carved masterfully inside the ancient pillars.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 6,
+        "title": "Music in Stone",
+        "narration": "Hundreds of years later, these magic pillars still play sweet songs for visitors today.",
+        "delivery": "warm wonder",
+        "image_query": "visitors playing music",
+        "visual_prompt": "Families and smiling children gently tapping different columns to hear sweet melodies echo across the grand stone courtyard.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 7,
+        "title": "Rewatch Question",
+        "narration": "Would you rather play a drum or tap this musical stone pillar?",
+        "delivery": "playful challenge",
+        "image_query": "stone pillar drum choice",
+        "visual_prompt": "Split-screen storybook style showing a wooden drum on the left and a carved temple stone pillar on the right under starry skies.",
+        "pause_after_sec": 0.1
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -2352,13 +2675,78 @@
       "title": "How AI Toys Learn to Play Like Friends",
       "series": "Series 4: Science & Everyday Mysteries",
       "series_key": "science_mysteries",
-      "hook": "Can a toy robot decide which game to play next?",
+      "hook": "Can a tiny robot pick the next game to play?",
       "takeaway": "AI-enabled toys use sensors and simple machine‑learning models to recognize actions and choose responses. The data they collect stays on the device unless parents enable cloud syncing.",
       "visual_idea": "A bright bedroom where a plush robot waves its arms, scans a child’s Lego car, and a floating thought bubble shows a tiny brain icon choosing a game.",
-      "full_story": null
+      "quiz_question": "🚀 Would you let the robot choose a racing game or a storytelling game? Comment A or B!",
+      "full_story": "Can a tiny robot pick the next game to play? RoboBuddy winks, ready! It scans Maya’s Lego car with a soft, humming sensor. Inside, a simple model compares shapes, colors, and sounds. Wait—what?! It picked a game none of us expected! All clues stay inside RoboBuddy, unless Mom turns on cloud sync. Now the robot plays, learns, and still keeps your secrets safe—what will it learn next?"
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "Can a tiny robot pick the next game to play?\nRoboBuddy winks, ready!\nIt scans Maya’s Lego car with a soft, humming sensor.\nInside, a simple model compares shapes, colors, and sounds.\nWait—what?! It picked a game none of us expected!\nAll clues stay inside RoboBuddy, unless Mom turns on cloud sync.\nNow the robot plays, learns, and still keeps your secrets safe—what will it learn next?",
+    "script": [
+      {
+        "id": 1,
+        "title": "Hook Question",
+        "narration": "Can a tiny robot pick the next game to play?",
+        "delivery": "curious, leaning",
+        "image_query": "robot question",
+        "visual_prompt": "Close‑up of a bright bedroom, plush robot arms raised, question bubble above, child looking curious.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 2,
+        "title": "Playful Wink",
+        "narration": "RoboBuddy winks, ready!",
+        "delivery": "playful grin",
+        "image_query": "robot wink",
+        "visual_prompt": "RoboBuddy winks, eyes twinkling, tiny hand waving, comic‑style ‘Ready!’ pop‑up.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "Sensor Scan",
+        "narration": "It scans Maya’s Lego car with a soft, humming sensor.",
+        "delivery": "explaining, gentle",
+        "image_query": "sensor scan",
+        "visual_prompt": "Side view of robot’s sensor beam scanning a colorful Lego car, glowing lines.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 4,
+        "title": "Brain Diagram",
+        "narration": "Inside, a simple model compares shapes, colors, and sounds.",
+        "delivery": "visual zoom",
+        "image_query": "brain diagram",
+        "visual_prompt": "Cross‑section diagram inside robot: tiny brain icon with arrows linking to shape, color, sound icons.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 5,
+        "title": "Surprise Twist",
+        "narration": "Wait—what?! It picked a game none of us expected!",
+        "delivery": "shocked gasp",
+        "image_query": "twist surprise",
+        "visual_prompt": "Explosion‑style ‘Wait—what?!’ burst, robot and child both surprised, question marks swirling.",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 6,
+        "title": "Data Stays Safe",
+        "narration": "All clues stay inside RoboBuddy, unless Mom turns on cloud sync.",
+        "delivery": "reassuring calm",
+        "image_query": "data lock",
+        "visual_prompt": "Lock icon on robot chest, cloud icon with a switch labeled ‘ON’ outside, parent hand hovering.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 7,
+        "title": "Future Play",
+        "narration": "Now the robot plays, learns, and still keeps your secrets safe—what will it learn next?",
+        "delivery": "warm wonder",
+        "image_query": "future game",
+        "visual_prompt": "Robot and child playing together, thought bubble showing future games, bright question mark hovering.",
+        "pause_after_sec": 0.12
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -2368,13 +2756,78 @@
       "title": "When Toys Get Too Smart: Inside AI Playtime",
       "series": "Series 4: Science & Everyday Mysteries",
       "series_key": "science_mysteries",
-      "hook": "What happens when a robot teddy learns to hide your socks?",
+      "hook": "What if your toy teddy bear learned to hide your socks?",
       "takeaway": "AI toys use machine‑learning algorithms to adapt to a child's behavior, offering personalized play. Safety guidelines recommend parental controls and data limits.",
       "visual_idea": "A bright bedroom where a cuddly robot teddy scans a pile of toys, a holographic brain icon appears above it, and a pair of socks vanish into thin air.",
-      "full_story": null
+      "quiz_question": "🤖 Would you want a robot toy that learns your secrets (A) or keeps your room messy (B)? Comment A or B!",
+      "full_story": "What if your toy teddy bear learned to hide your socks? Smart toys use secret computer brains to watch how you play every single day. They study your favorite games like a little detective learning your daily habits. Nobody expected them to get this clever. Like a puzzle piece snapping into place, machine learning helps toys match your exact speed. Experts say grown-ups must use safety rules to keep smart play safe and fun. Would you want a robot toy that learns your secrets or keeps your toys messy? Comment A or B!"
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "What if your toy teddy bear learned to hide your socks?\nSmart toys use secret computer brains to watch how you play every single day.\nThey study your favorite games like a little detective learning your daily habits.\nNobody expected them to get this clever.\nLike a puzzle piece snapping into place, machine learning helps toys match your exact speed.\nExperts say grown-ups must use safety rules to keep smart play safe and fun.\nWould you want a robot toy that learns your secrets or keeps your toys messy? Comment A or B!",
+    "script": [
+      {
+        "id": 1,
+        "title": "The Sock Thief",
+        "narration": "What if your toy teddy bear learned to hide your socks?",
+        "delivery": "curious, leaning in",
+        "image_query": "robot teddy hiding socks",
+        "visual_prompt": "Animated 2D cartoon room with a fuzzy robot teddy slyly tucking colorful socks behind a toy chest.",
+        "pause_after_sec": 0.14
+      },
+      {
+        "id": 2,
+        "title": "Smart Playtime",
+        "narration": "Smart toys use secret computer brains to watch how you play every single day.",
+        "delivery": "suspenseful whisper",
+        "image_query": "toy scanning child playing",
+        "visual_prompt": "A friendly glowing robot teddy blinking digital eye sensors while scanning wooden blocks.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "The Brain Power",
+        "narration": "They study your favorite games like a little detective learning your daily habits.",
+        "delivery": "excited detective voice",
+        "image_query": "holographic brain over toy",
+        "visual_prompt": "A glowing holographic puzzle-piece brain icon floating right above the plush robot head.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 4,
+        "title": "The Twist",
+        "narration": "Nobody expected them to get this clever.",
+        "delivery": "dramatic pause",
+        "image_query": "shocked kid looking at toy",
+        "visual_prompt": "A cute cartoon child with wide amazed eyes staring at a moving robot toy.",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 5,
+        "title": "The Digital Puzzle",
+        "narration": "Like a puzzle piece snapping into place, machine learning helps toys match your exact speed.",
+        "delivery": "fast energetic pitch",
+        "image_query": "puzzle pieces locking in tech",
+        "visual_prompt": "Colorful animated gears and glowing code lines connecting together neatly inside an SVG diagram.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 6,
+        "title": "Safety First",
+        "narration": "Experts say grown-ups must use safety rules to keep smart play safe and fun.",
+        "delivery": "warm reassuring tone",
+        "image_query": "shield icon over robot toy",
+        "visual_prompt": "A friendly green shield icon popping up next to the robot teddy with sparkly motion stars.",
+        "pause_after_sec": 0.14
+      },
+      {
+        "id": 7,
+        "title": "The Final Challenge",
+        "narration": "Would you want a robot toy that learns your secrets or keeps your toys messy? Comment A or B!",
+        "delivery": "playful challenge",
+        "image_query": "robot toy vs messy room",
+        "visual_prompt": "Side-by-side cartoon split showing a tidy robot versus a messy toy pile with a big question mark.",
+        "pause_after_sec": 0.2
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -2480,13 +2933,78 @@
       "title": "When Galaxies Collide: Cosmic Fireworks Unveiled",
       "series": "Series 5: Space & Cosmic Adventures",
       "series_key": "space_cosmos",
-      "hook": "A exploding star argues with a sleepy galaxy: Who shines brighter?",
+      "hook": "What if a bursting star shouted at a sleepy galaxy, ‘Who shines brighter?’",
       "takeaway": "The Roman Space Telescope captured vivid images of two galaxies merging, showing bright starbursts and swirling gas. Such collisions trigger new star formation and reshape the galaxies over billions of years.",
       "visual_idea": "Animated scene of two colorful spiral galaxies approaching, colliding with bursts of light, while a friendly cartoon telescope points and records the spectacle.",
-      "full_story": null
+      "quiz_question": "🌟 Star or 🌌 Galaxy – which would win the glow‑off? Comment A or B!",
+      "full_story": "What if a bursting star shouted at a sleepy galaxy, ‘Who shines brighter?’ The star blazed, the galaxy yawned, and they started swirling together. A giant space telescope lifted its eye, ready to snap the fireworks. Wait—what? A whole galaxy lit up like a million fireworks! Roman’s picture showed two spirals tangled, spraying fresh star‑birth everywhere. It’s like two pizza slices crashing, spilling glittery cheese across the sky. Which would you cheer for, the star or the galaxy?"
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "What if a bursting star shouted at a sleepy galaxy, ‘Who shines brighter?’\nThe star blazed, the galaxy yawned, and they started swirling together.\nA giant space telescope lifted its eye, ready to snap the fireworks.\nWait—what? A whole galaxy lit up like a million fireworks!\nRoman’s picture showed two spirals tangled, spraying fresh star‑birth everywhere.\nIt’s like two pizza slices crashing, spilling glittery cheese across the sky.\nWhich would you cheer for, the star or the galaxy?",
+    "script": [
+      {
+        "id": 1,
+        "title": "Star vs Galaxy Hook",
+        "narration": "What if a bursting star shouted at a sleepy galaxy, ‘Who shines brighter?’",
+        "delivery": "excited question",
+        "image_query": "exploding star argument",
+        "visual_prompt": "Cartoon star with fiery eyes pointing at a yawning galaxy, both with expressive faces; bright spark lines between them; friendly telescope mascot peeks from corner.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 2,
+        "title": "Swirl Begins",
+        "narration": "The star blazed, the galaxy yawned, and they started swirling together.",
+        "delivery": "playful narration",
+        "image_query": "spiral galaxies swirl",
+        "visual_prompt": "Two colorful spiral galaxies spiraling toward each other, star trailing flame tails, galaxy with sleepy eyes; speed lines show motion; telescope mascot points upward.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "Telescope Ready",
+        "narration": "A giant space telescope lifted its eye, ready to snap the fireworks.",
+        "delivery": "wide‑eyed wonder",
+        "image_query": "roman telescope zoom",
+        "visual_prompt": "Animated Roman Space Telescope with big camera eye, cartoon lens flashing; galaxies in background; mascot telescope character waves a flag.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 4,
+        "title": "Cosmic Twist",
+        "narration": "Wait—what? A whole galaxy lit up like a million fireworks!",
+        "delivery": "shocked gasp",
+        "image_query": "galaxy fireworks burst",
+        "visual_prompt": "Explosion of bright starbursts across tangled galaxies, fireworks shapes, bright colors; mascot telescope gasps with hands on cheeks.",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 5,
+        "title": "Science Snapshot",
+        "narration": "Roman’s picture showed two spirals tangled, spraying fresh star‑birth everywhere.",
+        "delivery": "informative tone",
+        "image_query": "galaxy collision image",
+        "visual_prompt": "Diagram style view of two spirals overlapping, dots representing new stars scattering; mascot holds a clipboard pointing at the scene.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 6,
+        "title": "Kid Comparison",
+        "narration": "It’s like two pizza slices crashing, spilling glittery cheese across the sky.",
+        "delivery": "cheerful analogy",
+        "image_query": "pizza slice galaxy",
+        "visual_prompt": "Two cartoon pizza slices shaped like galaxies colliding, cheese glitter particles flying; mascot holds a pizza slice with a grin.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 7,
+        "title": "Open Loop Question",
+        "narration": "Which would you cheer for, the star or the galaxy?",
+        "delivery": "inviting curiosity",
+        "image_query": "star vs galaxy debate",
+        "visual_prompt": "Star and galaxy standing on a stage with microphones, mascot holding a megaphone, audience of tiny planets waiting.",
+        "pause_after_sec": 0.12
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -2595,6 +3113,38 @@
       "hook": "What if a snowy owl outruns a school bus on a windy day?",
       "takeaway": "Snowy owls can fly up to 80 km/h, roughly twice the cruising speed of a typical school bus (about 40 km/h). Their silent flight comes from special serrated feather edges that break up air turbulence.",
       "visual_idea": "A bright snowy owl glides above a yellow school bus on a country road, with motion blur lines showing the owl ahead, gusts of wind swirling around the bus wheels, and a playful speedometer overlay comparing their speeds.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 104,
+      "title": "When a Starburst Paints a Cosmic Canvas After a Galaxy Smash",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "Can a school‑bus‑sized burst of light fill the sky after galaxies collide?",
+      "takeaway": "When two galaxies merge, their gas clouds compress and ignite, creating bright regions called starbursts. The Roman Space Telescope captured such fireworks, showing new stars forming over millions of years.",
+      "visual_idea": "A cartoon galaxy pair colliding like two swirling paint swirls; bright fireworks of stars burst outward, with a tiny school bus silhouette floating beside the explosion for scale.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 105,
+      "title": "How a School Bus Hides a Secret Division Magic",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "What happens when a school bus splits into three equal pizza slices?",
+      "takeaway": "Dividing a number by three means sharing it into three equal parts. For example, 12 ÷ 3 equals 4, because three groups of 4 make 12.",
+      "visual_idea": "An animated yellow school bus rolls onto the screen, then transforms into three bright pizza slices, each labeled with the number 4, while a friendly narrator points to the slices.",
       "full_story": null
     },
     "transcript": null,
