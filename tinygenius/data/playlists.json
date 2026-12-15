@@ -15,9 +15,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLdIYYZopqE2g",
-      "episode_count": 14,
-      "pending_count": 5,
-      "uploaded_count": 8,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-15T21:31:28.765416+00:00",
       "episode_ids": [
         61,
         62,
@@ -32,7 +31,9 @@
         103,
         109,
         114,
-        118
+        118,
+        128,
+        130
       ]
     },
     {
@@ -49,9 +50,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLHv3-74K5IjM",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLHv3-74K5IjM",
-      "episode_count": 13,
-      "pending_count": 4,
-      "uploaded_count": 8,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-15T21:31:28.765416+00:00",
       "episode_ids": [
         2,
         1,
@@ -65,7 +65,11 @@
         99,
         104,
         119,
-        122
+        122,
+        125,
+        126,
+        129,
+        131
       ]
     },
     {
@@ -82,9 +86,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLQWGD97tWyDk",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLQWGD97tWyDk",
-      "episode_count": 15,
-      "pending_count": 6,
-      "uploaded_count": 7,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-15T21:31:28.765416+00:00",
       "episode_ids": [
         29,
         30,
@@ -100,7 +103,8 @@
         110,
         115,
         120,
-        124
+        124,
+        132
       ]
     },
     {
@@ -117,9 +121,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLXZPhFIfhl5o",
-      "episode_count": 15,
-      "pending_count": 6,
-      "uploaded_count": 6,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-15T21:31:28.765416+00:00",
       "episode_ids": [
         44,
         45,
@@ -135,7 +138,8 @@
         102,
         108,
         113,
-        123
+        123,
+        127
       ]
     },
     {
@@ -152,9 +156,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLcoX6XRadycc",
-      "episode_count": 12,
-      "pending_count": 3,
-      "uploaded_count": 7,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-15T21:31:28.765416+00:00",
       "episode_ids": [
         21,
         22,
@@ -184,9 +187,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLPeR6DI-yjlA",
-      "episode_count": 12,
-      "pending_count": 4,
-      "uploaded_count": 7,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-15T21:31:28.765416+00:00",
       "episode_ids": [
         76,
         77,

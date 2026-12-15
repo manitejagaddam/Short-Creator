@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "use_web": true,
   "use_trends": true,
   "trends": [
@@ -9,45 +9,50 @@
       "source": "google_news_tech"
     },
     {
+      "title": "Google announces Lyria 4 music AI with more \"creative control\"",
+      "context": "Google announces Lyria 4 music AI with more \"creative control\" - Ars Technica",
+      "source": "google_news_tech"
+    },
+    {
+      "title": "Former Microsoft exec Joe Belfiore is back with a new AI app",
+      "context": "Former Microsoft exec Joe Belfiore is back with a new AI app - The Verge",
+      "source": "google_news_tech"
+    },
+    {
       "title": "Apple Delaying AI Listening Features on Apple Watch After Backlash",
       "context": "Apple Delaying AI Listening Features on Apple Watch After Backlash - 404 Media",
       "source": "google_news_tech"
     },
     {
-      "title": "NASA’s Roman Space Telescope Blocks 99.9999% of a Star’s Light To Reveal Hidden Worlds",
-      "context": "NASA’s Roman Space Telescope Blocks 99.9999% of a Star’s Light To Reveal Hidden Worlds - SciTechDaily",
+      "title": "SpaceX fires Super Heavy ahead of Starship Flight 16, welcomes different booster to Florida",
+      "context": "SpaceX fires Super Heavy ahead of Starship Flight 16, welcomes different booster to Florida - Space",
       "source": "google_news_science"
     },
     {
-      "title": "A planet up to twice Earth’s mass may be hiding beyond Neptune",
-      "context": "A planet up to twice Earth’s mass may be hiding beyond Neptune - Science Daily",
-      "source": "google_news_science"
+      "title": "CVS's Mandatory Prescription App Trains AI/sells ads based on your health info",
+      "context": "CVS's Mandatory Prescription App Trains AI/sells ads based on your health info",
+      "source": "hacker_news"
     },
     {
-      "title": "brad smith microsoft",
-      "context": "AI safety can't wait—We need bold action now to protect the public",
+      "title": "fa cup",
+      "context": "Liverpool confirms time and date for FA Cup game with Nottingham Forest",
       "source": "google_trends_IN"
     },
     {
-      "title": "Earth as you've never seen it before — NASA's Europa Clipper captures striking infrared image",
-      "context": "Earth as you've never seen it before — NASA's Europa Clipper captures striking infrared image - FOX Weather",
-      "source": "google_news_science"
-    },
-    {
-      "title": "Even AI agents get distracted by video games, study finds",
-      "context": "Even AI agents get distracted by video games, study finds - The Guardian",
-      "source": "google_news_tech"
+      "title": "christian pulisic",
+      "context": "Christian Pulisic packs on PDA with country music star Megan Moroney",
+      "source": "google_trends_US"
     }
   ],
   "web": [
     "KDMC के स्कूल के विद्यार्थी ISRO का करेंगे दौरा, 18 छात्र और ...",
     "From IIT Kharagpur and ISRO to a $1.1 billion rocket startup ...",
+    "From ISRO To Owning Aerospace Firm: Skyroot’s Pawan Kumar ...",
     "Kalyan KDMC Selects 30 Municipal School Students For Three ...",
-    "Directorate of Government Examinations (BSE Telangana ...",
-    "ISRO START 2027: Free Online Space Science Training ...",
-    "30 Odisha School Students Selected for ISRO Facility Visit",
-    "ISRO opens free online space training for 2027: How schools ...",
-    "ISRO START 2027 Training"
+    "Telangana Gurukul Entrance Test On Feb 21; Apply By Jan 21",
+    "ISRO START 2027: Free Online Space Science Training For UG And PG Students; Check How To Apply",
+    "Young Astronomer Talent Search: 30 Odisha Students to Visit ISRO Facility After State-Level Selection",
+    "Telugu Calendar 2026: తెలుగు క్యాలెండర్ 2026 PDF"
   ],
   "sources": [
     "trends",
