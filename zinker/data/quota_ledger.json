@@ -17,6 +17,15 @@
         "upload": 3
       },
       "used": 5118
+    },
+    "2026-12-15": {
+      "calls": {
+        "comment": 1,
+        "list": 1,
+        "playlist_insert": 1,
+        "upload": 1
+      },
+      "used": 1706
     }
   },
   "version": 1

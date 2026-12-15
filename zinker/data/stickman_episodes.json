@@ -3287,9 +3287,9 @@
         "phone",
         "receipt"
       ],
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "zinker/output/zinker_friend_roast/ep_26_the_i_got_10_discount_flex_gone_wrong.mp4",
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/g7iAR08YAw0",
       "instagram_url": "https://www.instagram.com/reel/Dg9qYU6p_0m/",
       "facebook_url": "https://www.facebook.com/reel/1146249498175829",
       "engine": "zinker_v2",
@@ -3394,7 +3394,7 @@
       },
       "hook": "Claiming you scored a massive discount on lunch while digging through your pockets for loose ten-rupee coins.",
       "critic_score": 95,
-      "updated_at": "2026-12-15T14:33:53+05:30",
+      "updated_at": "2026-12-15T23:31:49+05:30",
       "dynamic_insights_note": "Lead with a punchy visual hook in the first 2‑3 seconds—show a instantly recognizable student scenario (e.g., a busted phone battery or a chaotic group project). Keep the pacing snappy, layer quick cuts with relatable Indian campus slang, a",
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
@@ -3403,10 +3403,8 @@
       "v2_video_path": "zinker/output/zinker_friend_roast/ep_26_the_i_got_10_discount_flex_gone_wrong.mp4",
       "duration_sec": 22.3,
       "visual_verified": true,
-      "cloudinary_public_id": "zinker/episodes/ep_26",
-      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1797325391/zinker/episodes/ep_26.mp4",
-      "last_uploaded_at": "2026-12-15T14:33:53+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)"
+      "last_uploaded_at": "2026-12-15T23:31:48+05:30",
+      "youtube_playlist_id": "PLH8olUuuxry0"
     },
     {
       "episode_id": 27,
@@ -3607,7 +3605,7 @@
       },
       "hook": "Slides half-done, code crashing, budget in dollars... and midnight is right now!",
       "critic_score": 84,
-      "updated_at": "2026-12-15T20:35:46+05:30",
+      "updated_at": "2026-12-15T23:31:52+05:30",
       "dynamic_insights_note": "Lead with a punchy, one‑second visual gag that mirrors a daily college scenario, then cut to rapid‑fire dialogue that escalates the cringe. Keep the pacing tight (under 15 seconds) and place the call‑to‑action on a bright end‑card, not in t",
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
@@ -3619,7 +3617,7 @@
       "cloudinary_public_id": "zinker/episodes/ep_27",
       "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1797347065/zinker/episodes/ep_27.mp4",
       "last_uploaded_at": "2026-12-15T20:35:46+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)"
+      "postponed_reason": "Upload pacing active: wait ~90m (min_gap_minutes=90)"
     },
     {
       "episode_id": 28,
@@ -3669,7 +3667,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual gag that mirrors a daily college scenario, then cut to rapid‑fire dialogue that escalates the cringe. Keep the pacing tight (under 15 seconds) and place the call‑to‑action on a bright end‑card, not in t",
+      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -3723,7 +3721,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual gag that mirrors a daily college scenario, then cut to rapid‑fire dialogue that escalates the cringe. Keep the pacing tight (under 15 seconds) and place the call‑to‑action on a bright end‑card, not in t",
+      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -3779,7 +3777,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual gag that mirrors a daily college scenario, then cut to rapid‑fire dialogue that escalates the cringe. Keep the pacing tight (under 15 seconds) and place the call‑to‑action on a bright end‑card, not in t",
+      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -3829,7 +3827,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual gag that mirrors a daily college scenario, then cut to rapid‑fire dialogue that escalates the cringe. Keep the pacing tight (under 15 seconds) and place the call‑to‑action on a bright end‑card, not in t",
+      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -3883,7 +3881,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual gag that mirrors a daily college scenario, then cut to rapid‑fire dialogue that escalates the cringe. Keep the pacing tight (under 15 seconds) and place the call‑to‑action on a bright end‑card, not in t",
+      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -3939,7 +3937,8 @@
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
-      "updated_at": "2026-12-14T11:26:17+05:30"
+      "updated_at": "2026-12-14T11:26:17+05:30",
+      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o"
     },
     {
       "episode_id": 34,
@@ -4405,6 +4404,6 @@
       "updated_at": "2026-12-14T11:26:17+05:30"
     }
   ],
-  "last_uploaded_at": "2026-12-15T20:35:46+05:30",
-  "last_uploaded_ep_id": 27
+  "last_uploaded_at": "2026-12-15T23:31:48+05:30",
+  "last_uploaded_ep_id": 26
 }
