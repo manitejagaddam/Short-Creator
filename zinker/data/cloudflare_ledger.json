@@ -9,10 +9,10 @@
     },
     "2026-12-15": {
       "calls": {
-        "flux_scene": 5
+        "flux_scene": 9
       },
-      "images": 5,
-      "used": 1300
+      "images": 9,
+      "used": 2340
     }
   },
   "version": 1

@@ -1,293 +1,13 @@
 {
-  "updated_at": "2026-12-15T11:12:32+05:30",
+  "updated_at": "2026-12-15T14:31:15+05:30",
   "youtube": {
-    "ok": true,
-    "channel": {
-      "id": "UC4t3S6Ulmqm4b_3McQcfjoQ",
-      "title": "Zinker",
-      "views": 11005,
-      "subscribers": 6,
-      "videos": 25
-    },
-    "videos_count": 25,
-    "videos": [
-      {
-        "platform": "youtube",
-        "video_id": "ejuf5g_YlKk",
-        "url": "https://www.youtube.com/shorts/ejuf5g_YlKk",
-        "title": "Why Do We Always Pull a Giant PUSH Door?",
-        "published_at": "2026-12-14T15:05:20Z",
-        "views": 0,
-        "likes": 0,
-        "comments": 1,
-        "episode_id": 21
-      },
-      {
-        "platform": "youtube",
-        "video_id": "xnEorInOYoU",
-        "url": "https://www.youtube.com/shorts/xnEorInOYoU",
-        "title": "Lucky Pen Turns Into a Disaster Before the Quiz #shorts #comedy #stickman #friends #dailyshorts",
-        "published_at": "2026-12-14T12:02:02Z",
-        "views": 1,
-        "likes": 0,
-        "comments": 1,
-        "episode_id": 20
-      },
-      {
-        "platform": "youtube",
-        "video_id": "Geq5-JwIkDI",
-        "url": "https://www.youtube.com/shorts/Geq5-JwIkDI",
-        "title": "When Your Space Car Runs Out of Gas #shorts #comedy #stickman #friends #dailyshorts",
-        "published_at": "2026-12-14T05:25:44Z",
-        "views": 0,
-        "likes": 0,
-        "comments": 1,
-        "episode_id": 19
-      },
-      {
-        "platform": "youtube",
-        "video_id": "dLYR0fQ3MBQ",
-        "url": "https://www.youtube.com/shorts/dLYR0fQ3MBQ",
-        "title": "Everyone's Payment App Fails When the Bill Arrives! #shorts #comedy #stickman #friends #dailyshorts",
-        "published_at": "2026-12-13T14:34:33Z",
-        "views": 0,
-        "likes": 0,
-        "comments": 1,
-        "episode_id": 18
-      },
-      {
-        "platform": "youtube",
-        "video_id": "olvn4WDGo10",
-        "url": "https://www.youtube.com/shorts/olvn4WDGo10",
-        "title": "Why the Zero‑Study Cryer Always Tops the Exam #shorts #comedy #stickman #friends #dailyshorts",
-        "published_at": "2026-12-13T09:03:27Z",
-        "views": 951,
-        "likes": 3,
-        "comments": 1,
-        "episode_id": 17
-      },
-      {
-        "platform": "youtube",
-        "video_id": "eNmIMoBI7kI",
-        "url": "https://www.youtube.com/shorts/eNmIMoBI7kI",
-        "title": "Hide Your Screen Like a Secret Island #shorts",
-        "published_at": "2026-12-13T03:33:46Z",
-        "views": 2,
-        "likes": 0,
-        "comments": 1,
-        "episode_id": 16
-      },
-      {
-        "platform": "youtube",
-        "video_id": "CH--_DZHDeg",
-        "url": "https://www.youtube.com/shorts/CH--_DZHDeg",
-        "title": "Holding the Door Open When They're Far Away! #shorts",
-        "published_at": "2026-12-12T14:34:36Z",
-        "views": 869,
-        "likes": 4,
-        "comments": 1,
-        "episode_id": 15
-      },
-      {
-        "platform": "youtube",
-        "video_id": "-Hy93g4bW9s",
-        "url": "https://www.youtube.com/shorts/-Hy93g4bW9s",
-        "title": "Saying 'What?' Three Times—Then Fake Laughing! #shorts",
-        "published_at": "2026-12-12T09:04:32Z",
-        "views": 3,
-        "likes": 0,
-        "comments": 1,
-        "episode_id": 14
-      },
-      {
-        "platform": "youtube",
-        "video_id": "c82ALgAcygw",
-        "url": "https://www.youtube.com/shorts/c82ALgAcygw",
-        "title": "When Airport Cash Turns Into a Comedy #shorts",
-        "published_at": "2026-12-12T03:34:08Z",
-        "views": 3,
-        "likes": 0,
-        "comments": 1,
-        "episode_id": 13
-      },
-      {
-        "platform": "youtube",
-        "video_id": "HDov1fp7LgE",
-        "url": "https://www.youtube.com/shorts/HDov1fp7LgE",
-        "title": "When Your Friend Asks for \"Just One Small Bite!\" #shorts",
-        "published_at": "2026-12-11T14:34:43Z",
-        "views": 981,
-        "likes": 9,
-        "comments": 1,
-        "episode_id": 12
-      },
-      {
-        "platform": "youtube",
-        "video_id": "t4RmxMCh_RI",
-        "url": "https://www.youtube.com/shorts/t4RmxMCh_RI",
-        "title": "Never Tell Your Best Friend 'Don't Look Now!' #shorts",
-        "published_at": "2026-12-11T09:03:59Z",
-        "views": 1046,
-        "likes": 10,
-        "comments": 1,
-        "episode_id": 11
-      },
-      {
-        "platform": "youtube",
-        "video_id": "GIjqRU_61TE",
-        "url": "https://www.youtube.com/shorts/GIjqRU_61TE",
-        "title": "When iOS Tries to Crash Your Android Party #shorts",
-        "published_at": "2026-12-11T03:34:33Z",
-        "views": 895,
-        "likes": 4,
-        "comments": 1,
-        "episode_id": 10
-      },
-      {
-        "platform": "youtube",
-        "video_id": "CGdi0OLMjiw",
-        "url": "https://www.youtube.com/shorts/CGdi0OLMjiw",
-        "title": "Snoozing Seven Alarms—Then Running on Sunday! #shorts",
-        "published_at": "2026-12-10T14:35:13Z",
-        "views": 4,
-        "likes": 1,
-        "comments": 1,
-        "episode_id": 9
-      },
-      {
-        "platform": "youtube",
-        "video_id": "HsyBJN1w7d8",
-        "url": "https://www.youtube.com/shorts/HsyBJN1w7d8",
-        "title": "When Friends Say 'Just Act Natural!' for a Photo #shorts",
-        "published_at": "2026-12-10T09:03:34Z",
-        "views": 1306,
-        "likes": 7,
-        "comments": 1,
-        "episode_id": 8
-      },
-      {
-        "platform": "youtube",
-        "video_id": "kp5mwizHciQ",
-        "url": "https://www.youtube.com/shorts/kp5mwizHciQ",
-        "title": "When Viral Tiger News Hits the Group Chat!",
-        "published_at": "2026-12-10T05:19:41Z",
-        "views": 859,
-        "likes": 7,
-        "comments": 1,
-        "episode_id": 24
-      },
-      {
-        "platform": "youtube",
-        "video_id": "Qs5-ccrfUEI",
-        "url": "https://www.youtube.com/shorts/Qs5-ccrfUEI",
-        "title": "When Bills Attack Your Wallet #shorts",
-        "published_at": "2026-12-10T03:34:15Z",
-        "views": 859,
-        "likes": 7,
-        "comments": 1,
-        "episode_id": 7
-      },
-      {
-        "platform": "youtube",
-        "video_id": "uSxoR_hbHGg",
-        "url": "https://www.youtube.com/shorts/uSxoR_hbHGg",
-        "title": "GTA 6 New Update During Exam Week! #shorts",
-        "published_at": "2026-12-09T23:44:20Z",
-        "views": 2,
-        "likes": 1,
-        "comments": 1,
-        "episode_id": 23
-      },
-      {
-        "platform": "youtube",
-        "video_id": "zAMGR8vLhgo",
-        "url": "https://www.youtube.com/shorts/zAMGR8vLhgo",
-        "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
-        "published_at": "2026-12-09T18:48:38Z",
-        "views": 1092,
-        "likes": 8,
-        "comments": 1,
-        "episode_id": 6
-      },
-      {
-        "platform": "youtube",
-        "video_id": "wRnyfOVUy_8",
-        "url": "https://www.youtube.com/shorts/wRnyfOVUy_8",
-        "title": "Why the Last Five Minutes of Class Never End! #shorts",
-        "published_at": "2026-12-09T14:33:57Z",
-        "views": 1034,
-        "likes": 8,
-        "comments": 2,
-        "episode_id": 4
-      },
-      {
-        "platform": "youtube",
-        "video_id": "tnOcQvWNYw4",
-        "url": "https://www.youtube.com/shorts/tnOcQvWNYw4",
-        "title": "When You Wave Back—and It Wasn't for You! #shorts",
-        "published_at": "2026-12-09T09:04:11Z",
-        "views": 2,
-        "likes": 0,
-        "comments": 0,
-        "episode_id": 5
-      },
-      {
-        "platform": "youtube",
-        "video_id": "Nizcwy8NDlw",
-        "url": "https://www.youtube.com/shorts/Nizcwy8NDlw",
-        "title": "97/100 Crying vs 36/100 Victory Dance! #shorts",
-        "published_at": "2026-12-08T12:25:23Z",
-        "views": 4,
-        "likes": 1,
-        "comments": 0,
-        "episode_id": 2
-      },
-      {
-        "platform": "youtube",
-        "video_id": "EKeT1ANrju8",
-        "url": "https://www.youtube.com/shorts/EKeT1ANrju8",
-        "title": "When Social Media Face-Scans Your Age! #shorts",
-        "published_at": "2026-12-08T12:17:34Z",
-        "views": 4,
-        "likes": 1,
-        "comments": 0,
-        "episode_id": 22
-      },
-      {
-        "platform": "youtube",
-        "video_id": "XwxZQiMGVg8",
-        "url": "https://www.youtube.com/shorts/XwxZQiMGVg8",
-        "title": "Why Friends Say 'I'm Just Two Minutes Away!' #shorts",
-        "published_at": "2026-12-08T11:32:54Z",
-        "views": 1,
-        "likes": 1,
-        "comments": 0,
-        "episode_id": 3
-      },
-      {
-        "platform": "youtube",
-        "video_id": "dtAFrUWWhl8",
-        "url": "https://www.youtube.com/shorts/dtAFrUWWhl8",
-        "title": "Why Your Backpack Always Hides Your Homework! #shorts",
-        "published_at": "2026-12-08T11:26:18Z",
-        "views": 1330,
-        "likes": 3,
-        "comments": 0,
-        "episode_id": 1
-      },
-      {
-        "platform": "youtube",
-        "video_id": "XnIcwRt7vVU",
-        "url": "https://www.youtube.com/shorts/XnIcwRt7vVU",
-        "title": "97/100 Crying vs 36/100 Victory Dance! #shorts",
-        "published_at": "2026-12-08T09:59:38Z",
-        "views": 2,
-        "likes": 1,
-        "comments": 0,
-        "episode_id": 2
-      }
-    ],
-    "errors": []
+    "ok": false,
+    "channel": {},
+    "videos_count": 0,
+    "videos": [],
+    "errors": [
+      "Access token refresh failed (400): {\n  \"error\": \"invalid_grant\",\n  \"error_description\": \"Token has been expired or revoked.\"\n}"
+    ]
   },
   "instagram": {
     "ok": true,
@@ -295,19 +15,36 @@
     "media": [
       {
         "platform": "instagram",
-        "media_id": "18123551873073197",
-        "permalink": "https://www.instagram.com/reel/Dg7u-V0BBpt/",
-        "caption": "\"Watch me walk in like a hero,\" I mutter to the empty hallway.\n\nTag that one friend who always tries to push a pull door!\n\nSave this 34-sec doodle story and send it to the friend w",
-        "timestamp": "2026-12-14T15:05:40+0000",
-        "reach": 2,
-        "views": 3,
-        "plays": 3,
+        "media_id": "18142667473641140",
+        "permalink": "https://www.instagram.com/reel/Dg9TpZPAwjm/",
+        "caption": "Every commuter wants fancy braking until the scooter decides to audition for a stunt show.\n\nTag a friend who brakes like a roller coaster!\n\nSave this 25-sec doodle story and send i",
+        "timestamp": "2026-12-15T05:45:01+0000",
+        "reach": 50,
+        "views": 56,
+        "plays": 56,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 2098,
+        "avg_watch_ms": 5852,
+        "episode_id": 25
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18123551873073197",
+        "permalink": "https://www.instagram.com/reel/Dg7u-V0BBpt/",
+        "caption": "\"Watch me walk in like a hero,\" I mutter to the empty hallway.\n\nTag that one friend who always tries to push a pull door!\n\nSave this 34-sec doodle story and send it to the friend w",
+        "timestamp": "2026-12-14T15:05:40+0000",
+        "reach": 11,
+        "views": 14,
+        "plays": 14,
+        "likes": 0,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 7212,
         "episode_id": 21
       },
       {
@@ -333,15 +70,15 @@
         "permalink": "https://www.instagram.com/reel/Dg7FcTvPHzL/",
         "caption": "Ever feel like your gadget just gave up on you?\n\nTag someone whose phone battery dies instantly.\n\nSave this 28-sec doodle story and send it to the friend who needs to see it.\n\n#Sho",
         "timestamp": "2026-12-14T09:02:27+0000",
-        "reach": 26,
-        "views": 34,
-        "plays": 34,
-        "likes": 0,
+        "reach": 115,
+        "views": 136,
+        "plays": 136,
+        "likes": 1,
         "comments": 1,
         "shares": 0,
         "saved": 0,
-        "total_interactions": 2,
-        "avg_watch_ms": 14186,
+        "total_interactions": 3,
+        "avg_watch_ms": 11330,
         "episode_id": 19
       },
       {
@@ -350,15 +87,15 @@
         "permalink": "https://www.instagram.com/reel/Dg5Gqo8TXYA/",
         "caption": "✏️ [Part 18 of 24] Why does everyone's payment app mysteriously stop working the second the bill arrives?\n\n👇 Tag the buddy who always pretends his phone died when the bill shows up",
         "timestamp": "2026-12-13T14:34:44+0000",
-        "reach": 112,
-        "views": 132,
-        "plays": 132,
+        "reach": 113,
+        "views": 133,
+        "plays": 133,
         "likes": 2,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 3,
-        "avg_watch_ms": 10325,
+        "avg_watch_ms": 10261,
         "episode_id": 18
       },
       {
@@ -615,29 +352,23 @@
         "total_interactions": 2,
         "avg_watch_ms": 6613,
         "episode_id": 4
-      },
-      {
-        "platform": "instagram",
-        "media_id": "18438656590151325",
-        "permalink": "https://www.instagram.com/reel/DguOU18M9Ry/",
-        "caption": "Have you ever waved happily at someone—only to realize they were waving behind you?\n\n👇 Tag the friend who would never stop laughing if they saw you wave at the wrong person! 😂\n\nHan",
-        "timestamp": "2026-12-09T09:09:58+0000",
-        "reach": 100,
-        "views": 106,
-        "plays": 106,
-        "likes": 0,
-        "comments": 0,
-        "shares": 0,
-        "saved": 0,
-        "total_interactions": 0,
-        "avg_watch_ms": 4629,
-        "episode_id": 5
       }
     ]
   },
   "facebook": {
     "videos_count": 15,
     "videos": [
+      {
+        "platform": "facebook",
+        "video_id": "1176480418102747",
+        "url": "https://www.facebook.com/reel/1176480418102747",
+        "description": "Every commuter wants fancy braking until the scooter decides to audition for a stunt show.\n\nTag a friend who brakes like a roller coaster!\n\n#Zinker #StickmanCom",
+        "created_time": "2026-12-15T05:45:14+0000",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 25
+      },
       {
         "platform": "facebook",
         "video_id": "4391661857795805",
@@ -791,152 +522,15 @@
         "likes": 0,
         "comments": 1,
         "episode_id": 8
-      },
-      {
-        "platform": "facebook",
-        "video_id": "1146300688018071",
-        "url": "https://www.facebook.com/reel/1146300688018071",
-        "description": "One viral escaped‑tiger alert hits the group chat—and suddenly every orange thing looks terrifying!\n\nTag the friend who always panics over a stray cat or a traf",
-        "created_time": "2026-12-10T05:20:54+0000",
-        "views": 0,
-        "likes": 0,
-        "comments": 1,
-        "episode_id": 24
       }
     ]
   },
   "recent_comments": [
     {
-      "platform": "youtube",
-      "video_id": "wRnyfOVUy_8",
-      "title": "Why the Last Five Minutes of Class Never End! #shorts",
-      "text": "Tag the bench partner you always challenge during boring classes!",
-      "likes": 1
-    },
-    {
-      "platform": "youtube",
-      "video_id": "ejuf5g_YlKk",
-      "title": "Why Do We Always Pull a Giant PUSH Door?",
-      "text": "Tag your confident friend who pulls a PUSH door twice and blames the lock!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "xnEorInOYoU",
-      "title": "Lucky Pen Turns Into a Disaster Before the Quiz #shorts #comedy #stickman #friends #dailyshorts",
-      "text": "Tag THAT friend who borrows a brand-new pen and returns it chewed up without the cap!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "Geq5-JwIkDI",
-      "title": "When Your Space Car Runs Out of Gas #shorts #comedy #stickman #friends #dailyshorts",
-      "text": "Tag someone whose phone battery dies instantly.",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "dLYR0fQ3MBQ",
-      "title": "Everyone's Payment App Fails When the Bill Arrives! #shorts #comedy #stickman #friends #dailyshorts",
-      "text": "Tag your friend whose payment app magically stops working only when the food bill arrives!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "olvn4WDGo10",
-      "title": "Why the Zero‑Study Cryer Always Tops the Exam #shorts #comedy #stickman #friends #dailyshorts",
-      "text": "Tag THAT friend who cries &#39;I studied nothing!&#39; and steals first rank every time!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "eNmIMoBI7kI",
-      "title": "Hide Your Screen Like a Secret Island #shorts",
-      "text": "Tag the buddy who always peeks over your shoulder!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "CH--_DZHDeg",
-      "title": "Holding the Door Open When They're Far Away! #shorts",
-      "text": "Mention the friend who does that slow awkward fake-jog whenever you hold a door open!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "-Hy93g4bW9s",
-      "title": "Saying 'What?' Three Times—Then Fake Laughing! #shorts",
-      "text": "Tag your friend who hits you with &#39;Haha totally!&#39; when they clearly missed the whole story!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "c82ALgAcygw",
-      "title": "When Airport Cash Turns Into a Comedy #shorts",
-      "text": "Tag your buddy who would start an auction at the airport!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "HDov1fp7LgE",
-      "title": "When Your Friend Asks for \"Just One Small Bite!\" #shorts",
-      "text": "Tag your &#39;I&#39;m not hungry, just one bite&#39; friend right now!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "t4RmxMCh_RI",
-      "title": "Never Tell Your Best Friend 'Don't Look Now!' #shorts",
-      "text": "Tag that friend with zero stealth who spins their whole neck the second you say &#39;don&#39;t look!&#39;",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "GIjqRU_61TE",
-      "title": "When iOS Tries to Crash Your Android Party #shorts",
-      "text": "Tag a friend who always tries weird apps and ends up in a tech mess!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "CGdi0OLMjiw",
-      "title": "Snoozing Seven Alarms—Then Running on Sunday! #shorts",
-      "text": "Mention a friend who would actually get dressed and run to class on a Sunday morning!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "HsyBJN1w7d8",
-      "title": "When Friends Say 'Just Act Natural!' for a Photo #shorts",
-      "text": "Tag the friend who always posts the photo where only you look terrible!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "kp5mwizHciQ",
-      "title": "When Viral Tiger News Hits the Group Chat!",
-      "text": "Tag your most overdramatic friend who panics over every viral WhatsApp forward!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "Qs5-ccrfUEI",
-      "title": "When Bills Attack Your Wallet #shorts",
-      "text": "Tag a friend who has ever tried to stretch a cheap pizza for a whole week!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "uSxoR_hbHGg",
-      "title": "GTA 6 New Update During Exam Week! #shorts",
-      "text": "Tag the friend who ruins your exam revision with &#39;Just one mission, bro!&#39;",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "zAMGR8vLhgo",
-      "title": "The Greatest Betrayal in Every Home Kitchen! #shorts",
-      "text": "Tag a friend who still opens the cookie tin hoping for real biscuits!",
+      "platform": "instagram",
+      "media_id": "18142667473641140",
+      "permalink": "https://www.instagram.com/reel/Dg9TpZPAwjm/",
+      "text": "Tag a friend who brakes like a roller coaster!",
       "likes": 0
     },
     {
@@ -1075,76 +669,76 @@
   ],
   "track_performance": {
     "daily_short": {
-      "videos": 19,
-      "reach_views": 4898,
-      "likes": 25,
-      "comments": 19,
+      "videos": 13,
+      "reach_views": 931,
+      "likes": 3,
+      "comments": 13,
       "shares": 0,
-      "like_view_ratio": 0.0051,
-      "score": 2171.390832491363,
-      "avg_score": 114.28
+      "like_view_ratio": 0.0032,
+      "score": 872.9884253468815,
+      "avg_score": 67.15
     },
     "cringe_tease": {
-      "videos": 19,
-      "reach_views": 4094,
-      "likes": 24,
-      "comments": 15,
+      "videos": 10,
+      "reach_views": 674,
+      "likes": 2,
+      "comments": 10,
       "shares": 0,
-      "like_view_ratio": 0.0059,
-      "score": 2133.993086946853,
-      "avg_score": 112.32
+      "like_view_ratio": 0.003,
+      "score": 542.4255339617641,
+      "avg_score": 54.24
     },
     "comedy_long": {
-      "videos": 22,
-      "reach_views": 4471,
-      "likes": 34,
-      "comments": 20,
+      "videos": 12,
+      "reach_views": 672,
+      "likes": 3,
+      "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0076,
-      "score": 2141.1967136481644,
-      "avg_score": 97.33
+      "like_view_ratio": 0.0045,
+      "score": 506.1212825120432,
+      "avg_score": 42.18
     }
   },
   "hook_performance": {
     "daily_relatable_snap": {
-      "videos": 15,
-      "reach_views": 4734,
-      "likes": 25,
-      "comments": 15,
+      "videos": 8,
+      "reach_views": 609,
+      "likes": 2,
+      "comments": 8,
       "shares": 0,
-      "like_view_ratio": 0.0053,
-      "score": 2016.5893168214131,
-      "avg_score": 134.44
+      "like_view_ratio": 0.0033,
+      "score": 373.566097606396,
+      "avg_score": 46.7
     },
     "contrast_gag": {
-      "videos": 3,
-      "reach_views": 136,
-      "likes": 2,
+      "videos": 1,
+      "reach_views": 130,
+      "likes": 0,
       "comments": 1,
       "shares": 0,
-      "like_view_ratio": 0.0147,
-      "score": 75.33333333333334,
-      "avg_score": 25.11
+      "like_view_ratio": 0.0,
+      "score": 61.333333333333336,
+      "avg_score": 61.33
     },
     "friend_roast_snap": {
-      "videos": 16,
-      "reach_views": 3964,
-      "likes": 24,
-      "comments": 12,
+      "videos": 8,
+      "reach_views": 545,
+      "likes": 2,
+      "comments": 8,
       "shares": 0,
-      "like_view_ratio": 0.0061,
-      "score": 1903.5187155330416,
-      "avg_score": 118.97
+      "like_view_ratio": 0.0037,
+      "score": 358.9198914612998,
+      "avg_score": 44.86
     },
     "rule_of_three_twist": {
-      "videos": 17,
-      "reach_views": 4462,
-      "likes": 32,
-      "comments": 17,
+      "videos": 10,
+      "reach_views": 658,
+      "likes": 3,
+      "comments": 10,
       "shares": 0,
-      "like_view_ratio": 0.0072,
-      "score": 2068.2723809952886,
-      "avg_score": 121.66
+      "like_view_ratio": 0.0046,
+      "score": 451.38246541034295,
+      "avg_score": 45.14
     },
     "wonder_flip": {
       "videos": 0,
@@ -1177,14 +771,14 @@
       "avg_score": 0.0
     },
     "contradiction": {
-      "videos": 3,
-      "reach_views": 130,
+      "videos": 2,
+      "reach_views": 129,
       "likes": 0,
-      "comments": 3,
+      "comments": 2,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 230.47437141381164,
-      "avg_score": 76.82
+      "score": 183.5056425004643,
+      "avg_score": 91.75
     },
     "number_hook": {
       "videos": 0,
@@ -1207,147 +801,147 @@
       "avg_score": 0.0
     },
     "statement_snap": {
-      "videos": 3,
-      "reach_views": 34,
-      "likes": 0,
-      "comments": 3,
+      "videos": 4,
+      "reach_views": 192,
+      "likes": 1,
+      "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0,
-      "score": 93.46818233661688,
-      "avg_score": 31.16
+      "like_view_ratio": 0.0052,
+      "score": 438.0889944071521,
+      "avg_score": 109.52
     },
     "dialogue_open": {
-      "videos": 3,
-      "reach_views": 3,
+      "videos": 2,
+      "reach_views": 14,
       "likes": 0,
-      "comments": 3,
+      "comments": 2,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 58.924332652875805,
-      "avg_score": 19.64
+      "score": 54.73881710170021,
+      "avg_score": 27.37
     }
   },
   "ranked_tracks": [
     {
       "key": "daily_short",
-      "videos": 19,
-      "reach_views": 4898,
-      "likes": 25,
-      "comments": 19,
+      "videos": 13,
+      "reach_views": 931,
+      "likes": 3,
+      "comments": 13,
       "shares": 0,
-      "like_view_ratio": 0.0051,
-      "score": 2171.390832491363,
-      "avg_score": 114.28,
+      "like_view_ratio": 0.0032,
+      "score": 872.9884253468815,
+      "avg_score": 67.15,
       "qualified": true
     },
     {
       "key": "cringe_tease",
-      "videos": 19,
-      "reach_views": 4094,
-      "likes": 24,
-      "comments": 15,
+      "videos": 10,
+      "reach_views": 674,
+      "likes": 2,
+      "comments": 10,
       "shares": 0,
-      "like_view_ratio": 0.0059,
-      "score": 2133.993086946853,
-      "avg_score": 112.32,
+      "like_view_ratio": 0.003,
+      "score": 542.4255339617641,
+      "avg_score": 54.24,
       "qualified": true
     },
     {
       "key": "comedy_long",
-      "videos": 22,
-      "reach_views": 4471,
-      "likes": 34,
-      "comments": 20,
+      "videos": 12,
+      "reach_views": 672,
+      "likes": 3,
+      "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0076,
-      "score": 2141.1967136481644,
-      "avg_score": 97.33,
+      "like_view_ratio": 0.0045,
+      "score": 506.1212825120432,
+      "avg_score": 42.18,
       "qualified": true
     }
   ],
   "ranked_hooks": [
     {
       "key": "daily_relatable_snap",
-      "videos": 15,
-      "reach_views": 4734,
-      "likes": 25,
-      "comments": 15,
+      "videos": 8,
+      "reach_views": 609,
+      "likes": 2,
+      "comments": 8,
       "shares": 0,
-      "like_view_ratio": 0.0053,
-      "score": 2016.5893168214131,
-      "avg_score": 134.44,
+      "like_view_ratio": 0.0033,
+      "score": 373.566097606396,
+      "avg_score": 46.7,
       "qualified": true
     },
     {
       "key": "rule_of_three_twist",
-      "videos": 17,
-      "reach_views": 4462,
-      "likes": 32,
-      "comments": 17,
+      "videos": 10,
+      "reach_views": 658,
+      "likes": 3,
+      "comments": 10,
       "shares": 0,
-      "like_view_ratio": 0.0072,
-      "score": 2068.2723809952886,
-      "avg_score": 121.66,
+      "like_view_ratio": 0.0046,
+      "score": 451.38246541034295,
+      "avg_score": 45.14,
       "qualified": true
     },
     {
       "key": "friend_roast_snap",
-      "videos": 16,
-      "reach_views": 3964,
-      "likes": 24,
-      "comments": 12,
+      "videos": 8,
+      "reach_views": 545,
+      "likes": 2,
+      "comments": 8,
       "shares": 0,
-      "like_view_ratio": 0.0061,
-      "score": 1903.5187155330416,
-      "avg_score": 118.97,
+      "like_view_ratio": 0.0037,
+      "score": 358.9198914612998,
+      "avg_score": 44.86,
       "qualified": true
     },
     {
-      "key": "contradiction",
-      "videos": 3,
-      "reach_views": 130,
-      "likes": 0,
-      "comments": 3,
+      "key": "statement_snap",
+      "videos": 4,
+      "reach_views": 192,
+      "likes": 1,
+      "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0,
-      "score": 230.47437141381164,
-      "avg_score": 76.82,
+      "like_view_ratio": 0.0052,
+      "score": 438.0889944071521,
+      "avg_score": 109.52,
       "qualified": false
     },
     {
-      "key": "statement_snap",
-      "videos": 3,
-      "reach_views": 34,
+      "key": "contradiction",
+      "videos": 2,
+      "reach_views": 129,
       "likes": 0,
-      "comments": 3,
+      "comments": 2,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 93.46818233661688,
-      "avg_score": 31.16,
+      "score": 183.5056425004643,
+      "avg_score": 91.75,
       "qualified": false
     },
     {
       "key": "contrast_gag",
-      "videos": 3,
-      "reach_views": 136,
-      "likes": 2,
+      "videos": 1,
+      "reach_views": 130,
+      "likes": 0,
       "comments": 1,
       "shares": 0,
-      "like_view_ratio": 0.0147,
-      "score": 75.33333333333334,
-      "avg_score": 25.11,
+      "like_view_ratio": 0.0,
+      "score": 61.333333333333336,
+      "avg_score": 61.33,
       "qualified": false
     },
     {
       "key": "dialogue_open",
-      "videos": 3,
-      "reach_views": 3,
+      "videos": 2,
+      "reach_views": 14,
       "likes": 0,
-      "comments": 3,
+      "comments": 2,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 58.924332652875805,
-      "avg_score": 19.64,
+      "score": 54.73881710170021,
+      "avg_score": 27.37,
       "qualified": false
     },
     {
@@ -1414,16 +1008,14 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Tag‑friend challenges that highlight everyday classroom quirks",
-    "Tech or app failures that happen at the worst possible moment",
-    "Food‑bill or snack stealing jokes that resonate with campus life",
-    "Exam‑related bragging or cringing moments",
-    "Battery‑drain or device mishaps during study sessions"
+    "Tag‑a‑friend challenges that highlight everyday school/college quirks",
+    "Funny exaggerations of common student habits (late‑night studying, UPI fails, exam panic)",
+    "Calls for viewers to point out the most relatable cringe moments in their friend group"
   ],
-  "dynamic_guidance": "Lead with a punchy visual hook in the first 2‑3 seconds—show a instantly recognizable Indian campus scenario (e.g., a busted pen, a dead phone, a busted payment app). Keep the pacing snappy, layer quick cuts with relatable dialogue, and place the tag‑your‑friend call‑to‑action on the final on‑screen card, not in the spoken joke.",
+  "dynamic_guidance": "Lead with a punchy visual hook in the first 2‑3 seconds—show a instantly recognizable student scenario (e.g., a busted phone battery or a chaotic group project). Keep the pacing snappy, layer quick cuts with relatable Indian campus slang, and place the \"Tag your friend\" call‑to‑action on the final on‑screen card, not in the spoken dialogue.",
   "suggested_future_hooks": [
-    "‘Ever notice how the Wi‑Fi dies the moment you start a group chat for the project?’",
-    "‘When the canteen’s “free refill” turns into a never‑ending line—who’s the first to complain?’"
+    "\"When your roommate says ‘I’ll study tomorrow’… and it’s already 2 am!\"",
+    "\"That moment the Wi‑Fi drops right before you hit submit on the assignment!\""
   ],
   "meta_errors": []
 }
