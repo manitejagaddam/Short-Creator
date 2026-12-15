@@ -1,54 +1,53 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "use_web": true,
   "use_trends": true,
   "trends": [
     {
-      "title": "NASA’s Roman Space Telescope reveals the stunning aftermath of a galactic collision",
-      "context": "NASA’s Roman Space Telescope reveals the stunning aftermath of a galactic collision - Science Daily",
-      "source": "google_news_science"
-    },
-    {
-      "title": "fenerbahçe vs trabzonspor standings",
-      "context": "Despite Salah's goal, Trabzonspor's train is derailed by Fenerbahce",
-      "source": "google_trends_IN"
-    },
-    {
-      "title": "Matt Shumer's AI-Generated Game Aftershock Is Actually Fun",
-      "context": "Matt Shumer's AI-Generated Game Aftershock Is Actually Fun - Gizmodo",
+      "title": "iOS 27.3 gives Siri AI these 30+ new app actions, as revealed by Apple",
+      "context": "iOS 27.3 gives Siri AI these 30+ new app actions, as revealed by Apple - 9to5Mac",
       "source": "google_news_tech"
     },
     {
-      "title": "New NASA mission finds mysterious structure moving at the edge of the solar system",
-      "context": "New NASA mission finds mysterious structure moving at the edge of the solar system - Live Science",
+      "title": "Apple Delaying AI Listening Features on Apple Watch After Backlash",
+      "context": "Apple Delaying AI Listening Features on Apple Watch After Backlash - 404 Media",
+      "source": "google_news_tech"
+    },
+    {
+      "title": "NASA’s Roman Space Telescope Blocks 99.9999% of a Star’s Light To Reveal Hidden Worlds",
+      "context": "NASA’s Roman Space Telescope Blocks 99.9999% of a Star’s Light To Reveal Hidden Worlds - SciTechDaily",
       "source": "google_news_science"
     },
     {
-      "title": "NASA’s Mars Odyssey orbiter runs out of fuel after 25 years",
-      "context": "NASA’s Mars Odyssey orbiter runs out of fuel after 25 years - Ars Technica",
+      "title": "A planet up to twice Earth’s mass may be hiding beyond Neptune",
+      "context": "A planet up to twice Earth’s mass may be hiding beyond Neptune - Science Daily",
       "source": "google_news_science"
     },
     {
-      "title": "APOD: 2026 December 9 - Gaia Discovers Thousands of Potential Exoplanets",
-      "context": "APOD: 2026 December 9 - Gaia Discovers Thousands of Potential Exoplanets - NASA Science (.gov)",
+      "title": "brad smith microsoft",
+      "context": "AI safety can't wait—We need bold action now to protect the public",
+      "source": "google_trends_IN"
+    },
+    {
+      "title": "Earth as you've never seen it before — NASA's Europa Clipper captures striking infrared image",
+      "context": "Earth as you've never seen it before — NASA's Europa Clipper captures striking infrared image - FOX Weather",
       "source": "google_news_science"
     },
     {
-      "title": "AI is writing the equivalent of the public internet every 15 days",
-      "context": "AI is writing the equivalent of the public internet every 15 days",
-      "source": "hacker_news"
-    },
-    {
-      "title": "Watch an exclusive clip from NOVA's new Vera C. Rubin Telescope special, 'Universe in Motion' (video)",
-      "context": "Watch an exclusive clip from NOVA's new Vera C. Rubin Telescope special, 'Universe in Motion' (video) - Space",
-      "source": "google_news_science"
+      "title": "Even AI agents get distracted by video games, study finds",
+      "context": "Even AI agents get distracted by video games, study finds - The Guardian",
+      "source": "google_news_tech"
     }
   ],
   "web": [
-    "Kids learn robotics at Lego League competition",
-    "Junior Robotics competition brings 12 weeks of learning and fun to a close",
-    "Experts sound the alarm about AI-enabled toys ahead of the holidays",
-    "3rd BSCF National Astronomy Camp to begin in Rajshahi on 31 December"
+    "KDMC के स्कूल के विद्यार्थी ISRO का करेंगे दौरा, 18 छात्र और ...",
+    "From IIT Kharagpur and ISRO to a $1.1 billion rocket startup ...",
+    "Kalyan KDMC Selects 30 Municipal School Students For Three ...",
+    "Directorate of Government Examinations (BSE Telangana ...",
+    "ISRO START 2027: Free Online Space Science Training ...",
+    "30 Odisha School Students Selected for ISRO Facility Visit",
+    "ISRO opens free online space training for 2027: How schools ...",
+    "ISRO START 2027 Training"
   ],
   "sources": [
     "trends",
