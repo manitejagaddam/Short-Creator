@@ -3263,7 +3263,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T07:32:54+05:30",
+      "updated_at": "2026-12-15T02:02:55.126607+00:00",
+      "last_uploaded_at": "2026-12-15T07:32:54+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
@@ -3332,8 +3333,7 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_28",
-      "hook_framework": "myth_buster",
-      "last_uploaded_at": "2026-12-15T07:32:54+05:30"
+      "hook_framework": "myth_buster"
     },
     {
       "episode_id": 83,
@@ -3368,22 +3368,22 @@
       "instagram_caption": "",
       "status": "generated",
       "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_every_triangle_makes_bridges_nearly_unbreakable.mp4",
-      "poster_path": null,
+      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_every_triangle_makes_bridges_nearly_unbreakable_poster.png",
       "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797264292/tiny_genius/episodes/ep_83.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg9H5XNhCSA/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1238130635499248",
       "facebook_scheduled_at": null,
       "critic_score": 99.1,
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T22:11:11.540762+00:00",
-      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
+      "updated_at": "2026-12-15T09:32:50+05:30",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3451,7 +3451,8 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_83",
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "last_uploaded_at": "2026-12-15T09:32:50+05:30"
     },
     {
       "episode_id": 69,
@@ -3500,7 +3501,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T07:35:16+05:30",
+      "updated_at": "2026-12-15T09:32:54+05:30",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3566,12 +3568,9 @@
           "pause_after_sec": 0.12
         }
       ],
-      "hook_framework": "impossible_number",
-      "quiz_question": "🧡 A) Stay calm like Prahlad, B) Run away. Comment A or B!",
-      "bgm_preset": "god_veena_pad",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_69",
-      "postponed_reason": "Upload pacing active: wait ~58m (min_gap_minutes=60)"
+      "hook_framework": "impossible_number"
     },
     {
       "episode_id": 9,
@@ -7346,6 +7345,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-15T07:32:54+05:30",
-  "last_uploaded_ep_id": 28
+  "last_uploaded_at": "2026-12-15T09:32:50+05:30",
+  "last_uploaded_ep_id": 83
 }
