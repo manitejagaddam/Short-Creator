@@ -2876,7 +2876,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T03:40:08+05:30",
+      "updated_at": "2026-12-14T22:10:08.863324+00:00",
       "last_uploaded_at": "2026-12-14T21:33:01+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
@@ -3134,7 +3134,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T03:41:07+05:30",
+      "updated_at": "2026-12-14T22:11:07.412865+00:00",
+      "last_uploaded_at": "2026-12-15T03:41:07+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
@@ -3203,8 +3204,7 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_50",
-      "hook_framework": "curiosity_gap",
-      "last_uploaded_at": "2026-12-15T03:41:07+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 28,
@@ -3249,22 +3249,22 @@
       "instagram_caption": "",
       "status": "generated",
       "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_you_are_literally_made_of_stardust.mp4",
-      "poster_path": null,
+      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_you_are_literally_made_of_stardust_poster.png",
       "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797257168/tiny_genius/episodes/ep_28.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg86KthJue1/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1906550193849103",
       "facebook_scheduled_at": null,
       "critic_score": 99.6,
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T03:41:09+05:30",
-      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
+      "updated_at": "2026-12-15T07:32:54+05:30",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3332,7 +3332,8 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_28",
-      "hook_framework": "myth_buster"
+      "hook_framework": "myth_buster",
+      "last_uploaded_at": "2026-12-15T07:32:54+05:30"
     },
     {
       "episode_id": 83,
@@ -3381,7 +3382,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T03:41:11+05:30",
+      "updated_at": "2026-12-14T22:11:11.540762+00:00",
       "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
@@ -3483,10 +3484,10 @@
         "courage"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_69_young_prahlad_why_true_courage_needs_zero_fear.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797300315/tiny_genius/episodes/ep_69.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLdIYYZopqE2g",
@@ -3496,10 +3497,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
-      "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T17:11:44.209495+00:00",
+      "updated_at": "2026-12-15T07:35:16+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3566,7 +3567,11 @@
         }
       ],
       "hook_framework": "impossible_number",
-      "quiz_question": "🧡 A) Stay calm like Prahlad, B) Run away. Comment A or B!"
+      "quiz_question": "🧡 A) Stay calm like Prahlad, B) Run away. Comment A or B!",
+      "bgm_preset": "god_veena_pad",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_69",
+      "postponed_reason": "Upload pacing active: wait ~58m (min_gap_minutes=60)"
     },
     {
       "episode_id": 9,
@@ -7341,6 +7346,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-15T03:41:07+05:30",
-  "last_uploaded_ep_id": 50
+  "last_uploaded_at": "2026-12-15T07:32:54+05:30",
+  "last_uploaded_ep_id": 28
 }
