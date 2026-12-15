@@ -66,7 +66,7 @@ def transcribe_word_timestamps(
     out_srt: Path = DEFAULT_SRT,
     model_size: str | None = None,
     *,
-    language: str | None = "en",
+    language: str | None = None,
     device: str | None = None,
     compute_type: str | None = None,
 ) -> dict[str, Any]:
@@ -97,7 +97,7 @@ def main() -> None:
     parser.add_argument("--out-json", type=Path, default=DEFAULT_JSON, help="Output JSON path")
     parser.add_argument("--out-srt", type=Path, default=DEFAULT_SRT, help="Output SRT path")
     parser.add_argument("--model", type=str, default=None, help="Whisper model size (tiny/base/small)")
-    parser.add_argument("--language", type=str, default="en", help="Explicit Whisper language code (default: en)")
+    parser.add_argument("--language", type=str, default=None, help="Explicit Whisper language code (default: auto from EDGE_TTS_LANG / en)")
     args = parser.parse_args()
 
     res = transcribe_word_timestamps(

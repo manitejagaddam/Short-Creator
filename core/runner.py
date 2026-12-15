@@ -1106,16 +1106,17 @@ class BasePipelineRunner:
                 return modified
 
         meta = self.plugin.build_metadata(ep, creative_ctx or None)
-        yt_title = str(ep.get("youtube_title") or meta.get("youtube_title") or title).strip()
-        yt_desc = str(ep.get("youtube_description") or meta.get("youtube_description") or "").strip()
-        yt_tags = (
+        ep_raw_tags = (
             [str(t).strip() for t in ep["youtube_tags"] if str(t).strip()]
             if isinstance(ep.get("youtube_tags"), list) and ep["youtube_tags"]
-            else list(meta.get("youtube_tags") or [])
+            else []
         )
-        ig_caption = str(ep.get("instagram_caption") or meta.get("instagram_caption") or yt_title).strip()
+        yt_title = str(meta.get("youtube_title") or ep.get("youtube_title") or title).strip()
+        yt_desc = str(meta.get("youtube_description") or ep.get("youtube_description") or "").strip()
+        yt_tags = list(meta.get("youtube_tags") or ep_raw_tags)
+        ig_caption = str(meta.get("instagram_caption") or ep.get("instagram_caption") or yt_title).strip()
         fb_caption = str(meta.get("facebook_caption") or ig_caption).strip()
-        comment_cta = str(ep.get("comment_cta") or meta.get("comment_cta") or "").strip() or None
+        comment_cta = str(meta.get("comment_cta") or ep.get("comment_cta") or "").strip() or None
 
         publish_dt = self._slot_publish_datetime(sched_date, slot, ep)
         is_future_publish = schedule_mode and (publish_dt > now_dt + dt.timedelta(minutes=15))

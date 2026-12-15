@@ -57,9 +57,58 @@ class TinyGeniusPlugin(CreativePlugin):
     def __init__(self, cfg: ChannelConfig) -> None:
         super().__init__(cfg)
 
+    @staticmethod
+    def _voice_matches_lang(voice: str, lang: str | None) -> bool:
+        if not voice or not lang:
+            return True
+        v_low = voice.strip().lower()
+        l_prefix = normalize_edge_lang(lang).lower() + "-"
+        if re.match(r"^[a-z]{2}-[a-z]{2}-", v_low):
+            return v_low.startswith(l_prefix)
+        return True
+
     def _effective_language(self, ep: dict[str, Any]) -> str | None:
-        raw = str(ep.get("tts_lang") or self.cfg.setting("EDGE_TTS_LANG", "")).strip()
+        raw = str(
+            ep.get("tts_lang")
+            or self.cfg.setting("EDGE_TTS_LANG", "")
+            or self.cfg.extra.get("tts_lang", "")
+        ).strip()
         return normalize_edge_lang(raw) if raw else None
+
+    def _effective_voice(self, ep: dict[str, Any], lang: str | None = None) -> str:
+        ep_voice = str(ep.get("tts_voice") or "").strip()
+        if ep_voice:
+            return ep_voice
+        eff_lang = lang or self._effective_language(ep)
+        env_voice = str(self.cfg.setting("EDGE_TTS_VOICE", "") or "").strip()
+        if env_voice and self._voice_matches_lang(env_voice, eff_lang):
+            return env_voice
+        extra_voice = str(self.cfg.extra.get("edge_tts_voice", "") or "").strip()
+        if extra_voice and self._voice_matches_lang(extra_voice, eff_lang):
+            return extra_voice
+        return ""
+
+    def _effective_tts_provider(self, ep: dict[str, Any]) -> str:
+        return str(
+            ep.get("tts_provider")
+            or self.cfg.setting("TTS_PROVIDER", "")
+            or self.cfg.extra.get("tts_provider", "")
+        ).strip()
+
+    def _apply_tts_defaults(self, target: dict[str, Any], source_ep: dict[str, Any]) -> str | None:
+        """Populate `tts_lang`, `tts_voice`, and `tts_provider` from episode -> env -> channel.yaml."""
+        lang = self._effective_language(target)
+        if lang and not target.get("tts_lang"):
+            target["tts_lang"] = lang
+        eff_voice = self._effective_voice(target, lang=lang)
+        if eff_voice and not target.get("tts_voice"):
+            target["tts_voice"] = eff_voice
+            if not source_ep.get("tts_voice"):
+                target["_channel_default_voice"] = eff_voice
+        eff_provider = self._effective_tts_provider(target)
+        if eff_provider and not target.get("tts_provider"):
+            target["tts_provider"] = eff_provider
+        return lang
 
     def generate_episode_media(
         self,
@@ -69,11 +118,7 @@ class TinyGeniusPlugin(CreativePlugin):
     ) -> tuple[Path, dict[str, Any]]:
         """Render the 1080x1920 Tiny Genius Short MP4 and optional cover poster."""
         work_ep = dict(ep)
-        lang = self._effective_language(work_ep)
-        if lang and not work_ep.get("tts_lang"):
-            work_ep["tts_lang"] = lang
-        if not work_ep.get("tts_voice") and self.cfg.setting("EDGE_TTS_VOICE", ""):
-            work_ep["tts_voice"] = self.cfg.setting("EDGE_TTS_VOICE", "")
+        lang = self._apply_tts_defaults(work_ep, ep)
 
         llm_cfg = self.cfg.get_llm_config()
         try:
@@ -84,7 +129,7 @@ class TinyGeniusPlugin(CreativePlugin):
 
         for key in (
             "llm_source", "critic_score", "visual_source", "hook_framework", "hook",
-            "quiz_question", "script_keywords", "bgm_preset", "script_override",
+            "quiz_question", "script_keywords", "bgm_preset", "script_override", "tts_lang",
         ):
             if key in work_ep and work_ep[key]:
                 ep[key] = work_ep[key]
@@ -140,6 +185,7 @@ class TinyGeniusPlugin(CreativePlugin):
             return False
 
         work_ep = dict(ep)
+        lang = self._apply_tts_defaults(work_ep, ep)
         work_ep["series_key"] = skey
         work_ep["use_mascot"] = expected_mascot
         work_ep["visual_mode"] = str(
@@ -172,6 +218,8 @@ class TinyGeniusPlugin(CreativePlugin):
 
         ep["use_mascot"] = expected_mascot
         ep["visual_mode"] = work_ep["visual_mode"]
+        if lang and not ep.get("tts_lang"):
+            ep["tts_lang"] = lang
         ep["script_override"] = scenes
         new_hook = str(scenes[0].get("narration") or ep.get("hook") or "").strip()
         if new_hook != str(ep.get("hook") or "").strip():
@@ -504,7 +552,7 @@ class TinyGeniusPlugin(CreativePlugin):
             )
         lang_full = self._effective_language(ep) or "en"
         lang = str(lang_full).split("-")[0]
-        label = "English" if lang == "en" else lang_full
+        label = "Telugu" if lang == "te" else ("English" if lang == "en" else lang_full)
         for p in candidates:
             if p.is_file() and p.stat().st_size > 10:
                 return p, lang, label
@@ -515,7 +563,13 @@ class TinyGeniusPlugin(CreativePlugin):
         h = str(hook_text or "").strip()
         if not h or "?" not in h:
             return True
-        if re.match(r"^(long ago|in ancient|have you ever|did you know|once upon|today we)\b", h, re.I):
+        if re.match(
+            r"^(long ago|in ancient|have you ever|did you know|once upon|today we|"
+            r"namaskaram|hello pillalu|ee roju manam|ee video lo|oka roju|chala kalam|"
+            r"ఒకప్పుడు|చాలా కాలం|నమస్కారం|హలో పిల్లలు|ఈ రోజు మనం)\b",
+            h,
+            re.I,
+        ):
             return True
         return len(h.split()) > 18
 
@@ -728,6 +782,8 @@ class TinyGeniusPlugin(CreativePlugin):
         expected_mascot = skey in EXPLAINER_SERIES_KEYS
 
         concept = generate_tiny_genius_trend_concept(self.cfg, series_hint=skey)
+        eff_lang = str(concept.get("tts_lang") or self._effective_language(target_ep) or "").strip()
+        eff_voice = str(concept.get("tts_voice") or self._effective_voice(target_ep) or "").strip()
         trend_note = (
             f"Kids Trend Spotlight ({concept.get('trend_source', 'live')}): "
             f"{concept.get('verified_fact', '')}"
@@ -742,6 +798,10 @@ class TinyGeniusPlugin(CreativePlugin):
             target_ep["trend_source"] = str(concept.get("trend_source") or "live_trends")
             target_ep["dynamic_insights_note"] = trend_note
             target_ep["use_mascot"] = expected_mascot
+            if eff_lang:
+                target_ep["tts_lang"] = eff_lang
+            if concept.get("tts_voice"):
+                target_ep["tts_voice"] = str(concept["tts_voice"]).strip()
             for stale_meta in ("youtube_title", "youtube_description", "instagram_caption", "facebook_caption"):
                 target_ep.pop(stale_meta, None)
             self.prepare_episode_script(target_ep, force=True)
@@ -754,6 +814,8 @@ class TinyGeniusPlugin(CreativePlugin):
             "episode_id": ep_id,
             "series_key": skey,
             "use_mascot": expected_mascot,
+            "tts_lang": eff_lang or None,
+            "tts_voice": eff_voice or None,
             "title": concept.get("title"),
             "hook": concept.get("hook"),
             "trend_headline": concept.get("trend_headline"),

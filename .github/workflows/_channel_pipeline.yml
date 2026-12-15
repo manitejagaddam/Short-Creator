@@ -134,6 +134,11 @@ on:
         required: false
         default: 'en-IN-NeerjaNeural'
         type: string
+      default_edge_tts_lang:
+        description: 'Default Edge TTS language (empty if unused)'
+        required: false
+        default: ''
+        type: string
       default_visual_provider:
         description: 'Default visual provider (empty if unused)'
         required: false
@@ -342,6 +347,7 @@ jobs:
           CFG_CHANNEL_NAME: ${{ inputs.default_channel_name }}
           CFG_TTS_PROVIDER: ${{ inputs.default_tts_provider }}
           CFG_EDGE_VOICE: ${{ inputs.default_edge_tts_voice }}
+          CFG_EDGE_LANG: ${{ inputs.default_edge_tts_lang }}
           CFG_VISUAL_PROVIDER: ${{ inputs.default_visual_provider }}
           CFG_LAUNCH_DATE: ${{ inputs.default_launch_start_date }}
           CFG_SUPA_URL: ${{ inputs.default_supabase_url }}
@@ -422,6 +428,8 @@ jobs:
               f"{k('SUPABASE_ADMIN_PASSWORD')}={os.environ.get('SUPABASE_ADMIN_PASSWORD', '')}",
           ])
 
+          if os.environ.get("CFG_EDGE_LANG"):
+              env_lines.append(f"{k('EDGE_TTS_LANG')}={os.environ['CFG_EDGE_LANG']}")
           if os.environ.get("CFG_VISUAL_PROVIDER"):
               env_lines.append(f"{k('VISUAL_PROVIDER')}={os.environ['CFG_VISUAL_PROVIDER']}")
           if os.environ.get("PEXELS_API_KEY"):

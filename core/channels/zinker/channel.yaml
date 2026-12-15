@@ -73,7 +73,7 @@ extra:
     - RelatableComedy
     - IndianComedy
     - Shorts
-  hashtag_suffix: "#Shorts #Zinker #StickmanComedy"
+  hashtag_suffix: "#shorts #comedy #reel #stickman"
   require_youtube_channel_id: true
   upload_cover_thumbnails: true
   upload_yt_captions: false

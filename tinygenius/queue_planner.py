@@ -45,12 +45,13 @@ LLM_SOURCE_TAG = "llm_queue"
 VALID_STATUSES = ("pending", "generated", "scheduled", "uploaded")
 
 _GOD_STRONG_RE = re.compile(
-    r"\b(durga|devi maa|maa devi|ganesh\w*|ganpati|krishna|hanuman|shiva|mahadev|vishnu|rama|ram navami|sita|"
-    r"lakshmi|saraswati|parvati|kali|kartikeya|murugan|ayyappa|venkateswara|jagannath|diwali|deepavali|navratri|"
-    r"dussehra|dasara|holi|janmashtami|raksha bandhan|onam|pongal|makar sankranti|ugadi|baisakhi|vaisakhi|"
-    r"ramayana|mahabharata|bhagavad|deity|deities|goddess|gods|vesak|buddha purnima|gurpurab|guru nanak|"
-    r"mahavir|eid|christmas|hanukkah|prahlad|narasimha|vamana|garuda|nandi|brahma|radha|yashoda|ekadashi|"
-    r"shivratri|maha shivaratri|ganga aarti|rakhi)\b",
+    r"\b(durga|kanaka durga|devi maa|maa devi|ganesh\w*|vinayaka\w*|ganpati|krishna|bala krishna|hanuman|anjaneya|"
+    r"shiva|mahadev|srisailam|vishnu|rama|ram navami|sri rama navami|bhadrachalam|sita|lakshmi|saraswati|basara|"
+    r"parvati|kali|kartikeya|subrahmanya|murugan|venkateswara|balaji|tirupati|tirumala|narasimha|simhachalam|yadadri|"
+    r"annavaram|satyanarayana|prahlad\w*|vamana|garuda|nandi|brahma|radha|yashoda|ekadashi|shivratri|maha shivaratri|"
+    r"ugadi|makar sankranti|sankranti|bhogi|kanuma|pongal|bathukamma|bonalu|sammakka|sarakka|medaram|"
+    r"diwali|deepavali|navratri|dussehra|dasara|holi|janmashtami|vinayaka chavithi|chavithi|"
+    r"ramayana|mahabharata|bhagavatam|bhagavad|potana|markandeya|deity|deities|goddess|gods|temple|gopuram)\b",
     re.IGNORECASE,
 )
 _TECH_STRONG_RE = re.compile(
@@ -59,19 +60,39 @@ _TECH_STRONG_RE = re.compile(
     r"microchip\w*|processor\w*|laptop\w*|tablet\w*|drone\w*|3d[- ]print\w*|gps|camera\w*|sensor\w*|"
     r"self[- ]driving|electric car\w*|technology|tech|cyber\w*|password\w*|cloud computing|qr code\w*|usb|pixel\w*|"
     r"touch ?screen\w*|virtual reality|augmented reality|hologram\w*|semiconductor\w*|printer\w*|"
-    r"microphone\w*|headphone\w*|earbuds?|smartwatch\w*|machine learning|binary|bits?|bytes?)\b",
+    r"microphone\w*|headphone\w*|earbuds?|smartwatch\w*|machine learning|binary|bits?|bytes?|"
+    r"sriharikota|satish dhawan|isro|chandrayaan|gaganyaan|aditya[- ]?l1|rocket\w*|satellite\w*)\b",
     re.IGNORECASE,
 )
 
-# Rotating god-topic menu (deity / festival / story). Used as a variety hint for the LLM.
+# Rotating Telugu-first devotional / festival / tradition menu. Used as a variety hint for the LLM.
 GOD_TOPIC_MENU: tuple[str, ...] = (
-    "Ganesha", "Hanuman", "Krishna", "Shiva", "Durga", "Lakshmi", "Saraswati", "Parvati", "Rama and Sita",
-    "Vishnu's avatars", "Kartikeya (Murugan)", "Ayyappa", "Venkateswara (Tirupati)", "Jagannath Rath Yatra",
-    "Navratri", "Diwali", "Holi", "Raksha Bandhan", "Onam", "Pongal", "Makar Sankranti", "Ugadi", "Baisakhi",
-    "Dussehra", "Janmashtami", "Ganesh Chaturthi", "Maha Shivaratri", "Buddha Purnima (Buddha's life)",
-    "Guru Nanak Jayanti", "Mahavir Jayanti", "Ramayana tales", "Mahabharata tales", "Bhagavad Gita for kids",
-    "Greek myths (Zeus, Athena)", "Norse myths (Thor, Odin)", "Egyptian myths (Ra, Isis)",
-    "Christmas around the world", "Eid celebrations",
+    "Tirupati Venkateswara (Balaji)",
+    "Narasimha and Prahlad",
+    "Sri Rama Navami (Bhadrachalam)",
+    "Vinayaka Chavithi (Ganesha)",
+    "Ugadi (Telugu New Year)",
+    "Makar Sankranti (Bhogi & Kanuma)",
+    "Bathukamma (Telangana Flower Festival)",
+    "Bonalu Festival",
+    "Maha Shivaratri (Srisailam)",
+    "Vijayawada Kanaka Durga",
+    "Simhachalam Varaha Narasimha",
+    "Yadadri Lakshmi Narasimha",
+    "Annavaram Satyanarayana Swamy",
+    "Hanuman (Anjaneya)",
+    "Bala Krishna",
+    "Basara Gnana Saraswati",
+    "Sammakka Sarakka (Medaram)",
+    "Subrahmanya Swamy (Kartikeya)",
+    "Vamana Avataram",
+    "Garuda and Vinata",
+    "Ramayana Tales (Sabari & Jatayu)",
+    "Mahabharata Tales (Abhimanyu & Ekalavya)",
+    "Bammera Potana (Bhagavatam)",
+    "Bhakta Markandeya",
+    "Deepavali (Diwali)",
+    "Dasara (Vijayadashami)",
 )
 
 _TITLE_STOP = {
@@ -79,6 +100,10 @@ _TITLE_STOP = {
     "have", "has", "just", "like", "what", "how", "why", "did", "does", "can", "will", "his", "her", "its",
     "who", "when", "where", "which", "about", "then", "than", "over", "out", "all", "one", "every", "ever",
     "kid", "kids", "safe", "edition", "tiny", "genius",
+    # Tenglish functional stopwords & channel boilerplate
+    "oka", "ani", "kani", "kaani", "mari", "nundi", "nunchi", "tho", "ela", "enduku", "enti", "emiti",
+    "mana", "ante", "kooda", "kuda", "evaru", "eppudu", "ekkada", "idi", "adi", "ila", "ala", "lo", "ki", "ku",
+    "telugu", "pillalu", "pillalaki", "pillala", "kosam", "gurinchi",
 }
 
 
@@ -86,15 +111,17 @@ _TITLE_STOP = {
 # Text helpers
 # --------------------------------------------------------------------------------------
 def normalize_tokens(text: str) -> set[str]:
-    """Lowercase, strip punctuation/stopwords and naive plurals into a comparable token set."""
+    """Lowercase, strip punctuation/stopwords and naive English plurals into a comparable token set (Telugu Unicode + Tenglish safe)."""
     out: set[str] = set()
-    for tok in re.findall(r"[a-z0-9]+", str(text or "").lower()):
-        if len(tok) <= 2 or tok in _TITLE_STOP:
+    for tok in re.findall(r"[\u0c00-\u0c7fa-z0-9]+", str(text or "").lower()):
+        is_ascii = tok.isascii()
+        if (is_ascii and len(tok) <= 2) or (not is_ascii and len(tok) <= 1) or tok in _TITLE_STOP:
             continue
-        if len(tok) > 4 and tok.endswith("ies"):
-            tok = tok[:-3] + "y"
-        elif len(tok) > 3 and tok.endswith("s") and not tok.endswith("ss"):
-            tok = tok[:-1]
+        if is_ascii:
+            if len(tok) > 4 and tok.endswith("ies"):
+                tok = tok[:-3] + "y"
+            elif len(tok) > 3 and tok.endswith("s") and not tok.endswith("ss"):
+                tok = tok[:-1]
         out.add(tok)
     return out
 
@@ -216,27 +243,29 @@ def _kid_safe_trends(limit: int = 8) -> list[dict[str, Any]]:
     return safe
 
 
-# Short, concrete queries work best with DuckDuckGo News (long/niche ones return nothing).
+# Short, concrete Telugu/AP-Telangana/ISRO queries work best with DuckDuckGo News.
 _DDG_KID_QUERIES = (
-    "robot kids technology",
-    "science discovery children",
-    "space astronomy students",
+    "ISRO Sriharikota rocket kids",
+    "Andhra Pradesh Telangana science school",
+    "space astronomy discovery students India",
 )
-_DDG_FESTIVAL_QUERY = "Hindu festival celebration"
-# Only keep headlines a child-education channel can actually use (tech/science/space/nature/festivals).
+_DDG_FESTIVAL_QUERY = "Telugu festival Ugadi Sankranti Bathukamma Tirupati"
+# Only keep headlines a Telugu child-education channel can actually use (tech/science/space/nature/Telugu festivals).
 _DDG_TOPICAL_RE = re.compile(
-    r"\b(robot\w*|ai|artificial intelligence|science|scientist\w*|space|astronom\w*|isro|nasa|planet\w*|moon|mars|"
-    r"invent\w*|technolog\w*|gadget\w*|coding|computer\w*|discover\w*|experiment\w*|animal\w*|nature|ocean|"
-    r"dinosaur\w*|festival\w*|diwali|navratri|dussehra|ganesh\w*|puja|temple|deity|lord|shiva|krishna|rama|hanuman|"
-    r"durga|lakshmi|saraswati|children|kids|students?|school\w*)\b",
+    r"\b(robot\w*|ai|artificial intelligence|science|scientist\w*|space|astronom\w*|isro|sriharikota|satish dhawan|"
+    r"chandrayaan|gaganyaan|nasa|planet\w*|moon|mars|invent\w*|technolog\w*|gadget\w*|coding|computer\w*|discover\w*|"
+    r"experiment\w*|animal\w*|nature|ocean|dinosaur\w*|festival\w*|ugadi|sankranti|bathukamma|bonalu|tirupati|"
+    r"venkateswara|narasimha|bhadrachalam|srisailam|diwali|deepavali|navratri|dussehra|dasara|ganesh\w*|vinayaka\w*|"
+    r"puja|temple|deity|lord|shiva|krishna|rama|hanuman|durga|lakshmi|saraswati|telugu|andhra|telangana|"
+    r"children|kids|students?|school\w*)\b",
     re.IGNORECASE,
 )
 
 
 def _ddg_web_search(today: dt.date, *, search_fn: Any = None) -> list[str]:
-    """DuckDuckGo fallback (keyless, $0, safesearch on): kid-safe tech/science buzz + upcoming Indian festivals.
+    """DuckDuckGo fallback (keyless, $0, safesearch on): kid-safe tech/ISRO/science buzz + upcoming Telugu festivals.
 
-    Past-day results first (widening to a week when empty); festivals use a month window. Never raises.
+    Past-day results first (widening to a week when empty); festivals use a week window. Never raises.
     """
     try:
         if search_fn is None:
@@ -260,7 +289,7 @@ def _ddg_web_search(today: dt.date, *, search_fn: Any = None) -> list[str]:
         line = re.sub(r"\s+", " ", title).strip()[:160]
         if len(line.split()) < 4 or not _kid_safe_text(line) or is_unsafe_headline(line) or not _DDG_TOPICAL_RE.search(line):
             continue
-        key = re.sub(r"[^a-z0-9]+", " ", line.lower()).strip()
+        key = re.sub(r"[^\u0c00-\u0c7fa-z0-9]+", " ", line.lower()).strip()
         if key in seen:
             continue
         seen.add(key)
@@ -271,7 +300,7 @@ def _ddg_web_search(today: dt.date, *, search_fn: Any = None) -> list[str]:
 
 
 def _grounded_web_search(llm_cfg: Any, today: dt.date, *, timeout: int = 25) -> list[str]:
-    """Best-effort Gemini Google-Search-grounded lookup (free tier). Never raises."""
+    """Best-effort Gemini Google-Search-grounded lookup (free tier) for Telugu-first kid topics. Never raises."""
     api_key = str(getattr(llm_cfg, "gemini_api_key", "") or "").strip()
     if not api_key:
         return []
@@ -285,9 +314,10 @@ def _grounded_web_search(llm_cfg: Any, today: dt.date, *, timeout: int = 25) -> 
         return []
     prompt = (
         f"Today is {today.isoformat()}. List up to 8 short items that are interesting and 100% kid-safe for a "
-        "children's education channel (ages 5-11): (a) currently buzzing technology, science, space, animal or "
-        "invention news a child could understand, and (b) Indian festivals, deity-related observances or cultural "
-        "days happening within the next 7 days. One item per line, no numbering, max 18 words each. "
+        "Telugu children's education channel (ages 4-11 in Andhra Pradesh and Telangana): "
+        "(a) currently buzzing ISRO/Sriharikota space, technology, science, animal, school-kid or everyday invention news, and "
+        "(b) Telugu festivals, temple observances (Tirupati, Bhadrachalam, Srisailam, Ugadi, Sankranti, Bathukamma, Bonalu) "
+        "or AP/Telangana cultural days happening within the next 7 days. One item per line, no numbering, max 18 words each. "
         "No politics, crime, war, disasters, money or celebrity gossip."
     )
     for model in models:
@@ -544,8 +574,14 @@ def _god_focus_hints(existing_titles: list[str], count: int, web_lines: list[str
     hints: list[str] = []
     for line in web_lines:
         low = line.lower()
-        if any(w in low for w in ("festival", "jayanti", "puja", "purnima", "diwali", "navratri", "holi", "pongal", "sankranti", "eid", "christmas")):
-            hints.append(f"upcoming observance mentioned today: {line[:100]}")
+        if any(
+            w in low
+            for w in (
+                "festival", "jayanti", "puja", "purnima", "diwali", "deepavali", "navratri", "dasara",
+                "ugadi", "sankranti", "bathukamma", "bonalu", "tirupati", "chavithi", "navami", "shivaratri",
+            )
+        ):
+            hints.append(f"upcoming Telugu observance mentioned today: {line[:100]}")
             break
     ranked = sorted(GOD_TOPIC_MENU, key=lambda s: (counts[s], GOD_TOPIC_MENU.index(s)))
     hints.extend(ranked[: max(0, count - len(hints)) + 2])
@@ -573,35 +609,53 @@ def _build_idea_prompt(
     if needs.get(CAT_FREE):
         want.append(f"{needs[CAT_FREE]} FREE")
     system_prompt = (
-        "You are the content planner for Tiny Genius, a kid-safe educational YouTube Shorts channel for ages 5-11 "
-        "and their families (India + US). You output ONLY valid JSON. Everything must be accurate, warm and G-rated."
+        "You are the content planner for Tiny Genius Telugu, a 100% Telugu-first kid-safe educational YouTube Shorts "
+        "channel for Telugu children ages 4-11 and their families in Andhra Pradesh & Telangana. "
+        "You output ONLY valid JSON. All `title`, `hook`, and `takeaway` fields MUST be written in natural conversational "
+        "Tenglish (Romanized Telugu mixed with simple everyday words kids speak at home). Everything must be accurate, warm, and G-rated."
     )
     prompt = (
-        f"Plan Shorts for {date.isoformat()}. Create EXACTLY these episodes: {', '.join(want)}.\n\n"
+        f"Plan Telugu-first Shorts for {date.isoformat()}. Create EXACTLY these episodes: {', '.join(want)}.\n\n"
+        "TELUGU DAILY-LIFE & CULTURAL SCOPE (MANDATORY FOR ALL EPISODES)\n"
+        "- Ground EVERY episode in Telugu daily-life scenarios (Ammamma kathalu, Amma kitchen, school bus, gully cricket, "
+        "AP/Telangana festivals, Sriharikota ISRO, Telugu heroes/scientists) so Telugu kids immediately relate.\n"
+        "- Write `title`, `hook`, and `takeaway` in natural spoken Tenglish (e.g. 'Sriharikota nundi rocket 10 nimishallo space ki ela veltundi?'). "
+        "Keep `visual_idea` in English describing a Telugu/Indian cultural 2D scene with zero text in art.\n\n"
         "CATEGORY RULES\n"
-        "- TECH: kid-friendly technology, how everyday gadgets/the internet/AI work, coding for kids, robots, cool engineering. "
+        "- TECH: kid-friendly technology, Sriharikota/ISRO rockets, everyday gadgets (phone battery, Wi-Fi, QR code, AI, solar panel) "
+        "explained via Telugu home/school analogies (Amma's kitchen, school bus, kirana shop). "
         f"series_key MUST be '{TECH_SERIES_KEY}'.\n"
-        "- GOD: respectful, FACTUAL, story-based information about gods, goddesses, festivals and mythology of Indian traditions "
-        "(Hindu epics, deities, festivals; Buddhist/Jain/Sikh traditions occasionally; other world traditions at most 1 in 5). "
-        "Attribute beliefs ('In the Ramayana...', 'Devotees celebrate...'). Never mock, never claim one tradition is superior, "
-        "never ask kids to worship or pray, no preaching, no scary imagery. "
-        f"series_key MUST be '{GOD_SERIES_KEY}'. Subject ideas (least covered so far): {', '.join(god_hints) or 'any beloved story'}.\n"
-        "- FREE: any fresh, curiosity-sparking, kid-safe topic (space, animals, inventions, human body, nature, math tricks, "
-        f"history/world wonders, everyday science). Pick a series_key from: {allowed}. NEVER tech-gadget or god topics. "
+        "- GOD: respectful, FACTUAL, story-based information about Telugu-cherished deities, temples, and festivals "
+        "(Tirupati Venkateswara, Narasimha/Prahlad, Sri Rama Navami, Vinayaka Chavithi, Ugadi, Sankranti, Bathukamma, Bonalu, "
+        "Vijayawada Kanaka Durga, Srisailam, Bhadrachalam, Basara Saraswati, Ramayana/Mahabharata). "
+        "Attribute beliefs ('Ramayanam lo...', 'Bhaktulu Ugadi roju...'). Never mock, never preach, no scary imagery. "
+        f"series_key MUST be '{GOD_SERIES_KEY}'. Subject ideas (least covered so far): {', '.join(god_hints) or 'Tirupati Venkateswara'}.\n"
+        "- FREE: fresh Telugu-first curiosity topics — Telugu heroes/legends (Tenali Ramakrishna, Sri Krishnadevaraya, Potana, "
+        "Pingali Venkayya, Mokshagundam Visvesvaraya, Satish Dhawan), AP/Telangana wonders (Lepakshi, Charminar, Amaravati), "
+        "Indian animals, or everyday Telugu home/school science & math tricks (idli steam, gully cricket spin, mango shop math). "
+        f"Pick a series_key from: {allowed}. NEVER tech-gadget or god topics. "
         f"Already used series today (prefer others): {', '.join(day_series) or 'none'}. "
         "Prefer topics connected to today's context when one fits naturally.\n\n"
         f"{ctx_block}\n\n"
         f"Winning patterns to follow: {pats}\n"
         f"Banned hook cliches: {banned}\n"
         "Titles already used (do NOT repeat or paraphrase): " + " | ".join(avoid_titles[:60]) + "\n\n"
-        "Each episode needs: category (tech|god|free), series_key, title (<=60 chars, curiosity-driven, no hashtags, no emoji), "
-        "hook (8-14 words ending with '?', concrete and visual), takeaway (1-2 plain sentences with ONLY verifiable facts), "
-        "visual_idea (concrete scene description, no text), youtube_tags (5 lowercase search phrases), "
+        "Each episode needs: category (tech|god|free), series_key, title (<=60 chars, curiosity-driven Tenglish, no hashtags, no emoji), "
+        "hook (8-14 words in natural Tenglish ending with '?', concrete and visual), "
+        "takeaway (1-2 plain Tenglish sentences with ONLY verifiable facts), "
+        "visual_idea (concrete English 2D scene description in Telugu/Indian setting, no text), "
+        "youtube_tags (5 lowercase Tenglish/Telugu search phrases like 'telugu kids stories', 'telugu science shorts'), "
         "context_note (<=160 chars: why this topic is timely today, or empty string).\n"
         'Return ONLY: {"episodes": [{"category": "...", "series_key": "...", "title": "...", "hook": "...", '
         '"takeaway": "...", "visual_idea": "...", "youtube_tags": ["..."], "context_note": "..."}]}'
     )
     return prompt, system_prompt
+
+
+_NON_TELUGU_MYTH_RE = re.compile(
+    r"\b(zeus|athena|thor|odin|loki|greek myth\w*|norse myth\w*|egyptian myth\w*|ra and isis|christmas|hanukkah|eid)\b",
+    re.IGNORECASE,
+)
 
 
 def _validate_idea(
@@ -632,13 +686,15 @@ def _validate_idea(
         return None
     skey = str(item.get("series_key") or "").strip()
     if want_cat == CAT_GOD:
+        if _NON_TELUGU_MYTH_RE.search(f"{title} {hook}"):
+            return None
         skey = GOD_SERIES_KEY
     elif want_cat == CAT_TECH:
         skey = TECH_SERIES_KEY
     elif skey not in ALL_SERIES_KEYS:
         skey = "science_mysteries"
     if want_cat == CAT_FREE:
-        if _GOD_STRONG_RE.search(title):
+        if _GOD_STRONG_RE.search(title) or _NON_TELUGU_MYTH_RE.search(title):
             return None
         if len(_TECH_STRONG_RE.findall(title)) >= 1 and re.search(
             r"\b(ai|robot\w*|computer\w*|coding|internet|wi-?fi|smartphone\w*|gadget\w*|chatbot)\b", title, re.I
@@ -649,8 +705,8 @@ def _validate_idea(
         "title": title,
         "hook": hook,
         "takeaway": takeaway,
-        "visual_idea": visual or f"Vivid kid-friendly illustration of {title}",
-        "youtube_tags": tags or ["tiny genius", "kids education", "learning shorts"],
+        "visual_idea": visual or f"Vivid Telugu storybook 2D illustration of {title}",
+        "youtube_tags": tags or ["telugu kids", "tiny genius telugu", "telugu stories", "tenglish shorts"],
         "series_key": skey,
         "context_note": str(item.get("context_note") or "").strip()[:200],
     }
@@ -897,6 +953,7 @@ def replenish_daily_queue(
                     "playlist_order": 0,
                     "visual_mode": track["visual_mode"],
                     "use_mascot": bool(track["use_mascot"]),
+                    "tts_lang": "te-IN",
                     "title": valid["title"],
                     "hook": valid["hook"],
                     "takeaway": valid["takeaway"],

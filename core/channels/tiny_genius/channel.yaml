@@ -87,7 +87,11 @@ extra:
     - IndianHistory
     - LearningIsFun
     - Shorts
-  hashtag_suffix: "#Shorts #KidsEducation"
+  hashtag_suffix: "#shorts #kids #reel #learning"
+  tts_lang: "te-IN"
+  edge_tts_voice: "te-IN-ShrutiNeural"
+  tts_provider: "edge_tts"
+  subtitle_style: "tenglish"
   require_youtube_channel_id: false
   upload_cover_thumbnails: true
   upload_ig_cover_thumbnails: false

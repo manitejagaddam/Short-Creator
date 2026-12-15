@@ -15,9 +15,15 @@ from typing import Any
 
 BRAND_NAME = "Tiny Genius"
 INSTAGRAM_HANDLE = "@tiny_genius_001"
-MAX_YT_TITLE_LEN = 70  # visible chars; the old literal " #shorts" suffix is gone (hashtag lives in the description)
+MAX_YT_TITLE_LEN = 75  # visible chars including ` #shorts`
 MAX_YT_TAGS_JOINED_LEN = 460
 MAX_REELS_CAPTION_LEN = 2200
+MAX_YT_DESC_HASHTAGS = 14  # YouTube ignores all hashtags if >15; first 3 show above title
+
+_TELUGU_CHAR_RE = re.compile(r"[\u0C00-\u0C7F]")
+_WORD_TOKEN_RE = re.compile(r"[a-z][a-z0-9'-]{2,}|[\u0C00-\u0C7F]{2,}")
+_BODY_TOKEN_RE = re.compile(r"[a-z][a-z0-9'-]{3,}|[\u0C00-\u0C7F]{3,}")
+_OVERLAP_WORD_RE = re.compile(r"[a-z]{4,}|[\u0C00-\u0C7F]{3,}")
 
 _ROOT_DIR = Path(__file__).resolve().parent
 _PLAYLISTS_FILE = _ROOT_DIR / "data" / "playlists.json"
@@ -26,163 +32,202 @@ _EPISODES_FILE = _ROOT_DIR / "data" / "episodes_status.json"
 _SERIES_PROFILES: dict[str, dict[str, Any]] = {
     "devotional_stories": {
         "emoji": "🪔",
-        "short_name": "Sacred Devi Maa & Indian God Stories",
+        "short_name": "Telugu Devi Maa & Bhakti Kathalu",
         "base_tags": [
-            "indian mythology for kids",
-            "devi maa stories",
-            "indian god stories",
-            "stories for kids",
-            "bedtime moral stories",
-            "indian culture",
+            "telugu kids stories",
+            "telugu moral stories",
+            "telugu devotional stories",
+            "devi maa stories telugu",
+            "indian god stories telugu",
+            "tenglish facts for kids",
+            "telugu bedtime stories",
         ],
         "base_hashtags": [
-            "#IndianStoriesForKids",
+            "#TeluguStories",
+            "#TeluguKids",
             "#DeviMaa",
-            "#MythologyForKids",
-            "#ValuesForKids",
-            "#BedtimeStories",
+            "#TeluguMoralStories",
+            "#TeluguShorts",
         ],
-        "question_prompt": "Which brave or kind moment from today's sacred story inspired your child most?",
+        "question_prompt": "Ee pavitra Telugu katha lo mee pillalaki baga nachina brave or kind moment enti?",
         "quiz_template": (
-            "🪔 Family Story Quiz on \"{subject}\"! Which superpower matters most here: "
-            "A) Quiet courage, or B) Kind wisdom? Vote A or B with your child! 👇"
+            "🪔 Family Story Quiz on \"{subject}\"! Ee katha lo mee pillalaki edi baga nachindi: "
+            "A) Quiet dhairyam (courage), leda B) Manchi budhi (kind wisdom)? Comment A or B! 👇"
         ),
     },
     "indian_history_wonders": {
         "emoji": "🏛️",
-        "short_name": "Indian History, Legends & World Wonders",
+        "short_name": "Telugu & Bharata Charitra, Legends & Wonders",
         "base_tags": [
-            "indian history for kids",
-            "ancient india",
-            "world wonders for kids",
-            "stories for kids",
-            "ancient civilizations",
-            "history shorts",
+            "telugu kids stories",
+            "telugu moral stories",
+            "indian history telugu",
+            "ancient india telugu",
+            "world wonders telugu",
+            "tenglish facts for kids",
+            "telugu history shorts",
         ],
         "base_hashtags": [
+            "#TeluguStories",
+            "#TeluguFacts",
             "#IndianHistory",
-            "#WorldWonders",
-            "#AncientIndia",
-            "#HistoryForKids",
-            "#HeritageStories",
+            "#TeluguKids",
+            "#TeluguShorts",
         ],
-        "question_prompt": "If your family could visit one ancient wonder or legend from this story, what would you ask first?",
+        "question_prompt": "Ee charitra katha chusaka, mee family ee prachina adbhutanni chudalani anukuntundi?",
         "quiz_template": (
-            "🏛️ Time-Travel Quiz on \"{subject}\"! If you visited ancient times for 1 day, would you "
-            "A) watch master builders at work, or B) ask a scholar their biggest secret? Vote A or B! 👇"
+            "🏛️ Time-Travel Quiz on \"{subject}\"! Okka roju olden days ki velthe meeru em chestaru: "
+            "A) Master builders pani chustara, leda B) Pedda panditula secret adugutara? Vote A or B! 👇"
         ),
     },
     "animals_inventions": {
         "emoji": "🦁",
-        "short_name": "Amazing Animals & Cool Inventions",
+        "short_name": "Telugu Animals & Cool Inventions",
         "base_tags": [
-            "animals for kids",
-            "inventions for kids",
-            "animal facts",
-            "how things work",
-            "wildlife for kids",
-            "stem for kids",
+            "telugu animal facts",
+            "telugu science shorts",
+            "tenglish facts for kids",
+            "animals for kids telugu",
+            "inventions for kids telugu",
+            "telugu kids stories",
         ],
         "base_hashtags": [
+            "#TeluguFacts",
+            "#TeluguKids",
             "#AnimalsForKids",
             "#CoolInventions",
-            "#AnimalFacts",
-            "#STEMForKids",
-            "#WildNature",
+            "#Tenglish",
         ],
-        "question_prompt": "Which animal superpower or cool invention from today's story would your child try first?",
+        "question_prompt": "Ee katha lo ye animal superpower leda cool invention mee pillalu munduga try cheyalani anukuntaru?",
         "quiz_template": (
-            "🦁 Wild & Genius Quiz on \"{subject}\"! Which amazes you more: "
-            "A) Nature's built-in superpower, or B) Humans turning ideas into cool inventions? Vote A or B! 👇"
+            "🦁 Wild & Genius Quiz on \"{subject}\"! Meeku edi ekkuva surprise chesindi: "
+            "A) Nature ichina animal superpower, leda B) Manushulu chesina cool invention? Vote A or B! 👇"
         ),
     },
     "science_mysteries": {
         "emoji": "🔬",
-        "short_name": "Science & Everyday Mysteries",
+        "short_name": "Telugu Science & Everyday Mysteries",
         "base_tags": [
-            "science for kids",
-            "everyday science",
-            "why questions kids",
-            "human body for kids",
-            "fun science facts",
-            "curious kids",
+            "telugu science shorts",
+            "tenglish facts for kids",
+            "science for kids telugu",
+            "everyday science telugu",
+            "why questions telugu",
+            "telugu kids facts",
         ],
         "base_hashtags": [
+            "#TeluguFacts",
+            "#TeluguShorts",
             "#ScienceForKids",
-            "#EverydayScience",
-            "#WhyQuestions",
-            "#STEMLearning",
-            "#CuriousKids",
+            "#Tenglish",
+            "#TeluguKids",
         ],
-        "question_prompt": "What everyday 'why?' question has your child or student asked you lately?",
+        "question_prompt": "Mee pillalu ee madhya intlo adigina 'enduku ilaa jarugutundi?' science question enti?",
         "quiz_template": (
-            "🔬 Mini Scientist Challenge on \"{subject}\"! Before the reveal, did you guess WHY it happens? "
-            "Comment A) Guessed it! or B) Surprised me! 👇"
+            "🔬 Mini Scientist Challenge on \"{subject}\"! Reveal mundu meeku idi enduko telusa? "
+            "Comment A) Telusu, guess chesa! or B) Shock ayya! 👇"
         ),
     },
     "space_cosmos": {
         "emoji": "🚀",
-        "short_name": "Space & Cosmic Adventures",
+        "short_name": "Telugu Space & Cosmic Adventures",
         "base_tags": [
-            "space for kids",
-            "planets for kids",
-            "solar system",
-            "astronomy for kids",
-            "cosmos facts",
-            "science shorts",
+            "telugu space facts",
+            "telugu science shorts",
+            "tenglish facts for kids",
+            "planets for kids telugu",
+            "solar system telugu",
+            "isro space telugu",
         ],
         "base_hashtags": [
+            "#TeluguFacts",
             "#SpaceForKids",
-            "#SolarSystem",
-            "#AstronomyForKids",
-            "#CosmicWonder",
-            "#PlanetsForKids",
+            "#TeluguShorts",
+            "#Tenglish",
+            "#TeluguKids",
         ],
-        "question_prompt": "If your family could blast off to one planet or moon tonight, where would you land?",
+        "question_prompt": "Mee family ee roju raatri ye planet leda moon meedaki rocket lo vellali anukuntundi?",
         "quiz_template": (
-            "🚀 Space Explorer Quiz on \"{subject}\"! Would you rather "
-            "A) float in zero gravity, or B) land a rover on an unexplored moon? Vote A or B! 👇"
+            "🚀 Space Explorer Quiz on \"{subject}\"! Meeku em ishtam: "
+            "A) Zero gravity lo egatam, leda B) Kotha moon meeda rover nadapatam? Vote A or B! 👇"
         ),
     },
     "magical_math": {
         "emoji": "🧮",
-        "short_name": "Magical Mathematics & Brain Tricks",
+        "short_name": "Telugu Magical Math & Brain Tricks",
         "base_tags": [
-            "math tricks for kids",
-            "magical mathematics",
-            "brain teasers for kids",
-            "mental math",
-            "stem for kids",
-            "fun math facts",
+            "telugu math tricks",
+            "telugu science shorts",
+            "tenglish facts for kids",
+            "mental math telugu",
+            "brain teasers telugu",
+            "telugu kids learning",
         ],
         "base_hashtags": [
-            "#MathForKids",
+            "#TeluguFacts",
             "#MathTricks",
-            "#BrainTeasers",
-            "#MentalMath",
-            "#STEMForKids",
+            "#Tenglish",
+            "#TeluguKids",
+            "#TeluguShorts",
         ],
-        "question_prompt": "Can your child or class spot the number pattern faster than a grown-up?",
+        "question_prompt": "Mee pillalu leda students ee number trick ni peddavallakanna mundu kanipettara?",
         "quiz_template": (
-            "🧮 Brain Trick Challenge on \"{subject}\"! Did you spot the math shortcut on the first watch? "
-            "Comment A) Solved it! or B) Rewatching to check! 👇"
+            "🧮 Brain Trick Challenge on \"{subject}\"! First watch lo ne math shortcut kanipettara? "
+            "Comment A) Solve chesa! or B) Malli chustunna! 👇"
         ),
     },
 }
 
 _COMMON_YT_TAGS = [
+    "shorts",
+    "kids",
+    "reel",
     "tiny genius",
-    "kids learning",
-    "educational shorts",
-    "fun facts for kids",
-    "kids education",
-    "bedtime facts",
-    "learning for kids",
-    "youtube shorts kids",
+    "tiny genius telugu",
+    "telugu kids stories",
+    "telugu moral stories",
+    "telugu science shorts",
+    "tenglish facts for kids",
+    "telugu shorts",
+    "telugu kids",
+    "tenglish",
+    "telugu facts",
+    "telugu bedtime stories",
+    "kids learning telugu",
 ]
 
-_MAX_IG_HASHTAGS = 5  # 3-5 targeted tags: 2 series tags + up to 2 topic tags + #TinyGenius
-_MIN_IG_HASHTAGS = 3
+_YT_DISCOVERY_HASHTAGS = [
+    "#TinyGeniusTelugu",
+    "#TeluguKids",
+    "#TeluguStories",
+    "#TeluguFacts",
+    "#Tenglish",
+    "#TeluguShorts",
+    "#YouTubeShorts",
+]
+
+_COMMON_IG_HASHTAGS = [
+    "#TinyGeniusTelugu",
+    "#TinyGenius",
+    "#TeluguKids",
+    "#TeluguStories",
+    "#TeluguFacts",
+    "#Tenglish",
+    "#TeluguShorts",
+    "#TeluguReels",
+    "#TeluguParents",
+    "#KidsLearningTelugu",
+    "#MoralStoriesTelugu",
+    "#ScienceInTelugu",
+    "#HyderabadKids",
+    "#AndhraKids",
+    "#TelanganaKids",
+    "#SmartScreenTime",
+]
+
+_MAX_IG_HASHTAGS = 18
+_MIN_IG_HASHTAGS = 12
+_MAX_FB_HASHTAGS = 10
 
 # Per-series emoji pool (rotated by episode id; an empty entry means "no emoji" so the feed is not a wall of the same icon)
 _SERIES_EMOJI_POOL: dict[str, list[str]] = {
@@ -196,17 +241,17 @@ _SERIES_EMOJI_POOL: dict[str, list[str]] = {
 
 # Topic-neutral A/B answer pairs per series, used only when the script generator produced no `quiz_question`.
 _QUIZ_OPTIONS: dict[str, list[tuple[str, str]]] = {
-    "devotional_stories": [("quiet courage", "kind wisdom"), ("being brave", "being gentle"), ("sharing", "helping")],
-    "indian_history_wonders": [("the clever builders", "the brave leaders"), ("the big idea", "the hidden detail")],
-    "animals_inventions": [("the animal's trick", "the human invention"), ("nature's design", "our copy of it")],
-    "science_mysteries": [("the surprising cause", "the simple explanation"), ("it is magic-like", "it is just science")],
-    "space_cosmos": [("the biggest fact", "the strangest fact"), ("too far to imagine", "closer than you think")],
-    "magical_math": [("I spotted the trick", "I need to rewatch"), ("the shortcut", "the pattern")],
+    "devotional_stories": [("silent dhairyam", "manchi budhi"), ("brave heart", "dayagunam"), ("sharing", "helping")],
+    "indian_history_wonders": [("clever builders", "brave leaders"), ("big idea", "hidden secret")],
+    "animals_inventions": [("animal superpower", "human invention"), ("nature design", "science copy")],
+    "science_mysteries": [("surprising reason", "simple science"), ("magic la undi", "pure science")],
+    "space_cosmos": [("biggest space fact", "strangest moon fact"), ("chala dooram", "mana degarlo")],
+    "magical_math": [("trick kanipetta", "malli chustunna"), ("math shortcut", "number pattern")],
 }
 _QUIZ_PHRASINGS = (
-    "{emoji} Quick quiz on \"{subject}\": which part amazed you more? A) {a} or B) {b}? Comment A or B!",
-    "{emoji} Family vote about \"{subject}\": A) {a} or B) {b}? Tell us in the comments!",
-    "{emoji} Your turn! After \"{subject}\", are you team A) {a} or team B) {b}? Comment below!",
+    "{emoji} Quick quiz on \"{subject}\": meeku edi baga nachindi? A) {a} or B) {b}? Comment A or B!",
+    "{emoji} Family vote about \"{subject}\": A) {a} or B) {b}? Comments lo cheppandi!",
+    "{emoji} Mee turn! \"{subject}\" chusaka meeru team A) {a} or team B) {b}? Comment cheyandi!",
 )
 
 _STOPWORDS = {
@@ -218,10 +263,18 @@ _STOPWORDS = {
     "through", "today", "used", "wait", "what", "when", "where", "which",
     "while", "with", "without", "world", "would", "year", "years", "your",
     "also", "been", "were", "will", "here", "does", "kids", "kid", "much", "many", "most",
-    "even", "ever", "some", "something", "thing", "things", "look", "wait", "comment",
-    "scientists", "nobody", "everyone", "picture", "twist", "would", "could", "other", "then",
+    "even", "ever", "some", "something", "thing", "things", "look", "comment",
+    "scientists", "nobody", "everyone", "picture", "twist", "other", "then",
     "next", "each", "same", "very", "back", "come", "comes", "came", "being", "going", "gets",
-    "baby", "last", "magic", "happens", "happen", "thought", "really", "tiny", "super", "amazing",
+    "baby", "last", "magic", "happens", "happen", "thought", "tiny", "super", "amazing",
+    "makes", "nearly", "literally", "studied", "using", "actually", "outside",
+    # Tenglish & Telugu function words / fillers
+    "ante", "avunu", "chala", "cheppandi", "cheppu", "chudu", "chusara", "endi", "enduku",
+    "enti", "epudu", "gurinchi", "ikkada", "akkada", "ippudu", "kadha", "katha", "kathalu",
+    "kosam", "leda", "ledu", "manam", "mariyu", "meeru", "nunchi", "okka", "pillalu",
+    "roju", "undi", "unna", "untundi", "వల్ల", "ఒక", "ఇది", "అది", "ఎలా", "ఎందుకు",
+    "ఏమిటి", "మరియు", "లేదా", "కోసం", "గురించి", "నుండి", "చాలా", "మీరు", "మనం",
+    "ఉంది", "లేదు", "కాదు", "అని", "అలా", "ఇలా", "కథ", "పిల్లలు", "రోజు", "చూడండి",
 }
 
 
@@ -364,13 +417,16 @@ def resolve_series_continuity(ep: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-_DANGLING_WORDS = {"a", "an", "the", "of", "to", "was", "is", "who", "and", "in", "on", "with", "for", "at", "by", "or"}
+_DANGLING_WORDS = {
+    "a", "an", "the", "of", "to", "was", "is", "who", "and", "in", "on", "with", "for", "at", "by", "or",
+    "ee", "aa", "oka", "lo", "ki", "ku", "ఒక", "ఈ", "ఆ",
+}
 
 
 def _subject_from_title(raw_title: str) -> str:
     core = _clean_title_core(raw_title)
-    # Strip leading emoji/punctuation cleanly for natural inline quoting
-    core = re.sub(r"^[^\w\"'(]+", "", core).strip()
+    # Strip leading emoji/punctuation cleanly while preserving Latin & Telugu Unicode characters
+    core = re.sub(r"^[^\w\u0C00-\u0C7F\"'(]+", "", core).strip()
     segment = re.split(r"\s*[:?!(\u2014\u2013]\s*", core, maxsplit=1)[0].strip()
     if len(segment) >= 12:
         core = segment
@@ -380,7 +436,7 @@ def _subject_from_title(raw_title: str) -> str:
         while words and words[-1].lower() in _DANGLING_WORDS:
             words.pop()
         core = " ".join(words) + "…" if words else core[:47] + "…"
-    return core or "today's Tiny Genius discovery"
+    return core or "ee roju Tiny Genius Telugu katha"
 
 
 def _template_quiz(ep: dict[str, Any], series_key: str, prof: dict[str, Any], subject: str) -> str:
@@ -418,15 +474,15 @@ def build_youtube_comment_quiz(
 
     if not series_hint and not series_key:
         joined = f"{resolved_title} {resolved_desc} {' '.join(tags or [])}".lower()
-        if any(k in joined for k in ("durga", "ganesha", "krishna", "hanuman", "devi", "sacred")):
+        if any(k in joined for k in ("durga", "ganesha", "krishna", "hanuman", "devi", "sacred", "rama", "sita", "bhakti", "నరసింహ", "దేవి", "కృష్ణ", "హనుమాన్", "గణేశ")):
             series_key = "devotional_stories"
-        elif any(k in joined for k in ("space", "moon", "planet", "rocket", "chandrayaan", "solar")):
+        elif any(k in joined for k in ("space", "moon", "planet", "rocket", "chandrayaan", "solar", "surya", "చంద్ర", "అంతరిక్ష")):
             series_key = "space_cosmos"
-        elif any(k in joined for k in ("math", "gauss", "number", "geometry", "zero")):
+        elif any(k in joined for k in ("math", "gauss", "number", "geometry", "zero", "ganitam", "గణితం")):
             series_key = "magical_math"
-        elif any(k in joined for k in ("animal", "octopus", "bee", "penguin", "velcro", "invention")):
+        elif any(k in joined for k in ("animal", "octopus", "bee", "penguin", "velcro", "invention", "జంతు")):
             series_key = "animals_inventions"
-        elif any(k in joined for k in ("science", "body", "tummy", "sky", "freeze")):
+        elif any(k in joined for k in ("science", "body", "tummy", "sky", "freeze", "neeru", "వెలుతురు", "నీరు")):
             series_key = "science_mysteries"
         else:
             series_key = "indian_history_wonders"
@@ -491,28 +547,38 @@ def _fit_title(text: str, limit: int) -> str:
     return (trimmed or cut).rstrip() + "…"
 
 
+def _is_emoji_char(ch: str) -> bool:
+    """Return True only for actual emoji/pictograph codepoints (never Telugu/Indic scripts)."""
+    cp = ord(ch)
+    return (
+        0x1F300 <= cp <= 0x1FAFF
+        or 0x2600 <= cp <= 0x27BF
+        or 0x2300 <= cp <= 0x23FF
+        or 0x2B00 <= cp <= 0x2BFF
+        or 0x1F1E6 <= cp <= 0x1F1FF
+        or cp in (0x203C, 0x2049, 0x2122, 0x2139, 0x3030, 0x303D, 0x3297, 0x3299)
+    )
+
+
 def format_youtube_title(
     raw_title: str,
     emoji: str = "",
     *,
     hook: str = "",
 ) -> str:
-    """Return a Shorts title <= 70 visible chars, with NO literal `#shorts` (that hashtag lives in the description).
-
-    The characters freed by dropping ` #shorts` are spent on curiosity: when the title is not already a question and
-    the spoken scene-1 hook is a short question, the hook is appended (or used) so the title carries the keyword
-    plus the curiosity gap.
-    """
+    """Return a Shorts title <= 75 visible chars ending with ` #shorts`."""
+    suffix = " #shorts"
+    max_core = MAX_YT_TITLE_LEN - len(suffix)
     core = _clean_title_core(raw_title)
-    has_leading_emoji = bool(core) and ord(core[0]) > 127
+    has_leading_emoji = bool(core) and _is_emoji_char(core[0])
     lead = emoji if (emoji and not has_leading_emoji and not core.startswith(emoji)) else ""
     prefix = f"{lead} " if lead else ""
-    budget = MAX_YT_TITLE_LEN - _visible_len(prefix)
+    budget = max_core - _visible_len(prefix)
 
     candidate = core
     hook_q = re.sub(r"\s+", " ", str(hook or "").replace("*", "")).strip()
     if hook_q.endswith("?") and "?" not in core and hook_q.lower() != core.lower():
-        core_words = {w for w in re.findall(r"[a-z]{4,}", core.lower()) if w not in _STOPWORDS}
+        core_words = {w for w in _OVERLAP_WORD_RE.findall(core.lower()) if w not in _STOPWORDS}
         hook_low = hook_q.lower()
         hook_has_kw = any(w in hook_low for w in core_words) if core_words else False
         if hook_has_kw and _visible_len(hook_q) <= budget:
@@ -520,18 +586,27 @@ def format_youtube_title(
         elif _visible_len(core) + 2 + _visible_len(hook_q) <= budget:
             candidate = f"{core}: {hook_q}"
     if _visible_len(candidate) > budget:
-        if lead and _visible_len(core) <= MAX_YT_TITLE_LEN:
+        if lead and _visible_len(core) <= max_core:
             # Drop the emoji before truncating words.
-            return _fit_title(candidate if _visible_len(candidate) <= MAX_YT_TITLE_LEN else core, MAX_YT_TITLE_LEN)
+            fitted = _fit_title(candidate if _visible_len(candidate) <= max_core else core, max_core)
+            return f"{fitted}{suffix}".strip()
         candidate = _fit_title(candidate, budget)
-    return f"{prefix}{candidate}".strip()
+    return f"{prefix}{candidate}{suffix}".strip()
 
 
 def _script_text(ep: dict[str, Any]) -> str:
-    """Spoken narration of the episode: curated/LLM script first, then the Whisper/WordBoundary transcript."""
+    """Spoken narration + Tenglish subtitle text of the episode, or Whisper/WordBoundary transcript."""
     scenes = ep.get("script_override")
     if isinstance(scenes, list) and scenes:
-        txt = " ".join(str(sc.get("narration", "")) for sc in scenes if isinstance(sc, dict)).strip()
+        parts: list[str] = []
+        for sc in scenes:
+            if not isinstance(sc, dict):
+                continue
+            for field in ("narration", "subtitle_tenglish"):
+                val = str(sc.get(field, "")).strip()
+                if val:
+                    parts.append(val)
+        txt = " ".join(parts).strip()
         if txt:
             return txt
     ep_id = ep.get("episode_id")
@@ -549,21 +624,23 @@ def _extract_topic_keywords(ep: dict[str, Any], max_kw: int = 6) -> list[str]:
     """Topic keywords: LLM-provided `script_keywords`, then title words, then frequent script/takeaway words."""
     ordered: list[str] = []
     for kw in ep.get("script_keywords") or []:
-        for tok in re.findall(r"[a-z][a-z0-9'-]{2,}", str(kw).lower()):
+        for tok in _WORD_TOKEN_RE.findall(str(kw).lower()):
             ordered.append(tok)
-    title_words = re.findall(r"[a-z][a-z0-9'-]{2,}", str(ep.get("title", "")).lower())
+    title_words = _WORD_TOKEN_RE.findall(str(ep.get("title", "")).lower())
     ordered.extend(title_words)
     body = f"{ep.get('takeaway', '')} {_script_text(ep)}".lower()
     freq: dict[str, int] = {}
-    for w in re.findall(r"[a-z][a-z0-9'-]{3,}", body):
-        freq[w.strip("'-")] = freq.get(w.strip("'-"), 0) + 1
+    for w in _BODY_TOKEN_RE.findall(body):
+        w_norm = w.strip("'-")
+        freq[w_norm] = freq.get(w_norm, 0) + 1
     ordered.extend(sorted(freq, key=lambda w: (-freq[w], body.find(w))))
 
     seen: set[str] = set()
     keywords: list[str] = []
     for w in ordered:
         w_clean = w.strip("'-")
-        if len(w_clean) < 4 or w_clean in _STOPWORDS or w_clean in seen:
+        min_len = 3 if _TELUGU_CHAR_RE.search(w_clean) else 4
+        if len(w_clean) < min_len or w_clean in _STOPWORDS or w_clean in seen:
             continue
         seen.add(w_clean)
         keywords.append(w_clean)
@@ -573,7 +650,7 @@ def _extract_topic_keywords(ep: dict[str, Any], max_kw: int = 6) -> list[str]:
 
 
 def normalize_youtube_tags(raw_tags: list[str], fallback_tags: list[str] | None = None) -> list[str]:
-    """Deduplicate tags (12-16 target) while keeping joined char length <= 460."""
+    """Deduplicate tags and pack up to joined char length <= 460."""
     combined = list(raw_tags) + (list(fallback_tags) if fallback_tags else [])
     deduped: list[str] = []
     seen: set[str] = set()
@@ -592,7 +669,7 @@ def normalize_youtube_tags(raw_tags: list[str], fallback_tags: list[str] | None 
         seen.add(key)
         deduped.append(clean)
         total_len += added_len
-        if len(deduped) >= 16:
+        if len(deduped) >= 28:
             break
     return deduped
 
@@ -648,11 +725,11 @@ def _keyword_hook_line(ep: dict[str, Any], keywords: list[str]) -> str:
     """Line 1: the spoken hook, prefixed with the topic keyword when the hook itself never names the topic."""
     hook = re.sub(r"\s+", " ", str(ep.get("hook", "")).replace("*", "")).strip()
     title_core = _clean_title_core(str(ep.get("title", "")))
-    title_core = re.sub(r"^[^\w\"'(]+", "", title_core).strip()
+    title_core = re.sub(r"^[^\w\u0C00-\u0C7F\"'(]+", "", title_core).strip()
     if not hook:
         return title_core
     hook_low = hook.lower()
-    title_words = [w for w in re.findall(r"[a-z]{4,}", title_core.lower()) if w not in _STOPWORDS]
+    title_words = [w for w in _OVERLAP_WORD_RE.findall(title_core.lower()) if w not in _STOPWORDS]
     names_topic = any(w in hook_low for w in title_words) or any(k in hook_low for k in keywords[:3])
     if names_topic or not title_core:
         return hook
@@ -665,22 +742,119 @@ def _keyword_summary_lines(ep: dict[str, Any], keywords: list[str]) -> list[str]
     if not takeaway:
         scenes = ep.get("script_override")
         if isinstance(scenes, list) and len(scenes) >= 5 and isinstance(scenes[4], dict):
-            takeaway = str(scenes[4].get("narration", "")).strip()
-    line1 = f"In this Short: {takeaway}" if takeaway else f"In this Short: {_clean_title_core(str(ep.get('title', '')))}"
+            takeaway = str(scenes[4].get("subtitle_tenglish") or scenes[4].get("narration") or "").strip()
+    line1 = f"Ee Short lo: {takeaway}" if takeaway else f"Ee Short lo: {_clean_title_core(str(ep.get('title', '')))}"
     kw = ", ".join(keywords[:5])
-    line2 = f"Learn about: {kw} | fun facts for kids ages 4-10" if kw else "Fun facts for kids ages 4-10"
+    line2 = (
+        f"Telusukondi: {kw} | Telugu & Tenglish facts for kids (ages 4-10)"
+        if kw
+        else "Telugu & Tenglish fun facts & stories for kids (ages 4-10)"
+    )
     return [line1, line2]
 
 
-def _description_hashtags(ep: dict[str, Any], prof: dict[str, Any], keywords: list[str]) -> str:
-    tags = ["#Shorts", "#TinyGenius"] + prof["base_hashtags"][:2] + [f"#{k.capitalize()}" for k in keywords[:1]]
+def _dedupe_hashtags(candidates: list[str], limit: int) -> list[str]:
     seen: set[str] = set()
     out: list[str] = []
-    for t in tags:
-        if t.lower() not in seen:
-            seen.add(t.lower())
-            out.append(t)
-    return " ".join(out[:5])
+    for raw in candidates:
+        clean = re.sub(r"[^A-Za-z0-9_\u0C00-\u0C7F]", "", str(raw or "").strip().lstrip("#"))
+        if not clean:
+            continue
+        norm = f"#{clean}"
+        key = norm.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(norm)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _format_topic_hashtag(kw: str) -> str:
+    if _TELUGU_CHAR_RE.search(kw):
+        return f"#{kw}"
+    return f"#{kw.capitalize()}"
+
+
+_TECH_TOPIC_RE = re.compile(
+    r"\b(ai|artificial intelligence|robot\w*|coding|internet|computer\w*|gadget\w*|technolog\w*|tech|"
+    r"software|cyber\w*|wifi|bluetooth|usb|qr code\w*|electric car\w*|self[- ]driving|3d print\w*|"
+    r"microchip\w*|digital|smartphone\w*|invention\w*|invented|machine\w*|velcro|braille|battery|camera|"
+    r"robo\w*)\b|రోబో|కంప్యూటర్|టెక్నాలజీ",
+    re.I,
+)
+_GOD_TOPIC_RE = re.compile(
+    r"\b(god\w*|goddess|shiva|ganesha|krishna|hanuman|durga|lakshmi|saraswati|ramayana|mahabharata|"
+    r"devi|diwali|navratri|mythology|sacred|temple|bhagavad|ramudu|sita|narasimha|venkateswara|"
+    r"tirupati|ayyappa|parvati|bhakti)\b|శివ|కృష్ణ|గణేశ|హనుమాన్|దుర్గ|దేవి|రామ|నరసింహ|భక్తి",
+    re.I,
+)
+
+
+def _topic_hashtag(ep: dict[str, Any], prof: dict[str, Any]) -> str:
+    """Resolve the single lowercase topic hashtag (`#space`, `#god`, `#tech`, `#science`, `#animals`, `#history`, `#math`)."""
+    explicit_cat = str(ep.get("topic_category") or "").strip().lower()
+    if explicit_cat == "god":
+        return "#god"
+    if explicit_cat == "tech":
+        return "#tech"
+
+    skey = str(ep.get("series_key") or "").strip().lower()
+    if not skey:
+        skey = next((k for k, v in _SERIES_PROFILES.items() if v is prof), "")
+    if skey == "devotional_stories":
+        return "#god"
+    if skey == "space_cosmos":
+        return "#space"
+    if skey == "indian_history_wonders":
+        return "#history"
+    if skey == "magical_math":
+        return "#math"
+
+    blob = " ".join(
+        [
+            str(ep.get("title") or ""),
+            str(ep.get("takeaway") or ""),
+            " ".join(str(k) for k in (ep.get("script_keywords") or [])),
+        ]
+    )
+    if _GOD_TOPIC_RE.search(blob):
+        return "#god"
+    if _TECH_TOPIC_RE.search(blob):
+        return "#tech"
+    if skey == "animals_inventions":
+        return "#animals"
+    if skey == "science_mysteries":
+        return "#science"
+    return "#learning"
+
+
+def _common_tg_hashtags(ep: dict[str, Any], prof: dict[str, Any]) -> list[str]:
+    """Common 4-tag prefix matching Zinker (`#shorts #comedy #reel #stickman`), with topic at the end."""
+    return ["#shorts", "#kids", "#reel", _topic_hashtag(ep, prof)]
+
+
+def _description_hashtags(
+    ep: dict[str, Any],
+    prof: dict[str, Any],
+    keywords: list[str],
+    *,
+    existing_tags: list[str] | None = None,
+) -> str:
+    """Return 12-14 targeted + discovery hashtags starting with `#shorts #kids #reel #<topic>` (<=15 YouTube cap)."""
+    topic_tags = [_format_topic_hashtag(k) for k in keywords[:4]]
+    candidates = [
+        *_common_tg_hashtags(ep, prof),
+        "#TinyGeniusTelugu",
+        "#TeluguKids",
+        "#Tenglish",
+        *(existing_tags or []),
+        *prof["base_hashtags"],
+        *topic_tags,
+        *_YT_DISCOVERY_HASHTAGS,
+    ]
+    return " ".join(_dedupe_hashtags(candidates, MAX_YT_DESC_HASHTAGS))
 
 
 def _format_default_yt_description(
@@ -699,7 +873,10 @@ def _format_default_yt_description(
         parts.append("")
         parts.extend(cont_lines)
     parts.append("")
-    parts.append(f"{prof['emoji']} {BRAND_NAME} | {prof['short_name']}: daily mini-adventures for curious kids. Follow for more!")
+    parts.append(
+        f"{prof['emoji']} {BRAND_NAME} Telugu | {prof['short_name']}: "
+        "prati roju Telugu & Tenglish lo kotha kathalu, science & facts. Follow cheyandi!"
+    )
     parts.append(_description_hashtags(ep, prof, keywords))
     return "\n".join(parts)
 
@@ -727,7 +904,7 @@ def format_saveable_reels_caption(
     tail_tags = ""
     if lines and lines[-1].strip().startswith("#"):
         tail_tags = lines.pop().strip()
-    if hashtags:  # retarget legacy 14-16 tag walls to 3-5 relevant ones
+    if hashtags:  # retarget legacy 14-16 tag walls to targeted Telugu/Tenglish tags
         tail_tags = hashtags
 
     body = "\n".join(lines).strip()
@@ -736,11 +913,11 @@ def format_saveable_reels_caption(
     low = body.lower()
     if next_tease and "next up" not in low and "series finale" not in low:
         additions.append(f"⏭️ {next_tease}")
-    if quiz_prompt and "ask your child" not in low and "quick quiz" not in low:
+    if quiz_prompt and not any(tok in low for tok in ("ask your child", "quick quiz", "mee pillalni", "parent/teacher prompt")):
         additions.append(f"💬 Parent/Teacher Prompt: {quiz_prompt}")
-    if "save this" not in low and "🔖" not in body:
+    if "save this" not in low and "save cheskondi" not in low and "🔖" not in body:
         additions.append(
-            f"🔖 Save this 30-second fact for bedtime or classroom science time & follow {handle}!"
+            f"🔖 Bedtime or classroom kosam ee 30-second Telugu/Tenglish Reel save cheskondi & follow {handle}!"
         )
 
     if additions:
@@ -752,22 +929,34 @@ def format_saveable_reels_caption(
     return out[:MAX_REELS_CAPTION_LEN]
 
 
-def _build_fb_hashtags(prof: dict[str, Any], max_tags: int = 4) -> list[str]:
-    """Return 3-4 broad Facebook Reels hashtags without Instagram-only spam tags."""
-    broad_defaults = ["#KidsLearning", "#ParentingTips", "#FunFacts", "#KidsStories"]
-    picked: list[str] = []
-    seen: set[str] = set()
-    candidates = [t for t in prof.get("base_hashtags", []) if "instagram" not in t.lower() and "ig" not in t.lower()]
-    for tag in candidates[:2] + broad_defaults:
-        norm = tag if tag.startswith("#") else f"#{tag}"
-        low = norm.lower()
-        if low in seen:
-            continue
-        seen.add(low)
-        picked.append(norm)
-        if len(picked) >= max(3, min(4, max_tags)):
-            break
-    return picked
+def _build_fb_hashtags(
+    prof: dict[str, Any],
+    keywords: list[str] | None = None,
+    max_tags: int = _MAX_FB_HASHTAGS,
+    *,
+    ep: dict[str, Any] | None = None,
+) -> list[str]:
+    """Return 8-10 broad Facebook Reels hashtags starting with `#shorts #kids #reel #<topic>`."""
+    broad_defaults = [
+        "#TinyGeniusTelugu",
+        "#TinyGenius",
+        "#TeluguKids",
+        "#TeluguStories",
+        "#TeluguFacts",
+        "#Tenglish",
+        "#TeluguReels",
+        "#TeluguShorts",
+        "#TeluguParents",
+        "#LearningIsFun",
+    ]
+    series_tags = [
+        t for t in prof.get("base_hashtags", [])
+        if "instagram" not in t.lower() and "ig" not in t.lower()
+    ]
+    topic_tags = [_format_topic_hashtag(k) for k in (keywords or [])[:3]]
+    common = _common_tg_hashtags(ep or {}, prof)
+    candidates = [*common, "#TinyGeniusTelugu", "#TeluguKids", "#Tenglish", *series_tags, *topic_tags, *broad_defaults]
+    return _dedupe_hashtags(candidates, max(6, min(_MAX_FB_HASHTAGS, max_tags)))
 
 
 def format_facebook_reel_caption(
@@ -777,11 +966,12 @@ def format_facebook_reel_caption(
     prof: dict[str, Any] | None = None,
     continuity: dict[str, Any] | None = None,
 ) -> str:
-    """Build a dedicated Facebook Reels caption (punchy hook + CTA + 3-4 broad hashtags, no IG wall)."""
+    """Build a dedicated Facebook Reels caption (punchy hook + CTA + 8-10 broad hashtags, no IG wall)."""
     src = ep or {}
     profile = prof or _series_profile(str(src.get("series", "")), str(src.get("series_key", "")))
     cont = continuity if continuity is not None else resolve_series_continuity(src)
-    fb_tags = " ".join(_build_fb_hashtags(profile, max_tags=4))
+    keywords = _extract_topic_keywords(src, max_kw=4) if src else []
+    fb_tags = " ".join(_build_fb_hashtags(profile, keywords=keywords, max_tags=_MAX_FB_HASHTAGS, ep=src))
 
     cleaned_raw = str(raw_caption or "").strip()
     if cleaned_raw:
@@ -803,9 +993,9 @@ def format_facebook_reel_caption(
     summary_line = (
         f"💡 {takeaway[0].upper()}{takeaway[1:]}"
         if takeaway
-        else f"💡 A quick 30-second wonder story from {BRAND_NAME}!"
+        else f"💡 {BRAND_NAME} Telugu nunchi 30-second Telugu/Tenglish katha!"
     )
-    cta_line = f"💬 {profile['question_prompt']} Tell us in the comments!"
+    cta_line = f"💬 {profile['question_prompt']} Comments lo cheppandi!"
     parts = [line1, "", summary_line, "", cta_line]
     if next_tease:
         parts.append(f"⏭️ {next_tease}")
@@ -814,26 +1004,20 @@ def format_facebook_reel_caption(
 
 
 def _targeted_ig_hashtags(ep: dict[str, Any], prof: dict[str, Any]) -> str:
-    """3-5 targeted hashtags: 2 series tags + up to 2 topic-keyword tags + #TinyGenius (no generic engagement bait)."""
-    picks: list[str] = list(prof["base_hashtags"][:2])
-    for kw in _extract_topic_keywords(ep, max_kw=4):
-        if len(picks) >= _MAX_IG_HASHTAGS - 1:
-            break
-        picks.append(f"#{kw.capitalize()}")
-    picks.append("#TinyGenius")
-    seen: set[str] = set()
-    out: list[str] = []
-    for t in picks:
-        norm = t if t.startswith("#") else f"#{t}"
-        if norm.lower() not in seen:
-            seen.add(norm.lower())
-            out.append(norm)
-    for extra in ("#KidsLearning", "#FunFactsForKids"):  # pad up to the minimum only
-        if len(out) >= _MIN_IG_HASHTAGS:
-            break
-        if extra.lower() not in seen:
-            out.append(extra)
-    return " ".join(out[:_MAX_IG_HASHTAGS])
+    """12-18 targeted + discovery IG hashtags starting with `#shorts #kids #reel #<topic>`."""
+    topic_tags = [_format_topic_hashtag(kw) for kw in _extract_topic_keywords(ep, max_kw=4)]
+    candidates = [
+        *_common_tg_hashtags(ep, prof),
+        "#TinyGeniusTelugu",
+        "#TeluguKids",
+        "#Tenglish",
+        "#TeluguReels",
+        *prof["base_hashtags"],
+        *topic_tags,
+        *_COMMON_IG_HASHTAGS,
+    ]
+    out = _dedupe_hashtags(candidates, _MAX_IG_HASHTAGS)
+    return " ".join(out)
 
 
 def _format_default_ig_caption(
@@ -852,20 +1036,20 @@ def _format_default_ig_caption(
     summary = (
         takeaway[0].lower() + takeaway[1:]
         if takeaway
-        else "kids discover something amazing."
+        else "pillalu oka kotha Telugu/Tenglish vishesham nerchukuntaru."
     )
 
     lines = [
         f"{prof['emoji']} {badge_prefix}{hook}",
         "",
-        f"📌 Saveable 30-Sec Fact ({title_core}): In today's {BRAND_NAME} story, {summary}",
+        f"📌 Save cheskondi (30-Sec Telugu/Tenglish Fact • {title_core}): Ee {BRAND_NAME} katha lo, {summary}",
         "",
-        f"💬 Ask your child or class: {prof['question_prompt']}",
+        f"💬 Mee pillalni adagandi: {prof['question_prompt']}",
     ]
     if next_tease:
         lines.append(f"⏭️ {next_tease}")
     lines.append(
-        f"🔖 Save this Reel for bedtime or classroom curiosity & share with a parent or teacher! Follow {INSTAGRAM_HANDLE}"
+        f"🔖 Bedtime or classroom kosam ee Telugu/Tenglish Reel save cheskondi & share cheyandi! Follow {INSTAGRAM_HANDLE}"
     )
     lines.append("")
     lines.append(_targeted_ig_hashtags(ep, prof))
@@ -895,27 +1079,31 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
             hook=hook_for_title,
         )
 
+    keywords = _extract_topic_keywords(ep, max_kw=6)
     youtube_description = str(ep.get("youtube_description") or "").strip()
     if not youtube_description:
         youtube_description = _format_default_yt_description(ep, prof, continuity=continuity)
     else:
         youtube_description = _enrich_yt_description(youtube_description, continuity)
-        if "#shorts" not in youtube_description.lower():
-            lines = youtube_description.splitlines()
-            if lines and lines[-1].strip().startswith("#"):
-                lines[-1] = "#Shorts " + lines[-1].strip()
-                youtube_description = "\n".join(lines)
-            else:
-                youtube_description = f"{youtube_description}\n#Shorts #TinyGenius"
+        lines = youtube_description.splitlines()
+        if lines and lines[-1].strip().startswith("#"):
+            existing_tags = [tok for tok in lines[-1].split() if tok.startswith("#")]
+            lines[-1] = _description_hashtags(ep, prof, keywords, existing_tags=existing_tags)
+            youtube_description = "\n".join(lines)
+        else:
+            youtube_description = f"{youtube_description}\n{_description_hashtags(ep, prof, keywords)}"
 
     raw_tags = ep.get("youtube_tags")
+    topic_word = _topic_hashtag(ep, prof).lstrip("#")
+    kw_tags = [topic_word, f"{topic_word} for kids"] + [f"{w} for kids" for w in keywords[:3]] + keywords[:2]
     if isinstance(raw_tags, list) and raw_tags:
-        youtube_tags = normalize_youtube_tags([str(t) for t in raw_tags], fallback_tags=_COMMON_YT_TAGS)
-    else:
-        kw = _extract_topic_keywords(ep, max_kw=5)
-        topic_tags = [f"{w} for kids" for w in kw[:3]] + kw[:2]
         youtube_tags = normalize_youtube_tags(
-            topic_tags + prof["base_tags"],
+            [str(t) for t in raw_tags] + kw_tags + prof["base_tags"],
+            fallback_tags=_COMMON_YT_TAGS,
+        )
+    else:
+        youtube_tags = normalize_youtube_tags(
+            kw_tags + prof["base_tags"],
             fallback_tags=_COMMON_YT_TAGS,
         )
 

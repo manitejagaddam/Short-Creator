@@ -31,11 +31,31 @@ OUTPUT_DIR = TG_DIR / "output"
 
 SERIES_GRADIENTS: dict[str, tuple[str, str, str]] = {
     "indian": ("#1b1448", "#431c76", "#ffb703"),
+    "devotional": ("#1b1448", "#431c76", "#ffb703"),
+    "bhakti": ("#1b1448", "#431c76", "#ffb703"),
+    "god": ("#1b1448", "#431c76", "#ffb703"),
+    "devi": ("#1b1448", "#431c76", "#ffb703"),
+    "telugu": ("#1b1448", "#431c76", "#ffb703"),
+    "andhra": ("#1b1448", "#431c76", "#ffb703"),
+    "telangana": ("#1b1448", "#431c76", "#ffb703"),
     "space": ("#060b26", "#162666", "#4cc9f0"),
+    "cosmos": ("#060b26", "#162666", "#4cc9f0"),
+    "isro": ("#060b26", "#162666", "#4cc9f0"),
+    "antariksha": ("#060b26", "#162666", "#4cc9f0"),
     "animal": ("#0e3b28", "#1d6f4a", "#ffd166"),
+    "janthuvu": ("#0e3b28", "#1d6f4a", "#ffd166"),
+    "nature": ("#0e3b28", "#1d6f4a", "#ffd166"),
     "invention": ("#18253a", "#35537a", "#ffca3a"),
+    "avishkar": ("#18253a", "#35537a", "#ffca3a"),
+    "tech": ("#18253a", "#35537a", "#ffca3a"),
+    "math": ("#18253a", "#35537a", "#ffca3a"),
+    "ganitam": ("#18253a", "#35537a", "#ffca3a"),
     "science": ("#240046", "#5a189a", "#7bf1a8"),
+    "vijnana": ("#240046", "#5a189a", "#7bf1a8"),
     "wonder": ("#4a1a18", "#9c4221", "#ffd166"),
+    "history": ("#4a1a18", "#9c4221", "#ffd166"),
+    "charitra": ("#4a1a18", "#9c4221", "#ffd166"),
+    "legend": ("#4a1a18", "#9c4221", "#ffd166"),
 }
 
 
@@ -98,7 +118,7 @@ def _poster_html(ep: dict[str, Any], bg_scene_path: Path | None) -> str:
     height: 1920px;
     overflow: hidden;
     position: relative;
-    font-family: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+    font-family: "Noto Sans Telugu", "Nirmala UI", "Segoe UI", "Trebuchet MS", Arial, sans-serif;
     background: radial-gradient(circle at 50% 35%, {c2} 0%, {c1} 72%, #070919 100%);
     color: #ffffff;
   }}
@@ -208,7 +228,7 @@ def _poster_html(ep: dict[str, Any], bg_scene_path: Path | None) -> str:
     <div class="series-pill">{series_short}</div>
     {hero_thumb}
     <div class="content-title">{title}</div>
-    <div class="footer-pill">EP {ep_num} • {slot_label} LEARNING STORY</div>
+    <div class="footer-pill">EP {ep_num} • {slot_label} TELUGU STORY</div>
   </div>
 </body>
 </html>

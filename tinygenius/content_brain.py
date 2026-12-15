@@ -27,6 +27,31 @@ if str(REPO_ROOT) not in sys.path:
 from tinygenius.llm_router import generate_json_best  # noqa: E402
 from tinygenius.pipeline_logger import get_ist_now, log_event  # noqa: E402
 
+_TELUGU_CHAR_RE = re.compile(r"[\u0C00-\u0C7F]")
+_TELUGU_COMBINING_RE = re.compile(r"[\u0C00-\u0C04\u0C3C-\u0C56\u0C62-\u0C63\u0C4D]")
+_WORD_TOKEN_RE = re.compile(r"[\u0C00-\u0C7FA-Za-z0-9']+")
+_ALPHA_WORD_RE = re.compile(r"[\u0C00-\u0C7FA-Za-z]+")
+
+
+def _tokenize_words(text: str, *, include_digits: bool = True) -> list[str]:
+    """Tokenize Telugu Unicode (\\u0C00-\\u0C7F) and Tenglish/English words."""
+    pat = _WORD_TOKEN_RE if include_digits else _ALPHA_WORD_RE
+    return [tok for tok in pat.findall(str(text or "")) if tok.strip("'")]
+
+
+def _has_telugu_script(text: str) -> bool:
+    """Return True when `text` contains at least one Telugu Unicode character."""
+    return bool(_TELUGU_CHAR_RE.search(str(text or "")))
+
+
+def _word_visual_len(word: str) -> int:
+    """Character length adjusted for Telugu combining marks/virama so Telugu words aren't inflated."""
+    if _has_telugu_script(word):
+        stripped = _TELUGU_COMBINING_RE.sub("", word)
+        return max(1, len(stripped))
+    return len(word)
+
+
 _LOG = logging.getLogger("tinygenius.content_brain")
 
 # --- Single source of truth for script pacing (generator prompt, critic prompt, micro-critic targets) ---
@@ -100,11 +125,11 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         "severity": "critical",
         "weight": 0.22,
         "max_words": 18,
-        "rule": "Open Scene 1 immediately at 0.0s with a punchy curiosity question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why does...?', 'Have you ever...?') in <= 18 words ending with '?'. Zero greetings or slow intros.",
+        "rule": "Open Scene 1 at 0.0s in warm spoken Telugu (`తెలుగు` + Tenglish `subtitle_tenglish`) with a punchy curiosity question ending with '?' in <= 18 words. Zero greetings or slow intros.",
         "checks": [
             "Scene 1 opens with a direct curiosity question ending with '?'",
             "Scene 1 hook <= 18 words",
-            "Zero greeting or banned cliche opener",
+            "Zero greeting or banned Telugu/Tenglish/English slow opener",
         ],
     },
     "caption_pop_rhythm": {
@@ -115,11 +140,11 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         "weight": 0.18,
         "target_scene_words": list(SCRIPT_SPEC["words_per_scene"]),
         "target_total_words": list(SCRIPT_SPEC["total_words"]),
-        "rule": "Mix short 3-5 word tension/punch lines with 9-14 word story lines (64-88 words total across 7 scenes) — never flat textbook definitions or visual-color reading.",
+        "rule": "Mix short 3-5 word tension/punch lines with 9-14 word Telugu story lines (64-88 words total across 7 scenes) paired with clean Tenglish `subtitle_tenglish` — never dry textbook definitions.",
         "checks": [
             "Rhythmic sentence contrast (includes >=1 short punch line <=6 words)",
             "64-88 total script words across 7 scenes",
-            "Active storytelling (no dry 'X is a...' definitions or visual color narration)",
+            "Active Telugu daily-life storytelling with matching Tenglish subtitles",
         ],
     },
     "age_4_10_clarity": {
@@ -129,11 +154,11 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         "severity": "high",
         "weight": 0.18,
         "max_avg_word_len": 5.6,
-        "rule": "Use concrete, kid-relatable scale anchors (school bus, pizza slice, cricket field) and short everyday words ages 4-10 understand immediately.",
+        "rule": "Use Telugu daily-life kid scale anchors (Amma kitchen idli/dosa, school bus, gully cricket field, auto rickshaw) and natural spoken Telugu + clear Tenglish subtitles ages 4-10 understand immediately.",
         "checks": [
-            "Average word length <= 5.6 characters",
-            "Minimal dense academic jargon (>12 chars)",
-            "Kid-friendly & family-safe tone",
+            "Clear age 4-10 spoken Telugu/Tenglish vocabulary",
+            "Non-empty `subtitle_tenglish` provided for every Telugu script scene",
+            "Kid-friendly & Telugu family-safe tone",
         ],
     },
     "simple_words": {
@@ -143,11 +168,11 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         "severity": "high",
         "weight": 0.16,
         "min_word_chars": 12,
-        "rule": "Use Grade-5/6 everyday spoken words kids and parents understand instantly. NEVER use formal textbook jargon or >= 12-letter multi-syllable words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
+        "rule": "Use natural everyday spoken Telugu (`తెలుగు`) and Tenglish words kids and parents hear at home in AP/Telangana. NEVER use stiff bookish Sanskritized prose or dense English textbook jargon.",
         "checks": [
-            "Zero formal textbook jargon words",
-            "Zero heavy >= 12-letter multi-syllable words",
-            "Natural Grade-5/6 conversational English",
+            "Zero stiff textbook or heavy academic jargon words",
+            "Natural spoken Telugu + easy-to-read Tenglish subtitles",
+            "Everyday AP/Telangana home and school vocabulary",
         ],
     },
     "visual_mascot_framing": {
@@ -183,13 +208,13 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         "enabled": True,
         "severity": "high",
         "weight": 0.12,
-        "max_title_chars": 70,
+        "max_title_chars": 75,
         "max_tags_bytes": 460,
         "min_tags_count": 4,
-        "rule": "Keep youtube_title <= 70 visible chars with a curiosity keyword (no literal #shorts; the hashtag lives in the description), and maintain >= 4 clean youtube_tags with joined length <= 460 bytes.",
+        "rule": "Keep youtube_title <= 75 chars ending in #shorts, and maintain >= 4 clean youtube_tags with joined length <= 460 bytes.",
         "checks": [
-            "youtube_title <= 70 characters",
-            "youtube_title has no wasted '#shorts' suffix",
+            "youtube_title <= 75 characters",
+            "youtube_title ends with #shorts",
             "youtube_tags >= 4 items and <= 460 bytes",
         ],
     },
@@ -295,87 +320,87 @@ DEFAULT_BRAIN: dict[str, Any] = {
     "retention_rules": {
         "zero_sec_hook": {
             "label": "0.0s Question Hook Rule",
-            "rule": "Start speaking immediately at 0.0s by asking an engaging curiosity question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why does...?', 'Have you ever...?') ending with '?'. Zero greetings.",
+            "rule": "Start speaking immediately at 0.0s in natural Telugu with an engaging curiosity question ending with '?'. Zero greetings like 'Namaskaram' or 'Hello pillalu'.",
             "max_hook_words": 18,
             "enabled": True,
         },
         "caption_pacing": {
             "label": "1-2 Word Pop Caption Pacing",
-            "rule": "Write crisp, rhythmic spoken sentences (10-15 words per scene, 80-100 words total) so Whisper aligns clean 1-2 word pop captions.",
+            "rule": "Write crisp, rhythmic spoken Telugu sentences (3-16 words/scene, 64-88 words total) paired with matching 1-2 word pop-ready Tenglish `subtitle_tenglish`.",
             "target_words_per_caption": "1-2",
-            "target_scene_words": [10, 15],
-            "target_total_words": [80, 100],
+            "target_scene_words": [3, 16],
+            "target_total_words": [64, 88],
             "enabled": True,
         },
         "visual_cut_rhythm": {
             "label": "Visual Cut Rhythm",
-            "rule": "Build 7 distinct visual beats (~4.5-6.5s each) that escalate scale and detail across scenes with zero repeated compositions.",
+            "rule": "Build 7 distinct visual beats (~4.5-6.5s each) in Telugu/Indian daily-life or heritage settings with zero repeated compositions.",
             "scene_count": 7,
             "beat_seconds_range": [4.5, 6.5],
             "enabled": True,
         },
         "open_curiosity_loop": {
             "label": "Open Curiosity Loop Ending",
-            "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question that sparks discussion and rewatches.",
+            "rule": "Close Scene 7 with a memorable Telugu takeaway plus an open curiosity question ('?') that sparks family comments and rewatches.",
             "enabled": True,
         },
         "simple_everyday_words": {
-            "label": "Simple Everyday Words (Grade-5/6 Clarity)",
-            "rule": "Write in crisp Grade-5/6 conversational English using everyday words kids and parents understand instantly; never use formal textbook jargon or >=12-letter complex words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
+            "label": "Simple Everyday Spoken Telugu & Tenglish",
+            "rule": "Write spoken `narration` in warm, conversational Telugu (`తెలుగు`) and `subtitle_tenglish` in clean everyday Tenglish that AP/Telangana kids ages 4-10 understand instantly; avoid stiff bookish jargon.",
             "enabled": True,
         },
     },
     "series_directives": {
         "devotional_stories": {
-            "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+            "series": "Series 1: Sacred Devi Maa & Telugu Devotional Stories",
             "visual_mode": "storybook_ai",
             "use_mascot": False,
-            "tone": "Warm, reverent, wondrous, family-safe Indian devotional storytelling filled with courage and kindness.",
+            "tone": "Warm, reverent, wondrous Ammamma-style Telugu devotional storytelling filled with courage, kindness, and AP/Telangana temple traditions.",
             "hook_preference": ["story_reversal", "curiosity_gap"],
-            "visual_focus": "Full-bleed 2D Indian storybook art with warm golden-hour lighting, sacred symbols, expressive emotion, and NO mascot or embedded text.",
+            "visual_focus": "Full-bleed 2D Indian/Telugu storybook art with temple lamps, golden-hour lighting, sacred symbols, expressive emotion, and NO mascot or embedded text.",
             "narrative_arc": "0.0s vivid moment -> challenge or wonder -> divine wisdom/courage -> heartwarming moral -> gentle reflection question",
         },
         "indian_history_wonders": {
-            "series": "Series 2: Indian History, Legends & World Wonders",
+            "series": "Series 2: Telugu Heritage, Legends & Indian Wonders",
             "visual_mode": "storybook_ai",
             "use_mascot": False,
-            "tone": "Cinematic, proud, awe-inspiring historical storytelling tailored for curious ages 5-11.",
+            "tone": "Cinematic, proud, awe-inspiring Telugu storytelling celebrating Tenali Ramakrishna, Sri Krishnadevaraya, Lepakshi, Charminar, Amaravati, and Indian legends.",
             "hook_preference": ["impossible_number", "story_reversal"],
-            "visual_focus": "Rich 2D storybook scenes of ancient architecture, carved stone details, explorers, and dramatic scale with NO mascot or embedded text.",
+            "visual_focus": "Rich 2D storybook scenes of Vijayanagara courts, Lepakshi pillars, ancient forts, and Telugu heroes with NO mascot or embedded text.",
             "narrative_arc": "0.0s astonishing feat -> historical puzzle -> ingenious craft/bravery -> enduring legacy -> wonder question",
         },
         "animals_inventions": {
-            "series": "Series 3: Amazing Animals & Cool Inventions",
+            "series": "Series 3: Amazing Animals & Telugu/Indian Inventions",
             "visual_mode": "hybrid_story_explainer",
             "use_mascot": False,
-            "tone": "Playful, energetic, wow-factor discovery connecting wildlife superpowers and ingenious inventions.",
+            "tone": "Playful, energetic, wow-factor Telugu discovery connecting wildlife superpowers and ingenious inventions (Pingali Venkayya, Mokshagundam Visvesvaraya, everyday gadgets).",
             "hook_preference": ["myth_buster", "impossible_number"],
-            "visual_focus": "Dynamic 2D wildlife or inventor scenes showing clear action, close-up adaptations, or accidental eureka moments with NO mascot or text.",
+            "visual_focus": "Dynamic 2D wildlife or Indian inventor scenes showing clear action, close-up adaptations, or eureka moments with NO mascot or text.",
             "narrative_arc": "0.0s surprising superpower -> everyday obstacle -> clever twist or mechanism -> real-world impact -> curiosity prompt",
         },
         "science_mysteries": {
-            "series": "Series 4: Science & Everyday Mysteries",
+            "series": "Series 4: Science & Telugu Daily-Life Mysteries",
             "visual_mode": "explainer_mascot",
             "use_mascot": True,
-            "tone": "Curious, ultra-clear, hands-on STEM storytelling making invisible physics & biology effortless for kids.",
+            "tone": "Curious, ultra-clear Telugu STEM storytelling rooted in Amma's kitchen, school bags, monsoon rain, pressure cookers, and gully cricket.",
             "hook_preference": ["myth_buster", "curiosity_gap"],
             "visual_focus": "Animated HTML5/SVG cross-section diagrams (arrows, thermal/pressure cues, bold callouts inside x=120..1176, y=280..1140) with Mascot ON.",
-            "narrative_arc": "0.0s everyday paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge",
+            "narrative_arc": "0.0s everyday Telugu home/school paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge",
         },
         "space_cosmos": {
-            "series": "Series 5: Space & Cosmic Adventures",
+            "series": "Series 5: Space, Sriharikota ISRO & Cosmic Adventures",
             "visual_mode": "explainer_mascot",
             "use_mascot": True,
-            "tone": "Awe-struck, crystal-clear cosmic exploration turning massive astronomical scales into kid-friendly comparisons.",
+            "tone": "Awe-struck, crystal-clear Telugu cosmic exploration spotlighting Sriharikota ISRO rockets, Chandrayaan, and starry village skies.",
             "hook_preference": ["impossible_number", "curiosity_gap"],
-            "visual_focus": "Animated HTML5/SVG orbital diagrams, planet cutaways, and scale comparisons inside x=120..1176, y=280..1140 with Mascot ON.",
+            "visual_focus": "Animated HTML5/SVG orbital diagrams, ISRO rocket cutaways, and kid-scale comparisons inside x=120..1176, y=280..1140 with Mascot ON.",
             "narrative_arc": "0.0s cosmic contrast -> zoom into space -> physical law in action -> kid-scale comparison -> stargazing question",
         },
         "magical_math": {
             "series": "Series 6: Magical Mathematics & Brain Tricks",
             "visual_mode": "explainer_mascot",
             "use_mascot": True,
-            "tone": "Clever, playful, empowering—turning numbers and geometry into instant superpowers kids can test immediately.",
+            "tone": "Clever, playful Telugu math magic using cricket scores, mango counting, kirana shop change, and instant geometry tricks.",
             "hook_preference": ["impossible_number", "story_reversal"],
             "visual_focus": "Animated HTML5/SVG chunky number blocks, geometry folds, and bold callouts inside x=120..1176, y=280..1140 with Mascot ON.",
             "narrative_arc": "0.0s seemingly impossible math puzzle -> clever pattern reveal -> step-by-step visual proof -> instant trick -> try-it challenge",
@@ -390,13 +415,21 @@ DEFAULT_BRAIN: dict[str, Any] = {
         "Once upon a time long ago",
         "Wait until the end",
         "Stay tuned to find out",
+        "Namaskaram pillalu",
+        "Hello pillalu",
+        "Ee roju manam",
+        "Ee video lo",
+        "నమస్కారం పిల్లలు",
+        "హలో పిల్లలు",
+        "ఈ రోజు మనం",
+        "ఈ వీడియోలో",
     ],
     "winning_patterns": [
-        "Put a concrete visual object, action, or surprising number in the very first 5 words.",
-        "Use kid-relatable scale anchors (school bus, pizza slice, cricket field, teaspoon, mountain) to explain big numbers.",
-        "Vary camera framing across the 7 scenes: wide wonder -> close-up detail -> mechanism/action -> big reveal -> warm payoff.",
-        "Keep devotional and Indian history frames respectful, luminous, and strictly free of mascot overlays.",
-        "In Science, Space, and Math explainers, tie every key spoken fact to a large animated diagram callout.",
+        "Start 0.0s immediately inside a Telugu daily-life kid moment (Amma kitchen, Ammamma katha, school bus, gully cricket, Sriharikota rocket) in spoken Telugu + crisp Tenglish subtitles.",
+        "Use Telugu kid-relatable scale anchors (idli, cricket pitch, school bus, mango basket, auto rickshaw) to make big numbers click instantly.",
+        "Vary camera framing across the 7 scenes: shocked close-up -> daily-life action -> plot twist -> warm family payoff.",
+        "Keep devotional and Telugu history frames respectful, luminous, and strictly free of mascot overlays (Series 1-3).",
+        "In Science, Space, and Math explainers (Series 4-6), pair expressive 2D characters with bold diagram callouts inside safe zones.",
     ],
     "micro_critics": copy.deepcopy(DEFAULT_MICRO_CRITICS),
     "critic_rubric": {
@@ -726,6 +759,36 @@ def build_visual_brain_context(ep: dict[str, Any], brain: dict[str, Any] | None 
     return "\n".join(lines)
 
 
+_SLOW_OPENERS = (
+    "hey ",
+    "hello ",
+    "hi ",
+    "welcome",
+    "today we",
+    "in this video",
+    "did you know guys",
+    "namaskaram",
+    "namaste",
+    "hello pillalu",
+    "hi pillalu",
+    "pillalu eroju",
+    "ee roju manam",
+    "eroju manam",
+    "ee video lo",
+    "e video lo",
+    "ee short lo",
+    "manam ee video",
+    "నమస్కారం",
+    "హలో పిల్లలు",
+    "హాయ్ పిల్లలు",
+    "ఈ రోజు మనం",
+    "ఈరోజు మనం",
+    "ఈ వీడియోలో",
+    "ఈ షార్ట్ లో",
+    "స్వాగతం",
+)
+
+
 def _eval_zero_sec_hook(
     ep: dict[str, Any],
     scenes: list[dict[str, Any]],
@@ -733,11 +796,15 @@ def _eval_zero_sec_hook(
     banned: list[str],
 ) -> tuple[float, list[str], dict[str, Any]]:
     hook_text = str((scenes[0].get("narration") if scenes else "") or ep.get("hook") or "").strip()
-    words = re.findall(r"[A-Za-z0-9']+", hook_text)
+    sub_hook = str((scenes[0].get("subtitle_tenglish") if scenes else "") or "").strip()
+    words = _tokenize_words(hook_text)
     max_words = int(cfg.get("max_words", 18))
-    low = hook_text.lower()
-    slow_openers = ("hey ", "hello ", "hi ", "welcome", "today we", "in this video", "did you know guys")
-    cliche_hits = [p for p in banned if p.lower() in low] + [o.strip() for o in slow_openers if low.startswith(o)]
+    hook_low = hook_text.lower()
+    sub_low = sub_hook.lower()
+    combined_low = f"{hook_low} {sub_low}".strip()
+    cliche_hits = [p for p in banned if p.lower() in combined_low] + [
+        o.strip() for o in _SLOW_OPENERS if hook_low.startswith(o) or sub_low.startswith(o)
+    ]
     score = 100.0
     findings: list[str] = []
     if not words:
@@ -748,16 +815,17 @@ def _eval_zero_sec_hook(
         findings.append(f"Hook has {len(words)} words (target <= {max_words})")
     if cliche_hits:
         score -= 40.0
-        findings.append(f"Slow/cliche opener detected: {', '.join(cliche_hits[:2])}")
-    if not any(ch in hook_text for ch in ("?", "!", "—")) and not re.search(r"\d", hook_text):
+        findings.append(f"Slow/cliche opener detected: {', '.join(dict.fromkeys(cliche_hits))[:60]}")
+    if not any(ch in combined_low for ch in ("?", "!", "—")) and not re.search(r"\d", combined_low):
         score -= 10.0
         findings.append("Add contrast, a number, or '?' / '!' tension in Scene 1")
-    if "?" not in hook_text:
+    has_q = ("?" in hook_text) or ("?" in sub_hook)
+    if not has_q:
         score -= 35.0
-        findings.append("Scene 1 MUST open by asking a direct question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why does...?') ending with '?'")
+        findings.append("Scene 1 MUST open by asking a direct curiosity question ending with '?'")
     if not findings:
         findings.append(f"Punchy 0.0s question hook ({len(words)}/{max_words} words, cliche-free)")
-    return max(0.0, round(score, 1)), findings, {"hook_words": len(words), "max_words": max_words, "has_question": "?" in hook_text}
+    return max(0.0, round(score, 1)), findings, {"hook_words": len(words), "max_words": max_words, "has_question": has_q}
 
 
 _DRY_DEF_RE = re.compile(r"^(?:a|an|the)\s+[a-z][a-z\s-]{2,28}\s+is\s+(?:a|an|the)\b", re.IGNORECASE)
@@ -779,12 +847,12 @@ def _eval_caption_pop_rhythm(
     min_t, max_t = int(total_range[0]), int(total_range[1])
 
     if scenes:
-        counts = [len(re.findall(r"[A-Za-z0-9']+", str(s.get("narration", "")))) for s in scenes]
+        counts = [len(_tokenize_words(str(s.get("narration", "")))) for s in scenes]
         total_words = sum(counts)
         avg_scene = round(total_words / max(1, len(counts)), 1)
     else:
         sample = f"{ep.get('hook', '')} {ep.get('takeaway', '')}".strip()
-        counts = [len(re.findall(r"[A-Za-z0-9']+", sample))]
+        counts = [len(_tokenize_words(sample))]
         total_words = counts[0]
         avg_scene = float(total_words)
 
@@ -870,16 +938,51 @@ _HEAVY_JARGON_WORDS = frozenset({
 })
 
 
-def _find_complex_words(text: str, *, min_chars: int = 12) -> list[str]:
-    """Return unique formal textbook jargon or >=12-letter multi-syllable words in `text`."""
+_TELUGU_HEAVY_JARGON_WORDS = frozenset({
+    "అసాధారణమైన",
+    "విద్యుదయస్కాంత",
+    "కిరణజన్య",
+    "పర్యవసానంగా",
+    "అనూహ్యమైన",
+    "విశ్లేషణాత్మక",
+})
+
+
+def _is_telugu_context(ep: dict[str, Any], scenes: list[dict[str, Any]], text: str) -> bool:
+    """True when episode/scenes are Telugu Unicode or Tenglish mode."""
+    if _has_telugu_script(text):
+        return True
+    if any(str(s.get("subtitle_tenglish") or "").strip() for s in scenes):
+        return True
+    return str(ep.get("tts_lang") or "").strip().lower().startswith("te")
+
+
+def _missing_subtitle_tenglish_ids(scenes: list[dict[str, Any]]) -> list[int]:
+    """Return 1-based scene ids whose Telugu Unicode narration lacks non-empty `subtitle_tenglish`."""
+    missing: list[int] = []
+    for idx, sc in enumerate(scenes, start=1):
+        narr = str(sc.get("narration", ""))
+        if _has_telugu_script(narr) and not str(sc.get("subtitle_tenglish") or "").strip():
+            missing.append(int(sc.get("id", idx)))
+    return missing
+
+
+def _find_complex_words(text: str, *, min_chars: int = 12, telugu_mode: bool = False) -> list[str]:
+    """Return unique formal textbook jargon (or >=12-letter English multi-syllable words when not in Telugu/Tenglish mode)."""
     seen: set[str] = set()
     hits: list[str] = []
-    for word in re.findall(r"[A-Za-z]+", str(text or "")):
+    for word in _tokenize_words(text, include_digits=False):
         low = word.lower()
         if low in seen:
             continue
-        is_long_multi = len(low) >= min_chars and len(re.findall(r"[aeiouy]+", low)) >= 3
-        if low in _HEAVY_JARGON_WORDS or is_long_multi:
+        is_heavy = low in _HEAVY_JARGON_WORDS or word in _TELUGU_HEAVY_JARGON_WORDS
+        is_long_multi = (
+            not telugu_mode
+            and not _has_telugu_script(word)
+            and len(low) >= min_chars
+            and len(re.findall(r"[aeiouy]+", low)) >= 3
+        )
+        if is_heavy or is_long_multi:
             seen.add(low)
             hits.append(word)
     return hits
@@ -891,23 +994,48 @@ def _eval_age_clarity(
     cfg: dict[str, Any],
 ) -> tuple[float, list[str], dict[str, Any]]:
     text = " ".join(str(s.get("narration", "")) for s in scenes) if scenes else f"{ep.get('hook', '')} {ep.get('takeaway', '')}"
-    words = re.findall(r"[A-Za-z]+", text)
+    sub_text = " ".join(str(s.get("subtitle_tenglish", "")) for s in scenes if str(s.get("subtitle_tenglish") or "").strip())
+    words = _tokenize_words(text, include_digits=False)
+    sub_words = _tokenize_words(sub_text, include_digits=False) if sub_text else []
     max_avg = float(cfg.get("max_avg_word_len", 5.6))
     if not words:
         return 0.0, ["No narration words to evaluate age clarity"], {"avg_word_len": 0.0}
-    avg_len = round(sum(len(w) for w in words) / len(words), 2)
-    long_words = [w for w in words if len(w) >= 12]
+
+    telugu_mode = _is_telugu_context(ep, scenes, text)
+    eff_lengths = [_word_visual_len(w) for w in words]
+    avg_len = round(sum(eff_lengths) / len(words), 2)
+    long_threshold = 15 if telugu_mode else 12
+    long_words = [w for w, ln in zip(words, eff_lengths) if ln >= long_threshold]
+
     score = 100.0
     findings: list[str] = []
-    if avg_len > max_avg:
-        score -= min(35.0, (avg_len - max_avg) * 28.0)
-        findings.append(f"Avg word length {avg_len} chars (target <= {max_avg})")
+    eff_max_avg = (max_avg + 1.1) if telugu_mode else max_avg
+    if avg_len > eff_max_avg:
+        score -= min(35.0, (avg_len - eff_max_avg) * 28.0)
+        findings.append(f"Avg word length {avg_len} chars (target <= {round(eff_max_avg, 2)})")
     if len(long_words) > 2:
         score -= min(25.0, (len(long_words) - 2) * 7.0)
-        findings.append(f"{len(long_words)} complex words (>=12 chars): {', '.join(long_words[:3])}")
+        findings.append(f"{len(long_words)} overly long words (>={long_threshold} chars): {', '.join(long_words[:3])}")
+
+    missing_sub_ids = _missing_subtitle_tenglish_ids(scenes) if scenes else []
+    if missing_sub_ids:
+        score -= min(45.0, 20.0 + len(missing_sub_ids) * 6.0)
+        findings.append(f"Scene(s) {missing_sub_ids} have Telugu narration without non-empty subtitle_tenglish")
+
+    sub_avg_len = round(sum(len(w) for w in sub_words) / len(sub_words), 2) if sub_words else None
+    if sub_avg_len is not None and sub_avg_len > max(max_avg + 1.4, 7.0):
+        score -= min(20.0, (sub_avg_len - max(max_avg + 1.4, 7.0)) * 20.0)
+        findings.append(f"subtitle_tenglish avg word length {sub_avg_len} chars is dense for kids")
+
     if not findings:
-        findings.append(f"Kid-clear vocabulary for ages 4-10 (avg {avg_len} chars/word)")
-    return max(0.0, round(score, 1)), findings, {"avg_word_len": avg_len, "complex_words": len(long_words)}
+        sub_note = f", subtitle_tenglish avg {sub_avg_len} chars" if sub_avg_len is not None else ""
+        findings.append(f"Kid-clear vocabulary for ages 4-10 (avg {avg_len} chars/word{sub_note})")
+    return max(0.0, round(score, 1)), findings, {
+        "avg_word_len": avg_len,
+        "complex_words": len(long_words),
+        "subtitle_tenglish_avg_len": sub_avg_len,
+        "missing_subtitle_tenglish": missing_sub_ids,
+    }
 
 
 def _eval_simple_words(
@@ -916,23 +1044,27 @@ def _eval_simple_words(
     cfg: dict[str, Any],
 ) -> tuple[float, list[str], dict[str, Any]]:
     text = " ".join(str(s.get("narration", "")) for s in scenes) if scenes else f"{ep.get('hook', '')} {ep.get('takeaway', '')}"
-    words = re.findall(r"[A-Za-z]+", text)
+    sub_text = " ".join(str(s.get("subtitle_tenglish", "")) for s in scenes if str(s.get("subtitle_tenglish") or "").strip())
+    words = _tokenize_words(text, include_digits=False)
     if not words:
         return 0.0, ["No narration words to evaluate simple everyday vocabulary"], {"complex_words": [], "complex_count": 0}
     min_chars = int(cfg.get("min_word_chars", 12))
-    complex_hits = _find_complex_words(text, min_chars=min_chars)
+    telugu_mode = _is_telugu_context(ep, scenes, text)
+    combined = f"{text} {sub_text}".strip()
+    complex_hits = _find_complex_words(combined, min_chars=min_chars, telugu_mode=telugu_mode)
     score = 100.0
     findings: list[str] = []
     if complex_hits:
         score -= min(100.0, len(complex_hits) * 18.0)
         findings.append(
-            f"Replace complex/jargon words with Grade-5/6 everyday words: {', '.join(complex_hits[:5])}"
+            f"Replace complex/jargon words with everyday kid-friendly words: {', '.join(complex_hits[:5])}"
         )
     else:
-        findings.append("Grade-5/6 everyday vocabulary clean (zero heavy jargon or >=12-letter words)")
+        findings.append("Everyday kid-friendly vocabulary clean (zero heavy textbook jargon)")
     return max(0.0, round(score, 1)), findings, {
         "complex_words": complex_hits,
         "complex_count": len(complex_hits),
+        "telugu_mode": telugu_mode,
     }
 
 
@@ -972,9 +1104,10 @@ def _eval_open_curiosity_loop(
     scenes: list[dict[str, Any]],
 ) -> tuple[float, list[str], dict[str, Any]]:
     closing = str((scenes[-1].get("narration") if scenes else "") or ep.get("takeaway") or "").strip()
-    low = closing.lower()
-    has_q = "?" in closing
-    dead_end = any(p in low for p in ("like and subscribe", "thanks for watching", "bye bye"))
+    sub_closing = str((scenes[-1].get("subtitle_tenglish") if scenes else "") or "").strip()
+    low = f"{closing} {sub_closing}".lower()
+    has_q = ("?" in closing) or ("?" in sub_closing)
+    dead_end = any(p in low for p in ("like and subscribe", "thanks for watching", "bye bye", "subscribe cheyandi"))
     score = 100.0
     findings: list[str] = []
     if not closing:
@@ -996,7 +1129,7 @@ def _eval_seo_hygiene(
 ) -> tuple[float, list[str], dict[str, Any]]:
     yt_title = str(ep.get("youtube_title") or ep.get("title") or "").strip()
     tags = ep.get("youtube_tags") if isinstance(ep.get("youtube_tags"), list) else []
-    max_chars = min(int(cfg.get("max_title_chars", 70)), 70)
+    max_chars = int(cfg.get("max_title_chars", 75))
     max_bytes = int(cfg.get("max_tags_bytes", 460))
     min_tags = int(cfg.get("min_tags_count", 4))
     joined_bytes = len(",".join(str(t).strip() for t in tags).encode("utf-8"))
@@ -1007,7 +1140,7 @@ def _eval_seo_hygiene(
         score -= 40.0
         findings.append("Missing youtube_title")
     else:
-        if len(yt_title) > max_chars + 8:  # legacy titles carried ' #shorts' (8 chars); builder trims them
+        if len(yt_title) > max_chars + 8:
             score -= 25.0
             findings.append(f"youtube_title {len(yt_title)}/{max_chars} chars (over limit)")
     if len(tags) < min_tags:
@@ -1104,7 +1237,9 @@ def score_micro_critics(
 
 
 def _find_banned_cliches(scenes: list[dict[str, Any]], banned: list[str]) -> list[str]:
-    joined = " ".join(str(s.get("narration", "")) for s in scenes).lower()
+    joined = " ".join(
+        f"{s.get('narration', '')} {s.get('subtitle_tenglish', '')}" for s in scenes
+    ).lower()
     return [phrase for phrase in banned if phrase and phrase.lower() in joined]
 
 
@@ -1132,6 +1267,8 @@ def _failing_scene_ids(
     micro_report: dict[str, Any],
     scenes: list[dict[str, Any]],
     cliche_hits: list[str],
+    *,
+    telugu_mode: bool = False,
 ) -> tuple[list[int], list[str]]:
     """Map failing deterministic micro-critics onto the specific scenes that need rewriting."""
     critics = micro_report.get("critics") or {}
@@ -1146,8 +1283,13 @@ def _failing_scene_ids(
     for idx, sc in enumerate(scenes, start=1):
         sid = int(sc.get("id", idx))
         narr = str(sc.get("narration", ""))
-        n_words = len(re.findall(r"[A-Za-z0-9']+", narr))
-        low = narr.lower()
+        sub_ten = str(sc.get("subtitle_tenglish", "")).strip()
+        n_words = len(_tokenize_words(narr))
+        low = f"{narr} {sub_ten}".lower()
+        sc_telugu = telugu_mode or _has_telugu_script(narr) or bool(sub_ten)
+        if _has_telugu_script(narr) and not sub_ten:
+            ids.add(sid)
+            problems.append(f"Scene {sid}: Telugu narration requires matching non-empty subtitle_tenglish")
         if _bad("caption_pop_rhythm"):
             if n_words < lo_s or n_words > hi_s:
                 ids.add(sid)
@@ -1158,14 +1300,16 @@ def _failing_scene_ids(
             if _VISUAL_FLUFF_RE.search(narr):
                 ids.add(sid)
                 problems.append(f"Scene {sid}: tell the story action instead of reading visual colors aloud")
-        if (_bad("simple_words") or _bad("age_4_10_clarity")) and _find_complex_words(narr):
-            ids.add(sid)
-            problems.append(f"Scene {sid}: replace complex words {', '.join(_find_complex_words(narr)[:3])}")
+        if _bad("simple_words") or _bad("age_4_10_clarity"):
+            cx = _find_complex_words(f"{narr} {sub_ten}".strip(), telugu_mode=sc_telugu)
+            if cx:
+                ids.add(sid)
+                problems.append(f"Scene {sid}: replace complex words {', '.join(cx[:3])}")
         if any(c.lower() in low for c in cliche_hits):
             ids.add(sid)
             problems.append(f"Scene {sid}: contains banned cliche")
     if _bad("caption_pop_rhythm") and len(scenes) >= 5:
-        counts_all = [len(re.findall(r"[A-Za-z0-9']+", str(s.get("narration", "")))) for s in scenes]
+        counts_all = [len(_tokenize_words(str(s.get("narration", "")))) for s in scenes]
         if min(counts_all) > 7 and (max(counts_all) - min(counts_all)) < 4:
             mid_sid = int(scenes[2].get("id", 3))
             ids.add(mid_sid)
@@ -1197,8 +1341,9 @@ def critique_and_upgrade_script(
     min_score = float(rubric.get("min_score", 82))
     banned = [str(x) for x in b.get("banned_cliches", [])]
 
-    draft_summary = [
-        {
+    draft_summary = []
+    for i, s in enumerate(scenes, start=1):
+        entry: dict[str, Any] = {
             "id": int(s.get("id", i)),
             "title": str(s.get("title", f"Scene {i}")),
             "narration": str(s.get("narration", "")),
@@ -1207,9 +1352,15 @@ def critique_and_upgrade_script(
             "image_query": str(s.get("image_query", "")),
             "visual_prompt": str(s.get("visual_prompt", "")),
         }
-        for i, s in enumerate(scenes, start=1)
-    ]
+        if "subtitle_tenglish" in s or _has_telugu_script(entry["narration"]) or str(ep.get("tts_lang") or "").lower().startswith("te"):
+            entry["subtitle_tenglish"] = str(s.get("subtitle_tenglish") or "").strip()
+        draft_summary.append(entry)
 
+    telugu_mode = _is_telugu_context(
+        ep,
+        draft_summary,
+        " ".join(s["narration"] for s in draft_summary),
+    )
     cliche_hits = _find_banned_cliches(draft_summary, banned)
     micro_report = score_micro_critics(ep, draft_summary, b)
 
@@ -1231,7 +1382,7 @@ def critique_and_upgrade_script(
         log_event("content_brain.critique", status="skipped_pass", episode_id=ep.get("episode_id"), details={"overall_score": report["overall_score"]})
         return scenes, report
 
-    fail_ids, problems = _failing_scene_ids(micro_report, draft_summary, cliche_hits)
+    fail_ids, problems = _failing_scene_ids(micro_report, draft_summary, cliche_hits, telugu_mode=telugu_mode)
     if not fail_ids:
         # Failing critics are not scene-text problems (visual/SEO); nothing a script rewrite can fix.
         notes = [f"{c['label']}: {'; '.join(c['findings'])}" for c in micro_report["critics"].values() if c["enabled"] and c["status"] != "pass"]
@@ -1242,23 +1393,34 @@ def critique_and_upgrade_script(
     mascot = "ON (diagram/explainer art)" if d.get("use_mascot") else "OFF (pure storybook art)"
     to_fix = [s for s in draft_summary if s["id"] in fail_ids]
     others = " | ".join(f"{s['id']}: {s['narration'][:70]}" for s in draft_summary if s["id"] not in fail_ids)
+    lang_rule = (
+        "LANGUAGE & TELUGU DAILY-LIFE TONE (MANDATORY): Write `narration` in warm, conversational spoken Telugu Unicode (`తెలుగు`, everyday AP/Telangana family & kid speech — NEVER stiff bookish Sanskritized prose) "
+        "AND include matching word/beat-aligned Romanized Tenglish in `subtitle_tenglish` for every scene. Keep `visual_prompt` and `image_query` in English (Telugu/Indian cultural setting, zero text in art)."
+        if telugu_mode
+        else "Simple Grade-5/6 spoken words, no word of 12+ letters."
+    )
+    scene_schema = (
+        '{"scenes": [{"id": 1, "title": "...", "narration": "తెలుగు లో...", "subtitle_tenglish": "Tenglish lo...", "delivery": "curious whisper", "image_query": "...", "visual_prompt": "..."}]}'
+        if telugu_mode
+        else '{"scenes": [{"id": 1, "title": "...", "narration": "...", "delivery": "curious whisper", "image_query": "...", "visual_prompt": "..."}]}'
+    )
     prompt = (
         "You are the Tiny Genius script editor. Rewrite ONLY the scenes in 'scenes_to_fix' to solve the listed problems.\n"
         f"Episode: {ep.get('title')} | Series tone: {d.get('tone', 'curiosity-driven, kid-safe')} | Mascot {mascot}\n"
-        f"Pacing spec: {script_spec_line()}. Simple Grade-5/6 spoken words, no word of 12+ letters. "
-        "Never read visual colors aloud or open Scene 2 with a textbook 'A ... is a ...' definition. "
+        f"Pacing spec: {script_spec_line()}. {lang_rule} "
+        "Never read visual colors aloud or open Scene 2 with a textbook definition. "
         "Include at least one short 3-5 word punch/suspense beat and optional `delivery` acting cue.\n"
-        "Scene 1 must be a punchy sensory/number curiosity question ending in '?'; Scene 7 must end with an open A-vs-B or curiosity '?'.\n"
+        "Scene 1 must be a punchy sensory/number curiosity question ending in '?'; Scene 7 must end with an open curiosity '?'.\n"
         f"Banned cliches (never use): {' | '.join(banned) or 'none'}\n"
         f"Problems: {json.dumps(problems, ensure_ascii=False)}\n"
         f"Unchanged scenes (for continuity only): {others}\n"
         f"scenes_to_fix: {json.dumps(to_fix, ensure_ascii=False)}\n\n"
-        'Return ONLY JSON: {"scenes": [{"id": 1, "title": "...", "narration": "...", "delivery": "curious whisper", "image_query": "...", "visual_prompt": "..."}]} '
+        f"Return ONLY JSON: {scene_schema} "
         "containing exactly the ids in scenes_to_fix."
     )
     parsed, source = generate_json_best(
         prompt,
-        system_prompt="You edit kids' educational Shorts scripts. Return only valid JSON.",
+        system_prompt="You edit Telugu-first kids' educational Shorts scripts. Return only valid JSON.",
         timeout=55,
         max_tokens=1800,
         temperature=0.45,
@@ -1284,20 +1446,22 @@ def critique_and_upgrade_script(
             continue
         narr = str(item.get("narration") or "").strip()
         vis = str(item.get("visual_prompt") or "").strip() or orig["visual_prompt"]
-        if len(narr.split()) < 4:
+        if len(_tokenize_words(narr)) < 3:
             merged.append(orig)
             continue
-        merged.append(
-            {
-                "id": orig["id"],
-                "title": str(item.get("title") or orig["title"]).strip(),
-                "narration": narr,
-                "delivery": str(item.get("delivery") or orig.get("delivery") or "").strip(),
-                "pause_after_sec": item.get("pause_after_sec") if item.get("pause_after_sec") is not None else orig.get("pause_after_sec"),
-                "image_query": str(item.get("image_query") or orig["image_query"]).strip(),
-                "visual_prompt": vis,
-            }
-        )
+        rewritten: dict[str, Any] = {
+            "id": orig["id"],
+            "title": str(item.get("title") or orig["title"]).strip(),
+            "narration": narr,
+            "delivery": str(item.get("delivery") or orig.get("delivery") or "").strip(),
+            "pause_after_sec": item.get("pause_after_sec") if item.get("pause_after_sec") is not None else orig.get("pause_after_sec"),
+            "image_query": str(item.get("image_query") or orig["image_query"]).strip(),
+            "visual_prompt": vis,
+        }
+        sub_ten = str(item.get("subtitle_tenglish") or orig.get("subtitle_tenglish") or "").strip()
+        if sub_ten or "subtitle_tenglish" in orig:
+            rewritten["subtitle_tenglish"] = sub_ten
+        merged.append(rewritten)
     upgraded_ok = not _find_banned_cliches(merged, banned)
     new_micro = score_micro_critics(ep, merged, b) if upgraded_ok else micro_report
     if upgraded_ok and (new_micro["overall_score"] > micro_report["overall_score"] or (new_micro["passed"] and not micro_report["passed"])):
@@ -1333,16 +1497,40 @@ def classify_hook_framework(ep: dict[str, Any], brain: dict[str, Any] | None = N
         return explicit
 
     text = f"{ep.get('hook', '')} {ep.get('title', '')}".lower()
-    if any(tok in text for tok in ("why doesn't", "why don't", "actually", "myth", "truth", "never ", "not ", "growl", "stand on")):
+    if any(
+        tok in text
+        for tok in (
+            "why doesn't", "why don't", "actually", "myth", "truth", "never ", "not ", "growl", "stand on",
+            "nijama", "nijanga", "nijam", "kadu", "kaadu", "enduku kaadu", "nammatara", "నిజమా", "నిజంగా", "కాదు",
+        )
+    ):
         if "myth_buster" in hooks:
             return "myth_buster"
-    if re.search(r"\b\d+\b", text) or any(tok in text for tok in ("zero", "hundred", "thousand", "million", "billion", "three hearts", "seconds", "9-times")):
+    if re.search(r"\b\d+\b", text) or any(
+        tok in text
+        for tok in (
+            "zero", "hundred", "thousand", "million", "billion", "three hearts", "seconds", "9-times",
+            "vanda", "veyyi", "laksha", "koti", "kotla", "nimishallo", "sekandlo", "వంద", "వేయి", "లక్ష", "కోటి", "కోట్ల",
+        )
+    ):
         if "impossible_number" in hooks:
             return "impossible_number"
-    if any(tok in text for tok in ("won ", "without ", "yet ", "instead", "flipped", "secret ", "courage", "protected", "gave the world")):
+    if any(
+        tok in text
+        for tok in (
+            "won ", "without ", "yet ", "instead", "flipped", "secret ", "courage", "protected", "gave the world",
+            "gelichadu", "gelichindi", "kaani", "kani", "chivariki", "dhairyam", "గెలిచాడు", "గెలిచింది", "కానీ", "చివరికి", "ధైర్యం",
+        )
+    ):
         if "story_reversal" in hooks:
             return "story_reversal"
-    if any(tok in text for tok in ("what if", "why ", "how ", "do you know", "?")):
+    if any(
+        tok in text
+        for tok in (
+            "what if", "why ", "how ", "do you know", "ela", "enduku", "emiti", "enti", "telusa", "eppudaina",
+            "ఎలా", "ఎందుకు", "ఏమిటి", "ఏంటి", "తెలుసా", "?",
+        )
+    ):
         if "curiosity_gap" in hooks:
             return "curiosity_gap"
 
@@ -1714,9 +1902,63 @@ def _build_draft_scenes_for_test(ep: dict[str, Any]) -> list[dict[str, Any]]:
     hook = str(ep.get("hook") or f"Wait! What makes {title} so surprising?")
     takeaway = str(ep.get("takeaway") or "Curiosity unlocks big discoveries every day!")
     visual = str(ep.get("visual_idea") or title)
-    topic_words = [w for w in re.findall(r"[A-Za-z0-9]+", f"{title} {visual}") if len(w) > 2]
-    base_q = " ".join(topic_words[:3]) or "kids learning discovery"
-    return [
+    topic_words = [w for w in _tokenize_words(f"{title} {visual}") if len(w) > 2]
+    ascii_topic_words = [w for w in topic_words if not _has_telugu_script(w)]
+    base_q = " ".join((ascii_topic_words or topic_words)[:3]) or "telugu kids learning discovery"
+    is_te = _has_telugu_script(f"{title} {hook} {takeaway}") or str(ep.get("tts_lang") or "").lower().startswith("te")
+    if _has_telugu_script(hook):
+        return [
+            {"id": 1, "title": "Hook", "narration": hook, "subtitle_tenglish": title, "image_query": base_q, "visual_prompt": visual},
+            {
+                "id": 2,
+                "title": "Setup",
+                "narration": "అమ్మమ్మ చెప్పిన ఈ చిన్న కథలో పెద్ద రహస్యం దాగి ఉంది.",
+                "subtitle_tenglish": "Ammamma cheppina ee chinna katha lo pedda rahasyam undi.",
+                "image_query": base_q,
+                "visual_prompt": f"Wide storybook view of {visual}",
+            },
+            {
+                "id": 3,
+                "title": "Challenge",
+                "narration": "మొదట్లో ఇది ఎవరికీ సాధ్యం కాదని అందరూ అనుకున్నారు.",
+                "subtitle_tenglish": "Modatlo idi evariki sadhyam kadani andaru anukunnaru.",
+                "image_query": base_q,
+                "visual_prompt": f"Close-up dramatic moment of {visual}",
+            },
+            {
+                "id": 4,
+                "title": "Turning Point",
+                "narration": "అప్పుడే ఒక చిన్న ఆలోచన అంతా మార్చేసింది!",
+                "subtitle_tenglish": "Appude oka chinna alochana anta marchesindi!",
+                "image_query": base_q,
+                "visual_prompt": f"Glowing key detail inside {visual}",
+            },
+            {
+                "id": 5,
+                "title": "Big Reveal",
+                "narration": takeaway if _has_telugu_script(takeaway) else "నిజం తెలిశాక అందరూ ఆశ్చర్యపోయారు!",
+                "subtitle_tenglish": takeaway if not _has_telugu_script(takeaway) else title,
+                "image_query": base_q,
+                "visual_prompt": f"Bright joyful climax illustrating {takeaway}",
+            },
+            {
+                "id": 6,
+                "title": "Takeaway",
+                "narration": "అందుకే మన తెలుగు పిల్లలందరికీ ఈ కథ ఎంతో స్ఫూర్తి ఇస్తుంది!",
+                "subtitle_tenglish": "Anduke mana Telugu pillalandariki ee katha entho spoorthi istundi!",
+                "image_query": base_q,
+                "visual_prompt": f"Warm celebration scene of {visual}",
+            },
+            {
+                "id": 7,
+                "title": "Curiosity Loop",
+                "narration": "మీరు అయితే ముందుగా ఏం చేస్తారు? కామెంట్ లో చెప్పండి!",
+                "subtitle_tenglish": "Meeru ayithe munduga em chestaru? Comment lo cheppandi!",
+                "image_query": base_q,
+                "visual_prompt": f"Inspiring sunset wonder scene of {visual}",
+            },
+        ]
+    draft = [
         {"id": 1, "title": "Hook", "narration": hook, "image_query": base_q, "visual_prompt": visual},
         {
             "id": 2,
@@ -1761,6 +2003,10 @@ def _build_draft_scenes_for_test(ep: dict[str, Any]) -> list[dict[str, Any]]:
             "visual_prompt": f"Inspiring sunset wonder scene of {visual}",
         },
     ]
+    if is_te:
+        for sc in draft:
+            sc["subtitle_tenglish"] = sc["narration"]
+    return draft
 
 
 def _load_env_safe() -> None:

@@ -609,28 +609,30 @@ def generate_stickman_trend_concept(
 
 _TG_KID_SAFE_RE = re.compile(
     r"\b("
-    r"space|nasa|isro|moon|mars|jupiter|saturn|venus|rocket|astronaut|satellite|telescope|james webb|"
+    r"space|nasa|isro|sriharikota|satish dhawan|moon|mars|jupiter|saturn|venus|rocket|astronaut|satellite|telescope|james webb|"
     r"star|stars|galaxy|comet|asteroid|eclipse|solar|planet|planets|orbit|universe|cosmos|"
     r"science|discovery|experiment|physics|chemistry|biology|dna|atom|quantum|laser|"
     r"robot|robots|ai|invention|inventor|battery|solar panel|train|aircraft|"
     r"animal|animals|ocean|whale|dolphin|octopus|butterfly|bee|bees|bird|birds|dinosaur|fossil|forest|tree|trees|nature|"
-    r"india|indian|chandrayaan|gaganyaan|aditya|math|maths|puzzle|geometry|brain|memory"
+    r"india|indian|chandrayaan|gaganyaan|aditya|math|maths|puzzle|geometry|brain|memory|"
+    r"telugu|andhra|telangana|hyderabad|tirupati|visakhapatnam|amaravati|ugadi|sankranti|bathukamma|bonalu|festival|temple|"
+    r"monsoon|cricket|school|mango|coconut"
     r")\b",
     re.IGNORECASE,
 )
 
 _TG_OFFLINE_FALLBACK_TRENDS: tuple[dict[str, Any], ...] = (
     {
-        "title": "ISRO and NASA track glowing solar storms lighting up skywatchers",
+        "title": "ISRO Sriharikota rockets carry satellites through solar storms",
         "source": "offline_tg_fallback",
         "geo": "IN",
-        "context_headline": "Solar storms happen when the Sun sends harmless waves of charged particles toward Earth's magnetic shield",
+        "context_headline": "ISRO launches rockets from Sriharikota in Andhra Pradesh to study solar storms and protect satellites",
     },
     {
-        "title": "Deep ocean robots discover glowing creatures thriving without sunlight",
+        "title": "Why pressure cookers whistle in Amma's kitchen using steam physics",
         "source": "offline_tg_fallback",
-        "geo": "GLOBAL",
-        "context_headline": "Bioluminescent sea animals make their own light miles beneath ocean waves using simple chemistry",
+        "geo": "IN",
+        "context_headline": "Trapped steam builds pressure inside a cooker until it lifts the whistle weight to keep food safe",
     },
 )
 
@@ -639,12 +641,35 @@ def _deterministic_tg_trend_fallback(candidate: dict[str, Any]) -> dict[str, Any
     headline = _clean_text(candidate.get("title") or _TG_OFFLINE_FALLBACK_TRENDS[0]["title"])
     source = _clean_text(candidate.get("source") or "offline_tg_fallback")
     context = _clean_text(candidate.get("context_headline") or headline)
-    short_topic = " ".join(headline.split()[:7]).rstrip("?!.:,;-")
+    short_topic = " ".join(headline.split()[:6]).rstrip("?!.:,;-")
+    low_blob = f"{headline} {context}".lower()
+    if "sriharikota" in low_blob or "isro" in low_blob or "solar" in low_blob:
+        title = "Sriharikota ISRO Rocket Solar Storm Rahasyam!"
+        hook = "Sriharikota nundi velle ISRO rocket solar storm ni ela thattukuntundo telusa?"
+        takeaway = (
+            "Mana Andhra Pradesh lo unna Sriharikota nundi ISRO rockets space loki veltayi. "
+            "Suryudi nundi vache solar storms nundi satellites ni special shields kapadatayi!"
+        )
+        visual_idea = (
+            "Bright 2D Telugu storybook scene of a coastal launchpad at Sriharikota with an ISRO rocket rising "
+            "past golden clouds while curious Telugu school kids watch with wonder."
+        )
+    else:
+        title = f"{short_topic[:38]} Telugu Science Rahasyam!"
+        hook = f"Mana roju chuse {short_topic.lower()} venuka asalu science emito telusa?"
+        takeaway = (
+            f"Mana rojuvaru jeevitham lo kanipinche ee vishayam venuka chala chinna science rule pani chestundi: {context}"
+        )
+        visual_idea = (
+            f"Warm 2D Telugu family home storybook scene showing {short_topic.lower()} with curious Telugu kids "
+            "watching closely in bright golden light."
+        )
     return {
-        "title": f"How {short_topic} Works!",
-        "hook": f"Did you know why scientists are amazed by {short_topic.lower()}?",
-        "takeaway": context,
-        "visual_idea": f"Bright 2D storybook scene showing {short_topic.lower()} up close with wide-eyed wonder.",
+        "title": title[:62],
+        "hook": hook,
+        "takeaway": takeaway,
+        "visual_idea": visual_idea,
+        "tts_lang": "te-IN",
         "trend_source": source,
         "trend_headline": headline,
         "verified_fact": context,
@@ -660,7 +685,7 @@ def generate_tiny_genius_trend_concept(
     series_hint: str = "space_cosmos",
     trends: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Select a strictly kid-safe Space/ISRO/NASA/Science/Animal trend for Tiny Genius."""
+    """Select a strictly kid-safe trend and craft a Telugu-first Tenglish concept for Tiny Genius."""
     raw_candidates = (
         filter_and_rank_trends(trends, limit=limit)
         if trends is not None
@@ -681,26 +706,28 @@ def generate_tiny_genius_trend_concept(
     )
 
     system_prompt = (
-        "You are the Tiny Genius Educational Kids Shorts Director (ages 6-13 + parents/teachers). "
-        "Pick ONE strictly kid-safe science, space (NASA/ISRO), animal, nature, invention, or India heritage trend "
-        "from the list and turn it into an inspiring, curiosity-sparking Short premise.\n"
+        "You are the Tiny Genius Telugu Educational Kids Shorts Director (ages 4-11 + Telugu families in Andhra Pradesh & Telangana). "
+        "Pick ONE strictly kid-safe science, space (Sriharikota/ISRO/NASA), animal, nature, invention, or Telugu/Indian heritage trend "
+        "from the list and connect it to a relatable Telugu daily-life kid scenario (Amma kitchen, Ammamma katha, school bus, gully cricket, Sriharikota, Telugu festivals).\n"
         "RULES:\n"
         "1. Strictly G-rated, joyful, hopeful, educational. ZERO politics, crime, illness, money, or fear.\n"
-        "2. `hook` MUST be 8-14 words, Grade-5/6 simple English, and MUST end with '?'. Avoid clichés like 'Did you know' or 'Have you ever'.\n"
-        "3. `takeaway` and `verified_fact` MUST stay 100% faithful to the chosen headline (no invented numbers or fake stats).\n"
-        "4. Align tone gently with series_hint='" + str(series_hint or "space_cosmos") + "' without losing accuracy.\n"
-        "5. Return ONLY valid JSON."
+        "2. Write `title`, `hook`, and `takeaway` in natural conversational Tenglish (Romanized Telugu + simple everyday words kids speak at home).\n"
+        "3. `hook` MUST be 8-14 words in natural Tenglish, MUST end with '?', and MUST avoid slow greetings ('Namaskaram', 'Hello pillalu', 'Ee roju manam', 'Did you know').\n"
+        "4. `visual_idea` MUST be in English describing a concrete 2D Telugu/Indian cultural storybook scene (zero text in art).\n"
+        "5. `takeaway` and `verified_fact` MUST stay 100% faithful to the chosen headline (no invented numbers or fake stats).\n"
+        "6. Align tone gently with series_hint='" + str(series_hint or "space_cosmos") + "' without losing accuracy.\n"
+        "7. Return ONLY valid JSON."
     )
     user_prompt = (
-        "Pick the single best kid-friendly educational trend from these verified candidates:\n"
+        "Pick the single best kid-friendly educational trend from these verified candidates and adapt it into a Telugu daily-life Tenglish Short:\n"
         f"{numbered_lines}\n\n"
         "Return ONLY JSON:\n"
         "{\n"
         '  "chosen_index": 1,\n'
-        '  "title": "short curious title (<= 55 chars)",\n'
-        '  "hook": "8-14 word wonder question ending with ? (not starting with Did you know)",\n'
-        '  "takeaway": "1-2 kid-friendly sentences explaining the real science or discovery",\n'
-        '  "visual_idea": "concrete storybook visual concept for 7 animated 9:16 frames",\n'
+        '  "title": "short curious Tenglish title (<= 55 chars)",\n'
+        '  "hook": "8-14 word Tenglish wonder question ending with ? (zero greetings)",\n'
+        '  "takeaway": "1-2 kid-friendly Tenglish sentences explaining the real science or discovery with a Telugu daily-life analogy",\n'
+        '  "visual_idea": "concrete English 2D storybook visual concept in a Telugu/Indian setting for 7 animated 9:16 frames",\n'
         '  "trend_source": "exact source tag from chosen item",\n'
         '  "trend_headline": "exact headline from chosen item",\n'
         '  "verified_fact": "1 concise accurate sentence grounded strictly in chosen headline"\n'
@@ -746,6 +773,7 @@ def generate_tiny_genius_trend_concept(
         "hook": hook,
         "takeaway": takeaway,
         "visual_idea": visual_idea,
+        "tts_lang": "te-IN",
         "trend_source": trend_source,
         "trend_headline": trend_headline,
         "verified_fact": verified_fact,

@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import threading
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -63,7 +64,13 @@ from tinygenius.render_video import (
     render_subtitle_rgba,
     sample_ken_burns,
 )
-from tinygenius.tts_providers import EdgeTTSProvider, get_tts_provider, resolve_edge_tts_voice
+from tinygenius.tts_providers import (
+    REGIONAL_INDIAN_EDGE_VOICES,
+    EdgeTTSProvider,
+    get_tts_provider,
+    normalize_edge_lang,
+    resolve_edge_tts_voice,
+)
 from tinygenius.visual_fetcher import (
     fetch_nasa_video_broll,
     fetch_scene_media,
@@ -93,48 +100,93 @@ MIN_VIDEO_SEC = 24.2  # channel.yaml video_duration_range floor (24.0) + safety 
 VISUAL_WORKERS = 3
 LOUDNESS_TARGET = {"I": -14.0, "TP": -1.5, "LRA": 11.0}
 
+_TELUGU_SCRIPT_RE = re.compile(r"[\u0C00-\u0C7F]")
+
 _FEMALE_TOPIC_RE = re.compile(
-    r"\b(maa\s+durga|saraswati|lakshmi|parvati|devi\s+maa|rani|lakshmibai|queen)\b",
+    r"(?:\b(?:maa\s+durga|saraswati|lakshmi|parvati|devi\s+maa|rani|lakshmibai|queen|"
+    r"sita|seetha|radha|ammamma|naanamma|amma|akka|padmavati|rudrama|rudramadevi|"
+    r"kanakadurga|sarojini|kalpana)\b|శృతి|సీత|సరస్వతి|లక్ష్మి|దుర్గ|రుద్రమ)",
     re.IGNORECASE,
 )
 _MALE_TOPIC_RE = re.compile(
-    r"\b(ganesha|hanuman|krishna|shiva|prahlad|rama|vishnu|buddha|aryabhata|brahmagupta|"
-    r"ashoka|chanakya|shivaji|tansen|sushruta|raman|garrett\s+morgan|king|emperor|gauss|11-year-old)\b",
+    r"(?:\b(?:ganesha|hanuman|krishna|shiva|prahlad|rama|vishnu|buddha|aryabhata|brahmagupta|"
+    r"ashoka|chanakya|shivaji|tansen|sushruta|raman|garrett\s+morgan|king|emperor|gauss|11-year-old|"
+    r"venkateswara|balaji|narasimha|tenali|ramakrishna|krishnadevaraya|potana|annamayya|"
+    r"visvesvaraya|pingali|satish\s+dhawan|kalam|bheem|arjuna|abhimanyu|tatayya|thatha|nanna|anna|raju|maharaju)\b|"
+    r"రామ|కృష్ణ|హనుమాన్|వినాయక|గణేశ|నరసింహ|తెనాలి|వేంకటేశ్వర)",
     re.IGNORECASE,
 )
 _INDIA_TOPIC_RE = re.compile(
-    r"\b(india|indian|harappa|nalanda|konark|ellora|hampi|jaipur|delhi|meghalaya|"
-    r"sindhudurg|chandrayaan|panchatantra|rani\s+ki\s+vav|chaturanga)\b",
+    r"(?:\b(?:india|indian|harappa|nalanda|konark|ellora|hampi|jaipur|delhi|meghalaya|"
+    r"sindhudurg|chandrayaan|panchatantra|rani\s+ki\s+vav|chaturanga|"
+    r"telugu|andhra|telangana|hyderabad|tirupati|amaravati|warangal|godavari|sriharikota|"
+    r"ugadi|sankranti|bathukamma|bonalu|kuchipudi|charminar|golconda|lepakshi|bhadrachalam|basara|vijayawada|visakhapatnam)\b|"
+    r"తెలుగు|ఆంధ్ర|తెలంగాణ|హైదరాబాద్|తిరుపతి|శ్రీహరికోట)",
     re.IGNORECASE,
 )
+
+
+def _infer_episode_tts_lang(ep: dict[str, Any], scenes: list[dict[str, Any]] | None = None) -> str | None:
+    raw = str(ep.get("tts_lang") or os.getenv("EDGE_TTS_LANG", "") or "").strip()
+    if raw:
+        return normalize_edge_lang(raw)
+    if scenes and any(_TELUGU_SCRIPT_RE.search(str(s.get("narration") or "")) for s in scenes):
+        return "te-IN"
+    return None
+
+
+def _voice_matches_lang(voice: str, lang: str | None) -> bool:
+    if not voice or not lang:
+        return True
+    v_low = voice.strip().lower()
+    l_prefix = normalize_edge_lang(lang).lower() + "-"
+    if re.match(r"^[a-z]{2}-[a-z]{2}-", v_low):
+        return v_low.startswith(l_prefix)
+    return True
 
 
 def resolve_episode_voice_profile(ep: dict[str, Any]) -> tuple[str, str]:
     """Select `(voice_name, gender_role)` for a Tiny Genius episode.
 
-    Edge-TTS is the pinned default provider, so the brand voice stays consistent: female/most episodes use
-    `en-IN-NeerjaNeural` (with `en-GB-SoniaNeural` as secondary female) and male-focused stories use
-    `en-US-ChristopherNeural`, unless `tts_voice`/`voice_gender` is set explicitly on the episode.
+    Supports regional Edge-TTS presets cleanly: for `te-IN`, female/primary maps to
+    `te-IN-ShrutiNeural` and male/alternate maps to `te-IN-MohanNeural`; for `en-IN`,
+    preserves `en-IN-NeerjaNeural`, `en-GB-SoniaNeural`, and `en-US-ChristopherNeural`.
     """
+    tts_lang = _infer_episode_tts_lang(ep)
     explicit_voice = str(ep.get("tts_voice") or "").strip()
-    if explicit_voice:
-        low_v = explicit_voice.lower()
-        if "christopher" in low_v or "male" in low_v and "female" not in low_v:
-            return explicit_voice, "male"
+    channel_default_voice = str(ep.get("_channel_default_voice") or "").strip()
+    usable_explicit = (
+        explicit_voice
+        if (
+            explicit_voice
+            and explicit_voice != channel_default_voice
+            and _voice_matches_lang(explicit_voice, tts_lang)
+        )
+        else ""
+    )
+    if usable_explicit:
+        low_v = usable_explicit.lower()
+        if (
+            "mohan" in low_v
+            or "madhur" in low_v
+            or "valluvar" in low_v
+            or "christopher" in low_v
+            or ("male" in low_v and "female" not in low_v)
+        ):
+            return usable_explicit, "male"
         if "sonia" in low_v:
-            return explicit_voice, "secondary"
-        return explicit_voice, "primary"
+            return usable_explicit, "secondary"
+        return usable_explicit, "primary"
 
-    tts_lang = str(ep.get("tts_lang") or "").strip() or None
     explicit_gender = str(ep.get("voice_gender") or "").strip().lower()
-    if explicit_gender in {"male", "alternate", "christopher"}:
+    if explicit_gender in {"male", "alternate", "christopher", "mohan"}:
         voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="male")
         return voice, "male"
     if explicit_gender in {"secondary", "female_alt", "sonia"}:
         voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="secondary")
         return voice, "secondary"
-    if explicit_gender in {"female", "primary", "neerja"}:
-        voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="primary")
+    if explicit_gender in {"female", "primary", "neerja", "shruti"}:
+        voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, voice=None, gender="primary")
         return voice, "primary"
 
     title_blob = f"{ep.get('title', '')} {ep.get('hook', '')}"
@@ -152,21 +204,32 @@ def resolve_episode_voice_profile(ep: dict[str, Any]) -> tuple[str, str]:
     else:
         role = "primary"
 
-    voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender=role)
+    if role == "secondary" and tts_lang:
+        preset = REGIONAL_INDIAN_EDGE_VOICES.get(normalize_edge_lang(tts_lang), {})
+        if not preset.get("secondary"):
+            role = "primary"
+
+    voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, voice=None, gender=role)
     return voice, role
 
 
 def _resolve_scene_voice(sc: dict[str, Any], default_voice: str, default_role: str, tts_lang: str | None) -> str:
+    explicit_sc_voice = str(sc.get("tts_voice") or "").strip()
+    if explicit_sc_voice:
+        return explicit_sc_voice
     raw = str(sc.get("voice_gender") or sc.get("speaker") or "").strip().lower()
     if not raw:
         return default_voice
-    if raw in {"male", "boy", "man", "narrator_male", "christopher", "maindoodle", "hyperfriend", "chillfriend", "zink", "boing", "pebble"}:
+    if raw in {
+        "male", "boy", "man", "narrator_male", "christopher", "mohan",
+        "maindoodle", "hyperfriend", "chillfriend", "zink", "boing", "pebble",
+    }:
         v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="male")
         return v
     if raw in {"secondary", "female_alt", "sonia", "inventorfriend", "spark"}:
         v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="secondary")
         return v
-    if raw in {"female", "girl", "woman", "neerja", "calmfriend", "plum"}:
+    if raw in {"female", "girl", "woman", "neerja", "shruti", "calmfriend", "plum"}:
         v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="primary")
         return v
     v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender=default_role)
@@ -209,12 +272,22 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
     skey = str(ep.get("series_key") or ep.get("series") or "").lower()
     is_devotional = "devotional" in skey or "god" in skey or "devi" in skey
     category = str(ep.get("topic_category") or ("god" if is_devotional else "")).strip().lower()
+    raw_lang = str(ep.get("tts_lang") or os.getenv("EDGE_TTS_LANG") or "te-IN").strip()
+    is_telugu = normalize_edge_lang(raw_lang) == "te-IN"
 
-    system_prompt = (
-        "You are a viral children's YouTube Shorts story director whose videos get millions of views. "
-        "You NEVER write dry textbook encyclopedia facts. You turn every single topic into a gripping, "
-        "character-driven mini-story with emotion, surprise, vivid sensory detail, and crystal-clear 4-to-10-year-old language."
-    )
+    if is_telugu:
+        system_prompt = (
+            "You are a viral Telugu children's YouTube Shorts story director whose videos get millions of views "
+            "across Andhra Pradesh and Telangana families. You write warm, expressive, conversational spoken Telugu "
+            "(Telugu Unicode script) that sounds like a loving Ammamma or joyful storyteller speaking to 4-to-10-year-old kids—"
+            "NEVER stiff textbook Granthika prose—and pair every scene with crisp, word-aligned Romanized Tenglish subtitles."
+        )
+    else:
+        system_prompt = (
+            "You are a viral children's YouTube Shorts story director whose videos get millions of views. "
+            "You NEVER write dry textbook encyclopedia facts. You turn every single topic into a gripping, "
+            "character-driven mini-story with emotion, surprise, vivid sensory detail, and crystal-clear 4-to-10-year-old language."
+        )
 
     story_technique = (
         "- Frame it as a reverent, emotionally vivid 7-beat hero drama: drop immediately into the sharpest moment of challenge, "
@@ -226,11 +299,11 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
     )
 
     visual_instruction = (
-        "- Each scene's `visual_prompt` must describe an expressive 2D cartoon confrontation, character reaction, or animated diagram "
-        "(big expressive eyes, dramatic speed lines, side-by-side VS comparison, zoomed cross-section, ZERO long text inside art)."
+        "- Each scene's `visual_prompt` (in English) must describe an expressive 2D cartoon confrontation, character reaction, or animated diagram "
+        "(big expressive eyes, dramatic speed lines, side-by-side VS comparison, zoomed cross-section, ZERO embedded text inside art)."
         if is_explainer
-        else "- Each scene's `visual_prompt` must describe vivid 2D cartoon/storybook storytelling art with clear character emotion, "
-        "expressive faces, dynamic camera close-ups vs wide shots, and dramatic action (ZERO embedded text)."
+        else "- Each scene's `visual_prompt` (in English) must describe vivid 2D cartoon/storybook storytelling art with clear character emotion, "
+        "expressive faces, dynamic camera close-ups vs wide shots, and dramatic action (ZERO embedded text inside art)."
     )
 
     lo_s, hi_s = SCRIPT_SPEC["words_per_scene"]
@@ -242,31 +315,60 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
     ctx_text = "\n".join(p for p in ctx_parts if p)
     rules_extra = _CATEGORY_RULES.get(category, "")
 
-    prompt = (
-        f"Write a high-retention {script_spec_line()} YouTube Short script for curious kids & families.\n"
-        f"Title: {ep.get('title')}\nSeries: {ep.get('series')}\n"
-        f"Hook Seed: {ep.get('hook')}\nCore Fact / Moral: {ep.get('takeaway')}\nVisual Seed: {ep.get('visual_idea')}\n\n"
-        f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
-        + (f"{ctx_text}\n(Weave today's context in ONLY if it fits naturally; never invent facts.)\n\n" if ctx_text else "")
-        + "Storytelling & Retention Rules (what separates viral storytellers from flat reading):\n"
-        "- Scene 1 (0.0s Sensory/Personal Question Hook — MANDATORY): Drop straight into an immediate mystery, weird sensory contrast, or impossible number in 7-13 words ending with '?'. BANNED openers: 'Long ago...', 'In ancient times...', 'Have you heard...', or textbook definitions.\n"
-        f"{story_technique}\n"
-        "- Scene 2 MUST continue the story/action — NEVER write a dry dictionary definition like 'A black hole is a giant star...'. Put a character, creature, or object in trouble or motion.\n"
-        "- RHYTHMIC CONTRAST (MANDATORY): Mix 9-14 word story beats with at least ONE sharp 3-5 word tension/punch line (e.g., 'Nobody touched it.', 'Then everything stopped.', 'Except one tiny catch.') so the narration breathes like a real storyteller.\n"
-        "- SHOW IN VISUAL, TELL IN STORY: NEVER read picture colors or background details out loud (never 'purple-gold whirlwinds swirl'). Put visual details in `visual_prompt`, and tell the meaning/emotion/action in `narration`.\n"
-        f"- Total spoken length: {lo_t}-{hi_t} words across 7 scenes ({lo_s}-{hi_s} words/scene), Grade-5/6 everyday words (zero >=12-letter textbook jargon).\n"
-        "- Scene 4 or Scene 5: Deliver a jaw-dropping 'Wait—what?!' twist kids repeat at school, with a dramatic pause right before the reveal.\n"
-        "- Per-scene `delivery` (2-4 words acting note for voiceover, e.g. 'curious, leaning in', 'suspenseful whisper', 'excited gasp', 'warm wonder') and `pause_after_sec` (0.10-0.16s fast cut, 0.40-0.50s right before the reveal).\n"
-        f"{visual_instruction}\n"
-        "- Each scene MUST have a unique 2-4 word `image_query`.\n"
-        "- Scene 7 (Saveable Payoff & Rewatch/Comment Loop): End with one vivid parent/kid A-vs-B challenge or visual-clue rewatch question ending in '?' (never generic 'like and subscribe').\n"
-        + (f"{rules_extra}\n" if rules_extra else "")
-        + "Also write `quiz_question`: ONE topic-specific A-or-B comment prompt for this exact topic (<=170 chars, "
-        "start with an emoji, name the two options, end with 'Comment A or B!'), and `keywords`: 4-6 lowercase search keywords "
-        "that actually appear in your script.\n"
-        'Return ONLY a valid JSON object: {"scenes": [7 objects with keys id (1..7), title, narration, delivery, pause_after_sec, image_query, visual_prompt], '
-        '"quiz_question": "...", "keywords": ["..."]}'
-    )
+    if is_telugu:
+        prompt = (
+            f"Write a high-retention {script_spec_line()} Telugu YouTube Short script for curious kids & families.\n"
+            f"Title: {ep.get('title')}\nSeries: {ep.get('series')}\n"
+            f"Hook Seed: {ep.get('hook')}\nCore Fact / Moral: {ep.get('takeaway')}\nVisual Seed: {ep.get('visual_idea')}\n\n"
+            f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
+            + (f"{ctx_text}\n(Weave today's context in ONLY if it fits naturally; never invent facts.)\n\n" if ctx_text else "")
+            + "Telugu Voiceover & Tenglish Subtitle Rules (MANDATORY):\n"
+            "- `narration`: Warm, conversational everyday spoken Telugu in **Telugu Unicode script (`తెలుగు`)** ONLY—friendly AP/Telangana daily-life & cultural tone, easy enough for a 6-year-old, ZERO stiff bookish Sanskritized prose. Avoid mixing Latin/English letters into `narration` so Telugu TTS reads smoothly.\n"
+            "- `subtitle_tenglish`: Crisp, natural **Romanized Tenglish** (Telugu words in clean English letters, e.g. 'Amma dosalu vesthunte oka magic jarigindi!') aligned word-by-word and beat-by-beat with `narration` (match word count and punctuation `.`, `!`, `?` as closely as possible for 1:1 pop-up caption timing).\n"
+            "- Scene 1 (0.0s Sensory/Personal Question Hook — MANDATORY): Drop straight into an immediate mystery, sensory contrast, or surprising question in 7-13 words ending with '?' in BOTH `narration` and `subtitle_tenglish`. BANNED openers: 'నమస్కారం', 'హలో పిల్లలు', 'ఒకప్పుడు', 'చాలా కాలం క్రితం', 'పూర్వం', 'ఈ రోజు మనం', 'Namaskaram', 'Hello pillalu', 'Ee roju manam', 'Long ago'.\n"
+            f"{story_technique}\n"
+            "- Scene 2 MUST continue the story/action — NEVER write a dry dictionary definition. Put a kid, family member, creature, or hero in motion.\n"
+            "- RHYTHMIC CONTRAST (MANDATORY): Mix 9-14 word story beats with at least ONE sharp 3-5 word tension/punch line (e.g. 'అప్పుడే అసలు మ్యాజిక్ జరిగింది.' / 'Appude asalu magic jarigindi.') so the narration breathes naturally.\n"
+            "- SHOW IN VISUAL, TELL IN STORY: Never read picture colors aloud. Put Telugu/Indian daily-life cultural visuals in `visual_prompt` (English) and tell the story/emotion in `narration`.\n"
+            f"- Total spoken length: {lo_t}-{hi_t} words across 7 scenes ({lo_s}-{hi_s} words/scene).\n"
+            "- Scene 4 or Scene 5: Deliver a jaw-dropping 'అరెరే—నిజమా?!' / 'Arere—nijama?!' twist kids repeat at school, with a dramatic pause right before the reveal.\n"
+            "- Per-scene `delivery` (2-4 words English acting note, e.g. 'curious, leaning in', 'suspenseful whisper', 'warm wonder') and `pause_after_sec` (0.10-0.16s fast cut, 0.40-0.50s right before the reveal).\n"
+            f"{visual_instruction}\n"
+            "- Each scene MUST have a unique 2-4 word English `image_query` (plus Telugu/Indian cultural setting cues in `visual_prompt`, ZERO text in art).\n"
+            "- Scene 7 (Saveable Payoff & Rewatch/Comment Loop): End with one vivid parent/kid A-vs-B challenge or rewatch curiosity question ending in '?' (never generic 'like and subscribe').\n"
+            + (f"{rules_extra}\n" if rules_extra else "")
+            + "Also write `quiz_question` in natural **Tenglish**: ONE topic-specific A-or-B comment prompt for this exact topic "
+            "(<=170 chars, start with an emoji, name the two options A and B, end with 'Comment A or B!'), and `keywords`: 4-6 lowercase "
+            "Tenglish/English search keywords relevant to the story.\n"
+            'Return ONLY a valid JSON object: {"scenes": [7 objects with keys id (1..7), title, narration, subtitle_tenglish, delivery, pause_after_sec, image_query, visual_prompt], '
+            '"quiz_question": "...", "keywords": ["..."]}'
+        )
+    else:
+        prompt = (
+            f"Write a high-retention {script_spec_line()} YouTube Short script for curious kids & families.\n"
+            f"Title: {ep.get('title')}\nSeries: {ep.get('series')}\n"
+            f"Hook Seed: {ep.get('hook')}\nCore Fact / Moral: {ep.get('takeaway')}\nVisual Seed: {ep.get('visual_idea')}\n\n"
+            f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
+            + (f"{ctx_text}\n(Weave today's context in ONLY if it fits naturally; never invent facts.)\n\n" if ctx_text else "")
+            + "Storytelling & Retention Rules (what separates viral storytellers from flat reading):\n"
+            "- Scene 1 (0.0s Sensory/Personal Question Hook — MANDATORY): Drop straight into an immediate mystery, weird sensory contrast, or impossible number in 7-13 words ending with '?'. BANNED openers: 'Long ago...', 'In ancient times...', 'Have you heard...', or textbook definitions.\n"
+            f"{story_technique}\n"
+            "- Scene 2 MUST continue the story/action — NEVER write a dry dictionary definition like 'A black hole is a giant star...'. Put a character, creature, or object in trouble or motion.\n"
+            "- RHYTHMIC CONTRAST (MANDATORY): Mix 9-14 word story beats with at least ONE sharp 3-5 word tension/punch line (e.g., 'Nobody touched it.', 'Then everything stopped.', 'Except one tiny catch.') so the narration breathes like a real storyteller.\n"
+            "- SHOW IN VISUAL, TELL IN STORY: NEVER read picture colors or background details out loud (never 'purple-gold whirlwinds swirl'). Put visual details in `visual_prompt`, and tell the meaning/emotion/action in `narration`.\n"
+            f"- Total spoken length: {lo_t}-{hi_t} words across 7 scenes ({lo_s}-{hi_s} words/scene), Grade-5/6 everyday words (zero >=12-letter textbook jargon).\n"
+            "- Scene 4 or Scene 5: Deliver a jaw-dropping 'Wait—what?!' twist kids repeat at school, with a dramatic pause right before the reveal.\n"
+            "- Per-scene `delivery` (2-4 words acting note for voiceover, e.g. 'curious, leaning in', 'suspenseful whisper', 'excited gasp', 'warm wonder') and `pause_after_sec` (0.10-0.16s fast cut, 0.40-0.50s right before the reveal).\n"
+            f"{visual_instruction}\n"
+            "- Each scene MUST have a unique 2-4 word `image_query`.\n"
+            "- Scene 7 (Saveable Payoff & Rewatch/Comment Loop): End with one vivid parent/kid A-vs-B challenge or visual-clue rewatch question ending in '?' (never generic 'like and subscribe').\n"
+            + (f"{rules_extra}\n" if rules_extra else "")
+            + "Also write `quiz_question`: ONE topic-specific A-or-B comment prompt for this exact topic (<=170 chars, "
+            "start with an emoji, name the two options, end with 'Comment A or B!'), and `keywords`: 4-6 lowercase search keywords "
+            "that actually appear in your script.\n"
+            'Return ONLY a valid JSON object: {"scenes": [7 objects with keys id (1..7), title, narration, delivery, pause_after_sec, image_query, visual_prompt], '
+            '"quiz_question": "...", "keywords": ["..."]}'
+        )
     parsed, src = generate_json_best(
         prompt,
         system_prompt=system_prompt,
@@ -300,6 +402,9 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
             "image_query": str(item.get("image_query") or ep.get("title") or "").strip(),
             "visual_prompt": str(item.get("visual_prompt") or ep.get("visual_idea") or "").strip(),
         }
+        sub_ten = str(item.get("subtitle_tenglish") or "").strip()
+        if sub_ten:
+            sc_obj["subtitle_tenglish"] = sub_ten
         if pause_val is not None:
             sc_obj["pause_after_sec"] = round(pause_val, 2)
         out.append(sc_obj)
@@ -471,7 +576,8 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
 # Timing: word timelines, scene boundaries, subtitles
 # ----------------------------------------------------------------------------------------------
 def _norm_tok(tok: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", str(tok).lower())
+    norm = unicodedata.normalize("NFC", str(tok).lower())
+    return re.sub(r"[^a-z0-9\u0C00-\u0C7F]", "", norm)
 
 
 def align_boundaries_to_script(
@@ -499,32 +605,131 @@ def align_boundaries_to_script(
 
 def _scene_start_word_indices(words: list[dict[str, Any]], scenes: list[dict[str, Any]]) -> list[int]:
     """Index in `words` of each scene's first spoken word (aligned by text, proportional only as last resort)."""
-    scene_tokens = [str(s.get("narration", "")).split() for s in scenes]
-    flat = [_norm_tok(t) for toks in scene_tokens for t in toks]
-    starts_flat: list[int] = []
-    cum = 0
-    for toks in scene_tokens:
-        starts_flat.append(cum)
-        cum += len(toks)
-    w_norm = [_norm_tok(w.get("word", "")) for w in words]
+    if not words or not scenes:
+        return [0] * len(scenes)
     n_w = len(words)
-    sm = difflib.SequenceMatcher(None, flat, w_norm, autojunk=False)
-    amap: dict[int, int] = {}
-    for blk in sm.get_matching_blocks():
-        for k in range(blk.size):
-            amap[blk.a + k] = blk.b + k
 
-    out: list[int] = []
-    total = max(1, len(flat))
-    for si, st in enumerate(starts_flat):
-        end = starts_flat[si + 1] if si + 1 < len(starts_flat) else len(flat)
-        idx = next((amap[j] for j in range(st, end) if j in amap), None)
-        if idx is None:
-            idx = int(round(st / total * n_w))
-        out.append(max(0, min(n_w - 1, idx)))
-    for i in range(1, len(out)):  # strictly increasing
-        out[i] = max(out[i], out[i - 1] + 1) if out[i - 1] + 1 < n_w else out[i - 1]
-    return out
+    if all("scene_id" in w for w in words):
+        by_sid: dict[int, int] = {}
+        for idx, w in enumerate(words):
+            sid = int(w["scene_id"])
+            if sid not in by_sid:
+                by_sid[sid] = idx
+        if any(int(s.get("id") or i + 1) in by_sid for i, s in enumerate(scenes)):
+            out_sid: list[int] = []
+            for i, s in enumerate(scenes):
+                sid = int(s.get("id") or i + 1)
+                if sid in by_sid:
+                    out_sid.append(by_sid[sid])
+                else:
+                    out_sid.append(out_sid[-1] + 1 if out_sid and out_sid[-1] + 1 < n_w else (out_sid[-1] if out_sid else 0))
+            for i in range(1, len(out_sid)):
+                out_sid[i] = max(out_sid[i], out_sid[i - 1] + 1) if out_sid[i - 1] + 1 < n_w else out_sid[i - 1]
+            return out_sid
+
+    w_norm = [_norm_tok(w.get("word", "")) for w in words]
+
+    def _align_field(field: str) -> tuple[float, list[int]]:
+        scene_tokens = [str(s.get(field, "") or "").split() for s in scenes]
+        flat = [_norm_tok(t) for toks in scene_tokens for t in toks]
+        if not any(flat):
+            return -1.0, []
+        starts_flat: list[int] = []
+        cum = 0
+        for toks in scene_tokens:
+            starts_flat.append(cum)
+            cum += len(toks)
+        sm = difflib.SequenceMatcher(None, flat, w_norm, autojunk=False)
+        amap: dict[int, int] = {}
+        matched = 0
+        for blk in sm.get_matching_blocks():
+            matched += blk.size
+            for k in range(blk.size):
+                amap[blk.a + k] = blk.b + k
+
+        out: list[int] = []
+        total = max(1, len(flat))
+        for si, st in enumerate(starts_flat):
+            end = starts_flat[si + 1] if si + 1 < len(starts_flat) else len(flat)
+            idx = next((amap[j] for j in range(st, end) if j in amap), None)
+            if idx is None:
+                idx = int(round(st / total * n_w))
+            out.append(max(0, min(n_w - 1, idx)))
+        for i in range(1, len(out)):  # strictly increasing
+            out[i] = max(out[i], out[i - 1] + 1) if out[i - 1] + 1 < n_w else out[i - 1]
+        return matched / max(1, len(flat)), out
+
+    score_narr, out_narr = _align_field("narration")
+    score_ten, out_ten = _align_field("subtitle_tenglish")
+    if score_ten > score_narr and out_ten:
+        return out_ten
+    if out_narr:
+        return out_narr
+    return [min(n_w - 1, int(round(i / max(1, len(scenes)) * n_w))) for i in range(len(scenes))]
+
+
+def _map_scene_words_to_tenglish(
+    sc_words: list[dict[str, Any]],
+    tenglish_text: str,
+    *,
+    fallback_start: float,
+    fallback_end: float,
+    scene_id: int | None = None,
+) -> list[dict[str, Any]]:
+    """Map spoken word timings for one scene onto Romanized `subtitle_tenglish` tokens.
+
+    Pairs 1:1 when token counts match; otherwise distributes the scene's spoken `[start, end]`
+    span proportionally by alphanumeric character weight.
+    """
+    t_toks = str(tenglish_text or "").split()
+    if not t_toks:
+        return [
+            {**w, **({"scene_id": scene_id} if scene_id is not None else {})}
+            for w in sc_words
+        ]
+
+    if sc_words and len(t_toks) == len(sc_words):
+        mapped: list[dict[str, Any]] = []
+        for tok, w in zip(t_toks, sc_words):
+            item: dict[str, Any] = {
+                "word": tok,
+                "start": round(float(w["start"]), 3),
+                "end": round(float(w["end"]), 3),
+                "tenglish_mapped": True,
+            }
+            if scene_id is not None:
+                item["scene_id"] = scene_id
+            mapped.append(item)
+        return mapped
+
+    if sc_words:
+        span_start = float(sc_words[0]["start"])
+        span_end = max(span_start + 0.05, float(sc_words[-1]["end"]))
+    else:
+        span_start = float(fallback_start)
+        span_end = max(span_start + 0.05, float(fallback_end))
+
+    weights = [max(1, len(re.sub(r"[^a-zA-Z0-9]", "", tok))) for tok in t_toks]
+    total_w = max(1, sum(weights))
+    span_dur = max(0.05, span_end - span_start)
+    cur_t = span_start
+    mapped = []
+    for tok, wt in zip(t_toks, weights):
+        dur = span_dur * (wt / total_w)
+        nxt_t = min(span_end, cur_t + dur)
+        item = {
+            "word": tok,
+            "start": round(cur_t, 3),
+            "end": round(max(cur_t + 0.02, nxt_t), 3),
+            "tenglish_mapped": True,
+        }
+        if scene_id is not None:
+            item["scene_id"] = scene_id
+        mapped.append(item)
+        cur_t = nxt_t
+    if mapped:
+        mapped[-1]["end"] = round(span_end, 3)
+    return mapped
 
 
 def scene_boundaries_from_words(
@@ -553,12 +758,30 @@ def scene_boundaries_from_words(
     return [round(max(0.0, b), 3) for b in bounds]
 
 
+_SUBTITLE_STOPWORDS = frozenset({
+    "about", "after", "again", "around", "because", "before", "being", "between",
+    "could", "every", "first", "inside", "little", "other", "really", "since",
+    "still", "their", "there", "these", "thing", "things", "those", "through",
+    "under", "until", "where", "which", "while", "would",
+    "oka", "ani", "kani", "mari", "nundi", "lo", "ki", "ku", "tho", "ela",
+    "enduku", "mana", "ante", "kooda", "kuda", "inka", "ikkada", "akkada",
+    "undi", "unna", "unnayi", "valla", "kosam", "gurunchi", "gurinchi",
+})
+
+
+def _subtitle_highlights(tokens: list[str]) -> list[str]:
+    return [
+        cw for cw in tokens
+        if any(ch.isdigit() for ch in cw) or (len(cw) >= 4 and cw.lower() not in _SUBTITLE_STOPWORDS)
+    ][:1]
+
+
 def _build_kinetic_subtitles_from_words(
     words: list[dict[str, Any]],
     scenes: list[dict[str, Any]],
     total_dur: float,
 ) -> tuple[list[dict[str, Any]], list[tuple[float, float, np.ndarray]]]:
-    """Exact scene boundaries (from word timings) + snappy 1-2 word pop-up subtitles."""
+    """Exact scene boundaries (from word timings) + snappy 1-2 word pop-up subtitles (Tenglish when present)."""
     bounds = scene_boundaries_from_words(words, scenes, total_dur)
     timeline: list[dict[str, Any]] = []
     for i, s in enumerate(scenes):
@@ -568,36 +791,71 @@ def _build_kinetic_subtitles_from_words(
     if not words:
         cards: list[tuple[float, float, np.ndarray]] = []
         for i, s in enumerate(scenes):
-            toks = s["narration"].split()
+            caption_text = str(s.get("subtitle_tenglish") or s.get("narration") or "").strip()
+            toks = caption_text.split()
             chunks = [" ".join(toks[j : j + 3]) for j in range(0, len(toks), 3)]
             seg = timeline[i]["duration"]
             cs = seg / max(1, len(chunks))
             for j, ch in enumerate(chunks):
-                cards.append((timeline[i]["start"] + j * cs, timeline[i]["start"] + (j + 1) * cs, render_subtitle_rgba(ch, [])))
+                cleaned = [tok.strip(".,!?\"'—–-:;“”‘’…") for tok in ch.split()]
+                cards.append(
+                    (
+                        timeline[i]["start"] + j * cs,
+                        timeline[i]["start"] + (j + 1) * cs,
+                        render_subtitle_rgba(ch, _subtitle_highlights(cleaned)),
+                    )
+                )
         return timeline, cards
 
-    _SUBTITLE_STOPWORDS = frozenset({
-        "about", "after", "again", "around", "because", "before", "being", "between",
-        "could", "every", "first", "inside", "little", "other", "really", "since",
-        "still", "their", "there", "these", "thing", "things", "those", "through",
-        "under", "until", "where", "which", "while", "would",
-    })
+    has_tenglish = any(str(s.get("subtitle_tenglish") or "").strip() for s in scenes)
+    render_words = words
+    if has_tenglish and not all(bool(w.get("tenglish_mapped")) for w in words):
+        has_telugu_words = any(_TELUGU_SCRIPT_RE.search(str(w.get("word") or "")) for w in words)
+        starts = _scene_start_word_indices(words, scenes)
+        mapped_all: list[dict[str, Any]] = []
+        for i, s in enumerate(scenes):
+            st_idx = starts[i]
+            en_idx = starts[i + 1] if i + 1 < len(starts) else len(words)
+            sc_slice = words[st_idx:en_idx] if en_idx > st_idx else []
+            sub_ten = str(s.get("subtitle_tenglish") or "").strip()
+            if sub_ten:
+                mapped_all.extend(
+                    _map_scene_words_to_tenglish(
+                        sc_slice,
+                        sub_ten,
+                        fallback_start=timeline[i]["start"],
+                        fallback_end=timeline[i]["end"],
+                        scene_id=int(s.get("id") or i + 1),
+                    )
+                )
+            elif sc_slice and not has_telugu_words:
+                mapped_all.extend(sc_slice)
+            else:
+                mapped_all.extend(
+                    _map_scene_words_to_tenglish(
+                        sc_slice,
+                        str(s.get("narration") or ""),
+                        fallback_start=timeline[i]["start"],
+                        fallback_end=timeline[i]["end"],
+                        scene_id=int(s.get("id") or i + 1),
+                    )
+                )
+        if mapped_all:
+            render_words = mapped_all
+
     sub_cards: list[tuple[float, float, np.ndarray]] = []
     idx = 0
-    n_w = len(words)
+    n_w = len(render_words)
     while idx < n_w:
-        grp = words[idx : idx + 2]
+        grp = render_words[idx : idx + 2]
         for k, w in enumerate(grp):
             if any(p in str(w["word"]) for p in (".", "!", "?", "—")):
                 grp = grp[: k + 1]
                 break
         text = " ".join(str(w["word"]).strip() for w in grp).strip()
         if text:
-            cleaned = [str(w["word"]).strip(".,!?\"—'") for w in grp]
-            highlights = [
-                cw for cw in cleaned
-                if any(ch.isdigit() for ch in cw) or (len(cw) >= 4 and cw.lower() not in _SUBTITLE_STOPWORDS)
-            ][:1]
+            cleaned = [str(w["word"]).strip(".,!?\"'—–-:;“”‘’…") for w in grp]
+            highlights = _subtitle_highlights(cleaned)
             start_t = max(0.0, float(grp[0]["start"]) - 0.04)
             end_t = min(total_dur, float(grp[-1]["end"]) + 0.12)
             sub_cards.append((start_t, end_t, render_subtitle_rgba(text, highlights)))
@@ -763,10 +1021,30 @@ def _synthesize_edge_scenes(
         if sc_words is None:
             ok_words = False
         else:
-            for w in sc_words:
-                exact_words.append(
-                    {**w, "start": round(cursor + max(0.0, w["start"] - lead), 3), "end": round(cursor + max(0.0, w["end"] - lead), 3)}
+            sc_timed = [
+                {
+                    **w,
+                    "start": round(cursor + max(0.0, w["start"] - lead), 3),
+                    "end": round(cursor + max(0.0, w["end"] - lead), 3),
+                }
+                for w in sc_words
+            ]
+            sid = int(sc.get("id") or idx)
+            sub_ten = str(sc.get("subtitle_tenglish") or "").strip()
+            if sub_ten:
+                clip_dur = len(clip) / SAMPLE_RATE
+                exact_words.extend(
+                    _map_scene_words_to_tenglish(
+                        sc_timed,
+                        sub_ten,
+                        fallback_start=cursor,
+                        fallback_end=cursor + max(0.05, clip_dur),
+                        scene_id=sid,
+                    )
                 )
+            else:
+                for w in sc_timed:
+                    exact_words.append({**w, "scene_id": sid})
         parts.append(clip)
         cursor += len(clip) / SAMPLE_RATE
         gap_sec = _scene_pause_after(sc, idx, n_sc)
@@ -796,10 +1074,12 @@ def _apply_voice_and_edge_tts(
     logger: Any | None = None,
 ) -> tuple[np.ndarray, list[dict[str, Any]] | None, str, str]:
     log = logger or get_logger("episode_generator", episode_id=int(ep.get("episode_id") or 0), slot=str(ep.get("slot") or ""))
-    tts_lang = str(ep.get("tts_lang") or "").strip() or None
-    ep_voice, ep_role = resolve_episode_voice_profile(ep)
+    tts_lang = _infer_episode_tts_lang(ep, scenes)
+    eff_ep = ep if (not tts_lang or ep.get("tts_lang")) else {**ep, "tts_lang": tts_lang}
+    ep_voice, ep_role = resolve_episode_voice_profile(eff_ep)
     scene_voices = [_resolve_scene_voice(sc, ep_voice, ep_role, tts_lang) for sc in scenes]
-    tts = get_tts_provider(lang=tts_lang, voice=ep_voice, gender=ep_role)
+    tts_pref = str(ep.get("tts_provider") or "").strip() or None
+    tts = get_tts_provider(preferred=tts_pref, lang=tts_lang, voice=ep_voice, gender=ep_role)
     active_tts_name = tts.name
     used_voices: list[str] = []
     exact_words: list[dict[str, Any]] | None = None
@@ -1016,16 +1296,28 @@ def generate_episode(ep: dict[str, Any]) -> Path:
         with stage_timer("episode.word_sync", logger, ep_id, slot) as meta:
             if exact_words:
                 words = exact_words
+                serializable_words = [
+                    {k: v for k, v in w.items() if k != "tenglish_mapped"}
+                    for w in words
+                ]
                 (audio_dir / "whisper_words.json").write_text(
-                    json.dumps({"backend": "edge-tts-wordboundary", "words": words}, indent=2, ensure_ascii=False), encoding="utf-8"
+                    json.dumps({"backend": "edge-tts-wordboundary", "words": serializable_words}, indent=2, ensure_ascii=False),
+                    encoding="utf-8",
                 )
-                (audio_dir / "whisper_words.srt").write_text(build_srt_chunks(words), encoding="utf-8")
+                (audio_dir / "whisper_words.srt").write_text(build_srt_chunks(serializable_words), encoding="utf-8")
                 meta["backend"] = "edge-tts-wordboundary"
             else:
+                eff_lang = _infer_episode_tts_lang(ep, scenes)
+                whisper_lang = (
+                    REGIONAL_INDIAN_EDGE_VOICES.get(normalize_edge_lang(eff_lang), {}).get("whisper_lang")
+                    if eff_lang
+                    else None
+                )
                 w_res = transcribe_word_timestamps(
                     audio_path=dry_wav,
                     out_json=audio_dir / "whisper_words.json",
                     out_srt=audio_dir / "whisper_words.srt",
+                    language=whisper_lang,
                 )
                 words = w_res.get("words", [])
                 meta["backend"] = w_res.get("backend")
