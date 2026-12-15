@@ -2876,9 +2876,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T22:10:08.863324+00:00",
+      "updated_at": "2026-12-15T10:28:12+05:30",
       "last_uploaded_at": "2026-12-14T21:33:01+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3005,9 +3005,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T17:14:31.357204+00:00",
+      "updated_at": "2026-12-15T10:28:14+05:30",
       "last_uploaded_at": "2026-12-14T22:44:30+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3134,9 +3134,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-14T22:11:07.412865+00:00",
+      "updated_at": "2026-12-15T10:28:14+05:30",
       "last_uploaded_at": "2026-12-15T03:41:07+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3263,9 +3263,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T02:02:55.126607+00:00",
+      "updated_at": "2026-12-15T10:28:15+05:30",
       "last_uploaded_at": "2026-12-15T07:32:54+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3382,7 +3382,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T09:32:50+05:30",
+      "updated_at": "2026-12-15T04:02:51.49782+00:00",
+      "last_uploaded_at": "2026-12-15T09:32:50+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
@@ -3451,8 +3452,7 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_83",
-      "hook_framework": "curiosity_gap",
-      "last_uploaded_at": "2026-12-15T09:32:50+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 69,
@@ -3501,8 +3501,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T09:32:54+05:30",
-      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
+      "updated_at": "2026-12-15T10:28:17+05:30",
+      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3613,10 +3613,10 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_09_panchatantra_the_monkey_who_left_his_heart_on_a_tree.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797310836/tiny_genius/episodes/ep_9.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLHv3-74K5IjM",
@@ -3626,10 +3626,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 98.9,
-      "llm_source": "gemini:gemini-3.5-flash-lite",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-13T19:52:04.333345+00:00",
+      "updated_at": "2026-12-15T10:30:37+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3696,7 +3696,11 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🐒 Would you trick the croc with a story or race him back to shore? Comment A or B!"
+      "quiz_question": "🐒 Would you trick the croc with a story or race him back to shore? Comment A or B!",
+      "bgm_preset": "play_kalimba_skip",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_9",
+      "postponed_reason": "Upload pacing active: wait ~3m (min_gap_minutes=60)"
     },
     {
       "episode_id": 37,
