@@ -2876,9 +2876,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T06:02:35.569314+00:00",
+      "updated_at": "2026-12-15T14:01:20+05:30",
       "last_uploaded_at": "2026-12-14T21:33:01+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3005,9 +3005,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T06:02:39.228146+00:00",
+      "updated_at": "2026-12-15T14:01:22+05:30",
       "last_uploaded_at": "2026-12-14T22:44:30+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3134,9 +3134,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T06:02:40.679952+00:00",
+      "updated_at": "2026-12-15T14:01:23+05:30",
       "last_uploaded_at": "2026-12-15T03:41:07+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3263,9 +3263,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T06:02:42.835978+00:00",
+      "updated_at": "2026-12-15T14:01:24+05:30",
       "last_uploaded_at": "2026-12-15T07:32:54+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3382,9 +3382,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T04:02:51.49782+00:00",
+      "updated_at": "2026-12-15T14:01:25+05:30",
       "last_uploaded_at": "2026-12-15T09:32:50+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3501,9 +3501,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T06:03:45.040377+00:00",
+      "updated_at": "2026-12-15T14:01:26+05:30",
       "last_uploaded_at": "2026-12-15T11:33:44+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3630,7 +3630,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T13:33:08+05:30",
+      "updated_at": "2026-12-15T08:03:09.67309+00:00",
+      "last_uploaded_at": "2026-12-15T13:33:08+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
@@ -3699,8 +3700,7 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_9",
-      "hook_framework": "curiosity_gap",
-      "last_uploaded_at": "2026-12-15T13:33:08+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 37,
@@ -3759,7 +3759,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T13:34:56+05:30",
+      "updated_at": "2026-12-15T14:01:28+05:30",
+      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3825,12 +3826,9 @@
           "pause_after_sec": 0.12
         }
       ],
-      "hook_framework": "curiosity_gap",
-      "quiz_question": "🦴✨ Velcro sneakers or burr‑powered shoes? Which would you pick? Comment A or B!",
-      "bgm_preset": "play_marimba_classic",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_37",
-      "postponed_reason": "Upload pacing active: wait ~59m (min_gap_minutes=60)"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 71,
