@@ -2860,12 +2860,11 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_08_panchatantra_the_clever_bunny_the_grumpy_lion.mp4",
       "poster_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_08_panchatantra_the_clever_bunny_the_grumpy_lion_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797228404/tiny_genius/episodes/ep_8.mp4",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/FrpcSBnt4p0",
       "youtube_playlist_id": "PLHv3-74K5IjM",
       "youtube_scheduled_at": null,
       "instagram_url": "https://www.instagram.com/reel/Dg71hOGs9nx/",
@@ -2876,9 +2875,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T19:31:57+05:30",
-      "last_uploaded_at": "2026-12-14T21:33:01+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "updated_at": "2026-12-15T21:32:59+05:30",
+      "last_uploaded_at": "2026-12-15T21:32:58+05:30",
       "script_override": [
         {
           "id": 1,
@@ -2945,7 +2943,6 @@
         }
       ],
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_8",
       "hook_framework": "story_reversal"
     },
     {
@@ -3005,9 +3002,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T19:32:00+05:30",
+      "updated_at": "2026-12-15T21:33:01+05:30",
       "last_uploaded_at": "2026-12-14T22:44:30+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3134,9 +3131,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T19:32:04+05:30",
+      "updated_at": "2026-12-15T21:33:02+05:30",
       "last_uploaded_at": "2026-12-15T03:41:07+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3263,9 +3260,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T19:32:06+05:30",
+      "updated_at": "2026-12-15T21:33:03+05:30",
       "last_uploaded_at": "2026-12-15T07:32:54+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3382,9 +3379,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T19:32:08+05:30",
+      "updated_at": "2026-12-15T21:33:04+05:30",
       "last_uploaded_at": "2026-12-15T09:32:50+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3501,9 +3498,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T19:32:10+05:30",
+      "updated_at": "2026-12-15T21:33:05+05:30",
       "last_uploaded_at": "2026-12-15T11:33:44+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3630,9 +3627,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T19:32:11+05:30",
+      "updated_at": "2026-12-15T21:33:06+05:30",
       "last_uploaded_at": "2026-12-15T13:33:08+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3759,9 +3756,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T19:32:13+05:30",
+      "updated_at": "2026-12-15T21:33:07+05:30",
       "last_uploaded_at": "2026-12-15T15:33:14+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3878,9 +3875,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T12:03:48.873796+00:00",
+      "updated_at": "2026-12-15T21:33:08+05:30",
       "last_uploaded_at": "2026-12-15T17:33:48+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -6266,7 +6263,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-15T19:35:57+05:30",
+      "updated_at": "2026-12-15T21:33:10+05:30",
+      "last_uploaded_at": "2026-12-15T19:35:57+05:30",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -6332,13 +6331,9 @@
           "pause_after_sec": 0.12
         }
       ],
-      "hook_framework": "curiosity_gap",
-      "quiz_question": "🚀 Would you let the robot choose a racing game or a storytelling game? Comment A or B!",
-      "bgm_preset": "play_music_box",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_88",
-      "last_uploaded_at": "2026-12-15T19:35:57+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 89,
@@ -6781,10 +6776,10 @@
         "astronomy short"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_96_when_galaxies_collide_cosmic_fireworks_unveiled.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797350731/tiny_genius/episodes/ep_96.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": null,
@@ -6794,10 +6789,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 97.8,
-      "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-13T23:44:06.354157+00:00",
-      "updated_at": "2026-12-14T17:13:04.829883+00:00",
+      "updated_at": "2026-12-15T21:35:33+05:30",
       "script_override": [
         {
           "id": 1,
@@ -6864,7 +6859,11 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🌟 Star or 🌌 Galaxy – which would win the glow‑off? Comment A or B!"
+      "quiz_question": "🌟 Star or 🌌 Galaxy – which would win the glow‑off? Comment A or B!",
+      "bgm_preset": "play_kalimba_skip",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_96",
+      "postponed_reason": "Upload pacing active: wait ~58m (min_gap_minutes=60)"
     },
     {
       "episode_id": 97,
@@ -7360,6 +7359,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-15T19:35:57+05:30",
-  "last_uploaded_ep_id": 88
+  "last_uploaded_at": "2026-12-15T21:32:58+05:30",
+  "last_uploaded_ep_id": 8
 }

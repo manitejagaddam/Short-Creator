@@ -2674,7 +2674,6 @@
       "hook": "Can a tiny robot pick the next game to play?",
       "takeaway": "AI-enabled toys use sensors and simple machine‑learning models to recognize actions and choose responses. The data they collect stays on the device unless parents enable cloud syncing.",
       "visual_idea": "A bright bedroom where a plush robot waves its arms, scans a child’s Lego car, and a floating thought bubble shows a tiny brain icon choosing a game.",
-      "quiz_question": "🚀 Would you let the robot choose a racing game or a storytelling game? Comment A or B!",
       "full_story": "Can a tiny robot pick the next game to play? RoboBuddy winks, ready! It scans Maya’s Lego car with a soft, humming sensor. Inside, a simple model compares shapes, colors, and sounds. Wait—what?! It picked a game none of us expected! All clues stay inside RoboBuddy, unless Mom turns on cloud sync. Now the robot plays, learns, and still keeps your secrets safe—what will it learn next?"
     },
     "transcript": "Can a tiny robot pick the next game to play?\nRoboBuddy winks, ready!\nIt scans Maya’s Lego car with a soft, humming sensor.\nInside, a simple model compares shapes, colors, and sounds.\nWait—what?! It picked a game none of us expected!\nAll clues stay inside RoboBuddy, unless Mom turns on cloud sync.\nNow the robot plays, learns, and still keeps your secrets safe—what will it learn next?",
@@ -3001,8 +3000,8 @@
         "pause_after_sec": 0.12
       }
     ],
-    "video_generated": false,
-    "video_title": null
+    "video_generated": true,
+    "video_title": "When Galaxies Collide: Cosmic Fireworks Unveiled"
   },
   {
     "story": {
