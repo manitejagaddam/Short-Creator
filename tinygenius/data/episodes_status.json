@@ -2876,9 +2876,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T10:28:12+05:30",
+      "updated_at": "2026-12-15T11:32:34+05:30",
       "last_uploaded_at": "2026-12-14T21:33:01+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3005,9 +3005,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T10:28:14+05:30",
+      "updated_at": "2026-12-15T11:32:39+05:30",
       "last_uploaded_at": "2026-12-14T22:44:30+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3134,9 +3134,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T10:28:14+05:30",
+      "updated_at": "2026-12-15T11:32:40+05:30",
       "last_uploaded_at": "2026-12-15T03:41:07+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3263,9 +3263,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T10:28:15+05:30",
+      "updated_at": "2026-12-15T11:32:41+05:30",
       "last_uploaded_at": "2026-12-15T07:32:54+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3487,22 +3487,22 @@
       "instagram_caption": "",
       "status": "generated",
       "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_69_young_prahlad_why_true_courage_needs_zero_fear.mp4",
-      "poster_path": null,
+      "poster_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_69_young_prahlad_why_true_courage_needs_zero_fear_poster.png",
       "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797300315/tiny_genius/episodes/ep_69.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg9VuxsB1FL/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1166895946240016",
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T10:28:17+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "updated_at": "2026-12-15T11:33:44+05:30",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3570,7 +3570,8 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_69",
-      "hook_framework": "impossible_number"
+      "hook_framework": "impossible_number",
+      "last_uploaded_at": "2026-12-15T11:33:44+05:30"
     },
     {
       "episode_id": 9,
@@ -3629,7 +3630,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T10:30:37+05:30",
+      "updated_at": "2026-12-15T11:33:48+05:30",
+      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3695,12 +3697,9 @@
           "pause_after_sec": 0.1
         }
       ],
-      "hook_framework": "curiosity_gap",
-      "quiz_question": "🐒 Would you trick the croc with a story or race him back to shore? Comment A or B!",
-      "bgm_preset": "play_kalimba_skip",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_9",
-      "postponed_reason": "Upload pacing active: wait ~3m (min_gap_minutes=60)"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 37,
@@ -7349,6 +7348,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-15T09:32:50+05:30",
-  "last_uploaded_ep_id": 83
+  "last_uploaded_at": "2026-12-15T11:33:44+05:30",
+  "last_uploaded_ep_id": 69
 }
