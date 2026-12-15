@@ -2876,9 +2876,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T14:01:20+05:30",
+      "updated_at": "2026-12-15T15:31:55+05:30",
       "last_uploaded_at": "2026-12-14T21:33:01+05:30",
-      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3005,9 +3005,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T14:01:22+05:30",
+      "updated_at": "2026-12-15T15:31:59+05:30",
       "last_uploaded_at": "2026-12-14T22:44:30+05:30",
-      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3134,9 +3134,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T14:01:23+05:30",
+      "updated_at": "2026-12-15T15:32:01+05:30",
       "last_uploaded_at": "2026-12-15T03:41:07+05:30",
-      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3263,9 +3263,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T14:01:24+05:30",
+      "updated_at": "2026-12-15T15:32:03+05:30",
       "last_uploaded_at": "2026-12-15T07:32:54+05:30",
-      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3382,9 +3382,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T14:01:25+05:30",
+      "updated_at": "2026-12-15T15:32:05+05:30",
       "last_uploaded_at": "2026-12-15T09:32:50+05:30",
-      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3501,9 +3501,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T14:01:26+05:30",
+      "updated_at": "2026-12-15T15:32:08+05:30",
       "last_uploaded_at": "2026-12-15T11:33:44+05:30",
-      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3745,22 +3745,22 @@
       "instagram_caption": "",
       "status": "generated",
       "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_37_how_burrs_on_a_dog_s_fur_invented_velcro.mp4",
-      "poster_path": null,
+      "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_37_how_burrs_on_a_dog_s_fur_invented_velcro_poster.png",
       "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797321895/tiny_genius/episodes/ep_37.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLQWGD97tWyDk",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg9xIPAMgKg/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/2227363617851948",
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T14:01:28+05:30",
-      "postponed_reason": "Upload pacing active: wait ~32m (min_gap_minutes=60)",
+      "updated_at": "2026-12-15T15:33:14+05:30",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3828,7 +3828,8 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_37",
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "last_uploaded_at": "2026-12-15T15:33:14+05:30"
     },
     {
       "episode_id": 71,
@@ -7351,6 +7352,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-15T13:33:08+05:30",
-  "last_uploaded_ep_id": 9
+  "last_uploaded_at": "2026-12-15T15:33:14+05:30",
+  "last_uploaded_ep_id": 37
 }
