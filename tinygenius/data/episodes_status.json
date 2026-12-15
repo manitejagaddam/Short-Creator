@@ -2876,9 +2876,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T16:28:37+05:30",
+      "updated_at": "2026-12-15T17:32:03+05:30",
       "last_uploaded_at": "2026-12-14T21:33:01+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3005,9 +3005,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T16:28:40+05:30",
+      "updated_at": "2026-12-15T17:32:05+05:30",
       "last_uploaded_at": "2026-12-14T22:44:30+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3134,9 +3134,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T16:28:41+05:30",
+      "updated_at": "2026-12-15T17:32:07+05:30",
       "last_uploaded_at": "2026-12-15T03:41:07+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3263,9 +3263,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T16:28:42+05:30",
+      "updated_at": "2026-12-15T17:32:10+05:30",
       "last_uploaded_at": "2026-12-15T07:32:54+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3382,9 +3382,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T16:28:43+05:30",
+      "updated_at": "2026-12-15T17:32:13+05:30",
       "last_uploaded_at": "2026-12-15T09:32:50+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3501,9 +3501,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T16:28:43+05:30",
+      "updated_at": "2026-12-15T17:32:15+05:30",
       "last_uploaded_at": "2026-12-15T11:33:44+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3630,9 +3630,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T16:28:44+05:30",
+      "updated_at": "2026-12-15T17:32:17+05:30",
       "last_uploaded_at": "2026-12-15T13:33:08+05:30",
-      "postponed_reason": "Upload pacing active: wait ~5m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3864,21 +3864,22 @@
       "instagram_caption": "",
       "status": "generated",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_71_why_lakes_freeze_only_on_top_never_from_the_bottom.mp4",
-      "poster_path": null,
+      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_71_why_lakes_freeze_only_on_top_never_from_the_bottom_poster.png",
       "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797332468/tiny_genius/episodes/ep_71.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg9-7vBAEqu/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1672118474359174",
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T16:31:10+05:30",
+      "updated_at": "2026-12-15T17:33:48+05:30",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3944,12 +3945,10 @@
           "pause_after_sec": 0.15
         }
       ],
-      "hook_framework": "myth_buster",
-      "quiz_question": "🧊 Would you rather swim in the icy top layer or the warm bottom water? Comment A for top or B for bottom!",
-      "bgm_preset": "play_marimba_bounce",
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_71",
-      "postponed_reason": "Upload pacing active: wait ~3m (min_gap_minutes=60)"
+      "hook_framework": "myth_buster",
+      "last_uploaded_at": "2026-12-15T17:33:48+05:30"
     },
     {
       "episode_id": 86,
@@ -7356,6 +7355,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-15T15:33:14+05:30",
-  "last_uploaded_ep_id": 37
+  "last_uploaded_at": "2026-12-15T17:33:48+05:30",
+  "last_uploaded_ep_id": 71
 }
