@@ -2876,9 +2876,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T17:32:03+05:30",
+      "updated_at": "2026-12-15T17:41:50+05:30",
       "last_uploaded_at": "2026-12-14T21:33:01+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3005,9 +3005,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T17:32:05+05:30",
+      "updated_at": "2026-12-15T17:41:52+05:30",
       "last_uploaded_at": "2026-12-14T22:44:30+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3134,9 +3134,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T17:32:07+05:30",
+      "updated_at": "2026-12-15T17:41:53+05:30",
       "last_uploaded_at": "2026-12-15T03:41:07+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3263,9 +3263,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T17:32:10+05:30",
+      "updated_at": "2026-12-15T17:41:54+05:30",
       "last_uploaded_at": "2026-12-15T07:32:54+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3382,9 +3382,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T17:32:13+05:30",
+      "updated_at": "2026-12-15T17:41:55+05:30",
       "last_uploaded_at": "2026-12-15T09:32:50+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3501,9 +3501,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T17:32:15+05:30",
+      "updated_at": "2026-12-15T17:41:56+05:30",
       "last_uploaded_at": "2026-12-15T11:33:44+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3630,9 +3630,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T17:32:17+05:30",
+      "updated_at": "2026-12-15T17:41:57+05:30",
       "last_uploaded_at": "2026-12-15T13:33:08+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3759,9 +3759,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T10:03:15.698548+00:00",
+      "updated_at": "2026-12-15T17:41:57+05:30",
       "last_uploaded_at": "2026-12-15T15:33:14+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -3878,7 +3878,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T17:33:48+05:30",
+      "updated_at": "2026-12-15T12:03:48.873796+00:00",
+      "last_uploaded_at": "2026-12-15T17:33:48+05:30",
       "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
@@ -3947,8 +3948,7 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_71",
-      "hook_framework": "myth_buster",
-      "last_uploaded_at": "2026-12-15T17:33:48+05:30"
+      "hook_framework": "myth_buster"
     },
     {
       "episode_id": 86,

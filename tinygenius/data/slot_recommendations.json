@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-14T11:27:17+05:30",
+  "generated_at": "2026-12-15T17:41:42+05:30",
   "channel": "tiny_genius",
   "display_name": "Tiny Genius",
   "daily_quota": 6,
-  "sample_count": 193,
+  "sample_count": 189,
   "confidence": "high",
-  "insights_updated_at": "2026-12-14T11:23:57+05:30",
+  "insights_updated_at": "2026-12-15T17:41:19+05:30",
   "slot_rankings": [
     {
       "slot": "slot_4_1630",
@@ -17,15 +17,35 @@
       "recommended_cron_utc": "4 11 * * *",
       "audience_window": "India after-school snack/screen peak + US East early morning (06:00 EST)",
       "prior_weight": 0.88,
-      "samples": 36,
-      "views": 2191,
-      "likes": 14,
-      "comments": 24,
-      "total_score": 3102.36,
-      "avg_score": 86.18,
-      "avg_views": 60.9,
-      "avg_view_percentage": 79.84,
+      "samples": 35,
+      "views": 1866,
+      "likes": 13,
+      "comments": 26,
+      "total_score": 2898.7000000000003,
+      "avg_score": 82.82,
+      "avg_views": 53.3,
+      "avg_view_percentage": 40.87,
       "composite_index": 97.0
+    },
+    {
+      "slot": "slot_1_0730",
+      "publish_time_ist": "07:30",
+      "recommended_publish_time_ist": "07:30",
+      "slot_time_shift_minutes": 0,
+      "window_label": "07:30 IST (21:00 EST / 18:00 PST)",
+      "current_cron_utc": "4 2 * * *",
+      "recommended_cron_utc": "4 2 * * *",
+      "audience_window": "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)",
+      "prior_weight": 0.85,
+      "samples": 39,
+      "views": 1145,
+      "likes": 24,
+      "comments": 25,
+      "total_score": 2142.18,
+      "avg_score": 54.93,
+      "avg_views": 29.4,
+      "avg_view_percentage": 16.95,
+      "composite_index": 71.0
     },
     {
       "slot": "slot_3_1330",
@@ -37,15 +57,15 @@
       "recommended_cron_utc": "4 8 * * *",
       "audience_window": "India afternoon post-school transition (13:30 IST / 03:00 EST)",
       "prior_weight": 0.65,
-      "samples": 28,
-      "views": 1656,
-      "likes": 20,
-      "comments": 18,
-      "total_score": 2214.52,
-      "avg_score": 79.09,
-      "avg_views": 59.1,
-      "avg_view_percentage": 9.63,
-      "composite_index": 85.1
+      "samples": 30,
+      "views": 883,
+      "likes": 11,
+      "comments": 21,
+      "total_score": 1462.9,
+      "avg_score": 48.76,
+      "avg_views": 29.4,
+      "avg_view_percentage": 8.99,
+      "composite_index": 60.4
     },
     {
       "slot": "slot_5_1900",
@@ -57,55 +77,35 @@
       "recommended_cron_utc": "34 13 * * *",
       "audience_window": "India prime family evening + US East morning wakeup (08:30 EST / 05:30 PST)",
       "prior_weight": 0.96,
-      "samples": 34,
-      "views": 486,
-      "likes": 4,
-      "comments": 30,
-      "total_score": 1131.56,
-      "avg_score": 33.28,
-      "avg_views": 14.3,
-      "avg_view_percentage": 6.78,
-      "composite_index": 53.0
+      "samples": 28,
+      "views": 337,
+      "likes": 2,
+      "comments": 25,
+      "total_score": 909.6,
+      "avg_score": 32.49,
+      "avg_views": 12.0,
+      "avg_view_percentage": 9.43,
+      "composite_index": 53.4
     },
     {
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
-      "recommended_publish_time_ist": "10:30",
-      "slot_time_shift_minutes": 0,
+      "recommended_publish_time_ist": "12:30",
+      "slot_time_shift_minutes": 120,
       "window_label": "10:30 IST (00:00 EST / 21:00 PST)",
       "current_cron_utc": "4 5 * * *",
-      "recommended_cron_utc": "4 5 * * *",
+      "recommended_cron_utc": "4 7 * * *",
       "audience_window": "India mid-morning parents/preschool + US late evening (00:00 EST / 21:00 PST)",
       "prior_weight": 0.72,
-      "samples": 19,
-      "views": 329,
-      "likes": 6,
-      "comments": 12,
-      "total_score": 696.9200000000001,
-      "avg_score": 36.68,
-      "avg_views": 17.3,
-      "avg_view_percentage": 19.98,
-      "composite_index": 49.9
-    },
-    {
-      "slot": "slot_1_0730",
-      "publish_time_ist": "07:30",
-      "recommended_publish_time_ist": "09:30",
-      "slot_time_shift_minutes": 120,
-      "window_label": "07:30 IST (21:00 EST / 18:00 PST)",
-      "current_cron_utc": "4 2 * * *",
-      "recommended_cron_utc": "4 4 * * *",
-      "audience_window": "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)",
-      "prior_weight": 0.85,
-      "samples": 39,
-      "views": 343,
-      "likes": 21,
+      "samples": 28,
+      "views": 375,
+      "likes": 4,
       "comments": 22,
-      "total_score": 1132.34,
-      "avg_score": 29.03,
-      "avg_views": 8.8,
-      "avg_view_percentage": 22.67,
-      "composite_index": 46.5
+      "total_score": 1070.5,
+      "avg_score": 38.23,
+      "avg_views": 13.4,
+      "avg_view_percentage": 18.62,
+      "composite_index": 52.6
     },
     {
       "slot": "slot_6_2100",
@@ -117,15 +117,15 @@
       "recommended_cron_utc": "34 14 * * *",
       "audience_window": "India bedtime curiosity storytime + US morning peak (10:30 EST / 07:30 PST)",
       "prior_weight": 0.94,
-      "samples": 37,
-      "views": 124,
-      "likes": 3,
-      "comments": 30,
-      "total_score": 872.24,
-      "avg_score": 23.57,
-      "avg_views": 3.4,
-      "avg_view_percentage": 20.71,
-      "composite_index": 44.0
+      "samples": 29,
+      "views": 102,
+      "likes": 2,
+      "comments": 23,
+      "total_score": 893.6600000000001,
+      "avg_score": 30.82,
+      "avg_views": 3.5,
+      "avg_view_percentage": 31.57,
+      "composite_index": 51.4
     }
   ],
   "slot_shift_candidates": [
@@ -134,76 +134,76 @@
       "from_ist": "21:00",
       "to_ist": "20:00",
       "shift_minutes": -60,
-      "reason": "Shift toward peak 16:00 IST window (avg_score 23.57 vs peak 93.51)"
+      "reason": "Shift toward peak 16:00 IST window (avg_score 30.82 vs peak 91.76)"
     },
     {
-      "slot": "slot_1_0730",
-      "from_ist": "07:30",
-      "to_ist": "09:30",
+      "slot": "slot_2_1030",
+      "from_ist": "10:30",
+      "to_ist": "12:30",
       "shift_minutes": 120,
-      "reason": "Shift toward peak 16:00 IST window (avg_score 29.03 vs peak 93.51)"
+      "reason": "Shift toward peak 16:00 IST window (avg_score 38.23 vs peak 91.76)"
     }
   ],
   "observed_hourly_peaks": [
     {
-      "hour_ist": 14,
-      "window_label": "14:00 IST (03:30 EST / 00:30 PST)",
-      "samples": 1,
-      "views": 784,
-      "likes": 9,
-      "comments": 0,
-      "total_score": 856.0,
-      "avg_score": 856.0,
-      "avg_views": 784.0,
-      "suggested_cron_utc": "4 9 * * *"
-    },
-    {
       "hour_ist": 16,
       "window_label": "16:00 IST (05:30 EST / 02:30 PST)",
-      "samples": 28,
-      "views": 1875,
+      "samples": 30,
+      "views": 1820,
       "likes": 13,
-      "comments": 16,
-      "total_score": 2618.36,
-      "avg_score": 93.51,
-      "avg_views": 67.0,
+      "comments": 21,
+      "total_score": 2752.7000000000003,
+      "avg_score": 91.76,
+      "avg_views": 60.7,
       "suggested_cron_utc": "4 11 * * *"
     },
     {
-      "hour_ist": 17,
-      "window_label": "17:00 IST (06:30 EST / 03:30 PST)",
-      "samples": 6,
-      "views": 316,
-      "likes": 1,
-      "comments": 6,
-      "total_score": 444.0,
-      "avg_score": 74.0,
-      "avg_views": 52.7,
-      "suggested_cron_utc": "4 12 * * *"
+      "hour_ist": 9,
+      "window_label": "09:00 IST (22:30 EST / 19:30 PST)",
+      "samples": 2,
+      "views": 114,
+      "likes": 3,
+      "comments": 2,
+      "total_score": 178.0,
+      "avg_score": 89.0,
+      "avg_views": 57.0,
+      "suggested_cron_utc": "4 4 * * *"
+    },
+    {
+      "hour_ist": 20,
+      "window_label": "20:00 IST (09:30 EST / 06:30 PST)",
+      "samples": 3,
+      "views": 1,
+      "likes": 0,
+      "comments": 3,
+      "total_score": 180.46,
+      "avg_score": 60.15,
+      "avg_views": 0.3,
+      "suggested_cron_utc": "4 15 * * *"
+    },
+    {
+      "hour_ist": 7,
+      "window_label": "07:00 IST (20:30 EST / 17:30 PST)",
+      "samples": 37,
+      "views": 1019,
+      "likes": 21,
+      "comments": 23,
+      "total_score": 1952.1799999999998,
+      "avg_score": 52.76,
+      "avg_views": 27.5,
+      "suggested_cron_utc": "4 2 * * *"
     },
     {
       "hour_ist": 13,
       "window_label": "13:00 IST (02:30 EST / 23:30 PST)",
-      "samples": 27,
-      "views": 894,
+      "samples": 29,
+      "views": 896,
       "likes": 11,
-      "comments": 18,
-      "total_score": 1380.52,
-      "avg_score": 51.13,
-      "avg_views": 33.1,
+      "comments": 20,
+      "total_score": 1455.9,
+      "avg_score": 50.2,
+      "avg_views": 30.9,
       "suggested_cron_utc": "4 8 * * *"
-    },
-    {
-      "hour_ist": 10,
-      "window_label": "10:00 IST (23:30 EST / 20:30 PST)",
-      "samples": 15,
-      "views": 301,
-      "likes": 6,
-      "comments": 8,
-      "total_score": 588.9200000000001,
-      "avg_score": 39.26,
-      "avg_views": 20.1,
-      "suggested_cron_utc": "4 5 * * *"
     }
   ],
   "recommended_ist_us_windows": [
@@ -221,6 +221,19 @@
       "us_pt": "03:00 PST"
     },
     {
+      "window": "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)",
+      "ist": "07:30 IST",
+      "recommended_slots": [
+        "slot_1_0730"
+      ],
+      "cron_utc": [
+        "4 2 * * *"
+      ],
+      "composite_index": 71.0,
+      "us_et": "21:00 EST",
+      "us_pt": "18:00 PST"
+    },
+    {
       "window": "India afternoon post-school transition (13:30 IST / 03:00 EST)",
       "ist": "13:30 IST",
       "recommended_slots": [
@@ -229,30 +242,17 @@
       "cron_utc": [
         "4 8 * * *"
       ],
-      "composite_index": 85.1,
+      "composite_index": 60.4,
       "us_et": "03:00 EST",
       "us_pt": "00:00 PST"
-    },
-    {
-      "window": "India prime family evening + US East morning wakeup (08:30 EST / 05:30 PST)",
-      "ist": "19:00 IST",
-      "recommended_slots": [
-        "slot_5_1900"
-      ],
-      "cron_utc": [
-        "34 13 * * *"
-      ],
-      "composite_index": 53.0,
-      "us_et": "08:30 EST",
-      "us_pt": "05:30 PST"
     }
   ],
   "playlist_end_linking_readiness": {
     "playlists_count": 6,
     "playlists_with_youtube_id": 6,
-    "uploaded_episodes": 39,
-    "uploaded_with_playlist_id": 39,
+    "uploaded_episodes": 42,
+    "uploaded_with_playlist_id": 42,
     "playlist_coverage_pct": 100.0,
-    "sequential_next_links_ready": 33
+    "sequential_next_links_ready": 36
   }
 }
