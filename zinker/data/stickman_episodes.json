@@ -3117,11 +3117,11 @@
         "chai_cup",
         "notebook"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_school_life/ep_25_when_scooters_stop_like_sportscars.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/xadf6X_Jbts",
+      "instagram_url": "https://www.instagram.com/reel/Dg9TpZPAwjm/",
+      "facebook_url": "https://www.facebook.com/reel/1176480418102747",
       "engine": "zinker_v2",
       "premise_source": "queue_extender",
       "created_at": "2026-12-13T23:15:41+05:30",
@@ -3243,11 +3243,16 @@
       },
       "hook": "Every commuter wants fancy braking until the scooter decides to audition for a stunt show.",
       "critic_score": 88,
-      "updated_at": "2026-12-15T00:48:20+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a hyper‑relatable school or campus scenario that flips unexpectedly. Keep the pacing snappy, end with a quick on‑screen tag prompt; never deliver the call‑to‑action in the spoken pu",
+      "updated_at": "2026-12-15T11:15:26+05:30",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 2‑3 seconds—show a instantly recognizable Indian campus scenario (e.g., a busted pen, a dead phone, a busted payment app). Keep the pacing snappy, layer quick cuts with relatable dialogue, and pla",
       "sunday_target_hook": "rule_of_three_twist",
       "trend_topic": "Government proposes mandatory ABS for L2 two-wheelers from April 2028",
-      "trend_source": "google_trends_IN"
+      "trend_source": "google_trends_IN",
+      "v2_video_path": "zinker/output/zinker_school_life/ep_25_when_scooters_stop_like_sportscars.mp4",
+      "duration_sec": 25.2,
+      "visual_verified": true,
+      "youtube_playlist_id": "PLeIDVk2dIMk0",
+      "last_uploaded_at": "2026-12-15T11:15:25+05:30"
     },
     {
       "episode_id": 26,
@@ -3390,7 +3395,7 @@
       "hook": "Claiming you scored a massive discount on lunch while digging through your pockets for loose ten-rupee coins.",
       "critic_score": 95,
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a hyper‑relatable school or campus scenario that flips unexpectedly. Keep the pacing snappy, end with a quick on‑screen tag prompt; never deliver the call‑to‑action in the spoken pu",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 2‑3 seconds—show a instantly recognizable Indian campus scenario (e.g., a busted pen, a dead phone, a busted payment app). Keep the pacing snappy, layer quick cuts with relatable dialogue, and pla",
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
@@ -3596,7 +3601,7 @@
       "hook": "Slides half-done, code crashing, budget in dollars... and midnight is right now!",
       "critic_score": 84,
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a hyper‑relatable school or campus scenario that flips unexpectedly. Keep the pacing snappy, end with a quick on‑screen tag prompt; never deliver the call‑to‑action in the spoken pu",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 2‑3 seconds—show a instantly recognizable Indian campus scenario (e.g., a busted pen, a dead phone, a busted payment app). Keep the pacing snappy, layer quick cuts with relatable dialogue, and pla",
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
@@ -3650,7 +3655,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a hyper‑relatable school or campus scenario that flips unexpectedly. Keep the pacing snappy, end with a quick on‑screen tag prompt; never deliver the call‑to‑action in the spoken pu",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 2‑3 seconds—show a instantly recognizable Indian campus scenario (e.g., a busted pen, a dead phone, a busted payment app). Keep the pacing snappy, layer quick cuts with relatable dialogue, and pla",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -3704,7 +3709,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a hyper‑relatable school or campus scenario that flips unexpectedly. Keep the pacing snappy, end with a quick on‑screen tag prompt; never deliver the call‑to‑action in the spoken pu",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 2‑3 seconds—show a instantly recognizable Indian campus scenario (e.g., a busted pen, a dead phone, a busted payment app). Keep the pacing snappy, layer quick cuts with relatable dialogue, and pla",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -3760,7 +3765,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook in the first 3 seconds—show a instantly recognizable Indian campus or canteen scenario, then ramp the pacing with rapid‑fire cuts that amplify the cringe moment. Place the call‑to‑action (t",
+      "dynamic_insights_note": "Lead with a punchy visual hook in the first 2‑3 seconds—show a instantly recognizable Indian campus scenario (e.g., a busted pen, a dead phone, a busted payment app). Keep the pacing snappy, layer quick cuts with relatable dialogue, and pla",
       "sunday_target_hook": "rule_of_three_twist"
     },
     {
@@ -4386,6 +4391,6 @@
       "updated_at": "2026-12-14T11:26:17+05:30"
     }
   ],
-  "last_uploaded_at": "2026-12-14T20:36:03+05:30",
-  "last_uploaded_ep_id": 21
+  "last_uploaded_at": "2026-12-15T11:15:25+05:30",
+  "last_uploaded_ep_id": 25
 }
