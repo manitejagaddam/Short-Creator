@@ -2876,9 +2876,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T17:41:50+05:30",
+      "updated_at": "2026-12-15T19:31:57+05:30",
       "last_uploaded_at": "2026-12-14T21:33:01+05:30",
-      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3005,9 +3005,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T17:41:52+05:30",
+      "updated_at": "2026-12-15T19:32:00+05:30",
       "last_uploaded_at": "2026-12-14T22:44:30+05:30",
-      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3134,9 +3134,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-15T17:41:53+05:30",
+      "updated_at": "2026-12-15T19:32:04+05:30",
       "last_uploaded_at": "2026-12-15T03:41:07+05:30",
-      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3263,9 +3263,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T17:41:54+05:30",
+      "updated_at": "2026-12-15T19:32:06+05:30",
       "last_uploaded_at": "2026-12-15T07:32:54+05:30",
-      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3382,9 +3382,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T17:41:55+05:30",
+      "updated_at": "2026-12-15T19:32:08+05:30",
       "last_uploaded_at": "2026-12-15T09:32:50+05:30",
-      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3501,9 +3501,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T17:41:56+05:30",
+      "updated_at": "2026-12-15T19:32:10+05:30",
       "last_uploaded_at": "2026-12-15T11:33:44+05:30",
-      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3630,9 +3630,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T17:41:57+05:30",
+      "updated_at": "2026-12-15T19:32:11+05:30",
       "last_uploaded_at": "2026-12-15T13:33:08+05:30",
-      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3759,9 +3759,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T17:41:57+05:30",
+      "updated_at": "2026-12-15T19:32:13+05:30",
       "last_uploaded_at": "2026-12-15T15:33:14+05:30",
-      "postponed_reason": "Upload pacing active: wait ~52m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -6250,23 +6250,23 @@
         "smart toys safety"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_88_how_ai_toys_learn_to_play_like_friends.mp4",
+      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_88_how_ai_toys_learn_to_play_like_friends_poster.png",
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797343448/tiny_genius/episodes/ep_88.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": null,
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/Dg-M4ZXhylr/",
       "instagram_schedule_note": null,
-      "facebook_url": null,
+      "facebook_url": "https://www.facebook.com/reel/1754193302931564",
       "facebook_scheduled_at": null,
       "critic_score": 100.0,
-      "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-14T17:13:04.829883+00:00",
+      "updated_at": "2026-12-15T19:35:57+05:30",
       "script_override": [
         {
           "id": 1,
@@ -6333,7 +6333,12 @@
         }
       ],
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🚀 Would you let the robot choose a racing game or a storytelling game? Comment A or B!"
+      "quiz_question": "🚀 Would you let the robot choose a racing game or a storytelling game? Comment A or B!",
+      "bgm_preset": "play_music_box",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_88",
+      "last_uploaded_at": "2026-12-15T19:35:57+05:30",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)"
     },
     {
       "episode_id": 89,
@@ -7355,6 +7360,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-15T17:33:48+05:30",
-  "last_uploaded_ep_id": 71
+  "last_uploaded_at": "2026-12-15T19:35:57+05:30",
+  "last_uploaded_ep_id": 88
 }
