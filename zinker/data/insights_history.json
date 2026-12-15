@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T15:39:19+05:30",
+  "updated_at": "2026-12-15T17:14:52+05:30",
   "youtube": {
     "ok": false,
     "channel": {},
@@ -19,15 +19,15 @@
         "permalink": "https://www.instagram.com/reel/Dg9qYU6p_0m/",
         "caption": "Claiming you scored a massive discount on lunch while digging through your pockets for loose ten-rupee coins.\n\nTag that one friend who always negotiates a bill that cannot be negot",
         "timestamp": "2026-12-15T09:03:34+0000",
-        "reach": 80,
-        "views": 96,
-        "plays": 96,
+        "reach": 96,
+        "views": 120,
+        "plays": 120,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 6731,
+        "avg_watch_ms": 7515,
         "episode_id": 26
       },
       {
@@ -36,15 +36,15 @@
         "permalink": "https://www.instagram.com/reel/Dg9TpZPAwjm/",
         "caption": "Every commuter wants fancy braking until the scooter decides to audition for a stunt show.\n\nTag a friend who brakes like a roller coaster!\n\nSave this 25-sec doodle story and send i",
         "timestamp": "2026-12-15T05:45:01+0000",
-        "reach": 51,
-        "views": 58,
-        "plays": 58,
+        "reach": 54,
+        "views": 60,
+        "plays": 60,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 5747,
+        "avg_watch_ms": 5593,
         "episode_id": 25
       },
       {
@@ -53,15 +53,15 @@
         "permalink": "https://www.instagram.com/reel/Dg7u-V0BBpt/",
         "caption": "\"Watch me walk in like a hero,\" I mutter to the empty hallway.\n\nTag that one friend who always tries to push a pull door!\n\nSave this 34-sec doodle story and send it to the friend w",
         "timestamp": "2026-12-14T15:05:40+0000",
-        "reach": 13,
-        "views": 17,
-        "plays": 17,
+        "reach": 14,
+        "views": 19,
+        "plays": 19,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 6797,
+        "avg_watch_ms": 7871,
         "episode_id": 21
       },
       {
@@ -670,33 +670,33 @@
   "track_performance": {
     "daily_short": {
       "videos": 12,
-      "reach_views": 815,
+      "reach_views": 817,
       "likes": 2,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0025,
-      "score": 810.3338836764581,
-      "avg_score": 67.53
+      "like_view_ratio": 0.0024,
+      "score": 808.9291209315683,
+      "avg_score": 67.41
     },
     "cringe_tease": {
       "videos": 11,
-      "reach_views": 770,
+      "reach_views": 794,
       "likes": 2,
       "comments": 11,
       "shares": 0,
-      "like_view_ratio": 0.0026,
-      "score": 935.3589254091629,
-      "avg_score": 85.03
+      "like_view_ratio": 0.0025,
+      "score": 1020.0087184201482,
+      "avg_score": 92.73
     },
     "comedy_long": {
       "videos": 12,
-      "reach_views": 675,
+      "reach_views": 677,
       "likes": 3,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0044,
-      "score": 506.134091261658,
-      "avg_score": 42.18
+      "score": 503.2922865475166,
+      "avg_score": 41.94
     }
   },
   "hook_performance": {
@@ -707,8 +707,8 @@
       "comments": 7,
       "shares": 0,
       "like_view_ratio": 0.002,
-      "score": 309.05741250013597,
-      "avg_score": 44.15
+      "score": 307.4870795155732,
+      "avg_score": 43.93
     },
     "contrast_gag": {
       "videos": 1,
@@ -722,13 +722,13 @@
     },
     "friend_roast_snap": {
       "videos": 9,
-      "reach_views": 641,
+      "reach_views": 665,
       "likes": 2,
       "comments": 9,
       "shares": 0,
-      "like_view_ratio": 0.0031,
-      "score": 759.4166111159676,
-      "avg_score": 84.38
+      "like_view_ratio": 0.003,
+      "score": 853.4656138826324,
+      "avg_score": 94.83
     },
     "rule_of_three_twist": {
       "videos": 10,
@@ -737,8 +737,8 @@
       "comments": 10,
       "shares": 0,
       "like_view_ratio": 0.0046,
-      "score": 448.73369564690444,
-      "avg_score": 44.87
+      "score": 445.21848270916325,
+      "avg_score": 44.52
     },
     "wonder_flip": {
       "videos": 0,
@@ -777,8 +777,8 @@
       "comments": 2,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 175.94231429319532,
-      "avg_score": 87.97
+      "score": 166.54310453751583,
+      "avg_score": 83.27
     },
     "number_hook": {
       "videos": 0,
@@ -802,60 +802,60 @@
     },
     "statement_snap": {
       "videos": 4,
-      "reach_views": 194,
+      "reach_views": 196,
       "likes": 1,
       "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0052,
-      "score": 439.9431378429888,
-      "avg_score": 109.99
+      "like_view_ratio": 0.0051,
+      "score": 440.1087080826617,
+      "avg_score": 110.03
     },
     "dialogue_open": {
       "videos": 2,
-      "reach_views": 17,
+      "reach_views": 19,
       "likes": 0,
       "comments": 2,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 57.40039561475355,
-      "avg_score": 28.7
+      "score": 58.073803838353356,
+      "avg_score": 29.04
     }
   },
   "ranked_tracks": [
     {
       "key": "cringe_tease",
       "videos": 11,
-      "reach_views": 770,
+      "reach_views": 794,
       "likes": 2,
       "comments": 11,
       "shares": 0,
-      "like_view_ratio": 0.0026,
-      "score": 935.3589254091629,
-      "avg_score": 85.03,
+      "like_view_ratio": 0.0025,
+      "score": 1020.0087184201482,
+      "avg_score": 92.73,
       "qualified": true
     },
     {
       "key": "daily_short",
       "videos": 12,
-      "reach_views": 815,
+      "reach_views": 817,
       "likes": 2,
       "comments": 12,
       "shares": 0,
-      "like_view_ratio": 0.0025,
-      "score": 810.3338836764581,
-      "avg_score": 67.53,
+      "like_view_ratio": 0.0024,
+      "score": 808.9291209315683,
+      "avg_score": 67.41,
       "qualified": true
     },
     {
       "key": "comedy_long",
       "videos": 12,
-      "reach_views": 675,
+      "reach_views": 677,
       "likes": 3,
       "comments": 12,
       "shares": 0,
       "like_view_ratio": 0.0044,
-      "score": 506.134091261658,
-      "avg_score": 42.18,
+      "score": 503.2922865475166,
+      "avg_score": 41.94,
       "qualified": true
     }
   ],
@@ -863,13 +863,13 @@
     {
       "key": "friend_roast_snap",
       "videos": 9,
-      "reach_views": 641,
+      "reach_views": 665,
       "likes": 2,
       "comments": 9,
       "shares": 0,
-      "like_view_ratio": 0.0031,
-      "score": 759.4166111159676,
-      "avg_score": 84.38,
+      "like_view_ratio": 0.003,
+      "score": 853.4656138826324,
+      "avg_score": 94.83,
       "qualified": true
     },
     {
@@ -880,20 +880,20 @@
       "comments": 10,
       "shares": 0,
       "like_view_ratio": 0.0046,
-      "score": 448.73369564690444,
-      "avg_score": 44.87,
+      "score": 445.21848270916325,
+      "avg_score": 44.52,
       "qualified": true
     },
     {
       "key": "statement_snap",
       "videos": 4,
-      "reach_views": 194,
+      "reach_views": 196,
       "likes": 1,
       "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0052,
-      "score": 439.9431378429888,
-      "avg_score": 109.99,
+      "like_view_ratio": 0.0051,
+      "score": 440.1087080826617,
+      "avg_score": 110.03,
       "qualified": false
     },
     {
@@ -904,8 +904,8 @@
       "comments": 2,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 175.94231429319532,
-      "avg_score": 87.97,
+      "score": 166.54310453751583,
+      "avg_score": 83.27,
       "qualified": false
     },
     {
@@ -928,20 +928,20 @@
       "comments": 7,
       "shares": 0,
       "like_view_ratio": 0.002,
-      "score": 309.05741250013597,
-      "avg_score": 44.15,
+      "score": 307.4870795155732,
+      "avg_score": 43.93,
       "qualified": false
     },
     {
       "key": "dialogue_open",
       "videos": 2,
-      "reach_views": 17,
+      "reach_views": 19,
       "likes": 0,
       "comments": 2,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 57.40039561475355,
-      "avg_score": 28.7,
+      "score": 58.073803838353356,
+      "avg_score": 29.04,
       "qualified": false
     },
     {
@@ -1009,15 +1009,15 @@
   "top_performing_hook": "friend_roast_snap",
   "comment_themes": [
     "Friends who constantly brag about discounts or UPI skills",
-    "Typical college mishaps like last‑minute revisions, power cuts, and exam hall interruptions",
-    "Tech‑related blunders such as dead phone batteries or payment apps freezing at bill time",
-    "Funny habit stereotypes – the pen chewer, the fake‑jog door‑opener, the over‑dramatic WhatsApp forwarder",
-    "Food‑related quirks – stretching pizza for a week, pretending not to be hungry, or the cookie‑tin hope"
+    "The classic 'borrowed pen without a cap' mishap",
+    "Students faking confidence in exams or revisions",
+    "Tech‑savvy friends whose apps crash at the worst moment",
+    "Everyday campus quirks like fake jogging while holding doors"
   ],
-  "dynamic_guidance": "Lead with a punchy, relatable hook in the first 2‑3 seconds that mirrors a common campus scenario, then keep the pacing tight with rapid visual gags and a clear on‑screen tag‑your‑friend CTA at the end card. Avoid spoken calls‑to‑action; let the visual prompt drive shares and comments.",
+  "dynamic_guidance": "Lead with a punchy, one‑second visual gag that mirrors a common college scenario, then cut to rapid‑fire dialogue that escalates the cringe. Keep the on‑screen end‑card asking viewers to tag a friend, never embed the call‑out in the spoken punchline.",
   "suggested_future_hooks": [
-    "“When your friend says ‘I’m a UPI pro’ and the app crashes mid‑payment…",
-    "“Ever tried studying at 2 am and the power goes out? Watch what happens next…"
+    "‘Ever seen a friend turn a simple UPI payment into a drama?’",
+    "‘When the exam hall lights flicker, the real chaos begins…’"
   ],
   "meta_errors": []
 }
