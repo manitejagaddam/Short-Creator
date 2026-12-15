@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T23:31:14+05:30",
+  "updated_at": "2026-12-16T04:45:49+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -9,8 +9,19 @@
       "subscribers": 6,
       "videos": 26
     },
-    "videos_count": 26,
+    "videos_count": 27,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "g7iAR08YAw0",
+        "url": "https://www.youtube.com/shorts/g7iAR08YAw0",
+        "title": "The Ten Percent Canteen Bill Discount That Cost Us #shorts",
+        "published_at": "2026-12-15T18:02:28Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 26
+      },
       {
         "platform": "youtube",
         "video_id": "xadf6X_Jbts",
@@ -259,7 +270,7 @@
         "url": "https://www.youtube.com/shorts/EKeT1ANrju8",
         "title": "When Social Media Face-Scans Your Age! #shorts",
         "published_at": "2026-12-08T12:17:34Z",
-        "views": 4,
+        "views": 5,
         "likes": 1,
         "comments": 0,
         "episode_id": 22
@@ -310,15 +321,15 @@
         "permalink": "https://www.instagram.com/reel/Dg-TxJcBuKX/",
         "caption": "Slides half-done, code crashing, budget in dollars... and midnight is right now!\n\nTag your legendary group project survival squad right now!\n\nSave this 39-sec doodle story and send",
         "timestamp": "2026-12-15T15:05:24+0000",
-        "reach": 13,
-        "views": 14,
-        "plays": 14,
+        "reach": 15,
+        "views": 17,
+        "plays": 17,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 4935,
+        "avg_watch_ms": 4547,
         "episode_id": 27
       },
       {
@@ -344,15 +355,15 @@
         "permalink": "https://www.instagram.com/reel/Dg9TpZPAwjm/",
         "caption": "Every commuter wants fancy braking until the scooter decides to audition for a stunt show.\n\nTag a friend who brakes like a roller coaster!\n\nSave this 25-sec doodle story and send i",
         "timestamp": "2026-12-15T05:45:01+0000",
-        "reach": 72,
-        "views": 81,
-        "plays": 81,
+        "reach": 75,
+        "views": 84,
+        "plays": 84,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 5678,
+        "avg_watch_ms": 5488,
         "episode_id": 25
       },
       {
@@ -826,6 +837,13 @@
     },
     {
       "platform": "youtube",
+      "video_id": "g7iAR08YAw0",
+      "title": "The Ten Percent Canteen Bill Discount That Cost Us #shorts",
+      "text": "Tag the friend who always &#39;gets&#39; discounts.",
+      "likes": 0
+    },
+    {
+      "platform": "youtube",
       "video_id": "xadf6X_Jbts",
       "title": "When Scooters Stop Like Sportscars! #shorts",
       "text": "Tag a friend who brakes like a roller coaster!",
@@ -1089,45 +1107,38 @@
       "permalink": "https://www.instagram.com/reel/DgwMuOMRk9O/",
       "text": "Tag a friend who has ever tried to stretch a cheap pizza for a whole week!",
       "likes": 0
-    },
-    {
-      "platform": "instagram",
-      "media_id": "18403891591162024",
-      "permalink": "https://www.instagram.com/reel/DgvydhVhZt_/",
-      "text": "Tag the friend who ruins your exam revision with 'Just one mission, bro!'",
-      "likes": 0
     }
   ],
   "track_performance": {
     "daily_short": {
       "videos": 21,
-      "reach_views": 4964,
+      "reach_views": 4967,
       "likes": 25,
       "comments": 21,
       "shares": 0,
       "like_view_ratio": 0.005,
-      "score": 2374.14494544263,
-      "avg_score": 113.05
+      "score": 2313.479600684903,
+      "avg_score": 110.17
     },
     "cringe_tease": {
-      "videos": 19,
-      "reach_views": 4126,
+      "videos": 20,
+      "reach_views": 4127,
       "likes": 24,
-      "comments": 16,
+      "comments": 17,
       "shares": 0,
       "like_view_ratio": 0.0058,
-      "score": 2251.1331453661123,
-      "avg_score": 118.48
+      "score": 2094.4440364930924,
+      "avg_score": 104.72
     },
     "comedy_long": {
       "videos": 21,
-      "reach_views": 4391,
+      "reach_views": 4394,
       "likes": 34,
       "comments": 19,
       "shares": 0,
       "like_view_ratio": 0.0077,
-      "score": 2092.0961510500797,
-      "avg_score": 99.62
+      "score": 2076.7425508812403,
+      "avg_score": 98.89
     }
   },
   "hook_performance": {
@@ -1138,8 +1149,8 @@
       "comments": 14,
       "shares": 0,
       "like_view_ratio": 0.0052,
-      "score": 1941.5154950956198,
-      "avg_score": 138.68
+      "score": 1937.706217754282,
+      "avg_score": 138.41
     },
     "contrast_gag": {
       "videos": 3,
@@ -1152,24 +1163,24 @@
       "avg_score": 25.11
     },
     "friend_roast_snap": {
-      "videos": 16,
-      "reach_views": 3993,
+      "videos": 17,
+      "reach_views": 3994,
       "likes": 24,
-      "comments": 13,
+      "comments": 14,
       "shares": 0,
       "like_view_ratio": 0.006,
-      "score": 2090.701589342945,
-      "avg_score": 130.67
+      "score": 1949.8524764329147,
+      "avg_score": 114.7
     },
     "rule_of_three_twist": {
       "videos": 16,
-      "reach_views": 4361,
+      "reach_views": 4364,
       "likes": 32,
       "comments": 16,
       "shares": 0,
       "like_view_ratio": 0.0073,
-      "score": 2002.7095401117247,
-      "avg_score": 125.17
+      "score": 1990.8414008529958,
+      "avg_score": 124.43
     },
     "wonder_flip": {
       "videos": 0,
@@ -1208,8 +1219,8 @@
       "comments": 3,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 160.4315560231671,
-      "avg_score": 53.48
+      "score": 144.5915600601772,
+      "avg_score": 48.2
     },
     "number_hook": {
       "videos": 0,
@@ -1233,13 +1244,13 @@
     },
     "statement_snap": {
       "videos": 6,
-      "reach_views": 217,
+      "reach_views": 220,
       "likes": 1,
       "comments": 6,
       "shares": 0,
-      "like_view_ratio": 0.0046,
-      "score": 371.29611701367696,
-      "avg_score": 61.88
+      "like_view_ratio": 0.0045,
+      "score": 314.44004959728716,
+      "avg_score": 52.41
     },
     "dialogue_open": {
       "videos": 3,
@@ -1248,45 +1259,45 @@
       "comments": 3,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 75.38661093835505,
-      "avg_score": 25.13
+      "score": 71.90115002824476,
+      "avg_score": 23.97
     }
   },
   "ranked_tracks": [
     {
-      "key": "cringe_tease",
-      "videos": 19,
-      "reach_views": 4126,
-      "likes": 24,
-      "comments": 16,
-      "shares": 0,
-      "like_view_ratio": 0.0058,
-      "score": 2251.1331453661123,
-      "avg_score": 118.48,
-      "qualified": true
-    },
-    {
       "key": "daily_short",
       "videos": 21,
-      "reach_views": 4964,
+      "reach_views": 4967,
       "likes": 25,
       "comments": 21,
       "shares": 0,
       "like_view_ratio": 0.005,
-      "score": 2374.14494544263,
-      "avg_score": 113.05,
+      "score": 2313.479600684903,
+      "avg_score": 110.17,
+      "qualified": true
+    },
+    {
+      "key": "cringe_tease",
+      "videos": 20,
+      "reach_views": 4127,
+      "likes": 24,
+      "comments": 17,
+      "shares": 0,
+      "like_view_ratio": 0.0058,
+      "score": 2094.4440364930924,
+      "avg_score": 104.72,
       "qualified": true
     },
     {
       "key": "comedy_long",
       "videos": 21,
-      "reach_views": 4391,
+      "reach_views": 4394,
       "likes": 34,
       "comments": 19,
       "shares": 0,
       "like_view_ratio": 0.0077,
-      "score": 2092.0961510500797,
-      "avg_score": 99.62,
+      "score": 2076.7425508812403,
+      "avg_score": 98.89,
       "qualified": true
     }
   ],
@@ -1299,44 +1310,44 @@
       "comments": 14,
       "shares": 0,
       "like_view_ratio": 0.0052,
-      "score": 1941.5154950956198,
-      "avg_score": 138.68,
-      "qualified": true
-    },
-    {
-      "key": "friend_roast_snap",
-      "videos": 16,
-      "reach_views": 3993,
-      "likes": 24,
-      "comments": 13,
-      "shares": 0,
-      "like_view_ratio": 0.006,
-      "score": 2090.701589342945,
-      "avg_score": 130.67,
+      "score": 1937.706217754282,
+      "avg_score": 138.41,
       "qualified": true
     },
     {
       "key": "rule_of_three_twist",
       "videos": 16,
-      "reach_views": 4361,
+      "reach_views": 4364,
       "likes": 32,
       "comments": 16,
       "shares": 0,
       "like_view_ratio": 0.0073,
-      "score": 2002.7095401117247,
-      "avg_score": 125.17,
+      "score": 1990.8414008529958,
+      "avg_score": 124.43,
+      "qualified": true
+    },
+    {
+      "key": "friend_roast_snap",
+      "videos": 17,
+      "reach_views": 3994,
+      "likes": 24,
+      "comments": 14,
+      "shares": 0,
+      "like_view_ratio": 0.006,
+      "score": 1949.8524764329147,
+      "avg_score": 114.7,
       "qualified": true
     },
     {
       "key": "statement_snap",
       "videos": 6,
-      "reach_views": 217,
+      "reach_views": 220,
       "likes": 1,
       "comments": 6,
       "shares": 0,
-      "like_view_ratio": 0.0046,
-      "score": 371.29611701367696,
-      "avg_score": 61.88,
+      "like_view_ratio": 0.0045,
+      "score": 314.44004959728716,
+      "avg_score": 52.41,
       "qualified": false
     },
     {
@@ -1347,20 +1358,8 @@
       "comments": 3,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 160.4315560231671,
-      "avg_score": 53.48,
-      "qualified": false
-    },
-    {
-      "key": "dialogue_open",
-      "videos": 3,
-      "reach_views": 24,
-      "likes": 0,
-      "comments": 3,
-      "shares": 0,
-      "like_view_ratio": 0.0,
-      "score": 75.38661093835505,
-      "avg_score": 25.13,
+      "score": 144.5915600601772,
+      "avg_score": 48.2,
       "qualified": false
     },
     {
@@ -1373,6 +1372,18 @@
       "like_view_ratio": 0.0147,
       "score": 75.33333333333334,
       "avg_score": 25.11,
+      "qualified": false
+    },
+    {
+      "key": "dialogue_open",
+      "videos": 3,
+      "reach_views": 24,
+      "likes": 0,
+      "comments": 3,
+      "shares": 0,
+      "like_view_ratio": 0.0,
+      "score": 71.90115002824476,
+      "avg_score": 23.97,
       "qualified": false
     },
     {
@@ -1439,16 +1450,14 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Tag‑friend challenges that highlight everyday classroom quirks",
-    "Tech or payment glitches that happen right before a deadline",
-    "Food‑related mishaps during group orders or cafeteria lines",
-    "Exam‑day excuses and last‑minute study panic",
-    "Funny door‑pull vs. push confusion in school corridors"
+    "Tag‑friend challenges that highlight common classroom or canteen moments",
+    "Calls for relatable “who does this?” scenarios (e.g., battery dying, payment app failing)",
+    "Requests for more “friend‑teasing” punchlines about everyday quirks"
   ],
-  "dynamic_guidance": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt on the final frame, never spoken in the joke. Use tight cuts and sync sound effects to amplify slapstick beats for higher shareability.",
+  "dynamic_guidance": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on‑screen tag prompt (e.g., “Tag the friend who…”) on the final frame, never as spoken dialogue.",
   "suggested_future_hooks": [
-    "‘When the power cuts out just as you hit ‘Submit’ on the assignment…’",
-    "‘That friend who swears they’re a UPI master but can’t send ₹5!’"
+    "“Ever seen a friend try to ‘fix’ a Wi‑Fi router and end up rebooting the whole hostel?”",
+    "“When the cafeteria announces ‘free extra toppings’ but the line turns into a marathon…”"
   ],
   "meta_errors": []
 }

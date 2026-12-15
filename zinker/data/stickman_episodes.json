@@ -3441,9 +3441,9 @@
         "notebook",
         "samosa"
       ],
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "zinker/output/zinker_chaos_comedy/ep_27_group_project_three_deadlines_one_disaster.mp4",
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/ziU8HAmq19o",
       "instagram_url": "https://www.instagram.com/reel/Dg-TxJcBuKX/",
       "facebook_url": "https://www.facebook.com/reel/2722417251549272",
       "engine": "zinker_v2",
@@ -3605,7 +3605,7 @@
       },
       "hook": "Slides half-done, code crashing, budget in dollars... and midnight is right now!",
       "critic_score": 84,
-      "updated_at": "2026-12-15T23:31:52+05:30",
+      "updated_at": "2026-12-16T04:46:22+05:30",
       "dynamic_insights_note": "Lead with a punchy, one‑second visual gag that mirrors a daily college scenario, then cut to rapid‑fire dialogue that escalates the cringe. Keep the pacing tight (under 15 seconds) and place the call‑to‑action on a bright end‑card, not in t",
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
@@ -3614,10 +3614,8 @@
       "v2_video_path": "zinker/output/zinker_chaos_comedy/ep_27_group_project_three_deadlines_one_disaster.mp4",
       "duration_sec": 39.3,
       "visual_verified": true,
-      "cloudinary_public_id": "zinker/episodes/ep_27",
-      "storage_video_url": "https://res.cloudinary.com/zszrylbl/video/upload/v1797347065/zinker/episodes/ep_27.mp4",
-      "last_uploaded_at": "2026-12-15T20:35:46+05:30",
-      "postponed_reason": "Upload pacing active: wait ~90m (min_gap_minutes=90)"
+      "last_uploaded_at": "2026-12-16T04:46:22+05:30",
+      "youtube_playlist_id": "PLfPDYdFcoC5s"
     },
     {
       "episode_id": 28,
@@ -3633,16 +3631,16 @@
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
       "setting_hint": "Hostel dorm with bunk beds, a single desk lamp, and a buzzing ceiling fan.",
-      "title": "Late‑Night Revision Turns Into a Power Outage",
-      "hook_line": "Midnight, the lights flicker, and my notes glow faintly.",
-      "problem": "You stay up revising for a semester exam, but the hostel power cuts at 2 AM.",
+      "title": "When Siri Gets Too Handy",
+      "hook_line": "I tried asking my phone for a simple pizza order, and it turned into an IT disaster.",
+      "problem": "You tell your buddy you need Siri to order pizza, set a reminder, and also find your lost sock. The phone starts buzzing like a hyperactive robot.",
       "escalation": [
-        "You light a phone flashlight, but the battery dies after five minutes.",
-        "You borrow a neighbor’s charger, only to realize it’s for a laptop, not your phone."
+        "Siri starts texting your boss about the pizza toppings.",
+        "It then orders a treadmill for your cat because it thinks you need more cardio."
       ],
-      "twist": "The next morning, the exam paper is printed on the same paper you used for doodles, giving you a free hint.",
-      "lesson": "Sometimes chaos writes the answer.",
-      "comment_cta": "Who’s the real night‑owl in your batch?",
+      "twist": "Siri finally says, \"I’m sorry, I can’t help with that. Please talk to a human.\"",
+      "lesson": "Never trust an assistant with too much enthusiasm.",
+      "comment_cta": "Send this to the friend who argues with their phone",
       "next_tease": "",
       "characters": [
         "MainDoodle",
@@ -3667,8 +3665,127 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o",
-      "sunday_target_hook": "rule_of_three_twist"
+      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "sunday_target_hook": "rule_of_three_twist",
+      "hook": "I tried asking my phone for a simple pizza order, and it turned into an IT disaster.",
+      "story_override": {
+        "title": "When Siri Gets Too Handy",
+        "hook": "I tried asking my phone for a simple pizza order, and it turned into an IT disaster.",
+        "lesson": "Never trust an assistant with too much enthusiasm.",
+        "comment_cta": "Send this to the friend who argues with their phone",
+        "end_card_text": "WHICH ONE ARE YOU?",
+        "next_tease": "",
+        "critic_score": 96,
+        "runtime_mode": "daily_short",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "The Request",
+            "duration_hint": 3.8,
+            "pause_after_sec": 0.16,
+            "narration": "I asked Siri for pizza, reminders, and my missing sock.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "SIRI ORDER PIZZA",
+            "speaker_badge": "ME",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend",
+              "ChillFriend"
+            ],
+            "image_prompt": "Watercolour stickman room sketch on textured cream paper, doodle stickman with bold ink lines and fluttering bright tangerine neck scarf shouting into a glowing smartphone while doodle stickman with tiny round glasses watches deadpan, loose ink splatters, cozy classroom lighting, zero text, Featuring chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "casual, fast confession"
+          },
+          {
+            "id": 2,
+            "name": "The Panic",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.16,
+            "narration": "The phone buzzed like a hyperactive robot.",
+            "speaker": "MainDoodle",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "BUZZ BUZZ",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "fast",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend",
+              "InventorFriend"
+            ],
+            "image_prompt": "Watercolour stickman sketch on cream paper, doodle stickman flailing stretchy stick arms as a smartphone vibrates wildly with ink sparks, doodle stickman standing calmly holding a small sky-blue notebook, messy room background, expressive huge cartoon eyes, no text, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third",
+            "delivery": "panicked and breathless"
+          },
+          {
+            "id": 3,
+            "name": "The Boss Text",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.16,
+            "narration": "It texted my boss about extra cheese and jalapenos.",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "EXTRA CHEESE",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "suspense",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolour stickman sketch on textured paper, doodle stickman clutching head in absolute dread while staring at a chat bubble graphic floating above phone, doodle stickman leaning in adjust tiny round glasses with amused expression, ink splatters, no letters, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "horror-struck whisper"
+          },
+          {
+            "id": 4,
+            "name": "The Treadmill Twist",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.55,
+            "narration": "Then it ordered a treadmill for the cat because it needs cardio.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_out",
+            "transition": "slide_left",
+            "on_screen_text": "CAT TREADMILL",
+            "speaker_badge": "FRIEND",
+            "sfx": "boing",
+            "music_mood": "quirky",
+            "characters": [
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolour stickman sketch on cream paper, doodle stickman holding sky-blue notebook pointing at a tiny stick cat running on a massive brand new treadmill, doodle stickman jaw dropped in shock, loose watercolour washes, no text, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "flat disbelief"
+          },
+          {
+            "id": 5,
+            "name": "The Punchline",
+            "duration_hint": 3.8,
+            "pause_after_sec": 0.2,
+            "narration": "I asked my phone for a simple pizza order, and it surrendered.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "cut_flash",
+            "on_screen_text": "TALK TO A HUMAN",
+            "speaker_badge": "ME",
+            "sfx": "pop_skid",
+            "music_mood": "comedic",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Watercolour stickman sketch on cream paper, doodle stickman with tangerine neck scarf sitting flat on the floor holding a phone displaying a , doodle stickman tapping wrist watch smugly, minimalist ink lines, looping composition, zero text, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "deadpan sigh"
+          }
+        ],
+        "hook_framework": "confession",
+        "critic_attempts": 0
+      },
+      "trend_topic": "iOS 27.3 gives Siri AI these 30+ new app actions, as revealed by Apple",
+      "trend_source": "google_news_tech",
+      "critic_score": 96,
+      "updated_at": "2026-12-16T04:44:06+05:30"
     },
     {
       "episode_id": 29,
@@ -3720,9 +3837,123 @@
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
-      "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o",
-      "sunday_target_hook": "rule_of_three_twist"
+      "updated_at": "2026-12-16T04:44:46+05:30",
+      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "sunday_target_hook": "rule_of_three_twist",
+      "story_override": {
+        "title": "The UPI Wizard Who Always Forgets Zeroes",
+        "hook": "Typing 'Sent!' on the group chat while your bank balance stays at zero rupees.",
+        "lesson": "Never trust a friend who sends payment screenshots with blurred zeroes.",
+        "comment_cta": "Tag the friend who always says 'UPI is loading' when the bill arrives!",
+        "end_card_text": "TAG THE CULPRIT",
+        "next_tease": "",
+        "critic_score": 88,
+        "runtime_mode": "cringe_tease",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "canteen_table_open",
+            "duration_hint": 3.8,
+            "pause_after_sec": 0.16,
+            "narration": "Zero hesitation, zero math, maximum confidence.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "EXPERT SPLITTER",
+            "speaker_badge": "ME",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Hand-drawn watercolour stickman character doodle stickman with a fluttering bright tangerine neck scarf sits at a messy college canteen table with empty plates, holding a phone high with extreme pride under a buzzing ceiling fan, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "smug, fast"
+          },
+          {
+            "id": 2,
+            "name": "qr_code_scan",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.18,
+            "narration": "Bro, watch me clear the whole table bill in three seconds flat.",
+            "speaker": "MainDoodle",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "3 SECONDS FLAT",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Watercolour stickman doodle stickman wearing a bright tangerine neck scarf leans across the sticky canteen table, jabbing a shaky finger at a shared UPI QR code pasted on the stained wall next to the empty plates, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "boastful, quick"
+          },
+          {
+            "id": 3,
+            "name": "receipt_check",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.2,
+            "narration": "Relax. Your notification will land right now.",
+            "speaker": "MainDoodle",
+            "camera_motion": "ken_burns_out",
+            "transition": "cut_flash",
+            "on_screen_text": "PROCESSING...",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "suspense",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend",
+              "ChillFriend"
+            ],
+            "image_prompt": "doodle stickman with the tangerine scarf waves his stretchy arms frantically while doodle stickman stands tall with tiny round glasses and a sky-blue notebook, staring deadpan at an empty phone screen, Featuring chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "defensive, rushing"
+          },
+          {
+            "id": 4,
+            "name": "bank_alert_fail",
+            "duration_hint": 5.2,
+            "pause_after_sec": 0.65,
+            "narration": "Zero rupees credited. That receipt is from two years ago.",
+            "speaker": "CalmFriend",
+            "camera_motion": "dramatic_tilt",
+            "transition": "slide_left",
+            "on_screen_text": "0 RUPEES",
+            "speaker_badge": "FRIEND",
+            "sfx": "pop_skid",
+            "music_mood": "dry_comedy",
+            "characters": [
+              "CalmFriend"
+            ],
+            "image_prompt": "doodle stickman wearing tiny round glasses taps a sky-blue notebook against the canteen table, pointing firmly at doodle stickman's phone which displays a pixelated internet meme instead of a bank transfer receipt, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "deadpan calm"
+          },
+          {
+            "id": 5,
+            "name": "loop_punchline",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.15,
+            "narration": "Zero hesitation, zero math, back to square one.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "BACK TO ZERO",
+            "speaker_badge": "ME",
+            "sfx": "boing",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "doodle stickman with the tangerine scarf slumps flat across the empty canteen table with comic defeat, while doodle stickman calmly flips open the sky-blue notebook under the buzzing ceiling fan, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "defeated whisper"
+          }
+        ],
+        "hook_framework": "friend_roast_snap",
+        "critic_attempts": 0
+      },
+      "hook": "Typing 'Sent!' on the group chat while your bank balance stays at zero rupees.",
+      "critic_score": 88
     },
     {
       "episode_id": 30,
@@ -3776,9 +4007,164 @@
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
-      "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o",
-      "sunday_target_hook": "rule_of_three_twist"
+      "updated_at": "2026-12-16T04:45:10+05:30",
+      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "sunday_target_hook": "rule_of_three_twist",
+      "story_override": {
+        "title": "Exam Hall Chaos: Sneezes, Ringtones, and Fire Alarms",
+        "hook": "Sneezed, phone rang, fire alarm—exam turned circus.",
+        "lesson": "Surviving chaos earns you a second chance.",
+        "comment_cta": "Which chaos hit you hardest?",
+        "end_card_text": "TAG YOUR CHAOTIC FRIEND",
+        "next_tease": "",
+        "critic_score": 93,
+        "runtime_mode": "comedy_long",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook",
+            "duration_hint": 3.8,
+            "pause_after_sec": 0.16,
+            "narration": "Sneezed, phone rang, fire alarm—exam turned circus.",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "characters": [
+              "CalmFriend"
+            ],
+            "image_prompt": "A cramped exam hall with wooden desks, a ticking clock on the wall, a dusty ceiling fan turning lazily. doodle stickman leans forward, hand covering a sneeze, eyes wide. doodle stickman sits upright, notebook open, tiny glasses glinting, a faint smirk, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "urgent whisper"
+          },
+          {
+            "id": 2,
+            "name": "Setup",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.12,
+            "narration": "Invigilator pauses, eyes darting, wondering who started the chaos.",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_right",
+            "transition": "cut_flash",
+            "on_screen_text": "BOING!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "light",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "The invigilator, stern, raises a hand. doodle stickman looks embarrassed, still sneezing. doodle stickman raises an eyebrow, notebook page turned to a blank margin, the tangerine scarf fluttering slightly, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "dry observation"
+          },
+          {
+            "id": 3,
+            "name": "Attempt #1",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.14,
+            "narration": "My phone buzzes, Bollywood ringtone blares, everyone freezes.",
+            "speaker": "MainDoodle",
+            "camera_motion": "ken_burns_in",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "WAIT?!",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "tense",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "doodle stickman fumbles his phone, screen flashing, ringtone notes drawn as musical symbols. Students stare, some covering ears. doodle stickman watches, expression unchanged, hand hovering over the notebook, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles",
+            "delivery": "panicked shout"
+          },
+          {
+            "id": 4,
+            "name": "Attempt #2",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.15,
+            "narration": "Fire alarm screams, red lights flash, panic spreads like wildfire.",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "slide_left",
+            "on_screen_text": "YES!",
+            "speaker_badge": "ME",
+            "sfx": "boing",
+            "music_mood": "urgent",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "A red alarm light flickers above the ceiling fan. doodle stickman jumps out of his seat, arms flailing, phone still ringing. doodle stickman calmly stands, notebook closed, a tiny smile forming, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "dramatic gasp"
+          },
+          {
+            "id": 5,
+            "name": "Deadpan Reaction",
+            "duration_hint": 4.0,
+            "pause_after_sec": 0.65,
+            "narration": "my friend: 'We survived a sneeze, ringtone, and alarm. Good luck.'",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_out",
+            "transition": "whip_pan",
+            "on_screen_text": "HAHA!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "chill",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "doodle stickman steps forward, notebook now closed, glasses reflecting the alarm light. doodle stickman slumps, phone still vibrating, the tangerine scarf drooping, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "deadpan calm"
+          },
+          {
+            "id": 6,
+            "name": "Twist",
+            "duration_hint": 3.5,
+            "pause_after_sec": 0.2,
+            "narration": "Professor later: 'Exam re‑held only for those who stayed seated.'",
+            "speaker": "Narrator",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "BOOM!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "The professor, holding a stack of papers, points to doodle stickman who is still on his chair. doodle stickman leans back, notebook tucked under arm, the scarf fluttering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "sarcastic grin"
+          },
+          {
+            "id": 7,
+            "name": "Punchline",
+            "duration_hint": 3.0,
+            "pause_after_sec": 0.1,
+            "narration": "Guess the fire alarm was the real invigilator.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "NEXT?!",
+            "speaker_badge": "ME",
+            "sfx": "yay",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "doodle stickman grins, holding his phone up like a trophy, the alarm light blinking behind him. doodle stickman gives a tiny nod, the notebook now closed, the tangerine scarf bright against the dusty fan, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "quick punch"
+          }
+        ],
+        "hook_framework": "rule_of_three_twist",
+        "critic_attempts": 0
+      },
+      "hook": "Sneezed, phone rang, fire alarm—exam turned circus.",
+      "critic_score": 93
     },
     {
       "episode_id": 31,
@@ -3827,8 +4213,101 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o",
-      "sunday_target_hook": "rule_of_three_twist"
+      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "sunday_target_hook": "rule_of_three_twist",
+      "story_override": {
+        "title": "When the Metro Doors Shut Without Your Ticket",
+        "hook": "The metro doors slammed shut and my wallet was empty.",
+        "lesson": "always check your pockets before stepping past the turnstile",
+        "comment_cta": "Tag a friend who always forgets their pass",
+        "end_card_text": "TAG THE METRO RIDER",
+        "next_tease": "",
+        "critic_score": 95,
+        "runtime_mode": "daily_short",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "metro_rush",
+            "duration_hint": 3.8,
+            "pause_after_sec": 0.16,
+            "narration": "The metro doors slammed shut and my wallet was empty.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "ZERO TICKET!",
+            "speaker_badge": "ME",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "A hand-drawn watercolour stickman stands inside a crowded moving metro carriage with a digital display reading 08:45, eyes wide in absolute panic as the doors close behind him, black ink on textured paper, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "panicked, fast"
+          },
+          {
+            "id": 2,
+            "name": "pocket_search",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.18,
+            "narration": "Zero coins. Nobody blinked.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "EMPTY POCKETS",
+            "speaker_badge": "FRIEND",
+            "sfx": "whoosh",
+            "music_mood": "bouncy",
+            "characters": [
+              "CalmFriend"
+            ],
+            "image_prompt": "A tall slim stickman with tiny round glasses holds up empty pockets inside a packed metro carriage, while a reusable bottle hangs on a metal hook nearby, watercolour splash background, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "deadpan"
+          },
+          {
+            "id": 3,
+            "name": "conductor_talk",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.55,
+            "narration": "I started negotiating a five percent student discount.",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "DISCOUNT?",
+            "speaker_badge": "ME",
+            "sfx": "boing",
+            "music_mood": "suspense",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "A stickman gestures frantically with stretchy arms toward a stern ticket collector stickman in a crowded metro carriage under flickering fluorescent lights, soft watercolour washes, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "fast, pleading"
+          },
+          {
+            "id": 4,
+            "name": "twist_ending",
+            "duration_hint": 4.0,
+            "pause_after_sec": 0.2,
+            "narration": "He let me ride free because of my reusable bottle.",
+            "speaker": "MainDoodle",
+            "camera_motion": "ken_burns_out",
+            "transition": "cut_flash",
+            "on_screen_text": "ECO PASS",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "triumphant",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "A cheerful stickman points proudly at a reusable bottle hanging on a metro hook while the ticket collector gives a thumbs up, bright watercolour style on cream paper, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "relieved whisper"
+          }
+        ],
+        "hook_framework": "cliffhanger_open",
+        "critic_attempts": 0
+      },
+      "hook": "The metro doors slammed shut and my wallet was empty.",
+      "critic_score": 95,
+      "updated_at": "2026-12-16T04:45:16+05:30"
     },
     {
       "episode_id": 32,
@@ -3880,9 +4359,143 @@
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
-      "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o",
-      "sunday_target_hook": "rule_of_three_twist"
+      "updated_at": "2026-12-16T04:45:38+05:30",
+      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "sunday_target_hook": "rule_of_three_twist",
+      "story_override": {
+        "title": "When Your Best Friend Claims He Has 100% Attendance",
+        "hook": "Sipping tapri chai at nine AM while claiming he never misses a single lecture.",
+        "lesson": "Attendance claims fade faster than hot tapri chai.",
+        "comment_cta": "Which friend uses last week's excuses for today's late entry?",
+        "end_card_text": "TAG THE FRIEND WHO IS ALWAYS LATE",
+        "next_tease": "",
+        "critic_score": 98,
+        "runtime_mode": "cringe_tease",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "The Chai Flex",
+            "duration_hint": 4.71,
+            "pause_after_sec": 0.15,
+            "narration": "Sipping tapri chai at nine AM while claiming he never misses a single lecture.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "NEVER MISSES?!",
+            "speaker_badge": "ME",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Hand-drawn watercolour college courtyard featuring a lively chai tapri stall and a clock tower set to 9:15 AM. doodle stickman white round-headed stickman character wearing a bright tangerine neck scarf holds a steaming clay cup casually. doodle stickman white oval-headed stickman character wearing tiny round glasses stands nearby holding a sky-blue notebook, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "smug flex"
+          },
+          {
+            "id": 2,
+            "name": "Punctuality Speech",
+            "duration_hint": 4.97,
+            "pause_after_sec": 0.18,
+            "narration": "Brother, attendance is a lifestyle. I am literally punctual every single day.",
+            "speaker": "MainDoodle",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "100% PUNCTUAL!",
+            "speaker_badge": "ME",
+            "sfx": "boing",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolour stickman scene at the college chai tapri. doodle stickman stickman in a bright tangerine scarf poses heroically with stretchy arms, holding his clay chai cup high. doodle stickman stickman peers over his round glasses with a completely unamused, flat expression, clutching his sky-blue notebook, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "super confident, dramatic"
+          },
+          {
+            "id": 3,
+            "name": "Reality Check",
+            "duration_hint": 4.58,
+            "pause_after_sec": 0.2,
+            "narration": "You arrived fifteen minutes late today. The professor locked the door.",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "DOOR LOCKED.",
+            "speaker_badge": "FRIEND",
+            "sfx": "whoosh",
+            "music_mood": "bouncy",
+            "characters": [
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolour courtyard view showing the college clock tower clearly pointing to 9:20 AM and a classroom building with a closed door in the background. doodle stickman stickman in round glasses points toward the clock while holding his sky-blue notebook. doodle stickman stickman flinches nervously, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "deadpan reality check"
+          },
+          {
+            "id": 4,
+            "name": "The Fake Excuse",
+            "duration_hint": 4.58,
+            "pause_after_sec": 0.16,
+            "narration": "Bro, look! My bus tracker screenshot proves traffic delayed me!",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "PROOF HERE!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Close shot in watercolour style near a campus bulletin board. doodle stickman stickman with stretchy black ink arms waves a tiny doodle smartphone excitedly, his tangerine neck scarf fluttering as he tries to justify his delay. doodle stickman stickman leans in slowly to inspect, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "panicked defensive burst"
+          },
+          {
+            "id": 5,
+            "name": "Exposing the Timestamp",
+            "duration_hint": 4.19,
+            "pause_after_sec": 0.6,
+            "narration": "That screenshot timestamp is from last Wednesday.",
+            "speaker": "CalmFriend",
+            "camera_motion": "dramatic_tilt",
+            "transition": "slide_left",
+            "on_screen_text": "LAST WEEK?!",
+            "speaker_badge": "FRIEND",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "characters": [
+              "CalmFriend",
+              "ChillFriend"
+            ],
+            "image_prompt": "Watercolour stickman comedy beat by the courtyard bulletin board. doodle stickman stickman taps the phone screen deadpan while holding his sky-blue notebook, wearing tiny round glasses. doodle stickman stickman freezes in complete, awkward silence with big cartoon eyes wide open, Featuring chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "dry unimpressed monotone"
+          },
+          {
+            "id": 6,
+            "name": "The Punchline Loop",
+            "duration_hint": 4.97,
+            "pause_after_sec": 0.25,
+            "narration": "Relax! I am right on time for lecture... next semester.",
+            "speaker": "MainDoodle",
+            "camera_motion": "ken_burns_out",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "NEXT SEMESTER!",
+            "speaker_badge": "ME",
+            "sfx": "splash",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolour college courtyard setting near the chai tapri stall. doodle stickman stickman in a bright tangerine scarf slumps sheepishly, taking another slow sip from his clay chai cup. doodle stickman stickman shakes his head flatly while closing his sky-blue notebook, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "nervous sheepish chuckle"
+          }
+        ],
+        "hook_framework": "friend_roast_snap",
+        "critic_attempts": 0
+      },
+      "hook": "Sipping tapri chai at nine AM while claiming he never misses a single lecture.",
+      "critic_score": 98
     },
     {
       "episode_id": 33,
@@ -3937,8 +4550,146 @@
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
-      "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead each short with a visual punch (e.g., a bench‑partner showdown or a dead phone screen) within the first 2‑3 seconds, then ramp up rapid, relatable Indian school/college moments; keep the call‑to‑action as a quick on‑screen tag prompt o"
+      "updated_at": "2026-12-16T04:45:47+05:30",
+      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "story_override": {
+        "title": "Rooftop Snack Chaos: One Bite Survives the Wind",
+        "hook": "Samosa tray flies, pakoras vanish, vada pav drenches.",
+        "lesson": "One dry line beats a storm of snacks.",
+        "comment_cta": "Which snack survived your rooftop?",
+        "end_card_text": "TAG YOUR FOOD BUDDY",
+        "next_tease": "",
+        "critic_score": 96,
+        "runtime_mode": "comedy_long",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Wind steals samosa",
+            "duration_hint": 4.2,
+            "pause_after_sec": 0.16,
+            "narration": "Samosa tray flies, pakoras vanish, vada pav drenches.",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "STORY",
+            "sfx": "whoosh",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend",
+              "ChillFriend"
+            ],
+            "image_prompt": "Watercolour rooftop at dusk, single string‑lighted table, gusty wind tossing a tray of golden samosas. doodle stickman with bright tangerine scarf flails arms, eyes wide. doodle stickman in glasses watches, notebook half‑open, expression deadpan. Stray dog watches from railing, ears perked, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
+            "delivery": "urgent whisper"
+          },
+          {
+            "id": 2,
+            "name": "Pakoras poof",
+            "duration_hint": 4.0,
+            "pause_after_sec": 0.14,
+            "narration": "My friend shouts, \"Pakoras, come back!\"",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "NOPE",
+            "speaker_badge": "ME",
+            "sfx": "boing",
+            "music_mood": "tense",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Close‑up of the table as the wind snatches a plate of pakoras, scattering crumbs. doodle stickman lunges, scarf fluttering, mouth open in a shout. doodle stickman raises an eyebrow, notebook still, a small smile. The stray dog darts toward the crumbs, tail wagging, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
+            "delivery": "panicked fast"
+          },
+          {
+            "id": 3,
+            "name": "Vada pav soak",
+            "duration_hint": 4.5,
+            "pause_after_sec": 0.18,
+            "narration": "I watch rain splash the vada pav like a soggy meme.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "SOGGY",
+            "speaker_badge": "FRIEND",
+            "sfx": "splash",
+            "music_mood": "melancholy",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend",
+              "ChillFriend"
+            ],
+            "image_prompt": "Rain starts pouring over the rooftop, drenching a lone vada pav on the plate. doodle stickman, glasses glinting, holds notebook steady, lips pursed in a deadpan comment. doodle stickman looks horrified, scarf soaked. The dog shakes off water, droplets flying, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
+            "delivery": "dry deadpan"
+          },
+          {
+            "id": 4,
+            "name": "Desperate rescue",
+            "duration_hint": 4.3,
+            "pause_after_sec": 0.12,
+            "narration": "I grab a napkin, hope it’s a rescue mission.",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "SAVE?",
+            "speaker_badge": "ME",
+            "sfx": "pop_skid",
+            "music_mood": "urgent",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "doodle stickman lunges for a stray napkin on the floor, cape‑like scarf trailing. doodle stickman watches, notebook still, expression unchanged. The napkin flutters uselessly as the wind gusts harder, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles",
+            "delivery": "frantic gasp"
+          },
+          {
+            "id": 5,
+            "name": "Deadpan reaction",
+            "duration_hint": 4.8,
+            "pause_after_sec": 0.2,
+            "narration": "my friend sighs, \"We’ve got one dry biscuit now.\"",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_out",
+            "transition": "whip_pan",
+            "on_screen_text": "BISCUIT",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "light",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Under the table, a single biscuit lies untouched. doodle stickman lifts it gently, glasses reflecting the string lights, delivering a flat line. doodle stickman looks defeated, scarf drooping. The dog sniffs the biscuit, tail wagging, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text",
+            "delivery": "deadpan calm"
+          },
+          {
+            "id": 6,
+            "name": "Punchline loop",
+            "duration_hint": 5.0,
+            "pause_after_sec": 0.65,
+            "narration": "And that’s why the wind never steals a samosa again.",
+            "speaker": "Narrator",
+            "camera_motion": "pan_right",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "THE END",
+            "speaker_badge": "STORY",
+            "sfx": "yay",
+            "music_mood": "upbeat",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Wide shot of the rooftop, string lights glowing, wind calm. doodle stickman holds the dry biscuit, scarf fluttering lightly. doodle stickman smiles, notebook closed. The stray dog sits proudly beside the biscuit. The scene loops back to the empty tray, hinting the samosa is gone, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no watermarks",
+            "delivery": "dry grin"
+          }
+        ],
+        "hook_framework": "rule_of_three_twist",
+        "critic_attempts": 0
+      },
+      "hook": "Samosa tray flies, pakoras vanish, vada pav drenches.",
+      "critic_score": 96
     },
     {
       "episode_id": 34,
@@ -4402,8 +5153,448 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30"
+    },
+    {
+      "episode_id": 43,
+      "episode_code": "EP43",
+      "rank": 43,
+      "day": 14,
+      "scheduled_date": "2026-12-21",
+      "slot": "morning_0900",
+      "publish_time_ist": "09:00",
+      "playlist_key": "zinker_school_life",
+      "playlist_slug": "zinker_school_life",
+      "playlist_name": "Zinker: School & College Life",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "setting_hint": "College canteen, metal trays, chai tapri, morning sunlight through fan.",
+      "title": "The 8‑AM Canteen Queue That Never Ends",
+      "hook_line": "Teacher announced surprise quiz and the canteen line stretched to the gate.",
+      "problem": "You reach the canteen at 8:00 am for a quick tea, but the queue is already a mile long.",
+      "escalation": [
+        "You squeeze past two students, spill your chai on the floor, and the line stalls.",
+        "The canteen lady announces the last samosa is gone, and the queue erupts."
+      ],
+      "twist": "The ‘last samosa’ was actually a veggie roll you already ate while waiting.",
+      "lesson": "Patience beats panic, especially when you’re already full.",
+      "comment_cta": "Which queue have you survived today?",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "chai_cup",
+        "tray"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-16T04:43:23+05:30",
+      "hook_framework": "statement_snap",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 44,
+      "episode_code": "EP44",
+      "rank": 44,
+      "day": 14,
+      "scheduled_date": "2026-12-21",
+      "slot": "afternoon_1430",
+      "publish_time_ist": "14:30",
+      "playlist_key": "zinker_friend_roast",
+      "playlist_slug": "zinker_friend_roast",
+      "playlist_name": "Zinker: Friend Roast & Cringe",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "setting_hint": "Hostel room with bunk beds, shared bathroom, flickering bulb.",
+      "title": "The ‘I Got Wi‑Fi Everywhere’ Flex",
+      "hook_line": "He bragged, \"My 4G works even in the hostel bathroom!\"",
+      "problem": "Friend claims his phone never loses signal, even in the most dead zones.",
+      "escalation": [
+        "He streams a video during a group study, everyone watches his flawless connection.",
+        "The video buffers at 0.2 s, and his screen freezes on a meme.",
+        "He pulls out a hotspot router, but the power goes out in the hostel."
+      ],
+      "twist": "He was actually using the Wi‑Fi from the next room’s study hall through the wall.",
+      "lesson": "Confidence is great until the power switch flips.",
+      "comment_cta": "Rate his signal claim /10",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "router"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-16T04:43:23+05:30",
+      "hook_framework": "confession",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 45,
+      "episode_code": "EP45",
+      "rank": 45,
+      "day": 14,
+      "scheduled_date": "2026-12-21",
+      "slot": "evening_2000",
+      "publish_time_ist": "20:00",
+      "playlist_key": "zinker_chaos_comedy",
+      "playlist_slug": "zinker_chaos_comedy",
+      "playlist_name": "Zinker: Chaos Comedy Skits",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "setting_hint": "Exam hall with wooden desks, ceiling fan, loudspeaker, emergency exit sign.",
+      "title": "Exam Hall: The Triple Disaster",
+      "hook_line": "First the pen leaks, then the fire alarm, then the projector dies.",
+      "problem": "You sit in the exam hall with a fresh answer sheet and a brand‑new pen.",
+      "escalation": [
+        "The pen's ink smears across the paper as soon as you start writing.",
+        "A fire alarm blares, and everyone stands up, dropping their sheets.",
+        "The projector flickers, showing a meme instead of the question paper."
+      ],
+      "twist": "The invigilator declares the exam cancelled, but the professor hands out a surprise pop‑quiz on the hallway walls.",
+      "lesson": "Expect the unexpected, especially when you’re already messy.",
+      "comment_cta": "Send this to the friend who always brings the ‘lucky’ pen",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "pen",
+        "answer_sheet",
+        "projector"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-16T04:43:23+05:30",
+      "hook_framework": "rule_of_three_twist",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 46,
+      "episode_code": "EP46",
+      "rank": 46,
+      "day": 15,
+      "scheduled_date": "2026-12-22",
+      "slot": "morning_0900",
+      "publish_time_ist": "09:00",
+      "playlist_key": "zinker_school_life",
+      "playlist_slug": "zinker_school_life",
+      "playlist_name": "Zinker: School & College Life",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "setting_hint": "College lecture hall, projector screen, cracked phone, chai cup on the desk",
+      "title": "When the Class Quiz Turns Into a Panic Parade",
+      "hook_line": "Confession: I hit ‘join’ on the live quiz with my mic off.",
+      "problem": "The teacher launches a surprise online quiz and the group chat explodes with panic.",
+      "escalation": [
+        "Friend A fumbles the QR code, drops the phone on the desk, and the screen cracks.",
+        "Friend B scrambles to type answers while the timer flashes red, but the Wi‑Fi drops at 0:05."
+      ],
+      "twist": "The quiz was just a warm‑up and the real marks start after the break.",
+      "lesson": "Don’t let a glitch steal your calm before the real test.",
+      "comment_cta": "Which panic move are you?",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "chai_cup"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-16T04:43:23+05:30",
+      "hook_framework": "confession",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 47,
+      "episode_code": "EP47",
+      "rank": 47,
+      "day": 15,
+      "scheduled_date": "2026-12-22",
+      "slot": "evening_2000",
+      "publish_time_ist": "20:00",
+      "playlist_key": "zinker_chaos_comedy",
+      "playlist_slug": "zinker_chaos_comedy",
+      "playlist_name": "Zinker: Chaos Comedy Skits",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "setting_hint": "Hostel room with bunk beds, candle, phone, midnight snack tray",
+      "title": "Hostel Night: Power Out, Alarm Clock, and the Midnight Snack",
+      "hook_line": "Number hook: 3 alarms, 2 candles, 1 missing samosa.",
+      "problem": "The hostel power flickers off at 10 PM, and the trio needs to finish a project deadline.",
+      "escalation": [
+        "Friend A lights a candle, but the wind from the fan blows it out, so he uses a phone flashlight.",
+        "Friend B sets three alarms on his phone, yet each snooze adds five minutes of panic.",
+        "Friend C sneaks to the kitchen for a samosa, but the fridge door slams and wakes the warden."
+      ],
+      "twist": "The warden turns out to be the project supervisor, and he hands out extra marks for “creative problem‑solving”.",
+      "lesson": "Sometimes the biggest glitches bring the best surprise credits.",
+      "comment_cta": "Rate the chaos /10",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "candle"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-16T04:43:23+05:30",
+      "hook_framework": "number_hook",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 48,
+      "episode_code": "EP48",
+      "rank": 48,
+      "day": 15,
+      "scheduled_date": "2026-12-22",
+      "slot": "afternoon_1430",
+      "publish_time_ist": "14:30",
+      "playlist_key": "zinker_friend_roast",
+      "playlist_slug": "zinker_friend_roast",
+      "playlist_name": "Zinker: Friend Roast & Cringe",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "setting_hint": "College canteen, plastic trays, UPI app on a smartphone.",
+      "title": "The 'I’ll Remember the Bill' Flex That Backfires",
+      "hook_line": "He swears he never forgets a group bill.",
+      "problem": "The friends order a mixed platter at the canteen and the total comes to ₹842.",
+      "escalation": [
+        "He loudly declares he'll split it perfectly on the spot.",
+        "He opens the UPI app, taps ‘split equally’, and the app crashes.",
+        "The group watches his panic as he frantically tries to recalculate."
+      ],
+      "twist": "He ends up paying the whole ₹842 with a smile, claiming it was ‘just a test of his generosity’.",
+      "lesson": "Flexing confidence without a backup plan lands you the full bill.",
+      "comment_cta": "Who’s the bill‑splitting hero in your squad?",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "smartphone",
+        "plastic_tray"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-16T04:44:08+05:30",
+      "hook_framework": "statement_snap",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 49,
+      "episode_code": "EP49",
+      "rank": 49,
+      "day": 16,
+      "scheduled_date": "2026-12-23",
+      "slot": "morning_0900",
+      "publish_time_ist": "09:00",
+      "playlist_key": "zinker_school_life",
+      "playlist_slug": "zinker_school_life",
+      "playlist_name": "Zinker: School & College Life",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "setting_hint": "Bedroom with a ceiling fan, laptop, chai cup on the desk.",
+      "title": "When the Wi‑Fi Drops Mid‑Lecture",
+      "hook_line": "POV: The lecture slides freeze just as the professor asks a question.",
+      "problem": "During an online class, the Wi‑Fi drops exactly when the teacher asks to solve a math problem.",
+      "escalation": [
+        "The panic‑friend mics on his phone, hoping the audio works.",
+        "He writes the solution on a napkin, holds it up, but the camera freezes again."
+      ],
+      "twist": "The professor had already posted the answer in the chat, and the calm friend just scrolls it out.",
+      "lesson": "Sometimes the fastest fix is just to read the chat.",
+      "comment_cta": "Rate your Wi‑Fi panic level /10",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "laptop",
+        "chai_cup",
+        "napkin"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-16T04:44:08+05:30",
+      "hook_framework": "pov_scene",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 50,
+      "episode_code": "EP50",
+      "rank": 50,
+      "day": 16,
+      "scheduled_date": "2026-12-23",
+      "slot": "afternoon_1430",
+      "publish_time_ist": "14:30",
+      "playlist_key": "zinker_friend_roast",
+      "playlist_slug": "zinker_friend_roast",
+      "playlist_name": "Zinker: Friend Roast & Cringe",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "setting_hint": "Hostel kitchen corner, electric kettle, packet of instant noodles.",
+      "title": "The ‘I Can Cook Instant Noodles’ Showoff",
+      "hook_line": "He boasts he can turn instant noodles into a five‑star meal.",
+      "problem": "In the hostel mess, he claims he’ll make gourmet noodles with just a kettle.",
+      "escalation": [
+        "He adds extra masala, a splash of soy sauce, and a sprinkle of coriander.",
+        "The noodles turn soggy, the kettle sputters, and the smell alerts the warden."
+      ],
+      "twist": "He serves the 'masterpiece' and the calm friend pretends it’s delicious, then asks for extra water.",
+      "lesson": "Confidence in the kitchen often needs a fire extinguisher.",
+      "comment_cta": "Send this to the chef‑friend who thinks he’s Gordon Ramsay",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "kettle",
+        "noodle_packet"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-16T04:44:08+05:30",
+      "hook_framework": "friend_roast_snap",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 51,
+      "episode_code": "EP51",
+      "rank": 51,
+      "day": 16,
+      "scheduled_date": "2026-12-23",
+      "slot": "evening_2000",
+      "publish_time_ist": "20:00",
+      "playlist_key": "zinker_chaos_comedy",
+      "playlist_slug": "zinker_chaos_comedy",
+      "playlist_name": "Zinker: Chaos Comedy Skits",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "setting_hint": "Cluttered hostel study desk with glowing laptop screen, empty chai paper cups, and tangled charger wires",
+      "title": "When the Group Project File Needs One Last Rename",
+      "hook_line": "Everyone swears their part of the project is finished, except the one who hasn't opened Word.",
+      "problem": "Three stickmen stare at a laptop at 11:45 PM while trying to assemble a final presentation titled 'Project_Final_v12_FINAL_really_final.pptx'.",
+      "escalation": [
+        "my friend inserts a random jpeg downloaded from a meme page instead of the economics chart.",
+        "my friend panics and tries to delete the entire slide deck while the laptop battery drops to two percent.",
+        "my friend plugs in a dead power bank and taps the spacebar with extreme confidence."
+      ],
+      "twist": "The file successfully saves, but the entire presentation is written in Comic Sans font.",
+      "lesson": "Never trust anyone who says formatting takes five minutes.",
+      "comment_cta": "Send this to the teammate who does zero work until the final night",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "laptop",
+        "empty_chai_cup",
+        "tangled_charger"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-16T04:44:08+05:30",
+      "hook_framework": "statement_snap",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
     }
   ],
-  "last_uploaded_at": "2026-12-15T23:31:48+05:30",
-  "last_uploaded_ep_id": 26
+  "last_uploaded_at": "2026-12-16T04:46:22+05:30",
+  "last_uploaded_ep_id": 27
 }

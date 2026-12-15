@@ -1,53 +1,54 @@
 {
-  "fetched_at": "2026-12-15T00:47:40+05:30",
-  "summary": "Today: Tuesday 15 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.\nTalking about right now (web-grounded):\n- 'Ashamed to call him our teacher…': Handique Girls' College students hit out at 'predator' professor\n- Indian-origin CEO whose father never finished college helps US student pursue his degree\n- Karnataka School Children Risk Their Lives to Board Overcrowded Bus, Viral Video Sparks Safety Concerns\n- Newham College celebrates achievements of higher education graduates\nTrending headlines (use only as a loose relatable hook, never invent facts):\n- dubai capitals vs abu dhabi knight riders standings\n- warren buffett headquarters staff inheritance\n- international league t20\n- sabres vs senators\n- hunger games prequel dropped theaters\n- ap top 25 basketball",
-  "season": "Tuesday 15 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.",
+  "fetched_at": "2026-12-16T04:43:23+05:30",
+  "summary": "Today: Wednesday 16 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.\nTalking about right now (web-grounded):\n- Why students often end up choosing careers their friends want, educator Shobhit Nirwan shares insight\n- The students who challenged India's education system in 2026\n- From It’s done bro to Jensen Huang—the memes that defined 2026\n- Money Follows My Brother To Saifu Ko Ghee Do: 2026's Funniest Celebrity Memes\n- Face Swap Apps and Digital Safety: What Students and Families in India Should Know\nTrending headlines (use only as a loose relatable hook, never invent facts):\n- game of thrones spin-off\n- sam altman dario amodei criticism\n- copa del rey games\n- stony brook vs ohio state\n- CVS's Mandatory Prescription App Trains AI/sells ads based on your health info\n- Barça steal the show with three awards at the Golden Boy Gala",
+  "season": "Wednesday 16 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.",
   "grounded": [
-    "'Ashamed to call him our teacher…': Handique Girls' College students hit out at 'predator' professor",
-    "Indian-origin CEO whose father never finished college helps US student pursue his degree",
-    "Karnataka School Children Risk Their Lives to Board Overcrowded Bus, Viral Video Sparks Safety Concerns",
-    "Newham College celebrates achievements of higher education graduates"
+    "Why students often end up choosing careers their friends want, educator Shobhit Nirwan shares insight",
+    "The students who challenged India's education system in 2026",
+    "From It’s done bro to Jensen Huang—the memes that defined 2026",
+    "Money Follows My Brother To Saifu Ko Ghee Do: 2026's Funniest Celebrity Memes",
+    "Face Swap Apps and Digital Safety: What Students and Families in India Should Know"
   ],
   "trends": [
     {
-      "title": "dubai capitals vs abu dhabi knight riders standings",
+      "title": "game of thrones spin-off",
+      "source": "google_trends_US",
+      "context": "Prime Video’s Very R-Rated Sci-Fi Series Is Officially IMDb’s Biggest Show of 2026"
+    },
+    {
+      "title": "sam altman dario amodei criticism",
+      "source": "google_trends_US",
+      "context": "Two Legendary AI Scientists Go Onstage and Demolish Sam Altman and Dario Amodei as Charlatans Who Have \"Grabbed\" the Tech and Warped It to Their Own Purposes"
+    },
+    {
+      "title": "copa del rey games",
       "source": "google_trends_IN",
-      "context": "ADKR vs DCP, 30th Match, International League T20 2026 - Commentary"
+      "context": "Why is there no VAR in Barcelona’s Copa del Rey game against Real Zaragoza today?"
     },
     {
-      "title": "warren buffett headquarters staff inheritance",
+      "title": "stony brook vs ohio state",
       "source": "google_trends_US",
-      "context": "Billionaire Warren Buffett leaves money for his family and all the longtime employees at his HQ"
+      "context": "What To Watch: Ohio State looks to bounce back by hosting Stony Brook"
     },
     {
-      "title": "international league t20",
+      "title": "CVS's Mandatory Prescription App Trains AI/sells ads based on your health info",
+      "source": "hacker_news",
+      "context": "CVS's Mandatory Prescription App Trains AI/sells ads based on your health info"
+    },
+    {
+      "title": "Barça steal the show with three awards at the Golden Boy Gala",
       "source": "google_trends_IN",
-      "context": "Live Cricket Score, Schedule, Latest News, Stats & Videos"
+      "context": "Barça steal the show with three awards at the Golden Boy Gala"
     },
     {
-      "title": "sabres vs senators",
+      "title": "meghan, duchess of sussex",
       "source": "google_trends_US",
-      "context": "Sabres at Senators | How to watch, lineup notes, and storylines | Buffalo Sabres"
+      "context": "Meghan Markle and Prince Harry Reveal Christmas Card with Rare New Photo of Prince Archie and Princess Lilibet"
     },
     {
-      "title": "hunger games prequel dropped theaters",
+      "title": "servicio de control de inmigración y aduanas",
       "source": "google_trends_US",
-      "context": "Weekend Preview: HUNGER GAMES Angling for Fourth Straight Win"
-    },
-    {
-      "title": "ap top 25 basketball",
-      "source": "google_trends_US",
-      "context": "Illinois grabs No. 1 in AP Top 25 for 1st time since '04-05"
-    },
-    {
-      "title": "Firefight Winter Update: Firefight, Theater, and more",
-      "source": "google_news_tech",
-      "context": "Firefight Winter Update: Firefight, Theater, and more - Halo Waypoint"
-    },
-    {
-      "title": "NASA maps previously unknown structures at the most distant edges of our solar system",
-      "source": "google_news_science",
-      "context": "NASA maps previously unknown structures at the most distant edges of our solar system - Space"
+      "context": "Agentes de ICE declararon que les dieron luz verde para detener inmigrantes en San Francisco usando emojis"
     }
   ],
   "sources": [
