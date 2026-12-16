@@ -212,9 +212,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--force", action="store_true", help="Force re-render even if output MP4 already exists")
     parser.add_argument("--custom-storyline", type=str, default="", help="Override storyline/prompt for the selected episode")
     parser.add_argument("--setting-hint", type=str, default="", help="Optional setting hint for AI scene generation")
-    parser.add_argument("--long-prep", action="store_true", help="Day-1 prep for every-2-days Zinker long episode (topic + 14-scene script + first half 16:9 art)")
-    parser.add_argument("--long-publish", action="store_true", help="Day-2 render + upload for every-2-days Zinker long episode (YT 16:9 + IG Reels 9:16 + FB)")
-    parser.add_argument("--long-status", action="store_true", help="Print Zinker long-episode queue and Cloudflare ledger summary")
+    parser.add_argument("--long-step", action="store_true", help="Advance or run one N-day Zinker long-episode step (prep batch -> render -> publish)")
+    parser.add_argument("--long-prep", action="store_true", help="Run 1 UTC-day prep batch for Zinker long episode (topic/script + staged 16:9 art)")
+    parser.add_argument("--long-publish", action="store_true", help="Render + upload ready Zinker long episode (YT 16:9 + IG Reels <175s 9:16 + FB)")
+    parser.add_argument("--long-status", action="store_true", help="Print Zinker long-episode queue and Cloudflare/YouTube quota summary")
     return parser
 
 
@@ -399,10 +400,35 @@ def main(argv: list[str] | None = None) -> None:
             print_long_status(runner)
             return
 
+        if args.long_step:
+            from zinker.long_runner import run_long_step
+
+            if args.dry_run:
+                step_dry = True
+            elif args.live or args.render_only:
+                step_dry = False
+            else:
+                step_dry = cfg.setting("DRY_RUN", "true").lower() in {"1", "true", "yes"}
+            res = run_long_step(
+                runner,
+                ep_id=args.ep,
+                dry_run=step_dry,
+                render_only=bool(args.render_only),
+                force=bool(args.force),
+            )
+            print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            return
+
         if args.long_prep:
             from zinker.long_runner import run_long_prep
 
-            res = run_long_prep(runner, dry_run=bool(args.dry_run), allow_network=not bool(args.dry_run))
+            res = run_long_prep(
+                runner,
+                ep_id=args.ep,
+                dry_run=bool(args.dry_run),
+                allow_network=not bool(args.dry_run),
+                force=bool(args.force),
+            )
             print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
             return
 

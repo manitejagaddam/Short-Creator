@@ -153,6 +153,7 @@ class ZinkerPlugin(CreativePlugin):
         cf_ledger = CloudflareNeuronLedger(
             self.cfg.paths.data_dir / "cloudflare_ledger.json",
             self.cfg.quotas.cloudflare_neurons_day,
+            neurons_per_image=self.cfg.quotas.cloudflare_neurons_per_image,
         )
         with tempfile.TemporaryDirectory(prefix=f"zinker_v2_ep_{ep_id:02d}_") as tmp:
             work_dir = Path(tmp)

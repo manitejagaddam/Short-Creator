@@ -10,8 +10,13 @@
  *       covering all 3 daily slots (09:00, 14:30, 20:00 IST).
  *
  * De-duplication (IMPORTANT): the GitHub workflows ALSO have native `schedule:` crons
- * (tiny: 02:04/11:04/13:34 UTC; zinker: 03:17/08:47/12:17/14:47 UTC). This worker's ticks
- * therefore overlap the same slots. To avoid dispatching the same slot twice, `scheduled()` first asks
+ * (tiny: 02:04/11:04/13:34/16:04 UTC; zinker: 03:17/08:47/14:47/16:47 UTC). This worker's ticks
+ * therefore overlap the same Shorts slots. Note that late-IST long-episode steps (`auto_long_cycle`)
+ * run ONLY on the native GitHub schedule crons (`4 16 * * *` = 21:34 IST for Tiny Genius,
+ * `47 16 * * *` = 22:17 IST for Zinker, both AFTER daily Shorts slots) or via explicit manual
+ * `POST /api/cron/trigger` with `action: "long_step"`. The worker's scheduled `run_catchup` ticks
+ * never trigger `auto_long_cycle`, so Long never starves Shorts or double-fires. To avoid dispatching
+ * the same slot twice, `scheduled()` first asks
  * GitHub whether the target workflow already has a run created within `DEDUPE_WINDOW_MIN` minutes
  * (any event: schedule / workflow_dispatch) and skips the dispatch if so. The lookup is fail-open
  * (an API error still dispatches). A native cron that fires AFTER this worker's tick cannot be
@@ -64,6 +69,7 @@ const ALLOWED_ACTIONS = new Set([
   "prepare_script_batch",
   "trend_daily",
   "token_health",
+  "long_step",
   "long_prep",
   "long_publish",
   "long_status",

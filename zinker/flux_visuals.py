@@ -18,6 +18,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import re
 import shutil
 import threading
@@ -328,6 +329,7 @@ def _generate_cloudflare_flux(
     target_w: int = WIDTH,
     target_h: int = HEIGHT,
     cf_ledger: Any = None,
+    model: str | None = None,
 ) -> bool:
     """Call Cloudflare Workers AI FLUX (native 9:16 or 16:9 FLUX.2 Klein multipart -> FLUX.1 fallback)."""
     load_zinker_env()
@@ -353,14 +355,14 @@ def _generate_cloudflare_flux(
         if cf_ledger is not None:
             cf_ledger.mark_exhausted("cf_429")
 
-    model = get_zinker_setting("ZINKER_CLOUDFLARE_IMAGE_MODEL") or DEFAULT_CF_IMAGE_MODEL
+    resolved_model = (model or get_zinker_setting("ZINKER_CLOUDFLARE_IMAGE_MODEL") or DEFAULT_CF_IMAGE_MODEL).strip()
     ok = False
     try:
         raw_bytes = call_cloudflare_flux_image(
             account_id=acc_id,
             api_token=token,
             prompt=prompt,
-            model=model,
+            model=resolved_model,
             width=cf_width,
             height=cf_height,
             steps=4,
@@ -462,11 +464,27 @@ def _generate_one_scene(
     target_w: int = WIDTH,
     target_h: int = HEIGHT,
     cf_ledger: Any = None,
+    model: str | None = None,
+    channel_cfg: Any = None,
 ) -> str:
     """Generate one scene into its cache path. Returns the provider name, or '' when every provider failed."""
     if abort.is_set():
         return ""
     cached_png: Path = task["cached_png"]
+    cutaway_query = str(task.get("cutaway_query") or "").strip()
+    if cutaway_query:
+        cut_res = fetch_pixabay_cutaway(
+            query=cutaway_query,
+            dst_png=cached_png,
+            target_w=target_w,
+            target_h=target_h,
+            orientation="horizontal" if target_w >= target_h else "vertical",
+            channel_cfg=channel_cfg,
+        )
+        if cut_res and cut_res.get("ok"):
+            task["attribution"] = cut_res
+            return "pixabay_cutaway"
+
     if _generate_cloudflare_flux(
         task["prompt"],
         task["seed"],
@@ -477,6 +495,7 @@ def _generate_one_scene(
         target_w=target_w,
         target_h=target_h,
         cf_ledger=cf_ledger,
+        model=model,
     ):
         if _is_valid_scene_png(cached_png, target_w=target_w, target_h=target_h) and _has_illustration_detail(cached_png):
             return "cloudflare_flux"
@@ -488,6 +507,132 @@ def _generate_one_scene(
             return "gemini_image"
         cached_png.unlink(missing_ok=True)
     return ""
+
+
+_SCENE_NUM_RE = re.compile(r"(?:scene_|keyframe_|^s)(\d+)\b", re.IGNORECASE)
+
+
+def extract_scene_number(path: Path | str) -> int | None:
+    """Extract numeric scene id from filenames like `scene_02.png`, `s10_tag.png`, or `keyframe_12.png`."""
+    stem = Path(path).stem
+    m = _SCENE_NUM_RE.search(stem)
+    if m:
+        return int(m.group(1))
+    m_any = re.search(r"(\d+)", stem)
+    return int(m_any.group(1)) if m_any else None
+
+
+def sort_scene_images_natural(scene_images: list[Path | str]) -> list[Path]:
+    """Return `scene_images` sorted by natural numeric scene order (`1, 2, ..., 10`)."""
+    paths = [Path(p) for p in scene_images]
+    return sorted(
+        paths,
+        key=lambda p: (
+            extract_scene_number(p) if extract_scene_number(p) is not None else 10**9,
+            p.name.lower(),
+        ),
+    )
+
+
+def _resolve_zinker_pixabay_key(
+    api_key: str | None = None,
+    channel_cfg: Any = None,
+) -> str:
+    """Read Pixabay key strictly from explicit param, channel_cfg, ZINKER_PIXABAY_API_KEY, or isolated CI env."""
+    if api_key and str(api_key).strip():
+        return str(api_key).strip()
+    if channel_cfg is not None and hasattr(channel_cfg, "setting"):
+        val = str(channel_cfg.setting("ZINKER_PIXABAY_API_KEY", "") or channel_cfg.setting("PIXABAY_API_KEY", "")).strip()
+        if val:
+            return val
+    z_val = get_zinker_setting("ZINKER_PIXABAY_API_KEY")
+    if z_val:
+        return z_val
+    return os.environ.get("PIXABAY_API_KEY", "").strip()
+
+
+def fetch_pixabay_cutaway(
+    query: str = "",
+    dst_png: Path | str | None = None,
+    *,
+    scene: dict[str, Any] | None = None,
+    api_key: str | None = None,
+    channel_cfg: Any = None,
+    target_w: int = 1344,
+    target_h: int = 768,
+    orientation: str = "horizontal",
+    timeout: int = 15,
+    used_urls: set[str] | None = None,
+) -> dict[str, Any] | None:
+    """Optional Pixabay cutaway helper for explicit Space/scenic B-roll scenes (never overrides default stickmen)."""
+    resolved_query = str(
+        query
+        or (scene or {}).get("pixabay_cutaway_query")
+        or (scene or {}).get("cutaway_query")
+        or ""
+    ).strip()
+    if not resolved_query:
+        return None
+    key = _resolve_zinker_pixabay_key(api_key=api_key, channel_cfg=channel_cfg)
+    if not key:
+        return None
+    if dst_png is None:
+        return None
+    dst_path = Path(dst_png)
+    seen = used_urls if used_urls is not None else set()
+
+    try:
+        resp = requests.get(
+            "https://pixabay.com/api/",
+            params={
+                "key": key,
+                "q": resolved_query,
+                "safesearch": "true",
+                "orientation": orientation if orientation in {"horizontal", "vertical", "all"} else "horizontal",
+                "image_type": "all",
+                "per_page": 6,
+            },
+            headers={"User-Agent": "ZinkerStudio/2.0"},
+            timeout=timeout,
+        )
+        if not resp.ok:
+            return None
+        hits = (resp.json() or {}).get("hits") or []
+    except Exception:
+        return None
+
+    for hit in hits:
+        if not isinstance(hit, dict):
+            continue
+        url = str(hit.get("largeImageURL") or hit.get("webformatURL") or "").strip()
+        if not url or url in seen:
+            continue
+        try:
+            img_resp = requests.get(url, headers={"User-Agent": "ZinkerStudio/2.0"}, timeout=timeout)
+            if not img_resp.ok or len(img_resp.content) < 4096:
+                continue
+            if not _compose_scene_image(img_resp.content, dst_path, target_w=target_w, target_h=target_h):
+                dst_path.unlink(missing_ok=True)
+                continue
+            if not _has_illustration_detail(dst_path):
+                dst_path.unlink(missing_ok=True)
+                continue
+            seen.add(url)
+            credit = str(hit.get("user") or "Pixabay").strip() or "Pixabay"
+            return {
+                "ok": True,
+                "path": dst_path,
+                "source": "pixabay_cutaway",
+                "url": url,
+                "credit": credit,
+                "license": "Pixabay License",
+                "attribution": f"Visual cutaway: Pixabay / {credit}",
+                "query": resolved_query,
+            }
+        except Exception:
+            dst_path.unlink(missing_ok=True)
+            continue
+    return None
 
 
 def generate_scene_images(
@@ -502,6 +647,9 @@ def generate_scene_images(
     cache_subdir: str | None = None,
     max_new_images: int | None = None,
     cf_ledger: Any = None,
+    model: str | None = None,
+    channel_cfg: Any = None,
+    on_scene_done: Any = None,
 ) -> list[Path]:
     """Generate fresh AI illustrations per beat in ``story['scenes']``.
 
@@ -525,7 +673,7 @@ def generate_scene_images(
     resolved_cf_w = int(cf_width or (1344 if target_w > target_h else 768))
     resolved_cf_h = int(cf_height or (768 if target_w > target_h else 1344))
 
-    model = get_zinker_setting("ZINKER_CLOUDFLARE_IMAGE_MODEL") or DEFAULT_CF_IMAGE_MODEL
+    resolved_model = (model or get_zinker_setting("ZINKER_CLOUDFLARE_IMAGE_MODEL") or DEFAULT_CF_IMAGE_MODEL).strip()
     base_seed = _episode_seed(ep, story)
 
     tasks: list[dict[str, Any]] = []
@@ -533,14 +681,21 @@ def generate_scene_images(
         sid = int(scene.get("id") or idx)
         scene_seed = (base_seed + sid * 1009) & 0x7FFFFFFF
         prompt, style_lock = _scene_prompt_text(ep, story, scene)
-        cache_key = _prompt_cache_key(prompt, style_lock, model, scene_seed, target_w=target_w, target_h=target_h)
+        cache_key = _prompt_cache_key(prompt, style_lock, resolved_model, scene_seed, target_w=target_w, target_h=target_h)
         safe_tag = re.sub(r"[^a-z0-9]+", "_", str(scene.get("name") or f"scene_{sid}").lower()).strip("_")[:24]
+        explicit_cutaway = ""
+        if str(scene.get("cutaway_source") or scene.get("broll_source") or scene.get("visual_type") or "").strip().lower() in {
+            "pixabay",
+            "pixabay_cutaway",
+        } or scene.get("pixabay_cutaway_query"):
+            explicit_cutaway = str(scene.get("pixabay_cutaway_query") or scene.get("cutaway_query") or "").strip()
         tasks.append(
             {
                 "idx": idx,
                 "sid": sid,
                 "seed": scene_seed,
                 "prompt": prompt,
+                "cutaway_query": explicit_cutaway,
                 "cached_png": ep_cache_dir / f"s{sid:02d}_{safe_tag}_{cache_key}.png",
                 "work_png": work_path / f"scene_{sid:02d}.png",
                 "source": "",
@@ -550,6 +705,11 @@ def generate_scene_images(
     def _finish(task: dict[str, Any], source: str) -> None:
         shutil.copyfile(task["cached_png"], task["work_png"])
         task["source"] = source
+        if on_scene_done is not None:
+            try:
+                on_scene_done(task["sid"], source, task["cached_png"])
+            except Exception:
+                pass
 
     # Pass 1: exact cache hits
     for task in tasks:
@@ -578,6 +738,8 @@ def generate_scene_images(
             target_w=target_w,
             target_h=target_h,
             cf_ledger=cf_ledger,
+            model=resolved_model,
+            channel_cfg=channel_cfg,
         )
         if not src:
             raise _fail(first)
@@ -585,7 +747,7 @@ def generate_scene_images(
         generated_now += 1
     first_ref: Path | None = first["work_png"] if first["work_png"].is_file() else None
 
-    # Pass 3: remaining scenes with bounded concurrency (honouring `max_new_images` for staged 2-day prep)
+    # Pass 3: remaining scenes with bounded concurrency (honouring `max_new_images` for staged prep)
     remaining_budget = max(0, budget - generated_now)
     pending = [t for t in tasks[1:] if not t["source"]][:remaining_budget]
     if pending:
@@ -603,6 +765,8 @@ def generate_scene_images(
                     target_w=target_w,
                     target_h=target_h,
                     cf_ledger=cf_ledger,
+                    model=resolved_model,
+                    channel_cfg=channel_cfg,
                 ): t
                 for t in pending
             }
@@ -669,4 +833,133 @@ def verify_episode_visuals(
     return True, "Real stickman/scene artwork verified across all keyframes."
 
 
-__all__ = ["ZinkerVisualPostponeError", "generate_scene_images", "verify_episode_visuals"]
+_BAD_PROVENANCE_SOURCES = frozenset({"atmospheric_fallback", "cached_reuse", "blank_gradient", "pending"})
+
+
+def verify_long_visuals(
+    story: dict[str, Any],
+    scene_images: list[Path | str],
+    provenance_path: Path | str | None = None,
+    *,
+    ep_id: int | str | None = None,
+    min_width: int = 64,
+    min_height: int = 64,
+) -> tuple[bool, str]:
+    """Verify all Zinker Long scene artworks, reject missing/blank gradients, enforce natural numeric order,
+    and write `visual_provenance.json` inside `long_ep_{id}` (or explicit `provenance_path`).
+    """
+    scenes = list(story.get("scenes") or [])
+    if not scenes:
+        return False, "Story contains no scenes to verify."
+
+    paths = [Path(p) for p in (scene_images or [])]
+    if len(paths) < len(scenes):
+        return False, f"Expected {len(scenes)} scene images, got {len(paths)}."
+
+    # Resolve episode id & provenance destination
+    resolved_ep_id: int = 0
+    for cand in (ep_id, story.get("episode_id"), story.get("id")):
+        if cand is not None:
+            try:
+                resolved_ep_id = int(cand)
+                break
+            except (TypeError, ValueError):
+                pass
+    if resolved_ep_id <= 0 and paths:
+        m_ep = re.search(r"long_ep_(\d+)", str(paths[0].parent.name))
+        if m_ep:
+            resolved_ep_id = int(m_ep.group(1))
+
+    if provenance_path is not None:
+        p_raw = Path(provenance_path)
+        prov_out = p_raw / "visual_provenance.json" if (p_raw.is_dir() or p_raw.suffix.lower() != ".json") else p_raw
+    else:
+        ep_dir = V2_CACHE_DIR / f"long_ep_{resolved_ep_id:02d}"
+        prov_out = ep_dir / "visual_provenance.json"
+
+    # Enforce natural numeric scene ordering when filenames carry scene numbers
+    checked_paths = paths[: len(scenes)]
+    extracted_nums = [extract_scene_number(p) for p in checked_paths]
+    numeric_present = [n for n in extracted_nums if n is not None]
+    if len(numeric_present) == len(checked_paths):
+        if len(set(numeric_present)) != len(numeric_present) or numeric_present != sorted(numeric_present):
+            return False, f"Scene images are not in natural numeric scene order: {numeric_present}"
+
+    # Inspect any existing provenance file for forbidden fallback/pending tags
+    existing_sources: dict[int, str] = {}
+    if prov_out.is_file():
+        try:
+            old_prov = json.loads(prov_out.read_text(encoding="utf-8"))
+            for item in old_prov.get("scenes") or []:
+                if not isinstance(item, dict):
+                    continue
+                sid_old = item.get("scene_id")
+                src_old = str(item.get("source") or "").strip()
+                if sid_old is not None and src_old:
+                    existing_sources[int(sid_old)] = src_old
+            bad_old = [
+                sid
+                for sid, src in existing_sources.items()
+                if src in _BAD_PROVENANCE_SOURCES and sid <= len(scenes)
+            ]
+            if bad_old:
+                return False, f"Existing provenance contains invalid/fallback sources for scenes {sorted(bad_old)}."
+        except Exception as exc:
+            return False, f"Could not parse existing visual_provenance.json: {exc}"
+
+    verified_entries: list[dict[str, Any]] = []
+    for idx, (sc, img_path) in enumerate(zip(scenes, checked_paths), start=1):
+        sid = int(sc.get("id") or idx)
+        if not img_path.is_file() or img_path.stat().st_size < 4096:
+            return False, f"Missing or tiny scene image for scene {sid}: {img_path}"
+        try:
+            with Image.open(img_path) as im:
+                w, h = im.size
+                if w < min_width or h < min_height:
+                    return False, f"Scene {sid} image dimensions {w}x{h} below {min_width}x{min_height}."
+                arr = np.asarray(im.convert("RGB"), dtype=np.uint8)
+            std_val = float(np.std(arr))
+        except Exception as exc:
+            return False, f"Unreadable image for scene {sid} ({img_path.name}): {exc}"
+
+        if std_val < 4.0 or not _has_illustration_detail(img_path):
+            return False, f"Scene {sid} ({img_path.name}) failed detail check (blank or fallback gradient)."
+
+        verified_entries.append(
+            {
+                "scene_id": sid,
+                "file": img_path.name,
+                "source": existing_sources.get(sid, "verified_artwork"),
+                "width": int(w),
+                "height": int(h),
+                "detail_ok": True,
+            }
+        )
+
+    verified_entries.sort(key=lambda item: int(item["scene_id"]))
+    prov_out.parent.mkdir(parents=True, exist_ok=True)
+    prov_out.write_text(
+        json.dumps(
+            {
+                "episode_id": resolved_ep_id,
+                "format": "long_16x9",
+                "scene_count": len(verified_entries),
+                "scenes": verified_entries,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return True, f"Verified {len(verified_entries)} long scene artworks in natural numeric order ({prov_out})."
+
+
+__all__ = [
+    "ZinkerVisualPostponeError",
+    "extract_scene_number",
+    "fetch_pixabay_cutaway",
+    "generate_scene_images",
+    "sort_scene_images_natural",
+    "verify_episode_visuals",
+    "verify_long_visuals",
+]

@@ -90,7 +90,7 @@ on:
         default: false
         type: boolean
       auto_long_cycle:
-        description: 'Run Zinker 2-day staggered long-episode prep (odd IST day) / publish (even IST day)'
+        description: 'Run channel-agnostic late-IST long-episode step (--long-step --live)'
         required: false
         default: false
         type: boolean
@@ -247,7 +247,7 @@ on:
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
 
     steps:
       - name: Checkout repository
@@ -279,22 +279,27 @@ jobs:
           # Only a plain scheduled (or cron-worker `due_gate`) run_catchup may be skipped.
           # Manual workflow_dispatch runs, long-episode cycles, and every other action ALWAYS proceed.
           skip=false
+          skip_shorts=false
           action="${INPUT_ACTION:-run_catchup}"
-          if [ "$INPUT_AUTO_LONG" = "true" ]; then
-            echo "Long-episode 2-day cycle enabled -> full run."
-          elif [ "$action" = "run_catchup" ] && [ "$INPUT_DRY_RUN" != "true" ] && [ "$INPUT_FORCE" != "true" ] \
+          if [ "$action" = "run_catchup" ] && [ "$INPUT_DRY_RUN" != "true" ] && [ "$INPUT_FORCE" != "true" ] \
              && [ -z "$INPUT_EP" ] && [ -z "$INPUT_DAY" ] && [ -z "$INPUT_DATE" ] \
              && { [ "$EVENT_NAME" = "schedule" ] || [ "$INPUT_DUE_GATE" = "true" ]; }; then
             rc=0
             python core/scripts/due_check.py --channel "$INPUT_CHANNEL" || rc=$?
             if [ "$rc" = "10" ]; then
-              skip=true
-              echo "Nothing due for $INPUT_CHANNEL -> skipping Playwright/apt/render steps."
+              if [ "$INPUT_AUTO_LONG" = "true" ]; then
+                skip_shorts=true
+                echo "Nothing due for $INPUT_CHANNEL Shorts, but auto_long_cycle=true -> skipping Shorts catchup, keeping long-step."
+              else
+                skip=true
+                echo "Nothing due for $INPUT_CHANNEL -> skipping Playwright/apt/render steps."
+              fi
             fi
           else
             echo "Gate not applicable (event=$EVENT_NAME action=$action) -> full run."
           fi
           echo "skip_heavy=$skip" >> "$GITHUB_OUTPUT"
+          echo "skip_shorts=$skip_shorts" >> "$GITHUB_OUTPUT"
 
       - name: Cache Python virtualenv
         id: venv-cache
@@ -527,7 +532,7 @@ jobs:
           fi
 
       - name: Execute channel pipeline action
-        if: steps.gate.outputs.skip_heavy != 'true'
+        if: ${{ steps.gate.outputs.skip_heavy != 'true' && !(steps.gate.outputs.skip_shorts == 'true' && (inputs.action == '' || inputs.action == 'run_catchup')) }}
         env:
           PYTHONUTF8: '1'
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -631,6 +636,9 @@ jobs:
               sync_playlists)
                 python -m zinker.runner --sync-playlists
                 ;;
+              long_step)
+                python -m zinker.runner --long-step "$MODE_FLAG" "${ARGS[@]}"
+                ;;
               long_prep)
                 python -m zinker.runner --long-prep "${DRY_OPT[@]}"
                 ;;
@@ -727,6 +735,18 @@ jobs:
               print("Generated poster:", p)
           PY
                 ;;
+              long_step)
+                python -m core.runner --channel "$INPUT_CHANNEL" --long-step "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              long_prep)
+                python -m core.runner --channel "$INPUT_CHANNEL" --long-prep "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              long_publish)
+                python -m core.runner --channel "$INPUT_CHANNEL" --long-publish "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              long_status)
+                python -m core.runner --channel "$INPUT_CHANNEL" --long-status
+                ;;
               *)
                 echo "Unknown action for tiny_genius: $ACTION"
                 exit 1
@@ -786,6 +806,18 @@ jobs:
                   python -m core.telemetry --channel "$INPUT_CHANNEL" --health --persist
                 fi
                 ;;
+              long_step)
+                python -m core.runner --channel "$INPUT_CHANNEL" --long-step "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              long_prep)
+                python -m core.runner --channel "$INPUT_CHANNEL" --long-prep "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              long_publish)
+                python -m core.runner --channel "$INPUT_CHANNEL" --long-publish "$MODE_FLAG" "${ARGS[@]}"
+                ;;
+              long_status)
+                python -m core.runner --channel "$INPUT_CHANNEL" --long-status
+                ;;
               *)
                 echo "Unknown action for $INPUT_CHANNEL: $ACTION"
                 exit 1
@@ -793,26 +825,17 @@ jobs:
             esac
           fi
 
-      - name: Zinker 2-day staggered long-episode cycle (cron)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && inputs.channel == 'zinker' && inputs.dry_run != 'true' && steps.gate.outputs.skip_heavy != 'true' }}
+      - name: Late-cycle long-episode step (cron)
+        if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && inputs.dry_run != 'true' && steps.gate.outputs.skip_heavy != 'true' }}
         env:
           PYTHONUTF8: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
+          INPUT_CHANNEL: ${{ inputs.channel }}
         run: |
-          IS_EVEN=$(python - <<'PY'
-          import datetime as dt
-          from zoneinfo import ZoneInfo
-
-          yday = dt.datetime.now(ZoneInfo("Asia/Kolkata")).timetuple().tm_yday
-          print("true" if yday % 2 == 0 else "false")
-          PY
-          )
-          if [ "$IS_EVEN" = "true" ]; then
-            echo "Long episode cycle: Day 2 (even IST day) -> --long-publish"
-            python -m zinker.runner --long-publish --live || echo "::warning::Long-episode publish skipped/deferred; continuing pipeline."
+          if [ "$INPUT_CHANNEL" = "zinker" ]; then
+            python -m zinker.runner --long-step --live || echo "::warning::Long-episode step skipped/deferred; continuing pipeline."
           else
-            echo "Long episode cycle: Day 1 (odd IST day) -> --long-prep"
-            python -m zinker.runner --long-prep --live || echo "::warning::Long-episode prep skipped/deferred; continuing pipeline."
+            python -m core.runner --channel "$INPUT_CHANNEL" --long-step --live || echo "::warning::Long-episode step skipped/deferred; continuing pipeline."
           fi
 
       - name: Scrub temporary secrets before artifacts or commit
@@ -894,7 +917,25 @@ jobs:
               except Exception:
                   p.write_text(our_raw, encoding="utf-8")
                   continue
+              def _long_status_rank(raw_status):
+                  s = str(raw_status or "").strip().lower()
+                  if s == "uploaded":
+                      return 100
+                  if s == "video_ready":
+                      return 90
+                  if s == "art_half_staged":
+                      return 50
+                  if s.startswith("rendering_day_"):
+                      try:
+                          return 10 + int(s.split("_")[-1])
+                      except ValueError:
+                          return 10
+                  if s == "script_ready":
+                      return 5
+                  return 1
+
               if isinstance(ours, dict) and isinstance(theirs, dict) and isinstance(ours.get("episodes"), list) and isinstance(theirs.get("episodes"), list):
+                  is_long = p.name == "long_episodes.json"
                   by_id = {int(e["episode_id"]): dict(e) for e in theirs["episodes"] if isinstance(e, dict) and e.get("episode_id") is not None}
                   for e in ours["episodes"]:
                       if not isinstance(e, dict) or e.get("episode_id") is None:
@@ -906,11 +947,71 @@ jobs:
                           continue
                       our_ts = str(e.get("updated_at") or "")
                       th_ts = str(cur.get("updated_at") or "")
-                      winner = dict(e) if our_ts >= th_ts else dict(cur)
-                      loser = cur if our_ts >= th_ts else e
+                      if is_long and our_ts == th_ts:
+                          our_key = (_long_status_rank(e.get("status")), int(e.get("prep_day_index") or 0), int(e.get("scenes_done") or 0))
+                          th_key = (_long_status_rank(cur.get("status")), int(cur.get("prep_day_index") or 0), int(cur.get("scenes_done") or 0))
+                          our_wins = our_key >= th_key
+                      else:
+                          our_wins = our_ts >= th_ts
+                      winner = dict(e) if our_wins else dict(cur)
+                      loser = cur if our_wins else e
                       for url_k in ("youtube_url", "instagram_url", "ig_media_id", "facebook_url", "last_uploaded_at"):
                           if not winner.get(url_k) and loser.get(url_k):
                               winner[url_k] = loser[url_k]
+                      if is_long:
+                          for path_k in ("video_16x9_path", "video_9x16_path", "storage_video_url"):
+                              if not winner.get(path_k) and loser.get(path_k):
+                                  winner[path_k] = loser[path_k]
+                          if _long_status_rank(loser.get("status")) > _long_status_rank(winner.get("status")):
+                              winner["status"] = loser["status"]
+                          seen_ids = {}
+                          for x in list(winner.get("rendered_scene_ids") or []) + list(loser.get("rendered_scene_ids") or []):
+                              if x is not None:
+                                  seen_ids[str(x)] = x
+                          merged_ids = sorted(seen_ids.values(), key=lambda v: (0, int(v)) if str(v).isdigit() else (1, str(v)))
+                          if merged_ids or "rendered_scene_ids" in winner or "rendered_scene_ids" in loser:
+                              winner["rendered_scene_ids"] = merged_ids
+                          winner["scenes_done"] = max(
+                              int(winner.get("scenes_done") or 0),
+                              int(loser.get("scenes_done") or 0),
+                              len(merged_ids),
+                          )
+                          winner["prep_day_index"] = max(
+                              int(winner.get("prep_day_index") or 0),
+                              int(loser.get("prep_day_index") or 0),
+                          )
+                          last_prep = max(
+                              str(winner.get("last_prep_utc_date") or ""),
+                              str(loser.get("last_prep_utc_date") or ""),
+                          )
+                          if last_prep:
+                              winner["last_prep_utc_date"] = last_prep
+                          w_staged = winner.get("staged_scenes_urls") if isinstance(winner.get("staged_scenes_urls"), dict) else {}
+                          l_staged = loser.get("staged_scenes_urls") if isinstance(loser.get("staged_scenes_urls"), dict) else {}
+                          if w_staged or l_staged:
+                              merged_staged = {k: v for k, v in l_staged.items() if v}
+                              for k, v in w_staged.items():
+                                  if v:
+                                      merged_staged[k] = v
+                              winner["staged_scenes_urls"] = merged_staged
+                          w_batches = winner.get("batches") if isinstance(winner.get("batches"), list) else []
+                          l_batches = loser.get("batches") if isinstance(loser.get("batches"), list) else []
+                          if w_batches or l_batches:
+                              batch_map = {}
+                              for b in l_batches + w_batches:
+                                  if isinstance(b, dict):
+                                      bkey = (
+                                          b.get("day_index"),
+                                          str(b.get("utc_date") or ""),
+                                          tuple(b.get("scene_ids") or []),
+                                      )
+                                      if bkey == (None, "", ()):
+                                          bkey = json.dumps(b, sort_keys=True)
+                                      batch_map[bkey] = dict(b)
+                              winner["batches"] = list(batch_map.values())
+                          max_ts = max(our_ts, th_ts)
+                          if max_ts:
+                              winner["updated_at"] = max_ts
                       by_id[eid] = winner
                   merged = dict(theirs)
                   merged.update({k: v for k, v in ours.items() if k != "episodes"})

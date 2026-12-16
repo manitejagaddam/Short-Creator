@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import copy
 import datetime as dt
+import inspect
 import json
 import logging
 import re
@@ -107,8 +108,9 @@ def verify_video_specs(
     video_path: Path | str,
     *,
     duration_range: tuple[float, float] = (10.0, 60.0),
+    expected_size: tuple[int, int] | None = (1080, 1920),
 ) -> tuple[bool, str]:
-    """Run ffprobe to verify 1080x1920 H.264+AAC and Shorts duration bounds."""
+    """Run ffprobe to verify resolution (`expected_size`), H.264+AAC codecs, and duration bounds."""
     vpath = Path(video_path)
     if not vpath.is_file():
         return False, f"Video file missing: {vpath}"
@@ -148,8 +150,10 @@ def verify_video_specs(
     acodec = str(a_streams[0].get("codec_name") or "").lower()
     dur = float((info.get("format") or {}).get("duration") or 0.0)
 
-    if (w, h) != (1080, 1920):
-        return False, f"Invalid resolution {w}x{h} (expected 1080x1920)"
+    if expected_size is not None:
+        exp_w, exp_h = int(expected_size[0]), int(expected_size[1])
+        if (w, h) != (exp_w, exp_h):
+            return False, f"Invalid resolution {w}x{h} (expected {exp_w}x{exp_h})"
     if vcodec not in {"h264", "avc1"}:
         return False, f"Invalid video codec {vcodec or 'unknown'} (expected h264)"
     if acodec != "aac":
@@ -157,7 +161,8 @@ def verify_video_specs(
 
     min_dur, max_dur = float(duration_range[0]), float(duration_range[1])
     if not (min_dur <= dur <= max_dur):
-        return False, f"Duration {dur:.2f}s outside {min_dur:.1f}-{max_dur:.1f}s Shorts window"
+        label = "Shorts window" if expected_size == (1080, 1920) else "window"
+        return False, f"Duration {dur:.2f}s outside {min_dur:.1f}-{max_dur:.1f}s {label}"
 
     return True, f"Verified {vpath.name}: {w}x{h} {vcodec}+{acodec}, {dur:.2f}s"
 
@@ -423,9 +428,19 @@ class BasePipelineRunner:
             self._warn("Telemetry flush to Supabase failed: %s", exc)
             return 0
 
-    def verify_video_specs(self, video_path: Path | str) -> tuple[bool, str]:
-        """Verify 1080x1920 H.264+AAC and duration bounds configured for this channel."""
-        return verify_video_specs(video_path, duration_range=self.cfg.video_duration_range)
+    def verify_video_specs(
+        self,
+        video_path: Path | str,
+        *,
+        duration_range: tuple[float, float] | None = None,
+        expected_size: tuple[int, int] | None = (1080, 1920),
+    ) -> tuple[bool, str]:
+        """Verify H.264+AAC, resolution (`expected_size`), and duration bounds configured for this channel."""
+        return verify_video_specs(
+            video_path,
+            duration_range=duration_range if duration_range is not None else self.cfg.video_duration_range,
+            expected_size=expected_size,
+        )
 
     def _episode_snapshot(self, ep: dict[str, Any]) -> str:
         payload = self.store.sanitize_episode(ep) if self.store is not None else ep
@@ -2386,6 +2401,94 @@ class BasePipelineRunner:
             except Exception as exc:
                 self._get_logger().warning("Could not upsert synced playlists to Supabase: %s", exc)
 
+    def run_long_step(
+        self,
+        *,
+        ep_id: int | None = None,
+        dry_run: bool = False,
+        render_only: bool = False,
+        force: bool = False,
+    ) -> dict[str, Any]:
+        """Dispatch one N-day long-video step via plugin `run_long_step` hook or Zinker delegation."""
+        hook = getattr(self.plugin, "run_long_step", None)
+        if callable(hook):
+            try:
+                sig = inspect.signature(hook)
+                params = sig.parameters
+                accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+                candidate_kwargs: dict[str, Any] = {
+                    "runner": self,
+                    "ep_id": ep_id,
+                    "dry_run": dry_run,
+                    "render_only": render_only,
+                    "force": force,
+                }
+                call_kwargs = (
+                    candidate_kwargs
+                    if accepts_var_kw
+                    else {k: v for k, v in candidate_kwargs.items() if k in params}
+                )
+            except (TypeError, ValueError):
+                call_kwargs = {
+                    "ep_id": ep_id,
+                    "dry_run": dry_run,
+                    "render_only": render_only,
+                    "force": force,
+                }
+            return hook(**call_kwargs)
+
+        if self.cfg.slug == "zinker":
+            from zinker import long_runner as _zk_long
+
+            zk_step = getattr(_zk_long, "run_long_step", None)
+            if callable(zk_step):
+                return zk_step(
+                    self,
+                    ep_id=ep_id,
+                    dry_run=dry_run,
+                    render_only=render_only,
+                    force=force,
+                )
+            state_path = self.cfg.paths.data_dir / _zk_long.LONG_EPISODES_FILE.name
+            state = _zk_long.load_long_episodes_doc(state_path)
+            episodes = state.get("episodes") or []
+            today_iso = self.now().date().isoformat()
+            publish_ready = [
+                e
+                for e in episodes
+                if isinstance(e, dict)
+                and (ep_id is None or int(e.get("episode_id") or 0) == int(ep_id))
+                and (force or str(e.get("status") or "pending").lower() != "uploaded")
+                and (force or not e.get("quarantined"))
+                and (
+                    str(e.get("status") or "").lower()
+                    in {"staged_half", "generated", "ready_to_render", "video_ready"}
+                    or (ep_id is not None)
+                    or str(e.get("scheduled_date") or today_iso) <= today_iso
+                )
+            ]
+            if publish_ready:
+                return _zk_long.run_long_publish(
+                    self,
+                    ep_id=ep_id,
+                    dry_run=dry_run,
+                    render_only=render_only,
+                    force=force,
+                )
+            return _zk_long.run_long_prep(
+                self,
+                dry_run=dry_run,
+                allow_network=not dry_run,
+            )
+
+        return {
+            "channel": self.cfg.slug,
+            "mode": "long_step",
+            "ok": True,
+            "skipped": True,
+            "reason": "long_step_not_implemented",
+        }
+
     def run_cli(self, argv: list[str] | None = None) -> int:
         """Parse standard runner CLI flags and execute the requested operation."""
         try:
@@ -2535,6 +2638,16 @@ class BasePipelineRunner:
         else:
             dry_run = self.cfg.setting("DRY_RUN", "true").lower() in {"1", "true", "yes"}
 
+        if args.long_step:
+            res = self.run_long_step(
+                ep_id=args.ep,
+                dry_run=dry_run,
+                render_only=bool(args.render_only),
+                force=bool(args.force),
+            )
+            print(self.redact(json.dumps(redact_obj(res, self._secret_values()), indent=2, ensure_ascii=False)))
+            return 0
+
         if args.catch_up:
             summary = self.run_catchup(
                 target_date=args.date,
@@ -2599,6 +2712,7 @@ def build_arg_parser(default_channel: str | None = None) -> argparse.ArgumentPar
     parser.add_argument("--schedule-days", type=int, default=None, help="Batch pre-schedule N days ahead")
     parser.add_argument("--ig-schedule-mode", choices=["queue", "publish_now", "skip"], default="queue")
     parser.add_argument("--include-future-today", action="store_true", help="Include later-today slots in --catch-up")
+    parser.add_argument("--long-step", action="store_true", help="Advance or run one N-day long-video pipeline step")
     return parser
 
 

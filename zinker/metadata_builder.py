@@ -22,6 +22,7 @@ from zinker.name_scrub import (
 CHANNEL_NAME = "Zinker"
 PLAYLIST_NAME = DEFAULT_PLAYLIST_NAME
 MAX_YT_TITLE_LEN = 66  # visible length including ` #shorts`
+MAX_LONG_YT_TITLE_LEN = 100  # YouTube standard long-form title cap (zero #Shorts)
 MAX_YT_TAGS_JOINED_LEN = 460
 MAX_REELS_CAPTION_LEN = 2200
 MAX_YT_DESC_HASHTAGS = 14  # YouTube ignores all hashtags if >15; first 3 show above title
@@ -167,15 +168,21 @@ def _track_of(ep: dict[str, Any]) -> str:
     return _SLOT_TRACK.get(str(ep.get("slot") or "").strip().lower(), "daily_short")
 
 
-def _format_yt_title(raw_title: str, *, include_shorts_tag: bool = True) -> str:
-    """Nameless curiosity title <= MAX_YT_TITLE_LEN chars, ending with ` #shorts` for Shorts."""
+def _format_yt_title(
+    raw_title: str,
+    *,
+    include_shorts_tag: bool = True,
+    max_len: int | None = None,
+) -> str:
+    """Nameless curiosity title <= `max_len` chars, ending with ` #shorts` for Shorts only."""
     base = _strip_names(_strip_part_bloat(raw_title))
     base = re.sub(r"\s*#\w+", "", base).strip(" -|:")
     base = re.sub(r"\s*[\(\[]?\bpart\s+\d+(\s+of\s+\d+)?[\)\]]?", "", base, flags=re.IGNORECASE).strip(" -|:")
     if not base:
         base = _DEFAULT_TITLE
     suffix = " #shorts" if include_shorts_tag else ""
-    max_base = MAX_YT_TITLE_LEN - len(suffix)
+    limit = max_len if max_len is not None else MAX_YT_TITLE_LEN
+    max_base = max(20, limit - len(suffix))
     if len(base) > max_base:
         clipped = base[:max_base].rsplit(" ", 1)[0].rstrip(" ,;:-")
         if len(clipped) < 18:
@@ -556,7 +563,175 @@ def build_v2_metadata(
 
 def _format_timestamp(seconds: float) -> str:
     sec = max(0, int(round(seconds)))
-    return f"{sec // 60}:{sec % 60:02d}"
+    if sec >= 3600:
+        return f"{sec // 3600}:{(sec % 3600) // 60:02d}:{sec % 60:02d}"
+    return f"{sec // 60:02d}:{sec % 60:02d}"
+
+
+def _parse_media_attributions(
+    ep: dict[str, Any],
+    story: dict[str, Any] | None = None,
+) -> tuple[str, list[str]]:
+    """Build optional `(visual_credits_line, source_hashtags)` from `media_attributions`."""
+    raw_attrs = ep.get("media_attributions")
+    if not raw_attrs and isinstance(story, dict):
+        raw_attrs = story.get("media_attributions")
+    if not isinstance(raw_attrs, list) or not raw_attrs:
+        return "", []
+
+    credit_parts: list[str] = []
+    seen_credits: set[str] = set()
+    source_tags: list[str] = []
+    seen_tags: set[str] = set()
+
+    def _add_tag(tag: str) -> None:
+        key = tag.lower()
+        if key not in seen_tags:
+            seen_tags.add(key)
+            source_tags.append(tag)
+
+    for item in raw_attrs:
+        if isinstance(item, str):
+            item = {"source": item}
+        if not isinstance(item, dict):
+            continue
+        source = _strip_names(item.get("source") or "")
+        credit = _strip_names(item.get("credit") or item.get("author") or "")
+        lic = _strip_names(item.get("license") or "")
+        if not source and not credit:
+            continue
+        low = source.lower()
+        if "pixabay" in low:
+            _add_tag("#Pixabay")
+            if credit and credit.lower() != "pixabay":
+                label = f"Pixabay / {credit} ({lic or 'Pixabay License'})"
+            else:
+                label = f"Pixabay ({lic or 'Pixabay License'})"
+        elif "nasa" in low:
+            _add_tag("#NASA")
+            if credit and credit.lower() not in {"nasa", "nasa image & video library"}:
+                label = f"NASA / {credit} ({lic or 'Public Domain'})"
+            else:
+                label = f"NASA ({lic or 'Public Domain'})"
+        elif "wikimedia" in low:
+            _add_tag("#WikimediaCommons")
+            if credit and credit.lower() not in {"wikimedia", "wikimedia commons", "wikimedia commons contributor"}:
+                label = f"Wikimedia Commons / {credit} ({lic or 'CC'})"
+            else:
+                label = f"Wikimedia Commons ({lic or 'CC'})"
+        elif "pexels" in low:
+            _add_tag("#Pexels")
+            if credit and credit.lower() != "pexels":
+                label = f"Pexels / {credit} ({lic or 'Pexels License'})"
+            else:
+                label = f"Pexels ({lic or 'Pexels License'})"
+        else:
+            label = f"{source}{(' / ' + credit) if credit and credit.lower() != low else ''}"
+            if lic:
+                label = f"{label} ({lic})"
+
+        ckey = label.lower()
+        if label and ckey not in seen_credits:
+            seen_credits.add(ckey)
+            credit_parts.append(label)
+
+    credits_line = f"Visual Credits: {' | '.join(credit_parts)}" if credit_parts else ""
+    return credits_line, source_tags
+
+
+def _build_long_chapters(
+    scenes: list[dict[str, Any]],
+    scenes_timing: list[dict[str, Any]] | None,
+) -> list[str]:
+    """Build timestamped `00:00` YouTube Chapters from `scenes_timing` (with graceful fallbacks)."""
+    entries: list[tuple[float, str, str]] = []  # (start_sec, act, chapter_label)
+    scenes_by_id: dict[int, dict[str, Any]] = {}
+    for sc in scenes:
+        if isinstance(sc, dict) and sc.get("id") is not None:
+            try:
+                scenes_by_id[int(sc["id"])] = sc
+            except (TypeError, ValueError):
+                pass
+
+    if isinstance(scenes_timing, list) and scenes_timing:
+        for idx, tm in enumerate(scenes_timing):
+            if not isinstance(tm, dict):
+                continue
+            try:
+                start_val = float(
+                    tm.get("start")
+                    if tm.get("start") is not None
+                    else (tm.get("start_sec") if tm.get("start_sec") is not None else (tm.get("offset") or 0.0))
+                )
+            except (TypeError, ValueError):
+                start_val = 0.0
+            sc: dict[str, Any] = {}
+            raw_sid = tm.get("id") if tm.get("id") is not None else tm.get("scene_id")
+            if raw_sid is not None:
+                try:
+                    sc = scenes_by_id.get(int(raw_sid), {})
+                except (TypeError, ValueError):
+                    sc = {}
+            if not sc and idx < len(scenes):
+                sc = scenes[idx]
+            act = _strip_names(tm.get("act") or sc.get("act") or "")
+            chap = _strip_names(
+                tm.get("chapter_title") or tm.get("title") or tm.get("name") or sc.get("chapter_title") or sc.get("name") or ""
+            )
+            entries.append((max(0.0, start_val), act, chap))
+    elif len(scenes) >= 3:
+        cursor = 0.0
+        for sc in scenes:
+            act = _strip_names(sc.get("act") or "")
+            chap = _strip_names(sc.get("chapter_title") or sc.get("name") or "")
+            entries.append((cursor, act, chap))
+            try:
+                cursor += max(0.5, float(sc.get("duration_hint") or 0.0) + float(sc.get("pause_after_sec") or 0.0))
+            except (TypeError, ValueError):
+                cursor += 5.0
+
+    if not entries:
+        return []
+
+    chapter_lines: list[str] = []
+    last_act = ""
+    last_sec = -100
+    for idx, (start_sec, act, chap) in enumerate(entries):
+        is_first = idx == 0
+        sec_int = 0 if is_first else max(0, int(round(start_sec)))
+        act_changed = bool(act and act != last_act)
+        if not is_first and not act_changed:
+            continue
+        if not is_first and sec_int - last_sec < 10:
+            continue
+        label = f"{act} - {chap}" if (act and chap and act.lower() not in chap.lower()) else (chap or act or f"Part {len(chapter_lines) + 1}")
+        label = _strip_names(label)[:55]
+        if not label:
+            continue
+        ts = _format_timestamp(0.0 if is_first else float(sec_int))
+        chapter_lines.append(f"{ts} {label}")
+        last_act = act or last_act
+        last_sec = sec_int
+
+    # Ensure YouTube's minimum 3 chapters if entries span >= 30s and act labels collapsed everything.
+    if len(chapter_lines) < 3 and len(entries) >= 6 and entries[-1][0] >= 25.0:
+        chapter_lines = []
+        last_sec = -100
+        step = max(1, len(entries) // 4)
+        for pos in range(0, len(entries), step):
+            start_sec, act, chap = entries[pos]
+            sec_int = 0 if pos == 0 else max(0, int(round(start_sec)))
+            if pos > 0 and sec_int - last_sec < 10:
+                continue
+            label = _strip_names(chap or act or f"Scene {pos + 1}")[:55]
+            if not label:
+                continue
+            chapter_lines.append(f"{_format_timestamp(float(sec_int))} {label}")
+            last_sec = sec_int
+            if len(chapter_lines) >= 6:
+                break
+
+    return chapter_lines
 
 
 def build_long_episode_metadata(
@@ -567,96 +742,103 @@ def build_long_episode_metadata(
     duration_sec: float | None = None,
     playlist_name: str = "Zinker Comedy Specials",
 ) -> dict[str, Any]:
-    """Build nameless YouTube Video (non-Short, with Timestamp Chapters), IG Reels, and FB metadata."""
+    """Build nameless YouTube Video (<=100 chars, zero #Shorts, 00:00 Chapters), IG Reels, and FB metadata."""
     story = story or {}
-    raw_title = _strip_names(_strip_part_bloat(story.get("title") or ep.get("title") or _DEFAULT_TITLE))
-    youtube_title = _format_yt_title(raw_title, include_shorts_tag=False)
+    raw_title = _strip_names(_strip_part_bloat(ep.get("youtube_title") or story.get("title") or ep.get("title") or _DEFAULT_TITLE))
+    youtube_title = _format_yt_title(raw_title, include_shorts_tag=False, max_len=MAX_LONG_YT_TITLE_LEN)
     hook = _hook_sentence(_strip_part_bloat(story.get("hook") or ep.get("hook") or ""), raw_title)
     comment_cta = build_zinker_comment_cta(
         ep,
         {**story, "comment_cta": story.get("comment_cta") or ep.get("comment_cta") or "Which act hit closest to your group? Tell us below!"},
     )
 
-    # Build YouTube Timestamp Chapters (never #Shorts!)
     scenes = [s for s in (story.get("scenes") or []) if isinstance(s, dict)]
-    chapter_lines: list[str] = []
-    if scenes_timing and len(scenes_timing) == len(scenes):
-        last_act = ""
-        for sc, tm in zip(scenes, scenes_timing):
-            act = _strip_names(sc.get("act") or "")
-            chap = _strip_names(sc.get("chapter_title") or sc.get("name") or "")
-            label = f"{act} - {chap}" if (act and act != last_act and chap) else (chap or act)
-            if not chapter_lines or (act and act != last_act):
-                ts = _format_timestamp(0.0 if not chapter_lines else float(tm.get("start") or 0.0))
-                if label:
-                    chapter_lines.append(f"{ts} {label[:55]}")
-                last_act = act
+    chapter_lines = _build_long_chapters(scenes, scenes_timing)
+    visual_credits, attr_tags = _parse_media_attributions(ep, story)
 
     secs = _estimate_duration_sec(story, ep, duration_sec)
     topic_tags = [f"#{kw.capitalize()}" for kw in _extract_topic_keywords(ep, story, max_kw=5)]
-    yt_hashtags = _dedupe_hashtags(
-        [
-            *_LEAD_HASHTAGS,
-            "#comedy",
-            "#reel",
-            "#stickman",
-            "#Zinker",
-            "#CollegeLife",
-            "#AnimatedStory",
-            "#DesiHumor",
-            "#SchoolLife",
-            "#DoodleAnimation",
-            "#StickFigure",
-            *topic_tags[:4],
-        ],
-        MAX_YT_DESC_HASHTAGS,
-    )
-    ig_hashtags = _dedupe_hashtags(
-        [
-            *_LEAD_HASHTAGS,
-            "#comedy",
-            "#reel",
-            "#stickman",
-            "#Zinker",
-            "#CollegeLife",
-            "#ReelsIndia",
-            "#AnimatedStory",
-            "#DesiHumor",
-            "#SchoolComedy",
-            "#DoodleAnimation",
-            "#TrendingReels",
-            "#RelatableReels",
-            "#SaveThisReel",
-            *topic_tags,
-        ],
-        MAX_IG_HASHTAGS,
-    )
-    fb_hashtags = _dedupe_hashtags(
-        [
-            *_LEAD_HASHTAGS,
-            "#comedy",
-            "#reel",
-            "#stickman",
-            "#Zinker",
-            "#CollegeLife",
-            "#DesiHumor",
-            "#AnimatedStory",
-            "#SchoolLife",
-            *topic_tags[:3],
-        ],
-        MAX_FB_HASHTAGS,
-    )
+    yt_hashtags = [
+        t
+        for t in _dedupe_hashtags(
+            [
+                *_LEAD_HASHTAGS,
+                *attr_tags,
+                "#ComedySpecial",
+                "#StickmanAnimation",
+                "#Zinker",
+                "#CollegeLife",
+                "#AnimatedStory",
+                "#DesiHumor",
+                "#SchoolLife",
+                "#DoodleAnimation",
+                "#StickFigure",
+                *topic_tags[:4],
+            ],
+            MAX_YT_DESC_HASHTAGS,
+        )
+        if t.lower() not in {"#shorts", "#short"}
+    ]
+    ig_hashtags = [
+        t
+        for t in _dedupe_hashtags(
+            [
+                *_LEAD_HASHTAGS,
+                *attr_tags,
+                "#comedy",
+                "#reel",
+                "#stickman",
+                "#Zinker",
+                "#CollegeLife",
+                "#ReelsIndia",
+                "#AnimatedStory",
+                "#DesiHumor",
+                "#SchoolComedy",
+                "#DoodleAnimation",
+                "#TrendingReels",
+                "#RelatableReels",
+                "#SaveThisReel",
+                *topic_tags,
+            ],
+            MAX_IG_HASHTAGS,
+        )
+        if t.lower() not in {"#shorts", "#short"}
+    ]
+    fb_hashtags = [
+        t
+        for t in _dedupe_hashtags(
+            [
+                *_LEAD_HASHTAGS,
+                *attr_tags,
+                "#comedy",
+                "#stickman",
+                "#Zinker",
+                "#CollegeLife",
+                "#DesiHumor",
+                "#AnimatedStory",
+                "#SchoolLife",
+                *topic_tags[:3],
+            ],
+            MAX_FB_HASHTAGS,
+        )
+        if t.lower() not in {"#shorts", "#short"}
+    ]
 
     clean_playlist = _strip_names(_strip_part_bloat(playlist_name))
+    long_cta = comment_cta if "send this silently" in comment_cta.lower() else f"{comment_cta}\n\n{_SILENT_DM_TRIGGER}"
+    mins_label = max(1, int(round(secs / 60.0))) if secs > 0 else 3
     desc_parts = [
-        f"{hook} Full {max(1, secs // 60)}-minute stickman comedy special about Indian school, college and friend-group chaos.",
-        comment_cta,
+        f"{hook} Full {mins_label}-minute stickman comedy special about Indian school, college and friend-group chaos.",
+        long_cta,
     ]
     if chapter_lines:
         desc_parts.append("Chapters:\n" + "\n".join(chapter_lines))
     desc_parts.append(f"Playlist: {clean_playlist}")
+    if visual_credits:
+        desc_parts.append(visual_credits)
     desc_parts.append(" ".join(yt_hashtags))
     youtube_description = _strip_names_multiline(_strip_part_bloat("\n\n".join(p for p in desc_parts if p)))
+    youtube_description = re.sub(r"(?i)#shorts?\b", "", youtube_description).strip()
 
     youtube_tags = _build_youtube_tags(
         {
@@ -674,27 +856,22 @@ def build_long_episode_metadata(
                 "stickman storytime",
             ],
         },
-        [t for t in yt_hashtags if t.lower() != "#shorts"],
+        [t for t in yt_hashtags if t.lower() not in {"#shorts", "#short"}],
         story,
     )
-    youtube_tags = [t for t in youtube_tags if t.lower() != "shorts"]
+    youtube_tags = [t for t in youtube_tags if t.lower() not in {"shorts", "short", "#shorts", "#short"}]
 
-    long_cta = comment_cta if "send this silently" in comment_cta.lower() else f"{comment_cta}\n\n{_SILENT_DM_TRIGGER}"
-    instagram_caption = _strip_names_multiline(
-        _strip_part_bloat(
-            f"{hook}\n\n"
-            f"{long_cta}\n\n"
-            + " ".join(ig_hashtags)
-        )
-    )[:MAX_REELS_CAPTION_LEN]
+    ig_parts = [hook, long_cta]
+    if visual_credits:
+        ig_parts.append(visual_credits)
+    ig_parts.append(" ".join(ig_hashtags))
+    instagram_caption = _strip_names_multiline(_strip_part_bloat("\n\n".join(p for p in ig_parts if p)))[:MAX_REELS_CAPTION_LEN]
 
-    facebook_caption = _strip_names_multiline(
-        _strip_part_bloat(
-            f"{hook}\n\n"
-            f"{long_cta}\n\n"
-            + " ".join(fb_hashtags)
-        )
-    )[:MAX_REELS_CAPTION_LEN]
+    fb_parts = [hook, long_cta]
+    if visual_credits:
+        fb_parts.append(visual_credits)
+    fb_parts.append(" ".join(fb_hashtags))
+    facebook_caption = _strip_names_multiline(_strip_part_bloat("\n\n".join(p for p in fb_parts if p)))[:MAX_REELS_CAPTION_LEN]
 
     meta = {
         "youtube_title": youtube_title,

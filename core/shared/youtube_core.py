@@ -415,20 +415,30 @@ def upload_short_video(
     publish_at: str | None = None,
     made_for_kids: bool = False,
     thumbnail_path: Path | str | None = None,
-    hashtag_suffix: str = "#Shorts #KidsEducation",
+    hashtag_suffix: str | None = None,
+    is_short: bool = True,
     logger: Any = None,
 ) -> dict[str, str]:
-    """Perform a YouTube Data API v3 resumable Shorts upload + optional thumbnail."""
+    """Perform a YouTube Data API v3 resumable upload + optional thumbnail (`is_short=True` -> `/shorts/`, `False` -> `/watch?v=`)."""
     vpath = Path(video_path)
     if not vpath.exists():
         raise FileNotFoundError(f"Video file not found: {vpath}")
 
+    if hashtag_suffix is None:
+        effective_suffix = "#Shorts #KidsEducation" if is_short else ""
+    else:
+        effective_suffix = str(hashtag_suffix)
+    if not is_short and effective_suffix.strip().lower() == "#shorts #kidseducation":
+        effective_suffix = ""
+
     clean_title = clip_title(title) or "Untitled"
-    if "#shorts" not in description.lower() and hashtag_suffix:
-        description = clip_description(description, suffix=hashtag_suffix)
+    if "#shorts" not in description.lower() and effective_suffix:
+        description = clip_description(description, suffix=effective_suffix)
     else:
         description = clip_description(description)
-    clean_tags = clip_tags(tags or default_tags or ["KidsEducation", "Shorts"])
+
+    fallback_tags = ["KidsEducation", "Shorts"] if is_short else []
+    clean_tags = clip_tags(tags if tags is not None else (default_tags if default_tags is not None else fallback_tags))
 
     status_obj: dict[str, Any] = {
         "privacyStatus": "private" if publish_at else privacy_status,
@@ -504,9 +514,14 @@ def upload_short_video(
             if logger is not None:
                 logger.warning("YouTube thumbnail set failed: %s", exc)
 
+    video_url = (
+        f"https://www.youtube.com/shorts/{video_id}"
+        if is_short
+        else f"https://www.youtube.com/watch?v={video_id}"
+    )
     out: dict[str, str] = {
         "video_id": video_id,
-        "url": f"https://www.youtube.com/shorts/{video_id}",
+        "url": video_url,
         "privacy_status": status_obj["privacyStatus"],
     }
     if thumbnail_attempted:
@@ -514,6 +529,57 @@ def upload_short_video(
         out["thumbnail_attempted"] = "1"
     if publish_at:
         out["scheduled_at"] = publish_at
+    return out
+
+
+def upload_long_video(
+    video_path: Path | str,
+    access_token: str,
+    title: str,
+    description: str,
+    *,
+    tags: list[str] | None = None,
+    default_tags: list[str] | None = None,
+    category_id: str = "27",
+    privacy_status: str = "public",
+    publish_at: str | None = None,
+    made_for_kids: bool = False,
+    thumbnail_path: Path | str | None = None,
+    hashtag_suffix: str = "",
+    captions_srt_path: Path | str | None = None,
+    captions_language: str = "en",
+    captions_name: str = "English",
+    logger: Any = None,
+) -> dict[str, str]:
+    """Perform a YouTube Data API v3 resumable long-form upload (`watch?v=`, no `#Shorts`, optional `.srt` captions)."""
+    out = upload_short_video(
+        video_path=video_path,
+        access_token=access_token,
+        title=title,
+        description=description,
+        tags=tags,
+        default_tags=default_tags,
+        category_id=category_id,
+        privacy_status=privacy_status,
+        publish_at=publish_at,
+        made_for_kids=made_for_kids,
+        thumbnail_path=thumbnail_path,
+        hashtag_suffix=hashtag_suffix,
+        is_short=False,
+        logger=logger,
+    )
+    if captions_srt_path and Path(captions_srt_path).is_file():
+        out["captions_attempted"] = "1"
+        cap_res = upload_video_caption(
+            access_token,
+            out["video_id"],
+            captions_srt_path,
+            language=captions_language,
+            name=captions_name,
+            logger=logger,
+        )
+        if cap_res and cap_res.get("caption_id"):
+            out["caption_id"] = cap_res["caption_id"]
     return out
 
 

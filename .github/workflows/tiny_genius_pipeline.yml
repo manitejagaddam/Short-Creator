@@ -2,12 +2,13 @@ name: Tiny Genius 3x/Day Hybrid Shorts & Reels Pipeline
 
 on:
   schedule:
-    # ~07:34, 16:34, 19:04 IST peak daily slots + 10:34, 13:34 IST unpublished backlog catch-up ticks (due_gate auto-skips when empty)
+    # ~07:34, 16:34, 19:04 IST peak daily slots + 10:34, 13:34 IST backlog catch-up ticks + 21:34 IST late long-episode step (due_gate auto-skips Shorts when done)
     - cron: '4 2 * * *'
     - cron: '4 5 * * *'
     - cron: '4 8 * * *'
     - cron: '4 11 * * *'
     - cron: '34 13 * * *'
+    - cron: '4 16 * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -30,6 +31,10 @@ on:
           - prepare_script_batch
           - trend_daily
           - token_health
+          - long_step
+          - long_prep
+          - long_publish
+          - long_status
       ep:
         description: 'Optional Episode ID (e.g. 30, required for regenerate_ep)'
         required: false
@@ -127,6 +132,7 @@ jobs:
       auto_trend_daily: ${{ github.event_name == 'schedule' && github.event.schedule == '4 2 * * *' }}
       auto_trend_days_ist: '1,4'
       auto_collect_analytics: ${{ github.event_name == 'schedule' && github.event.schedule == '34 13 * * *' }}
+      auto_long_cycle: ${{ github.event_name == 'schedule' && github.event.schedule == '4 16 * * *' }}
       env_file: tinygenius/.env
       env_prefix: ''
       credentials_dir: tinygenius/credentials
@@ -144,7 +150,7 @@ jobs:
       artifact_paths: |
         tinygenius/output/**/*.mp4
         tinygenius/logs/
-      commit_paths: 'tinygenius/data/episodes_status.json tinygenius/data/scripts.json tinygenius/data/quota_ledger.json tinygenius/data/cloudflare_ledger.json tinygenius/data/daily_context.json tinygenius/data/playlists.json tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/token_health.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
+      commit_paths: 'tinygenius/data/episodes_status.json tinygenius/data/long_episodes.json tinygenius/data/scripts.json tinygenius/data/quota_ledger.json tinygenius/data/cloudflare_ledger.json tinygenius/data/daily_context.json tinygenius/data/playlists.json tinygenius/data/insights_history.json tinygenius/data/content_brain.json tinygenius/data/token_health.json tinygenius/data/slot_recommendations.json tinygenius/data/engagement_inbox.json tinygenius/data/weekly_report.json tinygenius/data/weekly_report.md'
       commit_message: 'chore: update episodes_status.json and playlists [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || (inputs.dry_run != 'true' && inputs.action != 'dry_run') }}
     secrets:

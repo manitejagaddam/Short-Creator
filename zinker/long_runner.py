@@ -1,36 +1,62 @@
-"""2-Day staggered pipeline orchestrator for Zinker Long Episodes (YT 16:9 + IG Reels 9:16 + FB).
+"""Multi-day N-step pipeline orchestrator for Zinker Long Episodes (YT 16:9 + IG Reels 9:16 + FB).
 
-Quota-safe cadence:
-  - Day 1 (`run_long_prep`): picks best grounded+brain topic, writes 14-scene 3-Act script, generates
-    first half (7) 1344x768 images after reserving Cloudflare neurons for daily Shorts, and stages PNGs
-    in Zinker's Supabase Storage bucket (`zinker-media`).
-  - Day 2 (`run_long_publish`): restores staged PNGs, generates remaining 7 images on fresh UTC day
-    neurons, synthesizes audio (120-176s), renders BOTH 1920x1080 (YouTube/FB) and 1080x1920
-    (Instagram Reels), verifies both with `ffprobe`, checks YouTube quota & 90m upload pacing,
-    publishes to YouTube + Instagram + Facebook, and cleans up temporary cloud caches.
+Quota-safe variable N-day cadence (2-4 days for 24-40+ scenes):
+  - Step 0 (`script_ready`): picks best grounded+brain topic, writes 24-40+ scene 3-Act script
+    with `reels_cutdown_scene_ids` (<175s), computes `prep_days_needed` & `scheduled_date`.
+  - Steps 1..k (`rendering_day_1` .. `rendering_day_k`): generates at most 1 UTC-day batch of
+    1344x768 (`@cf/black-forest-labs/flux-2-klein-4b`) scene PNGs after reserving Cloudflare
+    neurons for Zinker's daily Shorts. Wrapped in `try/finally` so even partial batches upload
+    newly generated PNGs to Supabase Storage and checkpoint to `long_episodes.json` +
+    `zinker_long_episodes`.
+  - Final Render (`video_ready`): verifies visual provenance (`verify_long_visuals`), synthesizes
+    multi-voice audio, renders 1920x1080 YouTube master + `.srt` captions + <175s 9:16 IG Reels
+    cutdown + 1280x720 thumbnail, and verifies both MP4s with `ffprobe`.
+  - Publish (`uploaded`): enforces Shorts YouTube quota reserve (`estimate_due_shorts_yt_units`)
+    and cross-channel upload gap (`check_cross_channel_gap`), uploads YT via `upload_long_video`
+    (`watch?v=`, zero `#Shorts`), uploads IG Reels cutdown (respecting `fb_upload_mode`), and
+    cleans up Supabase staging + Cloudinary caches.
 """
 
 from __future__ import annotations
 
 import copy
 import datetime as dt
+import inspect
 import json
 import logging
 import re
-import subprocess
+import shutil
 import tempfile
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
 
-import requests
-
+from core.long_helpers import (
+    STATUS_SCRIPT_READY,
+    STATUS_UPLOADED,
+    STATUS_VIDEO_READY,
+    can_prep_today,
+    check_cross_channel_gap,
+    cleanup_supabase_staging,
+    compute_prep_plan,
+    estimate_due_shorts_yt_units,
+    estimate_unrendered_shorts_images,
+    is_rendering_status,
+    next_scenes_batch,
+    normalize_long_status,
+    record_long_failure,
+    record_prep_batch,
+    restore_staged_pngs_from_supabase,
+    upload_staged_pngs_to_supabase,
+    verify_16x9_video,
+)
 from core.runner import BasePipelineRunner, verify_video_specs
+from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, resolve_flux_model
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
-from core.shared.supabase_rest import auth_headers, upload_media_file
-from core.shared.util import parse_iso_dt
+from core.shared.whisper_align import build_srt_chunks
 from core.shared.youtube_core import extract_video_id
+from zinker import flux_visuals as _flux_visuals
+from zinker import long_renderer as _long_renderer
 from zinker.audio_engine import synthesize_v2_audio
 from zinker.config import V2_CACHE_DIR, V2_LOGS_DIR, ensure_v2_dirs, slugify
 from zinker.flux_visuals import ZinkerVisualPostponeError, generate_scene_images
@@ -52,60 +78,16 @@ logger = logging.getLogger("zinker.long_runner")
 
 LONG_PUBLISH_TIME_IST = "17:30"
 LONG_CADENCE_DAYS = 2
+DEFAULT_MAX_IMAGES_PER_DAY = 12
 LONG_YT_NEED_UNITS = COST_TABLE["upload"] + READ_MARGIN_UNITS
-SHORTS_RESERVE_IMAGES_PER_PENDING = 10
-LONG_DURATION_BOUNDS = (90.0, 180.0)
+LONG_DURATION_BOUNDS = (120.0, 420.0)
+IG_CUTDOWN_DURATION_BOUNDS = (10.0, 175.0)
 MAX_LONG_FAILED_ATTEMPTS = 3
+ZINKER_LONG_TABLE = "zinker_long_episodes"
 
-
-def _verify_16x9_video(video_path: Path, duration_range: tuple[float, float] = LONG_DURATION_BOUNDS) -> tuple[bool, str]:
-    """Run ffprobe to verify 1920x1080 H.264+AAC and duration bounds for YouTube/FB long video."""
-    if not video_path.is_file():
-        return False, f"16:9 video missing: {video_path}"
-    res = subprocess.run(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration:stream=codec_type,codec_name,width,height",
-            "-of",
-            "json",
-            str(video_path),
-        ],
-        capture_output=True,
-        text=True,
-    )
-    if res.returncode != 0:
-        return False, f"ffprobe failed: {(res.stderr or '').strip()[:200]}"
-    info = json.loads(res.stdout or "{}")
-    streams = info.get("streams") or []
-    v_streams = [s for s in streams if s.get("codec_type") == "video"]
-    a_streams = [s for s in streams if s.get("codec_type") == "audio"]
-    if not v_streams or not a_streams:
-        return False, "Missing video or audio stream"
-    w = int(v_streams[0].get("width") or 0)
-    h = int(v_streams[0].get("height") or 0)
-    vc = str(v_streams[0].get("codec_name") or "").lower()
-    ac = str(a_streams[0].get("codec_name") or "").lower()
-    dur = float((info.get("format") or {}).get("duration") or 0.0)
-    if (w, h) != (1920, 1080):
-        return False, f"Invalid 16:9 resolution {w}x{h}"
-    if vc not in {"h264", "avc1"} or ac != "aac":
-        return False, f"Invalid codecs {vc}+{ac}"
-    if not (duration_range[0] <= dur <= duration_range[1]):
-        return False, f"Duration {dur:.2f}s outside {duration_range}"
-    return True, f"Verified {video_path.name}: {w}x{h} {vc}+{ac}, {dur:.2f}s"
-
-
-def _record_long_failure(ep: dict[str, Any], err: str, now_iso: str) -> None:
-    ep["last_error"] = str(err)[:280]
-    ep["updated_at"] = now_iso
-    attempts = int(ep.get("attempts") or 0) + 1
-    ep["attempts"] = attempts
-    if attempts >= MAX_LONG_FAILED_ATTEMPTS:
-        ep["quarantined"] = True
-        ep["postponed_reason"] = f"Quarantined after {attempts} failed attempts: {ep['last_error'][:160]}"
+_STAGE_PNG_SID_RE = re.compile(r"^s0*(\d+)_", re.IGNORECASE)
+_WORK_PNG_SID_RE = re.compile(r"^scene_0*(\d+)\.png$", re.IGNORECASE)
+_SHORTS_TAG_RE = re.compile(r"(?:^|\s)#shorts\b", re.IGNORECASE)
 
 
 def _cloudflare_ledger(runner: BasePipelineRunner) -> CloudflareNeuronLedger:
@@ -117,128 +99,116 @@ def _cloudflare_ledger(runner: BasePipelineRunner) -> CloudflareNeuronLedger:
     )
 
 
-def _shorts_images_needed_today(runner: BasePipelineRunner) -> int:
-    """Estimate Cloudflare images still needed for today's unrendered Zinker Shorts (8-10 scenes/ep)."""
+def _max_images_per_day(runner: BasePipelineRunner) -> int:
+    raw = runner.cfg.extra.get("long_max_images_per_day") if hasattr(runner.cfg, "extra") else None
     try:
-        shorts_state = runner.load_episodes(allow_missing=True)
-        today_iso = runner.now().date().isoformat()
-        pending_today = [
-            e
-            for e in (shorts_state.get("episodes") or [])
-            if isinstance(e, dict)
-            and str(e.get("status") or "pending").lower() == "pending"
-            and str(e.get("scheduled_date") or "") <= today_iso
-            and not e.get("quarantined")
-        ]
-        total = 0
-        for e in pending_today:
-            override = e.get("story_override")
-            scenes = override.get("scenes") if isinstance(override, dict) else None
-            if isinstance(scenes, list) and scenes:
-                total += max(1, len(scenes))
-            else:
-                total += SHORTS_RESERVE_IMAGES_PER_PENDING
-        return total
-    except Exception:
-        return 0
+        if raw is not None and int(raw) > 0:
+            return max(1, int(raw))
+    except (TypeError, ValueError):
+        pass
+    return DEFAULT_MAX_IMAGES_PER_DAY
+
+
+def _state_file_path(runner: BasePipelineRunner) -> Path:
+    return runner.cfg.paths.data_dir / LONG_EPISODES_FILE.name
 
 
 def _stage_dir_for(ep_id: int) -> Path:
-    return V2_CACHE_DIR / f"long_ep_{ep_id:02d}"
+    return V2_CACHE_DIR / f"long_ep_{int(ep_id):02d}"
 
 
-def _supabase_stage_prefix(ep_id: int) -> str:
-    return f"long_staging/long_ep_{ep_id:02d}"
-
-
-def _upload_staged_pngs_to_supabase(runner: BasePipelineRunner, ep: dict[str, Any]) -> dict[str, str]:
-    """Upload locally cached PNGs for `ep` to Supabase Storage so Day 2 runners can restore them."""
-    store = runner.store
-    if store is None or not store.can_write():
-        return dict(ep.get("staged_scenes_urls") or {})
-    ep_id = int(ep["episode_id"])
-    stage_dir = _stage_dir_for(ep_id)
-    if not stage_dir.is_dir():
-        return dict(ep.get("staged_scenes_urls") or {})
-    urls: dict[str, str] = dict(ep.get("staged_scenes_urls") or {})
-    prefix = _supabase_stage_prefix(ep_id)
-    for png in sorted(stage_dir.glob("*.png")):
-        if png.name in urls and urls[png.name].startswith("http"):
-            continue
-        url = upload_media_file(
-            store.supabase_config,
-            png,
-            f"{prefix}/{png.name}",
-            "image/png",
-        )
-        if url:
-            urls[png.name] = url
-    return urls
-
-
-def _restore_staged_pngs_from_supabase(runner: BasePipelineRunner, ep: dict[str, Any]) -> int:
-    """Download any missing staged scene PNGs from `ep['staged_scenes_urls']` into local cache."""
-    urls = ep.get("staged_scenes_urls") or {}
-    if not isinstance(urls, dict) or not urls:
-        return 0
-    ep_id = int(ep["episode_id"])
-    stage_dir = _stage_dir_for(ep_id)
-    stage_dir.mkdir(parents=True, exist_ok=True)
-    restored = 0
-    headers: dict[str, str] = {}
-    sup_origin: tuple[str, str] | None = None
-    if runner.store is not None and runner.store.can_write():
-        h, _ = auth_headers(runner.store.supabase_config)
-        if h:
-            headers = {k: v for k, v in h.items() if k.lower() != "content-type"}
-            parsed_sup = urlparse(runner.store.supabase_config.url)
-            sup_origin = (parsed_sup.scheme.lower(), parsed_sup.netloc.lower())
-    for fname, url in urls.items():
-        dst = stage_dir / Path(str(fname)).name
-        if dst.is_file() and dst.stat().st_size > 4096:
-            continue
+def _sync_long_episodes(runner: BasePipelineRunner, episodes: list[dict[str, Any]]) -> bool:
+    """Best-effort upsert of Zinker long episodes into Supabase `zinker_long_episodes`."""
+    if not episodes:
+        return False
+    store = getattr(runner, "store", None)
+    if store is None:
+        return False
+    upsert_fn = getattr(store, "upsert_long_episodes", None)
+    if not callable(upsert_fn):
+        return False
+    can_write = getattr(store, "can_write", None)
+    if callable(can_write):
         try:
-            parsed_u = urlparse(str(url))
-            same_origin = (
-                sup_origin is not None
-                and (parsed_u.scheme.lower(), parsed_u.netloc.lower()) == sup_origin
-            )
-            req_headers = headers if (headers and same_origin) else None
-            resp = requests.get(str(url), headers=req_headers, timeout=45)
-            if resp.ok and len(resp.content) > 4096:
-                dst.write_bytes(resp.content)
-                restored += 1
-        except Exception as exc:
-            logger.warning("Failed restoring staged PNG %s: %s", fname, exc)
-    return restored
-
-
-def _cleanup_supabase_staging(runner: BasePipelineRunner, ep: dict[str, Any]) -> None:
-    """Best-effort deletion of temporary staged PNGs in Supabase Storage after publish."""
-    store = runner.store
-    urls = ep.get("staged_scenes_urls") or {}
-    if store is None or not store.can_write() or not isinstance(urls, dict) or not urls:
-        return
-    ep_id = int(ep["episode_id"])
-    prefix = _supabase_stage_prefix(ep_id)
-    headers, _ = auth_headers(store.supabase_config)
-    if headers is None:
-        return
-    sup = store.supabase_config
-    for fname in list(urls.keys()):
-        obj = f"{prefix}/{Path(str(fname)).name}".lstrip("/")
-        try:
-            requests.delete(
-                f"{sup.url}/storage/v1/object/{sup.bucket}/{obj}",
-                headers=headers,
-                timeout=15,
-            )
+            if not can_write():
+                return False
         except Exception:
-            pass
+            return False
+    try:
+        return bool(upsert_fn(episodes, table=ZINKER_LONG_TABLE))
+    except Exception as exc:
+        logger.warning("Failed syncing %s to Supabase: %s", ZINKER_LONG_TABLE, exc)
+        return False
 
 
-def _next_long_schedule_date(state: dict[str, Any], now: dt.datetime) -> str:
-    """Pick the next 2-day cadence publish date (`>= tomorrow` if no pending exists)."""
+def _story_scene_ids(story: dict[str, Any]) -> list[int]:
+    ids: list[int] = []
+    for idx, sc in enumerate(story.get("scenes") or [], start=1):
+        if isinstance(sc, dict) and sc.get("id") is not None:
+            try:
+                ids.append(int(sc["id"]))
+                continue
+            except (TypeError, ValueError):
+                pass
+        ids.append(idx)
+    return ids
+
+
+def _all_ai_scenes_done(ep: dict[str, Any]) -> bool:
+    story = ep.get("story_override")
+    if not isinstance(story, dict) or not (story.get("scenes") or []):
+        return False
+    return not next_scenes_batch(ep, 10**6, force=True)
+
+
+def _mirror_workdir_pngs_to_stage_dir(work_dir: Path, stage_dir: Path) -> None:
+    """Ensure any scene PNGs written into `work_dir` also exist in `stage_dir` (mock-safe)."""
+    if not work_dir.is_dir():
+        return
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    existing_sids: set[int] = set()
+    for p in stage_dir.glob("*.png"):
+        m = _STAGE_PNG_SID_RE.match(p.name)
+        if m and p.stat().st_size > 0:
+            existing_sids.add(int(m.group(1)))
+    for wp in sorted(work_dir.glob("scene_*.png")):
+        if not wp.is_file() or wp.stat().st_size <= 0:
+            continue
+        m = _WORK_PNG_SID_RE.match(wp.name)
+        if not m:
+            continue
+        sid = int(m.group(1))
+        if sid not in existing_sids:
+            dst = stage_dir / f"s{sid:02d}_staged.png"
+            shutil.copyfile(wp, dst)
+            existing_sids.add(sid)
+
+
+def _scan_stage_dir_scenes(stage_dir: Path, valid_scene_ids: set[int] | list[int]) -> dict[int, Path]:
+    """Return `{scene_id: path}` for valid scene PNGs present in `stage_dir`."""
+    allowed = {int(s) for s in valid_scene_ids}
+    found: dict[int, Path] = {}
+    if not stage_dir.is_dir():
+        return found
+    for png in sorted(stage_dir.glob("*.png")):
+        if not png.is_file() or png.stat().st_size <= 0:
+            continue
+        m = _STAGE_PNG_SID_RE.match(png.name)
+        if not m:
+            continue
+        sid = int(m.group(1))
+        if (not allowed or sid in allowed) and sid not in found:
+            found[sid] = png
+    return found
+
+
+def _next_long_schedule_date(
+    state: dict[str, Any],
+    now: dt.datetime,
+    *,
+    prep_days_needed: int = 2,
+) -> str:
+    """Pick the next cadence publish date accounting for multi-day prep duration."""
     today = now.date()
     latest: dt.date | None = None
     for item in state.get("episodes") or []:
@@ -251,7 +221,8 @@ def _next_long_schedule_date(state: dict[str, Any], now: dt.datetime) -> str:
                 latest = d
         except ValueError:
             continue
-    candidate = today + dt.timedelta(days=1)
+    prep_offset = max(1, int(prep_days_needed) - 1)
+    candidate = today + dt.timedelta(days=prep_offset)
     if latest is not None and latest >= today:
         candidate = max(candidate, latest + dt.timedelta(days=LONG_CADENCE_DAYS))
     return candidate.isoformat()
@@ -269,308 +240,616 @@ def _resolve_long_outputs(ep: dict[str, Any], runner: BasePipelineRunner) -> tup
     )
 
 
-def _check_cross_channel_gap(runner: BasePipelineRunner) -> tuple[bool, str]:
-    """Enforce `min_gap_minutes` against Zinker's Shorts tracker (`stickman_episodes.json`)."""
-    gap_min = max(0, int(runner.cfg.min_gap_minutes))
-    if gap_min <= 0:
-        return True, ""
-    try:
-        shorts_state = runner.load_episodes(allow_missing=True)
-    except Exception:
-        return True, ""
-    latest_ts = parse_iso_dt(shorts_state.get("last_uploaded_at"))
-    for item in shorts_state.get("episodes") or []:
-        if isinstance(item, dict):
-            ts = parse_iso_dt(item.get("last_uploaded_at"))
-            if ts is not None and (latest_ts is None or ts > latest_ts):
-                latest_ts = ts
-    if latest_ts is None:
-        return True, ""
-    elapsed = (runner.now().astimezone(dt.timezone.utc) - latest_ts.astimezone(dt.timezone.utc)).total_seconds()
-    gap_sec = gap_min * 60.0
-    if elapsed < gap_sec:
-        wait_min = max(1, int((gap_sec - elapsed + 59) // 60))
-        return False, f"Upload pacing active vs recent Short: wait ~{wait_min}m (min_gap_minutes={gap_min})"
-    return True, ""
+def _landscape_flux_model() -> str:
+    return resolve_flux_model(DEFAULT_FLUX2_MODEL, width=1344, height=768)
 
 
-def run_long_prep(
-    runner: BasePipelineRunner,
+def _call_generate_scene_images(
+    ep: dict[str, Any],
+    story: dict[str, Any],
+    work_dir: Path,
     *,
-    dry_run: bool = False,
+    ep_id: int,
+    max_new_images: int | None,
+    cf_ledger: CloudflareNeuronLedger,
+) -> list[Path]:
+    """Invoke `generate_scene_images` with 1344x768 landscape FLUX.2 and optional kwargs."""
+    flux_model = _landscape_flux_model()
+    kwargs: dict[str, Any] = {
+        "target_w": 1344,
+        "target_h": 768,
+        "cf_width": 1344,
+        "cf_height": 768,
+        "cache_subdir": f"long_ep_{ep_id:02d}",
+        "max_new_images": max_new_images,
+        "cf_ledger": cf_ledger,
+    }
+    try:
+        params = inspect.signature(generate_scene_images).parameters
+        accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+        if accepts_var_kw or "model" in params:
+            kwargs["model"] = flux_model
+    except (TypeError, ValueError):
+        pass
+    return generate_scene_images(ep, story, work_dir, **kwargs)
+
+
+def _run_verify_long_visuals(
+    ep: dict[str, Any],
+    story: dict[str, Any],
+    scene_imgs: list[Path],
+    stage_dir: Path,
+) -> tuple[bool, str]:
+    """Call `zinker.flux_visuals.verify_long_visuals` if available, supporting tuple/dict/raise conventions."""
+    verify_fn = getattr(_flux_visuals, "verify_long_visuals", None)
+    if not callable(verify_fn):
+        return True, "verify_long_visuals not present; skipped"
+    prov_path = stage_dir / "visual_provenance.json"
+    kwargs: dict[str, Any] = {}
+    try:
+        params = inspect.signature(verify_fn).parameters
+        if "provenance_path" in params:
+            kwargs["provenance_path"] = prov_path
+        elif "ep_cache_dir" in params:
+            kwargs["ep_cache_dir"] = stage_dir
+        if "ep" in params:
+            kwargs["ep"] = ep
+        if "ep_id" in params:
+            kwargs["ep_id"] = ep.get("episode_id")
+    except (TypeError, ValueError):
+        kwargs = {"provenance_path": prov_path}
+    res = verify_fn(story, scene_imgs, **kwargs)
+    if isinstance(res, tuple) and len(res) >= 2:
+        return bool(res[0]), str(res[1])
+    if isinstance(res, dict):
+        ok = bool(res.get("ok", True))
+        return ok, str(res.get("error") or res.get("reason") or res.get("message") or ("ok" if ok else "failed"))
+    if isinstance(res, bool):
+        return res, "ok" if res else "verify_long_visuals returned False"
+    return True, "ok"
+
+
+def _create_long_episode_entry(
+    runner: BasePipelineRunner,
+    state: dict[str, Any],
+    state_path: Path,
+    *,
     allow_network: bool = True,
 ) -> dict[str, Any]:
-    """Day 1 phase: pick best grounded+brain topic, generate 14-scene script, and generate first half of 16:9 scenes."""
-    ensure_v2_dirs()
-    state = load_long_episodes_doc(runner.cfg.paths.data_dir / LONG_EPISODES_FILE.name)
+    """Select topic, generate Phase 2 multi-act script, compute N-day plan, and persist `script_ready`."""
     episodes: list[dict[str, Any]] = state.setdefault("episodes", [])
     now = runner.now()
+    next_id = max([int(e.get("episode_id") or 0) for e in episodes if isinstance(e, dict)], default=0) + 1
+    max_per_day = _max_images_per_day(runner)
 
-    target_ep = next(
-        (
-            e
-            for e in episodes
-            if isinstance(e, dict)
-            and str(e.get("status") or "pending").lower() in {"pending", "staged_half"}
-            and not e.get("quarantined")
-        ),
-        None,
+    ctx = gather_long_episode_context(runner.cfg, long_episodes=episodes, allow_network=allow_network)
+    topic = select_best_long_topic(ctx, channel_cfg=runner.cfg)
+    target_ep: dict[str, Any] = {
+        "episode_id": next_id,
+        "episode_code": f"SP{next_id:02d}",
+        "channel": runner.cfg.slug,
+        "is_long_episode": True,
+        "runtime_mode": "long_special",
+        "aspect": "16:9",
+        "scheduled_date": _next_long_schedule_date(state, now, prep_days_needed=2),
+        "publish_time_ist": LONG_PUBLISH_TIME_IST,
+        "playlist_key": LONG_PLAYLIST_SLUG,
+        "playlist_name": LONG_PLAYLIST_NAME,
+        "status": STATUS_SCRIPT_READY,
+        "max_images_per_day": max_per_day,
+        "prep_day_index": 0,
+        "scenes_done": 0,
+        "rendered_scene_ids": [],
+        "batches": [],
+        "staged_scenes_urls": {},
+        "last_prep_utc_date": None,
+        "title": topic["title"],
+        "hook": topic["hook"],
+        "trend_angle": topic.get("trend_angle") or "",
+        "topic_source": topic.get("topic_source") or "college_life",
+        "topic_score": topic.get("topic_score"),
+        "act1_setup": topic.get("act1_setup") or "",
+        "act2_chaos": topic.get("act2_chaos") or [],
+        "act3_twist": topic.get("act3_twist") or "",
+        "setting_hint": topic.get("setting_hint") or "",
+        "characters": topic.get("characters") or ["MainDoodle", "CalmFriend", "HyperFriend", "ChillFriend"],
+        "hook_framework": ctx["recommended_hook_framework"],
+        "created_at": now.isoformat(timespec="seconds"),
+        "updated_at": now.isoformat(timespec="seconds"),
+    }
+    story = generate_long_story(target_ep, ctx, channel_cfg=runner.cfg)
+    scenes = list(story.get("scenes") or [])
+    broll_ids = list(target_ep.get("broll_scenes") or [])
+    plan = compute_prep_plan(len(scenes), max_per_day, third_party_scenes=len(broll_ids))
+
+    target_ep["story_override"] = story
+    target_ep["title"] = scrub_text(story.get("title") or target_ep["title"])
+    target_ep["hook"] = scrub_text(story.get("hook") or target_ep["hook"])
+    target_ep["critic_score"] = story.get("critic_score")
+    target_ep["llm_source"] = story.get("llm_source")
+    target_ep["scenes_total"] = len(scenes)
+    target_ep["prep_days_needed"] = plan["prep_days_needed"]
+    target_ep["scheduled_date"] = _next_long_schedule_date(
+        state, now, prep_days_needed=max(1, int(plan["prep_days_needed"] or 1))
     )
+    episodes.append(target_ep)
+    save_long_episodes_doc(state, state_path)
+    _sync_long_episodes(runner, [target_ep])
+    return target_ep
 
-    if target_ep is None:
-        next_id = max([int(e.get("episode_id") or 0) for e in episodes if isinstance(e, dict)], default=0) + 1
-        sched_date = _next_long_schedule_date(state, now)
-        if dry_run:
-            ctx = gather_long_episode_context(runner.cfg, long_episodes=episodes, allow_network=False)
-            return {
-                "channel": runner.cfg.slug,
-                "mode": "long_prep",
-                "dry_run": True,
-                "would_create_episode_id": next_id,
-                "scheduled_date": sched_date,
-                "recommended_hook_framework": ctx["recommended_hook_framework"],
-                "daily_context_loaded": bool(ctx.get("daily_context_block")),
-            }
-        ctx = gather_long_episode_context(runner.cfg, long_episodes=episodes, allow_network=allow_network)
-        topic = select_best_long_topic(ctx, channel_cfg=runner.cfg)
-        target_ep = {
-            "episode_id": next_id,
-            "episode_code": f"SP{next_id:02d}",
-            "is_long_episode": True,
-            "runtime_mode": "long_special",
-            "scheduled_date": sched_date,
-            "publish_time_ist": LONG_PUBLISH_TIME_IST,
-            "playlist_key": LONG_PLAYLIST_SLUG,
-            "playlist_name": LONG_PLAYLIST_NAME,
-            "status": "pending",
-            "title": topic["title"],
-            "hook": topic["hook"],
-            "trend_angle": topic.get("trend_angle") or "",
-            "topic_source": topic.get("topic_source") or "college_life",
-            "topic_score": topic.get("topic_score"),
-            "act1_setup": topic.get("act1_setup") or "",
-            "act2_chaos": topic.get("act2_chaos") or [],
-            "act3_twist": topic.get("act3_twist") or "",
-            "setting_hint": topic.get("setting_hint") or "",
-            "characters": topic.get("characters") or ["MainDoodle", "CalmFriend", "HyperFriend", "ChillFriend"],
-            "hook_framework": ctx["recommended_hook_framework"],
-            "created_at": now.isoformat(timespec="seconds"),
-            "updated_at": now.isoformat(timespec="seconds"),
-        }
-        story = generate_long_story(target_ep, ctx, channel_cfg=runner.cfg)
-        target_ep["story_override"] = story
-        target_ep["title"] = scrub_text(story.get("title") or target_ep["title"])
-        target_ep["hook"] = scrub_text(story.get("hook") or target_ep["hook"])
-        target_ep["critic_score"] = story.get("critic_score")
-        episodes.append(target_ep)
-        save_long_episodes_doc(state, runner.cfg.paths.data_dir / LONG_EPISODES_FILE.name)
-    elif dry_run:
+
+def _ensure_story_populated(
+    runner: BasePipelineRunner,
+    state: dict[str, Any],
+    state_path: Path,
+    ep: dict[str, Any],
+    *,
+    allow_network: bool = True,
+) -> dict[str, Any]:
+    """Ensure `ep` has a valid multi-scene `story_override` and N-day plan fields."""
+    story = ep.get("story_override")
+    if isinstance(story, dict) and len(story.get("scenes") or []) >= 12:
+        if not ep.get("scenes_total"):
+            ep["scenes_total"] = len(story.get("scenes") or [])
+        ep.setdefault("max_images_per_day", _max_images_per_day(runner))
+        ep["status"] = normalize_long_status(ep.get("status"))
+        return story
+
+    episodes = state.get("episodes") or []
+    ctx = gather_long_episode_context(runner.cfg, long_episodes=episodes, allow_network=allow_network)
+    generated = generate_long_story(ep, ctx, channel_cfg=runner.cfg)
+    scenes = list(generated.get("scenes") or [])
+    max_per_day = int(ep.get("max_images_per_day") or _max_images_per_day(runner))
+    broll_ids = list(ep.get("broll_scenes") or [])
+    plan = compute_prep_plan(len(scenes), max_per_day, third_party_scenes=len(broll_ids))
+
+    ep["story_override"] = generated
+    ep["title"] = scrub_text(generated.get("title") or ep.get("title") or "")
+    ep["hook"] = scrub_text(generated.get("hook") or ep.get("hook") or "")
+    ep["critic_score"] = generated.get("critic_score")
+    ep["llm_source"] = generated.get("llm_source")
+    ep["scenes_total"] = len(scenes)
+    ep["max_images_per_day"] = max_per_day
+    ep["prep_days_needed"] = plan["prep_days_needed"]
+    ep["status"] = normalize_long_status(ep.get("status"))
+    ep["updated_at"] = runner.now().isoformat(timespec="seconds")
+    save_long_episodes_doc(state, state_path)
+    _sync_long_episodes(runner, [ep])
+    return generated
+
+
+def _prep_one_batch(
+    runner: BasePipelineRunner,
+    state: dict[str, Any],
+    state_path: Path,
+    ep: dict[str, Any],
+    *,
+    force: bool = False,
+    allow_network: bool = True,
+) -> dict[str, Any]:
+    """Generate at most 1 UTC-day batch of 16:9 FLUX.2 scene PNGs with `try/finally` Supabase checkpointing."""
+    ep_id = int(ep["episode_id"])
+    story = _ensure_story_populated(runner, state, state_path, ep, allow_network=allow_network)
+    all_scene_ids = _story_scene_ids(story)
+    cf_ledger = _cloudflare_ledger(runner)
+    utc_date_key = cf_ledger.date_key()
+    now_iso = runner.now().isoformat(timespec="seconds")
+
+    if _all_ai_scenes_done(ep):
         return {
             "channel": runner.cfg.slug,
             "mode": "long_prep",
-            "dry_run": True,
-            "existing_episode_id": target_ep.get("episode_id"),
-            "status": target_ep.get("status"),
-            "scheduled_date": target_ep.get("scheduled_date"),
-            "title": target_ep.get("title"),
+            "ok": True,
+            "episode_id": ep_id,
+            "status": normalize_long_status(ep.get("status")),
+            "title": ep.get("title"),
+            "scheduled_date": ep.get("scheduled_date"),
+            "staged_images": 0,
+            "scenes_done": int(ep.get("scenes_done") or len(ep.get("rendered_scene_ids") or [])),
+            "scenes_total": len(all_scene_ids),
+            "all_scenes_done": True,
+            "cloudflare": cf_ledger.summary(),
         }
 
-    story = dict(target_ep.get("story_override") or {})
-    scenes = list(story.get("scenes") or [])
-    ep_id = int(target_ep["episode_id"])
-    cf_ledger = _cloudflare_ledger(runner)
-    reserve_imgs = _shorts_images_needed_today(runner)
-    avail_imgs = cf_ledger.remaining_images(reserve_images=reserve_imgs)
-    half_target = max(1, (len(scenes) + 1) // 2)
-    batch_budget = min(half_target, avail_imgs) if avail_imgs > 0 else 0
+    can_today, can_reason = can_prep_today(ep, utc_date_key, force=force)
+    if not can_today:
+        return {
+            "channel": runner.cfg.slug,
+            "mode": "long_prep",
+            "ok": True,
+            "waiting_utc_reset": True,
+            "reason": can_reason,
+            "episode_id": ep_id,
+            "status": normalize_long_status(ep.get("status")),
+            "title": ep.get("title"),
+            "scheduled_date": ep.get("scheduled_date"),
+            "staged_images": 0,
+            "scenes_done": int(ep.get("scenes_done") or len(ep.get("rendered_scene_ids") or [])),
+            "scenes_total": len(all_scene_ids),
+            "all_scenes_done": False,
+            "cloudflare": cf_ledger.summary(),
+        }
 
-    generated_count = 0
-    if batch_budget > 0:
-        with tempfile.TemporaryDirectory(prefix=f"zinker_long_prep_{ep_id:02d}_") as tmp:
-            built = generate_scene_images(
-                target_ep,
+    reserve_imgs = estimate_unrendered_shorts_images(runner)
+    avail_imgs = cf_ledger.remaining_images(reserve_images=reserve_imgs)
+    batch_ids = next_scenes_batch(ep, avail_imgs, force=force)
+
+    if not batch_ids:
+        reason = (
+            f"Cloudflare neuron reserve active for Shorts "
+            f"(reserve_images={reserve_imgs}, {cf_ledger.summary()})"
+        )
+        record_long_failure(ep, reason, now_iso, is_postponement=True)
+        save_long_episodes_doc(state, state_path)
+        _sync_long_episodes(runner, [ep])
+        return {
+            "channel": runner.cfg.slug,
+            "mode": "long_prep",
+            "ok": True,
+            "postponed": reason,
+            "episode_id": ep_id,
+            "status": normalize_long_status(ep.get("status")),
+            "title": ep.get("title"),
+            "scheduled_date": ep.get("scheduled_date"),
+            "staged_images": 0,
+            "shorts_image_reserve": reserve_imgs,
+            "scenes_done": int(ep.get("scenes_done") or len(ep.get("rendered_scene_ids") or [])),
+            "scenes_total": len(all_scene_ids),
+            "all_scenes_done": False,
+            "cloudflare": cf_ledger.summary(),
+        }
+
+    stage_dir = _stage_dir_for(ep_id)
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    restore_staged_pngs_from_supabase(ep, stage_dir, store=runner.store)
+
+    prev_ids = {int(x) for x in (ep.get("rendered_scene_ids") or []) if str(x).isdigit()}
+    existing_urls = dict(ep.get("staged_scenes_urls") or {})
+    flux_model = _landscape_flux_model()
+
+    prep_error: Exception | None = None
+    is_postponement = False
+    newly_done_ids: list[int] = []
+
+    with tempfile.TemporaryDirectory(prefix=f"zinker_long_prep_{ep_id:02d}_") as tmp:
+        work_dir = Path(tmp)
+        try:
+            _call_generate_scene_images(
+                ep,
                 story,
-                Path(tmp),
-                target_w=1344,
-                target_h=768,
-                cf_width=1344,
-                cf_height=768,
-                cache_subdir=f"long_ep_{ep_id:02d}",
-                max_new_images=batch_budget,
+                work_dir,
+                ep_id=ep_id,
+                max_new_images=len(batch_ids),
                 cf_ledger=cf_ledger,
             )
-            generated_count = len(built)
+        except ZinkerVisualPostponeError as exc:
+            prep_error = exc
+            is_postponement = True
+            record_long_failure(ep, str(exc), runner.now().isoformat(timespec="seconds"), is_postponement=True)
+        except Exception as exc:
+            prep_error = exc
+            is_postponement = False
+            record_long_failure(ep, str(exc), runner.now().isoformat(timespec="seconds"), is_postponement=False)
+        finally:
+            _mirror_workdir_pngs_to_stage_dir(work_dir, stage_dir)
+            disk_scene_map = _scan_stage_dir_scenes(stage_dir, all_scene_ids)
+            new_png_paths = [
+                p
+                for p in sorted(stage_dir.glob("*.png"))
+                if p.is_file()
+                and p.stat().st_size > 0
+                and not str(existing_urls.get(p.name) or "").startswith("http")
+            ]
+            uploaded_urls: dict[str, str] = {}
+            if new_png_paths:
+                uploaded_urls = upload_staged_pngs_to_supabase(runner.store, ep_id, new_png_paths) or {}
 
-    staged_urls = _upload_staged_pngs_to_supabase(runner, target_ep)
-    if staged_urls:
-        target_ep["staged_scenes_urls"] = staged_urls
-    if generated_count >= half_target:
-        target_ep["status"] = "staged_half"
-    target_ep["updated_at"] = runner.now().isoformat(timespec="seconds")
-    save_long_episodes_doc(state, runner.cfg.paths.data_dir / LONG_EPISODES_FILE.name)
+            newly_done_ids = sorted(sid for sid in disk_scene_map if sid not in prev_ids)
+            if newly_done_ids or uploaded_urls:
+                neurons_per_img = int(getattr(cf_ledger, "neurons_per_image", 200) or 200)
+                record_prep_batch(
+                    ep,
+                    utc_date_key,
+                    newly_done_ids,
+                    neurons_est=len(newly_done_ids) * neurons_per_img,
+                    staged_urls=uploaded_urls,
+                )
+                if prep_error is None:
+                    ep.pop("postponed_reason", None)
+            ep["visual_source"] = flux_model
+            ep["updated_at"] = runner.now().isoformat(timespec="seconds")
+            save_long_episodes_doc(state, state_path)
+            _sync_long_episodes(runner, [ep])
 
+    if prep_error is not None and not is_postponement:
+        raise prep_error
+
+    all_done = _all_ai_scenes_done(ep)
     runner.log_event(
         "long_episode.prepped",
         episode_id=ep_id,
-        status=str(target_ep.get("status")),
+        status=str(ep.get("status")),
         details={
-            "title": target_ep.get("title"),
-            "scenes_total": len(scenes),
-            "staged_images": generated_count,
+            "title": ep.get("title"),
+            "scenes_total": len(all_scene_ids),
+            "scenes_done": int(ep.get("scenes_done") or 0),
+            "staged_images": len(newly_done_ids),
+            "batch_target": len(batch_ids),
+            "all_scenes_done": all_done,
+            "postponed": str(prep_error) if prep_error else None,
             "cloudflare": cf_ledger.summary(),
         },
     )
-    return {
+    out: dict[str, Any] = {
         "channel": runner.cfg.slug,
         "mode": "long_prep",
-        "ok": True,
+        "ok": prep_error is None,
         "episode_id": ep_id,
-        "title": target_ep.get("title"),
-        "scheduled_date": target_ep.get("scheduled_date"),
-        "staged_images": generated_count,
+        "status": ep.get("status"),
+        "title": ep.get("title"),
+        "scheduled_date": ep.get("scheduled_date"),
+        "staged_images": len(newly_done_ids),
+        "scenes_done": int(ep.get("scenes_done") or 0),
+        "scenes_total": len(all_scene_ids),
+        "prep_day_index": int(ep.get("prep_day_index") or 0),
+        "prep_days_needed": int(ep.get("prep_days_needed") or 0),
+        "all_scenes_done": all_done,
+        "shorts_image_reserve": reserve_imgs,
         "cloudflare": cf_ledger.summary(),
+    }
+    if prep_error is not None:
+        out["postponed"] = str(prep_error)
+    return out
+
+
+def _render_long_episode(
+    runner: BasePipelineRunner,
+    state: dict[str, Any],
+    state_path: Path,
+    ep: dict[str, Any],
+    *,
+    force: bool = False,
+) -> dict[str, Any]:
+    """Restore/verify all staged PNGs, synthesize audio, render 16:9 + <175s 9:16 + .srt + thumb -> `video_ready`."""
+    eid = int(ep["episode_id"])
+    story = copy.deepcopy(_ensure_story_populated(runner, state, state_path, ep, allow_network=True))
+    all_scene_ids = _story_scene_ids(story)
+    out_16x9, out_9x16, thumb_png = _resolve_long_outputs(ep, runner)
+    out_srt = out_16x9.with_suffix(".srt")
+
+    if not force and normalize_long_status(ep.get("status")) == STATUS_VIDEO_READY and out_16x9.is_file() and out_9x16.is_file():
+        return {
+            "ok": True,
+            "already_rendered": True,
+            "video_16x9": out_16x9,
+            "video_9x16": out_9x16,
+            "thumbnail": thumb_png,
+            "srt_path": Path(ep["srt_path"]) if ep.get("srt_path") and Path(ep["srt_path"]).is_file() else (out_srt if out_srt.is_file() else None),
+        }
+
+    stage_dir = _stage_dir_for(eid)
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    restore_staged_pngs_from_supabase(ep, stage_dir, store=runner.store)
+
+    cf_ledger = _cloudflare_ledger(runner)
+    utc_date_key = cf_ledger.date_key()
+    reserve_imgs = estimate_unrendered_shorts_images(runner)
+    avail_imgs = cf_ledger.remaining_images(reserve_images=reserve_imgs)
+    prev_ids = {int(x) for x in (ep.get("rendered_scene_ids") or []) if str(x).isdigit()}
+    existing_urls = dict(ep.get("staged_scenes_urls") or {})
+    snapshot_dir = V2_LOGS_DIR / f"long_ep_{eid:02d}_keyframes"
+
+    def _rel(p: Path) -> str:
+        try:
+            return p.resolve().relative_to(runner.repo_root.resolve()).as_posix()
+        except ValueError:
+            return str(p.resolve())
+
+    render_res: dict[str, Any] = {}
+    audio_info: dict[str, Any] = {}
+    scene_imgs: list[Path] = []
+    postpone_err: ZinkerVisualPostponeError | None = None
+
+    with tempfile.TemporaryDirectory(prefix=f"zinker_long_pub_{eid:02d}_") as tmp:
+        work_dir = Path(tmp)
+        try:
+            scene_imgs = _call_generate_scene_images(
+                ep,
+                story,
+                work_dir,
+                ep_id=eid,
+                max_new_images=avail_imgs,
+                cf_ledger=cf_ledger,
+            )
+        except ZinkerVisualPostponeError as exc:
+            postpone_err = exc
+            record_long_failure(ep, str(exc), runner.now().isoformat(timespec="seconds"), is_postponement=True)
+        finally:
+            _mirror_workdir_pngs_to_stage_dir(work_dir, stage_dir)
+            disk_scene_map = _scan_stage_dir_scenes(stage_dir, all_scene_ids)
+            new_png_paths = [
+                p
+                for p in sorted(stage_dir.glob("*.png"))
+                if p.is_file()
+                and p.stat().st_size > 0
+                and not str(existing_urls.get(p.name) or "").startswith("http")
+            ]
+            uploaded_urls = upload_staged_pngs_to_supabase(runner.store, eid, new_png_paths) if new_png_paths else {}
+            newly_done_ids = sorted(sid for sid in disk_scene_map if sid not in prev_ids)
+            if newly_done_ids or uploaded_urls:
+                neurons_per_img = int(getattr(cf_ledger, "neurons_per_image", 200) or 200)
+                record_prep_batch(
+                    ep,
+                    utc_date_key,
+                    newly_done_ids,
+                    neurons_est=len(newly_done_ids) * neurons_per_img,
+                    staged_urls=uploaded_urls or None,
+                )
+            save_long_episodes_doc(state, state_path)
+            _sync_long_episodes(runner, [ep])
+
+        if postpone_err is not None:
+            return {"ok": False, "postponed": str(postpone_err)}
+
+        if len(scene_imgs) < len(all_scene_ids):
+            msg = (
+                f"Incomplete scene visuals for final render: {len(scene_imgs)}/{len(all_scene_ids)} ready "
+                f"(shorts_reserve={reserve_imgs}, {cf_ledger.summary()})"
+            )
+            record_long_failure(ep, msg, runner.now().isoformat(timespec="seconds"), is_postponement=True)
+            save_long_episodes_doc(state, state_path)
+            _sync_long_episodes(runner, [ep])
+            return {"ok": False, "postponed": msg}
+
+        vis_ok, vis_msg = _run_verify_long_visuals(ep, story, scene_imgs, stage_dir)
+        if not vis_ok:
+            record_long_failure(ep, vis_msg, runner.now().isoformat(timespec="seconds"), is_postponement=False)
+            save_long_episodes_doc(state, state_path)
+            _sync_long_episodes(runner, [ep])
+            raise RuntimeError(f"Long visual verification failed: {vis_msg}")
+
+        audio_info = synthesize_v2_audio(ep, story, work_dir, channel_cfg=runner.cfg)
+        render_fn = getattr(_long_renderer, "render_long_episode_bundle", None) or render_long_dual_aspect
+        render_kwargs: dict[str, Any] = {
+            "ep": ep,
+            "story": story,
+            "scene_images": scene_imgs,
+            "audio_info": audio_info,
+            "out_16x9_mp4": out_16x9,
+            "out_9x16_mp4": out_9x16,
+            "thumb_png": thumb_png,
+            "snapshot_dir": snapshot_dir,
+        }
+        try:
+            r_params = inspect.signature(render_fn).parameters
+            accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in r_params.values())
+            if "srt_path" in r_params:
+                render_kwargs["srt_path"] = out_srt
+            elif "out_srt" in r_params:
+                render_kwargs["out_srt"] = out_srt
+            if not accepts_var_kw:
+                render_kwargs = {k: v for k, v in render_kwargs.items() if k in r_params}
+        except (TypeError, ValueError):
+            pass
+        render_res = render_fn(**render_kwargs)
+
+    resolved_srt: Path | None = None
+    raw_srt = render_res.get("srt_path") or render_res.get("captions_srt_path")
+    if raw_srt and Path(raw_srt).is_file():
+        resolved_srt = Path(raw_srt)
+    elif out_srt.is_file():
+        resolved_srt = out_srt
+    else:
+        word_timings = list(audio_info.get("word_timings") or audio_info.get("words") or [])
+        if word_timings:
+            try:
+                out_srt.write_text(build_srt_chunks(word_timings, max_words=6), encoding="utf-8")
+                resolved_srt = out_srt
+            except Exception as exc:
+                logger.warning("Fallback .srt write failed for long_ep %s: %s", eid, exc)
+
+    ep["duration_sec"] = render_res.get("duration_sec") or round(float(audio_info.get("total_duration") or 0.0), 2)
+    ep["scenes_timing"] = render_res.get("scenes_timing") or []
+    ep["video_16x9_path"] = _rel(out_16x9)
+    ep["video_9x16_path"] = _rel(out_9x16)
+    ep["thumbnail_path"] = _rel(thumb_png)
+    if resolved_srt is not None:
+        ep["srt_path"] = _rel(resolved_srt)
+
+    ok_16, msg_16 = verify_16x9_video(
+        out_16x9,
+        duration_range=LONG_DURATION_BOUNDS,
+        allowed_resolutions=((1920, 1080),),
+    )
+    ok_9, msg_9 = (
+        verify_video_specs(out_9x16, duration_range=IG_CUTDOWN_DURATION_BOUNDS)
+        if (out_9x16.is_file() or runner.cfg.has_target("ig"))
+        else (True, "IG cutdown skipped")
+    )
+    if not ok_16 or not ok_9:
+        out_16x9.unlink(missing_ok=True)
+        out_9x16.unlink(missing_ok=True)
+        reason = msg_16 if not ok_16 else msg_9
+        record_long_failure(ep, reason, runner.now().isoformat(timespec="seconds"), is_postponement=False)
+        save_long_episodes_doc(state, state_path)
+        _sync_long_episodes(runner, [ep])
+        raise RuntimeError(f"Long video verification failed: {reason}")
+
+    ep["status"] = STATUS_VIDEO_READY
+    ep["visual_source"] = _landscape_flux_model()
+    ep.pop("postponed_reason", None)
+    ep["updated_at"] = runner.now().isoformat(timespec="seconds")
+    save_long_episodes_doc(state, state_path)
+    _sync_long_episodes(runner, [ep])
+
+    return {
+        "ok": True,
+        "video_16x9": out_16x9,
+        "video_9x16": out_9x16,
+        "thumbnail": thumb_png,
+        "srt_path": resolved_srt,
     }
 
 
-def run_long_publish(
+def _strip_shorts_tag(text: str) -> str:
+    cleaned = _SHORTS_TAG_RE.sub("", str(text or ""))
+    return re.sub(r" {2,}", " ", cleaned).strip()
+
+
+def _publish_long_episode(
     runner: BasePipelineRunner,
+    state: dict[str, Any],
+    state_path: Path,
+    ep: dict[str, Any],
     *,
-    ep_id: int | None = None,
-    dry_run: bool = False,
-    render_only: bool = False,
     force: bool = False,
 ) -> dict[str, Any]:
-    """Day 2 phase: complete remaining 16:9 scenes, render 16:9 + 9:16 MP4s, and upload to YT + IG + FB."""
-    ensure_v2_dirs()
-    state_path = runner.cfg.paths.data_dir / LONG_EPISODES_FILE.name
-    state = load_long_episodes_doc(state_path)
-    episodes: list[dict[str, Any]] = state.setdefault("episodes", [])
-    today_iso = runner.now().date().isoformat()
-
-    candidates = [
-        e
-        for e in episodes
-        if isinstance(e, dict)
-        and (ep_id is None or int(e.get("episode_id") or 0) == int(ep_id))
-        and (force or str(e.get("status") or "pending").lower() != "uploaded")
-        and (ep_id is not None or str(e.get("scheduled_date") or today_iso) <= today_iso)
-        and (force or not e.get("quarantined"))
-    ]
-    if not candidates:
-        return {"channel": runner.cfg.slug, "mode": "long_publish", "matched": 0, "ok": True}
-
-    ep = candidates[0]
+    """Publish rendered `video_ready` long episode to YT (16:9 + .srt), IG Reels (<175s 9:16), and FB."""
     eid = int(ep["episode_id"])
-    if dry_run:
-        return {
-            "channel": runner.cfg.slug,
-            "mode": "long_publish",
-            "dry_run": True,
-            "matched": 1,
-            "episode_id": eid,
-            "title": ep.get("title"),
-            "status": ep.get("status"),
-            "targets": list(runner.cfg.upload_targets),
-        }
-
-    # Ensure script exists
-    if not (isinstance(ep.get("story_override"), dict) and len(ep["story_override"].get("scenes") or []) >= 12):
-        ctx = gather_long_episode_context(runner.cfg, long_episodes=episodes, allow_network=True)
-        ep["story_override"] = generate_long_story(ep, ctx, channel_cfg=runner.cfg)
-        save_long_episodes_doc(state, state_path)
-
-    story = copy.deepcopy(ep["story_override"])
+    episodes: list[dict[str, Any]] = state.setdefault("episodes", [])
+    story = copy.deepcopy(ep.get("story_override") or {})
     out_16x9, out_9x16, thumb_png = _resolve_long_outputs(ep, runner)
+    raw_srt = ep.get("srt_path")
+    srt_file = Path(raw_srt) if raw_srt else out_16x9.with_suffix(".srt")
+    if not srt_file.is_absolute() and not srt_file.is_file():
+        candidate_srt = runner.repo_root / srt_file
+        if candidate_srt.is_file():
+            srt_file = candidate_srt
 
-    # Render if missing or forced
-    if force or not out_16x9.is_file() or not out_9x16.is_file():
-        _restore_staged_pngs_from_supabase(runner, ep)
-        cf_ledger = _cloudflare_ledger(runner)
-        snapshot_dir = V2_LOGS_DIR / f"long_ep_{eid:02d}_keyframes"
-        with tempfile.TemporaryDirectory(prefix=f"zinker_long_pub_{eid:02d}_") as tmp:
-            work_dir = Path(tmp)
-            try:
-                scene_imgs = generate_scene_images(
-                    ep,
-                    story,
-                    work_dir,
-                    target_w=1344,
-                    target_h=768,
-                    cf_width=1344,
-                    cf_height=768,
-                    cache_subdir=f"long_ep_{eid:02d}",
-                    cf_ledger=cf_ledger,
-                )
-            except ZinkerVisualPostponeError as exc:
-                ep["postponed_reason"] = str(exc)[:220]
-                ep["updated_at"] = runner.now().isoformat(timespec="seconds")
-                save_long_episodes_doc(state, state_path)
-                return {"channel": runner.cfg.slug, "mode": "long_publish", "ok": False, "postponed": str(exc)}
-
-            audio_info = synthesize_v2_audio(ep, story, work_dir, channel_cfg=runner.cfg)
-            render_res = render_long_dual_aspect(
-                ep=ep,
-                story=story,
-                scene_images=scene_imgs,
-                audio_info=audio_info,
-                out_16x9_mp4=out_16x9,
-                out_9x16_mp4=out_9x16,
-                thumb_png=thumb_png,
-                snapshot_dir=snapshot_dir,
-            )
-        ep["duration_sec"] = render_res["duration_sec"]
-        ep["scenes_timing"] = render_res["scenes_timing"]
-
-        def _rel(p: Path) -> str:
-            try:
-                return p.resolve().relative_to(runner.repo_root.resolve()).as_posix()
-            except ValueError:
-                return str(p.resolve())
-
-        ep["video_16x9_path"] = _rel(out_16x9)
-        ep["video_9x16_path"] = _rel(out_9x16)
-        ep["thumbnail_path"] = _rel(thumb_png)
-
-        ok_16, msg_16 = _verify_16x9_video(out_16x9, duration_range=LONG_DURATION_BOUNDS)
-        ok_9, msg_9 = verify_video_specs(out_9x16, duration_range=LONG_DURATION_BOUNDS)
-        if not ok_16 or not ok_9:
-            out_16x9.unlink(missing_ok=True)
-            out_9x16.unlink(missing_ok=True)
-            reason = msg_16 if not ok_16 else msg_9
-            _record_long_failure(ep, reason, runner.now().isoformat(timespec="seconds"))
-            save_long_episodes_doc(state, state_path)
-            raise RuntimeError(f"Long video verification failed: {reason}")
-        ep["status"] = "generated"
-        ep["updated_at"] = runner.now().isoformat(timespec="seconds")
-        save_long_episodes_doc(state, state_path)
-
-    if render_only:
-        return {
-            "channel": runner.cfg.slug,
-            "mode": "long_publish",
-            "render_only": True,
-            "ok": True,
-            "episode_id": eid,
-            "video_16x9": str(out_16x9),
-            "video_9x16": str(out_9x16),
-            "thumbnail": str(thumb_png),
-        }
-
-    # Respect 90m upload pacing vs Shorts
     if not force:
-        gap_ok, gap_reason = _check_cross_channel_gap(runner)
+        min_gap_override = getattr(runner, "_min_gap_override", None)
+        gap_ok, gap_reason = check_cross_channel_gap(
+            runner, episodes, min_gap_minutes=min_gap_override
+        )
         if not gap_ok:
-            ep["postponed_reason"] = gap_reason
+            record_long_failure(ep, gap_reason, runner.now().isoformat(timespec="seconds"), is_postponement=True)
             save_long_episodes_doc(state, state_path)
-            return {"channel": runner.cfg.slug, "mode": "long_publish", "ok": True, "paced": gap_reason}
+            _sync_long_episodes(runner, [ep])
+            return {
+                "channel": runner.cfg.slug,
+                "mode": "long_publish",
+                "ok": True,
+                "paced": gap_reason,
+                "episode_id": eid,
+                "status": ep.get("status"),
+            }
 
-    meta = build_long_episode_metadata(
-        ep,
-        story,
-        scenes_timing=ep.get("scenes_timing"),
-        duration_sec=ep.get("duration_sec"),
-        playlist_name=LONG_PLAYLIST_NAME,
-    )
+    meta_kwargs: dict[str, Any] = {
+        "scenes_timing": ep.get("scenes_timing"),
+        "duration_sec": ep.get("duration_sec"),
+        "playlist_name": LONG_PLAYLIST_NAME,
+    }
+    try:
+        m_params = inspect.signature(build_long_episode_metadata).parameters
+        if "media_attributions" in m_params:
+            meta_kwargs["media_attributions"] = ep.get("media_attributions") or story.get("media_attributions")
+    except (TypeError, ValueError):
+        pass
+    meta = build_long_episode_metadata(ep, story, **meta_kwargs)
+
+    yt_title = _strip_shorts_tag(meta.get("youtube_title") or ep.get("title") or "")
+    yt_desc = _strip_shorts_tag(meta.get("youtube_description") or "")
+    yt_tags = [t for t in (meta.get("youtube_tags") or []) if str(t).strip().lower() != "shorts"]
 
     fb_mode = str(runner.cfg.extra.get("fb_upload_mode", "standalone")).strip().lower() or "standalone"
     fb_suppressed = fb_mode in {"off", "disabled", "ig_crosspost"}
@@ -579,11 +858,14 @@ def run_long_publish(
     fb_enabled = runner.cfg.has_target("fb") and not fb_suppressed and not bool(ep.get("facebook_url"))
     long_cld_ep_id = 100_000 + eid
 
-    # 1. YouTube regular Video upload (16:9, NO #Shorts)
+    # 1. YouTube regular Video upload (16:9, watch?v=, zero #Shorts, optional .srt)
     if yt_enabled:
-        if not runner.quota.can_spend(LONG_YT_NEED_UNITS, optional=False):
-            ep["postponed_reason"] = f"YouTube quota low ({runner.quota.summary()})"
+        yt_reserve = estimate_due_shorts_yt_units(runner)
+        if not runner.quota.can_spend(LONG_YT_NEED_UNITS, optional=True, reserve=yt_reserve):
+            reason = f"YouTube quota reserved for Shorts ({runner.quota.summary()}, shorts_reserve={yt_reserve})"
+            record_long_failure(ep, reason, runner.now().isoformat(timespec="seconds"), is_postponement=True)
             save_long_episodes_doc(state, state_path)
+            _sync_long_episodes(runner, [ep])
         else:
             yt_rep = runner.yt.check_youtube_config(verify_live=True)
             if yt_rep.get("ready_to_upload") and not yt_rep.get("collision_blocked"):
@@ -591,48 +873,92 @@ def run_long_publish(
 
                 def _can_reserve_optional(cost: int) -> bool:
                     nonlocal planned_units
-                    if runner.quota.can_spend(planned_units + cost, optional=True):
+                    if runner.quota.can_spend(planned_units + cost, optional=True, reserve=yt_reserve):
                         planned_units += cost
                         return True
                     return False
 
                 thumb_ok = thumb_png.is_file() and _can_reserve_optional(COST_TABLE["thumbnail"])
+                captions_ok = srt_file.is_file() and _can_reserve_optional(COST_TABLE["caption"])
                 comment_ok = bool(meta.get("youtube_comment_cta")) and _can_reserve_optional(COST_TABLE["comment"])
-                yt_res = runner.yt.upload_short(
-                    video_path=out_16x9,
-                    title=meta["youtube_title"],
-                    description=meta["youtube_description"],
-                    tags=meta["youtube_tags"],
-                    default_tags=meta["youtube_tags"],
-                    hashtag_suffix="",
-                    thumbnail_path=thumb_png if thumb_ok else None,
-                    made_for_kids=False,
-                    comment_text=meta["youtube_comment_cta"] if comment_ok else None,
-                )
-                runner.quota.record(COST_TABLE["upload"], "upload")
-                runner.quota.record(READ_MARGIN_UNITS, "list")
-                if yt_res.get("thumbnail_attempted"):
-                    runner.quota.record(COST_TABLE["thumbnail"], "thumbnail")
-                if comment_ok:
-                    runner.quota.record(COST_TABLE["comment"], "comment")
-                vid = yt_res.get("video_id") or extract_video_id(yt_res.get("url"))
-                ep["youtube_url"] = f"https://www.youtube.com/watch?v={vid}" if vid else yt_res["url"]
-                if vid and runner.quota.can_spend(COST_TABLE["playlist_insert"] + COST_TABLE["list"], optional=True):
-                    try:
-                        pl_id = runner.yt.ensure_playlist_and_add(
-                            ep, video_id=vid, playlist_name=LONG_PLAYLIST_NAME
-                        )
-                        runner.quota.record(COST_TABLE["playlist_insert"] + COST_TABLE["list"], "playlist_insert")
-                        if pl_id:
-                            ep["youtube_playlist_id"] = pl_id
-                    except Exception as exc:
-                        logger.warning("Long playlist insert skipped: %s", exc)
-                save_long_episodes_doc(state, state_path)
-            else:
-                ep["postponed_reason"] = f"YouTube skipped: {yt_rep.get('error') or 'not ready or collision blocked'}"
-                save_long_episodes_doc(state, state_path)
 
-    # 2. Instagram Reels upload (uses native 9:16 vertical render via Cloudinary)
+                try:
+                    if hasattr(runner.yt, "upload_long_video"):
+                        yt_res = runner.yt.upload_long_video(
+                            video_path=out_16x9,
+                            title=yt_title,
+                            description=yt_desc,
+                            tags=yt_tags,
+                            default_tags=yt_tags,
+                            hashtag_suffix="",
+                            thumbnail_path=thumb_png if thumb_ok else None,
+                            made_for_kids=bool(runner.cfg.made_for_kids),
+                            comment_text=meta["youtube_comment_cta"] if comment_ok else None,
+                            captions_srt_path=srt_file if captions_ok else None,
+                        )
+                    else:
+                        yt_res = runner.yt.upload_short(
+                            video_path=out_16x9,
+                            title=yt_title,
+                            description=yt_desc,
+                            tags=yt_tags,
+                            default_tags=yt_tags,
+                            hashtag_suffix="",
+                            thumbnail_path=thumb_png if thumb_ok else None,
+                            made_for_kids=bool(runner.cfg.made_for_kids),
+                            comment_text=meta["youtube_comment_cta"] if comment_ok else None,
+                            is_short=False,
+                        )
+                    runner.quota.record(COST_TABLE["upload"], "upload")
+                    runner.quota.record(READ_MARGIN_UNITS, "list")
+                    if yt_res.get("thumbnail_attempted"):
+                        runner.quota.record(COST_TABLE["thumbnail"], "thumbnail")
+                    if yt_res.get("captions_attempted") or yt_res.get("caption_id"):
+                        runner.quota.record(COST_TABLE["caption"], "caption")
+                    if comment_ok:
+                        runner.quota.record(COST_TABLE["comment"], "comment")
+
+                    vid = yt_res.get("video_id") or extract_video_id(yt_res.get("url"))
+                    ep["youtube_url"] = f"https://www.youtube.com/watch?v={vid}" if vid else yt_res["url"]
+                    ep["youtube_title"] = yt_title
+                    ep["youtube_description"] = yt_desc
+                    ep["youtube_tags"] = yt_tags
+                    ep["last_uploaded_at"] = runner.now().isoformat(timespec="seconds")
+
+                    if vid and runner.quota.can_spend(
+                        COST_TABLE["playlist_insert"] + COST_TABLE["list"],
+                        optional=True,
+                        reserve=yt_reserve,
+                    ):
+                        try:
+                            pl_id = runner.yt.ensure_playlist_and_add(
+                                ep, video_id=vid, playlist_name=LONG_PLAYLIST_NAME
+                            )
+                            runner.quota.record(COST_TABLE["playlist_insert"] + COST_TABLE["list"], "playlist_insert")
+                            if pl_id:
+                                ep["youtube_playlist_id"] = pl_id
+                        except Exception as exc:
+                            logger.warning("Long playlist insert skipped: %s", exc)
+                    save_long_episodes_doc(state, state_path)
+                    _sync_long_episodes(runner, [ep])
+                except Exception as exc:
+                    is_q = "quota" in str(exc).lower() or "429" in str(exc)
+                    logger.warning("YouTube long upload failed for long_ep %s: %s", eid, exc)
+                    record_long_failure(
+                        ep,
+                        f"YT failed: {str(exc)[:200]}",
+                        runner.now().isoformat(timespec="seconds"),
+                        is_postponement=is_q,
+                    )
+                    save_long_episodes_doc(state, state_path)
+                    _sync_long_episodes(runner, [ep])
+            else:
+                reason = f"YouTube skipped: {yt_rep.get('error') or 'not ready or collision blocked'}"
+                record_long_failure(ep, reason, runner.now().isoformat(timespec="seconds"), is_postponement=True)
+                save_long_episodes_doc(state, state_path)
+                _sync_long_episodes(runner, [ep])
+
+    # 2. Instagram Reels cutdown upload (<175s 9:16 vertical render via Cloudinary)
     if ig_enabled:
         ig_rep = runner.meta.check_instagram_config(verify_live=True)
         limit_rep = runner.meta.check_ig_publishing_limit()
@@ -654,23 +980,38 @@ def run_long_publish(
                     poll_timeout=300.0,
                 )
                 ep["instagram_url"] = ig_res["url"]
+                ep["instagram_caption"] = meta["instagram_caption"]
+                ep["last_uploaded_at"] = runner.now().isoformat(timespec="seconds")
                 if ig_res.get("media_id") and meta.get("youtube_comment_cta"):
                     runner.meta.post_ig_comment(ig_res["media_id"], meta["youtube_comment_cta"])
                 save_long_episodes_doc(state, state_path)
+                _sync_long_episodes(runner, [ep])
             except Exception as exc:
                 logger.warning("Instagram long Reels upload failed for long_ep %s: %s", eid, exc)
-                ep["last_error"] = f"IG failed: {str(exc)[:200]}"
+                record_long_failure(
+                    ep,
+                    f"IG failed: {str(exc)[:200]}",
+                    runner.now().isoformat(timespec="seconds"),
+                    is_postponement=False,
+                )
                 save_long_episodes_doc(state, state_path)
+                _sync_long_episodes(runner, [ep])
         else:
             reason = (
                 "IG publishing limit reached"
                 if limit_rep.get("remaining") == 0
                 else (ig_rep.get("error") or "IG not ready or collision blocked")
             )
-            ep["postponed_reason"] = f"Instagram skipped: {reason}"
+            record_long_failure(
+                ep,
+                f"Instagram skipped: {reason}",
+                runner.now().isoformat(timespec="seconds"),
+                is_postponement=True,
+            )
             save_long_episodes_doc(state, state_path)
+            _sync_long_episodes(runner, [ep])
 
-    # 3. Facebook Page Video/Reel upload
+    # 3. Facebook Page Video/Reel upload (suppressed when fb_upload_mode is ig_crosspost or off)
     if fb_enabled:
         fb_rep = runner.meta.check_facebook_config(verify_live=True)
         if fb_rep.get("ready_to_upload") and not fb_rep.get("collision_blocked"):
@@ -678,21 +1019,31 @@ def run_long_publish(
                 fb_res = runner.meta.upload_fb_reel(
                     video_path=out_16x9,
                     description=meta["facebook_caption"],
-                    title=meta["youtube_title"],
+                    title=yt_title,
                 )
                 ep["facebook_url"] = fb_res["url"]
+                ep["last_uploaded_at"] = runner.now().isoformat(timespec="seconds")
                 if fb_res.get("video_id") and meta.get("youtube_comment_cta"):
                     runner.meta.post_fb_comment(fb_res["video_id"], meta["youtube_comment_cta"])
                 save_long_episodes_doc(state, state_path)
+                _sync_long_episodes(runner, [ep])
             except Exception as exc:
                 logger.warning("Facebook long video upload failed for long_ep %s: %s", eid, exc)
-                ep["last_error"] = f"FB failed: {str(exc)[:200]}"
+                record_long_failure(
+                    ep,
+                    f"FB failed: {str(exc)[:200]}",
+                    runner.now().isoformat(timespec="seconds"),
+                    is_postponement=False,
+                )
                 save_long_episodes_doc(state, state_path)
+                _sync_long_episodes(runner, [ep])
         else:
-            ep["postponed_reason"] = f"Facebook skipped: {fb_rep.get('error') or 'not ready or collision blocked'}"
+            reason = f"Facebook skipped: {fb_rep.get('error') or 'not ready or collision blocked'}"
+            record_long_failure(ep, reason, runner.now().isoformat(timespec="seconds"), is_postponement=True)
             save_long_episodes_doc(state, state_path)
+            _sync_long_episodes(runner, [ep])
 
-    # Finalize + clean temporary caches when all configured targets succeeded
+    # 4. Finalize + clean temporary caches once all enabled targets succeeded
     missing = [
         t
         for t, ok in (
@@ -703,7 +1054,7 @@ def run_long_publish(
         if not ok
     ]
     if not missing:
-        ep["status"] = "uploaded"
+        ep["status"] = STATUS_UPLOADED
         ep.pop("postponed_reason", None)
         ep.pop("last_error", None)
         if ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
@@ -711,10 +1062,12 @@ def run_long_publish(
             runner.meta.delete_cloudinary_cache(cld_cleanup)
             ep.pop("cloudinary_public_id", None)
             ep.pop("storage_video_url", None)
-        _cleanup_supabase_staging(runner, ep)
+        cleanup_supabase_staging(runner.store, ep)
         ep.pop("staged_scenes_urls", None)
+
     ep["updated_at"] = runner.now().isoformat(timespec="seconds")
     save_long_episodes_doc(state, state_path)
+    _sync_long_episodes(runner, [ep])
 
     return {
         "channel": runner.cfg.slug,
@@ -728,20 +1081,402 @@ def run_long_publish(
     }
 
 
-def print_long_status(runner: BasePipelineRunner) -> dict[str, Any]:
-    state = load_long_episodes_doc(runner.cfg.paths.data_dir / LONG_EPISODES_FILE.name)
-    eps = state.get("episodes") or []
+def run_long_prep(
+    runner: BasePipelineRunner,
+    *,
+    dry_run: bool = False,
+    allow_network: bool = True,
+    ep_id: int | None = None,
+    force: bool = False,
+) -> dict[str, Any]:
+    """Prep phase: create `script_ready` episode if needed and run 1 UTC-day 16:9 image batch."""
+    ensure_v2_dirs()
+    state_path = _state_file_path(runner)
+    state = load_long_episodes_doc(state_path)
+    episodes: list[dict[str, Any]] = state.setdefault("episodes", [])
+    now = runner.now()
+
+    target_ep = next(
+        (
+            e
+            for e in episodes
+            if isinstance(e, dict)
+            and (ep_id is None or int(e.get("episode_id") or 0) == int(ep_id))
+            and normalize_long_status(e.get("status")) != STATUS_UPLOADED
+            and normalize_long_status(e.get("status")) != STATUS_VIDEO_READY
+            and (force or not e.get("quarantined"))
+        ),
+        None,
+    )
+
+    if target_ep is None:
+        next_id = max([int(e.get("episode_id") or 0) for e in episodes if isinstance(e, dict)], default=0) + 1
+        sched_date = _next_long_schedule_date(state, now, prep_days_needed=2)
+        if dry_run:
+            ctx = gather_long_episode_context(runner.cfg, long_episodes=episodes, allow_network=False)
+            cf_ledger = _cloudflare_ledger(runner)
+            reserve_imgs = estimate_unrendered_shorts_images(runner)
+            return {
+                "channel": runner.cfg.slug,
+                "mode": "long_prep",
+                "dry_run": True,
+                "would_create_episode_id": next_id,
+                "scheduled_date": sched_date,
+                "recommended_hook_framework": ctx["recommended_hook_framework"],
+                "daily_context_loaded": bool(ctx.get("daily_context_block")),
+                "shorts_image_reserve": reserve_imgs,
+                "available_images": cf_ledger.remaining_images(reserve_images=reserve_imgs),
+            }
+        target_ep = _create_long_episode_entry(runner, state, state_path, allow_network=allow_network)
+    elif dry_run:
+        cf_ledger = _cloudflare_ledger(runner)
+        reserve_imgs = estimate_unrendered_shorts_images(runner)
+        avail_imgs = cf_ledger.remaining_images(reserve_images=reserve_imgs)
+        return {
+            "channel": runner.cfg.slug,
+            "mode": "long_prep",
+            "dry_run": True,
+            "existing_episode_id": target_ep.get("episode_id"),
+            "status": normalize_long_status(target_ep.get("status")),
+            "scheduled_date": target_ep.get("scheduled_date"),
+            "title": target_ep.get("title"),
+            "scenes_done": int(target_ep.get("scenes_done") or len(target_ep.get("rendered_scene_ids") or [])),
+            "scenes_total": int(target_ep.get("scenes_total") or len(_story_scene_ids(target_ep.get("story_override") or {}))),
+            "next_batch": next_scenes_batch(target_ep, avail_imgs, force=force),
+            "shorts_image_reserve": reserve_imgs,
+            "available_images": avail_imgs,
+        }
+
+    return _prep_one_batch(runner, state, state_path, target_ep, force=force, allow_network=allow_network)
+
+
+def run_long_publish(
+    runner: BasePipelineRunner,
+    *,
+    ep_id: int | None = None,
+    dry_run: bool = False,
+    render_only: bool = False,
+    force: bool = False,
+) -> dict[str, Any]:
+    """Render (if not yet `video_ready`) and publish a ready long episode to YT + IG Reels + FB."""
+    ensure_v2_dirs()
+    state_path = _state_file_path(runner)
+    state = load_long_episodes_doc(state_path)
+    episodes: list[dict[str, Any]] = state.setdefault("episodes", [])
+    today_iso = runner.now().date().isoformat()
+
+    candidates = [
+        e
+        for e in episodes
+        if isinstance(e, dict)
+        and (ep_id is None or int(e.get("episode_id") or 0) == int(ep_id))
+        and (force or normalize_long_status(e.get("status")) != STATUS_UPLOADED)
+        and (ep_id is not None or force or str(e.get("scheduled_date") or today_iso) <= today_iso)
+        and (force or not e.get("quarantined"))
+    ]
+    if not candidates:
+        return {"channel": runner.cfg.slug, "mode": "long_publish", "matched": 0, "ok": True}
+
+    ep = candidates[0]
+    eid = int(ep["episode_id"])
+    if dry_run:
+        yt_reserve = estimate_due_shorts_yt_units(runner)
+        return {
+            "channel": runner.cfg.slug,
+            "mode": "long_publish",
+            "dry_run": True,
+            "matched": 1,
+            "episode_id": eid,
+            "title": ep.get("title"),
+            "status": normalize_long_status(ep.get("status")),
+            "scheduled_date": ep.get("scheduled_date"),
+            "targets": list(runner.cfg.upload_targets),
+            "shorts_yt_reserve": yt_reserve,
+            "youtube_quota": runner.quota.summary(),
+        }
+
+    render_res = _render_long_episode(runner, state, state_path, ep, force=force)
+    if not render_res.get("ok"):
+        return {
+            "channel": runner.cfg.slug,
+            "mode": "long_publish",
+            "ok": False,
+            "episode_id": eid,
+            "postponed": render_res.get("postponed"),
+        }
+
+    if render_only:
+        return {
+            "channel": runner.cfg.slug,
+            "mode": "long_publish",
+            "render_only": True,
+            "ok": True,
+            "episode_id": eid,
+            "status": ep.get("status"),
+            "video_16x9": str(render_res["video_16x9"]),
+            "video_9x16": str(render_res["video_9x16"]),
+            "thumbnail": str(render_res["thumbnail"]),
+            "srt_path": str(render_res["srt_path"]) if render_res.get("srt_path") else None,
+        }
+
+    return _publish_long_episode(runner, state, state_path, ep, force=force)
+
+
+def run_long_step(
+    runner: BasePipelineRunner,
+    *,
+    ep_id: int | None = None,
+    dry_run: bool = False,
+    render_only: bool = False,
+    force: bool = False,
+    allow_network: bool | None = None,
+) -> dict[str, Any]:
+    """Advance Zinker's multi-day long pipeline by one step:
+    - No active episode: create `script_ready` + run Day-1 image prep batch.
+    - `script_ready` / `rendering_day_<k>` incomplete: run 1 UTC-day batch (`can_prep_today` + Shorts reserve).
+    - All scenes done (`rendering_day_<k>` complete): render 16:9 + <175s 9:16 + .srt + thumb -> `video_ready`.
+    - `video_ready` and due (`scheduled_date <= today` or `ep_id`/`force`): publish when YT quota + gap allow -> `uploaded`.
+    """
+    ensure_v2_dirs()
+    state_path = _state_file_path(runner)
+    state = load_long_episodes_doc(state_path)
+    episodes: list[dict[str, Any]] = state.setdefault("episodes", [])
+    today_iso = runner.now().date().isoformat()
+    net_ok = (not dry_run) if allow_network is None else bool(allow_network)
+
+    if ep_id is not None:
+        target_ep = next(
+            (e for e in episodes if isinstance(e, dict) and int(e.get("episode_id") or 0) == int(ep_id)),
+            None,
+        )
+        if target_ep is None:
+            return {
+                "channel": runner.cfg.slug,
+                "mode": "long_step",
+                "ok": False,
+                "matched": 0,
+                "error": f"Long episode {ep_id} not found",
+            }
+        if not force and normalize_long_status(target_ep.get("status")) == STATUS_UPLOADED:
+            return {
+                "channel": runner.cfg.slug,
+                "mode": "long_step",
+                "ok": True,
+                "action": "already_uploaded",
+                "episode_id": int(ep_id),
+                "status": STATUS_UPLOADED,
+            }
+    else:
+        target_ep = next(
+            (
+                e
+                for e in episodes
+                if isinstance(e, dict)
+                and normalize_long_status(e.get("status")) != STATUS_UPLOADED
+                and (force or not e.get("quarantined"))
+            ),
+            None,
+        )
+
+    if target_ep is None:
+        if dry_run:
+            prep_preview = run_long_prep(runner, dry_run=True, allow_network=False, force=force)
+            return {**prep_preview, "mode": "long_step", "action": "create_and_prep_day_1"}
+        target_ep = _create_long_episode_entry(runner, state, state_path, allow_network=net_ok)
+
+    eid = int(target_ep["episode_id"])
+    norm_status = normalize_long_status(target_ep.get("status"))
+
+    if norm_status == STATUS_UPLOADED and force:
+        res = run_long_publish(runner, ep_id=eid, dry_run=dry_run, render_only=render_only, force=True)
+        return {**res, "mode": "long_step", "action": "forced_republish"}
+
+    if norm_status == STATUS_VIDEO_READY:
+        if dry_run:
+            yt_reserve = estimate_due_shorts_yt_units(runner)
+            gap_ok, gap_reason = check_cross_channel_gap(runner, episodes)
+            return {
+                "channel": runner.cfg.slug,
+                "mode": "long_step",
+                "dry_run": True,
+                "action": "publish" if (ep_id is not None or force or str(target_ep.get("scheduled_date") or today_iso) <= today_iso) else "waiting_schedule",
+                "episode_id": eid,
+                "status": norm_status,
+                "scheduled_date": target_ep.get("scheduled_date"),
+                "title": target_ep.get("title"),
+                "shorts_yt_reserve": yt_reserve,
+                "youtube_quota": runner.quota.summary(),
+                "gap_ok": gap_ok,
+                "gap_reason": gap_reason,
+            }
+        if render_only:
+            render_res = _render_long_episode(runner, state, state_path, target_ep, force=force)
+            return {
+                "channel": runner.cfg.slug,
+                "mode": "long_step",
+                "render_only": True,
+                "ok": bool(render_res.get("ok")),
+                "episode_id": eid,
+                "status": target_ep.get("status"),
+                "video_16x9": str(render_res.get("video_16x9") or ""),
+                "video_9x16": str(render_res.get("video_9x16") or ""),
+                "thumbnail": str(render_res.get("thumbnail") or ""),
+            }
+        if ep_id is None and not force and str(target_ep.get("scheduled_date") or today_iso) > today_iso:
+            return {
+                "channel": runner.cfg.slug,
+                "mode": "long_step",
+                "ok": True,
+                "action": "waiting_schedule",
+                "episode_id": eid,
+                "status": norm_status,
+                "scheduled_date": target_ep.get("scheduled_date"),
+            }
+        pub_res = _publish_long_episode(runner, state, state_path, target_ep, force=force)
+        return {**pub_res, "mode": "long_step", "action": "publish"}
+
+    # Status is `script_ready` or `rendering_day_<k>`
+    if dry_run:
+        cf_ledger = _cloudflare_ledger(runner)
+        reserve_imgs = estimate_unrendered_shorts_images(runner)
+        avail_imgs = cf_ledger.remaining_images(reserve_images=reserve_imgs)
+        can_today, can_reason = can_prep_today(target_ep, cf_ledger.date_key(), force=force)
+        done_now = _all_ai_scenes_done(target_ep)
+        return {
+            "channel": runner.cfg.slug,
+            "mode": "long_step",
+            "dry_run": True,
+            "action": "render_and_publish" if done_now else ("prep_batch" if can_today else "waiting_utc_reset"),
+            "episode_id": eid,
+            "status": norm_status,
+            "title": target_ep.get("title"),
+            "scheduled_date": target_ep.get("scheduled_date"),
+            "scenes_done": int(target_ep.get("scenes_done") or len(target_ep.get("rendered_scene_ids") or [])),
+            "scenes_total": int(target_ep.get("scenes_total") or len(_story_scene_ids(target_ep.get("story_override") or {}))),
+            "can_prep_today": can_today,
+            "wait_reason": can_reason,
+            "next_batch": [] if done_now else next_scenes_batch(target_ep, avail_imgs, force=force),
+            "shorts_image_reserve": reserve_imgs,
+            "available_images": avail_imgs,
+            "cloudflare": cf_ledger.summary(),
+        }
+
+    prep_res: dict[str, Any] | None = None
+    if not _all_ai_scenes_done(target_ep):
+        prep_res = _prep_one_batch(runner, state, state_path, target_ep, force=force, allow_network=net_ok)
+        if not _all_ai_scenes_done(target_ep):
+            step_action = (
+                "waiting_utc_reset"
+                if prep_res.get("waiting_utc_reset")
+                else ("postponed" if prep_res.get("postponed") else "prep_batch")
+            )
+            return {**prep_res, "mode": "long_step", "action": step_action}
+
+    # All scenes are ready -> final render -> `video_ready`
+    render_res = _render_long_episode(runner, state, state_path, target_ep, force=force)
+    if not render_res.get("ok"):
+        return {
+            "channel": runner.cfg.slug,
+            "mode": "long_step",
+            "action": "render",
+            "ok": False,
+            "episode_id": eid,
+            "status": target_ep.get("status"),
+            "postponed": render_res.get("postponed"),
+        }
+
+    if render_only:
+        return {
+            "channel": runner.cfg.slug,
+            "mode": "long_step",
+            "action": "render_only",
+            "render_only": True,
+            "ok": True,
+            "episode_id": eid,
+            "status": target_ep.get("status"),
+            "video_16x9": str(render_res["video_16x9"]),
+            "video_9x16": str(render_res["video_9x16"]),
+            "thumbnail": str(render_res["thumbnail"]),
+            "srt_path": str(render_res["srt_path"]) if render_res.get("srt_path") else None,
+        }
+
+    if ep_id is None and not force and str(target_ep.get("scheduled_date") or today_iso) > today_iso:
+        return {
+            "channel": runner.cfg.slug,
+            "mode": "long_step",
+            "action": "rendered_waiting_schedule",
+            "ok": True,
+            "episode_id": eid,
+            "status": target_ep.get("status"),
+            "scheduled_date": target_ep.get("scheduled_date"),
+            "staged_images": int((prep_res or {}).get("staged_images") or 0),
+        }
+
+    pub_res = _publish_long_episode(runner, state, state_path, target_ep, force=force)
+    return {
+        **pub_res,
+        "mode": "long_step",
+        "action": "render_and_publish",
+        "staged_images": int((prep_res or {}).get("staged_images") or 0),
+    }
+
+
+def get_long_status(runner: BasePipelineRunner) -> dict[str, Any]:
+    """Return structured status for Zinker's multi-day long episodes and quota reserves."""
+    state = load_long_episodes_doc(_state_file_path(runner))
+    eps = [e for e in (state.get("episodes") or []) if isinstance(e, dict)]
     counts: dict[str, int] = {}
+    active: list[dict[str, Any]] = []
     for e in eps:
-        st = str(e.get("status") or "pending")
+        st = normalize_long_status(e.get("status"))
         counts[st] = counts.get(st, 0) + 1
+        if st != STATUS_UPLOADED:
+            active.append(
+                {
+                    "episode_id": e.get("episode_id"),
+                    "title": e.get("title"),
+                    "status": st,
+                    "scenes_done": int(e.get("scenes_done") or len(e.get("rendered_scene_ids") or [])),
+                    "scenes_total": int(e.get("scenes_total") or len(_story_scene_ids(e.get("story_override") or {}))),
+                    "prep_day_index": int(e.get("prep_day_index") or 0),
+                    "prep_days_needed": int(e.get("prep_days_needed") or 0),
+                    "last_prep_utc_date": e.get("last_prep_utc_date"),
+                    "scheduled_date": e.get("scheduled_date"),
+                    "quarantined": bool(e.get("quarantined")),
+                    "postponed_reason": e.get("postponed_reason"),
+                }
+            )
     cf_ledger = _cloudflare_ledger(runner)
-    print(f"[zinker-long] {len(eps)} long episodes | {counts} | {cf_ledger.summary()}")
-    return {"total": len(eps), "counts": counts, "cloudflare": cf_ledger.summary()}
+    return {
+        "channel": runner.cfg.slug,
+        "total": len(eps),
+        "counts": counts,
+        "active_episodes": active,
+        "cloudflare": cf_ledger.summary(),
+        "shorts_image_reserve": estimate_unrendered_shorts_images(runner),
+        "youtube_quota": runner.quota.summary(),
+        "shorts_yt_reserve": estimate_due_shorts_yt_units(runner),
+    }
+
+
+def print_long_status(runner: BasePipelineRunner) -> dict[str, Any]:
+    summary = get_long_status(runner)
+    print(
+        f"[zinker-long] {summary['total']} long episodes | {summary['counts']} | "
+        f"{summary['cloudflare']} (shorts_img_reserve={summary['shorts_image_reserve']}) | "
+        f"{summary['youtube_quota']} (shorts_yt_reserve={summary['shorts_yt_reserve']})"
+    )
+    return summary
 
 
 __all__ = [
+    "DEFAULT_MAX_IMAGES_PER_DAY",
+    "IG_CUTDOWN_DURATION_BOUNDS",
+    "LONG_DURATION_BOUNDS",
+    "ZINKER_LONG_TABLE",
+    "get_long_status",
     "print_long_status",
     "run_long_prep",
     "run_long_publish",
+    "run_long_step",
 ]

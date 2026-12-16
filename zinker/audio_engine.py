@@ -41,7 +41,7 @@ from core.shared.media_qa import (
     write_wav_stereo as _shared_write_wav_stereo,
 )
 from core.shared.whisper_align import decode_audio_ffmpeg as _shared_decode_whisper_16k, transcribe_words
-from zinker.bgm_presets import MODES, BgmPreset, pick_hook, pick_preset, pick_stinger, preset_seed
+from zinker.bgm_presets import MODES, PRESETS, BgmPreset, pick_hook, pick_preset, pick_stinger, preset_seed
 from zinker.config import get_whisper_settings, get_zinker_setting, load_zinker_env
 
 if TYPE_CHECKING:
@@ -55,6 +55,8 @@ FALLBACK_EDGE_VOICE = "en-IN-NeerjaNeural"
 DEFAULT_GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
 FALLBACK_GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts"
 DEFAULT_GEMINI_TTS_VOICE = "Charon"
+LONG_SPECIAL_MIN_DURATION_SEC = 150.0
+LONG_SPECIAL_MAX_DURATION_SEC = 420.0
 
 _GEMINI_SPEAKER_CAST: dict[str, tuple[str, str]] = {
     "Narrator": ("Charon", "crisp, expressive comedy storyteller with snappy timing"),
@@ -336,17 +338,40 @@ def _apply_ffmpeg_filter(samples: np.ndarray, af_filter: str) -> np.ndarray:
         return samples
 
 
+def _resolve_delivery_pacing(base_rate: str, delivery: str | None) -> tuple[str, float]:
+    """Adjust Edge TTS speaking rate (+0Hz-safe) and pause multiplier from optional `delivery` hint."""
+    raw_rate = str(base_rate or "+0%").strip()
+    m = re.match(r"^([+-]?\d+)%$", raw_rate)
+    pct = int(m.group(1)) if m else 0
+    low = str(delivery or "").strip().lower()
+    pause_mult = 1.0
+    if low:
+        if any(tok in low for tok in ("panic", "frantic", "fast", "urgent", "hyper", "rush", "excited", "shock")):
+            pct += 10
+            pause_mult = 0.85
+        elif any(tok in low for tok in ("deadpan", "awkward", "slow", "dramatic", "suspense", "whisper", "tired", "sarcast")):
+            pct -= 10
+            pause_mult = 1.25
+        elif any(tok in low for tok in ("confident", "snappy", "punchy", "smug", "cheerful")):
+            pct += 4
+            pause_mult = 0.95
+    pct = max(-22, min(24, pct))
+    return f"{pct:+d}%", pause_mult
+
+
 def _synthesize_edge_tts(
     text: str,
     out_path: Path,
     speaker: str,
     lang: str | None = None,
     *,
+    delivery: str = "",
     channel_cfg: ChannelConfig | None = None,
 ) -> str:
     import edge_tts
 
-    voice, rate, pitch = _resolve_edge_voice(speaker, lang=lang, channel_cfg=channel_cfg)
+    voice, base_rate, pitch = _resolve_edge_voice(speaker, lang=lang, channel_cfg=channel_cfg)
+    rate, _ = _resolve_delivery_pacing(base_rate, delivery)
 
     async def _save(v_name: str, v_rate: str, v_pitch: str) -> None:
         comm = edge_tts.Communicate(text, v_name, rate=v_rate, pitch=v_pitch)
@@ -539,7 +564,14 @@ def _synthesize_scene_voice(
                 )
             except Exception as exc:
                 logger.warning("Gemini TTS failed (%s: %s); falling back to Edge TTS", type(exc).__name__, exc)
-    return _synthesize_edge_tts(text, out_mp3, speaker=speaker, lang=lang, channel_cfg=channel_cfg)
+    return _synthesize_edge_tts(
+        text,
+        out_mp3,
+        speaker=speaker,
+        lang=lang,
+        delivery=delivery,
+        channel_cfg=channel_cfg,
+    )
 
 
 # --- Synthesized Upbeat Comedy/Daily BGM & Action-Synced SFX ---
@@ -718,6 +750,127 @@ def _sfx_yay(dur: float = 0.72, amp: float = 0.23) -> np.ndarray:
         end = min(len(out), offset + len(note))
         out[offset:end] += note[: end - offset]
     return out
+
+
+def _sfx_slam(dur: float = 0.45, amp: float = 0.30) -> np.ndarray:
+    """Heavy comic desk/door slam with low sub-thump and crisp transient slap."""
+    n = int(SAMPLE_RATE * dur)
+    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
+    freq = 42.0 + 78.0 * np.exp(-t * 18.0)
+    phase = 2.0 * np.pi * np.cumsum(freq) / SAMPLE_RATE
+    sub = np.sin(phase) * np.exp(-t * 7.5)
+    rng = np.random.default_rng(101)
+    slap_noise = np.convolve(rng.normal(0.0, 1.0, n).astype(np.float32), np.ones(10, dtype=np.float32) / 10.0, mode="same")
+    slap = slap_noise * np.exp(-t * 28.0) + 0.45 * np.sin(2.0 * np.pi * 215.0 * t) * np.exp(-t * 22.0)
+    sig = np.tanh(2.1 * (0.75 * sub + 0.65 * slap)) / np.tanh(2.1)
+    sig *= 1.0 - np.exp(-t * 800.0)
+    rel = min(n, int(0.04 * SAMPLE_RATE))
+    sig[-rel:] *= np.linspace(1.0, 0.0, rel, dtype=np.float32)
+    return (amp * sig).astype(np.float32)
+
+
+def _sfx_gasp(dur: float = 0.42, amp: float = 0.24) -> np.ndarray:
+    """Sharp comedic inhale gasp via rising breathy formant-filtered noise."""
+    n = int(SAMPLE_RATE * dur)
+    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
+    rng = np.random.default_rng(109)
+    raw = rng.normal(0.0, 1.0, n).astype(np.float32)
+    bp = np.diff(raw, prepend=raw[0])
+    smooth = np.convolve(bp, np.ones(12, dtype=np.float32) / 12.0, mode="same")
+    formant_f = 560.0 + 780.0 * np.clip(t / max(0.08, dur * 0.72), 0.0, 1.0)
+    formant = np.sin(2.0 * np.pi * np.cumsum(formant_f) / SAMPLE_RATE)
+    env = np.sin(np.pi * np.clip(t / dur, 0.0, 1.0)) ** 0.9 * np.exp(-np.maximum(0.0, t - dur * 0.45) * 8.0)
+    sig = env * (0.85 * smooth + 0.25 * formant * (0.4 + 0.6 * np.abs(smooth)))
+    peak = float(np.max(np.abs(sig))) or 1.0
+    return (amp * sig / peak).astype(np.float32)
+
+
+def _sfx_cricket(dur: float = 0.95, amp: float = 0.20) -> np.ndarray:
+    """Classic awkward-silence cricket chirps (three rhythmic pulse-train bursts)."""
+    n = int(SAMPLE_RATE * dur)
+    out = np.zeros(n, dtype=np.float32)
+    for idx, onset in enumerate((0.04, 0.35, 0.66)):
+        burst_dur = 0.22
+        m = int(SAMPLE_RATE * burst_dur)
+        off = int(onset * SAMPLE_RATE)
+        if off >= n:
+            continue
+        m = min(m, n - off)
+        tb = np.linspace(0.0, m / SAMPLE_RATE, m, endpoint=False, dtype=np.float32)
+        pulse = 0.5 * (1.0 + np.sin(2.0 * np.pi * 29.0 * tb)) ** 2
+        carrier = 0.72 * np.sin(2.0 * np.pi * (4080.0 + idx * 45.0) * tb) + 0.28 * np.sin(2.0 * np.pi * 8160.0 * tb)
+        env = np.sin(np.pi * tb / max(0.05, m / SAMPLE_RATE)) ** 0.6
+        out[off : off + m] += (carrier * pulse * env).astype(np.float32)
+    peak = float(np.max(np.abs(out))) or 1.0
+    return (amp * out / peak).astype(np.float32)
+
+
+def _sfx_sad_trombone(dur: float = 1.15, amp: float = 0.25) -> np.ndarray:
+    """Classic comedic 'wah-wah-wah-waaaah' descending brass trombone fail cue."""
+    n = int(SAMPLE_RATE * dur)
+    out = np.zeros(n, dtype=np.float32)
+    notes = (
+        (0.00, 0.22, 293.66, 286.0),
+        (0.24, 0.22, 277.18, 270.0),
+        (0.48, 0.22, 261.63, 254.0),
+        (0.72, max(0.32, dur - 0.72), 246.94, 212.0),
+    )
+    for start_s, n_dur, f_start, f_end in notes:
+        off = int(start_s * SAMPLE_RATE)
+        m = min(n - off, int(n_dur * SAMPLE_RATE))
+        if m <= 16:
+            continue
+        tb = np.linspace(0.0, m / SAMPLE_RATE, m, endpoint=False, dtype=np.float32)
+        u = tb / max(0.05, m / SAMPLE_RATE)
+        vibrato = 1.0 + (0.014 * np.sin(2.0 * np.pi * 5.8 * tb) if n_dur > 0.30 else 0.0)
+        freq = (f_start + (f_end - f_start) * (u ** 1.6)) * vibrato
+        phase = 2.0 * np.pi * np.cumsum(freq) / SAMPLE_RATE
+        brass = (
+            0.55 * np.sin(phase)
+            + 0.30 * np.sin(2.0 * phase)
+            + 0.15 * np.sin(3.0 * phase)
+            + 0.08 * np.sin(4.0 * phase)
+        )
+        wah = 0.55 + 0.45 * np.sin(np.pi * np.clip(u * 1.15, 0.0, 1.0))
+        env = (1.0 - np.exp(-tb * 45.0)) * np.exp(-np.maximum(0.0, tb - n_dur * 0.65) * 6.5)
+        out[off : off + m] += (brass * wah * env).astype(np.float32)
+    rel = min(n, int(0.05 * SAMPLE_RATE))
+    if rel > 0:
+        out[-rel:] *= np.linspace(1.0, 0.0, rel, dtype=np.float32)
+    peak = float(np.max(np.abs(out))) or 1.0
+    return (amp * out / peak).astype(np.float32)
+
+
+def _sfx_notification_ding(dur: float = 0.50, amp: float = 0.24) -> np.ndarray:
+    """Crisp two-note smartphone notification chime."""
+    n = int(SAMPLE_RATE * dur)
+    out = np.zeros(n, dtype=np.float32)
+    for off_s, freq in ((0.00, 1174.66), (0.095, 1567.98)):
+        off = int(off_s * SAMPLE_RATE)
+        m = n - off
+        if m <= 16:
+            continue
+        tb = np.linspace(0.0, m / SAMPLE_RATE, m, endpoint=False, dtype=np.float32)
+        env = np.exp(-tb * 9.5) * (1.0 - np.exp(-tb * 480.0))
+        chime = env * (0.72 * np.sin(2.0 * np.pi * freq * tb) + 0.28 * np.sin(2.0 * np.pi * freq * 2.0 * tb) * np.exp(-tb * 6.0))
+        out[off:] += chime.astype(np.float32)
+    peak = float(np.max(np.abs(out))) or 1.0
+    return (amp * out / peak).astype(np.float32)
+
+
+SFX_BANK: dict[str, Any] = {
+    "pop_skid": _sfx_pop_skid,
+    "boing": _sfx_boing,
+    "whoosh": _sfx_whoosh,
+    "ding": _sfx_ding,
+    "yay": _sfx_yay,
+    "splash": _sfx_splash,
+    "slam": _sfx_slam,
+    "gasp": _sfx_gasp,
+    "cricket": _sfx_cricket,
+    "sad_trombone": _sfx_sad_trombone,
+    "notification_ding": _sfx_notification_ding,
+}
 
 
 def _add_stereo(buf: np.ndarray, mono: np.ndarray, start_sec: float, pan: float = 0.0) -> None:
@@ -949,7 +1102,185 @@ def _sfx_rimshot(dur: float = 0.62, amp: float = 0.30) -> np.ndarray:
     return (amp * out / peak).astype(np.float32)
 
 
-_STINGERS = {"vine_boom": _sfx_vine_boom, "record_scratch": _sfx_record_scratch, "rimshot": _sfx_rimshot}
+_STINGERS = {
+    "vine_boom": _sfx_vine_boom,
+    "record_scratch": _sfx_record_scratch,
+    "record_stop": _sfx_record_scratch,
+    "rimshot": _sfx_rimshot,
+    "sad_trombone": _sfx_sad_trombone,
+    "cricket": _sfx_cricket,
+    "slam": _sfx_slam,
+    "gasp": _sfx_gasp,
+    "notification_ding": _sfx_notification_ding,
+}
+
+_PRESETS_BY_NAME: dict[str, BgmPreset] = {p.name: p for p in PRESETS}
+_DROPOUT_MOODS = frozenset({"record_stop", "awkward_silence", "silence", "music_stop", "dropout", "mute", "deadpan_silence"})
+
+
+def list_sfx_bank() -> dict[str, Any]:
+    """Return the available procedural SFX generators for Zinker V2."""
+    return {**SFX_BANK, "vine_boom": _sfx_vine_boom, "record_scratch": _sfx_record_scratch, "rimshot": _sfx_rimshot}
+
+
+def _is_dropout_mood(mood: str | None) -> bool:
+    low = str(mood or "").strip().lower().replace("-", "_").replace(" ", "_")
+    if not low:
+        return False
+    return low in _DROPOUT_MOODS or "record_stop" in low or "awkward_silence" in low
+
+
+def _pick_preset_for_mood(
+    ep_num: int,
+    track_key: str,
+    mood: str | None,
+    default_preset: BgmPreset,
+) -> BgmPreset:
+    """Resolve a deterministic BgmPreset matching a scene's `music_mood` hint."""
+    low = str(mood or "").strip().lower().replace("-", "_")
+    if not low or _is_dropout_mood(low):
+        return default_preset
+
+    mood_to_preset: list[tuple[tuple[str, ...], str]] = [
+        (("chaos", "frantic", "panic", "chase", "intense", "fast"), "chaos_caper"),
+        (("silly", "slapstick", "goofy", "playful", "comedy", "fun"), "slapstick_waltzy" if track_key == "comedy_long" else "sunny_ukulele"),
+        (("sneaky", "scheming", "tense", "tension", "suspense", "mystery", "tiptoe"), "heist_tiptoe"),
+        (("punchy", "triumph", "climax", "victory", "funk", "epic", "reveal"), "big_finish_funk"),
+        (("chill", "mellow", "calm", "warm", "lofi", "relax", "emotion"), "lofi_campus"),
+        (("roast", "cheeky", "smug"), "roast_groove"),
+        (("glitch", "cringe", "tech"), "cringe_chiptune"),
+        (("awkward", "deadpan"), "awkward_pause_waltz"),
+        (("peppy", "upbeat", "bright", "happy", "energetic"), "tuition_bounce" if ep_num % 2 else "sunny_ukulele"),
+    ]
+    for tokens, preset_name in mood_to_preset:
+        if any(tok in low for tok in tokens):
+            return _PRESETS_BY_NAME.get(preset_name, default_preset)
+    return default_preset
+
+
+def _build_mood_segmented_bgm(
+    total_dur: float,
+    scenes: list[dict[str, Any]],
+    scenes_timing: list[dict[str, Any]],
+    *,
+    ep_num: int,
+    track_key: str,
+    default_preset: BgmPreset,
+) -> tuple[np.ndarray, np.ndarray, list[dict[str, Any]], list[tuple[float, str]]]:
+    """Build act/mood-segmented stereo BGM with crossfades and comedic dropout windows.
+
+    Returns ``(music_buf, dropout_mask, segments_meta, dropout_cues)`` where ``dropout_mask``
+    zeroes out music cleanly during ``record_stop`` / ``awkward_silence`` punchlines.
+    """
+    n_samples = max(1, int(np.ceil(total_dur * SAMPLE_RATE)))
+    if not scenes or len(scenes) != len(scenes_timing):
+        raw_bgm = _shape_stereo_bgm_pocket(_build_preset_bgm(total_dur, default_preset, seed=preset_seed(ep_num)))
+        return (
+            raw_bgm[:n_samples],
+            np.ones(n_samples, dtype=np.float32),
+            [{"start": 0.0, "end": round(total_dur, 3), "mood": default_preset.mood, "preset": default_preset.name, "dropout": False}],
+            [],
+        )
+
+    raw_segs: list[dict[str, Any]] = []
+    for sc, tm in zip(scenes, scenes_timing):
+        mood_raw = str(sc.get("music_mood") or "").strip().lower()
+        is_drop = _is_dropout_mood(mood_raw)
+        preset = _pick_preset_for_mood(ep_num, track_key, mood_raw, default_preset)
+        st = max(0.0, float(tm.get("start", 0.0)))
+        en = min(total_dur, max(st, float(tm.get("end", st))))
+        if (
+            raw_segs
+            and raw_segs[-1]["dropout"] == is_drop
+            and ((raw_segs[-1]["mood"] == (mood_raw or raw_segs[-1]["mood"])) if is_drop else (raw_segs[-1]["preset"].name == preset.name))
+            and abs(raw_segs[-1]["end"] - st) <= 0.05
+        ):
+            raw_segs[-1]["end"] = en
+        else:
+            raw_segs.append(
+                {
+                    "start": st,
+                    "end": en,
+                    "mood": mood_raw or preset.mood,
+                    "preset": preset,
+                    "dropout": is_drop,
+                }
+            )
+
+    if raw_segs:
+        raw_segs[0]["start"] = 0.0
+        raw_segs[-1]["end"] = total_dur
+
+    has_dropouts = any(s["dropout"] for s in raw_segs)
+    unique_presets = {s["preset"].name for s in raw_segs if not s["dropout"]}
+    if not has_dropouts and len(unique_presets) <= 1:
+        only_preset = raw_segs[0]["preset"] if raw_segs else default_preset
+        raw_bgm = _shape_stereo_bgm_pocket(_build_preset_bgm(total_dur, only_preset, seed=preset_seed(ep_num)))
+        return (
+            raw_bgm[:n_samples],
+            np.ones(n_samples, dtype=np.float32),
+            [{"start": 0.0, "end": round(total_dur, 3), "mood": only_preset.mood, "preset": only_preset.name, "dropout": False}],
+            [],
+        )
+
+    music_buf = np.zeros((n_samples, 2), dtype=np.float32)
+    dropout_mask = np.ones(n_samples, dtype=np.float32)
+    dropout_cues: list[tuple[float, str]] = []
+    xfade_sec = 0.35
+
+    for idx, seg in enumerate(raw_segs):
+        if seg["dropout"]:
+            s_idx = max(0, min(n_samples, int(round(seg["start"] * SAMPLE_RATE))))
+            e_idx = max(s_idx, min(n_samples, int(round(seg["end"] * SAMPLE_RATE))))
+            if e_idx > s_idx:
+                ramp_down = min(e_idx - s_idx, int(0.020 * SAMPLE_RATE))
+                ramp_up = min(e_idx - s_idx, int(0.055 * SAMPLE_RATE))
+                dropout_mask[s_idx:e_idx] = 0.0
+                if ramp_down > 1 and s_idx > 0:
+                    dropout_mask[s_idx : s_idx + ramp_down] = np.linspace(1.0, 0.0, ramp_down, dtype=np.float32)
+                if ramp_up > 1 and e_idx < n_samples:
+                    dropout_mask[e_idx - ramp_up : e_idx] = np.linspace(0.0, 1.0, ramp_up, dtype=np.float32)
+            dropout_cues.append((seg["start"], seg["mood"]))
+            continue
+
+        prev_non_drop = idx > 0 and not raw_segs[idx - 1]["dropout"]
+        next_non_drop = idx < len(raw_segs) - 1 and not raw_segs[idx + 1]["dropout"]
+        pad_l = xfade_sec * 0.5 if prev_non_drop else 0.0
+        pad_r = xfade_sec * 0.5 if next_non_drop else 0.0
+        s0 = max(0.0, seg["start"] - pad_l)
+        s1 = min(total_dur, seg["end"] + pad_r)
+        seg_dur = max(0.40, s1 - s0)
+        seg_bgm = _build_preset_bgm(seg_dur, seg["preset"], seed=preset_seed(ep_num) + idx * 31)
+
+        i0 = max(0, min(n_samples, int(round(s0 * SAMPLE_RATE))))
+        i1 = max(i0, min(n_samples, int(round(s1 * SAMPLE_RATE))))
+        take = min(i1 - i0, len(seg_bgm))
+        if take <= 0:
+            continue
+        piece = seg_bgm[:take].copy()
+        if prev_non_drop:
+            fi = min(take, int(round(xfade_sec * SAMPLE_RATE)))
+            if fi > 1:
+                piece[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)[:, None]
+        if next_non_drop:
+            fo = min(take, int(round(xfade_sec * SAMPLE_RATE)))
+            if fo > 1:
+                piece[-fo:] *= np.linspace(1.0, 0.0, fo, dtype=np.float32)[:, None]
+        music_buf[i0 : i0 + take] += piece
+
+    music_buf = _shape_stereo_bgm_pocket(music_buf)
+    music_buf *= dropout_mask[:, None]
+    segments_meta = [
+        {
+            "start": round(s["start"], 3),
+            "end": round(s["end"], 3),
+            "mood": s["mood"],
+            "preset": s["preset"].name,
+            "dropout": bool(s["dropout"]),
+        }
+        for s in raw_segs
+    ]
+    return music_buf, dropout_mask, segments_meta, dropout_cues
 
 
 def _hook_sound(kind: str, dur: float = 0.4, amp: float = 0.20) -> np.ndarray:
@@ -1087,8 +1418,30 @@ def _place_scene_sfx(
     total_dur: float,
 ) -> None:
     """Place crisp cartoon SFX at exact scene start or speech_end boundaries."""
-    tag = (sfx_tag or "ding").strip().lower()
-    if "boing" in tag:
+    tag = (sfx_tag or "ding").strip().lower().replace("-", "_")
+    is_silent = abs(speech_end - start) < 0.05
+    if "record_stop" in tag or "record_scratch" in tag or "scratch" in tag:
+        _add_stereo(sfx_buf, _sfx_record_scratch(), max(0.0, start), pan=0.0)
+    elif "vine_boom" in tag or "boom" in tag:
+        cue = max(start, speech_end - 0.08) if not is_silent else start + 0.05
+        _add_stereo(sfx_buf, _sfx_vine_boom(), min(cue, max(0.0, total_dur - 0.65)), pan=0.0)
+    elif "rimshot" in tag:
+        cue = max(start, speech_end + 0.02)
+        _add_stereo(sfx_buf, _sfx_rimshot(), min(cue, max(0.0, total_dur - 0.65)), pan=0.0)
+    elif "sad_trombone" in tag or "trombone" in tag:
+        cue = start + 0.08 if is_silent else max(start, min(speech_end - 0.08, total_dur - 1.18))
+        _add_stereo(sfx_buf, _sfx_sad_trombone(), max(0.0, cue), pan=0.0)
+    elif "cricket" in tag:
+        cue = start + 0.12 if is_silent else max(start, min(speech_end + 0.04, total_dur - 0.98))
+        _add_stereo(sfx_buf, _sfx_cricket(), max(0.0, cue), pan=0.05)
+    elif "slam" in tag or "thud" in tag:
+        cue = start + 0.04 if is_silent else max(start, min(speech_end - 0.10, total_dur - 0.48))
+        _add_stereo(sfx_buf, _sfx_slam(), max(0.0, cue), pan=-0.05)
+    elif "gasp" in tag:
+        _add_stereo(sfx_buf, _sfx_gasp(), max(0.0, start + 0.02), pan=0.06)
+    elif "notification" in tag or "notif" in tag or "ping" in tag:
+        _add_stereo(sfx_buf, _sfx_notification_ding(), max(0.0, start + 0.04), pan=0.08)
+    elif "boing" in tag:
         cue = min(max(start + 0.10, speech_end - 0.18), max(start, total_dur - 0.50))
         _add_stereo(sfx_buf, _sfx_boing(), cue, pan=0.10)
     elif "whoosh" in tag or "wind" in tag:
@@ -1301,9 +1654,14 @@ def synthesize_v2_audio(
 
     for idx, sc in enumerate(scenes, start=1):
         sid = int(sc.get("id") or idx)
+        has_explicit_empty = ("narration" in sc) and (str(sc.get("narration") or "").strip() == "")
+        is_silent_beat = has_explicit_empty or bool(sc.get("silent"))
+        clip_mp3 = work_path / f"scene_{sid:02d}.mp3"
+        if is_silent_beat:
+            raw_clips.append((sc, clip_mp3, np.zeros(0, dtype=np.float32)))
+            continue
         narration = str(sc.get("narration") or "").strip() or str(sc.get("on_screen_text") or "Look!")
         speaker = str(sc.get("speaker") or "Narrator")
-        clip_mp3 = work_path / f"scene_{sid:02d}.mp3"
         provider_tag = _synthesize_scene_voice(
             narration,
             clip_mp3,
@@ -1315,6 +1673,8 @@ def synthesize_v2_audio(
         used_providers.append(provider_tag)
         samples = _trim_silence(_decode_to_mono_f32(clip_mp3))
         raw_clips.append((sc, clip_mp3, samples))
+
+    speech_total = sum(len(s) / SAMPLE_RATE for _, _, s in raw_clips)
 
     # Slot-aware un-cramped runtime targets: let good scripts breathe cleanly without rushing speech
     runtime_mode = str(ep.get("runtime_mode") or "").strip().lower()
@@ -1354,8 +1714,17 @@ def synthesize_v2_audio(
         lead_in = 0.22
         default_pause = 0.34
         end_pad = 0.85
-        min_target_dur = 120.0
-        max_target_dur = 176.0
+        raw_min = ep.get("min_duration_sec") or story.get("min_duration_sec")
+        raw_max = ep.get("max_duration_sec") or story.get("max_duration_sec")
+        max_target_dur = float(raw_max) if raw_max is not None else LONG_SPECIAL_MAX_DURATION_SEC
+        if raw_min is not None:
+            min_target_dur = float(raw_min)
+        elif len(scenes) >= 18 or speech_total >= 95.0:
+            min_target_dur = LONG_SPECIAL_MIN_DURATION_SEC
+        elif len(scenes) >= 12 or speech_total >= 65.0:
+            min_target_dur = 120.0
+        else:
+            min_target_dur = 0.0
         min_pause, max_pause = 0.12, 1.05
     elif is_daily_short:
         lead_in = 0.10
@@ -1380,36 +1749,51 @@ def synthesize_v2_audio(
         min_pause, max_pause = 0.08, 0.65
 
     pads: list[float] = []
-    for i, (sc, _, _) in enumerate(raw_clips):
-        if i < len(raw_clips) - 1:
+    for i, (sc, _, speech_arr) in enumerate(raw_clips):
+        is_silent = len(speech_arr) == 0
+        _, pause_mult = _resolve_delivery_pacing("+0%", str(sc.get("delivery") or ""))
+        if is_silent:
+            raw_hold = sc.get("duration_hint") or sc.get("pause_after_sec") or sc.get("visual_hold_sec") or 2.0
+            pads.append(max(1.0, min(4.0, float(raw_hold))))
+        elif i < len(raw_clips) - 1:
             raw_hold = sc.get("pause_after_sec")
             if raw_hold is None:
                 raw_hold = sc.get("visual_hold_sec")
-            hold = float(raw_hold) if raw_hold is not None else default_pause
+            hold = float(raw_hold) if raw_hold is not None else (default_pause * pause_mult)
             pads.append(max(min_pause, min(max_pause, hold)))
         else:
             pads.append(max(end_pad, stinger_pad_min))
 
-    speech_total = sum(len(s) / SAMPLE_RATE for _, _, s in raw_clips)
     total_dur = lead_in + speech_total + sum(pads)
 
     if total_dur > max_target_dur:
-        # Step 1: tighten pauses cleanly before adjusting speech speed (preserving stinger tail)
+        # Step 1: tighten pauses cleanly before adjusting speech speed (preserving stinger tail & silent beats)
         tight_inter = 0.24 if is_long_special else (0.18 if is_daily_short else (0.20 if is_cringe_tease else 0.22))
         tight_end = max(
             0.55 if is_long_special else (0.36 if is_daily_short else (0.40 if is_cringe_tease else 0.44)),
             stinger_pad_min,
         )
-        pads = [tight_inter if i < len(pads) - 1 else tight_end for i in range(len(pads))]
+        new_pads: list[float] = []
+        for i, (_, _, speech_arr) in enumerate(raw_clips):
+            if i == len(pads) - 1:
+                new_pads.append(tight_end)
+            elif len(speech_arr) == 0:
+                new_pads.append(max(1.0, min(1.8, pads[i])))
+            else:
+                new_pads.append(tight_inter)
+        pads = new_pads
         total_dur = lead_in + speech_total + sum(pads)
 
         # Step 2: apply smooth FFmpeg atempo if still above max_target_dur
-        if total_dur > max_target_dur:
-            speech_floor = 70.0 if is_long_special else (10.0 if is_daily_short else (11.0 if is_cringe_tease else 12.0))
+        if total_dur > max_target_dur and speech_total > 0.0:
+            speech_floor = 120.0 if is_long_special else (10.0 if is_daily_short else (11.0 if is_cringe_tease else 12.0))
             target_speech = max(speech_floor, (max_target_dur - 0.10) - lead_in - sum(pads))
             tempo = min(1.30, max(1.01, speech_total / target_speech))
             sped_clips: list[tuple[dict[str, Any], Path, np.ndarray]] = []
-            for sc, mp3_p, _ in raw_clips:
+            for sc, mp3_p, s_arr in raw_clips:
+                if len(s_arr) == 0:
+                    sped_clips.append((sc, mp3_p, s_arr))
+                    continue
                 fast_p = mp3_p.with_name(mp3_p.stem + "_fast.mp3")
                 _apply_atempo(mp3_p, fast_p, tempo)
                 sped_clips.append((sc, fast_p, _trim_silence(_decode_to_mono_f32(fast_p))))
@@ -1428,10 +1812,10 @@ def synthesize_v2_audio(
                 pads[i] = min(max_pause, pads[i] + inter_room[i] * scale)
             extra -= use_inter
         if extra > 0.0:
-            pads[-1] += extra
+            pads[-1] += min(extra, 15.0) if is_long_special else extra
         total_dur = lead_in + speech_total + sum(pads)
 
-    n_samples = int(np.ceil(total_dur * SAMPLE_RATE))
+    n_samples = max(1, int(np.ceil(total_dur * SAMPLE_RATE)))
     voice_mono = np.zeros(n_samples, dtype=np.float32)
     sfx_buf = np.zeros((n_samples, 2), dtype=np.float32)
     scenes_timing: list[dict[str, Any]] = []
@@ -1441,17 +1825,23 @@ def synthesize_v2_audio(
         sid = int(sc.get("id") or idx)
         speech_dur = len(speech) / SAMPLE_RATE
         scene_dur = speech_dur + pad
-        norm_speech = _normalize_active_speech_rms(speech, target_rms=0.175, max_peak=0.82)
-        idx0 = int(round(cursor * SAMPLE_RATE))
-        n_cp = min(len(norm_speech), n_samples - idx0)
-        if n_cp > 0 and idx0 >= 0:
-            voice_mono[idx0 : idx0 + n_cp] += norm_speech[:n_cp]
+        if len(speech) > 0:
+            norm_speech = _normalize_active_speech_rms(speech, target_rms=0.175, max_peak=0.82)
+            idx0 = int(round(cursor * SAMPLE_RATE))
+            n_cp = min(len(norm_speech), n_samples - idx0)
+            if n_cp > 0 and idx0 >= 0:
+                voice_mono[idx0 : idx0 + n_cp] += norm_speech[:n_cp]
 
         sc_start = round(cursor, 3)
         sc_speech_end = round(cursor + speech_dur, 3)
         sc_end = round(cursor + scene_dur, 3)
         sfx_tag = str(sc.get("sfx") or "ding").strip()
-        if idx == len(raw_clips):
+        sfx_low = sfx_tag.lower().replace("-", "_")
+        explicit_punch_sfx = any(
+            k in sfx_low
+            for k in ("sad_trombone", "cricket", "record_scratch", "record_stop", "slam", "gasp", "rimshot", "vine_boom")
+        )
+        if idx == len(raw_clips) and not explicit_punch_sfx:
             # Punchline: a meme stinger right after the last spoken word replaces the generic scene SFX.
             cue = max(sc_speech_end + 0.05, min(sc_speech_end + 0.05, total_dur - len(stinger) / SAMPLE_RATE - 0.02))
             _add_stereo(sfx_buf, stinger, max(0.0, cue), pan=0.0)
@@ -1468,6 +1858,7 @@ def synthesize_v2_audio(
                 "end": sc_end,
                 "duration": round(scene_dur, 3),
                 "sfx": sfx_tag,
+                "music_mood": str(sc.get("music_mood") or "").strip().lower(),
                 "text": str(sc.get("narration") or "").strip(),
                 "speaker": speaker,
                 "voice": voice_name,
@@ -1476,21 +1867,29 @@ def synthesize_v2_audio(
         cursor += scene_dur
 
     # Broadcast voice clarity EQ & gentle compression BEFORE writing voice_only.wav
-    voice_mono = _apply_ffmpeg_filter(
-        voice_mono,
-        "highpass=f=90,equalizer=f=245:t=q:w=1.2:g=-2.6,equalizer=f=2800:t=q:w=1.1:g=2.6,"
-        "equalizer=f=6200:t=q:w=1.0:g=1.6,acompressor=threshold=-18dB:ratio=3.0:attack=8:release=110:makeup=1.5,"
-        "alimiter=limit=0.89:attack=3:release=50",
-    )
-    voice_mono = _normalize_active_speech_rms(voice_mono, target_rms=0.185, max_peak=0.86)
+    if float(np.max(np.abs(voice_mono))) > 1e-5:
+        voice_mono = _apply_ffmpeg_filter(
+            voice_mono,
+            "highpass=f=90,equalizer=f=245:t=q:w=1.2:g=-2.6,equalizer=f=2800:t=q:w=1.1:g=2.6,"
+            "equalizer=f=6200:t=q:w=1.0:g=1.6,acompressor=threshold=-18dB:ratio=3.0:attack=8:release=110:makeup=1.5,"
+            "alimiter=limit=0.89:attack=3:release=50",
+        )
+        voice_mono = _normalize_active_speech_rms(voice_mono, target_rms=0.185, max_peak=0.86)
 
     voice_wav_path = work_path / "voice_only.wav"
     _write_wav(voice_wav_path, voice_mono)
 
-    # Mix upbeat BGM (vocal-pocket EQ + ducked cleanly under voice) + action-synced SFX
+    # Mix act/mood-segmented BGM (with crossfades & hard comedic dropouts) + action-synced SFX
     voice_buf = np.stack([voice_mono, voice_mono], axis=1)
-    music_buf = _shape_stereo_bgm_pocket(_build_preset_bgm(total_dur, bgm_preset, seed=preset_seed(ep_num)))
-    duck_gain = _duck_gain_curve(voice_mono)
+    music_buf, dropout_mask, bgm_segments, dropout_cues = _build_mood_segmented_bgm(
+        total_dur,
+        scenes,
+        scenes_timing,
+        ep_num=ep_num,
+        track_key=track_key,
+        default_preset=bgm_preset,
+    )
+    duck_gain = _duck_gain_curve(voice_mono) * dropout_mask
     if len(scenes_timing) >= 3:
         pre_p = float(scenes_timing[-2]["speech_end"])
         punch_s = float(scenes_timing[-1]["start"])
@@ -1499,6 +1898,9 @@ def synthesize_v2_audio(
         if i1 > i0:
             dip = 1.0 - 0.68 * np.hanning(i1 - i0).astype(np.float32)
             duck_gain[i0:i1] *= dip
+    for cue_t, mood_name in dropout_cues:
+        if "record_stop" in mood_name:
+            _add_stereo(sfx_buf, _sfx_record_scratch(), max(0.0, cue_t - 0.02), pan=0.0)
     _add_stereo(sfx_buf, _hook_sound(hook_kind), 0.0, pan=0.0)
 
     mixed = voice_buf + (music_buf * duck_gain[:, None] * 0.82) + (sfx_buf * 0.42)
@@ -1511,20 +1913,21 @@ def synthesize_v2_audio(
 
     # Run faster-whisper strictly on voice_wav_path ONLY, then align canonical words
     whisper_raw: list[dict[str, Any]] = []
-    try:
-        whisper_raw = _run_faster_whisper_on_voice(
-            voice_wav_path,
-            work_path / "whisper_words.json",
-            language=whisper_lang,
-            channel_cfg=channel_cfg,
-        )
-    except Exception as exc:
-        logger.warning(
-            "Whisper word alignment failed (%s: %s); falling back to weighted word timing for captions",
-            type(exc).__name__,
-            exc,
-        )
-        whisper_raw = []
+    if float(np.max(np.abs(voice_mono))) > 1e-5:
+        try:
+            whisper_raw = _run_faster_whisper_on_voice(
+                voice_wav_path,
+                work_path / "whisper_words.json",
+                language=whisper_lang,
+                channel_cfg=channel_cfg,
+            )
+        except Exception as exc:
+            logger.warning(
+                "Whisper word alignment failed (%s: %s); falling back to weighted word timing for captions",
+                type(exc).__name__,
+                exc,
+            )
+            whisper_raw = []
     if not whisper_raw:
         logger.info("Whisper returned no words for %s; captions use syllable-weighted timing", voice_wav_path.name)
 
@@ -1544,9 +1947,29 @@ def synthesize_v2_audio(
         "words": word_timings,
         "tts_provider": tts_provider,
         "bgm_preset": bgm_preset.name,
+        "bgm_segments": bgm_segments,
         "stinger": stinger_kind,
         "hook": hook_kind,
     }
 
 
-__all__ = ["list_regional_voice_presets", "synthesize_v2_audio"]
+def synthesize_v2_dialogue(
+    ep: dict[str, Any],
+    story: dict[str, Any],
+    work_dir: Path | str,
+    *,
+    channel_cfg: ChannelConfig | None = None,
+) -> dict[str, Any]:
+    """Alias for `synthesize_v2_audio` supporting multi-speaker dialogue & `delivery` pacing hints."""
+    return synthesize_v2_audio(ep, story, work_dir, channel_cfg=channel_cfg)
+
+
+__all__ = [
+    "LONG_SPECIAL_MAX_DURATION_SEC",
+    "LONG_SPECIAL_MIN_DURATION_SEC",
+    "SFX_BANK",
+    "list_regional_voice_presets",
+    "list_sfx_bank",
+    "synthesize_v2_audio",
+    "synthesize_v2_dialogue",
+]

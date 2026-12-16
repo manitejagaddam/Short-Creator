@@ -2,11 +2,11 @@ name: Zinker 3x/Day Stickman Shorts & Reels Pipeline
 
 on:
   schedule:
-    # ~08:47 IST (Daily 16-24s / 8-10 beats), ~14:17 IST (Cringe/Tease 16-24s / 8-10 beats), ~17:47 IST (Every-2-days Long Special), ~20:17 IST (Comedy 16-24s / 8-10 beats)
+    # ~08:47 IST (Daily 16-24s / 8-10 beats), ~14:17 IST (Cringe/Tease 16-24s / 8-10 beats), ~20:17 IST (Comedy 16-24s / 8-10 beats), ~22:17 IST (Late-IST Long Episode step)
     - cron: '17 3 * * *'
     - cron: '47 8 * * *'
-    - cron: '17 12 * * *'
     - cron: '47 14 * * *'
+    - cron: '47 16 * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -29,6 +29,7 @@ on:
           - prepare_script_batch
           - trend_daily
           - token_health
+          - long_step
           - long_prep
           - long_publish
           - long_status
@@ -95,7 +96,7 @@ jobs:
       due_gate: ${{ inputs.due_gate || 'false' }}
       auto_prepare_script_batch: ${{ github.event_name == 'schedule' }}
       auto_trend_daily: ${{ github.event_name == 'schedule' && github.event.schedule == '17 3 * * *' }}
-      auto_long_cycle: ${{ github.event_name == 'schedule' && github.event.schedule == '17 12 * * *' }}
+      auto_long_cycle: ${{ github.event_name == 'schedule' && github.event.schedule == '47 16 * * *' }}
       env_file: zinker/.env
       env_prefix: ZINKER_
       credentials_dir: zinker/credentials
@@ -131,3 +132,4 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.ZINKER_CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.ZINKER_CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_IMAGE_MODEL: ${{ secrets.ZINKER_CLOUDFLARE_IMAGE_MODEL }}
+      PIXABAY_API_KEY: ${{ secrets.ZINKER_PIXABAY_API_KEY }}

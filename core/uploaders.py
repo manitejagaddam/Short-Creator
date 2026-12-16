@@ -44,6 +44,7 @@ from core.shared.youtube_core import (
     reply_to_yt_comment,
     token_has_analytics_scope,
     update_video_metadata,
+    upload_long_video as _yt_upload_long_video,
     upload_short_video,
     upload_video_caption,
 )
@@ -116,6 +117,65 @@ class YouTubeChannelUploader:
             ),
         )
 
+    def _resolve_upload_options(
+        self,
+        *,
+        is_short: bool,
+        privacy_status: str | None,
+        made_for_kids: bool | None,
+        category_id: str | None,
+        default_tags: list[str] | None,
+        hashtag_suffix: str | None,
+    ) -> tuple[str, bool, str, list[str], str]:
+        resolved_privacy = (
+            privacy_status
+            or self.cfg.setting("YOUTUBE_DEFAULT_PRIVACY", self.cfg.default_privacy)
+            or self.cfg.default_privacy
+            or "public"
+        ).strip()
+        resolved_kids = self.cfg.made_for_kids if made_for_kids is None else bool(made_for_kids)
+        resolved_cat = str(category_id or self.cfg.youtube_category_id or "27")
+        if default_tags is not None:
+            resolved_default_tags = list(default_tags)
+        else:
+            fallback = [self.cfg.display_name, "Shorts"] if is_short else [self.cfg.display_name]
+            raw_defaults = list(self.cfg.extra.get("default_tags") or fallback)
+            resolved_default_tags = (
+                raw_defaults
+                if is_short
+                else [t for t in raw_defaults if str(t).strip().lower() != "shorts"]
+            )
+        if hashtag_suffix is not None:
+            resolved_suffix = str(hashtag_suffix)
+        elif is_short:
+            resolved_suffix = str(self.cfg.extra.get("hashtag_suffix") or "#Shorts")
+        else:
+            resolved_suffix = ""
+        return resolved_privacy, resolved_kids, resolved_cat, resolved_default_tags, resolved_suffix
+
+    def _maybe_post_starter_comment(
+        self,
+        res: dict[str, str],
+        *,
+        access_token: str,
+        resolved_kids: bool,
+        auto_comment: bool,
+        comment_text: str | None,
+        logger: Any,
+    ) -> None:
+        if auto_comment and not resolved_kids and (comment_text or "").strip():
+            token_path = self.cfg.resolve_youtube_token_path(self.repo_root)
+            comment_res = post_top_comment(
+                res["video_id"],
+                str(comment_text).strip(),
+                access_token,
+                token_path=token_path,
+                logger=logger,
+            )
+            if comment_res:
+                res["comment_id"] = comment_res.get("comment_id", "")
+                res["comment_url"] = comment_res.get("comment_url", "")
+
     def upload_short(
         self,
         video_path: Path | str,
@@ -132,32 +192,25 @@ class YouTubeChannelUploader:
         default_tags: list[str] | None = None,
         category_id: str | None = None,
         hashtag_suffix: str | None = None,
+        is_short: bool = True,
         verify_live_lock: bool = True,
         logger: Any = None,
     ) -> dict[str, str]:
-        """Verify channel lock and upload a vertical MP4 Short + optional creator comment."""
+        """Verify channel lock and upload a vertical MP4 Short (or long video if `is_short=False`) + optional comment."""
         vpath = Path(video_path)
         if not vpath.exists():
             raise FileNotFoundError(f"Video file not found: {vpath}")
 
         access_token = self._assert_lock_and_token(verify_live=verify_live_lock)
-        resolved_privacy = (
-            privacy_status
-            or self.cfg.setting("YOUTUBE_DEFAULT_PRIVACY", self.cfg.default_privacy)
-            or self.cfg.default_privacy
-            or "public"
-        ).strip()
-        resolved_kids = self.cfg.made_for_kids if made_for_kids is None else bool(made_for_kids)
-        resolved_cat = str(category_id or self.cfg.youtube_category_id or "27")
-        resolved_default_tags = (
-            default_tags
-            if default_tags is not None
-            else list(self.cfg.extra.get("default_tags") or [self.cfg.display_name, "Shorts"])
-        )
-        resolved_suffix = (
-            hashtag_suffix
-            if hashtag_suffix is not None
-            else str(self.cfg.extra.get("hashtag_suffix") or "#Shorts")
+        resolved_privacy, resolved_kids, resolved_cat, resolved_default_tags, resolved_suffix = (
+            self._resolve_upload_options(
+                is_short=is_short,
+                privacy_status=privacy_status,
+                made_for_kids=made_for_kids,
+                category_id=category_id,
+                default_tags=default_tags,
+                hashtag_suffix=hashtag_suffix,
+            )
         )
 
         res = upload_short_video(
@@ -173,22 +226,84 @@ class YouTubeChannelUploader:
             made_for_kids=resolved_kids,
             thumbnail_path=thumbnail_path,
             hashtag_suffix=resolved_suffix,
+            is_short=is_short,
             logger=logger,
         )
+        self._maybe_post_starter_comment(
+            res,
+            access_token=access_token,
+            resolved_kids=resolved_kids,
+            auto_comment=auto_comment,
+            comment_text=comment_text,
+            logger=logger,
+        )
+        return res
 
-        if auto_comment and not resolved_kids and (comment_text or "").strip():
-            token_path = self.cfg.resolve_youtube_token_path(self.repo_root)
-            comment_res = post_top_comment(
-                res["video_id"],
-                str(comment_text).strip(),
-                access_token,
-                token_path=token_path,
-                logger=logger,
+    def upload_long_video(
+        self,
+        video_path: Path | str,
+        title: str,
+        description: str,
+        *,
+        tags: list[str] | None = None,
+        privacy_status: str | None = None,
+        thumbnail_path: Path | str | None = None,
+        publish_at: str | None = None,
+        made_for_kids: bool | None = None,
+        comment_text: str | None = None,
+        auto_comment: bool = True,
+        default_tags: list[str] | None = None,
+        category_id: str | None = None,
+        hashtag_suffix: str = "",
+        captions_srt_path: Path | str | None = None,
+        captions_language: str = "en",
+        captions_name: str = "English",
+        verify_live_lock: bool = True,
+        logger: Any = None,
+    ) -> dict[str, str]:
+        """Verify channel lock and upload a long-form YouTube video (`watch?v=`, no `#Shorts`, optional `.srt`)."""
+        vpath = Path(video_path)
+        if not vpath.exists():
+            raise FileNotFoundError(f"Video file not found: {vpath}")
+
+        access_token = self._assert_lock_and_token(verify_live=verify_live_lock)
+        resolved_privacy, resolved_kids, resolved_cat, resolved_default_tags, resolved_suffix = (
+            self._resolve_upload_options(
+                is_short=False,
+                privacy_status=privacy_status,
+                made_for_kids=made_for_kids,
+                category_id=category_id,
+                default_tags=default_tags,
+                hashtag_suffix=hashtag_suffix,
             )
-            if comment_res:
-                res["comment_id"] = comment_res.get("comment_id", "")
-                res["comment_url"] = comment_res.get("comment_url", "")
+        )
 
+        res = _yt_upload_long_video(
+            video_path=vpath,
+            access_token=access_token,
+            title=title,
+            description=description,
+            tags=tags,
+            default_tags=resolved_default_tags,
+            category_id=resolved_cat,
+            privacy_status=resolved_privacy,
+            publish_at=publish_at,
+            made_for_kids=resolved_kids,
+            thumbnail_path=thumbnail_path,
+            hashtag_suffix=resolved_suffix,
+            captions_srt_path=captions_srt_path,
+            captions_language=captions_language,
+            captions_name=captions_name,
+            logger=logger,
+        )
+        self._maybe_post_starter_comment(
+            res,
+            access_token=access_token,
+            resolved_kids=resolved_kids,
+            auto_comment=auto_comment,
+            comment_text=comment_text,
+            logger=logger,
+        )
         return res
 
     def find_recent_upload_by_title(

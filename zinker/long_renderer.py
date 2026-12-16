@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import math
 import subprocess
+import tempfile
+import wave
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +21,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from core.shared.media_qa import ease_in_out as _ease_in_out, ease_out_cubic as _ease_out_cubic
+from core.shared.video_effects import apply_opening_hook_burst, draw_living_motion_overlays
 from zinker.cinema_renderer import (
     _FONT_CANDIDATES,
     _group_karaoke_chunks,
@@ -33,10 +36,13 @@ from zinker.cinema_renderer import (
     _sanitize_display_text,
 )
 from zinker.config import FPS
+from zinker.flux_visuals import extract_scene_number, sort_scene_images_natural
+from zinker.name_scrub import scrub_text
 
 W_16X9, H_16X9 = 1920, 1080
 W_9X16, H_9X16 = 1080, 1920
 TRANSITION_SEC = 0.28
+MAX_REELS_DURATION_SEC = 174.0
 
 
 def _load_scene_bgr(img_path: Path, min_w: int, min_h: int) -> np.ndarray:
@@ -380,18 +386,316 @@ def _build_blurred_vertical_bg(src_bgr: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
 
 
-def render_long_dual_aspect(
+def _apply_living_motion_16x9(
+    frame_bgr: np.ndarray,
+    t: float,
+    *,
+    scene_id: int,
+    scene_age: float,
+    series_key: str = "",
+) -> np.ndarray:
+    """Apply `apply_opening_hook_burst` and scaled 16:9 Living Motion overlays without obstructing captions."""
+    out = frame_bgr
+    if t < 0.30:
+        out = apply_opening_hook_burst(out, t, burst_sec=0.30, max_zoom=0.055, contrast_boost=0.07)
+    out = draw_living_motion_overlays(
+        out,
+        t,
+        scene_id=scene_id,
+        scene_age=scene_age,
+        series_key=series_key,
+        style="zinker",
+    )
+
+    # Scaled 16:9 corner comic speed lines during cut entry (0..0.28s)
+    h, w = out.shape[:2]
+    if 0.0 <= scene_age < 0.28:
+        fade = (1.0 - scene_age / 0.28) ** 1.3
+        alpha = 0.26 * fade
+        cx, cy = w // 2, int(h * 0.45)
+        r_outer = int(min(w, h) * 0.72)
+        r_inner = int(min(w, h) * 0.50 + 24 * (1.0 - fade))
+        y_min, y_max = int(h * 0.08), int(h * 0.76)
+        for deg in (-162, -148, -32, -18, 16, 30, 150, 164):
+            rad = math.radians(deg)
+            x1 = int(cx + r_outer * math.cos(rad))
+            y1 = int(cy + r_outer * math.sin(rad))
+            x2 = int(cx + r_inner * math.cos(rad))
+            y2 = int(cy + r_inner * math.sin(rad))
+            if not (y_min <= y1 <= y_max and y_min <= y2 <= y_max):
+                continue
+            rx0, ry0 = max(0, min(x1, x2) - 4), max(0, min(y1, y2) - 4)
+            rx1, ry1 = min(w, max(x1, x2) + 4), min(h, max(y1, y2) + 4)
+            if rx1 <= rx0 or ry1 <= ry0:
+                continue
+            roi = out[ry0:ry1, rx0:rx1]
+            patch = roi.copy()
+            cv2.line(patch, (x1 - rx0, y1 - ry0), (x2 - rx0, y2 - ry0), (53, 107, 255), 3, lineType=cv2.LINE_AA)
+            cv2.addWeighted(patch, alpha, roi, 1.0 - alpha, 0, dst=roi)
+
+    return out
+
+
+def _fmt_srt_ts(sec: float) -> str:
+    ms_total = max(0, int(round(sec * 1000.0)))
+    hrs, rem = divmod(ms_total, 3_600_000)
+    mins, rem = divmod(rem, 60_000)
+    secs, ms = divmod(rem, 1000)
+    return f"{hrs:02d}:{mins:02d}:{secs:02d},{ms:03d}"
+
+
+def write_long_srt(
+    word_timings: list[dict[str, Any]],
+    scenes: list[dict[str, Any]],
+    timings: list[dict[str, Any]],
+    srt_path: Path | str,
+) -> Path:
+    """Write standard UTF-8 SubRip (.srt) captions for YouTube 16:9 upload."""
+    out_path = Path(srt_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    chunks = _group_karaoke_chunks(word_timings, scenes, timings)
+
+    # Merge tiny adjacent chunks within the same scene up to ~6 words / 42 chars for clean CC reading
+    cues: list[dict[str, Any]] = []
+    for ch in chunks:
+        txt = _sanitize_display_text(" ".join(str(w.get("word") or "").strip() for w in ch.get("words") or [])).strip()
+        if not txt:
+            continue
+        st = max(0.0, float(ch["start"]))
+        en = max(st + 0.12, float(ch["end"]))
+        sid = ch.get("scene_id")
+        if (
+            cues
+            and cues[-1]["scene_id"] == sid
+            and (st - cues[-1]["end"]) <= 0.25
+            and len(cues[-1]["text"]) + 1 + len(txt) <= 42
+            and len((cues[-1]["text"] + " " + txt).split()) <= 7
+        ):
+            cues[-1]["text"] = f"{cues[-1]['text']} {txt}"
+            cues[-1]["end"] = max(cues[-1]["end"], en)
+        else:
+            cues.append({"start": st, "end": en, "scene_id": sid, "text": txt})
+
+    lines: list[str] = []
+    prev_end = 0.0
+    for idx, cue in enumerate(cues, start=1):
+        st = max(prev_end, float(cue["start"]))
+        en = max(st + 0.10, float(cue["end"]))
+        prev_end = en
+        lines.append(f"{idx}\n{_fmt_srt_ts(st)} --> {_fmt_srt_ts(en)}\n{cue['text']}\n")
+
+    out_path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+    return out_path
+
+
+def _ordered_scene_images(scene_images: list[Path], count: int) -> list[Path]:
+    paths = [Path(p) for p in scene_images]
+    nums = [extract_scene_number(p) for p in paths]
+    if paths and all(n is not None for n in nums) and nums != sorted(nums):
+        paths = sort_scene_images_natural(paths)
+    return paths[:count]
+
+
+def _resolve_cutdown_indices(
+    scenes: list[dict[str, Any]],
+    timings: list[dict[str, Any]],
+    cutdown_scene_ids: list[int] | None = None,
+    *,
+    ep: dict[str, Any] | None = None,
+    story: dict[str, Any] | None = None,
+    max_duration_sec: float = MAX_REELS_DURATION_SEC,
+) -> list[int]:
+    """Select ordered 0-based scene indices for a `<175s` 9:16 IG Reels cutdown."""
+    n = len(scenes)
+    if n == 0:
+        return []
+    total_dur = float(timings[-1]["end"]) if timings else 0.0
+    raw_ids = cutdown_scene_ids
+    if not raw_ids and story is not None:
+        raw_ids = story.get("reels_cutdown_scene_ids")
+    if not raw_ids and ep is not None:
+        raw_ids = ep.get("reels_cutdown_scene_ids")
+
+    id_to_idx: dict[int, int] = {}
+    for idx, sc in enumerate(scenes):
+        sid = int(sc.get("id") or (idx + 1))
+        id_to_idx[sid] = idx
+
+    chosen: list[int] = []
+    if raw_ids:
+        for raw in raw_ids:
+            try:
+                sid = int(raw)
+            except (TypeError, ValueError):
+                continue
+            idx = id_to_idx.get(sid)
+            if idx is None and 1 <= sid <= n:
+                idx = sid - 1
+            if idx is not None and idx not in chosen:
+                chosen.append(idx)
+        chosen.sort()
+    elif total_dur <= max_duration_sec:
+        return list(range(n))
+    else:
+        # Smart deterministic fallback: opening hook + evenly spaced peaks + climax/punchline
+        must_have = [0]
+        if n >= 3:
+            must_have.append(n - 2)
+        if n >= 2:
+            must_have.append(n - 1)
+        chosen = sorted(set(must_have))
+        dur_sum = sum(max(0.2, timings[i]["end"] - timings[i]["start"]) for i in chosen)
+        middle = [i for i in range(1, max(1, n - 2))]
+        if middle:
+            step = max(1, len(middle) // 8)
+            candidates = middle[::step] + [i for i in middle if i not in middle[::step]]
+            for i in candidates:
+                d = max(0.2, timings[i]["end"] - timings[i]["start"])
+                if dur_sum + d <= max_duration_sec - 0.5:
+                    chosen.append(i)
+                    dur_sum += d
+            chosen.sort()
+
+    if not chosen:
+        chosen = [0]
+
+    # Hard cap total cutdown duration <= max_duration_sec while preserving hook (first) & punchline (last)
+    def _idx_dur(i: int) -> float:
+        return max(0.2, float(timings[i]["end"]) - float(timings[i]["start"]))
+
+    while len(chosen) > 1 and sum(_idx_dur(i) for i in chosen) > max_duration_sec:
+        if len(chosen) > 2:
+            # Drop the middle scene with lowest priority (closest to center-left)
+            chosen.pop(len(chosen) // 2)
+        else:
+            chosen.pop(0)
+
+    return chosen
+
+
+def _build_cutdown_audio_and_timings(
+    audio_wav: Path,
+    scenes: list[dict[str, Any]],
+    timings: list[dict[str, Any]],
+    word_timings: list[dict[str, Any]],
+    selected_indices: list[int],
+    out_wav: Path,
+    *,
+    max_duration_sec: float = MAX_REELS_DURATION_SEC,
+) -> tuple[Path, list[dict[str, Any]], list[dict[str, Any]], float]:
+    """Slice `audio_wav` and remap timings/words for `selected_indices` cleanly."""
+    full_dur = float(timings[-1]["end"]) if timings else _measure_wav_duration(audio_wav)
+    if selected_indices == list(range(len(scenes))) and full_dur <= max_duration_sec:
+        return audio_wav, timings, word_timings, full_dur
+
+    with wave.open(str(audio_wav), "rb") as wf:
+        n_channels = wf.getnchannels()
+        sampwidth = wf.getsampwidth()
+        sr = wf.getframerate() or 44100
+        raw_frames = wf.readframes(wf.getnframes())
+
+    if sampwidth != 2:
+        raise ValueError(f"Unsupported WAV sample width {sampwidth} in {audio_wav}")
+
+    pcm = np.frombuffer(raw_frames, dtype=np.int16)
+    total_samples = len(pcm) // max(1, n_channels)
+    pcm = pcm[: total_samples * n_channels].reshape((total_samples, n_channels))
+
+    chunks_pcm: list[np.ndarray] = []
+    cut_timings: list[dict[str, Any]] = []
+    cut_words: list[dict[str, Any]] = []
+    cursor_sec = 0.0
+    fade_samples = min(int(0.018 * sr), 1024)
+
+    for pos, orig_idx in enumerate(selected_indices):
+        tm = timings[orig_idx]
+        sc = scenes[orig_idx]
+        sid = int(sc.get("id") or tm.get("id") or (orig_idx + 1))
+        orig_st = float(tm["start"])
+        orig_en = float(tm["end"])
+        orig_sp_en = float(tm.get("speech_end", orig_en))
+
+        i0 = max(0, min(total_samples, int(round(orig_st * sr))))
+        i1 = max(i0, min(total_samples, int(round(orig_en * sr))))
+        seg = pcm[i0:i1].astype(np.float32)
+
+        # Apply tiny de-click fade at non-contiguous scene jumps
+        if len(seg) > fade_samples * 2 and fade_samples > 1:
+            if pos > 0 and selected_indices[pos - 1] + 1 != orig_idx:
+                ramp_in = np.linspace(0.0, 1.0, fade_samples, dtype=np.float32)[:, None]
+                seg[:fade_samples] *= ramp_in
+            if pos < len(selected_indices) - 1 and selected_indices[pos + 1] != orig_idx + 1:
+                ramp_out = np.linspace(1.0, 0.0, fade_samples, dtype=np.float32)[:, None]
+                seg[-fade_samples:] *= ramp_out
+
+        # Hard clamp final slice if float rounding nudges over max_duration_sec
+        rem_samples = max(1, int(round((max_duration_sec - cursor_sec) * sr)))
+        if len(seg) > rem_samples:
+            seg = seg[:rem_samples]
+            if len(seg) > fade_samples > 1:
+                seg[-fade_samples:] *= np.linspace(1.0, 0.0, fade_samples, dtype=np.float32)[:, None]
+
+        seg_dur = len(seg) / float(sr)
+        new_st = round(cursor_sec, 3)
+        new_en = round(cursor_sec + seg_dur, 3)
+        sp_offset = max(0.05, min(seg_dur, orig_sp_en - orig_st))
+        new_sp_en = round(cursor_sec + sp_offset, 3)
+        shift = cursor_sec - orig_st
+
+        cut_timings.append(
+            {
+                "id": sid,
+                "start": new_st,
+                "speech_end": new_sp_en,
+                "end": new_en,
+                "duration": round(seg_dur, 3),
+            }
+        )
+        for w in word_timings:
+            w_sid = w.get("scene_id")
+            ws = float(w.get("start", 0.0))
+            we = float(w.get("end", ws))
+            mid = 0.5 * (ws + we)
+            matched = (w_sid is not None and int(w_sid) == sid) or (
+                w_sid is None and (orig_st - 0.05) <= mid <= (orig_en + 0.05)
+            )
+            if matched and (ws + shift) < new_en:
+                cut_words.append(
+                    {
+                        **w,
+                        "scene_id": sid,
+                        "start": round(max(new_st, ws + shift), 3),
+                        "end": round(min(new_en, max(new_st + 0.06, we + shift)), 3),
+                    }
+                )
+
+        chunks_pcm.append(np.clip(np.rint(seg), -32767, 32767).astype(np.int16))
+        cursor_sec += seg_dur
+
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    merged = np.concatenate(chunks_pcm, axis=0) if chunks_pcm else np.zeros((sr, n_channels), dtype=np.int16)
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(n_channels)
+        wf.setsampwidth(sampwidth)
+        wf.setframerate(sr)
+        wf.writeframes(merged.tobytes())
+
+    return out_wav, cut_timings, cut_words, round(cursor_sec, 3)
+
+
+def render_long_16x9(
     *,
     ep: dict[str, Any],
     story: dict[str, Any],
     scene_images: list[Path],
     audio_info: dict[str, Any],
     out_16x9_mp4: Path,
-    out_9x16_mp4: Path,
     thumb_png: Path | None = None,
+    srt_path: Path | None = None,
     snapshot_dir: Path | None = None,
+    preset: str = "fast",
 ) -> dict[str, Any]:
-    """Render both 1920x1080 (YouTube/FB) and 1080x1920 (Instagram Reels) MP4s from one scene/audio set."""
+    """Render the full 1920x1080 @ 30fps H.264+AAC YouTube/FB master, .srt captions, and 1280x720 thumbnail."""
     scenes: list[dict[str, Any]] = list(story.get("scenes") or [])
     if not scenes or not scene_images or len(scene_images) < len(scenes):
         raise ValueError(
@@ -403,19 +707,16 @@ def render_long_dual_aspect(
     if not audio_wav.is_file():
         raise FileNotFoundError(f"Missing mixed audio WAV: {audio_wav}")
 
-    total_dur = float(audio_info.get("total_duration") or _measure_wav_duration(audio_wav))
+    total_dur = float(audio_info.get("total_duration") or audio_info.get("duration_sec") or _measure_wav_duration(audio_wav))
     total_frames = max(1, int(round(total_dur * FPS)))
     timings = _normalize_scene_timings(scenes, list(audio_info.get("scenes_timing") or []), total_dur)
 
-    loaded_imgs = [_load_scene_bgr(Path(scene_images[i]), 1280, 720) for i in range(len(scenes))]
-    blurred_bgs = [_build_blurred_vertical_bg(im) for im in loaded_imgs]
-
+    ordered_imgs = _ordered_scene_images([Path(p) for p in scene_images], len(scenes))
+    loaded_imgs = [_load_scene_bgr(p, 1280, 720) for p in ordered_imgs]
     inv_16, add_16 = _build_scrim_tiles(W_16X9, H_16X9, 720, max_alpha=0.72)
-    inv_9, add_9 = _build_scrim_tiles(W_9X16, H_9X16, 1220, max_alpha=0.74)
 
     header_card = _render_header_pill_rgba(ep, story)
     end_card = _render_end_card_rgba(str(story.get("end_card_text") or "FOLLOW FOR MORE!"))
-
     sfx_cards = [
         _render_sfx_stamp_rgba(str(sc.get("on_screen_text") or "").strip(), idx)
         if str(sc.get("on_screen_text") or "").strip()
@@ -423,7 +724,9 @@ def render_long_dual_aspect(
         for idx, sc in enumerate(scenes)
     ]
     speaker_cards = [
-        _render_speaker_pill_rgba(str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip())
+        _render_speaker_pill_rgba(
+            scrub_text(str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip(), "STORY") or "STORY"
+        )
         for sc in scenes
     ]
 
@@ -436,73 +739,266 @@ def render_long_dual_aspect(
     }
 
     out_16x9_mp4 = Path(out_16x9_mp4)
-    out_9x16_mp4 = Path(out_9x16_mp4)
     out_16x9_mp4.parent.mkdir(parents=True, exist_ok=True)
-    out_9x16_mp4.parent.mkdir(parents=True, exist_ok=True)
+    resolved_srt = Path(srt_path) if srt_path is not None else out_16x9_mp4.with_suffix(".srt")
+    srt_out = write_long_srt(word_timings, scenes, timings, resolved_srt)
 
+    keyframe_frames: dict[int, int] = {}
+    if snapshot_dir is not None:
+        snapshot_dir = Path(snapshot_dir)
+        snapshot_dir.mkdir(parents=True, exist_ok=True)
+        for stale in snapshot_dir.glob("keyframe_*.png"):
+            stale.unlink(missing_ok=True)
+        for idx, tm in enumerate(timings, start=1):
+            sc_span = tm["end"] - tm["start"]
+            mid_t = min(tm["end"] - 0.08, tm["start"] + max(0.22, min(sc_span * 0.5, (tm["speech_end"] - tm["start"]) * 0.5)))
+            f_num = max(0, min(total_frames - 1, int(round(mid_t * FPS))))
+            while f_num in keyframe_frames and f_num < total_frames - 1:
+                f_num += 1
+            keyframe_frames[f_num] = idx
+
+    series_key = f"{ep.get('genre') or ''} {ep.get('title') or ''} {story.get('world_style') or ''}"
     log_16 = out_16x9_mp4.with_suffix(".ffmpeg.log")
-    log_9 = out_9x16_mp4.with_suffix(".ffmpeg.log")
-    proc_16 = _open_ffmpeg_pipe(out_16x9_mp4, W_16X9, H_16X9, audio_wav, log_16)
+    proc_16 = _open_ffmpeg_pipe(out_16x9_mp4, W_16X9, H_16X9, audio_wav, log_16, preset=preset)
+    chunk_ptr = 0
+    scene_ptr = 0
     try:
-        proc_9 = _open_ffmpeg_pipe(out_9x16_mp4, W_9X16, H_9X16, audio_wav, log_9)
+        for f_idx in range(total_frames):
+            t = f_idx / float(FPS)
+            while scene_ptr < len(timings) - 1 and t >= timings[scene_ptr]["end"]:
+                scene_ptr += 1
+            cur_idx = scene_ptr
+            sc = scenes[cur_idx]
+            tm = timings[cur_idx]
+            sc_dur = max(0.2, tm["end"] - tm["start"])
+            sc_prog = (t - tm["start"]) / sc_dur
+            scene_age = max(0.0, t - tm["start"])
+
+            frame_16 = _sample_landscape_frame(
+                loaded_imgs[cur_idx],
+                str(sc.get("camera_motion") or "ken_burns_in"),
+                sc_prog,
+                sc_dur,
+                out_w=W_16X9,
+                out_h=H_16X9,
+            )
+            if cur_idx < len(timings) - 1:
+                time_left = tm["end"] - t
+                if 0.0 <= time_left < TRANSITION_SEC:
+                    nxt_idx = cur_idx + 1
+                    nxt_sc, nxt_tm = scenes[nxt_idx], timings[nxt_idx]
+                    nxt_dur = max(0.2, nxt_tm["end"] - nxt_tm["start"])
+                    nxt_16 = _sample_landscape_frame(
+                        loaded_imgs[nxt_idx],
+                        str(nxt_sc.get("camera_motion") or "ken_burns_in"),
+                        max(0.0, (t - nxt_tm["start"]) / nxt_dur),
+                        nxt_dur,
+                        out_w=W_16X9,
+                        out_h=H_16X9,
+                    )
+                    frame_16 = _blend_transition(
+                        frame_16,
+                        nxt_16,
+                        str(sc.get("transition") or nxt_sc.get("transition") or "zoom_dissolve"),
+                        1.0 - (time_left / TRANSITION_SEC),
+                    )
+
+            frame_16 = _apply_living_motion_16x9(
+                frame_16,
+                t,
+                scene_id=int(sc.get("id") or (cur_idx + 1)),
+                scene_age=scene_age,
+                series_key=series_key,
+            )
+            _apply_scrim(frame_16, 720, inv_16, add_16)
+
+            if t <= 3.0:
+                op = min(1.0, (t + 0.05) / 0.25, max(0.0, (3.0 - t) / 0.35))
+                _composite_card(frame_16, header_card, W_16X9 // 2, 72, opacity=op)
+
+            sfx_card = sfx_cards[cur_idx]
+            if sfx_card is not None:
+                sfx_start = tm["start"] + 0.12
+                sfx_end = min(tm["end"] - 0.10, tm["start"] + max(1.8, sc_dur * 0.45))
+                if sfx_start <= t <= sfx_end:
+                    _composite_card(frame_16, sfx_card, W_16X9 - 290, 175, scale=0.92)
+
+            sp_badge_key = str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip().upper()
+            if sp_badge_key not in {"STORY", "POV", "NARRATOR"}:
+                _composite_card(frame_16, speaker_cards[cur_idx], W_16X9 // 2, 770)
+
+            while chunk_ptr < len(chunks) and t > chunks[chunk_ptr]["end"]:
+                chunk_ptr += 1
+            if chunk_ptr < len(chunks):
+                ch = chunks[chunk_ptr]
+                if ch["start"] <= t <= ch["end"]:
+                    active_w_idx = 0
+                    for w_i, w_item in enumerate(ch["words"]):
+                        if t >= float(w_item["start"]) - 0.02:
+                            active_w_idx = w_i
+                    card = chunk_cards[(chunk_ptr, active_w_idx)]
+                    _composite_card(frame_16, card, W_16X9 // 2, 915, scale=0.88)
+
+            if end_card is not None and total_dur > 2.5 and t >= total_dur - 1.6:
+                ec_op = min(1.0, (t - (total_dur - 1.6)) / 0.2)
+                _composite_card(frame_16, end_card, W_16X9 // 2, 1005, scale=0.9, opacity=ec_op)
+
+            if snapshot_dir is not None and f_idx in keyframe_frames:
+                cv2.imwrite(str(snapshot_dir / f"keyframe_{keyframe_frames[f_idx]:02d}.png"), frame_16)
+
+            assert proc_16.stdin is not None
+            proc_16.stdin.write(frame_16.tobytes())
+    finally:
+        _close_ffmpeg_pipe(proc_16, log_16)
+
+    thumb_out: Path | None = None
+    if thumb_png is not None:
+        thumb_out = generate_long_thumbnail(
+            ordered_imgs[0],
+            str(story.get("title") or ep.get("title") or "Zinker Comedy Special"),
+            Path(thumb_png),
+        )
+
+    return {
+        "video_16x9": out_16x9_mp4,
+        "thumbnail": thumb_out,
+        "srt_path": srt_out,
+        "duration_sec": round(total_dur, 2),
+        "scenes_timing": timings,
+    }
+
+
+def render_long_9x16_cutdown(
+    *,
+    ep: dict[str, Any],
+    story: dict[str, Any],
+    scene_images: list[Path],
+    audio_info: dict[str, Any],
+    out_9x16_mp4: Path,
+    cutdown_scene_ids: list[int] | None = None,
+    max_duration_sec: float = MAX_REELS_DURATION_SEC,
+    preset: str = "fast",
+) -> dict[str, Any]:
+    """Render a `< 175s` 1080x1920 IG Reels cutdown from `reels_cutdown_scene_ids` (0 extra AI calls)."""
+    scenes: list[dict[str, Any]] = list(story.get("scenes") or [])
+    if not scenes or not scene_images or len(scene_images) < len(scenes):
+        raise ValueError(
+            f"Expected at least {len(scenes)} scene_images for 9:16 cutdown rendering, "
+            f"got {len(scene_images) if scene_images else 0}."
+        )
+
+    audio_wav = Path(audio_info.get("mixed_wav_path") or audio_info.get("wav_path") or "")
+    if not audio_wav.is_file():
+        raise FileNotFoundError(f"Missing mixed audio WAV: {audio_wav}")
+
+    full_dur = float(audio_info.get("total_duration") or audio_info.get("duration_sec") or _measure_wav_duration(audio_wav))
+    full_timings = _normalize_scene_timings(scenes, list(audio_info.get("scenes_timing") or []), full_dur)
+    full_words = list(audio_info.get("word_timings") or audio_info.get("words") or [])
+    ordered_imgs = _ordered_scene_images([Path(p) for p in scene_images], len(scenes))
+
+    sel_indices = _resolve_cutdown_indices(
+        scenes,
+        full_timings,
+        cutdown_scene_ids=cutdown_scene_ids,
+        ep=ep,
+        story=story,
+        max_duration_sec=min(174.5, float(max_duration_sec)),
+    )
+    sel_scenes = [scenes[i] for i in sel_indices]
+    sel_imgs = [_load_scene_bgr(ordered_imgs[i], 1280, 720) for i in sel_indices]
+    selected_ids = [int(sc.get("id") or (i + 1)) for sc, i in zip(sel_scenes, sel_indices)]
+
+    out_9x16_mp4 = Path(out_9x16_mp4)
+    out_9x16_mp4.parent.mkdir(parents=True, exist_ok=True)
+    log_9 = out_9x16_mp4.with_suffix(".ffmpeg.log")
+
+    with tempfile.TemporaryDirectory(prefix="zinker_reels_cut_") as tmp_dir:
+        cut_wav_path, timings, word_timings, total_dur = _build_cutdown_audio_and_timings(
+            audio_wav,
+            scenes,
+            full_timings,
+            full_words,
+            sel_indices,
+            Path(tmp_dir) / "cutdown.wav",
+            max_duration_sec=min(174.5, float(max_duration_sec)),
+        )
+        total_frames = max(1, int(round(total_dur * FPS)))
+
+        inv_9, add_9 = _build_scrim_tiles(W_9X16, H_9X16, 1220, max_alpha=0.74)
+        header_card = _render_header_pill_rgba(ep, story)
+        end_card = _render_end_card_rgba(str(story.get("end_card_text") or "FOLLOW FOR MORE!"))
+        sfx_cards = [
+            _render_sfx_stamp_rgba(str(sc.get("on_screen_text") or "").strip(), idx)
+            if str(sc.get("on_screen_text") or "").strip()
+            else None
+            for idx, sc in enumerate(sel_scenes)
+        ]
+        speaker_cards = [
+            _render_speaker_pill_rgba(
+                scrub_text(str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip(), "STORY") or "STORY"
+            )
+            for sc in sel_scenes
+        ]
+        chunks = _group_karaoke_chunks(word_timings, sel_scenes, timings)
+        chunk_cards: dict[tuple[int, int], np.ndarray] = {
+            (c_idx, w_idx): _render_karaoke_card_rgba(ch["words"], w_idx)
+            for c_idx, ch in enumerate(chunks)
+            for w_idx in range(len(ch["words"]))
+        }
+
+        blurred_cache: dict[int, np.ndarray] = {}
+        panel_w, panel_h = 1040, 585
+        panel_x0 = (W_9X16 - panel_w) // 2
+        panel_y0 = 460
+        series_key = f"{ep.get('genre') or ''} {ep.get('title') or ''} {story.get('world_style') or ''}"
+
+        proc_9 = _open_ffmpeg_pipe(out_9x16_mp4, W_9X16, H_9X16, cut_wav_path, log_9, preset=preset)
+        chunk_ptr = 0
+        scene_ptr = 0
         try:
-            keyframe_frames: dict[int, int] = {}
-            if snapshot_dir is not None:
-                snapshot_dir = Path(snapshot_dir)
-                snapshot_dir.mkdir(parents=True, exist_ok=True)
-                for idx, tm in enumerate(timings, start=1):
-                    mid_t = min(tm["end"] - 0.1, tm["start"] + max(0.3, (tm["speech_end"] - tm["start"]) * 0.5))
-                    keyframe_frames[max(0, min(total_frames - 1, int(round(mid_t * FPS))))] = idx
-
-            panel_w, panel_h = 1040, 585
-            panel_x0 = (W_9X16 - panel_w) // 2
-            panel_y0 = 460
-
             for f_idx in range(total_frames):
                 t = f_idx / float(FPS)
-                cur_idx = len(timings) - 1
-                for idx, tm in enumerate(timings):
-                    if t < tm["end"]:
-                        cur_idx = idx
-                        break
-
-                sc = scenes[cur_idx]
+                while scene_ptr < len(timings) - 1 and t >= timings[scene_ptr]["end"]:
+                    scene_ptr += 1
+                cur_idx = scene_ptr
+                sc = sel_scenes[cur_idx]
                 tm = timings[cur_idx]
                 sc_dur = max(0.2, tm["end"] - tm["start"])
                 sc_prog = (t - tm["start"]) / sc_dur
+                scene_age = max(0.0, t - tm["start"])
 
-                frame_16 = _sample_landscape_frame(
-                    loaded_imgs[cur_idx],
+                stage_16 = _sample_landscape_frame(
+                    sel_imgs[cur_idx],
                     str(sc.get("camera_motion") or "ken_burns_in"),
                     sc_prog,
                     sc_dur,
-                    out_w=W_16X9,
-                    out_h=H_16X9,
+                    out_w=panel_w,
+                    out_h=panel_h,
                 )
                 if cur_idx < len(timings) - 1:
                     time_left = tm["end"] - t
                     if 0.0 <= time_left < TRANSITION_SEC:
                         nxt_idx = cur_idx + 1
-                        nxt_sc, nxt_tm = scenes[nxt_idx], timings[nxt_idx]
+                        nxt_sc, nxt_tm = sel_scenes[nxt_idx], timings[nxt_idx]
                         nxt_dur = max(0.2, nxt_tm["end"] - nxt_tm["start"])
                         nxt_16 = _sample_landscape_frame(
-                            loaded_imgs[nxt_idx],
+                            sel_imgs[nxt_idx],
                             str(nxt_sc.get("camera_motion") or "ken_burns_in"),
                             max(0.0, (t - nxt_tm["start"]) / nxt_dur),
                             nxt_dur,
-                            out_w=W_16X9,
-                            out_h=H_16X9,
+                            out_w=panel_w,
+                            out_h=panel_h,
                         )
-                        frame_16 = _blend_transition(
-                            frame_16,
+                        stage_16 = _blend_transition(
+                            stage_16,
                             nxt_16,
                             str(sc.get("transition") or nxt_sc.get("transition") or "zoom_dissolve"),
                             1.0 - (time_left / TRANSITION_SEC),
                         )
 
-                # Build 9:16 Instagram Reels frame from the exact same 16:9 rendered stage
-                frame_9 = blurred_bgs[cur_idx].copy()
-                stage_small = cv2.resize(frame_16, (panel_w, panel_h), interpolation=cv2.INTER_AREA)
+                if cur_idx not in blurred_cache:
+                    blurred_cache[cur_idx] = _build_blurred_vertical_bg(sel_imgs[cur_idx])
+                frame_9 = blurred_cache[cur_idx].copy()
                 cv2.rectangle(
                     frame_9,
                     (panel_x0 - 4, panel_y0 - 4),
@@ -510,76 +1006,148 @@ def render_long_dual_aspect(
                     (255, 255, 255),
                     thickness=3,
                 )
-                frame_9[panel_y0 : panel_y0 + panel_h, panel_x0 : panel_x0 + panel_w] = stage_small
+                frame_9[panel_y0 : panel_y0 + panel_h, panel_x0 : panel_x0 + panel_w] = stage_16
 
-                _apply_scrim(frame_16, 720, inv_16, add_16)
+                if t < 0.30:
+                    frame_9 = apply_opening_hook_burst(frame_9, t, burst_sec=0.30, max_zoom=0.055, contrast_boost=0.07)
+                frame_9 = draw_living_motion_overlays(
+                    frame_9,
+                    t,
+                    scene_id=int(sc.get("id") or (cur_idx + 1)),
+                    scene_age=scene_age,
+                    series_key=series_key,
+                    style="zinker",
+                )
+
                 _apply_scrim(frame_9, 1220, inv_9, add_9)
-
-                # Title header pill (first 3.0s on 16:9, persistent top on 9:16 Reels)
-                if t <= 3.0:
-                    op = min(1.0, (t + 0.05) / 0.25, max(0.0, (3.0 - t) / 0.35))
-                    _composite_card(frame_16, header_card, W_16X9 // 2, 72, opacity=op)
                 _composite_card(frame_9, header_card, W_9X16 // 2, 230, opacity=0.96)
 
-                # SFX pop stamp
                 sfx_card = sfx_cards[cur_idx]
                 if sfx_card is not None:
                     sfx_start = tm["start"] + 0.12
                     sfx_end = min(tm["end"] - 0.10, tm["start"] + max(1.8, sc_dur * 0.45))
                     if sfx_start <= t <= sfx_end:
-                        _composite_card(frame_16, sfx_card, W_16X9 - 290, 175, scale=0.92)
                         _composite_card(frame_9, sfx_card, 760, 390, scale=0.88)
 
-                # Speaker pill on character turns
                 sp_badge_key = str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip().upper()
                 if sp_badge_key not in {"STORY", "POV", "NARRATOR"}:
-                    _composite_card(frame_16, speaker_cards[cur_idx], W_16X9 // 2, 770)
                     _composite_card(frame_9, speaker_cards[cur_idx], W_9X16 // 2, 1245)
 
-                # Karaoke captions
-                for c_idx, ch in enumerate(chunks):
+                while chunk_ptr < len(chunks) and t > chunks[chunk_ptr]["end"]:
+                    chunk_ptr += 1
+                if chunk_ptr < len(chunks):
+                    ch = chunks[chunk_ptr]
                     if ch["start"] <= t <= ch["end"]:
                         active_w_idx = 0
                         for w_i, w_item in enumerate(ch["words"]):
                             if t >= float(w_item["start"]) - 0.02:
                                 active_w_idx = w_i
-                        card = chunk_cards[(c_idx, active_w_idx)]
-                        _composite_card(frame_16, card, W_16X9 // 2, 915, scale=0.88)
+                        card = chunk_cards[(chunk_ptr, active_w_idx)]
                         _composite_card(frame_9, card, W_9X16 // 2, 1410, scale=0.98)
-                        break
 
-                # End card CTA in final 1.6s
                 if end_card is not None and total_dur > 2.5 and t >= total_dur - 1.6:
                     ec_op = min(1.0, (t - (total_dur - 1.6)) / 0.2)
-                    _composite_card(frame_16, end_card, W_16X9 // 2, 1005, scale=0.9, opacity=ec_op)
                     _composite_card(frame_9, end_card, W_9X16 // 2, 1565, opacity=ec_op)
 
-                if snapshot_dir is not None and f_idx in keyframe_frames:
-                    cv2.imwrite(str(snapshot_dir / f"keyframe_{keyframe_frames[f_idx]:02d}.png"), frame_16)
-
-                assert proc_16.stdin is not None and proc_9.stdin is not None
-                proc_16.stdin.write(frame_16.tobytes())
+                assert proc_9.stdin is not None
                 proc_9.stdin.write(frame_9.tobytes())
         finally:
             _close_ffmpeg_pipe(proc_9, log_9)
-    finally:
-        _close_ffmpeg_pipe(proc_16, log_16)
-
-    thumb_out: Path | None = None
-    if thumb_png is not None:
-        thumb_out = generate_long_thumbnail(
-            scene_images[0],
-            str(story.get("title") or ep.get("title") or "Zinker Comedy Special"),
-            Path(thumb_png),
-        )
 
     return {
-        "video_16x9": out_16x9_mp4,
         "video_9x16": out_9x16_mp4,
-        "thumbnail": thumb_out,
         "duration_sec": round(total_dur, 2),
+        "reels_cutdown_scene_ids": selected_ids,
         "scenes_timing": timings,
     }
 
 
-__all__ = ["generate_long_thumbnail", "render_long_dual_aspect"]
+def render_long_episode_bundle(
+    *,
+    ep: dict[str, Any],
+    story: dict[str, Any],
+    scene_images: list[Path],
+    audio_info: dict[str, Any],
+    out_16x9_mp4: Path,
+    out_9x16_mp4: Path | None = None,
+    thumb_png: Path | None = None,
+    srt_path: Path | None = None,
+    snapshot_dir: Path | None = None,
+    cutdown_scene_ids: list[int] | None = None,
+    max_reels_duration_sec: float = MAX_REELS_DURATION_SEC,
+    preset: str = "fast",
+) -> dict[str, Any]:
+    """Render full 16:9 YouTube master (+ .srt + 1280x720 thumbnail) and optional `<175s` 9:16 Reels cutdown."""
+    res_16 = render_long_16x9(
+        ep=ep,
+        story=story,
+        scene_images=scene_images,
+        audio_info=audio_info,
+        out_16x9_mp4=out_16x9_mp4,
+        thumb_png=thumb_png,
+        srt_path=srt_path,
+        snapshot_dir=snapshot_dir,
+        preset=preset,
+    )
+    res_9: dict[str, Any] = {}
+    if out_9x16_mp4 is not None:
+        res_9 = render_long_9x16_cutdown(
+            ep=ep,
+            story=story,
+            scene_images=scene_images,
+            audio_info=audio_info,
+            out_9x16_mp4=out_9x16_mp4,
+            cutdown_scene_ids=cutdown_scene_ids,
+            max_duration_sec=max_reels_duration_sec,
+            preset=preset,
+        )
+    return {
+        "video_16x9": res_16["video_16x9"],
+        "video_9x16": res_9.get("video_9x16"),
+        "thumbnail": res_16.get("thumbnail"),
+        "srt_path": res_16.get("srt_path"),
+        "duration_sec": res_16["duration_sec"],
+        "reels_duration_sec": res_9.get("duration_sec"),
+        "reels_cutdown_scene_ids": res_9.get("reels_cutdown_scene_ids"),
+        "scenes_timing": res_16["scenes_timing"],
+    }
+
+
+def render_long_dual_aspect(
+    *,
+    ep: dict[str, Any],
+    story: dict[str, Any],
+    scene_images: list[Path],
+    audio_info: dict[str, Any],
+    out_16x9_mp4: Path,
+    out_9x16_mp4: Path,
+    thumb_png: Path | None = None,
+    snapshot_dir: Path | None = None,
+    srt_path: Path | None = None,
+    cutdown_scene_ids: list[int] | None = None,
+    max_reels_duration_sec: float = MAX_REELS_DURATION_SEC,
+) -> dict[str, Any]:
+    """Backward-compatible entry point rendering 16:9 master, `<175s` 9:16 cutdown, `.srt`, and thumbnail."""
+    return render_long_episode_bundle(
+        ep=ep,
+        story=story,
+        scene_images=scene_images,
+        audio_info=audio_info,
+        out_16x9_mp4=out_16x9_mp4,
+        out_9x16_mp4=out_9x16_mp4,
+        thumb_png=thumb_png,
+        srt_path=srt_path,
+        snapshot_dir=snapshot_dir,
+        cutdown_scene_ids=cutdown_scene_ids,
+        max_reels_duration_sec=max_reels_duration_sec,
+    )
+
+
+__all__ = [
+    "generate_long_thumbnail",
+    "render_long_16x9",
+    "render_long_9x16_cutdown",
+    "render_long_dual_aspect",
+    "render_long_episode_bundle",
+    "write_long_srt",
+]

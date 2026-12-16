@@ -34,6 +34,28 @@ def is_flux2_model(model: str) -> bool:
     return "flux-2-" in str(model or "").lower()
 
 
+def is_flux1_schnell(model: str) -> bool:
+    """Return True if `model` is the legacy JSON-only `flux-1-schnell` endpoint (ignores width/height)."""
+    return str(model or "").strip().rstrip("/").lower().endswith("flux-1-schnell")
+
+
+def resolve_flux_model(
+    model: str = DEFAULT_FLUX2_MODEL,
+    *,
+    width: int = 768,
+    height: int = 1344,
+    landscape_model: str | None = DEFAULT_FLUX2_MODEL,
+) -> str:
+    """Select the effective Cloudflare FLUX model, upgrading `flux-1-schnell` on landscape requests."""
+    chosen = str(model or DEFAULT_FLUX2_MODEL).strip() or DEFAULT_FLUX2_MODEL
+    is_landscape = int(width) > int(height)
+    if is_landscape and is_flux1_schnell(chosen) and landscape_model:
+        upgraded = str(landscape_model).strip()
+        if upgraded:
+            return upgraded
+    return chosen
+
+
 def _backoff_sleep(attempt: int, resp: requests.Response | None, deadline: float | None, base: float = 1.5, cap: float = 20.0) -> bool:
     """Sleep with exponential backoff + jitter (or `Retry-After`). Returns False when the deadline leaves no room to retry."""
     delay = min(cap, base * (2 ** attempt))
@@ -185,7 +207,7 @@ def _run_flux_json(
     url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}"
     headers = {"Authorization": f"Bearer {api_token}", "Content-Type": "application/json"}
 
-    is_schnell_v1 = model.rstrip("/").endswith("flux-1-schnell")
+    is_schnell_v1 = is_flux1_schnell(model)
     clamped_steps = max(4, min(8, int(steps)))
     if is_schnell_v1:
         candidate_bodies: list[dict[str, Any]] = [
@@ -257,6 +279,7 @@ def call_cloudflare_flux_image(
     seed: int | None = None,
     ref_image_path: Path | None = None,
     fallback_model: str = FALLBACK_FLUX1_MODEL,
+    landscape_model: str | None = DEFAULT_FLUX2_MODEL,
     timeout: int = 75,
     max_retries: int = 3,
     max_total_sec: float | None = DEFAULT_MAX_TOTAL_SEC,
@@ -264,9 +287,11 @@ def call_cloudflare_flux_image(
     ledger: Any = None,
     free_tier_only: bool = True,
 ) -> bytes | None:
-    """Generate raw image bytes using FLUX.2 multipart (`768x1344` + optional ref) or JSON fallback.
+    """Generate raw image bytes using FLUX.2 multipart (`768x1344` / `1344x768` + optional ref) or JSON fallback.
 
-    `max_total_sec` bounds the whole call (all retries and the FLUX.1 fallback; defaults to 120s).
+    For landscape requests (`width > height`, e.g. `1344x768`), automatically upgrades `flux-1-schnell`
+    to `landscape_model` (default FLUX.2 Klein 4B) and avoids silently falling back to 1024x1024 square
+    `flux-1-schnell` JSON. `max_total_sec` bounds the whole call (all retries and any fallback; defaults to 120s).
     """
     effective_cap = DEFAULT_MAX_TOTAL_SEC if max_total_sec is None else float(max_total_sec)
     deadline = time.monotonic() + effective_cap if effective_cap > 0 else None
@@ -276,7 +301,22 @@ def call_cloudflare_flux_image(
     if not acc or not tok or not clean_prompt:
         return None
 
-    chosen_model = str(model or DEFAULT_FLUX2_MODEL).strip() or DEFAULT_FLUX2_MODEL
+    is_landscape = int(width) > int(height)
+    requested_model = str(model or DEFAULT_FLUX2_MODEL).strip() or DEFAULT_FLUX2_MODEL
+    chosen_model = resolve_flux_model(
+        requested_model,
+        width=width,
+        height=height,
+        landscape_model=landscape_model,
+    )
+    if chosen_model != requested_model:
+        logger.info(
+            "Upgrading landscape FLUX request (%dx%d) from '%s' to '%s'",
+            int(width),
+            int(height),
+            requested_model,
+            chosen_model,
+        )
     if free_tier_only and not chosen_model.startswith("@cf/"):
         logger.warning("FREE_TIER_ONLY=true: blocking non-free-tier Cloudflare model '%s'", chosen_model)
         return None
@@ -329,6 +369,14 @@ def call_cloudflare_flux_image(
             _notify_quota()
             return None
         fb = str(fallback_model or "").strip()
+        if is_landscape and is_flux1_schnell(fb):
+            logger.info(
+                "Skipping '%s' square JSON fallback for landscape request (%dx%d)",
+                fb,
+                int(width),
+                int(height),
+            )
+            fb = ""
         if free_tier_only and fb and not fb.startswith("@cf/"):
             fb = ""
         if fb and fb != chosen_model and not is_flux2_model(fb):
