@@ -3651,11 +3651,11 @@
         "charger",
         "paper"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_school_life/ep_28_when_siri_gets_too_handy.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/ZK6YXMfks1E",
+      "instagram_url": "https://www.instagram.com/reel/Dg_sfHevYOs/",
+      "facebook_url": "https://www.facebook.com/reel/1150443781295651",
       "engine": "zinker_v2",
       "premise_source": "queue_extender",
       "created_at": "2026-12-13T23:15:41+05:30",
@@ -3665,7 +3665,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame,",
       "sunday_target_hook": "rule_of_three_twist",
       "hook": "I tried asking my phone for a simple pizza order, and it turned into an IT disaster.",
       "story_override": {
@@ -3785,7 +3785,12 @@
       "trend_topic": "iOS 27.3 gives Siri AI these 30+ new app actions, as revealed by Apple",
       "trend_source": "google_news_tech",
       "critic_score": 96,
-      "updated_at": "2026-12-16T04:44:06+05:30"
+      "updated_at": "2026-12-16T09:31:01+05:30",
+      "v2_video_path": "zinker/output/zinker_school_life/ep_28_when_siri_gets_too_handy.mp4",
+      "duration_sec": 21.6,
+      "visual_verified": true,
+      "youtube_playlist_id": "PLeIDVk2dIMk0",
+      "last_uploaded_at": "2026-12-16T09:31:00+05:30"
     },
     {
       "episode_id": 29,
@@ -3838,7 +3843,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-16T04:44:46+05:30",
-      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame,",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "The UPI Wizard Who Always Forgets Zeroes",
@@ -4008,7 +4013,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-16T04:45:10+05:30",
-      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame,",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "Exam Hall Chaos: Sneezes, Ringtones, and Fire Alarms",
@@ -4213,7 +4218,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame,",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "When the Metro Doors Shut Without Your Ticket",
@@ -4360,7 +4365,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-16T04:45:38+05:30",
-      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame,",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "When Your Best Friend Claims He Has 100% Attendance",
@@ -4551,7 +4556,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-16T04:45:47+05:30",
-      "dynamic_insights_note": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on",
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame,",
       "story_override": {
         "title": "Rooftop Snack Chaos: One Bite Survives the Wind",
         "hook": "Samosa tray flies, pakoras vanish, vada pav drenches.",
@@ -5595,6 +5600,6 @@
       ]
     }
   ],
-  "last_uploaded_at": "2026-12-16T04:46:22+05:30",
-  "last_uploaded_ep_id": 27
+  "last_uploaded_at": "2026-12-16T09:31:00+05:30",
+  "last_uploaded_ep_id": 28
 }

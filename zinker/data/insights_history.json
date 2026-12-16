@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T04:45:49+05:30",
+  "updated_at": "2026-12-16T09:28:24+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -7,10 +7,21 @@
       "title": "Zinker",
       "views": 11265,
       "subscribers": 6,
-      "videos": 26
+      "videos": 28
     },
-    "videos_count": 27,
+    "videos_count": 28,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "ziU8HAmq19o",
+        "url": "https://www.youtube.com/shorts/ziU8HAmq19o",
+        "title": "Group Project: Three Deadlines, One Disaster #shorts",
+        "published_at": "2026-12-15T23:16:46Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": 27
+      },
       {
         "platform": "youtube",
         "video_id": "g7iAR08YAw0",
@@ -50,7 +61,7 @@
         "url": "https://www.youtube.com/shorts/xnEorInOYoU",
         "title": "Lucky Pen Turns Into a Disaster Before the Quiz #shorts #comedy #stickman #friends #dailyshorts",
         "published_at": "2026-12-14T12:02:02Z",
-        "views": 2,
+        "views": 3,
         "likes": 0,
         "comments": 1,
         "episode_id": 20
@@ -105,7 +116,7 @@
         "url": "https://www.youtube.com/shorts/CH--_DZHDeg",
         "title": "Holding the Door Open When They're Far Away! #shorts",
         "published_at": "2026-12-12T14:34:36Z",
-        "views": 869,
+        "views": 870,
         "likes": 4,
         "comments": 1,
         "episode_id": 15
@@ -270,7 +281,7 @@
         "url": "https://www.youtube.com/shorts/EKeT1ANrju8",
         "title": "When Social Media Face-Scans Your Age! #shorts",
         "published_at": "2026-12-08T12:17:34Z",
-        "views": 5,
+        "views": 8,
         "likes": 1,
         "comments": 0,
         "episode_id": 22
@@ -321,15 +332,15 @@
         "permalink": "https://www.instagram.com/reel/Dg-TxJcBuKX/",
         "caption": "Slides half-done, code crashing, budget in dollars... and midnight is right now!\n\nTag your legendary group project survival squad right now!\n\nSave this 39-sec doodle story and send",
         "timestamp": "2026-12-15T15:05:24+0000",
-        "reach": 15,
-        "views": 17,
-        "plays": 17,
+        "reach": 20,
+        "views": 24,
+        "plays": 24,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 4547,
+        "avg_watch_ms": 5934,
         "episode_id": 27
       },
       {
@@ -355,15 +366,15 @@
         "permalink": "https://www.instagram.com/reel/Dg9TpZPAwjm/",
         "caption": "Every commuter wants fancy braking until the scooter decides to audition for a stunt show.\n\nTag a friend who brakes like a roller coaster!\n\nSave this 25-sec doodle story and send i",
         "timestamp": "2026-12-15T05:45:01+0000",
-        "reach": 75,
-        "views": 84,
-        "plays": 84,
+        "reach": 79,
+        "views": 88,
+        "plays": 88,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 5488,
+        "avg_watch_ms": 5273,
         "episode_id": 25
       },
       {
@@ -406,7 +417,7 @@
         "permalink": "https://www.instagram.com/reel/Dg7FcTvPHzL/",
         "caption": "Ever feel like your gadget just gave up on you?\n\nTag someone whose phone battery dies instantly.\n\nSave this 28-sec doodle story and send it to the friend who needs to see it.\n\n#Sho",
         "timestamp": "2026-12-14T09:02:27+0000",
-        "reach": 115,
+        "reach": 116,
         "views": 136,
         "plays": 136,
         "likes": 1,
@@ -837,6 +848,13 @@
     },
     {
       "platform": "youtube",
+      "video_id": "ziU8HAmq19o",
+      "title": "Group Project: Three Deadlines, One Disaster #shorts",
+      "text": "Rate the chaos from 1 to 10.",
+      "likes": 0
+    },
+    {
+      "platform": "youtube",
       "video_id": "g7iAR08YAw0",
       "title": "The Ten Percent Canteen Bill Discount That Cost Us #shorts",
       "text": "Tag the friend who always &#39;gets&#39; discounts.",
@@ -1100,45 +1118,38 @@
       "permalink": "https://www.instagram.com/reel/DgwY4GmBWAD/",
       "text": "Tag your most overdramatic friend who panics over every viral WhatsApp forward!",
       "likes": 0
-    },
-    {
-      "platform": "instagram",
-      "media_id": "18043231988891595",
-      "permalink": "https://www.instagram.com/reel/DgwMuOMRk9O/",
-      "text": "Tag a friend who has ever tried to stretch a cheap pizza for a whole week!",
-      "likes": 0
     }
   ],
   "track_performance": {
     "daily_short": {
       "videos": 21,
-      "reach_views": 4967,
+      "reach_views": 4971,
       "likes": 25,
       "comments": 21,
       "shares": 0,
       "like_view_ratio": 0.005,
-      "score": 2313.479600684903,
-      "avg_score": 110.17
+      "score": 2281.360670952146,
+      "avg_score": 108.64
     },
     "cringe_tease": {
       "videos": 20,
-      "reach_views": 4127,
+      "reach_views": 4131,
       "likes": 24,
       "comments": 17,
       "shares": 0,
       "like_view_ratio": 0.0058,
-      "score": 2094.4440364930924,
-      "avg_score": 104.72
+      "score": 2004.5159258410645,
+      "avg_score": 100.23
     },
     "comedy_long": {
-      "videos": 21,
-      "reach_views": 4394,
+      "videos": 22,
+      "reach_views": 4402,
       "likes": 34,
-      "comments": 19,
+      "comments": 20,
       "shares": 0,
       "like_view_ratio": 0.0077,
-      "score": 2076.7425508812403,
-      "avg_score": 98.89
+      "score": 2083.291531092732,
+      "avg_score": 94.7
     }
   },
   "hook_performance": {
@@ -1149,8 +1160,8 @@
       "comments": 14,
       "shares": 0,
       "like_view_ratio": 0.0052,
-      "score": 1937.706217754282,
-      "avg_score": 138.41
+      "score": 1935.0,
+      "avg_score": 138.21
     },
     "contrast_gag": {
       "videos": 3,
@@ -1164,23 +1175,23 @@
     },
     "friend_roast_snap": {
       "videos": 17,
-      "reach_views": 3994,
+      "reach_views": 3997,
       "likes": 24,
       "comments": 14,
       "shares": 0,
       "like_view_ratio": 0.006,
-      "score": 1949.8524764329147,
-      "avg_score": 114.7
+      "score": 1870.00145492814,
+      "avg_score": 110.0
     },
     "rule_of_three_twist": {
-      "videos": 16,
-      "reach_views": 4364,
+      "videos": 17,
+      "reach_views": 4372,
       "likes": 32,
-      "comments": 16,
+      "comments": 17,
       "shares": 0,
       "like_view_ratio": 0.0073,
-      "score": 1990.8414008529958,
-      "avg_score": 124.43
+      "score": 1999.6753199483608,
+      "avg_score": 117.63
     },
     "wonder_flip": {
       "videos": 0,
@@ -1214,13 +1225,13 @@
     },
     "contradiction": {
       "videos": 3,
-      "reach_views": 133,
+      "reach_views": 134,
       "likes": 0,
       "comments": 3,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 144.5915600601772,
-      "avg_score": 48.2
+      "score": 134.5144709129246,
+      "avg_score": 44.84
     },
     "number_hook": {
       "videos": 0,
@@ -1244,13 +1255,13 @@
     },
     "statement_snap": {
       "videos": 6,
-      "reach_views": 220,
+      "reach_views": 224,
       "likes": 1,
       "comments": 6,
       "shares": 0,
       "like_view_ratio": 0.0045,
-      "score": 314.44004959728716,
-      "avg_score": 52.41
+      "score": 285.0273376188125,
+      "avg_score": 47.5
     },
     "dialogue_open": {
       "videos": 3,
@@ -1259,45 +1270,45 @@
       "comments": 3,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 71.90115002824476,
-      "avg_score": 23.97
+      "score": 69.61621114437133,
+      "avg_score": 23.21
     }
   },
   "ranked_tracks": [
     {
       "key": "daily_short",
       "videos": 21,
-      "reach_views": 4967,
+      "reach_views": 4971,
       "likes": 25,
       "comments": 21,
       "shares": 0,
       "like_view_ratio": 0.005,
-      "score": 2313.479600684903,
-      "avg_score": 110.17,
+      "score": 2281.360670952146,
+      "avg_score": 108.64,
       "qualified": true
     },
     {
       "key": "cringe_tease",
       "videos": 20,
-      "reach_views": 4127,
+      "reach_views": 4131,
       "likes": 24,
       "comments": 17,
       "shares": 0,
       "like_view_ratio": 0.0058,
-      "score": 2094.4440364930924,
-      "avg_score": 104.72,
+      "score": 2004.5159258410645,
+      "avg_score": 100.23,
       "qualified": true
     },
     {
       "key": "comedy_long",
-      "videos": 21,
-      "reach_views": 4394,
+      "videos": 22,
+      "reach_views": 4402,
       "likes": 34,
-      "comments": 19,
+      "comments": 20,
       "shares": 0,
       "like_view_ratio": 0.0077,
-      "score": 2076.7425508812403,
-      "avg_score": 98.89,
+      "score": 2083.291531092732,
+      "avg_score": 94.7,
       "qualified": true
     }
   ],
@@ -1310,56 +1321,56 @@
       "comments": 14,
       "shares": 0,
       "like_view_ratio": 0.0052,
-      "score": 1937.706217754282,
-      "avg_score": 138.41,
+      "score": 1935.0,
+      "avg_score": 138.21,
       "qualified": true
     },
     {
       "key": "rule_of_three_twist",
-      "videos": 16,
-      "reach_views": 4364,
+      "videos": 17,
+      "reach_views": 4372,
       "likes": 32,
-      "comments": 16,
+      "comments": 17,
       "shares": 0,
       "like_view_ratio": 0.0073,
-      "score": 1990.8414008529958,
-      "avg_score": 124.43,
+      "score": 1999.6753199483608,
+      "avg_score": 117.63,
       "qualified": true
     },
     {
       "key": "friend_roast_snap",
       "videos": 17,
-      "reach_views": 3994,
+      "reach_views": 3997,
       "likes": 24,
       "comments": 14,
       "shares": 0,
       "like_view_ratio": 0.006,
-      "score": 1949.8524764329147,
-      "avg_score": 114.7,
+      "score": 1870.00145492814,
+      "avg_score": 110.0,
       "qualified": true
     },
     {
       "key": "statement_snap",
       "videos": 6,
-      "reach_views": 220,
+      "reach_views": 224,
       "likes": 1,
       "comments": 6,
       "shares": 0,
       "like_view_ratio": 0.0045,
-      "score": 314.44004959728716,
-      "avg_score": 52.41,
+      "score": 285.0273376188125,
+      "avg_score": 47.5,
       "qualified": false
     },
     {
       "key": "contradiction",
       "videos": 3,
-      "reach_views": 133,
+      "reach_views": 134,
       "likes": 0,
       "comments": 3,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 144.5915600601772,
-      "avg_score": 48.2,
+      "score": 134.5144709129246,
+      "avg_score": 44.84,
       "qualified": false
     },
     {
@@ -1382,8 +1393,8 @@
       "comments": 3,
       "shares": 0,
       "like_view_ratio": 0.0,
-      "score": 71.90115002824476,
-      "avg_score": 23.97,
+      "score": 69.61621114437133,
+      "avg_score": 23.21,
       "qualified": false
     },
     {
@@ -1450,14 +1461,15 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Tag‑friend challenges that highlight common classroom or canteen moments",
-    "Calls for relatable “who does this?” scenarios (e.g., battery dying, payment app failing)",
-    "Requests for more “friend‑teasing” punchlines about everyday quirks"
+    "Tag‑a‑friend prompts encouraging viewers to mention specific buddy types",
+    "Rating or ranking chaos (e.g., “Rate the mess from 1‑10”)",
+    "Everyday college/school annoyances (discount hunting, push‑door confusion, battery death, payment‑app fails)",
+    "Relatable slapstick moments (scooter brakes, pen mishaps, exam‑hall interruptions)"
   ],
-  "dynamic_guidance": "Lead each short with a visual hook that instantly shows the relatable mishap (e.g., a dead phone screen or a busted pen) within the first 2‑3 seconds, then pace the joke with quick cuts and a punchy caption. End every video with a silent on‑screen tag prompt (e.g., “Tag the friend who…”) on the final frame, never as spoken dialogue.",
+  "dynamic_guidance": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame, not in the spoken dialogue.",
   "suggested_future_hooks": [
-    "“Ever seen a friend try to ‘fix’ a Wi‑Fi router and end up rebooting the whole hostel?”",
-    "“When the cafeteria announces ‘free extra toppings’ but the line turns into a marathon…”"
+    "“Ever seen a friend try to ‘borrow’ Wi‑Fi and end up streaming the whole class?”",
+    "“When the canteen’s ‘free refill’ turns into a comedy of errors—who’s the victim?”"
   ],
   "meta_errors": []
 }
