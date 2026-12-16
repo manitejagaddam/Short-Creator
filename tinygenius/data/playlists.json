@@ -16,7 +16,7 @@
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLdIYYZopqE2g",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-16T07:29:30.253859+00:00",
+      "updated_at": "2026-12-16T13:24:37.075828+00:00",
       "episode_ids": [
         61,
         62,
@@ -53,7 +53,7 @@
       "youtube_playlist_id": "PLHv3-74K5IjM",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLHv3-74K5IjM",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-16T07:29:30.253859+00:00",
+      "updated_at": "2026-12-16T13:24:37.075828+00:00",
       "episode_ids": [
         2,
         1,
@@ -112,7 +112,7 @@
       "youtube_playlist_id": "PLQWGD97tWyDk",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLQWGD97tWyDk",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-16T07:29:30.253859+00:00",
+      "updated_at": "2026-12-16T13:24:37.075828+00:00",
       "episode_ids": [
         29,
         30,
@@ -153,7 +153,7 @@
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLXZPhFIfhl5o",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-16T07:29:30.253859+00:00",
+      "updated_at": "2026-12-16T13:24:37.075828+00:00",
       "episode_ids": [
         44,
         45,
@@ -196,7 +196,7 @@
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLcoX6XRadycc",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-16T07:29:30.253859+00:00",
+      "updated_at": "2026-12-16T13:24:37.075828+00:00",
       "episode_ids": [
         21,
         22,
@@ -219,7 +219,8 @@
         145,
         147,
         151,
-        153
+        153,
+        157
       ]
     },
     {
@@ -237,7 +238,7 @@
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLPeR6DI-yjlA",
       "created_at": "2026-12-07T17:15:24.517706+00:00",
-      "updated_at": "2026-12-16T07:29:30.253859+00:00",
+      "updated_at": "2026-12-16T13:24:37.075828+00:00",
       "episode_ids": [
         76,
         77,
@@ -266,7 +267,11 @@
         152,
         154,
         155,
-        156
+        156,
+        158,
+        159,
+        160,
+        161
       ]
     }
   ]
