@@ -2274,7 +2274,6 @@
       "hook": "ఎప్పుడైనా పదేళ్ల కుర్రాడు రాత్రికి రాత్రే కొత్త కనిపెట్టడం చూశారా?",
       "takeaway": "In 1905, young Frank Epperson accidentally left fruit soda and a wooden stirring stick on his porch overnight—creating the very first frozen ice pop by morning!",
       "visual_idea": "Cozy snowy 1900s porch; a curious boy in a wool scarf pulls a sparkling frozen berry-red pop straight out of a frosted cup and takes a delighted lick.",
-      "quiz_question": "🍦 Which popsicle flavor do you love more? Option A: Strawberry candy or Option B: Mango punch! Comment A or B!",
       "full_story": "ఎప్పుడైనా పదేళ్ల కుర్రాడు రాత్రికి రాత్రే కొత్త కనిపెట్టడం చూశారా? పదిహేనేళ్ల ఫ్రాంక్ తన కప్పులో సోడా కలుపుకున్నాడు. కానీ ఆడుకుంటూ ఆ గ్లాసును అలాగే బయట మర్చిపోయాడు. ఆ రాత్రి చలి తీవ్రత ఎంత ఉందంటే... అరెరే—నిజమా?! ఉదయం చూస్తే మొత్తం గడ్డకట్టుకుపోయింది! అలా పుట్టిందే ప్రపంచపు మొదటి ఐస్ పాప్! మీరైతే ఏ ఫ్లేవర్ ఐస్ పాప్ ట్రై చేస్తారు?"
     },
     "transcript": "ఎప్పుడైనా పదేళ్ల కుర్రాడు రాత్రికి రాత్రే కొత్త కనిపెట్టడం చూశారా?\nపదిహేనేళ్ల ఫ్రాంక్ తన కప్పులో సోడా కలుపుకున్నాడు.\nకానీ ఆడుకుంటూ ఆ గ్లాసును అలాగే బయట మర్చిపోయాడు.\nఆ రాత్రి చలి తీవ్రత ఎంత ఉందంటే...\nఅరెరే—నిజమా?! ఉదయం చూస్తే మొత్తం గడ్డకట్టుకుపోయింది!\nఅలా పుట్టిందే ప్రపంచపు మొదటి ఐస్ పాప్!\nమీరైతే ఏ ఫ్లేవర్ ఐస్ పాప్ ట్రై చేస్తారు?",
@@ -2458,6 +2457,93 @@
   },
   {
     "story": {
+      "episode_id": 87,
+      "title": "One Teaspoon of a Neutron Star Weighs as Much as a Mountain!",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?",
+      "takeaway": "A neutron star crushes the mass of a whole sun into a glowing spinning city-sized ball!",
+      "visual_idea": "Cutaway diagram comparing a pulsing glowing neutron star the size of a city to a giant mountain on a scale",
+      "full_story": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా? అసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది? పెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది! అరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది! అందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది. అలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే! మరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!"
+    },
+    "transcript": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?\nఅసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది?\nపెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది!\nఅరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది!\nఅందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది.\nఅలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే!\nమరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!",
+    "script": [
+      {
+        "id": 1,
+        "title": "Hook Teaspoon",
+        "narration": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?",
+        "delivery": "curious, leaning in",
+        "image_query": "tiny teaspoon heavy mountain scale",
+        "visual_prompt": "Animated explainer diagram showing a glowing tiny teaspoon resting on one side of a digital scale, heavily tilting down while a massive rocky mountain sits on the other side. Mascot in lower corner pointing with wide amazed eyes. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Okk chinna teaspoon matti baruvu oka pedda konda antha untundante nammuthara?",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 2,
+        "title": "Space Journey",
+        "narration": "అసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది?",
+        "delivery": "suspenseful whisper",
+        "image_query": "glowing deep space neutron star",
+        "visual_prompt": "Stylized 2D animated deep space background with swirling purple nebula clouds and a pulsing, super-dense spinning neutron star glowing with bright energy beams. Mascot looking through a sparkly telescope. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Asalu antharikshamlo antha baruvaina vichitramaina vasthuvu ekkada undi?",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "Giant Star Collapse",
+        "narration": "పెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది!",
+        "delivery": "dramatic revelation",
+        "image_query": "giant star collapsing explosion",
+        "visual_prompt": "Animated sequence of a huge bright star rapidly shrinking inward with flashing light rings, transforming into an intensely compact, pulsing sphere. Mascot watching with hands on cheeks. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Pedda nakshatram chanipoyi kuppakoolipothe ilanti vinta star puduthundi!",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 4,
+        "title": "City Size Versus Sun",
+        "narration": "అరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది!",
+        "delivery": "shocked realization",
+        "image_query": "sun mass compressed city size",
+        "visual_prompt": "Side-by-side comparison diagram showing a giant glowing sun transforming and condensing down into a tiny city-sized glowing ball floating next to a modern skyline. Mascot gasping in utter shock. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Arere—nijama?! Oka pedda sooryudi baruvantha oka chinna nagaramantha sizeloki kudinchukupothundi!",
+        "pause_after_sec": 0.5
+      },
+      {
+        "id": 5,
+        "title": "Unbelievable Density",
+        "narration": "అందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది.",
+        "delivery": "fast energetic",
+        "image_query": "packed particles intense pressure",
+        "visual_prompt": "Animated zoom-in cross-section diagram showing tiny glowing particles crammed extremely tight together under crushing magnetic pressure lines. Mascot holding a magnifying glass. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Anduke dani lopala padardham antha vipareethamga pindabadi untundi.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 6,
+        "title": "Teaspoon vs Mountain",
+        "narration": "అలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే!",
+        "delivery": "playful awe",
+        "image_query": "teaspoon lifting mountain weight",
+        "visual_prompt": "Playful animated scale showing a tiny shiny spoon lifting a cartoon mountain with colorful strain lines and funny sweat drops. Mascot cheering with pom-poms. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Alanti chota oka chencha padardham teesthe, mana bhoomi meedi konda antha baruvu moyalsinde!",
+        "pause_after_sec": 0.14
+      },
+      {
+        "id": 7,
+        "title": "Rewatch Curiosity Loop",
+        "narration": "మరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!",
+        "delivery": "warm smiling invite",
+        "image_query": "neutron star near earth space",
+        "visual_prompt": "Vibrant animated scene of a sparkling neutron star spinning near a friendly blue Earth globe with question marks floating around. Mascot giving a big thumbs-up wink. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Mari ee vichitramaina neutron nakshatram mana bhoomiki daggaraga unte emavutundi? Comment cheyandi!",
+        "pause_after_sec": 0.2
+      }
+    ],
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 101,
       "title": "Gully cricket spin: Ball ki 3 spin tricks!",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -2546,88 +2632,17 @@
   },
   {
     "story": {
-      "episode_id": 87,
-      "title": "One Teaspoon of a Neutron Star Weighs as Much as a Mountain!",
-      "series": "Series 5: Space & Cosmic Adventures",
-      "series_key": "space_cosmos",
-      "hook": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?",
-      "takeaway": "A neutron star crushes the mass of a whole sun into a glowing spinning city-sized ball!",
-      "visual_idea": "Cutaway diagram comparing a pulsing glowing neutron star the size of a city to a giant mountain on a scale",
-      "full_story": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా? అసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది? పెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది! అరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది! అందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది. అలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే! మరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!"
+      "episode_id": 85,
+      "title": "The Pizza Slice Trick That Proves What Pi (π) Really Is!",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Wrap any pizza's crust edge three times across the middle—notice that tiny extra 0.14 left over?!",
+      "takeaway": "Whether it's a tiny coin or giant Earth, circle edge divided by width ALWAYS equals 3.14159 (Pi)!",
+      "visual_idea": "Crisp animated circle unrolling its circumference strip against three diameters plus glowing .14 gap",
+      "full_story": null
     },
-    "transcript": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?\nఅసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది?\nపెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది!\nఅరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది!\nఅందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది.\nఅలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే!\nమరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!",
-    "script": [
-      {
-        "id": 1,
-        "title": "Hook Teaspoon",
-        "narration": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?",
-        "delivery": "curious, leaning in",
-        "image_query": "tiny teaspoon heavy mountain scale",
-        "visual_prompt": "Animated explainer diagram showing a glowing tiny teaspoon resting on one side of a digital scale, heavily tilting down while a massive rocky mountain sits on the other side. Mascot in lower corner pointing with wide amazed eyes. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Okk chinna teaspoon matti baruvu oka pedda konda antha untundante nammuthara?",
-        "pause_after_sec": 0.45
-      },
-      {
-        "id": 2,
-        "title": "Space Journey",
-        "narration": "అసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది?",
-        "delivery": "suspenseful whisper",
-        "image_query": "glowing deep space neutron star",
-        "visual_prompt": "Stylized 2D animated deep space background with swirling purple nebula clouds and a pulsing, super-dense spinning neutron star glowing with bright energy beams. Mascot looking through a sparkly telescope. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Asalu antharikshamlo antha baruvaina vichitramaina vasthuvu ekkada undi?",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 3,
-        "title": "Giant Star Collapse",
-        "narration": "పెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది!",
-        "delivery": "dramatic revelation",
-        "image_query": "giant star collapsing explosion",
-        "visual_prompt": "Animated sequence of a huge bright star rapidly shrinking inward with flashing light rings, transforming into an intensely compact, pulsing sphere. Mascot watching with hands on cheeks. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Pedda nakshatram chanipoyi kuppakoolipothe ilanti vinta star puduthundi!",
-        "pause_after_sec": 0.15
-      },
-      {
-        "id": 4,
-        "title": "City Size Versus Sun",
-        "narration": "అరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది!",
-        "delivery": "shocked realization",
-        "image_query": "sun mass compressed city size",
-        "visual_prompt": "Side-by-side comparison diagram showing a giant glowing sun transforming and condensing down into a tiny city-sized glowing ball floating next to a modern skyline. Mascot gasping in utter shock. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Arere—nijama?! Oka pedda sooryudi baruvantha oka chinna nagaramantha sizeloki kudinchukupothundi!",
-        "pause_after_sec": 0.5
-      },
-      {
-        "id": 5,
-        "title": "Unbelievable Density",
-        "narration": "అందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది.",
-        "delivery": "fast energetic",
-        "image_query": "packed particles intense pressure",
-        "visual_prompt": "Animated zoom-in cross-section diagram showing tiny glowing particles crammed extremely tight together under crushing magnetic pressure lines. Mascot holding a magnifying glass. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Anduke dani lopala padardham antha vipareethamga pindabadi untundi.",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 6,
-        "title": "Teaspoon vs Mountain",
-        "narration": "అలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే!",
-        "delivery": "playful awe",
-        "image_query": "teaspoon lifting mountain weight",
-        "visual_prompt": "Playful animated scale showing a tiny shiny spoon lifting a cartoon mountain with colorful strain lines and funny sweat drops. Mascot cheering with pom-poms. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Alanti chota oka chencha padardham teesthe, mana bhoomi meedi konda antha baruvu moyalsinde!",
-        "pause_after_sec": 0.14
-      },
-      {
-        "id": 7,
-        "title": "Rewatch Curiosity Loop",
-        "narration": "మరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!",
-        "delivery": "warm smiling invite",
-        "image_query": "neutron star near earth space",
-        "visual_prompt": "Vibrant animated scene of a sparkling neutron star spinning near a friendly blue Earth globe with question marks floating around. Mascot giving a big thumbs-up wink. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Mari ee vichitramaina neutron nakshatram mana bhoomiki daggaraga unte emavutundi? Comment cheyandi!",
-        "pause_after_sec": 0.2
-      }
-    ],
+    "transcript": null,
+    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -2716,22 +2731,6 @@
         "pause_after_sec": 0.3
       }
     ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 85,
-      "title": "The Pizza Slice Trick That Proves What Pi (π) Really Is!",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "series_key": "magical_math",
-      "hook": "Wrap any pizza's crust edge three times across the middle—notice that tiny extra 0.14 left over?!",
-      "takeaway": "Whether it's a tiny coin or giant Earth, circle edge divided by width ALWAYS equals 3.14159 (Pi)!",
-      "visual_idea": "Crisp animated circle unrolling its circumference strip against three diameters plus glowing .14 gap",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -2841,6 +2840,22 @@
   },
   {
     "story": {
+      "episode_id": 39,
+      "title": "How Do Airplanes Stay Up If They Weigh Tons?!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "If a jumbo jet weighs as much as 60 elephants, how doesn't it plop straight out of the sky?!",
+      "takeaway": "Curved airplane wings push moving air downward and speed air over the top, creating an upward push called **lift** that holds the whole plane in the sky!",
+      "visual_idea": "Bright blue sky with puffy clouds; a smiling passenger jet glides past glowing colorful airflow ribbons swirling faster over its curved wing, lifting it smoothly upward.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 104,
       "title": "Tenali Ramakrishna ki quick mind trick school lo ela use chestaru?",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -2924,22 +2939,6 @@
         "pause_after_sec": 0.15
       }
     ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 39,
-      "title": "How Do Airplanes Stay Up If They Weigh Tons?!",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "If a jumbo jet weighs as much as 60 elephants, how doesn't it plop straight out of the sky?!",
-      "takeaway": "Curved airplane wings push moving air downward and speed air over the top, creating an upward push called **lift** that holds the whole plane in the sky!",
-      "visual_idea": "Bright blue sky with puffy clouds; a smiling passenger jet glides past glowing colorful airflow ribbons swirling faster over its curved wing, lifting it smoothly upward.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -3049,6 +3048,22 @@
   },
   {
     "story": {
+      "episode_id": 12,
+      "title": "The Temple Carved From ONE Single Mountain! (Kailasa at Ellora)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Do you know builders carved an entire mountain temple from the top downward without stacking bricks?",
+      "takeaway": "Builders at Ellora Caves sculpted the entire multi-story Kailasa Temple from top to bottom out of a single basalt cliff, proving patience and imagination can reshape mountains.",
+      "visual_idea": "Magical miniature chisel animation carving downward into a massive dark cliff face, revealing stone elephants, bridges, and spires emerging cleanly from solid rock.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 106,
       "title": "9 times table finger trick school lo 5 seconds lo?",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
@@ -3132,22 +3147,6 @@
         "pause_after_sec": 0.1
       }
     ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 12,
-      "title": "The Temple Carved From ONE Single Mountain! (Kailasa at Ellora)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Do you know builders carved an entire mountain temple from the top downward without stacking bricks?",
-      "takeaway": "Builders at Ellora Caves sculpted the entire multi-story Kailasa Temple from top to bottom out of a single basalt cliff, proving patience and imagination can reshape mountains.",
-      "visual_idea": "Magical miniature chisel animation carving downward into a massive dark cliff face, revealing stone elephants, bridges, and spires emerging cleanly from solid rock.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -3289,6 +3288,22 @@
   },
   {
     "story": {
+      "episode_id": 41,
+      "title": "How Traffic Lights Learned to Think! (Garrett Morgan)",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "What if one street accident inspired adding the yellow glow to every traffic light today?",
+      "takeaway": "Inventor Garrett Morgan created an early three-position traffic signal with a \"caution/slow down\" warning phase so drivers had time to stop safely before crossing.",
+      "visual_idea": "Bustling retro cartoon street corner; old-fashioned cars and horses politely pause as a glowing yellow warning light turns on before switching smoothly to red and green.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 109,
       "title": "Balaji ki 21 laddu prasadam yenta special?",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -3377,13 +3392,13 @@
   },
   {
     "story": {
-      "episode_id": 41,
-      "title": "How Traffic Lights Learned to Think! (Garrett Morgan)",
+      "episode_id": 110,
+      "title": "Pangolin ki armor yela kachipothundi? Galli cricket lo?",
       "series": "Series 3: Amazing Animals & Cool Inventions",
       "series_key": "animals_inventions",
-      "hook": "What if one street accident inspired adding the yellow glow to every traffic light today?",
-      "takeaway": "Inventor Garrett Morgan created an early three-position traffic signal with a \"caution/slow down\" warning phase so drivers had time to stop safely before crossing.",
-      "visual_idea": "Bustling retro cartoon street corner; old-fashioned cars and horses politely pause as a glowing yellow warning light turns on before switching smoothly to red and green.",
+      "hook": "Gully cricket ball ki pangolin scales yela strong ga untayi?",
+      "takeaway": "Pangolin scales are made of keratin, the same protein that forms human nails and bird feathers, giving them a tough protective armor.",
+      "visual_idea": "A street cricket scene where a child swings a ball that bounces off a cartoon pangolin wearing shiny scales, with a close‑up of the scales.",
       "full_story": null
     },
     "transcript": null,
@@ -3400,22 +3415,6 @@
       "hook": "Did you know the game of chess started in India with elephants and chariots instead of queens?!",
       "takeaway": "Called *Chaturanga* (\"four divisions of the army\"), this 1,400-year-old Indian board game traveled the world and became modern chess, training patience and strategy.",
       "visual_idea": "Close-up 3D wooden game board where adorable carved ivory/wood elephants, horses, and foot soldiers come to life, hop across squares, and morph into modern chess pieces.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 110,
-      "title": "Pangolin ki armor yela kachipothundi? Galli cricket lo?",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Gully cricket ball ki pangolin scales yela strong ga untayi?",
-      "takeaway": "Pangolin scales are made of keratin, the same protein that forms human nails and bird feathers, giving them a tough protective armor.",
-      "visual_idea": "A street cricket scene where a child swings a ball that bounces off a cartoon pangolin wearing shiny scales, with a close‑up of the scales.",
       "full_story": null
     },
     "transcript": null,
@@ -3489,13 +3488,13 @@
   },
   {
     "story": {
-      "episode_id": 113,
-      "title": "Sriharikota rockets school bus laanti speed lo veltayi?",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "Amma school bus 30 km/h ki, rocket 7,800 km/h ki?",
-      "takeaway": "Rocket launch speed is about 7,800 km per hour, much faster than any school bus. ISRO engineers design it for escaping Earth's gravity.",
-      "visual_idea": "A bright orange school bus next to a huge white rocket on a launch pad, with kids pointing at both; sunrise sky over Sriharikota.",
+      "episode_id": 43,
+      "title": "How Bubble Wrap Was Supposed to Be Fancy Wallpaper!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Pop! Pop! Did you know your favorite popping plastic was originally invented to go on your bedroom WALL?!",
+      "takeaway": "Two inventors tried making bumpy 3D plastic wallpaper in 1957—nobody wanted it on their walls, so they turned it into protective cushion wrap for fragile packages!",
+      "visual_idea": "Silly inventor workshop with sparkly puffed-up bubble sheets peeling off a wall and wrapping snugly around a smiling porcelain teacup inside a cardboard box.",
       "full_story": null
     },
     "transcript": null,
@@ -3505,13 +3504,13 @@
   },
   {
     "story": {
-      "episode_id": 43,
-      "title": "How Bubble Wrap Was Supposed to Be Fancy Wallpaper!",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Pop! Pop! Did you know your favorite popping plastic was originally invented to go on your bedroom WALL?!",
-      "takeaway": "Two inventors tried making bumpy 3D plastic wallpaper in 1957—nobody wanted it on their walls, so they turned it into protective cushion wrap for fragile packages!",
-      "visual_idea": "Silly inventor workshop with sparkly puffed-up bubble sheets peeling off a wall and wrapping snugly around a smiling porcelain teacup inside a cardboard box.",
+      "episode_id": 113,
+      "title": "Sriharikota rockets school bus laanti speed lo veltayi?",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "Amma school bus 30 km/h ki, rocket 7,800 km/h ki?",
+      "takeaway": "Rocket launch speed is about 7,800 km per hour, much faster than any school bus. ISRO engineers design it for escaping Earth's gravity.",
+      "visual_idea": "A bright orange school bus next to a huge white rocket on a launch pad, with kids pointing at both; sunrise sky over Sriharikota.",
       "full_story": null
     },
     "transcript": null,
@@ -3585,22 +3584,6 @@
   },
   {
     "story": {
-      "episode_id": 116,
-      "title": "Mango basket lo 7 mangoes, 3 friends ki share cheyyadam easy trick?",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "series_key": "magical_math",
-      "hook": "7 mangoes ni 3 pillalu ki equal ga, koncham math magic?",
-      "takeaway": "Divide 7 mangoes by 3 using the 'share and cut' method: each gets 2 whole mangoes and the remaining one is split into three equal parts.",
-      "visual_idea": "A kitchen scene with an Amma holding a basket of mangoes, three kids sitting, and a chalkboard showing the division steps.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 18,
       "title": "Tansen: The Musician Who Sang for Rain & Dawn!",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -3617,13 +3600,13 @@
   },
   {
     "story": {
-      "episode_id": 19,
-      "title": "Sushruta: The Ancient Doctor Who Studied Lotus Leaves!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "How did an ancient Indian doctor invent clever medical tools over 2,000 years ago?",
-      "takeaway": "Sushruta wrote one of the earliest books on surgery and careful healing—even practicing gentle stitching skills on melons and lotus stems before helping real patients!",
-      "visual_idea": "Bright, cheerful ancient botanical garden; a kind healer inspects neat tiny leaf-like metal tools beside a lotus flower and a pumpkin practice model (zero graphic imagery).",
+      "episode_id": 116,
+      "title": "Mango basket lo 7 mangoes, 3 friends ki share cheyyadam easy trick?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "7 mangoes ni 3 pillalu ki equal ga, koncham math magic?",
+      "takeaway": "Divide 7 mangoes by 3 using the 'share and cut' method: each gets 2 whole mangoes and the remaining one is split into three equal parts.",
+      "visual_idea": "A kitchen scene with an Amma holding a basket of mangoes, three kids sitting, and a chalkboard showing the division steps.",
       "full_story": null
     },
     "transcript": null,
@@ -3640,6 +3623,22 @@
       "hook": "Moon surface lo cricket ball 2 times higher bounce chestundi?",
       "takeaway": "Moon's gravity is about 1/6 of Earth's, so a ball would bounce higher and travel farther than on Earth.",
       "visual_idea": "A child in a spacesuit on the Moon hitting a cricket ball, with Earth visible in the sky and the ball soaring high.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 19,
+      "title": "Sushruta: The Ancient Doctor Who Studied Lotus Leaves!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "How did an ancient Indian doctor invent clever medical tools over 2,000 years ago?",
+      "takeaway": "Sushruta wrote one of the earliest books on surgery and careful healing—even practicing gentle stitching skills on melons and lotus stems before helping real patients!",
+      "visual_idea": "Bright, cheerful ancient botanical garden; a kind healer inspects neat tiny leaf-like metal tools beside a lotus flower and a pumpkin practice model (zero graphic imagery).",
       "full_story": null
     },
     "transcript": null,
@@ -3745,13 +3744,13 @@
   },
   {
     "story": {
-      "episode_id": 121,
-      "title": "Amma Kitchen Idli Steam Math",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "series_key": "magical_math",
-      "hook": "Amma chese idli cooker nundi steam ela bayataki vastundi?",
-      "takeaway": "Idli cooker lo water boil ayyi pressure create ayyi steam dwarā idlilu soft ga tayaravutayi.",
-      "visual_idea": "A cozy 2D Telugu kitchen where white steam is rising from a traditional aluminium idli cooker on a stove.",
+      "episode_id": 53,
+      "title": "Why Does the Leaning Tower of Pisa Not Fall Over?!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "This famous Italian tower has been tilting sideways for 800 years—how hasn't it tipped over yet?!",
+      "takeaway": "Built on squishy clay soil, the Tower of Pisa started leaning mid-construction; builders adjusted upper floors slightly, and modern engineers safely scooped soil under the high side to keep it balanced!",
+      "visual_idea": "Whimsical sunny Italian piazza; a cream-marble tower leans playfully to one side like it's peeking around a corner while tiny toy weights gently steady its base.",
       "full_story": null
     },
     "transcript": null,
@@ -3761,13 +3760,13 @@
   },
   {
     "story": {
-      "episode_id": 53,
-      "title": "Why Does the Leaning Tower of Pisa Not Fall Over?!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "This famous Italian tower has been tilting sideways for 800 years—how hasn't it tipped over yet?!",
-      "takeaway": "Built on squishy clay soil, the Tower of Pisa started leaning mid-construction; builders adjusted upper floors slightly, and modern engineers safely scooped soil under the high side to keep it balanced!",
-      "visual_idea": "Whimsical sunny Italian piazza; a cream-marble tower leans playfully to one side like it's peeking around a corner while tiny toy weights gently steady its base.",
+      "episode_id": 121,
+      "title": "Amma Kitchen Idli Steam Math",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Amma chese idli cooker nundi steam ela bayataki vastundi?",
+      "takeaway": "Idli cooker lo water boil ayyi pressure create ayyi steam dwarā idlilu soft ga tayaravutayi.",
+      "visual_idea": "A cozy 2D Telugu kitchen where white steam is rising from a traditional aluminium idli cooker on a stove.",
       "full_story": null
     },
     "transcript": null,
@@ -3841,13 +3840,13 @@
   },
   {
     "story": {
-      "episode_id": 124,
-      "title": "Indian pangolin burrow lo safe ga vunte yela?",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Galli lo kurchoni pangolin ki underground tunnel safe house enti?",
-      "takeaway": "Pangolins dig burrows up to 10 feet long using strong claws, creating safe homes that protect them from predators and extreme weather.",
-      "visual_idea": "2D forest floor with a pangolin entering a freshly dug tunnel, a curious child peeking over a log, and forest animals watching.",
+      "episode_id": 56,
+      "title": "Angkor Wat: The Giant Jungle Temple Surrounded by a Moat!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Why did ancient Cambodian builders dig a giant swimming-pool moat all the way around Angkor Wat?!",
+      "takeaway": "Built 900 years ago in Cambodia, Angkor Wat's giant water moat wasn't just pretty—it held steady underground moisture so the sandy soil beneath the heavy stone towers wouldn't sink!",
+      "visual_idea": "Glowing pink sunrise reflection of five lotus-bud stone towers shimmering across a mirror-calm blue moat ringed by emerald tropical trees.",
       "full_story": null
     },
     "transcript": null,
@@ -3857,13 +3856,13 @@
   },
   {
     "story": {
-      "episode_id": 56,
-      "title": "Angkor Wat: The Giant Jungle Temple Surrounded by a Moat!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Why did ancient Cambodian builders dig a giant swimming-pool moat all the way around Angkor Wat?!",
-      "takeaway": "Built 900 years ago in Cambodia, Angkor Wat's giant water moat wasn't just pretty—it held steady underground moisture so the sandy soil beneath the heavy stone towers wouldn't sink!",
-      "visual_idea": "Glowing pink sunrise reflection of five lotus-bud stone towers shimmering across a mirror-calm blue moat ringed by emerald tropical trees.",
+      "episode_id": 124,
+      "title": "Indian pangolin burrow lo safe ga vunte yela?",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Galli lo kurchoni pangolin ki underground tunnel safe house enti?",
+      "takeaway": "Pangolins dig burrows up to 10 feet long using strong claws, creating safe homes that protect them from predators and extreme weather.",
+      "visual_idea": "2D forest floor with a pangolin entering a freshly dug tunnel, a curious child peeking over a log, and forest animals watching.",
       "full_story": null
     },
     "transcript": null,
@@ -3937,13 +3936,13 @@
   },
   {
     "story": {
-      "episode_id": 59,
-      "title": "The Ancient Greek Lighthouse That Guided Ships From Miles Away! (Alexandria)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Long before electric bulbs, how did an ancient lighthouse shine bright enough for sailors miles out at sea?",
-      "takeaway": "The Lighthouse of Alexandria used a roaring fire at night and polished bronze mirrors by day to bounce bright beams far across the Mediterranean waves!",
-      "visual_idea": "Towering tiered white-marble lighthouse beside sparkling harbor waves; a giant polished golden mirror bounces a warm sunbeam across the sea to guide a wooden sailboat home.",
+      "episode_id": 127,
+      "title": "Amma kitchen lo Wi‑Fi signal ki secret power explained!",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "School bus lo 18 students Wi‑Fi lo signal lose ayina scene enti?",
+      "takeaway": "Wi‑Fi uses radio waves like invisible light. Routers send and receive these waves to connect devices, just like Amma's radio catches music from the air.",
+      "visual_idea": "A bright 2D kitchen scene: Amma cooking dosa, a small Wi‑Fi router on the counter, kids on a school bus outside looking at a phone with signal bars dropping, and cartoon radio waves illustrated as wavy lines connecting the router to the phones.",
       "full_story": null
     },
     "transcript": null,
@@ -3953,13 +3952,13 @@
   },
   {
     "story": {
-      "episode_id": 127,
-      "title": "Amma kitchen lo Wi‑Fi signal ki secret power explained!",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "School bus lo 18 students Wi‑Fi lo signal lose ayina scene enti?",
-      "takeaway": "Wi‑Fi uses radio waves like invisible light. Routers send and receive these waves to connect devices, just like Amma's radio catches music from the air.",
-      "visual_idea": "A bright 2D kitchen scene: Amma cooking dosa, a small Wi‑Fi router on the counter, kids on a school bus outside looking at a phone with signal bars dropping, and cartoon radio waves illustrated as wavy lines connecting the router to the phones.",
+      "episode_id": 59,
+      "title": "The Ancient Greek Lighthouse That Guided Ships From Miles Away! (Alexandria)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Long before electric bulbs, how did an ancient lighthouse shine bright enough for sailors miles out at sea?",
+      "takeaway": "The Lighthouse of Alexandria used a roaring fire at night and polished bronze mirrors by day to bounce bright beams far across the Mediterranean waves!",
+      "visual_idea": "Towering tiered white-marble lighthouse beside sparkling harbor waves; a giant polished golden mirror bounces a warm sunbeam across the sea to guide a wooden sailboat home.",
       "full_story": null
     },
     "transcript": null,
@@ -3992,22 +3991,6 @@
       "hook": "Amma kitchen lo laddu thiyadam, Ganesha ki eppudu special aithe enduku?",
       "takeaway": "Ganesha is worshipped with laddus because he loves sweets and it symbolizes removing obstacles. The festival celebrates his birth and the offering of sweets.",
       "visual_idea": "A bright kitchen scene with Amma rolling laddus, a small child watching a picture of Lord Ganesha on the wall, and a festive rangoli with orange and yellow colors.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 129,
-      "title": "Charminar lo 4 towers yela perfect symmetry lo stand avutayi?",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "School field trip lo Charminar chusthe, 4 arches ki secret geometry enti?",
-      "takeaway": "Charminar was built in 1591 with four identical arches, each exactly 20 meters tall, forming a perfect square plan. The design reflects Islamic architecture and city planning of Hyderabad.",
-      "visual_idea": "A sunny Hyderabad street with a school bus stopping near Charminar, children pointing at the four arches, and a sketch overlay showing the square layout.",
       "full_story": null
     },
     "transcript": null,
@@ -4097,13 +4080,13 @@
   },
   {
     "story": {
-      "episode_id": 130,
-      "title": "Bhadrachalam lo Sri Rama Navami lo chala special ritual enti?",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "Bhadrachalam Sri Rama Navami roju chala special puja steps yela untayi?",
-      "takeaway": "During Sri Rama Navami at Bhadrachalam, devotees perform a 12‑step morning puja, chant the Ramayana verses, and offer prasadam of sweet pulihora.",
-      "visual_idea": "A festive temple courtyard in Bhadrachalam with lanterns, devotees in traditional dress performing puja, a priest offering pulihora, and a decorative calendar showing the date.",
+      "episode_id": 129,
+      "title": "Charminar lo 4 towers yela perfect symmetry lo stand avutayi?",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "School field trip lo Charminar chusthe, 4 arches ki secret geometry enti?",
+      "takeaway": "Charminar was built in 1591 with four identical arches, each exactly 20 meters tall, forming a perfect square plan. The design reflects Islamic architecture and city planning of Hyderabad.",
+      "visual_idea": "A sunny Hyderabad street with a school bus stopping near Charminar, children pointing at the four arches, and a sketch overlay showing the square layout.",
       "full_story": null
     },
     "transcript": null,
@@ -4129,13 +4112,13 @@
   },
   {
     "story": {
-      "episode_id": 90,
-      "title": "Why AI‑Powered Toys Might Out‑Think Kids This Holiday?",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "A smart robot teddy bears a secret—can it out‑smart a school bus?",
-      "takeaway": "AI-enabled toys use machine‑learning models that adapt to a child's behavior. Experts warn they can collect personal data and influence decisions, so parental oversight is essential.",
-      "visual_idea": "A colorful playroom where a cute robot teddy talks to a child while a glowing data‑cloud hovers above, with a parent watching on a tablet showing warning icons.",
+      "episode_id": 130,
+      "title": "Bhadrachalam lo Sri Rama Navami lo chala special ritual enti?",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "Bhadrachalam Sri Rama Navami roju chala special puja steps yela untayi?",
+      "takeaway": "During Sri Rama Navami at Bhadrachalam, devotees perform a 12‑step morning puja, chant the Ramayana verses, and offer prasadam of sweet pulihora.",
+      "visual_idea": "A festive temple courtyard in Bhadrachalam with lanterns, devotees in traditional dress performing puja, a priest offering pulihora, and a decorative calendar showing the date.",
       "full_story": null
     },
     "transcript": null,
@@ -4161,13 +4144,13 @@
   },
   {
     "story": {
-      "episode_id": 91,
-      "title": "How Kartikeya Became the Young Warrior of the Skies",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "A brave boy rides a peacock—why does the sky tremble when he battles?",
-      "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
-      "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
+      "episode_id": 90,
+      "title": "Why AI‑Powered Toys Might Out‑Think Kids This Holiday?",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "A smart robot teddy bears a secret—can it out‑smart a school bus?",
+      "takeaway": "AI-enabled toys use machine‑learning models that adapt to a child's behavior. Experts warn they can collect personal data and influence decisions, so parental oversight is essential.",
+      "visual_idea": "A colorful playroom where a cute robot teddy talks to a child while a glowing data‑cloud hovers above, with a parent watching on a tablet showing warning icons.",
       "full_story": null
     },
     "transcript": null,
@@ -4184,6 +4167,22 @@
       "hook": "Hyderabad zoo lo elephants water pump laga trunk use cheyadam ela work chestundi?",
       "takeaway": "Elephants use their trunk like a suction pump, drawing up to 200 liters of water per minute to spray and bathe themselves.",
       "visual_idea": "Two happy elephants at a zoo water hole, one sucking water with its trunk and spraying it over its back, with a kid watching amazed.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 91,
+      "title": "How Kartikeya Became the Young Warrior of the Skies",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "A brave boy rides a peacock—why does the sky tremble when he battles?",
+      "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
+      "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
       "full_story": null
     },
     "transcript": null,
