@@ -1831,6 +1831,93 @@
   },
   {
     "story": {
+      "episode_id": 70,
+      "title": "Parvati Maa & The Secret of the Mountain's Patient Love!",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?",
+      "takeaway": "Standing steady like a mountain helps you achieve even the hardest goals with kindness!",
+      "visual_idea": "Peaceful Parvati Maa meditating gracefully among sunlit Himalayan snow peaks and blooming flowers",
+      "full_story": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా? హిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు! పర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం. అరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా? కష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు. అమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది. మీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?"
+    },
+    "transcript": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?\nహిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు!\nపర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం.\nఅరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా?\nకష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు.\nఅమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది.\nమీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?",
+    "script": [
+      {
+        "id": 1,
+        "title": "The Mountain Daughter Hook",
+        "narration": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?",
+        "delivery": "curious, leaning in",
+        "image_query": "baby girl mountain peaks",
+        "visual_prompt": "A warm, enchanting 2D storybook illustration of the majestic Himalayas under golden sunrise, with a glowing divine baby girl resting safely among soft lotus flowers and snowy peaks, vibrant and heartwarming, no text.",
+        "subtitle_tenglish": "Parvatha raajaina Himavanthuni kuthuruga Parvathi Ammavaru enduku puttaaro meeku telusa?",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 2,
+        "title": "The Himalayan Childhood",
+        "narration": "హిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు!",
+        "delivery": "wonder, quiet voice",
+        "image_query": "young girl meditating mountains",
+        "visual_prompt": "A serene 2D storybook style young princess Parvati sitting calmly in lotus pose on a radiant rock, surrounded by gentle deer, colorful blooming wildflowers, and sparkling white snow peaks in soft warm light, no text.",
+        "subtitle_tenglish": "Himalayala manchu naduma aame kathinamaina thapassu chesaaru!",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "The Secret Strength",
+        "narration": "పర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం.",
+        "delivery": "inspiring, steady",
+        "image_query": "glowing mountain symbol",
+        "visual_prompt": "A magical 2D widescreen illustration of a glowing golden mountain peak under a starry sky, radiating peaceful and steady light, symbolizing inner strength and patience, no text.",
+        "subtitle_tenglish": "Parvathamla ekagrathatho undatame Ammavari asalu rahasyam.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 4,
+        "title": "The Big Twist",
+        "narration": "అరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా?",
+        "delivery": "surprised, excited",
+        "image_query": "surprised kids watching mountain",
+        "visual_prompt": "A charming 2D animated scene of two curious children looking up in amazement at a glowing mountain horizon with wide starry eyes and joyful expressions, vibrant colors, no text.",
+        "subtitle_tenglish": "Arere—nijama?! Kondala nilabadite korukunna lakshyam dorukutunda?",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 5,
+        "title": "Patience Wins",
+        "narration": "కష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు.",
+        "delivery": "warm, encouraging",
+        "image_query": "child climbing smiling",
+        "visual_prompt": "A warm and inspiring 2D storybook art showing a cheerful child smiling happily after reaching the top of a small green hill, holding a little flower under warm sunshine, no text.",
+        "subtitle_tenglish": "Kashthamaina panulaina sare opikatho itte sadinchavachu.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 6,
+        "title": "Devi Maa Blessing",
+        "narration": "అమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది.",
+        "delivery": "reverent, gentle",
+        "image_query": "gentle glowing divine light",
+        "visual_prompt": "A beautiful 2D artistic depiction of soft golden divine rays gently touching a blooming lotus flower on a crystal-clear mountain stream, peaceful and sacred mood, no text.",
+        "subtitle_tenglish": "Ammavari dayatho manaku antholeni dhairyam vostundi.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 7,
+        "title": "Curiosity Question",
+        "narration": "మీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?",
+        "delivery": "playful, asking question",
+        "image_query": "kids thinking smiling",
+        "visual_prompt": "A cute and delightful 2D storybook illustration of two cute kids scratching their heads playfully with happy smiles, surrounded by friendly butterflies and mountain flowers, no text.",
+        "subtitle_tenglish": "Meeku edi kashtam? Kondala opika pattadama leda parugu pettadama?",
+        "pause_after_sec": 0.15
+      }
+    ],
+    "video_generated": true,
+    "video_title": "🏔️ Why Parvati Maa Is Called Daughter of the Mountains! #shorts"
+  },
+  {
+    "story": {
       "episode_id": 97,
       "title": "Amma kitchen solar panel secret: Vidyut ela charge avutundi?",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -1916,93 +2003,6 @@
     ],
     "video_generated": false,
     "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 70,
-      "title": "Parvati Maa & The Secret of the Mountain's Patient Love!",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?",
-      "takeaway": "Standing steady like a mountain helps you achieve even the hardest goals with kindness!",
-      "visual_idea": "Peaceful Parvati Maa meditating gracefully among sunlit Himalayan snow peaks and blooming flowers",
-      "full_story": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా? హిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు! పర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం. అరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా? కష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు. అమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది. మీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?"
-    },
-    "transcript": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?\nహిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు!\nపర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం.\nఅరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా?\nకష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు.\nఅమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది.\nమీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?",
-    "script": [
-      {
-        "id": 1,
-        "title": "The Mountain Daughter Hook",
-        "narration": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?",
-        "delivery": "curious, leaning in",
-        "image_query": "baby girl mountain peaks",
-        "visual_prompt": "A warm, enchanting 2D storybook illustration of the majestic Himalayas under golden sunrise, with a glowing divine baby girl resting safely among soft lotus flowers and snowy peaks, vibrant and heartwarming, no text.",
-        "subtitle_tenglish": "Parvatha raajaina Himavanthuni kuthuruga Parvathi Ammavaru enduku puttaaro meeku telusa?",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 2,
-        "title": "The Himalayan Childhood",
-        "narration": "హిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు!",
-        "delivery": "wonder, quiet voice",
-        "image_query": "young girl meditating mountains",
-        "visual_prompt": "A serene 2D storybook style young princess Parvati sitting calmly in lotus pose on a radiant rock, surrounded by gentle deer, colorful blooming wildflowers, and sparkling white snow peaks in soft warm light, no text.",
-        "subtitle_tenglish": "Himalayala manchu naduma aame kathinamaina thapassu chesaaru!",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 3,
-        "title": "The Secret Strength",
-        "narration": "పర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం.",
-        "delivery": "inspiring, steady",
-        "image_query": "glowing mountain symbol",
-        "visual_prompt": "A magical 2D widescreen illustration of a glowing golden mountain peak under a starry sky, radiating peaceful and steady light, symbolizing inner strength and patience, no text.",
-        "subtitle_tenglish": "Parvathamla ekagrathatho undatame Ammavari asalu rahasyam.",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 4,
-        "title": "The Big Twist",
-        "narration": "అరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా?",
-        "delivery": "surprised, excited",
-        "image_query": "surprised kids watching mountain",
-        "visual_prompt": "A charming 2D animated scene of two curious children looking up in amazement at a glowing mountain horizon with wide starry eyes and joyful expressions, vibrant colors, no text.",
-        "subtitle_tenglish": "Arere—nijama?! Kondala nilabadite korukunna lakshyam dorukutunda?",
-        "pause_after_sec": 0.45
-      },
-      {
-        "id": 5,
-        "title": "Patience Wins",
-        "narration": "కష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు.",
-        "delivery": "warm, encouraging",
-        "image_query": "child climbing smiling",
-        "visual_prompt": "A warm and inspiring 2D storybook art showing a cheerful child smiling happily after reaching the top of a small green hill, holding a little flower under warm sunshine, no text.",
-        "subtitle_tenglish": "Kashthamaina panulaina sare opikatho itte sadinchavachu.",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 6,
-        "title": "Devi Maa Blessing",
-        "narration": "అమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది.",
-        "delivery": "reverent, gentle",
-        "image_query": "gentle glowing divine light",
-        "visual_prompt": "A beautiful 2D artistic depiction of soft golden divine rays gently touching a blooming lotus flower on a crystal-clear mountain stream, peaceful and sacred mood, no text.",
-        "subtitle_tenglish": "Ammavari dayatho manaku antholeni dhairyam vostundi.",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 7,
-        "title": "Curiosity Question",
-        "narration": "మీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?",
-        "delivery": "playful, asking question",
-        "image_query": "kids thinking smiling",
-        "visual_prompt": "A cute and delightful 2D storybook illustration of two cute kids scratching their heads playfully with happy smiles, surrounded by friendly butterflies and mountain flowers, no text.",
-        "subtitle_tenglish": "Meeku edi kashtam? Kondala opika pattadama leda parugu pettadama?",
-        "pause_after_sec": 0.15
-      }
-    ],
-    "video_generated": true,
-    "video_title": "🏔️ Why Parvati Maa Is Called Daughter of the Mountains! #shorts"
   },
   {
     "story": {
@@ -2180,94 +2180,6 @@
   },
   {
     "story": {
-      "episode_id": 38,
-      "title": "How an 11-Year-Old Kid Invented the Popsicle by Accident!",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "ఎప్పుడైనా పదేళ్ల కుర్రాడు రాత్రికి రాత్రే కొత్త కనిపెట్టడం చూశారా?",
-      "takeaway": "In 1905, young Frank Epperson accidentally left fruit soda and a wooden stirring stick on his porch overnight—creating the very first frozen ice pop by morning!",
-      "visual_idea": "Cozy snowy 1900s porch; a curious boy in a wool scarf pulls a sparkling frozen berry-red pop straight out of a frosted cup and takes a delighted lick.",
-      "quiz_question": "🍦 Which popsicle flavor do you love more? Option A: Strawberry candy or Option B: Mango punch! Comment A or B!",
-      "full_story": "ఎప్పుడైనా పదేళ్ల కుర్రాడు రాత్రికి రాత్రే కొత్త కనిపెట్టడం చూశారా? పదిహేనేళ్ల ఫ్రాంక్ తన కప్పులో సోడా కలుపుకున్నాడు. కానీ ఆడుకుంటూ ఆ గ్లాసును అలాగే బయట మర్చిపోయాడు. ఆ రాత్రి చలి తీవ్రత ఎంత ఉందంటే... అరెరే—నిజమా?! ఉదయం చూస్తే మొత్తం గడ్డకట్టుకుపోయింది! అలా పుట్టిందే ప్రపంచపు మొదటి ఐస్ పాప్! మీరైతే ఏ ఫ్లేవర్ ఐస్ పాప్ ట్రై చేస్తారు?"
-    },
-    "transcript": "ఎప్పుడైనా పదేళ్ల కుర్రాడు రాత్రికి రాత్రే కొత్త కనిపెట్టడం చూశారా?\nపదిహేనేళ్ల ఫ్రాంక్ తన కప్పులో సోడా కలుపుకున్నాడు.\nకానీ ఆడుకుంటూ ఆ గ్లాసును అలాగే బయట మర్చిపోయాడు.\nఆ రాత్రి చలి తీవ్రత ఎంత ఉందంటే...\nఅరెరే—నిజమా?! ఉదయం చూస్తే మొత్తం గడ్డకట్టుకుపోయింది!\nఅలా పుట్టిందే ప్రపంచపు మొదటి ఐస్ పాప్!\nమీరైతే ఏ ఫ్లేవర్ ఐస్ పాప్ ట్రై చేస్తారు?",
-    "script": [
-      {
-        "id": 1,
-        "title": "The Icy Cold Mystery",
-        "narration": "ఎప్పుడైనా పదేళ్ల కుర్రాడు రాత్రికి రాత్రే కొత్త కనిపెట్టడం చూశారా?",
-        "delivery": "curious and eager",
-        "image_query": "frozen juice cup",
-        "visual_prompt": "A curious 11-year-old boy in a warm wool scarf staring at a glass cup on a snowy wooden porch at night, full bleed 2D storybook art, vibrant colors, clean dark bottom gradient.",
-        "subtitle_tenglish": "Eppudaina pedella kurradu ratriki ratri chusara?",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 2,
-        "title": "Frank's Sweet Drink",
-        "narration": "పదిహేనేళ్ల ఫ్రాంక్ తన కప్పులో సోడా కలుపుకున్నాడు.",
-        "delivery": "playful and setup",
-        "image_query": "boy mixing soda",
-        "visual_prompt": "A cheerful boy mixing sweet berry drink with a wooden stirring stick inside a cozy 1900s cottage kitchen, warm lighting, expressive style, zero text.",
-        "subtitle_tenglish": "Padhenella Frank thana kuppulo soda kalupukunnaadu.",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 3,
-        "title": "The Forgotten Stick",
-        "narration": "కానీ ఆడుకుంటూ ఆ గ్లాసును అలాగే బయట మర్చిపోయాడు.",
-        "delivery": "mischievous whisper",
-        "image_query": "cup left outside",
-        "visual_prompt": "The glass cup with the wooden stick left sitting on a cold snowy porch railing under moonlight, soft blue winter hues, rich 2D illustration.",
-        "subtitle_tenglish": "Kaani aadukuntu aa glassunu alaage bayata marchipoyaadu.",
-        "pause_after_sec": 0.14
-      },
-      {
-        "id": 4,
-        "title": "Freezing Winter Night",
-        "narration": "ఆ రాత్రి చలి తీవ్రత ఎంత ఉందంటే...",
-        "delivery": "suspenseful pause",
-        "image_query": "snowy winter night",
-        "visual_prompt": "Heavy snowflakes falling on a quiet sleepy neighborhood street at midnight, glowing warm windows in distant wooden houses, cinematic storytelling style.",
-        "subtitle_tenglish": "Aa raatri chali theevrata entha undante...",
-        "pause_after_sec": 0.45
-      },
-      {
-        "id": 5,
-        "title": "The Morning Surprise",
-        "narration": "అరెరే—నిజమా?! ఉదయం చూస్తే మొత్తం గడ్డకట్టుకుపోయింది!",
-        "delivery": "shocked excitement",
-        "image_query": "frozen ice pop",
-        "visual_prompt": "The astonished boy pulling a sparkling solid berry-red frozen treat out of the frosted glass using the wooden stick, bright morning light, vivid colors.",
-        "subtitle_tenglish": "Arere—nijama?! Udayam chusthe motham gaddakattukupoyindi!",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 6,
-        "title": "World's First Popsicle",
-        "narration": "అలా పుట్టిందే ప్రపంచపు మొదటి ఐస్ పాప్!",
-        "delivery": "triumphant joy",
-        "image_query": "delighted boy eating popsicle",
-        "visual_prompt": "The boy taking a delighted happy lick of his red frozen treat on the sunny morning porch, joyful expression, charming storybook rendering.",
-        "subtitle_tenglish": "Ala puttinde prapanchapu modati ice pop!",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 7,
-        "title": "Rewatch Curiosity Loop",
-        "narration": "మీరైతే ఏ ఫ్లేవర్ ఐస్ పాప్ ట్రై చేస్తారు?",
-        "delivery": "playful challenge",
-        "image_query": "colorful ice pops",
-        "visual_prompt": "A vibrant collection of colorful fruit popsicles on wooden sticks sparkling under warm sunlight, cheerful and inviting composition, zero text.",
-        "subtitle_tenglish": "Meeraithey ye flavor ice pop try chestharu?",
-        "pause_after_sec": 0.1
-      }
-    ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 99,
       "title": "Tenali Ramakrishna ki chinna kutti math trick!",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -2355,6 +2267,94 @@
   },
   {
     "story": {
+      "episode_id": 38,
+      "title": "How an 11-Year-Old Kid Invented the Popsicle by Accident!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "ఎప్పుడైనా పదేళ్ల కుర్రాడు రాత్రికి రాత్రే కొత్త కనిపెట్టడం చూశారా?",
+      "takeaway": "In 1905, young Frank Epperson accidentally left fruit soda and a wooden stirring stick on his porch overnight—creating the very first frozen ice pop by morning!",
+      "visual_idea": "Cozy snowy 1900s porch; a curious boy in a wool scarf pulls a sparkling frozen berry-red pop straight out of a frosted cup and takes a delighted lick.",
+      "quiz_question": "🍦 Which popsicle flavor do you love more? Option A: Strawberry candy or Option B: Mango punch! Comment A or B!",
+      "full_story": "ఎప్పుడైనా పదేళ్ల కుర్రాడు రాత్రికి రాత్రే కొత్త కనిపెట్టడం చూశారా? పదిహేనేళ్ల ఫ్రాంక్ తన కప్పులో సోడా కలుపుకున్నాడు. కానీ ఆడుకుంటూ ఆ గ్లాసును అలాగే బయట మర్చిపోయాడు. ఆ రాత్రి చలి తీవ్రత ఎంత ఉందంటే... అరెరే—నిజమా?! ఉదయం చూస్తే మొత్తం గడ్డకట్టుకుపోయింది! అలా పుట్టిందే ప్రపంచపు మొదటి ఐస్ పాప్! మీరైతే ఏ ఫ్లేవర్ ఐస్ పాప్ ట్రై చేస్తారు?"
+    },
+    "transcript": "ఎప్పుడైనా పదేళ్ల కుర్రాడు రాత్రికి రాత్రే కొత్త కనిపెట్టడం చూశారా?\nపదిహేనేళ్ల ఫ్రాంక్ తన కప్పులో సోడా కలుపుకున్నాడు.\nకానీ ఆడుకుంటూ ఆ గ్లాసును అలాగే బయట మర్చిపోయాడు.\nఆ రాత్రి చలి తీవ్రత ఎంత ఉందంటే...\nఅరెరే—నిజమా?! ఉదయం చూస్తే మొత్తం గడ్డకట్టుకుపోయింది!\nఅలా పుట్టిందే ప్రపంచపు మొదటి ఐస్ పాప్!\nమీరైతే ఏ ఫ్లేవర్ ఐస్ పాప్ ట్రై చేస్తారు?",
+    "script": [
+      {
+        "id": 1,
+        "title": "The Icy Cold Mystery",
+        "narration": "ఎప్పుడైనా పదేళ్ల కుర్రాడు రాత్రికి రాత్రే కొత్త కనిపెట్టడం చూశారా?",
+        "delivery": "curious and eager",
+        "image_query": "frozen juice cup",
+        "visual_prompt": "A curious 11-year-old boy in a warm wool scarf staring at a glass cup on a snowy wooden porch at night, full bleed 2D storybook art, vibrant colors, clean dark bottom gradient.",
+        "subtitle_tenglish": "Eppudaina pedella kurradu ratriki ratri chusara?",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 2,
+        "title": "Frank's Sweet Drink",
+        "narration": "పదిహేనేళ్ల ఫ్రాంక్ తన కప్పులో సోడా కలుపుకున్నాడు.",
+        "delivery": "playful and setup",
+        "image_query": "boy mixing soda",
+        "visual_prompt": "A cheerful boy mixing sweet berry drink with a wooden stirring stick inside a cozy 1900s cottage kitchen, warm lighting, expressive style, zero text.",
+        "subtitle_tenglish": "Padhenella Frank thana kuppulo soda kalupukunnaadu.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "The Forgotten Stick",
+        "narration": "కానీ ఆడుకుంటూ ఆ గ్లాసును అలాగే బయట మర్చిపోయాడు.",
+        "delivery": "mischievous whisper",
+        "image_query": "cup left outside",
+        "visual_prompt": "The glass cup with the wooden stick left sitting on a cold snowy porch railing under moonlight, soft blue winter hues, rich 2D illustration.",
+        "subtitle_tenglish": "Kaani aadukuntu aa glassunu alaage bayata marchipoyaadu.",
+        "pause_after_sec": 0.14
+      },
+      {
+        "id": 4,
+        "title": "Freezing Winter Night",
+        "narration": "ఆ రాత్రి చలి తీవ్రత ఎంత ఉందంటే...",
+        "delivery": "suspenseful pause",
+        "image_query": "snowy winter night",
+        "visual_prompt": "Heavy snowflakes falling on a quiet sleepy neighborhood street at midnight, glowing warm windows in distant wooden houses, cinematic storytelling style.",
+        "subtitle_tenglish": "Aa raatri chali theevrata entha undante...",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 5,
+        "title": "The Morning Surprise",
+        "narration": "అరెరే—నిజమా?! ఉదయం చూస్తే మొత్తం గడ్డకట్టుకుపోయింది!",
+        "delivery": "shocked excitement",
+        "image_query": "frozen ice pop",
+        "visual_prompt": "The astonished boy pulling a sparkling solid berry-red frozen treat out of the frosted glass using the wooden stick, bright morning light, vivid colors.",
+        "subtitle_tenglish": "Arere—nijama?! Udayam chusthe motham gaddakattukupoyindi!",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 6,
+        "title": "World's First Popsicle",
+        "narration": "అలా పుట్టిందే ప్రపంచపు మొదటి ఐస్ పాప్!",
+        "delivery": "triumphant joy",
+        "image_query": "delighted boy eating popsicle",
+        "visual_prompt": "The boy taking a delighted happy lick of his red frozen treat on the sunny morning porch, joyful expression, charming storybook rendering.",
+        "subtitle_tenglish": "Ala puttinde prapanchapu modati ice pop!",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 7,
+        "title": "Rewatch Curiosity Loop",
+        "narration": "మీరైతే ఏ ఫ్లేవర్ ఐస్ పాప్ ట్రై చేస్తారు?",
+        "delivery": "playful challenge",
+        "image_query": "colorful ice pops",
+        "visual_prompt": "A vibrant collection of colorful fruit popsicles on wooden sticks sparkling under warm sunlight, cheerful and inviting composition, zero text.",
+        "subtitle_tenglish": "Meeraithey ye flavor ice pop try chestharu?",
+        "pause_after_sec": 0.1
+      }
+    ],
+    "video_generated": true,
+    "video_title": "🍧 How an 11-Year-Old Invented the Popsicle by Accident! #shorts"
+  },
+  {
+    "story": {
       "episode_id": 100,
       "title": "Indian elephant water saving: 5 litre bucket challenge!",
       "series": "Series 3: Amazing Animals & Cool Inventions",
@@ -2437,8 +2437,8 @@
         "pause_after_sec": 0.15
       }
     ],
-    "video_generated": false,
-    "video_title": null
+    "video_generated": true,
+    "video_title": "Indian elephant water saving: 5 litre bucket challenge!"
   },
   {
     "story": {
@@ -3489,22 +3489,6 @@
   },
   {
     "story": {
-      "episode_id": 43,
-      "title": "How Bubble Wrap Was Supposed to Be Fancy Wallpaper!",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Pop! Pop! Did you know your favorite popping plastic was originally invented to go on your bedroom WALL?!",
-      "takeaway": "Two inventors tried making bumpy 3D plastic wallpaper in 1957—nobody wanted it on their walls, so they turned it into protective cushion wrap for fragile packages!",
-      "visual_idea": "Silly inventor workshop with sparkly puffed-up bubble sheets peeling off a wall and wrapping snugly around a smiling porcelain teacup inside a cardboard box.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 113,
       "title": "Sriharikota rockets school bus laanti speed lo veltayi?",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -3521,13 +3505,13 @@
   },
   {
     "story": {
-      "episode_id": 16,
-      "title": "The Giant Stone Clock of Jaipur! (Jantar Mantar)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "How big does a sundial need to be to tell time to just TWO seconds?!",
-      "takeaway": "Maharaja Jai Singh II built Jantar Mantar in Jaipur with towering geometric stone instruments—including Samrat Yantra, a giant sundial as tall as an eight-story building.",
-      "visual_idea": "Bright pink-and-cream Jaipur courtyard; a colossal triangular stone ramp casts a crisp moving shadow across curved marble dials while tiny kids marvel from below.",
+      "episode_id": 43,
+      "title": "How Bubble Wrap Was Supposed to Be Fancy Wallpaper!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Pop! Pop! Did you know your favorite popping plastic was originally invented to go on your bedroom WALL?!",
+      "takeaway": "Two inventors tried making bumpy 3D plastic wallpaper in 1957—nobody wanted it on their walls, so they turned it into protective cushion wrap for fragile packages!",
+      "visual_idea": "Silly inventor workshop with sparkly puffed-up bubble sheets peeling off a wall and wrapping snugly around a smiling porcelain teacup inside a cardboard box.",
       "full_story": null
     },
     "transcript": null,
@@ -3544,6 +3528,22 @@
       "hook": "Balaji temple lo 5 minute darshan ki, crowd ki magic speed?",
       "takeaway": "Tirupati temple uses a timed queue system where each devotee gets a 5‑minute darshan slot, helping manage millions of visitors safely.",
       "visual_idea": "A bustling Tirupati temple entrance with a digital timer board, families waiting, and a glowing statue of Balaji in the background.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 16,
+      "title": "The Giant Stone Clock of Jaipur! (Jantar Mantar)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "How big does a sundial need to be to tell time to just TWO seconds?!",
+      "takeaway": "Maharaja Jai Singh II built Jantar Mantar in Jaipur with towering geometric stone instruments—including Samrat Yantra, a giant sundial as tall as an eight-story building.",
+      "visual_idea": "Bright pink-and-cream Jaipur courtyard; a colossal triangular stone ramp casts a crisp moving shadow across curved marble dials while tiny kids marvel from below.",
       "full_story": null
     },
     "transcript": null,
@@ -3585,22 +3585,6 @@
   },
   {
     "story": {
-      "episode_id": 18,
-      "title": "Tansen: The Musician Who Sang for Rain & Dawn!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Do you know why legends say Tansen's music felt so magical it summoned monsoon clouds?",
-      "takeaway": "Tansen, one of Emperor Akbar's Nine Gems, mastered classical Indian *ragas*—special musical scales matching morning light, evening calm, and joyful rain.",
-      "visual_idea": "Palace courtyard at twilight; as a joyful musician plays a glowing tanpura, swirling golden and sapphire sound ribbons turn into gentle raindrops and blooming lotus flowers.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 116,
       "title": "Mango basket lo 7 mangoes, 3 friends ki share cheyyadam easy trick?",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
@@ -3617,13 +3601,13 @@
   },
   {
     "story": {
-      "episode_id": 117,
-      "title": "Moon lo gravity Earth ki half aina, cricket ball bounce laanti?",
-      "series": "Series 5: Space & Cosmic Adventures",
-      "series_key": "space_cosmos",
-      "hook": "Moon surface lo cricket ball 2 times higher bounce chestundi?",
-      "takeaway": "Moon's gravity is about 1/6 of Earth's, so a ball would bounce higher and travel farther than on Earth.",
-      "visual_idea": "A child in a spacesuit on the Moon hitting a cricket ball, with Earth visible in the sky and the ball soaring high.",
+      "episode_id": 18,
+      "title": "Tansen: The Musician Who Sang for Rain & Dawn!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Do you know why legends say Tansen's music felt so magical it summoned monsoon clouds?",
+      "takeaway": "Tansen, one of Emperor Akbar's Nine Gems, mastered classical Indian *ragas*—special musical scales matching morning light, evening calm, and joyful rain.",
+      "visual_idea": "Palace courtyard at twilight; as a joyful musician plays a glowing tanpura, swirling golden and sapphire sound ribbons turn into gentle raindrops and blooming lotus flowers.",
       "full_story": null
     },
     "transcript": null,
@@ -3649,13 +3633,13 @@
   },
   {
     "story": {
-      "episode_id": 118,
-      "title": "Tirupati Balaji Divya Kathe",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "Tirumala gund lo swamy vari kodi deepam assalu ela aradhu?",
-      "takeaway": "Tirupati Venkateswara Swamy sannidhi lo velige akhanda deepam bhaktula bhakti bhavaniki prateekam gaa eppudu veluguthu untundi.",
-      "visual_idea": "A warm 2D glowing temple sanctum scene in Tirumala with soft oil lamps and golden pillars, viewed peacefully.",
+      "episode_id": 117,
+      "title": "Moon lo gravity Earth ki half aina, cricket ball bounce laanti?",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "Moon surface lo cricket ball 2 times higher bounce chestundi?",
+      "takeaway": "Moon's gravity is about 1/6 of Earth's, so a ball would bounce higher and travel farther than on Earth.",
+      "visual_idea": "A child in a spacesuit on the Moon hitting a cricket ball, with Earth visible in the sky and the ball soaring high.",
       "full_story": null
     },
     "transcript": null,
@@ -3672,6 +3656,22 @@
       "hook": "What if staring at the bright blue ocean on a boat helped win a Nobel Prize?",
       "takeaway": "In 1921, Sir C.V. Raman wondered why the sea looked even bluer than the sky, leading to his discovery of how light scatters—proving a curious question can change science forever.",
       "visual_idea": "Sunny ship deck on sparkling sapphire water; an enthusiastic scientist holds a glass prism as sunlight splits into dancing rainbow beams bouncing off water molecules.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 118,
+      "title": "Tirupati Balaji Divya Kathe",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "Tirumala gund lo swamy vari kodi deepam assalu ela aradhu?",
+      "takeaway": "Tirupati Venkateswara Swamy sannidhi lo velige akhanda deepam bhaktula bhakti bhavaniki prateekam gaa eppudu veluguthu untundi.",
+      "visual_idea": "A warm 2D glowing temple sanctum scene in Tirumala with soft oil lamps and golden pillars, viewed peacefully.",
       "full_story": null
     },
     "transcript": null,
@@ -3713,22 +3713,6 @@
   },
   {
     "story": {
-      "episode_id": 120,
-      "title": "Gully Cricket Spin Physics",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Gully cricket lo ball floor ki tagili ela turn avtundi?",
-      "takeaway": "Cricket ball pitch mida padinappudu friction valla direction maruthundi, danine spin antaru.",
-      "visual_idea": "A 2D street scene in an AP village where kids are playing gully cricket with a red ball bouncing on a dusty road.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 52,
       "title": "The Rose-Red City Carved Inside a Desert Cliff! (Petra)",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -3745,13 +3729,13 @@
   },
   {
     "story": {
-      "episode_id": 53,
-      "title": "Why Does the Leaning Tower of Pisa Not Fall Over?!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "This famous Italian tower has been tilting sideways for 800 years—how hasn't it tipped over yet?!",
-      "takeaway": "Built on squishy clay soil, the Tower of Pisa started leaning mid-construction; builders adjusted upper floors slightly, and modern engineers safely scooped soil under the high side to keep it balanced!",
-      "visual_idea": "Whimsical sunny Italian piazza; a cream-marble tower leans playfully to one side like it's peeking around a corner while tiny toy weights gently steady its base.",
+      "episode_id": 120,
+      "title": "Gully Cricket Spin Physics",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Gully cricket lo ball floor ki tagili ela turn avtundi?",
+      "takeaway": "Cricket ball pitch mida padinappudu friction valla direction maruthundi, danine spin antaru.",
+      "visual_idea": "A 2D street scene in an AP village where kids are playing gully cricket with a red ball bouncing on a dusty road.",
       "full_story": null
     },
     "transcript": null,
@@ -3777,13 +3761,13 @@
   },
   {
     "story": {
-      "episode_id": 54,
-      "title": "Machu Picchu: The Cloud City Built With Zero Glue!",
+      "episode_id": 53,
+      "title": "Why Does the Leaning Tower of Pisa Not Fall Over?!",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "How do stone walls high in Peru's earthquakes stay locked together for 500 years without a drop of mortar?!",
-      "takeaway": "Inca stone-masons carved giant granite blocks to interlock like custom 3D jigsaw puzzles so tightly you can't even slip a sheet of paper between them!",
-      "visual_idea": "Misty green Andes mountain peaks where cute llamas stroll past glowing interlocking puzzle-shaped grey stone walls that wiggle safely and snap back together.",
+      "hook": "This famous Italian tower has been tilting sideways for 800 years—how hasn't it tipped over yet?!",
+      "takeaway": "Built on squishy clay soil, the Tower of Pisa started leaning mid-construction; builders adjusted upper floors slightly, and modern engineers safely scooped soil under the high side to keep it balanced!",
+      "visual_idea": "Whimsical sunny Italian piazza; a cream-marble tower leans playfully to one side like it's peeking around a corner while tiny toy weights gently steady its base.",
       "full_story": null
     },
     "transcript": null,
@@ -3809,13 +3793,13 @@
   },
   {
     "story": {
-      "episode_id": 123,
-      "title": "Amma kitchen lo phone battery dry ayindhi, rocket fuel laga?",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "Phone battery dry ayina appudu, rocket fuel laga power ekkada untundi?",
-      "takeaway": "Lithium‑ion batteries store chemical energy like rocket fuel. They release it as electricity when needed, powering phones and rockets alike.",
-      "visual_idea": "2D scene of a bustling Andhra kitchen: Amma stirring a pot, a phone on the counter with a low battery icon, and a tiny cartoon rocket on the windowsill with a fuel gauge.",
+      "episode_id": 54,
+      "title": "Machu Picchu: The Cloud City Built With Zero Glue!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "How do stone walls high in Peru's earthquakes stay locked together for 500 years without a drop of mortar?!",
+      "takeaway": "Inca stone-masons carved giant granite blocks to interlock like custom 3D jigsaw puzzles so tightly you can't even slip a sheet of paper between them!",
+      "visual_idea": "Misty green Andes mountain peaks where cute llamas stroll past glowing interlocking puzzle-shaped grey stone walls that wiggle safely and snap back together.",
       "full_story": null
     },
     "transcript": null,
@@ -3832,6 +3816,22 @@
       "hook": "Did you know ancient builders mixed sticky RICE soup into the mortar of the Great Wall of China?!",
       "takeaway": "Ming-era builders mixed boiled sticky rice flour with lime mortar, creating an extra-strong natural glue that survived wind, rain, and centuries on steep mountains!",
       "visual_idea": "Sweeping misty mountain ridge with the winding Great Wall; cheerful ancient builders stir a steaming pot of rice paste and brush it neatly between sturdy bricks.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 123,
+      "title": "Amma kitchen lo phone battery dry ayindhi, rocket fuel laga?",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "Phone battery dry ayina appudu, rocket fuel laga power ekkada untundi?",
+      "takeaway": "Lithium‑ion batteries store chemical energy like rocket fuel. They release it as electricity when needed, powering phones and rockets alike.",
+      "visual_idea": "2D scene of a bustling Andhra kitchen: Amma stirring a pot, a phone on the counter with a low battery icon, and a tiny cartoon rocket on the windowsill with a fuel gauge.",
       "full_story": null
     },
     "transcript": null,
@@ -3969,13 +3969,13 @@
   },
   {
     "story": {
-      "episode_id": 128,
-      "title": "Vinayaka Chavithi lo Ganesha laddu love secret",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "Amma kitchen lo laddu thiyadam, Ganesha ki eppudu special aithe enduku?",
-      "takeaway": "Ganesha is worshipped with laddus because he loves sweets and it symbolizes removing obstacles. The festival celebrates his birth and the offering of sweets.",
-      "visual_idea": "A bright kitchen scene with Amma rolling laddus, a small child watching a picture of Lord Ganesha on the wall, and a festive rangoli with orange and yellow colors.",
+      "episode_id": 60,
+      "title": "The Underground Clay Army Guarding an Emperor! (Terracotta Warriors)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Do you know farmers digging a well once accidentally discovered 8,000 clay warriors underground?",
+      "takeaway": "Over 2,200 years ago, artists crafted thousands of terracotta soldiers, horses, and chariots for China's first emperor—and remarkably, almost every clay face has a unique expression!",
+      "visual_idea": "Warm lantern-lit underground chamber; rows of finely sculpted colorful clay soldiers and gentle clay horses stand neatly in formation, zooming in on their varied smiling and serious expressions.",
       "full_story": null
     },
     "transcript": null,
@@ -3985,13 +3985,13 @@
   },
   {
     "story": {
-      "episode_id": 60,
-      "title": "The Underground Clay Army Guarding an Emperor! (Terracotta Warriors)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Do you know farmers digging a well once accidentally discovered 8,000 clay warriors underground?",
-      "takeaway": "Over 2,200 years ago, artists crafted thousands of terracotta soldiers, horses, and chariots for China's first emperor—and remarkably, almost every clay face has a unique expression!",
-      "visual_idea": "Warm lantern-lit underground chamber; rows of finely sculpted colorful clay soldiers and gentle clay horses stand neatly in formation, zooming in on their varied smiling and serious expressions.",
+      "episode_id": 128,
+      "title": "Vinayaka Chavithi lo Ganesha laddu love secret",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "Amma kitchen lo laddu thiyadam, Ganesha ki eppudu special aithe enduku?",
+      "takeaway": "Ganesha is worshipped with laddus because he loves sweets and it symbolizes removing obstacles. The festival celebrates his birth and the offering of sweets.",
+      "visual_idea": "A bright kitchen scene with Amma rolling laddus, a small child watching a picture of Lord Ganesha on the wall, and a festive rangoli with orange and yellow colors.",
       "full_story": null
     },
     "transcript": null,
@@ -4129,22 +4129,6 @@
   },
   {
     "story": {
-      "episode_id": 131,
-      "title": "Charminar lo 5 min lo 4 arches ela count cheyyali?",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Charminar lo 5 minutes lo 4 arches count cheyadam ela fun ga chestamu?",
-      "takeaway": "Charminar has exactly four grand arches, each facing a cardinal direction, and was built in 1591 by Sultan Muhammad Quli Qutb Shah.",
-      "visual_idea": "A sunny view of Charminar with a playful kid holding a stopwatch, pointing to each of the four arches as numbers appear.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 90,
       "title": "Why AI‑Powered Toys Might Out‑Think Kids This Holiday?",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -4161,13 +4145,13 @@
   },
   {
     "story": {
-      "episode_id": 132,
-      "title": "Hyderabad zoo lo 2 elephants ki water pump trick enti?",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Hyderabad zoo lo elephants water pump laga trunk use cheyadam ela work chestundi?",
-      "takeaway": "Elephants use their trunk like a suction pump, drawing up to 200 liters of water per minute to spray and bathe themselves.",
-      "visual_idea": "Two happy elephants at a zoo water hole, one sucking water with its trunk and spraying it over its back, with a kid watching amazed.",
+      "episode_id": 131,
+      "title": "Charminar lo 5 min lo 4 arches ela count cheyyali?",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Charminar lo 5 minutes lo 4 arches count cheyadam ela fun ga chestamu?",
+      "takeaway": "Charminar has exactly four grand arches, each facing a cardinal direction, and was built in 1591 by Sultan Muhammad Quli Qutb Shah.",
+      "visual_idea": "A sunny view of Charminar with a playful kid holding a stopwatch, pointing to each of the four arches as numbers appear.",
       "full_story": null
     },
     "transcript": null,
@@ -4184,6 +4168,22 @@
       "hook": "A brave boy rides a peacock—why does the sky tremble when he battles?",
       "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
       "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 132,
+      "title": "Hyderabad zoo lo 2 elephants ki water pump trick enti?",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Hyderabad zoo lo elephants water pump laga trunk use cheyadam ela work chestundi?",
+      "takeaway": "Elephants use their trunk like a suction pump, drawing up to 200 liters of water per minute to spray and bathe themselves.",
+      "visual_idea": "Two happy elephants at a zoo water hole, one sucking water with its trunk and spraying it over its back, with a kid watching amazed.",
       "full_story": null
     },
     "transcript": null,

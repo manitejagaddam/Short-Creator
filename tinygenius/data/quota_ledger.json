@@ -23,6 +23,13 @@
         "upload": 6
       },
       "used": 9630
+    },
+    "2026-12-16": {
+      "calls": {
+        "list": 1,
+        "upload": 1
+      },
+      "used": 1605
     }
   },
   "version": 1
