@@ -82,11 +82,12 @@
         40,
         43,
         46,
-        49
+        49,
+        52
       ],
-      "episode_count": 9,
+      "episode_count": 10,
       "pending_count": 8,
-      "uploaded_count": 1,
+      "uploaded_count": 2,
       "youtube_playlist_id": "PLeIDVk2dIMk0",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLeIDVk2dIMk0"
     },
@@ -154,7 +155,7 @@
       ],
       "episode_count": 9,
       "pending_count": 8,
-      "uploaded_count": 0,
+      "uploaded_count": 1,
       "youtube_playlist_id": "PLfPDYdFcoC5s",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLfPDYdFcoC5s"
     }

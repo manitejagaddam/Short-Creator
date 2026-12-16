@@ -3843,7 +3843,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-16T04:44:46+05:30",
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame,",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "The UPI Wizard Who Always Forgets Zeroes",
@@ -4013,7 +4013,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-16T04:45:10+05:30",
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame,",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "Exam Hall Chaos: Sneezes, Ringtones, and Fire Alarms",
@@ -4218,7 +4218,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame,",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "When the Metro Doors Shut Without Your Ticket",
@@ -4365,7 +4365,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-16T04:45:38+05:30",
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame,",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "When Your Best Friend Claims He Has 100% Attendance",
@@ -4556,7 +4556,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-16T04:45:47+05:30",
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common campus scenario, then quickly build to a 2‑second climax before the on‑screen tag prompt. Keep pacing tight (under 15 seconds) and place the engagement ask on the final frame,",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i",
       "story_override": {
         "title": "Rooftop Snack Chaos: One Bite Survives the Wind",
         "hook": "Samosa tray flies, pakoras vanish, vada pav drenches.",
@@ -4742,7 +4742,123 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "story_override": {
+        "title": "When the Hostel Wi‑Fi Dies Right Before Class",
+        "hook": "I swore the Wi‑Fi would hold till 9 am, then it died.",
+        "lesson": "Always have a backup in the chat.",
+        "comment_cta": "Tag the friend who always 'saves' the file.",
+        "end_card_text": "WHICH ONE ARE YOU?",
+        "next_tease": "",
+        "critic_score": 100,
+        "runtime_mode": "daily_short",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "confession_hook",
+            "duration_hint": 3.6,
+            "pause_after_sec": 0.16,
+            "narration": "I swore the Wi‑Fi would hold till 9 am, then it died.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "HUH?!",
+            "speaker_badge": "ME",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "A cramped hostel room with two bunk beds, a flickering router on a nightstand blinking red, a laptop open on a desk showing a loading circle, doodle stickman with tangerine scarf clutching the laptop, doodle stickman with glasses holding a sky‑blue notebook, watercolor wash background, no speech bubbles, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "urgent whisper"
+          },
+          {
+            "id": 2,
+            "name": "panic_attempt",
+            "duration_hint": 3.2,
+            "pause_after_sec": 0.12,
+            "narration": "Laptop screaming, PDF loading… No signal!",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_right",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "FAIL",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "tense",
+            "characters": [
+              "MainDoodle",
+              "ChillFriend"
+            ],
+            "image_prompt": "Close‑up of doodle stickman hunched over the laptop, eyes wide, hands trembling, the screen showing a spinning wheel, the router blinking erratically, doodle stickman in the background watching with a deadpan expression, watercolor texture, no text overlays, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing",
+            "delivery": "panicked, fast"
+          },
+          {
+            "id": 3,
+            "name": "escalation_run",
+            "duration_hint": 3.4,
+            "pause_after_sec": 0.15,
+            "narration": "I sprint to the corner, beg senior to reset it.",
+            "speaker": "MainDoodle",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "HELP!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "urgent",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "doodle stickman dashing across the room towards a dusty corner where the router sits, a senior stickman lounging, scrolling phone, doodle stickman standing still with notebook, watercolor lighting emphasizing motion, no speech bubbles, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text",
+            "delivery": "dramatic gasp"
+          },
+          {
+            "id": 4,
+            "name": "deadpan_reveal",
+            "duration_hint": 3.0,
+            "pause_after_sec": 0.55,
+            "narration": "my friend: It was already in the group chat five minutes ago.",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_out",
+            "transition": "cut_flash",
+            "on_screen_text": "LOL",
+            "speaker_badge": "FRIEND",
+            "sfx": "boing",
+            "music_mood": "dry",
+            "characters": [
+              "CalmFriend"
+            ],
+            "image_prompt": "doodle stickman holding the sky‑blue notebook, looking straight at doodle stickman, a faint ghosted overlay of a phone chat showing the PDF file, the router still blinking, watercolor style, no extra text, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "deadpan calm"
+          },
+          {
+            "id": 5,
+            "name": "punchline_twist",
+            "duration_hint": 3.5,
+            "pause_after_sec": 0.1,
+            "narration": "Turns out the Wi‑Fi died just as I saved the PDF.",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "🤦‍♂️",
+            "speaker_badge": "ME",
+            "sfx": "yay",
+            "music_mood": "light",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "doodle stickman smirking, laptop screen now showing the PDF open, router flickering off, doodle stickman giving a small shrug, watercolor background with soft light, no speech bubbles, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "cheeky grin"
+          }
+        ],
+        "hook_framework": "confession",
+        "critic_attempts": 0
+      },
+      "hook": "I swore the Wi‑Fi would hold till 9 am, then it died.",
+      "critic_score": 100,
+      "updated_at": "2026-12-16T11:30:00+05:30",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i"
     },
     {
       "episode_id": 35,
@@ -5593,6 +5709,55 @@
       "premise_source": "queue_extender",
       "created_at": "2026-12-16T04:44:08+05:30",
       "hook_framework": "statement_snap",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ]
+    },
+    {
+      "episode_id": 52,
+      "episode_code": "EP52",
+      "rank": 52,
+      "day": 17,
+      "scheduled_date": "2026-12-24",
+      "slot": "morning_0900",
+      "publish_time_ist": "09:00",
+      "playlist_key": "zinker_school_life",
+      "playlist_slug": "zinker_school_life",
+      "playlist_name": "Zinker: School & College Life",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "setting_hint": "College canteen, plastic trays, buzzing UPI QR code on the wall.",
+      "title": "When the UPI split breaks before the exam",
+      "hook_line": "Confession: I promised to split the canteen bill and forgot my phone.",
+      "problem": "The group is about to order a plate of vada pav before the 9 AM quiz, and the friend who always handles the split says his phone died.",
+      "escalation": [
+        "Panic friend pulls out a handwritten note, demanding everyone write their share on it.",
+        "Calm friend suggests a quick cash settle, but the canteen guy says they only accept UPI now."
+      ],
+      "twist": "The canteen clerk hands over the whole order for free because the dead phone showed a failed payment flag.",
+      "lesson": "Sometimes a tech glitch saves the day.",
+      "comment_cta": "Rate the most chaotic bill split you’ve survived /10",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend"
+      ],
+      "props_used": [
+        "phone",
+        "upi_qr_code",
+        "plastic_tray"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "queue_extender",
+      "created_at": "2026-12-16T11:29:53+05:30",
+      "hook_framework": "confession",
       "context_sources": [
         "calendar",
         "duckduckgo_search",

@@ -3403,8 +3403,8 @@
       "episode_code": "EP34",
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
-      "title": "When the Hostel Wi‑Fi Drops Right Before Class",
-      "hook": "The Wi‑Fi died as soon as I opened the lecture PDF.",
+      "title": "When the Hostel Wi‑Fi Dies Right Before Class",
+      "hook": "I swore the Wi‑Fi would hold till 9 am, then it died.",
       "problem": "You need the PDF for the 9 am class, but the hostel router flickers off.",
       "escalation": [
         "You sprint to the corner where the router blinks red.",
@@ -3412,12 +3412,112 @@
       ],
       "twist": "The PDF was already saved on the group chat, sent by the calm friend 5 minutes ago.",
       "lesson": "Always have a backup in the chat.",
-      "comment_cta": "Who’s your secret PDF savior?",
+      "comment_cta": "Tag the friend who always 'saves' the file.",
       "next_tease": null,
-      "full_story": null
+      "critic_score": 100,
+      "full_story": "I swore the Wi‑Fi would hold till 9 am, then it died. Laptop screaming, PDF loading… No signal! I sprint to the corner, beg senior to reset it. my friend: It was already in the group chat five minutes ago. Turns out the Wi‑Fi died just as I saved the PDF."
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "I swore the Wi‑Fi would hold till 9 am, then it died.\nLaptop screaming, PDF loading… No signal!\nI sprint to the corner, beg senior to reset it.\nmy friend: It was already in the group chat five minutes ago.\nTurns out the Wi‑Fi died just as I saved the PDF.",
+    "script": [
+      {
+        "id": 1,
+        "name": "confession_hook",
+        "duration_hint": 3.6,
+        "pause_after_sec": 0.16,
+        "narration": "I swore the Wi‑Fi would hold till 9 am, then it died.",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "whip_pan",
+        "on_screen_text": "HUH?!",
+        "speaker_badge": "ME",
+        "sfx": "pop_skid",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "A cramped hostel room with two bunk beds, a flickering router on a nightstand blinking red, a laptop open on a desk showing a loading circle, doodle stickman with tangerine scarf clutching the laptop, doodle stickman with glasses holding a sky‑blue notebook, watercolor wash background, no speech bubbles, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "urgent whisper"
+      },
+      {
+        "id": 2,
+        "name": "panic_attempt",
+        "duration_hint": 3.2,
+        "pause_after_sec": 0.12,
+        "narration": "Laptop screaming, PDF loading… No signal!",
+        "speaker": "MainDoodle",
+        "camera_motion": "pan_right",
+        "transition": "zoom_dissolve",
+        "on_screen_text": "FAIL",
+        "speaker_badge": "ME",
+        "sfx": "whoosh",
+        "music_mood": "tense",
+        "characters": [
+          "MainDoodle",
+          "ChillFriend"
+        ],
+        "image_prompt": "Close‑up of doodle stickman hunched over the laptop, eyes wide, hands trembling, the screen showing a spinning wheel, the router blinking erratically, doodle stickman in the background watching with a deadpan expression, watercolor texture, no text overlays, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing",
+        "delivery": "panicked, fast"
+      },
+      {
+        "id": 3,
+        "name": "escalation_run",
+        "duration_hint": 3.4,
+        "pause_after_sec": 0.15,
+        "narration": "I sprint to the corner, beg senior to reset it.",
+        "speaker": "MainDoodle",
+        "camera_motion": "ken_burns_in",
+        "transition": "slide_left",
+        "on_screen_text": "HELP!",
+        "speaker_badge": "ME",
+        "sfx": "ding",
+        "music_mood": "urgent",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "doodle stickman dashing across the room towards a dusty corner where the router sits, a senior stickman lounging, scrolling phone, doodle stickman standing still with notebook, watercolor lighting emphasizing motion, no speech bubbles, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text",
+        "delivery": "dramatic gasp"
+      },
+      {
+        "id": 4,
+        "name": "deadpan_reveal",
+        "duration_hint": 3.0,
+        "pause_after_sec": 0.55,
+        "narration": "my friend: It was already in the group chat five minutes ago.",
+        "speaker": "CalmFriend",
+        "camera_motion": "ken_burns_out",
+        "transition": "cut_flash",
+        "on_screen_text": "LOL",
+        "speaker_badge": "FRIEND",
+        "sfx": "boing",
+        "music_mood": "dry",
+        "characters": [
+          "CalmFriend"
+        ],
+        "image_prompt": "doodle stickman holding the sky‑blue notebook, looking straight at doodle stickman, a faint ghosted overlay of a phone chat showing the PDF file, the router still blinking, watercolor style, no extra text, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "deadpan calm"
+      },
+      {
+        "id": 5,
+        "name": "punchline_twist",
+        "duration_hint": 3.5,
+        "pause_after_sec": 0.1,
+        "narration": "Turns out the Wi‑Fi died just as I saved the PDF.",
+        "speaker": "MainDoodle",
+        "camera_motion": "dramatic_tilt",
+        "transition": "zoom_dissolve",
+        "on_screen_text": "🤦‍♂️",
+        "speaker_badge": "ME",
+        "sfx": "yay",
+        "music_mood": "light",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "doodle stickman smirking, laptop screen now showing the PDF open, router flickering off, doodle stickman giving a small shrug, watercolor background with soft light, no speech bubbles, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "cheeky grin"
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -3828,6 +3928,30 @@
       "twist": "The file successfully saves, but the entire presentation is written in Comic Sans font.",
       "lesson": "Never trust anyone who says formatting takes five minutes.",
       "comment_cta": "Send this to the teammate who does zero work until the final night",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 52,
+      "episode_code": "EP52",
+      "genre": "Daily Life Relatable",
+      "runtime_mode": "daily_short",
+      "title": "When the UPI split breaks before the exam",
+      "hook": "Confession: I promised to split the canteen bill and forgot my phone.",
+      "problem": "The group is about to order a plate of vada pav before the 9 AM quiz, and the friend who always handles the split says his phone died.",
+      "escalation": [
+        "Panic friend pulls out a handwritten note, demanding everyone write their share on it.",
+        "Calm friend suggests a quick cash settle, but the canteen guy says they only accept UPI now."
+      ],
+      "twist": "The canteen clerk hands over the whole order for free because the dead phone showed a failed payment flag.",
+      "lesson": "Sometimes a tech glitch saves the day.",
+      "comment_cta": "Rate the most chaotic bill split you’ve survived /10",
       "next_tease": null,
       "full_story": null
     },
