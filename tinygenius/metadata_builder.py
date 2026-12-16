@@ -1254,3 +1254,28 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
         "next_tease": "",
         "playlist_url": continuity.get("playlist_url", ""),
     }
+
+
+def build_long_upload_metadata(ep: dict, story: dict | None = None, *, scenes_timing=None) -> dict:
+    """Use real act boundaries, including the mid-episode quiz pause."""
+    story = story or ep["story_override"]
+    timing = scenes_timing or ep["scenes_timing"]
+    chapters = []
+    last = -1
+    for sc, tm in zip(story["scenes"], timing, strict=True):
+        if sc["act"] == last:
+            continue
+        last = sc["act"]
+        seconds = int(tm["start"]) if chapters else 0
+        chapters.append(f"{seconds//60:02d}:{seconds%60:02d} {story['chapters'][last-1]}")
+    credits, sources = _parse_media_attributions(ep)
+    tags = ["#TeluguEducation", "#TeluguScience", "#TinyGeniusTelugu", *sources]
+    refs = list(dict.fromkeys(f["url"] for f in story.get("facts", [])))
+    blocks = [ep.get("hook"), "\n".join(chapters), credits, " ".join(tags)]
+    if refs:
+        blocks.append("Sources\n" + "\n".join(refs))
+    def clean(value):
+        return re.sub(r"(?i)#shorts\b", "", value).strip()
+    return dict(youtube_title=clean(ep["title"])[:100],
+                youtube_description=clean("\n\n".join(filter(None, blocks)))[:5000],
+                youtube_tags=[t.lstrip("#") for t in tags])

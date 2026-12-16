@@ -882,6 +882,10 @@ def _eval_caption_pop_rhythm(
     min_s, max_s = (int(scene_range[0]), int(scene_range[1])) if len(scenes) >= tgt_lo else (3, 16)
     min_t, max_t = int(total_range[0]), int(total_range[1])
 
+    if ep.get("format") == "long":
+        min_sc, tgt_lo, tgt_hi = 20, 20, 36
+        min_s, max_s, min_t, max_t = 8, 36, 350, 800
+
     if scenes:
         counts = [len(_tokenize_words(str(s.get("narration", "")))) for s in scenes]
         total_words = sum(counts)
@@ -1124,6 +1128,8 @@ def _eval_visual_mascot_framing(
         default=parse_strict_bool(directive.get("use_mascot"), expected_mascot),
     )
     dir_mascot = parse_strict_bool(directive.get("use_mascot"), expected_mascot)
+    if ep.get("format") == "long":
+        expected_mascot = dir_mascot = int(ep["long_series"]) >= 4
     visual_blob = " ".join(str(s.get("visual_prompt", "")) for s in scenes) if scenes else str(ep.get("visual_idea", ""))
 
     score = 100.0
@@ -1215,6 +1221,8 @@ def score_micro_critics(
     critics_cfg = get_micro_critics(b)
     banned = [str(x) for x in b.get("banned_cliches", [])]
     min_score = float((b.get("critic_rubric") or {}).get("min_score", 82))
+    if ep.get("format") == "long":
+        min_score = max(85.0, min_score)
     scene_list = scenes or []
 
     evaluators = {

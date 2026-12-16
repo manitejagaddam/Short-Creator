@@ -692,6 +692,7 @@ def get_tts_provider(
     lang: str | None = None,
     voice: str | None = None,
     gender: str = "primary",
+    *, gemini_api_key: str | None = None,
 ) -> TTSProvider:
     choice = (preferred or os.getenv("TTS_PROVIDER", "auto")).strip().lower()
     free_only = is_free_tier_only()
@@ -699,7 +700,10 @@ def get_tts_provider(
     def _build_provider(name: str) -> TTSProvider:
         if name == "edge_tts":
             return EdgeTTSProvider(voice=voice, lang=lang, gender=gender)
-        return PROVIDER_REGISTRY[name]()
+        provider = PROVIDER_REGISTRY[name]()
+        if name == "gemini" and gemini_api_key is not None:
+            provider.api_key = gemini_api_key
+        return provider
 
     if choice and choice != "auto":
         if choice not in PROVIDER_REGISTRY:

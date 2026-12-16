@@ -1,0 +1,235 @@
+"""Offline long pipeline regressions. Never use channel credentials or production data writes."""
+import datetime as dt
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+import numpy as np
+
+from core import long_helpers as lh
+from core.shared.cloudflare_ledger import CloudflareNeuronLedger
+from core.shared.quota_ledger import YouTubeQuotaLedger
+from tinygenius import long_runner as lr
+from tinygenius.long_episode import series_fields, verify_facts
+from tinygenius.long_renderer import phrases
+from tinygenius.metadata_builder import build_long_upload_metadata
+
+
+class Pipeline(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.now = dt.datetime(2026, 12, 17, 16, tzinfo=dt.timezone.utc)
+        self.ledger = CloudflareNeuronLedger(self.folder/"cf.json", neurons_per_image=200, now_fn=lambda: self.now)
+        self.store = Mock()
+        self.store.can_write.return_value = True
+        self.save = Mock()
+        self.ep = dict(episode_id=1, status="script_ready", story_override=dict(
+            scenes=[dict(id=i, act=(i-1)//8+1) for i in range(1,25)]))
+        lr.initialize(self.ep, self.now.date(), 8)
+        self.limits = dict(available=50, reserve=0)
+
+    def stage(self, store, eid, done):
+        return {p.name: "https://example.org/"+p.name for p in done.values()}
+
+    def batch(self, generate):
+        with patch.object(lr.media, "generate_cloudflare_scene_image", side_effect=generate), \
+             patch.object(lr.media, "has_scene_visual_detail", side_effect=lambda p:p.exists()), \
+             patch.object(lh, "upload_staged_pngs_to_supabase", side_effect=self.stage):
+            return lr.prep_batch(self.ep, self.folder, self.ledger, self.store, self.limits, self.save)
+
+    def draw(self, ep, scene, path, **kwargs):
+        path.touch()
+        return True
+
+    def test_days(self):
+        for days, cap in enumerate([16,8,6,4], 1):
+            with self.subTest(days=days):
+                for sid in range(1,25):
+                    lr.png(self.folder,sid).unlink(missing_ok=True)
+                self.ep = dict(episode_id=1, status="script_ready", story_override=self.ep["story_override"])
+                lr.initialize(self.ep, self.now.date(), cap)
+                self.assertEqual(self.ep["prep_days_needed"],days)
+                for i in range(days):
+                    self.batch(self.draw)
+                    self.assertIn("Already", self.batch(self.draw))
+                    self.assertEqual(self.ep["prep_day_index"], i+1)
+                    self.now += dt.timedelta(days=1)
+                self.assertFalse(lh.next_scenes_batch(self.ep, 1))
+                self.assertEqual(len(self.ep["staged_scenes_urls"]),16)
+                self.assertFalse(set(self.ep["broll_scenes"]) & set(self.ep["rendered_scene_ids"]))
+
+    def test_partial(self):
+        def draw(ep, sc, path, **kwargs):
+            if sc["id"] == 4:
+                raise RuntimeError("exhausted")
+            return self.draw(ep, sc, path)
+        with self.assertRaises(RuntimeError):
+            self.batch(draw)
+        self.assertEqual(self.ep["rendered_scene_ids"], [1,3])
+        self.assertEqual(len(self.ep["staged_scenes_urls"]), 2)
+        self.save.assert_called_once()
+        self.now += dt.timedelta(days=2)
+        self.batch(self.draw)
+        self.assertEqual(self.ep["scheduled_date"], "2026-12-20")
+
+    def test_reserve(self):
+        self.limits["reserve"] = 48
+        self.batch(self.draw)
+        self.assertEqual(self.ledger.remaining_images(), 48)
+        self.assertEqual(self.ep["scenes_done"], 2)
+
+    def test_backlog(self):
+        shorts = [dict(status="generated",scheduled_date="2026-12-16"),
+                  dict(status="pending",scheduled_date="2026-12-17")]
+        runner = SimpleNamespace(now=lambda:self.now, load_episodes=lambda **kw:dict(episodes=shorts),
+            _uploads_done_today=lambda _:3, _yt_upload_need_units=lambda:1605,
+            quota=YouTubeQuotaLedger(self.folder/"yt.json", now_fn=lambda:self.now))
+        runner.quota.record(6000,"upload")
+        limits = lr.budget(runner, shorts, self.ledger)
+        self.assertTrue(limits["drain"])
+        self.assertEqual(limits["reserve"],12)
+        self.assertEqual(limits["yt_reserve"],3210)
+        self.assertFalse(limits["yt_ok"])
+        runner.cfg = SimpleNamespace(extra={}, paths=SimpleNamespace(data_dir=self.folder))
+        runner.plugin = SimpleNamespace(get_cloudflare_ledger=lambda:self.ledger)
+        path = self.folder/"long_episodes.json"
+        path.write_text('{"episodes":[]}')
+        self.assertIn("deferred",lr.run_long_step(runner,dry_run=False))
+        self.assertEqual(path.read_text(),'{"episodes":[]}')
+        self.now += dt.timedelta(days=9)
+        self.assertFalse(lr.budget(runner, shorts, self.ledger)["drain"])
+
+    def test_catalog(self):
+        for name in ("zinker","tinygenius"):
+            self.assertTrue(lh.validate_long_catalog(Path(name)/"data/long_episodes.json")[0])
+        path = self.folder/"long.json"
+        path.write_text('{"episodes":[{"episode_id":1,"status":"invalid"}]}')
+        self.assertFalse(lh.validate_long_catalog(path)[0])
+
+    def test_metadata(self):
+        story = self.ep["story_override"]
+        story["chapters"] = ["Why", "How", "Quiz"]
+        self.ep.update(title="#shorts " + "X"*120, media_attributions=[
+            dict(source=s) for s in ["NASA", "Wikimedia Commons","Pexels","Pixabay"]])
+        result = build_long_upload_metadata(self.ep, scenes_timing=[dict(start=i*10) for i in range(24)])
+        self.assertEqual(len(result["youtube_title"]), 100)
+        self.assertNotIn("#shorts", str(result).lower())
+        for word in ["00:00 Why", "01:20 How", "02:40 Quiz", "Visual Credits:", "#NASA",
+                     "#WikimediaCommons", "#Pexels", "#Pixabay", "#TinyGeniusTelugu"]:
+            self.assertIn(word, result["youtube_description"])
+
+    def test_subtitles(self):
+        for n in range(3,40):
+            text = " ".join(str(i) for i in range(n))
+            self.assertTrue(all(3<=len(p.split())<=5 for p in phrases(text)))
+            self.assertEqual(" ".join(phrases(text)), text)
+        for n in range(1,7):
+            self.assertEqual(series_fields(n)["use_mascot"], n>3)
+
+    def test_sources(self):
+        with patch("tinygenius.long_episode.ddg_text", return_value=[]):
+            with self.assertRaises(ValueError):
+                verify_facts({"queries":["space"]}, Mock())
+
+    def test_staged_script(self):
+        client = Mock()
+        title = "Chandamama enduku merustundi?"
+        outline = dict(title=title, chapters=["Moon", "Light", "Quiz"], queries=["Moon"])
+        quotes = ["The moon reflects light from the sun.", "Moonlight is reflected sunlight.",
+                  "The Moon goes around Earth.", "The Moon is Earth's natural satellite."]
+        rows = [dict(title="Moon", body=q, href=f"https://source{i}.example/moon")
+                for i,q in enumerate(quotes)]
+        facts = dict(facts=[dict(source=i, claim=q, quote=q) for i,q in enumerate(quotes)])
+        def act(n):
+            scenes = []
+            for j in range(8):
+                count = 2 if n == 1 and j == 0 else 4
+                scenes.append(dict(title="Moon", narration=("మన చందమామ ఎలా వెలుగు ఇస్తుంది " * count).strip()+"?",
+                    subtitle_tenglish=("mana moon ela velugu istundi " * count).strip()+"?",
+                    visual_prompt="Wide view of the moon above Earth", image_query="moon from earth"))
+            return dict(scenes=scenes, quiz="How does it glow?", cheat_sheet=["Sunlight","Moonlight"])
+        client.generate_json.side_effect = [(r,"offline") for r in
+            [dict(outline, title="Sunlight and earth"), outline, facts, act(1), act(2), act(3), {"verified":True}]]
+        with patch("tinygenius.long_episode.ddg_text",return_value=rows):
+            ep = lr.generate_long_episode(client, 3, [dict(title="Sunlight and earth")], [])
+        self.assertEqual(ep["title"], title)
+        self.assertFalse(ep["use_mascot"])
+        self.assertGreaterEqual(ep["critic_score"],85)
+        self.assertEqual(ep["word_count"],470)
+        self.run_three_days(ep)
+
+    def run_three_days(self, ep):
+        path = self.folder/"long_episodes.json"
+        path.write_text('{"episodes":[]}')
+        runner = Mock()
+        runner.cfg.extra = {}
+        runner.cfg.paths.data_dir = runner.cfg.paths.output_dir = self.folder
+        runner.cfg.min_gap_minutes = 150
+        runner.plugin.get_cloudflare_ledger.return_value = self.ledger
+        runner.now.side_effect = lambda:self.now
+        runner.load_episodes.return_value = dict(episodes=[])
+        runner._uploads_done_today.return_value = 3
+        runner._yt_upload_need_units.return_value = 1605
+        runner.store.can_write.return_value = False
+        runner._find_existing_youtube_upload.return_value = None
+        runner.yt.upload_long_video.return_value = {"video_id":"offline"}
+        timing = [dict(start=10*i, end=10*i+10) for i in range(24)]
+        def render(ep, assets, audio, folder, **kwargs):
+            master, thumb = folder/"deep_dive.mp4", folder/"thumbnail.png"
+            master.touch()
+            thumb.touch()
+            return master,thumb
+        with patch.object(lr, "generate_long_episode",return_value=ep), \
+             patch.object(lr, "LLMClient"), \
+             patch.object(lr.media, "generate_cloudflare_scene_image", side_effect=self.draw) as flux, \
+             patch.object(lr.media, "has_scene_visual_detail", side_effect=lambda p:p.exists()), \
+             patch.object(lr, "collect_assets"), patch.object(lr,"render_long_episode",side_effect=render), \
+             patch.object(lr,"synthesize_long_audio",return_value=dict(scenes_timing=timing,total_duration=240)), \
+             patch.object(lh,"verify_16x9_video",return_value=(True,"ok")):
+            for day in range(2):
+                lr.run_long_step(runner,dry_run=False)
+                runner.yt.upload_long_video.assert_not_called()
+                self.now += dt.timedelta(days=1)
+            result = lr.run_long_step(runner,dry_run=False)
+            self.assertEqual(result["status"],"uploaded")
+            self.assertEqual(flux.call_count,16)
+            lr.run_long_step(runner,dry_run=False,ep_id=ep["episode_id"])
+            runner.yt.upload_long_video.assert_called_once()
+            self.assertTrue(lh.validate_long_catalog(path)[0])
+
+    def test_landscape_request(self):
+        with patch.object(lr.media, "_get_setting", return_value="offline"), \
+             patch.object(lr.media, "call_cloudflare_flux_image",return_value=None) as request:
+            lr.media.generate_cloudflare_scene_image({}, {}, self.folder/"photo.png", aspect="16:9")
+            args = request.call_args.kwargs
+            self.assertEqual((args["width"],args["height"]),(1344,768))
+            self.assertIn("flux-2-klein-4b",args["model"])
+            lr.media.generate_cloudflare_scene_image({}, {}, self.folder/"photo.png")
+            args = request.call_args.kwargs
+            self.assertEqual((args["width"],args["height"]),(768,1344))
+
+    def test_audio(self):
+        from tinygenius.generate_audio import SAMPLE_RATE, synthesize_long_audio
+        from tinygenius import episode_generator as eg
+        self.ep.update(title="Moon", **series_fields(3))
+        self.ep["story_override"]["quiz_scene_id"] = 12
+        def act(*args, **kwargs):
+            return np.ones(64*SAMPLE_RATE, np.float32)*.1, [], "fake", "", list(range(0,65,8))
+        with patch.object(eg, "_apply_voice_and_edge_tts", side_effect=act) as synth, \
+             patch.object(eg, "_atempo", side_effect=AssertionError), \
+             patch("tinygenius.generate_audio.build_background_music",
+                   return_value=np.zeros((195*SAMPLE_RATE,2),np.float32)):
+            result = synthesize_long_audio(self.ep, self.folder)
+        self.assertEqual(synth.call_count,3)
+        self.assertEqual(result["total_duration"],195)
+        self.assertEqual(result["scenes_timing"][12]["start"],99)
+        self.assertTrue(Path(result["mixed_wav_path"]).exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

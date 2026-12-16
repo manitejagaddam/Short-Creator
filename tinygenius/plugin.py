@@ -75,6 +75,10 @@ class TinyGeniusPlugin(CreativePlugin):
     def __init__(self, cfg: ChannelConfig) -> None:
         super().__init__(cfg)
 
+    def run_long_step(self, runner, **kwargs):
+        from tinygenius.long_runner import run_long_step
+        return run_long_step(runner, **kwargs)
+
     def get_cloudflare_ledger(self) -> CloudflareNeuronLedger:
         """Return Tiny Genius's isolated daily Cloudflare Workers AI neuron ledger."""
         return CloudflareNeuronLedger(

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import json
 import logging
 import math
 import re
@@ -848,5 +849,34 @@ __all__ = [
     "rendering_day_status",
     "restore_staged_pngs_from_supabase",
     "upload_staged_pngs_to_supabase",
+    "validate_long_catalog",
     "verify_16x9_video",
 ]
+
+
+def validate_long_catalog(path: Path) -> tuple[bool, str]:
+    """Offline schema and checkpoint consistency check shared by channel preflights."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        episodes = data["episodes"]
+        if not isinstance(episodes, list):
+            raise ValueError("episodes must be an array")
+        seen = set()
+        for ep in episodes:
+            eid = ep["episode_id"]
+            if type(eid) is not int or eid <= 0 or eid in seen:
+                raise ValueError("Invalid or duplicate long episode ID")
+            seen.add(eid)
+            if not is_valid_long_status(ep["status"]) or not ep["title"].strip():
+                raise ValueError(f"Invalid status or title for long episode {eid}")
+            dt.date.fromisoformat(ep["scheduled_date"])
+            if ep.get("last_prep_utc_date"):
+                dt.date.fromisoformat(ep["last_prep_utc_date"])
+            ids = ep.get("rendered_scene_ids", [])
+            free = ep.get("broll_scenes", [])
+            if (len(set(ids + free)) != len(ids + free) or not set(ids + free) <= set(_extract_scene_ids(ep))
+                    or len(ids) != ep.get("scenes_done", len(ids))):
+                raise ValueError(f"Inconsistent scene checkpoint {eid}")
+        return True, f"{len(episodes)} long episodes"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return False, str(exc)

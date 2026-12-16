@@ -489,3 +489,49 @@ def add_scene_sfx(sfx_buf: np.ndarray, scene_id: int, start: float, dur: float) 
 
 def write_wav_stereo(path: Path, data: np.ndarray) -> None:
     _shared_write_wav_stereo(path, data, sample_rate=SAMPLE_RATE)
+
+
+def synthesize_long_audio(ep: dict, audio_dir: Path, *, gemini_api_key: str | None = None) -> dict:
+    """Align each act independently. Preserve the natural speaking rate and quiz pause."""
+    from tinygenius.episode_generator import (
+        _apply_voice_and_edge_tts, _apply_voice_clarity_eq, _normalize_active_speech_rms,
+        _shape_bgm_vocal_pocket, smooth_duck_gain, loudnorm_two_pass,
+    )
+
+    story = ep["story_override"]
+    parts, timings = [], []
+    cursor = 0
+    for act in (1, 2, 3):
+        scenes = [s for s in story["scenes"] if s["act"] == act]
+        folder = audio_dir / f"act_{act}"
+        folder.mkdir(parents=True, exist_ok=True)
+        voice, _, _, _, bounds = _apply_voice_and_edge_tts(ep, scenes, folder, gemini_api_key=gemini_api_key)
+        if not bounds or len(bounds) != len(scenes) + 1:
+            raise ValueError("Missing act alignment")
+        voice = _normalize_active_speech_rms(_apply_voice_clarity_eq(voice, long_form=True))
+        edges = [0] + [round(t * SAMPLE_RATE) for t in bounds[1:-1]] + [len(voice)]
+        for sc, left, right in zip(scenes, edges, edges[1:]):
+            if not 0 <= left < right <= len(voice):
+                raise ValueError("Invalid speech bounds")
+            start = cursor / SAMPLE_RATE
+            parts.append(voice[left:right])
+            cursor += right - left
+            speech_end = cursor / SAMPLE_RATE
+            if sc["id"] == story["quiz_scene_id"]:
+                parts.append(np.zeros(3 * SAMPLE_RATE, np.float32))
+                cursor += len(parts[-1])
+            timings.append(dict(id=sc["id"], act=act, start=start, speech_end=speech_end,
+                                end=cursor / SAMPLE_RATE))
+    duration = cursor / SAMPLE_RATE
+    if not 180 <= duration <= 360:
+        raise ValueError(f"Deep dive narration outside 3–6 minutes ({duration:.1f}s)")
+    speech = np.concatenate(parts)
+    parts.clear()
+    bed = build_background_music(duration, seed=ep["title"], preset=select_bgm_preset(ep))
+    mix = _shape_bgm_vocal_pocket(bed[:cursor])
+    mix *= smooth_duck_gain(speech)[:, None] * .27
+    mix += speech[:, None]
+    raw, master = audio_dir / "mix.wav", audio_dir / "master.wav"
+    write_wav_stereo(raw, np.clip(mix, -.99, .99))
+    loudnorm_two_pass(raw, master)
+    return dict(mixed_wav_path=str(master), scenes_timing=timings, total_duration=duration)

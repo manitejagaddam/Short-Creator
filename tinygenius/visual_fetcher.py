@@ -190,14 +190,14 @@ def _download_bytes(url: str, timeout: int = 20) -> bytes | None:
     return None
 
 
-def _search_pexels_items(query: str, count: int = 4) -> list[dict[str, str]]:
+def _search_pexels_items(query: str, count: int = 4, aspect: str = "9:16") -> list[dict[str, str]]:
     key = _get_setting("PEXELS_API_KEY")
     if not key:
         return []
     try:
         resp = requests.get(
             "https://api.pexels.com/v1/search",
-            params={"query": query, "per_page": count, "orientation": "portrait"},
+            params={"query": query, "per_page": count, "orientation": "landscape" if aspect == "16:9" else "portrait"},
             headers={"Authorization": key, "User-Agent": USER_AGENT},
             timeout=15,
         )
@@ -229,15 +229,15 @@ def _search_pexels(query: str, count: int = 4) -> list[str]:
     return [it["url"] for it in _search_pexels_items(query, count=count)]
 
 
-def _search_pexels_video(query: str, count: int = 4) -> list[dict[str, str]]:
-    """Search Pexels portrait videos, returning `{url, source, credit, license}` items."""
+def _search_pexels_video(query: str, count: int = 4, aspect: str = "9:16") -> list[dict[str, str]]:
+    """Search Pexels videos, returning `{url, source, credit, license}` items."""
     key = _get_setting("PEXELS_API_KEY")
     if not key:
         return []
     try:
         resp = requests.get(
             "https://api.pexels.com/videos/search",
-            params={"query": query, "per_page": count, "orientation": "portrait"},
+            params={"query": query, "per_page": count, "orientation": "landscape" if aspect == "16:9" else "portrait"},
             headers={"Authorization": key, "User-Agent": USER_AGENT},
             timeout=15,
         )
@@ -261,9 +261,9 @@ def _search_pexels_video(query: str, count: int = 4) -> list[dict[str, str]]:
             def _vf_rank(vf: dict[str, Any]) -> tuple[int, int, int]:
                 w = int(vf.get("width") or 0)
                 h = int(vf.get("height") or 0)
-                is_portrait = 1 if h >= w and h > 0 else 0
-                is_hd_sweet = 1 if 720 <= w <= 1440 else 0
-                return (is_portrait, is_hd_sweet, w)
+                matches = int(w > h if aspect == "16:9" else h >= w)
+                is_hd_sweet = int(1280 <= w <= 1920 if aspect == "16:9" else 720 <= w <= 1440)
+                return (matches, is_hd_sweet, w)
 
             best = max(vfiles, key=_vf_rank)
             credit = str((vid.get("user") or {}).get("name") or "Pexels").strip() or "Pexels"
@@ -397,8 +397,8 @@ def _search_wikimedia(query: str, max_results: int = 6) -> list[dict[str, str]]:
         return []
 
 
-def _search_pixabay(query: str, max_results: int = 6) -> list[dict[str, str]]:
-    """Search Pixabay portrait photos/illustrations (`safesearch=true`) when `PIXABAY_API_KEY` is set."""
+def _search_pixabay(query: str, max_results: int = 6, aspect: str = "9:16") -> list[dict[str, str]]:
+    """Search Pixabay photos/illustrations (`safesearch=true`) when `PIXABAY_API_KEY` is set."""
     api_key = _get_setting("PIXABAY_API_KEY")
     if not api_key or not str(query or "").strip():
         return []
@@ -409,7 +409,7 @@ def _search_pixabay(query: str, max_results: int = 6) -> list[dict[str, str]]:
                 "key": api_key,
                 "q": query.strip(),
                 "safesearch": "true",
-                "orientation": "vertical",
+                "orientation": "horizontal" if aspect == "16:9" else "vertical",
                 "image_type": "all",
                 "per_page": max(3, min(20, int(max_results))),
             },
@@ -442,6 +442,22 @@ def _search_pixabay(query: str, max_results: int = 6) -> list[dict[str, str]]:
         return out
     except Exception:
         return []
+
+
+def compose_landscape_photo_frame(raw: bytes, dst_png: Path) -> bool:
+    """Center crop at native FLUX scale and darken the lower third for captions."""
+    image = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+    if image is None:
+        return False
+    h, w = image.shape[:2]
+    if w < h or h < 240:
+        return False
+    cw, ch = min(w, h * 16 // 9), min(h, w * 9 // 16)
+    x, y = (w - cw) // 2, (h - ch) // 2
+    frame = cv2.resize(image[y:y+ch, x:x+cw], (1344, 756), interpolation=cv2.INTER_AREA)
+    frame[-252:] = frame[-252:] * np.linspace(1, .36, 252, dtype=np.float32)[:, None, None]
+    dst_png.parent.mkdir(parents=True, exist_ok=True)
+    return cv2.imwrite(str(dst_png), frame)
 
 
 def compose_vertical_photo_frame(
@@ -537,8 +553,10 @@ def generate_cloudflare_scene_image(
     scene: dict[str, Any],
     dst_png: Path,
     ref_image_path: Path | None = None,
+    aspect: str = "9:16",
+    on_quota_exhausted=None,
 ) -> bool:
-    """Generate cohesive 9:16 2D storybook artwork via Cloudflare Workers AI (FLUX.2 Klein -> FLUX.1 fallback)."""
+    """Generate cohesive 2D storybook artwork via Cloudflare Workers AI (FLUX.2 Klein -> FLUX.1 fallback)."""
     acc_id = _get_setting("CLOUDFLARE_ACCOUNT_ID")
     token = _get_setting("CLOUDFLARE_API_TOKEN")
     if not acc_id or not token:
@@ -553,14 +571,17 @@ def generate_cloudflare_scene_image(
         account_id=acc_id,
         api_token=token,
         prompt=prompt,
-        model=model,
-        width=768,
-        height=1344,
+        model=DEFAULT_FLUX2_MODEL if aspect == "16:9" else model,
+        width=1344 if aspect == "16:9" else 768,
+        height=768 if aspect == "16:9" else 1344,
         steps=4,
         ref_image_path=ref_image_path,
         timeout=60,
         max_retries=2,
+        on_quota_exhausted=on_quota_exhausted,
     )
+    if raw_bytes and aspect == "16:9":
+        return compose_landscape_photo_frame(raw_bytes, dst_png)
     if raw_bytes and compose_vertical_photo_frame(raw_bytes, dst_png, str(ep.get("series", "")), full_bleed=True):
         return True
     return False
@@ -637,7 +658,8 @@ def has_scene_visual_detail(path: Path) -> bool:
     img = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
     if img is None:
         return False
-    roi = img[180 : min(img.shape[0], 1600), 40 : max(41, img.shape[1] - 40)]
+    h = img.shape[0]
+    roi = img[int(0.08*h):int(0.85*h), 40 : max(41, img.shape[1] - 40)]
     if roi.size == 0:
         return False
     gray = roi.astype(np.int16)
@@ -680,6 +702,7 @@ def _try_fetch_photo_source(
     dst_png: Path,
     series: str,
     seen: set[str],
+    aspect: str = "9:16",
 ) -> dict[str, str] | None:
     for item in items:
         url = item["url"]
@@ -688,7 +711,9 @@ def _try_fetch_photo_source(
         raw = _download_bytes(url)
         if not raw:
             continue
-        if compose_vertical_photo_frame(raw, dst_png, series, full_bleed=False) and has_scene_visual_detail(dst_png):
+        composed = (compose_landscape_photo_frame(raw, dst_png) if aspect == "16:9"
+                    else compose_vertical_photo_frame(raw, dst_png, series, full_bleed=False))
+        if composed and has_scene_visual_detail(dst_png):
             seen.add(url)
             return {
                 "source": item["source"],
@@ -722,6 +747,7 @@ def fetch_third_party_visual(
     dst_png: Path,
     broll_dst: Path | None,
     used_urls: set[str] | None = None,
+    aspect: str = "9:16",
 ) -> tuple[str | None, dict[str, str] | None]:
     """Fetch a series-appropriate $0 3rd-party visual (video B-roll or still photo) + attribution metadata.
 
@@ -739,11 +765,11 @@ def fetch_third_party_visual(
     for source_tag in order:
         if source_tag == "nasa_video" and broll_dst is not None:
             attr: dict[str, str] = {}
-            if fetch_nasa_video_broll(ep, scene, broll_dst, seen, attribution_out=attr):
+            if fetch_nasa_video_broll(ep, scene, broll_dst, seen, attribution_out=attr, aspect=aspect):
                 return "nasa_video", attr
         elif source_tag == "pexels_video" and broll_dst is not None:
             attr = {}
-            if fetch_pexels_video_broll(ep, scene, broll_dst, seen, attribution_out=attr):
+            if fetch_pexels_video_broll(ep, scene, broll_dst, seen, attribution_out=attr, aspect=aspect):
                 return "pexels_video", attr
         elif source_tag in {"nasa", "wikimedia", "pexels", "pixabay"}:
             for q in queries:
@@ -752,10 +778,10 @@ def fetch_third_party_visual(
                 elif source_tag == "wikimedia":
                     items = _search_wikimedia(q, max_results=6)
                 elif source_tag == "pexels":
-                    items = _search_pexels_items(q, count=4)
+                    items = _search_pexels_items(q, count=4, aspect=aspect)
                 else:
-                    items = _search_pixabay(q, max_results=6)
-                attr_photo = _try_fetch_photo_source(source_tag, items, dst_png, series, seen)
+                    items = _search_pixabay(q, max_results=6, aspect=aspect)
+                attr_photo = _try_fetch_photo_source(source_tag, items, dst_png, series, seen, aspect=aspect)
                 if attr_photo is not None:
                     return source_tag, attr_photo
 
@@ -768,9 +794,10 @@ def fetch_scene_media(
     dst_png: Path,
     used_urls: set[str],
     attribution_out: dict[str, str] | None = None,
+    aspect: str = "9:16",
 ) -> str | None:
     """Fetch a unique kid-safe photo for `scene` from NASA/Wikimedia/Pexels/Pixabay (4-arg compatible)."""
-    source_tag, attr = fetch_third_party_visual(ep, scene, dst_png, None, used_urls)
+    source_tag, attr = fetch_third_party_visual(ep, scene, dst_png, None, used_urls, aspect=aspect)
     if source_tag and attr and attribution_out is not None:
         attribution_out.update(attr)
     return source_tag
@@ -821,14 +848,16 @@ def _transcode_verify_broll_clip(
     duration_sec: int = 5,
     start_offsets: tuple[str, ...] = ("1", "0"),
     vf_extra: str = "",
+    aspect: str = "9:16",
 ) -> bool:
-    """Download remote MP4 safely into a bounded temp file, transcode to 1080x1920, and verify visual quality."""
+    """Download remote MP4 safely into a bounded temp file, transcode to the selected aspect, and verify visual quality."""
     https_url = video_url.replace("http://", "https://", 1) if video_url.startswith("http://") else video_url
     if not _is_safe_remote_media_url(https_url):
         return False
 
     dst_mp4.parent.mkdir(parents=True, exist_ok=True)
-    vf = f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920{vf_extra}"
+    size = "1920:1080" if aspect == "16:9" else "1080:1920"
+    vf = f"scale={size}:force_original_aspect_ratio=increase,crop={size},setsar=1{vf_extra}"
 
     max_download_bytes = 50 * 1024 * 1024
     fd, raw_tmp_str = tempfile.mkstemp(dir=str(dst_mp4.parent), prefix=".broll_src_", suffix=".mp4")
@@ -879,7 +908,7 @@ def _transcode_verify_broll_clip(
                         ok_mid, frame_mid = cap.read()
                     cap.release()
                     clean_visual = (
-                        total_f >= 18
+                        total_f >= (144 if aspect == "16:9" else 18)
                         and ok_first
                         and frame0 is not None
                         and float(cv2.cvtColor(frame0, cv2.COLOR_BGR2GRAY).mean()) > 8.0
@@ -904,8 +933,9 @@ def fetch_nasa_video_broll(
     dst_mp4: Path,
     used_urls: set[str] | None = None,
     attribution_out: dict[str, str] | None = None,
+    aspect: str = "9:16",
 ) -> bool:
-    """Fetch a muted 6s 1080x1920 public-domain NASA MP4 B-roll clip for Space episodes ($0, no key)."""
+    """Fetch a muted 6s vertical or 12s landscape NASA MP4 B-roll clip for Space episodes ($0, no key)."""
     if not is_nasa_space_episode(ep):
         return False
 
@@ -964,7 +994,7 @@ def fetch_nasa_video_broll(
         if _transcode_verify_broll_clip(
             mp4_url,
             dst_mp4,
-            duration_sec=6,
+            aspect=aspect, duration_sec=12 if aspect == "16:9" else 6,
             start_offsets=("12", "4"),
             vf_extra=",eq=contrast=1.06:saturation=1.10",
         ):
@@ -987,20 +1017,21 @@ def fetch_pexels_video_broll(
     dst_mp4: Path,
     used_urls: set[str] | None = None,
     attribution_out: dict[str, str] | None = None,
+    aspect: str = "9:16",
 ) -> bool:
-    """Fetch a muted 5s 1080x1920 portrait Pexels MP4 B-roll clip when `PEXELS_API_KEY` is set."""
+    """Fetch a muted 5s vertical or 12s landscape Pexels MP4 B-roll clip when `PEXELS_API_KEY` is set."""
     if not _get_setting("PEXELS_API_KEY"):
         return False
     seen = used_urls if used_urls is not None else set()
     for q in _query_candidates(ep, scene):
-        for item in _search_pexels_video(q, count=4):
+        for item in _search_pexels_video(q, count=4, aspect=aspect):
             mp4_url = item["url"]
             if mp4_url in seen:
                 continue
             if _transcode_verify_broll_clip(
                 mp4_url,
                 dst_mp4,
-                duration_sec=5,
+                aspect=aspect, duration_sec=12 if aspect == "16:9" else 5,
                 start_offsets=("1", "0"),
             ):
                 seen.add(mp4_url)

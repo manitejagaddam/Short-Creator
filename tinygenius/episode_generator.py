@@ -1369,7 +1369,7 @@ def _trim_start_samples(samples: np.ndarray, threshold: float = 0.008, pre_pad_s
     return max(0, int(idx[0]) - int(pre_pad_sec * SAMPLE_RATE))
 
 
-def _apply_voice_clarity_eq(voice_mono: np.ndarray) -> np.ndarray:
+def _apply_voice_clarity_eq(voice_mono: np.ndarray, *, long_form: bool = False) -> np.ndarray:
     """Apply broadcast vocal presence EQ, boxiness cleanup, smooth compression & safety limiting."""
     if len(voice_mono) == 0:
         return voice_mono
@@ -1382,6 +1382,8 @@ def _apply_voice_clarity_eq(voice_mono: np.ndarray) -> np.ndarray:
         "acompressor=threshold=-18dB:ratio=3.0:attack=8:release=110:makeup=1.5,"
         "alimiter=limit=0.89:attack=3:release=50"
     )
+    if long_form:
+        af = af.replace("f=2750:t=q:w=1.1:g=2.6", "f=3200:t=q:w=1.1:g=3")
     try:
         res = subprocess.run(
             [
@@ -1846,6 +1848,7 @@ def _apply_voice_and_edge_tts(
     scenes: list[dict[str, Any]],
     audio_dir: Path,
     logger: Any | None = None,
+    *, gemini_api_key: str | None = None,
 ) -> tuple[np.ndarray, list[dict[str, Any]] | None, str, str, list[float] | None]:
     log = logger or get_logger("episode_generator", episode_id=int(ep.get("episode_id") or 0), slot=str(ep.get("slot") or ""))
     tts_lang = _infer_episode_tts_lang(ep, scenes)
@@ -1862,7 +1865,8 @@ def _apply_voice_and_edge_tts(
         and is_edge_tts_voice_name(explicit_ep_voice)
     ):
         tts_pref = "edge_tts"
-    tts = get_tts_provider(preferred=tts_pref, lang=tts_lang, voice=ep_voice, gender=ep_role)
+    tts = get_tts_provider(preferred=tts_pref, lang=tts_lang, voice=ep_voice, gender=ep_role,
+                           gemini_api_key=gemini_api_key)
     active_tts_name = tts.name
     used_voices: list[str] = []
 

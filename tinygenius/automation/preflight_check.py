@@ -532,6 +532,8 @@ def main() -> None:
     ctx = _get_core_context()
     cfg, _, _, _, store = ctx
     results: list[tuple[str, str, str]] = []
+    from core.long_helpers import validate_long_catalog
+    _record(results, "Long episodes catalog", *validate_long_catalog(cfg.paths.data_dir / "long_episodes.json"))
     check_catalog_and_metadata(results)
     check_series_playlists(results)
     check_content_brain(results)

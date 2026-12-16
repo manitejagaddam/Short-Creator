@@ -376,6 +376,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=None,
         help="Override upload-speed pacing gap in minutes",
     )
+    from core.runner import add_long_arguments
+    add_long_arguments(parser)
     return parser
 
 
@@ -413,6 +415,17 @@ def main(argv: list[str] | None = None) -> None:
         dry_run = False
     else:
         dry_run = os.getenv("DRY_RUN", "true").strip().lower() in {"1", "true", "yes"}
+
+    if args.long_mode:
+        runner = get_tg_runner(min_gap_minutes=args.min_gap_minutes)
+        try:
+            result = runner.plugin.run_long_step(runner, mode=args.long_mode, ep_id=args.ep,
+                dry_run=dry_run,
+                render_only=args.render_only, force=args.force, teaser=args.teaser)
+            print(runner.redact(json.dumps(result, indent=2, ensure_ascii=False)))
+        finally:
+            runner.close()
+        return
 
     if os.getenv("CI", "").strip().lower() in {"1", "true", "yes"}:
         try:

@@ -91,6 +91,8 @@ extra:
   backlog_slots:
     slot_2_1030: "10:30"
     slot_3_1330: "13:30"
+  long_max_images_per_day: 8
+  long_subtitle_style: "telugu"
   script_batch_size: 6  # 2 days x 3 slots (cadence below is every 2nd IST day)
   batch_cadence_days: 2
   # Daily topic mix: exactly 1 tech + 1 god-info + 1 LLM-chosen free topic per day.

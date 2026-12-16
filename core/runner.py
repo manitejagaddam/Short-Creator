@@ -1956,6 +1956,10 @@ class BasePipelineRunner:
         except Exception as exc:
             rec("Episodes Catalog", False, str(exc))
 
+        if self.cfg.slug in {"tiny_genius", "zinker"}:
+            from core.long_helpers import validate_long_catalog
+            rec("Long episodes catalog", *validate_long_catalog(self.cfg.paths.data_dir / "long_episodes.json"))
+
         ffmpeg_ok = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
         rec("FFmpeg / FFprobe", ffmpeg_ok, "Found in PATH" if ffmpeg_ok else "Missing ffmpeg/ffprobe")
 
@@ -2638,7 +2642,14 @@ class BasePipelineRunner:
         else:
             dry_run = self.cfg.setting("DRY_RUN", "true").lower() in {"1", "true", "yes"}
 
-        if args.long_step:
+        if args.long_mode and self.cfg.slug == "tiny_genius":
+            res = self.plugin.run_long_step(self, ep_id=args.ep, dry_run=dry_run, mode=args.long_mode,
+                                            force=args.force, render_only=args.render_only, teaser=args.teaser)
+            print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            return 0
+        if args.long_mode and args.long_mode != "step":
+            parser.error("Use the channel runner for this long action")
+        if args.long_mode == "step":
             res = self.run_long_step(
                 ep_id=args.ep,
                 dry_run=dry_run,
@@ -2672,6 +2683,13 @@ class BasePipelineRunner:
             )
         print(self.redact(json.dumps(redact_obj(summary, self._secret_values()), indent=2, ensure_ascii=False)))
         return 0
+
+
+def add_long_arguments(parser):
+    group = parser.add_mutually_exclusive_group()
+    for mode in ("step", "prep", "publish", "status"):
+        group.add_argument("--long-" + mode, dest="long_mode", action="store_const", const=mode)
+    parser.add_argument("--teaser", action="store_true", help="Also render a vertical Tiny Genius teaser")
 
 
 def build_arg_parser(default_channel: str | None = None) -> argparse.ArgumentParser:
@@ -2712,7 +2730,7 @@ def build_arg_parser(default_channel: str | None = None) -> argparse.ArgumentPar
     parser.add_argument("--schedule-days", type=int, default=None, help="Batch pre-schedule N days ahead")
     parser.add_argument("--ig-schedule-mode", choices=["queue", "publish_now", "skip"], default="queue")
     parser.add_argument("--include-future-today", action="store_true", help="Include later-today slots in --catch-up")
-    parser.add_argument("--long-step", action="store_true", help="Advance or run one N-day long-video pipeline step")
+    add_long_arguments(parser)
     return parser
 
 

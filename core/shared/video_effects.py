@@ -215,6 +215,7 @@ def draw_living_motion_overlays(
             _blend_patch_add_safe(out, sx - 26, sy - 18, sx + 14, sy + 28, _spark_paint, 0.55 * fade)
         return out
 
+    scale = h / 1920.0
     # Tiny Genius: curiosity hook badge during scene 1 + theme-matched living motion
     if scene_id == 1 and 0.15 <= t <= 3.2:
         _draw_curiosity_badge(out, t)
@@ -227,9 +228,9 @@ def draw_living_motion_overlays(
         if cycle < 1.35:
             p = cycle / 1.35
             hx = int(w * (0.92 - 0.78 * p))
-            hy = int(240 + 280 * p)
-            tx = int(hx + 88)
-            ty = int(hy - 48)
+            hy = int((240 + 280 * p) * scale)
+            tx = int(hx + 88 * scale)
+            ty = int(hy - 48 * scale)
             fade = math.sin(p * math.pi)
 
             def _comet(patch: np.ndarray, ox: int, oy: int) -> None:
@@ -255,11 +256,11 @@ def draw_living_motion_overlays(
         for gx, gy, base_arm, ph in glints:
             tw = 0.5 + 0.5 * math.sin(t * 3.8 + ph)
             if tw > 0.25:
-                _draw_four_point_glint(out, gx, gy, int(base_arm * (0.65 + 0.55 * tw)), (255, 232, 155), 0.72 * tw)
+                _draw_four_point_glint(out, gx, int(gy * scale), int(base_arm * scale * (0.65 + 0.55 * tw)), (255, 232, 155), 0.72 * tw)
 
         # Subtle rotating orbital radar arc in upper-left margin on explainer beats
         rot = int((t * 48) % 360)
-        ocx, ocy = int(w * 0.12), 270
+        ocx, ocy = int(w * 0.12), int(270 * scale)
         _blend_patch_add_safe(
             out,
             ocx - 36,
@@ -274,10 +275,10 @@ def draw_living_motion_overlays(
     elif any(k in low for k in ("devotional", "indian", "god", "temple")):
         # Warm rising diya embers & soft saffron shimmer orbs
         for idx, (bx, phase_off, speed) in enumerate(((0.12, 0.0, 52.0), (0.88, 1.4, 46.0), (0.18, 2.6, 58.0), (0.84, 3.8, 44.0))):
-            y_pos = int(1120 - ((t * speed + phase_off * 180) % 880))
+            y_pos = int(scale * (1120 - ((t * speed + phase_off * 180) % 880)))
             x_pos = int(w * bx + 18 * math.sin(t * 1.8 + phase_off))
             tw = 0.45 + 0.55 * math.sin(t * 2.9 + phase_off)
-            rad = 5 + (idx % 2) * 2
+            rad = round(scale * (5 + (idx % 2) * 2))
             _blend_patch_add_safe(
                 out,
                 x_pos - 14,
@@ -295,6 +296,6 @@ def draw_living_motion_overlays(
         for gx, gy, base_arm, ph in ((int(w * 0.12), 340, 13, 0.5), (int(w * 0.89), 520, 12, 2.1)):
             tw = 0.5 + 0.5 * math.sin(t * 4.0 + ph)
             if tw > 0.25:
-                _draw_four_point_glint(out, gx, gy, int(base_arm * (0.7 + 0.5 * tw)), (135, 235, 255), 0.68 * tw)
+                _draw_four_point_glint(out, gx, int(gy * scale), int(base_arm * scale * (0.7 + 0.5 * tw)), (135, 235, 255), 0.68 * tw)
 
     return out

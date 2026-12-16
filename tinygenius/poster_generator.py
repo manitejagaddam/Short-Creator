@@ -572,3 +572,25 @@ def verify_poster_qa(
         },
         "pixel_contrast": pixel_contrast,
     }
+
+
+def generate_long_thumbnail(ep: dict, background: Path, dst: Path) -> Path:
+    """Landscape cover with a high-contrast, auto-fitting Telugu or Tenglish title."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    art = _img_data_uri(background)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 720})
+        page.set_content(f"""<!doctype html><meta charset="utf-8">
+        <style>
+        body {{ margin:0; color:white; background:linear-gradient(90deg,#081532f7,#081532ba 45%,transparent 95%),
+                url('{art}') center/cover; font-family:'Noto Sans Telugu',Gautami,sans-serif; }}
+        main {{padding:72px;width:720px;display:flex;flex-direction:column;justify-content:center;height:576px}}
+        b {{color:#ffdf65;font:900 34px Arial;letter-spacing:3px}}
+        h1 {{font-size:88px;line-height:1.32;margin:32px 0;overflow-wrap:anywhere;text-shadow:0 4px 12px #030a21}}
+        </style><main><b>TINY GENIUS ・ DEEP DIVE</b><h1>{html.escape(ep['title'])}</h1></main>""")
+        page.evaluate("""async () => {await document.fonts.ready; const h=document.querySelector('h1');
+             for(let n=86;h.offsetHeight>440 && n>=32;n-=2) h.style.fontSize=n+'px'}""")
+        page.screenshot(path=str(dst))
+        browser.close()
+    return dst
