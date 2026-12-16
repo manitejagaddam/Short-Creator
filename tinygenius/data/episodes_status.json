@@ -3117,6 +3117,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_50_why_do_we_yawn_and_why_is_it_contagious.mp4",
       "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_50_why_do_we_yawn_and_why_is_it_contagious_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/ff71NiUnjbQ",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
@@ -3129,7 +3130,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-16T06:29:40+05:30",
+      "updated_at": "2026-12-16T00:59:40.576817+00:00",
       "last_uploaded_at": "2026-12-16T06:29:39+05:30",
       "script_override": [
         {
@@ -3240,12 +3241,11 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_you_are_literally_made_of_stardust.mp4",
       "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_you_are_literally_made_of_stardust_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797257168/tiny_genius/episodes/ep_28.mp4",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/-6Vf-zOL5AQ",
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
       "instagram_url": "https://www.instagram.com/reel/Dg86KthJue1/",
@@ -3256,9 +3256,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-15T16:03:04.561516+00:00",
-      "last_uploaded_at": "2026-12-15T07:32:54+05:30",
-      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
+      "updated_at": "2026-12-16T07:32:00+05:30",
+      "last_uploaded_at": "2026-12-16T07:32:00+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3325,7 +3324,6 @@
         }
       ],
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_28",
       "hook_framework": "myth_buster"
     },
     {
@@ -4088,7 +4086,8 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-14T17:13:04.829883+00:00"
+      "updated_at": "2026-12-16T07:32:06+05:30",
+      "postponed_reason": "Waiting for pre-generated script in scripts.json (run --prepare-script-batch first)"
     },
     {
       "episode_id": 97,
@@ -4304,10 +4303,10 @@
         "bhakti stories telugu"
       ],
       "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
+      "status": "generated",
+      "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_98_narasimha_prahlad_vishaalu_laanti_bhayam_enduku.mp4",
       "poster_path": null,
-      "storage_video_url": null,
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797386651/tiny_genius/episodes/ep_98.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": null,
@@ -4317,10 +4316,10 @@
       "facebook_url": null,
       "facebook_scheduled_at": null,
       "critic_score": 92.8,
-      "llm_source": "gemini:gemini-3.5-flash-lite",
-      "visual_source": null,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-13T23:44:06.826301+00:00",
-      "updated_at": "2026-12-16T00:59:28.265297+00:00",
+      "updated_at": "2026-12-16T07:34:13+05:30",
       "script_override": [
         {
           "id": 1,
@@ -4395,7 +4394,11 @@
       ],
       "tts_lang": "te-IN",
       "hook_framework": "curiosity_gap",
-      "quiz_question": "🦁 Namma stories lo Prahladudu evari bhayam nunchi kaapaadabaddadu? Option A: Narasimha Swamy roopam tho, Option B: Pedda deepam tho. Comment A or B!"
+      "quiz_question": "🦁 Namma stories lo Prahladudu evari bhayam nunchi kaapaadabaddadu? Option A: Narasimha Swamy roopam tho, Option B: Pedda deepam tho. Comment A or B!",
+      "bgm_preset": "god_temple_bells",
+      "visual_verified": true,
+      "cloudinary_public_id": "tiny_genius/episodes/ep_98",
+      "postponed_reason": "Upload pacing active: wait ~58m (min_gap_minutes=60)"
     },
     {
       "episode_id": 99,
@@ -8412,9 +8415,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-15T16:03:10.940521+00:00",
+      "updated_at": "2026-12-16T07:34:15+05:30",
       "last_uploaded_at": "2026-12-15T19:35:57+05:30",
-      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
+      "postponed_reason": "Upload pacing active: wait ~58m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -9074,8 +9077,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-13T23:44:06.354157+00:00",
-      "updated_at": "2026-12-15T21:31:49.864534+00:00",
-      "postponed_reason": "Upload pacing active: wait ~60m (min_gap_minutes=60)",
+      "updated_at": "2026-12-16T07:34:16+05:30",
+      "postponed_reason": "Upload pacing active: wait ~58m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
@@ -9398,6 +9401,6 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-16T06:29:39+05:30",
-  "last_uploaded_ep_id": 50
+  "last_uploaded_at": "2026-12-16T07:32:00+05:30",
+  "last_uploaded_ep_id": 28
 }
