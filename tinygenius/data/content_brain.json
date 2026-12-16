@@ -5,8 +5,8 @@
     "myth_buster": {
       "label": "Myth Buster",
       "enabled": true,
-      "example": "Cold things sink—so why doesn't a winter lake freeze solid from the bottom up and trap the fish?",
-      "formula": "Challenge a common everyday assumption kids believe and reveal the hidden truth right away.",
+      "example": "Amma kitchen lo cold water kantey hot water munduga ice avtunda? Nijama?",
+      "formula": "Challenge a common Telugu daily-life or school myth kids believe and reveal the hidden truth immediately in spoken Telugu + Tenglish subtitles.",
       "best_for": [
         "science_mysteries",
         "animals_inventions",
@@ -14,13 +14,13 @@
       ],
       "performance": {
         "likes": 3,
-        "score": 32.7,
-        "views": 118,
-        "comments": 0,
-        "episode_count": 5,
-        "views_per_day": 8.35,
-        "like_view_ratio": 0.0254,
-        "insufficient_data": false,
+        "score": 44.44,
+        "views": 120,
+        "comments": 8,
+        "episode_count": 4,
+        "views_per_day": 9.52,
+        "like_view_ratio": 0.025,
+        "insufficient_data": true,
         "avg_view_percentage": null
       },
       "analytics_rank": 2
@@ -28,8 +28,8 @@
     "curiosity_gap": {
       "label": "Curiosity Gap",
       "enabled": true,
-      "example": "Why does a giant river from heaven land gently on Earth without flooding a single village?",
-      "formula": "Open an irresistible unanswered question or hidden paradox in the first 3 seconds without giving away the twist.",
+      "example": "Tirupati kondallo ee adbhutam jariginappudu devatalu kooda ashcharyapoyara?",
+      "formula": "Open an irresistible unanswered Telugu curiosity question in the first 3 seconds without giving away the twist.",
       "best_for": [
         "devotional_stories",
         "science_mysteries",
@@ -37,12 +37,12 @@
       ],
       "performance": {
         "likes": 6,
-        "score": 34.09,
-        "views": 694,
-        "comments": 0,
-        "episode_count": 25,
-        "views_per_day": 14.44,
-        "like_view_ratio": 0.0086,
+        "score": 46.36,
+        "views": 747,
+        "comments": 42,
+        "episode_count": 22,
+        "views_per_day": 18.69,
+        "like_view_ratio": 0.008,
         "insufficient_data": false,
         "avg_view_percentage": null
       },
@@ -51,31 +51,31 @@
     "story_reversal": {
       "label": "Story Reversal",
       "enabled": true,
-      "example": "Kartikeya flew around the whole Earth in a flash—yet Little Ganesha won the race without leaving home!",
-      "formula": "Start mid-action where the underdog or unexpected character flips everyone's assumption.",
+      "example": "Tenali Ramakrishna okka chinna maata tho pedda raju sabha mothanni ela gelichadu?",
+      "formula": "Start mid-action where an underdog, child, or Telugu legend flips everyone's assumption.",
       "best_for": [
         "devotional_stories",
         "indian_history_wonders",
         "magical_math"
       ],
       "performance": {
-        "likes": 1,
-        "score": 37.13,
-        "views": 37,
-        "comments": 0,
-        "episode_count": 3,
-        "views_per_day": 17.92,
-        "like_view_ratio": 0.027,
+        "likes": 0,
+        "score": 42.53,
+        "views": 24,
+        "comments": 4,
+        "episode_count": 2,
+        "views_per_day": 9.24,
+        "like_view_ratio": 0.0,
         "insufficient_data": true,
         "avg_view_percentage": null
       },
-      "analytics_rank": 3
+      "analytics_rank": 4
     },
     "impossible_number": {
       "label": "Impossible Number",
       "enabled": true,
-      "example": "A 10-year-old boy added every number from 1 to 100 in FIVE seconds—before his teacher even sat down!",
-      "formula": "Lead with a jaw-dropping number, speed, or scale contrast kids can picture instantly.",
+      "example": "Sriharikota nundi rocket kevalam 10 nimishallo space ki ela veltundi?",
+      "formula": "Lead with a jaw-dropping number, speed, or scale contrast using everyday Telugu kid anchors (idli, cricket ground, school bus).",
       "best_for": [
         "magical_math",
         "space_cosmos",
@@ -84,104 +84,114 @@
       ],
       "performance": {
         "likes": 0,
-        "score": 32.95,
-        "views": 16,
-        "comments": 0,
+        "score": 42.99,
+        "views": 17,
+        "comments": 5,
         "episode_count": 2,
-        "views_per_day": 12.78,
+        "views_per_day": 7.29,
         "like_view_ratio": 0.0,
         "insufficient_data": true,
         "avg_view_percentage": null
       },
-      "analytics_rank": 4
+      "analytics_rank": 3
     }
   },
   "retention_rules": {
     "zero_sec_hook": {
-      "rule": "Start speaking immediately at 0.0s by asking an engaging curiosity question about the reel (e.g., 'Do you know...?', 'What if...?', 'Why does...?', 'Have you ever...?') ending with '?'. Zero greetings.",
+      "rule": "Start speaking immediately at 0.0s in warm spoken Telugu (`తెలుగు`) with an engaging curiosity question ending with '?'. Zero greetings like 'Namaskaram' or 'Hello pillalu'.",
       "label": "0.0s Question Hook Rule",
       "enabled": true,
       "max_hook_words": 18
     },
     "caption_pacing": {
-      "rule": "Write punchy conversational storytelling lines (9-13 words per scene, 68-86 words total) so Shorts stay 26-34s with snappy 1-2 word pop captions.",
+      "rule": "Write crisp, rhythmic spoken Telugu beats (4-9 words/scene, 48-82 words total across 10-12 rapid scenes) paired with matching word/beat-aligned Tenglish `subtitle_tenglish` so Shorts stay 25-36s with snappy 1-2 word pop captions.",
       "label": "1-2 Word Pop Caption Pacing",
       "enabled": true,
+      "min_scenes": 7,
+      "target_scenes": [
+        10,
+        12
+      ],
       "target_scene_words": [
-        9,
-        13
+        4,
+        9
       ],
       "target_total_words": [
-        68,
-        86
+        48,
+        82
       ],
       "target_words_per_caption": "1-2"
     },
     "visual_cut_rhythm": {
-      "rule": "Build 7 distinct visual beats (~4.5-6.5s each) that escalate scale and detail across scenes with zero repeated compositions.",
+      "rule": "Build 10-12 rapid distinct visual beats (~2.2-3.2s each across 25-36s) in topic-authentic Telugu/AP-Telangana, temple, heritage, wildlife, or Sriharikota/cosmic settings with unique compositions per scene.",
       "label": "Visual Cut Rhythm",
       "enabled": true,
-      "scene_count": 7,
+      "min_scenes": 7,
+      "scene_count": 10,
+      "target_scenes": [
+        10,
+        12
+      ],
       "beat_seconds_range": [
-        4.5,
-        6.5
+        2.2,
+        3.2
       ]
     },
     "open_curiosity_loop": {
-      "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question that sparks discussion and rewatches.",
+      "rule": "Close the final scene (Scene 10-12) with a memorable Telugu family takeaway plus an open curiosity question ('?') that sparks comments and rewatches.",
       "label": "Open Curiosity Loop Ending",
       "enabled": true
     },
     "simple_everyday_words": {
-      "rule": "Write in crisp Grade-5/6 conversational English using everyday words kids and parents understand instantly; never use formal textbook jargon or >=12-letter complex words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
-      "label": "Simple Everyday Words (Grade-5/6 Clarity)",
+      "rule": "Write spoken `narration` in warm, everyday AP/Telangana spoken Telugu (`తెలుగు`) and `subtitle_tenglish` in natural Romanized Tenglish that kids ages 4-10 understand immediately; never use stiff bookish Sanskritized prose or dense English textbook jargon.",
+      "label": "Simple Everyday Spoken Telugu & Tenglish",
       "enabled": true
     }
   },
   "series_directives": {
     "magical_math": {
-      "tone": "Clever, playful, empowering—turning numbers and geometry into instant superpowers kids can test immediately.",
+      "tone": "Clever, playful Telugu math magic using gully cricket scores, kirana shop change, mango counting, and school tricks kids can test immediately.",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
       "use_mascot": true,
       "performance": {
         "likes": 0,
-        "score": 34.68,
-        "views": 53,
-        "comments": 0,
-        "episode_count": 5,
-        "views_per_day": 17.8,
+        "score": 53.87,
+        "views": 109,
+        "comments": 9,
+        "episode_count": 4,
+        "views_per_day": 49.19,
         "like_view_ratio": 0.0,
-        "insufficient_data": false,
+        "insufficient_data": true,
         "avg_view_percentage": null
       },
       "visual_mode": "explainer_mascot",
-      "visual_focus": "Animated HTML5/SVG chunky number blocks, geometry folds, and bold callouts inside x=120..1176, y=280..1140 with Mascot ON.",
-      "narrative_arc": "0.0s seemingly impossible math puzzle -> clever pattern reveal -> step-by-step visual proof -> instant trick -> try-it challenge",
-      "analytics_rank": 2,
+      "visual_focus": "Animated HTML5/SVG chunky number blocks, Telugu daily-life props (mangoes, cricket balls), and bold callouts inside x=120..1176, y=280..1140 with Mascot ON.",
+      "narrative_arc": "0.0s seemingly impossible Telugu kid math puzzle -> clever pattern reveal -> step-by-step visual proof -> instant trick -> try-it challenge",
+      "analytics_rank": 5,
       "hook_preference": [
         "impossible_number",
         "story_reversal"
       ]
     },
     "space_cosmos": {
-      "tone": "Awe-struck, crystal-clear cosmic exploration turning massive astronomical scales into kid-friendly comparisons.",
+      "tone": "Awe-struck, crystal-clear Telugu cosmic exploration spotlighting Sriharikota ISRO rockets, Satish Dhawan Space Centre, Chandrayaan, and village night skies.",
       "series": "Series 5: Space & Cosmic Adventures",
       "use_mascot": true,
       "performance": {
         "likes": 0,
-        "score": 25.65,
-        "views": 43,
-        "comments": 0,
-        "episode_count": 5,
-        "views_per_day": 3.09,
+        "score": 38.56,
+        "views": 40,
+        "comments": 9,
+        "episode_count": 4,
+        "views_per_day": 3.39,
         "like_view_ratio": 0.0,
-        "insufficient_data": false,
+        "insufficient_data": true,
         "avg_view_percentage": null
       },
       "visual_mode": "explainer_mascot",
-      "visual_focus": "Animated HTML5/SVG orbital diagrams, planet cutaways, and scale comparisons inside x=120..1176, y=280..1140 with Mascot ON.",
-      "narrative_arc": "0.0s cosmic contrast -> zoom into space -> physical law in action -> kid-scale comparison -> stargazing question",
-      "analytics_rank": 5,
+      "visual_focus": "Animated HTML5/SVG orbital diagrams, ISRO rocket cutaways, and kid-scale comparisons inside x=120..1176, y=280..1140 with Mascot ON.",
+      "narrative_arc": "0.0s cosmic contrast -> zoom into Sriharikota/space -> physical law in action -> Telugu kid-scale comparison -> stargazing question",
+      "analytics_rank": 6,
       "hook_preference": [
         "curiosity_gap",
         "myth_buster",
@@ -189,24 +199,24 @@
       ]
     },
     "science_mysteries": {
-      "tone": "Curious, ultra-clear, hands-on STEM storytelling making invisible physics & biology effortless for kids.",
+      "tone": "Curious, ultra-clear Telugu STEM storytelling rooted in Amma's kitchen (idli steam, pressure cooker, curd), monsoon rain, school bags, and gully cricket.",
       "series": "Series 4: Science & Everyday Mysteries",
       "use_mascot": true,
       "performance": {
         "likes": 1,
-        "score": 33.99,
-        "views": 261,
-        "comments": 0,
+        "score": 40.77,
+        "views": 264,
+        "comments": 12,
         "episode_count": 7,
-        "views_per_day": 15.64,
+        "views_per_day": 10.9,
         "like_view_ratio": 0.0038,
         "insufficient_data": false,
         "avg_view_percentage": null
       },
       "visual_mode": "explainer_mascot",
       "visual_focus": "Animated HTML5/SVG cross-section diagrams (arrows, thermal/pressure cues, bold callouts inside x=120..1176, y=280..1140) with Mascot ON.",
-      "narrative_arc": "0.0s everyday paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge",
-      "analytics_rank": 3,
+      "narrative_arc": "0.0s everyday Telugu home/school paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge",
+      "analytics_rank": 2,
       "hook_preference": [
         "story_reversal",
         "curiosity_gap",
@@ -215,46 +225,46 @@
       "exploration_hook": "story_reversal"
     },
     "animals_inventions": {
-      "tone": "Playful, energetic, wow-factor discovery connecting wildlife superpowers and ingenious inventions.",
+      "tone": "Playful, energetic Telugu discovery connecting Indian/AP-Telangana wildlife and ingenious Telugu & Indian inventors (Pingali Venkayya, Mokshagundam Visvesvaraya, Yellapragada Subbarow).",
       "series": "Series 3: Amazing Animals & Cool Inventions",
       "use_mascot": false,
       "performance": {
         "likes": 0,
-        "score": 23.74,
-        "views": 19,
-        "comments": 0,
-        "episode_count": 6,
-        "views_per_day": 1.69,
+        "score": 34.37,
+        "views": 18,
+        "comments": 8,
+        "episode_count": 5,
+        "views_per_day": 1.49,
         "like_view_ratio": 0.0,
         "insufficient_data": false,
         "avg_view_percentage": null
       },
       "visual_mode": "hybrid_story_explainer",
-      "visual_focus": "Dynamic 2D wildlife or inventor scenes showing clear action, close-up adaptations, or accidental eureka moments with NO mascot or text.",
+      "visual_focus": "Dynamic 2D wildlife or Indian/Telugu inventor scenes showing clear action, close-up adaptations, or eureka moments with NO mascot or text.",
       "narrative_arc": "0.0s surprising superpower -> everyday obstacle -> clever twist or mechanism -> real-world impact -> curiosity prompt",
-      "analytics_rank": 6,
+      "analytics_rank": 4,
       "hook_preference": [
         "myth_buster",
         "impossible_number"
       ]
     },
     "devotional_stories": {
-      "tone": "Warm, reverent, wondrous, family-safe Indian devotional storytelling filled with courage and kindness.",
+      "tone": "Warm, reverent Ammamma-style Telugu devotional storytelling celebrating Tirupati Venkateswara, Narasimha/Prahlad, Sri Rama Navami, Vinayaka Chavithi, Ugadi, Sankranti, Bathukamma, and Bonalu.",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
       "use_mascot": false,
       "performance": {
-        "likes": 9,
-        "score": 41.95,
-        "views": 428,
-        "comments": 0,
-        "episode_count": 7,
-        "views_per_day": 29.08,
-        "like_view_ratio": 0.021,
+        "likes": 8,
+        "score": 52.88,
+        "views": 416,
+        "comments": 12,
+        "episode_count": 5,
+        "views_per_day": 29.56,
+        "like_view_ratio": 0.0192,
         "insufficient_data": false,
         "avg_view_percentage": null
       },
       "visual_mode": "storybook_ai",
-      "visual_focus": "Full-bleed 2D Indian storybook art with warm golden-hour lighting, sacred symbols, expressive emotion, and NO mascot or embedded text.",
+      "visual_focus": "Full-bleed 2D Indian/Telugu storybook art with temple gopurams, brass deepams, marigold garlands, golden-hour lighting, and NO mascot or embedded text.",
       "narrative_arc": "0.0s vivid moment -> challenge or wonder -> divine wisdom/courage -> heartwarming moral -> gentle reflection question",
       "analytics_rank": 1,
       "hook_preference": [
@@ -263,24 +273,24 @@
       ]
     },
     "indian_history_wonders": {
-      "tone": "Cinematic, proud, awe-inspiring historical storytelling tailored for curious ages 5-11.",
+      "tone": "Cinematic, proud Telugu storytelling celebrating Tenali Ramakrishna, Sri Krishnadevaraya, Bammera Potana, Lepakshi, Kakatiya/Charminar heritage, and AP/Telangana legends.",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "use_mascot": false,
       "performance": {
         "likes": 0,
-        "score": 31.17,
+        "score": 39.58,
         "views": 61,
-        "comments": 0,
+        "comments": 9,
         "episode_count": 5,
-        "views_per_day": 10.88,
+        "views_per_day": 8.09,
         "like_view_ratio": 0.0,
         "insufficient_data": false,
         "avg_view_percentage": null
       },
       "visual_mode": "storybook_ai",
-      "visual_focus": "Rich 2D storybook scenes of ancient architecture, carved stone details, explorers, and dramatic scale with NO mascot or embedded text.",
+      "visual_focus": "Rich 2D storybook scenes of Vijayanagara courts, Lepakshi hanging pillar, ancient Telugu architecture, and heroes with NO mascot or embedded text.",
       "narrative_arc": "0.0s astonishing feat -> historical puzzle -> ingenious craft/bravery -> enduring legacy -> wonder question",
-      "analytics_rank": 4,
+      "analytics_rank": 3,
       "hook_preference": [
         "impossible_number",
         "story_reversal"
@@ -295,18 +305,25 @@
     "Before we start please subscribe",
     "Once upon a time long ago",
     "Wait until the end",
-    "Stay tuned to find out"
+    "Stay tuned to find out",
+    "Namaskaram pillalu",
+    "Hello pillalu",
+    "Ee roju manam",
+    "Ee video lo",
+    "నమస్కారం పిల్లలు",
+    "హలో పిల్లలు",
+    "ఈ రోజు మనం",
+    "ఈ వీడియోలో"
   ],
   "winning_patterns": [
-    "Personify comparisons (A vs B) as expressive characters arguing or reacting in Scene 1 rather than reading dry facts.",
-    "Put a concrete visual conflict, character emotion, or surprising number in the very first 5 words.",
-    "Use kid-relatable scale anchors (school bus, pizza slice, cricket field, teaspoon, mountain) to explain big numbers.",
-    "Vary camera framing across the 7 scenes: shocked close-up -> comic VS confrontation -> plot twist -> warm payoff.",
-    "Keep devotional and Indian history frames respectful, emotionally vivid, and strictly free of mascot overlays.",
-    "In Science, Space, and Math explainers, pair expressive 2D cartoon characters with animated diagram callouts.",
-    "[Analytics] Hook 'Curiosity Gap' (like_ratio=0.9%, views/day=14.44, n=25): Open an irresistible unanswered question or hidden paradox in the first 3 seconds without giving away the twist.",
-    "[Analytics] Hook 'Myth Buster' (like_ratio=2.5%, views/day=8.35, n=5): Challenge a common everyday assumption kids believe and reveal the hidden truth right away.",
-    "[Analytics] Leading series 'devotional_stories' (like_ratio=2.1%, views/day=29.08, n=7)."
+    "Anchor 100% of episodes in Telugu daily-life kid scenarios (Ammamma kathalu, Amma kitchen, school bus, gully cricket, Telugu festivals, AP/Telangana heritage, Sriharikota ISRO, Telugu scientists) with spoken Telugu (`తెలుగు`) narration and Tenglish subtitles.",
+    "Put a concrete visual conflict, character emotion, or surprising number in the very first 5 Telugu words at 0.0s.",
+    "Use Telugu kid-relatable scale anchors (idli, cricket pitch, school bus, mango basket, auto rickshaw) to explain big numbers.",
+    "Vary camera framing across 10-12 rapid visual scenes: 0.0s hook close-up -> comic daily-life beat -> Scene 5-8 interactive curiosity climax -> warm family payoff.",
+    "Keep devotional and Telugu history frames respectful, emotionally vivid, and strictly free of mascot overlays (Series 1-3).",
+    "In Science, Space, and Math explainers (Series 4-6), pair expressive 2D cartoon characters with animated diagram callouts.",
+    "[Analytics] Hook 'Curiosity Gap' (like_ratio=0.8%, views/day=18.69, n=22): Open an irresistible unanswered Telugu curiosity question in the first 3 seconds without giving away the twist.",
+    "[Analytics] Leading series 'devotional_stories' (like_ratio=1.9%, views/day=29.56, n=5)."
   ],
   "critic_rubric": {
     "presets": {
@@ -381,12 +398,12 @@
     "active_preset": "balanced_studio",
     "micro_critics": {
       "simple_words": {
-        "rule": "Use Grade-5/6 everyday spoken words kids and parents understand instantly. NEVER use formal textbook jargon or >= 12-letter multi-syllable words like 'extraordinary', 'simultaneously', 'phenomenon', 'electromagnetic', or 'catastrophic'.",
+        "rule": "Use natural everyday spoken Telugu (`తెలుగు`) and easy Tenglish subtitles kids and parents hear at home in AP/Telangana. NEVER use stiff bookish Sanskritized prose or dense textbook jargon.",
         "label": "Simple Everyday Words",
         "checks": [
-          "Zero formal textbook jargon words",
-          "Zero heavy >= 12-letter multi-syllable words",
-          "Natural Grade-5/6 conversational English"
+          "Zero stiff textbook or academic jargon words",
+          "Natural spoken Telugu (`తెలుగు`) + clear Tenglish `subtitle_tenglish`",
+          "Everyday AP/Telangana home and school vocabulary"
         ],
         "weight": 0.16,
         "enabled": true,
@@ -395,12 +412,12 @@
         "min_word_chars": 12
       },
       "age_4_10_clarity": {
-        "rule": "Use concrete, kid-relatable scale anchors (school bus, pizza slice, cricket field) and short everyday words ages 4-10 understand immediately.",
+        "rule": "Use Telugu daily-life kid scale anchors (idli, cricket field, school bus, auto rickshaw) and clear spoken Telugu narration + matching Tenglish subtitles ages 4-10 understand immediately.",
         "label": "Age 4-10 Clarity",
         "checks": [
-          "Average word length <= 5.6 characters",
-          "Minimal dense academic jargon (>12 chars)",
-          "Kid-friendly & family-safe tone"
+          "Clear age 4-10 spoken Telugu & Tenglish vocabulary",
+          "Every Telugu script scene includes non-empty `subtitle_tenglish`",
+          "Kid-friendly & Telugu family-safe tone"
         ],
         "weight": 0.18,
         "enabled": true,
@@ -409,31 +426,36 @@
         "max_avg_word_len": 5.6
       },
       "caption_pop_rhythm": {
-        "rule": "Write crisp, rhythmic storytelling sentences (9-13 words/scene, 68-86 words total) so Shorts stay fast-paced (26-34s) with snappy pop captions.",
+        "rule": "Mix short 3-5 word tension/punch lines with 6-9 word Telugu story beats (48-82 words total across 10-12 rapid visual scenes, ~2.2-3.2s per beat; min 7 scenes legacy) paired with matching Tenglish `subtitle_tenglish` so Shorts stay fast-paced (25-36s) with snappy pop captions.",
         "label": "1-2 Word Pop Caption Rhythm",
         "checks": [
-          "9-13 words per scene average",
-          "68-86 total script words across 7 scenes",
-          "Character conflict or sensory twist in mid-story"
+          "Rhythmic sentence contrast (includes >=1 short punch line <=5 words)",
+          "48-82 total script words across 10-12 rapid visual scenes (min 7 legacy)",
+          "Telugu daily-life conflict or sensory twist in mid-story"
         ],
         "weight": 0.18,
         "enabled": true,
         "severity": "high",
         "dimension": "retention_pacing",
+        "min_scenes": 7,
+        "target_scenes": [
+          10,
+          12
+        ],
         "target_scene_words": [
-          9,
-          13
+          4,
+          9
         ],
         "target_total_words": [
-          68,
-          86
+          48,
+          82
         ]
       },
       "open_curiosity_loop": {
-        "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question ('?') that sparks comments and rewatches.",
+        "rule": "Close the final scene (Scene 10-12, or Scene 7 in legacy scripts) with a memorable Telugu takeaway plus an open curiosity question ('?') that sparks comments and rewatches.",
         "label": "Open Curiosity Loop",
         "checks": [
-          "Scene 7 ends with an open '?' question",
+          "Final scene ends with an open '?' question",
           "Memorable takeaway included before signoff",
           "No dead-end 'like and subscribe' filler"
         ],
@@ -443,12 +465,12 @@
         "dimension": "retention_pacing"
       },
       "zero_sec_hook_punch": {
-        "rule": "Start speaking immediately at 0.0s with action, tension, or surprise in <= 18 words. Zero greetings or slow channel intros.",
+        "rule": "Start speaking immediately at 0.0s in natural Telugu with a curiosity question ending in '?' in <= 18 words. Zero greetings ('Namaskaram', 'Hello pillalu', 'Ee roju manam').",
         "label": "0.0s Hook Punch",
         "checks": [
-          "Scene 1 hook <= 18 words",
-          "Zero greeting or banned cliche opener",
-          "Concrete action, contrast, or number in first 5 words"
+          "Scene 1 hook <= 18 words ending with '?'",
+          "Zero greeting or banned Telugu/Tenglish/English slow opener",
+          "Concrete Telugu daily-life action, contrast, or number in first 5 words"
         ],
         "weight": 0.22,
         "enabled": true,
@@ -473,7 +495,7 @@
         "max_title_chars": 75
       },
       "visual_mascot_framing": {
-        "rule": "Enforce Lady Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON + diagram safe zone (x=120..1176, y=280..1140) on explainers (Series 4-6).",
+        "rule": "Enforce Lady Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON + diagram safe zone (x=120..1176, y=280..1140) on explainers (Series 4-6) across 10-12 rapid distinct visual cuts in Telugu/Indian cultural visuals.",
         "label": "Visual & Lady Mascot Framing",
         "checks": [
           "Series mascot policy strictly enforced",
@@ -488,5 +510,5 @@
       }
     }
   },
-  "updated_at": "2026-12-16T07:28:29.152144+00:00"
+  "updated_at": "2026-12-16T15:28:01.459744+00:00"
 }
