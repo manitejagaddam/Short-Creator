@@ -1831,93 +1831,6 @@
   },
   {
     "story": {
-      "episode_id": 70,
-      "title": "Parvati Maa & The Secret of the Mountain's Patient Love!",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?",
-      "takeaway": "Standing steady like a mountain helps you achieve even the hardest goals with kindness!",
-      "visual_idea": "Peaceful Parvati Maa meditating gracefully among sunlit Himalayan snow peaks and blooming flowers",
-      "full_story": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా? హిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు! పర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం. అరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా? కష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు. అమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది. మీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?"
-    },
-    "transcript": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?\nహిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు!\nపర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం.\nఅరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా?\nకష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు.\nఅమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది.\nమీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?",
-    "script": [
-      {
-        "id": 1,
-        "title": "The Mountain Daughter Hook",
-        "narration": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?",
-        "delivery": "curious, leaning in",
-        "image_query": "baby girl mountain peaks",
-        "visual_prompt": "A warm, enchanting 2D storybook illustration of the majestic Himalayas under golden sunrise, with a glowing divine baby girl resting safely among soft lotus flowers and snowy peaks, vibrant and heartwarming, no text.",
-        "subtitle_tenglish": "Parvatha raajaina Himavanthuni kuthuruga Parvathi Ammavaru enduku puttaaro meeku telusa?",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 2,
-        "title": "The Himalayan Childhood",
-        "narration": "హిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు!",
-        "delivery": "wonder, quiet voice",
-        "image_query": "young girl meditating mountains",
-        "visual_prompt": "A serene 2D storybook style young princess Parvati sitting calmly in lotus pose on a radiant rock, surrounded by gentle deer, colorful blooming wildflowers, and sparkling white snow peaks in soft warm light, no text.",
-        "subtitle_tenglish": "Himalayala manchu naduma aame kathinamaina thapassu chesaaru!",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 3,
-        "title": "The Secret Strength",
-        "narration": "పర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం.",
-        "delivery": "inspiring, steady",
-        "image_query": "glowing mountain symbol",
-        "visual_prompt": "A magical 2D widescreen illustration of a glowing golden mountain peak under a starry sky, radiating peaceful and steady light, symbolizing inner strength and patience, no text.",
-        "subtitle_tenglish": "Parvathamla ekagrathatho undatame Ammavari asalu rahasyam.",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 4,
-        "title": "The Big Twist",
-        "narration": "అరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా?",
-        "delivery": "surprised, excited",
-        "image_query": "surprised kids watching mountain",
-        "visual_prompt": "A charming 2D animated scene of two curious children looking up in amazement at a glowing mountain horizon with wide starry eyes and joyful expressions, vibrant colors, no text.",
-        "subtitle_tenglish": "Arere—nijama?! Kondala nilabadite korukunna lakshyam dorukutunda?",
-        "pause_after_sec": 0.45
-      },
-      {
-        "id": 5,
-        "title": "Patience Wins",
-        "narration": "కష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు.",
-        "delivery": "warm, encouraging",
-        "image_query": "child climbing smiling",
-        "visual_prompt": "A warm and inspiring 2D storybook art showing a cheerful child smiling happily after reaching the top of a small green hill, holding a little flower under warm sunshine, no text.",
-        "subtitle_tenglish": "Kashthamaina panulaina sare opikatho itte sadinchavachu.",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 6,
-        "title": "Devi Maa Blessing",
-        "narration": "అమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది.",
-        "delivery": "reverent, gentle",
-        "image_query": "gentle glowing divine light",
-        "visual_prompt": "A beautiful 2D artistic depiction of soft golden divine rays gently touching a blooming lotus flower on a crystal-clear mountain stream, peaceful and sacred mood, no text.",
-        "subtitle_tenglish": "Ammavari dayatho manaku antholeni dhairyam vostundi.",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 7,
-        "title": "Curiosity Question",
-        "narration": "మీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?",
-        "delivery": "playful, asking question",
-        "image_query": "kids thinking smiling",
-        "visual_prompt": "A cute and delightful 2D storybook illustration of two cute kids scratching their heads playfully with happy smiles, surrounded by friendly butterflies and mountain flowers, no text.",
-        "subtitle_tenglish": "Meeku edi kashtam? Kondala opika pattadama leda parugu pettadama?",
-        "pause_after_sec": 0.15
-      }
-    ],
-    "video_generated": true,
-    "video_title": "🏔️ Why Parvati Maa Is Called Daughter of the Mountains! #shorts"
-  },
-  {
-    "story": {
       "episode_id": 97,
       "title": "Amma kitchen solar panel secret: Vidyut ela charge avutundi?",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -2006,90 +1919,90 @@
   },
   {
     "story": {
-      "episode_id": 98,
-      "title": "Narasimha & Prahlad: Vishaalu laanti bhayam enduku?",
+      "episode_id": 70,
+      "title": "Parvati Maa & The Secret of the Mountain's Patient Love!",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
       "series_key": "devotional_stories",
-      "hook": "భయంకరమైన అరుపు వినబడితే చిన్నారి ప్రహ్లాదుడు ఎలా కాపాడబడ్డాడు?",
-      "takeaway": "In the Narasimha story, the deity appeared to protect Prahlad from his father's anger, showing that devotion overcomes fear.",
-      "visual_idea": "A vibrant temple courtyard with young Prahlad holding a cup, a fierce half-lion Narasimha emerging, and a gentle glow indicating divine protection.",
-      "full_story": "భయంకరమైన అరుపు వినబడితే చిన్నారి ప్రహ్లాదుడు ఎలా కాపాడబడ్డాడు? వాళ్ల నాన్న కోపంతో మండిపడుతున్నా ప్రహ్లాదుడి మనసులో భయమే లేదు! స్తంభం పగిలింది! అరెరే—ఆ నరసింహ స్వామి రూపం చూసి అంతా షాక్ అయ్యారు! ఆ క్షణంలో భక్తుడిని కాపాడడానికి సాక్షాత్కరించారు. నిజమైన భక్తి ఉంటే ఏ భయమైనా మాయమైపోతుంది. మీకు ఎప్పుడైనా భయం వేస్తే మీ ధైర్యం ఏంటి? కామెంట్ చేయండి!"
+      "hook": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?",
+      "takeaway": "Standing steady like a mountain helps you achieve even the hardest goals with kindness!",
+      "visual_idea": "Peaceful Parvati Maa meditating gracefully among sunlit Himalayan snow peaks and blooming flowers",
+      "full_story": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా? హిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు! పర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం. అరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా? కష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు. అమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది. మీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?"
     },
-    "transcript": "భయంకరమైన అరుపు వినబడితే చిన్నారి ప్రహ్లాదుడు ఎలా కాపాడబడ్డాడు?\nవాళ్ల నాన్న కోపంతో మండిపడుతున్నా ప్రహ్లాదుడి మనసులో భయమే లేదు!\nస్తంభం పగిలింది!\nఅరెరే—ఆ నరసింహ స్వామి రూపం చూసి అంతా షాక్ అయ్యారు!\nఆ క్షణంలో భక్తుడిని కాపాడడానికి సాక్షాత్కరించారు.\nనిజమైన భక్తి ఉంటే ఏ భయమైనా మాయమైపోతుంది.\nమీకు ఎప్పుడైనా భయం వేస్తే మీ ధైర్యం ఏంటి? కామెంట్ చేయండి!",
+    "transcript": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?\nహిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు!\nపర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం.\nఅరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా?\nకష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు.\nఅమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది.\nమీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?",
     "script": [
       {
         "id": 1,
-        "title": "Hook",
-        "narration": "భయంకరమైన అరుపు వినబడితే చిన్నారి ప్రహ్లాదుడు ఎలా కాపాడబడ్డాడు?",
+        "title": "The Mountain Daughter Hook",
+        "narration": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?",
         "delivery": "curious, leaning in",
-        "image_query": "young boy looking up",
-        "visual_prompt": "A vibrant Indian temple courtyard at twilight with a young boy looking up with wide, curious eyes, glowing marigold garlands hanging around, cinematic lighting, 2D storybook style, no text.",
-        "subtitle_tenglish": "Bhayamkaramaana arupulu vinabadithe chinnari Prahladudu ela kaapaadabaddadu?",
+        "image_query": "baby girl mountain peaks",
+        "visual_prompt": "A warm, enchanting 2D storybook illustration of the majestic Himalayas under golden sunrise, with a glowing divine baby girl resting safely among soft lotus flowers and snowy peaks, vibrant and heartwarming, no text.",
+        "subtitle_tenglish": "Parvatha raajaina Himavanthuni kuthuruga Parvathi Ammavaru enduku puttaaro meeku telusa?",
         "pause_after_sec": 0.12
       },
       {
         "id": 2,
-        "title": "Conflict",
-        "narration": "వాళ్ల నాన్న కోపంతో మండిపడుతున్నా ప్రహ్లాదుడి మనసులో భయమే లేదు!",
-        "delivery": "tense whisper",
-        "image_query": "angry king stern face",
-        "visual_prompt": "A grand royal palace hall with an angry king pointing his finger sternly, while a brave little boy stands calmly holding a small brass cup, rich traditional colors, 2D art, no text.",
-        "subtitle_tenglish": "Vaalla naanna kopamtho mandipaduthunna Prahladudi manasulo bhayame ledu!",
-        "pause_after_sec": 0.14
+        "title": "The Himalayan Childhood",
+        "narration": "హిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు!",
+        "delivery": "wonder, quiet voice",
+        "image_query": "young girl meditating mountains",
+        "visual_prompt": "A serene 2D storybook style young princess Parvati sitting calmly in lotus pose on a radiant rock, surrounded by gentle deer, colorful blooming wildflowers, and sparkling white snow peaks in soft warm light, no text.",
+        "subtitle_tenglish": "Himalayala manchu naduma aame kathinamaina thapassu chesaaru!",
+        "pause_after_sec": 0.12
       },
       {
         "id": 3,
-        "title": "Action",
-        "narration": "స్తంభం పగిలింది!",
-        "delivery": "sharp punch",
-        "image_query": "pillar cracking open",
-        "visual_prompt": "A massive stone pillar cracking wide open with intense golden sparks and lightning bursting out inside a ancient temple mandapam, dramatic shadows, 2D storybook style, no text.",
-        "subtitle_tenglish": "Stambham pagilindi!",
-        "pause_after_sec": 0.1
+        "title": "The Secret Strength",
+        "narration": "పర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం.",
+        "delivery": "inspiring, steady",
+        "image_query": "glowing mountain symbol",
+        "visual_prompt": "A magical 2D widescreen illustration of a glowing golden mountain peak under a starry sky, radiating peaceful and steady light, symbolizing inner strength and patience, no text.",
+        "subtitle_tenglish": "Parvathamla ekagrathatho undatame Ammavari asalu rahasyam.",
+        "pause_after_sec": 0.12
       },
       {
         "id": 4,
-        "title": "Twist",
-        "narration": "అరెరే—ఆ నరసింహ స్వామి రూపం చూసి అంతా షాక్ అయ్యారు!",
-        "delivery": "dramatic gasp",
-        "image_query": "fierce half lion avatar",
-        "visual_prompt": "A majestic and powerful half-lion half-man deity emerging with a radiant divine aura, soft gentle expression looking down at the little child, 2D storybook art, no text.",
-        "subtitle_tenglish": "Arere—aa Narasimha swami roopam choosi antha shock ayyaru!",
+        "title": "The Big Twist",
+        "narration": "అరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా?",
+        "delivery": "surprised, excited",
+        "image_query": "surprised kids watching mountain",
+        "visual_prompt": "A charming 2D animated scene of two curious children looking up in amazement at a glowing mountain horizon with wide starry eyes and joyful expressions, vibrant colors, no text.",
+        "subtitle_tenglish": "Arere—nijama?! Kondala nilabadite korukunna lakshyam dorukutunda?",
         "pause_after_sec": 0.45
       },
       {
         "id": 5,
-        "title": "Divine Protection",
-        "narration": "ఆ క్షణంలో భక్తుడిని కాపాడడానికి సాక్షాత్కరించారు.",
-        "delivery": "warm wonder",
-        "image_query": "gentle divine glow",
-        "visual_prompt": "A glowing warm divine shield protecting the joyful boy as golden lotus petals gently fall around them in the temple hall, beautiful traditional artwork, no text.",
-        "subtitle_tenglish": "Aa kshanamlo bhaktudini kaapaadadaaniki saakshathkarinchaaru.",
-        "pause_after_sec": 0.14
+        "title": "Patience Wins",
+        "narration": "కష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు.",
+        "delivery": "warm, encouraging",
+        "image_query": "child climbing smiling",
+        "visual_prompt": "A warm and inspiring 2D storybook art showing a cheerful child smiling happily after reaching the top of a small green hill, holding a little flower under warm sunshine, no text.",
+        "subtitle_tenglish": "Kashthamaina panulaina sare opikatho itte sadinchavachu.",
+        "pause_after_sec": 0.12
       },
       {
         "id": 6,
-        "title": "Moral",
-        "narration": "నిజమైన భక్తి ఉంటే ఏ భయమైనా మాయమైపోతుంది.",
-        "delivery": "soothing smile",
-        "image_query": "peaceful happy boy",
-        "visual_prompt": "The young boy smiling peacefully with folded hands under a comforting golden glow of evening light, peaceful temple backdrop, 2D illustration, no text.",
-        "subtitle_tenglish": "Nijamaina bhakti unte ye bhayamaina maayamaipothundi.",
-        "pause_after_sec": 0.16
+        "title": "Devi Maa Blessing",
+        "narration": "అమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది.",
+        "delivery": "reverent, gentle",
+        "image_query": "gentle glowing divine light",
+        "visual_prompt": "A beautiful 2D artistic depiction of soft golden divine rays gently touching a blooming lotus flower on a crystal-clear mountain stream, peaceful and sacred mood, no text.",
+        "subtitle_tenglish": "Ammavari dayatho manaku antholeni dhairyam vostundi.",
+        "pause_after_sec": 0.12
       },
       {
         "id": 7,
-        "title": "Open Question",
-        "narration": "మీకు ఎప్పుడైనా భయం వేస్తే మీ ధైర్యం ఏంటి? కామెంట్ చేయండి!",
-        "delivery": "playful challenge",
-        "image_query": "kids temple courtyard",
-        "visual_prompt": "A warm, beautiful evening temple setting with glowing brass lamps and floating marigold flowers, welcoming storybook final frame, no text.",
-        "subtitle_tenglish": "Meeku eppudaina bhayam veste mee dhairyam enti? Comment cheyandi!",
-        "pause_after_sec": 0.12
+        "title": "Curiosity Question",
+        "narration": "మీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?",
+        "delivery": "playful, asking question",
+        "image_query": "kids thinking smiling",
+        "visual_prompt": "A cute and delightful 2D storybook illustration of two cute kids scratching their heads playfully with happy smiles, surrounded by friendly butterflies and mountain flowers, no text.",
+        "subtitle_tenglish": "Meeku edi kashtam? Kondala opika pattadama leda parugu pettadama?",
+        "pause_after_sec": 0.15
       }
     ],
     "video_generated": true,
-    "video_title": "Narasimha & Prahlad: Vishaalu laanti bhayam enduku?"
+    "video_title": "🏔️ Why Parvati Maa Is Called Daughter of the Mountains! #shorts"
   },
   {
     "story": {
@@ -2180,90 +2093,90 @@
   },
   {
     "story": {
-      "episode_id": 99,
-      "title": "Tenali Ramakrishna ki chinna kutti math trick!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "వీధి స్కూల్లో టెనాలి గారు మామిడి బుట్టను 7 పిల్లలకు ఎలా భాగిస్తారు?",
-      "takeaway": "Tenali used clever division by sharing mangoes equally, teaching kids quick mental math for fair sharing.",
-      "visual_idea": "A school classroom with Tenali Ramakrishna holding a basket of mangoes, kids watching as he splits them into equal piles with a smile.",
-      "full_story": "వీధి స్కూల్లో టెనాలి గారు మామిడి బుట్టను 7 పిల్లలకు ఎలా భాగిస్తారు? టెనాలి చిరునవ్వుతో బుట్టలోని మామిడి 21 గుండ్లను అందరికీ చూపుతాడు. ప్రతి పిల్లకి 3 మామిడి, మిగతా ఏదీ లేదు, అందరూ నవ్వారు! అబ్బాయిలు గందరగోళం! లెక్కలో పొరపాటు, బుట్టలో 20 మాత్రమే! అరెరే—నిజమా?! బుట్టలో 21 మామిడి, మిగిలిన 1 ఆయన బొమ్మలో! టెనాలి ఒక బంగారు బొమ్మతో 1 మామిడిని దాచి, 7 పిల్లలకు 3‑3గా ఇచ్చాడు. ఇలా చతురతతో భాగిస్తే అందరికీ సమానంగా సంతోషం! మీరు కూడా ఏ సంఖ్యను ఇలా పంచుతారు?"
+      "episode_id": 98,
+      "title": "Narasimha & Prahlad: Vishaalu laanti bhayam enduku?",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "భయంకరమైన అరుపు వినబడితే చిన్నారి ప్రహ్లాదుడు ఎలా కాపాడబడ్డాడు?",
+      "takeaway": "In the Narasimha story, the deity appeared to protect Prahlad from his father's anger, showing that devotion overcomes fear.",
+      "visual_idea": "A vibrant temple courtyard with young Prahlad holding a cup, a fierce half-lion Narasimha emerging, and a gentle glow indicating divine protection.",
+      "full_story": "భయంకరమైన అరుపు వినబడితే చిన్నారి ప్రహ్లాదుడు ఎలా కాపాడబడ్డాడు? వాళ్ల నాన్న కోపంతో మండిపడుతున్నా ప్రహ్లాదుడి మనసులో భయమే లేదు! స్తంభం పగిలింది! అరెరే—ఆ నరసింహ స్వామి రూపం చూసి అంతా షాక్ అయ్యారు! ఆ క్షణంలో భక్తుడిని కాపాడడానికి సాక్షాత్కరించారు. నిజమైన భక్తి ఉంటే ఏ భయమైనా మాయమైపోతుంది. మీకు ఎప్పుడైనా భయం వేస్తే మీ ధైర్యం ఏంటి? కామెంట్ చేయండి!"
     },
-    "transcript": "వీధి స్కూల్లో టెనాలి గారు మామిడి బుట్టను 7 పిల్లలకు ఎలా భాగిస్తారు?\nటెనాలి చిరునవ్వుతో బుట్టలోని మామిడి 21 గుండ్లను అందరికీ చూపుతాడు.\nప్రతి పిల్లకి 3 మామిడి, మిగతా ఏదీ లేదు, అందరూ నవ్వారు!\nఅబ్బాయిలు గందరగోళం! లెక్కలో పొరపాటు, బుట్టలో 20 మాత్రమే!\nఅరెరే—నిజమా?! బుట్టలో 21 మామిడి, మిగిలిన 1 ఆయన బొమ్మలో!\nటెనాలి ఒక బంగారు బొమ్మతో 1 మామిడిని దాచి, 7 పిల్లలకు 3‑3గా ఇచ్చాడు.\nఇలా చతురతతో భాగిస్తే అందరికీ సమానంగా సంతోషం! మీరు కూడా ఏ సంఖ్యను ఇలా పంచుతారు?",
+    "transcript": "భయంకరమైన అరుపు వినబడితే చిన్నారి ప్రహ్లాదుడు ఎలా కాపాడబడ్డాడు?\nవాళ్ల నాన్న కోపంతో మండిపడుతున్నా ప్రహ్లాదుడి మనసులో భయమే లేదు!\nస్తంభం పగిలింది!\nఅరెరే—ఆ నరసింహ స్వామి రూపం చూసి అంతా షాక్ అయ్యారు!\nఆ క్షణంలో భక్తుడిని కాపాడడానికి సాక్షాత్కరించారు.\nనిజమైన భక్తి ఉంటే ఏ భయమైనా మాయమైపోతుంది.\nమీకు ఎప్పుడైనా భయం వేస్తే మీ ధైర్యం ఏంటి? కామెంట్ చేయండి!",
     "script": [
       {
         "id": 1,
-        "title": "Hook Question",
-        "narration": "వీధి స్కూల్లో టెనాలి గారు మామిడి బుట్టను 7 పిల్లలకు ఎలా భాగిస్తారు?",
-        "delivery": "curious, upbeat",
-        "image_query": "school basket",
-        "visual_prompt": "Close‑up of a bright mango basket on a school bench, Tenali Ramakrishna smiling, a group of 7 eager kids peeking from the side, warm daylight.",
-        "subtitle_tenglish": "Veedhi school lo Tenali garu mango buttanu 7 pillalaki ela bhaagistaru?",
+        "title": "Hook",
+        "narration": "భయంకరమైన అరుపు వినబడితే చిన్నారి ప్రహ్లాదుడు ఎలా కాపాడబడ్డాడు?",
+        "delivery": "curious, leaning in",
+        "image_query": "young boy looking up",
+        "visual_prompt": "A vibrant Indian temple courtyard at twilight with a young boy looking up with wide, curious eyes, glowing marigold garlands hanging around, cinematic lighting, 2D storybook style, no text.",
+        "subtitle_tenglish": "Bhayamkaramaana arupulu vinabadithe chinnari Prahladudu ela kaapaadabaddadu?",
         "pause_after_sec": 0.12
       },
       {
         "id": 2,
-        "title": "Tenali Shows Mangoes",
-        "narration": "టెనాలి చిరునవ్వుతో బుట్టలోని మామిడి 21 గుండ్లను అందరికీ చూపుతాడు.",
-        "delivery": "playful grin",
-        "image_query": "tenali mango",
-        "visual_prompt": "Wide shot of the school courtyard, Tenali holding the basket high, 21 mangoes clearly visible, children’s eyes wide with wonder, bright colors.",
-        "subtitle_tenglish": "Tenali chirunavvuto buttlonI mango 21 gundlanu andariki chooputadu.",
+        "title": "Conflict",
+        "narration": "వాళ్ల నాన్న కోపంతో మండిపడుతున్నా ప్రహ్లాదుడి మనసులో భయమే లేదు!",
+        "delivery": "tense whisper",
+        "image_query": "angry king stern face",
+        "visual_prompt": "A grand royal palace hall with an angry king pointing his finger sternly, while a brave little boy stands calmly holding a small brass cup, rich traditional colors, 2D art, no text.",
+        "subtitle_tenglish": "Vaalla naanna kopamtho mandipaduthunna Prahladudi manasulo bhayame ledu!",
         "pause_after_sec": 0.14
       },
       {
         "id": 3,
-        "title": "Simple Division",
-        "narration": "ప్రతి పిల్లకి 3 మామిడి, మిగతా ఏదీ లేదు, అందరూ నవ్వారు!",
-        "delivery": "warm laughter",
-        "image_query": "kids sharing",
-        "visual_prompt": "Kids line up receiving three mangoes each, hands reaching, smiling faces, Tenali watching proudly.",
-        "subtitle_tenglish": "Prati pillaki 3 mango, migatha edi ledu, andaroo navvaru!",
-        "pause_after_sec": 0.13
+        "title": "Action",
+        "narration": "స్తంభం పగిలింది!",
+        "delivery": "sharp punch",
+        "image_query": "pillar cracking open",
+        "visual_prompt": "A massive stone pillar cracking wide open with intense golden sparks and lightning bursting out inside a ancient temple mandapam, dramatic shadows, 2D storybook style, no text.",
+        "subtitle_tenglish": "Stambham pagilindi!",
+        "pause_after_sec": 0.1
       },
       {
         "id": 4,
-        "title": "Counting Confusion",
-        "narration": "అబ్బాయిలు గందరగోళం! లెక్కలో పొరపాటు, బుట్టలో 20 మాత్రమే!",
-        "delivery": "surprised whisper",
-        "image_query": "confused kids",
-        "visual_prompt": "Close‑up of two boys scratching heads, a thought bubble showing 20 mangoes, Tenali raising an eyebrow.",
-        "subtitle_tenglish": "Abbayaalu gandaragolam! lekka lo porapatu, buttlo 20!",
+        "title": "Twist",
+        "narration": "అరెరే—ఆ నరసింహ స్వామి రూపం చూసి అంతా షాక్ అయ్యారు!",
+        "delivery": "dramatic gasp",
+        "image_query": "fierce half lion avatar",
+        "visual_prompt": "A majestic and powerful half-lion half-man deity emerging with a radiant divine aura, soft gentle expression looking down at the little child, 2D storybook art, no text.",
+        "subtitle_tenglish": "Arere—aa Narasimha swami roopam choosi antha shock ayyaru!",
         "pause_after_sec": 0.45
       },
       {
         "id": 5,
-        "title": "Magic Reveal",
-        "narration": "అరెరే—నిజమా?! బుట్టలో 21 మామిడి, మిగిలిన 1 ఆయన బొమ్మలో!",
-        "delivery": "dramatic reveal",
-        "image_query": "golden toy",
-        "visual_prompt": "Tenali lifts a golden toy elephant, a hidden mango pops out, children gasp, bright sparkles around the mango.",
-        "subtitle_tenglish": "Arere—nijama?! Buttlo 21 mango, migilina 1 ayana bombalo!",
-        "pause_after_sec": 0.48
+        "title": "Divine Protection",
+        "narration": "ఆ క్షణంలో భక్తుడిని కాపాడడానికి సాక్షాత్కరించారు.",
+        "delivery": "warm wonder",
+        "image_query": "gentle divine glow",
+        "visual_prompt": "A glowing warm divine shield protecting the joyful boy as golden lotus petals gently fall around them in the temple hall, beautiful traditional artwork, no text.",
+        "subtitle_tenglish": "Aa kshanamlo bhaktudini kaapaadadaaniki saakshathkarinchaaru.",
+        "pause_after_sec": 0.14
       },
       {
         "id": 6,
-        "title": "Clever Trick",
-        "narration": "టెనాలి ఒక బంగారు బొమ్మతో 1 మామిడిని దాచి, 7 పిల్లలకు 3‑3గా ఇచ్చాడు.",
-        "delivery": "confident smile",
-        "image_query": "division trick",
-        "visual_prompt": "Tenali placing the hidden mango inside the golden toy, then handing out three mangoes to each child, everyone cheering.",
-        "subtitle_tenglish": "Tenali oka bangaru bombato 1 mango nidachi, 7 pillalaki 3-3ga ichadu.",
-        "pause_after_sec": 0.15
+        "title": "Moral",
+        "narration": "నిజమైన భక్తి ఉంటే ఏ భయమైనా మాయమైపోతుంది.",
+        "delivery": "soothing smile",
+        "image_query": "peaceful happy boy",
+        "visual_prompt": "The young boy smiling peacefully with folded hands under a comforting golden glow of evening light, peaceful temple backdrop, 2D illustration, no text.",
+        "subtitle_tenglish": "Nijamaina bhakti unte ye bhayamaina maayamaipothundi.",
+        "pause_after_sec": 0.16
       },
       {
         "id": 7,
-        "title": "Happy Sharing",
-        "narration": "ఇలా చతురతతో భాగిస్తే అందరికీ సమానంగా సంతోషం! మీరు కూడా ఏ సంఖ్యను ఇలా పంచుతారు?",
-        "delivery": "joyful invitation",
-        "image_query": "happy kids",
-        "visual_prompt": "Group of kids holding mangoes, laughing together, Tenali waving, background shows a sunny school yard with a banner ‘Fair Sharing’.",
-        "subtitle_tenglish": "Ila chaturattho bhaagiste andariki samaananga santosh! Meeru kooda ye sankhyanu ila panchutaaru?",
-        "pause_after_sec": 0.2
+        "title": "Open Question",
+        "narration": "మీకు ఎప్పుడైనా భయం వేస్తే మీ ధైర్యం ఏంటి? కామెంట్ చేయండి!",
+        "delivery": "playful challenge",
+        "image_query": "kids temple courtyard",
+        "visual_prompt": "A warm, beautiful evening temple setting with glowing brass lamps and floating marigold flowers, welcoming storybook final frame, no text.",
+        "subtitle_tenglish": "Meeku eppudaina bhayam veste mee dhairyam enti? Comment cheyandi!",
+        "pause_after_sec": 0.12
       }
     ],
     "video_generated": true,
-    "video_title": "Tenali Ramakrishna ki chinna kutti math trick!"
+    "video_title": "Narasimha & Prahlad: Vishaalu laanti bhayam enduku?"
   },
   {
     "story": {
@@ -2352,6 +2265,93 @@
     ],
     "video_generated": false,
     "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 99,
+      "title": "Tenali Ramakrishna ki chinna kutti math trick!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "వీధి స్కూల్లో టెనాలి గారు మామిడి బుట్టను 7 పిల్లలకు ఎలా భాగిస్తారు?",
+      "takeaway": "Tenali used clever division by sharing mangoes equally, teaching kids quick mental math for fair sharing.",
+      "visual_idea": "A school classroom with Tenali Ramakrishna holding a basket of mangoes, kids watching as he splits them into equal piles with a smile.",
+      "full_story": "వీధి స్కూల్లో టెనాలి గారు మామిడి బుట్టను 7 పిల్లలకు ఎలా భాగిస్తారు? టెనాలి చిరునవ్వుతో బుట్టలోని మామిడి 21 గుండ్లను అందరికీ చూపుతాడు. ప్రతి పిల్లకి 3 మామిడి, మిగతా ఏదీ లేదు, అందరూ నవ్వారు! అబ్బాయిలు గందరగోళం! లెక్కలో పొరపాటు, బుట్టలో 20 మాత్రమే! అరెరే—నిజమా?! బుట్టలో 21 మామిడి, మిగిలిన 1 ఆయన బొమ్మలో! టెనాలి ఒక బంగారు బొమ్మతో 1 మామిడిని దాచి, 7 పిల్లలకు 3‑3గా ఇచ్చాడు. ఇలా చతురతతో భాగిస్తే అందరికీ సమానంగా సంతోషం! మీరు కూడా ఏ సంఖ్యను ఇలా పంచుతారు?"
+    },
+    "transcript": "వీధి స్కూల్లో టెనాలి గారు మామిడి బుట్టను 7 పిల్లలకు ఎలా భాగిస్తారు?\nటెనాలి చిరునవ్వుతో బుట్టలోని మామిడి 21 గుండ్లను అందరికీ చూపుతాడు.\nప్రతి పిల్లకి 3 మామిడి, మిగతా ఏదీ లేదు, అందరూ నవ్వారు!\nఅబ్బాయిలు గందరగోళం! లెక్కలో పొరపాటు, బుట్టలో 20 మాత్రమే!\nఅరెరే—నిజమా?! బుట్టలో 21 మామిడి, మిగిలిన 1 ఆయన బొమ్మలో!\nటెనాలి ఒక బంగారు బొమ్మతో 1 మామిడిని దాచి, 7 పిల్లలకు 3‑3గా ఇచ్చాడు.\nఇలా చతురతతో భాగిస్తే అందరికీ సమానంగా సంతోషం! మీరు కూడా ఏ సంఖ్యను ఇలా పంచుతారు?",
+    "script": [
+      {
+        "id": 1,
+        "title": "Hook Question",
+        "narration": "వీధి స్కూల్లో టెనాలి గారు మామిడి బుట్టను 7 పిల్లలకు ఎలా భాగిస్తారు?",
+        "delivery": "curious, upbeat",
+        "image_query": "school basket",
+        "visual_prompt": "Close‑up of a bright mango basket on a school bench, Tenali Ramakrishna smiling, a group of 7 eager kids peeking from the side, warm daylight.",
+        "subtitle_tenglish": "Veedhi school lo Tenali garu mango buttanu 7 pillalaki ela bhaagistaru?",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 2,
+        "title": "Tenali Shows Mangoes",
+        "narration": "టెనాలి చిరునవ్వుతో బుట్టలోని మామిడి 21 గుండ్లను అందరికీ చూపుతాడు.",
+        "delivery": "playful grin",
+        "image_query": "tenali mango",
+        "visual_prompt": "Wide shot of the school courtyard, Tenali holding the basket high, 21 mangoes clearly visible, children’s eyes wide with wonder, bright colors.",
+        "subtitle_tenglish": "Tenali chirunavvuto buttlonI mango 21 gundlanu andariki chooputadu.",
+        "pause_after_sec": 0.14
+      },
+      {
+        "id": 3,
+        "title": "Simple Division",
+        "narration": "ప్రతి పిల్లకి 3 మామిడి, మిగతా ఏదీ లేదు, అందరూ నవ్వారు!",
+        "delivery": "warm laughter",
+        "image_query": "kids sharing",
+        "visual_prompt": "Kids line up receiving three mangoes each, hands reaching, smiling faces, Tenali watching proudly.",
+        "subtitle_tenglish": "Prati pillaki 3 mango, migatha edi ledu, andaroo navvaru!",
+        "pause_after_sec": 0.13
+      },
+      {
+        "id": 4,
+        "title": "Counting Confusion",
+        "narration": "అబ్బాయిలు గందరగోళం! లెక్కలో పొరపాటు, బుట్టలో 20 మాత్రమే!",
+        "delivery": "surprised whisper",
+        "image_query": "confused kids",
+        "visual_prompt": "Close‑up of two boys scratching heads, a thought bubble showing 20 mangoes, Tenali raising an eyebrow.",
+        "subtitle_tenglish": "Abbayaalu gandaragolam! lekka lo porapatu, buttlo 20!",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 5,
+        "title": "Magic Reveal",
+        "narration": "అరెరే—నిజమా?! బుట్టలో 21 మామిడి, మిగిలిన 1 ఆయన బొమ్మలో!",
+        "delivery": "dramatic reveal",
+        "image_query": "golden toy",
+        "visual_prompt": "Tenali lifts a golden toy elephant, a hidden mango pops out, children gasp, bright sparkles around the mango.",
+        "subtitle_tenglish": "Arere—nijama?! Buttlo 21 mango, migilina 1 ayana bombalo!",
+        "pause_after_sec": 0.48
+      },
+      {
+        "id": 6,
+        "title": "Clever Trick",
+        "narration": "టెనాలి ఒక బంగారు బొమ్మతో 1 మామిడిని దాచి, 7 పిల్లలకు 3‑3గా ఇచ్చాడు.",
+        "delivery": "confident smile",
+        "image_query": "division trick",
+        "visual_prompt": "Tenali placing the hidden mango inside the golden toy, then handing out three mangoes to each child, everyone cheering.",
+        "subtitle_tenglish": "Tenali oka bangaru bombato 1 mango nidachi, 7 pillalaki 3-3ga ichadu.",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 7,
+        "title": "Happy Sharing",
+        "narration": "ఇలా చతురతతో భాగిస్తే అందరికీ సమానంగా సంతోషం! మీరు కూడా ఏ సంఖ్యను ఇలా పంచుతారు?",
+        "delivery": "joyful invitation",
+        "image_query": "happy kids",
+        "visual_prompt": "Group of kids holding mangoes, laughing together, Tenali waving, background shows a sunny school yard with a banner ‘Fair Sharing’.",
+        "subtitle_tenglish": "Ila chaturattho bhaagiste andariki samaananga santosh! Meeru kooda ye sankhyanu ila panchutaaru?",
+        "pause_after_sec": 0.2
+      }
+    ],
+    "video_generated": true,
+    "video_title": "Tenali Ramakrishna ki chinna kutti math trick!"
   },
   {
     "story": {
@@ -2458,93 +2458,6 @@
   },
   {
     "story": {
-      "episode_id": 87,
-      "title": "One Teaspoon of a Neutron Star Weighs as Much as a Mountain!",
-      "series": "Series 5: Space & Cosmic Adventures",
-      "series_key": "space_cosmos",
-      "hook": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?",
-      "takeaway": "A neutron star crushes the mass of a whole sun into a glowing spinning city-sized ball!",
-      "visual_idea": "Cutaway diagram comparing a pulsing glowing neutron star the size of a city to a giant mountain on a scale",
-      "full_story": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా? అసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది? పెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది! అరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది! అందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది. అలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే! మరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!"
-    },
-    "transcript": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?\nఅసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది?\nపెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది!\nఅరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది!\nఅందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది.\nఅలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే!\nమరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!",
-    "script": [
-      {
-        "id": 1,
-        "title": "Hook Teaspoon",
-        "narration": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?",
-        "delivery": "curious, leaning in",
-        "image_query": "tiny teaspoon heavy mountain scale",
-        "visual_prompt": "Animated explainer diagram showing a glowing tiny teaspoon resting on one side of a digital scale, heavily tilting down while a massive rocky mountain sits on the other side. Mascot in lower corner pointing with wide amazed eyes. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Okk chinna teaspoon matti baruvu oka pedda konda antha untundante nammuthara?",
-        "pause_after_sec": 0.45
-      },
-      {
-        "id": 2,
-        "title": "Space Journey",
-        "narration": "అసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది?",
-        "delivery": "suspenseful whisper",
-        "image_query": "glowing deep space neutron star",
-        "visual_prompt": "Stylized 2D animated deep space background with swirling purple nebula clouds and a pulsing, super-dense spinning neutron star glowing with bright energy beams. Mascot looking through a sparkly telescope. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Asalu antharikshamlo antha baruvaina vichitramaina vasthuvu ekkada undi?",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 3,
-        "title": "Giant Star Collapse",
-        "narration": "పెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది!",
-        "delivery": "dramatic revelation",
-        "image_query": "giant star collapsing explosion",
-        "visual_prompt": "Animated sequence of a huge bright star rapidly shrinking inward with flashing light rings, transforming into an intensely compact, pulsing sphere. Mascot watching with hands on cheeks. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Pedda nakshatram chanipoyi kuppakoolipothe ilanti vinta star puduthundi!",
-        "pause_after_sec": 0.15
-      },
-      {
-        "id": 4,
-        "title": "City Size Versus Sun",
-        "narration": "అరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది!",
-        "delivery": "shocked realization",
-        "image_query": "sun mass compressed city size",
-        "visual_prompt": "Side-by-side comparison diagram showing a giant glowing sun transforming and condensing down into a tiny city-sized glowing ball floating next to a modern skyline. Mascot gasping in utter shock. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Arere—nijama?! Oka pedda sooryudi baruvantha oka chinna nagaramantha sizeloki kudinchukupothundi!",
-        "pause_after_sec": 0.5
-      },
-      {
-        "id": 5,
-        "title": "Unbelievable Density",
-        "narration": "అందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది.",
-        "delivery": "fast energetic",
-        "image_query": "packed particles intense pressure",
-        "visual_prompt": "Animated zoom-in cross-section diagram showing tiny glowing particles crammed extremely tight together under crushing magnetic pressure lines. Mascot holding a magnifying glass. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Anduke dani lopala padardham antha vipareethamga pindabadi untundi.",
-        "pause_after_sec": 0.12
-      },
-      {
-        "id": 6,
-        "title": "Teaspoon vs Mountain",
-        "narration": "అలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే!",
-        "delivery": "playful awe",
-        "image_query": "teaspoon lifting mountain weight",
-        "visual_prompt": "Playful animated scale showing a tiny shiny spoon lifting a cartoon mountain with colorful strain lines and funny sweat drops. Mascot cheering with pom-poms. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Alanti chota oka chencha padardham teesthe, mana bhoomi meedi konda antha baruvu moyalsinde!",
-        "pause_after_sec": 0.14
-      },
-      {
-        "id": 7,
-        "title": "Rewatch Curiosity Loop",
-        "narration": "మరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!",
-        "delivery": "warm smiling invite",
-        "image_query": "neutron star near earth space",
-        "visual_prompt": "Vibrant animated scene of a sparkling neutron star spinning near a friendly blue Earth globe with question marks floating around. Mascot giving a big thumbs-up wink. x=120..1176, y=280..1140.",
-        "subtitle_tenglish": "Mari ee vichitramaina neutron nakshatram mana bhoomiki daggaraga unte emavutundi? Comment cheyandi!",
-        "pause_after_sec": 0.2
-      }
-    ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 101,
       "title": "Gully cricket spin: Ball ki 3 spin tricks!",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -2633,17 +2546,88 @@
   },
   {
     "story": {
-      "episode_id": 85,
-      "title": "The Pizza Slice Trick That Proves What Pi (π) Really Is!",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "series_key": "magical_math",
-      "hook": "Wrap any pizza's crust edge three times across the middle—notice that tiny extra 0.14 left over?!",
-      "takeaway": "Whether it's a tiny coin or giant Earth, circle edge divided by width ALWAYS equals 3.14159 (Pi)!",
-      "visual_idea": "Crisp animated circle unrolling its circumference strip against three diameters plus glowing .14 gap",
-      "full_story": null
+      "episode_id": 87,
+      "title": "One Teaspoon of a Neutron Star Weighs as Much as a Mountain!",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?",
+      "takeaway": "A neutron star crushes the mass of a whole sun into a glowing spinning city-sized ball!",
+      "visual_idea": "Cutaway diagram comparing a pulsing glowing neutron star the size of a city to a giant mountain on a scale",
+      "full_story": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా? అసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది? పెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది! అరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది! అందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది. అలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే! మరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!"
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?\nఅసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది?\nపెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది!\nఅరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది!\nఅందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది.\nఅలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే!\nమరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!",
+    "script": [
+      {
+        "id": 1,
+        "title": "Hook Teaspoon",
+        "narration": "ఒక్క చిన్న టీస్పూన్ మట్టి బరువు ఒక పెద్ద కొండ అంత ఉంటుందంటే నమ్ముతారా?",
+        "delivery": "curious, leaning in",
+        "image_query": "tiny teaspoon heavy mountain scale",
+        "visual_prompt": "Animated explainer diagram showing a glowing tiny teaspoon resting on one side of a digital scale, heavily tilting down while a massive rocky mountain sits on the other side. Mascot in lower corner pointing with wide amazed eyes. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Okk chinna teaspoon matti baruvu oka pedda konda antha untundante nammuthara?",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 2,
+        "title": "Space Journey",
+        "narration": "అసలు అంతరిక్షంలో అంత బరువైన విచిత్రమైన వస్తువు ఎక్కడ ఉంది?",
+        "delivery": "suspenseful whisper",
+        "image_query": "glowing deep space neutron star",
+        "visual_prompt": "Stylized 2D animated deep space background with swirling purple nebula clouds and a pulsing, super-dense spinning neutron star glowing with bright energy beams. Mascot looking through a sparkly telescope. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Asalu antharikshamlo antha baruvaina vichitramaina vasthuvu ekkada undi?",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "Giant Star Collapse",
+        "narration": "పెద్ద నక్షత్రం చనిపోయి కుప్పకూలిపోతే ఇలాంటి వింత స్టార్ పుడుతుంది!",
+        "delivery": "dramatic revelation",
+        "image_query": "giant star collapsing explosion",
+        "visual_prompt": "Animated sequence of a huge bright star rapidly shrinking inward with flashing light rings, transforming into an intensely compact, pulsing sphere. Mascot watching with hands on cheeks. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Pedda nakshatram chanipoyi kuppakoolipothe ilanti vinta star puduthundi!",
+        "pause_after_sec": 0.15
+      },
+      {
+        "id": 4,
+        "title": "City Size Versus Sun",
+        "narration": "అరెరే—నిజమా?! ఒక పెద్ద సూర్యుడి బరువంతా ఒక చిన్న నగరమంత సైజులోకి కుదించుకుపోతుంది!",
+        "delivery": "shocked realization",
+        "image_query": "sun mass compressed city size",
+        "visual_prompt": "Side-by-side comparison diagram showing a giant glowing sun transforming and condensing down into a tiny city-sized glowing ball floating next to a modern skyline. Mascot gasping in utter shock. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Arere—nijama?! Oka pedda sooryudi baruvantha oka chinna nagaramantha sizeloki kudinchukupothundi!",
+        "pause_after_sec": 0.5
+      },
+      {
+        "id": 5,
+        "title": "Unbelievable Density",
+        "narration": "అందుకే దాని లోపల పదార్థం అంతా విపరీతంగా పిండబడి ఉంటుంది.",
+        "delivery": "fast energetic",
+        "image_query": "packed particles intense pressure",
+        "visual_prompt": "Animated zoom-in cross-section diagram showing tiny glowing particles crammed extremely tight together under crushing magnetic pressure lines. Mascot holding a magnifying glass. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Anduke dani lopala padardham antha vipareethamga pindabadi untundi.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 6,
+        "title": "Teaspoon vs Mountain",
+        "narration": "అలాంటి చోట ఒక చెంచా పదార్థం తీస్తే, మన భూమి మీది కొండ అంత బరువు మోయాల్సిందే!",
+        "delivery": "playful awe",
+        "image_query": "teaspoon lifting mountain weight",
+        "visual_prompt": "Playful animated scale showing a tiny shiny spoon lifting a cartoon mountain with colorful strain lines and funny sweat drops. Mascot cheering with pom-poms. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Alanti chota oka chencha padardham teesthe, mana bhoomi meedi konda antha baruvu moyalsinde!",
+        "pause_after_sec": 0.14
+      },
+      {
+        "id": 7,
+        "title": "Rewatch Curiosity Loop",
+        "narration": "మరి ఈ విచిత్రమైన న్యూట్రాన్ నక్షత్రం మన భూమికి దగ్గరగా ఉంటే ఏమవుతుంది? కామెంట్ చేయండి!",
+        "delivery": "warm smiling invite",
+        "image_query": "neutron star near earth space",
+        "visual_prompt": "Vibrant animated scene of a sparkling neutron star spinning near a friendly blue Earth globe with question marks floating around. Mascot giving a big thumbs-up wink. x=120..1176, y=280..1140.",
+        "subtitle_tenglish": "Mari ee vichitramaina neutron nakshatram mana bhoomiki daggaraga unte emavutundi? Comment cheyandi!",
+        "pause_after_sec": 0.2
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -2732,6 +2716,22 @@
         "pause_after_sec": 0.3
       }
     ],
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 85,
+      "title": "The Pizza Slice Trick That Proves What Pi (π) Really Is!",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Wrap any pizza's crust edge three times across the middle—notice that tiny extra 0.14 left over?!",
+      "takeaway": "Whether it's a tiny coin or giant Earth, circle edge divided by width ALWAYS equals 3.14159 (Pi)!",
+      "visual_idea": "Crisp animated circle unrolling its circumference strip against three diameters plus glowing .14 gap",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -2945,6 +2945,22 @@
   },
   {
     "story": {
+      "episode_id": 73,
+      "title": "What Happens Inside a Popcorn Kernel Right Before POP?!",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "Do you know why every yellow corn seed holds a secret drop of water ready to pop?",
+      "takeaway": "Trapped steam builds huge pressure inside the hard shell until starch puffs 40 times bigger!",
+      "visual_idea": "Animated cross-section inside a heated corn kernel turning trapped blue water droplets into white steam puff",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 105,
       "title": "Elephant pond lo splash time ki math trick enti?",
       "series": "Series 3: Amazing Animals & Cool Inventions",
@@ -3033,38 +3049,6 @@
   },
   {
     "story": {
-      "episode_id": 73,
-      "title": "What Happens Inside a Popcorn Kernel Right Before POP?!",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "Do you know why every yellow corn seed holds a secret drop of water ready to pop?",
-      "takeaway": "Trapped steam builds huge pressure inside the hard shell until starch puffs 40 times bigger!",
-      "visual_idea": "Animated cross-section inside a heated corn kernel turning trapped blue water droplets into white steam puff",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 12,
-      "title": "The Temple Carved From ONE Single Mountain! (Kailasa at Ellora)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Do you know builders carved an entire mountain temple from the top downward without stacking bricks?",
-      "takeaway": "Builders at Ellora Caves sculpted the entire multi-story Kailasa Temple from top to bottom out of a single basalt cliff, proving patience and imagination can reshape mountains.",
-      "visual_idea": "Magical miniature chisel animation carving downward into a massive dark cliff face, revealing stone elephants, bridges, and spires emerging cleanly from solid rock.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 106,
       "title": "9 times table finger trick school lo 5 seconds lo?",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
@@ -3148,6 +3132,22 @@
         "pause_after_sec": 0.1
       }
     ],
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 12,
+      "title": "The Temple Carved From ONE Single Mountain! (Kailasa at Ellora)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Do you know builders carved an entire mountain temple from the top downward without stacking bricks?",
+      "takeaway": "Builders at Ellora Caves sculpted the entire multi-story Kailasa Temple from top to bottom out of a single basalt cliff, proving patience and imagination can reshape mountains.",
+      "visual_idea": "Magical miniature chisel animation carving downward into a massive dark cliff face, revealing stone elephants, bridges, and spires emerging cleanly from solid rock.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -3257,22 +3257,6 @@
   },
   {
     "story": {
-      "episode_id": 108,
-      "title": "School bus lo 18 students ki rocket Wi‑Fi secret enti?",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "School bus lo 18 students ki rocket Wi‑Fi secret enti?",
-      "takeaway": "Rockets use telemetry radios that send data like Wi‑Fi, using specific frequencies to talk with ground stations.",
-      "visual_idea": "A bright yellow school bus parked near the Sriharikota launch pad, kids looking at a cartoon rocket with signal waves connecting to a laptop inside the bus.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 13,
       "title": "The Living Bridges That Grow Stronger Every Year! (Meghalaya)",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -3289,13 +3273,13 @@
   },
   {
     "story": {
-      "episode_id": 41,
-      "title": "How Traffic Lights Learned to Think! (Garrett Morgan)",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "What if one street accident inspired adding the yellow glow to every traffic light today?",
-      "takeaway": "Inventor Garrett Morgan created an early three-position traffic signal with a \"caution/slow down\" warning phase so drivers had time to stop safely before crossing.",
-      "visual_idea": "Bustling retro cartoon street corner; old-fashioned cars and horses politely pause as a glowing yellow warning light turns on before switching smoothly to red and green.",
+      "episode_id": 108,
+      "title": "School bus lo 18 students ki rocket Wi‑Fi secret enti?",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "School bus lo 18 students ki rocket Wi‑Fi secret enti?",
+      "takeaway": "Rockets use telemetry radios that send data like Wi‑Fi, using specific frequencies to talk with ground stations.",
+      "visual_idea": "A bright yellow school bus parked near the Sriharikota launch pad, kids looking at a cartoon rocket with signal waves connecting to a laptop inside the bus.",
       "full_story": null
     },
     "transcript": null,
@@ -3393,13 +3377,13 @@
   },
   {
     "story": {
-      "episode_id": 110,
-      "title": "Pangolin ki armor yela kachipothundi? Galli cricket lo?",
+      "episode_id": 41,
+      "title": "How Traffic Lights Learned to Think! (Garrett Morgan)",
       "series": "Series 3: Amazing Animals & Cool Inventions",
       "series_key": "animals_inventions",
-      "hook": "Gully cricket ball ki pangolin scales yela strong ga untayi?",
-      "takeaway": "Pangolin scales are made of keratin, the same protein that forms human nails and bird feathers, giving them a tough protective armor.",
-      "visual_idea": "A street cricket scene where a child swings a ball that bounces off a cartoon pangolin wearing shiny scales, with a close‑up of the scales.",
+      "hook": "What if one street accident inspired adding the yellow glow to every traffic light today?",
+      "takeaway": "Inventor Garrett Morgan created an early three-position traffic signal with a \"caution/slow down\" warning phase so drivers had time to stop safely before crossing.",
+      "visual_idea": "Bustling retro cartoon street corner; old-fashioned cars and horses politely pause as a glowing yellow warning light turns on before switching smoothly to red and green.",
       "full_story": null
     },
     "transcript": null,
@@ -3416,6 +3400,22 @@
       "hook": "Did you know the game of chess started in India with elephants and chariots instead of queens?!",
       "takeaway": "Called *Chaturanga* (\"four divisions of the army\"), this 1,400-year-old Indian board game traveled the world and became modern chess, training patience and strategy.",
       "visual_idea": "Close-up 3D wooden game board where adorable carved ivory/wood elephants, horses, and foot soldiers come to life, hop across squares, and morph into modern chess pieces.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 110,
+      "title": "Pangolin ki armor yela kachipothundi? Galli cricket lo?",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Gully cricket ball ki pangolin scales yela strong ga untayi?",
+      "takeaway": "Pangolin scales are made of keratin, the same protein that forms human nails and bird feathers, giving them a tough protective armor.",
+      "visual_idea": "A street cricket scene where a child swings a ball that bounces off a cartoon pangolin wearing shiny scales, with a close‑up of the scales.",
       "full_story": null
     },
     "transcript": null,
@@ -3457,22 +3457,6 @@
   },
   {
     "story": {
-      "episode_id": 112,
-      "title": "KDMC kids ki rocket launch countdown experience?",
-      "series": "Series 5: Space & Cosmic Adventures",
-      "series_key": "space_cosmos",
-      "hook": "KDMC school kids ki launch pad lo 10 seconds ki excitement ela untundi?",
-      "takeaway": "During a launch countdown, each second is announced loudly; the final 10 seconds build huge excitement as the rocket lifts off.",
-      "visual_idea": "A group of excited school children in orange uniforms standing on a launch pad, eyes wide as a digital timer shows 10 seconds before liftoff.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 15,
       "title": "The Musical Stone Pillars of Hampi",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -3489,13 +3473,13 @@
   },
   {
     "story": {
-      "episode_id": 113,
-      "title": "Sriharikota rockets school bus laanti speed lo veltayi?",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "Amma school bus 30 km/h ki, rocket 7,800 km/h ki?",
-      "takeaway": "Rocket launch speed is about 7,800 km per hour, much faster than any school bus. ISRO engineers design it for escaping Earth's gravity.",
-      "visual_idea": "A bright orange school bus next to a huge white rocket on a launch pad, with kids pointing at both; sunrise sky over Sriharikota.",
+      "episode_id": 112,
+      "title": "KDMC kids ki rocket launch countdown experience?",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "KDMC school kids ki launch pad lo 10 seconds ki excitement ela untundi?",
+      "takeaway": "During a launch countdown, each second is announced loudly; the final 10 seconds build huge excitement as the rocket lifts off.",
+      "visual_idea": "A group of excited school children in orange uniforms standing on a launch pad, eyes wide as a digital timer shows 10 seconds before liftoff.",
       "full_story": null
     },
     "transcript": null,
@@ -3521,13 +3505,13 @@
   },
   {
     "story": {
-      "episode_id": 114,
-      "title": "Tirupati Balaji ki secret darshan timing yela work chestundi?",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "Balaji temple lo 5 minute darshan ki, crowd ki magic speed?",
-      "takeaway": "Tirupati temple uses a timed queue system where each devotee gets a 5‑minute darshan slot, helping manage millions of visitors safely.",
-      "visual_idea": "A bustling Tirupati temple entrance with a digital timer board, families waiting, and a glowing statue of Balaji in the background.",
+      "episode_id": 113,
+      "title": "Sriharikota rockets school bus laanti speed lo veltayi?",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "Amma school bus 30 km/h ki, rocket 7,800 km/h ki?",
+      "takeaway": "Rocket launch speed is about 7,800 km per hour, much faster than any school bus. ISRO engineers design it for escaping Earth's gravity.",
+      "visual_idea": "A bright orange school bus next to a huge white rocket on a launch pad, with kids pointing at both; sunrise sky over Sriharikota.",
       "full_story": null
     },
     "transcript": null,
@@ -3544,6 +3528,22 @@
       "hook": "How big does a sundial need to be to tell time to just TWO seconds?!",
       "takeaway": "Maharaja Jai Singh II built Jantar Mantar in Jaipur with towering geometric stone instruments—including Samrat Yantra, a giant sundial as tall as an eight-story building.",
       "visual_idea": "Bright pink-and-cream Jaipur courtyard; a colossal triangular stone ramp casts a crisp moving shadow across curved marble dials while tiny kids marvel from below.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 114,
+      "title": "Tirupati Balaji ki secret darshan timing yela work chestundi?",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "Balaji temple lo 5 minute darshan ki, crowd ki magic speed?",
+      "takeaway": "Tirupati temple uses a timed queue system where each devotee gets a 5‑minute darshan slot, helping manage millions of visitors safely.",
+      "visual_idea": "A bustling Tirupati temple entrance with a digital timer board, families waiting, and a glowing statue of Balaji in the background.",
       "full_story": null
     },
     "transcript": null,
@@ -3585,22 +3585,6 @@
   },
   {
     "story": {
-      "episode_id": 116,
-      "title": "Mango basket lo 7 mangoes, 3 friends ki share cheyyadam easy trick?",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "series_key": "magical_math",
-      "hook": "7 mangoes ni 3 pillalu ki equal ga, koncham math magic?",
-      "takeaway": "Divide 7 mangoes by 3 using the 'share and cut' method: each gets 2 whole mangoes and the remaining one is split into three equal parts.",
-      "visual_idea": "A kitchen scene with an Amma holding a basket of mangoes, three kids sitting, and a chalkboard showing the division steps.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 18,
       "title": "Tansen: The Musician Who Sang for Rain & Dawn!",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -3617,13 +3601,13 @@
   },
   {
     "story": {
-      "episode_id": 19,
-      "title": "Sushruta: The Ancient Doctor Who Studied Lotus Leaves!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "How did an ancient Indian doctor invent clever medical tools over 2,000 years ago?",
-      "takeaway": "Sushruta wrote one of the earliest books on surgery and careful healing—even practicing gentle stitching skills on melons and lotus stems before helping real patients!",
-      "visual_idea": "Bright, cheerful ancient botanical garden; a kind healer inspects neat tiny leaf-like metal tools beside a lotus flower and a pumpkin practice model (zero graphic imagery).",
+      "episode_id": 116,
+      "title": "Mango basket lo 7 mangoes, 3 friends ki share cheyyadam easy trick?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "7 mangoes ni 3 pillalu ki equal ga, koncham math magic?",
+      "takeaway": "Divide 7 mangoes by 3 using the 'share and cut' method: each gets 2 whole mangoes and the remaining one is split into three equal parts.",
+      "visual_idea": "A kitchen scene with an Amma holding a basket of mangoes, three kids sitting, and a chalkboard showing the division steps.",
       "full_story": null
     },
     "transcript": null,
@@ -3649,13 +3633,13 @@
   },
   {
     "story": {
-      "episode_id": 20,
-      "title": "Why Sir C.V. Raman Stared at the Blue Sea!",
+      "episode_id": 19,
+      "title": "Sushruta: The Ancient Doctor Who Studied Lotus Leaves!",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "What if staring at the bright blue ocean on a boat helped win a Nobel Prize?",
-      "takeaway": "In 1921, Sir C.V. Raman wondered why the sea looked even bluer than the sky, leading to his discovery of how light scatters—proving a curious question can change science forever.",
-      "visual_idea": "Sunny ship deck on sparkling sapphire water; an enthusiastic scientist holds a glass prism as sunlight splits into dancing rainbow beams bouncing off water molecules.",
+      "hook": "How did an ancient Indian doctor invent clever medical tools over 2,000 years ago?",
+      "takeaway": "Sushruta wrote one of the earliest books on surgery and careful healing—even practicing gentle stitching skills on melons and lotus stems before helping real patients!",
+      "visual_idea": "Bright, cheerful ancient botanical garden; a kind healer inspects neat tiny leaf-like metal tools beside a lotus flower and a pumpkin practice model (zero graphic imagery).",
       "full_story": null
     },
     "transcript": null,
@@ -3672,6 +3656,22 @@
       "hook": "Tirumala gund lo swamy vari kodi deepam assalu ela aradhu?",
       "takeaway": "Tirupati Venkateswara Swamy sannidhi lo velige akhanda deepam bhaktula bhakti bhavaniki prateekam gaa eppudu veluguthu untundi.",
       "visual_idea": "A warm 2D glowing temple sanctum scene in Tirumala with soft oil lamps and golden pillars, viewed peacefully.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 20,
+      "title": "Why Sir C.V. Raman Stared at the Blue Sea!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "What if staring at the bright blue ocean on a boat helped win a Nobel Prize?",
+      "takeaway": "In 1921, Sir C.V. Raman wondered why the sea looked even bluer than the sky, leading to his discovery of how light scatters—proving a curious question can change science forever.",
+      "visual_idea": "Sunny ship deck on sparkling sapphire water; an enthusiastic scientist holds a glass prism as sunlight splits into dancing rainbow beams bouncing off water molecules.",
       "full_story": null
     },
     "transcript": null,
@@ -3745,13 +3745,13 @@
   },
   {
     "story": {
-      "episode_id": 121,
-      "title": "Amma Kitchen Idli Steam Math",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "series_key": "magical_math",
-      "hook": "Amma chese idli cooker nundi steam ela bayataki vastundi?",
-      "takeaway": "Idli cooker lo water boil ayyi pressure create ayyi steam dwarā idlilu soft ga tayaravutayi.",
-      "visual_idea": "A cozy 2D Telugu kitchen where white steam is rising from a traditional aluminium idli cooker on a stove.",
+      "episode_id": 53,
+      "title": "Why Does the Leaning Tower of Pisa Not Fall Over?!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "This famous Italian tower has been tilting sideways for 800 years—how hasn't it tipped over yet?!",
+      "takeaway": "Built on squishy clay soil, the Tower of Pisa started leaning mid-construction; builders adjusted upper floors slightly, and modern engineers safely scooped soil under the high side to keep it balanced!",
+      "visual_idea": "Whimsical sunny Italian piazza; a cream-marble tower leans playfully to one side like it's peeking around a corner while tiny toy weights gently steady its base.",
       "full_story": null
     },
     "transcript": null,
@@ -3761,13 +3761,13 @@
   },
   {
     "story": {
-      "episode_id": 53,
-      "title": "Why Does the Leaning Tower of Pisa Not Fall Over?!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "This famous Italian tower has been tilting sideways for 800 years—how hasn't it tipped over yet?!",
-      "takeaway": "Built on squishy clay soil, the Tower of Pisa started leaning mid-construction; builders adjusted upper floors slightly, and modern engineers safely scooped soil under the high side to keep it balanced!",
-      "visual_idea": "Whimsical sunny Italian piazza; a cream-marble tower leans playfully to one side like it's peeking around a corner while tiny toy weights gently steady its base.",
+      "episode_id": 121,
+      "title": "Amma Kitchen Idli Steam Math",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Amma chese idli cooker nundi steam ela bayataki vastundi?",
+      "takeaway": "Idli cooker lo water boil ayyi pressure create ayyi steam dwarā idlilu soft ga tayaravutayi.",
+      "visual_idea": "A cozy 2D Telugu kitchen where white steam is rising from a traditional aluminium idli cooker on a stove.",
       "full_story": null
     },
     "transcript": null,
@@ -3841,13 +3841,13 @@
   },
   {
     "story": {
-      "episode_id": 56,
-      "title": "Angkor Wat: The Giant Jungle Temple Surrounded by a Moat!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Why did ancient Cambodian builders dig a giant swimming-pool moat all the way around Angkor Wat?!",
-      "takeaway": "Built 900 years ago in Cambodia, Angkor Wat's giant water moat wasn't just pretty—it held steady underground moisture so the sandy soil beneath the heavy stone towers wouldn't sink!",
-      "visual_idea": "Glowing pink sunrise reflection of five lotus-bud stone towers shimmering across a mirror-calm blue moat ringed by emerald tropical trees.",
+      "episode_id": 124,
+      "title": "Indian pangolin burrow lo safe ga vunte yela?",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Galli lo kurchoni pangolin ki underground tunnel safe house enti?",
+      "takeaway": "Pangolins dig burrows up to 10 feet long using strong claws, creating safe homes that protect them from predators and extreme weather.",
+      "visual_idea": "2D forest floor with a pangolin entering a freshly dug tunnel, a curious child peeking over a log, and forest animals watching.",
       "full_story": null
     },
     "transcript": null,
@@ -3857,13 +3857,13 @@
   },
   {
     "story": {
-      "episode_id": 124,
-      "title": "Indian pangolin burrow lo safe ga vunte yela?",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Galli lo kurchoni pangolin ki underground tunnel safe house enti?",
-      "takeaway": "Pangolins dig burrows up to 10 feet long using strong claws, creating safe homes that protect them from predators and extreme weather.",
-      "visual_idea": "2D forest floor with a pangolin entering a freshly dug tunnel, a curious child peeking over a log, and forest animals watching.",
+      "episode_id": 56,
+      "title": "Angkor Wat: The Giant Jungle Temple Surrounded by a Moat!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Why did ancient Cambodian builders dig a giant swimming-pool moat all the way around Angkor Wat?!",
+      "takeaway": "Built 900 years ago in Cambodia, Angkor Wat's giant water moat wasn't just pretty—it held steady underground moisture so the sandy soil beneath the heavy stone towers wouldn't sink!",
+      "visual_idea": "Glowing pink sunrise reflection of five lotus-bud stone towers shimmering across a mirror-calm blue moat ringed by emerald tropical trees.",
       "full_story": null
     },
     "transcript": null,
@@ -3905,13 +3905,13 @@
   },
   {
     "story": {
-      "episode_id": 58,
-      "title": "How Roman Roads Lasted 2,000 Years Without Potholes!",
+      "episode_id": 126,
+      "title": "Charminar lo shadow mystery – 5 minutes lo ela shift avuthundi?",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "Why do some modern streets get bumpy potholes in a year while ancient Roman roads still exist today?!",
-      "takeaway": "Roman engineers built roads like giant layered cakes—big drainage rocks on bottom, gravel in the middle, and curved flat paving stones on top so rain rolled right off!",
-      "visual_idea": "Slice-view 3D animation building a layered Roman road like a colorful stone sandwich while playful raindrops slide neatly into side gutters.",
+      "hook": "Charminar lo shadow 5 nimishallo ekkada shift avutundi?",
+      "takeaway": "Sun's position changes every few minutes, so the shadow on Charminar moves. This shows how Earth rotates and creates day‑night cycles.",
+      "visual_idea": "A bright midday scene of Charminar in Hyderabad with children pointing at the shifting shadow on the minaret. A clock icon shows 5‑minute intervals. No text on the image.",
       "full_story": null
     },
     "transcript": null,
@@ -3921,13 +3921,13 @@
   },
   {
     "story": {
-      "episode_id": 126,
-      "title": "Charminar lo shadow mystery – 5 minutes lo ela shift avuthundi?",
+      "episode_id": 58,
+      "title": "How Roman Roads Lasted 2,000 Years Without Potholes!",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "Charminar lo shadow 5 nimishallo ekkada shift avutundi?",
-      "takeaway": "Sun's position changes every few minutes, so the shadow on Charminar moves. This shows how Earth rotates and creates day‑night cycles.",
-      "visual_idea": "A bright midday scene of Charminar in Hyderabad with children pointing at the shifting shadow on the minaret. A clock icon shows 5‑minute intervals. No text on the image.",
+      "hook": "Why do some modern streets get bumpy potholes in a year while ancient Roman roads still exist today?!",
+      "takeaway": "Roman engineers built roads like giant layered cakes—big drainage rocks on bottom, gravel in the middle, and curved flat paving stones on top so rain rolled right off!",
+      "visual_idea": "Slice-view 3D animation building a layered Roman road like a colorful stone sandwich while playful raindrops slide neatly into side gutters.",
       "full_story": null
     },
     "transcript": null,
@@ -3992,6 +3992,22 @@
       "hook": "Do you know farmers digging a well once accidentally discovered 8,000 clay warriors underground?",
       "takeaway": "Over 2,200 years ago, artists crafted thousands of terracotta soldiers, horses, and chariots for China's first emperor—and remarkably, almost every clay face has a unique expression!",
       "visual_idea": "Warm lantern-lit underground chamber; rows of finely sculpted colorful clay soldiers and gentle clay horses stand neatly in formation, zooming in on their varied smiling and serious expressions.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 129,
+      "title": "Charminar lo 4 towers yela perfect symmetry lo stand avutayi?",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "School field trip lo Charminar chusthe, 4 arches ki secret geometry enti?",
+      "takeaway": "Charminar was built in 1591 with four identical arches, each exactly 20 meters tall, forming a perfect square plan. The design reflects Islamic architecture and city planning of Hyderabad.",
+      "visual_idea": "A sunny Hyderabad street with a school bus stopping near Charminar, children pointing at the four arches, and a sketch overlay showing the square layout.",
       "full_story": null
     },
     "transcript": null,
@@ -4081,13 +4097,13 @@
   },
   {
     "story": {
-      "episode_id": 129,
-      "title": "Charminar lo 4 towers yela perfect symmetry lo stand avutayi?",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "School field trip lo Charminar chusthe, 4 arches ki secret geometry enti?",
-      "takeaway": "Charminar was built in 1591 with four identical arches, each exactly 20 meters tall, forming a perfect square plan. The design reflects Islamic architecture and city planning of Hyderabad.",
-      "visual_idea": "A sunny Hyderabad street with a school bus stopping near Charminar, children pointing at the four arches, and a sketch overlay showing the square layout.",
+      "episode_id": 130,
+      "title": "Bhadrachalam lo Sri Rama Navami lo chala special ritual enti?",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "Bhadrachalam Sri Rama Navami roju chala special puja steps yela untayi?",
+      "takeaway": "During Sri Rama Navami at Bhadrachalam, devotees perform a 12‑step morning puja, chant the Ramayana verses, and offer prasadam of sweet pulihora.",
+      "visual_idea": "A festive temple courtyard in Bhadrachalam with lanterns, devotees in traditional dress performing puja, a priest offering pulihora, and a decorative calendar showing the date.",
       "full_story": null
     },
     "transcript": null,
@@ -4113,13 +4129,13 @@
   },
   {
     "story": {
-      "episode_id": 130,
-      "title": "Bhadrachalam lo Sri Rama Navami lo chala special ritual enti?",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "Bhadrachalam Sri Rama Navami roju chala special puja steps yela untayi?",
-      "takeaway": "During Sri Rama Navami at Bhadrachalam, devotees perform a 12‑step morning puja, chant the Ramayana verses, and offer prasadam of sweet pulihora.",
-      "visual_idea": "A festive temple courtyard in Bhadrachalam with lanterns, devotees in traditional dress performing puja, a priest offering pulihora, and a decorative calendar showing the date.",
+      "episode_id": 131,
+      "title": "Charminar lo 5 min lo 4 arches ela count cheyyali?",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Charminar lo 5 minutes lo 4 arches count cheyadam ela fun ga chestamu?",
+      "takeaway": "Charminar has exactly four grand arches, each facing a cardinal direction, and was built in 1591 by Sultan Muhammad Quli Qutb Shah.",
+      "visual_idea": "A sunny view of Charminar with a playful kid holding a stopwatch, pointing to each of the four arches as numbers appear.",
       "full_story": null
     },
     "transcript": null,
@@ -4145,13 +4161,13 @@
   },
   {
     "story": {
-      "episode_id": 131,
-      "title": "Charminar lo 5 min lo 4 arches ela count cheyyali?",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Charminar lo 5 minutes lo 4 arches count cheyadam ela fun ga chestamu?",
-      "takeaway": "Charminar has exactly four grand arches, each facing a cardinal direction, and was built in 1591 by Sultan Muhammad Quli Qutb Shah.",
-      "visual_idea": "A sunny view of Charminar with a playful kid holding a stopwatch, pointing to each of the four arches as numbers appear.",
+      "episode_id": 132,
+      "title": "Hyderabad zoo lo 2 elephants ki water pump trick enti?",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Hyderabad zoo lo elephants water pump laga trunk use cheyadam ela work chestundi?",
+      "takeaway": "Elephants use their trunk like a suction pump, drawing up to 200 liters of water per minute to spray and bathe themselves.",
+      "visual_idea": "Two happy elephants at a zoo water hole, one sucking water with its trunk and spraying it over its back, with a kid watching amazed.",
       "full_story": null
     },
     "transcript": null,
@@ -4168,22 +4184,6 @@
       "hook": "A brave boy rides a peacock—why does the sky tremble when he battles?",
       "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
       "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 132,
-      "title": "Hyderabad zoo lo 2 elephants ki water pump trick enti?",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Hyderabad zoo lo elephants water pump laga trunk use cheyadam ela work chestundi?",
-      "takeaway": "Elephants use their trunk like a suction pump, drawing up to 200 liters of water per minute to spray and bathe themselves.",
-      "visual_idea": "Two happy elephants at a zoo water hole, one sucking water with its trunk and spraying it over its back, with a kid watching amazed.",
       "full_story": null
     },
     "transcript": null,
@@ -4648,6 +4648,70 @@
       "hook": "Amma 5 laddus ni arrange chesthe, oka magic pattern kanipistundi?",
       "takeaway": "When 5 round laddus are placed in a circle, each laddu touches exactly two others, forming a simple polygon. This shows basic geometry of a pentagon.",
       "visual_idea": "A bright kitchen scene with Amma arranging five golden laddus on a round plate, the camera zooms to show the circular pattern from above, no text.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 153,
+      "title": "Skyroot rocket speed school bus laanti math enti?",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "School bus lo 30 seats, Skyroot rocket 7 km/s speed ela compare chestamu?",
+      "takeaway": "Skyroot’s small launch vehicle reaches about 7 km per second, which is roughly 25,000 km per hour. That’s like a school bus circling the whole Earth in just 1.5 hours.",
+      "visual_idea": "A colorful 2D illustration showing a bright yellow school bus on a road that smoothly transforms into a sleek Skyroot rocket on a launch pad, with curious kids in uniforms watching and a speedometer overlay showing 7 km/s.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 154,
+      "title": "School playground lo cricket bat weight secret math enti?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "10 students ki bat weight compare chesthe school bus weight laanti?",
+      "takeaway": "Standard cricket bat weighs about 1.2 kilograms, which is roughly half the empty weight of a typical school bus.",
+      "visual_idea": "A colorful 2D school playground scene showing ten kids holding cricket bats, a nearby school bus with a simple weight scale graphic illustrating the bat's weight versus the bus, all drawn in a warm Indian style without any text.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 155,
+      "title": "Amma garden lo 3 mango trees lo fruit count secret enti?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Mango tree ki 3 branches, each lo 4 fruits, total yela calculate chestamu?",
+      "takeaway": "If each mango tree has 3 branches and each branch bears 4 mangoes, the tree gives 12 mangoes. Three trees together give 36 mangoes.",
+      "visual_idea": "A sunny Telugu courtyard garden with three mango trees, each tree showing three clearly marked branches, each branch holding four bright mangoes. A curious kid with a notebook stands nearby, pointing at the mangoes.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 156,
+      "title": "School bus lo 40 kids ki 5 litre water ela divide cheyyali?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "School bus lo 40 kids ki 5 litre water ela divide cheyyali?",
+      "takeaway": "5 litres water ante 5000 milliliters. 5000 ÷ 40 = 125 ml per kid. So each child gets a 125‑ml bottle.",
+      "visual_idea": "A colorful 2D illustration of a yellow school bus interior, 40 kids sitting on benches, a teacher holding a large water jug labeled 5L, and small bottles being handed out, no text.",
       "full_story": null
     },
     "transcript": null,
