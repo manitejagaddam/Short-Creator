@@ -19,10 +19,10 @@
     },
     "2026-12-15": {
       "calls": {
-        "list": 5,
-        "upload": 5
+        "list": 6,
+        "upload": 6
       },
-      "used": 8025
+      "used": 9630
     }
   },
   "version": 1

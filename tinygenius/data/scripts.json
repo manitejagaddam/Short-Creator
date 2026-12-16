@@ -2010,15 +2010,87 @@
       "title": "The Iron Pillar That Never Rusts! (Delhi)",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "Why hasn't this sixteen hundred year old metal pillar ever rusted?",
+      "hook": "పదిహేను వందల సంవత్సరాల క్రితం చేసిన ఈ ఇనుప స్తంభానికి ఇప్పటికీ తుప్పు ఎందుకు పట్టలేదు?",
       "takeaway": "Ancient Indian metalworkers crafted Delhi's Iron Pillar with a special mix of iron and phosphorus that forms an invisible protective shield against rust.",
       "visual_idea": "Time-lapse storybook animation of monsoon raindrops, snow, and sunshine bouncing off a tall gleaming dark-metal pillar like tiny sparkling bubbles off an invisible umbrella.",
-      "full_story": null
+      "quiz_question": "🏰 Do you want to visit Delhi's Iron Pillar or build your own magic shield? Comment A for Iron Pillar or B for Magic Shield!",
+      "full_story": "పదిహేను వందల సంవత్సరాల క్రితం చేసిన ఈ ఇనుప స్తంభానికి ఇప్పటికీ తుప్పు ఎందుకు పట్టలేదు? ఎండలు మండినా, వర్షాలు కురిసినా, చలి గాలికీ ఇది అస్సలు తుప్పు పట్టడం లేదు! మన ఇంట్లో ఉండే ఇనుప వస్తువులు ఒక్క రోజుకే తుప్పు పట్టిపోతాయి కదా! అరెరే—నిజమా?! మన పూర్వీకులు దీనిలో ఒక రహస్యమైన మిశ్రమం కలిపారు! అది ఇనుముతో పాటు ఫాస్పరస్ అనే ప్రత్యేక పదార్థం కలిపి తయారు చేశారు. అందుకే పదహారు శతాబ్దాలు గడిచినా ఇది ఇప్పటికీ కొత్త దానిలా మెరుస్తోంది. మీ ఇంట్లోని ఏ వస్తువు ఇలాగే ఎప్పటికీ తుప్పు పట్టకుండా ఉండాలని కోరుకుంటారు?"
     },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
+    "transcript": "పదిహేను వందల సంవత్సరాల క్రితం చేసిన ఈ ఇనుప స్తంభానికి ఇప్పటికీ తుప్పు ఎందుకు పట్టలేదు?\nఎండలు మండినా, వర్షాలు కురిసినా, చలి గాలికీ ఇది అస్సలు తుప్పు పట్టడం లేదు!\nమన ఇంట్లో ఉండే ఇనుప వస్తువులు ఒక్క రోజుకే తుప్పు పట్టిపోతాయి కదా!\nఅరెరే—నిజమా?! మన పూర్వీకులు దీనిలో ఒక రహస్యమైన మిశ్రమం కలిపారు!\nఅది ఇనుముతో పాటు ఫాస్పరస్ అనే ప్రత్యేక పదార్థం కలిపి తయారు చేశారు.\nఅందుకే పదహారు శతాబ్దాలు గడిచినా ఇది ఇప్పటికీ కొత్త దానిలా మెరుస్తోంది.\nమీ ఇంట్లోని ఏ వస్తువు ఇలాగే ఎప్పటికీ తుప్పు పట్టకుండా ఉండాలని కోరుకుంటారు?",
+    "script": [
+      {
+        "id": 1,
+        "title": "The Hook",
+        "narration": "పదిహేను వందల సంవత్సరాల క్రితం చేసిన ఈ ఇనుప స్తంభానికి ఇప్పటికీ తుప్పు ఎందుకు పట్టలేదు?",
+        "delivery": "curious, leaning in",
+        "image_query": "ancient iron pillar",
+        "visual_prompt": "Warm storybook art of a towering dark-metal pillar standing tall under an open ancient Indian sky, vivid green trees around, dramatic golden sunlight hitting the gleaming metallic surface, beautiful textures, zero text, 2D art.",
+        "subtitle_tenglish": "Padimenu vandala samvatsarala kritam chesina ee inupa stambhaniki ippatiki tuppu eduku pattaledu?",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 2,
+        "title": "The Mystery",
+        "narration": "ఎండలు మండినా, వర్షాలు కురిసినా, చలి గాలికీ ఇది అస్సలు తుప్పు పట్టడం లేదు!",
+        "delivery": "shocked, wide eyes",
+        "image_query": "heavy monsoon rain",
+        "visual_prompt": "Charming storybook illustration of heavy monsoon raindrops and bright sunshine bouncing off the tall dark metal pillar like tiny sparkling bubbles, rich colors, expressive mood, zero text.",
+        "subtitle_tenglish": "Endalu mandina, varshalu kurisina, chali galiki idi assalu tuppu pattadam ledu!",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "The Challenge",
+        "narration": "మన ఇంట్లో ఉండే ఇనుప వస్తువులు ఒక్క రోజుకే తుప్పు పట్టిపోతాయి కదా!",
+        "delivery": "playful doubt",
+        "image_query": "rusty iron gate",
+        "visual_prompt": "Cozy storybook scene of an old rusty bicycle and iron gate in a courtyard showing red rust flakes, contrasting sharply with the glowing dark pillar in the background, zero text.",
+        "subtitle_tenglish": "Mana intlo unde inupa vastuvulu okka rojuke tuppu pattipotayi kada!",
+        "pause_after_sec": 0.14
+      },
+      {
+        "id": 4,
+        "title": "The Secret",
+        "narration": "అరెరే—నిజమా?! మన పూర్వీకులు దీనిలో ఒక రహస్యమైన మిశ్రమం కలిపారు!",
+        "delivery": "gasping reveal",
+        "image_query": "ancient metal smiths",
+        "visual_prompt": "Vibrant storybook illustration of ancient Indian metalworkers crafting glowing metal near a warm furnace with sparks flying, highly skilled and focused expressions, rich cultural palette, zero text.",
+        "subtitle_tenglish": "Arere—nijama?! Mana purvikulu dienilo oka rahasyamaina mishramam kaliparu!",
+        "pause_after_sec": 0.16
+      },
+      {
+        "id": 5,
+        "title": "The Magic Shield",
+        "narration": "అది ఇనుముతో పాటు ఫాస్పరస్ అనే ప్రత్యేక పదార్థం కలిపి తయారు చేశారు.",
+        "delivery": "mysterious whisper",
+        "image_query": "glowing protective shield",
+        "visual_prompt": "Close-up storybook art of the ancient metal surface forming a shimmering, invisible protective shield barrier blocking rain and moisture like magic, magical golden particles, zero text.",
+        "subtitle_tenglish": "Adi inumuto patu phosphorus ane pratyeka padartham kalipi tayaru chesaru.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 6,
+        "title": "The Endless Wonder",
+        "narration": "అందుకే పదహారు శతాబ్దాలు గడిచినా ఇది ఇప్పటికీ కొత్త దానిలా మెరుస్తోంది.",
+        "delivery": "proud wonder",
+        "image_query": "gleaming metal pillar",
+        "visual_prompt": "Wide storybook view of tourists and children looking up in wonder at the massive gleaming iron pillar in Delhi, warm afternoon sunlight, highly detailed ancient stone courtyard, zero text.",
+        "subtitle_tenglish": "Anduke padaharu satabdalu gadicina idi ippatiki kotta danila merostundi.",
+        "pause_after_sec": 0.14
+      },
+      {
+        "id": 7,
+        "title": "The Loop Question",
+        "narration": "మీ ఇంట్లోని ఏ వస్తువు ఇలాగే ఎప్పటికీ తుప్పు పట్టకుండా ఉండాలని కోరుకుంటారు?",
+        "delivery": "excited question",
+        "image_query": "curious kids smiling",
+        "visual_prompt": "Enchanting storybook scene of two curious children smiling and pointing up at a sparkling ancient wonder, vibrant colors, warm lighting, perfect cinematic composition, zero text.",
+        "subtitle_tenglish": "Mee intloni ee vastuvu ilage epatiki tuppu pattakunda undali anikuntaru?",
+        "pause_after_sec": 0.15
+      }
+    ],
+    "video_generated": true,
+    "video_title": "🛡️ Why Delhi's 1,600-Year-Old Iron Pillar Never Rusts! #shorts"
   },
   {
     "story": {
@@ -2109,22 +2181,6 @@
   },
   {
     "story": {
-      "episode_id": 38,
-      "title": "How an 11-Year-Old Kid Invented the Popsicle by Accident!",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "What happens when an eleven year old leaves his sugary drink outside on a freezing winter night?",
-      "takeaway": "In 1905, young Frank Epperson accidentally left fruit soda and a wooden stirring stick on his porch overnight—creating the very first frozen ice pop by morning!",
-      "visual_idea": "Cozy snowy 1900s porch; a curious boy in a wool scarf pulls a sparkling frozen berry-red pop straight out of a frosted cup and takes a delighted lick.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 99,
       "title": "Tenali Ramakrishna ki chinna kutti math trick!",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -2208,6 +2264,22 @@
         "pause_after_sec": 0.2
       }
     ],
+    "video_generated": true,
+    "video_title": "Tenali Ramakrishna ki chinna kutti math trick!"
+  },
+  {
+    "story": {
+      "episode_id": 38,
+      "title": "How an 11-Year-Old Kid Invented the Popsicle by Accident!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "What happens when an eleven year old leaves his sugary drink outside on a freezing winter night?",
+      "takeaway": "In 1905, young Frank Epperson accidentally left fruit soda and a wooden stirring stick on his porch overnight—creating the very first frozen ice pop by morning!",
+      "visual_idea": "Cozy snowy 1900s porch; a curious boy in a wool scarf pulls a sparkling frozen berry-red pop straight out of a frosted cup and takes a delighted lick.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -2316,6 +2388,22 @@
   },
   {
     "story": {
+      "episode_id": 87,
+      "title": "One Teaspoon of a Neutron Star Weighs as Much as a Mountain!",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "What if a tiny teaspoon could crush a whole mountain?",
+      "takeaway": "A neutron star crushes the mass of a whole sun into a glowing spinning city-sized ball!",
+      "visual_idea": "Cutaway diagram comparing a pulsing glowing neutron star the size of a city to a giant mountain on a scale",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 101,
       "title": "Gully cricket spin: Ball ki 3 spin tricks!",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -2399,22 +2487,6 @@
         "pause_after_sec": 0.15
       }
     ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 87,
-      "title": "One Teaspoon of a Neutron Star Weighs as Much as a Mountain!",
-      "series": "Series 5: Space & Cosmic Adventures",
-      "series_key": "space_cosmos",
-      "hook": "What if a tiny teaspoon could crush a whole mountain?",
-      "takeaway": "A neutron star crushes the mass of a whole sun into a glowing spinning city-sized ball!",
-      "visual_idea": "Cutaway diagram comparing a pulsing glowing neutron star the size of a city to a giant mountain on a scale",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -2524,22 +2596,6 @@
   },
   {
     "story": {
-      "episode_id": 11,
-      "title": "The Upside-Down Water Palace! (Rani ki Vav Stepwell)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Why did an ancient Indian queen build a seven-story palace going DOWN into the ground?!",
-      "takeaway": "Rani ki Vav in Gujarat is an underground stepwell carved with hundreds of sculptures to catch and keep cool, clean water safe in a hot, dry land.",
-      "visual_idea": "Vertical 9:16 downward camera pan through dramatic sunlit carved sandstone steps descending seven levels to a shimmering turquoise pool at the bottom.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 103,
       "title": "Tirupati Balaji ki puja lo secret 108 steps mystery?",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -2628,6 +2684,38 @@
   },
   {
     "story": {
+      "episode_id": 11,
+      "title": "The Upside-Down Water Palace! (Rani ki Vav Stepwell)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Why did an ancient Indian queen build a seven-story palace going DOWN into the ground?!",
+      "takeaway": "Rani ki Vav in Gujarat is an underground stepwell carved with hundreds of sculptures to catch and keep cool, clean water safe in a hot, dry land.",
+      "visual_idea": "Vertical 9:16 downward camera pan through dramatic sunlit carved sandstone steps descending seven levels to a shimmering turquoise pool at the bottom.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 39,
+      "title": "How Do Airplanes Stay Up If They Weigh Tons?!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "If a jumbo jet weighs as much as 60 elephants, how doesn't it plop straight out of the sky?!",
+      "takeaway": "Curved airplane wings push moving air downward and speed air over the top, creating an upward push called **lift** that holds the whole plane in the sky!",
+      "visual_idea": "Bright blue sky with puffy clouds; a smiling passenger jet glides past glowing colorful airflow ribbons swirling faster over its curved wing, lifting it smoothly upward.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 104,
       "title": "Tenali Ramakrishna ki quick mind trick school lo ela use chestaru?",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -2711,22 +2799,6 @@
         "pause_after_sec": 0.15
       }
     ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 39,
-      "title": "How Do Airplanes Stay Up If They Weigh Tons?!",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "If a jumbo jet weighs as much as 60 elephants, how doesn't it plop straight out of the sky?!",
-      "takeaway": "Curved airplane wings push moving air downward and speed air over the top, creating an upward push called **lift** that holds the whole plane in the sky!",
-      "visual_idea": "Bright blue sky with puffy clouds; a smiling passenger jet glides past glowing colorful airflow ribbons swirling faster over its curved wing, lifting it smoothly upward.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -2940,22 +3012,6 @@
   },
   {
     "story": {
-      "episode_id": 40,
-      "title": "Why Do Helicopters Need That Little Tail Spinner?!",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Wait—if the big top blade lifts the helicopter, why doesn't the whole helicopter spin like a crazy top?!",
-      "takeaway": "Every spin pushes the body the opposite way (Newton's third law!), so the small tail rotor pushes sideways to stop the helicopter from spinning in circles.",
-      "visual_idea": "Playful red rescue helicopter hovering in the sky; a funny dotted arrow shows it trying to spin like a fidget spinner until the little tail rotor pops out and steadies it!",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 107,
       "title": "KDMC students ki ISRO tour lo rocket secret reveal?",
       "series": "Series 5: Space & Cosmic Adventures",
@@ -3039,6 +3095,22 @@
         "pause_after_sec": 0.2
       }
     ],
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 40,
+      "title": "Why Do Helicopters Need That Little Tail Spinner?!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Wait—if the big top blade lifts the helicopter, why doesn't the whole helicopter spin like a crazy top?!",
+      "takeaway": "Every spin pushes the body the opposite way (Newton's third law!), so the small tail rotor pushes sideways to stop the helicopter from spinning in circles.",
+      "visual_idea": "Playful red rescue helicopter hovering in the sky; a funny dotted arrow shows it trying to spin like a fidget spinner until the little tail rotor pops out and steadies it!",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -3180,13 +3252,13 @@
   },
   {
     "story": {
-      "episode_id": 110,
-      "title": "Pangolin ki armor yela kachipothundi? Galli cricket lo?",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Gully cricket ball ki pangolin scales yela strong ga untayi?",
-      "takeaway": "Pangolin scales are made of keratin, the same protein that forms human nails and bird feathers, giving them a tough protective armor.",
-      "visual_idea": "A street cricket scene where a child swings a ball that bounces off a cartoon pangolin wearing shiny scales, with a close‑up of the scales.",
+      "episode_id": 14,
+      "title": "How Ancient India Invented Chess! (Chaturanga)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Did you know the game of chess started in India with elephants and chariots instead of queens?!",
+      "takeaway": "Called *Chaturanga* (\"four divisions of the army\"), this 1,400-year-old Indian board game traveled the world and became modern chess, training patience and strategy.",
+      "visual_idea": "Close-up 3D wooden game board where adorable carved ivory/wood elephants, horses, and foot soldiers come to life, hop across squares, and morph into modern chess pieces.",
       "full_story": null
     },
     "transcript": null,
@@ -3196,13 +3268,13 @@
   },
   {
     "story": {
-      "episode_id": 14,
-      "title": "How Ancient India Invented Chess! (Chaturanga)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Did you know the game of chess started in India with elephants and chariots instead of queens?!",
-      "takeaway": "Called *Chaturanga* (\"four divisions of the army\"), this 1,400-year-old Indian board game traveled the world and became modern chess, training patience and strategy.",
-      "visual_idea": "Close-up 3D wooden game board where adorable carved ivory/wood elephants, horses, and foot soldiers come to life, hop across squares, and morph into modern chess pieces.",
+      "episode_id": 110,
+      "title": "Pangolin ki armor yela kachipothundi? Galli cricket lo?",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Gully cricket ball ki pangolin scales yela strong ga untayi?",
+      "takeaway": "Pangolin scales are made of keratin, the same protein that forms human nails and bird feathers, giving them a tough protective armor.",
+      "visual_idea": "A street cricket scene where a child swings a ball that bounces off a cartoon pangolin wearing shiny scales, with a close‑up of the scales.",
       "full_story": null
     },
     "transcript": null,
@@ -3276,22 +3348,6 @@
   },
   {
     "story": {
-      "episode_id": 113,
-      "title": "Sriharikota rockets school bus laanti speed lo veltayi?",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "Amma school bus 30 km/h ki, rocket 7,800 km/h ki?",
-      "takeaway": "Rocket launch speed is about 7,800 km per hour, much faster than any school bus. ISRO engineers design it for escaping Earth's gravity.",
-      "visual_idea": "A bright orange school bus next to a huge white rocket on a launch pad, with kids pointing at both; sunrise sky over Sriharikota.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 43,
       "title": "How Bubble Wrap Was Supposed to Be Fancy Wallpaper!",
       "series": "Series 3: Amazing Animals & Cool Inventions",
@@ -3308,13 +3364,13 @@
   },
   {
     "story": {
-      "episode_id": 16,
-      "title": "The Giant Stone Clock of Jaipur! (Jantar Mantar)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "How big does a sundial need to be to tell time to just TWO seconds?!",
-      "takeaway": "Maharaja Jai Singh II built Jantar Mantar in Jaipur with towering geometric stone instruments—including Samrat Yantra, a giant sundial as tall as an eight-story building.",
-      "visual_idea": "Bright pink-and-cream Jaipur courtyard; a colossal triangular stone ramp casts a crisp moving shadow across curved marble dials while tiny kids marvel from below.",
+      "episode_id": 113,
+      "title": "Sriharikota rockets school bus laanti speed lo veltayi?",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "Amma school bus 30 km/h ki, rocket 7,800 km/h ki?",
+      "takeaway": "Rocket launch speed is about 7,800 km per hour, much faster than any school bus. ISRO engineers design it for escaping Earth's gravity.",
+      "visual_idea": "A bright orange school bus next to a huge white rocket on a launch pad, with kids pointing at both; sunrise sky over Sriharikota.",
       "full_story": null
     },
     "transcript": null,
@@ -3340,13 +3396,13 @@
   },
   {
     "story": {
-      "episode_id": 115,
-      "title": "Indian elephant ki long trunk yela water pump laga work chestundi?",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Elephant trunk 2 meter long, water pump laanti pressure create chestundi?",
-      "takeaway": "An elephant's trunk can lift up to 300 liters of water and create a strong suction, acting like a natural pump.",
-      "visual_idea": "A friendly Indian elephant at a riverbank using its trunk to spray water into a bucket, with kids watching amazed.",
+      "episode_id": 16,
+      "title": "The Giant Stone Clock of Jaipur! (Jantar Mantar)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "How big does a sundial need to be to tell time to just TWO seconds?!",
+      "takeaway": "Maharaja Jai Singh II built Jantar Mantar in Jaipur with towering geometric stone instruments—including Samrat Yantra, a giant sundial as tall as an eight-story building.",
+      "visual_idea": "Bright pink-and-cream Jaipur courtyard; a colossal triangular stone ramp casts a crisp moving shadow across curved marble dials while tiny kids marvel from below.",
       "full_story": null
     },
     "transcript": null,
@@ -3363,6 +3419,22 @@
       "hook": "How do you build a giant stone castle right in the middle of crashing ocean waves?!",
       "takeaway": "Chhatrapati Shivaji Maharaj used clever engineering—pouring molten lead and limestone mortar into interlocking rocks—to build sea forts like Sindhudurg that still stand against Arabian Sea waves.",
       "visual_idea": "Dynamic 3D coastal waves splashing harmlessly against a mighty curved stone fortress rising out of bright blue water under a bright orange flag.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 115,
+      "title": "Indian elephant ki long trunk yela water pump laga work chestundi?",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Elephant trunk 2 meter long, water pump laanti pressure create chestundi?",
+      "takeaway": "An elephant's trunk can lift up to 300 liters of water and create a strong suction, acting like a natural pump.",
+      "visual_idea": "A friendly Indian elephant at a riverbank using its trunk to spray water into a bucket, with kids watching amazed.",
       "full_story": null
     },
     "transcript": null,
@@ -3404,22 +3476,6 @@
   },
   {
     "story": {
-      "episode_id": 117,
-      "title": "Moon lo gravity Earth ki half aina, cricket ball bounce laanti?",
-      "series": "Series 5: Space & Cosmic Adventures",
-      "series_key": "space_cosmos",
-      "hook": "Moon surface lo cricket ball 2 times higher bounce chestundi?",
-      "takeaway": "Moon's gravity is about 1/6 of Earth's, so a ball would bounce higher and travel farther than on Earth.",
-      "visual_idea": "A child in a spacesuit on the Moon hitting a cricket ball, with Earth visible in the sky and the ball soaring high.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 19,
       "title": "Sushruta: The Ancient Doctor Who Studied Lotus Leaves!",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -3436,13 +3492,13 @@
   },
   {
     "story": {
-      "episode_id": 20,
-      "title": "Why Sir C.V. Raman Stared at the Blue Sea!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "What if staring at the bright blue ocean on a boat helped win a Nobel Prize?",
-      "takeaway": "In 1921, Sir C.V. Raman wondered why the sea looked even bluer than the sky, leading to his discovery of how light scatters—proving a curious question can change science forever.",
-      "visual_idea": "Sunny ship deck on sparkling sapphire water; an enthusiastic scientist holds a glass prism as sunlight splits into dancing rainbow beams bouncing off water molecules.",
+      "episode_id": 117,
+      "title": "Moon lo gravity Earth ki half aina, cricket ball bounce laanti?",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "Moon surface lo cricket ball 2 times higher bounce chestundi?",
+      "takeaway": "Moon's gravity is about 1/6 of Earth's, so a ball would bounce higher and travel farther than on Earth.",
+      "visual_idea": "A child in a spacesuit on the Moon hitting a cricket ball, with Earth visible in the sky and the ball soaring high.",
       "full_story": null
     },
     "transcript": null,
@@ -3468,13 +3524,13 @@
   },
   {
     "story": {
-      "episode_id": 119,
-      "title": "Tenali Ramakrishna Clever Trick",
+      "episode_id": 20,
+      "title": "Why Sir C.V. Raman Stared at the Blue Sea!",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "Tenali Ramakrishna raja sabhalo aa matthugaru chusinappudu em chesadu?",
-      "takeaway": "Tenali Ramakrishna Sri Krishnadevaraya asthanam lo thana chamatkaram tho andarini navvinchevaru.",
-      "visual_idea": "A 2D colorful Telugu royal court scene with Tenali Ramakrishna holding a mango basket and smiling king Krishnadevaraya.",
+      "hook": "What if staring at the bright blue ocean on a boat helped win a Nobel Prize?",
+      "takeaway": "In 1921, Sir C.V. Raman wondered why the sea looked even bluer than the sky, leading to his discovery of how light scatters—proving a curious question can change science forever.",
+      "visual_idea": "Sunny ship deck on sparkling sapphire water; an enthusiastic scientist holds a glass prism as sunlight splits into dancing rainbow beams bouncing off water molecules.",
       "full_story": null
     },
     "transcript": null,
@@ -3491,6 +3547,22 @@
       "hook": "Do you know how ancient Egyptians moved car-sized pyramid stones without any modern cranes?",
       "takeaway": "Thousands of skilled Egyptian workers dragged massive limestone blocks on wooden sleds over *wet sand*—because adding just the right amount of water cuts friction in half!",
       "visual_idea": "Sunlit desert beside the Nile; teams of cheerful workers pour water jars onto sand in front of a wooden sled sliding smoothly up a gentle sand ramp toward a gleaming white-limestone pyramid.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 119,
+      "title": "Tenali Ramakrishna Clever Trick",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Tenali Ramakrishna raja sabhalo aa matthugaru chusinappudu em chesadu?",
+      "takeaway": "Tenali Ramakrishna Sri Krishnadevaraya asthanam lo thana chamatkaram tho andarini navvinchevaru.",
+      "visual_idea": "A 2D colorful Telugu royal court scene with Tenali Ramakrishna holding a mango basket and smiling king Krishnadevaraya.",
       "full_story": null
     },
     "transcript": null,
@@ -3564,22 +3636,6 @@
   },
   {
     "story": {
-      "episode_id": 122,
-      "title": "Lepakshi Hanging Pillar Mystery",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Lepakshi temple lo aa kinda nundi veil kshanallo ela veltundi?",
-      "takeaway": "Lepakshi Veerabhadra temple lo unna hanging pillar kinda cloth easy ga pass avtundi.",
-      "visual_idea": "A detailed 2D architectural drawing of the famous Lepakshi stone temple pillar with traditional carvings and a soft warm glow.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 54,
       "title": "Machu Picchu: The Cloud City Built With Zero Glue!",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -3596,13 +3652,13 @@
   },
   {
     "story": {
-      "episode_id": 123,
-      "title": "Amma kitchen lo phone battery dry ayindhi, rocket fuel laga?",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "Phone battery dry ayina appudu, rocket fuel laga power ekkada untundi?",
-      "takeaway": "Lithium‑ion batteries store chemical energy like rocket fuel. They release it as electricity when needed, powering phones and rockets alike.",
-      "visual_idea": "2D scene of a bustling Andhra kitchen: Amma stirring a pot, a phone on the counter with a low battery icon, and a tiny cartoon rocket on the windowsill with a fuel gauge.",
+      "episode_id": 122,
+      "title": "Lepakshi Hanging Pillar Mystery",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Lepakshi temple lo aa kinda nundi veil kshanallo ela veltundi?",
+      "takeaway": "Lepakshi Veerabhadra temple lo unna hanging pillar kinda cloth easy ga pass avtundi.",
+      "visual_idea": "A detailed 2D architectural drawing of the famous Lepakshi stone temple pillar with traditional carvings and a soft warm glow.",
       "full_story": null
     },
     "transcript": null,
@@ -3628,13 +3684,13 @@
   },
   {
     "story": {
-      "episode_id": 56,
-      "title": "Angkor Wat: The Giant Jungle Temple Surrounded by a Moat!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Why did ancient Cambodian builders dig a giant swimming-pool moat all the way around Angkor Wat?!",
-      "takeaway": "Built 900 years ago in Cambodia, Angkor Wat's giant water moat wasn't just pretty—it held steady underground moisture so the sandy soil beneath the heavy stone towers wouldn't sink!",
-      "visual_idea": "Glowing pink sunrise reflection of five lotus-bud stone towers shimmering across a mirror-calm blue moat ringed by emerald tropical trees.",
+      "episode_id": 123,
+      "title": "Amma kitchen lo phone battery dry ayindhi, rocket fuel laga?",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "Phone battery dry ayina appudu, rocket fuel laga power ekkada untundi?",
+      "takeaway": "Lithium‑ion batteries store chemical energy like rocket fuel. They release it as electricity when needed, powering phones and rockets alike.",
+      "visual_idea": "2D scene of a bustling Andhra kitchen: Amma stirring a pot, a phone on the counter with a low battery icon, and a tiny cartoon rocket on the windowsill with a fuel gauge.",
       "full_story": null
     },
     "transcript": null,
@@ -3651,6 +3707,22 @@
       "hook": "Galli lo kurchoni pangolin ki underground tunnel safe house enti?",
       "takeaway": "Pangolins dig burrows up to 10 feet long using strong claws, creating safe homes that protect them from predators and extreme weather.",
       "visual_idea": "2D forest floor with a pangolin entering a freshly dug tunnel, a curious child peeking over a log, and forest animals watching.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 56,
+      "title": "Angkor Wat: The Giant Jungle Temple Surrounded by a Moat!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Why did ancient Cambodian builders dig a giant swimming-pool moat all the way around Angkor Wat?!",
+      "takeaway": "Built 900 years ago in Cambodia, Angkor Wat's giant water moat wasn't just pretty—it held steady underground moisture so the sandy soil beneath the heavy stone towers wouldn't sink!",
+      "visual_idea": "Glowing pink sunrise reflection of five lotus-bud stone towers shimmering across a mirror-calm blue moat ringed by emerald tropical trees.",
       "full_story": null
     },
     "transcript": null,
@@ -3724,22 +3796,6 @@
   },
   {
     "story": {
-      "episode_id": 127,
-      "title": "Amma kitchen lo Wi‑Fi signal ki secret power explained!",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "School bus lo 18 students Wi‑Fi lo signal lose ayina scene enti?",
-      "takeaway": "Wi‑Fi uses radio waves like invisible light. Routers send and receive these waves to connect devices, just like Amma's radio catches music from the air.",
-      "visual_idea": "A bright 2D kitchen scene: Amma cooking dosa, a small Wi‑Fi router on the counter, kids on a school bus outside looking at a phone with signal bars dropping, and cartoon radio waves illustrated as wavy lines connecting the router to the phones.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 59,
       "title": "The Ancient Greek Lighthouse That Guided Ships From Miles Away! (Alexandria)",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -3756,13 +3812,13 @@
   },
   {
     "story": {
-      "episode_id": 60,
-      "title": "The Underground Clay Army Guarding an Emperor! (Terracotta Warriors)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Do you know farmers digging a well once accidentally discovered 8,000 clay warriors underground?",
-      "takeaway": "Over 2,200 years ago, artists crafted thousands of terracotta soldiers, horses, and chariots for China's first emperor—and remarkably, almost every clay face has a unique expression!",
-      "visual_idea": "Warm lantern-lit underground chamber; rows of finely sculpted colorful clay soldiers and gentle clay horses stand neatly in formation, zooming in on their varied smiling and serious expressions.",
+      "episode_id": 127,
+      "title": "Amma kitchen lo Wi‑Fi signal ki secret power explained!",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "School bus lo 18 students Wi‑Fi lo signal lose ayina scene enti?",
+      "takeaway": "Wi‑Fi uses radio waves like invisible light. Routers send and receive these waves to connect devices, just like Amma's radio catches music from the air.",
+      "visual_idea": "A bright 2D kitchen scene: Amma cooking dosa, a small Wi‑Fi router on the counter, kids on a school bus outside looking at a phone with signal bars dropping, and cartoon radio waves illustrated as wavy lines connecting the router to the phones.",
       "full_story": null
     },
     "transcript": null,
@@ -3788,13 +3844,13 @@
   },
   {
     "story": {
-      "episode_id": 129,
-      "title": "Charminar lo 4 towers yela perfect symmetry lo stand avutayi?",
+      "episode_id": 60,
+      "title": "The Underground Clay Army Guarding an Emperor! (Terracotta Warriors)",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "School field trip lo Charminar chusthe, 4 arches ki secret geometry enti?",
-      "takeaway": "Charminar was built in 1591 with four identical arches, each exactly 20 meters tall, forming a perfect square plan. The design reflects Islamic architecture and city planning of Hyderabad.",
-      "visual_idea": "A sunny Hyderabad street with a school bus stopping near Charminar, children pointing at the four arches, and a sketch overlay showing the square layout.",
+      "hook": "Do you know farmers digging a well once accidentally discovered 8,000 clay warriors underground?",
+      "takeaway": "Over 2,200 years ago, artists crafted thousands of terracotta soldiers, horses, and chariots for China's first emperor—and remarkably, almost every clay face has a unique expression!",
+      "visual_idea": "Warm lantern-lit underground chamber; rows of finely sculpted colorful clay soldiers and gentle clay horses stand neatly in formation, zooming in on their varied smiling and serious expressions.",
       "full_story": null
     },
     "transcript": null,
@@ -3884,13 +3940,13 @@
   },
   {
     "story": {
-      "episode_id": 130,
-      "title": "Bhadrachalam lo Sri Rama Navami lo chala special ritual enti?",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "Bhadrachalam Sri Rama Navami roju chala special puja steps yela untayi?",
-      "takeaway": "During Sri Rama Navami at Bhadrachalam, devotees perform a 12‑step morning puja, chant the Ramayana verses, and offer prasadam of sweet pulihora.",
-      "visual_idea": "A festive temple courtyard in Bhadrachalam with lanterns, devotees in traditional dress performing puja, a priest offering pulihora, and a decorative calendar showing the date.",
+      "episode_id": 129,
+      "title": "Charminar lo 4 towers yela perfect symmetry lo stand avutayi?",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "School field trip lo Charminar chusthe, 4 arches ki secret geometry enti?",
+      "takeaway": "Charminar was built in 1591 with four identical arches, each exactly 20 meters tall, forming a perfect square plan. The design reflects Islamic architecture and city planning of Hyderabad.",
+      "visual_idea": "A sunny Hyderabad street with a school bus stopping near Charminar, children pointing at the four arches, and a sketch overlay showing the square layout.",
       "full_story": null
     },
     "transcript": null,
@@ -3907,6 +3963,22 @@
       "hook": "What if your toy teddy bear learned to hide your socks?",
       "takeaway": "AI toys use machine‑learning algorithms to adapt to a child's behavior, offering personalized play. Safety guidelines recommend parental controls and data limits.",
       "visual_idea": "A bright bedroom where a cuddly robot teddy scans a pile of toys, a holographic brain icon appears above it, and a pair of socks vanish into thin air.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 130,
+      "title": "Bhadrachalam lo Sri Rama Navami lo chala special ritual enti?",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "Bhadrachalam Sri Rama Navami roju chala special puja steps yela untayi?",
+      "takeaway": "During Sri Rama Navami at Bhadrachalam, devotees perform a 12‑step morning puja, chant the Ramayana verses, and offer prasadam of sweet pulihora.",
+      "visual_idea": "A festive temple courtyard in Bhadrachalam with lanterns, devotees in traditional dress performing puja, a priest offering pulihora, and a decorative calendar showing the date.",
       "full_story": null
     },
     "transcript": null,
@@ -3948,13 +4020,13 @@
   },
   {
     "story": {
-      "episode_id": 132,
-      "title": "Hyderabad zoo lo 2 elephants ki water pump trick enti?",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Hyderabad zoo lo elephants water pump laga trunk use cheyadam ela work chestundi?",
-      "takeaway": "Elephants use their trunk like a suction pump, drawing up to 200 liters of water per minute to spray and bathe themselves.",
-      "visual_idea": "Two happy elephants at a zoo water hole, one sucking water with its trunk and spraying it over its back, with a kid watching amazed.",
+      "episode_id": 91,
+      "title": "How Kartikeya Became the Young Warrior of the Skies",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "A brave boy rides a peacock—why does the sky tremble when he battles?",
+      "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
+      "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
       "full_story": null
     },
     "transcript": null,
@@ -3964,13 +4036,13 @@
   },
   {
     "story": {
-      "episode_id": 91,
-      "title": "How Kartikeya Became the Young Warrior of the Skies",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "A brave boy rides a peacock—why does the sky tremble when he battles?",
-      "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
-      "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
+      "episode_id": 132,
+      "title": "Hyderabad zoo lo 2 elephants ki water pump trick enti?",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Hyderabad zoo lo elephants water pump laga trunk use cheyadam ela work chestundi?",
+      "takeaway": "Elephants use their trunk like a suction pump, drawing up to 200 liters of water per minute to spray and bathe themselves.",
+      "visual_idea": "Two happy elephants at a zoo water hole, one sucking water with its trunk and spraying it over its back, with a kid watching amazed.",
       "full_story": null
     },
     "transcript": null,
@@ -4243,6 +4315,102 @@
       "hook": "School bus size spoon lo sugar count chesthe cake perfect avuthundaa?",
       "takeaway": "Three teaspoons equal one tablespoon, which is 15 milliliters. Using this ratio gives the cake the right sweetness every time.",
       "visual_idea": "A bright 2D kitchen scene with Amma stirring batter, three colorful teaspoons labeled 1, 2, 3, and a chalkboard wall showing a tiny school bus drawn next to the spoons. No text on the image.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 141,
+      "title": "KDMC kids ki rocket tour lo 5 minute lo 3000 km speed enti?",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "School bus laanti rocket 5 nimishallo 3000 km velladam ela possible?",
+      "takeaway": "ISRO rockets launch from Sriharikota reach speeds around 7 km per second, which is roughly 25,000 km per hour. In 5 minutes they can travel about 3,000 km in space.",
+      "visual_idea": "A colorful 2D scene showing a school bus transformed into a rocket on the launch pad at Sriharikota, with excited kids looking up, a countdown timer, and a speedometer showing 3000 km.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 142,
+      "title": "School bus lo 30 seats lo 1/3 kids ki snack math",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Bus lo 30 seats, 1/3 kids ki snack eppudu calculate cheyyali?",
+      "takeaway": "30 seats lo 1/3 ante 10 students. So 10 snacks divide equally among them. Simple fraction division works the same in any real‑life sharing.",
+      "visual_idea": "A bright yellow school bus parked in a Telugu village road, children sitting on seats, a teacher holding a basket of snacks, with numbers floating above the seats showing 30 and a highlighted third of the bus.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 143,
+      "title": "Amma kitchen lo pani podi measure cheyyadam easy trick enti?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "School bus size lo water bag lo volume ela count cheyyali?",
+      "takeaway": "1 litre water equals 4 cup size. You can fill a 1‑litre bottle by pouring four full cups.",
+      "visual_idea": "A bright 2D Telugu kitchen: Amma standing beside a large water bag painted like a school bus, four clear cups on the counter, and a child counting the cups while a steam kettle whistles in the background. No text on the image.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 144,
+      "title": "KDMC kids ki ISRO rocket stage magic school bus laanti?",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "KDMC school bus lo 18 students rocket stage lo stops laanti wonder?",
+      "takeaway": "ISRO rockets have multiple stages that drop off one by one, just like a school bus stopping at each stop to let kids get off. Each stage burns its own fuel and makes the rocket go higher.",
+      "visual_idea": "A colorful 2D illustration of a school bus filled with excited kids arriving at a launch pad. The bus transforms into a tall rocket with three stacked sections, each labeled as Stage 1, Stage 2, Stage 3, with tiny arrows showing them separating as the rocket ascends into a clear sky.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 145,
+      "title": "KDMC kids ki Sriharikota rocket speed math secret enti?",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "School bus laanti rocket speed 7 km/sec, 5 minutes lo earth ki veltundi?",
+      "takeaway": "ISRO’s launch vehicle travels about 7 km per second, reaching low Earth orbit in roughly 5 minutes after lift‑off. This speed is similar to a school bus covering 7 km every second.",
+      "visual_idea": "A colorful 2D illustration of a schoolyard at Sriharikota with a group of kids in uniform boarding a bright orange rocket that looks like a school bus, speed lines trailing behind, and a simple Earth horizon in the background, no text.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 146,
+      "title": "Lepakshi hanging pillar kinda cloth trick enti?",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Lepakshi temple stone pillar kinda cloth yela easy ga veltundi?",
+      "takeaway": "Lepakshi hanging pillar kindaha gap lo nundi cloth ni pass cheyyochu, adi architectural wonder.",
+      "visual_idea": "A curious school kid in a blue uniform bending down to slide a white handkerchief beneath a carved stone pillar of Lepakshi temple with colorful traditional stone carvings in the background, bright soft lighting, zero text.",
       "full_story": null
     },
     "transcript": null,
