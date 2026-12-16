@@ -1831,22 +1831,6 @@
   },
   {
     "story": {
-      "episode_id": 70,
-      "title": "Parvati Maa & The Secret of the Mountain's Patient Love!",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "Did you know Parvati Maa means Daughter of the Mountains?",
-      "takeaway": "Standing steady like a mountain helps you achieve even the hardest goals with kindness!",
-      "visual_idea": "Peaceful Parvati Maa meditating gracefully among sunlit Himalayan snow peaks and blooming flowers",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 97,
       "title": "Amma kitchen solar panel secret: Vidyut ela charge avutundi?",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -1935,6 +1919,93 @@
   },
   {
     "story": {
+      "episode_id": 70,
+      "title": "Parvati Maa & The Secret of the Mountain's Patient Love!",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?",
+      "takeaway": "Standing steady like a mountain helps you achieve even the hardest goals with kindness!",
+      "visual_idea": "Peaceful Parvati Maa meditating gracefully among sunlit Himalayan snow peaks and blooming flowers",
+      "full_story": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా? హిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు! పర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం. అరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా? కష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు. అమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది. మీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?"
+    },
+    "transcript": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?\nహిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు!\nపర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం.\nఅరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా?\nకష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు.\nఅమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది.\nమీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?",
+    "script": [
+      {
+        "id": 1,
+        "title": "The Mountain Daughter Hook",
+        "narration": "పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?",
+        "delivery": "curious, leaning in",
+        "image_query": "baby girl mountain peaks",
+        "visual_prompt": "A warm, enchanting 2D storybook illustration of the majestic Himalayas under golden sunrise, with a glowing divine baby girl resting safely among soft lotus flowers and snowy peaks, vibrant and heartwarming, no text.",
+        "subtitle_tenglish": "Parvatha raajaina Himavanthuni kuthuruga Parvathi Ammavaru enduku puttaaro meeku telusa?",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 2,
+        "title": "The Himalayan Childhood",
+        "narration": "హిమాలయాల మంచు నడుమ ఆమె కఠినమైన తపస్సు చేశారు!",
+        "delivery": "wonder, quiet voice",
+        "image_query": "young girl meditating mountains",
+        "visual_prompt": "A serene 2D storybook style young princess Parvati sitting calmly in lotus pose on a radiant rock, surrounded by gentle deer, colorful blooming wildflowers, and sparkling white snow peaks in soft warm light, no text.",
+        "subtitle_tenglish": "Himalayala manchu naduma aame kathinamaina thapassu chesaaru!",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 3,
+        "title": "The Secret Strength",
+        "narration": "పర్వతంలా ఏకాగ్రతతో ఉండటమే అమ్మవారి అసలు రహస్యం.",
+        "delivery": "inspiring, steady",
+        "image_query": "glowing mountain symbol",
+        "visual_prompt": "A magical 2D widescreen illustration of a glowing golden mountain peak under a starry sky, radiating peaceful and steady light, symbolizing inner strength and patience, no text.",
+        "subtitle_tenglish": "Parvathamla ekagrathatho undatame Ammavari asalu rahasyam.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 4,
+        "title": "The Big Twist",
+        "narration": "అరెరే—నిజమా?! కొండలా నిలబడితే కోరుకున్న లక్ష్యం దొరుకుతుందా?",
+        "delivery": "surprised, excited",
+        "image_query": "surprised kids watching mountain",
+        "visual_prompt": "A charming 2D animated scene of two curious children looking up in amazement at a glowing mountain horizon with wide starry eyes and joyful expressions, vibrant colors, no text.",
+        "subtitle_tenglish": "Arere—nijama?! Kondala nilabadite korukunna lakshyam dorukutunda?",
+        "pause_after_sec": 0.45
+      },
+      {
+        "id": 5,
+        "title": "Patience Wins",
+        "narration": "కష్టమైన పనులైనా సరే ఓపికతో ఇట్టే సాధించవచ్చు.",
+        "delivery": "warm, encouraging",
+        "image_query": "child climbing smiling",
+        "visual_prompt": "A warm and inspiring 2D storybook art showing a cheerful child smiling happily after reaching the top of a small green hill, holding a little flower under warm sunshine, no text.",
+        "subtitle_tenglish": "Kashthamaina panulaina sare opikatho itte sadinchavachu.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 6,
+        "title": "Devi Maa Blessing",
+        "narration": "అమ్మవారి దయతో మనకూ అంతులేని ధైర్యం వస్తుంది.",
+        "delivery": "reverent, gentle",
+        "image_query": "gentle glowing divine light",
+        "visual_prompt": "A beautiful 2D artistic depiction of soft golden divine rays gently touching a blooming lotus flower on a crystal-clear mountain stream, peaceful and sacred mood, no text.",
+        "subtitle_tenglish": "Ammavari dayatho manaku antholeni dhairyam vostundi.",
+        "pause_after_sec": 0.12
+      },
+      {
+        "id": 7,
+        "title": "Curiosity Question",
+        "narration": "మీకు ఏది కష్టం? కొండలా ఓపిక పట్టడమా లేదా పరుగు పెట్టడమా?",
+        "delivery": "playful, asking question",
+        "image_query": "kids thinking smiling",
+        "visual_prompt": "A cute and delightful 2D storybook illustration of two cute kids scratching their heads playfully with happy smiles, surrounded by friendly butterflies and mountain flowers, no text.",
+        "subtitle_tenglish": "Meeku edi kashtam? Kondala opika pattadama leda parugu pettadama?",
+        "pause_after_sec": 0.15
+      }
+    ],
+    "video_generated": true,
+    "video_title": "🏔️ Why Parvati Maa Is Called Daughter of the Mountains! #shorts"
+  },
+  {
+    "story": {
       "episode_id": 10,
       "title": "The Iron Pillar That Never Rusts! (Delhi)",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -1958,7 +2029,6 @@
       "hook": "భయంకరమైన అరుపు వినబడితే చిన్నారి ప్రహ్లాదుడు ఎలా కాపాడబడ్డాడు?",
       "takeaway": "In the Narasimha story, the deity appeared to protect Prahlad from his father's anger, showing that devotion overcomes fear.",
       "visual_idea": "A vibrant temple courtyard with young Prahlad holding a cup, a fierce half-lion Narasimha emerging, and a gentle glow indicating divine protection.",
-      "quiz_question": "🦁 Namma stories lo Prahladudu evari bhayam nunchi kaapaadabaddadu? Option A: Narasimha Swamy roopam tho, Option B: Pedda deepam tho. Comment A or B!",
       "full_story": "భయంకరమైన అరుపు వినబడితే చిన్నారి ప్రహ్లాదుడు ఎలా కాపాడబడ్డాడు? వాళ్ల నాన్న కోపంతో మండిపడుతున్నా ప్రహ్లాదుడి మనసులో భయమే లేదు! స్తంభం పగిలింది! అరెరే—ఆ నరసింహ స్వామి రూపం చూసి అంతా షాక్ అయ్యారు! ఆ క్షణంలో భక్తుడిని కాపాడడానికి సాక్షాత్కరించారు. నిజమైన భక్తి ఉంటే ఏ భయమైనా మాయమైపోతుంది. మీకు ఎప్పుడైనా భయం వేస్తే మీ ధైర్యం ఏంటి? కామెంట్ చేయండి!"
     },
     "transcript": "భయంకరమైన అరుపు వినబడితే చిన్నారి ప్రహ్లాదుడు ఎలా కాపాడబడ్డాడు?\nవాళ్ల నాన్న కోపంతో మండిపడుతున్నా ప్రహ్లాదుడి మనసులో భయమే లేదు!\nస్తంభం పగిలింది!\nఅరెరే—ఆ నరసింహ స్వామి రూపం చూసి అంతా షాక్ అయ్యారు!\nఆ క్షణంలో భక్తుడిని కాపాడడానికి సాక్షాత్కరించారు.\nనిజమైన భక్తి ఉంటే ఏ భయమైనా మాయమైపోతుంది.\nమీకు ఎప్పుడైనా భయం వేస్తే మీ ధైర్యం ఏంటి? కామెంట్ చేయండి!",
@@ -2036,6 +2106,22 @@
     ],
     "video_generated": true,
     "video_title": "Narasimha & Prahlad: Vishaalu laanti bhayam enduku?"
+  },
+  {
+    "story": {
+      "episode_id": 38,
+      "title": "How an 11-Year-Old Kid Invented the Popsicle by Accident!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "What happens when an eleven year old leaves his sugary drink outside on a freezing winter night?",
+      "takeaway": "In 1905, young Frank Epperson accidentally left fruit soda and a wooden stirring stick on his porch overnight—creating the very first frozen ice pop by morning!",
+      "visual_idea": "Cozy snowy 1900s porch; a curious boy in a wool scarf pulls a sparkling frozen berry-red pop straight out of a frosted cup and takes a delighted lick.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
   },
   {
     "story": {
@@ -2122,22 +2208,6 @@
         "pause_after_sec": 0.2
       }
     ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 38,
-      "title": "How an 11-Year-Old Kid Invented the Popsicle by Accident!",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "What happens when an eleven year old leaves his sugary drink outside on a freezing winter night?",
-      "takeaway": "In 1905, young Frank Epperson accidentally left fruit soda and a wooden stirring stick on his porch overnight—creating the very first frozen ice pop by morning!",
-      "visual_idea": "Cozy snowy 1900s porch; a curious boy in a wool scarf pulls a sparkling frozen berry-red pop straight out of a frosted cup and takes a delighted lick.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -2350,6 +2420,22 @@
   },
   {
     "story": {
+      "episode_id": 85,
+      "title": "The Pizza Slice Trick That Proves What Pi (π) Really Is!",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Wrap any pizza's crust edge three times across the middle—notice that tiny extra 0.14 left over?!",
+      "takeaway": "Whether it's a tiny coin or giant Earth, circle edge divided by width ALWAYS equals 3.14159 (Pi)!",
+      "visual_idea": "Crisp animated circle unrolling its circumference strip against three diameters plus glowing .14 gap",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 102,
       "title": "Sriharikota nundi rocket 10 nimishallo space ki ela veltundi?",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -2433,22 +2519,6 @@
         "pause_after_sec": 0.3
       }
     ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 85,
-      "title": "The Pizza Slice Trick That Proves What Pi (π) Really Is!",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "series_key": "magical_math",
-      "hook": "Wrap any pizza's crust edge three times across the middle—notice that tiny extra 0.14 left over?!",
-      "takeaway": "Whether it's a tiny coin or giant Earth, circle edge divided by width ALWAYS equals 3.14159 (Pi)!",
-      "visual_idea": "Crisp animated circle unrolling its circumference strip against three diameters plus glowing .14 gap",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -2558,22 +2628,6 @@
   },
   {
     "story": {
-      "episode_id": 39,
-      "title": "How Do Airplanes Stay Up If They Weigh Tons?!",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "If a jumbo jet weighs as much as 60 elephants, how doesn't it plop straight out of the sky?!",
-      "takeaway": "Curved airplane wings push moving air downward and speed air over the top, creating an upward push called **lift** that holds the whole plane in the sky!",
-      "visual_idea": "Bright blue sky with puffy clouds; a smiling passenger jet glides past glowing colorful airflow ribbons swirling faster over its curved wing, lifting it smoothly upward.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 104,
       "title": "Tenali Ramakrishna ki quick mind trick school lo ela use chestaru?",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -2662,13 +2716,13 @@
   },
   {
     "story": {
-      "episode_id": 73,
-      "title": "What Happens Inside a Popcorn Kernel Right Before POP?!",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "Do you know why every yellow corn seed holds a secret drop of water ready to pop?",
-      "takeaway": "Trapped steam builds huge pressure inside the hard shell until starch puffs 40 times bigger!",
-      "visual_idea": "Animated cross-section inside a heated corn kernel turning trapped blue water droplets into white steam puff",
+      "episode_id": 39,
+      "title": "How Do Airplanes Stay Up If They Weigh Tons?!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "If a jumbo jet weighs as much as 60 elephants, how doesn't it plop straight out of the sky?!",
+      "takeaway": "Curved airplane wings push moving air downward and speed air over the top, creating an upward push called **lift** that holds the whole plane in the sky!",
+      "visual_idea": "Bright blue sky with puffy clouds; a smiling passenger jet glides past glowing colorful airflow ribbons swirling faster over its curved wing, lifting it smoothly upward.",
       "full_story": null
     },
     "transcript": null,
@@ -2761,6 +2815,22 @@
         "pause_after_sec": 0.12
       }
     ],
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 73,
+      "title": "What Happens Inside a Popcorn Kernel Right Before POP?!",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "Do you know why every yellow corn seed holds a secret drop of water ready to pop?",
+      "takeaway": "Trapped steam builds huge pressure inside the hard shell until starch puffs 40 times bigger!",
+      "visual_idea": "Animated cross-section inside a heated corn kernel turning trapped blue water droplets into white steam puff",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -2870,6 +2940,22 @@
   },
   {
     "story": {
+      "episode_id": 40,
+      "title": "Why Do Helicopters Need That Little Tail Spinner?!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Wait—if the big top blade lifts the helicopter, why doesn't the whole helicopter spin like a crazy top?!",
+      "takeaway": "Every spin pushes the body the opposite way (Newton's third law!), so the small tail rotor pushes sideways to stop the helicopter from spinning in circles.",
+      "visual_idea": "Playful red rescue helicopter hovering in the sky; a funny dotted arrow shows it trying to spin like a fidget spinner until the little tail rotor pops out and steadies it!",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 107,
       "title": "KDMC students ki ISRO tour lo rocket secret reveal?",
       "series": "Series 5: Space & Cosmic Adventures",
@@ -2953,22 +3039,6 @@
         "pause_after_sec": 0.2
       }
     ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 40,
-      "title": "Why Do Helicopters Need That Little Tail Spinner?!",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Wait—if the big top blade lifts the helicopter, why doesn't the whole helicopter spin like a crazy top?!",
-      "takeaway": "Every spin pushes the body the opposite way (Newton's third law!), so the small tail rotor pushes sideways to stop the helicopter from spinning in circles.",
-      "visual_idea": "Playful red rescue helicopter hovering in the sky; a funny dotted arrow shows it trying to spin like a fidget spinner until the little tail rotor pops out and steadies it!",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -3110,22 +3180,6 @@
   },
   {
     "story": {
-      "episode_id": 14,
-      "title": "How Ancient India Invented Chess! (Chaturanga)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Did you know the game of chess started in India with elephants and chariots instead of queens?!",
-      "takeaway": "Called *Chaturanga* (\"four divisions of the army\"), this 1,400-year-old Indian board game traveled the world and became modern chess, training patience and strategy.",
-      "visual_idea": "Close-up 3D wooden game board where adorable carved ivory/wood elephants, horses, and foot soldiers come to life, hop across squares, and morph into modern chess pieces.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 110,
       "title": "Pangolin ki armor yela kachipothundi? Galli cricket lo?",
       "series": "Series 3: Amazing Animals & Cool Inventions",
@@ -3142,13 +3196,13 @@
   },
   {
     "story": {
-      "episode_id": 111,
-      "title": "Mango shop lo 7+8=15 trick ni math lo?",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "series_key": "magical_math",
-      "hook": "Mango basket lo 7 mango, 8 mango, total yela calculate chestamu?",
-      "takeaway": "Adding 7 and 8 can be done by counting up from 7: 8,9,10,11,12,13,14,15 – a quick mental math trick useful for shopping.",
-      "visual_idea": "A bustling mango stall with a child counting mangoes on fingers while the shopkeeper smiles, showing numbers floating above the basket.",
+      "episode_id": 14,
+      "title": "How Ancient India Invented Chess! (Chaturanga)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Did you know the game of chess started in India with elephants and chariots instead of queens?!",
+      "takeaway": "Called *Chaturanga* (\"four divisions of the army\"), this 1,400-year-old Indian board game traveled the world and became modern chess, training patience and strategy.",
+      "visual_idea": "Close-up 3D wooden game board where adorable carved ivory/wood elephants, horses, and foot soldiers come to life, hop across squares, and morph into modern chess pieces.",
       "full_story": null
     },
     "transcript": null,
@@ -3165,6 +3219,22 @@
       "hook": "Spin a compass needle any way you want—why does it ALWAYS point back toward the North Pole?",
       "takeaway": "Earth itself acts like a giant invisible bar magnet wrapped in a magnetic field, gently tugging every compass needle into alignment to guide explorers across oceans and trails!",
       "visual_idea": "Adventure explorer kid holding a gleaming brass compass in a forest; glowing golden-blue magnetic loops rise from Earth's poles and gently nudge the needle north.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 111,
+      "title": "Mango shop lo 7+8=15 trick ni math lo?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Mango basket lo 7 mango, 8 mango, total yela calculate chestamu?",
+      "takeaway": "Adding 7 and 8 can be done by counting up from 7: 8,9,10,11,12,13,14,15 – a quick mental math trick useful for shopping.",
+      "visual_idea": "A bustling mango stall with a child counting mangoes on fingers while the shopkeeper smiles, showing numbers floating above the basket.",
       "full_story": null
     },
     "transcript": null,
@@ -3238,13 +3308,13 @@
   },
   {
     "story": {
-      "episode_id": 114,
-      "title": "Tirupati Balaji ki secret darshan timing yela work chestundi?",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "Balaji temple lo 5 minute darshan ki, crowd ki magic speed?",
-      "takeaway": "Tirupati temple uses a timed queue system where each devotee gets a 5‑minute darshan slot, helping manage millions of visitors safely.",
-      "visual_idea": "A bustling Tirupati temple entrance with a digital timer board, families waiting, and a glowing statue of Balaji in the background.",
+      "episode_id": 16,
+      "title": "The Giant Stone Clock of Jaipur! (Jantar Mantar)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "How big does a sundial need to be to tell time to just TWO seconds?!",
+      "takeaway": "Maharaja Jai Singh II built Jantar Mantar in Jaipur with towering geometric stone instruments—including Samrat Yantra, a giant sundial as tall as an eight-story building.",
+      "visual_idea": "Bright pink-and-cream Jaipur courtyard; a colossal triangular stone ramp casts a crisp moving shadow across curved marble dials while tiny kids marvel from below.",
       "full_story": null
     },
     "transcript": null,
@@ -3254,13 +3324,13 @@
   },
   {
     "story": {
-      "episode_id": 16,
-      "title": "The Giant Stone Clock of Jaipur! (Jantar Mantar)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "How big does a sundial need to be to tell time to just TWO seconds?!",
-      "takeaway": "Maharaja Jai Singh II built Jantar Mantar in Jaipur with towering geometric stone instruments—including Samrat Yantra, a giant sundial as tall as an eight-story building.",
-      "visual_idea": "Bright pink-and-cream Jaipur courtyard; a colossal triangular stone ramp casts a crisp moving shadow across curved marble dials while tiny kids marvel from below.",
+      "episode_id": 114,
+      "title": "Tirupati Balaji ki secret darshan timing yela work chestundi?",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "Balaji temple lo 5 minute darshan ki, crowd ki magic speed?",
+      "takeaway": "Tirupati temple uses a timed queue system where each devotee gets a 5‑minute darshan slot, helping manage millions of visitors safely.",
+      "visual_idea": "A bustling Tirupati temple entrance with a digital timer board, families waiting, and a glowing statue of Balaji in the background.",
       "full_story": null
     },
     "transcript": null,
@@ -3302,22 +3372,6 @@
   },
   {
     "story": {
-      "episode_id": 18,
-      "title": "Tansen: The Musician Who Sang for Rain & Dawn!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Do you know why legends say Tansen's music felt so magical it summoned monsoon clouds?",
-      "takeaway": "Tansen, one of Emperor Akbar's Nine Gems, mastered classical Indian *ragas*—special musical scales matching morning light, evening calm, and joyful rain.",
-      "visual_idea": "Palace courtyard at twilight; as a joyful musician plays a glowing tanpura, swirling golden and sapphire sound ribbons turn into gentle raindrops and blooming lotus flowers.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 116,
       "title": "Mango basket lo 7 mangoes, 3 friends ki share cheyyadam easy trick?",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
@@ -3334,13 +3388,13 @@
   },
   {
     "story": {
-      "episode_id": 19,
-      "title": "Sushruta: The Ancient Doctor Who Studied Lotus Leaves!",
+      "episode_id": 18,
+      "title": "Tansen: The Musician Who Sang for Rain & Dawn!",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "How did an ancient Indian doctor invent clever medical tools over 2,000 years ago?",
-      "takeaway": "Sushruta wrote one of the earliest books on surgery and careful healing—even practicing gentle stitching skills on melons and lotus stems before helping real patients!",
-      "visual_idea": "Bright, cheerful ancient botanical garden; a kind healer inspects neat tiny leaf-like metal tools beside a lotus flower and a pumpkin practice model (zero graphic imagery).",
+      "hook": "Do you know why legends say Tansen's music felt so magical it summoned monsoon clouds?",
+      "takeaway": "Tansen, one of Emperor Akbar's Nine Gems, mastered classical Indian *ragas*—special musical scales matching morning light, evening calm, and joyful rain.",
+      "visual_idea": "Palace courtyard at twilight; as a joyful musician plays a glowing tanpura, swirling golden and sapphire sound ribbons turn into gentle raindrops and blooming lotus flowers.",
       "full_story": null
     },
     "transcript": null,
@@ -3366,13 +3420,13 @@
   },
   {
     "story": {
-      "episode_id": 118,
-      "title": "Tirupati Balaji Divya Kathe",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "Tirumala gund lo swamy vari kodi deepam assalu ela aradhu?",
-      "takeaway": "Tirupati Venkateswara Swamy sannidhi lo velige akhanda deepam bhaktula bhakti bhavaniki prateekam gaa eppudu veluguthu untundi.",
-      "visual_idea": "A warm 2D glowing temple sanctum scene in Tirumala with soft oil lamps and golden pillars, viewed peacefully.",
+      "episode_id": 19,
+      "title": "Sushruta: The Ancient Doctor Who Studied Lotus Leaves!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "How did an ancient Indian doctor invent clever medical tools over 2,000 years ago?",
+      "takeaway": "Sushruta wrote one of the earliest books on surgery and careful healing—even practicing gentle stitching skills on melons and lotus stems before helping real patients!",
+      "visual_idea": "Bright, cheerful ancient botanical garden; a kind healer inspects neat tiny leaf-like metal tools beside a lotus flower and a pumpkin practice model (zero graphic imagery).",
       "full_story": null
     },
     "transcript": null,
@@ -3398,13 +3452,13 @@
   },
   {
     "story": {
-      "episode_id": 51,
-      "title": "How Did Ancient Egyptians Move Pyramid Stones Without Cranes?!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Do you know how ancient Egyptians moved car-sized pyramid stones without any modern cranes?",
-      "takeaway": "Thousands of skilled Egyptian workers dragged massive limestone blocks on wooden sleds over *wet sand*—because adding just the right amount of water cuts friction in half!",
-      "visual_idea": "Sunlit desert beside the Nile; teams of cheerful workers pour water jars onto sand in front of a wooden sled sliding smoothly up a gentle sand ramp toward a gleaming white-limestone pyramid.",
+      "episode_id": 118,
+      "title": "Tirupati Balaji Divya Kathe",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "Tirumala gund lo swamy vari kodi deepam assalu ela aradhu?",
+      "takeaway": "Tirupati Venkateswara Swamy sannidhi lo velige akhanda deepam bhaktula bhakti bhavaniki prateekam gaa eppudu veluguthu untundi.",
+      "visual_idea": "A warm 2D glowing temple sanctum scene in Tirumala with soft oil lamps and golden pillars, viewed peacefully.",
       "full_story": null
     },
     "transcript": null,
@@ -3430,13 +3484,13 @@
   },
   {
     "story": {
-      "episode_id": 52,
-      "title": "The Rose-Red City Carved Inside a Desert Cliff! (Petra)",
+      "episode_id": 51,
+      "title": "How Did Ancient Egyptians Move Pyramid Stones Without Cranes?!",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "What if you walked through a dark canyon and a pink palace popped out of rock?",
-      "takeaway": "The Nabataean people carved Petra straight into rose-red sandstone cliffs over 2,000 years ago and built clever rock pipes to bring fresh water into the desert!",
-      "visual_idea": "Dramatic 9:16 walk emerging from a tall shadowy canyon slit into a blazing sunlit pink stone facade (*Al-Khazneh*) glowing like carved rose gold.",
+      "hook": "Do you know how ancient Egyptians moved car-sized pyramid stones without any modern cranes?",
+      "takeaway": "Thousands of skilled Egyptian workers dragged massive limestone blocks on wooden sleds over *wet sand*—because adding just the right amount of water cuts friction in half!",
+      "visual_idea": "Sunlit desert beside the Nile; teams of cheerful workers pour water jars onto sand in front of a wooden sled sliding smoothly up a gentle sand ramp toward a gleaming white-limestone pyramid.",
       "full_story": null
     },
     "transcript": null,
@@ -3462,13 +3516,13 @@
   },
   {
     "story": {
-      "episode_id": 121,
-      "title": "Amma Kitchen Idli Steam Math",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "series_key": "magical_math",
-      "hook": "Amma chese idli cooker nundi steam ela bayataki vastundi?",
-      "takeaway": "Idli cooker lo water boil ayyi pressure create ayyi steam dwarā idlilu soft ga tayaravutayi.",
-      "visual_idea": "A cozy 2D Telugu kitchen where white steam is rising from a traditional aluminium idli cooker on a stove.",
+      "episode_id": 52,
+      "title": "The Rose-Red City Carved Inside a Desert Cliff! (Petra)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "What if you walked through a dark canyon and a pink palace popped out of rock?",
+      "takeaway": "The Nabataean people carved Petra straight into rose-red sandstone cliffs over 2,000 years ago and built clever rock pipes to bring fresh water into the desert!",
+      "visual_idea": "Dramatic 9:16 walk emerging from a tall shadowy canyon slit into a blazing sunlit pink stone facade (*Al-Khazneh*) glowing like carved rose gold.",
       "full_story": null
     },
     "transcript": null,
@@ -3485,6 +3539,22 @@
       "hook": "This famous Italian tower has been tilting sideways for 800 years—how hasn't it tipped over yet?!",
       "takeaway": "Built on squishy clay soil, the Tower of Pisa started leaning mid-construction; builders adjusted upper floors slightly, and modern engineers safely scooped soil under the high side to keep it balanced!",
       "visual_idea": "Whimsical sunny Italian piazza; a cream-marble tower leans playfully to one side like it's peeking around a corner while tiny toy weights gently steady its base.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 121,
+      "title": "Amma Kitchen Idli Steam Math",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Amma chese idli cooker nundi steam ela bayataki vastundi?",
+      "takeaway": "Idli cooker lo water boil ayyi pressure create ayyi steam dwarā idlilu soft ga tayaravutayi.",
+      "visual_idea": "A cozy 2D Telugu kitchen where white steam is rising from a traditional aluminium idli cooker on a stove.",
       "full_story": null
     },
     "transcript": null,
@@ -3526,13 +3596,13 @@
   },
   {
     "story": {
-      "episode_id": 55,
-      "title": "The Great Wall of China Used Sticky Rice to Stick Stones!",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Did you know ancient builders mixed sticky RICE soup into the mortar of the Great Wall of China?!",
-      "takeaway": "Ming-era builders mixed boiled sticky rice flour with lime mortar, creating an extra-strong natural glue that survived wind, rain, and centuries on steep mountains!",
-      "visual_idea": "Sweeping misty mountain ridge with the winding Great Wall; cheerful ancient builders stir a steaming pot of rice paste and brush it neatly between sturdy bricks.",
+      "episode_id": 123,
+      "title": "Amma kitchen lo phone battery dry ayindhi, rocket fuel laga?",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "Phone battery dry ayina appudu, rocket fuel laga power ekkada untundi?",
+      "takeaway": "Lithium‑ion batteries store chemical energy like rocket fuel. They release it as electricity when needed, powering phones and rockets alike.",
+      "visual_idea": "2D scene of a bustling Andhra kitchen: Amma stirring a pot, a phone on the counter with a low battery icon, and a tiny cartoon rocket on the windowsill with a fuel gauge.",
       "full_story": null
     },
     "transcript": null,
@@ -3542,13 +3612,13 @@
   },
   {
     "story": {
-      "episode_id": 123,
-      "title": "Amma kitchen lo phone battery dry ayindhi, rocket fuel laga?",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "Phone battery dry ayina appudu, rocket fuel laga power ekkada untundi?",
-      "takeaway": "Lithium‑ion batteries store chemical energy like rocket fuel. They release it as electricity when needed, powering phones and rockets alike.",
-      "visual_idea": "2D scene of a bustling Andhra kitchen: Amma stirring a pot, a phone on the counter with a low battery icon, and a tiny cartoon rocket on the windowsill with a fuel gauge.",
+      "episode_id": 55,
+      "title": "The Great Wall of China Used Sticky Rice to Stick Stones!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Did you know ancient builders mixed sticky RICE soup into the mortar of the Great Wall of China?!",
+      "takeaway": "Ming-era builders mixed boiled sticky rice flour with lime mortar, creating an extra-strong natural glue that survived wind, rain, and centuries on steep mountains!",
+      "visual_idea": "Sweeping misty mountain ridge with the winding Great Wall; cheerful ancient builders stir a steaming pot of rice paste and brush it neatly between sturdy bricks.",
       "full_story": null
     },
     "transcript": null,
@@ -3590,22 +3660,6 @@
   },
   {
     "story": {
-      "episode_id": 125,
-      "title": "Charminar lo 4 gopi story school bus kids ki",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "School bus lo nunchi Charminar ki velli 4 gopi secret enti?",
-      "takeaway": "Charminar was built in 1591 by Sultan Muhammad Quli Qutb Shah. It has four grand arches, each representing a gate to the old city.",
-      "visual_idea": "A bright 2D illustration of a yellow school bus stopping in front of the iconic Charminar. Inside the bus, excited kids look out the windows, pointing at the four arches. The background shows bustling Hyderabad streets with mango stalls and a few street vendors.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 57,
       "title": "The Mysterious Giant Statues of Easter Island (Moai)",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -3622,13 +3676,13 @@
   },
   {
     "story": {
-      "episode_id": 58,
-      "title": "How Roman Roads Lasted 2,000 Years Without Potholes!",
+      "episode_id": 125,
+      "title": "Charminar lo 4 gopi story school bus kids ki",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "Why do some modern streets get bumpy potholes in a year while ancient Roman roads still exist today?!",
-      "takeaway": "Roman engineers built roads like giant layered cakes—big drainage rocks on bottom, gravel in the middle, and curved flat paving stones on top so rain rolled right off!",
-      "visual_idea": "Slice-view 3D animation building a layered Roman road like a colorful stone sandwich while playful raindrops slide neatly into side gutters.",
+      "hook": "School bus lo nunchi Charminar ki velli 4 gopi secret enti?",
+      "takeaway": "Charminar was built in 1591 by Sultan Muhammad Quli Qutb Shah. It has four grand arches, each representing a gate to the old city.",
+      "visual_idea": "A bright 2D illustration of a yellow school bus stopping in front of the iconic Charminar. Inside the bus, excited kids look out the windows, pointing at the four arches. The background shows bustling Hyderabad streets with mango stalls and a few street vendors.",
       "full_story": null
     },
     "transcript": null,
@@ -3645,6 +3699,22 @@
       "hook": "Charminar lo shadow 5 nimishallo ekkada shift avutundi?",
       "takeaway": "Sun's position changes every few minutes, so the shadow on Charminar moves. This shows how Earth rotates and creates day‑night cycles.",
       "visual_idea": "A bright midday scene of Charminar in Hyderabad with children pointing at the shifting shadow on the minaret. A clock icon shows 5‑minute intervals. No text on the image.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 58,
+      "title": "How Roman Roads Lasted 2,000 Years Without Potholes!",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Why do some modern streets get bumpy potholes in a year while ancient Roman roads still exist today?!",
+      "takeaway": "Roman engineers built roads like giant layered cakes—big drainage rocks on bottom, gravel in the middle, and curved flat paving stones on top so rain rolled right off!",
+      "visual_idea": "Slice-view 3D animation building a layered Roman road like a colorful stone sandwich while playful raindrops slide neatly into side gutters.",
       "full_story": null
     },
     "transcript": null,
@@ -3686,6 +3756,22 @@
   },
   {
     "story": {
+      "episode_id": 60,
+      "title": "The Underground Clay Army Guarding an Emperor! (Terracotta Warriors)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Do you know farmers digging a well once accidentally discovered 8,000 clay warriors underground?",
+      "takeaway": "Over 2,200 years ago, artists crafted thousands of terracotta soldiers, horses, and chariots for China's first emperor—and remarkably, almost every clay face has a unique expression!",
+      "visual_idea": "Warm lantern-lit underground chamber; rows of finely sculpted colorful clay soldiers and gentle clay horses stand neatly in formation, zooming in on their varied smiling and serious expressions.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 128,
       "title": "Vinayaka Chavithi lo Ganesha laddu love secret",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -3702,13 +3788,13 @@
   },
   {
     "story": {
-      "episode_id": 60,
-      "title": "The Underground Clay Army Guarding an Emperor! (Terracotta Warriors)",
+      "episode_id": 129,
+      "title": "Charminar lo 4 towers yela perfect symmetry lo stand avutayi?",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "Do you know farmers digging a well once accidentally discovered 8,000 clay warriors underground?",
-      "takeaway": "Over 2,200 years ago, artists crafted thousands of terracotta soldiers, horses, and chariots for China's first emperor—and remarkably, almost every clay face has a unique expression!",
-      "visual_idea": "Warm lantern-lit underground chamber; rows of finely sculpted colorful clay soldiers and gentle clay horses stand neatly in formation, zooming in on their varied smiling and serious expressions.",
+      "hook": "School field trip lo Charminar chusthe, 4 arches ki secret geometry enti?",
+      "takeaway": "Charminar was built in 1591 with four identical arches, each exactly 20 meters tall, forming a perfect square plan. The design reflects Islamic architecture and city planning of Hyderabad.",
+      "visual_idea": "A sunny Hyderabad street with a school bus stopping near Charminar, children pointing at the four arches, and a sketch overlay showing the square layout.",
       "full_story": null
     },
     "transcript": null,
@@ -3798,22 +3884,6 @@
   },
   {
     "story": {
-      "episode_id": 129,
-      "title": "Charminar lo 4 towers yela perfect symmetry lo stand avutayi?",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "School field trip lo Charminar chusthe, 4 arches ki secret geometry enti?",
-      "takeaway": "Charminar was built in 1591 with four identical arches, each exactly 20 meters tall, forming a perfect square plan. The design reflects Islamic architecture and city planning of Hyderabad.",
-      "visual_idea": "A sunny Hyderabad street with a school bus stopping near Charminar, children pointing at the four arches, and a sketch overlay showing the square layout.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 130,
       "title": "Bhadrachalam lo Sri Rama Navami lo chala special ritual enti?",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -3846,22 +3916,6 @@
   },
   {
     "story": {
-      "episode_id": 131,
-      "title": "Charminar lo 5 min lo 4 arches ela count cheyyali?",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Charminar lo 5 minutes lo 4 arches count cheyadam ela fun ga chestamu?",
-      "takeaway": "Charminar has exactly four grand arches, each facing a cardinal direction, and was built in 1591 by Sultan Muhammad Quli Qutb Shah.",
-      "visual_idea": "A sunny view of Charminar with a playful kid holding a stopwatch, pointing to each of the four arches as numbers appear.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 90,
       "title": "Why AI‑Powered Toys Might Out‑Think Kids This Holiday?",
       "series": "Series 4: Science & Everyday Mysteries",
@@ -3878,13 +3932,13 @@
   },
   {
     "story": {
-      "episode_id": 91,
-      "title": "How Kartikeya Became the Young Warrior of the Skies",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "A brave boy rides a peacock—why does the sky tremble when he battles?",
-      "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
-      "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
+      "episode_id": 131,
+      "title": "Charminar lo 5 min lo 4 arches ela count cheyyali?",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Charminar lo 5 minutes lo 4 arches count cheyadam ela fun ga chestamu?",
+      "takeaway": "Charminar has exactly four grand arches, each facing a cardinal direction, and was built in 1591 by Sultan Muhammad Quli Qutb Shah.",
+      "visual_idea": "A sunny view of Charminar with a playful kid holding a stopwatch, pointing to each of the four arches as numbers appear.",
       "full_story": null
     },
     "transcript": null,
@@ -3901,6 +3955,22 @@
       "hook": "Hyderabad zoo lo elephants water pump laga trunk use cheyadam ela work chestundi?",
       "takeaway": "Elephants use their trunk like a suction pump, drawing up to 200 liters of water per minute to spray and bathe themselves.",
       "visual_idea": "Two happy elephants at a zoo water hole, one sucking water with its trunk and spraying it over its back, with a kid watching amazed.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 91,
+      "title": "How Kartikeya Became the Young Warrior of the Skies",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "A brave boy rides a peacock—why does the sky tremble when he battles?",
+      "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
+      "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
       "full_story": null
     },
     "transcript": null,
@@ -4109,6 +4179,70 @@
       "hook": "Amma kitchen lo pipe laanti bridge water flow ela work chestundi?",
       "takeaway": "M. Visvesvaraya designed the 'Flushing Valve' that automatically releases excess water from dams. This invention is still used in many Indian reservoirs today.",
       "visual_idea": "A bright 2D scene of a Telugu village with a large stone bridge over a river. Amma is standing by a kitchen sink that morphs into the bridge, showing water flowing through hidden pipes. Kids in school uniforms watch curious.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 137,
+      "title": "KDMC kids ki rocket launch tour lo surprise math enti?",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "School bus lo 18 students rocket launch ki velle speed yela calculate cheddam?",
+      "takeaway": "Rockets launch speed is about 7.8 km per second, which is roughly 28,000 km per hour. That means a rocket covers the distance from Hyderabad to Chennai in just a few minutes.",
+      "visual_idea": "A colorful 2D illustration of a yellow school bus parked near the Sriharikota launch pad. Inside the bus, 18 excited kids with backpacks look out the windows at a towering rocket on the launch pad, with a friendly scientist pointing at a speedometer graphic floating above the rocket.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 138,
+      "title": "School lunch lo Tenali Ramakrishna math trick enti?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Amma tiffin box lo 18 chapatis ni 3 friends ki ela divide chestamu?",
+      "takeaway": "Tenali Ramakrishna used simple division to share food equally. 18 chapatis ÷ 3 friends = 6 chapatis each.",
+      "visual_idea": "A bright 2D kitchen scene with a smiling Amma handing a tiffin box to three kids sitting on the floor. The tiffin shows 18 chapatis stacked, and playful thought bubbles show the number 6 above each child.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 139,
+      "title": "Amma kitchen lo roti folding lo Fibonacci secret enti?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "Roti folding lo spiral pattern enti, Fibonacci numbers tho match avuthayi?",
+      "takeaway": "Roti ni spiral ga fold chesthe, pattern Fibonacci sequence (1,1,2,3,5…) ki similar ga untundi. Ee sequence nature lo golden ratio ki base, math lo chala important.",
+      "visual_idea": "A bright Telugu kitchen with Amma rolling a dough ball, then folding it into a tight spiral on a wooden board. A subtle golden spiral overlay shows the shape matching the roti folds. No text, warm colors.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 140,
+      "title": "Amma kitchen lo 3 tsp sugar yela perfect cake math?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "School bus size spoon lo sugar count chesthe cake perfect avuthundaa?",
+      "takeaway": "Three teaspoons equal one tablespoon, which is 15 milliliters. Using this ratio gives the cake the right sweetness every time.",
+      "visual_idea": "A bright 2D kitchen scene with Amma stirring batter, three colorful teaspoons labeled 1, 2, 3, and a chalkboard wall showing a tiny school bus drawn next to the spoons. No text on the image.",
       "full_story": null
     },
     "transcript": null,
