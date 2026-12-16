@@ -8,6 +8,7 @@ import json
 import os
 import re
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -305,8 +306,12 @@ def expand_episodes_state(state: dict[str, Any]) -> dict[str, Any]:
     return state
 
 
+_EPISODES_STATE_LOCK = threading.RLock()
+
+
 def load_episodes_state(path: Path = EPISODES_FILE) -> dict[str, Any]:
-    return expand_episodes_state(json.loads(path.read_text(encoding="utf-8")))
+    with _EPISODES_STATE_LOCK:
+        return expand_episodes_state(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 def atomic_write_json(path: Path, payload: Any) -> None:
@@ -331,7 +336,17 @@ def atomic_write_json(path: Path, payload: Any) -> None:
 
 def save_episodes_state(state: dict[str, Any], path: Path = EPISODES_FILE) -> None:
     """Atomically persist episode state (compacting repeated `world_style`/`character_bible_prompt`)."""
-    atomic_write_json(path, compact_episodes_state(state))
+    with _EPISODES_STATE_LOCK:
+        atomic_write_json(path, compact_episodes_state(state))
+
+
+def update_episodes_state(mutator: Any, path: Path = EPISODES_FILE) -> dict[str, Any]:
+    """Thread-safe locked read-modify-write cycle on Zinker's episodes state."""
+    with _EPISODES_STATE_LOCK:
+        state = load_episodes_state(path)
+        mutator(state)
+        save_episodes_state(state, path)
+        return state
 
 
 __all__ = [
@@ -379,4 +394,5 @@ __all__ = [
     "resolve_zinker_path",
     "save_episodes_state",
     "slugify",
+    "update_episodes_state",
 ]

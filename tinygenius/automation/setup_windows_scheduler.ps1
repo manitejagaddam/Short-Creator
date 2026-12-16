@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Manage Windows Scheduled Tasks for Tiny Genius 6x/day (6-Playlist) Shorts & Reels automation.
+    Manage Windows Scheduled Tasks for Tiny Genius 3x/day Shorts & Reels automation.
 .PARAMETER Status
-    Display current status of all 6 Tiny Genius daily slot tasks.
+    Display current status of all 3 Tiny Genius daily slot tasks.
 .PARAMETER Install
-    Register all 6 daily scheduled tasks (07:30, 10:30, 13:30, 16:30, 19:00, 21:00) with StartWhenAvailable catch-up.
+    Register all 3 daily scheduled tasks (07:30, 16:30, 19:00) with StartWhenAvailable catch-up.
 .PARAMETER Uninstall
     Unregister all Tiny Genius scheduled tasks.
 #>
@@ -20,14 +20,17 @@ $ErrorActionPreference = "Stop"
 $WorkspaceRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $BatchPath = Join-Path $PSScriptRoot "run_daily.bat"
 
-$LegacyNames = @("TinyGenius_Morning_0730", "TinyGenius_Afternoon_1630")
+$LegacyNames = @(
+    "TinyGenius_Morning_0730",
+    "TinyGenius_Afternoon_1630",
+    "TinyGenius_Slot2_1030",
+    "TinyGenius_Slot3_1330",
+    "TinyGenius_Slot6_2100"
+)
 $Tasks = @(
     @{ Name = "TinyGenius_Slot1_0730"; Time = "07:30"; Desc = "Tiny Genius 07:30 IST - Sacred Devi Maa & Indian God Stories" },
-    @{ Name = "TinyGenius_Slot2_1030"; Time = "10:30"; Desc = "Tiny Genius 10:30 IST - Indian History & World Wonders" },
-    @{ Name = "TinyGenius_Slot3_1330"; Time = "13:30"; Desc = "Tiny Genius 13:30 IST - Amazing Animals & Cool Inventions" },
     @{ Name = "TinyGenius_Slot4_1630"; Time = "16:30"; Desc = "Tiny Genius 16:30 IST - Science & Everyday Mysteries" },
-    @{ Name = "TinyGenius_Slot5_1900"; Time = "19:00"; Desc = "Tiny Genius 19:00 IST - Space & Cosmic Adventures" },
-    @{ Name = "TinyGenius_Slot6_2100"; Time = "21:00"; Desc = "Tiny Genius 21:00 IST - Magical Mathematics & Brain Tricks" }
+    @{ Name = "TinyGenius_Slot5_1900"; Time = "19:00"; Desc = "Tiny Genius 19:00 IST - Space & Cosmic Adventures" }
 )
 
 if (-not ($Status -or $Install -or $Uninstall)) {

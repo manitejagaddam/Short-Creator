@@ -1,71 +1,67 @@
 ---
 name: kids-shorts-factory
 description: >-
-  Use this skill when generating kids educational YouTube Shorts and Instagram
-  Reels, checking the daily 2x/day production pipeline state in
-  tinygenius/data/episodes_status.json, or running/automating script, TTS voiceover,
-  Whisper subtitle alignment, 9:16 FFmpeg rendering, and auto-uploading to
-  YouTube Shorts and Instagram Reels.
+  Use this skill when generating Telugu-first kids educational YouTube Shorts,
+  Instagram Reels, and Facebook Reels for Tiny Genius (daily_quota=6 in
+  core/channels/tiny_genius/channel.yaml), checking pipeline state in
+  tinygenius/data/episodes_status.json, customizing Telugu TTS voices/subtitles,
+  integrating Space/NASA B-roll, running Content Brain/preflight checks, or
+  coordinating isolated Zinker stickman comedy Shorts (including Space Comedies).
 ---
 
-# Kids Shorts Factory (2x/Day Automation Pipeline)
+# Kids Shorts Factory (Tiny Genius & Isolated Zinker Pipeline)
 
-Use this skill to produce and publish daily educational 9:16 vertical videos for children ages 4–10 (2 slots/day: **Morning** History, Heritage & Wonders; **Afternoon** STEM, Space, Nature & Inventions).
+Use this skill to produce and publish daily vertical `9:16` educational Shorts for **Tiny Genius** (`tts_lang: te-IN`, Telugu families & kids ages 4–11) and keep its sibling comedy channel **Zinker** strictly isolated.
 
 ## Workspace Map
 
-- `core/` — Shared multi-channel orchestration (`core/runner.py`, `core/config.py`, `core/channels/`, `core/shared/`, `core/plugins/`, `core/scripts/`, `core/cloudflare/`).
-- `tinygenius/docs/ideas_catalog.md` — Master 60-episode catalog, 30-day 2x/day launch calendar, platform strategy, and AI prompt templates.
-- `tinygenius/data/episodes_status.json` — Live week-wise state tracker (`launch_start_date: "2026-12-07"`, `timezone: "Asia/Kolkata"`, `daily_quota: 2`) recording `day`, `scheduled_date` (`2026-12-07`..`2027-01-05`), `week` (`1`–`5`), `week_label`, `slot`, `episode_id`, `status` (`pending` | `generated` | `uploaded`), `video_path`, `youtube_url`, `instagram_url`, `facebook_url`, and `updated_at`.
-- `tinygenius/` — Modular video pipeline scripts (`episode_generator.py`, `pipeline_logger.py`, `generate_audio.py`, `tts_providers.py`, `whisper_sync.py`, `render_video.py`, `poster_generator.py`, `metadata_builder.py`, `plugin.py`).
-- `tinygenius/colab/free_t4_scene_generator.ipynb` — Free ($0) Google Colab T4 GPU weekly batch notebook (`TARGET_WEEK="next_pending"` or `1..5`, `SKIP_EXISTING=True`, `MAX_EPISODES=14`) exporting `week_<N>_scenes.zip` with `ep_<ID>/scene_1.png..scene_7.png`.
-- `tinygenius/custom_scenes/ep_<ID>/` — Drop-in folder for custom 1080×1920 PNG scenes (`scene_1.png`..`scene_7.png`); extract `week_<N>_scenes.zip` directly into `tinygenius/custom_scenes/`.
-- `tinygenius/uploaders/youtube_uploader.py` — YouTube Data API v3 OAuth (`--check`, `--auth`, `upload_short()`) with `categoryId="27"`, `YOUTUBE_DEFAULT_PRIVACY=public`, and `selfDeclaredMadeForKids=False` (comments enabled).
-- `tinygenius/uploaders/instagram_uploader.py` — Instagram Graph API v21.0 Reels uploader (`CLOUDINARY_URL` with cleanup or `PUBLIC_MEDIA_BASE_URL`).
-- `tinygenius/uploaders/facebook_uploader.py` — Facebook Page Reels Graph API v21.0 uploader (`FB_PAGE_ID` + `META_ACCESS_TOKEN` with `pages_manage_posts`).
-- `tinygenius/daily_runner.py` — Date/week-aware orchestrator (`python -m tinygenius.daily_runner`) supporting `--status` (Week 1–5 table), `--dry-run`, `--date YYYY-MM-DD`, `--week N`, `--catch-up`, and `--logs`.
-- `tinygenius/logs/` — Structured runtime logs (`daily_runner_YYYY-MM-DD.log`, `pipeline_events.jsonl`, and per-episode `ep_<ID>_<slot>.log`) with automatic secret redaction.
-- `tinygenius/.env` / `.env.example` — API keys and credentials for Gemini Free Tier (`FREE_TIER_ONLY=true`), TTS, visuals, YouTube OAuth, and Instagram Graph API.
-- `zinker/` — Isolated Zinker stickman comedy channel (`zinker/runner.py`, `zinker/plugin.py`, `zinker/data/`, `zinker/uploaders/`, `zinker/dashboard/`, `zinker/web/`).
+- `core/` — Multi-channel orchestration (`core/runner.py`, `core/config.py`, `core/auth.py`, `core/uploaders.py`, `core/telemetry.py`, `core/engagement.py`, `core/scripts_store.py`, `core/trends.py`, `core/channels/tiny_genius/channel.yaml`, `core/channels/zinker/channel.yaml`).
+- `tinygenius/data/episodes_status.json` & `tinygenius/data/scripts.json` — Live episode queue & synced script manifest (`launch_start_date: "2026-12-07"`, `timezone: "Asia/Kolkata"`, `daily_quota: 6` across `slot_1_0730`..`slot_6_2100`, statuses `pending` | `generated` | `scheduled` | `uploaded`).
+- `tinygenius/data/content_brain.json` & `tinygenius/content_brain.py` — Series directives (`use_mascot=false` strictly for Series 1–3; `true` for Series 4–6), 7 micro-critics, rubric validation (`python tinygenius/content_brain.py --check`), and analytics tuning.
+- `tinygenius/` — Core pipeline:
+  - `daily_runner.py` (`python -m tinygenius.daily_runner`) & `plugin.py`
+  - `queue_planner.py` (daily topic mix: 1 `tech` + 1 `god` + 4 `free`, anti-repetition diversity, Telugu/Space topic planning)
+  - `episode_generator.py` (adaptive Telugu script generation, `custom_storyline`/`setting_hint`/`dynamic_insights_note` injection, TTS synthesis, broadcast audio DSP/loudnorm, timing sync, render)
+  - `tts_providers.py` (`tts_provider: auto`, 25 Gemini 3.8 Telugu voices in `GEMINI_TELUGU_VOICE_CATALOG`, 6 Edge-TTS Telugu personas in `TELUGU_EDGE_PERSONAS`)
+  - `generate_audio.py` (multi-mood procedural BGM + speech-safe SFX stingers)
+  - `visual_fetcher.py` (Cloudflare FLUX / Gemini Image + `is_nasa_space_episode()` + `fetch_nasa_video_broll()` for real NASA imagery/video B-roll on Scenes 3 & 5)
+  - `render_video.py` (Ken Burns + Playwright Chromium native Telugu Unicode caption cards when `subtitle_style: "telugu"`, Pillow high-contrast kinetic cards for `tenglish`, NASA B-roll compositing, H.264/AAC)
+  - `metadata_builder.py` & `poster_generator.py` (`1080x1920` cover posters & platform metadata)
+  - `automation/preflight_check.py` (16-check preflight validation covering assets, toolchain, TTS/AI keys, YouTube OAuth, Meta, Cloudinary, Supabase)
+  - `colab/free_t4_scene_generator.ipynb` + `custom_scenes/ep_<ID>/scene_1.png..scene_7.png` (optional weekly $0 GPU batch art)
+- `tinygenius/logs/` & `tinygenius/.env` — Isolated logs/secrets (NEVER mix with `zinker/.env`, `zinker/credentials/`, or `zinker/data/`).
+- `zinker/` — Strictly isolated teen/college watercolor stickman comedy channel (`zinker/runner.py`, `zinker/story_engine.py`, `zinker/flux_visuals.py`, `zinker/audio_engine.py`, `zinker/cinema_renderer.py`, `zinker/queue_extender.py`, `zinker/insights_engine.py`, `zinker/name_scrub.py`), supporting everyday Indian skits + Space Comedies (`WORLD_STYLE_SPACE`, bubble astronaut helmets) with zero proper character names.
 
 ## End-to-End Daily Workflow
 
-1. **Check Daily 2x/Day Pipeline State & Logs**
-   - Run `python -m tinygenius.daily_runner --status` to view the Week 1–5 schedule table and counts, `python -m tinygenius.daily_runner --dry-run` for today (`Asia/Kolkata` via `scheduled_date`), or target a specific window with `--date YYYY-MM-DD`, `--week N`, `--catch-up`, or `--schedule-days N` (travel mode: batch-generates and pre-schedules YouTube `publishAt` + Facebook `scheduled_publish_time` at `07:30`/`16:30` IST while queueing Instagram via `--ig-schedule-mode queue`).
-   - Inspect recent pipeline events and log file paths with `python -m tinygenius.daily_runner --logs` (logs live in `tinygenius/logs/`).
-   - Do not regenerate episodes already marked `"generated"`, `"scheduled"`, or `"uploaded"` unless explicitly requested.
+1. **Check Pipeline State, Preflight & Logs**
+   - Run `python tinygenius/content_brain.py --check` after any Content Brain edit.
+   - Run `python tinygenius/automation/preflight_check.py` (16 checks) or `python -m zinker.runner --preflight` (12 checks) before live runs.
+   - Inspect status/schedule with `python -m tinygenius.daily_runner --status` or `--dry-run [--ep ID]`; view logs with `--logs`.
+   - Never overwrite episodes already marked `"generated"`, `"scheduled"`, or `"uploaded"` unless explicitly asked to repair/re-run them.
 
-2. **Write the Timed Kid-Friendly Script (35–55s)**
-   - Pull the episode's `title`, `series`, `hook`, `takeaway`, and `visual_idea` from `tinygenius/data/episodes_status.json`.
-   - Use the **Voiceover Script & Tone Prompt Template** in `tinygenius/docs/ideas_catalog.md` (Section 3.2) to produce 6–7 timed scenes (~95–112 spoken words total, ~42–48s spoken duration), 2–4 word burned-in subtitle chunks, 9:16 visual prompts, and SFX cues.
-   - Keep tone warm, joyful, age-appropriate (no scary/graphic imagery), and end with a curiosity question instead of "like and subscribe".
+2. **Generate Adaptive Topic-Matched Telugu Scripts (10–12 Scenes, ~24–55s)**
+   - Pull `title`, `series`, `hook`, `takeaway`, `visual_idea` (plus optional `custom_storyline`, `setting_hint`, `dynamic_insights_note`) from `tinygenius/data/episodes_status.json`.
+   - `_llm_generate_script` targets `10–12` rapid-beat scenes (`7–12` accepted), adapts setting, cast, and metaphors naturally to each episode's world instead of forcing repetitive school bus/kitchen props, avoids banned fillers (`నమస్కారం`, `ఒకప్పుడు`, `అరెరే`, `Arere`, `Areare`), pairs conversational spoken Telugu Unicode `narration` with word-aligned `subtitle_tenglish`, attaches `guess_prompt` + `cheat_sheet` (`<=38` char bullets), and scores via `critique_and_upgrade_script`.
+   - For Space/ISRO/NASA/Solar/Planet episodes (`is_nasa_space_episode(ep)`), keep Scenes 3 & 5 grounded in real outer-space imagery with clean 2–4 word English NASA queries (`rocket launch liftoff`, `spacecraft earth orbit`, `moon craters surface`).
 
-3. **Generate Smooth Storyteller TTS Voiceover**
-   - Synthesize speech using `tinygenius/tts_providers.py` / `tinygenius/episode_generator.py` (defaults to $0 `gemini-3.8-flash-tts` with `Kore` voice when `FREE_TIER_ONLY=true` and `GEMINI_API_KEY` is set, with local `kokoro` / `edge-tts` fallback, plus optional ElevenLabs/OpenAI adapters).
-   - Mix narration with soft kids-friendly background music (-18 to -22 dB under voice) and playful SFX chimes (`full_audio.wav` / stereo track).
+3. **Synthesize Telugu TTS, Broadcast Vocal EQ & Clean Mix**
+   - `tts_providers.py` defaults to `tts_provider: auto` (preferring `gemini-3.8-flash-tts` turn-based Telugu expressive voices in `GEMINI_TELUGU_VOICE_CATALOG`, falling back to per-scene `edge-tts` `TELUGU_EDGE_PERSONAS`). Call `list_telugu_voice_options()` for all curated Gemini + Edge options.
+   - Audio DSP chain (`episode_generator.py` & `generate_audio.py`, mirrored in `zinker/audio_engine.py`): multi-band broadcast vocal EQ (`highpass=90 Hz`, `-2.6 dB @ 245 Hz` de-mud, `+2.6 dB @ 2.75 kHz` presence, `+1.6 dB @ 6.2 kHz` air, `acompressor`, `alimiter`), active-speech RMS leveling (`_normalize_active_speech_rms`), stereo BGM vocal-pocket EQ (`_shape_bgm_vocal_pocket`), lookahead RMS ducking (`smooth_duck_gain`, `duck=0.28`), speech-safe SFX levels, linear mix + two-pass EBU R128 `loudnorm` (`-14 LUFS`, `-1.5 dBTP`, `LRA 7.0`).
 
-4. **Align Subtitles with Whisper (Word-Level Sync)**
-   - Run `tinygenius/whisper_sync.py` on the generated voiceover audio to extract word-level timestamps via `faster-whisper`, producing `whisper_words.json` and `.srt` so burned-in captions snap tightly to every spoken phrase.
+4. **Align Captions (Em-Dash Safe) & Render Native Subtitles**
+   - Word timing supports Gemini turn-aligned phrasing, per-scene Edge-TTS WordBoundary events (`_SPLIT_DASH_RE` handles em-dashes/hyphens), Whisper fallback on clean `speech_dry.wav`, and pause-DP segmentation guard against degenerate alignment.
+   - `subtitle_style` in `channel.yaml` or episode config selects `"tenglish"` (Pillow kinetic pop cards) or `"telugu"` (Playwright Chromium + `Noto Sans Telugu` complex shaping cards via `_render_telugu_cards_playwright` in `render_video.py`; ensure `fonts-noto-core` is installed in Linux CI).
 
-5. **Generate 9:16 AI Visuals / Video Clips (Weekly Colab Batch)**
-   - Preferred $0 high-craft option: Upload `tinygenius/data/episodes_status.json` once a week into `tinygenius/colab/free_t4_scene_generator.ipynb` on a free Google Colab T4 GPU (`TARGET_WEEK="next_pending"` or `1..5`, `SKIP_EXISTING=True`, `MAX_EPISODES=14`), download `week_<N>_scenes.zip`, and extract it into `tinygenius/custom_scenes/` so each episode lands at `tinygenius/custom_scenes/ep_<ID>/scene_1.png..scene_7.png`.
-   - Automated local/free fallbacks inside `tinygenius/episode_generator.py`: `gemini_svg` (`gemini-3.8-flash` / `gemini-3.5-flash-lite` SVG -> Playwright PNG) or `playwright_svg`.
-   - Keep subjects framed in the upper-middle 60% so the lower-middle subtitle safe zone stays uncluttered.
+5. **Visuals, NASA B-Roll, Overlays & 1080×1920 Video Render**
+   - Generates per-scene visuals concurrently (custom Colab PNGs -> free 3rd-party NASA/Wikimedia/Pexels/Pixabay B-roll/photos -> Cloudflare FLUX `@cf/black-forest-labs/flux-1-schnell` -> Gemini Image), then composites real downloaded NASA/Pexels video B-roll on eligible mid-video scenes (`TINYGENIUS_NASA_VIDEO_BROLL=1`). `metadata_builder.py` automatically appends 3rd-party attribution credits & source hashtags (`#NASA`, `#WikimediaCommons`, `#Pexels`, `#Pixabay`) from `media_attributions`.
+   - `episode_generator.py` / `render_video.py` add a `0.55s` Cover Poster Intro Frame at `t=0`, Ken Burns motion, sparkles, watermark, bottom caption scrim, mid-video `guess_prompt` interactive card + final `1.5s` saveable `cheat_sheet` overlay (`total_dur - 1.5`), and H.264/AAC encoding (`24.0–60.0s`).
+   - Before publishing any video, confirm via `ffprobe` (`1080x1920`, H.264 + AAC) and visually inspect extracted frames (`scene_*` / rendered keyframes) to verify artwork detail and zero clipped/missing-glyph subtitles.
 
-6. **Generate Branded Content-Name Poster & Render 1080×1920 Video (FFmpeg)**
-   - Generate a `1080×1920` cover poster via `tinygenius/poster_generator.py` (`tinygenius/output/ep_<ID>_<slot>_poster.png`) displaying the **Tiny Genius** badge, Scene 1 preview, and the episode's exact **Content Name** centered inside the `1:1` profile-grid safe box.
-   - Run `tinygenius/episode_generator.py` (or `tinygenius/render_video.py` / `python -m tinygenius.daily_runner`) to embed a crisp `0.55s` Poster Intro Frame at `t=0` (so Frame 0 on all platforms shows the Content Name), assemble scenes with smooth Ken Burns zoom/pan, Tiny Genius top-left watermark, bold high-contrast kinetic subtitles in the safe zone, and H.264 + AAC stereo encoding.
-   - Save clean master `.mp4` files (e.g., `tinygenius/output/ep_<ID>_<slot>.mp4`).
+6. **Zinker Stickman & Space Comedy Pipeline (Isolated, 8–10 Scenes)**
+   - `zinker/story_engine.py` targets `8–10` rapid scenes (`1.8–2.6s`/cut, `40–62` spoken words, `15–24s` Short pacing in `audio_engine.py`) and auto-triggers `WORLD_STYLE_SPACE` (watercolor cosmos/spaceship + stickmen in clear bubble helmets) when metadata/prompts match `_SPACE_COMEDY_RE`.
+   - Always pass text through `zinker.name_scrub` (`has_name` must be `False` — role IDs only, zero proper names).
 
-7. **Verify Video & Visual Quality Before Uploading**
-   - Confirm via `ffprobe` that the rendered `.mp4` has a `1080x1920` (9:16) H.264 video stream, an AAC audio stream, and duration strictly between **30.0s and 60.0s**.
-   - Extract 3–4 sample frames with `ffmpeg` and inspect them (plus the generated poster PNG) visually to confirm subtitles and content titles are legible and free of clipping or UI overlap.
-
-8. **Upload to YouTube Shorts, Instagram Reels & Facebook Reels**
-   - Use `tinygenius/metadata_builder.py` (`build_upload_metadata(ep)`) and pass the episode's `poster_path` consistently across all platforms.
-   - **YouTube Shorts:** Verify OAuth readiness with `python tinygenius/uploaders/youtube_uploader.py --check` (run `--auth` once to save `tinygenius/credentials/youtube_token.json`), then upload via `tinygenius/uploaders/youtube_uploader.py` (`categoryId="27"`, `YOUTUBE_DEFAULT_PRIVACY=public`, `selfDeclaredMadeForKids=False` so comments stay enabled, best-effort `thumbnails/set` from `poster_path`).
-   - **Instagram Reels & Facebook Page Reels:** Upload via `tinygenius/uploaders/instagram_uploader.py` (passes `cover_url` from `poster_path` via Cloudinary/public host) and `tinygenius/uploaders/facebook_uploader.py` (`FB_PAGE_ID`, `META_ACCESS_TOKEN` with `pages_manage_posts`, passing `title`).
-   - Each platform uploads independently when its credentials are ready; if a platform is not yet configured, leave its URL `null` and never fake an upload.
-
-9. **Update Pipeline State (`tinygenius/data/episodes_status.json`)**
-   - `tinygenius/daily_runner.py` records `"video_path"`, `"youtube_url"`, `"instagram_url"`, `"facebook_url"`, `"updated_at"` (UTC ISO-8601), and sets `"status"` to `"generated"` or `"uploaded"` once all enabled platforms succeed.
+7. **Upload, Crosspost Mode & Analytics Readback (`yt-analytics.readonly`)**
+   - `core/runner.py` handles independent YouTube (`youtube_units_day: 10000`, `min_gap_minutes`), Instagram (`cloudinary` temporary relay, auto-cleaned after publish), and Facebook (`fb_upload_mode: ig_crosspost` in both `channel.yaml` files delegates FB Reels via Instagram crosspost instead of direct FB Graph uploads).
+   - Engagement & retention readback uses `yt-analytics.readonly` OAuth scope (`YT_ANALYTICS_URL`, checked in preflight via `token_has_analytics_scope`) to populate `averageViewPercentage` and sync deduplicated `(episode_id, platform)` rows into Supabase (`episode_analytics` for Tiny Genius via `BaseAnalyticsCollector`, `zinker_analytics` for Zinker via `zinker/insights_engine.py` + `ZinkerPlugin.sync_insights`). If 401/403 (`yt_analytics_scope_unavailable`), re-run per-channel `--auth` (`python tinygenius/uploaders/youtube_uploader.py --auth` or `python -m zinker.uploaders.youtube_stickman --auth`). When tuning for reach/retention, keep captions/titles language-matched, avoid burst uploads outside peak IST slots, and prefer saveable/DM-share prompts over repetitive bot-seeded comments.

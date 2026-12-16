@@ -8,7 +8,7 @@ SFX pop stamps, speaker pills, and 2-3 word karaoke captions.
 
 Performance: static overlays (bottom scrim, title header, speaker pills, karaoke cards at rest) are baked once
 into uint8 multiply/add tiles and applied with `cv2.multiply` + `cv2.add` instead of per-frame float32 blends.
-Loop-friendly ending: an on-screen end card (the CTA) in the last ~1.3s and a final dissolve back to frame 0.
+Loop-friendly ending: an on-screen end card (the CTA) in the last ~1.0s and a final dissolve back to frame 0.
 """
 
 from __future__ import annotations
@@ -30,16 +30,20 @@ from core.shared.media_qa import (
     ease_out_cubic as _ease_out_cubic,
     resolve_font_path,
 )
+from core.shared.video_effects import apply_opening_hook_burst, draw_living_motion_overlays
 from zinker.config import FPS, HEIGHT, WIDTH
+from zinker.name_scrub import scrub_text
 
 TRANSITION_SEC = 0.25
-END_CARD_SEC = 1.3
+END_CARD_SEC = 1.0
 END_CARD_CENTER_Y = 1548
 LOOP_BLEND_SEC = 0.30
 SCRIM_Y0 = 1240
 CAPTION_CENTER_Y = 1420
 SPEAKER_CENTER_Y = 1282
 HEADER_TOP_Y = 104
+SAFE_LOWER_CENTER_X = 470
+SAFE_LOWER_MAX_WIDTH = 820
 
 _FONT_CANDIDATES = (
     Path(r"C:\Windows\Fonts\trebucbd.ttf"),
@@ -293,10 +297,6 @@ def _apply_baked_scrim(frame: np.ndarray, inv_tile: np.ndarray, add_tile: np.nda
     cv2.add(roi, add_tile, dst=roi)
 
 
-# Static overlays (opacity 1, scale 1) are baked once per render into `(x0, y0, x1, y1, inv_alpha, premult)`.
-_BAKED_OVERLAYS: dict[tuple[int, int, int], tuple[np.ndarray, tuple[int, int, int, int, np.ndarray, np.ndarray]]] = {}
-
-
 def _bake_overlay(card_rgba: np.ndarray, center_x: int, center_y: int) -> tuple[int, int, int, int, np.ndarray, np.ndarray] | None:
     ch, cw = card_rgba.shape[:2]
     x0 = int(round(center_x - cw * 0.5))
@@ -327,19 +327,20 @@ def _composite_rgba(
     center_y: int,
     scale: float = 1.0,
     opacity: float = 1.0,
+    baked_cache: dict[tuple[int, int, int], tuple[np.ndarray, tuple[int, int, int, int, np.ndarray, np.ndarray]]] | None = None,
 ) -> None:
     """Fast in-place alpha-composite of an RGBA card onto frame_bgr."""
     if opacity <= 0.01:
         return
-    if abs(scale - 1.0) <= 0.01 and opacity >= 0.999:
+    if baked_cache is not None and abs(scale - 1.0) <= 0.01 and opacity >= 0.999:
         key = (id(card_rgba), int(center_x), int(center_y))
-        hit = _BAKED_OVERLAYS.get(key)
+        hit = baked_cache.get(key)
         if hit is None:
             baked = _bake_overlay(card_rgba, center_x, center_y)
             if baked is None:
                 return
             # keep a reference to the card so its id() cannot be reused while cached
-            hit = _BAKED_OVERLAYS[key] = (card_rgba, baked)
+            hit = baked_cache[key] = (card_rgba, baked)
         bx0, by0, bx1, by1, inv, premult = hit[1]
         roi = frame_bgr[by0:by1, bx0:bx1]
         cv2.multiply(roi, inv, dst=roi, scale=1.0 / 255.0)
@@ -515,17 +516,23 @@ def _render_speaker_pill_rgba(badge_label: str) -> np.ndarray:
 
 
 def _render_end_card_rgba(text: str) -> np.ndarray | None:
-    """On-screen call-to-action pill shown in the last ~1.3s (replaces the spoken CTA)."""
+    """On-screen call-to-action pill shown in the last ~1.0s (replaces the spoken CTA)."""
     label = _sanitize_display_text(str(text or "")).upper()[:36]
     if not label:
         return None
-    font = _resolve_font(_FONT_CANDIDATES, 40)
+    max_pill_w = SAFE_LOWER_MAX_WIDTH - 16
+    font_size = 40
     probe = Image.new("RGBA", (WIDTH, 120), (0, 0, 0, 0))
     pd = ImageDraw.Draw(probe)
+    font = _resolve_font(_FONT_CANDIDATES, font_size)
     bbox = pd.textbbox((0, 0), label, font=font, stroke_width=3)
+    while (bbox[2] - bbox[0] + 72) > max_pill_w and font_size > 24:
+        font_size -= 2
+        font = _resolve_font(_FONT_CANDIDATES, font_size)
+        bbox = pd.textbbox((0, 0), label, font=font, stroke_width=3)
     tw = bbox[2] - bbox[0]
     th = bbox[3] - bbox[1]
-    pill_w = min(WIDTH - 120, tw + 72)
+    pill_w = min(max_pill_w, tw + 72)
     pill_h = th + 36
     card = Image.new("RGBA", (pill_w + 16, pill_h + 16), (0, 0, 0, 0))
     cd = ImageDraw.Draw(card)
@@ -618,40 +625,50 @@ def _group_karaoke_chunks(
 
 def _render_karaoke_card_rgba(chunk_words: list[dict[str, Any]], active_idx: int) -> np.ndarray:
     """Render 2-3 word karaoke caption card with pop-highlighted active word."""
-    font = _resolve_font(_FONT_CANDIDATES, 76)
     stroke_w = 9
     tokens = [_sanitize_display_text(str(w["word"])) for w in chunk_words]
 
     probe = Image.new("RGBA", (WIDTH, 260), (0, 0, 0, 0))
     pd = ImageDraw.Draw(probe)
-    space_w = pd.textbbox((0, 0), " ", font=font, stroke_width=0)[2]
+    pad_x = 32
+    pad_y = 26
+    line_gap = 18
+    max_content_w = SAFE_LOWER_MAX_WIDTH - pad_x * 2
 
-    # Split into 2 lines only if single line exceeds 900px
+    font_size = 76
+    font = _resolve_font(_FONT_CANDIDATES, font_size)
     full_txt = " ".join(tokens)
     full_box = pd.textbbox((0, 0), full_txt, font=font, stroke_width=stroke_w)
-    if (full_box[2] - full_box[0]) > 900 and len(tokens) >= 3:
-        lines_idx = [[0, 1], list(range(2, len(tokens)))]
+    if (full_box[2] - full_box[0]) > max_content_w and len(tokens) >= 2:
+        mid = max(1, (len(tokens) + 1) // 2)
+        lines_idx = [list(range(0, mid)), list(range(mid, len(tokens)))]
     else:
         lines_idx = [list(range(len(tokens)))]
 
-    line_gap = 18
-    pad_x = 36
-    pad_y = 26
-    line_metrics: list[tuple[int, int, int, list[tuple[int, int, int, int]]]] = []
-    max_lw = 100
-    total_h = 0
-    for l_idxs in lines_idx:
-        l_txt = " ".join(tokens[i] for i in l_idxs)
-        lb = pd.textbbox((0, 0), l_txt, font=font, stroke_width=stroke_w)
-        wboxes = [pd.textbbox((0, 0), tokens[i], font=font, stroke_width=stroke_w) for i in l_idxs]
-        lw = sum(b[2] - b[0] for b in wboxes) + space_w * max(0, len(l_idxs) - 1)
-        lh = lb[3] - lb[1]
-        line_metrics.append((lw, lh, lb[1], wboxes))
-        max_lw = max(max_lw, lw)
-        total_h += lh
-    total_h += line_gap * max(0, len(lines_idx) - 1)
+    def _measure_lines(cur_font: ImageFont.FreeTypeFont | ImageFont.ImageFont) -> tuple[int, int, int, list[tuple[int, int, int, list[tuple[int, int, int, int]]]]]:
+        sp_w = pd.textbbox((0, 0), " ", font=cur_font, stroke_width=0)[2]
+        metrics: list[tuple[int, int, int, list[tuple[int, int, int, int]]]] = []
+        m_lw = 100
+        tot_h = 0
+        for l_idxs in lines_idx:
+            l_txt = " ".join(tokens[i] for i in l_idxs)
+            lb = pd.textbbox((0, 0), l_txt, font=cur_font, stroke_width=stroke_w)
+            wboxes = [pd.textbbox((0, 0), tokens[i], font=cur_font, stroke_width=stroke_w) for i in l_idxs]
+            lw = sum(b[2] - b[0] for b in wboxes) + sp_w * max(0, len(l_idxs) - 1)
+            lh = lb[3] - lb[1]
+            metrics.append((lw, lh, lb[1], wboxes))
+            m_lw = max(m_lw, lw)
+            tot_h += lh
+        tot_h += line_gap * max(0, len(lines_idx) - 1)
+        return sp_w, m_lw, tot_h, metrics
 
-    card_w = min(WIDTH - 40, max_lw + pad_x * 2)
+    space_w, max_lw, total_h, line_metrics = _measure_lines(font)
+    while max_lw > max_content_w and font_size > 40:
+        font_size -= 4
+        font = _resolve_font(_FONT_CANDIDATES, font_size)
+        space_w, max_lw, total_h, line_metrics = _measure_lines(font)
+
+    card_w = min(SAFE_LOWER_MAX_WIDTH, max_lw + pad_x * 2)
     card_h = total_h + pad_y * 2 + 12
     card = Image.new("RGBA", (card_w, card_h), (0, 0, 0, 0))
     cd = ImageDraw.Draw(card)
@@ -778,14 +795,16 @@ def render_v2_cinema_episode(
         total_dur,
     )
 
-    # Load and normalize all scene images
-    loaded_imgs: list[np.ndarray] = []
-    for idx in range(len(scenes)):
-        img_path = Path(scene_images[min(idx, len(scene_images) - 1)])
-        loaded_imgs.append(_load_and_prepare_scene_image(img_path))
+    # Load and normalize all scene images (fail fast if fewer images than scenes)
+    if len(scene_images) < len(scenes):
+        raise ValueError(f"Expected {len(scenes)} scene_images, got {len(scene_images)}")
+    loaded_imgs: list[np.ndarray] = [
+        _load_and_prepare_scene_image(Path(scene_images[idx]))
+        for idx in range(len(scenes))
+    ]
 
-    # Pre-render UI overlays (static ones are baked to uint8 tiles once)
-    _BAKED_OVERLAYS.clear()
+    # Pre-render UI overlays (static ones are baked per-render into local uint8 tile cache)
+    baked_overlays: dict[tuple[int, int, int], tuple[np.ndarray, tuple[int, int, int, int, np.ndarray, np.ndarray]]] = {}
     inv_scrim_tile, add_scrim_tile = _build_bottom_scrim()
     header_card = _render_header_pill_rgba(ep, story)
     end_card = _render_end_card_rgba(str(story.get("end_card_text") or ""))
@@ -797,7 +816,8 @@ def render_v2_cinema_episode(
     for idx, sc in enumerate(scenes):
         sfx_txt = str(sc.get("on_screen_text") or "").strip()
         sfx_cards.append(_render_sfx_stamp_rgba(sfx_txt, idx) if sfx_txt else None)
-        sp_badge = str(sc.get("speaker_badge") or sc.get("speaker") or "ZINK").strip()
+        raw_badge = str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip()
+        sp_badge = scrub_text(raw_badge, "STORY").strip() or "STORY"
         speaker_cards.append(_render_speaker_pill_rgba(sp_badge))
 
     word_timings = list(audio_info.get("word_timings") or audio_info.get("words") or [])
@@ -877,7 +897,7 @@ def render_v2_cinema_episode(
         "-x264-params",
         "colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv",
         "-af",
-        "loudnorm=I=-14:TP=-1.5:LRA=11",
+        "loudnorm=I=-14:TP=-1.5:LRA=7",
         "-c:a",
         "aac",
         "-b:a",
@@ -934,12 +954,14 @@ def render_v2_cinema_episode(
                         trans_name = str(sc.get("transition") or nxt_sc.get("transition") or "zoom_dissolve")
                         frame = _apply_transition(frame, nxt_frame, trans_name, trans_p)
 
-                if t < 0.30:
-                    from core.shared.video_effects import apply_opening_hook_burst
-
-                    frame = apply_opening_hook_burst(frame, t, burst_sec=0.30)
-
-                from core.shared.video_effects import draw_living_motion_overlays
+                if t < 0.28:
+                    frame = apply_opening_hook_burst(
+                        frame,
+                        t,
+                        burst_sec=0.28,
+                        max_zoom=0.085,
+                        contrast_boost=0.11,
+                    )
 
                 frame = draw_living_motion_overlays(
                     frame,
@@ -963,16 +985,19 @@ def render_v2_cinema_episode(
                         center_x=WIDTH // 2,
                         center_y=HEADER_TOP_Y + 34,
                         opacity=min(hdr_in, hdr_out),
+                        baked_cache=baked_overlays,
                     )
 
-                # Floating tilted Comic SFX Pop stamp during scene punch window
+                # Floating tilted Comic SFX Pop stamp during scene punch window (Scene 1 visible at Frame 1 / t=0.0)
                 sfx_card = sfx_cards[cur_idx]
                 if sfx_card is not None:
-                    sfx_start = tm["start"] + 0.10
-                    sfx_end = min(tm["end"] - 0.08, tm["start"] + max(1.6, sc_dur * 0.80))
+                    sfx_start = 0.0 if cur_idx == 0 else (tm["start"] + 0.10)
+                    sfx_end = min(tm["end"] - 0.06, tm["start"] + max(1.3, sc_dur * 0.85))
                     if sfx_start <= t <= sfx_end:
                         age = t - sfx_start
-                        if age < 0.18:
+                        if cur_idx == 0:
+                            sfx_scale = 1.12 - 0.12 * min(1.0, age / 0.16)
+                        elif age < 0.18:
                             u = age / 0.18
                             sfx_scale = 0.55 + 0.58 * math.sin(u * math.pi * 0.65)
                         else:
@@ -989,22 +1014,28 @@ def render_v2_cinema_episode(
                             center_y=stamp_y,
                             scale=sfx_scale,
                             opacity=fade_out,
+                            baked_cache=baked_overlays,
                         )
 
                 # Crisp Speaker Pill above captions (shown for character dialogue turns, hidden on STORY narrator beats)
-                sp_badge_key = str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip().upper()
+                sp_badge_key = (
+                    scrub_text(str(sc.get("speaker_badge") or sc.get("speaker") or "STORY"), "STORY").strip()
+                    or "STORY"
+                ).upper()
                 if sp_badge_key not in {"STORY", "POV", "NARRATOR"}:
                     sp_age = max(0.0, t - tm["start"])
                     sp_scale = 0.88 + 0.16 * math.sin(min(1.0, sp_age / 0.12) * math.pi * 0.65) if sp_age < 0.12 else 1.0
                     _composite_rgba(
                         frame,
                         speaker_cards[cur_idx],
-                        center_x=WIDTH // 2,
+                        center_x=SAFE_LOWER_CENTER_X,
                         center_y=SPEAKER_CENTER_Y,
                         scale=sp_scale,
+                        baked_cache=baked_overlays,
                     )
 
                 # Animated 2-3 word Pop-Highlighted Karaoke Captions
+                active_caption_card: np.ndarray | None = None
                 for c_idx, ch in enumerate(chunks):
                     if ch["start"] <= t <= ch["end"]:
                         active_w_idx = 0
@@ -1012,6 +1043,7 @@ def render_v2_cinema_episode(
                             if t >= float(w_item["start"]) - 0.02:
                                 active_w_idx = w_i
                         card = chunk_cards[(c_idx, active_w_idx)]
+                        active_caption_card = card
                         c_age = t - ch["start"]
                         if c_age < 0.10:
                             u = c_age / 0.10
@@ -1021,9 +1053,10 @@ def render_v2_cinema_episode(
                         _composite_rgba(
                             frame,
                             card,
-                            center_x=WIDTH // 2,
+                            center_x=SAFE_LOWER_CENTER_X,
                             center_y=CAPTION_CENTER_Y,
                             scale=c_scale,
+                            baked_cache=baked_overlays,
                         )
                         break
 
@@ -1035,10 +1068,25 @@ def render_v2_cinema_episode(
                         _composite_rgba(
                             frame,
                             end_card,
-                            center_x=WIDTH // 2,
+                            center_x=SAFE_LOWER_CENTER_X,
                             center_y=END_CARD_CENTER_Y,
                             opacity=ec_opacity,
+                            baked_cache=baked_overlays,
                         )
+
+                # Run safe-zone & contrast QA once on frame 0 (plus sample caption/end-card geometry)
+                if f_idx == 0:
+                    sample_cap = active_caption_card or next(iter(chunk_cards.values()), None)
+                    qa_report = verify_cinema_frame_qa(
+                        frame,
+                        header_card=header_card,
+                        speaker_card=speaker_cards[cur_idx] if speaker_cards else None,
+                        caption_card=sample_cap,
+                        sfx_card=sfx_card,
+                        end_card=end_card,
+                    )
+                    if not qa_report.get("passed"):
+                        raise RuntimeError(f"Cinema frame QA failed: {qa_report}")
 
                 # Loop: dissolve the last frames back to frame 0 so the Short restarts seamlessly
                 if f_idx == 0:
@@ -1049,7 +1097,7 @@ def render_v2_cinema_episode(
 
                 if snapshot_dir is not None and f_idx in keyframe_frames:
                     snap_idx = keyframe_frames[f_idx]
-                    cv2.imwrite(str(snapshot_dir / f"keyframe_{snap_idx}.png"), frame)
+                    cv2.imwrite(str(snapshot_dir / f"keyframe_{snap_idx:02d}.png"), frame)
 
                 proc.stdin.write(frame.tobytes())
 
@@ -1117,7 +1165,7 @@ def verify_caption_contrast(
     card_rgba: np.ndarray,
     frame_bgr: np.ndarray | None = None,
     *,
-    center_x: int = WIDTH // 2,
+    center_x: int = SAFE_LOWER_CENTER_X,
     center_y: int = CAPTION_CENTER_Y,
     min_ratio: float = 4.5,
 ) -> dict[str, Any]:
@@ -1160,6 +1208,7 @@ def verify_cinema_frame_qa(
     speaker_card: np.ndarray | None = None,
     caption_card: np.ndarray | None = None,
     sfx_card: np.ndarray | None = None,
+    end_card: np.ndarray | None = None,
     sfx_center: tuple[int, int] = (760, 285),
 ) -> dict[str, Any]:
     """Run programmatic Shorts/Reels safe-zone and caption contrast QA on a composited frame."""
@@ -1171,13 +1220,16 @@ def verify_cinema_frame_qa(
         hbox = overlay_bounding_box(header_card, WIDTH // 2, HEADER_TOP_Y + 34)
         checks["header"] = verify_shorts_safe_zone(hbox, allow_top_header=True, check_right_icons=False)
     if speaker_card is not None:
-        sbox = overlay_bounding_box(speaker_card, WIDTH // 2, SPEAKER_CENTER_Y)
+        sbox = overlay_bounding_box(speaker_card, SAFE_LOWER_CENTER_X, SPEAKER_CENTER_Y)
         checks["speaker_pill"] = verify_shorts_safe_zone(sbox)
     if sfx_card is not None:
         fbox = overlay_bounding_box(sfx_card, sfx_center[0], sfx_center[1])
         checks["sfx_stamp"] = verify_shorts_safe_zone(fbox)
     if caption_card is not None:
         checks["caption"] = verify_caption_contrast(caption_card, frame_bgr=frame_bgr)
+    if end_card is not None:
+        ebox = overlay_bounding_box(end_card, SAFE_LOWER_CENTER_X, END_CARD_CENTER_Y)
+        checks["end_card"] = verify_shorts_safe_zone(ebox)
 
     all_passed = dims_ok and all(bool(item.get("passed")) for item in checks.values())
     return {

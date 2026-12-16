@@ -21,6 +21,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import requests
 
@@ -52,7 +53,7 @@ logger = logging.getLogger("zinker.long_runner")
 LONG_PUBLISH_TIME_IST = "17:30"
 LONG_CADENCE_DAYS = 2
 LONG_YT_NEED_UNITS = COST_TABLE["upload"] + READ_MARGIN_UNITS
-SHORTS_RESERVE_IMAGES_PER_PENDING = 6
+SHORTS_RESERVE_IMAGES_PER_PENDING = 10
 LONG_DURATION_BOUNDS = (90.0, 180.0)
 MAX_LONG_FAILED_ATTEMPTS = 3
 
@@ -108,14 +109,16 @@ def _record_long_failure(ep: dict[str, Any], err: str, now_iso: str) -> None:
 
 
 def _cloudflare_ledger(runner: BasePipelineRunner) -> CloudflareNeuronLedger:
+    per_image = int(getattr(runner.cfg.quotas, "cloudflare_neurons_per_image", 200) or 200)
     return CloudflareNeuronLedger(
         runner.cfg.paths.data_dir / "cloudflare_ledger.json",
         runner.cfg.quotas.cloudflare_neurons_day,
+        neurons_per_image=per_image,
     )
 
 
 def _shorts_images_needed_today(runner: BasePipelineRunner) -> int:
-    """Estimate Cloudflare images still needed for today's unrendered Zinker Shorts."""
+    """Estimate Cloudflare images still needed for today's unrendered Zinker Shorts (8-10 scenes/ep)."""
     try:
         shorts_state = runner.load_episodes(allow_missing=True)
         today_iso = runner.now().date().isoformat()
@@ -127,7 +130,15 @@ def _shorts_images_needed_today(runner: BasePipelineRunner) -> int:
             and str(e.get("scheduled_date") or "") <= today_iso
             and not e.get("quarantined")
         ]
-        return len(pending_today) * SHORTS_RESERVE_IMAGES_PER_PENDING
+        total = 0
+        for e in pending_today:
+            override = e.get("story_override")
+            scenes = override.get("scenes") if isinstance(override, dict) else None
+            if isinstance(scenes, list) and scenes:
+                total += max(1, len(scenes))
+            else:
+                total += SHORTS_RESERVE_IMAGES_PER_PENDING
+        return total
     except Exception:
         return 0
 
@@ -175,16 +186,25 @@ def _restore_staged_pngs_from_supabase(runner: BasePipelineRunner, ep: dict[str,
     stage_dir.mkdir(parents=True, exist_ok=True)
     restored = 0
     headers: dict[str, str] = {}
+    sup_origin: tuple[str, str] | None = None
     if runner.store is not None and runner.store.can_write():
         h, _ = auth_headers(runner.store.supabase_config)
         if h:
             headers = {k: v for k, v in h.items() if k.lower() != "content-type"}
+            parsed_sup = urlparse(runner.store.supabase_config.url)
+            sup_origin = (parsed_sup.scheme.lower(), parsed_sup.netloc.lower())
     for fname, url in urls.items():
         dst = stage_dir / Path(str(fname)).name
         if dst.is_file() and dst.stat().st_size > 4096:
             continue
         try:
-            resp = requests.get(str(url), headers=headers or None, timeout=45)
+            parsed_u = urlparse(str(url))
+            same_origin = (
+                sup_origin is not None
+                and (parsed_u.scheme.lower(), parsed_u.netloc.lower()) == sup_origin
+            )
+            req_headers = headers if (headers and same_origin) else None
+            resp = requests.get(str(url), headers=req_headers, timeout=45)
             if resp.ok and len(resp.content) > 4096:
                 dst.write_bytes(resp.content)
                 restored += 1
@@ -552,9 +572,12 @@ def run_long_publish(
         playlist_name=LONG_PLAYLIST_NAME,
     )
 
+    fb_mode = str(runner.cfg.extra.get("fb_upload_mode", "standalone")).strip().lower() or "standalone"
+    fb_suppressed = fb_mode in {"off", "disabled", "ig_crosspost"}
     yt_enabled = runner.cfg.has_target("yt") and not bool(ep.get("youtube_url"))
     ig_enabled = runner.cfg.has_target("ig") and not bool(ep.get("instagram_url"))
-    fb_enabled = runner.cfg.has_target("fb") and not bool(ep.get("facebook_url"))
+    fb_enabled = runner.cfg.has_target("fb") and not fb_suppressed and not bool(ep.get("facebook_url"))
+    long_cld_ep_id = 100_000 + eid
 
     # 1. YouTube regular Video upload (16:9, NO #Shorts)
     if yt_enabled:
@@ -564,12 +587,17 @@ def run_long_publish(
         else:
             yt_rep = runner.yt.check_youtube_config(verify_live=True)
             if yt_rep.get("ready_to_upload") and not yt_rep.get("collision_blocked"):
-                thumb_ok = thumb_png.is_file() and runner.quota.can_spend(
-                    LONG_YT_NEED_UNITS + COST_TABLE["thumbnail"], optional=True
-                )
-                comment_ok = runner.quota.can_spend(
-                    LONG_YT_NEED_UNITS + COST_TABLE["comment"], optional=True
-                )
+                planned_units = LONG_YT_NEED_UNITS
+
+                def _can_reserve_optional(cost: int) -> bool:
+                    nonlocal planned_units
+                    if runner.quota.can_spend(planned_units + cost, optional=True):
+                        planned_units += cost
+                        return True
+                    return False
+
+                thumb_ok = thumb_png.is_file() and _can_reserve_optional(COST_TABLE["thumbnail"])
+                comment_ok = bool(meta.get("youtube_comment_cta")) and _can_reserve_optional(COST_TABLE["comment"])
                 yt_res = runner.yt.upload_short(
                     video_path=out_16x9,
                     title=meta["youtube_title"],
@@ -600,6 +628,9 @@ def run_long_publish(
                     except Exception as exc:
                         logger.warning("Long playlist insert skipped: %s", exc)
                 save_long_episodes_doc(state, state_path)
+            else:
+                ep["postponed_reason"] = f"YouTube skipped: {yt_rep.get('error') or 'not ready or collision blocked'}"
+                save_long_episodes_doc(state, state_path)
 
     # 2. Instagram Reels upload (uses native 9:16 vertical render via Cloudinary)
     if ig_enabled:
@@ -607,7 +638,7 @@ def run_long_publish(
         limit_rep = runner.meta.check_ig_publishing_limit()
         if ig_rep.get("ready_to_upload") and not ig_rep.get("collision_blocked") and limit_rep.get("remaining") != 0:
             try:
-                cld_ep = {**ep, "episode_id": 0}
+                cld_ep = {**ep, "episode_id": long_cld_ep_id}
                 cld_url = ep.get("storage_video_url") or runner.meta.upload_cloudinary_cache(
                     cld_ep, out_9x16, overwrite=True
                 )
@@ -630,6 +661,14 @@ def run_long_publish(
                 logger.warning("Instagram long Reels upload failed for long_ep %s: %s", eid, exc)
                 ep["last_error"] = f"IG failed: {str(exc)[:200]}"
                 save_long_episodes_doc(state, state_path)
+        else:
+            reason = (
+                "IG publishing limit reached"
+                if limit_rep.get("remaining") == 0
+                else (ig_rep.get("error") or "IG not ready or collision blocked")
+            )
+            ep["postponed_reason"] = f"Instagram skipped: {reason}"
+            save_long_episodes_doc(state, state_path)
 
     # 3. Facebook Page Video/Reel upload
     if fb_enabled:
@@ -649,6 +688,9 @@ def run_long_publish(
                 logger.warning("Facebook long video upload failed for long_ep %s: %s", eid, exc)
                 ep["last_error"] = f"FB failed: {str(exc)[:200]}"
                 save_long_episodes_doc(state, state_path)
+        else:
+            ep["postponed_reason"] = f"Facebook skipped: {fb_rep.get('error') or 'not ready or collision blocked'}"
+            save_long_episodes_doc(state, state_path)
 
     # Finalize + clean temporary caches when all configured targets succeeded
     missing = [
@@ -656,7 +698,7 @@ def run_long_publish(
         for t, ok in (
             ("yt", not runner.cfg.has_target("yt") or bool(ep.get("youtube_url"))),
             ("ig", not runner.cfg.has_target("ig") or bool(ep.get("instagram_url"))),
-            ("fb", not runner.cfg.has_target("fb") or bool(ep.get("facebook_url"))),
+            ("fb", not runner.cfg.has_target("fb") or fb_suppressed or bool(ep.get("facebook_url"))),
         )
         if not ok
     ]
@@ -665,7 +707,7 @@ def run_long_publish(
         ep.pop("postponed_reason", None)
         ep.pop("last_error", None)
         if ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
-            cld_cleanup = {**ep, "episode_id": 0}
+            cld_cleanup = {**ep, "episode_id": long_cld_ep_id}
             runner.meta.delete_cloudinary_cache(cld_cleanup)
             ep.pop("cloudinary_public_id", None)
             ep.pop("storage_video_url", None)

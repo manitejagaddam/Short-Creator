@@ -335,30 +335,52 @@ def _generate_cloudflare_flux(
     token = get_zinker_setting("ZINKER_CLOUDFLARE_API_TOKEN")
     if not acc_id or not token:
         return False
-    if cf_ledger is not None and not cf_ledger.can_spend_images(1):
-        return False
+
+    reserved = False
+    if cf_ledger is not None:
+        if hasattr(cf_ledger, "reserve_image"):
+            reserved = bool(cf_ledger.reserve_image(1, label="flux_scene"))
+            if not reserved:
+                return False
+        elif not cf_ledger.can_spend_images(1):
+            return False
+
+    exhausted = False
+
+    def _on_exhausted() -> None:
+        nonlocal exhausted
+        exhausted = True
+        if cf_ledger is not None:
+            cf_ledger.mark_exhausted("cf_429")
 
     model = get_zinker_setting("ZINKER_CLOUDFLARE_IMAGE_MODEL") or DEFAULT_CF_IMAGE_MODEL
-    raw_bytes = call_cloudflare_flux_image(
-        account_id=acc_id,
-        api_token=token,
-        prompt=prompt,
-        model=model,
-        width=cf_width,
-        height=cf_height,
-        steps=4,
-        seed=seed,
-        ref_image_path=ref_image_path,
-        timeout=60,
-        max_retries=3,
-        max_total_sec=150.0,
-        on_quota_exhausted=(lambda: cf_ledger.mark_exhausted("cf_429")) if cf_ledger is not None else None,
-    )
-    if raw_bytes and _compose_scene_image(raw_bytes, dst_png, target_w=target_w, target_h=target_h):
-        if cf_ledger is not None:
-            cf_ledger.record_image("flux_scene")
-        return True
-    return False
+    ok = False
+    try:
+        raw_bytes = call_cloudflare_flux_image(
+            account_id=acc_id,
+            api_token=token,
+            prompt=prompt,
+            model=model,
+            width=cf_width,
+            height=cf_height,
+            steps=4,
+            seed=seed,
+            ref_image_path=ref_image_path,
+            timeout=60,
+            max_retries=3,
+            max_total_sec=150.0,
+            on_quota_exhausted=_on_exhausted if cf_ledger is not None else None,
+        )
+        if raw_bytes and _compose_scene_image(raw_bytes, dst_png, target_w=target_w, target_h=target_h):
+            if not reserved and cf_ledger is not None:
+                cf_ledger.record_image("flux_scene")
+            ok = True
+            return True
+        return False
+    finally:
+        if not ok and reserved and cf_ledger is not None and not exhausted:
+            if hasattr(cf_ledger, "refund_image"):
+                cf_ledger.refund_image(1, label="flux_scene")
 
 
 def _generate_gemini_image(
@@ -617,26 +639,33 @@ def verify_episode_visuals(
 ) -> tuple[bool, str]:
     """Ensure rendered episode scenes contain real stickman/scene artwork, never blank gradients."""
     prov_path = V2_CACHE_DIR / f"ep_{ep_id:02d}" / "visual_provenance.json"
-    if prov_path.is_file():
-        try:
-            prov = json.loads(prov_path.read_text(encoding="utf-8"))
-            bad = [
-                s.get("scene_id")
-                for s in prov.get("scenes", [])
-                if s.get("source") in {"atmospheric_fallback", "cached_reuse"}
-            ]
-            if bad:
-                return False, f"Scenes {bad} used a stale/blank fallback image (atmospheric_fallback or cached_reuse)."
-        except Exception as exc:
-            return False, f"Could not read visual_provenance.json: {exc}"
+    if not prov_path.is_file():
+        return False, f"Missing visual_provenance.json at {prov_path}."
+    try:
+        prov = json.loads(prov_path.read_text(encoding="utf-8"))
+        bad = [
+            s.get("scene_id")
+            for s in prov.get("scenes", [])
+            if s.get("source") in {"atmospheric_fallback", "cached_reuse"}
+        ]
+        if bad:
+            return False, f"Scenes {bad} used a stale/blank fallback image (atmospheric_fallback or cached_reuse)."
+    except Exception as exc:
+        return False, f"Could not read visual_provenance.json: {exc}"
 
-    if snapshot_dir is not None and snapshot_dir.is_dir():
-        kfs = sorted(snapshot_dir.glob("keyframe_*.png"))
-        if len(kfs) < max(1, expected_scenes):
-            return False, f"Expected {expected_scenes} keyframes, found {len(kfs)} in {snapshot_dir}."
-        blank_kfs = [kf.name for kf in kfs if not _has_illustration_detail(kf)]
-        if blank_kfs:
-            return False, f"Keyframes lack illustration line-art detail: {blank_kfs}."
+    if snapshot_dir is None or not snapshot_dir.is_dir():
+        return False, f"Missing keyframe snapshot directory for ep {ep_id}."
+
+    def _kf_sort_key(path: Path) -> tuple[int, str]:
+        m = re.search(r"keyframe_(\d+)", path.stem)
+        return (int(m.group(1)) if m else 10**9, path.name)
+
+    kfs = sorted(snapshot_dir.glob("keyframe_*.png"), key=_kf_sort_key)
+    if len(kfs) < max(1, expected_scenes):
+        return False, f"Expected {expected_scenes} keyframes, found {len(kfs)} in {snapshot_dir}."
+    blank_kfs = [kf.name for kf in kfs if not _has_illustration_detail(kf)]
+    if blank_kfs:
+        return False, f"Keyframes lack illustration line-art detail: {blank_kfs}."
     return True, "Real stickman/scene artwork verified across all keyframes."
 
 

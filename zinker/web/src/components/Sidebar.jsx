@@ -142,7 +142,7 @@ export default function Sidebar({
               <span className="font-mono text-orange-300">{dailyQuota}/day</span>
             </div>
             <div className="mt-1 text-[10px] text-slate-400">
-              09:00 Daily (&lt;20s) · 20:00 Comedy
+              09:00 · 14:30 · 20:00 IST
             </div>
           </div>
         </div>

@@ -23,7 +23,7 @@ import WeeklyVelocityChart from './WeeklyVelocityChart';
 import { CardSpotlight } from './aceternity/CardSpotlight';
 import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
 import { buildInsightsDashboardModel } from '../utils/analyticsInsights';
-import { getIstDateStr, shortSeriesName } from '../utils/formatters';
+import { getIstDateStr, safeHttpUrl, shortSeriesName } from '../utils/formatters';
 
 const TRACK_ACCENTS = {
   devotional_stories: { spotlight: 'rgba(245, 158, 11, 0.24)', bar: 'from-amber-400 to-orange-500' },
@@ -1221,18 +1221,22 @@ export default function InsightsView({
                   <tbody className="divide-y divide-white/[0.06]">
                     {perfModel.topEpisodes.slice(0, 10).map((item, idx) => {
                       const ep = item.episode;
-                      const ytUrl =
+                      const ytUrl = safeHttpUrl(
                         ep?.youtube_url ||
-                        item.platforms.find((p) => p.platform === 'youtube')?.url ||
-                        null;
-                      const igUrl =
+                          item.platforms.find((p) => p.platform === 'youtube')?.url ||
+                          null
+                      );
+                      const igUrl = safeHttpUrl(
                         ep?.instagram_url ||
-                        item.platforms.find((p) => p.platform === 'instagram')?.url ||
-                        null;
-                      const fbUrl =
+                          item.platforms.find((p) => p.platform === 'instagram')?.url ||
+                          null
+                      );
+                      const fbUrl = safeHttpUrl(
                         ep?.facebook_url ||
-                        item.platforms.find((p) => p.platform === 'facebook')?.url ||
-                        null;
+                          item.platforms.find((p) => p.platform === 'facebook')?.url ||
+                          null
+                      );
+                      const watchUrl = safeHttpUrl(ep?.storage_video_url);
 
                       return (
                         <tr
@@ -1332,9 +1336,9 @@ export default function InsightsView({
                                   <span>Inspect</span>
                                 </button>
                               )}
-                              {ep?.storage_video_url && (
+                              {watchUrl && (
                                 <a
-                                  href={ep.storage_video_url}
+                                  href={watchUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-1 font-mono text-[10px] text-indigo-200 hover:bg-indigo-500/25"
@@ -1471,9 +1475,9 @@ export default function InsightsView({
                         <span>Filter Catalog</span>
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5" />
                       </button>
-                      {pl.youtube_playlist_url ? (
+                      {safeHttpUrl(pl.youtube_playlist_url) ? (
                         <a
-                          href={pl.youtube_playlist_url}
+                          href={safeHttpUrl(pl.youtube_playlist_url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.05] px-3 py-1.5 font-mono text-[11px] font-medium text-slate-200 hover:border-rose-400/45 hover:bg-rose-500/10 hover:text-white transition-colors"

@@ -188,6 +188,8 @@ def build_script_entry(
             "runtime_mode": _clean_text(so.get("runtime_mode") or ep.get("runtime_mode")),
             "title": _clean_text(so.get("title") or ep.get("title"), scrub_fn),
             "hook": _clean_text(so.get("hook") or ep.get("hook") or ep.get("hook_line"), scrub_fn),
+            "hook_framework": _clean_text(so.get("hook_framework") or ep.get("hook_framework"), scrub_fn),
+            "end_card_text": _clean_text(so.get("end_card_text") or ep.get("end_card_text"), scrub_fn),
             "problem": _clean_text(ep.get("problem"), scrub_fn),
             "escalation": [
                 cleaned
@@ -324,7 +326,7 @@ def hydrate_episodes_from_scripts_file(cfg: ChannelConfig, state: dict[str, Any]
 
         ep_id = ep.get("episode_id")
         entry = by_id.get(int(ep_id)) if ep_id is not None else None
-        if entry is None:
+        if entry is None and ep_id is None:
             ep_title = str(ep.get("title") or "").strip().lower()
             if ep_title:
                 entry = by_title.get(ep_title)
@@ -342,11 +344,33 @@ def hydrate_episodes_from_scripts_file(cfg: ChannelConfig, state: dict[str, Any]
             existing_so = ep.get("story_override") if isinstance(ep.get("story_override"), dict) else {}
             existing_scenes = existing_so.get("scenes") if isinstance(existing_so.get("scenes"), list) else None
             script_scenes = _apply_transcript_line_edits(raw_script, entry.get("transcript"), existing_scenes)
+            try:
+                from zinker.name_scrub import scrub_text as _zinker_scrub  # type: ignore
+
+                for sc in script_scenes:
+                    if isinstance(sc, dict) and isinstance(sc.get("narration"), str):
+                        sc["narration"] = _zinker_scrub(sc["narration"])
+            except Exception:
+                pass
 
             new_so: dict[str, Any] = dict(existing_so)
-            for k in ("title", "hook", "lesson", "comment_cta", "next_tease", "runtime_mode", "critic_score"):
+            for k in (
+                "title",
+                "hook",
+                "hook_framework",
+                "end_card_text",
+                "lesson",
+                "comment_cta",
+                "next_tease",
+                "runtime_mode",
+                "critic_score",
+            ):
                 if story.get(k) is not None and not new_so.get(k):
                     new_so[k] = story[k]
+            if not new_so.get("hook_framework") and ep.get("hook_framework"):
+                new_so["hook_framework"] = ep["hook_framework"]
+            if not new_so.get("end_card_text") and ep.get("end_card_text"):
+                new_so["end_card_text"] = ep["end_card_text"]
             if not new_so.get("title") and ep.get("title"):
                 new_so["title"] = ep["title"]
             if not new_so.get("hook"):
@@ -359,6 +383,9 @@ def hydrate_episodes_from_scripts_file(cfg: ChannelConfig, state: dict[str, Any]
             if new_so.get("hook") and not ep.get("hook"):
                 ep["hook"] = new_so["hook"]
                 changed = True
+            if new_so.get("hook_framework") and not ep.get("hook_framework"):
+                ep["hook_framework"] = new_so["hook_framework"]
+                changed = True
         else:
             existing_scenes = ep.get("script_override") if isinstance(ep.get("script_override"), list) else None
             script_scenes = _apply_transcript_line_edits(raw_script, entry.get("transcript"), existing_scenes)
@@ -366,32 +393,35 @@ def hydrate_episodes_from_scripts_file(cfg: ChannelConfig, state: dict[str, Any]
                 ep["script_override"] = script_scenes
                 changed = True
             first_narr = str((script_scenes[0] if isinstance(script_scenes[0], Mapping) else {}).get("narration") or "").strip()
-            if first_narr and str(ep.get("hook") or "").strip() != first_narr:
-                ep["hook"] = first_narr
-                changed = True
+            if first_narr and (
+                not str(ep.get("hook") or "").strip()
+                or (existing_scenes is not None and existing_scenes != script_scenes)
+            ):
+                if str(ep.get("hook") or "").strip() != first_narr:
+                    ep["hook"] = first_narr
+                    changed = True
             for k in ("title", "takeaway", "visual_idea", "quiz_question"):
                 if story.get(k) and not ep.get(k):
                     ep[k] = story[k]
                     changed = True
 
-        if changed and ep_id is not None:
-            hydrated_ids.append(int(ep_id))
+        if changed:
+            from core.shared.util import channel_now as _channel_now
+
+            ep["updated_at"] = _channel_now(cfg.timezone).isoformat(timespec="seconds")
+            if ep_id is not None:
+                hydrated_ids.append(int(ep_id))
 
     return hydrated_ids
 
 
 def sync_scripts_file(cfg: ChannelConfig, state: Mapping[str, Any]) -> Path:
     """Atomically write `cfg.paths.scripts_file` from `state`."""
+    from core.shared.util import atomic_write_json
+
     scripts_file = cfg.paths.scripts_file
     payload = build_scripts_manifest(cfg, state)
-    scripts_file.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = scripts_file.with_suffix(scripts_file.suffix + ".tmp")
-    tmp_path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-    tmp_path.replace(scripts_file)
-    return scripts_file
+    return atomic_write_json(scripts_file, payload, indent=2, ensure_ascii=False)
 
 
 __all__ = [

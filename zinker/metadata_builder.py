@@ -98,6 +98,42 @@ _TOPIC_STOPWORDS = {
 }
 
 _DEFAULT_TITLE = "You Have Done This Too, Admit It"
+_SILENT_DM_TRIGGER = "Don't tag them—just send this silently 👀"
+_LEAD_HASHTAGS = ("#IndianComedy", "#RelatableComedy", "#StickmanComedy")
+
+_PART_LINE_RE = re.compile(
+    r"^\s*(?:(?:⏭\uFE0F?\s*)?Next up\s*\(Part\s+\d+(?:\s+of\s+\d+)?\).*|"
+    r"(?:📺\s*)?(?:\[\s*|\(\s*)?Part\s+\d+(?:\s+of\s+\d+)?(?:\s*\]|\s*\))?\s*[:\-—]*\s*$|"
+    r"Series finale!\s*Binge from Part 1.*|"
+    r"(?:📌\s*|💡\s*)?Saveable\s+30-Sec\s+Fact\s*[:\-—|•]*\s*$)",
+    re.IGNORECASE,
+)
+_PART_INLINE_RE = re.compile(
+    r"(?:(?:⏭\uFE0F?\s*)?Next up\s*\(Part\s+\d+(?:\s+of\s+\d+)?\)[^\n|•]*|"
+    r"\[\s*Part\s+\d+(?:\s+of\s+\d+)?\s*\]|\(\s*Part\s+\d+(?:\s+of\s+\d+)?\s*\)|"
+    r"📺\s*Part\s+\d+(?:\s+of\s+\d+)?|\bPart\s+\d+(?:\s+of\s+\d+)?\b|"
+    r"Saveable\s+30-Sec\s+Fact\s*[:\-—|•]*\s*|"
+    r"Parent/Teacher\s+Prompt\s*[:\-—]*\s*)",
+    re.IGNORECASE,
+)
+
+
+def _strip_part_bloat(text: Any) -> str:
+    """Remove `Part N`, `[Part X of Y]`, `Next up`, and legacy boilerplate."""
+    if not text:
+        return ""
+    kept: list[str] = []
+    for raw_line in str(text).splitlines():
+        if _PART_LINE_RE.match(raw_line):
+            continue
+        cleaned = _PART_INLINE_RE.sub("", raw_line).strip()
+        cleaned = re.sub(r"^\s*[|•\-—:]+\s*", "", cleaned)
+        cleaned = re.sub(r"\s*[|•]+\s*$", "", cleaned).strip()
+        cleaned = re.sub(r" {2,}", " ", cleaned)
+        if cleaned or (kept and kept[-1] != ""):
+            kept.append(cleaned)
+    out = "\n".join(kept).strip()
+    return re.sub(r"\n{3,}", "\n\n", out)
 
 
 def _clean_text(text: Any) -> str:
@@ -133,9 +169,9 @@ def _track_of(ep: dict[str, Any]) -> str:
 
 def _format_yt_title(raw_title: str, *, include_shorts_tag: bool = True) -> str:
     """Nameless curiosity title <= MAX_YT_TITLE_LEN chars, ending with ` #shorts` for Shorts."""
-    base = _strip_names(raw_title)
+    base = _strip_names(_strip_part_bloat(raw_title))
     base = re.sub(r"\s*#\w+", "", base).strip(" -|:")
-    base = re.sub(r"\s*\(?\bpart\s+\d+(\s+of\s+\d+)?\)?", "", base, flags=re.IGNORECASE).strip(" -|:")
+    base = re.sub(r"\s*[\(\[]?\bpart\s+\d+(\s+of\s+\d+)?[\)\]]?", "", base, flags=re.IGNORECASE).strip(" -|:")
     if not base:
         base = _DEFAULT_TITLE
     suffix = " #shorts" if include_shorts_tag else ""
@@ -210,21 +246,23 @@ def _build_hashtags(
     *,
     platform: str = "youtube",
 ) -> list[str]:
-    """Build targeted + high-reach hashtags starting with `#shorts #comedy #reel #stickman`."""
+    """Build targeted + high-reach hashtags starting with `#IndianComedy #RelatableComedy #StickmanComedy`."""
     track = _track_of(ep)
     topic_tags = [f"#{kw.capitalize()}" for kw in _extract_topic_keywords(ep, story, max_kw=5)]
     track_tags = _TRACK_HASHTAGS.get(track, [])
-    common_prefix = ["#shorts", "#comedy", "#reel", "#stickman"]
+    lead_tags = ["#IndianComedy", "#RelatableComedy", "#StickmanComedy"]
+    common_tags = [*lead_tags, "#shorts", "#comedy", "#reel", "#stickman"]
 
     if platform == "instagram":
-        candidates = [*common_prefix, "#Zinker", "#StickmanComedy", *track_tags, *topic_tags, *_IG_DISCOVERY_HASHTAGS]
+        candidates = [*common_tags, "#Zinker", *track_tags, *topic_tags, *_IG_DISCOVERY_HASHTAGS]
         return _dedupe_hashtags(candidates, MAX_IG_HASHTAGS)
     if platform == "facebook":
+        fb_common = [t for t in common_tags if t.lower() != "#shorts"]
         fb_track = [t for t in track_tags if t.lower() != "#shorts"]
-        candidates = [*common_prefix, "#Zinker", "#StickmanComedy", *fb_track, *topic_tags, *_FB_DISCOVERY_HASHTAGS]
+        candidates = [*fb_common, "#Zinker", *fb_track, *topic_tags, *_FB_DISCOVERY_HASHTAGS]
         return _dedupe_hashtags(candidates, MAX_FB_HASHTAGS)
-    # YouTube description: common 4 tags first, capped at 14 (< 15 YouTube ignore threshold)
-    candidates = [*common_prefix, "#Zinker", "#StickmanComedy", *track_tags, *topic_tags[:4], *_YT_DISCOVERY_HASHTAGS]
+    # YouTube description: lead 3 niche tags first (shown above title), capped at 14 (< 15 YouTube ignore threshold)
+    candidates = [*common_tags, "#Zinker", *track_tags, *topic_tags[:4], *_YT_DISCOVERY_HASHTAGS]
     return _dedupe_hashtags(candidates, MAX_YT_DESC_HASHTAGS)
 
 
@@ -280,7 +318,7 @@ def _build_youtube_tags(
     seen: set[str] = set()
     total_len = 0
     for tag in candidates:
-        t = _strip_names(tag)
+        t = _strip_names(_strip_part_bloat(tag))
         if not t or t.lower() in seen:
             continue
         added = len(t) + (1 if final_tags else 0)
@@ -375,21 +413,32 @@ def build_zinker_comment_cta(
     description: str = "",
     tags: list[str] | None = None,
 ) -> str:
-    """Pinned-comment prompt: one concrete question (poll or tag), nameless."""
+    """Pinned-comment prompt: one clean single-line question or silent DM-share prompt, nameless."""
+    del title, description, tags
     ep_data = dict(ep or {})
     story_data = dict(story or {})
     track = _track_of(ep_data) if ep_data else "daily_short"
 
-    explicit = _strip_names(
-        story_data.get("comment_cta") or ep_data.get("youtube_comment_cta") or ep_data.get("comment_cta") or ""
-    )
+    raw_explicit = story_data.get("comment_cta") or ep_data.get("youtube_comment_cta") or ep_data.get("comment_cta") or ""
+    explicit = ""
+    if raw_explicit:
+        for raw_ln in _strip_part_bloat(raw_explicit).splitlines():
+            ln = re.sub(r"(?:[▶▸►]\uFE0F?\s*)?(?:full\s+series\s+)?playlist\s*:\s*\S*|https?://\S+", "", raw_ln, flags=re.I)
+            ln = _strip_names(ln).strip(" \t|•-")
+            if ln:
+                explicit = ln
+                break
+
     if explicit:
-        return explicit
-    if track == "cringe_tease":
-        return "Which one are you in your group: the roaster or the one getting roasted? Reply A or B."
-    if track == "comedy_long":
-        return "Rate the chaos out of 10. Did you see the ending coming?"
-    return "Be honest: have you done this too? Tell us your version."
+        out = explicit
+    elif track == "cringe_tease":
+        out = f"{_SILENT_DM_TRIGGER} Who's the roaster in your group?"
+    elif track == "comedy_long":
+        out = f"{_SILENT_DM_TRIGGER} Rate the chaos out of 10."
+    else:
+        out = _SILENT_DM_TRIGGER
+    assert_nameless({"comment_cta": out})
+    return out
 
 
 def format_zinker_saveable_caption(
@@ -399,19 +448,24 @@ def format_zinker_saveable_caption(
     next_tease: str = "",
     lesson: str = "",
 ) -> str:
-    """Nameless IG/FB caption with a save cue appended once (badge / tease are ignored: no fake serialization)."""
-    text = _strip_names_multiline(caption)
+    """Nameless IG/FB caption with silent DM-share cue, lead hashtags, and zero Part N."""
+    del continuity_badge, next_tease, lesson
+    text = _strip_names_multiline(_strip_part_bloat(caption))
     if not text:
         return text
     lines = text.splitlines()
-    tail_tags = ""
+    raw_tail_tokens: list[str] = []
     if lines and lines[-1].strip().startswith("#"):
-        tail_tags = lines.pop().strip()
-    body = "\n".join(lines).strip()
-    if "save" not in body.lower():
-        body = f"{body}\n\nSave this for your group chat."
-    out = f"{body}\n\n{tail_tags}" if tail_tags else body
-    return _strip_names_multiline(out)[:MAX_REELS_CAPTION_LEN]
+        raw_tail_tokens = [tok for tok in lines.pop().split() if tok.startswith("#")]
+    body = _strip_part_bloat("\n".join(lines)).strip()
+    if not body:
+        return ""
+    if "send this silently" not in body.lower():
+        body = f"{body}\n\n{_SILENT_DM_TRIGGER}"
+    tail_tags = " ".join(_dedupe_hashtags([*_LEAD_HASHTAGS, *raw_tail_tokens], MAX_IG_HASHTAGS))
+    out = _strip_names_multiline(f"{body}\n\n{tail_tags}")[:MAX_REELS_CAPTION_LEN]
+    assert_nameless({"caption": out})
+    return out
 
 
 def _hook_sentence(hook: str, title: str) -> str:
@@ -433,14 +487,14 @@ def build_v2_metadata(
     """Build nameless YouTube Shorts, Reels and comment metadata. Final gate: `assert_nameless`."""
     story = story or {}
     track = _track_of(ep)
-    raw_title = _strip_names(ep.get("youtube_title") or story.get("title") or ep.get("title") or _DEFAULT_TITLE)
-    hook = _hook_sentence(story.get("hook") or ep.get("hook") or ep.get("hook_line") or "", raw_title)
-    lesson = _strip_names(story.get("lesson") or ep.get("lesson") or "")
+    raw_title = _strip_names(_strip_part_bloat(ep.get("youtube_title") or story.get("title") or ep.get("title") or _DEFAULT_TITLE))
+    hook = _hook_sentence(_strip_part_bloat(story.get("hook") or ep.get("hook") or ep.get("hook_line") or ""), raw_title)
+    lesson = _strip_names(_strip_part_bloat(story.get("lesson") or ep.get("lesson") or ""))
     if len(lesson) > 140:
         lesson = ""
 
     continuity = resolve_zinker_continuity(ep, story)
-    playlist_name = continuity["playlist_name"]
+    playlist_name = _strip_part_bloat(continuity["playlist_name"]) or PLAYLIST_NAME
     playlist_url = continuity["playlist_url"]
 
     youtube_title = _format_yt_title(raw_title, include_shorts_tag=True)
@@ -449,9 +503,7 @@ def build_v2_metadata(
     fb_hashtags = _build_hashtags(ep, story, platform="facebook")
     youtube_tags = _build_youtube_tags(ep, yt_hashtags, story)
 
-    comment_cta = _strip_names(
-        story.get("comment_cta") or ep.get("comment_cta") or build_zinker_comment_cta(ep, story)
-    )
+    comment_cta = build_zinker_comment_cta(ep, story)
     secs = _estimate_duration_sec(story, ep, duration_sec)
     dur = _duration_phrase(secs)
     kind = _TRACK_KEYWORDS.get(track, _TRACK_KEYWORDS["daily_short"])
@@ -465,20 +517,24 @@ def build_v2_metadata(
     playlist_line = f"More like this: {playlist_name}" + (f" - {playlist_url}" if playlist_url else "")
     desc_parts.append(playlist_line)
     desc_parts.append(" ".join(yt_hashtags))
-    youtube_description = _strip_names_multiline("\n\n".join(p for p in desc_parts if p))
+    youtube_description = _strip_names_multiline(_strip_part_bloat("\n\n".join(p for p in desc_parts if p)))
 
-    dur_cap = f"{secs}-sec" if secs > 0 else "short"
+    ig_cta_line = comment_cta if "send this silently" in comment_cta.lower() else f"{comment_cta}\n\n{_SILENT_DM_TRIGGER}"
     instagram_caption = _strip_names_multiline(
-        f"{hook}\n\n"
-        f"{comment_cta}\n\n"
-        f"Save this {dur_cap} doodle story and send it to the friend who needs to see it.\n\n"
-        f"{' '.join(ig_hashtags)}"
+        _strip_part_bloat(
+            f"{hook}\n\n"
+            f"{ig_cta_line}\n\n"
+            f"{' '.join(ig_hashtags)}"
+        )
     )[:MAX_REELS_CAPTION_LEN]
 
+    fb_cta_line = comment_cta if "send this silently" in comment_cta.lower() else f"{comment_cta}\n\n{_SILENT_DM_TRIGGER}"
     facebook_caption = _strip_names_multiline(
-        f"{hook}\n\n"
-        f"{comment_cta}\n\n"
-        f"{' '.join(fb_hashtags)}"
+        _strip_part_bloat(
+            f"{hook}\n\n"
+            f"{fb_cta_line}\n\n"
+            f"{' '.join(fb_hashtags)}"
+        )
     )[:MAX_REELS_CAPTION_LEN]
 
     meta = {
@@ -513,11 +569,12 @@ def build_long_episode_metadata(
 ) -> dict[str, Any]:
     """Build nameless YouTube Video (non-Short, with Timestamp Chapters), IG Reels, and FB metadata."""
     story = story or {}
-    raw_title = _strip_names(story.get("title") or ep.get("title") or _DEFAULT_TITLE)
+    raw_title = _strip_names(_strip_part_bloat(story.get("title") or ep.get("title") or _DEFAULT_TITLE))
     youtube_title = _format_yt_title(raw_title, include_shorts_tag=False)
-    hook = _hook_sentence(story.get("hook") or ep.get("hook") or "", raw_title)
-    comment_cta = _strip_names(
-        story.get("comment_cta") or ep.get("comment_cta") or "Which act hit closest to your group? Tell us below!"
+    hook = _hook_sentence(_strip_part_bloat(story.get("hook") or ep.get("hook") or ""), raw_title)
+    comment_cta = build_zinker_comment_cta(
+        ep,
+        {**story, "comment_cta": story.get("comment_cta") or ep.get("comment_cta") or "Which act hit closest to your group? Tell us below!"},
     )
 
     # Build YouTube Timestamp Chapters (never #Shorts!)
@@ -539,31 +596,28 @@ def build_long_episode_metadata(
     topic_tags = [f"#{kw.capitalize()}" for kw in _extract_topic_keywords(ep, story, max_kw=5)]
     yt_hashtags = _dedupe_hashtags(
         [
+            *_LEAD_HASHTAGS,
             "#comedy",
             "#reel",
             "#stickman",
             "#Zinker",
-            "#StickmanComedy",
-            "#IndianComedy",
             "#CollegeLife",
             "#AnimatedStory",
             "#DesiHumor",
             "#SchoolLife",
             "#DoodleAnimation",
             "#StickFigure",
-            "#RelatableComedy",
             *topic_tags[:4],
         ],
         MAX_YT_DESC_HASHTAGS,
     )
     ig_hashtags = _dedupe_hashtags(
         [
+            *_LEAD_HASHTAGS,
             "#comedy",
             "#reel",
             "#stickman",
             "#Zinker",
-            "#StickmanComedy",
-            "#IndianComedy",
             "#CollegeLife",
             "#ReelsIndia",
             "#AnimatedStory",
@@ -572,7 +626,6 @@ def build_long_episode_metadata(
             "#DoodleAnimation",
             "#TrendingReels",
             "#RelatableReels",
-            "#TagYourFriend",
             "#SaveThisReel",
             *topic_tags,
         ],
@@ -580,31 +633,30 @@ def build_long_episode_metadata(
     )
     fb_hashtags = _dedupe_hashtags(
         [
+            *_LEAD_HASHTAGS,
             "#comedy",
             "#reel",
             "#stickman",
             "#Zinker",
-            "#StickmanComedy",
-            "#IndianComedy",
             "#CollegeLife",
             "#DesiHumor",
             "#AnimatedStory",
-            "#RelatableComedy",
             "#SchoolLife",
             *topic_tags[:3],
         ],
         MAX_FB_HASHTAGS,
     )
 
+    clean_playlist = _strip_names(_strip_part_bloat(playlist_name))
     desc_parts = [
         f"{hook} Full {max(1, secs // 60)}-minute stickman comedy special about Indian school, college and friend-group chaos.",
         comment_cta,
     ]
     if chapter_lines:
         desc_parts.append("Chapters:\n" + "\n".join(chapter_lines))
-    desc_parts.append(f"Playlist: {playlist_name}")
+    desc_parts.append(f"Playlist: {clean_playlist}")
     desc_parts.append(" ".join(yt_hashtags))
-    youtube_description = _strip_names_multiline("\n\n".join(p for p in desc_parts if p))
+    youtube_description = _strip_names_multiline(_strip_part_bloat("\n\n".join(p for p in desc_parts if p)))
 
     youtube_tags = _build_youtube_tags(
         {
@@ -627,17 +679,21 @@ def build_long_episode_metadata(
     )
     youtube_tags = [t for t in youtube_tags if t.lower() != "shorts"]
 
+    long_cta = comment_cta if "send this silently" in comment_cta.lower() else f"{comment_cta}\n\n{_SILENT_DM_TRIGGER}"
     instagram_caption = _strip_names_multiline(
-        f"{hook}\n\n"
-        f"{comment_cta}\n\n"
-        "Save this full stickman special & send it to your group chat!\n\n"
-        + " ".join(ig_hashtags)
+        _strip_part_bloat(
+            f"{hook}\n\n"
+            f"{long_cta}\n\n"
+            + " ".join(ig_hashtags)
+        )
     )[:MAX_REELS_CAPTION_LEN]
 
     facebook_caption = _strip_names_multiline(
-        f"{hook}\n\n"
-        f"{comment_cta}\n\n"
-        + " ".join(fb_hashtags)
+        _strip_part_bloat(
+            f"{hook}\n\n"
+            f"{long_cta}\n\n"
+            + " ".join(fb_hashtags)
+        )
     )[:MAX_REELS_CAPTION_LEN]
 
     meta = {
@@ -647,7 +703,7 @@ def build_long_episode_metadata(
         "instagram_caption": instagram_caption,
         "facebook_caption": facebook_caption,
         "youtube_comment_cta": comment_cta,
-        "playlist_name": _strip_names(playlist_name),
+        "playlist_name": clean_playlist,
         "hashtags": yt_hashtags,
     }
     assert_nameless(meta)

@@ -385,6 +385,7 @@ export default function App() {
                   dispatching={dispatching}
                   onDispatch={handleDispatch}
                   onRefreshJobs={handleRefreshJobs}
+                  mode={config.mode}
                 />
               )}
 
@@ -393,9 +394,10 @@ export default function App() {
                   config={config}
                   overview={overview}
                   onConnectAndSync={async (nextCfg) => {
-                    setConfig(nextCfg);
-                    persistConfig(nextCfg);
-                    await performSync(false, nextCfg);
+                    const cleanCfg = nextCfg.mode === 'github' ? nextCfg : { ...nextCfg, pat: '' };
+                    setConfig(cleanCfg);
+                    persistConfig(cleanCfg);
+                    await performSync(false, cleanCfg);
                   }}
                   syncing={syncing}
                   lastSyncedAt={lastSyncedAt}

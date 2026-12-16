@@ -28,8 +28,9 @@ from core.shared.youtube_core import (  # noqa: E402
     refresh_access_token as _shared_refresh_access_token,
 )
 from core.shared.youtube_core import YOUTUBE_SCOPES, add_video_to_playlist, create_playlist as _create_playlist, list_my_playlists as _list_my_playlists, load_client_config as _load_client_config  # noqa: F401, E402
-from zinker.config import DATA_DIR, DEFAULT_PLAYLIST_NAME, load_zinker_env  # noqa: E402
+from zinker.config import DATA_DIR, DEFAULT_PLAYLIST_NAME, atomic_write_json, load_zinker_env  # noqa: E402
 from zinker.metadata_builder import _strip_names_multiline  # noqa: E402
+from zinker.name_scrub import assert_nameless  # noqa: E402
 
 
 def _get_yt_uploader() -> tuple[ChannelConfig, YouTubeChannelUploader]:
@@ -94,6 +95,7 @@ def post_zinker_comment(
     clean_text = _strip_names_multiline(comment_text)
     if not video_id or not clean_text:
         return None
+    assert_nameless({"youtube_comment_cta": clean_text}, keys=("youtube_comment_cta",))
     try:
         token_path = get_zinker_token_path()
         tok = access_token or _assert_channel_lock_and_get_token()
@@ -176,7 +178,7 @@ def ensure_zinker_playlist_and_add(
         ):
             target_entry["youtube_playlist_id"] = playlist_id
             target_entry["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={playlist_id}"
-            pl_file.write_text(json.dumps(pl_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            atomic_write_json(pl_file, pl_doc)
         ep["youtube_playlist_id"] = playlist_id
         ep["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={playlist_id}"
 
@@ -197,7 +199,7 @@ def sync_zinker_playlists(
     pl_doc = json.loads(pl_file.read_text(encoding="utf-8"))
     _, yt = _get_yt_uploader()
     res = yt.sync_playlists(ep_doc.get("episodes", []), playlists_catalog=pl_doc)
-    pl_file.write_text(json.dumps(pl_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    atomic_write_json(pl_file, pl_doc)
 
     last_pl_id = None
     for pl in res.get("playlists") or []:

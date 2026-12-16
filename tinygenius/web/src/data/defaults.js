@@ -16,13 +16,10 @@ export const PIPELINE_ACTIONS = [
 ];
 
 export const PIPELINE_SLOTS = [
-  { value: 'all', label: 'All Slots (6/day)', time: '07:30–21:00 IST' },
+  { value: 'all', label: 'All Active Slots (3/day)', time: '07:30–19:00 IST' },
   { value: 'slot_1_0730', label: 'Slot 1 · Devotional Stories', time: '07:30 IST' },
-  { value: 'slot_2_1030', label: 'Slot 2 · History & Wonders', time: '10:30 IST' },
-  { value: 'slot_3_1330', label: 'Slot 3 · Animals & Inventions', time: '13:30 IST' },
   { value: 'slot_4_1630', label: 'Slot 4 · Science Mysteries', time: '16:30 IST' },
   { value: 'slot_5_1900', label: 'Slot 5 · Space & Cosmos', time: '19:00 IST' },
-  { value: 'slot_6_2100', label: 'Slot 6 · Magical Math', time: '21:00 IST' },
   { value: 'morning', label: 'Legacy · Day 1 Morning', time: '07:30 IST' },
   { value: 'afternoon', label: 'Legacy · Day 1 Afternoon', time: '19:00 IST' },
 ];
@@ -679,7 +676,7 @@ export function evaluateMicroCritics(draftInput, brain) {
 }
 
 export const DEMO_PLAYLISTS = {
-  daily_quota: 6,
+  daily_quota: 3,
   playlists: [
     {
       key: 'devotional_stories_v1',
@@ -975,7 +972,7 @@ function buildDemoEpisodes() {
   return {
     launch_start_date: '2026-12-07',
     timezone: 'Asia/Kolkata',
-    daily_quota: 6,
+    daily_quota: 3,
     episodes,
   };
 }
@@ -986,7 +983,7 @@ export const DEMO_RUNS = [
   {
     id: 900142,
     run_number: 42,
-    name: 'Tiny Genius 6x/Day Hybrid Shorts & Reels Pipeline',
+    name: 'Tiny Genius 3x/Day Hybrid Shorts & Reels Pipeline',
     display_title: 'run_catchup (slot=all, dry_run=false)',
     event: 'schedule',
     status: 'completed',
@@ -997,7 +994,7 @@ export const DEMO_RUNS = [
   {
     id: 900141,
     run_number: 41,
-    name: 'Tiny Genius 6x/Day Hybrid Shorts & Reels Pipeline',
+    name: 'Tiny Genius 3x/Day Hybrid Shorts & Reels Pipeline',
     display_title: 'preflight (dry_run=false)',
     event: 'workflow_dispatch',
     status: 'completed',
@@ -1059,7 +1056,7 @@ export const DEMO_STUDIO_CONFIG = {
   channel_name: 'Tiny Genius',
   launch_start_date: '2026-12-07',
   timezone: 'Asia/Kolkata',
-  daily_quota: 6,
+  daily_quota: 3,
   token_health: {
     meta: { status: 'ok', days_remaining: 42 },
     youtube: { status: 'ok', token_valid: true, has_playlist_scope: true },

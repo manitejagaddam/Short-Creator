@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import StatusPill from './StatusPill';
 import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
+import { safeHttpUrl } from '../utils/formatters';
 
 function buildForm(ep) {
   return {
@@ -24,7 +25,7 @@ function buildForm(ep) {
     problem: ep.problem || '',
     lesson: ep.lesson || '',
     twist: ep.twist || '',
-    playlist_name: ep.playlist_name || "Zink's Stickman Storytime",
+    playlist_name: ep.playlist_name || 'Zinker Comedy Shorts',
     youtube_privacy: ep.youtube_privacy || 'public',
     youtube_title: ep.youtube_title || `${ep.title || ''} #shorts`.trim(),
     youtube_description: ep.youtube_description || '',
@@ -321,16 +322,19 @@ export default function EpisodeInspectorDrawer({
                         onChange={(e) => setForm({ ...form, youtube_url: e.target.value })}
                         className="flex-1 rounded-xl border border-white/[0.12] bg-[#060A14] px-3 py-2 text-slate-100"
                       />
-                      {form.youtube_url && (
-                        <a
-                          href={form.youtube_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="rounded-xl border border-white/[0.1] px-2.5 py-2 text-sky-300"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </a>
-                      )}
+                      {(() => {
+                        const safeYtUrl = safeHttpUrl(form.youtube_url);
+                        return safeYtUrl ? (
+                          <a
+                            href={safeYtUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded-xl border border-white/[0.1] px-2.5 py-2 text-sky-300"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        ) : null;
+                      })()}
                     </div>
                   </div>
                 </div>

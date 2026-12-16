@@ -30,6 +30,20 @@ DEFAULT_GEMINI_CASCADE: tuple[str, ...] = (
     "gemini-3.8-flash",
 )
 
+_PAID_MODEL_RE = re.compile(
+    r"(?:^|/)(?:gpt-[45]|o[134](?:-|$)|claude-|imagen|veo|sora|dall-e|tts-)|"
+    r"(?:-pro(?:-|$)|-image(?:-|$)|-ultra(?:-|$))",
+    re.I,
+)
+
+
+def is_free_tier_model(model: str) -> bool:
+    """Return True if `model` is permitted under `FREE_TIER_ONLY=true`."""
+    cleaned = str(model or "").strip()
+    if not cleaned:
+        return False
+    return not bool(_PAID_MODEL_RE.search(cleaned))
+
 
 @dataclass(frozen=True)
 class LLMConfig:
@@ -46,6 +60,7 @@ class LLMConfig:
     max_tokens: int = 4096
     temperature: float = 0.7
     reasoning_effort: str = "low"
+    free_tier_only: bool = True
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "groq_api_key", (self.groq_api_key or "").strip())
@@ -79,11 +94,13 @@ class LLMConfig:
                     return raw
             return default
 
+        raw_free = _pick("FREE_TIER_ONLY", default="true").lower()
         return cls(
             groq_api_key=_pick("GROQ_API_KEY"),
             groq_model=_pick("GROQ_TEXT_MODEL", "GROQ_MODEL", default=DEFAULT_GROQ_MODEL),
             gemini_api_key=_pick("GEMINI_API_KEY"),
             gemini_model=_pick("GEMINI_TEXT_MODEL", default=DEFAULT_GEMINI_MODEL),
+            free_tier_only=raw_free not in {"0", "false", "no", "off"},
         )
 
 
@@ -134,10 +151,13 @@ def extract_json_payload(raw_text: str | None) -> Any | None:
 
 
 _DAILY_LIMIT_RE = re.compile(r"per day|\(TPD\)|\(RPD\)|tokens per day|requests per day", re.I)
+_GEMINI_QUOTA_RE = re.compile(r"quota|resource_exhausted|per day|daily|billing|exceeded", re.I)
 _RETRY_IN_RE = re.compile(r"try again in\s*(?:(\d+)h)?\s*(?:(\d+)m(?!s))?\s*(?:([\d.]+)s)?", re.I)
 GROQ_CONSECUTIVE_FAILURE_LIMIT = 4
 GROQ_FAILURE_COOLDOWN_SEC = 900.0
 GROQ_MAX_INLINE_WAIT_SEC = 15.0
+GEMINI_CONSECUTIVE_FAILURE_LIMIT = 4
+GEMINI_FAILURE_COOLDOWN_SEC = 600.0
 # gpt-oss "thinks" before answering and reasoning tokens count against max_tokens, so tiny budgets
 # (e.g. 80) return finish_reason=length with EMPTY content. Add headroom + retry once with more.
 REASONING_HEADROOM_TOKENS = 600
@@ -145,9 +165,10 @@ MAX_TOKENS_CEILING = 12000
 
 
 class _CircuitBreaker:
-    """Per-process Groq circuit breaker (shared by all `LLMClient`s using the same API key)."""
+    """Per-process provider circuit breaker (shared by all `LLMClient`s using the same API key)."""
 
-    def __init__(self) -> None:
+    def __init__(self, provider: str = "Groq") -> None:
+        self.provider = provider
         self._lock = threading.Lock()
         self.open_until = 0.0  # time.monotonic(); float("inf") = rest of process
         self.reason = ""
@@ -161,40 +182,77 @@ class _CircuitBreaker:
         with self._lock:
             self.open_until = float("inf") if seconds is None else time.monotonic() + max(0.0, seconds)
             self.reason = reason
-        logger.warning("Groq circuit breaker OPEN (%s); skipping Groq %s.", reason,
-                       "for the rest of this process" if seconds is None else f"for {int(seconds)}s")
+        logger.warning(
+            "%s circuit breaker OPEN (%s); skipping %s %s.",
+            self.provider,
+            reason,
+            self.provider,
+            "for the rest of this process" if seconds is None else f"for {int(seconds)}s",
+        )
 
     def record_success(self) -> None:
         with self._lock:
             self.consecutive_failures = 0
 
-    def record_failure(self) -> None:
+    def record_failure(
+        self,
+        *,
+        limit: int = GROQ_CONSECUTIVE_FAILURE_LIMIT,
+        cooldown_sec: float = GROQ_FAILURE_COOLDOWN_SEC,
+    ) -> None:
         with self._lock:
             self.consecutive_failures += 1
-            tripped = self.consecutive_failures >= GROQ_CONSECUTIVE_FAILURE_LIMIT
+            tripped = self.consecutive_failures >= limit
         if tripped:
-            self.trip(GROQ_FAILURE_COOLDOWN_SEC, f"{GROQ_CONSECUTIVE_FAILURE_LIMIT} consecutive Groq failures")
+            self.trip(cooldown_sec, f"{limit} consecutive {self.provider} failures")
             with self._lock:
                 self.consecutive_failures = 0
 
 
 _BREAKERS: dict[str, _CircuitBreaker] = {}
+_GEMINI_BREAKERS: dict[str, _CircuitBreaker] = {}
+_GROQ_RATE_LIMITERS: dict[str, tuple[threading.Lock, dict[str, float]]] = {}
 _BREAKERS_LOCK = threading.Lock()
 
 
+def _key_fp(api_key: str) -> str:
+    return hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:12]
+
+
 def _breaker_for(api_key: str) -> _CircuitBreaker:
-    fp = hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:12]
+    fp = _key_fp(api_key)
     with _BREAKERS_LOCK:
         br = _BREAKERS.get(fp)
         if br is None:
-            br = _BREAKERS[fp] = _CircuitBreaker()
+            br = _BREAKERS[fp] = _CircuitBreaker("Groq")
         return br
 
 
+def _gemini_breaker_for(api_key: str) -> _CircuitBreaker:
+    fp = _key_fp(api_key)
+    with _BREAKERS_LOCK:
+        br = _GEMINI_BREAKERS.get(fp)
+        if br is None:
+            br = _GEMINI_BREAKERS[fp] = _CircuitBreaker("Gemini")
+        return br
+
+
+def _groq_rate_limiter_for(api_key: str) -> tuple[threading.Lock, dict[str, float]]:
+    fp = _key_fp(api_key)
+    with _BREAKERS_LOCK:
+        entry = _GROQ_RATE_LIMITERS.get(fp)
+        if entry is None:
+            entry = (threading.Lock(), {"last_ts": 0.0})
+            _GROQ_RATE_LIMITERS[fp] = entry
+        return entry
+
+
 def reset_circuit_breakers() -> None:
-    """Clear all breaker state (tests / long-lived processes)."""
+    """Clear all breaker and rate-limiter state (tests / long-lived processes)."""
     with _BREAKERS_LOCK:
         _BREAKERS.clear()
+        _GEMINI_BREAKERS.clear()
+        _GROQ_RATE_LIMITERS.clear()
 
 
 def _parse_retry_seconds(text: str) -> float | None:
@@ -210,8 +268,6 @@ class LLMClient:
 
     def __init__(self, config: LLMConfig) -> None:
         self.config = config
-        self._groq_lock = threading.Lock()
-        self._last_groq_ts = 0.0
         self._tls = threading.local()
 
     @property
@@ -219,6 +275,12 @@ class LLMClient:
         """False when no key is configured or the per-process circuit breaker is open."""
         key = self.config.groq_api_key
         return bool(key) and not _breaker_for(key).is_open()
+
+    @property
+    def gemini_available(self) -> bool:
+        """False when no key is configured or the Gemini circuit breaker is open."""
+        key = self.config.gemini_api_key
+        return bool(key) and not _gemini_breaker_for(key).is_open()
 
     def last_groq_truncated(self) -> bool:
         """True if the most recent `call_groq` on this thread ended with finish_reason=length."""
@@ -229,8 +291,12 @@ class LLMClient:
         seen: list[str] = []
         for model in (self.config.gemini_model, *self.config.gemini_cascade):
             cleaned = (model or "").strip()
-            if cleaned and cleaned not in seen:
-                seen.append(cleaned)
+            if not cleaned or cleaned in seen:
+                continue
+            if self.config.free_tier_only and not is_free_tier_model(cleaned):
+                logger.warning("FREE_TIER_ONLY=true: blocking paid Gemini model '%s'", cleaned)
+                continue
+            seen.append(cleaned)
         return seen
 
     def call_groq(
@@ -259,6 +325,10 @@ class LLMClient:
             return None
 
         model = self.config.groq_model
+        if self.config.free_tier_only and not is_free_tier_model(model):
+            logger.warning("FREE_TIER_ONLY=true: blocking paid Groq model '%s'", model)
+            return None
+        rate_lock, rate_state = _groq_rate_limiter_for(api_key)
         messages: list[dict[str, str]] = []
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
@@ -288,11 +358,11 @@ class LLMClient:
         grew = False
         attempt = 0
         while attempt < 3:
-            with self._groq_lock:
-                wait = interval - (time.monotonic() - self._last_groq_ts)
+            with rate_lock:
+                wait = interval - (time.monotonic() - rate_state["last_ts"])
                 if wait > 0:
                     time.sleep(wait)
-                self._last_groq_ts = time.monotonic()
+                rate_state["last_ts"] = time.monotonic()
 
             try:
                 resp = requests.post(
@@ -374,11 +444,17 @@ class LLMClient:
         api_key = self.config.gemini_api_key
         if not api_key:
             return None, ""
+        breaker = _gemini_breaker_for(api_key)
+        if breaker.is_open():
+            return None, ""
+        cascade = self.gemini_model_cascade()
+        if not cascade:
+            return None, ""
         full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
         req_timeout = self.config.gemini_timeout if timeout is None else timeout
 
         use_json_mode = json_mode
-        for model in self.gemini_model_cascade():
+        for model in cascade:
             url = f"{GEMINI_API_BASE}/{model}:generateContent"
             for attempt in range(2):
                 try:
@@ -400,17 +476,47 @@ class LLMClient:
                             parts = cands[0].get("content", {}).get("parts") or []
                             text = "".join(str(pt.get("text") or "") for pt in parts if isinstance(pt, dict)).strip()
                             if text:
+                                breaker.record_success()
                                 return text, model
-                    elif resp.status_code == 400 and use_json_mode:
+                        breaker.record_failure(
+                            limit=GEMINI_CONSECUTIVE_FAILURE_LIMIT,
+                            cooldown_sec=GEMINI_FAILURE_COOLDOWN_SEC,
+                        )
+                        break
+                    if resp.status_code in {401, 403}:
+                        breaker.trip(None, f"Gemini HTTP {resp.status_code} auth/permission error")
+                        return None, ""
+                    if resp.status_code == 400 and use_json_mode:
                         # Some models/versions reject responseMimeType; fall back to plain text mode.
                         use_json_mode = False
                         continue
-                    if resp.status_code in {429, 503} and attempt == 0:
+                    if resp.status_code == 429:
+                        err_body = (resp.text or "")[:400]
+                        if _GEMINI_QUOTA_RE.search(err_body):
+                            breaker.trip(GEMINI_FAILURE_COOLDOWN_SEC, "Gemini quota/rate-limit exhausted (HTTP 429)")
+                            return None, ""
+                        if attempt == 0:
+                            time.sleep(1.5)
+                            continue
+                        breaker.record_failure(
+                            limit=GEMINI_CONSECUTIVE_FAILURE_LIMIT,
+                            cooldown_sec=GEMINI_FAILURE_COOLDOWN_SEC,
+                        )
+                        break
+                    if resp.status_code == 503 and attempt == 0:
                         time.sleep(1.5)
                         continue
+                    breaker.record_failure(
+                        limit=GEMINI_CONSECUTIVE_FAILURE_LIMIT,
+                        cooldown_sec=GEMINI_FAILURE_COOLDOWN_SEC,
+                    )
                     break
                 except Exception as exc:
                     logger.warning("Gemini %s request error: %s", model, exc)
+                    breaker.record_failure(
+                        limit=GEMINI_CONSECUTIVE_FAILURE_LIMIT,
+                        cooldown_sec=GEMINI_FAILURE_COOLDOWN_SEC,
+                    )
                     break
         return None, ""
 
@@ -510,5 +616,6 @@ __all__ = [
     "LLMClient",
     "LLMConfig",
     "extract_json_payload",
+    "is_free_tier_model",
     "reset_circuit_breakers",
 ]

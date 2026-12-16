@@ -19,7 +19,7 @@ import { CardSpotlight } from './aceternity/CardSpotlight';
 import { MovingBorderButton } from './aceternity/MovingBorder';
 import { STORYLINE_TEMPLATES, ZINKER_CAST } from '../data/defaults';
 import { createAndPublishStoryline, createPlaylist, draftFromStoryline } from '../services/zinkerApi';
-import { getIstDateStr } from '../utils/formatters';
+import { getIstDateStr, safeHttpUrl } from '../utils/formatters';
 
 const SETTING_OPTIONS = [
   '',
@@ -53,7 +53,7 @@ export default function StorylineStudioView({
   const [targetEpisodeId, setTargetEpisodeId] = useState('');
 
   // Playlist + YouTube destination settings
-  const [playlistName, setPlaylistName] = useState('Zinker AI Storytime');
+  const [playlistName, setPlaylistName] = useState('Zinker Comedy Shorts');
   const [youtubePlaylistId, setYoutubePlaylistId] = useState('');
   const [newPlaylistTitle, setNewPlaylistTitle] = useState('');
   const [creatingPlaylist, setCreatingPlaylist] = useState(false);
@@ -324,7 +324,7 @@ export default function StorylineStudioView({
               rows={4}
               value={storyline}
               onChange={(e) => setStoryline(e.target.value)}
-              placeholder="Write your storyline here... e.g., Zink tries to finish homework before the bus arrives while Boing launches paper airplanes across the desk..."
+              placeholder="Write your storyline here... e.g., Orange-scarf friend tries to finish homework before the bus arrives while Crown friend launches paper airplanes across the desk..."
               className="w-full rounded-xl border border-white/[0.12] bg-[#060A14] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-orange-400/60 focus:outline-none"
             />
 
@@ -359,7 +359,7 @@ export default function StorylineStudioView({
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    Daily (18–34s)
+                    Daily (16–24s · 8–10 Beats)
                   </button>
                   <button
                     type="button"
@@ -373,7 +373,7 @@ export default function StorylineStudioView({
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    Cringe/Tease
+                    Cringe/Tease (16–24s)
                   </button>
                   <button
                     type="button"
@@ -387,7 +387,7 @@ export default function StorylineStudioView({
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    Comedy (30–55s)
+                    Comedy (16–24s · 8–10 Beats)
                   </button>
                 </div>
               </div>
@@ -729,8 +729,8 @@ export default function StorylineStudioView({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-start">
                 <div className="sm:col-span-5 overflow-hidden rounded-2xl border border-white/[0.12] bg-black">
                   <video
-                    key={resultEpisode.video_url}
-                    src={`${mediaBase}${resultEpisode.video_url}?t=${Date.now()}`}
+                    key={`${resultEpisode.video_url}:${resultEpisode.updated_at || activeJob?.job_id || ''}`}
+                    src={`${mediaBase}${resultEpisode.video_url}?v=${encodeURIComponent(resultEpisode.updated_at || activeJob?.finished_at || activeJob?.job_id || '1')}`}
                     controls
                     playsInline
                     className="aspect-[9/16] w-full object-contain bg-black"
@@ -746,43 +746,52 @@ export default function StorylineStudioView({
                   </div>
 
                   <div className="space-y-2 text-xs">
-                    {resultEpisode.youtube_url ? (
-                      <a
-                        href={resultEpisode.youtube_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-between rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-red-200 hover:bg-red-500/20"
-                      >
-                        <span className="font-semibold">YouTube Short Live</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    ) : (
-                      <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-slate-400">
-                        YouTube: Not uploaded yet (switch mode to &ldquo;Render + Upload Live&rdquo; above)
-                      </div>
-                    )}
-                    {resultEpisode.instagram_url && (
-                      <a
-                        href={resultEpisode.instagram_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-between rounded-xl border border-pink-400/30 bg-pink-500/10 px-3 py-2 text-pink-200"
-                      >
-                        <span className="font-semibold">Instagram Reel Live</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    )}
-                    {resultEpisode.facebook_url && (
-                      <a
-                        href={resultEpisode.facebook_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-between rounded-xl border border-blue-400/30 bg-blue-500/10 px-3 py-2 text-blue-200"
-                      >
-                        <span className="font-semibold">Facebook Reel Live</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    )}
+                    {(() => {
+                      const safeYtUrl = safeHttpUrl(resultEpisode.youtube_url);
+                      return safeYtUrl ? (
+                        <a
+                          href={safeYtUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-between rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-red-200 hover:bg-red-500/20"
+                        >
+                          <span className="font-semibold">YouTube Short Live</span>
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-slate-400">
+                          YouTube: Not uploaded yet (switch mode to &ldquo;Render + Upload Live&rdquo; above)
+                        </div>
+                      );
+                    })()}
+                    {(() => {
+                      const safeIgUrl = safeHttpUrl(resultEpisode.instagram_url);
+                      return safeIgUrl ? (
+                        <a
+                          href={safeIgUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-between rounded-xl border border-pink-400/30 bg-pink-500/10 px-3 py-2 text-pink-200"
+                        >
+                          <span className="font-semibold">Instagram Reel Live</span>
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ) : null;
+                    })()}
+                    {(() => {
+                      const safeFbUrl = safeHttpUrl(resultEpisode.facebook_url);
+                      return safeFbUrl ? (
+                        <a
+                          href={safeFbUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-between rounded-xl border border-blue-400/30 bg-blue-500/10 px-3 py-2 text-blue-200"
+                        >
+                          <span className="font-semibold">Facebook Reel Live</span>
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ) : null;
+                    })()}
                   </div>
                 </div>
               </div>

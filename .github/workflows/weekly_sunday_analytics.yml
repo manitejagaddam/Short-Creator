@@ -50,8 +50,9 @@ jobs:
       youtube_secrets_filename: youtube_client_secrets.json
       youtube_token_filename: youtube_token.json
       default_channel_name: Tiny Genius
-      default_tts_provider: edge_tts
-      default_edge_tts_voice: en-IN-NeerjaNeural
+      default_tts_provider: auto
+      default_edge_tts_voice: te-IN-ShrutiNeural
+      default_edge_tts_lang: te-IN
       default_visual_provider: hybrid
       default_launch_start_date: '2026-12-07'
       default_supabase_url: 'https://hpjicwtndgxrcqeytjnn.supabase.co'

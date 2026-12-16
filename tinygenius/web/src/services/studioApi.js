@@ -22,9 +22,18 @@ import {
 } from './supabaseClient';
 
 const STORAGE_CFG_V2 = 'tg_studio_cfg_v2';
-const STORAGE_PAT_V2 = 'tg_studio_pat_v2';
 const LEGACY_CFG_V1 = 'tg_cloud_cfg_v1';
-const LEGACY_PAT_V1 = 'tg_cloud_pat_v1';
+const LEGACY_PAT_KEYS = ['tg_studio_pat_v2', 'tg_cloud_pat_v1'];
+
+export function clearStoredPat() {
+  try {
+    for (const key of LEGACY_PAT_KEYS) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export function getDefaultConfig() {
   const isLocalHost =
@@ -42,20 +51,18 @@ export function getDefaultConfig() {
   };
 
   try {
+    // Purge any legacy PAT persisted in browser localStorage
+    clearStoredPat();
     const savedV2 = localStorage.getItem(STORAGE_CFG_V2);
-    const savedPatV2 = localStorage.getItem(STORAGE_PAT_V2);
     if (savedV2) {
-      cfg = { ...cfg, ...JSON.parse(savedV2) };
+      const parsed = JSON.parse(savedV2);
+      cfg = { ...cfg, ...parsed, pat: '' };
     } else {
       const legacyV1 = localStorage.getItem(LEGACY_CFG_V1);
       if (legacyV1) {
-        cfg = { ...cfg, ...JSON.parse(legacyV1) };
+        const parsed = JSON.parse(legacyV1);
+        cfg = { ...cfg, ...parsed, pat: '' };
       }
-    }
-    const pat = savedPatV2 ?? localStorage.getItem(LEGACY_PAT_V1) ?? '';
-    cfg.pat = pat;
-    if (pat && !savedV2) {
-      cfg.mode = 'github';
     }
   } catch {
     // Ignore storage access errors in restricted environments
@@ -65,6 +72,7 @@ export function getDefaultConfig() {
 
 export function persistConfig(cfg) {
   try {
+    clearStoredPat();
     localStorage.setItem(
       STORAGE_CFG_V2,
       JSON.stringify({
@@ -75,21 +83,8 @@ export function persistConfig(cfg) {
         localUrl: cfg.localUrl,
       })
     );
-    const trimmedPat = String(cfg.pat || '').trim();
-    if (trimmedPat) {
-      localStorage.setItem(STORAGE_PAT_V2, trimmedPat);
-    }
   } catch {
     // Ignore storage write errors
-  }
-}
-
-export function clearStoredPat() {
-  try {
-    localStorage.removeItem(STORAGE_PAT_V2);
-    localStorage.removeItem(LEGACY_PAT_V1);
-  } catch {
-    // Ignore storage errors
   }
 }
 
@@ -219,7 +214,7 @@ export async function syncStudioData(cfg) {
       statusData: {
         launch_start_date: overview.launch_start_date || '2026-12-07',
         timezone: overview.timezone || 'Asia/Kolkata',
-        daily_quota: overview.daily_quota || 6,
+        daily_quota: overview.daily_quota || 3,
         episodes: episodesList,
       },
       playlistsData: plPayload,
@@ -412,7 +407,7 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
       simulatedRun: {
         id: Date.now(),
         run_number: 43,
-        name: 'Tiny Genius 6x/Day Hybrid Shorts & Reels Pipeline',
+        name: 'Tiny Genius 3x/Day Hybrid Shorts & Reels Pipeline',
         display_title: `${inputs.action} (slot=${inputs.slot || 'all'}, dry_run=${inputs.dry_run || 'false'})`,
         event: 'workflow_dispatch',
         status: 'queued',
@@ -453,21 +448,14 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
   };
 
   if (cfg.mode === 'supabase') {
-    try {
-      return await invokeDispatchEdge({
-        op: 'dispatch',
-        owner: cfg.owner,
-        repo: cfg.repo,
-        ref: cfg.branch,
-        workflow: WORKFLOW_FILE,
-        inputs: payloadInputs,
-      });
-    } catch (edgeErr) {
-      if (!String(cfg.pat || '').trim()) {
-        throw edgeErr;
-      }
-      // Optional browser PAT fallback if Edge Function isn't deployed yet
-    }
+    return await invokeDispatchEdge({
+      op: 'dispatch',
+      owner: cfg.owner,
+      repo: cfg.repo,
+      ref: cfg.branch,
+      workflow: WORKFLOW_FILE,
+      inputs: payloadInputs,
+    });
   }
 
   const owner = encodeURIComponent(cfg.owner);
@@ -495,17 +483,7 @@ export async function fetchWorkflowRuns(cfg) {
         return edgeRes.workflow_runs;
       }
     } catch {
-      // Fallback to optional PAT or Postgres pipeline_runs history if Edge Function isn't deployed yet
-    }
-    if (String(cfg.pat || '').trim()) {
-      try {
-        const owner = encodeURIComponent(cfg.owner);
-        const repo = encodeURIComponent(cfg.repo);
-        const res = await ghFetch(cfg, `/repos/${owner}/${repo}/actions/runs?per_page=15`);
-        return (res && res.workflow_runs) || [];
-      } catch {
-        // Ignore PAT fallback errors and fall back to Postgres pipeline_runs
-      }
+      // Fall back to Postgres pipeline_runs history if Edge Function is unavailable
     }
     const st = await fetchSupabaseStudioState();
     return st.localJobs || [];

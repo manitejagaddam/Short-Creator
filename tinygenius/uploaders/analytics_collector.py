@@ -283,6 +283,21 @@ def collect_and_sync_analytics(
     }
 
     if not dry_run:
+        # Preserve the `brain_tuning` sidecar written by `tune_brain_from_analytics(..., save=True)`
+        existing_tuning = (
+            (_load_json_safe(insights_path) or {}).get("brain_tuning")
+            if insights_path.is_file()
+            else prev_ins.get("brain_tuning")
+        )
+        tuned_brain = tuned.get("brain") or {}
+        if brain_saved and isinstance(tuned_brain.get("analytics_tuning"), dict):
+            insights_payload["brain_tuning"] = {
+                "analytics_tuning": tuned_brain["analytics_tuning"],
+                "insights_summary": tuned_brain.get("insights_summary") or {},
+            }
+        elif isinstance(existing_tuning, dict):
+            insights_payload["brain_tuning"] = existing_tuning
+
         _save_json_atomic(insights_path, insights_payload)
         log_event(
             "analytics.collect",

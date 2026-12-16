@@ -943,7 +943,7 @@ export default function BrainView({ brainData, onSaveBrain, saving, mode, episod
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="text-[11px] font-medium text-slate-300">Script Sample (7-Scene Narration)</span>
+                    <span className="text-[11px] font-medium text-slate-300">Script Sample (10-12 Scene Narration)</span>
                     <textarea
                       rows={2}
                       value={simInput.body}
@@ -954,7 +954,7 @@ export default function BrainView({ brainData, onSaveBrain, saving, mode, episod
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <label className="block space-y-1">
-                      <span className="text-[11px] font-medium text-slate-300">Scene 7 · Open Curiosity Loop</span>
+                      <span className="text-[11px] font-medium text-slate-300">Closing Scene · Open Curiosity Loop</span>
                       <input
                         type="text"
                         value={simInput.closing}

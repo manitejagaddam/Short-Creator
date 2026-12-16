@@ -16,11 +16,11 @@ from __future__ import annotations
 import datetime as dt
 import json
 import logging
-import os
+import threading
 from pathlib import Path
 from typing import Any, Callable
 
-from core.shared.util import next_pacific_midnight, pacific_now
+from core.shared.util import atomic_write_json, next_pacific_midnight, pacific_now
 
 logger = logging.getLogger("core.quota")
 
@@ -53,7 +53,9 @@ class YouTubeQuotaLedger:
         self.path = Path(path)
         self.daily_limit = max(0, int(daily_limit))
         self._now_fn = now_fn
+        self._lock = threading.Lock()
         self._data: dict[str, Any] = {"version": 1, "days": {}}
+        self._last_sig: tuple[int, int] | None = None
         self._load()
 
     # ------------------------------------------------------------------ time
@@ -75,30 +77,54 @@ class YouTubeQuotaLedger:
 
     # --------------------------------------------------------------- storage
     def _load(self) -> None:
+        with self._lock:
+            self._load_unlocked()
+
+    def _load_unlocked(self) -> None:
         try:
             if self.path.is_file():
+                st = self.path.stat()
+                sig = (int(st.st_mtime_ns), int(st.st_size))
                 raw = json.loads(self.path.read_text(encoding="utf-8"))
                 if isinstance(raw, dict) and isinstance(raw.get("days"), dict):
                     self._data = {"version": 1, "days": dict(raw["days"])}
+                    self._last_sig = sig
         except Exception as exc:
             logger.warning("Quota ledger unreadable (%s); starting empty: %s", self.path, exc)
             self._data = {"version": 1, "days": {}}
+
+    def _reload_if_changed_unlocked(self) -> None:
+        try:
+            if not self.path.is_file():
+                return
+            st = self.path.stat()
+            sig = (int(st.st_mtime_ns), int(st.st_size))
+            if sig != self._last_sig:
+                self._load_unlocked()
+        except OSError:
+            pass
 
     def _prune(self) -> None:
         days = self._data.setdefault("days", {})
         for key in sorted(days.keys())[:-KEEP_DAYS]:
             days.pop(key, None)
 
-    def save(self) -> None:
-        """Atomically persist the ledger (best-effort; never raises)."""
+    def _save_unlocked(self) -> None:
         try:
             self._prune()
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = self.path.with_suffix(self.path.suffix + ".tmp")
-            tmp.write_text(json.dumps(self._data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-            os.replace(tmp, self.path)
+            atomic_write_json(self.path, self._data, indent=2, ensure_ascii=True)
+            try:
+                st = self.path.stat()
+                self._last_sig = (int(st.st_mtime_ns), int(st.st_size))
+            except OSError:
+                pass
         except Exception as exc:
             logger.warning("Could not save quota ledger %s: %s", self.path, exc)
+
+    def save(self) -> None:
+        """Atomically persist the ledger (best-effort; never raises)."""
+        with self._lock:
+            self._save_unlocked()
 
     # ------------------------------------------------------------- accounting
     def _today(self) -> dict[str, Any]:
@@ -110,8 +136,10 @@ class YouTubeQuotaLedger:
 
     def used(self) -> int:
         """Units recorded against the current Pacific day."""
-        entry = (self._data.get("days") or {}).get(self.date_key()) or {}
-        return int(entry.get("used") or 0)
+        with self._lock:
+            self._reload_if_changed_unlocked()
+            entry = (self._data.get("days") or {}).get(self.date_key()) or {}
+            return int(entry.get("used") or 0)
 
     def remaining(self) -> int:
         """Units left today (never negative)."""
@@ -132,15 +160,18 @@ class YouTubeQuotaLedger:
     def record(self, units: int, label: str = "") -> int:
         """Record actual spend (persisted immediately). Returns units used today."""
         spent = max(0, int(units))
-        if spent == 0:
-            return self.used()
-        entry = self._today()
-        entry["used"] = int(entry.get("used") or 0) + spent
-        if label:
-            calls = entry["calls"]
-            calls[label] = int(calls.get(label) or 0) + 1
-        self.save()
-        return int(entry["used"])
+        with self._lock:
+            self._reload_if_changed_unlocked()
+            if spent == 0:
+                entry = (self._data.get("days") or {}).get(self.date_key()) or {}
+                return int(entry.get("used") or 0)
+            entry = self._today()
+            entry["used"] = int(entry.get("used") or 0) + spent
+            if label:
+                calls = entry["calls"]
+                calls[label] = int(calls.get(label) or 0) + 1
+            self._save_unlocked()
+            return int(entry["used"])
 
     def summary(self) -> str:
         return (

@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import re
 import sys
@@ -48,6 +49,19 @@ from zinker.story_engine import generate_v2_story  # noqa: E402
 WEB_DIST_DIR = ZINKER_ROOT / "web" / "dist"
 VALID_SLOTS = {"morning_0900", "afternoon_1430", "evening_2000"}
 VALID_ENGINES = {"zinker_v2"}
+VALID_PRIVACY = {"public", "unlisted", "private"}
+
+
+def _parse_positive_ep_id(raw_id: Any) -> int | None:
+    if raw_id is None or str(raw_id).strip() == "":
+        return None
+    try:
+        val = int(raw_id)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("episode_id must be a positive integer.") from exc
+    if val <= 0:
+        raise ValueError("episode_id must be a positive integer.")
+    return val
 
 
 def _build_draft_episode_from_storyline(
@@ -82,7 +96,8 @@ def _build_draft_episode_from_storyline(
     state = app.load_episodes_state()
     eps = state.get("episodes", [])
     next_id = max((int(e.get("episode_id", 0)) for e in eps), default=0) + 1
-    target_ep_id = int(payload["episode_id"]) if payload.get("episode_id") else next_id
+    parsed_ep_id = _parse_positive_ep_id(payload.get("episode_id"))
+    target_ep_id = parsed_ep_id if parsed_ep_id is not None else next_id
     now_iso_date = app.now().date().isoformat()
     if eps:
         last_day = max(int(e.get("day", 1)) for e in eps)
@@ -92,6 +107,11 @@ def _build_draft_episode_from_storyline(
         last_date = now_iso_date
 
     sched_date = str(payload.get("scheduled_date") or last_date or now_iso_date).strip()
+    try:
+        dt.date.fromisoformat(sched_date[:10])
+    except ValueError as exc:
+        raise ValueError(f"Invalid scheduled_date '{sched_date}'; expected YYYY-MM-DD.") from exc
+    sched_date = sched_date[:10]
     if payload.get("genre"):
         genre = str(payload.get("genre")).strip()
     elif style_mode == "cringe_tease" or slot == "afternoon_1430":
@@ -195,7 +215,18 @@ def _handle_post_storyline_create(app: BaseDashboardApp, payload: dict[str, Any]
 
     for meta_k in ("youtube_title", "youtube_description", "instagram_caption", "youtube_privacy", "youtube_publish_at"):
         if payload.get(meta_k):
-            ep[meta_k] = str(payload[meta_k]).strip()
+            val = str(payload[meta_k]).strip()
+            if meta_k == "youtube_privacy":
+                val_low = val.lower()
+                if val_low not in VALID_PRIVACY:
+                    raise ValueError(f"Invalid youtube_privacy '{val}'; expected public, unlisted, or private.")
+                val = val_low
+            elif meta_k == "youtube_publish_at":
+                try:
+                    dt.datetime.fromisoformat(val.replace("Z", "+00:00"))
+                except ValueError as exc:
+                    raise ValueError(f"Invalid youtube_publish_at ISO timestamp: '{val}'.") from exc
+            ep[meta_k] = val
     if isinstance(payload.get("youtube_tags"), list):
         ep["youtube_tags"] = [str(t).strip() for t in payload["youtube_tags"] if str(t).strip()]
     elif isinstance(payload.get("youtube_tags_str"), str) and payload["youtube_tags_str"].strip():
@@ -217,14 +248,21 @@ def _handle_post_storyline_create(app: BaseDashboardApp, payload: dict[str, Any]
     dry_run = bool(payload.get("dry_run", False))
     ep_id = int(ep["episode_id"])
 
-    state = app.load_episodes_state()
-    eps = state.setdefault("episodes", [])
-    idx = next((i for i, e in enumerate(eps) if int(e.get("episode_id", 0)) == ep_id), -1)
-    if idx >= 0:
-        eps[idx] = ep
-    else:
-        eps.append(ep)
-    app.save_episodes_state(state)
+    with app.state_lock:
+        state = app.load_episodes_state()
+        eps = state.setdefault("episodes", [])
+        idx = next((i for i, e in enumerate(eps) if int(e.get("episode_id", 0)) == ep_id), -1)
+        if idx >= 0:
+            existing_status = str(eps[idx].get("status") or "").strip().lower()
+            if existing_status == "uploaded":
+                return int(HTTPStatus.CONFLICT), {
+                    "ok": False,
+                    "error": f"EP{ep_id:02d} is already uploaded; cannot overwrite via Storyline Studio.",
+                }
+            eps[idx] = ep
+        else:
+            eps.append(ep)
+        app.save_episodes_state(state)
 
     job_id = uuid.uuid4().hex[:12]
     job: dict[str, Any] = {
@@ -276,8 +314,13 @@ def _handle_post_storyline_create(app: BaseDashboardApp, payload: dict[str, Any]
                 "[2/4] Rendering 1080x1920 Zinker V2 AI Cinema (Cloudflare FLUX + Edge TTS + Whisper + Ken Burns)...",
             )
             rendered_path, creative_ctx = app.plugin.generate_episode_media(ep_curr, force=True)
-            _, spec_msg = verify_video_specs(rendered_path, duration_range=app.cfg.video_duration_range)
-            app.append_job_output(job_id, f"[3/4] Rendered MP4 verified: {spec_msg}")
+            gate_ok, gate_msg = app.plugin.verify_creative_gates(ep_curr, creative_ctx or {})
+            if not gate_ok:
+                raise RuntimeError(f"Creative gate blocked: {gate_msg}")
+            spec_ok, spec_msg = verify_video_specs(rendered_path, duration_range=app.cfg.video_duration_range)
+            if not spec_ok:
+                raise RuntimeError(f"Video verify failed: {spec_msg}")
+            app.append_job_output(job_id, f"[3/4] Rendered MP4 verified: {spec_msg} ({gate_msg})")
 
             try:
                 rel_video_path = rendered_path.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
@@ -286,6 +329,7 @@ def _handle_post_storyline_create(app: BaseDashboardApp, payload: dict[str, Any]
             ep_curr["video_path"] = rel_video_path
             ep_curr["v2_video_path"] = rel_video_path
             ep_curr["engine"] = "zinker_v2"
+            ep_curr["visual_verified"] = True
             ep_curr["status"] = "generated"
             ep_curr["updated_at"] = app.now().isoformat(timespec="seconds")
             story = creative_ctx.get("story") or {}
@@ -293,13 +337,21 @@ def _handle_post_storyline_create(app: BaseDashboardApp, payload: dict[str, Any]
                 ep_curr["title"] = scrub_text(str(story["title"]).strip())[:66]
             if story.get("hook"):
                 ep_curr["hook_line"] = scrub_text(str(story["hook"]).strip())
+            scrub_episode_overrides(ep_curr)
 
-            st2 = app.load_episodes_state()
-            for i, e in enumerate(st2.get("episodes", [])):
-                if int(e.get("episode_id", -1)) == ep_id:
-                    st2["episodes"][i] = ep_curr
-                    break
-            app.save_episodes_state(st2)
+            def _persist_ep_curr(target_ep: dict[str, Any]) -> None:
+                with app.state_lock:
+                    st_latest = app.load_episodes_state()
+                    eps_latest = st_latest.setdefault("episodes", [])
+                    for i, e in enumerate(eps_latest):
+                        if int(e.get("episode_id", -1)) == ep_id:
+                            eps_latest[i] = target_ep
+                            break
+                    else:
+                        eps_latest.append(target_ep)
+                    app.save_episodes_state(st_latest)
+
+            _persist_ep_curr(ep_curr)
 
             if render_only:
                 app.append_job_output(job_id, "[4/4] Render-only complete. Ready to preview & publish!")
@@ -310,14 +362,10 @@ def _handle_post_storyline_create(app: BaseDashboardApp, payload: dict[str, Any]
                 job_id,
                 f"[4/4] Uploading to {', '.join(targets).upper()} (Playlist: '{ep_curr.get('playlist_name')}', Privacy: {ep_curr.get('youtube_privacy', 'public')})...",
             )
-            runner.process_episode(ep_curr, dry_run=False, render_only=False, force=False)
-
-            st3 = app.load_episodes_state()
-            for i, e in enumerate(st3.get("episodes", [])):
-                if int(e.get("episode_id", -1)) == ep_id:
-                    st3["episodes"][i] = ep_curr
-                    break
-            app.save_episodes_state(st3)
+            try:
+                runner.process_episode(ep_curr, dry_run=False, render_only=False, force=False)
+            finally:
+                _persist_ep_curr(ep_curr)
 
             enriched = app.enrich_episode(ep_curr)
             app.append_job_output(

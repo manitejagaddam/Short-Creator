@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import logging
 import sys
@@ -183,6 +184,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ep", type=int, default=None, help="Target a specific episode_id (e.g., 1)")
     parser.add_argument("--day", type=int, default=None, help="Target schedule day number")
     parser.add_argument("--date", type=str, default=None, help="Target scheduled date (YYYY-MM-DD)")
+    parser.add_argument("--week", type=int, default=None, help="Target week number")
     parser.add_argument(
         "--slot",
         choices=["all", "morning_0900", "afternoon_1430", "evening_2000"],
@@ -190,9 +192,23 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Target slot filter",
     )
     parser.add_argument("--catch-up", action="store_true", help="Process incomplete episodes scheduled <= target date")
+    parser.add_argument("--include-future-today", action="store_true", help="Include later-today slots in --catch-up")
+    parser.add_argument("--schedule-days", type=int, default=None, help="Batch pre-schedule N days ahead")
+    parser.add_argument("--ig-schedule-mode", choices=["queue", "publish_now", "skip"], default="queue")
+    parser.add_argument("--min-gap-minutes", type=int, default=None, help="Override upload-speed pacing gap in minutes")
     parser.add_argument("--sync-insights", action="store_true", help="Collect live YT/IG/FB analytics & comments to adapt Content Brain")
+    parser.add_argument("--collect-analytics", action="store_true", help="Run BaseAnalyticsCollector telemetry collection")
+    parser.add_argument("--sunday-analytics", action="store_true", help="Run weekly Sunday analytics report (insights + engagement + slot recs)")
+    parser.add_argument("--prepare-script-batch", action="store_true", help="Pre-script up to --batch-size upcoming pending episodes")
+    parser.add_argument("--batch-size", type=int, default=None, help="Max upcoming pending episodes to pre-script (default from channel.yaml)")
+    parser.add_argument("--sync-scripts", action="store_true", help="Sync/rebuild Zinker scripts.json from episode state")
+    parser.add_argument("--trend-daily", action="store_true", help="Inject live daily trend concept into 1 upcoming pending episode")
+    parser.add_argument("--sync-engagement", action="store_true", help="Collect comments, tags, IG DM counts, and FB page insights")
+    parser.add_argument("--reply-comments", action="store_true", help="Safely auto-reply to up to 3 unanswered YouTube comments")
+    parser.add_argument("--refresh-low-views", action="store_true", help="Preview/refresh low-view YouTube Shorts titles (<=25 views, >=48h)")
     parser.add_argument("--sync-playlists", action="store_true", help="Sync Zinker YouTube playlists")
     parser.add_argument("--status", action="store_true", help="Print Zinker episode catalog summary")
+    parser.add_argument("--logs", action="store_true", help="Print recent Zinker log files and JSONL pipeline events")
     parser.add_argument("--force", action="store_true", help="Force re-render even if output MP4 already exists")
     parser.add_argument("--custom-storyline", type=str, default="", help="Override storyline/prompt for the selected episode")
     parser.add_argument("--setting-hint", type=str, default="", help="Optional setting hint for AI scene generation")
@@ -212,10 +228,44 @@ def main(argv: list[str] | None = None) -> None:
 
     cfg, plugin, runner = _build_zinker_runner()
     try:
+        if args.min_gap_minutes is not None:
+            runner._min_gap_override = max(0, int(args.min_gap_minutes))
+
         if args.auth_check:
             report = runner.lock.run_auth_check(verify_live=True)
             print(runner.redact(json.dumps(report, indent=2, ensure_ascii=False)))
             sys.exit(2 if report.get("collision_detected") else 0)
+
+        if args.logs:
+            logs_dir = cfg.paths.logs_dir
+            print(f"Log Files under {logs_dir.relative_to(REPO_ROOT).as_posix()}:")
+            log_files = sorted(logs_dir.glob("*.log"), key=lambda p: p.stat().st_mtime, reverse=True) if logs_dir.is_dir() else []
+            if not log_files:
+                print("  (none yet)")
+            else:
+                for lf in log_files[:15]:
+                    print(f"  - {lf.relative_to(REPO_ROOT).as_posix()} ({lf.stat().st_size} bytes)")
+            events: list[dict[str, Any]] = []
+            for ev_name in (f"{cfg.slug}_events.jsonl", "zinker_v2_events.jsonl", "zinker_events.jsonl"):
+                ev_path = logs_dir / ev_name
+                if ev_path.is_file():
+                    for raw in ev_path.read_text(encoding="utf-8", errors="replace").splitlines()[-20:]:
+                        try:
+                            obj = json.loads(raw)
+                            if isinstance(obj, dict):
+                                events.append(obj)
+                        except Exception:
+                            continue
+            events.sort(key=lambda e: str(e.get("timestamp") or ""), reverse=True)
+            recent = events[:20]
+            print(f"\nRecent Pipeline Events (last {len(recent)}):")
+            if not recent:
+                print("  (no JSONL events recorded yet)")
+            else:
+                for ev in recent:
+                    ep_tag = f"Ep {ev['episode_id']} [{ev.get('slot', '-')}]" if ev.get("episode_id") else "global"
+                    print(runner.redact(f"  {ev.get('timestamp', '')} | {ev.get('event_type', '')} | {ep_tag} | {ev.get('status', '')}"))
+            return
 
         if args.sync_playlists:
             state = runner.load_episodes()
@@ -242,6 +292,101 @@ def main(argv: list[str] | None = None) -> None:
                     ensure_ascii=False,
                 )
             )
+            return
+
+        if args.collect_analytics:
+            from core.telemetry import BaseAnalyticsCollector
+
+            collector = BaseAnalyticsCollector(cfg, plugin, store=runner.store)
+            res = collector.collect(dry_run=bool(args.dry_run))
+            print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            return
+
+        if args.sunday_analytics:
+            res = runner.run_sunday_analytics(dry_run=bool(args.dry_run))
+            print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            return
+
+        if args.prepare_script_batch:
+            default_batch = int(cfg.extra.get("script_batch_size", 2) or 2)
+            batch_sz = args.batch_size if args.batch_size is not None else default_batch
+            res = runner.prepare_script_batch(batch_size=batch_sz, dry_run=bool(args.dry_run))
+            print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            return
+
+        if args.sync_scripts:
+            from core.scripts_store import sync_scripts_file
+
+            state = runner.load_episodes()
+            out_path = sync_scripts_file(cfg, state)
+            print(
+                json.dumps(
+                    {
+                        "channel": cfg.slug,
+                        "mode": "sync_scripts",
+                        "scripts_file": str(out_path),
+                        "total": len(state.get("episodes") or []),
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                )
+            )
+            return
+
+        if args.trend_daily:
+            res = runner.run_trend_daily(dry_run=bool(args.dry_run))
+            print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            return
+
+        if args.sync_engagement:
+            from core.engagement import ChannelEngagementManager
+
+            eng = ChannelEngagementManager(
+                cfg,
+                plugin,
+                lock=runner.lock,
+                yt=runner.yt,
+                meta=runner.meta,
+                repo_root=REPO_ROOT,
+            )
+            res = eng.sync_engagement(dry_run=bool(args.dry_run))
+            print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            return
+
+        if args.reply_comments:
+            from core.engagement import ChannelEngagementManager
+
+            eng = ChannelEngagementManager(
+                cfg,
+                plugin,
+                lock=runner.lock,
+                yt=runner.yt,
+                meta=runner.meta,
+                repo_root=REPO_ROOT,
+            )
+            res = eng.reply_to_new_comments(dry_run=not args.live)
+            print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            return
+
+        if args.refresh_low_views:
+            from core.engagement import ChannelEngagementManager
+
+            state = runner.load_episodes()
+            eng = ChannelEngagementManager(
+                cfg,
+                plugin,
+                lock=runner.lock,
+                yt=runner.yt,
+                meta=runner.meta,
+                repo_root=REPO_ROOT,
+            )
+            res = eng.refresh_low_view_titles(
+                state.get("episodes") or [],
+                dry_run=not args.live,
+            )
+            if res.get("updated_count", 0) > 0:
+                runner.save_episodes(state)
+            print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
             return
 
         if args.status:
@@ -300,20 +445,33 @@ def main(argv: list[str] | None = None) -> None:
             ][:1]
             if not selected and episodes:
                 selected = [episodes[0]]
-            for ep in selected:
-                target_ep = dict(ep)
-                if args.custom_storyline.strip():
-                    target_ep["custom_storyline"] = args.custom_storyline.strip()
-                if args.setting_hint.strip():
-                    target_ep["setting_hint"] = args.setting_hint.strip()
-                runner.process_episode(
-                    target_ep,
-                    dry_run=dry_run,
-                    render_only=args.render_only,
-                    force=True,
-                )
+            custom_modified = False
+            try:
+                for ep in selected:
+                    ep_before = copy.deepcopy(ep)
+                    target_ep = copy.deepcopy(ep) if (dry_run or args.render_only) else ep
+                    if args.custom_storyline.strip():
+                        target_ep["custom_storyline"] = args.custom_storyline.strip()
+                    if args.setting_hint.strip():
+                        target_ep["setting_hint"] = args.setting_hint.strip()
+                    changed = runner.process_episode(
+                        target_ep,
+                        dry_run=dry_run,
+                        render_only=args.render_only,
+                        force=True,
+                    )
+                    if changed or (not dry_run and not args.render_only and target_ep != ep_before):
+                        custom_modified = True
+            finally:
+                if not dry_run and not args.render_only and (custom_modified or any(
+                    ep.get("youtube_url") or ep.get("instagram_url") or ep.get("facebook_url")
+                    for ep in selected
+                )):
+                    runner.save_episodes(state)
             if dry_run:
                 print("\n[dry-run] Complete. No files or remote APIs were modified.")
+            elif custom_modified and not args.render_only:
+                print(f"\nUpdated {EPISODES_FILE.relative_to(REPO_ROOT).as_posix()}")
             return
 
         if args.catch_up:
@@ -323,16 +481,20 @@ def main(argv: list[str] | None = None) -> None:
                 dry_run=dry_run,
                 render_only=args.render_only,
                 force=args.force,
+                include_future_today=bool(args.include_future_today),
             )
         else:
             summary = runner.run_slot(
                 ep_id=args.ep,
                 day=args.day,
                 date=args.date,
+                week=args.week,
                 slot=args.slot,
                 dry_run=dry_run,
                 render_only=args.render_only,
                 force=args.force,
+                schedule_days=args.schedule_days,
+                ig_schedule_mode=args.ig_schedule_mode,
             )
 
         if dry_run and summary.get("matched", 0) == 0 and args.ep is None and args.day is None:

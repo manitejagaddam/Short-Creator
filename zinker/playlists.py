@@ -100,9 +100,12 @@ def sync_playlists_file(path: Path | str, episodes: list[dict[str, Any]], *, wri
 
 def resolve_playlist_for_episode(ep: dict[str, Any]) -> tuple[str, str]:
     """Return `(slug, public_name)` for an episode. Legacy names keep resolving, new ones are per-track."""
-    name = scrub_text(ep.get("playlist_name") or "")
+    raw_name = str(ep.get("playlist_name") or "").strip()
     slug = str(ep.get("playlist_slug") or ep.get("playlist_key") or "")
-    if name and (name in LEGACY_PLAYLIST_NAMES or slug):
+    if raw_name in LEGACY_PLAYLIST_NAMES:
+        return slug, raw_name
+    name = scrub_text(raw_name)
+    if name and slug:
         return slug, name
     track = str(ep.get("runtime_mode") or "")
     if track in TRACK_PLAYLISTS:

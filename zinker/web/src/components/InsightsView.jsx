@@ -22,7 +22,7 @@ import { CardSpotlight } from './aceternity/CardSpotlight';
 import StatusPill from './StatusPill';
 import WeeklyVelocityChart from './WeeklyVelocityChart';
 import { ZINKER_CAST } from '../data/defaults';
-import { getIstDateStr, shortGenreName } from '../utils/formatters';
+import { getIstDateStr, safeHttpUrl, shortGenreName } from '../utils/formatters';
 
 const TRACK_META = {
   daily_short: { label: 'Daily Life (<20s)', short: 'Daily Life', color: '#FF6B35', badgeCls: 'border-orange-400/35 bg-orange-500/15 text-orange-200' },
@@ -1385,17 +1385,20 @@ export default function InsightsView({
                               <span>Inspect</span>
                             </button>
                           )}
-                          {v.primaryUrl && (
-                            <a
-                              href={v.primaryUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-lg border border-orange-400/35 bg-orange-500/15 px-2.5 py-1 text-[11px] font-semibold text-orange-200 hover:bg-orange-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-                            >
-                              <span>Watch</span>
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                          )}
+                          {(() => {
+                            const safePrimaryUrl = safeHttpUrl(v.primaryUrl);
+                            return safePrimaryUrl ? (
+                              <a
+                                href={safePrimaryUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-lg border border-orange-400/35 bg-orange-500/15 px-2.5 py-1 text-[11px] font-semibold text-orange-200 hover:bg-orange-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                              >
+                                <span>Watch</span>
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            ) : null;
+                          })()}
                         </div>
                       </td>
                     </tr>
@@ -1497,17 +1500,20 @@ export default function InsightsView({
                     </div>
                     <div className="flex items-center gap-2">
                       <StatusPill status={pl.youtube_playlist_id ? 'live' : 'pending'} />
-                      {pl.youtube_playlist_url && (
-                        <a
-                          href={pl.youtube_playlist_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-orange-400/35 bg-orange-500/15 px-2.5 py-1 text-[11px] font-semibold text-orange-200 hover:bg-orange-500/25"
-                        >
-                          <span>YouTube</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
+                      {(() => {
+                        const safePlaylistUrl = safeHttpUrl(pl.youtube_playlist_url);
+                        return safePlaylistUrl ? (
+                          <a
+                            href={safePlaylistUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-orange-400/35 bg-orange-500/15 px-2.5 py-1 text-[11px] font-semibold text-orange-200 hover:bg-orange-500/25"
+                          >
+                            <span>YouTube</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ) : null;
+                      })()}
                     </div>
                   </div>
                   {pl.description && (

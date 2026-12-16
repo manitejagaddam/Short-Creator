@@ -1,10 +1,10 @@
 """Tiny Genius CreativePlugin implementation.
 
-Wraps Tiny Genius's isolated 7-scene educational/devotional pipeline:
+Wraps Tiny Genius's isolated 7-12 scene educational/devotional pipeline:
   - `tinygenius.content_brain`: Mascot OFF on Series 1-3, Mascot ON on Series 4-6
-  - `tinygenius.episode_generator`: marimba/flute BGM, SparkleField, hybrid FLUX/NASA/Pexels
+  - `tinygenius.episode_generator`: marimba/flute BGM, SparkleField, hybrid 3rd-party/FLUX/Gemini
   - `tinygenius.poster_generator`: 1080x1920 + 1:1 crop cover posters & QA
-  - `tinygenius.metadata_builder`: family quiz CTAs, continuity badges, saveable captions
+  - `tinygenius.metadata_builder`: Telugu/Tenglish hooks, Visual Credits, family quiz CTAs
 
 Supplies credentials and settings strictly from `ChannelConfig` (`cfg.setting`,
 `cfg.get_llm_config()`), never reading or mixing Zinker rules or keys.
@@ -24,6 +24,8 @@ from PIL import Image
 from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig
 from core.plugins.base import CreativePlugin
+from core.shared import youtube_core as _yt_core
+from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 from core.shared.llm_router import LLMClient
 from core.storage import ChannelSupabaseStore
 from core.telemetry import BaseAnalyticsCollector, TokenHealthMonitor
@@ -36,6 +38,7 @@ from tinygenius.content_brain import (
     classify_hook_framework,
     critique_and_upgrade_script,
     load_brain,
+    parse_strict_bool,
     resolve_series_key,
     save_brain,
     tune_brain_from_analytics,
@@ -51,11 +54,34 @@ from tinygenius.tts_providers import normalize_edge_lang
 _LOG = logging.getLogger("tinygenius.plugin")
 
 
+def _token_has_analytics_scope(token_path: Path) -> bool:
+    """Check whether Tiny Genius's cached YouTube OAuth token includes `yt-analytics.readonly`."""
+    fn = getattr(_yt_core, "token_has_analytics_scope", None)
+    if callable(fn):
+        return bool(fn(token_path))
+    try:
+        tok = json.loads(Path(token_path).read_text(encoding="utf-8"))
+        raw_scopes = tok.get("scopes")
+        if isinstance(raw_scopes, list):
+            return any("yt-analytics.readonly" in str(s) for s in raw_scopes)
+        return "yt-analytics.readonly" in str(tok.get("scope") or "")
+    except Exception:
+        return False
+
+
 class TinyGeniusPlugin(CreativePlugin):
     """Creative plugin for Tiny Genius educational & devotional Kids Shorts."""
 
     def __init__(self, cfg: ChannelConfig) -> None:
         super().__init__(cfg)
+
+    def get_cloudflare_ledger(self) -> CloudflareNeuronLedger:
+        """Return Tiny Genius's isolated daily Cloudflare Workers AI neuron ledger."""
+        return CloudflareNeuronLedger(
+            self.cfg.paths.data_dir / "cloudflare_ledger.json",
+            daily_limit=self.cfg.quotas.cloudflare_neurons_day,
+            neurons_per_image=getattr(self.cfg.quotas, "cloudflare_neurons_per_image", 200),
+        )
 
     @staticmethod
     def _voice_matches_lang(voice: str, lang: str | None) -> bool:
@@ -108,6 +134,13 @@ class TinyGeniusPlugin(CreativePlugin):
         eff_provider = self._effective_tts_provider(target)
         if eff_provider and not target.get("tts_provider"):
             target["tts_provider"] = eff_provider
+        eff_sub_style = str(
+            target.get("subtitle_style")
+            or self.cfg.setting("SUBTITLE_STYLE", "")
+            or self.cfg.extra.get("subtitle_style", "")
+        ).strip()
+        if eff_sub_style and not target.get("subtitle_style"):
+            target["subtitle_style"] = eff_sub_style
         return lang
 
     def generate_episode_media(
@@ -129,7 +162,9 @@ class TinyGeniusPlugin(CreativePlugin):
 
         for key in (
             "llm_source", "critic_score", "visual_source", "hook_framework", "hook",
-            "quiz_question", "script_keywords", "bgm_preset", "script_override", "tts_lang",
+            "quiz_question", "script_keywords", "guess_prompt", "cheat_sheet",
+            "bgm_preset", "script_override", "tts_lang",
+            "subtitle_style", "media_attributions",
         ):
             if key in work_ep and work_ep[key]:
                 ep[key] = work_ep[key]
@@ -146,11 +181,13 @@ class TinyGeniusPlugin(CreativePlugin):
         ctx: dict[str, Any] = {
             "channel": self.cfg.slug,
             "series_key": resolve_series_key(ep),
-            "use_mascot": bool(ep.get("use_mascot", False)),
+            "use_mascot": parse_strict_bool(ep.get("use_mascot"), default=False),
             "llm_source": ep.get("llm_source"),
             "critic_score": ep.get("critic_score"),
             "visual_source": ep.get("visual_source"),
             "hook_framework": ep.get("hook_framework"),
+            "media_attributions": ep.get("media_attributions") or [],
+            "cloudflare_ledger": self.get_cloudflare_ledger().summary(),
             "poster_path": str(poster_path) if poster_path else None,
             "poster_qa": poster_qa,
         }
@@ -162,11 +199,11 @@ class TinyGeniusPlugin(CreativePlugin):
         *,
         force: bool = False,
     ) -> bool:
-        """Pre-generate and critic-upgrade a 7-scene Tiny Genius script onto a pending episode."""
+        """Pre-generate and critic-upgrade a 7-12 scene Tiny Genius script onto a pending episode."""
         status = str(ep.get("status") or "pending").strip().lower()
         if status != "pending":
             return False
-        if not force and isinstance(ep.get("script_override"), list) and len(ep["script_override"]) == 7:
+        if not force and isinstance(ep.get("script_override"), list) and 7 <= len(ep["script_override"]) <= 12:
             return False
 
         brain = load_brain(self.cfg.paths.content_brain_file)
@@ -175,13 +212,13 @@ class TinyGeniusPlugin(CreativePlugin):
 
         skey = resolve_series_key(ep, brain)
         expected_mascot = skey in EXPLAINER_SERIES_KEYS
-        if skey in STORYTELLING_SERIES_KEYS and bool(ep.get("use_mascot", False)):
+        if skey in STORYTELLING_SERIES_KEYS and parse_strict_bool(ep.get("use_mascot"), default=False):
             return False
-        if skey in EXPLAINER_SERIES_KEYS and "use_mascot" in ep and not bool(ep.get("use_mascot")):
+        if skey in EXPLAINER_SERIES_KEYS and "use_mascot" in ep and not parse_strict_bool(ep.get("use_mascot"), default=False):
             return False
 
         directive = (brain.get("series_directives") or {}).get(skey, {})
-        if bool(directive.get("use_mascot", expected_mascot)) != expected_mascot:
+        if parse_strict_bool(directive.get("use_mascot"), expected_mascot) != expected_mascot:
             return False
 
         work_ep = dict(ep)
@@ -203,11 +240,11 @@ class TinyGeniusPlugin(CreativePlugin):
 
         with using_llm_config(self.cfg.get_llm_config()):
             llm_scenes, llm_src = _llm_generate_script(work_ep)
-            if not isinstance(llm_scenes, list) or len(llm_scenes) != 7:
+            if not isinstance(llm_scenes, list) or not (7 <= len(llm_scenes) <= 12):
                 return False
             scenes, brain_meta = critique_and_upgrade_script(work_ep, llm_scenes, brain=brain)
 
-        if not isinstance(scenes, list) or len(scenes) != 7:
+        if not isinstance(scenes, list) or not (7 <= len(scenes) <= 12):
             return False
 
         mascot_eval = (
@@ -227,7 +264,7 @@ class TinyGeniusPlugin(CreativePlugin):
             for stale_meta in ("youtube_description", "instagram_caption", "facebook_caption"):
                 ep.pop(stale_meta, None)
         ep["hook"] = new_hook
-        for carry in ("quiz_question", "script_keywords"):
+        for carry in ("quiz_question", "script_keywords", "guess_prompt", "cheat_sheet"):
             if work_ep.get(carry):
                 ep[carry] = work_ep[carry]
         resolved_hf = classify_hook_framework(
@@ -280,13 +317,15 @@ class TinyGeniusPlugin(CreativePlugin):
 
         skey = resolve_series_key(ep, brain)
         expected_mascot = skey in EXPLAINER_SERIES_KEYS
-        if skey in STORYTELLING_SERIES_KEYS and bool(ep.get("use_mascot", False)):
+        if skey in STORYTELLING_SERIES_KEYS and parse_strict_bool(ep.get("use_mascot"), default=False):
             return False, f"Storytelling series '{skey}' must keep Lady Mascot OFF"
-        if skey in EXPLAINER_SERIES_KEYS and "use_mascot" in ep and not bool(ep.get("use_mascot")):
-            return False, f"Explainer series '{skey}' must keep Lady Mascot ON"
+        if skey in EXPLAINER_SERIES_KEYS and (
+            "use_mascot" not in ep or not parse_strict_bool(ep.get("use_mascot"), default=False)
+        ):
+            return False, f"Explainer series '{skey}' must explicitly keep Lady Mascot ON"
 
         directive = (brain.get("series_directives") or {}).get(skey, {})
-        if bool(directive.get("use_mascot", expected_mascot)) != expected_mascot:
+        if parse_strict_bool(directive.get("use_mascot"), expected_mascot) != expected_mascot:
             return False, f"Series directive '{skey}' violated mascot policy"
 
         poster_arg: Path | None = None
@@ -425,11 +464,12 @@ class TinyGeniusPlugin(CreativePlugin):
 
         has_groq = bool(llm_cfg.groq_api_key)
         has_cf = bool(self.cfg.setting("CLOUDFLARE_ACCOUNT_ID")) and bool(self.cfg.setting("CLOUDFLARE_API_TOKEN"))
+        cf_ledger = self.get_cloudflare_ledger()
         _rec(
             "Hybrid AI Engines (Groq + Cloudflare)",
             has_groq and has_cf,
             f"GROQ_API_KEY={'set' if has_groq else 'missing'} ({llm_cfg.groq_model}), "
-            f"Cloudflare AI={'set' if has_cf else 'missing'}",
+            f"Cloudflare AI={'set' if has_cf else 'missing'} [{cf_ledger.summary()}]",
             warn_only=not (has_groq and has_cf),
         )
 
@@ -448,10 +488,27 @@ class TinyGeniusPlugin(CreativePlugin):
         except Exception as exc:
             _rec("Token & Quota Health", False, f"Probe error: {exc}", warn_only=True)
 
+        # 7. YouTube Analytics OAuth scope (non-blocking)
+        tok_path = self.cfg.resolve_youtube_token_path(REPO_ROOT)
+        has_analytics_scope = _token_has_analytics_scope(tok_path)
+        results["has_analytics_scope"] = has_analytics_scope
+        _rec(
+            "YouTube Analytics Scope",
+            has_analytics_scope,
+            "yt-analytics.readonly granted"
+            if has_analytics_scope
+            else (
+                "Missing yt-analytics.readonly scope (run python tinygenius/uploaders/youtube_uploader.py --auth to enable retention stats)"
+                if tok_path.is_file()
+                else f"Missing YouTube OAuth token file: {tok_path.name}"
+            ),
+            warn_only=True,
+        )
+
     def sync_insights(self, verify_live: bool = True) -> dict[str, Any]:
         """Collect Tiny Genius analytics and tune Content Brain preserving Mascot OFF/ON rules."""
         collector = BaseAnalyticsCollector(self.cfg, self, ChannelSupabaseStore(self.cfg))
-        summary = collector.collect(dry_run=not verify_live, sync_supabase=verify_live)
+        summary = collector.collect(dry_run=not verify_live, sync_supabase=bool(verify_live))
 
         insights_path = self.cfg.paths.insights_history_file
         if insights_path.is_file():
@@ -481,7 +538,7 @@ class TinyGeniusPlugin(CreativePlugin):
                     rows.append({**fv, "platform": "facebook"})
             tuned = tune_brain_from_analytics(
                 rows,
-                save=verify_live,
+                save=bool(verify_live),
                 path=self.cfg.paths.content_brain_file,
             )
             tuning_blob = (tuned.get("brain") or {}).get("analytics_tuning") or {}
@@ -651,7 +708,7 @@ class TinyGeniusPlugin(CreativePlugin):
             if changed:
                 annotated_ids.append(eid)
 
-            has_script = isinstance(ep.get("script_override"), list) and len(ep["script_override"]) == 7
+            has_script = isinstance(ep.get("script_override"), list) and len(ep["script_override"]) >= 7
             cur_hook = str(ep.get("hook") or "").strip()
             needs_hook_upgrade = (not has_script) and (
                 skey in weak_series or self._is_weak_tg_hook(cur_hook)
@@ -714,7 +771,7 @@ class TinyGeniusPlugin(CreativePlugin):
         *,
         dry_run: bool = False,
     ) -> dict[str, Any]:
-        """Top up the pending queue so each upcoming IST day has 1 tech + 1 god + 4 free episodes.
+        """Top up the pending queue so each upcoming IST day has 1 tech + 1 god + 1 free episode (daily_quota=3).
 
         Mutates `state["episodes"]` in place (appending LLM-written pending episodes and re-dating catalog
         overflow) and returns a summary such as `{"added": N, "rescheduled": M, ...}`. Never raises: any
@@ -748,23 +805,27 @@ class TinyGeniusPlugin(CreativePlugin):
         dry_run: bool = False,
     ) -> dict[str, Any]:
         """Inject a kid-safe Space/ISRO/Science/Animal live trend into 1 upcoming pending episode."""
+        from tinygenius.queue_planner import TitleIndex, _kid_safe_text
+
+        brain = load_brain(self.cfg.paths.content_brain_file)
+        blocked_series = {"devotional_stories", "indian_history_wonders"}
         pending = [
             ep
             for ep in episodes
             if isinstance(ep, dict)
             and str(ep.get("status") or "pending").strip().lower() == "pending"
-            and not (isinstance(ep.get("script_override"), list) and len(ep["script_override"]) == 7)
+            and not (isinstance(ep.get("script_override"), list) and len(ep["script_override"]) >= 7)
+            and resolve_series_key(ep, brain) not in blocked_series
         ]
         if not pending:
             return {
                 "ok": False,
                 "dry_run": dry_run,
                 "updated": False,
-                "reason": "no_unscripted_pending_episode",
+                "reason": "no_unscripted_non_devotional_pending_episode",
             }
 
-        brain = load_brain(self.cfg.paths.content_brain_file)
-        preferred_series = {"space_cosmos", "science_mysteries", "animal_world"}
+        preferred_series = {"space_cosmos", "science_mysteries", "animals_inventions"}
 
         def _sort_key(ep: dict[str, Any]) -> tuple[int, str, str, int]:
             skey = resolve_series_key(ep, brain)
@@ -782,6 +843,36 @@ class TinyGeniusPlugin(CreativePlugin):
         expected_mascot = skey in EXPLAINER_SERIES_KEYS
 
         concept = generate_tiny_genius_trend_concept(self.cfg, series_hint=skey)
+        trend_blob = " ".join(
+            str(concept.get(k) or "")
+            for k in ("title", "hook", "takeaway", "trend_headline", "verified_fact")
+        )
+        if not _kid_safe_text(trend_blob):
+            return {
+                "ok": False,
+                "channel": self.cfg.slug,
+                "dry_run": dry_run,
+                "updated": False,
+                "target_episode_id": ep_id,
+                "reason": "trend_rejected_kid_safety",
+            }
+
+        title_candidate = str(concept.get("title") or "").strip()
+        other_titles = [
+            str(e.get("title") or "")
+            for e in episodes
+            if isinstance(e, dict) and int(e.get("episode_id") or 0) != ep_id
+        ]
+        if title_candidate and TitleIndex(other_titles).is_duplicate(title_candidate):
+            return {
+                "ok": False,
+                "channel": self.cfg.slug,
+                "dry_run": dry_run,
+                "updated": False,
+                "target_episode_id": ep_id,
+                "reason": "trend_rejected_duplicate_title",
+            }
+
         eff_lang = str(concept.get("tts_lang") or self._effective_language(target_ep) or "").strip()
         eff_voice = str(concept.get("tts_voice") or self._effective_voice(target_ep) or "").strip()
         trend_note = (
@@ -790,21 +881,32 @@ class TinyGeniusPlugin(CreativePlugin):
         )[:220]
 
         if not dry_run:
-            target_ep["title"] = str(concept.get("title") or target_ep.get("title") or "")
-            target_ep["hook"] = str(concept.get("hook") or target_ep.get("hook") or "")
-            target_ep["takeaway"] = str(concept.get("takeaway") or target_ep.get("takeaway") or "")
-            target_ep["visual_idea"] = str(concept.get("visual_idea") or target_ep.get("visual_idea") or "")
-            target_ep["trend_topic"] = str(concept.get("trend_headline") or target_ep["title"])
-            target_ep["trend_source"] = str(concept.get("trend_source") or "live_trends")
-            target_ep["dynamic_insights_note"] = trend_note
-            target_ep["use_mascot"] = expected_mascot
+            draft_ep = dict(target_ep)
+            draft_ep["title"] = title_candidate or str(draft_ep.get("title") or "")
+            draft_ep["hook"] = str(concept.get("hook") or draft_ep.get("hook") or "")
+            draft_ep["takeaway"] = str(concept.get("takeaway") or draft_ep.get("takeaway") or "")
+            draft_ep["visual_idea"] = str(concept.get("visual_idea") or draft_ep.get("visual_idea") or "")
+            draft_ep["trend_topic"] = str(concept.get("trend_headline") or draft_ep["title"])
+            draft_ep["trend_source"] = str(concept.get("trend_source") or "live_trends")
+            draft_ep["dynamic_insights_note"] = trend_note
+            draft_ep["use_mascot"] = expected_mascot
             if eff_lang:
-                target_ep["tts_lang"] = eff_lang
+                draft_ep["tts_lang"] = eff_lang
             if concept.get("tts_voice"):
-                target_ep["tts_voice"] = str(concept["tts_voice"]).strip()
+                draft_ep["tts_voice"] = str(concept["tts_voice"]).strip()
             for stale_meta in ("youtube_title", "youtube_description", "instagram_caption", "facebook_caption"):
-                target_ep.pop(stale_meta, None)
-            self.prepare_episode_script(target_ep, force=True)
+                draft_ep.pop(stale_meta, None)
+            if not self.prepare_episode_script(draft_ep, force=True):
+                return {
+                    "ok": False,
+                    "channel": self.cfg.slug,
+                    "dry_run": dry_run,
+                    "updated": False,
+                    "target_episode_id": ep_id,
+                    "reason": "prepare_episode_script_failed",
+                }
+            target_ep.clear()
+            target_ep.update(draft_ep)
 
         return {
             "ok": True,
@@ -816,11 +918,12 @@ class TinyGeniusPlugin(CreativePlugin):
             "use_mascot": expected_mascot,
             "tts_lang": eff_lang or None,
             "tts_voice": eff_voice or None,
-            "title": concept.get("title"),
-            "hook": concept.get("hook"),
+            "title": target_ep.get("title") if not dry_run else concept.get("title"),
+            "hook": target_ep.get("hook") if not dry_run else concept.get("hook"),
             "trend_headline": concept.get("trend_headline"),
             "trend_source": concept.get("trend_source"),
-            "llm_source": concept.get("llm_source"),
+            "llm_source": target_ep.get("llm_source") if not dry_run else concept.get("llm_source"),
+            "episode": target_ep,
         }
 
 

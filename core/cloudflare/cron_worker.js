@@ -2,15 +2,15 @@
  * Cloudflare Worker Cron Dispatcher + Static Studio Asset Server
  *
  * Uses periodic Cron Triggers to dispatch GitHub Actions `run_catchup`:
- *   - Tiny Genius (`tinygenius/wrangler.jsonc`, every 2 hours at :00 UTC):
- *       Active IST catch-up ticks at 02:00..18:00 UTC (07:30..23:30 IST),
- *       covering all 6 daily slots (07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST).
- *   - Zinker (`zinker/wrangler.jsonc`, every 3 hours at :00 UTC):
- *       Active IST catch-up ticks at 06:00..18:00 UTC (11:30..23:30 IST),
+ *   - Tiny Genius (`tinygenius/wrangler.jsonc`):
+ *       Peak IST catch-up ticks at 02:00, 11:00, 13:30 UTC (07:30, 16:30, 19:00 IST) + 16:00 UTC (21:30 IST) safety net,
+ *       covering all 3 daily peak slots (07:30, 16:30, 19:00 IST).
+ *   - Zinker (`zinker/wrangler.jsonc`):
+ *       Peak IST catch-up ticks at 03:30, 09:00, 14:30 UTC (09:00, 14:30, 20:00 IST) + 18:00 UTC (23:30 IST) safety net,
  *       covering all 3 daily slots (09:00, 14:30, 20:00 IST).
  *
  * De-duplication (IMPORTANT): the GitHub workflows ALSO have native `schedule:` crons
- * (tiny: 02:04/05:04/08:04/11:04/13:34/15:34 UTC; zinker: 03:17/08:47/14:47 UTC). This worker's ticks
+ * (tiny: 02:04/11:04/13:34 UTC; zinker: 03:17/08:47/12:17/14:47 UTC). This worker's ticks
  * therefore overlap the same slots. To avoid dispatching the same slot twice, `scheduled()` first asks
  * GitHub whether the target workflow already has a run created within `DEDUPE_WINDOW_MIN` minutes
  * (any event: schedule / workflow_dispatch) and skips the dispatch if so. The lookup is fail-open
@@ -29,30 +29,97 @@
  */
 
 const TINY_GENIUS_UTC_SLOTS = {
-  "02:00": { slot: "catchup_0730", ist: "07:30 IST" },
-  "04:00": { slot: "catchup_0930", ist: "09:30 IST" },
-  "06:00": { slot: "catchup_1130", ist: "11:30 IST" },
-  "08:00": { slot: "catchup_1330", ist: "13:30 IST" },
-  "10:00": { slot: "catchup_1530", ist: "15:30 IST" },
-  "12:00": { slot: "catchup_1730", ist: "17:30 IST" },
-  "14:00": { slot: "catchup_1930", ist: "19:30 IST" },
+  "02:00": { slot: "slot_1_0730", ist: "07:30 IST" },
+  "05:00": { slot: "slot_2_1030", ist: "10:30 IST" },
+  "08:00": { slot: "slot_3_1330", ist: "13:30 IST" },
+  "11:00": { slot: "slot_4_1630", ist: "16:30 IST" },
+  "13:30": { slot: "slot_5_1900", ist: "19:00 IST" },
   "16:00": { slot: "catchup_2130", ist: "21:30 IST" },
-  "18:00": { slot: "catchup_2330", ist: "23:30 IST" },
 };
 
 const ZINKER_UTC_SLOTS = {
-  "06:00": { slot: "catchup_1130", ist: "11:30 IST" },
-  "09:00": { slot: "catchup_1430", ist: "14:30 IST" },
-  "12:00": { slot: "catchup_1730", ist: "17:30 IST" },
-  "15:00": { slot: "catchup_2030", ist: "20:30 IST" },
+  "03:30": { slot: "morning_0900", ist: "09:00 IST" },
+  "09:00": { slot: "afternoon_1430", ist: "14:30 IST" },
+  "14:30": { slot: "evening_2000", ist: "20:00 IST" },
   "18:00": { slot: "catchup_2330", ist: "23:30 IST" },
 };
 
 const DEDUPE_WINDOW_MIN = 25;
+const TRIGGER_COOLDOWN_MS = 10_000;
+const _recentTriggers = new Map();
+
+const ALLOWED_ACTIONS = new Set([
+  "run_catchup",
+  "run_slot",
+  "render_only",
+  "schedule_days",
+  "sync_playlists",
+  "replenish_playlists",
+  "preflight",
+  "auth_check",
+  "dry_run",
+  "regenerate_ep",
+  "collect_analytics",
+  "sunday_analytics",
+  "prepare_script_batch",
+  "trend_daily",
+  "token_health",
+  "long_prep",
+  "long_publish",
+  "long_status",
+]);
+
+const ALLOWED_SLOTS = new Set([
+  "all",
+  "morning",
+  "afternoon",
+  "slot_1_0730",
+  "slot_2_1030",
+  "slot_3_1330",
+  "slot_4_1630",
+  "slot_5_1900",
+  "morning_0900",
+  "afternoon_1430",
+  "evening_2000",
+]);
+
+const IGNORED_RUN_CONCLUSIONS = new Set([
+  "failure",
+  "cancelled",
+  "timed_out",
+  "startup_failure",
+  "skipped",
+]);
+
+const IGNORED_RUN_TITLE_RE = /\b(dry[-_ ]?run|preflight|auth[-_ ]?check|token[-_ ]?health)\b/i;
+
+function timingSafeEqual(a, b) {
+  const enc = new TextEncoder();
+  const ba = enc.encode(String(a || ""));
+  const bb = enc.encode(String(b || ""));
+  const maxLen = Math.max(ba.length, bb.length);
+  let diff = ba.length ^ bb.length;
+  for (let i = 0; i < maxLen; i += 1) {
+    diff |= (ba[i] || 0) ^ (bb[i] || 0);
+  }
+  return diff === 0;
+}
+
+function authorizeBearerRequest(request, env) {
+  const secret = (env.CRON_TRIGGER_SECRET || "").trim();
+  if (!secret) {
+    return jsonResponse({ ok: false, error: "CRON_TRIGGER_SECRET is not configured." }, 403);
+  }
+  const auth = request.headers.get("Authorization") || "";
+  if (!timingSafeEqual(auth, `Bearer ${secret}`)) {
+    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+  }
+  return null;
+}
 
 /**
- * Return true if `workflowFile` already has a run created in the last `windowMin` minutes.
- * Fail-open: any error (rate limit, network) returns false so the dispatch still happens.
+ * Return true if `workflowFile` already has a valid scheduled/catchup run created in `windowMin` minutes.
+ * Ignores failed/cancelled runs and dry_run/preflight/token_health runs. Fail-open on API errors.
  */
 export async function hasRecentRun(env, workflowFile, windowMin = DEDUPE_WINDOW_MIN, nowMs = Date.now()) {
   try {
@@ -63,7 +130,7 @@ export async function hasRecentRun(env, workflowFile, windowMin = DEDUPE_WINDOW_
     const since = new Date(nowMs - windowMin * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const url =
       `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(workflowFile)}` +
-      `/runs?per_page=5&created=${encodeURIComponent(">=" + since)}`;
+      `/runs?per_page=10&created=${encodeURIComponent(">=" + since)}`;
     const resp = await fetch(url, {
       headers: {
         Accept: "application/vnd.github+json",
@@ -74,7 +141,18 @@ export async function hasRecentRun(env, workflowFile, windowMin = DEDUPE_WINDOW_
     });
     if (!resp.ok) return false;
     const data = await resp.json();
-    return Number(data.total_count || 0) > 0;
+    const runs = Array.isArray(data.workflow_runs) ? data.workflow_runs : [];
+    return runs.some((run) => {
+      if (!run) return false;
+      if (run.event !== "schedule" && run.event !== "workflow_dispatch") return false;
+      if (run.conclusion && IGNORED_RUN_CONCLUSIONS.has(String(run.conclusion).toLowerCase())) {
+        return false;
+      }
+      if (IGNORED_RUN_TITLE_RE.test(String(run.display_title || run.name || ""))) {
+        return false;
+      }
+      return true;
+    });
   } catch (_err) {
     return false;
   }
@@ -199,6 +277,8 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/cron/status" && request.method === "GET") {
+      const authErr = authorizeBearerRequest(request, env);
+      if (authErr) return authErr;
       const mode = String(env.CHANNEL_MODE || "both").trim().toLowerCase();
       const schedules = {};
       if (mode === "tiny_genius" || mode === "both") {
@@ -217,14 +297,8 @@ export default {
     }
 
     if (url.pathname === "/api/cron/trigger" && request.method === "POST") {
-      const secret = (env.CRON_TRIGGER_SECRET || "").trim();
-      if (!secret) {
-        return jsonResponse({ ok: false, error: "CRON_TRIGGER_SECRET is not configured." }, 403);
-      }
-      const auth = request.headers.get("Authorization") || "";
-      if (auth !== `Bearer ${secret}`) {
-        return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
-      }
+      const authErr = authorizeBearerRequest(request, env);
+      if (authErr) return authErr;
 
       let body = {};
       try {
@@ -233,13 +307,35 @@ export default {
         body = {};
       }
       const mode = String(env.CHANNEL_MODE || "both").trim().toLowerCase();
-      const target = String(body.channel || (mode === "both" ? "both" : mode)).toLowerCase();
-      const slot = String(body.slot || "all");
+      const target = String(body.channel || (mode === "both" ? "both" : mode)).trim().toLowerCase();
+      const slot = String(body.slot || "all").trim();
       const dryRun = body.dry_run ? "true" : "false";
-      const action = String(body.action || "run_catchup");
+      const action = String(body.action || "run_catchup").trim();
 
+      if (!ALLOWED_ACTIONS.has(action)) {
+        return jsonResponse({ ok: false, error: `Unsupported action '${action}'.` }, 400);
+      }
+      if (!ALLOWED_SLOTS.has(slot)) {
+        return jsonResponse({ ok: false, error: `Unsupported slot '${slot}'.` }, 400);
+      }
       if (mode !== "both" && target !== mode) {
         return jsonResponse({ ok: false, error: `This worker is isolated to channel '${mode}'.` }, 403);
+      }
+
+      const rateKey = `${target}:${action}:${slot}:${dryRun}`;
+      const nowMs = Date.now();
+      const lastHit = _recentTriggers.get(rateKey) || 0;
+      if (nowMs - lastHit < TRIGGER_COOLDOWN_MS) {
+        return jsonResponse(
+          { ok: false, error: "Trigger rate-limited; retry after cooldown." },
+          429
+        );
+      }
+      _recentTriggers.set(rateKey, nowMs);
+      if (_recentTriggers.size > 100) {
+        for (const [k, ts] of _recentTriggers.entries()) {
+          if (nowMs - ts >= TRIGGER_COOLDOWN_MS) _recentTriggers.delete(k);
+        }
       }
 
       const dispatches = [];

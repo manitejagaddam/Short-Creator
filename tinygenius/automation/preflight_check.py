@@ -1,4 +1,4 @@
-"""Comprehensive preflight health & catalog order check for Tiny Genius 6x/day pipeline.
+"""Comprehensive preflight health & catalog order check for Tiny Genius 3x/day pipeline.
 
 Delegates core YouTube, Meta, Cloudinary, Supabase, FFprobe, Token Health, and N-way
 channel-lock checks to `core.*` + `tinygenius.plugin`, while preserving the full
@@ -42,7 +42,11 @@ from tinygenius.content_brain import (  # noqa: E402
 from tinygenius.daily_runner import load_env  # noqa: E402
 from tinygenius.metadata_builder import MAX_YT_TITLE_LEN  # noqa: E402
 from tinygenius.pipeline_logger import log_event  # noqa: E402
-from tinygenius.tts_providers import _EDGE_LANG_ALIASES, normalize_edge_lang  # noqa: E402
+from tinygenius.tts_providers import (  # noqa: E402
+    _EDGE_LANG_ALIASES,
+    is_gemini_voice_name,
+    normalize_edge_lang,
+)
 
 
 def _get_core_context() -> tuple[ChannelConfig, ChannelLockValidator, YouTubeChannelUploader, MetaChannelUploader, ChannelSupabaseStore]:
@@ -149,7 +153,7 @@ def check_catalog_and_metadata(results: list[tuple[str, str, str]]) -> None:
         results,
         "Catalog & Metadata Audit",
         len(errors) == 0,
-        f"{len(eps)} episodes across 6 daily tracks, seq 1..{len(eps)}, valid dates/weeks/metadata"
+        f"{len(eps)} episodes across 3 daily tracks, seq 1..{len(eps)}, valid dates/weeks/metadata"
         if not errors
         else "; ".join(errors[:5]),
     )
@@ -310,7 +314,7 @@ def check_env_and_gemini(
     edge_lang_norm = raw_edge_lang.lower().replace("_", "-") if raw_edge_lang else ""
     edge_lang = normalize_edge_lang(raw_edge_lang) if raw_edge_lang else ""
     edge_lang_ok = (not raw_edge_lang) or (edge_lang_norm in _EDGE_LANG_ALIASES)
-    tts_provider_ok = tts_provider in {"auto", "edge_tts", "edge", "gemini"}
+    tts_provider_ok = tts_provider in {"auto", "edge_tts", "gemini"}
     if free_only and tts_provider in {"elevenlabs", "openai"}:
         tts_provider_ok = False
     launch = cfg.setting("LAUNCH_START_DATE", cfg.launch_start_date)
@@ -318,7 +322,7 @@ def check_env_and_gemini(
         free_only
         and bool(llm_cfg.gemini_api_key)
         and gem_model == "gemini-3.8-flash-tts"
-        and gem_voice in {"Kore", "Sulafat"}
+        and (gem_voice in {"Kore", "Sulafat"} or is_gemini_voice_name(gem_voice))
         and tts_provider_ok
         and edge_lang_ok
         and launch == "2026-12-07"

@@ -31,7 +31,13 @@ from core.shared.util import (
     parse_iso_dt as _parse_iso_dt,
     resolve_plugin_class as _util_resolve_plugin_class,
 )
-from core.shared.youtube_core import YT_API_BASE, load_client_config, refresh_access_token
+from core.shared.youtube_core import (
+    YT_API_BASE,
+    load_client_config,
+    refresh_access_token,
+    token_has_analytics_scope,
+    token_has_comment_scope,
+)
 
 try:
     from zoneinfo import ZoneInfo
@@ -45,11 +51,25 @@ GEMINI_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 CLOUDFLARE_GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql"
 CLOUDFLARE_VERIFY_URL = "https://api.cloudflare.com/client/v4/user/tokens/verify"
 
-EST_NEURONS_PER_SCENE = 240
-EST_SCENES_PER_EPISODE = 7
+EST_NEURONS_PER_SCENE = 200
+EST_SCENES_PER_EPISODE = 10
 
 US_ET_TZ = dt.timezone(dt.timedelta(hours=-5))
 US_PT_TZ = dt.timezone(dt.timedelta(hours=-8))
+
+_CHANNEL_YT_AUTH_COMMANDS: dict[str, str] = {
+    "tiny_genius": "python tinygenius/uploaders/youtube_uploader.py --auth",
+    "zinker": "python -m zinker.uploaders.youtube_stickman --auth",
+}
+
+
+def _youtube_reauth_command(channel: str | ChannelConfig | None) -> str:
+    """Return the exact per-channel `--auth` CLI command for re-granting YouTube OAuth scopes."""
+    slug = channel.slug if isinstance(channel, ChannelConfig) else str(channel or "").strip().lower()
+    return _CHANNEL_YT_AUTH_COMMANDS.get(
+        slug,
+        "python tinygenius/uploaders/youtube_uploader.py --auth",
+    )
 
 def _load_json_safe(path: Path, default: Any) -> Any:
     try:
@@ -61,10 +81,9 @@ def _load_json_safe(path: Path, default: Any) -> Any:
 
 
 def _save_json_atomic(path: Path, payload: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(path)
+    from core.shared.util import atomic_write_json
+
+    atomic_write_json(path, payload, indent=2, ensure_ascii=False)
 
 
 def redact_secrets(text: str, extra_secrets: list[str] | None = None) -> str:
@@ -413,11 +432,14 @@ def probe_youtube_oauth(
     log_paths: list[Path] | None = None,
     verify_live: bool = True,
     extra_secrets: list[str] | None = None,
+    channel_slug: str | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Verify YouTube OAuth client secrets, refresh_token health, scope, and quota logs."""
     alerts: list[dict[str, Any]] = []
     secrets_to_redact: list[str] = list(extra_secrets or [])
     forbidden_set = {str(cid).strip() for cid in (forbidden_channel_ids or []) if str(cid).strip()}
+    resolved_slug = channel_slug or ("zinker" if "zinker" in str(token_path).lower() else "tiny_genius")
+    reauth_cmd = _youtube_reauth_command(resolved_slug)
     report: dict[str, Any] = {
         "status": "unconfigured",
         "configured": bool(secrets_path.is_file() and token_path.is_file()),
@@ -426,6 +448,7 @@ def probe_youtube_oauth(
         "has_refresh_token": False,
         "has_playlist_scope": False,
         "has_analytics_scope": False,
+        "yt_analytics_scope_ok": False,
         "refresh_ok": None,
         "channel_id": None,
         "channel_title": None,
@@ -482,37 +505,36 @@ def probe_youtube_oauth(
                 if tok_data.get(tk):
                     secrets_to_redact.append(str(tok_data[tk]))
             report["has_refresh_token"] = bool(tok_data.get("refresh_token"))
-            scope_str = str(tok_data.get("scope") or "")
-            report["has_playlist_scope"] = (
-                "youtube.force-ssl" in scope_str
-                or "https://www.googleapis.com/auth/youtube" in scope_str.split()
-            )
-            report["has_analytics_scope"] = "yt-analytics.readonly" in scope_str
+            report["has_playlist_scope"] = token_has_comment_scope(token_path)
+            report["has_analytics_scope"] = token_has_analytics_scope(token_path)
+            report["yt_analytics_scope_ok"] = report["has_analytics_scope"]
             report["token_valid"] = bool(report["has_refresh_token"] or tok_data.get("access_token") or tok_data.get("token"))
             if not report["has_refresh_token"]:
-                report["status"] = "warning"
+                if report["status"] != "critical":
+                    report["status"] = "warning"
                 alerts.append(
                     {
                         "service": "youtube",
                         "severity": "warning",
                         "code": "youtube_no_refresh_token",
                         "message": "YouTube OAuth token lacks refresh_token; unattended runs may expire.",
-                        "action": "Re-authenticate YouTube OAuth with offline access.",
+                        "action": f"Re-authenticate YouTube OAuth with offline access: `{reauth_cmd}`.",
                     }
                 )
             if not report["has_playlist_scope"]:
-                report["status"] = "warning"
+                if report["status"] != "critical":
+                    report["status"] = "warning"
                 alerts.append(
                     {
                         "service": "youtube",
                         "severity": "warning",
                         "code": "youtube_missing_playlist_scope",
                         "message": "YouTube OAuth token lacks youtube.force-ssl scope.",
-                        "action": "Re-run YouTube OAuth to grant youtube.force-ssl.",
+                        "action": f"Re-run YouTube OAuth to grant youtube.force-ssl: `{reauth_cmd}`.",
                     }
                 )
             if not report["has_analytics_scope"]:
-                if report["status"] == "ok":
+                if report["status"] != "critical":
                     report["status"] = "warning"
                 alerts.append(
                     {
@@ -520,7 +542,7 @@ def probe_youtube_oauth(
                         "severity": "warning",
                         "code": "youtube_missing_analytics_scope",
                         "message": "YouTube OAuth token lacks yt-analytics.readonly scope (averageViewPercentage limited).",
-                        "action": "Re-run YouTube OAuth consent flow to grant yt-analytics.readonly.",
+                        "action": f"Re-run YouTube OAuth consent flow to grant yt-analytics.readonly: `{reauth_cmd}`.",
                     }
                 )
             ref_exp_sec = int(tok_data.get("refresh_token_expires_in") or 0)
@@ -533,7 +555,7 @@ def probe_youtube_oauth(
                     days_left = max(0, int((exp_at - dt.datetime.now(dt.timezone.utc)).total_seconds() // 86400))
                     report["refresh_token_expires_at"] = exp_at.isoformat()
                     report["refresh_days_remaining"] = days_left
-                if report["status"] == "ok":
+                if report["status"] != "critical":
                     report["status"] = "warning"
                 rem_txt = f" (~{days_left}d remaining)" if days_left is not None else ""
                 alerts.append(
@@ -655,7 +677,7 @@ def probe_youtube_oauth(
         etype = str(ev.get("event_type") or "").lower()
         if "youtube" in etype and str(ev.get("status") or "").lower() == "error":
             err_blob = json.dumps(ev.get("details") or {}, ensure_ascii=False).lower()
-            if any(term in err_blob for term in ("quotaexceeded", "youtubesignuprequired", "invalid_grant")):
+            if re.search(r"quota\s*exceeded|youtubesignuprequired|invalid_grant", err_blob):
                 yt_quota_hits += 1
     report["recent_quota_errors_24h"] = yt_quota_hits
     if yt_quota_hits > 0:
@@ -675,7 +697,9 @@ def probe_youtube_oauth(
         report["status"] = "ok"
         report["detail"] = (
             f"OAuth refresh={'ok' if report['refresh_ok'] else 'offline_ok'}, "
-            f"force-ssl={report['has_playlist_scope']}, channel={report['channel_id'] or 'verified_offline'}"
+            f"force-ssl={report['has_playlist_scope']}, "
+            f"analytics_scope={report['yt_analytics_scope_ok']}, "
+            f"channel={report['channel_id'] or 'verified_offline'}"
         )
     elif alerts:
         report["detail"] = "; ".join(a["message"] for a in alerts[:2])
@@ -1027,6 +1051,10 @@ class TokenHealthMonitor:
                     "status": yt_p.get("status"),
                     "token_valid": yt_p.get("token_valid"),
                     "has_playlist_scope": yt_p.get("has_playlist_scope"),
+                    "has_analytics_scope": bool(yt_p.get("has_analytics_scope")),
+                    "yt_analytics_scope_ok": bool(
+                        yt_p.get("yt_analytics_scope_ok", yt_p.get("has_analytics_scope"))
+                    ),
                     "message": yt_p.get("detail"),
                 },
                 "cloudflare": {
@@ -1131,6 +1159,7 @@ class TokenHealthMonitor:
             log_paths=log_paths,
             verify_live=verify_live,
             extra_secrets=secrets,
+            channel_slug=self.cfg.slug,
         )
         cf_probe, cf_alerts = probe_cloudflare_neurons(
             account_id=self.cfg.setting("CLOUDFLARE_ACCOUNT_ID", ""),
@@ -1164,6 +1193,9 @@ class TokenHealthMonitor:
             extra_secrets=secrets,
         )
         report["isolated"] = bool(env_rep.get("isolated", True))
+        report["yt_analytics_scope_ok"] = bool(
+            yt_probe.get("yt_analytics_scope_ok", yt_probe.get("has_analytics_scope"))
+        )
         if persist:
             report["persisted"] = self._persist(report)
         return report
@@ -1268,7 +1300,9 @@ class BaseAnalyticsCollector:
             "comments": [],
             "errors": [],
             "notes": [],
+            "yt_analytics_scope_ok": False,
         }
+        reauth_cmd = _youtube_reauth_command(self.cfg)
         try:
             sec_path = self.cfg.resolve_youtube_secrets_path()
             tok_path = self.cfg.resolve_youtube_token_path()
@@ -1276,6 +1310,8 @@ class BaseAnalyticsCollector:
                 out["errors"].append(f"Missing YouTube OAuth credentials for '{self.cfg.slug}'.")
                 return out
 
+            cached_scope_ok = token_has_analytics_scope(tok_path)
+            out["yt_analytics_scope_ok"] = cached_scope_ok
             _, client_cfg = load_client_config(sec_path)
             token = refresh_access_token(
                 client_cfg,
@@ -1337,8 +1373,19 @@ class BaseAnalyticsCollector:
             retention_map: dict[str, float] = {}
             if include_yt_analytics:
                 retention_map, ret_note = self._fetch_youtube_retention_map(token, vid_ids)
-                if ret_note:
+                if ret_note == "yt_analytics_scope_unavailable":
+                    out["yt_analytics_scope_ok"] = False
                     out["notes"].append(ret_note)
+                    remediation = (
+                        f"YouTube Analytics scope (yt-analytics.readonly) unavailable for '{self.cfg.slug}'. "
+                        f"Re-run `{reauth_cmd}`."
+                    )
+                    out["yt_analytics_remediation"] = remediation
+                    out["notes"].append(f"remediation: {reauth_cmd}")
+                elif ret_note:
+                    out["notes"].append(ret_note)
+                else:
+                    out["yt_analytics_scope_ok"] = True
 
             v_resp = requests.get(
                 f"{YT_API_BASE}/videos",
@@ -1395,6 +1442,11 @@ class BaseAnalyticsCollector:
                     except Exception:
                         pass
             out["ok"] = True
+            if not out["yt_analytics_scope_ok"] and "yt_analytics_remediation" not in out:
+                out["yt_analytics_remediation"] = (
+                    f"YouTube OAuth token lacks yt-analytics.readonly scope for '{self.cfg.slug}'. "
+                    f"Re-run `{reauth_cmd}`."
+                )
         except Exception as exc:
             out["errors"].append(redact_secrets(str(exc), secrets)[:220])
         return out
@@ -1480,7 +1532,11 @@ class BaseAnalyticsCollector:
                                 if ins_resp.ok:
                                     for row in ins_resp.json().get("data") or []:
                                         vals = row.get("values") or []
-                                        val = int((vals[0] or {}).get("value") or 0) if vals else 0
+                                        raw_v = (vals[0] or {}).get("value") if vals and isinstance(vals[0], dict) else 0
+                                        try:
+                                            val = int(float(raw_v or 0))
+                                        except (TypeError, ValueError):
+                                            val = 0
                                         name = str(row.get("name") or "")
                                         if name == "reach":
                                             reach = val
@@ -1498,7 +1554,7 @@ class BaseAnalyticsCollector:
                                             total_watch_ms = val
                                     break
                             except Exception:
-                                break
+                                continue
 
                         c_cnt = int(m.get("comments_count") or 0)
                         out["ig_media"].append(
@@ -1563,7 +1619,7 @@ class BaseAnalyticsCollector:
                 fb_resp = requests.get(
                     f"{GRAPH_API_BASE}/{fb_id}/videos",
                     params={
-                        "fields": "id,title,description,views,likes.summary(true),comments.summary(true)",
+                        "fields": "id,title,description,created_time,views,likes.summary(true),comments.summary(true)",
                         "limit": max(1, min(25, int(max_media))),
                         "access_token": page_tok,
                     },
@@ -1581,6 +1637,7 @@ class BaseAnalyticsCollector:
                                 "video_id": vid_str,
                                 "url": f"https://www.facebook.com/reel/{vid_str}",
                                 "description": str(v.get("description") or v.get("title") or "")[:160],
+                                "created_time": str(v.get("created_time") or ""),
                                 "views": int(v.get("views") or 0),
                                 "likes": int(likes_s),
                                 "comments": int(comm_s),
@@ -1641,6 +1698,16 @@ class BaseAnalyticsCollector:
         by_fb: dict[str, dict[str, Any]] = {}
         by_title: dict[str, dict[str, Any]] = {}
 
+        def _norm_ig_permalink(raw_url: Any) -> str:
+            text = str(raw_url or "").strip()
+            if not text:
+                return ""
+            from urllib.parse import urlparse
+
+            parsed = urlparse(text)
+            path_part = parsed.path.strip("/").lower()
+            return path_part or text.rstrip("/").lower()
+
         for ep in episodes:
             if not isinstance(ep, dict):
                 continue
@@ -1648,7 +1715,11 @@ class BaseAnalyticsCollector:
             if yid:
                 by_yt[yid] = ep
             if ep.get("instagram_url"):
-                by_ig[str(ep["instagram_url"]).rstrip("/")] = ep
+                ig_key = _norm_ig_permalink(ep["instagram_url"])
+                if ig_key:
+                    by_ig[ig_key] = ep
+            if ep.get("ig_media_id"):
+                by_ig[str(ep["ig_media_id"]).strip()] = ep
             if ep.get("facebook_url"):
                 m_fb = re.search(r"(\d+)$", str(ep["facebook_url"]).rstrip("/"))
                 if m_fb:
@@ -1733,13 +1804,17 @@ class BaseAnalyticsCollector:
             )
 
         for m in meta_data.get("ig_media") or []:
-            matched = by_ig.get(str(m.get("permalink") or "").rstrip("/"))
+            matched = by_ig.get(_norm_ig_permalink(m.get("permalink"))) or by_ig.get(str(m.get("media_id") or "").strip())
             m["episode_id"] = int(matched["episode_id"]) if matched and matched.get("episode_id") is not None else None
             views_val = max(int(m.get("views") or 0), int(m.get("plays") or 0), int(m.get("reach") or 0))
             avg_watch_ms = int(m.get("avg_watch_ms") or 0)
             est_ret = None
             if avg_watch_ms > 0 and matched:
-                dur_s = float(matched.get("duration_sec") or 30.0)
+                raw_dur = matched.get("duration_sec") or matched.get("actual_duration_sec")
+                try:
+                    dur_s = float(raw_dur) if raw_dur is not None else 0.0
+                except (TypeError, ValueError):
+                    dur_s = 0.0
                 if dur_s > 0:
                     est_ret = min(150.0, round((avg_watch_ms / 1000.0) / dur_s * 100.0, 2))
             _acc(
@@ -1829,6 +1904,12 @@ class BaseAnalyticsCollector:
                 "videos": yt_data.get("videos") or [],
                 "errors": yt_data.get("errors") or [],
                 "notes": yt_data.get("notes") or [],
+                "yt_analytics_scope_ok": bool(yt_data.get("yt_analytics_scope_ok")),
+                **(
+                    {"yt_analytics_remediation": yt_data["yt_analytics_remediation"]}
+                    if yt_data.get("yt_analytics_remediation")
+                    else {}
+                ),
             },
             "instagram": {
                 "ok": meta_data["ig_ok"],
@@ -1875,6 +1956,13 @@ class BaseAnalyticsCollector:
             "dry_run": dry_run,
             "matched_rows": len(matched["rows"]),
             "youtube_videos": len(yt_data.get("videos") or []),
+            "yt_analytics_scope_ok": bool(yt_data.get("yt_analytics_scope_ok")),
+            **(
+                {"yt_analytics_remediation": yt_data["yt_analytics_remediation"]}
+                if yt_data.get("yt_analytics_remediation")
+                else {}
+            ),
+            "notes": yt_data.get("notes") or [],
             "ig_media": len(meta_data.get("ig_media") or []),
             "fb_videos": len(meta_data.get("fb_videos") or []),
             "top_performing_track": top_track,
@@ -2103,21 +2191,36 @@ class SlotOptimizer:
                 hb["comments"] += comments
                 hb["total_score"] += score
 
+        def _ep_publish_dt(ep: dict[str, Any] | None) -> dt.datetime | None:
+            if not ep or not ep.get("publish_time_ist"):
+                return None
+            try:
+                d_str = str(ep.get("scheduled_date") or cfg.launch_start_date)
+                d_val = dt.date.fromisoformat(d_str[:10])
+                t_parts = str(ep["publish_time_ist"]).strip().split(":")
+                hh, mm = int(t_parts[0]), int(t_parts[1][:2])
+                tz = _channel_now(cfg.timezone).tzinfo or IST_TZ
+                return dt.datetime(d_val.year, d_val.month, d_val.day, hh, mm, 0, tzinfo=tz)
+            except Exception:
+                return None
+
+        def _canon_seen_key(platform: str, ep: dict[str, Any] | None, ep_id: Any, media_id: str) -> tuple[str, str]:
+            resolved_id = ep.get("episode_id") if ep and ep.get("episode_id") is not None else ep_id
+            if resolved_id is not None:
+                try:
+                    return (platform, f"ep_{int(resolved_id)}")
+                except (TypeError, ValueError):
+                    pass
+            return (platform, media_id or "unknown")
+
         for row in analytics_rows:
             ep_id = row.get("episode_id")
             platform = str(row.get("platform") or "youtube")
             ep = ep_by_id.get(int(ep_id)) if ep_id is not None else None
-            pub_dt = None
-            if ep and ep.get("publish_time_ist"):
-                try:
-                    d_str = str(ep.get("scheduled_date") or cfg.launch_start_date)
-                    pub_dt = dt.datetime.fromisoformat(f"{d_str}T{ep['publish_time_ist']}:00+05:30")
-                except Exception:
-                    pub_dt = None
             _record(
-                (platform, f"ep_{ep_id}_{platform}"),
+                _canon_seen_key(platform, ep, ep_id, f"row_{ep_id}"),
                 ep,
-                pub_dt,
+                _ep_publish_dt(ep),
                 int(row.get("views") or 0),
                 int(row.get("likes") or 0),
                 int(row.get("comments") or 0),
@@ -2129,7 +2232,7 @@ class SlotOptimizer:
             ep_id = v.get("episode_id")
             ep = ep_by_id.get(int(ep_id)) if ep_id is not None else ep_by_yt.get(vid)
             _record(
-                ("youtube", vid or f"ep_{ep_id}"),
+                _canon_seen_key("youtube", ep, ep_id, vid),
                 ep,
                 _parse_iso_dt(v.get("published_at")),
                 int(v.get("views") or 0),
@@ -2144,7 +2247,7 @@ class SlotOptimizer:
             ep = ep_by_id.get(int(ep_id)) if ep_id is not None else None
             reach_or_plays = max(int(m.get("reach") or 0), int(m.get("plays") or 0))
             _record(
-                ("instagram", mid or f"ep_{ep_id}"),
+                _canon_seen_key("instagram", ep, ep_id, mid),
                 ep,
                 _parse_iso_dt(m.get("timestamp")),
                 reach_or_plays,
@@ -2158,15 +2261,9 @@ class SlotOptimizer:
             fvid = str(fv.get("video_id") or "")
             ep_id = fv.get("episode_id")
             ep = ep_by_id.get(int(ep_id)) if ep_id is not None else None
-            fb_dt = _parse_iso_dt(fv.get("created_time") or fv.get("updated_time"))
-            if fb_dt is None and ep and ep.get("publish_time_ist"):
-                try:
-                    d_str = str(ep.get("scheduled_date") or cfg.launch_start_date)
-                    fb_dt = dt.datetime.fromisoformat(f"{d_str}T{ep['publish_time_ist']}:00+05:30")
-                except Exception:
-                    fb_dt = None
+            fb_dt = _parse_iso_dt(fv.get("created_time") or fv.get("updated_time")) or _ep_publish_dt(ep)
             _record(
-                ("facebook", fvid or f"ep_{ep_id}"),
+                _canon_seen_key("facebook", ep, ep_id, fvid),
                 ep,
                 fb_dt,
                 int(fv.get("views") or 0),
@@ -2579,10 +2676,21 @@ class SundayAnalyticsReporter:
                 return False
             return parsed.astimezone(dt.timezone.utc) >= cutoff_utc
 
-        yt_videos = (insights.get("youtube") or {}).get("videos") or []
+        yt_block = insights.get("youtube") or {}
+        yt_notes = [str(n) for n in (yt_block.get("notes") or [])]
+        yt_videos = yt_block.get("videos") or []
         yt_recent = [v for v in yt_videos if isinstance(v, dict) and _is_recent(v.get("published_at"), ep_by_id.get(v.get("episode_id")))]
         yt_ret_all = [float(v["avg_view_percentage"]) for v in yt_videos if isinstance(v, dict) and v.get("avg_view_percentage") is not None]
         yt_ret_recent = [float(v["avg_view_percentage"]) for v in yt_recent if v.get("avg_view_percentage") is not None]
+        yt_scope_unavailable = any("yt_analytics_scope_unavailable" in n for n in yt_notes)
+        if isinstance(yt_block.get("yt_analytics_scope_ok"), bool):
+            yt_analytics_scope_ok = bool(yt_block["yt_analytics_scope_ok"])
+        elif yt_scope_unavailable:
+            yt_analytics_scope_ok = False
+        elif yt_ret_all:
+            yt_analytics_scope_ok = True
+        else:
+            yt_analytics_scope_ok = token_has_analytics_scope(self.cfg.resolve_youtube_token_path())
 
         ig_media = (insights.get("instagram") or {}).get("media") or []
         ig_recent = [m for m in ig_media if isinstance(m, dict) and _is_recent(m.get("timestamp"), ep_by_id.get(m.get("episode_id")))]
@@ -2611,6 +2719,17 @@ class SundayAnalyticsReporter:
             "likes_tracked": sum(int(v.get("likes") or 0) for v in yt_videos if isinstance(v, dict)),
             "comments_tracked": sum(int(v.get("comments") or 0) for v in yt_videos if isinstance(v, dict)),
             "avg_view_percentage_tracked": round(sum(yt_ret_all) / len(yt_ret_all), 2) if yt_ret_all else None,
+            "yt_analytics_scope_ok": yt_analytics_scope_ok,
+            **(
+                {
+                    "yt_analytics_remediation": (
+                        f"YouTube Analytics scope (yt-analytics.readonly) unavailable for '{self.cfg.slug}'. "
+                        f"Re-run `{_youtube_reauth_command(self.cfg)}`."
+                    )
+                }
+                if not yt_analytics_scope_ok
+                else {}
+            ),
         }
         ig_summary = {
             "reels_7d": len(ig_recent),
@@ -2713,9 +2832,26 @@ class SundayAnalyticsReporter:
         else:
             watch_diag = "IG avg watch time unavailable yet; keep all TTS/beat pauses <= 0.22s to protect 3s hold rate."
 
+        is_zinker = (
+            self.cfg.slug == "zinker"
+            or str(self.cfg.creative_plugin or "").strip().lower() == "zinker"
+        )
+        if is_zinker:
+            simplicity_note = (
+                "Voice & tone rule: punchy, spoken Indian teen/college English with crisp Hinglish flavor where natural — "
+                "keep dialogue snappy, relatable, and strictly nameless."
+            )
+            readability_level = "Snappy spoken Indian teen/college comedy (everyday English)"
+        else:
+            simplicity_note = (
+                "Simplicity rule: Grade-5/6 everyday conversational words only — "
+                "replace multi-syllable jargon with short, spoken words kids and parents grasp on first listen."
+            )
+            readability_level = "Grade 5-6 everyday conversational English"
+
         notes = [
             watch_diag,
-            "Simplicity rule: Grade-5/6 everyday conversational words only — replace multi-syllable jargon with short, spoken words kids and parents grasp on first listen.",
+            simplicity_note,
             f"Alternating cadence: keep at most {batch_size} upcoming pending scripts prepared every {cadence_days} days so weekly hook winners steer new scripts immediately.",
         ]
         if yt_ret is not None and yt_ret < 70.0:
@@ -2724,7 +2860,7 @@ class SundayAnalyticsReporter:
             "ig_reels_avg_watch_time_sec": watch_sec,
             "yt_avg_view_percentage": yt_ret,
             "target_max_pause_sec": 0.22,
-            "readability_level": "Grade 5-6 everyday conversational English",
+            "readability_level": readability_level,
             "script_batch_size": batch_size,
             "batch_cadence_days": cadence_days,
             "notes": notes,
@@ -2749,12 +2885,21 @@ class SundayAnalyticsReporter:
             priorities.append(
                 f"Double down on winning formula: pair track '{t_lbl}' + hook '{h_lbl}' in the next {int(self.cfg.extra.get('script_batch_size', 2) or 2)}-episode script batch."
             )
+        is_zinker = (
+            self.cfg.slug == "zinker"
+            or str(self.cfg.creative_plugin or "").strip().lower() == "zinker"
+        )
         if weak_tracks or weak_hooks:
             wt = weak_tracks[0]["key"] if weak_tracks else "none"
             wh = weak_hooks[0]["key"] if weak_hooks else "none"
-            priorities.append(
-                f"Fix underperformers: rewrite weak track '{wt}' / hook '{wh}' openings with an immediate '?' hook, Grade-5/6 simple words, and <= 0.22s pauses."
-            )
+            if is_zinker:
+                priorities.append(
+                    f"Fix underperformers: rewrite weak track '{wt}' / hook '{wh}' openings with an immediate visual gag or relatable teen/college hook, punchy spoken comedy, and <= 0.22s pauses."
+                )
+            else:
+                priorities.append(
+                    f"Fix underperformers: rewrite weak track '{wt}' / hook '{wh}' openings with an immediate '?' hook, Grade-5/6 simple words, and <= 0.22s pauses."
+                )
 
         ig_watch = platforms["instagram"].get("ig_reels_avg_watch_time_sec_7d") or platforms["instagram"].get("ig_reels_avg_watch_time_sec")
         shares_saves = platforms["totals_7d"]["shares"] + platforms["totals_7d"]["saved"]
@@ -2778,11 +2923,21 @@ class SundayAnalyticsReporter:
         cov = float(pl_ready.get("playlist_coverage_pct") or 0.0)
         yt_c = int(engagement.get("youtube_comments_count") or 0)
         meta_errs = insights.get("meta_errors") or []
+        yt_scope_ok = platforms["youtube"].get("yt_analytics_scope_ok")
+        yt_notes = [str(n) for n in ((insights.get("youtube") or {}).get("notes") or [])]
+        yt_scope_missing = (yt_scope_ok is False) or any(
+            "yt_analytics_scope_unavailable" in n for n in yt_notes
+        )
+        if yt_scope_missing:
+            reauth_cmd = _youtube_reauth_command(self.cfg)
+            priorities.append(
+                f"Restore YouTube retention metrics (avgViewPercentage): run `{reauth_cmd}` to grant yt-analytics.readonly."
+            )
         if meta_errs:
             priorities.append(f"Resolve Meta/API insight warnings ({len(meta_errs)} reported) via `--health` check.")
         elif cov < 100.0 and pl_ready.get("uploaded_episodes", 0) > 0:
             priorities.append(f"Run `--sync-playlists` to raise YouTube playlist coverage from {cov:.1f}% to 100%.")
-        else:
+        elif not yt_scope_missing:
             priorities.append(f"Reply to recent audience comments ({yt_c} YT comments polled) and keep alternate-day script batching active.")
 
         return priorities[:5]
@@ -2883,6 +3038,7 @@ class SundayAnalyticsReporter:
                 "window_days": 7,
                 "window_start": cutoff_utc.date().isoformat(),
                 "window_end": now_dt.date().isoformat(),
+                "yt_analytics_scope_ok": platforms["youtube"]["yt_analytics_scope_ok"],
                 "platforms": platforms,
                 "hooks_and_tracks": {
                     "top_tracks": top_tracks,
@@ -2938,6 +3094,13 @@ class SundayAnalyticsReporter:
             f"| Instagram Reels | {ig['views_7d']} | {ig['likes_7d']} | {ig['comments_7d']} | {ig['shares_7d']} | {ig['saved_7d']} | {ig_wt_7d} (all={ig_wt_all}) | {ig['views_tracked']} |",
             f"| Facebook Reels | {fb['views_7d']} | {fb['likes_7d']} | {fb['comments_7d']} | — | — | — | {fb['views_tracked']} |",
             f"| **Total** | **{tot7['views']}** | **{tot7['likes']}** | **{tot7['comments']}** | **{tot7['shares']}** | **{tot7['saved']}** | **7d published: {tot7['published_episodes']}** | **{tot_all['views']}** |",
+            *(
+                [
+                    f"> Note: YouTube Analytics scope (`yt-analytics.readonly`) unavailable (`avgViewPercentage` omitted). Re-run `{_youtube_reauth_command(self.cfg)}`."
+                ]
+                if yt.get("yt_analytics_scope_ok") is False
+                else []
+            ),
             "",
             "## 2. Top vs Weak Hooks & Tracks",
         ]
@@ -3054,6 +3217,7 @@ class SundayAnalyticsReporter:
             compact_summary = _redact_obj(
                 {
                     "generated_at": report_dict["generated_at"],
+                    "yt_analytics_scope_ok": report_dict.get("yt_analytics_scope_ok"),
                     "totals_7d": report_dict["platforms"]["totals_7d"],
                     "ig_reels_avg_watch_time_sec_7d": report_dict["platforms"]["instagram"]["ig_reels_avg_watch_time_sec_7d"],
                     "top_track": (report_dict["hooks_and_tracks"]["top_tracks"] or [{}])[0].get("key"),

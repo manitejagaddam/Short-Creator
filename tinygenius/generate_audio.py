@@ -294,7 +294,7 @@ BGM_FAMILY_ORDER = {
     "god": ("god_flute_drone", "god_temple_bells", "god_veena_pad"),
     "play": ("play_marimba_classic", "play_marimba_bounce", "play_music_box", "play_kalimba_skip"),
 }
-_BGM_TARGET_RMS = 0.0209  # matches the legacy marimba/flute bed so the existing duck/mix levels keep working
+_BGM_TARGET_RMS = 0.0185  # crisp warmth behind narration without stepping on vocal formants
 
 
 def bgm_family_for(ep: dict[str, Any]) -> str:
@@ -457,34 +457,34 @@ def build_background_music(
 
 def add_scene_sfx(sfx_buf: np.ndarray, scene_id: int, start: float, dur: float) -> None:
     if scene_id == 1:
-        add_stereo(sfx_buf, pop_sound(320, 820, 0.16, 0.22), start + 0.02)
-        add_stereo(sfx_buf, chime_sparkle(784.0, 0.9, 0.15), start + 0.15, pan=0.15)
-        add_stereo(sfx_buf, chime_sparkle(1046.5, 0.8, 0.12), start + dur * 0.55, pan=-0.15)
+        add_stereo(sfx_buf, pop_sound(320, 820, 0.14, 0.15), max(0.0, start))
+        add_stereo(sfx_buf, chime_sparkle(784.0, 0.7, 0.10), start + 0.18, pan=0.15)
+        add_stereo(sfx_buf, chime_sparkle(1046.5, 0.65, 0.09), start + dur * 0.58, pan=-0.15)
     elif scene_id == 2:
         for k, f in enumerate([523.25, 587.33, 659.25]):
-            add_stereo(sfx_buf, marimba_note(f, 0.25, 0.16), start + 0.5 + k * 0.28, pan=-0.2 + k * 0.2)
-        add_stereo(sfx_buf, boing_sound(0.45, 0.14), start + dur * 0.52, pan=0.1)
+            add_stereo(sfx_buf, marimba_note(f, 0.22, 0.11), start + 0.55 + k * 0.28, pan=-0.2 + k * 0.2)
+        add_stereo(sfx_buf, boing_sound(0.40, 0.10), start + dur * 0.54, pan=0.1)
     elif scene_id == 3:
-        add_stereo(sfx_buf, whoosh_sound(0.40, 0.10), start + 0.4, pan=-0.1)
-        add_stereo(sfx_buf, chime_sparkle(987.77, 0.85, 0.16), start + dur * 0.48, pan=0.12)
+        add_stereo(sfx_buf, whoosh_sound(0.36, 0.08), start + 0.42, pan=-0.1)
+        add_stereo(sfx_buf, chime_sparkle(987.77, 0.70, 0.11), start + dur * 0.50, pan=0.12)
     elif scene_id == 4:
-        add_stereo(sfx_buf, chime_sparkle(659.25, 1.0, 0.15), start + 0.3, pan=-0.15)
+        add_stereo(sfx_buf, chime_sparkle(659.25, 0.80, 0.10), start + 0.35, pan=-0.15)
         # Superhero ta-da triad
         for k, f in enumerate([523.25, 659.25, 783.99, 1046.5]):
-            add_stereo(sfx_buf, marimba_note(f, 0.5, 0.15), start + dur * 0.56 + k * 0.08, pan=0.1)
+            add_stereo(sfx_buf, marimba_note(f, 0.42, 0.11), start + dur * 0.58 + k * 0.08, pan=0.1)
     elif scene_id == 5:
-        add_stereo(sfx_buf, pop_sound(220, 960, 0.22, 0.26), start + dur * 0.40)
-        add_stereo(sfx_buf, whoosh_sound(0.45, 0.11), start + dur * 0.42)
+        add_stereo(sfx_buf, pop_sound(220, 960, 0.18, 0.18), start + dur * 0.42)
+        add_stereo(sfx_buf, whoosh_sound(0.40, 0.08), start + dur * 0.44)
         for k, f in enumerate([523.25, 659.25, 783.99, 1046.5, 1318.5]):
-            add_stereo(sfx_buf, marimba_note(f, 0.30, 0.14), start + dur * 0.58 + k * 0.11, pan=(k - 2) * 0.15)
+            add_stereo(sfx_buf, marimba_note(f, 0.26, 0.10), start + dur * 0.60 + k * 0.11, pan=(k - 2) * 0.15)
     elif scene_id == 6:
-        add_stereo(sfx_buf, whoosh_sound(0.65, 0.13), start + 0.35, pan=-0.1)
-        add_stereo(sfx_buf, retro_bleep_bloop(0.11), start + dur * 0.62, pan=0.15)
+        add_stereo(sfx_buf, whoosh_sound(0.55, 0.09), start + 0.38, pan=-0.1)
+        add_stereo(sfx_buf, retro_bleep_bloop(0.08), start + dur * 0.64, pan=0.15)
     elif scene_id == 7:
-        add_stereo(sfx_buf, chime_sparkle(880.0, 0.9, 0.15), start + 0.2, pan=-0.1)
+        add_stereo(sfx_buf, chime_sparkle(880.0, 0.75, 0.10), start + 0.25, pan=-0.1)
         # Warm final C-major chord
         for f in [261.63, 329.63, 392.00, 523.25, 783.99]:
-            add_stereo(sfx_buf, marimba_note(f, 1.1, 0.11), start + dur - 1.1, pan=0.0)
+            add_stereo(sfx_buf, marimba_note(f, 1.0, 0.09), start + dur - 1.1, pan=0.0)
 
 
 def write_wav_stereo(path: Path, data: np.ndarray) -> None:

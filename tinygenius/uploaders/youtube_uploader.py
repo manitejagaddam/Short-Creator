@@ -144,7 +144,7 @@ def upload_short(
 
     res = uploader.upload_short(
         video_path=video_path,
-        title=title,
+        title=clean_title,
         description=description,
         tags=tags,
         privacy_status=privacy_status,

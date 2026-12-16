@@ -76,9 +76,13 @@ def build_srt_chunks(words: list[dict[str, Any]], max_words: int = 4) -> str:
         )
 
     lines: list[str] = []
-    for idx, (start, end, txt) in enumerate(chunks, start=1):
+    prev_end = 0.0
+    for idx, (raw_start, raw_end, txt) in enumerate(chunks, start=1):
+        start = max(prev_end, float(raw_start))
+        end = max(start + 0.12, float(raw_end))
+        prev_end = end
         lines.append(f"{idx}")
-        lines.append(f"{format_srt_time(start)} --> {format_srt_time(max(start + 0.12, end))}")
+        lines.append(f"{format_srt_time(start)} --> {format_srt_time(end)}")
         lines.append(txt)
         lines.append("")
     return "\n".join(lines)
@@ -244,7 +248,7 @@ def transcribe_words(
             compute_type=norm_compute,
             language=norm_lang,
         )
-    except ImportError:
+    except (ImportError, RuntimeError, OSError):
         result = _transcribe_openai_whisper(
             apath,
             model_size=norm_size,

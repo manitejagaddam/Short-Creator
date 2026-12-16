@@ -2,7 +2,7 @@ name: Zinker 3x/Day Stickman Shorts & Reels Pipeline
 
 on:
   schedule:
-    # ~08:47 IST (Daily <20s), ~14:17 IST (Cringe/Tease 16-26s), ~17:47 IST (Every-2-days Long Special), ~20:17 IST (Comedy 26-50s)
+    # ~08:47 IST (Daily 16-24s / 8-10 beats), ~14:17 IST (Cringe/Tease 16-24s / 8-10 beats), ~17:47 IST (Every-2-days Long Special), ~20:17 IST (Comedy 16-24s / 8-10 beats)
     - cron: '17 3 * * *'
     - cron: '47 8 * * *'
     - cron: '17 12 * * *'
@@ -111,7 +111,7 @@ jobs:
         zinker/logs/
       commit_paths: 'zinker/data/stickman_episodes.json zinker/data/scripts.json zinker/data/long_episodes.json zinker/data/quota_ledger.json zinker/data/cloudflare_ledger.json zinker/data/daily_context.json zinker/data/playlists.json zinker/data/content_brain.json zinker/data/insights_history.json zinker/data/token_health.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
       commit_message: 'chore(zinker): update episodes, insights, and Content Brain [skip ci]'
-      should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
+      should_commit: ${{ github.event_name != 'workflow_dispatch' || (inputs.dry_run != 'true' && inputs.action != 'dry_run') }}
     secrets:
       GROQ_API_KEY: ${{ secrets.ZINKER_GROQ_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.ZINKER_GEMINI_API_KEY }}

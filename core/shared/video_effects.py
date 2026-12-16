@@ -40,13 +40,13 @@ def apply_opening_hook_burst(
     strength = (1.0 - progress) ** 1.6
     zoom = 1.0 + max(0.0, float(max_zoom)) * strength
 
-    out = frame_bgr
+    out = frame_bgr.copy()
     if zoom > 1.001:
         crop_w = max(8, int(round(w / zoom)))
         crop_h = max(8, int(round(h / zoom)))
         x0 = max(0, (w - crop_w) // 2)
         y0 = max(0, (h - crop_h) // 2)
-        roi = frame_bgr[y0 : y0 + crop_h, x0 : x0 + crop_w]
+        roi = out[y0 : y0 + crop_h, x0 : x0 + crop_w]
         out = cv2.resize(roi, (w, h), interpolation=cv2.INTER_LINEAR)
 
     alpha = 1.0 + max(0.0, float(contrast_boost)) * strength
@@ -182,7 +182,7 @@ def draw_living_motion_overlays(
         return frame_bgr
 
     h, w = frame_bgr.shape[:2]
-    out = frame_bgr
+    out = frame_bgr.copy()
 
     # 1. Cut-entry micro-bounce zoom (adds snappy reel cut momentum on scenes 2..N)
     if scene_id > 1 and 0.0 <= scene_age < 0.16 and t >= 0.30:

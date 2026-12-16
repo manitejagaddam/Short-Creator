@@ -83,6 +83,7 @@ class QuotaDef:
     youtube_units_day: int = 10000
     cloudflare_neurons_day: int = 10000
     ig_posts_day: int = 25
+    cloudflare_neurons_per_image: int = 260
 
 
 @dataclass(frozen=True)
@@ -210,22 +211,113 @@ class ChannelConfig:
             repo_root=repo_root,
         )
 
+    @property
+    def free_tier_only(self) -> bool:
+        """Return True when paid APIs/models must be blocked (`FREE_TIER_ONLY=true`)."""
+        raw = self.setting("FREE_TIER_ONLY", "true").strip().lower()
+        return raw not in {"0", "false", "no", "off"}
+
     def get_llm_config(self) -> LLMConfig:
         """Construct an isolated `LLMConfig` strictly from this channel's `env`."""
         return LLMConfig.from_mapping(self.env, prefix=self.env_prefix)
+
+    @property
+    def fb_upload_mode(self) -> str:
+        """Normalized Facebook upload mode (`standalone`, `ig_crosspost`, `off`, `disabled`)."""
+        return str(self.extra.get("fb_upload_mode") or "standalone").strip().lower()
+
+    @property
+    def max_catchup_per_run(self) -> int:
+        """Maximum catch-up episodes allowed in one runner invocation."""
+        raw_val = self.extra.get("max_catchup_per_run")
+        if raw_val is None:
+            return 1
+        return max(0, int(raw_val))
+
+    @property
+    def enforce_daily_quota(self) -> bool:
+        """Whether same-day upload quota caps catch-up runs."""
+        return bool(self.extra.get("enforce_daily_quota", True))
+
+
+_UNPREFIXED_ENV_ALLOWLIST: frozenset[str] = frozenset(
+    {
+        "CHANNEL_NAME",
+        "FREE_TIER_ONLY",
+        "DRY_RUN",
+        "LAUNCH_START_DATE",
+        "TIMEZONE",
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "GROQ_MODEL",
+        "GROQ_TEXT_MODEL",
+        "GEMINI_TEXT_MODEL",
+        "GEMINI_IMAGE_MODEL",
+        "GEMINI_TTS_MODEL",
+        "GEMINI_TTS_VOICE",
+        "TTS_PROVIDER",
+        "EDGE_TTS_VOICE",
+        "EDGE_TTS_LANG",
+        "VISUAL_PROVIDER",
+        "CLOUDFLARE_ACCOUNT_ID",
+        "CLOUDFLARE_API_TOKEN",
+        "CLOUDFLARE_IMAGE_MODEL",
+        "YOUTUBE_CHANNEL_ID",
+        "YOUTUBE_CLIENT_SECRETS_FILE",
+        "YOUTUBE_TOKEN_FILE",
+        "YOUTUBE_DEFAULT_PRIVACY",
+        "IG_USER_ID",
+        "FB_PAGE_ID",
+        "META_ACCESS_TOKEN",
+        "CLOUDINARY_URL",
+        "PUBLIC_MEDIA_BASE_URL",
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_SECRET_KEY",
+        "SUPABASE_ADMIN_EMAIL",
+        "SUPABASE_ADMIN_PASSWORD",
+        "PEXELS_API_KEY",
+        "PIXABAY_API_KEY",
+        "HF_TOKEN",
+    }
+)
+
+_EXPLICIT_BLANK_OVERRIDE_KEYS: frozenset[str] = frozenset(
+    {
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_SECRET_KEY",
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+    }
+)
 
 
 def _load_channel_env(env_file: Path, env_prefix: str) -> dict[str, str]:
     """Load channel `.env` and apply scoped `os.environ` overrides safely."""
     env_dict = parse_dotenv(env_file)
     if env_prefix:
+        blank_targets = {f"{env_prefix}{k}" for k in _EXPLICIT_BLANK_OVERRIDE_KEYS}
         for k, v in os.environ.items():
-            if k.startswith(env_prefix) and v.strip():
-                env_dict[k] = v
-    elif not env_file.is_file():
-        for k, v in os.environ.items():
+            if not k.startswith(env_prefix):
+                continue
             if v.strip():
                 env_dict[k] = v
+            elif k in blank_targets:
+                env_dict[k] = ""
+        for k in _EXPLICIT_BLANK_OVERRIDE_KEYS:
+            if k in os.environ and os.environ[k] == "" and env_prefix + k not in os.environ:
+                env_dict[env_prefix + k] = ""
+        return env_dict
+
+    for k in _UNPREFIXED_ENV_ALLOWLIST:
+        if k not in os.environ:
+            continue
+        v = os.environ[k]
+        if v.strip():
+            env_dict[k] = v
+        elif k in _EXPLICIT_BLANK_OVERRIDE_KEYS:
+            env_dict[k] = ""
     return env_dict
 
 
@@ -303,6 +395,9 @@ def _build_channel_config(
         youtube_units_day=int(raw_quotas.get("youtube_units_day", 10000)),
         cloudflare_neurons_day=int(raw_quotas.get("cloudflare_neurons_day", 10000)),
         ig_posts_day=int(raw_quotas.get("ig_posts_day", 25)),
+        cloudflare_neurons_per_image=max(
+            1, int(raw_quotas.get("cloudflare_neurons_per_image", 260))
+        ),
     )
 
     raw_supa = raw.get("supabase") or {}
@@ -333,6 +428,12 @@ def _build_channel_config(
     else:
         video_duration_range = (15.0, 60.0)
 
+    extra = dict(raw.get("extra") or {})
+    if "fb_upload_mode" in raw and "fb_upload_mode" not in extra:
+        extra["fb_upload_mode"] = raw["fb_upload_mode"]
+    if "max_catchup_per_run" in raw and "max_catchup_per_run" not in extra:
+        extra["max_catchup_per_run"] = raw["max_catchup_per_run"]
+
     return ChannelConfig(
         slug=slug,
         display_name=str(raw.get("display_name") or slug),
@@ -353,7 +454,7 @@ def _build_channel_config(
         supabase=supabase,
         paths=paths,
         env=env_dict,
-        extra=dict(raw.get("extra") or {}),
+        extra=extra,
     )
 
 

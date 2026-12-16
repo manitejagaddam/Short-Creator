@@ -13,7 +13,7 @@ import {
 import StatusPill from './StatusPill';
 import { AnimatedTabs } from './aceternity/AnimatedTabs';
 import { CardSpotlight } from './aceternity/CardSpotlight';
-import { formatSlotShort, shortGenreName } from '../utils/formatters';
+import { formatSlotShort, safeHttpUrl, shortGenreName } from '../utils/formatters';
 
 const STATUS_CHIPS = [
   { value: '', label: 'All' },
@@ -248,22 +248,25 @@ export default function CatalogView({
                     <td className="px-4 py-3">
                       <div className="text-slate-300">{(ep.characters || []).join(', ')}</div>
                       <div className="text-[10px] text-slate-400 truncate max-w-[180px]">
-                        {ep.playlist_name || "Zink's Stickman Storytime"}
+                        {ep.playlist_name || 'Zinker Comedy Shorts'}
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       <StatusPill status={ep.status} />
-                      {ep.youtube_url && (
-                        <a
-                          href={ep.youtube_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="ml-2 inline-flex items-center text-red-300 hover:text-red-200"
-                        >
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
+                      {(() => {
+                        const safeYtUrl = safeHttpUrl(ep.youtube_url);
+                        return safeYtUrl ? (
+                          <a
+                            href={safeYtUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="ml-2 inline-flex items-center text-red-300 hover:text-red-200"
+                          >
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ) : null;
+                      })()}
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center gap-1.5">
@@ -314,18 +317,21 @@ export default function CatalogView({
                     </div>
                     <div className="flex items-center gap-2">
                       <StatusPill status={ep.status} />
-                      {ep.youtube_url && (
-                        <a
-                          href={ep.youtube_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          aria-label={`Watch EP${ep.episode_id} on YouTube`}
-                          className="inline-flex items-center rounded-lg border border-rose-400/30 bg-rose-500/15 p-1.5 text-rose-300 hover:text-rose-200"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </a>
-                      )}
+                      {(() => {
+                        const safeYtUrl = safeHttpUrl(ep.youtube_url);
+                        return safeYtUrl ? (
+                          <a
+                            href={safeYtUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            aria-label={`Watch EP${ep.episode_id} on YouTube`}
+                            className="inline-flex items-center rounded-lg border border-rose-400/30 bg-rose-500/15 p-1.5 text-rose-300 hover:text-rose-200"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        ) : null;
+                      })()}
                     </div>
                   </div>
 

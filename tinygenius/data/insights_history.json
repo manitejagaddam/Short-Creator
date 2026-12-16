@@ -1,6 +1,6 @@
 {
   "channel": "tiny_genius",
-  "updated_at": "2026-12-16T12:58:03+05:30",
+  "updated_at": "2026-12-16T20:52:32+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -8,17 +8,65 @@
       "title": "Tiny Genius",
       "views": 3075,
       "subscribers": 6,
-      "videos": 48
+      "videos": 52
     },
     "videos_count": 30,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "83iAb2vquEg",
+        "url": "https://www.youtube.com/shorts/83iAb2vquEg",
+        "title": "🐘 An Elephant's Ears Are Built-In Air Conditioners! #shorts",
+        "published_at": "2026-12-16T13:27:36Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "episode_id": 36
+      },
+      {
+        "platform": "youtube",
+        "video_id": "C50DGgUsPZg",
+        "url": "https://www.youtube.com/shorts/C50DGgUsPZg",
+        "title": "What if a grumpy dog’s burrs invented the straps on your sneakers? #shorts",
+        "published_at": "2026-12-16T12:02:32Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "episode_id": null
+      },
+      {
+        "platform": "youtube",
+        "video_id": "dpqb6KORxcI",
+        "url": "https://www.youtube.com/shorts/dpqb6KORxcI",
+        "title": "🐒 Panchatantra: The Monkey Who Forgot His Heart! #shorts",
+        "published_at": "2026-12-16T10:02:11Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "episode_id": 9
+      },
+      {
+        "platform": "youtube",
+        "video_id": "bF3VNv9zJQw",
+        "url": "https://www.youtube.com/shorts/bF3VNv9zJQw",
+        "title": "🛡️ Why Delhi's 1,600-Year-Old Iron Pillar Never Rusts! #shorts",
+        "published_at": "2026-12-16T08:02:24Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "episode_id": null
+      },
       {
         "platform": "youtube",
         "video_id": "1WSg_QjDQuM",
         "url": "https://www.youtube.com/shorts/1WSg_QjDQuM",
         "title": "🌟 How Brave Little Prahlad Defeated Fear! #shorts",
         "published_at": "2026-12-16T05:02:18Z",
-        "views": 2,
+        "views": 3,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
@@ -30,7 +78,7 @@
         "url": "https://www.youtube.com/shorts/x8vOp0VGaWU",
         "title": "🔺 Why Bridges Use Triangles Instead of Squares! #shorts",
         "published_at": "2026-12-16T03:42:22Z",
-        "views": 40,
+        "views": 96,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
@@ -174,7 +222,7 @@
         "url": "https://www.youtube.com/shorts/2Ioomy_ghIM",
         "title": "🦴 How Broken Bones Glue Themselves Back Together! #shorts",
         "published_at": "2026-12-13T12:04:33Z",
-        "views": 5,
+        "views": 6,
         "likes": 0,
         "comments": 1,
         "avg_view_percentage": null,
@@ -186,7 +234,7 @@
         "url": "https://www.youtube.com/shorts/2UiS2EBYNGc",
         "title": "🌊 How Shiva Caught the Heavenly River Ganga! #shorts",
         "published_at": "2026-12-13T04:02:13Z",
-        "views": 1,
+        "views": 3,
         "likes": 0,
         "comments": 1,
         "avg_view_percentage": null,
@@ -323,60 +371,15 @@
         "comments": 1,
         "avg_view_percentage": null,
         "episode_id": 33
-      },
-      {
-        "platform": "youtube",
-        "video_id": "eINC8Z8yEV0",
-        "url": "https://www.youtube.com/shorts/eINC8Z8yEV0",
-        "title": "🐱 How Do Cats Always Flip and Land on Their Feet?! #shorts",
-        "published_at": "2026-12-11T07:49:40Z",
-        "views": 2,
-        "likes": 0,
-        "comments": 1,
-        "avg_view_percentage": null,
-        "episode_id": 32
-      },
-      {
-        "platform": "youtube",
-        "video_id": "ImkuiU404qo",
-        "url": "https://www.youtube.com/shorts/ImkuiU404qo",
-        "title": "What if you peeked inside Krishna's tiny mouth and saw? #shorts",
-        "published_at": "2026-12-11T02:05:18Z",
-        "views": 1,
-        "likes": 0,
-        "comments": 1,
-        "avg_view_percentage": null,
-        "episode_id": 65
-      },
-      {
-        "platform": "youtube",
-        "video_id": "CMMHA8aCzbo",
-        "url": "https://www.youtube.com/shorts/CMMHA8aCzbo",
-        "title": "🐝 Why Bees Are Secret Math Geniuses (Hexagons)! #shorts",
-        "published_at": "2026-12-10T18:02:29Z",
-        "views": 0,
-        "likes": 0,
-        "comments": 1,
-        "avg_view_percentage": null,
-        "episode_id": 79
-      },
-      {
-        "platform": "youtube",
-        "video_id": "z0zKOpu8W70",
-        "url": "https://www.youtube.com/shorts/z0zKOpu8W70",
-        "title": "⭐ Why Do Stars Twinkle While Planets Shine Steady? #shorts",
-        "published_at": "2026-12-10T16:02:25Z",
-        "views": 3,
-        "likes": 0,
-        "comments": 1,
-        "avg_view_percentage": null,
-        "episode_id": 24
       }
     ],
     "errors": [],
     "notes": [
-      "yt_analytics_scope_unavailable"
-    ]
+      "yt_analytics_scope_unavailable",
+      "remediation: python tinygenius/uploaders/youtube_uploader.py --auth"
+    ],
+    "yt_analytics_scope_ok": false,
+    "yt_analytics_remediation": "YouTube Analytics scope (yt-analytics.readonly) unavailable for 'tiny_genius'. Re-run `python tinygenius/uploaders/youtube_uploader.py --auth`."
   },
   "instagram": {
     "ok": true,
@@ -384,29 +387,11 @@
     "media": [
       {
         "platform": "instagram",
-        "media_id": "18202332013393233",
-        "permalink": "https://www.instagram.com/reel/Dg_6glDBYXZ/",
-        "caption": "🪔 [Part 10 of 18] పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?\n\n📌 Save cheskondi (30-Sec Telugu/Tenglish Fact • Parvati Maa & The Secret of the Moun",
-        "timestamp": "2026-12-16T06:03:07+0000",
-        "reach": 11,
-        "views": 14,
-        "plays": 14,
-        "likes": 1,
-        "comments": 1,
-        "shares": 0,
-        "saved": 0,
-        "total_interactions": 2,
-        "avg_watch_ms": 1880,
-        "total_watch_ms": 18805,
-        "episode_id": 70
-      },
-      {
-        "platform": "instagram",
-        "media_id": "17917180014489375",
-        "permalink": "https://www.instagram.com/reel/Dg-M4ZXhylr/",
-        "caption": "🔬 [Part 9 of 16] Can a tiny robot pick the next game to play?\n\n📌 Saveable 30-Sec Fact (How AI Toys Learn to Play Like Friends): In today's Tiny Genius story, aI-enabled toys use se",
-        "timestamp": "2026-12-15T14:05:31+0000",
-        "reach": 12,
+        "media_id": "18132586378977756",
+        "permalink": "https://www.instagram.com/reel/DhAEkGrRF5j/",
+        "caption": "🏛️ [Part 10 of 40] పదిహేను వందల సంవత్సరాల క్రితం చేసిన ఈ ఇనుప స్తంభానికి ఇప్పటికీ తుప్పు ఎందుకు పట్టలేదు?\n\n📌 Save cheskondi (30-Sec Telugu/Tenglish Fact • The Iron Pillar That Neve",
+        "timestamp": "2026-12-16T07:31:00+0000",
+        "reach": 8,
         "views": 12,
         "plays": 12,
         "likes": 0,
@@ -414,8 +399,44 @@
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 4556,
-        "total_watch_ms": 59238,
+        "avg_watch_ms": 7133,
+        "total_watch_ms": 71331,
+        "episode_id": null
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18202332013393233",
+        "permalink": "https://www.instagram.com/reel/Dg_6glDBYXZ/",
+        "caption": "🪔 [Part 10 of 18] పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?\n\n📌 Save cheskondi (30-Sec Telugu/Tenglish Fact • Parvati Maa & The Secret of the Moun",
+        "timestamp": "2026-12-16T06:03:07+0000",
+        "reach": 42,
+        "views": 47,
+        "plays": 47,
+        "likes": 3,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 4,
+        "avg_watch_ms": 6366,
+        "total_watch_ms": 273747,
+        "episode_id": null
+      },
+      {
+        "platform": "instagram",
+        "media_id": "17917180014489375",
+        "permalink": "https://www.instagram.com/reel/Dg-M4ZXhylr/",
+        "caption": "🔬 [Part 9 of 16] Can a tiny robot pick the next game to play?\n\n📌 Saveable 30-Sec Fact (How AI Toys Learn to Play Like Friends): In today's Tiny Genius story, aI-enabled toys use se",
+        "timestamp": "2026-12-15T14:05:31+0000",
+        "reach": 14,
+        "views": 14,
+        "plays": 14,
+        "likes": 0,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 4457,
+        "total_watch_ms": 71315,
         "episode_id": 88
       },
       {
@@ -604,16 +625,16 @@
         "permalink": "https://www.instagram.com/reel/Dg7aDiFOUsV/",
         "caption": "🦁 [Part 7 of 15] Why can a teeny gecko race upside‑down on glass without any glue?\n\n📌 Saveable 30-Sec Fact (The Gecko's Sticky-Free Superpower Feet!): In today's Tiny Genius story,",
         "timestamp": "2026-12-14T12:02:38+0000",
-        "reach": 10,
-        "views": 10,
-        "plays": 10,
+        "reach": 11,
+        "views": 11,
+        "plays": 11,
         "likes": 0,
         "comments": 1,
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 3709,
-        "total_watch_ms": 37096,
+        "avg_watch_ms": 4186,
+        "total_watch_ms": 46048,
         "episode_id": 35
       },
       {
@@ -813,30 +834,12 @@
         "avg_watch_ms": 0,
         "total_watch_ms": 0,
         "episode_id": 26
-      },
-      {
-        "platform": "instagram",
-        "media_id": "18193100992411019",
-        "permalink": "https://www.instagram.com/reel/Dg2r7IwxsqQ/",
-        "caption": "🌈 Sunlight looks white or yellow—so who painted the daytime sky bright blue and sunsets fiery orange?!\n\nSunlight holds every rainbow color; daytime air scatters short blue light wa",
-        "timestamp": "2026-12-12T16:02:35+0000",
-        "reach": 0,
-        "views": 0,
-        "plays": 0,
-        "likes": 0,
-        "comments": 1,
-        "shares": 0,
-        "saved": 0,
-        "total_interactions": 1,
-        "avg_watch_ms": 0,
-        "total_watch_ms": 0,
-        "episode_id": 48
       }
     ],
     "account_insights": {
-      "reach": 50,
-      "views": 316,
-      "accounts_engaged": 3,
+      "reach": 38,
+      "views": 122,
+      "accounts_engaged": 4,
       "profile_views": 0
     }
   },
@@ -846,13 +849,23 @@
     "videos": [
       {
         "platform": "facebook",
+        "video_id": "3889607627888117",
+        "url": "https://www.facebook.com/reel/3889607627888117",
+        "description": "🏛️ [Part 10 of 40] పదిహేను వందల సంవత్సరాల క్రితం చేసిన ఈ ఇనుప స్తంభానికి ఇప్పటికీ తుప్పు ఎందుకు పట్టలేదు?\n\n💡 Ancient Indian metalworkers crafted Delhi's Iron Pi",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "episode_id": null
+      },
+      {
+        "platform": "facebook",
         "video_id": "3651377748376095",
         "url": "https://www.facebook.com/reel/3651377748376095",
         "description": "🪔 [Part 10 of 18] పర్వత రాజైన హిమవంతుని కూతురుగా పార్వతీ అమ్మవారు ఎందుకు పుట్టారో మీకు తెలుసా?\n\n💡 Standing steady like a mountain helps you achieve even the har",
         "views": 0,
         "likes": 0,
         "comments": 1,
-        "episode_id": 70
+        "episode_id": null
       },
       {
         "platform": "facebook",
@@ -1083,20 +1096,10 @@
         "likes": 0,
         "comments": 1,
         "episode_id": 26
-      },
-      {
-        "platform": "facebook",
-        "video_id": "1664161725190675",
-        "url": "https://www.facebook.com/reel/1664161725190675",
-        "description": "🔬 [Part 5 of 16] Sunlight looks white or yellow—so who painted the daytime sky bright blue and sunsets fiery orange?!\n\n💡 Sunlight holds every rainbow color; day",
-        "views": 0,
-        "likes": 0,
-        "comments": 1,
-        "episode_id": 48
       }
     ],
     "page_insights": {
-      "page_post_engagements": 24,
+      "page_post_engagements": 34,
       "page_views_total": 0,
       "page_follows": 0,
       "page_video_views": 2
@@ -1189,6 +1192,13 @@
     },
     {
       "platform": "instagram",
+      "media_id": "18132586378977756",
+      "permalink": "https://www.instagram.com/reel/DhAEkGrRF5j/",
+      "text": "🏛️ Family vote about \"The Iron Pillar That Never Rusts\": A) big idea or B) hidden secret? Comments lo cheppandi!\n📺 Part 10 of 40 • Next up (Part 11 of 40): Tenali Ramakrishna ki chinna kutti math trick! | Full series playlist: https://www.youtube.com/playlist?list=PLHv3-74K5IjM",
+      "likes": 0
+    },
+    {
+      "platform": "instagram",
       "media_id": "18202332013393233",
       "permalink": "https://www.instagram.com/reel/Dg_6glDBYXZ/",
       "text": "🪔 Quick quiz on \"Parvati Maa & The Secret of the Mountain's…\": meeku edi baga nachindi? A) silent dhairyam or B) manchi budhi? Comment A or B!\n📺 Part 10 of 18 • Next up (Part 11 of 18): Narasimha & Prahlad: Vishaalu laanti bhayam enduku? | Full series playlist: https://www.youtub",
@@ -1251,10 +1261,10 @@
       "likes": 0
     },
     {
-      "platform": "instagram",
-      "media_id": "18159469081490066",
-      "permalink": "https://www.instagram.com/reel/Dg79quNumRT/",
-      "text": "🦁 Quick quiz on \"Why Do Elephants Flapping Their Ears Keep Cool\": which part amazed you more? A) nature's design or B) our copy of it? Comment A or B!\n📺 Part 8 of 15 • Next up (Part 9 of 15): How Burrs on a Dog's Fur Invented Velcro! | Full series playlist: https://www.youtube.co",
+      "platform": "facebook",
+      "video_id": "3889607627888117",
+      "url": "https://www.facebook.com/reel/3889607627888117",
+      "text": "🏛️ Family vote about \"The Iron Pillar That Never Rusts\": A) big idea or B) hidden secret? Comments lo cheppandi!\n📺 Part 10 of 40 • Next up (Part 11 of 40): Tenali Ramakrishna ki chinna kutti math trick! | Full series playlist: https://www.youtube.com/playlist?list=PLHv3-74K5IjM",
       "likes": 0
     },
     {
@@ -1319,241 +1329,234 @@
       "url": "https://www.facebook.com/reel/1891189402009171",
       "text": "🔬 Your turn! After \"Why Do We Yawn\", are you team A) the surprising cause or team B) the simple explanation? Comment below!\n📺 Part 7 of 16 • Next up (Part 8 of 16): Why Lakes Freeze ONLY on Top—Never From the Bottom! | Full series playlist: https://www.youtube.com/playlist?list=P",
       "likes": 0
-    },
-    {
-      "platform": "facebook",
-      "video_id": "1837018074009423",
-      "url": "https://www.facebook.com/reel/1837018074009423",
-      "text": "🦁 Quick quiz on \"Why Do Elephants Flapping Their Ears Keep Cool\": which part amazed you more? A) nature's design or B) our copy of it? Comment A or B!\n📺 Part 8 of 15 • Next up (Part 9 of 15): How Burrs on a Dog's Fur Invented Velcro! | Full series playlist: https://www.youtube.co",
-      "likes": 0
     }
   ],
   "track_performance": {
-    "devotional_stories": {
-      "key": "devotional_stories",
-      "videos": 18,
-      "views": 428,
-      "likes": 9,
-      "comments": 15,
-      "shares": 0,
-      "saved": 0,
-      "score": 752.0,
-      "avg_score": 41.78
-    },
-    "magical_math": {
-      "key": "magical_math",
-      "videos": 11,
-      "views": 53,
-      "likes": 0,
-      "comments": 10,
-      "shares": 0,
-      "saved": 0,
-      "score": 233.0,
-      "avg_score": 21.18
-    },
-    "space_cosmos": {
-      "key": "space_cosmos",
-      "videos": 11,
-      "views": 43,
-      "likes": 0,
-      "comments": 10,
-      "shares": 0,
-      "saved": 0,
-      "score": 223.0,
-      "avg_score": 20.27
-    },
-    "science_mysteries": {
-      "key": "science_mysteries",
-      "videos": 15,
-      "views": 261,
-      "likes": 1,
-      "comments": 14,
-      "shares": 0,
-      "saved": 0,
-      "score": 519.0,
-      "avg_score": 34.6
-    },
     "animals_inventions": {
       "key": "animals_inventions",
       "videos": 11,
-      "views": 19,
+      "views": 18,
       "likes": 0,
-      "comments": 9,
+      "comments": 8,
       "shares": 0,
       "saved": 0,
-      "score": 181.0,
-      "avg_score": 16.45
+      "score": 162.0,
+      "avg_score": 14.73
     },
     "indian_history_wonders": {
       "key": "indian_history_wonders",
-      "videos": 12,
+      "videos": 13,
       "views": 61,
       "likes": 0,
       "comments": 9,
       "shares": 0,
       "saved": 0,
       "score": 223.0,
-      "avg_score": 18.58
+      "avg_score": 17.15
+    },
+    "devotional_stories": {
+      "key": "devotional_stories",
+      "videos": 15,
+      "views": 416,
+      "likes": 8,
+      "comments": 12,
+      "shares": 0,
+      "saved": 0,
+      "score": 680.0,
+      "avg_score": 45.33
+    },
+    "magical_math": {
+      "key": "magical_math",
+      "videos": 10,
+      "views": 109,
+      "likes": 0,
+      "comments": 9,
+      "shares": 0,
+      "saved": 0,
+      "score": 271.0,
+      "avg_score": 27.1
+    },
+    "space_cosmos": {
+      "key": "space_cosmos",
+      "videos": 10,
+      "views": 40,
+      "likes": 0,
+      "comments": 9,
+      "shares": 0,
+      "saved": 0,
+      "score": 202.0,
+      "avg_score": 20.2
+    },
+    "science_mysteries": {
+      "key": "science_mysteries",
+      "videos": 13,
+      "views": 264,
+      "likes": 1,
+      "comments": 12,
+      "shares": 0,
+      "saved": 0,
+      "score": 486.0,
+      "avg_score": 37.38
     }
   },
   "hook_performance": {
+    "curiosity_gap": {
+      "key": "curiosity_gap",
+      "videos": 51,
+      "views": 747,
+      "likes": 6,
+      "comments": 42,
+      "shares": 0,
+      "saved": 0,
+      "score": 1539.0,
+      "avg_score": 30.18
+    },
     "impossible_number": {
       "key": "impossible_number",
       "videos": 6,
-      "views": 16,
+      "views": 17,
       "likes": 0,
       "comments": 5,
       "shares": 0,
       "saved": 0,
-      "score": 106.0,
-      "avg_score": 17.67
-    },
-    "curiosity_gap": {
-      "key": "curiosity_gap",
-      "videos": 54,
-      "views": 694,
-      "likes": 6,
-      "comments": 47,
-      "shares": 0,
-      "saved": 0,
-      "score": 1576.0,
-      "avg_score": 29.19
+      "score": 107.0,
+      "avg_score": 17.83
     },
     "myth_buster": {
       "key": "myth_buster",
-      "videos": 10,
-      "views": 118,
+      "videos": 9,
+      "views": 120,
       "likes": 3,
-      "comments": 9,
+      "comments": 8,
       "shares": 0,
       "saved": 0,
-      "score": 298.0,
-      "avg_score": 29.8
+      "score": 282.0,
+      "avg_score": 31.33
     },
     "story_reversal": {
       "key": "story_reversal",
-      "videos": 8,
-      "views": 37,
-      "likes": 1,
-      "comments": 6,
+      "videos": 6,
+      "views": 24,
+      "likes": 0,
+      "comments": 4,
       "shares": 0,
       "saved": 0,
-      "score": 151.0,
-      "avg_score": 18.88
+      "score": 96.0,
+      "avg_score": 16.0
     }
   },
   "track_ranking": [
     {
       "key": "devotional_stories",
-      "videos": 18,
-      "views": 428,
-      "likes": 9,
-      "comments": 15,
+      "videos": 15,
+      "views": 416,
+      "likes": 8,
+      "comments": 12,
       "shares": 0,
       "saved": 0,
-      "score": 752.0,
-      "avg_score": 41.78
+      "score": 680.0,
+      "avg_score": 45.33
     },
     {
       "key": "science_mysteries",
-      "videos": 15,
-      "views": 261,
+      "videos": 13,
+      "views": 264,
       "likes": 1,
-      "comments": 14,
+      "comments": 12,
       "shares": 0,
       "saved": 0,
-      "score": 519.0,
-      "avg_score": 34.6
+      "score": 486.0,
+      "avg_score": 37.38
     },
     {
       "key": "magical_math",
-      "videos": 11,
-      "views": 53,
+      "videos": 10,
+      "views": 109,
       "likes": 0,
-      "comments": 10,
+      "comments": 9,
       "shares": 0,
       "saved": 0,
-      "score": 233.0,
-      "avg_score": 21.18
+      "score": 271.0,
+      "avg_score": 27.1
     },
     {
       "key": "space_cosmos",
-      "videos": 11,
-      "views": 43,
+      "videos": 10,
+      "views": 40,
       "likes": 0,
-      "comments": 10,
+      "comments": 9,
       "shares": 0,
       "saved": 0,
-      "score": 223.0,
-      "avg_score": 20.27
+      "score": 202.0,
+      "avg_score": 20.2
     },
     {
       "key": "indian_history_wonders",
-      "videos": 12,
+      "videos": 13,
       "views": 61,
       "likes": 0,
       "comments": 9,
       "shares": 0,
       "saved": 0,
       "score": 223.0,
-      "avg_score": 18.58
+      "avg_score": 17.15
     },
     {
       "key": "animals_inventions",
       "videos": 11,
-      "views": 19,
+      "views": 18,
       "likes": 0,
-      "comments": 9,
+      "comments": 8,
       "shares": 0,
       "saved": 0,
-      "score": 181.0,
-      "avg_score": 16.45
+      "score": 162.0,
+      "avg_score": 14.73
     }
   ],
   "hook_ranking": [
     {
       "key": "myth_buster",
-      "videos": 10,
-      "views": 118,
+      "videos": 9,
+      "views": 120,
       "likes": 3,
-      "comments": 9,
+      "comments": 8,
       "shares": 0,
       "saved": 0,
-      "score": 298.0,
-      "avg_score": 29.8
+      "score": 282.0,
+      "avg_score": 31.33
     },
     {
       "key": "curiosity_gap",
-      "videos": 54,
-      "views": 694,
+      "videos": 51,
+      "views": 747,
       "likes": 6,
-      "comments": 47,
+      "comments": 42,
       "shares": 0,
       "saved": 0,
-      "score": 1576.0,
-      "avg_score": 29.19
-    },
-    {
-      "key": "story_reversal",
-      "videos": 8,
-      "views": 37,
-      "likes": 1,
-      "comments": 6,
-      "shares": 0,
-      "saved": 0,
-      "score": 151.0,
-      "avg_score": 18.88
+      "score": 1539.0,
+      "avg_score": 30.18
     },
     {
       "key": "impossible_number",
       "videos": 6,
-      "views": 16,
+      "views": 17,
       "likes": 0,
       "comments": 5,
       "shares": 0,
       "saved": 0,
-      "score": 106.0,
-      "avg_score": 17.67
+      "score": 107.0,
+      "avg_score": 17.83
+    },
+    {
+      "key": "story_reversal",
+      "videos": 6,
+      "views": 24,
+      "likes": 0,
+      "comments": 4,
+      "shares": 0,
+      "saved": 0,
+      "score": 96.0,
+      "avg_score": 16.0
     }
   ],
   "top_performing_track": "devotional_stories",
@@ -1563,80 +1566,79 @@
     "ok": true,
     "skipped": false,
     "auth_mode": "secret_key",
-    "upserted": 78,
+    "upserted": 71,
     "errors": []
   },
   "brain_tuning": {
     "analytics_tuning": {
-      "tuned_at": "2026-12-16T12:58:28+05:30",
+      "tuned_at": "2026-12-16T20:56:02+05:30",
       "min_samples": 5,
       "top_hooks": [
-        "curiosity_gap",
-        "myth_buster"
+        "curiosity_gap"
       ],
       "top_series": [
         "devotional_stories",
-        "magical_math",
-        "science_mysteries"
+        "science_mysteries",
+        "indian_history_wonders"
       ],
       "hook_ranking": [
         {
           "key": "curiosity_gap",
           "label": "Curiosity Gap",
-          "records": 25,
-          "episode_count": 25,
-          "views": 694,
-          "views_per_day": 14.44,
+          "records": 22,
+          "episode_count": 22,
+          "views": 747,
+          "views_per_day": 18.69,
           "likes": 6,
-          "comments": 0,
+          "comments": 42,
           "avg_view_percentage": null,
-          "like_view_ratio": 0.0086,
-          "score": 34.09,
+          "like_view_ratio": 0.008,
+          "score": 46.36,
           "insufficient_data": false,
           "rank": 1
         },
         {
           "key": "myth_buster",
           "label": "Myth Buster",
-          "records": 5,
-          "episode_count": 5,
-          "views": 118,
-          "views_per_day": 8.35,
+          "records": 4,
+          "episode_count": 4,
+          "views": 120,
+          "views_per_day": 9.52,
           "likes": 3,
-          "comments": 0,
+          "comments": 8,
           "avg_view_percentage": null,
-          "like_view_ratio": 0.0254,
-          "score": 32.7,
-          "insufficient_data": false,
-          "rank": 2
-        },
-        {
-          "key": "story_reversal",
-          "label": "Story Reversal",
-          "records": 3,
-          "episode_count": 3,
-          "views": 37,
-          "views_per_day": 17.92,
-          "likes": 1,
-          "comments": 0,
-          "avg_view_percentage": null,
-          "like_view_ratio": 0.027,
-          "score": 37.13,
+          "like_view_ratio": 0.025,
+          "score": 44.44,
           "insufficient_data": true,
-          "rank": 3
+          "rank": 2
         },
         {
           "key": "impossible_number",
           "label": "Impossible Number",
           "records": 2,
           "episode_count": 2,
-          "views": 16,
-          "views_per_day": 12.78,
+          "views": 17,
+          "views_per_day": 7.29,
           "likes": 0,
-          "comments": 0,
+          "comments": 5,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0,
-          "score": 32.95,
+          "score": 42.99,
+          "insufficient_data": true,
+          "rank": 3
+        },
+        {
+          "key": "story_reversal",
+          "label": "Story Reversal",
+          "records": 2,
+          "episode_count": 2,
+          "views": 24,
+          "views_per_day": 9.24,
+          "likes": 0,
+          "comments": 4,
+          "avg_view_percentage": null,
+          "like_view_ratio": 0.0,
+          "score": 42.53,
           "insufficient_data": true,
           "rank": 4
         }
@@ -1645,47 +1647,32 @@
         {
           "key": "devotional_stories",
           "label": "Series 1: Sacred Devi Maa & Indian God Stories",
-          "records": 7,
-          "episode_count": 7,
-          "views": 428,
-          "views_per_day": 29.08,
-          "likes": 9,
-          "comments": 0,
-          "avg_view_percentage": null,
-          "like_view_ratio": 0.021,
-          "score": 41.95,
-          "insufficient_data": false,
-          "rank": 1
-        },
-        {
-          "key": "magical_math",
-          "label": "Series 6: Magical Mathematics & Brain Tricks",
           "records": 5,
           "episode_count": 5,
-          "views": 53,
-          "views_per_day": 17.8,
-          "likes": 0,
-          "comments": 0,
+          "views": 416,
+          "views_per_day": 29.56,
+          "likes": 8,
+          "comments": 12,
           "avg_view_percentage": null,
-          "like_view_ratio": 0.0,
-          "score": 34.68,
+          "like_view_ratio": 0.0192,
+          "score": 52.88,
           "insufficient_data": false,
-          "rank": 2
+          "rank": 1
         },
         {
           "key": "science_mysteries",
           "label": "Series 4: Science & Everyday Mysteries",
           "records": 7,
           "episode_count": 7,
-          "views": 261,
-          "views_per_day": 15.64,
+          "views": 264,
+          "views_per_day": 10.9,
           "likes": 1,
-          "comments": 0,
+          "comments": 12,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0038,
-          "score": 33.99,
+          "score": 40.77,
           "insufficient_data": false,
-          "rank": 3
+          "rank": 2
         },
         {
           "key": "indian_history_wonders",
@@ -1693,47 +1680,192 @@
           "records": 5,
           "episode_count": 5,
           "views": 61,
-          "views_per_day": 10.88,
+          "views_per_day": 8.09,
           "likes": 0,
-          "comments": 0,
+          "comments": 9,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0,
-          "score": 31.17,
+          "score": 39.58,
           "insufficient_data": false,
-          "rank": 4
-        },
-        {
-          "key": "space_cosmos",
-          "label": "Series 5: Space & Cosmic Adventures",
-          "records": 5,
-          "episode_count": 5,
-          "views": 43,
-          "views_per_day": 3.09,
-          "likes": 0,
-          "comments": 0,
-          "avg_view_percentage": null,
-          "like_view_ratio": 0.0,
-          "score": 25.65,
-          "insufficient_data": false,
-          "rank": 5
+          "rank": 3
         },
         {
           "key": "animals_inventions",
           "label": "Series 3: Amazing Animals & Cool Inventions",
-          "records": 6,
-          "episode_count": 6,
-          "views": 19,
-          "views_per_day": 1.69,
+          "records": 5,
+          "episode_count": 5,
+          "views": 18,
+          "views_per_day": 1.49,
           "likes": 0,
-          "comments": 0,
+          "comments": 8,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0,
-          "score": 23.74,
+          "score": 34.37,
           "insufficient_data": false,
+          "rank": 4
+        },
+        {
+          "key": "magical_math",
+          "label": "Series 6: Magical Mathematics & Brain Tricks",
+          "records": 4,
+          "episode_count": 4,
+          "views": 109,
+          "views_per_day": 49.19,
+          "likes": 0,
+          "comments": 9,
+          "avg_view_percentage": null,
+          "like_view_ratio": 0.0,
+          "score": 53.87,
+          "insufficient_data": true,
+          "rank": 5
+        },
+        {
+          "key": "space_cosmos",
+          "label": "Series 5: Space & Cosmic Adventures",
+          "records": 4,
+          "episode_count": 4,
+          "views": 40,
+          "views_per_day": 3.39,
+          "likes": 0,
+          "comments": 9,
+          "avg_view_percentage": null,
+          "like_view_ratio": 0.0,
+          "score": 38.56,
+          "insufficient_data": true,
           "rank": 6
         }
       ]
     },
-    "insights_summary": {}
+    "insights_summary": {
+      "last_synced_at": "2026-12-16T20:52:32+05:30",
+      "total_remote_videos": 80,
+      "total_comments_collected": 32,
+      "top_performing_series": "devotional_stories",
+      "top_performing_hook": "myth_buster",
+      "track_ranking": [
+        {
+          "key": "devotional_stories",
+          "videos": 15,
+          "views": 416,
+          "likes": 8,
+          "comments": 12,
+          "shares": 0,
+          "saved": 0,
+          "score": 680.0,
+          "avg_score": 45.33
+        },
+        {
+          "key": "science_mysteries",
+          "videos": 13,
+          "views": 264,
+          "likes": 1,
+          "comments": 12,
+          "shares": 0,
+          "saved": 0,
+          "score": 486.0,
+          "avg_score": 37.38
+        },
+        {
+          "key": "magical_math",
+          "videos": 10,
+          "views": 109,
+          "likes": 0,
+          "comments": 9,
+          "shares": 0,
+          "saved": 0,
+          "score": 271.0,
+          "avg_score": 27.1
+        },
+        {
+          "key": "space_cosmos",
+          "videos": 10,
+          "views": 40,
+          "likes": 0,
+          "comments": 9,
+          "shares": 0,
+          "saved": 0,
+          "score": 202.0,
+          "avg_score": 20.2
+        },
+        {
+          "key": "indian_history_wonders",
+          "videos": 13,
+          "views": 61,
+          "likes": 0,
+          "comments": 9,
+          "shares": 0,
+          "saved": 0,
+          "score": 223.0,
+          "avg_score": 17.15
+        },
+        {
+          "key": "animals_inventions",
+          "videos": 11,
+          "views": 18,
+          "likes": 0,
+          "comments": 8,
+          "shares": 0,
+          "saved": 0,
+          "score": 162.0,
+          "avg_score": 14.73
+        }
+      ],
+      "hook_ranking": [
+        {
+          "key": "myth_buster",
+          "videos": 9,
+          "views": 120,
+          "likes": 3,
+          "comments": 8,
+          "shares": 0,
+          "saved": 0,
+          "score": 282.0,
+          "avg_score": 31.33
+        },
+        {
+          "key": "curiosity_gap",
+          "videos": 51,
+          "views": 747,
+          "likes": 6,
+          "comments": 42,
+          "shares": 0,
+          "saved": 0,
+          "score": 1539.0,
+          "avg_score": 30.18
+        },
+        {
+          "key": "impossible_number",
+          "videos": 6,
+          "views": 17,
+          "likes": 0,
+          "comments": 5,
+          "shares": 0,
+          "saved": 0,
+          "score": 107.0,
+          "avg_score": 17.83
+        },
+        {
+          "key": "story_reversal",
+          "videos": 6,
+          "views": 24,
+          "likes": 0,
+          "comments": 4,
+          "shares": 0,
+          "saved": 0,
+          "score": 96.0,
+          "avg_score": 16.0
+        }
+      ],
+      "comment_themes": [
+        "Channel-pinned A/B choice quizzes ('A or B?', 'Comments lo cheppandi!') invite kids to pick a side.",
+        "Family-vote and mini-challenge prompts link current episode curiosity to the next series part.",
+        "Zero organic replies yet: pair stronger 0.0s Telugu visual conflict with saveable cheat-sheet reveals."
+      ],
+      "dynamic_guidance": "Lead at 0.0s in warm spoken Telugu with a 'curiosity_gap' or 'myth_buster' visual paradox (<=18 words, '?'), use Telugu kid-scale anchors (idli/school bus/cricket), and close with a crisp A/B curiosity-loop question.",
+      "suggested_future_hooks": [
+        "Sriharikota rocket kevalam 10 nimishallo space ki veltunda? Nijama leka magic aa?",
+        "Gully cricket ball spin avvadaniki air magic chestunda? Lekapote mana finger trick aa?"
+      ]
+    }
   }
 }

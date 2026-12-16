@@ -1,9 +1,9 @@
-"""Daily topic-mix queue planner for Tiny Genius (6 episodes/day).
+"""Daily topic-mix queue planner for Tiny Genius (3 episodes/day).
 
 Every IST day must end up with exactly:
   * 1 mandatory TECH episode   (kid-friendly technology / how things work / AI / gadgets / coding)
   * 1 mandatory GOD episode    (respectful, factual, story-based info on gods, festivals, mythology)
-  * 4 FREE episodes            (topics chosen by the LLM from daily context + Content Brain)
+  * 1 FREE episode             (topics chosen by the LLM from daily context + Content Brain)
 
 The planner is offline-safe and idempotent:
   1. classify existing pending episodes (`topic_category` = tech | god | free),
@@ -34,7 +34,7 @@ CAT_TECH = "tech"
 CAT_GOD = "god"
 CAT_FREE = "free"
 CATEGORIES = (CAT_TECH, CAT_GOD, CAT_FREE)
-DEFAULT_DAILY_MIX = {CAT_TECH: 1, CAT_GOD: 1, CAT_FREE: 4}
+DEFAULT_DAILY_MIX = {CAT_TECH: 1, CAT_GOD: 1, CAT_FREE: 1}
 
 GOD_SERIES_KEY = "devotional_stories"  # Series 1, Mascot OFF
 TECH_SERIES_KEY = "science_mysteries"  # Series 4, Mascot ON
@@ -194,17 +194,24 @@ def classify_topic(ep: dict[str, Any]) -> str:
     return CAT_FREE
 
 
+_TELUGU_UNSAFE_RE = re.compile(
+    r"\b(hatya|maranam|champadam|raktham|yuddham|baambu|tupaaki|nasha|madhyam|"
+    r"beedi|cigarette|balatkaram|violence|murder|kill|killed|death|dead|terror|"
+    r"weapon|gun|blood|sex|drug|drugs|suicide|abuse|bomb|porn|nude|alcohol)\b",
+    re.IGNORECASE,
+)
+
+
 def _kid_safe_text(text: str) -> bool:
+    blob = str(text or "")
+    if _TELUGU_UNSAFE_RE.search(blob):
+        return False
     try:
         from core.trends import _UNSAFE_OR_NOISE_RE  # type: ignore
 
-        return not _UNSAFE_OR_NOISE_RE.search(str(text or ""))
+        return not _UNSAFE_OR_NOISE_RE.search(blob)
     except Exception:
-        return not re.search(
-            r"\b(war|kill|killed|murder|death|dead|terror|weapon|gun|blood|sex|drug|suicide|abuse|bomb)\b",
-            str(text or ""),
-            re.I,
-        )
+        return True
 
 
 # --------------------------------------------------------------------------------------
@@ -334,7 +341,18 @@ def _grounded_web_search(llm_cfg: Any, today: dt.date, *, timeout: int = 25) -> 
             parts = ((cands[0].get("content") or {}).get("parts") or []) if cands else []
             text = "\n".join(str(p.get("text") or "") for p in parts).strip()
             lines = [re.sub(r"^[\-\*•\d\.\)\s]+", "", ln).strip() for ln in text.splitlines()]
-            lines = [ln[:200] for ln in lines if 12 <= len(ln) <= 260 and _kid_safe_text(ln)]
+            try:
+                from core.shared.web_search import is_unsafe_headline
+            except Exception:
+                is_unsafe_headline = lambda _s: False  # noqa: E731
+            lines = [
+                ln[:200]
+                for ln in lines
+                if 12 <= len(ln) <= 260
+                and _kid_safe_text(ln)
+                and not is_unsafe_headline(ln)
+                and _DDG_TOPICAL_RE.search(ln)
+            ]
             if lines:
                 return lines[:8]
         except Exception:
@@ -466,7 +484,7 @@ def _status(ep: dict[str, Any]) -> str:
 
 
 def _has_script(ep: dict[str, Any]) -> bool:
-    return isinstance(ep.get("script_override"), list) and len(ep["script_override"]) == 7
+    return isinstance(ep.get("script_override"), list) and len(ep["script_override"]) >= 7
 
 
 def _slot_table(cfg: Any) -> list[tuple[str, str, float]]:
@@ -480,11 +498,8 @@ def _slot_table(cfg: Any) -> list[tuple[str, str, float]]:
     if not out:
         out = [
             ("slot_1_0730", "07:30", 0.85),
-            ("slot_2_1030", "10:30", 0.72),
-            ("slot_3_1330", "13:30", 0.65),
             ("slot_4_1630", "16:30", 0.88),
             ("slot_5_1900", "19:00", 0.96),
-            ("slot_6_2100", "21:00", 0.94),
         ]
     return out
 
@@ -617,22 +632,23 @@ def _build_idea_prompt(
     prompt = (
         f"Plan Telugu-first Shorts for {date.isoformat()}. Create EXACTLY these episodes: {', '.join(want)}.\n\n"
         "TELUGU DAILY-LIFE & CULTURAL SCOPE (MANDATORY FOR ALL EPISODES)\n"
-        "- Ground EVERY episode in Telugu daily-life scenarios (Ammamma kathalu, Amma kitchen, school bus, gully cricket, "
-        "AP/Telangana festivals, Sriharikota ISRO, Telugu heroes/scientists) so Telugu kids immediately relate.\n"
-        "- Write `title`, `hook`, and `takeaway` in natural spoken Tenglish (e.g. 'Sriharikota nundi rocket 10 nimishallo space ki ela veltundi?'). "
-        "Keep `visual_idea` in English describing a Telugu/Indian cultural 2D scene with zero text in art.\n\n"
+        "- Ground episodes in warm Telugu storytelling relatable to kids in AP & Telangana: "
+        "switch naturally between the topic's true world (Sriharikota/ISRO space orbit, historic Telugu/Indian kingdoms, lush forests, labs) "
+        "and everyday family/school comparisons (Amma's kitchen, school bus, gully cricket) ONLY where an analogy genuinely clarifies the science or math—NEVER repeat the same prop/setting back-to-back.\n"
+        "- Include strong Space / ISRO / NASA / Moon / Mars / Sun cosmic curiosity regularly inside 'space_cosmos' or Space-angled 'tech' episodes, without forcing 'rocket' words into unrelated Wi-Fi/battery topics.\n"
+        "- Write `title`, `hook`, and `takeaway` in natural spoken Tenglish (vary hooks beyond 'ela?' or 'meeku telusa?'). "
+        "Keep `visual_idea` in English describing a vivid 2D scene with zero text in art.\n\n"
         "CATEGORY RULES\n"
-        "- TECH: kid-friendly technology, Sriharikota/ISRO rockets, everyday gadgets (phone battery, Wi-Fi, QR code, AI, solar panel) "
-        "explained via Telugu home/school analogies (Amma's kitchen, school bus, kirana shop). "
+        "- TECH: kid-friendly technology, Sriharikota/ISRO/NASA rockets, satellites, AI, solar, batteries, coding, or everyday gadgets "
+        "explained clearly via crisp relatable analogies. "
         f"series_key MUST be '{TECH_SERIES_KEY}'.\n"
         "- GOD: respectful, FACTUAL, story-based information about Telugu-cherished deities, temples, and festivals "
-        "(Tirupati Venkateswara, Narasimha/Prahlad, Sri Rama Navami, Vinayaka Chavithi, Ugadi, Sankranti, Bathukamma, Bonalu, "
-        "Vijayawada Kanaka Durga, Srisailam, Bhadrachalam, Basara Saraswati, Ramayana/Mahabharata). "
-        "Attribute beliefs ('Ramayanam lo...', 'Bhaktulu Ugadi roju...'). Never mock, never preach, no scary imagery. "
-        f"series_key MUST be '{GOD_SERIES_KEY}'. Subject ideas (least covered so far): {', '.join(god_hints) or 'Tirupati Venkateswara'}.\n"
-        "- FREE: fresh Telugu-first curiosity topics — Telugu heroes/legends (Tenali Ramakrishna, Sri Krishnadevaraya, Potana, "
-        "Pingali Venkayya, Mokshagundam Visvesvaraya, Satish Dhawan), AP/Telangana wonders (Lepakshi, Charminar, Amaravati), "
-        "Indian animals, or everyday Telugu home/school science & math tricks (idli steam, gully cricket spin, mango shop math). "
+        "(Sri Rama Navami, Vinayaka Chavithi, Ugadi, Sankranti, Bathukamma, Bonalu, Sammakka Sarakka, Maha Shivaratri, Vijayawada Kanaka Durga, Srisailam, Bhadrachalam, Basara Saraswati, Narasimha/Prahlad, Tirupati Venkateswara). "
+        "Pick a DIFFERENT deity/festival from the most recent pending days! Attribute beliefs ('Ramayanam lo...', 'Bhaktulu Ugadi roju...'). Never mock, never preach, no scary imagery. "
+        f"series_key MUST be '{GOD_SERIES_KEY}'. Subject ideas (least covered so far): {', '.join(god_hints) or 'Sammakka Sarakka (Medaram)'}.\n"
+        "- FREE: fresh, non-repetitive Telugu curiosity — Space & Cosmic Wonders (space_cosmos: Chandrayaan, Aditya-L1, planets, stars, eclipses), "
+        "Telugu heroes/wonders (indian_history_wonders: Charminar, Lepakshi, Potana, Satish Dhawan, Visvesvaraya, Tenali—avoid repeating recent heroes!), "
+        "amazing Indian animals/inventions (animals_inventions), or magical math tricks (magical_math). "
         f"Pick a series_key from: {allowed}. NEVER tech-gadget or god topics. "
         f"Already used series today (prefer others): {', '.join(day_series) or 'none'}. "
         "Prefer topics connected to today's context when one fits naturally.\n\n"
@@ -751,7 +767,7 @@ def _assign_slot(
     for sid in prefs:
         if sid in slot_ids and sid not in taken:
             return sid, times[sid]
-    return slot_ids[0], times[slot_ids[0]]  # day is over capacity (should not happen)
+    raise RuntimeError(f"All daily slots {slot_ids} are already occupied; refusing to double-book.")
 
 
 def replenish_daily_queue(
@@ -1017,6 +1033,9 @@ def replenish_daily_queue(
         for c, e in order:
             if id(e) in placed or _status(e) != "pending":
                 continue
+            if len(taken) >= len(slots):
+                pools[c].append(e)
+                continue
             slot, tm = _assign_slot(e, c, taken, slots, tracks_by_key, keep_current=False)
             taken.add(slot)
             before = (e.get("scheduled_date"), e.get("slot"))
@@ -1049,7 +1068,11 @@ def replenish_daily_queue(
                 for e in episodes
                 if _parse_date(e.get("scheduled_date")) == tail_date and not _movable(e)
             }
-            for c, e in day_eps:
+            for idx_ep, (c, e) in enumerate(day_eps):
+                if len(taken) >= len(slots):
+                    for rem_c, rem_e in day_eps[idx_ep:]:
+                        by_cat[rem_c].insert(0, rem_e)
+                    break
                 slot, tm = _assign_slot(e, c, taken, slots, tracks_by_key, keep_current=True)
                 taken.add(slot)
                 before = (e.get("scheduled_date"), e.get("slot"))

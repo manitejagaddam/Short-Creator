@@ -80,3 +80,17 @@ export function shortGenreName(genre) {
   if (gl.includes('comedy')) return 'Comedy Slapstick';
   return g;
 }
+
+export function safeHttpUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return null;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}

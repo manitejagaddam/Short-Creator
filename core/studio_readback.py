@@ -103,6 +103,7 @@ def readback_studio_edits(
     *,
     now: dt.datetime | None = None,
     launch_start: dt.date | None = None,
+    slots: dict[str, Any] | None = None,
     log: LogFn | None = None,
 ) -> dict[str, Any]:
     """Merge newer Studio edits from Supabase into `state['episodes']` in place.
@@ -191,6 +192,8 @@ def readback_studio_edits(
 
                 sb_ts = parse_iso_dt(row.get("updated_at"))
                 local_ts = parse_iso_dt(ep.get("updated_at"))
+                if sb_ts is None and local_ts is not None:
+                    continue
                 if sb_ts is not None and local_ts is not None and sb_ts <= local_ts:
                     continue  # local record is at least as new -> pipeline/git wins
 
@@ -199,11 +202,17 @@ def readback_studio_edits(
                         ep[field] = "" if field not in ("youtube_tags",) else []
                     else:
                         ep[field] = value
+                if "slot" in diffs and "publish_time_ist" not in diffs and slots:
+                    slot_def = slots.get(str(diffs["slot"] or "").strip())
+                    slot_time = getattr(slot_def, "time_ist", None) if slot_def is not None else None
+                    if slot_time:
+                        ep["publish_time_ist"] = slot_time
                 if "scheduled_date" in diffs and launch_start is not None:
                     try:
                         sched = dt.date.fromisoformat(str(diffs["scheduled_date"])[:10])
-                        ep["day"] = (sched - launch_start).days + 1
-                        ep["week"] = (ep["day"] - 1) // 7 + 1
+                        day_num = max(1, (sched - launch_start).days + 1)
+                        ep["day"] = day_num
+                        ep["week"] = (day_num - 1) // 7 + 1
                         ep.pop("postponed_reason", None)
                     except Exception:
                         pass

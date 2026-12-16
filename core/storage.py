@@ -298,24 +298,35 @@ class BaseSupabaseStore(ABC):
         for col in columns or ():
             if col not in wanted:
                 wanted.append(col)
-        query: dict[str, str] = {"select": ",".join(wanted), "order": "episode_id.asc", "limit": "1000"}
+        base_query: dict[str, str] = {"select": ",".join(wanted), "order": "episode_id.asc"}
         if statuses:
-            query["status"] = f"in.({','.join(statuses)})"
-        try:
-            resp = requests.get(
-                f"{self.supabase_config.url}/rest/v1/{table}",
-                params=query,
-                headers=headers,
-                timeout=timeout,
-            )
-        except Exception as exc:
-            logger.warning("Supabase episodes fetch error: %s", exc)
-            return None
-        if not resp.ok:
-            log_http_failure("Supabase episodes fetch", resp)
-            return None
-        data = resp.json()
-        return data if isinstance(data, list) else None
+            base_query["status"] = f"in.({','.join(statuses)})"
+        page_size = 1000
+        offset = 0
+        all_rows: list[dict[str, Any]] = []
+        while True:
+            query = {**base_query, "limit": str(page_size), "offset": str(offset)}
+            try:
+                resp = requests.get(
+                    f"{self.supabase_config.url}/rest/v1/{table}",
+                    params=query,
+                    headers=headers,
+                    timeout=timeout,
+                )
+            except Exception as exc:
+                logger.warning("Supabase episodes fetch error: %s", exc)
+                return None
+            if not resp.ok:
+                log_http_failure("Supabase episodes fetch", resp)
+                return None
+            data = resp.json()
+            if not isinstance(data, list):
+                return None
+            all_rows.extend(data)
+            if len(data) < page_size:
+                break
+            offset += page_size
+        return all_rows
 
     def storage_object_key(self, ep: dict[str, Any], kind: str = "video") -> str:
         """Compute object key inside this channel's Storage bucket."""
@@ -713,13 +724,16 @@ class ChannelSupabaseStore(BaseSupabaseStore):
                 existing_cfg.get("launch_start_date", self.cfg.launch_start_date),
             ),
             "timezone": state.get("timezone", existing_cfg.get("timezone", self.cfg.timezone)),
-            "daily_quota": state.get(
-                "daily_quota", existing_cfg.get("daily_quota", self.cfg.daily_quota)
+            "daily_quota": int(
+                self.cfg.daily_quota
+                or state.get("daily_quota")
+                or existing_cfg.get("daily_quota")
+                or 3
             ),
         }
-        if "slots" in state or self._is_zinker_schema():
-            merged_cfg["slots"] = state.get(
-                "slots", existing_cfg.get("slots", list(self.cfg.slots.keys()))
+        if "slots" in state or self.cfg.slots or self._is_zinker_schema():
+            merged_cfg["slots"] = list(
+                state.get("slots") or list(self.cfg.slots.keys()) or existing_cfg.get("slots") or []
             )
         if not self._is_zinker_schema():
             merged_cfg["social_handles"] = state.get(
@@ -749,6 +763,40 @@ class ChannelSupabaseStore(BaseSupabaseStore):
         if not resp.ok:
             log_http_failure("Supabase config upsert", resp)
         return bool(resp.ok)
+
+    def prune_stale_pending_episodes(self, valid_ids: set[int]) -> int:
+        """Delete orphaned `pending` Supabase rows whose `episode_id` is absent from `valid_ids`."""
+        table = self.cfg.supabase.episodes_table
+        headers, _ = self.auth_headers({"Prefer": "return=minimal"})
+        if headers is None or not table or not valid_ids:
+            return 0
+        rows = self.fetch_episode_rows(columns=["status"])
+        if rows is None:
+            return 0
+        stale_ids = sorted(
+            int(r["episode_id"])
+            for r in rows
+            if r.get("episode_id") is not None
+            and int(r["episode_id"]) not in valid_ids
+            and str(r.get("status") or "").strip().lower() == "pending"
+        )
+        if not stale_ids:
+            return 0
+        deleted = 0
+        for i in range(0, len(stale_ids), 25):
+            chunk = stale_ids[i : i + 25]
+            id_list = ",".join(str(x) for x in chunk)
+            resp = requests.delete(
+                f"{self.supabase_config.url}/rest/v1/{table}",
+                params={"episode_id": f"in.({id_list})", "status": "eq.pending"},
+                headers=headers,
+                timeout=DEFAULT_TIMEOUT,
+            )
+            if resp.ok:
+                deleted += len(chunk)
+            else:
+                log_http_failure("Supabase stale pending prune", resp)
+        return deleted
 
     def storage_object_key(self, ep: dict[str, Any], kind: str = "video") -> str:
         """Compute channel-compatible Supabase Storage object key."""

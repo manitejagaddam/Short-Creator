@@ -8,13 +8,17 @@ plugin-specific routes via `register_routes(extra_get, extra_post)`.
 
 from __future__ import annotations
 
-import contextlib
 import datetime as dt
+import hmac
 import inspect
 import io
 import json
+import logging
 import mimetypes
 import re
+import secrets
+import subprocess
+import sys
 import threading
 import uuid
 import webbrowser
@@ -28,7 +32,13 @@ from urllib.parse import parse_qs, unquote, urlparse
 from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig
 from core.storage import BaseSupabaseStore, ChannelSupabaseStore
-from core.shared.util import channel_now as _channel_now, slugify as _shared_slugify
+from core.shared.util import (
+    atomic_write_json,
+    atomic_write_text,
+    channel_now as _channel_now,
+    redact_obj,
+    slugify as _shared_slugify,
+)
 from core.telemetry import redact_secrets
 from core.uploaders import MetaChannelUploader, YouTubeChannelUploader
 from core.plugins.base import CreativePlugin
@@ -86,6 +96,72 @@ BASE_SETTINGS_KEYS: tuple[str, ...] = (
 )
 
 MAX_JOBS_HISTORY = 50
+
+
+class _ThreadLocalStreamProxy:
+    """Thread-safe stream router so concurrent job threads never clobber global sys.stdout/stderr."""
+
+    def __init__(self, orig: Any) -> None:
+        self._orig = orig
+        self._tls = threading.local()
+
+    def set_buffer(self, buf: io.StringIO | None) -> None:
+        self._tls.buf = buf
+
+    def write(self, data: str) -> int:
+        buf = getattr(self._tls, "buf", None)
+        if buf is not None:
+            return buf.write(data)
+        return self._orig.write(data)
+
+    def flush(self) -> None:
+        buf = getattr(self._tls, "buf", None)
+        if buf is not None:
+            buf.flush()
+            return
+        self._orig.flush()
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._orig, name)
+
+
+class _ThreadScopedLogHandler(logging.Handler):
+    """Capture logging records emitted on a single worker thread into its StringIO buffer."""
+
+    def __init__(self, thread_id: int, buf: io.StringIO) -> None:
+        super().__init__()
+        self._thread_id = thread_id
+        self._buf = buf
+        self.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if record.thread != self._thread_id:
+            return
+        try:
+            self._buf.write(self.format(record) + "\n")
+        except Exception:
+            pass
+
+
+_STREAM_PROXY_LOCK = threading.Lock()
+_STDOUT_PROXY: _ThreadLocalStreamProxy | None = None
+_STDERR_PROXY: _ThreadLocalStreamProxy | None = None
+
+
+def _ensure_stream_proxies() -> tuple[_ThreadLocalStreamProxy, _ThreadLocalStreamProxy]:
+    global _STDOUT_PROXY, _STDERR_PROXY
+    with _STREAM_PROXY_LOCK:
+        if not isinstance(sys.stdout, _ThreadLocalStreamProxy):
+            _STDOUT_PROXY = _ThreadLocalStreamProxy(sys.stdout)
+            sys.stdout = _STDOUT_PROXY  # type: ignore[assignment]
+        else:
+            _STDOUT_PROXY = sys.stdout
+        if not isinstance(sys.stderr, _ThreadLocalStreamProxy):
+            _STDERR_PROXY = _ThreadLocalStreamProxy(sys.stderr)
+            sys.stderr = _STDERR_PROXY  # type: ignore[assignment]
+        else:
+            _STDERR_PROXY = sys.stderr
+        return _STDOUT_PROXY, _STDERR_PROXY
 
 
 def _safe_resolve_under(base_dir: Path, rel_path: str) -> Path | None:
@@ -168,11 +244,12 @@ class BaseDashboardApp:
         self.yt = YouTubeChannelUploader(cfg, self.lock, repo_root=self.repo_root)
         self.meta = MetaChannelUploader(cfg, self.lock, repo_root=self.repo_root)
 
-        self.state_lock = threading.Lock()
+        self.state_lock = threading.RLock()
         self.env_lock = threading.Lock()
         self.jobs_lock = threading.Lock()
         self.jobs: dict[str, dict[str, Any]] = {}
         self.job_order: list[str] = []
+        self.auth_token: str = secrets.token_urlsafe(32)
 
         self._extra_get_routes: list[tuple[str, Callable[..., Any]]] = []
         self._extra_post_routes: list[tuple[str, Callable[..., Any]]] = []
@@ -223,11 +300,11 @@ class BaseDashboardApp:
             "status": status,
         }
         if details is not None:
-            entry["details"] = json.loads(self.redact(json.dumps(details, ensure_ascii=False)))
+            entry["details"] = redact_obj(details, self._secret_values())
 
         ev_file = self.cfg.paths.logs_dir / f"{self.cfg.slug}_events.jsonl"
         with open(ev_file, "a", encoding="utf-8") as fh:
-            fh.write(self.redact(json.dumps(entry, ensure_ascii=False)) + "\n")
+            fh.write(self.redact(json.dumps(redact_obj(entry, self._secret_values()), ensure_ascii=False)) + "\n")
         return entry
 
     def allowed_media_dirs(self) -> tuple[Path, ...]:
@@ -276,10 +353,7 @@ class BaseDashboardApp:
     def save_episodes_state(self, state: dict[str, Any]) -> None:
         ep_file = self.cfg.paths.episodes_file
         with self.state_lock:
-            ep_file.parent.mkdir(parents=True, exist_ok=True)
-            tmp = ep_file.with_suffix(ep_file.suffix + ".tmp")
-            tmp.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            tmp.replace(ep_file)
+            atomic_write_json(ep_file, state, indent=2, ensure_ascii=False)
 
         if self.store is not None:
             try:
@@ -308,7 +382,11 @@ class BaseDashboardApp:
         kf_dir = self.cfg.paths.logs_dir / f"ep_{ep_id:02d}_keyframes"
         keyframes: list[str] = []
         if kf_dir.is_dir():
-            for p in sorted(kf_dir.glob("keyframe_*.png")):
+            def _kf_sort_key(p: Path) -> tuple[int, str]:
+                m = re.search(r"keyframe_(\d+)", p.stem) or re.search(r"(\d+)", p.stem)
+                return (int(m.group(1)) if m else 10**9, p.name)
+
+            for p in sorted(kf_dir.glob("keyframe_*.png"), key=_kf_sort_key):
                 try:
                     rel_kf = p.resolve().relative_to(self.repo_root.resolve()).as_posix()
                     keyframes.append(f"/media/{rel_kf}")
@@ -396,10 +474,7 @@ class BaseDashboardApp:
                 if yt_id:
                     match["youtube_playlist_id"] = yt_id
                     match["youtube_playlist_url"] = yt_url
-            pl_file.parent.mkdir(parents=True, exist_ok=True)
-            tmp = pl_file.with_suffix(".json.tmp")
-            tmp.write_text(json.dumps(pl_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            tmp.replace(pl_file)
+            atomic_write_json(pl_file, pl_doc, indent=2, ensure_ascii=False)
 
         if self.store is not None and self.store.can_write():
             try:
@@ -426,10 +501,7 @@ class BaseDashboardApp:
         data["updated_at"] = self.now().isoformat(timespec="seconds")
         bfile = self.cfg.paths.content_brain_file
         with self.state_lock:
-            bfile.parent.mkdir(parents=True, exist_ok=True)
-            tmp = bfile.with_suffix(".json.tmp")
-            tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            tmp.replace(bfile)
+            atomic_write_json(bfile, data, indent=2, ensure_ascii=False)
         self.log_event("dashboard.brain_update", status="ok", details={"keys": sorted(data.keys())})
         return data
 
@@ -631,55 +703,56 @@ class BaseDashboardApp:
     def update_episode(self, episode_id: int, payload: dict[str, Any]) -> dict[str, Any]:
         editable = self.editable_episode_fields()
         valid_slots = self.valid_slots()
-        state = self.load_episodes_state()
-        episodes = state.get("episodes") or []
-        target = next((ep for ep in episodes if int(ep.get("episode_id", -1)) == episode_id), None)
-        if target is None:
-            raise KeyError(f"Episode {episode_id} not found")
+        with self.state_lock:
+            state = self.load_episodes_state()
+            episodes = state.get("episodes") or []
+            target = next((ep for ep in episodes if int(ep.get("episode_id", -1)) == episode_id), None)
+            if target is None:
+                raise KeyError(f"Episode {episode_id} not found")
 
-        launch_start_iso = str(state.get("launch_start_date") or self.cfg.launch_start_date)
-        for field, val in payload.items():
-            if field not in editable:
-                raise ValueError(f"Field '{field}' is not editable")
-            if field == "status":
-                s_val = str(val).strip()
-                if s_val not in VALID_STATUSES:
-                    raise ValueError(f"Invalid status '{s_val}'")
-                target["status"] = s_val
-            elif field == "slot":
-                sl_val = str(val).strip()
-                if valid_slots and sl_val not in valid_slots:
-                    raise ValueError(f"Invalid slot '{sl_val}'")
-                target["slot"] = sl_val
-                if sl_val in self.cfg.slots:
-                    target["publish_time_ist"] = self.cfg.slots[sl_val].time_ist
-            elif field == "scheduled_date":
-                d_str = str(val).strip()
-                if d_str:
-                    start_d = dt.date.fromisoformat(launch_start_iso)
-                    cur_d = dt.date.fromisoformat(d_str)
-                    day_num = max(1, (cur_d - start_d).days + 1)
-                    wk = ((day_num - 1) // 7) + 1
-                    target["scheduled_date"] = d_str
-                    target["day"] = day_num
-                    target["week"] = wk
-            elif field == "youtube_tags":
-                if isinstance(val, str):
-                    tags = [t.strip() for t in val.split(",") if t.strip()]
-                elif isinstance(val, list):
-                    tags = [str(t).strip() for t in val if str(t).strip()]
+            launch_start_iso = str(state.get("launch_start_date") or self.cfg.launch_start_date)
+            for field, val in payload.items():
+                if field not in editable:
+                    raise ValueError(f"Field '{field}' is not editable")
+                if field == "status":
+                    s_val = str(val).strip()
+                    if s_val not in VALID_STATUSES:
+                        raise ValueError(f"Invalid status '{s_val}'")
+                    target["status"] = s_val
+                elif field == "slot":
+                    sl_val = str(val).strip()
+                    if valid_slots and sl_val not in valid_slots:
+                        raise ValueError(f"Invalid slot '{sl_val}'")
+                    target["slot"] = sl_val
+                    if sl_val in self.cfg.slots:
+                        target["publish_time_ist"] = self.cfg.slots[sl_val].time_ist
+                elif field == "scheduled_date":
+                    d_str = str(val).strip()
+                    if d_str:
+                        start_d = dt.date.fromisoformat(launch_start_iso)
+                        cur_d = dt.date.fromisoformat(d_str)
+                        day_num = max(1, (cur_d - start_d).days + 1)
+                        wk = ((day_num - 1) // 7) + 1
+                        target["scheduled_date"] = d_str
+                        target["day"] = day_num
+                        target["week"] = wk
+                elif field == "youtube_tags":
+                    if isinstance(val, str):
+                        tags = [t.strip() for t in val.split(",") if t.strip()]
+                    elif isinstance(val, list):
+                        tags = [str(t).strip() for t in val if str(t).strip()]
+                    else:
+                        raise ValueError("youtube_tags must be a list or comma-separated string")
+                    target["youtube_tags"] = tags
+                elif field in {"youtube_url", "instagram_url", "facebook_url"}:
+                    s = str(val).strip() if val is not None else ""
+                    target[field] = s or None
                 else:
-                    raise ValueError("youtube_tags must be a list or comma-separated string")
-                target["youtube_tags"] = tags
-            elif field in {"youtube_url", "instagram_url", "facebook_url"}:
-                s = str(val).strip() if val is not None else ""
-                target[field] = s or None
-            else:
-                target[field] = val
+                    target[field] = val
 
-        target["updated_at"] = self.now().isoformat(timespec="seconds")
-        self.save_episodes_state(state)
-        enriched = self.enrich_episode(target)
+            target["updated_at"] = self.now().isoformat(timespec="seconds")
+            self.save_episodes_state(state)
+            enriched = self.enrich_episode(target)
         self.log_event(
             "dashboard.episode_update",
             episode_id=episode_id,
@@ -693,29 +766,32 @@ class BaseDashboardApp:
         if ep_a_id == ep_b_id:
             raise ValueError("ep_a and ep_b must be different episode IDs")
 
-        state = self.load_episodes_state()
-        episodes = state.get("episodes") or []
-        ep_a = next((ep for ep in episodes if int(ep.get("episode_id", -1)) == ep_a_id), None)
-        ep_b = next((ep for ep in episodes if int(ep.get("episode_id", -1)) == ep_b_id), None)
-        if ep_a is None or ep_b is None:
-            raise KeyError("One or both episode IDs were not found")
+        with self.state_lock:
+            state = self.load_episodes_state()
+            episodes = state.get("episodes") or []
+            ep_a = next((ep for ep in episodes if int(ep.get("episode_id", -1)) == ep_a_id), None)
+            ep_b = next((ep for ep in episodes if int(ep.get("episode_id", -1)) == ep_b_id), None)
+            if ep_a is None or ep_b is None:
+                raise KeyError("One or both episode IDs were not found")
 
-        for k in ("day", "scheduled_date", "week", "week_label", "slot", "publish_time_ist"):
-            if k in ep_a or k in ep_b:
-                ep_a[k], ep_b[k] = ep_b.get(k), ep_a.get(k)
+            for k in ("day", "scheduled_date", "week", "week_label", "slot", "publish_time_ist"):
+                if k in ep_a or k in ep_b:
+                    ep_a[k], ep_b[k] = ep_b.get(k), ep_a.get(k)
 
-        now_iso = self.now().isoformat(timespec="seconds")
-        ep_a["updated_at"] = now_iso
-        ep_b["updated_at"] = now_iso
-        state["episodes"] = episodes
-        self.save_episodes_state(state)
+            now_iso = self.now().isoformat(timespec="seconds")
+            ep_a["updated_at"] = now_iso
+            ep_b["updated_at"] = now_iso
+            state["episodes"] = episodes
+            self.save_episodes_state(state)
+            ep_a_out = self.enrich_episode(ep_a)
+            ep_b_out = self.enrich_episode(ep_b)
 
         self.log_event("dashboard.episode_swap", status="ok", details={"ep_a": ep_a_id, "ep_b": ep_b_id})
         return {
             "ok": True,
             "swapped": [ep_a_id, ep_b_id],
-            "ep_a": self.enrich_episode(ep_a),
-            "ep_b": self.enrich_episode(ep_b),
+            "ep_a": ep_a_out,
+            "ep_b": ep_b_out,
         }
 
     def update_settings(self, payload: dict[str, Any]) -> dict[str, str]:
@@ -757,7 +833,7 @@ class BaseDashboardApp:
                     new_lines.append(raw_line)
             for k, v in remaining.items():
                 new_lines.append(f"{k}={v}")
-            env_file.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+            atomic_write_text(env_file, "\n".join(new_lines) + "\n", encoding="utf-8")
             for k, v in updates.items():
                 self.cfg.env[k] = v
 
@@ -828,15 +904,32 @@ class BaseDashboardApp:
             "schedule_days",
             "sync_playlists",
             "sync_insights",
+            "scheduler_install",
+            "scheduler_uninstall",
         }
         if action not in valid_actions:
             raise ValueError(f"Unsupported action '{action}'")
+
+        scheduler_script: Path | None = None
+        if action in {"scheduler_install", "scheduler_uninstall"}:
+            if sys.platform != "win32":
+                raise ValueError(f"Action '{action}' is only supported on Windows hosts")
+            auto_dir = self.cfg.paths.root / "automation"
+            candidates = [
+                auto_dir / f"setup_{self.cfg.slug}_scheduler.ps1",
+                auto_dir / "setup_windows_scheduler.ps1",
+            ]
+            if auto_dir.is_dir():
+                candidates.extend(sorted(auto_dir.glob("setup_*scheduler*.ps1")))
+            scheduler_script = next((p for p in candidates if p.is_file()), None)
+            if scheduler_script is None:
+                raise ValueError(f"Scheduler script not found for channel '{self.cfg.slug}'")
 
         job_id = uuid.uuid4().hex[:12]
         job: dict[str, Any] = {
             "job_id": job_id,
             "action": action,
-            "params": json.loads(self.redact(json.dumps(payload, ensure_ascii=False))),
+            "params": redact_obj(payload, self._secret_values()),
             "command": f"runner:{self.cfg.slug}:{action}",
             "status": "running",
             "exit_code": None,
@@ -850,10 +943,41 @@ class BaseDashboardApp:
 
         def _worker() -> None:
             buf = io.StringIO()
+            stdout_proxy, stderr_proxy = _ensure_stream_proxies()
+            log_handler = _ThreadScopedLogHandler(threading.get_ident(), buf)
+            root_logger = logging.getLogger()
+            root_logger.addHandler(log_handler)
+            stdout_proxy.set_buffer(buf)
+            stderr_proxy.set_buffer(buf)
+            runner: Any = None
             try:
-                runner = self.runner_factory()
-                dry_run = bool(payload.get("dry_run", False))
-                with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+                if action in {"scheduler_install", "scheduler_uninstall"}:
+                    assert scheduler_script is not None
+                    flag = "-Install" if action == "scheduler_install" else "-Uninstall"
+                    proc = subprocess.run(
+                        [
+                            "powershell",
+                            "-NoProfile",
+                            "-ExecutionPolicy",
+                            "Bypass",
+                            "-File",
+                            str(scheduler_script),
+                            flag,
+                        ],
+                        capture_output=True,
+                        text=True,
+                        cwd=str(self.repo_root),
+                        timeout=120,
+                    )
+                    if proc.stdout:
+                        buf.write(proc.stdout)
+                    if proc.stderr:
+                        buf.write(proc.stderr)
+                    rc = int(proc.returncode)
+                    res: Any = {"ok": rc == 0, "script": str(scheduler_script), "flag": flag}
+                else:
+                    runner = self.runner_factory()
+                    dry_run = bool(payload.get("dry_run", False))
                     if action == "preflight":
                         res = runner.run_preflight()
                         rc = 1 if res.get("fails") else 0
@@ -901,7 +1025,9 @@ class BaseDashboardApp:
                         rc = 0
                     elif action == "sync_playlists":
                         st = runner.load_episodes()
-                        res = runner.yt.sync_playlists(st.get("episodes") or [])
+                        res = runner.yt.sync_playlists(st.get("episodes") or [], logger=runner._get_logger())
+                        if hasattr(runner, "_persist_synced_playlists"):
+                            runner._persist_synced_playlists(res.get("playlists") or [])
                         runner.save_episodes(st)
                         rc = 0
                     elif action == "sync_insights":
@@ -919,6 +1045,15 @@ class BaseDashboardApp:
                     self.append_job_output(job_id, line)
                 self.append_job_output(job_id, f"[error] {exc}")
                 self.finish_job(job_id, 1, error=str(exc))
+            finally:
+                if runner is not None:
+                    try:
+                        runner.close()
+                    except Exception:
+                        pass
+                stdout_proxy.set_buffer(None)
+                stderr_proxy.set_buffer(None)
+                root_logger.removeHandler(log_handler)
 
         threading.Thread(target=_worker, name=f"dash-job-{job_id}", daemon=True).start()
         with self.jobs_lock:
@@ -949,6 +1084,82 @@ class BaseDashboardApp:
         class _DashboardHandler(BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
 
+            def _allowed_hosts(self) -> set[str]:
+                base = app.host or "127.0.0.1"
+                hosts = {f"{base}:{app.port}"}
+                if base in {"127.0.0.1", "localhost"}:
+                    hosts.update({f"127.0.0.1:{app.port}", f"localhost:{app.port}"})
+                return {h.lower() for h in hosts}
+
+            def _allowed_origins(self) -> set[str]:
+                base = app.host or "127.0.0.1"
+                origins = {f"http://{base}:{app.port}"}
+                if base in {"127.0.0.1", "localhost"}:
+                    origins.update({f"http://127.0.0.1:{app.port}", f"http://localhost:{app.port}"})
+                return {o.lower() for o in origins}
+
+            def _cors_origin(self) -> str:
+                req_origin = (self.headers.get("Origin") or "").strip()
+                if req_origin and req_origin.lower() in self._allowed_origins():
+                    return req_origin
+                return f"http://{app.host or '127.0.0.1'}:{app.port}"
+
+            def _validate_request_origin(self) -> bool:
+                host_hdr = (self.headers.get("Host") or "").strip().lower()
+                if host_hdr not in self._allowed_hosts():
+                    self._send_json(HTTPStatus.FORBIDDEN, {"error": "Forbidden Host header"})
+                    return False
+                sec_fetch = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+                if sec_fetch == "cross-site":
+                    self._send_json(HTTPStatus.FORBIDDEN, {"error": "Cross-site request blocked"})
+                    return False
+                origin = (self.headers.get("Origin") or "").strip().lower()
+                if origin and origin not in self._allowed_origins():
+                    self._send_json(HTTPStatus.FORBIDDEN, {"error": "Forbidden Origin header"})
+                    return False
+                return True
+
+            def _require_dashboard_token(self) -> bool:
+                provided = (self.headers.get("X-Dashboard-Token") or "").strip()
+                if not provided or not hmac.compare_digest(provided, app.auth_token):
+                    self._send_json(
+                        HTTPStatus.UNAUTHORIZED,
+                        {"error": "Missing or invalid X-Dashboard-Token"},
+                    )
+                    return False
+                return True
+
+            def _serve_html_with_token(self, path: Path) -> None:
+                if not path.is_file():
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": "File not found"})
+                    return
+                html_text = path.read_text(encoding="utf-8")
+                token_json = json.dumps(app.auth_token)
+                inject = (
+                    f"<script>(function(){{var t={token_json};window.__DASHBOARD_TOKEN__=t;"
+                    'var o=window.fetch;if(typeof o==="function"){window.fetch=function(i,n){'
+                    'var u=typeof i==="string"?i:(i&&i.url)||"";'
+                    'if(u.indexOf("/api/")===0||u.indexOf(window.location.origin+"/api/")===0){'
+                    'n=n?Object.assign({},n):{};'
+                    'var h=new Headers(n.headers||(typeof Request!=="undefined"&&i instanceof Request?i.headers:undefined)||undefined);'
+                    'if(!h.has("X-Dashboard-Token")){h.set("X-Dashboard-Token",t);}n.headers=h;}'
+                    "return o.call(this,i,n);};}})();</script>"
+                )
+                head_match = re.search(r"<head[^>]*>", html_text, flags=re.IGNORECASE)
+                if head_match:
+                    idx = head_match.end()
+                    html_text = html_text[:idx] + inject + html_text[idx:]
+                else:
+                    html_text = inject + html_text
+                raw = html_text.encode("utf-8")
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(raw)
+
             def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
                 return
 
@@ -958,18 +1169,22 @@ class BaseDashboardApp:
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.send_header("Content-Length", str(len(raw)))
                 self.send_header("Cache-Control", "no-store")
-                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Access-Control-Allow-Origin", self._cors_origin())
+                self.send_header("Vary", "Origin")
                 self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Dashboard-Token")
                 self.end_headers()
                 if self.command != "HEAD":
                     self.wfile.write(raw)
 
             def do_OPTIONS(self) -> None:  # noqa: N802
+                if not self._validate_request_origin():
+                    return
                 self.send_response(HTTPStatus.NO_CONTENT)
-                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Access-Control-Allow-Origin", self._cors_origin())
+                self.send_header("Vary", "Origin")
                 self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Dashboard-Token")
                 self.send_header("Content-Length", "0")
                 self.end_headers()
 
@@ -1064,9 +1279,14 @@ class BaseDashboardApp:
                 self.do_GET()
 
             def do_GET(self) -> None:  # noqa: N802
+                if not self._validate_request_origin():
+                    return
                 parsed = urlparse(self.path)
                 path = parsed.path
                 qs = parse_qs(parsed.query)
+
+                if path.startswith("/api/") and not self._require_dashboard_token():
+                    return
 
                 for route_pat, handler_fn in app._extra_get_routes:
                     if path == route_pat or re.fullmatch(route_pat, path):
@@ -1084,7 +1304,7 @@ class BaseDashboardApp:
                 if path in {"/", "/index.html"}:
                     web_index = app.web_dist_dir / "index.html"
                     if web_index.is_file():
-                        self._serve_file(web_index)
+                        self._serve_html_with_token(web_index)
                     else:
                         self._send_json(
                             HTTPStatus.SERVICE_UNAVAILABLE,
@@ -1220,14 +1440,18 @@ class BaseDashboardApp:
 
                 web_index = app.web_dist_dir / "index.html"
                 if web_index.is_file() and not path.startswith("/api/"):
-                    self._serve_file(web_index)
+                    self._serve_html_with_token(web_index)
                     return
 
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found"})
 
             def do_POST(self) -> None:  # noqa: N802
+                if not self._validate_request_origin():
+                    return
                 parsed = urlparse(self.path)
                 path = parsed.path
+                if path.startswith("/api/") and not self._require_dashboard_token():
+                    return
 
                 try:
                     payload = self._read_json_body()
@@ -1339,6 +1563,7 @@ class BaseDashboardApp:
         srv = self.server or self.build_server()
         url = f"http://{self.host}:{self.port}/"
         print(f"{self.cfg.display_name} Command Center running at {url} (Ctrl+C to stop)")
+        print(f"Dashboard auth token (X-Dashboard-Token): {self.auth_token}")
         if open_browser:
             threading.Timer(0.4, lambda: webbrowser.open(url)).start()
         try:

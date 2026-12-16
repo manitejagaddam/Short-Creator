@@ -1,4 +1,4 @@
-"""Daily 6x/day Kids Educational Shorts & Reels Pipeline Orchestrator (Tiny Genius).
+"""Daily 3x/day Kids Educational Shorts & Reels Pipeline Orchestrator (Tiny Genius).
 
 Delegates execution, state persistence, 9:16 video verification, Cloudinary cache
 lifecycle, upload pacing, and multi-platform uploads to `core.runner.BasePipelineRunner`
@@ -13,6 +13,7 @@ import datetime as dt
 import json
 import logging
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -56,6 +57,9 @@ def _parse_env_stdlib(env_path: Path) -> None:
         val = val.strip()
         if len(val) >= 2 and v_quote(val):
             val = val[1:-1]
+        elif "#" in val:
+            # Strip inline comments on unquoted values (matching python-dotenv)
+            val = re.split(r"\s+#", val, maxsplit=1)[0].strip()
         if key:
             os.environ.setdefault(key, val)
 
@@ -275,7 +279,7 @@ def print_week_status_table(state: dict[str, Any], target_date: dt.date, target_
         bucket["total"] += 1
 
     print(
-        f"Catalog Summary: {len(episodes)} episodes | daily_quota={state.get('daily_quota', 2)} | "
+        f"Catalog Summary: {len(episodes)} episodes | daily_quota={state.get('daily_quota', 3)} | "
         f"launch_start={launch_start.isoformat()} | {counts}"
     )
     print(
@@ -319,7 +323,7 @@ def print_logs_view(limit: int = 20) -> None:
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run daily 6x/day Kids Educational Shorts & Reels pipeline.")
+    parser = argparse.ArgumentParser(description="Run daily 3x/day Kids Educational Shorts & Reels pipeline.")
     parser.add_argument("--ep", type=int, default=None, help="Target a specific episode_id (e.g. 30)")
     parser.add_argument("--force", action="store_true", help="Force regenerate MP4 & overwrite Cloudinary video")
     parser.add_argument("--day", type=int, default=None, help="Target launch day (1-30)")
@@ -340,11 +344,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
             "morning",
             "afternoon",
             "slot_1_0730",
-            "slot_2_1030",
-            "slot_3_1330",
             "slot_4_1630",
             "slot_5_1900",
-            "slot_6_2100",
         ],
         default="all",
         help="Slot filter",
@@ -479,7 +480,7 @@ def main(argv: list[str] | None = None) -> None:
             return
 
         if result.get("modified") and not dry_run:
-            # Queue replenishment (1 tech + 1 god + 4 free per day) is handled by the plugin's
+            # Queue replenishment (1 tech + 1 god + 1 free per day, daily_quota=3) is handled by the plugin's
             # `replenish_queue` hook inside the core script-batch step, not after every run.
             print(f"\nUpdated {DATA_FILE}")
         elif dry_run:

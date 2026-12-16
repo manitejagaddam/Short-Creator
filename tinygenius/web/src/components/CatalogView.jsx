@@ -14,7 +14,7 @@ import {
 import StatusPill from './StatusPill';
 import { AnimatedTabs } from './aceternity/AnimatedTabs';
 import { CardSpotlight } from './aceternity/CardSpotlight';
-import { formatSlotShort, shortSeriesName } from '../utils/formatters';
+import { formatSlotShort, safeHttpUrl, shortSeriesName } from '../utils/formatters';
 
 const SERIES_QUICK_TABS = [
   { value: '', label: 'All Tracks' },
@@ -415,56 +415,64 @@ export default function CatalogView({
                       className="px-4 py-3 align-top whitespace-nowrap"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="flex items-center gap-1.5">
-                        {ep.youtube_url ? (
-                          <a
-                            href={ep.youtube_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-rose-200 hover:bg-rose-500/20 hover:text-white transition-colors"
-                          >
-                            <span>YT</span>
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        ) : null}
-                        {ep.instagram_url ? (
-                          <a
-                            href={ep.instagram_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-fuchsia-500/35 bg-fuchsia-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-fuchsia-200 hover:bg-fuchsia-500/20 hover:text-white transition-colors"
-                          >
-                            <span>IG</span>
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        ) : null}
-                        {ep.facebook_url ? (
-                          <a
-                            href={ep.facebook_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-sky-200 hover:bg-sky-500/20 hover:text-white transition-colors"
-                          >
-                            <span>FB</span>
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        ) : null}
-                        {ep.storage_video_url ? (
-                          <a
-                            href={ep.storage_video_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Open MP4 in Supabase Storage"
-                            className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/20 hover:text-white transition-colors"
-                          >
-                            <Film className="h-3 w-3" />
-                            <span>MP4</span>
-                          </a>
-                        ) : null}
-                        {!ep.youtube_url && !ep.instagram_url && !ep.facebook_url && !ep.storage_video_url && (
-                          <span className="font-mono text-[11px] text-slate-600">—</span>
-                        )}
-                      </div>
+                      {(() => {
+                        const ytHref = safeHttpUrl(ep.youtube_url);
+                        const igHref = safeHttpUrl(ep.instagram_url);
+                        const fbHref = safeHttpUrl(ep.facebook_url);
+                        const videoHref = safeHttpUrl(ep.storage_video_url);
+                        return (
+                          <div className="flex items-center gap-1.5">
+                            {ytHref ? (
+                              <a
+                                href={ytHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-rose-200 hover:bg-rose-500/20 hover:text-white transition-colors"
+                              >
+                                <span>YT</span>
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            ) : null}
+                            {igHref ? (
+                              <a
+                                href={igHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-fuchsia-500/35 bg-fuchsia-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-fuchsia-200 hover:bg-fuchsia-500/20 hover:text-white transition-colors"
+                              >
+                                <span>IG</span>
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            ) : null}
+                            {fbHref ? (
+                              <a
+                                href={fbHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-sky-200 hover:bg-sky-500/20 hover:text-white transition-colors"
+                              >
+                                <span>FB</span>
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            ) : null}
+                            {videoHref ? (
+                              <a
+                                href={videoHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Open MP4 in Supabase Storage"
+                                className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/20 hover:text-white transition-colors"
+                              >
+                                <Film className="h-3 w-3" />
+                                <span>MP4</span>
+                              </a>
+                            ) : null}
+                            {!ytHref && !igHref && !fbHref && !videoHref && (
+                              <span className="font-mono text-[11px] text-slate-600">—</span>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </td>
                     <td
                       className="px-4 py-3 align-top text-right whitespace-nowrap"
@@ -524,17 +532,17 @@ export default function CatalogView({
                         <span>{ep.use_mascot ? 'Lady Mascot' : 'Storybook AI'}</span>
                       </div>
                     </div>
-                    {(ep.storage_poster_url || ep.storage_video_url || ep.video_path) && (
+                    {(safeHttpUrl(ep.storage_poster_url) || safeHttpUrl(ep.storage_video_url) || ep.video_path) && (
                       <div className="h-24 w-14 shrink-0 overflow-hidden rounded-xl border border-white/[0.12] bg-[#060A14] flex items-center justify-center">
-                        {ep.storage_poster_url ? (
+                        {safeHttpUrl(ep.storage_poster_url) ? (
                           <img
-                            src={ep.storage_poster_url}
+                            src={safeHttpUrl(ep.storage_poster_url)}
                             alt=""
                             className="h-full w-full object-cover"
                           />
-                        ) : ep.storage_video_url ? (
+                        ) : safeHttpUrl(ep.storage_video_url) ? (
                           <video
-                            src={ep.storage_video_url}
+                            src={safeHttpUrl(ep.storage_video_url)}
                             muted
                             playsInline
                             preload="metadata"
@@ -547,57 +555,64 @@ export default function CatalogView({
                     )}
                   </div>
 
-                  {(ep.youtube_url || ep.instagram_url || ep.facebook_url || ep.storage_video_url) && (
-                    <div
-                      className="flex flex-wrap items-center gap-1.5 pt-1"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {ep.storage_video_url && (
-                        <a
-                          href={ep.storage_video_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/20"
-                        >
-                          <Film className="h-3 w-3" />
-                          <span>MP4</span>
-                        </a>
-                      )}
-                      {ep.youtube_url && (
-                        <a
-                          href={ep.youtube_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-rose-200 hover:bg-rose-500/20"
-                        >
-                          <span>YT</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
-                      {ep.instagram_url && (
-                        <a
-                          href={ep.instagram_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-fuchsia-500/35 bg-fuchsia-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-fuchsia-200 hover:bg-fuchsia-500/20"
-                        >
-                          <span>IG</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
-                      {ep.facebook_url && (
-                        <a
-                          href={ep.facebook_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-sky-200 hover:bg-sky-500/20"
-                        >
-                          <span>FB</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
-                    </div>
-                  )}
+                  {(() => {
+                    const ytHref = safeHttpUrl(ep.youtube_url);
+                    const igHref = safeHttpUrl(ep.instagram_url);
+                    const fbHref = safeHttpUrl(ep.facebook_url);
+                    const videoHref = safeHttpUrl(ep.storage_video_url);
+                    if (!ytHref && !igHref && !fbHref && !videoHref) return null;
+                    return (
+                      <div
+                        className="flex flex-wrap items-center gap-1.5 pt-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {videoHref && (
+                          <a
+                            href={videoHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/20"
+                          >
+                            <Film className="h-3 w-3" />
+                            <span>MP4</span>
+                          </a>
+                        )}
+                        {ytHref && (
+                          <a
+                            href={ytHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-rose-200 hover:bg-rose-500/20"
+                          >
+                            <span>YT</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                        {igHref && (
+                          <a
+                            href={igHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-fuchsia-500/35 bg-fuchsia-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-fuchsia-200 hover:bg-fuchsia-500/20"
+                          >
+                            <span>IG</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                        {fbHref && (
+                          <a
+                            href={fbHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-sky-200 hover:bg-sky-500/20"
+                          >
+                            <span>FB</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/[0.08] pt-4">

@@ -254,6 +254,107 @@ _QUIZ_PHRASINGS = (
     "{emoji} Mee turn! \"{subject}\" chusaka meeru team A) {a} or team B) {b}? Comment cheyandi!",
 )
 
+_PART_LINE_RE = re.compile(
+    r"^\s*(?:(?:⏭\uFE0F?\s*)?Next up\s*\(Part\s+\d+\s+of\s+\d+\).*|"
+    r"(?:📺\s*)?(?:\[\s*|\(\s*)?Part\s+\d+\s+of\s+\d+(?:\s*\]|\s*\))?\s*$|"
+    r"Series finale!\s*Binge from Part 1.*|"
+    r"(?:📌\s*|💡\s*)?Saveable\s+30-Sec\s+Fact\s*[:\-—|•]*\s*$|"
+    r"Telugu\s*&\s*Tenglish\s+facts\s+for\s+kids\s*\(ages\s*4-10\)\s*[.!]?\s*$)",
+    re.IGNORECASE,
+)
+_PART_INLINE_RE = re.compile(
+    r"(?:(?:⏭\uFE0F?\s*)?Next up\s*\(Part\s+\d+\s+of\s+\d+\)[^\n|•]*|"
+    r"\[\s*Part\s+\d+\s+of\s+\d+\s*\]|\(\s*Part\s+\d+\s+of\s+\d+\s*\)|"
+    r"📺\s*Part\s+\d+\s+of\s+\d+|\bPart\s+\d+\s+of\s+\d+\b|"
+    r"Saveable\s+30-Sec\s+Fact\s*[:\-—|•]*\s*|"
+    r"Parent/Teacher\s+Prompt\s*[:\-—]*\s*|"
+    r"(?:\s*[|•\-—]\s*)?Telugu\s*&\s*Tenglish\s+facts\s+for\s+kids\s*\(ages\s*4-10\)\s*[.!]?)",
+    re.IGNORECASE,
+)
+
+
+def _strip_part_bloat(text: str) -> str:
+    """Remove `[Part X of Y]`, `(Part X of Y)`, `Next up`, and legacy English boilerplate."""
+    if not text:
+        return ""
+    kept: list[str] = []
+    for raw_line in str(text).splitlines():
+        if _PART_LINE_RE.match(raw_line):
+            continue
+        cleaned = _PART_INLINE_RE.sub("", raw_line).strip()
+        cleaned = re.sub(r"^\s*[|•\-—:]+\s*", "", cleaned)
+        cleaned = re.sub(r"\s*[|•]+\s*$", "", cleaned).strip()
+        cleaned = re.sub(r" {2,}", " ", cleaned)
+        if cleaned or (kept and kept[-1] != ""):
+            kept.append(cleaned)
+    out = "\n".join(kept).strip()
+    out = re.sub(r"\n{3,}", "\n\n", out)
+    return out
+
+
+def _parse_media_attributions(ep: dict[str, Any]) -> tuple[str, list[str]]:
+    """Build `(visual_credits_line, source_hashtags)` from `ep.get('media_attributions')`."""
+    raw_attrs = ep.get("media_attributions")
+    if not isinstance(raw_attrs, list) or not raw_attrs:
+        return "", []
+
+    credit_parts: list[str] = []
+    seen_credits: set[str] = set()
+    source_tags: list[str] = []
+    seen_tags: set[str] = set()
+
+    def _add_tag(tag: str) -> None:
+        key = tag.lower()
+        if key not in seen_tags:
+            seen_tags.add(key)
+            source_tags.append(tag)
+
+    for item in raw_attrs:
+        if not isinstance(item, dict):
+            continue
+        source = re.sub(r"\s+", " ", str(item.get("source") or "").strip())
+        credit = re.sub(r"\s+", " ", str(item.get("credit") or "").strip())
+        lic = re.sub(r"\s+", " ", str(item.get("license") or "").strip())
+        if not source and not credit:
+            continue
+        low = source.lower()
+        if "nasa" in low:
+            _add_tag("#NASA")
+            if credit and credit.lower() not in {"nasa", "nasa image & video library"}:
+                label = f"NASA / {credit} ({lic or 'Public Domain'})"
+            else:
+                label = f"NASA ({lic or 'Public Domain'})"
+        elif "wikimedia" in low:
+            _add_tag("#WikimediaCommons")
+            if credit and credit.lower() not in {"wikimedia", "wikimedia commons", "wikimedia commons contributor"}:
+                label = f"Wikimedia Commons / {credit} ({lic or 'CC'})"
+            else:
+                label = f"Wikimedia Commons ({lic or 'CC'})"
+        elif "pexels" in low:
+            _add_tag("#Pexels")
+            if credit and credit.lower() != "pexels":
+                label = f"Pexels / {credit} ({lic or 'Pexels License'})"
+            else:
+                label = f"Pexels ({lic or 'Pexels License'})"
+        elif "pixabay" in low:
+            _add_tag("#Pixabay")
+            if credit and credit.lower() != "pixabay":
+                label = f"Pixabay / {credit} ({lic or 'Pixabay License'})"
+            else:
+                label = f"Pixabay ({lic or 'Pixabay License'})"
+        else:
+            label = f"{source}{(' / ' + credit) if credit and credit.lower() != low else ''}"
+            if lic:
+                label = f"{label} ({lic})"
+
+        ckey = label.lower()
+        if ckey not in seen_credits:
+            seen_credits.add(ckey)
+            credit_parts.append(label)
+
+    credits_line = f"Visual Credits: {' | '.join(credit_parts)}" if credit_parts else ""
+    return credits_line, source_tags
+
 _STOPWORDS = {
     "about", "after", "ancient", "around", "because", "before", "build", "built",
     "could", "didn", "doesn", "during", "every", "first", "from", "giant",
@@ -312,8 +413,8 @@ def _series_profile(series: str, series_key: str = "") -> dict[str, Any]:
 
 
 def _clean_title_core(title: str) -> str:
-    core = re.sub(r"\s*#shorts\b", "", title.strip(), flags=re.IGNORECASE).strip()
-    return core
+    core = _strip_part_bloat(re.sub(r"\s*#shorts\b", "", title.strip(), flags=re.IGNORECASE))
+    return re.sub(r"\s+", " ", core).strip()
 
 
 def _safe_load_json(path: Path) -> dict[str, Any]:
@@ -447,7 +548,7 @@ def _template_quiz(ep: dict[str, Any], series_key: str, prof: dict[str, Any], su
     skey = series_key if series_key in _QUIZ_OPTIONS else next(
         (k for k, v in _SERIES_PROFILES.items() if v is prof), "indian_history_wonders"
     )
-    options = _QUIZ_OPTIONS.get(skey) or [("the big idea", "the small detail")]
+    options = _QUIZ_OPTIONS.get(skey) or [("pedda twist", "chinna detail")]
     try:
         base = int(ep.get("episode_id") or 0)
     except (TypeError, ValueError):
@@ -465,7 +566,7 @@ def build_youtube_comment_quiz(
     description: str = "",
     tags: list[str] | None = None,
 ) -> str:
-    """Generate a kid-friendly family trivia A-or-B quiz + continuity CTA for YouTube comments."""
+    """Generate a single clean, kid-friendly A-or-B family quiz question for YouTube comments."""
     ep_data = dict(ep or {})
     resolved_title = str(ep_data.get("title") or ep_data.get("youtube_title") or title or "").strip()
     resolved_desc = str(ep_data.get("youtube_description") or description or "").strip()
@@ -488,40 +589,23 @@ def build_youtube_comment_quiz(
             series_key = "indian_history_wonders"
 
     prof = _series_profile(series_hint, series_key)
-    continuity = resolve_series_continuity(ep_data) if ep_data else {}
 
     explicit_cta = str(
         ep_data.get("youtube_comment_cta") or ep_data.get("quiz_question") or ep_data.get("comment_cta") or ""
     ).strip()
     if explicit_cta:
-        quiz_line = explicit_cta
-    else:
-        subject = _subject_from_title(resolved_title)
-        quiz_line = _template_quiz(ep_data, series_key or str(ep_data.get("series_key") or ""), prof, subject)
+        cleaned_lines: list[str] = []
+        for raw_ln in _strip_part_bloat(explicit_cta).splitlines():
+            ln = re.sub(r"(?:[▶▸►]\uFE0F?\s*)?full\s+series\s+playlist\s*:\s*\S*|https?://\S+", "", raw_ln, flags=re.I)
+            ln = re.sub(r"\s+", " ", ln).strip(" \t|•-")
+            if ln:
+                cleaned_lines.append(ln)
+        quiz_line = cleaned_lines[0] if cleaned_lines else ""
+        if quiz_line:
+            return quiz_line
 
-    badge = continuity.get("continuity_badge", "")
-    next_tease = continuity.get("next_tease", "")
-    playlist_url = continuity.get("playlist_url", "")
-
-    if not badge and resolved_desc:
-        m = re.search(r"\b(Part\s+\d+\s+of\s+\d+)\b", resolved_desc, flags=re.IGNORECASE)
-        if m:
-            badge = m.group(1)
-
-    extra_parts: list[str] = []
-    if badge and next_tease:
-        extra_parts.append(f"📺 {badge} • {next_tease}")
-    elif badge:
-        extra_parts.append(f"📺 {badge} in {continuity.get('playlist_name', prof['short_name'])}")
-    elif next_tease:
-        extra_parts.append(f"⏭️ {next_tease}")
-
-    if playlist_url:
-        extra_parts.append(f"Full series playlist: {playlist_url}")
-
-    if extra_parts:
-        return f"{quiz_line}\n" + " | ".join(extra_parts)
-    return quiz_line
+    subject = _subject_from_title(resolved_title)
+    return _template_quiz(ep_data, series_key or str(ep_data.get("series_key") or ""), prof, subject)
 
 
 def _visible_len(text: str) -> int:
@@ -676,43 +760,36 @@ def normalize_youtube_tags(raw_tags: list[str], fallback_tags: list[str] | None 
 
 def _build_continuity_lines(continuity: dict[str, Any]) -> list[str]:
     lines: list[str] = []
-    badge = continuity.get("continuity_badge", "")
-    playlist_name = continuity.get("playlist_name", "")
-    next_tease = continuity.get("next_tease", "")
     playlist_url = continuity.get("playlist_url", "")
-
-    if badge and playlist_name:
-        lines.append(f"📺 {badge} • {playlist_name}")
-    elif badge:
-        lines.append(f"📺 {badge}")
-    if next_tease:
-        lines.append(f"⏭️ {next_tease}")
     if playlist_url:
         lines.append(f"▶️ Full Series Playlist: {playlist_url}")
     return lines
 
 
-def _enrich_yt_description(desc: str, continuity: dict[str, Any]) -> str:
-    text = desc.strip()
+def _enrich_yt_description(
+    desc: str,
+    continuity: dict[str, Any],
+    *,
+    visual_credits: str = "",
+) -> str:
+    text = _strip_part_bloat(desc)
     if not text:
         return text
     add_lines: list[str] = []
-    badge = continuity.get("continuity_badge", "")
-    playlist_name = continuity.get("playlist_name", "")
-    next_tease = continuity.get("next_tease", "")
     playlist_url = continuity.get("playlist_url", "")
 
-    if badge and badge.lower() not in text.lower():
-        add_lines.append(f"📺 {badge}" + (f" • {playlist_name}" if playlist_name else ""))
-    if next_tease and "next up" not in text.lower() and "series finale" not in text.lower():
-        add_lines.append(f"⏭️ {next_tease}")
+    low = text.lower()
+    if "save cheskondi" not in low:
+        add_lines.append("💾 SAVE cheskondi! ❤️ Nachithe LIKE & Comment cheyandi!")
     if playlist_url and playlist_url not in text:
         add_lines.append(f"▶️ Full Series Playlist: {playlist_url}")
+    if visual_credits and "visual credits:" not in low:
+        add_lines.append(visual_credits)
 
     if not add_lines:
         return text
 
-    # Insert continuity block before trailing hashtag line if present.
+    # Insert additions before trailing hashtag line if present.
     lines = text.splitlines()
     if lines and lines[-1].strip().startswith("#"):
         body = "\n".join(lines[:-1]).rstrip()
@@ -746,9 +823,9 @@ def _keyword_summary_lines(ep: dict[str, Any], keywords: list[str]) -> list[str]
     line1 = f"Ee Short lo: {takeaway}" if takeaway else f"Ee Short lo: {_clean_title_core(str(ep.get('title', '')))}"
     kw = ", ".join(keywords[:5])
     line2 = (
-        f"Telusukondi: {kw} | Telugu & Tenglish facts for kids (ages 4-10)"
+        f"Telusukondi: {kw} | Pillala kosam roju kotha Telugu & Tenglish facts!"
         if kw
-        else "Telugu & Tenglish fun facts & stories for kids (ages 4-10)"
+        else "Pillala kosam roju kotha Telugu & Tenglish kathalu & science magic!"
     )
     return [line1, line2]
 
@@ -831,8 +908,8 @@ def _topic_hashtag(ep: dict[str, Any], prof: dict[str, Any]) -> str:
 
 
 def _common_tg_hashtags(ep: dict[str, Any], prof: dict[str, Any]) -> list[str]:
-    """Common 4-tag prefix matching Zinker (`#shorts #comedy #reel #stickman`), with topic at the end."""
-    return ["#shorts", "#kids", "#reel", _topic_hashtag(ep, prof)]
+    """Common 4-tag prefix leading with `#TeluguShorts #TeluguKids #Tenglish` and the topic tag."""
+    return ["#TeluguShorts", "#TeluguKids", "#Tenglish", _topic_hashtag(ep, prof)]
 
 
 def _description_hashtags(
@@ -841,14 +918,15 @@ def _description_hashtags(
     keywords: list[str],
     *,
     existing_tags: list[str] | None = None,
+    attribution_tags: list[str] | None = None,
 ) -> str:
-    """Return 12-14 targeted + discovery hashtags starting with `#shorts #kids #reel #<topic>` (<=15 YouTube cap)."""
+    """Return <=14 targeted + discovery hashtags starting with `#TeluguShorts #TeluguKids #Tenglish`."""
     topic_tags = [_format_topic_hashtag(k) for k in keywords[:4]]
     candidates = [
         *_common_tg_hashtags(ep, prof),
+        *(attribution_tags or []),
         "#TinyGeniusTelugu",
-        "#TeluguKids",
-        "#Tenglish",
+        "#shorts",
         *(existing_tags or []),
         *prof["base_hashtags"],
         *topic_tags,
@@ -862,10 +940,11 @@ def _format_default_yt_description(
     prof: dict[str, Any],
     continuity: dict[str, Any] | None = None,
 ) -> str:
-    """Hook line (keyworded) + 2-line keyword summary + continuity + brand footer + hashtags (incl. #Shorts)."""
+    """Hook line + Telugu/Tenglish summary + Save/Like CTA + optional Visual Credits + hashtags."""
     keywords = _extract_topic_keywords(ep, max_kw=6)
     cont = continuity if continuity is not None else resolve_series_continuity(ep)
     cont_lines = _build_continuity_lines(cont)
+    visual_credits, attr_tags = _parse_media_attributions(ep)
 
     parts = [_keyword_hook_line(ep, keywords)]
     parts.extend(_keyword_summary_lines(ep, keywords))
@@ -875,10 +954,13 @@ def _format_default_yt_description(
     parts.append("")
     parts.append(
         f"{prof['emoji']} {BRAND_NAME} Telugu | {prof['short_name']}: "
-        "prati roju Telugu & Tenglish lo kotha kathalu, science & facts. Follow cheyandi!"
+        "prati roju Telugu & Tenglish lo kotha kathalu, science & facts!"
     )
-    parts.append(_description_hashtags(ep, prof, keywords))
-    return "\n".join(parts)
+    parts.append("💾 SAVE cheskondi! ❤️ Nachithe LIKE & Comment cheyandi!")
+    if visual_credits:
+        parts.append(visual_credits)
+    parts.append(_description_hashtags(ep, prof, keywords, attribution_tags=attr_tags))
+    return _strip_part_bloat("\n".join(parts))
 
 
 def format_saveable_reels_caption(
@@ -889,36 +971,36 @@ def format_saveable_reels_caption(
     quiz_prompt: str = "",
     handle: str = INSTAGRAM_HANDLE,
     hashtags: str = "",
+    visual_credits: str = "",
 ) -> str:
-    """Ensure a Reels caption (IG/FB) includes continuity badge & parent/teacher saveable CTA."""
-    text = (caption or "").strip()
+    """Normalize a Reels caption (IG/FB) with Telugu/Tenglish Save/Like/Share CTAs and optional Visual Credits."""
+    del continuity_badge, next_tease  # intentionally stripped to avoid [Part X of Y] bloat
+    text = _strip_part_bloat(caption)
     if not text:
         return text
 
     lines = text.splitlines()
-    if continuity_badge and continuity_badge.lower() not in text.lower():
-        if lines:
-            lines[0] = f"{lines[0].rstrip()} ({continuity_badge})"
-
-    # Split trailing hashtag line if present so CTAs appear above hashtags.
     tail_tags = ""
     if lines and lines[-1].strip().startswith("#"):
         tail_tags = lines.pop().strip()
-    if hashtags:  # retarget legacy 14-16 tag walls to targeted Telugu/Tenglish tags
+    if hashtags:
         tail_tags = hashtags
 
     body = "\n".join(lines).strip()
     additions: list[str] = []
+    clean_quiz = _strip_part_bloat(quiz_prompt)
 
     low = body.lower()
-    if next_tease and "next up" not in low and "series finale" not in low:
-        additions.append(f"⏭️ {next_tease}")
-    if quiz_prompt and not any(tok in low for tok in ("ask your child", "quick quiz", "mee pillalni", "parent/teacher prompt")):
-        additions.append(f"💬 Parent/Teacher Prompt: {quiz_prompt}")
-    if "save this" not in low and "save cheskondi" not in low and "🔖" not in body:
+    if clean_quiz and not any(tok in low for tok in ("ask your child", "quick quiz", "mee pillalni", "comment cheyandi", "comments lo")):
+        additions.append(f"💬 Mee pillalni adagandi: {clean_quiz}")
+    if "save cheskondi" not in low:
         additions.append(
-            f"🔖 Bedtime or classroom kosam ee 30-second Telugu/Tenglish Reel save cheskondi & follow {handle}!"
+            f"💾 SAVE cheskondi! Bedtime or school kosam ee Telugu/Tenglish Reel family tho share cheyandi! Follow {handle}"
         )
+    if "nachithe like" not in low:
+        additions.append("❤️ Nachithe LIKE & Comment cheyandi!")
+    if visual_credits and "visual credits:" not in low:
+        additions.append(visual_credits)
 
     if additions:
         body = f"{body}\n\n" + "\n".join(additions)
@@ -926,7 +1008,7 @@ def format_saveable_reels_caption(
         out = f"{body}\n\n{tail_tags}"
     else:
         out = body
-    return out[:MAX_REELS_CAPTION_LEN]
+    return _strip_part_bloat(out)[:MAX_REELS_CAPTION_LEN]
 
 
 def _build_fb_hashtags(
@@ -935,17 +1017,15 @@ def _build_fb_hashtags(
     max_tags: int = _MAX_FB_HASHTAGS,
     *,
     ep: dict[str, Any] | None = None,
+    attribution_tags: list[str] | None = None,
 ) -> list[str]:
-    """Return 8-10 broad Facebook Reels hashtags starting with `#shorts #kids #reel #<topic>`."""
+    """Return 8-10 Facebook Reels hashtags starting with `#TeluguShorts #TeluguKids #Tenglish`."""
     broad_defaults = [
         "#TinyGeniusTelugu",
         "#TinyGenius",
-        "#TeluguKids",
         "#TeluguStories",
         "#TeluguFacts",
-        "#Tenglish",
         "#TeluguReels",
-        "#TeluguShorts",
         "#TeluguParents",
         "#LearningIsFun",
     ]
@@ -955,7 +1035,7 @@ def _build_fb_hashtags(
     ]
     topic_tags = [_format_topic_hashtag(k) for k in (keywords or [])[:3]]
     common = _common_tg_hashtags(ep or {}, prof)
-    candidates = [*common, "#TinyGeniusTelugu", "#TeluguKids", "#Tenglish", *series_tags, *topic_tags, *broad_defaults]
+    candidates = [*common, *(attribution_tags or []), "#TinyGeniusTelugu", *series_tags, *topic_tags, *broad_defaults]
     return _dedupe_hashtags(candidates, max(6, min(_MAX_FB_HASHTAGS, max_tags)))
 
 
@@ -966,51 +1046,75 @@ def format_facebook_reel_caption(
     prof: dict[str, Any] | None = None,
     continuity: dict[str, Any] | None = None,
 ) -> str:
-    """Build a dedicated Facebook Reels caption (punchy hook + CTA + 8-10 broad hashtags, no IG wall)."""
+    """Build a dedicated Facebook Reels caption (Telugu/Tenglish hook + Save/Like CTA + Visual Credits + hashtags)."""
+    del continuity  # intentionally avoid [Part X of Y] bloat
     src = ep or {}
     profile = prof or _series_profile(str(src.get("series", "")), str(src.get("series_key", "")))
-    cont = continuity if continuity is not None else resolve_series_continuity(src)
     keywords = _extract_topic_keywords(src, max_kw=4) if src else []
-    fb_tags = " ".join(_build_fb_hashtags(profile, keywords=keywords, max_tags=_MAX_FB_HASHTAGS, ep=src))
+    visual_credits, attr_tags = _parse_media_attributions(src)
+    fb_tags = " ".join(
+        _build_fb_hashtags(
+            profile,
+            keywords=keywords,
+            max_tags=_MAX_FB_HASHTAGS,
+            ep=src,
+            attribution_tags=attr_tags,
+        )
+    )
 
-    cleaned_raw = str(raw_caption or "").strip()
+    cleaned_raw = _strip_part_bloat(raw_caption)
     if cleaned_raw:
         lines = [ln.rstrip() for ln in cleaned_raw.splitlines() if ln.strip()]
         if lines and lines[-1].strip().startswith("#"):
             lines.pop()
         lines = [ln for ln in lines if INSTAGRAM_HANDLE.lower() not in ln.lower()]
         body = "\n".join(lines).strip()
+        low = body.lower()
         if profile["question_prompt"] and "?" not in body:
             body = f"{body}\n\n💬 {profile['question_prompt']}"
-        return f"{body}\n\n{fb_tags}"[:MAX_REELS_CAPTION_LEN]
+        if "save cheskondi" not in low:
+            body = f"{body}\n\n💾 SAVE cheskondi!"
+        if "nachithe like" not in low:
+            body = f"{body}\n❤️ Nachithe LIKE & Comment cheyandi!"
+        if visual_credits and "visual credits:" not in low:
+            body = f"{body}\n{visual_credits}"
+        return _strip_part_bloat(f"{body}\n\n{fb_tags}")[:MAX_REELS_CAPTION_LEN]
 
-    hook = str(src.get("hook", "")).strip().replace("*", "") or str(src.get("title", "")).strip()
-    takeaway = str(src.get("takeaway", "")).strip().replace("*", "")
-    badge = cont.get("continuity_badge", "")
-    next_tease = cont.get("next_tease", "")
-    badge_prefix = f"[{badge}] " if badge else ""
-    line1 = f"{profile['emoji']} {badge_prefix}{hook}".strip()
+    hook = _strip_part_bloat(str(src.get("hook", "")).strip().replace("*", "")) or _clean_title_core(str(src.get("title", "")))
+    takeaway = _strip_part_bloat(str(src.get("takeaway", "")).strip().replace("*", ""))
+    line1 = f"{profile['emoji']} {hook}".strip()
     summary_line = (
         f"💡 {takeaway[0].upper()}{takeaway[1:]}"
         if takeaway
-        else f"💡 {BRAND_NAME} Telugu nunchi 30-second Telugu/Tenglish katha!"
+        else f"💡 {BRAND_NAME} Telugu nunchi 30-second Telugu & Tenglish katha!"
     )
     cta_line = f"💬 {profile['question_prompt']} Comments lo cheppandi!"
-    parts = [line1, "", summary_line, "", cta_line]
-    if next_tease:
-        parts.append(f"⏭️ {next_tease}")
+    parts = [
+        line1,
+        "",
+        summary_line,
+        "",
+        cta_line,
+        "💾 SAVE cheskondi! ❤️ Nachithe LIKE & Comment cheyandi!",
+    ]
+    if visual_credits:
+        parts.append(visual_credits)
     parts.extend(["", fb_tags])
-    return "\n".join(parts)[:MAX_REELS_CAPTION_LEN]
+    return _strip_part_bloat("\n".join(parts))[:MAX_REELS_CAPTION_LEN]
 
 
-def _targeted_ig_hashtags(ep: dict[str, Any], prof: dict[str, Any]) -> str:
-    """12-18 targeted + discovery IG hashtags starting with `#shorts #kids #reel #<topic>`."""
+def _targeted_ig_hashtags(
+    ep: dict[str, Any],
+    prof: dict[str, Any],
+    *,
+    attribution_tags: list[str] | None = None,
+) -> str:
+    """12-18 targeted + discovery IG hashtags starting with `#TeluguShorts #TeluguKids #Tenglish`."""
     topic_tags = [_format_topic_hashtag(kw) for kw in _extract_topic_keywords(ep, max_kw=4)]
     candidates = [
         *_common_tg_hashtags(ep, prof),
+        *(attribution_tags or []),
         "#TinyGeniusTelugu",
-        "#TeluguKids",
-        "#Tenglish",
         "#TeluguReels",
         *prof["base_hashtags"],
         *topic_tags,
@@ -1025,35 +1129,32 @@ def _format_default_ig_caption(
     prof: dict[str, Any],
     continuity: dict[str, Any] | None = None,
 ) -> str:
-    hook = str(ep.get("hook", "")).strip().replace("*", "")
-    takeaway = str(ep.get("takeaway", "")).strip().replace("*", "")
+    del continuity  # intentionally avoid [Part X of Y] bloat
+    hook = _strip_part_bloat(str(ep.get("hook", "")).strip().replace("*", ""))
+    takeaway = _strip_part_bloat(str(ep.get("takeaway", "")).strip().replace("*", ""))
     title_core = _clean_title_core(str(ep.get("title", "")))
-    cont = continuity if continuity is not None else resolve_series_continuity(ep)
+    visual_credits, attr_tags = _parse_media_attributions(ep)
 
-    badge = cont.get("continuity_badge", "")
-    next_tease = cont.get("next_tease", "")
-    badge_prefix = f"[{badge}] " if badge else ""
     summary = (
         takeaway[0].lower() + takeaway[1:]
         if takeaway
-        else "pillalu oka kotha Telugu/Tenglish vishesham nerchukuntaru."
+        else "pillalu oka kotha Telugu & Tenglish vishesham nerchukuntaru."
     )
 
     lines = [
-        f"{prof['emoji']} {badge_prefix}{hook}",
+        f"{prof['emoji']} {hook}".strip(),
         "",
-        f"📌 Save cheskondi (30-Sec Telugu/Tenglish Fact • {title_core}): Ee {BRAND_NAME} katha lo, {summary}",
+        f"💡 {title_core}: Ee {BRAND_NAME} Telugu katha lo, {summary}",
         "",
         f"💬 Mee pillalni adagandi: {prof['question_prompt']}",
+        f"💾 SAVE cheskondi! Family & friends tho share cheyandi! Follow {INSTAGRAM_HANDLE}",
+        "❤️ Nachithe LIKE & Comment cheyandi!",
     ]
-    if next_tease:
-        lines.append(f"⏭️ {next_tease}")
-    lines.append(
-        f"🔖 Bedtime or classroom kosam ee Telugu/Tenglish Reel save cheskondi & share cheyandi! Follow {INSTAGRAM_HANDLE}"
-    )
+    if visual_credits:
+        lines.append(visual_credits)
     lines.append("")
-    lines.append(_targeted_ig_hashtags(ep, prof))
-    return "\n".join(lines)[:MAX_REELS_CAPTION_LEN]
+    lines.append(_targeted_ig_hashtags(ep, prof, attribution_tags=attr_tags))
+    return _strip_part_bloat("\n".join(lines))[:MAX_REELS_CAPTION_LEN]
 
 
 def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
@@ -1061,8 +1162,8 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
 
     Uses pre-populated fields (`youtube_title`, `youtube_description`,
     `youtube_tags`, `instagram_caption`) when present, enriches them with
-    series continuity (`Part X of Y` + next-episode tease) and saveable
-    parent/teacher formatting, and generates a topic-aware quiz comment CTA.
+    Telugu/Tenglish saveable formatting and Visual Credits, and generates a
+    single-line topic-aware quiz comment CTA.
     """
     prof = _series_profile(str(ep.get("series", "")), str(ep.get("series_key", "")))
     continuity = resolve_series_continuity(ep)
@@ -1080,18 +1181,32 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
         )
 
     keywords = _extract_topic_keywords(ep, max_kw=6)
+    visual_credits, attr_tags = _parse_media_attributions(ep)
     youtube_description = str(ep.get("youtube_description") or "").strip()
     if not youtube_description:
         youtube_description = _format_default_yt_description(ep, prof, continuity=continuity)
     else:
-        youtube_description = _enrich_yt_description(youtube_description, continuity)
+        youtube_description = _enrich_yt_description(
+            youtube_description,
+            continuity,
+            visual_credits=visual_credits,
+        )
         lines = youtube_description.splitlines()
         if lines and lines[-1].strip().startswith("#"):
             existing_tags = [tok for tok in lines[-1].split() if tok.startswith("#")]
-            lines[-1] = _description_hashtags(ep, prof, keywords, existing_tags=existing_tags)
+            lines[-1] = _description_hashtags(
+                ep,
+                prof,
+                keywords,
+                existing_tags=existing_tags,
+                attribution_tags=attr_tags,
+            )
             youtube_description = "\n".join(lines)
         else:
-            youtube_description = f"{youtube_description}\n{_description_hashtags(ep, prof, keywords)}"
+            youtube_description = (
+                f"{youtube_description}\n"
+                f"{_description_hashtags(ep, prof, keywords, attribution_tags=attr_tags)}"
+            )
 
     raw_tags = ep.get("youtube_tags")
     topic_word = _topic_hashtag(ep, prof).lstrip("#")
@@ -1113,10 +1228,9 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
     else:
         instagram_caption = format_saveable_reels_caption(
             instagram_caption,
-            continuity_badge=continuity.get("continuity_badge", ""),
-            next_tease=continuity.get("next_tease", ""),
             quiz_prompt=prof["question_prompt"],
-            hashtags=_targeted_ig_hashtags(ep, prof),
+            hashtags=_targeted_ig_hashtags(ep, prof, attribution_tags=attr_tags),
+            visual_credits=visual_credits,
         )
 
     raw_fb = str(ep.get("facebook_caption") or "").strip()
@@ -1131,12 +1245,12 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "youtube_title": youtube_title,
-        "youtube_description": youtube_description,
+        "youtube_description": _strip_part_bloat(youtube_description),
         "youtube_tags": youtube_tags,
-        "instagram_caption": instagram_caption,
-        "facebook_caption": facebook_caption,
+        "instagram_caption": _strip_part_bloat(instagram_caption),
+        "facebook_caption": _strip_part_bloat(facebook_caption),
         "youtube_comment_cta": youtube_comment_cta,
-        "series_badge": continuity.get("continuity_badge", ""),
-        "next_tease": continuity.get("next_tease", ""),
+        "series_badge": "",
+        "next_tease": "",
         "playlist_url": continuity.get("playlist_url", ""),
     }

@@ -393,8 +393,11 @@ def render_long_dual_aspect(
 ) -> dict[str, Any]:
     """Render both 1920x1080 (YouTube/FB) and 1080x1920 (Instagram Reels) MP4s from one scene/audio set."""
     scenes: list[dict[str, Any]] = list(story.get("scenes") or [])
-    if not scenes or not scene_images:
-        raise ValueError("Scenes and scene_images are required for long episode rendering.")
+    if not scenes or not scene_images or len(scene_images) < len(scenes):
+        raise ValueError(
+            f"Expected at least {len(scenes)} scene_images for long episode rendering, "
+            f"got {len(scene_images) if scene_images else 0}."
+        )
 
     audio_wav = Path(audio_info.get("mixed_wav_path") or audio_info.get("wav_path") or "")
     if not audio_wav.is_file():
@@ -404,7 +407,7 @@ def render_long_dual_aspect(
     total_frames = max(1, int(round(total_dur * FPS)))
     timings = _normalize_scene_timings(scenes, list(audio_info.get("scenes_timing") or []), total_dur)
 
-    loaded_imgs = [_load_scene_bgr(Path(scene_images[min(i, len(scene_images) - 1)]), 1280, 720) for i in range(len(scenes))]
+    loaded_imgs = [_load_scene_bgr(Path(scene_images[i]), 1280, 720) for i in range(len(scenes))]
     blurred_bgs = [_build_blurred_vertical_bg(im) for im in loaded_imgs]
 
     inv_16, add_16 = _build_scrim_tiles(W_16X9, H_16X9, 720, max_alpha=0.72)
@@ -440,126 +443,127 @@ def render_long_dual_aspect(
     log_16 = out_16x9_mp4.with_suffix(".ffmpeg.log")
     log_9 = out_9x16_mp4.with_suffix(".ffmpeg.log")
     proc_16 = _open_ffmpeg_pipe(out_16x9_mp4, W_16X9, H_16X9, audio_wav, log_16)
-    proc_9 = _open_ffmpeg_pipe(out_9x16_mp4, W_9X16, H_9X16, audio_wav, log_9)
-
-    keyframe_frames: dict[int, int] = {}
-    if snapshot_dir is not None:
-        snapshot_dir = Path(snapshot_dir)
-        snapshot_dir.mkdir(parents=True, exist_ok=True)
-        for idx, tm in enumerate(timings, start=1):
-            mid_t = min(tm["end"] - 0.1, tm["start"] + max(0.3, (tm["speech_end"] - tm["start"]) * 0.5))
-            keyframe_frames[max(0, min(total_frames - 1, int(round(mid_t * FPS))))] = idx
-
-    panel_w, panel_h = 1040, 585
-    panel_x0 = (W_9X16 - panel_w) // 2
-    panel_y0 = 460
-
     try:
-        for f_idx in range(total_frames):
-            t = f_idx / float(FPS)
-            cur_idx = len(timings) - 1
-            for idx, tm in enumerate(timings):
-                if t < tm["end"]:
-                    cur_idx = idx
-                    break
+        proc_9 = _open_ffmpeg_pipe(out_9x16_mp4, W_9X16, H_9X16, audio_wav, log_9)
+        try:
+            keyframe_frames: dict[int, int] = {}
+            if snapshot_dir is not None:
+                snapshot_dir = Path(snapshot_dir)
+                snapshot_dir.mkdir(parents=True, exist_ok=True)
+                for idx, tm in enumerate(timings, start=1):
+                    mid_t = min(tm["end"] - 0.1, tm["start"] + max(0.3, (tm["speech_end"] - tm["start"]) * 0.5))
+                    keyframe_frames[max(0, min(total_frames - 1, int(round(mid_t * FPS))))] = idx
 
-            sc = scenes[cur_idx]
-            tm = timings[cur_idx]
-            sc_dur = max(0.2, tm["end"] - tm["start"])
-            sc_prog = (t - tm["start"]) / sc_dur
+            panel_w, panel_h = 1040, 585
+            panel_x0 = (W_9X16 - panel_w) // 2
+            panel_y0 = 460
 
-            frame_16 = _sample_landscape_frame(
-                loaded_imgs[cur_idx],
-                str(sc.get("camera_motion") or "ken_burns_in"),
-                sc_prog,
-                sc_dur,
-                out_w=W_16X9,
-                out_h=H_16X9,
-            )
-            if cur_idx < len(timings) - 1:
-                time_left = tm["end"] - t
-                if 0.0 <= time_left < TRANSITION_SEC:
-                    nxt_idx = cur_idx + 1
-                    nxt_sc, nxt_tm = scenes[nxt_idx], timings[nxt_idx]
-                    nxt_dur = max(0.2, nxt_tm["end"] - nxt_tm["start"])
-                    nxt_16 = _sample_landscape_frame(
-                        loaded_imgs[nxt_idx],
-                        str(nxt_sc.get("camera_motion") or "ken_burns_in"),
-                        max(0.0, (t - nxt_tm["start"]) / nxt_dur),
-                        nxt_dur,
-                        out_w=W_16X9,
-                        out_h=H_16X9,
-                    )
-                    frame_16 = _blend_transition(
-                        frame_16,
-                        nxt_16,
-                        str(sc.get("transition") or nxt_sc.get("transition") or "zoom_dissolve"),
-                        1.0 - (time_left / TRANSITION_SEC),
-                    )
+            for f_idx in range(total_frames):
+                t = f_idx / float(FPS)
+                cur_idx = len(timings) - 1
+                for idx, tm in enumerate(timings):
+                    if t < tm["end"]:
+                        cur_idx = idx
+                        break
 
-            # Build 9:16 Instagram Reels frame from the exact same 16:9 rendered stage
-            frame_9 = blurred_bgs[cur_idx].copy()
-            stage_small = cv2.resize(frame_16, (panel_w, panel_h), interpolation=cv2.INTER_AREA)
-            cv2.rectangle(
-                frame_9,
-                (panel_x0 - 4, panel_y0 - 4),
-                (panel_x0 + panel_w + 4, panel_y0 + panel_h + 4),
-                (255, 255, 255),
-                thickness=3,
-            )
-            frame_9[panel_y0 : panel_y0 + panel_h, panel_x0 : panel_x0 + panel_w] = stage_small
+                sc = scenes[cur_idx]
+                tm = timings[cur_idx]
+                sc_dur = max(0.2, tm["end"] - tm["start"])
+                sc_prog = (t - tm["start"]) / sc_dur
 
-            _apply_scrim(frame_16, 720, inv_16, add_16)
-            _apply_scrim(frame_9, 1220, inv_9, add_9)
+                frame_16 = _sample_landscape_frame(
+                    loaded_imgs[cur_idx],
+                    str(sc.get("camera_motion") or "ken_burns_in"),
+                    sc_prog,
+                    sc_dur,
+                    out_w=W_16X9,
+                    out_h=H_16X9,
+                )
+                if cur_idx < len(timings) - 1:
+                    time_left = tm["end"] - t
+                    if 0.0 <= time_left < TRANSITION_SEC:
+                        nxt_idx = cur_idx + 1
+                        nxt_sc, nxt_tm = scenes[nxt_idx], timings[nxt_idx]
+                        nxt_dur = max(0.2, nxt_tm["end"] - nxt_tm["start"])
+                        nxt_16 = _sample_landscape_frame(
+                            loaded_imgs[nxt_idx],
+                            str(nxt_sc.get("camera_motion") or "ken_burns_in"),
+                            max(0.0, (t - nxt_tm["start"]) / nxt_dur),
+                            nxt_dur,
+                            out_w=W_16X9,
+                            out_h=H_16X9,
+                        )
+                        frame_16 = _blend_transition(
+                            frame_16,
+                            nxt_16,
+                            str(sc.get("transition") or nxt_sc.get("transition") or "zoom_dissolve"),
+                            1.0 - (time_left / TRANSITION_SEC),
+                        )
 
-            # Title header pill (first 3.0s on 16:9, persistent top on 9:16 Reels)
-            if t <= 3.0:
-                op = min(1.0, (t + 0.05) / 0.25, max(0.0, (3.0 - t) / 0.35))
-                _composite_card(frame_16, header_card, W_16X9 // 2, 72, opacity=op)
-            _composite_card(frame_9, header_card, W_9X16 // 2, 230, opacity=0.96)
+                # Build 9:16 Instagram Reels frame from the exact same 16:9 rendered stage
+                frame_9 = blurred_bgs[cur_idx].copy()
+                stage_small = cv2.resize(frame_16, (panel_w, panel_h), interpolation=cv2.INTER_AREA)
+                cv2.rectangle(
+                    frame_9,
+                    (panel_x0 - 4, panel_y0 - 4),
+                    (panel_x0 + panel_w + 4, panel_y0 + panel_h + 4),
+                    (255, 255, 255),
+                    thickness=3,
+                )
+                frame_9[panel_y0 : panel_y0 + panel_h, panel_x0 : panel_x0 + panel_w] = stage_small
 
-            # SFX pop stamp
-            sfx_card = sfx_cards[cur_idx]
-            if sfx_card is not None:
-                sfx_start = tm["start"] + 0.12
-                sfx_end = min(tm["end"] - 0.10, tm["start"] + max(1.8, sc_dur * 0.45))
-                if sfx_start <= t <= sfx_end:
-                    _composite_card(frame_16, sfx_card, W_16X9 - 290, 175, scale=0.92)
-                    _composite_card(frame_9, sfx_card, 760, 390, scale=0.88)
+                _apply_scrim(frame_16, 720, inv_16, add_16)
+                _apply_scrim(frame_9, 1220, inv_9, add_9)
 
-            # Speaker pill on character turns
-            sp_badge_key = str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip().upper()
-            if sp_badge_key not in {"STORY", "POV", "NARRATOR"}:
-                _composite_card(frame_16, speaker_cards[cur_idx], W_16X9 // 2, 770)
-                _composite_card(frame_9, speaker_cards[cur_idx], W_9X16 // 2, 1245)
+                # Title header pill (first 3.0s on 16:9, persistent top on 9:16 Reels)
+                if t <= 3.0:
+                    op = min(1.0, (t + 0.05) / 0.25, max(0.0, (3.0 - t) / 0.35))
+                    _composite_card(frame_16, header_card, W_16X9 // 2, 72, opacity=op)
+                _composite_card(frame_9, header_card, W_9X16 // 2, 230, opacity=0.96)
 
-            # Karaoke captions
-            for c_idx, ch in enumerate(chunks):
-                if ch["start"] <= t <= ch["end"]:
-                    active_w_idx = 0
-                    for w_i, w_item in enumerate(ch["words"]):
-                        if t >= float(w_item["start"]) - 0.02:
-                            active_w_idx = w_i
-                    card = chunk_cards[(c_idx, active_w_idx)]
-                    _composite_card(frame_16, card, W_16X9 // 2, 915, scale=0.88)
-                    _composite_card(frame_9, card, W_9X16 // 2, 1410, scale=0.98)
-                    break
+                # SFX pop stamp
+                sfx_card = sfx_cards[cur_idx]
+                if sfx_card is not None:
+                    sfx_start = tm["start"] + 0.12
+                    sfx_end = min(tm["end"] - 0.10, tm["start"] + max(1.8, sc_dur * 0.45))
+                    if sfx_start <= t <= sfx_end:
+                        _composite_card(frame_16, sfx_card, W_16X9 - 290, 175, scale=0.92)
+                        _composite_card(frame_9, sfx_card, 760, 390, scale=0.88)
 
-            # End card CTA in final 1.6s
-            if end_card is not None and total_dur > 2.5 and t >= total_dur - 1.6:
-                ec_op = min(1.0, (t - (total_dur - 1.6)) / 0.2)
-                _composite_card(frame_16, end_card, W_16X9 // 2, 1005, scale=0.9, opacity=ec_op)
-                _composite_card(frame_9, end_card, W_9X16 // 2, 1565, opacity=ec_op)
+                # Speaker pill on character turns
+                sp_badge_key = str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip().upper()
+                if sp_badge_key not in {"STORY", "POV", "NARRATOR"}:
+                    _composite_card(frame_16, speaker_cards[cur_idx], W_16X9 // 2, 770)
+                    _composite_card(frame_9, speaker_cards[cur_idx], W_9X16 // 2, 1245)
 
-            if snapshot_dir is not None and f_idx in keyframe_frames:
-                cv2.imwrite(str(snapshot_dir / f"keyframe_{keyframe_frames[f_idx]:02d}.png"), frame_16)
+                # Karaoke captions
+                for c_idx, ch in enumerate(chunks):
+                    if ch["start"] <= t <= ch["end"]:
+                        active_w_idx = 0
+                        for w_i, w_item in enumerate(ch["words"]):
+                            if t >= float(w_item["start"]) - 0.02:
+                                active_w_idx = w_i
+                        card = chunk_cards[(c_idx, active_w_idx)]
+                        _composite_card(frame_16, card, W_16X9 // 2, 915, scale=0.88)
+                        _composite_card(frame_9, card, W_9X16 // 2, 1410, scale=0.98)
+                        break
 
-            assert proc_16.stdin is not None and proc_9.stdin is not None
-            proc_16.stdin.write(frame_16.tobytes())
-            proc_9.stdin.write(frame_9.tobytes())
+                # End card CTA in final 1.6s
+                if end_card is not None and total_dur > 2.5 and t >= total_dur - 1.6:
+                    ec_op = min(1.0, (t - (total_dur - 1.6)) / 0.2)
+                    _composite_card(frame_16, end_card, W_16X9 // 2, 1005, scale=0.9, opacity=ec_op)
+                    _composite_card(frame_9, end_card, W_9X16 // 2, 1565, opacity=ec_op)
+
+                if snapshot_dir is not None and f_idx in keyframe_frames:
+                    cv2.imwrite(str(snapshot_dir / f"keyframe_{keyframe_frames[f_idx]:02d}.png"), frame_16)
+
+                assert proc_16.stdin is not None and proc_9.stdin is not None
+                proc_16.stdin.write(frame_16.tobytes())
+                proc_9.stdin.write(frame_9.tobytes())
+        finally:
+            _close_ffmpeg_pipe(proc_9, log_9)
     finally:
         _close_ffmpeg_pipe(proc_16, log_16)
-        _close_ffmpeg_pipe(proc_9, log_9)
 
     thumb_out: Path | None = None
     if thumb_png is not None:

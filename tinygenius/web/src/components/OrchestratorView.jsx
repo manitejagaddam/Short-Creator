@@ -16,7 +16,7 @@ import {
 import StatusPill from './StatusPill';
 import { IG_SCHEDULE_MODES, PIPELINE_ACTIONS, PIPELINE_SLOTS } from '../data/defaults';
 import { fetchRunArtifacts } from '../services/studioApi';
-import { getIstDateStr } from '../utils/formatters';
+import { getIstDateStr, safeHttpUrl } from '../utils/formatters';
 import { CardSpotlight } from './aceternity/CardSpotlight';
 import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
 
@@ -406,11 +406,11 @@ export default function OrchestratorView({
                   <h2 className="text-sm font-semibold text-white">Travel Pre-Scheduler (N Days)</h2>
                 </div>
                 <span className="rounded-md border border-amber-400/25 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-200">
-                  {clampedTravelDays * 6} slots
+                  {clampedTravelDays * 3} slots
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Batch-render &amp; pre-schedule upcoming 6x/day slots ahead of travel.
+                Batch-render &amp; pre-schedule upcoming 3x/day slots ahead of travel.
               </p>
             </div>
 
@@ -760,15 +760,17 @@ export default function OrchestratorView({
                             </span>
                           </button>
                         )}
-                        <a
-                          href={r.html_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="min-h-[34px] inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#0B1120] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-400/40 hover:text-white transition-colors"
-                        >
-                          <span>GitHub</span>
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </a>
+                        {safeHttpUrl(r.html_url) && (
+                          <a
+                            href={safeHttpUrl(r.html_url)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-[34px] inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#0B1120] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-400/40 hover:text-white transition-colors"
+                          >
+                            <span>GitHub</span>
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        )}
                       </div>
                     </div>
 
@@ -781,7 +783,8 @@ export default function OrchestratorView({
                         ) : (
                           arts.map((a) => {
                             const mb = (a.size_in_bytes / (1024 * 1024)).toFixed(2);
-                            const link = `${r.html_url}#artifacts`;
+                            const link = safeHttpUrl(`${r.html_url || ''}#artifacts`);
+                            if (!link) return null;
                             return (
                               <a
                                 key={a.id}

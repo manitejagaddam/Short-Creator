@@ -70,6 +70,20 @@ _GEMINI_SPEAKER_CAST: dict[str, tuple[str, str]] = {
     "Spark": ("Leda", "bright, excited nerdy energy"),
 }
 
+_TELUGU_GEMINI_SPEAKER_CAST: dict[str, tuple[str, str]] = {
+    "Narrator": ("te-in-concierge-2", "crisp, expressive Telugu comedy storyteller with snappy timing"),
+    "MainDoodle": ("Fenrir", "lively relatable Telugu teen reacting with expressive comic panic"),
+    "CalmFriend": ("Callirrhoe", "calm, composed, friendly deadpan wit in Telugu"),
+    "HyperFriend": ("Fenrir", "fast, dramatic, panicked excitement in Telugu"),
+    "ChillFriend": ("te-in-concierge-2", "laid-back, unbothered, dry sarcasm in Telugu"),
+    "InventorFriend": ("Leda", "bright, excited nerdy energy in Telugu"),
+    "Zink": ("Fenrir", "lively relatable Telugu teen reacting with expressive comic panic"),
+    "Plum": ("Callirrhoe", "calm, composed, friendly deadpan wit in Telugu"),
+    "Boing": ("Fenrir", "fast, dramatic, panicked excitement in Telugu"),
+    "Pebble": ("te-in-concierge-2", "laid-back, unbothered, dry sarcasm in Telugu"),
+    "Spark": ("Leda", "bright, excited nerdy energy in Telugu"),
+}
+
 # +0Hz-safe Edge TTS cast with six DISTINCT voices (previously four roles shared Christopher):
 #   Narrator   Christopher (US male, storyteller)     MainDoodle     Prabhat (en-IN male lead)
 #   CalmFriend Neerja (en-IN female)                  HyperFriend    Guy (US male, energetic)
@@ -225,7 +239,10 @@ def _resolve_edge_voice(
 
 
 def _decode_to_mono_f32(path: Path, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
-    return _shared_decode_to_mono_f32(path, sample_rate=sample_rate, empty_fallback_sec=0.4)
+    samples = _shared_decode_to_mono_f32(path, sample_rate=sample_rate, empty_fallback_sec=0.0)
+    if len(samples) == 0 or float(np.max(np.abs(samples))) < 1e-4:
+        raise RuntimeError(f"Empty or silent TTS audio decoded from {path.name}")
+    return samples
 
 
 def _apply_atempo(src_path: Path, dst_path: Path, tempo: float) -> Path:
@@ -413,6 +430,7 @@ def _synthesize_gemini_tts(
     *,
     speaker: str = "Narrator",
     delivery: str = "",
+    lang: str | None = None,
     channel_cfg: ChannelConfig | None = None,
 ) -> str:
     model = (
@@ -420,8 +438,17 @@ def _synthesize_gemini_tts(
         or DEFAULT_GEMINI_TTS_MODEL
     ).strip()
     canon = _normalize_speaker(speaker)
-    cast_voice, cast_style = _GEMINI_SPEAKER_CAST.get(canon, (DEFAULT_GEMINI_TTS_VOICE, "expressive comedy storyteller"))
+    env_lang = _cfg_setting("ZINKER_TTS_LANG", "", channel_cfg=channel_cfg) or (
+        "" if channel_cfg is not None else os.getenv("ZINKER_TTS_LANG", "")
+    )
+    is_te = _normalize_zinker_lang(lang or env_lang) == "te-IN"
+    cast_map = _TELUGU_GEMINI_SPEAKER_CAST if is_te else _GEMINI_SPEAKER_CAST
+    default_v = "te-in-concierge-2" if is_te else DEFAULT_GEMINI_TTS_VOICE
+    cast_voice, cast_style = cast_map.get(canon, (default_v, "expressive comedy storyteller"))
     voice_override = _cfg_setting("ZINKER_GEMINI_TTS_VOICE", "", channel_cfg=channel_cfg).strip()
+    allowed_te = {"te-in-concierge-2", "Callirrhoe", "Fenrir", "Leda"}
+    if is_te and voice_override and voice_override not in allowed_te:
+        voice_override = ""
     voice = voice_override if (canon == "Narrator" and voice_override) else cast_voice
     style = f"{cast_style}; {delivery}".strip("; ") if delivery else cast_style
 
@@ -507,6 +534,7 @@ def _synthesize_scene_voice(
                     gem_key,
                     speaker=speaker,
                     delivery=delivery,
+                    lang=lang,
                     channel_cfg=channel_cfg,
                 )
             except Exception as exc:
@@ -949,16 +977,74 @@ def _hook_sound(kind: str, dur: float = 0.4, amp: float = 0.20) -> np.ndarray:
     return out.astype(np.float32)
 
 
+def _normalize_active_speech_rms(
+    speech: np.ndarray,
+    target_rms: float = 0.180,
+    max_peak: float = 0.84,
+) -> np.ndarray:
+    """Normalize active speech RMS per speaker clip so dialogue sits uniformly upfront."""
+    if len(speech) == 0:
+        return speech
+    out = np.asarray(speech, dtype=np.float32).copy()
+    active = out[np.abs(out) > 0.015]
+    if active.size < 64:
+        active = out
+    rms = float(np.sqrt(np.mean(active**2))) if active.size else 0.0
+    if rms > 1e-5:
+        out *= target_rms / rms
+    peak = float(np.max(np.abs(out)))
+    if peak > max_peak:
+        excess = np.maximum(0.0, np.abs(out) - max_peak)
+        capped = max_peak + 0.06 * np.tanh(excess / 0.12)
+        out = np.where(np.abs(out) > max_peak, np.sign(out) * capped, out)
+        p2 = float(np.max(np.abs(out)))
+        if p2 > 0.94:
+            out *= 0.94 / p2
+    return out.astype(np.float32)
+
+
+def _shape_stereo_bgm_pocket(music_buf: np.ndarray) -> np.ndarray:
+    """Carve a clean mid-band vocal pocket out of stereo BGM so dialogue stands crisp on mobile speakers."""
+    if len(music_buf) == 0:
+        return music_buf
+    raw_in = np.ascontiguousarray(music_buf, dtype=np.float32).tobytes()
+    af = "highpass=f=75,equalizer=f=1100:t=q:w=0.8:g=-3.5,lowpass=f=8500"
+    try:
+        import subprocess
+
+        res = subprocess.run(
+            [
+                "ffmpeg", "-nostdin", "-v", "error",
+                "-f", "f32le", "-ac", "2", "-ar", str(SAMPLE_RATE), "-i", "pipe:0",
+                "-af", af,
+                "-f", "f32le", "-acodec", "pcm_f32le", "-ac", "2", "-ar", str(SAMPLE_RATE), "pipe:1",
+            ],
+            input=raw_in,
+            capture_output=True,
+            check=True,
+        )
+        if res.stdout:
+            out = np.frombuffer(res.stdout, dtype=np.float32).reshape(-1, 2).copy()
+            if len(out) >= len(music_buf):
+                return out[: len(music_buf)]
+            padded = np.zeros_like(music_buf)
+            padded[: len(out)] = out
+            return padded
+    except Exception:
+        pass
+    return music_buf
+
+
 def _duck_gain_curve(
     voice_mono: np.ndarray,
     *,
-    base: float = 0.58,
-    depth: float = 0.36,
+    base: float = 0.46,
+    depth: float = 0.32,
     hop_sec: float = 0.01,
     window_sec: float = 0.04,
     lookahead_sec: float = 0.08,
     attack_sec: float = 0.025,
-    release_sec: float = 0.18,
+    release_sec: float = 0.19,
 ) -> np.ndarray:
     """Music gain under the voice: cumsum moving-average level, lookahead, fast attack and slow release.
 
@@ -1261,6 +1347,8 @@ def synthesize_v2_audio(
     bgm_preset = pick_preset(ep_num, track_key)
     stinger_kind = pick_stinger(ep_num)
     hook_kind = pick_hook(ep_num)
+    stinger = _STINGERS.get(stinger_kind, _sfx_vine_boom)()
+    stinger_pad_min = (len(stinger) / SAMPLE_RATE) + 0.08
 
     if is_long_special:
         lead_in = 0.22
@@ -1270,26 +1358,26 @@ def synthesize_v2_audio(
         max_target_dur = 176.0
         min_pause, max_pause = 0.12, 1.05
     elif is_daily_short:
+        lead_in = 0.10
+        default_pause = 0.20
+        end_pad = 0.40
+        min_target_dur = 15.0
+        max_target_dur = 22.0
+        min_pause, max_pause = 0.06, 0.55
+    elif is_cringe_tease:
         lead_in = 0.12
         default_pause = 0.22
-        end_pad = 0.45
-        min_target_dur = 14.5
-        max_target_dur = 34.0
-        min_pause, max_pause = 0.08, 0.72
-    elif is_cringe_tease:
-        lead_in = 0.14
-        default_pause = 0.26
-        end_pad = 0.55
-        min_target_dur = 19.0
-        max_target_dur = 42.0
-        min_pause, max_pause = 0.08, 0.80
+        end_pad = 0.42
+        min_target_dur = 15.5
+        max_target_dur = 22.5
+        min_pause, max_pause = 0.07, 0.60
     else:
-        lead_in = 0.16
-        default_pause = 0.32
-        end_pad = 0.65
-        min_target_dur = 24.0
-        max_target_dur = 55.0
-        min_pause, max_pause = 0.10, 1.00
+        lead_in = 0.12
+        default_pause = 0.24
+        end_pad = 0.44
+        min_target_dur = 16.0
+        max_target_dur = 24.0
+        min_pause, max_pause = 0.08, 0.65
 
     pads: list[float] = []
     for i, (sc, _, _) in enumerate(raw_clips):
@@ -1300,23 +1388,26 @@ def synthesize_v2_audio(
             hold = float(raw_hold) if raw_hold is not None else default_pause
             pads.append(max(min_pause, min(max_pause, hold)))
         else:
-            pads.append(end_pad)
+            pads.append(max(end_pad, stinger_pad_min))
 
     speech_total = sum(len(s) / SAMPLE_RATE for _, _, s in raw_clips)
     total_dur = lead_in + speech_total + sum(pads)
 
     if total_dur > max_target_dur:
-        # Step 1: tighten pauses cleanly before adjusting speech speed
-        tight_inter = 0.24 if is_long_special else (0.28 if is_daily_short else (0.32 if is_cringe_tease else 0.38))
-        tight_end = 0.55 if is_long_special else (0.44 if is_daily_short else (0.50 if is_cringe_tease else 0.58))
+        # Step 1: tighten pauses cleanly before adjusting speech speed (preserving stinger tail)
+        tight_inter = 0.24 if is_long_special else (0.18 if is_daily_short else (0.20 if is_cringe_tease else 0.22))
+        tight_end = max(
+            0.55 if is_long_special else (0.36 if is_daily_short else (0.40 if is_cringe_tease else 0.44)),
+            stinger_pad_min,
+        )
         pads = [tight_inter if i < len(pads) - 1 else tight_end for i in range(len(pads))]
         total_dur = lead_in + speech_total + sum(pads)
 
         # Step 2: apply smooth FFmpeg atempo if still above max_target_dur
         if total_dur > max_target_dur:
-            speech_floor = 70.0 if is_long_special else (10.0 if is_daily_short else (14.0 if is_cringe_tease else 20.0))
-            target_speech = max(speech_floor, (max_target_dur - 0.25) - lead_in - sum(pads))
-            tempo = min(1.18, max(1.01, speech_total / target_speech))
+            speech_floor = 70.0 if is_long_special else (10.0 if is_daily_short else (11.0 if is_cringe_tease else 12.0))
+            target_speech = max(speech_floor, (max_target_dur - 0.10) - lead_in - sum(pads))
+            tempo = min(1.30, max(1.01, speech_total / target_speech))
             sped_clips: list[tuple[dict[str, Any], Path, np.ndarray]] = []
             for sc, mp3_p, _ in raw_clips:
                 fast_p = mp3_p.with_name(mp3_p.stem + "_fast.mp3")
@@ -1350,8 +1441,7 @@ def synthesize_v2_audio(
         sid = int(sc.get("id") or idx)
         speech_dur = len(speech) / SAMPLE_RATE
         scene_dur = speech_dur + pad
-        peak = float(np.max(np.abs(speech))) or 1.0
-        norm_speech = speech * (0.78 / peak)
+        norm_speech = _normalize_active_speech_rms(speech, target_rms=0.175, max_peak=0.82)
         idx0 = int(round(cursor * SAMPLE_RATE))
         n_cp = min(len(norm_speech), n_samples - idx0)
         if n_cp > 0 and idx0 >= 0:
@@ -1363,8 +1453,7 @@ def synthesize_v2_audio(
         sfx_tag = str(sc.get("sfx") or "ding").strip()
         if idx == len(raw_clips):
             # Punchline: a meme stinger right after the last spoken word replaces the generic scene SFX.
-            stinger = _STINGERS.get(stinger_kind, _sfx_vine_boom)()
-            cue = max(sc_start, min(sc_speech_end + 0.05, total_dur - len(stinger) / SAMPLE_RATE - 0.02))
+            cue = max(sc_speech_end + 0.05, min(sc_speech_end + 0.05, total_dur - len(stinger) / SAMPLE_RATE - 0.02))
             _add_stereo(sfx_buf, stinger, max(0.0, cue), pan=0.0)
         else:
             _place_scene_sfx(sfx_buf, sfx_tag, sc_start, sc_speech_end, sc_end, total_dur)
@@ -1389,17 +1478,18 @@ def synthesize_v2_audio(
     # Broadcast voice clarity EQ & gentle compression BEFORE writing voice_only.wav
     voice_mono = _apply_ffmpeg_filter(
         voice_mono,
-        "highpass=f=85,equalizer=f=3200:t=q:w=1.4:g=2.5,acompressor=threshold=-16dB:ratio=2.8",
+        "highpass=f=90,equalizer=f=245:t=q:w=1.2:g=-2.6,equalizer=f=2800:t=q:w=1.1:g=2.6,"
+        "equalizer=f=6200:t=q:w=1.0:g=1.6,acompressor=threshold=-18dB:ratio=3.0:attack=8:release=110:makeup=1.5,"
+        "alimiter=limit=0.89:attack=3:release=50",
     )
-    v_peak = float(np.max(np.abs(voice_mono))) or 1.0
-    voice_mono = (voice_mono * (0.85 / v_peak)).astype(np.float32)
+    voice_mono = _normalize_active_speech_rms(voice_mono, target_rms=0.185, max_peak=0.86)
 
     voice_wav_path = work_path / "voice_only.wav"
     _write_wav(voice_wav_path, voice_mono)
 
-    # Mix upbeat BGM ducked under voice + action-synced SFX (with pre-punchline breath dip)
+    # Mix upbeat BGM (vocal-pocket EQ + ducked cleanly under voice) + action-synced SFX
     voice_buf = np.stack([voice_mono, voice_mono], axis=1)
-    music_buf = _build_preset_bgm(total_dur, bgm_preset, seed=preset_seed(ep_num))
+    music_buf = _shape_stereo_bgm_pocket(_build_preset_bgm(total_dur, bgm_preset, seed=preset_seed(ep_num)))
     duck_gain = _duck_gain_curve(voice_mono)
     if len(scenes_timing) >= 3:
         pre_p = float(scenes_timing[-2]["speech_end"])
@@ -1411,8 +1501,10 @@ def synthesize_v2_audio(
             duck_gain[i0:i1] *= dip
     _add_stereo(sfx_buf, _hook_sound(hook_kind), 0.0, pan=0.0)
 
-    mixed = voice_buf + (music_buf * duck_gain[:, None]) + (sfx_buf * 0.58)
-    mixed = np.tanh(mixed * 0.94) / np.tanh(0.94)
+    mixed = voice_buf + (music_buf * duck_gain[:, None] * 0.82) + (sfx_buf * 0.42)
+    m_peak = float(np.max(np.abs(mixed))) if mixed.size else 0.0
+    if m_peak > 0.94:
+        mixed = np.where(np.abs(mixed) > 0.94, np.sign(mixed) * (0.94 + 0.04 * np.tanh((np.abs(mixed) - 0.94) / 0.08)), mixed)
 
     mixed_wav_path = work_path / "mixed_audio.wav"
     _write_wav(mixed_wav_path, mixed)

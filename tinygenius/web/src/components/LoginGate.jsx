@@ -19,7 +19,6 @@ import {
   ALLOWED_CREATOR_EMAIL,
   sendMagicLink,
   signInWithPassword,
-  signUpCreator,
 } from '../services/supabaseClient';
 
 /**
@@ -27,7 +26,6 @@ import {
  * Signing in once unlocks live Postgres, Storage MP4s, Realtime, and Edge-proxied Actions dispatch.
  */
 export default function LoginGate({ onAuthSuccess, onSwitchMode }) {
-  const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
   const [email, setEmail] = useState(ALLOWED_CREATOR_EMAIL);
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -40,19 +38,7 @@ export default function LoginGate({ onAuthSuccess, onSwitchMode }) {
     setBusy(true);
     setFeedback(null);
     try {
-      if (authMode === 'signup') {
-        const res = await signUpCreator(email, password);
-        if (res.needsEmailConfirm) {
-          setFeedback({
-            kind: 'ok',
-            text: `Confirmation email sent to ${email}. Confirm your email, then sign in.`,
-          });
-          setBusy(false);
-          return;
-        }
-      } else {
-        await signInWithPassword(email, password);
-      }
+      await signInWithPassword(email, password);
       await onAuthSuccess('supabase');
     } catch (err) {
       setFeedback({ kind: 'err', text: err.message || 'Authentication failed.' });
@@ -125,40 +111,11 @@ export default function LoginGate({ onAuthSuccess, onSwitchMode }) {
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              <span>Creator Auth</span>
+              <span>Creator Sign In</span>
             </div>
-            <div
-              role="tablist"
-              aria-label="Sign in or create password"
-              className="inline-flex rounded-xl border border-white/[0.1] bg-[#0B1222] p-1 text-xs"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={authMode === 'signin'}
-                onClick={() => setAuthMode('signin')}
-                className={`min-h-[30px] rounded-lg px-3 py-1 font-medium transition-colors ${
-                  authMode === 'signin'
-                    ? 'bg-emerald-500/20 text-emerald-200'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={authMode === 'signup'}
-                onClick={() => setAuthMode('signup')}
-                className={`min-h-[30px] rounded-lg px-3 py-1 font-medium transition-colors ${
-                  authMode === 'signup'
-                    ? 'bg-emerald-500/20 text-emerald-200'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Create Password
-              </button>
-            </div>
+            <span className="rounded-full border border-white/[0.08] bg-[#0B1222] px-2.5 py-0.5 font-mono text-[10px] text-slate-400">
+              Verified Email Only
+            </span>
           </div>
 
           {feedback && (
@@ -193,16 +150,14 @@ export default function LoginGate({ onAuthSuccess, onSwitchMode }) {
             </label>
 
             <label className="block space-y-1.5">
-              <span className="text-[11px] font-medium text-slate-300">
-                {authMode === 'signup' ? 'Create Studio Password (8+ chars)' : 'Studio Password'}
-              </span>
+              <span className="text-[11px] font-medium text-slate-300">Studio Password</span>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
+                  autoComplete="current-password"
                   required
                   className="w-full min-h-[42px] rounded-xl border border-white/[0.12] bg-[#070B15] py-2 pl-3 pr-11 font-mono text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
                 />
@@ -226,11 +181,7 @@ export default function LoginGate({ onAuthSuccess, onSwitchMode }) {
               >
                 <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
                 <span>
-                  {busy
-                    ? 'Signing in...'
-                    : authMode === 'signup'
-                    ? 'Create Account & Enter'
-                    : 'Sign In to Studio'}
+                  {busy ? 'Signing in...' : 'Sign In to Studio'}
                 </span>
               </MovingBorderButton>
 

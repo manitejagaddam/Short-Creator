@@ -151,7 +151,16 @@ export function buildFallbackInsights(episodes = [], brainData = {}) {
 }
 
 const STORAGE_CFG_KEY = 'zinker_studio_cfg_v1';
-const STORAGE_PAT_KEY = 'zinker_studio_pat_v1';
+const LEGACY_PAT_KEY = 'zinker_studio_pat_v1';
+const LOCAL_ONLY_ACTIONS = new Set(['scheduler_install', 'scheduler_uninstall']);
+
+export function clearStoredPat() {
+  try {
+    localStorage.removeItem(LEGACY_PAT_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 export function getDefaultConfig() {
   const isLocalHost =
@@ -168,10 +177,14 @@ export function getDefaultConfig() {
   };
 
   try {
+    // Purge any legacy plaintext PAT stored in localStorage.
+    clearStoredPat();
     const saved = localStorage.getItem(STORAGE_CFG_KEY);
-    const savedPat = localStorage.getItem(STORAGE_PAT_KEY);
-    if (saved) cfg = { ...cfg, ...JSON.parse(saved) };
-    if (savedPat) cfg.pat = savedPat;
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const { pat: _ignoredPat, ...safeSaved } = parsed && typeof parsed === 'object' ? parsed : {};
+      cfg = { ...cfg, ...safeSaved, pat: '' };
+    }
   } catch {
     // ignore storage errors
   }
@@ -180,6 +193,7 @@ export function getDefaultConfig() {
 
 export function persistConfig(cfg) {
   try {
+    clearStoredPat();
     localStorage.setItem(
       STORAGE_CFG_KEY,
       JSON.stringify({
@@ -190,17 +204,6 @@ export function persistConfig(cfg) {
         localUrl: cfg.localUrl,
       })
     );
-    if (String(cfg.pat || '').trim()) {
-      localStorage.setItem(STORAGE_PAT_KEY, String(cfg.pat).trim());
-    }
-  } catch {
-    // ignore
-  }
-}
-
-export function clearStoredPat() {
-  try {
-    localStorage.removeItem(STORAGE_PAT_KEY);
   } catch {
     // ignore
   }
@@ -253,7 +256,14 @@ async function ghFetch(cfg, apiPath, options = {}) {
   });
   if (resp.status === 204) return null;
   const text = await resp.text();
-  const data = text ? JSON.parse(text) : null;
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { message: text.slice(0, 200) };
+    }
+  }
   if (!resp.ok) throw new Error((data && data.message) || `GitHub API HTTP ${resp.status}`);
   return data;
 }
@@ -302,7 +312,7 @@ export async function syncStudioData(cfg) {
       statusData: {
         launch_start_date: overview.launch_start_date || '2026-12-08',
         timezone: overview.timezone || 'Asia/Kolkata',
-        daily_quota: overview.daily_quota || 2,
+        daily_quota: overview.daily_quota || 3,
         episodes: epPayload.episodes || [],
       },
       playlistsData: plPayload,
@@ -418,17 +428,26 @@ export async function saveEpisodeUpdate(cfg, statusData, fileSha, episodeId, pat
 
   const owner = encodeURIComponent(cfg.owner);
   const repo = encodeURIComponent(cfg.repo);
+  const branch = encodeURIComponent(cfg.branch || 'main');
+  const latestRes = await ghFetch(cfg, `/repos/${owner}/${repo}/contents/${ZINKER_STATUS_PATH}?ref=${branch}`);
+  const remoteData = JSON.parse(decodeBase64Utf8(latestRes.content));
+  const remoteIdx = Array.isArray(remoteData?.episodes)
+    ? remoteData.episodes.findIndex((e) => Number(e.episode_id) === Number(episodeId))
+    : -1;
+  if (remoteIdx === -1) throw new Error(`Episode ${episodeId} not found in remote state`);
+  const mergedEp = { ...remoteData.episodes[remoteIdx], ...patch, updated_at: new Date().toISOString() };
+  remoteData.episodes[remoteIdx] = mergedEp;
   const putRes = await ghFetch(cfg, `/repos/${owner}/${repo}/contents/${ZINKER_STATUS_PATH}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       message: `Update Zinker EP${episodeId} via Zinker Studio`,
-      content: encodeBase64Utf8(`${JSON.stringify(nextData, null, 2)}\n`),
-      sha: fileSha,
+      content: encodeBase64Utf8(`${JSON.stringify(remoteData, null, 2)}\n`),
+      sha: latestRes.sha || fileSha,
       branch: cfg.branch,
     }),
   });
-  return { statusData: nextData, fileSha: putRes.content.sha, episode: updatedEp };
+  return { statusData: remoteData, fileSha: putRes.content.sha, episode: mergedEp };
 }
 
 export async function swapEpisodes(cfg, epA, epB) {
@@ -533,6 +552,9 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
       body: JSON.stringify({ ...inputs, ...extra, dry_run: inputs.dry_run === 'true' }),
     });
     return { mode: 'local', job: res.job };
+  }
+  if (LOCAL_ONLY_ACTIONS.has(inputs.action)) {
+    throw new Error(`Action "${inputs.action}" is only supported in Local Studio mode.`);
   }
   const owner = encodeURIComponent(cfg.owner);
   const repo = encodeURIComponent(cfg.repo);

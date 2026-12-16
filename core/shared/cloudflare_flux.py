@@ -14,6 +14,7 @@ Supports:
 from __future__ import annotations
 
 import base64
+import logging
 import random
 import time
 from pathlib import Path
@@ -21,8 +22,11 @@ from typing import Any
 
 import requests
 
+logger = logging.getLogger("core.cloudflare_flux")
+
 DEFAULT_FLUX2_MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
 FALLBACK_FLUX1_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+DEFAULT_MAX_TOTAL_SEC = 120.0
 
 
 def is_flux2_model(model: str) -> bool:
@@ -51,7 +55,17 @@ def _is_quota_exhausted(resp: requests.Response) -> bool:
     if resp.status_code != 429:
         return False
     body = (resp.text or "").lower()
-    return "10,000 neurons" in body or "daily free allocation" in body
+    markers = (
+        "10,000 neurons",
+        "daily free allocation",
+        "daily limit",
+        "quota",
+        "exhausted",
+        "exceeded",
+        "neurons",
+        "allocation",
+    )
+    return any(m in body for m in markers)
 
 
 def _decode_image_response(resp: requests.Response) -> bytes | None:
@@ -245,14 +259,17 @@ def call_cloudflare_flux_image(
     fallback_model: str = FALLBACK_FLUX1_MODEL,
     timeout: int = 75,
     max_retries: int = 3,
-    max_total_sec: float | None = None,
+    max_total_sec: float | None = DEFAULT_MAX_TOTAL_SEC,
     on_quota_exhausted: Any = None,
+    ledger: Any = None,
+    free_tier_only: bool = True,
 ) -> bytes | None:
     """Generate raw image bytes using FLUX.2 multipart (`768x1344` + optional ref) or JSON fallback.
 
-    `max_total_sec` bounds the whole call (all retries and the FLUX.1 fallback); None keeps the legacy unbounded behaviour.
+    `max_total_sec` bounds the whole call (all retries and the FLUX.1 fallback; defaults to 120s).
     """
-    deadline = (time.monotonic() + float(max_total_sec)) if max_total_sec else None
+    effective_cap = DEFAULT_MAX_TOTAL_SEC if max_total_sec is None else float(max_total_sec)
+    deadline = time.monotonic() + effective_cap if effective_cap > 0 else None
     acc = str(account_id or "").strip()
     tok = str(api_token or "").strip()
     clean_prompt = str(prompt or "").strip()
@@ -260,6 +277,39 @@ def call_cloudflare_flux_image(
         return None
 
     chosen_model = str(model or DEFAULT_FLUX2_MODEL).strip() or DEFAULT_FLUX2_MODEL
+    if free_tier_only and not chosen_model.startswith("@cf/"):
+        logger.warning("FREE_TIER_ONLY=true: blocking non-free-tier Cloudflare model '%s'", chosen_model)
+        return None
+
+    reserved = False
+    if ledger is not None:
+        try:
+            reserved = bool(ledger.reserve_image(1, label="flux"))
+        except Exception:
+            reserved = True
+        if not reserved:
+            logger.warning("Cloudflare neuron ledger exhausted; skipping FLUX call.")
+            return None
+
+    def _notify_quota() -> None:
+        if ledger is not None:
+            try:
+                ledger.mark_exhausted()
+            except Exception:
+                pass
+        if callable(on_quota_exhausted):
+            try:
+                on_quota_exhausted()
+            except Exception:
+                pass
+
+    def _refund_if_needed() -> None:
+        if reserved and ledger is not None:
+            try:
+                ledger.refund_image(1, label="flux")
+            except Exception:
+                pass
+
     if is_flux2_model(chosen_model):
         raw, quota_hit = _run_flux2_multipart(
             account_id=acc,
@@ -276,13 +326,11 @@ def call_cloudflare_flux_image(
         if raw:
             return raw
         if quota_hit:
-            if callable(on_quota_exhausted):
-                try:
-                    on_quota_exhausted()
-                except Exception:
-                    pass
+            _notify_quota()
             return None
         fb = str(fallback_model or "").strip()
+        if free_tier_only and fb and not fb.startswith("@cf/"):
+            fb = ""
         if fb and fb != chosen_model and not is_flux2_model(fb):
             raw_fb, fb_quota = _run_flux_json(
                 account_id=acc,
@@ -297,12 +345,12 @@ def call_cloudflare_flux_image(
                 max_retries=max_retries,
                 deadline=deadline,
             )
-            if fb_quota and callable(on_quota_exhausted):
-                try:
-                    on_quota_exhausted()
-                except Exception:
-                    pass
-            return raw_fb
+            if fb_quota:
+                _notify_quota()
+                return None
+            if raw_fb:
+                return raw_fb
+        _refund_if_needed()
         return None
 
     raw_json, json_quota = _run_flux_json(
@@ -318,9 +366,10 @@ def call_cloudflare_flux_image(
         max_retries=max_retries,
         deadline=deadline,
     )
-    if json_quota and callable(on_quota_exhausted):
-        try:
-            on_quota_exhausted()
-        except Exception:
-            pass
-    return raw_json
+    if json_quota:
+        _notify_quota()
+        return None
+    if raw_json:
+        return raw_json
+    _refund_if_needed()
+    return None

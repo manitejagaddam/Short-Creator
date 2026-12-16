@@ -315,7 +315,10 @@ def upload_instagram_reel(
             timeout=30,
         )
         if not create_resp.ok:
-            raise RuntimeError(f"IG media container creation failed ({create_resp.status_code}): {create_resp.text[:400]}")
+            raise RuntimeError(
+                f"IG media container creation failed ({create_resp.status_code}): "
+                f"{_redact_meta_error(create_resp.text, access_token)}"
+            )
         creation_id = str(create_resp.json()["id"])
 
         deadline = time.monotonic() + poll_timeout
@@ -326,7 +329,10 @@ def upload_instagram_reel(
                 timeout=30,
             )
             if not status_resp.ok:
-                raise RuntimeError(f"IG status poll failed ({status_resp.status_code}): {status_resp.text[:300]}")
+                raise RuntimeError(
+                    f"IG status poll failed ({status_resp.status_code}): "
+                    f"{_redact_meta_error(status_resp.text, access_token)}"
+                )
             sdata = status_resp.json()
             code = sdata.get("status_code", "")
             if code == "FINISHED":
@@ -343,7 +349,10 @@ def upload_instagram_reel(
             timeout=30,
         )
         if not pub_resp.ok:
-            raise RuntimeError(f"IG media_publish failed ({pub_resp.status_code}): {pub_resp.text[:400]}")
+            raise RuntimeError(
+                f"IG media_publish failed ({pub_resp.status_code}): "
+                f"{_redact_meta_error(pub_resp.text, access_token)}"
+            )
         media_id = str(pub_resp.json()["id"])
 
         link_resp = requests.get(
@@ -352,6 +361,8 @@ def upload_instagram_reel(
             timeout=30,
         )
         permalink = str(link_resp.json().get("permalink", "")) if link_resp.ok else ""
+        if not permalink and media_id:
+            permalink = f"https://www.instagram.com/reel/{media_id}/"
         return {"media_id": media_id, "url": permalink}
     finally:
         if cloudinary_cfg and tmp_public_id:
@@ -391,7 +402,10 @@ def upload_facebook_reel(
         timeout=30,
     )
     if not start_resp.ok:
-        raise RuntimeError(f"FB video_reels start failed ({start_resp.status_code}): {start_resp.text[:300]}")
+        raise RuntimeError(
+            f"FB video_reels start failed ({start_resp.status_code}): "
+            f"{_redact_meta_error(start_resp.text, page_token)}"
+        )
     start_data = start_resp.json()
     video_id = str(start_data["video_id"])
     upload_url = str(start_data["upload_url"])
@@ -409,7 +423,10 @@ def upload_facebook_reel(
             timeout=300,
         )
     if not bin_resp.ok:
-        raise RuntimeError(f"FB rupload binary upload failed ({bin_resp.status_code}): {bin_resp.text[:300]}")
+        raise RuntimeError(
+            f"FB rupload binary upload failed ({bin_resp.status_code}): "
+            f"{_redact_meta_error(bin_resp.text, page_token)}"
+        )
 
     now_ts = int(time.time())
     use_schedule = scheduled_publish_time is not None and scheduled_publish_time >= (now_ts + 600)
@@ -431,7 +448,10 @@ def upload_facebook_reel(
         timeout=60,
     )
     if not fin_resp.ok:
-        raise RuntimeError(f"FB video_reels finish failed ({fin_resp.status_code}): {fin_resp.text[:300]}")
+        raise RuntimeError(
+            f"FB video_reels finish failed ({fin_resp.status_code}): "
+            f"{_redact_meta_error(fin_resp.text, page_token)}"
+        )
 
     out: dict[str, str] = {"video_id": video_id, "url": f"https://www.facebook.com/reel/{video_id}"}
     if use_schedule:
@@ -600,7 +620,9 @@ def fetch_fb_page_insights(
             timeout=timeout,
         )
         if not resp.ok:
-            out["errors"].append(f"FB page insights HTTP {resp.status_code}: {resp.text[:220]}")
+            out["errors"].append(
+                f"FB page insights HTTP {resp.status_code}: {_redact_meta_error(resp.text, page_token)}"
+            )
             return out
         for row in resp.json().get("data") or []:
             if not isinstance(row, dict):
@@ -817,7 +839,10 @@ def publish_ig_carousel(
                 timeout=60,
             )
             if not r_child.ok:
-                raise RuntimeError(f"IG Carousel child failed ({r_child.status_code}): {r_child.text[:260]}")
+                raise RuntimeError(
+                    f"IG Carousel child failed ({r_child.status_code}): "
+                    f"{_redact_meta_error(r_child.text, access_token)}"
+                )
             child_ids.append(str(r_child.json()["id"]))
 
         r_parent = requests.post(
@@ -831,7 +856,10 @@ def publish_ig_carousel(
             timeout=60,
         )
         if not r_parent.ok:
-            raise RuntimeError(f"IG Carousel parent failed ({r_parent.status_code}): {r_parent.text[:300]}")
+            raise RuntimeError(
+                f"IG Carousel parent failed ({r_parent.status_code}): "
+                f"{_redact_meta_error(r_parent.text, access_token)}"
+            )
         parent_id = str(r_parent.json()["id"])
         _poll_ig_container(parent_id, access_token)
         r_pub = requests.post(
@@ -840,7 +868,10 @@ def publish_ig_carousel(
             timeout=60,
         )
         if not r_pub.ok:
-            raise RuntimeError(f"IG Carousel publish failed ({r_pub.status_code}): {r_pub.text[:300]}")
+            raise RuntimeError(
+                f"IG Carousel publish failed ({r_pub.status_code}): "
+                f"{_redact_meta_error(r_pub.text, access_token)}"
+            )
         media_id = str(r_pub.json()["id"])
         l_resp = requests.get(
             f"{GRAPH_API_BASE}/{media_id}",
@@ -848,6 +879,8 @@ def publish_ig_carousel(
             timeout=20,
         )
         permalink = str(l_resp.json().get("permalink", "")) if l_resp.ok else ""
+        if not permalink and media_id:
+            permalink = f"https://www.instagram.com/p/{media_id}/"
         return {"media_id": media_id, "url": permalink}
     finally:
         for pid in tmp_ids:

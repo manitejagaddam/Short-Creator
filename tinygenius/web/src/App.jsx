@@ -609,7 +609,7 @@ export default function App() {
                     playlistsData={playlistsData}
                     analytics={analytics}
                     insightsHistory={insightsHistory}
-                    dailyQuota={studioConfig?.daily_quota || statusData?.daily_quota || 6}
+                    dailyQuota={studioConfig?.daily_quota || statusData?.daily_quota || 3}
                     onEditEpisode={setEditingEpisode}
                     onSyncPlaylists={() =>
                       handleDispatch({

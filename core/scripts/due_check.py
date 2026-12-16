@@ -25,8 +25,11 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import sys
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -95,6 +98,14 @@ def _tz(name: str) -> dt.tzinfo:
     return dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 
+def _bool_val(raw: Any, default: bool = True) -> bool:
+    if raw is None or raw == "":
+        return default
+    if isinstance(raw, bool):
+        return raw
+    return str(raw).strip().lower() in {"1", "true", "yes", "on"}
+
+
 def _parse_iso(raw: Any) -> dt.datetime | None:
     text = str(raw or "").strip()
     if not text:
@@ -107,6 +118,45 @@ def _parse_iso(raw: Any) -> dt.datetime | None:
         return parsed if parsed.tzinfo else parsed.replace(tzinfo=dt.timezone.utc)
     except ValueError:
         return None
+
+
+def uploads_done_today(
+    state: dict[str, Any],
+    *,
+    now: dt.datetime,
+    launch_start: dt.date | None,
+) -> int:
+    """Count episodes uploaded today in the channel timezone (mirrors BasePipelineRunner)."""
+    today = now.date()
+    today_iso = today.isoformat()
+    tz = now.tzinfo or dt.timezone.utc
+    count = 0
+    for ep in state.get("episodes") or []:
+        if not isinstance(ep, dict):
+            continue
+        ep_status = str(ep.get("status") or "").strip().lower()
+        raw_date = str(ep.get("scheduled_date") or "").strip()
+        sched: dt.date | None = None
+        try:
+            if raw_date:
+                sched = dt.date.fromisoformat(raw_date[:10])
+            elif launch_start is not None:
+                sched = launch_start + dt.timedelta(days=max(1, int(ep.get("day") or 1)) - 1)
+        except (ValueError, TypeError):
+            sched = None
+        if ep_status == "scheduled" and sched is not None and sched.isoformat() != today_iso:
+            continue
+        has_url = bool(ep.get("youtube_url") or ep.get("instagram_url") or ep.get("facebook_url"))
+        is_uploaded = ep_status == "uploaded"
+        if not (has_url or is_uploaded):
+            continue
+        ts = _parse_iso(ep.get("last_uploaded_at"))
+        if ts is not None:
+            if ts.astimezone(tz).date() == today:
+                count += 1
+        elif sched is not None and sched.isoformat() == today_iso:
+            count += 1
+    return count
 
 
 def due_episode_ids(
@@ -158,6 +208,43 @@ def due_episode_ids(
     return due
 
 
+def _has_due_supabase_reschedule(
+    cfg: dict[str, Any],
+    *,
+    today_iso: str,
+) -> bool:
+    """Lightweight stdlib check for pending/generated episodes rescheduled in Supabase <= today."""
+    supa_url = (os.environ.get("SUPABASE_URL") or "").strip().rstrip("/")
+    supa_key = (os.environ.get("SUPABASE_SECRET_KEY") or "").strip()
+    if not supa_url or not supa_key:
+        return False
+    supa_cfg = cfg.get("supabase") if isinstance(cfg.get("supabase"), dict) else {}
+    table = str(supa_cfg.get("episodes_table") or "episodes").strip() or "episodes"
+    qs = urllib.parse.urlencode(
+        {
+            "select": "episode_id",
+            "status": "in.(pending,generated)",
+            "scheduled_date": f"lte.{today_iso}",
+            "limit": "1",
+        }
+    )
+    req = urllib.request.Request(
+        f"{supa_url}/rest/v1/{table}?{qs}",
+        headers={
+            "apikey": supa_key,
+            "Authorization": f"Bearer {supa_key}",
+            "Accept": "application/json",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=4.0) as resp:
+            rows = json.loads(resp.read().decode("utf-8"))
+            return isinstance(rows, list) and len(rows) > 0
+    except Exception:
+        return False
+
+
 def check(channel: str, repo_root: Path, now_override: str | None = None) -> tuple[bool, dict[str, Any]]:
     cfg = load_channel_yaml(channel, repo_root)
     tz = _tz(str(cfg.get("timezone") or "Asia/Kolkata"))
@@ -180,17 +267,85 @@ def check(channel: str, repo_root: Path, now_override: str | None = None) -> tup
         for k, v in (cfg.get("slots") or {}).items()
         if isinstance(v, dict)
     }
-    launch_raw = str(state.get("launch_start_date") or cfg.get("launch_start_date") or "").strip()
+    extra = cfg.get("extra") if isinstance(cfg.get("extra"), dict) else {}
+    raw_backlog_slots = extra.get("backlog_slots")
+    if isinstance(raw_backlog_slots, dict):
+        for bk_slot, bk_time in raw_backlog_slots.items():
+            slot_times.setdefault(str(bk_slot), str(bk_time or "").strip())
+    env_prefix = str(cfg.get("env_prefix") or "")
+    launch_override = (
+        (os.environ.get(f"{env_prefix}LAUNCH_START_DATE") if env_prefix else "")
+        or os.environ.get("LAUNCH_START_DATE")
+        or ""
+    ).strip()
+    launch_raw = (launch_override or str(state.get("launch_start_date") or cfg.get("launch_start_date") or "")).strip()
     try:
         launch_start = dt.date.fromisoformat(launch_raw) if launch_raw else None
     except ValueError:
         launch_start = None
 
+    enforce_quota = _bool_val(extra.get("enforce_daily_quota"), True)
+    try:
+        daily_quota = max(0, int(cfg.get("daily_quota") or 0))
+    except (ValueError, TypeError):
+        daily_quota = 0
+    try:
+        backlog_extra = max(0, int(extra.get("backlog_extra_per_day") or 0))
+    except (ValueError, TypeError):
+        backlog_extra = 0
+
     ids = due_episode_ids(state, now=now, slot_times=slot_times, launch_start=launch_start)
+    due_gen_backlog = 0
+    if backlog_extra > 0 and daily_quota > 0:
+        today_iso = now.date().isoformat()
+        due_id_set = set(ids)
+        for ep in state.get("episodes") or []:
+            if not isinstance(ep, dict):
+                continue
+            eid = int(ep.get("episode_id") or 0)
+            if str(ep.get("status") or "").strip().lower() != "generated":
+                continue
+            ep_sched = str(ep.get("scheduled_date") or "").strip()[:10]
+            if eid in due_id_set or (ep_sched and ep_sched <= today_iso):
+                due_gen_backlog += 1
+    effective_quota = (
+        daily_quota + min(backlog_extra, due_gen_backlog)
+        if daily_quota > 0 and backlog_extra > 0
+        else daily_quota
+    )
+    done_today = uploads_done_today(state, now=now, launch_start=launch_start)
+    if enforce_quota and effective_quota > 0 and done_today >= effective_quota:
+        return False, {
+            "due": False,
+            "channel": channel,
+            "now": now.isoformat(timespec="seconds"),
+            "uploads_today": done_today,
+            "daily_quota": daily_quota,
+            "effective_daily_quota": effective_quota,
+            "reason": "daily_quota_reached",
+            "due_episode_ids": [],
+            "due_count": 0,
+        }
+
+    if not ids and _has_due_supabase_reschedule(cfg, today_iso=now.date().isoformat()):
+        return True, {
+            "due": True,
+            "channel": channel,
+            "now": now.isoformat(timespec="seconds"),
+            "uploads_today": done_today,
+            "daily_quota": daily_quota,
+            "effective_daily_quota": effective_quota,
+            "due_episode_ids": [],
+            "due_count": 1,
+            "reason": "supabase_studio_reschedule_due",
+        }
     return bool(ids), {
         "due": bool(ids),
         "channel": channel,
         "now": now.isoformat(timespec="seconds"),
+        "uploads_today": done_today,
+        "daily_quota": daily_quota,
+        "effective_daily_quota": effective_quota,
         "due_episode_ids": ids[:20],
         "due_count": len(ids),
     }

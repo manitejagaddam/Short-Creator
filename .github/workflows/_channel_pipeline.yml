@@ -217,6 +217,8 @@ on:
         required: false
       PEXELS_API_KEY:
         required: false
+      PIXABAY_API_KEY:
+        required: false
       HF_TOKEN:
         required: false
       YOUTUBE_CHANNEL_ID:
@@ -270,6 +272,9 @@ jobs:
           INPUT_DATE: ${{ inputs.date }}
           INPUT_DUE_GATE: ${{ inputs.due_gate }}
           INPUT_AUTO_LONG: ${{ inputs.auto_long_cycle }}
+          LAUNCH_START_DATE: ${{ secrets.LAUNCH_START_DATE }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || inputs.default_supabase_url }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
           # Only a plain scheduled (or cron-worker `due_gate`) run_catchup may be skipped.
           # Manual workflow_dispatch runs, long-episode cycles, and every other action ALWAYS proceed.
@@ -331,9 +336,9 @@ jobs:
           else
             python -m playwright install-deps chromium
           fi
-          if ! command -v ffmpeg >/dev/null 2>&1 || ! fc-list | grep -qi dejavu; then
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! fc-list | grep -qi "Noto Sans Telugu"; then
             sudo apt-get update
-            sudo apt-get install -y ffmpeg fonts-dejavu-core
+            sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core
           fi
 
       - name: Reconstruct isolated channel .env and YouTube credentials from secrets
@@ -363,6 +368,7 @@ jobs:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
           YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRETS_JSON }}
@@ -405,10 +411,13 @@ jobs:
               f"{k('GROQ_TEXT_MODEL')}=openai/gpt-oss-120b",
               f"{k('CLOUDFLARE_ACCOUNT_ID')}={os.environ.get('CLOUDFLARE_ACCOUNT_ID', '')}",
               f"{k('CLOUDFLARE_API_TOKEN')}={os.environ.get('CLOUDFLARE_API_TOKEN', '')}",
-              f"{k('CLOUDFLARE_IMAGE_MODEL')}={os.environ.get('CLOUDFLARE_IMAGE_MODEL') or '@cf/black-forest-labs/flux-2-klein-4b'}",
+              f"{k('CLOUDFLARE_IMAGE_MODEL')}={os.environ.get('CLOUDFLARE_IMAGE_MODEL') or '@cf/black-forest-labs/flux-1-schnell'}",
               f"{k('GEMINI_TEXT_MODEL')}=gemini-3.5-flash-lite",
-              f"{k('GEMINI_IMAGE_MODEL')}=gemini-2.5-flash-image",
               f"{k('GEMINI_TTS_MODEL')}=gemini-3.8-flash-tts",
+          ]
+          if (os.environ.get("FREE_TIER_ONLY") or "true").strip().lower() == "false":
+              env_lines.append(f"{k('GEMINI_IMAGE_MODEL')}=gemini-2.5-flash-image")
+          env_lines += [
               f"{k('GEMINI_TTS_VOICE')}={'Charon' if prefix else 'Sulafat'}",
               f"{k('TTS_PROVIDER')}={os.environ.get('CFG_TTS_PROVIDER') or 'auto'}",
               f"{k('EDGE_TTS_VOICE')}={os.environ.get('CFG_EDGE_VOICE') or 'en-IN-NeerjaNeural'}",
@@ -434,6 +443,8 @@ jobs:
               env_lines.append(f"{k('VISUAL_PROVIDER')}={os.environ['CFG_VISUAL_PROVIDER']}")
           if os.environ.get("PEXELS_API_KEY"):
               env_lines.append(f"{k('PEXELS_API_KEY')}={os.environ['PEXELS_API_KEY']}")
+          if os.environ.get("PIXABAY_API_KEY"):
+              env_lines.append(f"{k('PIXABAY_API_KEY')}={os.environ['PIXABAY_API_KEY']}")
           if os.environ.get("HF_TOKEN"):
               env_lines.append(f"{k('HF_TOKEN')}={os.environ['HF_TOKEN']}")
 
@@ -450,7 +461,7 @@ jobs:
           PY
 
       - name: Daily live trend episode prep (cron)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_trend_daily && inputs.dry_run != 'true' }}
+        if: ${{ github.event_name == 'schedule' && inputs.auto_trend_daily && inputs.dry_run != 'true' && steps.gate.outputs.skip_heavy != 'true' }}
         env:
           PYTHONUTF8: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
@@ -477,7 +488,7 @@ jobs:
           fi
 
       - name: Daily insights & slot recommendations sync (cron)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_collect_analytics && inputs.dry_run != 'true' }}
+        if: ${{ github.event_name == 'schedule' && inputs.auto_collect_analytics && inputs.dry_run != 'true' && steps.gate.outputs.skip_heavy != 'true' }}
         env:
           PYTHONUTF8: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
@@ -487,7 +498,7 @@ jobs:
           python core/scripts/slot_optimizer.py --recommend --channel "$INPUT_CHANNEL" --persist || echo "::warning::Daily slot recommendation sync skipped/failed; continuing pipeline."
 
       - name: Alternate-day script batch prep (cron day_of_year % 2 == 0)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_prepare_script_batch && inputs.dry_run != 'true' }}
+        if: ${{ github.event_name == 'schedule' && inputs.auto_prepare_script_batch && inputs.dry_run != 'true' && steps.gate.outputs.skip_heavy != 'true' }}
         env:
           PYTHONUTF8: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
@@ -783,7 +794,7 @@ jobs:
           fi
 
       - name: Zinker 2-day staggered long-episode cycle (cron)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && inputs.channel == 'zinker' && inputs.dry_run != 'true' }}
+        if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && inputs.channel == 'zinker' && inputs.dry_run != 'true' && steps.gate.outputs.skip_heavy != 'true' }}
         env:
           PYTHONUTF8: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
@@ -823,7 +834,7 @@ jobs:
 
       - name: Commit updated channel state files
         # always(): failed / timed-out runs must still persist whatever the runner saved per episode.
-        if: ${{ always() && inputs.should_commit && inputs.dry_run != 'true' && inputs.commit_paths != '' }}
+        if: ${{ always() && inputs.should_commit && inputs.dry_run != 'true' && inputs.action != 'dry_run' && inputs.commit_paths != '' }}
         env:
           COMMIT_PATHS: ${{ inputs.commit_paths }}
           COMMIT_MSG: ${{ inputs.commit_message }}
@@ -837,8 +848,9 @@ jobs:
           BRANCH="${BRANCH_NAME:-main}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          for f in $COMMIT_PATHS; do
-            if [ -f "$f" ]; then git add "$f"; fi
+          read -r -a PATH_ARR <<< "$COMMIT_PATHS"
+          for f in "${PATH_ARR[@]}"; do
+            if [ -f "$f" ]; then git add -- "$f"; fi
           done
           if git diff --cached --quiet; then
             echo "No state changes to commit."
@@ -846,7 +858,7 @@ jobs:
           fi
           git commit -m "$COMMIT_MSG"
           OUR_SHA="$(git rev-parse HEAD)"
-          OUR_FILES="$(git diff-tree --no-commit-id --name-only -r "$OUR_SHA")"
+          mapfile -t OUR_FILES_ARR < <(git diff-tree --no-commit-id --name-only -r "$OUR_SHA")
 
           pushed=false
           for attempt in 1 2 3 4 5; do
@@ -857,18 +869,62 @@ jobs:
             fi
             git reset --hard --quiet "$OUR_SHA"
             if ! git rebase "origin/$BRANCH"; then
-              # State files are written only by this channel's jobs (serialized by the concurrency
-              # group), so on a conflict OUR version of exactly those files wins.
-              echo "::warning::Rebase conflict (attempt $attempt/5); re-applying our state files on top of origin/$BRANCH."
+              echo "::warning::Rebase conflict (attempt $attempt/5); merging state files on top of origin/$BRANCH."
               git rebase --abort || true
               git reset --hard --quiet "origin/$BRANCH"
-              for f in $OUR_FILES; do git checkout "$OUR_SHA" -- "$f"; done
-              if git diff --quiet HEAD -- $OUR_FILES; then
+              python - "$OUR_SHA" "${OUR_FILES_ARR[@]}" <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+
+          our_sha = sys.argv[1]
+          files = sys.argv[2:]
+          for rel in files:
+              p = Path(rel)
+              try:
+                  our_raw = subprocess.check_output(["git", "show", f"{our_sha}:{rel}"], text=True)
+              except Exception:
+                  continue
+              if not p.is_file() or p.suffix.lower() != ".json":
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_text(our_raw, encoding="utf-8")
+                  continue
+              try:
+                  ours = json.loads(our_raw)
+                  theirs = json.loads(p.read_text(encoding="utf-8"))
+              except Exception:
+                  p.write_text(our_raw, encoding="utf-8")
+                  continue
+              if isinstance(ours, dict) and isinstance(theirs, dict) and isinstance(ours.get("episodes"), list) and isinstance(theirs.get("episodes"), list):
+                  by_id = {int(e["episode_id"]): dict(e) for e in theirs["episodes"] if isinstance(e, dict) and e.get("episode_id") is not None}
+                  for e in ours["episodes"]:
+                      if not isinstance(e, dict) or e.get("episode_id") is None:
+                          continue
+                      eid = int(e["episode_id"])
+                      cur = by_id.get(eid)
+                      if cur is None:
+                          by_id[eid] = dict(e)
+                          continue
+                      our_ts = str(e.get("updated_at") or "")
+                      th_ts = str(cur.get("updated_at") or "")
+                      winner = dict(e) if our_ts >= th_ts else dict(cur)
+                      loser = cur if our_ts >= th_ts else e
+                      for url_k in ("youtube_url", "instagram_url", "ig_media_id", "facebook_url", "last_uploaded_at"):
+                          if not winner.get(url_k) and loser.get(url_k):
+                              winner[url_k] = loser[url_k]
+                      by_id[eid] = winner
+                  merged = dict(theirs)
+                  merged.update({k: v for k, v in ours.items() if k != "episodes"})
+                  merged["episodes"] = [by_id[k] for k in sorted(by_id)]
+                  p.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              else:
+                  p.write_text(our_raw, encoding="utf-8")
+          PY
+              if git diff --quiet HEAD -- "${OUR_FILES_ARR[@]}"; then
                 echo "Remote already contains identical state; nothing to push."
                 pushed=true
                 break
               fi
-              git add -- $OUR_FILES
+              git add -- "${OUR_FILES_ARR[@]}"
               git commit -m "$COMMIT_MSG"
             fi
             if git push origin "HEAD:$BRANCH"; then

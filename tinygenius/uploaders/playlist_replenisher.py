@@ -9,7 +9,7 @@ Supports 6 daily spaced slots (07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST):
   6. Magical Mathematics & Brain Tricks (explainer_mascot, Mascot ON)
 
 Replenishment is delegated to `tinygenius.queue_planner.replenish_daily_queue`, which keeps every upcoming
-day at exactly 1 tech + 1 god + 4 free episodes and only asks the LLM for what is missing.
+day at the configured daily mix (default 1 tech + 1 god + 1 free) and only asks the LLM for what is missing.
 """
 
 from __future__ import annotations
@@ -26,10 +26,17 @@ REPO_ROOT = ROOT_DIR.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from core.shared.util import atomic_write_json  # noqa: E402
 from tinygenius.pipeline_logger import get_logger  # noqa: E402
 
 EPISODES_FILE = ROOT_DIR / "data" / "episodes_status.json"
 PLAYLISTS_FILE = ROOT_DIR / "data" / "playlists.json"
+
+
+def _tiny_genius_daily_quota() -> int:
+    from core.config import ChannelRegistry
+
+    return int(ChannelRegistry.load("tiny_genius", repo_root=REPO_ROOT).daily_quota)
 
 SERIES_TRACKS: list[dict[str, Any]] = [
     {
@@ -455,8 +462,8 @@ def build_playlists_json_from_state(state: dict[str, Any], playlists_path: Path 
             }
         )
 
-    catalog = {"daily_quota": 6, "playlists": playlists_out}
-    playlists_path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    catalog = {"daily_quota": _tiny_genius_daily_quota(), "playlists": playlists_out}
+    atomic_write_json(playlists_path, catalog)
     return catalog
 
 
@@ -602,7 +609,7 @@ def reshape_to_6_daily_playlists(
             existing_titles.add(base["title"].strip().lower())
     _assign_track(TRACK_BY_KEY["magical_math"], math_items, start_day=2)
 
-    state["daily_quota"] = 6
+    state["daily_quota"] = _tiny_genius_daily_quota()
     state["schedule_slots"] = [
         {
             "slot": t["slot"],
@@ -616,7 +623,7 @@ def reshape_to_6_daily_playlists(
     ]
     state["episodes"] = new_episodes
     _recompute_dates_and_orders(state)
-    episodes_path.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    atomic_write_json(episodes_path, state)
     return build_playlists_json_from_state(state, playlists_path=playlists_path)
 
 
@@ -628,7 +635,7 @@ def check_and_replenish_playlists(
     sync_youtube: bool = False,
     dry_run: bool = False,
 ) -> list[dict[str, Any]]:
-    """Consolidated replenisher: delegates to the daily-mix queue planner (1 tech + 1 god + 4 free per day).
+    """Consolidated replenisher: delegates to the daily-mix queue planner (default 1 tech + 1 god + 1 free per day).
 
     The former per-series "Volume N+1" generator (which injected generic "Mystery #N.M" episodes when the
     LLM failed) has been removed: the planner asks the LLM only for what is missing and SKIPS any gap it
@@ -646,7 +653,7 @@ def check_and_replenish_playlists(
         return [summary]
 
     if summary.get("added") or summary.get("rescheduled") or summary.get("classified"):
-        EPISODES_FILE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        atomic_write_json(EPISODES_FILE, state)
         cat = build_playlists_json_from_state(state, playlists_path=PLAYLISTS_FILE)
         try:
             from tinygenius.uploaders.supabase_store import can_write, upsert_episodes, upsert_playlists
@@ -669,7 +676,7 @@ def check_and_replenish_playlists(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Tiny Genius 6-playlist shaper & daily-mix queue replenisher.")
     parser.add_argument("--reshape", action="store_true", help="Reshape catalog into the 6 daily playlists (Devotional + Math included)")
-    parser.add_argument("--replenish", action="store_true", help="Top up the upcoming daily queue (1 tech + 1 god + 4 free per day) via the LLM")
+    parser.add_argument("--replenish", action="store_true", help="Top up the upcoming daily queue (configured daily mix) via the LLM")
     parser.add_argument("--series-key", type=str, default=None, help="Optionally check/replenish only one series_key")
     parser.add_argument("--min-pending", type=int, default=1, help="Trigger threshold for pending episodes in a playlist")
     parser.add_argument("--dry-run", action="store_true", help="Preview replenishment without modifying files")

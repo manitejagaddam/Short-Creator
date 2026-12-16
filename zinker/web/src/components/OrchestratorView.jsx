@@ -13,6 +13,7 @@ export default function OrchestratorView({
   dispatching,
   onDispatch,
   onRefreshJobs,
+  mode = 'local',
 }) {
   const [selectedEpId, setSelectedEpId] = useState('');
   const [customSlot, setCustomSlot] = useState('all');
@@ -77,7 +78,7 @@ export default function OrchestratorView({
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          {ZINKER_PIPELINE_ACTIONS.map((act) => (
+          {ZINKER_PIPELINE_ACTIONS.filter((act) => mode === 'local' || !act.localOnly).map((act) => (
             <button
               key={act.value}
               type="button"
@@ -116,7 +117,7 @@ export default function OrchestratorView({
               onChange={(e) => setCustomSlot(e.target.value)}
               className="w-full rounded-xl border border-white/[0.12] bg-[#090D16] px-3 py-2 text-slate-100"
             >
-              <option value="all">All Slots (Morning + Evening)</option>
+              <option value="all">All Slots (Morning + Afternoon + Evening)</option>
               {ZINKER_SLOTS.map((s) => (
                 <option key={s.value} value={s.value}>
                   {s.label}

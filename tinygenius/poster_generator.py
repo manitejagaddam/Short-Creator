@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import html
+import re
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +28,25 @@ TG_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TG_DIR.parent
 ROOT_DIR = REPO_ROOT
 BRAND_DIR = TG_DIR / "assets" / "brand"
+MASCOT_DIR = TG_DIR / "web" / "public" / "mascot"
 OUTPUT_DIR = TG_DIR / "output"
+
+_STORYTELLING_SERIES_KEYS = frozenset(
+    {"devotional_stories", "indian_history_wonders", "animals_inventions"}
+)
+_EXPLAINER_SERIES_KEYS = frozenset(
+    {"science_mysteries", "space_cosmos", "magical_math"}
+)
+_PART_LINE_BLOAT_RE = re.compile(
+    r"^\s*(?:(?:⏭\uFE0F?\s*)?Next up\s*\(Part\s+\d+\s+of\s+\d+\).*|(?:📺\s*)?Part\s+\d+\s+of\s+\d+.*|Series finale!\s*Binge from Part 1.*)$",
+    re.IGNORECASE,
+)
+_PART_INLINE_BLOAT_RE = re.compile(
+    r"(?:(?:⏭\uFE0F?\s*)?Next up\s*\(Part\s+\d+\s+of\s+\d+\)[^\n|•]*|"
+    r"\[\s*Part\s+\d+\s+of\s+\d+\s*\]|\(\s*Part\s+\d+\s+of\s+\d+\s*\)|"
+    r"📺\s*Part\s+\d+\s+of\s+\d+|\bPart\s+\d+\s+of\s+\d+)\s*[•|:\-]*\s*",
+    re.IGNORECASE,
+)
 
 SERIES_GRADIENTS: dict[str, tuple[str, str, str]] = {
     "indian": ("#1b1448", "#431c76", "#ffb703"),
@@ -67,11 +86,79 @@ def _series_colors(series: str) -> tuple[str, str, str]:
     return ("#141b4d", "#2c2f7a", "#ffb703")
 
 
+def _strip_part_bloat(text: str) -> str:
+    """Strip `[Part X of Y]`, `(Part X of Y)`, `Next up`, and `#shorts` bloat from poster text."""
+    if not text:
+        return ""
+    kept: list[str] = []
+    for raw_line in str(text).splitlines():
+        if _PART_LINE_BLOAT_RE.match(raw_line):
+            continue
+        cleaned = _PART_INLINE_BLOAT_RE.sub("", raw_line)
+        cleaned = cleaned.replace("#shorts", "").replace("#Shorts", "")
+        cleaned = re.sub(r"\s+", " ", cleaned).strip(" \t\r\n|•")
+        if cleaned:
+            kept.append(cleaned)
+    return " ".join(kept).strip()
+
+
 def _clean_content_title(ep: dict[str, Any]) -> str:
     raw = str(ep.get("title") or ep.get("youtube_title") or "Tiny Genius Story").strip()
-    raw = raw.replace("#shorts", "").replace("#Shorts", "").strip()
-    # Keep title punchy for large cover typography
-    return raw
+    cleaned = _strip_part_bloat(raw)
+    return cleaned or "Tiny Genius Story"
+
+
+def _clean_hook_text(ep: dict[str, Any], clean_title: str) -> str:
+    raw = _strip_part_bloat(str(ep.get("hook") or ""))
+    if not raw or raw.lower() == clean_title.lower():
+        return ""
+    if len(raw) <= 84:
+        return raw
+    words = raw.split()
+    out: list[str] = []
+    cur = 0
+    for w in words:
+        add = len(w) + (1 if out else 0)
+        if out and cur + add > 81:
+            break
+        out.append(w)
+        cur += add
+    return (" ".join(out) + "...") if out else raw[:81] + "..."
+
+
+def _resolve_poster_mascot_enabled(ep: dict[str, Any] | None) -> bool:
+    """Enforce Lady Mascot strictly OFF on Series 1-3 and ON on Series 4-6."""
+    if not ep:
+        return False
+    skey = str(ep.get("series_key") or "").strip().lower()
+    if skey in _STORYTELLING_SERIES_KEYS:
+        return False
+    if skey in _EXPLAINER_SERIES_KEYS:
+        return True
+    series_low = str(ep.get("series") or "").strip().lower()
+    if re.search(r"\bseries\s*[123]\b", series_low):
+        return False
+    if re.search(r"\bseries\s*[456]\b", series_low):
+        return True
+    if any(k in series_low for k in ("devotional", "bhakti", "history", "legend", "wonder", "animal", "invention")):
+        return False
+    if any(k in series_low for k in ("science", "space", "cosmos", "math", "ganitam", "tech")):
+        return True
+    return bool(ep.get("use_mascot", False))
+
+
+def _find_mascot_asset(ep: dict[str, Any]) -> Path | None:
+    skey = str(ep.get("series_key") or ep.get("series") or "").lower()
+    preferred = (
+        ["eureka.png", "explaining.png", "waving.png"]
+        if ("math" in skey or "science" in skey)
+        else ["explaining.png", "waving.png", "eureka.png"]
+    )
+    for name in preferred:
+        cand = MASCOT_DIR / name
+        if cand.exists():
+            return cand
+    return None
 
 
 def _img_data_uri(path: Path | None) -> str:
@@ -84,16 +171,24 @@ def _img_data_uri(path: Path | None) -> str:
 
 def _poster_html(ep: dict[str, Any], bg_scene_path: Path | None) -> str:
     c1, c2, accent = _series_colors(str(ep.get("series", "")))
-    title = html.escape(_clean_content_title(ep))
-    series_short = html.escape(str(ep.get("series", "Tiny Genius")).split(":", 1)[-1].strip().upper())
+    clean_title = _clean_content_title(ep)
+    title = html.escape(clean_title)
+    hook_text = _clean_hook_text(ep, clean_title)
+    hook_html = f'<div class="hook-line">{html.escape(hook_text)}</div>' if hook_text else ""
+
+    raw_series = _strip_part_bloat(str(ep.get("series") or "Tiny Genius"))
+    raw_series = re.sub(r"^\s*Series\s+\d+\s*:\s*", "", raw_series, flags=re.IGNORECASE).strip()
+    series_short = html.escape((raw_series or "Tiny Genius").upper())
     ep_num = int(ep.get("episode_id", 1))
-    slot_label = str(ep.get("slot", "daily")).upper()
+    mascot_enabled = _resolve_poster_mascot_enabled(ep)
+    format_label = "TELUGU EXPLAINER" if mascot_enabled else "TELUGU STORY"
 
     scene_uri = _img_data_uri(bg_scene_path)
     icon_uri = _img_data_uri(BRAND_DIR / "tiny_genius_avatar_icon.png")
+    mascot_uri = _img_data_uri(_find_mascot_asset(ep)) if mascot_enabled else ""
 
-    title_len = len(_clean_content_title(ep))
-    font_px = 86 if title_len <= 34 else (74 if title_len <= 50 else 64)
+    title_len = len(clean_title)
+    font_px = 76 if title_len <= 30 else (66 if title_len <= 46 else 56)
 
     bg_layer = (
         f'<img class="bg-img" src="{scene_uri}" />'
@@ -106,6 +201,8 @@ def _poster_html(ep: dict[str, Any], bg_scene_path: Path | None) -> str:
         else ""
     )
     icon_tag = f'<img class="brand-icon" src="{icon_uri}" />' if icon_uri else ""
+    mascot_tag = f'<img class="lady-mascot" src="{mascot_uri}" />' if mascot_uri else ""
+    card_cls = "center-card has-mascot" if mascot_tag else "center-card"
 
     return f"""<!DOCTYPE html>
 <html>
@@ -118,7 +215,7 @@ def _poster_html(ep: dict[str, Any], bg_scene_path: Path | None) -> str:
     height: 1920px;
     overflow: hidden;
     position: relative;
-    font-family: "Noto Sans Telugu", "Nirmala UI", "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+    font-family: "Noto Sans Telugu", "Nirmala UI", "Gautami", "Segoe UI Emoji", "Segoe UI", "Trebuchet MS", Arial, sans-serif;
     background: radial-gradient(circle at 50% 35%, {c2} 0%, {c1} 72%, #070919 100%);
     color: #ffffff;
   }}
@@ -147,9 +244,9 @@ def _poster_html(ep: dict[str, Any], bg_scene_path: Path | None) -> str:
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 44px 40px 48px 40px;
+    padding: 36px 40px 40px 40px;
     border-radius: 56px;
-    background: linear-gradient(180deg, rgba(16, 20, 56, 0.84) 0%, rgba(11, 14, 42, 0.92) 100%);
+    background: linear-gradient(180deg, rgba(16, 20, 56, 0.86) 0%, rgba(11, 14, 42, 0.94) 100%);
     border: 5px solid {accent};
     box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 48px rgba(255, 195, 45, 0.25);
   }}
@@ -163,32 +260,34 @@ def _poster_html(ep: dict[str, Any], bg_scene_path: Path | None) -> str:
     padding: 10px 28px 10px 14px;
   }}
   .brand-icon {{
-    width: 68px;
-    height: 68px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     object-fit: cover;
   }}
   .brand-text {{
-    font-size: 32px;
+    font-size: 30px;
     font-weight: 900;
     letter-spacing: 2px;
     color: {accent};
     text-transform: uppercase;
   }}
   .series-pill {{
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 800;
-    letter-spacing: 2px;
+    letter-spacing: 1.5px;
     color: #0b0e28;
     background: {accent};
-    padding: 10px 28px;
+    padding: 10px 26px;
     border-radius: 999px;
     text-transform: uppercase;
+    text-align: center;
+    max-width: 820px;
   }}
   .thumb-ring {{
-    width: 390px;
-    height: 390px;
-    border-radius: 44px;
+    width: 330px;
+    height: 330px;
+    border-radius: 42px;
     overflow: hidden;
     border: 5px solid rgba(255, 255, 255, 0.85);
     box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
@@ -201,26 +300,53 @@ def _poster_html(ep: dict[str, Any], bg_scene_path: Path | None) -> str:
   }}
   .content-title {{
     font-size: {font_px}px;
-    line-height: 1.12;
+    line-height: 1.22;
     font-weight: 900;
     text-align: center;
     color: #ffffff;
     text-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
-    padding: 0 12px;
+    padding: 0 14px;
+  }}
+  .hook-line {{
+    font-size: 30px;
+    line-height: 1.32;
+    font-weight: 700;
+    text-align: center;
+    color: #fde68a;
+    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.8);
+    padding: 0 24px;
+    max-width: 840px;
+  }}
+  .has-mascot .hook-line {{
+    padding-right: 120px;
   }}
   .footer-pill {{
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 800;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.4px;
     color: #dbeafe;
     opacity: 0.92;
+  }}
+  .has-mascot .footer-pill {{
+    margin-right: 220px;
+  }}
+  .lady-mascot {{
+    position: absolute;
+    left: 670px;
+    top: 1370px;
+    width: 340px;
+    height: 340px;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65));
+    z-index: 5;
+    pointer-events: none;
   }}
 </style>
 </head>
 <body>
   {bg_layer}
   <div class="scrim"></div>
-  <div class="center-card">
+  <div class="{card_cls}">
     <div class="brand-row">
       {icon_tag}
       <span class="brand-text">Tiny Genius</span>
@@ -228,8 +354,10 @@ def _poster_html(ep: dict[str, Any], bg_scene_path: Path | None) -> str:
     <div class="series-pill">{series_short}</div>
     {hero_thumb}
     <div class="content-title">{title}</div>
-    <div class="footer-pill">EP {ep_num} • {slot_label} TELUGU STORY</div>
+    {hook_html}
+    <div class="footer-pill">EP {ep_num} • {format_label}</div>
   </div>
+  {mascot_tag}
 </body>
 </html>
 """
@@ -402,7 +530,7 @@ def verify_poster_qa(
     )
 
     mascot_res = None
-    if ep and ep.get("use_mascot"):
+    if _resolve_poster_mascot_enabled(ep):
         mascot_res = check_mascot_occlusion(LADY_MASCOT_BOX, EXPLAINER_DIAGRAM_SAFE_ZONE)
 
     pixel_contrast = None

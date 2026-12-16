@@ -30,8 +30,10 @@ from core.shared.supabase_rest import (  # noqa: E402
     upload_media_file as _shared_upload_media_file,
 )
 from core.shared.supabase_rest import uniform_chunk as _uniform_chunk  # noqa: F401, E402
+from core.shared.util import atomic_write_json, parse_iso_dt  # noqa: E402
 from core.storage import ChannelSupabaseStore  # noqa: E402
 from core.storage import TG_EPISODE_COLUMNS as EPISODE_COLUMNS, TG_PLAYLIST_COLUMNS as PLAYLIST_COLUMNS  # noqa: F401, E402
+from tinygenius.content_brain import _hydrate_tuning_from_sidecar, _merge_defaults  # noqa: E402
 
 DEFAULT_BUCKET = "studio-media"
 
@@ -248,21 +250,33 @@ _LOCAL_ONLY_EPISODE_FIELDS: tuple[str, ...] = (
     "slot_time_adjusted_at",
     "slot_time_adjusted_reason",
     "title_refreshed",
+    "media_attributions",
+    "guess_prompt",
+    "cheat_sheet",
+    "bgm_preset",
+    "subtitle_style",
+    "tts_provider",
+    "topic_category",
+    "topic_source",
+    "queue_llm_source",
+    "daily_context",
+    "quiz_question",
+    "script_keywords",
+    "hook_seed",
+    "hook_changed",
+    "facebook_caption",
+    "custom_storyline",
+    "setting_hint",
+    "playlist_total",
+    "series_total",
+    "next_tease",
+    "series_badge",
+    "youtube_playlist_url",
 )
 
 
 def _parse_iso_dt(raw: Any) -> dt.datetime | None:
-    text = str(raw or "").strip()
-    if not text:
-        return None
-    try:
-        norm = text.replace("Z", "+00:00")
-        parsed = dt.datetime.fromisoformat(norm)
-        if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=dt.timezone.utc)
-        return parsed
-    except Exception:
-        return None
+    return parse_iso_dt(raw)
 
 
 def pull_cloud_state(
@@ -293,11 +307,11 @@ def pull_cloud_state(
             prev = old_by_key.get(str(row.get("key")), {})
             if "episode_ids" not in row and "episode_ids" in prev:
                 row["episode_ids"] = prev["episode_ids"]
-            if "episodes_count" not in row and "episodes_count" in prev:
-                row["episodes_count"] = prev["episodes_count"]
+            if "episode_count" not in row and "episode_count" in prev:
+                row["episode_count"] = prev["episode_count"]
             merged_pls.append(row)
         existing_pl["playlists"] = merged_pls
-        playlists_path.write_text(json.dumps(existing_pl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        atomic_write_json(playlists_path, existing_pl)
         summary["playlists"] = len(merged_pls)
 
     cloud_cfg: dict[str, Any] = {}
@@ -327,13 +341,38 @@ def pull_cloud_state(
             if isinstance(e, dict) and e.get("episode_id") is not None
         }
         merged_eps: list[dict[str, Any]] = []
+        seen_ids: set[int] = set()
         for row in ep_rows:
             eid = row.get("episode_id")
-            prev = old_by_id.get(int(eid), {}) if eid is not None else {}
+            eid_int = int(eid) if eid is not None else None
+            if eid_int is not None:
+                seen_ids.add(eid_int)
+            prev = old_by_id.get(eid_int, {}) if eid_int is not None else {}
+
+            row_dt = _parse_iso_dt(row.get("updated_at"))
+            prev_dt = _parse_iso_dt(prev.get("updated_at"))
+            if prev and prev_dt is not None and (row_dt is None or prev_dt > row_dt):
+                merged = dict(prev)
+                for url_key in (
+                    "youtube_url",
+                    "instagram_url",
+                    "facebook_url",
+                    "storage_video_url",
+                    "storage_poster_url",
+                ):
+                    if not merged.get(url_key) and row.get(url_key):
+                        merged[url_key] = row[url_key]
+                merged_eps.append(merged)
+                continue
+
             for local_key in _LOCAL_ONLY_EPISODE_FIELDS:
                 if local_key not in row and local_key in prev and prev[local_key] is not None:
                     row[local_key] = prev[local_key]
             merged_eps.append(row)
+
+        for eid_int, prev in old_by_id.items():
+            if eid_int not in seen_ids:
+                merged_eps.append(prev)
 
         cloud_last_up = str(cloud_cfg.get("last_uploaded_at") or "").strip()
         cloud_last_ep = cloud_cfg.get("last_uploaded_ep_id")
@@ -352,7 +391,7 @@ def pull_cloud_state(
                             row["last_uploaded_at"] = cloud_last_up
 
         state["episodes"] = merged_eps
-        episodes_path.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        atomic_write_json(episodes_path, state)
         summary["episodes"] = len(merged_eps)
 
     r_br = requests.get(
@@ -364,8 +403,18 @@ def pull_cloud_state(
     if r_br.ok and r_br.json():
         br_row = r_br.json()[0]
         br_row.pop("id", None)
-        brain_path.write_text(json.dumps(br_row, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        summary["brain"] = 1
+        local_brain: dict[str, Any] = {}
+        if brain_path.is_file():
+            try:
+                local_brain = json.loads(brain_path.read_text(encoding="utf-8"))
+            except Exception:
+                local_brain = {}
+        cloud_br_dt = _parse_iso_dt(br_row.get("updated_at"))
+        local_br_dt = _parse_iso_dt(local_brain.get("updated_at"))
+        if not (local_brain and local_br_dt is not None and (cloud_br_dt is None or local_br_dt > cloud_br_dt)):
+            hydrated = _hydrate_tuning_from_sidecar(_merge_defaults(br_row), brain_path)
+            atomic_write_json(brain_path, hydrated)
+            summary["brain"] = 1
 
     return summary
 

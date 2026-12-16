@@ -7,7 +7,11 @@ These used to be copy-pasted in `core.runner`, `core.telemetry`, `core.dashboard
 from __future__ import annotations
 
 import datetime as dt
+import json
+import os
 import re
+import tempfile
+from pathlib import Path
 from typing import Any
 
 try:
@@ -54,6 +58,87 @@ def apply_secret_patterns(
     for pat, repl in patterns:
         out = pat.sub(repl, out)
     return out
+
+
+def redact_text_with_secrets(
+    text: str,
+    secrets_list: list[str] | tuple[str, ...] | None = None,
+    patterns: tuple[tuple[re.Pattern[str], str], ...] = SECRET_PATTERNS,
+) -> str:
+    """Redact literal secret values and regex secret patterns from `text`."""
+    out = str(text or "")
+    for secret in secrets_list or ():
+        s = str(secret or "").strip()
+        if len(s) >= 6 and s in out:
+            out = out.replace(s, "[REDACTED]")
+    return apply_secret_patterns(out, patterns)
+
+
+def redact_obj(
+    obj: Any,
+    secrets_list: list[str] | tuple[str, ...] | None = None,
+    patterns: tuple[tuple[re.Pattern[str], str], ...] = SECRET_PATTERNS,
+) -> Any:
+    """Recursively redact secrets inside nested JSON-like values before serialization."""
+    if isinstance(obj, str):
+        return redact_text_with_secrets(obj, secrets_list, patterns)
+    if isinstance(obj, dict):
+        return {
+            (
+                redact_text_with_secrets(k, secrets_list, patterns)
+                if isinstance(k, str)
+                else k
+            ): redact_obj(v, secrets_list, patterns)
+            for k, v in obj.items()
+        }
+    if isinstance(obj, list):
+        return [redact_obj(v, secrets_list, patterns) for v in obj]
+    if isinstance(obj, tuple):
+        return tuple(redact_obj(v, secrets_list, patterns) for v in obj)
+    return obj
+
+
+def atomic_write_text(path: Path | str, content: str, *, encoding: str = "utf-8") -> Path:
+    """Atomically write `content` to `path` using a unique temp file in the target directory."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=str(target.parent),
+        prefix=f".{target.name}.",
+        suffix=".tmp",
+    )
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding=encoding) as fh:
+            fh.write(content)
+            fh.flush()
+            try:
+                os.fsync(fh.fileno())
+            except OSError:
+                pass
+        os.replace(tmp_path, target)
+    except BaseException:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+    return target
+
+
+def atomic_write_json(
+    path: Path | str,
+    data: Any,
+    *,
+    indent: int | None = 2,
+    ensure_ascii: bool = False,
+    trailing_newline: bool = True,
+) -> Path:
+    """Atomically serialize `data` as JSON to `path`."""
+    text = json.dumps(data, indent=indent, ensure_ascii=ensure_ascii)
+    if trailing_newline:
+        text += "\n"
+    return atomic_write_text(path, text, encoding="utf-8")
 
 
 def channel_now(timezone_name: str = "Asia/Kolkata") -> dt.datetime:
@@ -152,10 +237,14 @@ __all__ = [
     "SECRET_PATTERNS",
     "SECRET_PATTERNS_WITH_PARAMS",
     "apply_secret_patterns",
+    "atomic_write_json",
+    "atomic_write_text",
     "channel_now",
     "next_pacific_midnight",
     "pacific_now",
     "parse_iso_dt",
+    "redact_obj",
+    "redact_text_with_secrets",
     "resolve_plugin_class",
     "slugify",
 ]

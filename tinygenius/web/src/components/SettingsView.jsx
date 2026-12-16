@@ -25,7 +25,6 @@ import {
   sendMagicLink,
   signInWithPassword,
   signOutSupabase,
-  signUpCreator,
 } from '../services/supabaseClient';
 import { CardSpotlight } from './aceternity/CardSpotlight';
 import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
@@ -49,7 +48,6 @@ export default function SettingsView({
   const [showAuthPw, setShowAuthPw] = useState(false);
   const [authEmail, setAuthEmail] = useState(ALLOWED_CREATOR_EMAIL);
   const [authPassword, setAuthPassword] = useState('');
-  const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
   const [authBusy, setAuthBusy] = useState(false);
   const [authFeedback, setAuthFeedback] = useState(null);
   const [copiedKey, setCopiedKey] = useState('');
@@ -111,22 +109,9 @@ export default function SettingsView({
     setAuthBusy(true);
     setAuthFeedback(null);
     try {
-      if (authMode === 'signup') {
-        const res = await signUpCreator(authEmail, authPassword);
-        if (res.needsEmailConfirm) {
-          setAuthFeedback({
-            kind: 'ok',
-            text: `Verification email sent to ${authEmail}. Click the link in Gmail, then click Sync!`,
-          });
-        } else {
-          setAuthFeedback({ kind: 'ok', text: `Creator account verified & signed in as ${authEmail}.` });
-          if (onSupabaseAuthSuccess) await onSupabaseAuthSuccess('supabase');
-        }
-      } else {
-        await signInWithPassword(authEmail, authPassword);
-        setAuthFeedback({ kind: 'ok', text: `Signed in cleanly as ${authEmail}. Syncing live Supabase data...` });
-        if (onSupabaseAuthSuccess) await onSupabaseAuthSuccess('supabase');
-      }
+      await signInWithPassword(authEmail, authPassword);
+      setAuthFeedback({ kind: 'ok', text: `Signed in cleanly as ${authEmail}. Syncing live Supabase data...` });
+      if (onSupabaseAuthSuccess) await onSupabaseAuthSuccess('supabase');
     } catch (err) {
       setAuthFeedback({ kind: 'err', text: err.message });
     } finally {
@@ -365,38 +350,6 @@ export default function SettingsView({
                         Use your creator password or request a passwordless Gmail magic link.
                       </p>
                     </div>
-                    <div
-                      role="tablist"
-                      aria-label="Supabase authentication mode"
-                      className="inline-flex rounded-xl border border-white/[0.1] bg-[#0E1526] p-1 text-xs"
-                    >
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={authMode === 'signin'}
-                        onClick={() => setAuthMode('signin')}
-                        className={`min-h-[32px] rounded-lg px-3 py-1 font-medium transition-colors ${
-                          authMode === 'signin'
-                            ? 'bg-indigo-500 text-white'
-                            : 'text-slate-400 hover:text-slate-200'
-                        }`}
-                      >
-                        Sign In
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={authMode === 'signup'}
-                        onClick={() => setAuthMode('signup')}
-                        className={`min-h-[32px] rounded-lg px-3 py-1 font-medium transition-colors ${
-                          authMode === 'signup'
-                            ? 'bg-indigo-500 text-white'
-                            : 'text-slate-400 hover:text-slate-200'
-                        }`}
-                      >
-                        First-Time Setup
-                      </button>
-                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -411,9 +364,7 @@ export default function SettingsView({
                       />
                     </label>
                     <label className="block space-y-1.5">
-                      <span className="text-[11px] font-medium text-slate-300">
-                        {authMode === 'signup' ? 'Create Studio Password (8+ chars)' : 'Studio Password'}
-                      </span>
+                      <span className="text-[11px] font-medium text-slate-300">Studio Password</span>
                       <div className="relative">
                         <input
                           type={showAuthPw ? 'text' : 'password'}
@@ -445,11 +396,7 @@ export default function SettingsView({
                     >
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>
-                        {authBusy
-                          ? 'Authenticating...'
-                          : authMode === 'signup'
-                          ? 'Create Creator Password'
-                          : 'Sign In & Sync Live'}
+                        {authBusy ? 'Authenticating...' : 'Sign In & Sync Live'}
                       </span>
                     </button>
                     <button
@@ -508,19 +455,18 @@ export default function SettingsView({
             </div>
           )}
 
-          {(draft.mode === 'github' || draft.mode === 'supabase') && (
+          {draft.mode === 'github' && (
             <div className="space-y-3 border-t border-white/[0.08] pt-4">
               <label className="block space-y-1.5">
                 <span className="text-xs font-medium text-slate-300">
-                  GitHub Fine-Grained Personal Access Token{' '}
-                  {draft.mode === 'supabase' ? '(Optional — enables Cloud Actions Dispatch)' : ''}
+                  GitHub Fine-Grained Personal Access Token (Session Memory Only)
                 </span>
                 <div className="relative">
                   <input
                     type={showPat ? 'text' : 'password'}
                     value={draft.pat}
                     onChange={(e) => setDraft({ ...draft, pat: e.target.value })}
-                    placeholder="github_pat_... (stored strictly in browser localStorage)"
+                    placeholder="github_pat_... (held in memory only, never saved to localStorage)"
                     autoComplete="off"
                     className="w-full min-h-[40px] rounded-xl border border-white/[0.12] bg-[#070B15] py-2 pl-3 pr-11 font-mono text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
                   />
@@ -539,26 +485,15 @@ export default function SettingsView({
               <div className="rounded-xl border border-white/[0.08] bg-[#070B15]/90 p-3.5 text-xs text-slate-300 space-y-1.5">
                 <div className="flex items-center gap-1.5 font-medium text-slate-200">
                   <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                  {draft.mode === 'supabase'
-                    ? 'Cross-Device Edge Dispatch + Optional Local PAT Override'
-                    : 'Zero-Backend Token Security & Required Scopes'}
+                  Zero-Backend Session Token Security &amp; Required Scopes
                 </div>
                 <p className="text-[11px] leading-relaxed text-slate-400">
-                  {draft.mode === 'supabase' ? (
-                    <>
-                      When signed in to Supabase, GitHub Actions dispatch uses the server-side{' '}
-                      <code className="font-mono text-emerald-300">dispatch-github</code> Edge Function across all your
-                      devices automatically. Leave this blank unless you want to override it in this browser.
-                    </>
-                  ) : (
-                    <>
-                      Your PAT stays strictly in browser <code className="font-mono text-slate-300">localStorage</code>{' '}
-                      except in HTTPS calls to <code className="font-mono text-slate-300">api.github.com</code>. Select repo{' '}
-                      <code className="font-mono text-slate-300">{draft.owner}/{draft.repo}</code> and grant{' '}
-                      <strong className="text-slate-200">Actions: Read &amp; Write</strong> and{' '}
-                      <strong className="text-slate-200">Contents: Read &amp; Write</strong> (without Actions write access on a private repo, GitHub returns 404).
-                    </>
-                  )}
+                  Your PAT stays strictly in active tab memory (never persisted in{' '}
+                  <code className="font-mono text-slate-300">localStorage</code>) and is only sent in HTTPS calls to{' '}
+                  <code className="font-mono text-slate-300">api.github.com</code>. Select repo{' '}
+                  <code className="font-mono text-slate-300">{draft.owner}/{draft.repo}</code> and grant{' '}
+                  <strong className="text-slate-200">Actions: Read &amp; Write</strong> and{' '}
+                  <strong className="text-slate-200">Contents: Read &amp; Write</strong> (without Actions write access on a private repo, GitHub returns 404).
                 </p>
               </div>
             </div>

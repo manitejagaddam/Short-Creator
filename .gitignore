@@ -11,6 +11,7 @@ tinygenius/.env.*
 tinygenius/credentials/
 tinygenius/output/*.mp4
 tinygenius/output/**/*.mp4
+tinygenius/manual_upload/
 tinygenius/logs/
 tinygenius/episodes/
 tinygenius/assets/audio/*.mp3

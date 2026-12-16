@@ -19,11 +19,13 @@ if str(REPO_ROOT) not in sys.path:
 
 from core.auth import ChannelLockValidator  # noqa: E402
 from core.config import ChannelRegistry  # noqa: E402
+from core.shared.util import atomic_write_json  # noqa: E402
 from core.uploaders import YouTubeChannelUploader  # noqa: E402
 from tinygenius.daily_runner import load_env  # noqa: E402
 from tinygenius.metadata_builder import resolve_series_continuity  # noqa: E402
 from tinygenius.pipeline_logger import get_logger, log_event  # noqa: E402
 from tinygenius.uploaders.playlist_replenisher import (  # noqa: E402
+    SERIES_TRACKS,
     _recompute_dates_and_orders,
     build_playlists_json_from_state,
 )
@@ -38,55 +40,13 @@ from tinygenius.uploaders.youtube_uploader import (  # noqa: E402
 EPISODES_FILE = ROOT_DIR / "data" / "episodes_status.json"
 PLAYLISTS_FILE = ROOT_DIR / "data" / "playlists.json"
 
-SERIES_PLAYLIST_META: dict[str, dict[str, str]] = {
-    "Series 1: Indian History, Culture & Legends": {
-        "key": "indian_history",
-        "playlist_name": "Tiny Genius: Indian History, Culture & Legends",
-        "description": (
-            "Explore ancient India's greatest stories, inventions, brave queens, wise fables, "
-            "and architectural wonders in 45-second educational Shorts for curious kids and families!"
-        ),
-    },
-    "Series 2: Space & Cosmic Adventures": {
-        "key": "space_cosmos",
-        "playlist_name": "Tiny Genius: Space & Cosmic Adventures",
-        "description": (
-            "Blast off across the Moon, planets, stars, and Chandrayaan-3 with fun, bite-sized "
-            "space science Shorts for curious young explorers!"
-        ),
-    },
-    "Series 3: Amazing Animals & Wild Nature": {
-        "key": "animals_nature",
-        "playlist_name": "Tiny Genius: Amazing Animals & Wild Nature",
-        "description": (
-            "Discover wild superpowers of octopuses, honeybees, penguins, geckos, and nature's "
-            "most surprising creatures in 45-second Tiny Genius Shorts!"
-        ),
-    },
-    "Series 4: Cool Inventions & Genius Makers": {
-        "key": "cool_inventions",
-        "playlist_name": "Tiny Genius: Cool Inventions & Genius Makers",
-        "description": (
-            "How did Velcro, popsicles, airplanes, magnets, and bubble wrap get invented? "
-            "Fun invention stories for curious kids and parents!"
-        ),
-    },
-    "Series 5: Human Body & Everyday Science": {
-        "key": "body_science",
-        "playlist_name": "Tiny Genius: Human Body & Everyday Science",
-        "description": (
-            "Why do tummies growl, onions make us cry, and skies turn blue? "
-            "Bite-sized everyday science answers for curious minds!"
-        ),
-    },
-    "Series 6: World Wonders & Ancient Civilizations": {
-        "key": "world_wonders",
-        "playlist_name": "Tiny Genius: World Wonders & Ancient Civilizations",
-        "description": (
-            "Travel around the world to see the Pyramids, Petra, Machu Picchu, Angkor Wat, "
-            "and Terracotta Warriors in 45-second Tiny Genius Shorts!"
-        ),
-    },
+SERIES_PLAYLIST_META: dict[str, dict[str, Any]] = {
+    track["series"]: {
+        "key": track["series_key"],
+        "playlist_name": track["playlist_name"],
+        "description": track["description"],
+    }
+    for track in SERIES_TRACKS
 }
 
 
@@ -105,7 +65,7 @@ def build_playlists_catalog(
     """Recompute chronological sequence & playlist_order dynamically across all active/recurring playlists."""
     state = json.loads(episodes_path.read_text(encoding="utf-8"))
     _recompute_dates_and_orders(state)
-    episodes_path.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    atomic_write_json(episodes_path, state)
     return build_playlists_json_from_state(state, playlists_path=playlists_path)
 
 
@@ -133,8 +93,8 @@ def sync_all_playlists() -> dict[str, Any]:
     yt = _get_yt_uploader()
     res = yt.sync_playlists(episodes, catalog, logger=logger)
 
-    EPISODES_FILE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    PLAYLISTS_FILE.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    atomic_write_json(EPISODES_FILE, state)
+    atomic_write_json(PLAYLISTS_FILE, catalog)
 
     summary = {
         "playlists_total": len(catalog["playlists"]),
@@ -180,17 +140,13 @@ def ensure_video_in_series_playlist(ep: dict[str, Any], video_id: str) -> str | 
     if target_pl.get("youtube_playlist_id") != pl_id:
         target_pl["youtube_playlist_id"] = pl_id
         target_pl["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={pl_id}"
-        PLAYLISTS_FILE.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        atomic_write_json(PLAYLISTS_FILE, catalog)
 
     ep["youtube_playlist_id"] = pl_id
     ep["youtube_playlist_url"] = f"https://www.youtube.com/playlist?list={pl_id}"
     cont = resolve_series_continuity(ep)
-    if cont.get("continuity_badge"):
-        ep.setdefault("series_badge", cont["continuity_badge"])
     if cont.get("total_parts"):
         ep.setdefault("series_total", cont["total_parts"])
-    if cont.get("next_tease") and not ep.get("next_tease"):
-        ep["next_tease"] = cont["next_tease"]
     return pl_id
 
 

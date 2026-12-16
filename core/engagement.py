@@ -18,6 +18,7 @@ from core.telemetry import _channel_now, _load_json_safe, _save_json_atomic, red
 from core.uploaders import MetaChannelUploader, YouTubeChannelUploader
 from core.plugins.base import CreativePlugin
 from core.shared.llm_router import LLMClient
+from core.shared.util import redact_obj
 from core.shared.youtube_core import extract_video_id
 
 logger = logging.getLogger("core.engagement")
@@ -135,7 +136,7 @@ class ChannelEngagementManager:
             "facebook_page_insights": fb_insights.get("metrics") or {},
         }
         if not dry_run:
-            _save_json_atomic(self.inbox_file, json.loads(redact_secrets(json.dumps(summary))))
+            _save_json_atomic(self.inbox_file, redact_obj(summary))
         if bool(self.cfg.extra.get("auto_reply_comments", False)):
             summary["comment_replies"] = self.reply_to_new_comments(
                 comments=yt_comments,
@@ -234,16 +235,17 @@ class ChannelEngagementManager:
             planned.append(entry)
             if not dry_run:
                 res = self.yt.reply_to_comment(cid, reply_text)
-                if res and res.get("id"):
+                reply_id = str((res or {}).get("comment_id") or (res or {}).get("id") or "").strip()
+                if res and reply_id:
                     replied_ids.append(cid)
                     replied_set.add(cid)
-                    sent.append({**entry, "reply_id": res["id"]})
+                    sent.append({**entry, "reply_id": reply_id})
 
         if not dry_run and sent:
             inbox["replied_comment_ids"] = replied_ids[-500:]
             inbox["last_reply_at"] = _channel_now(self.cfg.timezone).isoformat(timespec="seconds")
             inbox["recent_replies"] = (list(inbox.get("recent_replies") or []) + sent)[-25:]
-            _save_json_atomic(self.inbox_file, json.loads(redact_secrets(json.dumps(inbox))))
+            _save_json_atomic(self.inbox_file, redact_obj(inbox))
 
         return {
             "channel": self.cfg.slug,
@@ -277,7 +279,7 @@ class ChannelEngagementManager:
         updated: list[dict[str, Any]] = []
 
         for ep in episodes:
-            if len(updated) >= max_updates:
+            if len(candidates) >= max_updates:
                 break
             if not isinstance(ep, dict) or ep.get("title_refreshed"):
                 continue

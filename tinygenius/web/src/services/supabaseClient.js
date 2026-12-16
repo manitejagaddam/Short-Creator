@@ -28,7 +28,8 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 
 export function isCreatorSession(session) {
   const email = session?.user?.email?.trim().toLowerCase();
-  return Boolean(session?.user && email === ALLOWED_CREATOR_EMAIL && !session.user.is_anonymous);
+  const isConfirmed = Boolean(session?.user?.email_confirmed_at || session?.user?.confirmed_at);
+  return Boolean(session?.user && email === ALLOWED_CREATOR_EMAIL && !session.user.is_anonymous && isConfirmed);
 }
 
 export async function getSupabaseSession() {
@@ -51,25 +52,6 @@ export async function signInWithPassword(email, password) {
   });
   if (error) throw new Error(error.message);
   return data.session;
-}
-
-export async function signUpCreator(email, password) {
-  const cleanEmail = email.trim();
-  if (cleanEmail.toLowerCase() !== ALLOWED_CREATOR_EMAIL) {
-    throw new Error(`Studio registration is restricted to ${ALLOWED_CREATOR_EMAIL}.`);
-  }
-  const { data, error } = await supabase.auth.signUp({
-    email: cleanEmail,
-    password,
-    options: {
-      emailRedirectTo: typeof window !== 'undefined' ? window.location.origin + window.location.pathname : undefined,
-    },
-  });
-  if (error) throw new Error(error.message);
-  return {
-    session: data.session,
-    needsEmailConfirm: !data.session,
-  };
 }
 
 export async function sendMagicLink(email) {
@@ -129,7 +111,7 @@ export async function fetchSupabaseStudioState() {
     channel_name: cfgObj.channel_name || DEMO_STATUS_DATA.channel_name || 'Tiny Genius',
     launch_start_date: cfgObj.launch_start_date || '2026-12-07',
     timezone: cfgObj.timezone || 'Asia/Kolkata',
-    daily_quota: cfgObj.daily_quota || 6,
+    daily_quota: cfgObj.daily_quota || 3,
     social_handles: cfgObj.social_handles || DEMO_STATUS_DATA.social_handles || {},
     notes: cfgObj.notes || '',
     episodes,

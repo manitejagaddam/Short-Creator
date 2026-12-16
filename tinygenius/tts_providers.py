@@ -71,6 +71,31 @@ REGIONAL_INDIAN_EDGE_VOICES: dict[str, dict[str, str]] = {
     },
 }
 
+# Filtered Telugu voice options across Gemini 3.8 TTS ($0 Free Tier, user-selected 4 voices)
+# and Edge-TTS ($0 Free Tier, neural voices + prosody personas).
+TELUGU_EDGE_PERSONAS: dict[str, dict[str, str]] = {
+    "shruti_story": {"voice": "te-IN-ShrutiNeural", "rate": "+0%", "pitch": "+0Hz", "gender": "female", "label": "Shruti (Warm Storyteller)"},
+    "shruti_playful": {"voice": "te-IN-ShrutiNeural", "rate": "+3%", "pitch": "+6Hz", "gender": "female", "label": "Shruti Playful (Lively Kids Host)"},
+    "shruti_ammamma": {"voice": "te-IN-ShrutiNeural", "rate": "-4%", "pitch": "-4Hz", "gender": "female", "label": "Shruti Calm (Ammamma Storytime)"},
+    "mohan_story": {"voice": "te-IN-MohanNeural", "rate": "+0%", "pitch": "+0Hz", "gender": "male", "label": "Mohan (Clear Narrator)"},
+    "mohan_energetic": {"voice": "te-IN-MohanNeural", "rate": "+4%", "pitch": "+5Hz", "gender": "male", "label": "Mohan Energetic (Upbeat Anna)"},
+    "mohan_calm": {"voice": "te-IN-MohanNeural", "rate": "-4%", "pitch": "-4Hz", "gender": "male", "label": "Mohan Calm (Gentle Guru)"},
+}
+
+GEMINI_TELUGU_VOICE_CATALOG: dict[str, dict[str, str]] = {
+    # Filtered Telugu Gemini TTS voice set (only user-approved voices)
+    "Callirrhoe": {"gender": "female", "role": "primary", "label": "Callirrhoe Studio (Companion & Peer, medium F)"},
+    "Leda": {"gender": "female", "role": "secondary", "label": "Leda Studio (Video Voiceover & Host, high F)"},
+    "te-in-concierge-2": {"gender": "male", "role": "male", "label": "Concierge 2 (Executive Assistant, low M, te-IN)"},
+    "Fenrir": {"gender": "male", "role": "male", "label": "Fenrir Studio (Video Voiceover & Host, low M)"},
+}
+
+GEMINI_TELUGU_ROLE_POOL: dict[str, tuple[str, ...]] = {
+    "primary": ("Callirrhoe", "Leda"),
+    "secondary": ("Leda", "Callirrhoe"),
+    "male": ("te-in-concierge-2", "Fenrir"),
+}
+
 _EDGE_LANG_ALIASES: dict[str, str] = {
     "en": "en-IN",
     "en-in": "en-IN",
@@ -115,6 +140,13 @@ def resolve_edge_tts_voice(
     effective_lang = normalize_edge_lang(lang or env_lang)
     preset = REGIONAL_INDIAN_EDGE_VOICES[effective_lang]
     role = (gender or "primary").strip().lower()
+    persona = TELUGU_EDGE_PERSONAS.get(explicit_voice.lower()) or TELUGU_EDGE_PERSONAS.get(env_voice.lower())
+
+    if persona:
+        chosen_voice = persona["voice"]
+        rate = rate_override or persona["rate"]
+        pitch = pitch_override or persona["pitch"]
+        return chosen_voice, rate, pitch
 
     if explicit_voice:
         chosen_voice = explicit_voice
@@ -137,6 +169,33 @@ def resolve_edge_tts_voice(
 def list_edge_tts_presets() -> dict[str, dict[str, str]]:
     """Return available regional Indian Edge-TTS voice presets."""
     return {k: dict(v) for k, v in REGIONAL_INDIAN_EDGE_VOICES.items()}
+
+
+def list_telugu_voice_options() -> dict[str, Any]:
+    """Return all curated Telugu voice options across Gemini 3.8 TTS and Edge-TTS."""
+    return {
+        "gemini": {k: dict(v) for k, v in GEMINI_TELUGU_VOICE_CATALOG.items()},
+        "edge_tts": {k: dict(v) for k, v in TELUGU_EDGE_PERSONAS.items()},
+    }
+
+
+def is_edge_tts_voice_name(voice: str | None) -> bool:
+    """Return True when `voice` is an Edge-TTS Neural voice or Edge persona alias."""
+    raw = (voice or "").strip()
+    if not raw:
+        return False
+    return raw.lower().endswith("neural") or raw.lower() in TELUGU_EDGE_PERSONAS
+
+
+def is_gemini_voice_name(voice: str | None) -> bool:
+    """Return True when `voice` looks like a Gemini prebuilt/library/designed voice."""
+    raw = (voice or "").strip()
+    if not raw or is_edge_tts_voice_name(raw):
+        return False
+    if raw in GEMINI_TELUGU_VOICE_CATALOG:
+        return True
+    low = raw.lower()
+    return low.startswith(("te-in-", "hi-in-", "ta-in-", "en-in-", "voice_", "voicekey_")) or raw[0].isupper()
 
 
 @dataclass(frozen=True)
@@ -306,7 +365,8 @@ class OpenAITTSProvider(TTSProvider):
             payload,
             headers={"Authorization": f"Bearer {self.api_key}"},
         )
-        output_path.write_bytes(audio_bytes)
+        mime_type = "audio/wav" if fmt == "wav" else "audio/mpeg"
+        _write_audio_bytes(audio_bytes, mime_type, output_path)
         return TTSResult(provider=self.name, voice=f"{self.model}:{self.voice}", output_path=output_path)
 
 
@@ -317,7 +377,7 @@ class GeminiTTSProvider(TTSProvider):
     def __init__(self) -> None:
         self.api_key = os.getenv("GEMINI_API_KEY", "").strip()
         self.model = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts").strip()
-        self.voice = os.getenv("GEMINI_TTS_VOICE", "Sulafat").strip()
+        self.voice = os.getenv("GEMINI_TTS_VOICE", "Callirrhoe").strip()
         self.fallback_model = "gemini-3.8-flash-lite-tts"
 
     def is_configured(self) -> bool:
@@ -359,7 +419,9 @@ class GeminiTTSProvider(TTSProvider):
             },
         }
         raw_json, _ = _retry_http(
-            lambda: _http_post_json(url, payload, headers={"x-goog-api-key": self.api_key})
+            lambda: _http_post_json(url, payload, headers={"x-goog-api-key": self.api_key}),
+            attempts=2,
+            base_delay=2.0,
         )
         data = json.loads(raw_json.decode("utf-8"))
         return self._extract_interactions_audio(data)
@@ -394,7 +456,9 @@ class GeminiTTSProvider(TTSProvider):
             },
         }
         raw_json, _ = _retry_http(
-            lambda: _http_post_json(url, payload, headers={"x-goog-api-key": self.api_key})
+            lambda: _http_post_json(url, payload, headers={"x-goog-api-key": self.api_key}),
+            attempts=2,
+            base_delay=2.0,
         )
         data = json.loads(raw_json.decode("utf-8"))
         part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
@@ -647,9 +711,16 @@ def get_tts_provider(
             raise RuntimeError(f"TTS_PROVIDER={choice!r} requested, but it is not configured.")
         return provider
 
-    # If an explicit non-English regional Indian preset is requested, prefer Edge-TTS when configured
+    # Respect explicit Gemini voice names in `auto` mode.
+    if choice in {"", "auto"} and is_gemini_voice_name(voice):
+        gem = _build_provider("gemini")
+        if gem.is_configured():
+            return gem
+
+    # For Hindi/Tamil, keep Edge-TTS preference unless a Gemini voice is explicitly requested;
+    # for Telugu (`te-IN`), Gemini 3.8 TTS supports 31+ native voices with automatic Edge-TTS fallback.
     target_lang = normalize_edge_lang(lang or os.getenv("EDGE_TTS_LANG", ""))
-    if (lang or os.getenv("EDGE_TTS_LANG", "").strip()) and target_lang != "en-IN":
+    if (lang or os.getenv("EDGE_TTS_LANG", "").strip()) and target_lang not in {"en-IN", "te-IN"}:
         edge = _build_provider("edge_tts")
         if edge.is_configured():
             return edge

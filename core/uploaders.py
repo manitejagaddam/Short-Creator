@@ -42,6 +42,7 @@ from core.shared.youtube_core import (
     post_top_comment,
     refresh_access_token,
     reply_to_yt_comment,
+    token_has_analytics_scope,
     update_video_metadata,
     upload_short_video,
     upload_video_caption,
@@ -64,7 +65,12 @@ class YouTubeChannelUploader:
 
     def check_youtube_config(self, verify_live: bool = False) -> dict[str, Any]:
         """Validate YouTube OAuth files and N-way channel lock."""
-        return self.lock.verify_youtube_lock(verify_live=verify_live)
+        rep = self.lock.verify_youtube_lock(verify_live=verify_live)
+        if "has_analytics_scope" not in rep:
+            rep["has_analytics_scope"] = token_has_analytics_scope(
+                self.cfg.resolve_youtube_token_path(self.repo_root)
+            )
+        return rep
 
     def authenticate(self, open_browser: bool = True) -> Path:
         """Run loopback OAuth flow saving credentials strictly to this channel's token path."""
@@ -422,7 +428,12 @@ class YouTubeChannelUploader:
     def list_channel_comments(self, *, max_results: int = 25) -> list[dict[str, Any]]:
         """List recent channel-wide YouTube comment threads."""
         rep = self.lock.verify_youtube_lock(verify_live=True)
-        cid = str(rep.get("channel_id") or "").strip()
+        cid = str(
+            rep.get("actual_channel_id")
+            or rep.get("expected_channel_id")
+            or rep.get("channel_id")
+            or ""
+        ).strip()
         if not cid or rep.get("collision_blocked"):
             return []
         access_token = self._assert_lock_and_token(verify_live=False)

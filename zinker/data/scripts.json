@@ -7,6 +7,8 @@
       "runtime_mode": "daily_short",
       "title": "Why Your Backpack Always Hides Your Homework!",
       "hook": "Your teacher asks for homework right now—so why has your backpack suddenly swallowed it?",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "You frantically dig through an orange backpack at the classroom doorway pulling out everything except your homework.",
       "escalation": [
         "Out pops a gigantic pillow, three old notebooks, and somehow even a sleepy yellow rubber duck.",
@@ -16,9 +18,9 @@
       "lesson": "Always check the little front pocket first before emptying your entire bag on the floor!",
       "comment_cta": "Tag a friend whose bag swallows homework every single morning!",
       "next_tease": "Next up: test papers return in class—ninety-seven crying versus thirty-six celebrating!",
-      "full_story": null
+      "full_story": "The teacher stands at the door and says, Where is your homework? You yank the bag open and a mountain of random items bursts out onto the floor. In panic you flip the entire backpack upside down. Hoping the homework will magically tumble out. Come friend just points at the tiny front pocket and smiles. You pull the pocket open and the crisp homework sheet is right there. While everyone else is still looking for a rubber duck."
     },
-    "transcript": null,
+    "transcript": "The teacher stands at the door and says, Where is your homework? You yank the bag open and a mountain of random items bursts out onto the floor. In panic you flip the entire backpack upside down. Hoping the homework will magically tumble out. Come friend just points at the tiny front pocket and smiles. You pull the pocket open and the crisp homework sheet is right there. While everyone else is still looking for a rubber duck.",
     "script": null,
     "video_generated": true,
     "video_title": "Why Your Backpack Always Hides Your Homework!"
@@ -31,6 +33,8 @@
       "runtime_mode": "comedy_long",
       "title": "97/100 Crying vs 36/100 Victory Dance!",
       "hook": "Test papers just came back in morning class—watch these two completely opposite reactions!",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "At the front desk, a straight-A topper cries dramatically over scoring ninety-seven out of a hundred while the back-row friend has not opened his sheet yet.",
       "escalation": [
         "Dramatic waterfall tears fall over missing three tiny points while everyone watches in confusion.",
@@ -40,9 +44,9 @@
       "lesson": "Celebrate every honest milestone with your friends instead of stressing over three tiny points.",
       "comment_cta": "Mention your friends who score bare pass marks and celebrate like they won the World Cup!",
       "next_tease": "Next up: why the last five minutes before the school bell seem to move backwards!",
-      "full_story": null
+      "full_story": "The teacher hands back the test papers and the whole class holds its breath. The topper in the front row opens his sheet and sees 97 out of 100 then his eyes turn into a dramatic waterfall. He dramatically wipes his cheeks, declares the three missing points as a personal tragedy and sighs like a Bollywood hero. Meanwhile, your best friend in the back row slowly lifts one corner of his paper and discovers 36 out of 100 barely passing. He jumps up, throws his arms wide and starts a victory dance as if he just scored the winning goal in the World Cup. The whole back row joins a parade, turning the classroom into a stadium and even the top of bursts out laughing, wiping away his fictures. The lesson is clear, celebrate every honest milestone, no matter the score and tag the friend who always turns a low mark into a celebration."
     },
-    "transcript": null,
+    "transcript": "The teacher hands back the test papers and the whole class holds its breath. The topper in the front row opens his sheet and sees 97 out of 100 then his eyes turn into a dramatic waterfall. He dramatically wipes his cheeks, declares the three missing points as a personal tragedy and sighs like a Bollywood hero. Meanwhile, your best friend in the back row slowly lifts one corner of his paper and discovers 36 out of 100 barely passing. He jumps up, throws his arms wide and starts a victory dance as if he just scored the winning goal in the World Cup. The whole back row joins a parade, turning the classroom into a stadium and even the top of bursts out laughing, wiping away his fictures. The lesson is clear, celebrate every honest milestone, no matter the score and tag the friend who always turns a low mark into a celebration.",
     "script": null,
     "video_generated": true,
     "video_title": "97/100 Crying vs 36/100 Victory Dance!"
@@ -55,6 +59,8 @@
       "runtime_mode": "cringe_tease",
       "title": "Why Friends Say 'I'm Just Two Minutes Away!'",
       "hook": "Why does your friend always say, 'I just crossed the signal!' while still asleep at home?",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "Two friends sit waiting in the afternoon heat at a roadside tea stall while calling their friend, who insists he is only two minutes away.",
       "escalation": [
         "We cut straight into his quiet bedroom, where he is fast asleep under a warm blanket beneath a spinning ceiling fan.",
@@ -64,9 +70,9 @@
       "lesson": "At least wash your face before blaming the traffic signal!",
       "comment_cta": "Tag that friend whose 'just two minutes away' really means they are still in bed!",
       "next_tease": "Tomorrow morning: why the last five minutes of class move backwards!",
-      "full_story": null
+      "full_story": "It is a scorching afternoon and we are waiting at the tiny roadside T -stall, sitting sweet, chai and swearing at the heat. My buddy shouts into the phone, I am just two minutes away, I'm at the signal while we stare at the empty road. We got straight to his bedroom, where he is fast asleep under a warm blanket, a ceiling fan lazily rotating above his head. 14 minutes later he strolls up to the stall, waving his arms and blaming the crazy traffic on the main road. His annoyed friends point at his face and reveal a giant pillow crease across his cheek. Shouting, you still look like you just woke up. Turn that friend right now."
     },
-    "transcript": null,
+    "transcript": "It is a scorching afternoon and we are waiting at the tiny roadside T -stall, sitting sweet, chai and swearing at the heat. My buddy shouts into the phone, I am just two minutes away, I'm at the signal while we stare at the empty road. We got straight to his bedroom, where he is fast asleep under a warm blanket, a ceiling fan lazily rotating above his head. 14 minutes later he strolls up to the stall, waving his arms and blaming the crazy traffic on the main road. His annoyed friends point at his face and reveal a giant pillow crease across his cheek. Shouting, you still look like you just woke up. Turn that friend right now.",
     "script": null,
     "video_generated": true,
     "video_title": "Why Friends Say 'I'm Just Two Minutes Away!'"
@@ -79,6 +85,8 @@
       "runtime_mode": "daily_short",
       "title": "Why the Last Five Minutes of Class Never End!",
       "hook": "Why does the clock crawl just before lunch break?",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "With only five minutes left until break time, two restless classmates glue their eyes onto the round classroom wall clock.",
       "escalation": [
         "Every single tick feels like half an hour, while the sleepy student next to you nearly falls asleep sitting up.",
@@ -180,6 +188,8 @@
       "runtime_mode": "cringe_tease",
       "title": "When You Wave Back—and It Wasn't for You!",
       "hook": "Have you ever waved happily at someone—only to realize they were waving behind you?",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "Someone across the college gate smiles and waves energetically, so you flash a giant grin and wave right back with both hands.",
       "escalation": [
         "Then they walk right past your shoulder to shake hands with their senior standing right behind you.",
@@ -204,6 +214,8 @@
       "runtime_mode": "comedy_long",
       "title": "The Greatest Betrayal in Every Home Kitchen!",
       "hook": "Do you know the instant heartbreak of opening a shiny blue cookie tin after school?",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "Starving after extra classes, you spot that famous blue cookie box sitting right on top of the kitchen shelf.",
       "escalation": [
         "You tiptoe past Mom, stack two cushions on a wooden chair, and bring the heavy tin down like treasure.",
@@ -336,6 +348,8 @@
       "runtime_mode": "daily_short",
       "title": "When Bills Attack Your Wallet",
       "hook": "Ever feel like your paycheck disappears into thin air?",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "You check your bank and see just enough for coffee. Your friend jokes you need a magic wallet.",
       "escalation": [
         "You try to stretch a $5 pizza to last all week, ending up with cold crust art.",
@@ -437,6 +451,8 @@
       "runtime_mode": "cringe_tease",
       "title": "When Friends Say 'Just Act Natural!' for a Photo",
       "hook": "Why does 'just act natural' turn friends into robots?",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "Your friend raises a phone camera and announces, 'Alright everyone, pose super casual for this group shot!'",
       "escalation": [
         "Suddenly you forget what human hands normally do—stiff thumbs-up, weird chin rests, and awkward double blinks.",
@@ -538,6 +554,8 @@
       "runtime_mode": "comedy_long",
       "title": "Snoozing Seven Alarms—Then Running on Sunday!",
       "hook": "Why does hitting snooze for five minutes turn into a Sunday sprint?",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "The morning alarm rings at six-thirty sharp, and a sleepy hand keeps slapping snooze until eight o'clock.",
       "escalation": [
         "Pure panic hits! One shoe goes on the wrong foot, the tie hangs sideways, and your toothbrush stays in your mouth.",
@@ -670,6 +688,8 @@
       "runtime_mode": "daily_short",
       "title": "When iOS Tries to Crash Your Android Party",
       "hook": "Ever tried fitting an apple into an orange?",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "You download a weird app that says it will turn your Android into iOS. Your friend watches you fumble with the weird icons and wonders why your phone now talks like a robot.",
       "escalation": [
         "The phone starts demanding you swipe right on every notification like a dating app.",
@@ -771,6 +791,8 @@
       "runtime_mode": "cringe_tease",
       "title": "Never Tell Your Best Friend 'Don't Look Now!'",
       "hook": "Why does whispering 'look behind you' cause a canteen disaster?",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "At the canteen table, you quietly whisper: 'Hey, casually glance at the table behind you in a few seconds.'",
       "escalation": [
         "Instead of blinking subtly, your buddy immediately whips his whole head around one hundred eighty degrees!",
@@ -872,6 +894,8 @@
       "runtime_mode": "comedy_long",
       "title": "When Your Friend Asks for 'Just One Small Bite!'",
       "hook": "Why does 'just one small bite' from your friend's snack always cost half your plate?",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "Your friend refuses to order anything, claiming they are completely full, then stares right at your hot snack plate.",
       "escalation": [
         "'Seriously, just give me one tiny corner!'—and they swallow seventy percent of it in one cartoon gulp!",
@@ -897,6 +921,8 @@
       "runtime_mode": "daily_short",
       "title": "When Airport Cash Turns Into a Comedy",
       "hook": "Why does a suitcase suddenly look like a money vault?",
+      "hook_framework": "daily_relatable_snap",
+      "end_card_text": null,
       "problem": "You and your buddy are waiting at the gate, dreaming about snacks. Suddenly a security guard shouts about a traveler who declared only $8,000 but had $110,000 hidden.",
       "escalation": [
         "Your buddy pretends to be a secret agent, tiptoeing around the luggage carousel.",
@@ -998,6 +1024,8 @@
       "runtime_mode": "cringe_tease",
       "title": "Saying 'What?' Three Times—Then Fake Laughing!",
       "hook": "Why do you keep asking 'what?' three times when the traffic roars?",
+      "hook_framework": "friend_roast_snap",
+      "end_card_text": null,
       "problem": "At a crowded bus stop, your friend whispers an important story while horns honk nonstop.",
       "escalation": [
         "Strike one: 'Wait, what?' Strike two: 'Say that again?' Strike three: 'Sorry, one more time?'",
@@ -1114,6 +1142,8 @@
       "runtime_mode": "comedy_long",
       "title": "Holding the Door Open When They're Far Away!",
       "hook": "Why does holding a heavy door for someone fifty feet away feel weird?",
+      "hook_framework": "rule_of_three_twist",
+      "end_card_text": null,
       "problem": "You politely hold open a mall glass door expecting your friend right behind you.",
       "escalation": [
         "Instead, they are still across the courtyard! You lock awkward eye contact, so they start that weird slow fake jog.",
@@ -1246,6 +1276,8 @@
       "runtime_mode": "daily_short",
       "title": "Hide Your Screen Like a Secret Island",
       "hook": "What if your phone had a tiny privacy island?",
+      "hook_framework": "daily_relatable_snap",
+      "end_card_text": null,
       "problem": "You try to watch a meme on your phone, but everyone around you can see it. Your friend keeps peeking over your shoulder.",
       "escalation": [
         "You draw a tiny sandcastle on the screen and pretend it's a private beach.",
@@ -1347,6 +1379,8 @@
       "runtime_mode": "cringe_tease",
       "title": "Why the Zero‑Study Cryer Always Tops the Exam",
       "hook": "Why does the friend crying 'I studied nothing!' always top the whole class exam?",
+      "hook_framework": "friend_roast_snap",
+      "end_card_text": null,
       "problem": "Right outside the exam hall, your straight-A best friend panics louder than anyone else: 'Dude, I didn't open a single page!'",
       "escalation": [
         "Hearing them panic makes you relax completely, so you close your notebook and crack jokes instead.",
@@ -1448,6 +1482,8 @@
       "runtime_mode": "comedy_long",
       "title": "Everyone's Payment App Fails When the Bill Arrives!",
       "hook": "Why does everyone's payment app mysteriously stop working the second the bill arrives?",
+      "hook_framework": "rule_of_three_twist",
+      "end_card_text": null,
       "problem": "Three friends finish a giant feast of crispy dosas and snacks right before the shiny dinner bill lands on the table.",
       "escalation": [
         "Friend number one shakes his phone wildly yelling, 'Oh no, my network is gone! My payment app is down!'",
@@ -1458,9 +1494,9 @@
       "lesson": "Pay your share on time, because the quiet friend keeps eternal receipts!",
       "comment_cta": "Tag your friend whose payment app magically stops working only when the food bill arrives!",
       "next_tease": "Tomorrow morning: typing a ten-line paragraph and getting 'Okay.' back!",
-      "full_story": null
+      "full_story": "POV: the QR code lands on the table just as the bill hits. My hyper buddy flails his phone, shouting 'No signal! My app died!' He dives under the table, pretends to tie an invisible shoelace for drama. I claim my wallet's at home, pat every empty pocket like a detective. Calm friend flips his sky‑blue notebook, shows a table of everyone's IOUs. Chill buddy scans the QR, pays in one tap, smirks at the chaos. And the QR code? Still blinking, waiting for my hyper friend's app to wake."
     },
-    "transcript": null,
+    "transcript": "POV: the QR code lands on the table just as the bill hits. My hyper buddy flails his phone, shouting 'No signal! My app died!' He dives under the table, pretends to tie an invisible shoelace for drama. I claim my wallet's at home, pat every empty pocket like a detective. Calm friend flips his sky‑blue notebook, shows a table of everyone's IOUs. Chill buddy scans the QR, pays in one tap, smirks at the chaos. And the QR code? Still blinking, waiting for my hyper friend's app to wake.",
     "script": null,
     "video_generated": true,
     "video_title": "Everyone's Payment App Fails When the Bill Arrives!"
@@ -1473,6 +1509,8 @@
       "runtime_mode": "daily_short",
       "title": "When Your Space Car Runs Out of Gas",
       "hook": "Ever feel like your gadget just gave up on you?",
+      "hook_framework": "statement_snap",
+      "end_card_text": null,
       "problem": "You notice your phone battery dying faster than usual. Your friend jokes that even a 25‑year‑old space probe is out of fuel.",
       "escalation": [
         "You start treating the Mars orbiter like a lazy roommate who never refills the fridge.",
@@ -1590,6 +1628,8 @@
       "runtime_mode": "cringe_tease",
       "title": "Lucky Pen Turns Into a Disaster Before the Quiz",
       "hook": "Everyone swears a lucky pen never fails, until it meets my panic friend.",
+      "hook_framework": "contradiction",
+      "end_card_text": "SEND THIS TO THE PEN BURNER",
       "problem": "Right before a quiz, your classmate begs sweetly: 'Bro, just for one hour, I promise to keep it safe!'",
       "escalation": [
         "Hours later, you finally track them down after school to rescue your shiny pen.",
@@ -1716,6 +1756,8 @@
       "runtime_mode": "comedy_long",
       "title": "Why Do We Always Pull a Giant PUSH Door?",
       "hook": "\"Watch me walk in like a hero,\" I mutter to the empty hallway.",
+      "hook_framework": "dialogue_open",
+      "end_card_text": "SEND TO THE PULLER",
       "problem": "You strut toward the bakery entrance wearing imaginary cool shades to impress your friends waiting inside.",
       "escalation": [
         "You grab the handle and yank backward with everything you've got—the glass door won't budge a millimeter!",
@@ -1859,6 +1901,8 @@
       "runtime_mode": "cringe_tease",
       "title": "When Social Media Face‑Scans Your Age!",
       "hook": "Social media apps want face‑scan age checks now and your baby‑faced friend is sweating bullets!",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "Staring at a giant red age-check lock on his phone, a panicked baby-faced friend refuses to let the camera scan his real face.",
       "escalation": [
         "Instead of acting normal, he tapes on a crooked cardboard moustache and steals oversized spectacles to look twenty-five.",
@@ -1975,6 +2019,8 @@
       "runtime_mode": "daily_short",
       "title": "When GTA 6 Updates Right Before Exams!",
       "hook": "GTA 6 just dropped a brand‑new December update and your final exam starts in eight hours!",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "Sitting under the ceiling fan with serious study glasses and a giant textbook stack, you swear you will revise all night.",
       "escalation": [
         "Suddenly your chaotic bestie bursts through the bedroom door waving a glowing controller yelling, 'Bro, the update is only one point seven-seven gigs!'",
@@ -2076,6 +2122,8 @@
       "runtime_mode": "comedy_long",
       "title": "Why Everyone Sees a Tiger Behind Every Bush!",
       "hook": "One viral escaped‑tiger alert hits the group chat—and suddenly every orange thing looks terrifying!",
+      "hook_framework": null,
+      "end_card_text": null,
       "problem": "Walking past a sunny neighborhood park toward the roadside chai stall, your overdramatic friend reads breaking zoo news on his phone and enters full detective mode.",
       "escalation": [
         "First, he spots glowing orange stripes behind a park bench and dives behind a dustbin screaming-until it turns out to be a plain traffic cone.",
@@ -2208,6 +2256,8 @@
       "runtime_mode": "daily_short",
       "title": "When Scooters Stop Like Sportscars!",
       "hook": "Every commuter wants fancy braking until the scooter decides to audition for a stunt show.",
+      "hook_framework": "statement_snap",
+      "end_card_text": "TAG THE RIDER",
       "problem": "You hop on your bike to run errands, but the road feels like a roller coaster. Your buddy laughs and says the new ABS will save you from wobbling.",
       "escalation": [
         "First, you try to stop and the bike squeals, scaring a pigeon.",
@@ -2330,6 +2380,8 @@
       "runtime_mode": "cringe_tease",
       "title": "The Ten Percent Canteen Bill Discount That Cost Us Everything",
       "hook": "Claiming you scored a massive discount on lunch while digging through your pockets for loose ten-rupee coins.",
+      "hook_framework": "friend_roast_snap",
+      "end_card_text": "TAG THE DISCOUNT KING",
       "problem": "Friend claims he negotiated a massive discount on the canteen’s combo meal.",
       "escalation": [
         "He shows a screenshot of a 10% off coupon that actually expired yesterday.",
@@ -2433,6 +2485,8 @@
       "runtime_mode": "comedy_long",
       "title": "Group Project: Three Deadlines, One Disaster",
       "hook": "Slides half-done, code crashing, budget in dollars... and midnight is right now!",
+      "hook_framework": "rule_of_three_twist",
+      "end_card_text": "SEND THIS TO THE CULPRIT",
       "problem": "A three‑member group must submit a presentation, a code repo, and a budget sheet by midnight.",
       "escalation": [
         "Member A uploads a half‑finished slide deck and claims it’s ‘good enough’.",
@@ -2594,6 +2648,8 @@
       "runtime_mode": "daily_short",
       "title": "When Siri Gets Too Handy",
       "hook": "I tried asking my phone for a simple pizza order, and it turned into an IT disaster.",
+      "hook_framework": "confession",
+      "end_card_text": "WHICH ONE ARE YOU?",
       "problem": "You tell your buddy you need Siri to order pizza, set a reminder, and also find your lost sock. The phone starts buzzing like a hyperactive robot.",
       "escalation": [
         "Siri starts texting your boss about the pizza toppings.",
@@ -2720,6 +2776,8 @@
       "runtime_mode": "cringe_tease",
       "title": "The UPI Wizard Who Always Forgets Zeroes",
       "hook": "Typing 'Sent!' on the group chat while your bank balance stays at zero rupees.",
+      "hook_framework": "friend_roast_snap",
+      "end_card_text": "TAG THE CULPRIT",
       "problem": "Friend claims she can split any group bill instantly using UPI.",
       "escalation": [
         "She opens the app, types a random amount, and hits send.",
@@ -2844,6 +2902,8 @@
       "runtime_mode": "comedy_long",
       "title": "Exam Hall Chaos: Sneezes, Ringtones, and Fire Alarms",
       "hook": "Sneezed, phone rang, fire alarm—exam turned circus.",
+      "hook_framework": "rule_of_three_twist",
+      "end_card_text": "TAG YOUR CHAOTIC FRIEND",
       "problem": "During a crucial exam, three unrelated disruptions occur.",
       "escalation": [
         "A student sneezes loudly, causing the invigilator to pause the paper.",
@@ -3010,6 +3070,8 @@
       "runtime_mode": "daily_short",
       "title": "iPhone Settlement Surprise Got Me Like…",
       "hook": "The bill landed on the table, and three phones lost network together.",
+      "hook_framework": "cliffhanger_open",
+      "end_card_text": "FREE PIE OR CASH?",
       "problem": "You hear Apple is sending money to iPhone owners. You picture a giant check landing in your mailbox.",
       "escalation": [
         "You imagine the mail carrier doing a dance with a stack of tiny $95 bills.",
@@ -3135,6 +3197,8 @@
       "runtime_mode": "cringe_tease",
       "title": "When Your Best Friend Claims He Has 100% Attendance",
       "hook": "Sipping tapri chai at nine AM while claiming he never misses a single lecture.",
+      "hook_framework": "friend_roast_snap",
+      "end_card_text": "TAG THE FRIEND WHO IS ALWAYS LATE",
       "problem": "Friend boasts about perfect attendance while always being late.",
       "escalation": [
         "He arrives 15 minutes after the lecture starts, claiming the bus was delayed.",
@@ -3279,6 +3343,8 @@
       "runtime_mode": "comedy_long",
       "title": "Rooftop Snack Chaos: One Bite Survives the Wind",
       "hook": "Samosa tray flies, pakoras vanish, vada pav drenches.",
+      "hook_framework": "rule_of_three_twist",
+      "end_card_text": "TAG YOUR FOOD BUDDY",
       "problem": "A rooftop gathering orders samosas, pakoras, and vada pav for a chill evening.",
       "escalation": [
         "The wind blows the samosa tray, scattering them like confetti.",
@@ -3428,6 +3494,8 @@
       "runtime_mode": "daily_short",
       "title": "When the Hostel Wi‑Fi Dies Right Before Class",
       "hook": "I swore the Wi‑Fi would hold till 9 am, then it died.",
+      "hook_framework": "confession",
+      "end_card_text": "WHICH ONE ARE YOU?",
       "problem": "You need the PDF for the 9 am class, but the hostel router flickers off.",
       "escalation": [
         "You sprint to the corner where the router blinks red.",
@@ -3552,6 +3620,8 @@
       "runtime_mode": "cringe_tease",
       "title": "When One Friend Promises to Code the Entire Project",
       "hook": "One friend always swears coding a semester project takes twenty minutes.",
+      "hook_framework": "statement_snap",
+      "end_card_text": "TAG YOUR LAB PARTNER",
       "problem": "Group project deadline is 5 pm, and the confident friend claims he’ll code everything.",
       "escalation": [
         "He opens his laptop, types a single line, then says ‘debugging’ takes forever.",
@@ -3692,17 +3762,19 @@
       "episode_code": "EP36",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "title": "Rooftop Hangout Turns Into a Snack War",
-      "hook": "First the chips fell, then the soda spilled, then the wind stole the napkins.",
-      "problem": "Three friends are chilling on a rooftop at 8 pm, sharing plates of pakoras.",
+      "title": "Zero-Gravity Orbit: Who Stole the Last Samosa?",
+      "hook": "Floating upside down in orbit, someone took a bite out of my emergency samosa.",
+      "hook_framework": "rule_of_three_twist",
+      "end_card_text": null,
+      "problem": "Three stickman buddies smuggle a hot hostel tiffin aboard their cardboard-budget space capsule, only to find zero gravity turns snack sharing into total orbital chaos.",
       "escalation": [
-        "A gust knocks the chip bowl onto the floor.",
-        "Someone tries to catch the soda, but it bursts and drenches the board.",
-        "The wind snatches the napkin stack, scattering them across the balcony."
+        "Open the tiffin gently: twenty mini samosas slowly float away like tiny brown satellites.",
+        "Calm buddy pulls out a net, but excited buddy sneezes and rockets backward into the control panel.",
+        "Every chutney packet explodes into drifting orange polka dots across the cockpit window."
       ],
-      "twist": "Calm friend pulls out a fresh roll of paper towels from his bag and says, ‘I always carry backups.’",
-      "lesson": "Preparedness wins rooftop battles.",
-      "comment_cta": "Which disaster would you survive?",
+      "twist": "As the alarm blares over floating chutney, the calm buddy quietly unzips a secret vacuum-sealed parachute pocket holding untouched pakoras.",
+      "lesson": "Even in orbit, hide your second tiffin from your hungry friends.",
+      "comment_cta": "Who in your group eats the last snack first?",
       "next_tease": null,
       "full_story": null
     },
@@ -3719,6 +3791,8 @@
       "runtime_mode": "daily_short",
       "title": "Canteen Line vs. Late‑Morning Lecture",
       "hook": "The canteen line stretched past the lecture hall door.",
+      "hook_framework": "cliffhanger_open",
+      "end_card_text": null,
       "problem": "You’re 5 minutes late for a 9 am lecture, but the canteen queue is endless.",
       "escalation": [
         "You speed‑walk, but the queue moves at a snail’s pace.",
@@ -3743,6 +3817,8 @@
       "runtime_mode": "cringe_tease",
       "title": "The 100% Guaranteed Hack That Always Fails",
       "hook": "I have never failed an exam because I simply refuse to read the syllabus.",
+      "hook_framework": "confession",
+      "end_card_text": null,
       "problem": "Mid-semester exams start in five minutes, and one friend claims his secret cheat-sheet strategy works 100 percent of the time.",
       "escalation": [
         "He pulls out a tiny folded paper the size of a postage stamp containing three entire chapters of physics.",
@@ -3767,6 +3843,8 @@
       "runtime_mode": "comedy_long",
       "title": "The Great Hostel Maggi Barter Economy",
       "hook": "Three packets of instant noodles, two plastic forks, and zero rupees in our collective wallet.",
+      "hook_framework": "number_hook",
+      "end_card_text": null,
       "problem": "Late-night hunger hits the hostel room at midnight, but the canteen is shut and nobody has cash for delivery.",
       "escalation": [
         "They try to boil water using an immersion rod that immediately trips the entire floor's electricity fuse.",
@@ -3791,6 +3869,8 @@
       "runtime_mode": "daily_short",
       "title": "Canteen Line: The One‑Bite Snack Heist",
       "hook": "He says 'just one bite' and the tray disappears.",
+      "hook_framework": "statement_snap",
+      "end_card_text": null,
       "problem": "Your friend grabs a plate of pakoras and promises he’ll only take one bite before sharing.",
       "escalation": [
         "He takes that bite, then another, then a third, and the plate is empty.",
@@ -3815,6 +3895,8 @@
       "runtime_mode": "cringe_tease",
       "title": "The 'I Can Cook 5-Star Curry' Flex Gone Wrong",
       "hook": "\"I can make a 5‑star curry in five minutes,\" he bragged.",
+      "hook_framework": "friend_roast_snap",
+      "end_card_text": null,
       "problem": "Your confident friend insists he’ll whip up a gourmet curry for the hostel mess lunch.",
       "escalation": [
         "He throws a handful of garam masala, a packet of instant noodles, and a mystery spice into a pot.",
@@ -3837,17 +3919,19 @@
       "episode_code": "EP42",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "title": "Rooftop Hangout: Snacks, Wind, and the Great Escape",
-      "hook": "First the chips fly, then the soda spills, then the wind steals the napkins.",
-      "problem": "Three friends chill on the hostel rooftop with snacks while planning tomorrow’s cricket match.",
+      "title": "Moon Crater Gully Cricket: One Six Means Trouble!",
+      "hook": "I promised my friend a gentle warm-up ball, and he launched it past three astronauts.",
+      "hook_framework": "rule_of_three_twist",
+      "end_card_text": null,
+      "problem": "Two competitive friends set up makeshift gully cricket inside a Moon crater and stubbornly claim one-sixth lunar gravity won't ruin the match.",
       "escalation": [
-        "A gust blows the packet of chips across the balcony.",
-        "Your soda topples, drenching the notebook with match strategies.",
-        "The wind snatches the napkins, scattering them like confetti."
+        "First swing taps a soft defensive shot—and the ball floats forty meters high like a slow balloon.",
+        "Fielder leaps heroically for a catch and drifts upward into a slow-motion three-second somersault.",
+        "Batter swings a wild full toss and sends the only cricket ball straight into low lunar orbit."
       ],
-      "twist": "The rooftop manager walks in, sees the mess, and offers you a free chai for cleaning up.",
-      "lesson": "Even a disaster can earn you a free drink.",
-      "comment_cta": "Be honest, who caused the wind chaos?",
+      "twist": "Thirty seconds later, the ball loops right back over the horizon and lands gently inside the bowler's helmet visor: clean bowled.",
+      "lesson": "Moon gravity always takes its revenge on cocky batters.",
+      "comment_cta": "Did that orbit catch count as OUT or SIX?",
       "next_tease": null,
       "full_story": null
     },
@@ -3864,6 +3948,8 @@
       "runtime_mode": "daily_short",
       "title": "The 8‑AM Canteen Queue That Never Ends",
       "hook": "Teacher announced surprise quiz and the canteen line stretched to the gate.",
+      "hook_framework": "statement_snap",
+      "end_card_text": null,
       "problem": "You reach the canteen at 8:00 am for a quick tea, but the queue is already a mile long.",
       "escalation": [
         "You squeeze past two students, spill your chai on the floor, and the line stalls.",
@@ -3888,6 +3974,8 @@
       "runtime_mode": "cringe_tease",
       "title": "The ‘I Got Wi‑Fi Everywhere’ Flex",
       "hook": "He bragged, \"My 4G works even in the hostel bathroom!\"",
+      "hook_framework": "confession",
+      "end_card_text": null,
       "problem": "Friend claims his phone never loses signal, even in the most dead zones.",
       "escalation": [
         "He streams a video during a group study, everyone watches his flawless connection.",
@@ -3913,6 +4001,8 @@
       "runtime_mode": "comedy_long",
       "title": "Exam Hall: The Triple Disaster",
       "hook": "First the pen leaks, then the fire alarm, then the projector dies.",
+      "hook_framework": "rule_of_three_twist",
+      "end_card_text": null,
       "problem": "You sit in the exam hall with a fresh answer sheet and a brand‑new pen.",
       "escalation": [
         "The pen's ink smears across the paper as soon as you start writing.",
@@ -3938,6 +4028,8 @@
       "runtime_mode": "daily_short",
       "title": "When the Class Quiz Turns Into a Panic Parade",
       "hook": "Confession: I hit ‘join’ on the live quiz with my mic off.",
+      "hook_framework": "confession",
+      "end_card_text": null,
       "problem": "The teacher launches a surprise online quiz and the group chat explodes with panic.",
       "escalation": [
         "Friend A fumbles the QR code, drops the phone on the desk, and the screen cracks.",
@@ -3962,6 +4054,8 @@
       "runtime_mode": "comedy_long",
       "title": "Hostel Night: Power Out, Alarm Clock, and the Midnight Snack",
       "hook": "Number hook: 3 alarms, 2 candles, 1 missing samosa.",
+      "hook_framework": "number_hook",
+      "end_card_text": null,
       "problem": "The hostel power flickers off at 10 PM, and the trio needs to finish a project deadline.",
       "escalation": [
         "Friend A lights a candle, but the wind from the fan blows it out, so he uses a phone flashlight.",
@@ -3987,6 +4081,8 @@
       "runtime_mode": "cringe_tease",
       "title": "The 'I’ll Remember the Bill' Flex That Backfires",
       "hook": "He swears he never forgets a group bill.",
+      "hook_framework": "statement_snap",
+      "end_card_text": null,
       "problem": "The friends order a mixed platter at the canteen and the total comes to ₹842.",
       "escalation": [
         "He loudly declares he'll split it perfectly on the spot.",
@@ -4012,6 +4108,8 @@
       "runtime_mode": "daily_short",
       "title": "When the Wi‑Fi Drops Mid‑Lecture",
       "hook": "POV: The lecture slides freeze just as the professor asks a question.",
+      "hook_framework": "pov_scene",
+      "end_card_text": null,
       "problem": "During an online class, the Wi‑Fi drops exactly when the teacher asks to solve a math problem.",
       "escalation": [
         "The panic‑friend mics on his phone, hoping the audio works.",
@@ -4036,6 +4134,8 @@
       "runtime_mode": "cringe_tease",
       "title": "The ‘I Can Cook Instant Noodles’ Showoff",
       "hook": "He boasts he can turn instant noodles into a five‑star meal.",
+      "hook_framework": "friend_roast_snap",
+      "end_card_text": null,
       "problem": "In the hostel mess, he claims he’ll make gourmet noodles with just a kettle.",
       "escalation": [
         "He adds extra masala, a splash of soy sauce, and a sprinkle of coriander.",
@@ -4060,6 +4160,8 @@
       "runtime_mode": "comedy_long",
       "title": "When the Group Project File Needs One Last Rename",
       "hook": "Everyone swears their part of the project is finished, except the one who hasn't opened Word.",
+      "hook_framework": "statement_snap",
+      "end_card_text": null,
       "problem": "Three stickmen stare at a laptop at 11:45 PM while trying to assemble a final presentation titled 'Project_Final_v12_FINAL_really_final.pptx'.",
       "escalation": [
         "my friend inserts a random jpeg downloaded from a meme page instead of the economics chart.",
@@ -4085,6 +4187,8 @@
       "runtime_mode": "daily_short",
       "title": "When the UPI split breaks before the exam",
       "hook": "Confession: I promised to split the canteen bill and forgot my phone.",
+      "hook_framework": "confession",
+      "end_card_text": null,
       "problem": "The group is about to order a plate of vada pav before the 9 AM quiz, and the friend who always handles the split says his phone died.",
       "escalation": [
         "Panic friend pulls out a handwritten note, demanding everyone write their share on it.",
@@ -4109,6 +4213,8 @@
       "runtime_mode": "cringe_tease",
       "title": "When the Self-Proclaimed Tech Guru Ruins the Presentation",
       "hook": "POV: the tech genius insists he fixed the slides and the screen turns completely pink.",
+      "hook_framework": "pov_scene",
+      "end_card_text": null,
       "problem": "My friend promises he optimized the presentation file using cutting-edge AI tools before the college seminar.",
       "escalation": [
         "He steps up to the projector cable with the swagger of a rocket scientist plugging in a satellite.",
@@ -4117,6 +4223,32 @@
       "twist": "Instead of turning it off, he calmly explains that the pink tint is a modern artistic choice for the semester project.",
       "lesson": "Never trust anyone who calls himself a digital pioneer.",
       "comment_cta": "Send this to the classmate who always ruins the presentation file.",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 54,
+      "episode_code": "EP54",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "title": "Zero-G Chai Pour: 100% Confidence, Zero Gravity!",
+      "hook": "He bragged he could pour hot masala chai mid-spacewalk without spilling a drop.",
+      "hook_framework": "confession",
+      "end_card_text": null,
+      "problem": "In zero-gravity orbit inside the training capsule, the overconfident friend refuses a straw pouch and insists on pouring authentic tapri chai into a cup.",
+      "escalation": [
+        "He tilts the thermos proudly, and instead of pouring down, a giant wobbling chai bubble floats straight at his helmet.",
+        "Panic-swatting splits the bubble into fifty miniature floating chai planets chasing everyone across the cabin."
+      ],
+      "twist": "Deadpan friend floats upside down, casually catches three chai bubbles in a biscuit wrapper, and asks, 'One biscuit or two?'",
+      "lesson": "Physics never respects fake tapri confidence in orbit.",
+      "comment_cta": "Which friend tries this first in zero gravity?",
       "next_tease": null,
       "full_story": null
     },

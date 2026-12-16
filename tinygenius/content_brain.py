@@ -56,10 +56,14 @@ _LOG = logging.getLogger("tinygenius.content_brain")
 
 # --- Single source of truth for script pacing (generator prompt, critic prompt, micro-critic targets) ---
 SCRIPT_SPEC: dict[str, Any] = {
-    "scenes": 7,
-    "duration_sec": (26, 35),
-    "total_words": (64, 88),
-    "words_per_scene": (3, 16),
+    "scenes": 10,
+    "min_scenes": 7,
+    "max_scenes": 12,
+    "target_scenes": (10, 12),
+    "duration_sec": (25, 36),
+    "total_words": (48, 82),
+    "words_per_scene": (4, 9),
+    "beat_seconds": (2.2, 3.2),
 }
 
 
@@ -68,9 +72,12 @@ def script_spec_line() -> str:
     lo_d, hi_d = SCRIPT_SPEC["duration_sec"]
     lo_t, hi_t = SCRIPT_SPEC["total_words"]
     lo_s, hi_s = SCRIPT_SPEC["words_per_scene"]
+    lo_sc, hi_sc = SCRIPT_SPEC["target_scenes"]
+    lo_b, hi_b = SCRIPT_SPEC["beat_seconds"]
     return (
         f"{lo_d}-{hi_d} second vertical Short, {lo_t}-{hi_t} spoken words total across "
-        f"{SCRIPT_SPEC['scenes']} scenes ({lo_s}-{hi_s} words per scene; mix short 3-5 word punch lines with 9-14 word story lines)"
+        f"{lo_sc}-{hi_sc} rapid scenes (target {SCRIPT_SPEC['scenes']} scenes; {lo_s}-{hi_s} words per scene, "
+        f"~{lo_b:.1f}-{hi_b:.1f}s per visual beat; mix short 3-5 word punch lines with 6-9 word story beats)"
     )
 
 
@@ -140,10 +147,16 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         "weight": 0.18,
         "target_scene_words": list(SCRIPT_SPEC["words_per_scene"]),
         "target_total_words": list(SCRIPT_SPEC["total_words"]),
-        "rule": "Mix short 3-5 word tension/punch lines with 9-14 word Telugu story lines (64-88 words total across 7 scenes) paired with clean Tenglish `subtitle_tenglish` — never dry textbook definitions.",
+        "target_scenes": list(SCRIPT_SPEC["target_scenes"]),
+        "min_scenes": int(SCRIPT_SPEC["min_scenes"]),
+        "rule": (
+            "Mix short 3-5 word tension/punch lines with 6-9 word Telugu story beats "
+            "(48-82 words total across 10-12 rapid visual scenes, ~2.2-3.2s per beat; min 7 scenes legacy) "
+            "paired with clean Tenglish `subtitle_tenglish` — never dry textbook definitions."
+        ),
         "checks": [
-            "Rhythmic sentence contrast (includes >=1 short punch line <=6 words)",
-            "64-88 total script words across 7 scenes",
+            "Rhythmic sentence contrast (includes >=1 short punch line <=5 words)",
+            "48-82 total script words across 10-12 rapid visual scenes (min 7 legacy)",
             "Active Telugu daily-life storytelling with matching Tenglish subtitles",
         ],
     },
@@ -182,7 +195,7 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         "severity": "critical",
         "weight": 0.18,
         "safe_zone": "x=120..1176, y=280..1140",
-        "rule": "Enforce Lady Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON + diagram safe zone (x=120..1176, y=280..1140) on explainers (Series 4-6).",
+        "rule": "Enforce Lady Mascot OFF on storytelling tracks (Series 1-3) and Mascot ON + diagram safe zone (x=120..1176, y=280..1140) on explainers (Series 4-6) across 10-12 rapid distinct visual cuts.",
         "checks": [
             "Series mascot policy strictly enforced",
             "Explainers keep diagrams inside safe zone",
@@ -195,9 +208,9 @@ DEFAULT_MICRO_CRITICS: dict[str, Any] = {
         "enabled": True,
         "severity": "medium",
         "weight": 0.12,
-        "rule": "Close Scene 7 with a memorable takeaway plus an open curiosity question ('?') that sparks comments and rewatches.",
+        "rule": "Close the final scene (Scene 10-12, or Scene 7 in legacy scripts) with a memorable Telugu takeaway plus an open curiosity question ('?') that sparks comments and rewatches.",
         "checks": [
-            "Scene 7 ends with an open '?' question",
+            "Final scene ends with an open '?' question",
             "Memorable takeaway included before signoff",
             "No dead-end 'like and subscribe' filler",
         ],
@@ -326,22 +339,26 @@ DEFAULT_BRAIN: dict[str, Any] = {
         },
         "caption_pacing": {
             "label": "1-2 Word Pop Caption Pacing",
-            "rule": "Write crisp, rhythmic spoken Telugu sentences (3-16 words/scene, 64-88 words total) paired with matching 1-2 word pop-ready Tenglish `subtitle_tenglish`.",
+            "rule": "Write crisp, rhythmic spoken Telugu beats (4-9 words/scene, 48-82 words total across 10-12 rapid scenes) paired with matching 1-2 word pop-ready Tenglish `subtitle_tenglish` so Shorts stay 25-36s.",
             "target_words_per_caption": "1-2",
-            "target_scene_words": [3, 16],
-            "target_total_words": [64, 88],
+            "target_scene_words": [4, 9],
+            "target_total_words": [48, 82],
+            "target_scenes": [10, 12],
+            "min_scenes": 7,
             "enabled": True,
         },
         "visual_cut_rhythm": {
             "label": "Visual Cut Rhythm",
-            "rule": "Build 7 distinct visual beats (~4.5-6.5s each) in Telugu/Indian daily-life or heritage settings with zero repeated compositions.",
-            "scene_count": 7,
-            "beat_seconds_range": [4.5, 6.5],
+            "rule": "Build 10-12 rapid distinct visual beats (~2.2-3.2s each across 25-36s) in topic-authentic Telugu/Indian or cosmic settings with unique compositions per scene.",
+            "scene_count": 10,
+            "target_scenes": [10, 12],
+            "min_scenes": 7,
+            "beat_seconds_range": [2.2, 3.2],
             "enabled": True,
         },
         "open_curiosity_loop": {
             "label": "Open Curiosity Loop Ending",
-            "rule": "Close Scene 7 with a memorable Telugu takeaway plus an open curiosity question ('?') that sparks family comments and rewatches.",
+            "rule": "Close the final scene (Scene 10-12) with a memorable Telugu takeaway plus an open curiosity question ('?') that sparks family comments and rewatches.",
             "enabled": True,
         },
         "simple_everyday_words": {
@@ -427,7 +444,7 @@ DEFAULT_BRAIN: dict[str, Any] = {
     "winning_patterns": [
         "Start 0.0s immediately inside a Telugu daily-life kid moment (Amma kitchen, Ammamma katha, school bus, gully cricket, Sriharikota rocket) in spoken Telugu + crisp Tenglish subtitles.",
         "Use Telugu kid-relatable scale anchors (idli, cricket pitch, school bus, mango basket, auto rickshaw) to make big numbers click instantly.",
-        "Vary camera framing across the 7 scenes: shocked close-up -> daily-life action -> plot twist -> warm family payoff.",
+        "Vary camera framing across 10-12 rapid visual scenes: 0.0s hook close-up -> daily-life action -> Scene 5-8 interactive curiosity climax -> warm family payoff.",
         "Keep devotional and Telugu history frames respectful, luminous, and strictly free of mascot overlays (Series 1-3).",
         "In Science, Space, and Math explainers (Series 4-6), pair expressive 2D characters with bold diagram callouts inside safe zones.",
     ],
@@ -651,6 +668,23 @@ def get_micro_critics(brain: dict[str, Any] | None = None) -> dict[str, dict[str
     return merged
 
 
+def parse_strict_bool(val: Any, default: bool = False) -> bool:
+    """Parse boolean flags strictly so `'false'` or `'0'` never evaluate as True."""
+    if val is None:
+        return default
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, (int, float)):
+        return bool(val)
+    if isinstance(val, str):
+        norm = val.strip().lower()
+        if norm in {"true", "1", "yes", "on"}:
+            return True
+        if norm in {"false", "0", "no", "off"}:
+            return False
+    return default
+
+
 def resolve_series_key(ep: dict[str, Any], brain: dict[str, Any] | None = None) -> str:
     """Resolve canonical `series_key` for an episode dictionary."""
     b = brain or load_brain()
@@ -742,7 +776,7 @@ def build_visual_brain_context(ep: dict[str, Any], brain: dict[str, Any] | None 
     lines = [
         f"VISUAL BRAIN DIRECTIVE ({skey} | mode={visual_mode} | mascot={'ON' if use_mascot else 'OFF'}):",
         f"- Visual Focus: {d.get('visual_focus', '')}",
-        f"- Cut Rhythm: {cut_rule.get('rule', '7 distinct visual beats with zero repeated compositions.')}",
+        f"- Cut Rhythm: {cut_rule.get('rule', '10-12 rapid distinct visual beats (~2.2-3.2s each) with zero repeated compositions.')}",
     ]
     if mascot_critic.get("enabled", True) and mascot_critic.get("rule"):
         lines.append(f"- Visual Micro-Critic: {mascot_critic['rule']}")
@@ -843,7 +877,9 @@ def _eval_caption_pop_rhythm(
     # Targets come from SCRIPT_SPEC (single source of truth) so stale stored/cloud brain values cannot drift.
     scene_range = list(SCRIPT_SPEC["words_per_scene"])
     total_range = list(SCRIPT_SPEC["total_words"])
-    min_s, max_s = int(scene_range[0]), int(scene_range[1])
+    min_sc = int(SCRIPT_SPEC.get("min_scenes", 7))
+    tgt_lo, tgt_hi = (int(x) for x in SCRIPT_SPEC.get("target_scenes", (10, 12)))
+    min_s, max_s = (int(scene_range[0]), int(scene_range[1])) if len(scenes) >= tgt_lo else (3, 16)
     min_t, max_t = int(total_range[0]), int(total_range[1])
 
     if scenes:
@@ -859,6 +895,9 @@ def _eval_caption_pop_rhythm(
     score = 100.0
     findings: list[str] = []
     if scenes:
+        if len(scenes) < min_sc or len(scenes) > tgt_hi:
+            score -= 25.0
+            findings.append(f"{len(scenes)} scenes (min {min_sc}, target {tgt_lo}-{tgt_hi})")
         if total_words < min_t or total_words > max_t:
             diff = (min_t - total_words) if total_words < min_t else (total_words - max_t)
             score -= min(35.0, diff * 1.4)
@@ -867,9 +906,13 @@ def _eval_caption_pop_rhythm(
         if out_of_band:
             score -= min(28.0, out_of_band * 6.0)
             findings.append(f"{out_of_band}/{len(counts)} scenes outside {min_s}-{max_s} words")
-        if len(counts) >= 5 and min(counts) > 7 and (max(counts) - min(counts)) < 4:
+        if len(counts) >= tgt_lo:
+            if min(counts) > 5 and (max(counts) - min(counts)) < 3:
+                score -= 14.0
+                findings.append("Every scene has almost the same word count — add a crisp 3-5 word punch/suspense beat for story rhythm")
+        elif len(counts) >= 5 and min(counts) > 7 and (max(counts) - min(counts)) < 4:
             score -= 14.0
-            findings.append("Every scene has almost the same word count — add a crisp 3-6 word punch/suspense beat for story rhythm")
+            findings.append("Every scene has almost the same word count — add a crisp 3-5 word punch/suspense beat for story rhythm")
         if len(scenes) >= 2 and _DRY_DEF_RE.match(str(scenes[1].get("narration", "")).strip()):
             score -= 14.0
             findings.append("Scene 2 opens like a textbook definition ('A ... is a ...') — start action or mystery instead")
@@ -886,8 +929,8 @@ def _eval_caption_pop_rhythm(
             score -= 20.0
             findings.append(f"Metadata sample {total_words}w is brief; expand hook/takeaway cues")
     if not findings:
-        findings.append(f"Dynamic storytelling cadence ({total_words}w total, range {min(counts)}-{max(counts)}w/scene)")
-    return max(0.0, round(score, 1)), findings, {"total_words": total_words, "avg_scene_words": avg_scene}
+        findings.append(f"Dynamic storytelling cadence ({total_words}w across {len(scenes) or 1} scenes, range {min(counts)}-{max(counts)}w/scene)")
+    return max(0.0, round(score, 1)), findings, {"total_words": total_words, "avg_scene_words": avg_scene, "scene_count": len(scenes)}
 
 
 _HEAVY_JARGON_WORDS = frozenset({
@@ -1076,8 +1119,11 @@ def _eval_visual_mascot_framing(
     skey = resolve_series_key(ep, brain)
     directive = (brain.get("series_directives") or {}).get(skey, {})
     expected_mascot = skey in EXPLAINER_SERIES_KEYS
-    ep_mascot = bool(ep.get("use_mascot", directive.get("use_mascot", expected_mascot)))
-    dir_mascot = bool(directive.get("use_mascot", expected_mascot))
+    ep_mascot = parse_strict_bool(
+        ep.get("use_mascot"),
+        default=parse_strict_bool(directive.get("use_mascot"), expected_mascot),
+    )
+    dir_mascot = parse_strict_bool(directive.get("use_mascot"), expected_mascot)
     visual_blob = " ".join(str(s.get("visual_prompt", "")) for s in scenes) if scenes else str(ep.get("visual_idea", ""))
 
     score = 100.0
@@ -1103,6 +1149,7 @@ def _eval_open_curiosity_loop(
     ep: dict[str, Any],
     scenes: list[dict[str, Any]],
 ) -> tuple[float, list[str], dict[str, Any]]:
+    last_sid = int(scenes[-1].get("id", len(scenes))) if scenes else int(SCRIPT_SPEC["scenes"])
     closing = str((scenes[-1].get("narration") if scenes else "") or ep.get("takeaway") or "").strip()
     sub_closing = str((scenes[-1].get("subtitle_tenglish") if scenes else "") or "").strip()
     low = f"{closing} {sub_closing}".lower()
@@ -1111,7 +1158,7 @@ def _eval_open_curiosity_loop(
     score = 100.0
     findings: list[str] = []
     if not closing:
-        return 0.0, ["Missing Scene 7 closing / takeaway"], {"has_question": False}
+        return 0.0, [f"Missing Scene {last_sid} closing / takeaway"], {"has_question": False}
     if not has_q:
         score -= 28.0
         findings.append("Closing line lacks an open '?' curiosity question")
@@ -1119,7 +1166,7 @@ def _eval_open_curiosity_loop(
         score -= 30.0
         findings.append("Replace dead-end signoff with a curiosity prompt")
     if not findings:
-        findings.append("Scene 7 closes with an engaging '?' curiosity loop")
+        findings.append(f"Scene {last_sid} closes with an engaging '?' curiosity loop")
     return max(0.0, round(score, 1)), findings, {"has_question": has_q}
 
 
@@ -1163,7 +1210,7 @@ def score_micro_critics(
     scenes: list[dict[str, Any]] | None = None,
     brain: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Deterministically evaluate all micro-critics against `ep` and optional 7-scene draft."""
+    """Deterministically evaluate all micro-critics against `ep` and optional 7-12 scene draft."""
     b = brain or load_brain()
     critics_cfg = get_micro_critics(b)
     banned = [str(x) for x in b.get("banned_cliches", [])]
@@ -1277,7 +1324,8 @@ def _failing_scene_ids(
         c = critics.get(cid) or {}
         return bool(c.get("enabled")) and c.get("status") in ("warn", "fail")
 
-    lo_s, hi_s = SCRIPT_SPEC["words_per_scene"]
+    tgt_lo = int(SCRIPT_SPEC.get("target_scenes", (10, 12))[0])
+    lo_s, hi_s = SCRIPT_SPEC["words_per_scene"] if len(scenes) >= tgt_lo else (3, 16)
     ids: set[int] = set()
     problems: list[str] = []
     for idx, sc in enumerate(scenes, start=1):
@@ -1310,7 +1358,12 @@ def _failing_scene_ids(
             problems.append(f"Scene {sid}: contains banned cliche")
     if _bad("caption_pop_rhythm") and len(scenes) >= 5:
         counts_all = [len(_tokenize_words(str(s.get("narration", "")))) for s in scenes]
-        if min(counts_all) > 7 and (max(counts_all) - min(counts_all)) < 4:
+        flat_rhythm = (
+            (min(counts_all) > 5 and (max(counts_all) - min(counts_all)) < 3)
+            if len(scenes) >= tgt_lo
+            else (min(counts_all) > 7 and (max(counts_all) - min(counts_all)) < 4)
+        )
+        if flat_rhythm:
             mid_sid = int(scenes[2].get("id", 3))
             ids.add(mid_sid)
             problems.append(f"Scene {mid_sid}: shorten to a crisp 3-5 word tension/punch line for story rhythm")
@@ -1329,7 +1382,7 @@ def critique_and_upgrade_script(
     scenes: list[dict[str, Any]],
     brain: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Deterministically score the 7-scene script; ask the LLM ONLY for targeted rewrites when it fails.
+    """Deterministically score the 7-12 scene script; ask the LLM ONLY for targeted rewrites when it fails.
 
     * Micro-critics pass and no banned cliches -> zero LLM calls (the generator already received the brain).
     * Otherwise -> ONE compact call that rewrites just the failing scenes (no second brain-context dump).
@@ -1404,13 +1457,17 @@ def critique_and_upgrade_script(
         if telugu_mode
         else '{"scenes": [{"id": 1, "title": "...", "narration": "...", "delivery": "curious whisper", "image_query": "...", "visual_prompt": "..."}]}'
     )
+    last_sid = int(draft_summary[-1]["id"]) if draft_summary else int(SCRIPT_SPEC["scenes"])
     prompt = (
         "You are the Tiny Genius script editor. Rewrite ONLY the scenes in 'scenes_to_fix' to solve the listed problems.\n"
         f"Episode: {ep.get('title')} | Series tone: {d.get('tone', 'curiosity-driven, kid-safe')} | Mascot {mascot}\n"
         f"Pacing spec: {script_spec_line()}. {lang_rule} "
-        "Never read visual colors aloud or open Scene 2 with a textbook definition. "
+        "Keep 10-12 fast visual cuts (~2.2-3.2s per beat), non-robotic warm Telugu storytelling, never read visual colors aloud or open Scene 2 with a textbook definition. "
+        "Adapt setting and metaphors organically to each topic world rather than forcing repeated stock locations. "
+        "For Space/Rocket episodes, keep mid-video space beats (e.g. Scenes 3, 5, 7) `image_query` as crisp 2-4 word English NASA-footage queries (e.g. 'rocket launch liftoff', 'moon craters surface'). "
         "Include at least one short 3-5 word punch/suspense beat and optional `delivery` acting cue.\n"
-        "Scene 1 must be a punchy sensory/number curiosity question ending in '?'; Scene 7 must end with an open curiosity '?'.\n"
+        f"Scene 1 must be a punchy 0.0s sensory/number curiosity question ending in '?'; Scenes 5-8 should build an interactive curiosity climax/guess beat before the reveal; Scene {last_sid} must end with an open curiosity '?'.\n"
+        "NEVER use repetitive filler exclamations like 'అరెరే', 'Arere', or 'Areare'.\n"
         f"Banned cliches (never use): {' | '.join(banned) or 'none'}\n"
         f"Problems: {json.dumps(problems, ensure_ascii=False)}\n"
         f"Unchanged scenes (for continuity only): {others}\n"
@@ -1544,12 +1601,32 @@ def classify_hook_framework(ep: dict[str, Any], brain: dict[str, Any] | None = N
 
 # --- Analytics tuning hardening -------------------------------------------------------------
 MIN_BUCKET_SAMPLES = 5  # episodes per hook/series bucket before it may steer the brain
-OWNER_SEED_COMMENTS = 1  # the channel's own starter quiz comment is counted by the platforms
+OWNER_SEED_COMMENTS = 1  # the channel's own starter quiz comment when comment seeding is enabled
 VELOCITY_MIN_HOURS = 12.0  # age-normalise views: views / clamp(age_h, MIN, MAX) * 24
 VELOCITY_MAX_HOURS = 168.0
 SHRINK_EPISODES = 3.0  # pseudo-episodes of prior for Bayesian shrinkage toward the global mean
 SHRINK_VIEWS = 20.0  # pseudo-views of prior for the like-rate
 EXPLORATION_EPSILON = 0.15  # chance (seeded per day+series) to lead with an under-sampled hook
+
+
+def _resolve_owner_seeded(brain: dict[str, Any] | None = None) -> bool:
+    """Return True when channel/brain config enables automatic starter seed comments."""
+    if isinstance(brain, dict):
+        for key in ("owner_seeded", "seed_meta_comments"):
+            if key in brain:
+                return bool(brain[key])
+        tuning = brain.get("analytics_tuning")
+        if isinstance(tuning, dict):
+            for key in ("owner_seeded", "seed_meta_comments"):
+                if key in tuning:
+                    return bool(tuning[key])
+    try:
+        from core.config import ChannelRegistry
+
+        cfg = ChannelRegistry.load("tiny_genius", repo_root=REPO_ROOT)
+        return bool((cfg.extra or {}).get("seed_meta_comments", False))
+    except Exception:
+        return False
 
 
 def _parse_row_time(raw: Any) -> dt.datetime | None:
@@ -1567,8 +1644,12 @@ def _aggregate_episode_rows(
     analytics_rows: list[dict[str, Any]],
     ep_by_id: dict[int, dict[str, Any]],
     now: dt.datetime,
+    *,
+    owner_seeded: bool | None = None,
 ) -> dict[int, dict[str, Any]]:
-    """Collapse per-platform rows into one age-normalised, owner-comment-free record per episode."""
+    """Collapse per-platform rows into one age-normalised, owner-comment-adjusted record per episode."""
+    seeded = _resolve_owner_seeded() if owner_seeded is None else bool(owner_seeded)
+    default_owner_comments = OWNER_SEED_COMMENTS if seeded else 0
     per_ep: dict[int, dict[str, Any]] = {}
     for row in analytics_rows or []:
         if not isinstance(row, dict) or row.get("episode_id") is None:
@@ -1583,7 +1664,9 @@ def _aggregate_episode_rows(
         views = max(0, int(row.get("views") or 0))
         likes = max(0, int(row.get("likes") or 0))
         raw_comments = max(0, int(row.get("comments") or 0))
-        owner = int(row.get("owner_comments", OWNER_SEED_COMMENTS) or 0) + int(row.get("owner_replies") or 0)
+        raw_owner = row.get("owner_comments")
+        owner_base = default_owner_comments if raw_owner is None else int(raw_owner or 0)
+        owner = owner_base + int(row.get("owner_replies") or 0)
         comments = max(0, raw_comments - owner)
 
         t = _parse_row_time(row.get("published_at") or row.get("timestamp") or row.get("created_time"))
@@ -1644,6 +1727,8 @@ def rank_hooks_and_series(
     episodes: list[dict[str, Any]] | None = None,
     brain: dict[str, Any] | None = None,
     now: dt.datetime | None = None,
+    *,
+    owner_seeded: bool | None = None,
 ) -> dict[str, Any]:
     """Aggregate `episode_analytics` rows to rank `hook_frameworks` and `series_directives`.
 
@@ -1696,7 +1781,8 @@ def rank_hooks_and_series(
         if isinstance(cfg, dict)
     }
 
-    per_ep = _aggregate_episode_rows(analytics_rows, ep_by_id, now)
+    resolved_owner_seeded = _resolve_owner_seeded(b) if owner_seeded is None else bool(owner_seeded)
+    per_ep = _aggregate_episode_rows(analytics_rows, ep_by_id, now, owner_seeded=resolved_owner_seeded)
     all_ret = [sum(r["ret"]) / len(r["ret"]) for r in per_ep.values() if r["ret"]]
     all_views = sum(r["views"] for r in per_ep.values())
     priors: dict[str, float | None] = {
@@ -1897,7 +1983,7 @@ def tune_brain_from_analytics(
 
 
 def _build_draft_scenes_for_test(ep: dict[str, Any]) -> list[dict[str, Any]]:
-    """Create a non-mutating 7-scene draft from episode metadata for `--test-ep`."""
+    """Create a non-mutating 10-scene draft from episode metadata for `--test-ep`."""
     title = str(ep.get("title") or "Amazing Discovery!")
     hook = str(ep.get("hook") or f"Wait! What makes {title} so surprising?")
     takeaway = str(ep.get("takeaway") or "Curiosity unlocks big discoveries every day!")
@@ -1911,14 +1997,30 @@ def _build_draft_scenes_for_test(ep: dict[str, Any]) -> list[dict[str, Any]]:
             {"id": 1, "title": "Hook", "narration": hook, "subtitle_tenglish": title, "image_query": base_q, "visual_prompt": visual},
             {
                 "id": 2,
+                "title": "Daily Spark",
+                "narration": "ఆ రోజు ఇంట్లో అందరూ ఒక్కసారిగా ఆగిపోయారు!",
+                "subtitle_tenglish": "Aa roju intlo andaru okkasariga agipoyaru!",
+                "image_query": base_q,
+                "visual_prompt": f"Wide lively Telugu family scene for {visual}",
+            },
+            {
+                "id": 3,
                 "title": "Setup",
                 "narration": "అమ్మమ్మ చెప్పిన ఈ చిన్న కథలో పెద్ద రహస్యం దాగి ఉంది.",
                 "subtitle_tenglish": "Ammamma cheppina ee chinna katha lo pedda rahasyam undi.",
                 "image_query": base_q,
-                "visual_prompt": f"Wide storybook view of {visual}",
+                "visual_prompt": f"Warm storybook view of {visual}",
             },
             {
-                "id": 3,
+                "id": 4,
+                "title": "Curiosity Beat",
+                "narration": "అంత చిన్న వస్తువు ఇంత పెద్ద పని ఎలా చేస్తుందో ఎవరికీ అర్థం కాలేదు.",
+                "subtitle_tenglish": "Antha chinna vasthuvu intha pedda pani ela chestundo ardham kaledu.",
+                "image_query": base_q,
+                "visual_prompt": f"Curious child zooming in on {visual}",
+            },
+            {
+                "id": 5,
                 "title": "Challenge",
                 "narration": "మొదట్లో ఇది ఎవరికీ సాధ్యం కాదని అందరూ అనుకున్నారు.",
                 "subtitle_tenglish": "Modatlo idi evariki sadhyam kadani andaru anukunnaru.",
@@ -1926,15 +2028,23 @@ def _build_draft_scenes_for_test(ep: dict[str, Any]) -> list[dict[str, Any]]:
                 "visual_prompt": f"Close-up dramatic moment of {visual}",
             },
             {
-                "id": 4,
-                "title": "Turning Point",
-                "narration": "అప్పుడే ఒక చిన్న ఆలోచన అంతా మార్చేసింది!",
-                "subtitle_tenglish": "Appude oka chinna alochana anta marchesindi!",
+                "id": 6,
+                "title": "Clue",
+                "narration": "కానీ ఒక చిన్న సూచన నిజాన్ని బయటపెట్టింది!",
+                "subtitle_tenglish": "Kani oka chinna soochana nijanni bayatapettindi!",
                 "image_query": base_q,
                 "visual_prompt": f"Glowing key detail inside {visual}",
             },
             {
-                "id": 5,
+                "id": 7,
+                "title": "Turning Point",
+                "narration": "అప్పుడే ఒక చిన్న ఆలోచన అంతా మార్చేసింది!",
+                "subtitle_tenglish": "Appude oka chinna alochana anta marchesindi!",
+                "image_query": base_q,
+                "visual_prompt": f"Dynamic action beat transforming {visual}",
+            },
+            {
+                "id": 8,
                 "title": "Big Reveal",
                 "narration": takeaway if _has_telugu_script(takeaway) else "నిజం తెలిశాక అందరూ ఆశ్చర్యపోయారు!",
                 "subtitle_tenglish": takeaway if not _has_telugu_script(takeaway) else title,
@@ -1942,7 +2052,7 @@ def _build_draft_scenes_for_test(ep: dict[str, Any]) -> list[dict[str, Any]]:
                 "visual_prompt": f"Bright joyful climax illustrating {takeaway}",
             },
             {
-                "id": 6,
+                "id": 9,
                 "title": "Takeaway",
                 "narration": "అందుకే మన తెలుగు పిల్లలందరికీ ఈ కథ ఎంతో స్ఫూర్తి ఇస్తుంది!",
                 "subtitle_tenglish": "Anduke mana Telugu pillalandariki ee katha entho spoorthi istundi!",
@@ -1950,7 +2060,7 @@ def _build_draft_scenes_for_test(ep: dict[str, Any]) -> list[dict[str, Any]]:
                 "visual_prompt": f"Warm celebration scene of {visual}",
             },
             {
-                "id": 7,
+                "id": 10,
                 "title": "Curiosity Loop",
                 "narration": "మీరు అయితే ముందుగా ఏం చేస్తారు? కామెంట్ లో చెప్పండి!",
                 "subtitle_tenglish": "Meeru ayithe munduga em chestaru? Comment lo cheppandi!",
@@ -1962,43 +2072,64 @@ def _build_draft_scenes_for_test(ep: dict[str, Any]) -> list[dict[str, Any]]:
         {"id": 1, "title": "Hook", "narration": hook, "image_query": base_q, "visual_prompt": visual},
         {
             "id": 2,
+            "title": "Daily Spark",
+            "narration": f"One ordinary afternoon made everyone pause around {title}.",
+            "image_query": base_q,
+            "visual_prompt": f"Wide lively opening moment for {visual}",
+        },
+        {
+            "id": 3,
             "title": "Setup",
             "narration": f"Long ago, everyone wondered what made {title} so unforgettable.",
             "image_query": base_q,
             "visual_prompt": f"Wide storybook view of {visual}",
         },
         {
-            "id": 3,
+            "id": 4,
+            "title": "Curiosity Beat",
+            "narration": "Nobody could guess how something so small worked so fast.",
+            "image_query": base_q,
+            "visual_prompt": f"Curious child examining {visual}",
+        },
+        {
+            "id": 5,
             "title": "Challenge",
             "narration": "At first, the challenge seemed impossible for anyone to solve.",
             "image_query": base_q,
             "visual_prompt": f"Close-up dramatic moment of {visual}",
         },
         {
-            "id": 4,
-            "title": "Turning Point",
-            "narration": "Then a clever clue changed everything in an instant.",
+            "id": 6,
+            "title": "Clue",
+            "narration": "Then a tiny glowing clue pointed toward the real secret.",
             "image_query": base_q,
             "visual_prompt": f"Glowing key detail inside {visual}",
         },
         {
-            "id": 5,
+            "id": 7,
+            "title": "Turning Point",
+            "narration": "In one split second, that clever idea flipped everything!",
+            "image_query": base_q,
+            "visual_prompt": f"Dynamic action beat transforming {visual}",
+        },
+        {
+            "id": 8,
             "title": "Big Reveal",
             "narration": takeaway,
             "image_query": base_q,
             "visual_prompt": f"Bright joyful climax illustrating {takeaway}",
         },
         {
-            "id": 6,
+            "id": 9,
             "title": "Takeaway",
             "narration": f"That is why {title} still inspires curious kids today!",
             "image_query": base_q,
             "visual_prompt": f"Warm celebration scene of {visual}",
         },
         {
-            "id": 7,
+            "id": 10,
             "title": "Curiosity Loop",
-            "narration": "What would you try first? Tell a friend and follow for more!",
+            "narration": "What would you try first? Tell us in the comments!",
             "image_query": base_q,
             "visual_prompt": f"Inspiring sunset wonder scene of {visual}",
         },

@@ -39,16 +39,15 @@ from core.config import ChannelRegistry  # noqa: E402
 from core.dashboard import BaseDashboardApp  # noqa: E402
 from core.plugins import get_plugin  # noqa: E402
 from core.storage import ChannelSupabaseStore  # noqa: E402
+from tinygenius.content_brain import (  # noqa: E402
+    EXPLAINER_SERIES_KEYS,
+    STORYTELLING_SERIES_KEYS,
+    resolve_series_key,
+)
 from tinygenius.daily_runner import get_tg_runner, load_env  # noqa: E402
 from tinygenius.metadata_builder import BRAND_NAME, INSTAGRAM_HANDLE  # noqa: E402
 from tinygenius.output_paths import resolve_episode_media_rel  # noqa: E402
 from tinygenius.uploaders.youtube_playlist_manager import build_playlists_catalog  # noqa: E402
-
-ALLOWED_MEDIA_TOP_PREFIXES = (
-    "tinygenius/assets/brand/",
-    "tinygenius/output/",
-    "tinygenius/custom_scenes/",
-)
 
 ALLOWED_SETTINGS_KEYS = (
     "FREE_TIER_ONLY",
@@ -61,34 +60,20 @@ ALLOWED_SETTINGS_KEYS = (
     "TIMEZONE",
 )
 
-EDITABLE_EPISODE_FIELDS = {
-    "title",
-    "hook",
-    "takeaway",
-    "visual_idea",
-    "youtube_title",
-    "youtube_description",
-    "youtube_tags",
-    "instagram_caption",
-    "status",
-    "scheduled_date",
-    "slot",
-    "youtube_url",
-    "instagram_url",
-    "facebook_url",
-}
 
-VALID_STATUSES = {"pending", "generated", "scheduled", "uploaded"}
-VALID_SLOTS = {
-    "morning",
-    "afternoon",
-    "slot_1_0730",
-    "slot_2_1030",
-    "slot_3_1330",
-    "slot_4_1630",
-    "slot_5_1900",
-    "slot_6_2100",
-}
+def _parse_strict_bool(val: Any, field: str = "use_mascot") -> bool:
+    """Parse boolean strictly so non-empty strings like `'false'` are never coerced to True."""
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, int) and val in (0, 1):
+        return bool(val)
+    if isinstance(val, str):
+        norm = val.strip().lower()
+        if norm in ("true", "1", "yes", "on"):
+            return True
+        if norm in ("false", "0", "no", "off"):
+            return False
+    raise ValueError(f"{field} must be a boolean")
 
 
 def _get_scheduler_status() -> dict[str, Any]:
@@ -126,7 +111,6 @@ class TinyGeniusDashboardApp(BaseDashboardApp):
     def allowed_media_dirs(self) -> tuple[Path, ...]:
         return (
             self.cfg.paths.output_dir,
-            self.cfg.paths.logs_dir,
             ROOT_DIR / "assets" / "brand",
             ROOT_DIR / "custom_scenes",
             ROOT_DIR / "output",
@@ -163,21 +147,44 @@ class TinyGeniusDashboardApp(BaseDashboardApp):
         return super().load_playlists_payload(fetch_live_yt=fetch_live_yt)
 
     def update_episode(self, episode_id: int, payload: dict[str, Any]) -> dict[str, Any]:
-        if "youtube_title" in payload:
-            yt_t = str(payload["youtube_title"]).strip()
-            if len(yt_t) > 75:
-                raise ValueError(f"youtube_title exceeds 75 chars ({len(yt_t)} chars)")
-        if "youtube_tags" in payload:
-            val = payload["youtube_tags"]
+        clean_payload = dict(payload)
+        if "youtube_title" in clean_payload:
+            yt_t = str(clean_payload["youtube_title"]).strip()
+            yt_t_visible = yt_t.replace("\ufe0f", "").replace("\u200d", "")
+            if len(yt_t_visible) > 75:
+                raise ValueError(f"youtube_title exceeds 75 chars ({len(yt_t_visible)} chars)")
+        if "youtube_tags" in clean_payload:
+            val = clean_payload["youtube_tags"]
             if isinstance(val, str):
                 tags = [t.strip() for t in val.split(",") if t.strip()]
             elif isinstance(val, list):
                 tags = [str(t).strip() for t in val if str(t).strip()]
             else:
                 raise ValueError("youtube_tags must be a list or comma-separated string")
-            if len(",".join(tags)) > 460:
-                raise ValueError("youtube_tags joined length exceeds 460 chars")
-        return super().update_episode(episode_id, payload)
+            joined_bytes = len(",".join(tags).encode("utf-8"))
+            if joined_bytes > 460:
+                raise ValueError(f"youtube_tags joined length exceeds 460 UTF-8 bytes ({joined_bytes} bytes)")
+
+        if "use_mascot" in clean_payload:
+            clean_payload["use_mascot"] = _parse_strict_bool(clean_payload["use_mascot"], "use_mascot")
+
+        if any(k in clean_payload for k in ("use_mascot", "series_key", "series", "visual_mode")):
+            state = self.load_episodes_state()
+            existing = next(
+                (ep for ep in state.get("episodes") or [] if int(ep.get("episode_id", -1)) == episode_id),
+                None,
+            )
+            if existing is None:
+                raise KeyError(f"Episode {episode_id} not found")
+            merged = {**existing, **clean_payload}
+            skey = resolve_series_key(merged)
+            eff_mascot = _parse_strict_bool(merged.get("use_mascot", False), "use_mascot")
+            if skey in STORYTELLING_SERIES_KEYS and eff_mascot:
+                raise ValueError(f"Storytelling series '{skey}' must keep use_mascot=false")
+            if skey in EXPLAINER_SERIES_KEYS and not eff_mascot:
+                raise ValueError(f"Explainer series '{skey}' must keep use_mascot=true")
+
+        return super().update_episode(episode_id, clean_payload)
 
     def build_overview(self) -> dict[str, Any]:
         with ThreadPoolExecutor(max_workers=2) as pool:

@@ -51,9 +51,9 @@ TRACK_GENRE: dict[str, str] = {
     "comedy_long": "Comedy Slapstick",
 }
 TRACK_BRIEF: dict[str, str] = {
-    "daily_short": "School/college/home relatable moment everyone has lived (18-30s). One clear problem, quick escalation, sharp twist.",
-    "cringe_tease": "Affectionate roast of a fake-confident friend habit (24-35s): claim -> absurd flex -> exposed -> doubled down.",
-    "comedy_long": "Bigger chaotic skit with rule-of-three escalation and a reversal punchline (28-40s).",
+    "daily_short": "School/college/home relatable moment everyone has lived (16-24s, 8-10 rapid stickman beats). One clear problem, quick escalation, sharp twist.",
+    "cringe_tease": "Affectionate roast of a fake-confident friend habit (16-24s, 8-10 rapid stickman beats): claim -> absurd flex -> exposed -> doubled down.",
+    "comedy_long": "Chaotic slapstick skit with rule-of-three escalation and a reversal punchline (16-24s, 8-10 rapid stickman beats).",
 }
 VALID_ROLES = ("MainDoodle", "CalmFriend", "HyperFriend", "ChillFriend", "InventorFriend")
 _KIDDY_RE = re.compile(r"\b(kid|kids|children|child|toddler|nursery|bedtime)\b", re.IGNORECASE)
@@ -197,8 +197,9 @@ def build_premise_prompts(
         f"ALREADY MADE (last {len(digest)} episodes - never repeat, paraphrase or reuse the same situation/setting):\n"
         f"{_digest_lines(digest)}\n{reject_txt}\n"
         f"Write exactly {len(plan)} premises, one per cell below, in this order:\n{slots_txt}\n\n"
-        "Rules: every premise needs a different everyday setting (canteen, hostel, metro, tuition, wedding, cricket gully, "
-        "bus stand, group project, online class, exam hall, rooftop, chai tapri, ...). Max 2 premises may lean on the daily "
+        "Rules: every premise needs a different playful setting (canteen, hostel, metro, tuition, wedding, cricket gully, "
+        "AND include 1-2 comic Space/Astronaut/Zero-Gravity friend skits such as Moon crater cricket, orbital snack heist, "
+        "Mars Wi-Fi lag, or confused alien vs UPI split!). Max 2 premises may lean on the daily "
         "context; the rest must be evergreen relatable. Each twist must be a real reversal, not a moral. "
         f"`title` <= {TITLE_MAX} chars, a curiosity-gap line that makes someone tap (no 'Part N', no hashtags). "
         "`hook_line` is the first spoken line (<= 14 words) written in the chosen hook style. "

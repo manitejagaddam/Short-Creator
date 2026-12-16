@@ -87,3 +87,17 @@ export function shortSeriesName(series) {
   const parts = String(series).split(':');
   return (parts.length > 1 ? parts.slice(1).join(':') : series).trim();
 }
+
+export function safeHttpUrl(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return null;
+  try {
+    const parsed = new URL(text);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}

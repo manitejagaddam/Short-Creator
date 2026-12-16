@@ -24,6 +24,8 @@ from typing import Any
 
 ALWAYS_BANNED: tuple[str, ...] = (
     "Zink",
+    "Zinks",
+    "Zinky",
     "MainDoodle",
     "CalmFriend",
     "HyperFriend",
@@ -85,15 +87,35 @@ _ORDINARY_FOLLOWERS: dict[str, frozenset[str]] = {
     "spark": frozenset({"of", "plug", "plugs", "joy"}),
     "plum": frozenset({"cake", "jam", "pudding", "tomato", "tomatoes", "sauce", "tree", "juice", "wine", "pie", "chutney"}),
     "pebble": frozenset({"beach", "path", "bed", "stone", "stones"}),
-    "zen": frozenset({"garden", "mode", "master", "like", "moment", "moments", "vibes", "vibe", "state", "monk"}),
+    "zen": frozenset({"garden", "mode", "master", "like", "moment", "moments", "vibes", "vibe", "state", "monk", "of"}),
     "boing": frozenset(),
 }
-# "a Spark of ...", "the Zen of ..." -> ordinary noun
-_ORDINARY_PRECEDERS = frozenset({"a", "an", "the"})
 
 _ROLE_REPLACEMENT = "my friend"
 
-_SENT_END = ".!?\n\r:;\u2014\u2013-\"'\u201c\u2018([\u2022*#|"
+_PROMPT_CONTROL_RE = re.compile(
+    r"(?:ignore\s+(?:all|any|the\s+)?(?:previous|prior|above)\s+instructions?|"
+    r"disregard\s+(?:all|any|the\s+)?(?:previous|prior|above)\s+instructions?|"
+    r"override\s+(?:system|all)\s+(?:rules?|instructions?)|"
+    r"<\|?(?:im_start|im_end|system|assistant|developer|user)\|?>|"
+    r"(?:^|\s)(?:system|developer|assistant)\s*:)",
+    flags=re.IGNORECASE,
+)
+
+
+def sanitize_prompt_data(
+    text: Any,
+    *,
+    role_fallback: str = _ROLE_REPLACEMENT,
+    max_len: int = 400,
+) -> str:
+    """Clean untrusted user/comment/external text before embedding as delimited LLM data."""
+    raw = re.sub(r"[\x00-\x1f\x7f]+", " ", str(text or ""))
+    cleaned = _PROMPT_CONTROL_RE.sub(" ", raw)
+    cleaned = scrub_text(cleaned, role_fallback, collapse_ws=True)
+    if max_len > 0 and len(cleaned) > max_len:
+        cleaned = cleaned[:max_len].rstrip()
+    return cleaned
 
 _APOS = "['\u2019]"
 _ALWAYS_RE = re.compile(
@@ -105,26 +127,19 @@ _AMBIG_RE = re.compile(
     flags=re.IGNORECASE,
 )
 _NEXT_WORD_RE = re.compile(r"\s+([A-Za-z]+)")
-_PREV_WORD_RE = re.compile(r"([A-Za-z]+)\s+$")
 
 
 def _is_character_usage(text: str, m: re.Match[str]) -> bool:
     """Decide whether an ambiguous-word match is a character name (True) or an ordinary word."""
     token = m.group("name")
     low = token.lower()
-    if token.islower() or (token.isupper() and len(token) > 1):
-        # lower-case word, or ALL-CAPS sound effect / stamp ("BOING!", "ZEN MODE") -> not a name
+    if token.islower():
+        # Lower-case word ("a spark of joy", "plum jam") -> ordinary English word, not a character name.
         return False
     if m.group("poss"):
-        return True  # capitalised possessive ("Plum's") is always a character
+        return True  # Capitalised or ALL-CAPS possessive ("Plum's", "PLUM'S") is always a character
 
-    start, end = m.span("name")
-    prev_ctx = text[:start]
-    stripped_prev = prev_ctx.rstrip()
-    sentence_start = (not stripped_prev) or stripped_prev[-1] in _SENT_END
-    pm = _PREV_WORD_RE.search(prev_ctx)
-    if pm and pm.group(1).lower() in _ORDINARY_PRECEDERS and not sentence_start:
-        return False
+    end = m.end("name")
     nm = _NEXT_WORD_RE.match(text, end)
     next_word = nm.group(1).lower() if nm else ""
     return next_word not in _ORDINARY_FOLLOWERS.get(low, frozenset())
@@ -247,19 +262,27 @@ def scrub_metadata_dict(meta: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-# Episode-level overrides that core/runner.py publishes verbatim.
+# Episode-level overrides and public prose fields that core/runner.py publishes or syncs to Supabase.
 EPISODE_OVERRIDE_TEXT_FIELDS = (
     "youtube_title",
     "youtube_description",
     "instagram_caption",
     "facebook_caption",
+    "youtube_comment_cta",
     "comment_cta",
     "playlist_name",
+    "title",
+    "hook",
+    "hook_line",
+    "problem",
+    "twist",
+    "lesson",
+    "next_tease",
 )
 
 
 def scrub_episode_overrides(ep: dict[str, Any]) -> list[str]:
-    """Scrub public override fields on an episode dict IN PLACE; return the list of fields changed."""
+    """Scrub public override and prose fields on an episode dict IN PLACE; return the list of fields changed."""
     changed: list[str] = []
     for key in EPISODE_OVERRIDE_TEXT_FIELDS:
         val = ep.get(key)
@@ -268,12 +291,13 @@ def scrub_episode_overrides(ep: dict[str, Any]) -> list[str]:
             if cleaned != val:
                 ep[key] = cleaned
                 changed.append(key)
-    tags = ep.get("youtube_tags")
-    if isinstance(tags, list) and tags:
-        cleaned_tags = scrub_list(tags)
-        if cleaned_tags != [str(t) for t in tags]:
-            ep["youtube_tags"] = cleaned_tags
-            changed.append("youtube_tags")
+    for list_key in ("youtube_tags", "escalation"):
+        items = ep.get(list_key)
+        if isinstance(items, list) and items:
+            cleaned_items = scrub_list(items)
+            if cleaned_items != [str(t) for t in items]:
+                ep[list_key] = cleaned_items
+                changed.append(list_key)
     return changed
 
 
@@ -286,6 +310,7 @@ __all__ = [
     "assert_nameless",
     "find_names",
     "has_name",
+    "sanitize_prompt_data",
     "scrub_episode_overrides",
     "scrub_list",
     "scrub_metadata_dict",

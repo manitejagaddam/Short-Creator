@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Cloud, Eye, RefreshCw, Save, Server, ShieldCheck } from 'lucide-react';
 import { CardSpotlight } from './aceternity/CardSpotlight';
 import { MovingBorderButton } from './aceternity/MovingBorder';
-import { saveSettings } from '../services/zinkerApi';
+import { clearStoredPat, saveSettings } from '../services/zinkerApi';
 
 export default function SettingsView({
   config,
@@ -110,7 +110,14 @@ export default function SettingsView({
                 <button
                   key={m.id}
                   type="button"
-                  onClick={() => setDraftCfg({ ...draftCfg, mode: m.id })}
+                  onClick={() => {
+                    if (m.id !== 'github') clearStoredPat();
+                    setDraftCfg({
+                      ...draftCfg,
+                      mode: m.id,
+                      ...(m.id !== 'github' ? { pat: '' } : {}),
+                    });
+                  }}
                   className={`w-full flex items-start gap-3 rounded-xl border p-3 text-left transition-colors ${
                     active ? 'border-orange-400/45 bg-orange-500/15' : 'border-white/[0.08] bg-[#060A14]/70'
                   }`}
@@ -155,9 +162,13 @@ export default function SettingsView({
                 type="password"
                 value={draftCfg.pat}
                 onChange={(e) => setDraftCfg({ ...draftCfg, pat: e.target.value })}
-                placeholder="GitHub PAT (Actions + Contents)"
+                placeholder="GitHub PAT (session-only in memory, never saved)"
+                autoComplete="off"
                 className="w-full rounded-xl border border-white/[0.12] bg-[#060A14] px-3 py-2 text-slate-100"
               />
+              <div className="text-[10px] text-slate-400">
+                Kept in memory for this tab session only; never persisted to localStorage.
+              </div>
             </div>
           )}
           <MovingBorderButton disabled={syncing} onClick={() => onConnectAndSync(draftCfg)}>

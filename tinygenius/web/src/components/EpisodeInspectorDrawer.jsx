@@ -16,6 +16,7 @@ import {
 import StatusPill from './StatusPill';
 import { PIPELINE_SLOTS } from '../data/defaults';
 import { getEpisodeAnalytics } from '../utils/analyticsInsights';
+import { safeHttpUrl } from '../utils/formatters';
 import { CardSpotlight } from './aceternity/CardSpotlight';
 import { HoverBorderGradient, MovingBorderButton } from './aceternity/MovingBorder';
 
@@ -264,13 +265,13 @@ export default function EpisodeInspectorDrawer({
 
   const cleanLocal = String(localUrl || 'http://127.0.0.1:8787').replace(/\/$/, '');
   const previewVideoSrc =
-    episode.storage_video_url ||
-    (mode === 'local' && episode.video_url ? `${cleanLocal}${episode.video_url}` : '') ||
-    (mode === 'local' && episode.video_path ? `${cleanLocal}/media/${episode.video_path}` : '');
+    safeHttpUrl(episode.storage_video_url) ||
+    (mode === 'local' && episode.video_url ? safeHttpUrl(`${cleanLocal}${episode.video_url}`) : '') ||
+    (mode === 'local' && episode.video_path ? safeHttpUrl(`${cleanLocal}/media/${episode.video_path}`) : '');
   const previewPosterSrc =
-    episode.storage_poster_url ||
-    (mode === 'local' && episode.poster_url ? `${cleanLocal}${episode.poster_url}` : '') ||
-    (mode === 'local' && episode.poster_path ? `${cleanLocal}/media/${episode.poster_path}` : '');
+    safeHttpUrl(episode.storage_poster_url) ||
+    (mode === 'local' && episode.poster_url ? safeHttpUrl(`${cleanLocal}${episode.poster_url}`) : '') ||
+    (mode === 'local' && episode.poster_path ? safeHttpUrl(`${cleanLocal}/media/${episode.poster_path}`) : '');
 
   const hookOk = metrics.hookWords > 0 && metrics.hookWords <= 18;
   const ytTitleOk = metrics.ytTitleLen > 0 && metrics.ytTitleLen <= 75 && metrics.hasShortsTag;
@@ -849,9 +850,9 @@ export default function EpisodeInspectorDrawer({
               <label className="block space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-300">YouTube URL</span>
-                  {form.youtube_url && (
+                  {safeHttpUrl(form.youtube_url) && (
                     <a
-                      href={form.youtube_url}
+                      href={safeHttpUrl(form.youtube_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded-md border border-indigo-400/25 bg-indigo-500/10 px-2 py-0.5 font-mono text-[10px] text-indigo-200 hover:bg-indigo-500/20"
@@ -872,9 +873,9 @@ export default function EpisodeInspectorDrawer({
               <label className="block space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-300">Instagram URL</span>
-                  {form.instagram_url && (
+                  {safeHttpUrl(form.instagram_url) && (
                     <a
-                      href={form.instagram_url}
+                      href={safeHttpUrl(form.instagram_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded-md border border-indigo-400/25 bg-indigo-500/10 px-2 py-0.5 font-mono text-[10px] text-indigo-200 hover:bg-indigo-500/20"

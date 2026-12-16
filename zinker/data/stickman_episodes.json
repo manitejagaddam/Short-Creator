@@ -5093,27 +5093,29 @@
       "playlist_name": "Zinker: Chaos Comedy Skits",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "setting_hint": "Rooftop with string lights, a small table, a plate of pakoras, a soda bottle.",
-      "title": "Rooftop Hangout Turns Into a Snack War",
-      "hook_line": "First the chips fell, then the soda spilled, then the wind stole the napkins.",
-      "problem": "Three friends are chilling on a rooftop at 8 pm, sharing plates of pakoras.",
+      "setting_hint": "Comic zero-gravity space capsule cabin with glowing Earth outside round porthole, stickmen wearing clear bubble helmets, floating chutney packet and steel tiffin box.",
+      "title": "Zero-Gravity Orbit: Who Stole the Last Samosa?",
+      "hook_line": "Floating upside down in orbit, someone took a bite out of my emergency samosa.",
+      "problem": "Three stickman buddies smuggle a hot hostel tiffin aboard their cardboard-budget space capsule, only to find zero gravity turns snack sharing into total orbital chaos.",
       "escalation": [
-        "A gust knocks the chip bowl onto the floor.",
-        "Someone tries to catch the soda, but it bursts and drenches the board.",
-        "The wind snatches the napkin stack, scattering them across the balcony."
+        "Open the tiffin gently: twenty mini samosas slowly float away like tiny brown satellites.",
+        "Calm buddy pulls out a net, but excited buddy sneezes and rockets backward into the control panel.",
+        "Every chutney packet explodes into drifting orange polka dots across the cockpit window."
       ],
-      "twist": "Calm friend pulls out a fresh roll of paper towels from his bag and says, ‘I always carry backups.’",
-      "lesson": "Preparedness wins rooftop battles.",
-      "comment_cta": "Which disaster would you survive?",
+      "twist": "As the alarm blares over floating chutney, the calm buddy quietly unzips a secret vacuum-sealed parachute pocket holding untouched pakoras.",
+      "lesson": "Even in orbit, hide your second tiffin from your hungry friends.",
+      "comment_cta": "Who in your group eats the last snack first?",
       "next_tease": "",
       "characters": [
         "MainDoodle",
-        "CalmFriend"
+        "CalmFriend",
+        "HyperFriend"
       ],
       "props_used": [
-        "pakora_plate",
-        "soda_bottle",
-        "paper_towel"
+        "astronaut_helmet",
+        "tiffin_box",
+        "floating_samosa",
+        "chutney_packet"
       ],
       "status": "pending",
       "video_path": null,
@@ -5121,7 +5123,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "premise_source": "queue_extender",
+      "premise_source": "space_comedy_curated",
       "created_at": "2026-12-14T05:39:38+05:30",
       "hook_framework": "rule_of_three_twist",
       "context_sources": [
@@ -5402,27 +5404,29 @@
       "playlist_name": "Zinker: Chaos Comedy Skits",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "setting_hint": "Hostel rooftop, evening breeze, chip packet, soda bottle, notebook, chai tapri nearby.",
-      "title": "Rooftop Hangout: Snacks, Wind, and the Great Escape",
-      "hook_line": "First the chips fly, then the soda spills, then the wind steals the napkins.",
-      "problem": "Three friends chill on the hostel rooftop with snacks while planning tomorrow’s cricket match.",
+      "setting_hint": "Watercolor Moon surface crater pitch with curving blue Earth glowing in deep starry sky, stickman players in puffy space helmets holding a wooden cricket bat and tape-tennis ball.",
+      "title": "Moon Crater Gully Cricket: One Six Means Trouble!",
+      "hook_line": "I promised my friend a gentle warm-up ball, and he launched it past three astronauts.",
+      "problem": "Two competitive friends set up makeshift gully cricket inside a Moon crater and stubbornly claim one-sixth lunar gravity won't ruin the match.",
       "escalation": [
-        "A gust blows the packet of chips across the balcony.",
-        "Your soda topples, drenching the notebook with match strategies.",
-        "The wind snatches the napkins, scattering them like confetti."
+        "First swing taps a soft defensive shot—and the ball floats forty meters high like a slow balloon.",
+        "Fielder leaps heroically for a catch and drifts upward into a slow-motion three-second somersault.",
+        "Batter swings a wild full toss and sends the only cricket ball straight into low lunar orbit."
       ],
-      "twist": "The rooftop manager walks in, sees the mess, and offers you a free chai for cleaning up.",
-      "lesson": "Even a disaster can earn you a free drink.",
-      "comment_cta": "Be honest, who caused the wind chaos?",
+      "twist": "Thirty seconds later, the ball loops right back over the horizon and lands gently inside the bowler's helmet visor: clean bowled.",
+      "lesson": "Moon gravity always takes its revenge on cocky batters.",
+      "comment_cta": "Did that orbit catch count as OUT or SIX?",
       "next_tease": "",
       "characters": [
         "MainDoodle",
-        "CalmFriend"
+        "CalmFriend",
+        "HyperFriend"
       ],
       "props_used": [
-        "chips",
-        "soda",
-        "napkin"
+        "astronaut_helmet",
+        "cricket_bat",
+        "tennis_ball",
+        "moon_crater"
       ],
       "status": "pending",
       "video_path": null,
@@ -5430,7 +5434,7 @@
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "premise_source": "queue_extender",
+      "premise_source": "space_comedy_curated",
       "created_at": "2026-12-14T10:51:29+05:30",
       "hook_framework": "rule_of_three_twist",
       "context_sources": [
@@ -5982,6 +5986,57 @@
         "duckduckgo_search",
         "core.trends"
       ]
+    },
+    {
+      "episode_id": 54,
+      "episode_code": "EP54",
+      "rank": 54,
+      "day": 17,
+      "scheduled_date": "2026-12-24",
+      "slot": "evening_2000",
+      "publish_time_ist": "20:00",
+      "playlist_key": "zinker_chaos_comedy",
+      "playlist_slug": "zinker_chaos_comedy",
+      "playlist_name": "Zinker: Chaos Comedy Skits",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "setting_hint": "Starry deep-space capsule interior with glowing blue Earth through glass dome, stickmen floating with steel thermos and floating chai spheres.",
+      "title": "Zero-G Chai Pour: 100% Confidence, Zero Gravity!",
+      "hook_line": "He bragged he could pour hot masala chai mid-spacewalk without spilling a drop.",
+      "problem": "In zero-gravity orbit inside the training capsule, the overconfident friend refuses a straw pouch and insists on pouring authentic tapri chai into a cup.",
+      "escalation": [
+        "He tilts the thermos proudly, and instead of pouring down, a giant wobbling chai bubble floats straight at his helmet.",
+        "Panic-swatting splits the bubble into fifty miniature floating chai planets chasing everyone across the cabin."
+      ],
+      "twist": "Deadpan friend floats upside down, casually catches three chai bubbles in a biscuit wrapper, and asks, 'One biscuit or two?'",
+      "lesson": "Physics never respects fake tapri confidence in orbit.",
+      "comment_cta": "Which friend tries this first in zero gravity?",
+      "next_tease": "",
+      "characters": [
+        "MainDoodle",
+        "CalmFriend",
+        "HyperFriend"
+      ],
+      "props_used": [
+        "astronaut_helmet",
+        "steel_thermos",
+        "chai_cup"
+      ],
+      "status": "pending",
+      "video_path": null,
+      "youtube_url": null,
+      "instagram_url": null,
+      "facebook_url": null,
+      "engine": "zinker_v2",
+      "premise_source": "space_comedy_curated",
+      "created_at": "2026-12-14T05:39:38+05:30",
+      "hook_framework": "confession",
+      "context_sources": [
+        "calendar",
+        "duckduckgo_search",
+        "core.trends"
+      ],
+      "updated_at": null
     }
   ],
   "last_uploaded_at": "2026-12-16T20:01:33+05:30",

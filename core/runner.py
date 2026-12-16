@@ -9,6 +9,7 @@ uploads, and per-channel isolated Supabase syncing.
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime as dt
 import json
 import logging
@@ -31,8 +32,10 @@ from core.plugins.base import CreativePlugin
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS, YouTubeQuotaLedger
 from core.shared.util import (
     SECRET_PATTERNS as _SECRET_PATTERNS,
+    atomic_write_json,
     channel_now as _channel_now,
     parse_iso_dt as _parse_iso_dt,
+    redact_obj,
     resolve_plugin_class as _util_resolve_plugin_class,
 )
 from core.shared.youtube_core import clip_title as _clip_yt_title
@@ -66,6 +69,38 @@ _TRANSIENT_ERROR_RE = re.compile(
     r"\b50[0234]\b|backend.?error|service unavailable|try again",
     re.I,
 )
+
+_YT_COMMENT_PROMO_LINE_RE = re.compile(
+    r"^\s*(?:[▶▸►]\uFE0F?\s*)?(?:full\s+series\s+playlist\b|playlist\s*:|next\s+up\b|"
+    r"series\s+finale\b|part\s+\d+\s+of\s+\d+\b|saveable\s+30-sec\s+fact\s*$|"
+    r"telugu\s*&\s*tenglish\s+facts\s+for\s+kids\s*\(ages\s*4-10\)\s*[.!]?\s*$)",
+    re.I,
+)
+_YT_COMMENT_INLINE_BLOAT_RE = re.compile(
+    r"(?:next\s+up\s*\(part\s+\d+\s+of\s+\d+\)[^\n]*|"
+    r"\[\s*part\s+\d+(?:\s+of\s+\d+)?\s*\]|\(\s*part\s+\d+(?:\s+of\s+\d+)?\s*\)|"
+    r"\bpart\s+\d+\s+of\s+\d+\b|"
+    r"(?:[▶▸►]\uFE0F?\s*)?full\s+series\s+playlist\s*:\s*\S*|"
+    r"https?://\S+|"
+    r"saveable\s+30-sec\s+fact\s*[:\-—|•]*\s*|"
+    r"parent/teacher\s+prompt\s*[:\-—]*\s*|"
+    r"telugu\s*&\s*tenglish\s+facts\s+for\s+kids\s*\(ages\s*4-10\)\s*[.!]?)",
+    re.I,
+)
+
+
+def _sanitize_yt_starter_comment(text: str | None) -> str | None:
+    """Return a single-line clean question/CTA for YouTube comments (never multi-line promo walls)."""
+    if not text:
+        return None
+    for raw_line in str(text).splitlines():
+        if _YT_COMMENT_PROMO_LINE_RE.match(raw_line):
+            continue
+        cleaned = _YT_COMMENT_INLINE_BLOAT_RE.sub("", raw_line)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip(" \t|•-")
+        if cleaned:
+            return cleaned
+    return None
 
 
 def verify_video_specs(
@@ -217,6 +252,15 @@ class BasePipelineRunner:
         """Return current timezone-aware datetime for this channel."""
         return _channel_now(self.cfg.timezone)
 
+    def _secret_values(self) -> list[str]:
+        """Return secret env values from `self.cfg.env` for recursive redaction."""
+        return [
+            str(v).strip()
+            for k, v in self.cfg.env.items()
+            if any(tag in k.upper() for tag in ("KEY", "TOKEN", "SECRET", "PASSWORD", "CLOUDINARY_URL"))
+            and len(str(v or "").strip()) >= 6
+        ]
+
     def redact(self, text: str) -> str:
         """Redact secrets belonging strictly to `self.cfg.env` and known token patterns."""
         out = str(text or "")
@@ -299,12 +343,12 @@ class BasePipelineRunner:
         if duration_sec is not None:
             entry["duration_sec"] = round(float(duration_sec), 3)
         if details is not None:
-            entry["details"] = json.loads(self.redact(json.dumps(details, ensure_ascii=False)))
+            entry["details"] = redact_obj(details, self._secret_values())
 
         events_file = self.cfg.paths.logs_dir / f"{self.cfg.slug}_events.jsonl"
         self._rotate_events_file(events_file)
         with open(events_file, "a", encoding="utf-8") as fh:
-            fh.write(self.redact(json.dumps(entry, ensure_ascii=False)) + "\n")
+            fh.write(self.redact(json.dumps(redact_obj(entry, self._secret_values()), ensure_ascii=False)) + "\n")
 
         if sync_store and self.store is not None:
             # Buffer and flush in one batched request (end of run / every EVENT_FLUSH_BATCH events)
@@ -433,13 +477,7 @@ class BasePipelineRunner:
                 state["last_uploaded_ep_id"] = int(best_id)
 
         with self._state_lock:
-            ep_file.parent.mkdir(parents=True, exist_ok=True)
-            tmp_path = ep_file.with_suffix(ep_file.suffix + ".tmp")
-            tmp_path.write_text(
-                json.dumps(state, indent=2, ensure_ascii=False) + "\n",
-                encoding="utf-8",
-            )
-            tmp_path.replace(ep_file)
+            atomic_write_json(ep_file, state, indent=2, ensure_ascii=False)
             sync_scripts_file(self.cfg, state)
 
             current_snaps: dict[int, str] = {}
@@ -508,13 +546,21 @@ class BasePipelineRunner:
         time_str = str((ep or {}).get("publish_time_ist") or "").strip()
         if not time_str and slot in self.cfg.slots:
             time_str = self.cfg.slots[slot].time_ist
+        if not time_str:
+            backlog_slots = self.cfg.extra.get("backlog_slots")
+            if isinstance(backlog_slots, dict) and slot in backlog_slots:
+                time_str = str(backlog_slots[slot] or "").strip()
         if time_str:
             try:
-                hh, mm = time_str.split(":", 1)
-                return dt.datetime(d.year, d.month, d.day, int(hh), int(mm), 0, tzinfo=tz)
+                parts = time_str.split(":")
+                hh, mm = int(parts[0]), int(parts[1][:2])
+                return dt.datetime(d.year, d.month, d.day, hh, mm, 0, tzinfo=tz)
             except Exception:
                 pass
         return dt.datetime(d.year, d.month, d.day, 9, 0, 0, tzinfo=tz)
+
+    def _fb_upload_mode(self) -> str:
+        return str(self.cfg.extra.get("fb_upload_mode", "standalone")).strip().lower() or "standalone"
 
     def _effective_targets(self, ep: dict[str, Any]) -> set[str]:
         configured = {
@@ -529,15 +575,19 @@ class BasePipelineRunner:
                 for t in raw_ep
                 if str(t).strip()
             }
-            return configured & ep_set if configured else ep_set
-        if isinstance(raw_ep, str) and raw_ep.strip():
+            targets = configured & ep_set if configured else ep_set
+        elif isinstance(raw_ep, str) and raw_ep.strip():
             ep_set = {
                 _TARGET_ALIASES.get(t.strip().lower(), t.strip().lower())
                 for t in raw_ep.split(",")
                 if t.strip()
             }
-            return configured & ep_set if configured else ep_set
-        return configured
+            targets = configured & ep_set if configured else ep_set
+        else:
+            targets = configured
+        if self._fb_upload_mode() in {"off", "disabled", "ig_crosspost"}:
+            targets.discard("fb")
+        return targets
 
     def _effective_min_gap_minutes(self) -> int:
         if self._min_gap_override is not None:
@@ -800,7 +850,7 @@ class BasePipelineRunner:
             return None
         try:
             found = finder(title, exclude_video_ids=self._claimed_youtube_ids())
-            if found:
+            if self.cfg.resolved_youtube_channel_id:
                 self.quota.record(COST_TABLE["list"], "list")
             return found
         except Exception as exc:
@@ -838,7 +888,7 @@ class BasePipelineRunner:
         logger = self._get_logger()
 
         try:
-            launch_start = dt.date.fromisoformat(self.cfg.launch_start_date)
+            launch_start = self._launch_start_date(self._state_ref)
         except Exception:
             launch_start = self.now().date()
         sched_date = self._episode_scheduled_date(ep, launch_start)
@@ -851,6 +901,7 @@ class BasePipelineRunner:
             for stale_k in (
                 "youtube_url",
                 "instagram_url",
+                "ig_media_id",
                 "facebook_url",
                 "youtube_scheduled_at",
                 "facebook_scheduled_at",
@@ -886,12 +937,14 @@ class BasePipelineRunner:
             modified = True
 
         targets = self._effective_targets(ep)
+        fb_mode = self._fb_upload_mode()
+        fb_suppressed = fb_mode in {"off", "disabled", "ig_crosspost"}
         yt_enabled = "yt" in targets
         ig_enabled = "ig" in targets
-        fb_enabled = "fb" in targets
+        fb_enabled = ("fb" in targets) and not fb_suppressed
 
         need_yt = yt_enabled and not bool(ep.get("youtube_url"))
-        need_ig = ig_enabled and not bool(ep.get("instagram_url"))
+        need_ig = ig_enabled and not bool(ep.get("instagram_url") or ep.get("ig_media_id"))
         need_fb = fb_enabled and not bool(ep.get("facebook_url"))
 
         if not force and not render_only and status == "uploaded" and not (need_yt or need_ig or need_fb):
@@ -1150,7 +1203,12 @@ class BasePipelineRunner:
                 logger.warning("Caption SRT resolution skipped for Ep %s: %s", ep_id, cap_exc)
                 caption_info = None
 
-        seed_meta_comments = bool(self.cfg.extra.get("seed_meta_comments", True)) and not is_future_publish
+        if fb_suppressed and ep.get("facebook_crosspost_mode") != fb_mode:
+            ep["facebook_crosspost_mode"] = fb_mode
+            modified = True
+
+        seed_meta_comments = bool(self.cfg.extra.get("seed_meta_comments", False)) and not is_future_publish
+        seed_yt_comments = bool(self.cfg.extra.get("seed_yt_comments", True))
 
         uploaded_any_now = False
 
@@ -1202,9 +1260,18 @@ class BasePipelineRunner:
 
                 playlist_ok = _optional_ok("playlist", COST_TABLE["playlist_insert"] + COST_TABLE["list"])
                 thumb_ok = bool(use_yt_cover and cover_path) and _optional_ok("thumbnail", COST_TABLE["thumbnail"])
-                starter_comment = self.plugin.build_starter_comment(ep, meta, "youtube") or comment_cta
+                starter_comment = (
+                    _sanitize_yt_starter_comment(
+                        self.plugin.build_starter_comment(ep, meta, "youtube") or comment_cta
+                    )
+                    if seed_yt_comments
+                    else None
+                )
                 comment_ok = (
-                    bool(starter_comment) and not kids and _optional_ok("comment", COST_TABLE["comment"])
+                    seed_yt_comments
+                    and bool(starter_comment)
+                    and not kids
+                    and _optional_ok("comment", COST_TABLE["comment"])
                 )
                 caption_ok = caption_info is not None and _optional_ok("captions", COST_TABLE["caption"])
                 try:
@@ -1222,16 +1289,20 @@ class BasePipelineRunner:
                     self.quota.record(COST_TABLE["upload"], "upload")
                     if yt_res.get("thumbnail_attempted"):
                         self.quota.record(COST_TABLE["thumbnail"], "thumbnail")
-                    if comment_ok:
+                    if yt_res.get("comment_id"):
                         self.quota.record(COST_TABLE["comment"], "comment")
                     self.quota.record(READ_MARGIN_UNITS, "list")
                     ep["youtube_url"] = yt_res["url"]
                     if yt_publish_at:
                         ep["youtube_scheduled_at"] = yt_publish_at
-                    ep["updated_at"] = self.now().isoformat(timespec="seconds")
+                    stamp_now = self.now()
+                    ep["updated_at"] = stamp_now.isoformat(timespec="seconds")
+                    ep["last_uploaded_at"] = stamp_now.isoformat(timespec="seconds")
+                    self._last_upload_at = stamp_now
+                    self._last_upload_ep_id = ep_id
                     modified = True
                     uploaded_any_now = True
-                    self._checkpoint()  # URL is on disk before any optional follow-up call
+                    self._checkpoint()  # URL & timestamp are on disk before any optional follow-up call
                     vid = yt_res.get("video_id") or _extract_video_id(yt_res.get("url"))
                     if vid and playlist_ok:
                         try:
@@ -1298,8 +1369,22 @@ class BasePipelineRunner:
                             cover_path=cover_path if use_ig_cover else None,
                             video_url=cld_existing if "res.cloudinary.com" in cld_existing else None,
                         )
-                        ep["instagram_url"] = ig_res["url"]
-                        ep["updated_at"] = self.now().isoformat(timespec="seconds")
+                        ig_media_id = str(ig_res.get("media_id") or "").strip()
+                        ig_url = str(ig_res.get("url") or "").strip()
+                        if not ig_url:
+                            ig_url = (
+                                f"https://www.instagram.com/reel/{ig_media_id}/"
+                                if ig_media_id
+                                else "https://www.instagram.com/"
+                            )
+                        if ig_media_id:
+                            ep["ig_media_id"] = ig_media_id
+                        ep["instagram_url"] = ig_url
+                        stamp_now = self.now()
+                        ep["updated_at"] = stamp_now.isoformat(timespec="seconds")
+                        ep["last_uploaded_at"] = stamp_now.isoformat(timespec="seconds")
+                        self._last_upload_at = stamp_now
+                        self._last_upload_ep_id = ep_id
                         modified = True
                         uploaded_any_now = True
                         self._checkpoint()
@@ -1314,9 +1399,9 @@ class BasePipelineRunner:
                             episode_id=ep_id,
                             slot=slot,
                             status="ok",
-                            details={"url": ig_res["url"]},
+                            details={"url": ig_url, "media_id": ig_media_id},
                         )
-                        print(f"  [instagram] Uploaded: {ig_res['url']}")
+                        print(f"  [instagram] Uploaded: {ig_url}")
                     except Exception as exc:
                         logger.error("Instagram upload failed for Ep %s: %s", ep_id, exc)
                         self._record_failure(ep, f"Instagram upload failed: {exc}", count=not self._is_transient_error(str(exc)))
@@ -1344,7 +1429,11 @@ class BasePipelineRunner:
                     ep["facebook_url"] = fb_res["url"]
                     if fb_sched_ts:
                         ep["facebook_scheduled_at"] = publish_dt.isoformat()
-                    ep["updated_at"] = self.now().isoformat(timespec="seconds")
+                    stamp_now = self.now()
+                    ep["updated_at"] = stamp_now.isoformat(timespec="seconds")
+                    ep["last_uploaded_at"] = stamp_now.isoformat(timespec="seconds")
+                    self._last_upload_at = stamp_now
+                    self._last_upload_ep_id = ep_id
                     modified = True
                     uploaded_any_now = True
                     self._checkpoint()
@@ -1383,7 +1472,7 @@ class BasePipelineRunner:
             ep["last_uploaded_at"] = stamp.isoformat(timespec="seconds")
 
         has_yt = bool(ep.get("youtube_url"))
-        has_ig = bool(ep.get("instagram_url"))
+        has_ig = bool(ep.get("instagram_url") or ep.get("ig_media_id"))
         has_fb = bool(ep.get("facebook_url"))
 
         missing_platforms = [
@@ -1435,6 +1524,7 @@ class BasePipelineRunner:
                 state,
                 now=self.now(),
                 launch_start=self._launch_start_date(state),
+                slots=self.cfg.slots,
                 log=self._log_msg,
             )
             if res.get("merged"):
@@ -1561,6 +1651,36 @@ class BasePipelineRunner:
         today_d = self.now().date()
         return today_d, (today_d - launch_start).days + 1
 
+    def _uploads_done_today(
+        self,
+        episodes: list[dict[str, Any]],
+        today_date: dt.date | None = None,
+    ) -> int:
+        """Count episodes uploaded on `today_date` (default: today in channel timezone)."""
+        now_dt = self.now()
+        tz = now_dt.tzinfo or dt.timezone(dt.timedelta(hours=5, minutes=30))
+        target_day = today_date or now_dt.date()
+        target_iso = target_day.isoformat()
+        count = 0
+        for ep in episodes:
+            if not isinstance(ep, dict):
+                continue
+            ep_status = str(ep.get("status") or "").strip().lower()
+            ep_sched = str(ep.get("scheduled_date") or "").strip()[:10]
+            if ep_status == "scheduled" and ep_sched and ep_sched != target_iso:
+                continue
+            has_url = bool(ep.get("youtube_url") or ep.get("instagram_url") or ep.get("facebook_url"))
+            is_uploaded = ep_status == "uploaded"
+            if not (has_url or is_uploaded):
+                continue
+            ts = _parse_iso_dt(ep.get("last_uploaded_at"))
+            if ts is not None:
+                if ts.astimezone(tz).date() == target_day:
+                    count += 1
+            elif ep_sched == target_iso:
+                count += 1
+        return count
+
     def run_catchup(
         self,
         *,
@@ -1580,6 +1700,56 @@ class BasePipelineRunner:
         cutoff = resolved_date.isoformat()
         horizon = self.now() + dt.timedelta(minutes=20)
 
+        enforce_quota = bool(self.cfg.extra.get("enforce_daily_quota", True))
+        base_daily_quota = max(0, int(self.cfg.daily_quota or 0))
+        backlog_extra = max(0, int(self.cfg.extra.get("backlog_extra_per_day") or 0))
+        due_generated_backlog = 0
+        if backlog_extra > 0 and base_daily_quota > 0:
+            for ep in episodes:
+                if not isinstance(ep, dict):
+                    continue
+                if str(ep.get("status") or "").strip().lower() != "generated":
+                    continue
+                if ep.get("quarantined") or self._is_quota_blocked(ep):
+                    continue
+                if self._episode_scheduled_date(ep, launch_start) <= cutoff:
+                    due_generated_backlog += 1
+        daily_quota = (
+            base_daily_quota + min(backlog_extra, due_generated_backlog)
+            if base_daily_quota > 0 and backlog_extra > 0
+            else base_daily_quota
+        )
+        uploads_today = self._uploads_done_today(episodes, today_date=resolved_date)
+        remaining_daily = max(0, daily_quota - uploads_today) if (enforce_quota and daily_quota > 0) else None
+
+        if not force and remaining_daily == 0:
+            print(
+                f"  [quota] Daily quota reached for {self.cfg.slug} "
+                f"({uploads_today}/{daily_quota} uploaded on {cutoff}); skipping catch-up."
+            )
+            self.log_event(
+                "catchup.quota_reached",
+                status="skipped",
+                details={
+                    "uploads_today": uploads_today,
+                    "daily_quota": daily_quota,
+                    "target_date": cutoff,
+                },
+                sync_store=not dry_run,
+            )
+            self.flush_events()
+            return {
+                "channel": self.cfg.slug,
+                "mode": "catch_up",
+                "target_date": cutoff,
+                "matched": 0,
+                "processed": 0,
+                "modified": False,
+                "uploads_today": uploads_today,
+                "daily_quota": daily_quota,
+                "skipped_reason": "daily_quota_reached",
+            }
+
         selected: list[dict[str, Any]] = []
         for ep in episodes:
             if not isinstance(ep, dict):
@@ -1592,11 +1762,44 @@ class BasePipelineRunner:
                 continue
             ep_slot = str(ep.get("slot") or "")
             pub_dt = self._slot_publish_datetime(self._episode_scheduled_date(ep, launch_start), ep_slot, ep)
-            if slot != "all" and ep_slot != slot and pub_dt > horizon:
+            if slot != "all" and ep_slot != slot:
                 continue
             if not include_future_today and pub_dt > horizon:
                 continue
             selected.append(ep)
+
+        total_due = len(selected)
+        if not force and selected:
+            # Prioritize today's due slots chronologically before older backlog.
+            selected.sort(
+                key=lambda e: (
+                    0 if self._episode_scheduled_date(e, launch_start) == cutoff else 1,
+                    self._slot_publish_datetime(
+                        self._episode_scheduled_date(e, launch_start),
+                        str(e.get("slot") or ""),
+                        e,
+                    ),
+                    int(e.get("episode_id") or 0),
+                )
+            )
+            raw_cap = self.cfg.extra.get("max_catchup_per_run", 1)
+            max_per_run = max(1, int(raw_cap if raw_cap is not None else 1))
+            cap = min(remaining_daily, max_per_run) if remaining_daily is not None else max_per_run
+            if len(selected) > cap:
+                selected = selected[:cap]
+                self.log_event(
+                    "catchup.capped",
+                    status="info",
+                    details={
+                        "total_due": total_due,
+                        "cap": cap,
+                        "uploads_today": uploads_today,
+                        "daily_quota": daily_quota,
+                        "max_catchup_per_run": max_per_run,
+                        "selected_ids": [int(e.get("episode_id") or 0) for e in selected],
+                    },
+                    sync_store=not dry_run,
+                )
 
         if selected:
             self._seed_last_upload_from_episodes(
@@ -1619,8 +1822,11 @@ class BasePipelineRunner:
             "mode": "catch_up",
             "target_date": cutoff,
             "matched": len(selected),
+            "total_due": total_due,
             "processed": processed,
             "modified": modified,
+            "uploads_today": uploads_today,
+            "daily_quota": daily_quota,
         }
 
     def run_slot(
@@ -1658,8 +1864,10 @@ class BasePipelineRunner:
             selected = [
                 ep
                 for ep in episodes
-                if start_iso <= self._episode_scheduled_date(ep, launch_start) <= end_iso
+                if isinstance(ep, dict)
+                and start_iso <= self._episode_scheduled_date(ep, launch_start) <= end_iso
                 and ep.get("status") != "uploaded"
+                and (force or (not ep.get("quarantined") and not self._is_quota_blocked(ep)))
                 and (slot == "all" or ep.get("slot") == slot)
             ]
         elif week is not None:
@@ -2045,22 +2253,32 @@ class BasePipelineRunner:
             if isinstance(ep, dict) and ep.get("episode_id") is not None
         }
 
-        work_episodes = [dict(ep) for ep in episodes if isinstance(ep, dict)]
+        work_episodes = [copy.deepcopy(ep) for ep in episodes if isinstance(ep, dict)]
         res = trend_fn(work_episodes, dry_run=dry_run)
 
+        _summary_keys = {
+            "ok",
+            "updated",
+            "dry_run",
+            "channel",
+            "trend_headline",
+            "trend_source",
+            "llm_source",
+            "trend_concept",
+            "preview",
+            "reason",
+            "skipped",
+        }
         updated_ep: dict[str, Any] | None = None
+        from_work_ep = False
         if isinstance(res, dict):
             if isinstance(res.get("episode"), dict):
                 updated_ep = res["episode"]
             elif isinstance(res.get("updated_episode"), dict):
                 updated_ep = res["updated_episode"]
-            elif res.get("episode_id") is not None and any(
-                k in res for k in ("title", "story_override", "script_override", "trend_topic", "hook", "hook_line")
-            ):
-                updated_ep = res
             elif res.get("episode_id") is not None:
                 target_id = int(res["episode_id"])
-                updated_ep = next(
+                work_ep = next(
                     (
                         ep
                         for ep in work_episodes
@@ -2068,6 +2286,18 @@ class BasePipelineRunner:
                     ),
                     None,
                 )
+                is_summary = any(k in res for k in _summary_keys)
+                if is_summary:
+                    updated_ep = work_ep
+                    from_work_ep = work_ep is not None
+                elif any(
+                    k in res
+                    for k in ("title", "story_override", "script_override", "trend_topic", "hook", "hook_line")
+                ):
+                    updated_ep = res
+                else:
+                    updated_ep = work_ep
+                    from_work_ep = work_ep is not None
 
         saved = False
         target_ep_id: int | None = None
@@ -2085,8 +2315,11 @@ class BasePipelineRunner:
                 if not dry_run:
                     for idx, orig_ep in enumerate(episodes):
                         if isinstance(orig_ep, dict) and orig_ep.get("episode_id") is not None and int(orig_ep["episode_id"]) == target_ep_id:
-                            merged = dict(orig_ep)
-                            merged.update(updated_ep)
+                            if from_work_ep:
+                                merged = dict(updated_ep)
+                            else:
+                                merged = dict(orig_ep)
+                                merged.update(updated_ep)
                             merged["status"] = "pending"
                             merged["updated_at"] = self.now().isoformat(timespec="seconds")
                             episodes[idx] = merged
@@ -2095,6 +2328,11 @@ class BasePipelineRunner:
                     if saved:
                         self.save_episodes(state, sync_supabase=True)
 
+        trend_topic_log = (
+            (updated_ep or {}).get("trend_topic")
+            if isinstance(updated_ep, dict)
+            else None
+        ) or (res.get("trend_headline") if isinstance(res, dict) else None)
         self.log_event(
             "trend.daily_prepared",
             episode_id=target_ep_id,
@@ -2103,7 +2341,7 @@ class BasePipelineRunner:
             details={
                 "blocked_reason": blocked_reason,
                 "saved": saved,
-                "trend_topic": (updated_ep or {}).get("trend_topic") if isinstance(updated_ep, dict) else None,
+                "trend_topic": trend_topic_log,
             },
             sync_store=not dry_run,
         )
@@ -2138,10 +2376,7 @@ class BasePipelineRunner:
             else:
                 payload = {"playlists": entries}
             with self._state_lock:
-                pfile.parent.mkdir(parents=True, exist_ok=True)
-                tmp = pfile.with_suffix(pfile.suffix + ".tmp")
-                tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-                tmp.replace(pfile)
+                atomic_write_json(pfile, payload, indent=2, ensure_ascii=False)
         except Exception as exc:
             self._get_logger().warning("Could not persist playlists file %s: %s", pfile, exc)
 
@@ -2181,48 +2416,61 @@ class BasePipelineRunner:
         if args.sync_playlists:
             state = self.load_episodes()
             res = self.yt.sync_playlists(state.get("episodes") or [], logger=self._get_logger())
+            created = int(res.get("created_playlists") or 0)
+            added = int(res.get("added_videos") or 0)
+            self.quota.record(
+                COST_TABLE["list"]
+                + created * COST_TABLE["playlist_create"]
+                + added * (COST_TABLE["playlist_insert"] + COST_TABLE["list"]),
+                "sync_playlists",
+            )
             self._persist_synced_playlists(res.get("playlists") or [])
             self.save_episodes(state)
-            print(json.dumps(res, indent=2, ensure_ascii=False))
+            print(self.redact(json.dumps(redact_obj(res, self._secret_values()), indent=2, ensure_ascii=False)))
             return 0
 
         if args.sync_insights:
             res = self.plugin.sync_insights(verify_live=not args.dry_run)
-            print(json.dumps(res, indent=2, ensure_ascii=False))
+            print(self.redact(json.dumps(redact_obj(res, self._secret_values()), indent=2, ensure_ascii=False)))
             return 0
 
         if args.sunday_analytics:
             res = self.run_sunday_analytics(dry_run=bool(args.dry_run))
-            print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            print(self.redact(json.dumps(redact_obj(res, self._secret_values()), indent=2, ensure_ascii=False)))
             return 0
 
         if args.prepare_script_batch:
             default_batch = int(self.cfg.extra.get("script_batch_size", 2) or 2)
             batch_sz = args.batch_size if args.batch_size is not None else default_batch
             res = self.prepare_script_batch(batch_size=batch_sz, dry_run=bool(args.dry_run))
-            print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            print(self.redact(json.dumps(redact_obj(res, self._secret_values()), indent=2, ensure_ascii=False)))
             return 0
 
         if args.sync_scripts:
             state = self.load_episodes()
             out_path = sync_scripts_file(self.cfg, state)
             print(
-                json.dumps(
-                    {
-                        "channel": self.cfg.slug,
-                        "mode": "sync_scripts",
-                        "scripts_file": str(out_path),
-                        "total": len(state.get("episodes") or []),
-                    },
-                    indent=2,
-                    ensure_ascii=False,
+                self.redact(
+                    json.dumps(
+                        redact_obj(
+                            {
+                                "channel": self.cfg.slug,
+                                "mode": "sync_scripts",
+                                "scripts_file": str(out_path),
+                                "total": len(state.get("episodes") or []),
+                            },
+                            self._secret_values(),
+                        ),
+                        indent=2,
+                        ensure_ascii=False,
+                    )
                 )
             )
             return 0
 
         if args.trend_daily:
             res = self.run_trend_daily(dry_run=bool(args.dry_run))
-            print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            print(self.redact(json.dumps(redact_obj(res, self._secret_values()), indent=2, ensure_ascii=False)))
             return 0
 
         if args.sync_engagement:
@@ -2237,7 +2485,7 @@ class BasePipelineRunner:
                 repo_root=self.repo_root,
             )
             res = eng.sync_engagement(dry_run=bool(args.dry_run))
-            print(json.dumps(res, indent=2, ensure_ascii=False))
+            print(self.redact(json.dumps(redact_obj(res, self._secret_values()), indent=2, ensure_ascii=False)))
             return 0
 
         if args.reply_comments:
@@ -2252,7 +2500,7 @@ class BasePipelineRunner:
                 repo_root=self.repo_root,
             )
             res = eng.reply_to_new_comments(dry_run=not args.live)
-            print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
+            print(self.redact(json.dumps(redact_obj(res, self._secret_values()), indent=2, ensure_ascii=False)))
             return 0
 
         if args.refresh_low_views:
@@ -2272,8 +2520,12 @@ class BasePipelineRunner:
                 dry_run=not args.live,
             )
             if res.get("updated_count", 0) > 0:
+                self.quota.record(
+                    int(res["updated_count"]) * COST_TABLE["video_update"],
+                    "video_update",
+                )
                 self.save_episodes(state)
-            print(json.dumps(res, indent=2, ensure_ascii=False))
+            print(self.redact(json.dumps(redact_obj(res, self._secret_values()), indent=2, ensure_ascii=False)))
             return 0
 
         if args.dry_run:
@@ -2305,7 +2557,7 @@ class BasePipelineRunner:
                 schedule_days=args.schedule_days,
                 ig_schedule_mode=args.ig_schedule_mode,
             )
-        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        print(self.redact(json.dumps(redact_obj(summary, self._secret_values()), indent=2, ensure_ascii=False)))
         return 0
 
 

@@ -7,10 +7,12 @@ and `access_token` arguments. Never reads `.env` or `os.environ`.
 from __future__ import annotations
 
 import datetime as dt
+import hmac
 import html
 import http.server
 import json
 import re
+import secrets
 import threading
 import urllib.parse
 import webbrowser
@@ -18,6 +20,10 @@ from pathlib import Path
 from typing import Any
 
 import requests
+
+from core.shared.util import atomic_write_json, parse_iso_dt
+
+_TOKEN_FILE_LOCK = threading.Lock()
 
 YOUTUBE_UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
 YOUTUBE_PLAYLIST_SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
@@ -112,14 +118,60 @@ def load_client_config(secrets_path: Path) -> tuple[str, dict[str, Any]]:
     raise ValueError("Client secrets JSON must contain an 'installed' or 'web' object.")
 
 
-def token_has_comment_scope(token_path: Path) -> bool:
+def _extract_token_scopes(tok: Any) -> list[str]:
+    """Extract OAuth scope strings from either `scopes` list or space-separated `scope` string."""
+    if not isinstance(tok, dict):
+        return []
+    out: list[str] = []
+    raw_scopes = tok.get("scopes")
+    if isinstance(raw_scopes, (list, tuple, set)):
+        out.extend(str(s).strip() for s in raw_scopes if str(s).strip())
+    elif isinstance(raw_scopes, str):
+        out.extend(raw_scopes.split())
+    raw_scope = tok.get("scope")
+    if isinstance(raw_scope, str):
+        out.extend(raw_scope.split())
+    elif isinstance(raw_scope, (list, tuple, set)):
+        out.extend(str(s).strip() for s in raw_scope if str(s).strip())
+    return out
+
+
+def token_has_comment_scope(token_path: Path | str) -> bool:
     """Return True if the saved OAuth token includes `youtube.force-ssl` or full `youtube` scope."""
+    if not token_path:
+        return False
     try:
-        tok = json.loads(Path(token_path).read_text(encoding="utf-8"))
-        scope_str = str(tok.get("scope", ""))
-        return (
-            "youtube.force-ssl" in scope_str
-            or "https://www.googleapis.com/auth/youtube" in scope_str.split()
+        p = Path(token_path)
+        if not p.is_file():
+            return False
+        tok = json.loads(p.read_text(encoding="utf-8"))
+        scopes = _extract_token_scopes(tok)
+        return any(
+            s == YOUTUBE_PLAYLIST_SCOPE
+            or s.endswith("/youtube.force-ssl")
+            or s == "youtube.force-ssl"
+            or s == "https://www.googleapis.com/auth/youtube"
+            for s in scopes
+        )
+    except Exception:
+        return False
+
+
+def token_has_analytics_scope(token_path: Path | str) -> bool:
+    """Return True if cached OAuth token JSON includes `YOUTUBE_ANALYTICS_SCOPE` (`yt-analytics.readonly`)."""
+    if not token_path:
+        return False
+    try:
+        p = Path(token_path)
+        if not p.is_file():
+            return False
+        tok = json.loads(p.read_text(encoding="utf-8"))
+        scopes = _extract_token_scopes(tok)
+        return any(
+            s == YOUTUBE_ANALYTICS_SCOPE
+            or s.endswith("/yt-analytics.readonly")
+            or s == "yt-analytics.readonly"
+            for s in scopes
         )
     except Exception:
         return False
@@ -146,11 +198,23 @@ def authenticate_oauth(
 
     auth_result: dict[str, str] = {}
     done_event = threading.Event()
+    oauth_state = secrets.token_urlsafe(24)
 
     class _CallbackHandler(http.server.BaseHTTPRequestHandler):
         def do_GET(self) -> None:  # noqa: N802
             parsed = urllib.parse.urlparse(self.path)
             qs = urllib.parse.parse_qs(parsed.query)
+            if "code" in qs or "error" in qs:
+                got_state = (qs.get("state") or [""])[0]
+                if not got_state or not hmac.compare_digest(got_state, oauth_state):
+                    auth_result["error"] = "invalid_oauth_state"
+                    body = "<h2>Authorization failed: invalid OAuth state.</h2>"
+                    self.send_response(403)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(body.encode("utf-8"))
+                    done_event.set()
+                    return
             if "code" in qs:
                 auth_result["code"] = qs["code"][0]
                 body = f"<h2>{html.escape(success_message)}</h2>"
@@ -184,6 +248,7 @@ def authenticate_oauth(
         "scope": scopes,
         "access_type": "offline",
         "prompt": prompt,
+        "state": oauth_state,
     }
     auth_url = f"{GOOGLE_AUTH_URL}?{urllib.parse.urlencode(params)}"
     if pre_auth_notice:
@@ -222,8 +287,8 @@ def authenticate_oauth(
     tok_data = token_resp.json()
     tok_data["obtained_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
     tok_data["scope"] = tok_data.get("scope") or scopes
-    tpath.parent.mkdir(parents=True, exist_ok=True)
-    tpath.write_text(json.dumps(tok_data, indent=2) + "\n", encoding="utf-8")
+    with _TOKEN_FILE_LOCK:
+        atomic_write_json(tpath, tok_data, indent=2, ensure_ascii=True)
     print(f"Saved OAuth token to {tpath}")
     return tpath
 
@@ -237,36 +302,41 @@ def refresh_access_token(
 ) -> str:
     """Refresh an OAuth access token using `token_path` and persist the updated JSON."""
     tpath = Path(token_path)
-    tok_data = json.loads(tpath.read_text(encoding="utf-8"))
-    refresh_tok = tok_data.get("refresh_token")
-    if not refresh_tok:
-        access_tok = tok_data.get("access_token") or tok_data.get("token")
-        if access_tok:
-            return str(access_tok)
-        raise RuntimeError(missing_refresh_msg)
+    with _TOKEN_FILE_LOCK:
+        tok_data = json.loads(tpath.read_text(encoding="utf-8"))
+        refresh_tok = tok_data.get("refresh_token")
+        if not refresh_tok:
+            access_tok = tok_data.get("access_token") or tok_data.get("token")
+            if access_tok:
+                issued_at = parse_iso_dt(tok_data.get("refreshed_at") or tok_data.get("obtained_at"))
+                expires_in = int(tok_data.get("expires_in") or 0)
+                if issued_at is not None and expires_in > 0:
+                    if dt.datetime.now(dt.timezone.utc) < issued_at + dt.timedelta(seconds=max(0, expires_in - 60)):
+                        return str(access_tok)
+            raise RuntimeError(missing_refresh_msg)
 
-    resp = requests.post(
-        cfg.get("token_uri", GOOGLE_TOKEN_URL),
-        data={
-            "client_id": cfg["client_id"],
-            "client_secret": cfg["client_secret"],
-            "refresh_token": refresh_tok,
-            "grant_type": "refresh_token",
-        },
-        timeout=30,
-    )
-    if not resp.ok:
-        raise RuntimeError(f"Access token refresh failed ({resp.status_code}): {resp.text[:300]}")
+        resp = requests.post(
+            cfg.get("token_uri", GOOGLE_TOKEN_URL),
+            data={
+                "client_id": cfg["client_id"],
+                "client_secret": cfg["client_secret"],
+                "refresh_token": refresh_tok,
+                "grant_type": "refresh_token",
+            },
+            timeout=30,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"Access token refresh failed ({resp.status_code}): {resp.text[:300]}")
 
-    refreshed = resp.json()
-    access_token = str(refreshed["access_token"])
-    tok_data["access_token"] = access_token
-    if "expires_in" in refreshed:
-        tok_data["expires_in"] = refreshed["expires_in"]
-    if record_refreshed_at:
-        tok_data["refreshed_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
-    tpath.write_text(json.dumps(tok_data, indent=2) + "\n", encoding="utf-8")
-    return access_token
+        refreshed = resp.json()
+        access_token = str(refreshed["access_token"])
+        tok_data["access_token"] = access_token
+        if "expires_in" in refreshed:
+            tok_data["expires_in"] = refreshed["expires_in"]
+        if record_refreshed_at:
+            tok_data["refreshed_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        atomic_write_json(tpath, tok_data, indent=2, ensure_ascii=True)
+        return access_token
 
 
 def post_top_comment(

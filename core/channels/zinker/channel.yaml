@@ -4,11 +4,10 @@ creative_plugin: zinker
 timezone: Asia/Kolkata
 launch_start_date: "2026-12-08"
 daily_quota: 3
-min_gap_minutes: 90
+min_gap_minutes: 120
 upload_targets:
   - yt
   - ig
-  - fb
 video_duration_range:
   - 10.0
   - 60.0
@@ -38,6 +37,7 @@ slots:
 quotas:
   youtube_units_day: 10000
   cloudflare_neurons_day: 10000
+  cloudflare_neurons_per_image: 200
   ig_posts_day: 25
 
 supabase:
@@ -46,7 +46,7 @@ supabase:
   playlists_table: zinker_playlists
   config_table: zinker_config
   runs_table: zinker_pipeline_runs
-  analytics_table: ""
+  analytics_table: zinker_analytics
   config_row_id: default
 
 paths:
@@ -73,12 +73,16 @@ extra:
     - RelatableComedy
     - IndianComedy
     - Shorts
-  hashtag_suffix: "#shorts #comedy #reel #stickman"
+  hashtag_suffix: "#IndianComedy #RelatableComedy #StickmanComedy #shorts"
   require_youtube_channel_id: true
+  fb_upload_mode: "ig_crosspost"
   upload_cover_thumbnails: true
   upload_yt_captions: false
-  seed_meta_comments: true
+  seed_yt_comments: true
+  seed_meta_comments: false
   auto_reply_comments: true
+  max_catchup_per_run: 1
+  enforce_daily_quota: true
   script_batch_size: 6
   batch_cadence_days: 2
   sunday_analytics_cron_utc: "30 15 * * 0"

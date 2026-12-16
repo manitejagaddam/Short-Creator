@@ -4,55 +4,48 @@
   "use_trends": true,
   "trends": [
     {
-      "title": "iOS 27.3 gives Siri AI these 30+ new app actions, as revealed by Apple",
-      "context": "iOS 27.3 gives Siri AI these 30+ new app actions, as revealed by Apple - 9to5Mac",
-      "source": "google_news_tech"
-    },
-    {
-      "title": "Google announces Lyria 4 music AI with more \"creative control\"",
-      "context": "Google announces Lyria 4 music AI with more \"creative control\" - Ars Technica",
-      "source": "google_news_tech"
-    },
-    {
-      "title": "Former Microsoft exec Joe Belfiore is back with a new AI app",
-      "context": "Former Microsoft exec Joe Belfiore is back with a new AI app - The Verge",
-      "source": "google_news_tech"
-    },
-    {
-      "title": "Apple Delaying AI Listening Features on Apple Watch After Backlash",
-      "context": "Apple Delaying AI Listening Features on Apple Watch After Backlash - 404 Media",
-      "source": "google_news_tech"
-    },
-    {
-      "title": "SpaceX fires Super Heavy ahead of Starship Flight 16, welcomes different booster to Florida",
-      "context": "SpaceX fires Super Heavy ahead of Starship Flight 16, welcomes different booster to Florida - Space",
-      "source": "google_news_science"
-    },
-    {
-      "title": "CVS's Mandatory Prescription App Trains AI/sells ads based on your health info",
-      "context": "CVS's Mandatory Prescription App Trains AI/sells ads based on your health info",
-      "source": "hacker_news"
-    },
-    {
-      "title": "fa cup",
-      "context": "Liverpool confirms time and date for FA Cup game with Nottingham Forest",
+      "title": "bengal cricket team vs karnataka cricket team match scorecard",
+      "context": "Live Cricket Score, Schedule, Latest News, Stats & Videos",
       "source": "google_trends_IN"
     },
     {
-      "title": "christian pulisic",
-      "context": "Christian Pulisic packs on PDA with country music star Megan Moroney",
-      "source": "google_trends_US"
+      "title": "washington sundar",
+      "context": "Ind vs SL 2nd ODI LIVE - Rohit 179, KIshan fifty set India up for huge total",
+      "source": "google_trends_IN"
+    },
+    {
+      "title": "AI attack tools are making margin calls on tech debt",
+      "context": "AI attack tools are making margin calls on tech debt",
+      "source": "hacker_news"
+    },
+    {
+      "title": "NASA's next-generation Roman Space Telescope arrives at its orbital parking spot to start unveiling the cosmos",
+      "context": "NASA's next-generation Roman Space Telescope arrives at its orbital parking spot to start unveiling the cosmos - Space",
+      "source": "google_news_science"
+    },
+    {
+      "title": "10 years after \"stop training radiologists\", AI fails 81-93% of full CT reports",
+      "context": "10 years after \"stop training radiologists\", AI fails 81-93% of full CT reports",
+      "source": "hacker_news"
+    },
+    {
+      "title": "Two asteroids snuggle close together photo of the day for Dec. 15, 2026",
+      "context": "Two asteroids snuggle close together photo of the day for Dec. 15, 2026 - Space",
+      "source": "google_news_science"
+    },
+    {
+      "title": "NASA Probe Reveals A Heliosphere Structure We've Never Seen Before",
+      "context": "NASA Probe Reveals A Heliosphere Structure We've Never Seen Before - Engadget",
+      "source": "google_news_science"
+    },
+    {
+      "title": "How I’m using AI to help biologists reinvent discovery",
+      "context": "How I’m using AI to help biologists reinvent discovery - Nature",
+      "source": "google_news_science"
     }
   ],
   "web": [
-    "KDMC के स्कूल के विद्यार्थी ISRO का करेंगे दौरा, 18 छात्र और ...",
-    "From IIT Kharagpur and ISRO to a $1.1 billion rocket startup ...",
-    "From ISRO To Owning Aerospace Firm: Skyroot’s Pawan Kumar ...",
-    "Kalyan KDMC Selects 30 Municipal School Students For Three ...",
-    "Telangana Gurukul Entrance Test On Feb 21; Apply By Jan 21",
-    "ISRO START 2027: Free Online Space Science Training For UG And PG Students; Check How To Apply",
-    "Young Astronomer Talent Search: 30 Odisha Students to Visit ISRO Facility After State-Level Selection",
-    "Telugu Calendar 2026: తెలుగు క్యాలెండర్ 2026 PDF"
+    "Resonance Schools brings science alive through exciting live experiments"
   ],
   "sources": [
     "trends",

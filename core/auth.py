@@ -18,6 +18,7 @@ from core.shared.youtube_core import (
     YT_API_BASE,
     load_client_config,
     refresh_access_token,
+    token_has_analytics_scope,
     token_has_comment_scope,
 )
 
@@ -37,6 +38,9 @@ AUDITED_KEYS: tuple[str, ...] = (
     "SUPABASE_ADMIN_EMAIL",
     "CLOUDFLARE_ACCOUNT_ID",
     "CLOUDFLARE_API_TOKEN",
+    "PEXELS_API_KEY",
+    "PIXABAY_API_KEY",
+    "HF_TOKEN",
 )
 
 COLLISION_KEYS: tuple[str, ...] = (
@@ -48,8 +52,13 @@ COLLISION_KEYS: tuple[str, ...] = (
     "META_ACCESS_TOKEN",
     "CLOUDINARY_URL",
     "SUPABASE_URL",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_SECRET_KEY",
     "CLOUDFLARE_ACCOUNT_ID",
     "CLOUDFLARE_API_TOKEN",
+    "PEXELS_API_KEY",
+    "PIXABAY_API_KEY",
+    "HF_TOKEN",
 )
 
 SECRET_KEY_NAMES: frozenset[str] = frozenset(
@@ -61,6 +70,9 @@ SECRET_KEY_NAMES: frozenset[str] = frozenset(
         "SUPABASE_SECRET_KEY",
         "SUPABASE_ADMIN_PASSWORD",
         "CLOUDFLARE_API_TOKEN",
+        "PEXELS_API_KEY",
+        "PIXABAY_API_KEY",
+        "HF_TOKEN",
     }
 )
 
@@ -148,6 +160,7 @@ class ChannelLockValidator:
             "token_valid": False,
             "has_refresh_token": False,
             "has_playlist_scope": False,
+            "has_analytics_scope": False,
             "live_checked": False,
             "actual_channel_id": None,
             "actual_channel_title": None,
@@ -199,6 +212,7 @@ class ChannelLockValidator:
                 has_access = bool(tok.get("access_token") or tok.get("token"))
                 report["has_refresh_token"] = has_refresh
                 report["has_playlist_scope"] = token_has_comment_scope(token_path)
+                report["has_analytics_scope"] = token_has_analytics_scope(token_path)
                 report["token_valid"] = has_refresh or has_access
                 if not report["token_valid"]:
                     report["errors"].append(
@@ -439,6 +453,14 @@ class ChannelLockValidator:
             or yt_rep["collision_blocked"]
             or meta_rep["collision_blocked"]
         )
+        ig_needed = self.cfg.has_target("ig")
+        fb_needed = self.cfg.has_target("fb") and self.cfg.fb_upload_mode not in {"off", "disabled", "ig_crosspost"}
+        meta_ready = bool(
+            (not ig_needed or meta_rep.get("ig_ready"))
+            and (not fb_needed or meta_rep.get("fb_ready"))
+        )
+        yt_needed = self.cfg.has_target("yt")
+        yt_ready = (not yt_needed) or bool(yt_rep["ready_to_upload"])
         return {
             "channel": self.cfg.slug,
             "display_name": self.cfg.display_name,
@@ -446,8 +468,9 @@ class ChannelLockValidator:
             "env": env_rep,
             "youtube": yt_rep,
             "meta": meta_rep,
+            "meta_ready": meta_ready,
             "collision_detected": collision_detected,
-            "ready_for_live_upload": bool(yt_rep["ready_to_upload"] and not collision_detected),
+            "ready_for_live_upload": bool(yt_ready and meta_ready and not collision_detected),
         }
 
 
