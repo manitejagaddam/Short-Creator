@@ -2143,6 +2143,22 @@
   },
   {
     "story": {
+      "episode_id": 72,
+      "title": "How Giant Airplanes Stay Up Without Flapping Wings!",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "A heavy passenger jet weighs as much as 50 elephants—so how does smooth air hold it in the sky?!",
+      "takeaway": "Curved wings push rushing air downward and create lower pressure above, lifting tons effortlessly!",
+      "visual_idea": "Clean cross-section of curved airplane wing with glowing blue airflow streamlines lifting upward",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 100,
       "title": "Indian elephant water saving: 5 litre bucket challenge!",
       "series": "Series 3: Amazing Animals & Cool Inventions",
@@ -2225,22 +2241,6 @@
         "pause_after_sec": 0.15
       }
     ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 72,
-      "title": "How Giant Airplanes Stay Up Without Flapping Wings!",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "A heavy passenger jet weighs as much as 50 elephants—so how does smooth air hold it in the sky?!",
-      "takeaway": "Curved wings push rushing air downward and create lower pressure above, lifting tons effortlessly!",
-      "visual_idea": "Clean cross-section of curved airplane wing with glowing blue airflow streamlines lifting upward",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -2454,6 +2454,22 @@
   },
   {
     "story": {
+      "episode_id": 11,
+      "title": "The Upside-Down Water Palace! (Rani ki Vav Stepwell)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Why did an ancient Indian queen build a seven-story palace going DOWN into the ground?!",
+      "takeaway": "Rani ki Vav in Gujarat is an underground stepwell carved with hundreds of sculptures to catch and keep cool, clean water safe in a hot, dry land.",
+      "visual_idea": "Vertical 9:16 downward camera pan through dramatic sunlit carved sandstone steps descending seven levels to a shimmering turquoise pool at the bottom.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 103,
       "title": "Tirupati Balaji ki puja lo secret 108 steps mystery?",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -2542,13 +2558,13 @@
   },
   {
     "story": {
-      "episode_id": 11,
-      "title": "The Upside-Down Water Palace! (Rani ki Vav Stepwell)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Why did an ancient Indian queen build a seven-story palace going DOWN into the ground?!",
-      "takeaway": "Rani ki Vav in Gujarat is an underground stepwell carved with hundreds of sculptures to catch and keep cool, clean water safe in a hot, dry land.",
-      "visual_idea": "Vertical 9:16 downward camera pan through dramatic sunlit carved sandstone steps descending seven levels to a shimmering turquoise pool at the bottom.",
+      "episode_id": 39,
+      "title": "How Do Airplanes Stay Up If They Weigh Tons?!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "If a jumbo jet weighs as much as 60 elephants, how doesn't it plop straight out of the sky?!",
+      "takeaway": "Curved airplane wings push moving air downward and speed air over the top, creating an upward push called **lift** that holds the whole plane in the sky!",
+      "visual_idea": "Bright blue sky with puffy clouds; a smiling passenger jet glides past glowing colorful airflow ribbons swirling faster over its curved wing, lifting it smoothly upward.",
       "full_story": null
     },
     "transcript": null,
@@ -2646,13 +2662,13 @@
   },
   {
     "story": {
-      "episode_id": 39,
-      "title": "How Do Airplanes Stay Up If They Weigh Tons?!",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "If a jumbo jet weighs as much as 60 elephants, how doesn't it plop straight out of the sky?!",
-      "takeaway": "Curved airplane wings push moving air downward and speed air over the top, creating an upward push called **lift** that holds the whole plane in the sky!",
-      "visual_idea": "Bright blue sky with puffy clouds; a smiling passenger jet glides past glowing colorful airflow ribbons swirling faster over its curved wing, lifting it smoothly upward.",
+      "episode_id": 73,
+      "title": "What Happens Inside a Popcorn Kernel Right Before POP?!",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "Do you know why every yellow corn seed holds a secret drop of water ready to pop?",
+      "takeaway": "Trapped steam builds huge pressure inside the hard shell until starch puffs 40 times bigger!",
+      "visual_idea": "Animated cross-section inside a heated corn kernel turning trapped blue water droplets into white steam puff",
       "full_story": null
     },
     "transcript": null,
@@ -2745,22 +2761,6 @@
         "pause_after_sec": 0.12
       }
     ],
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 73,
-      "title": "What Happens Inside a Popcorn Kernel Right Before POP?!",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "Do you know why every yellow corn seed holds a secret drop of water ready to pop?",
-      "takeaway": "Trapped steam builds huge pressure inside the hard shell until starch puffs 40 times bigger!",
-      "visual_idea": "Animated cross-section inside a heated corn kernel turning trapped blue water droplets into white steam puff",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
     "video_generated": false,
     "video_title": null
   },
@@ -2974,13 +2974,13 @@
   },
   {
     "story": {
-      "episode_id": 13,
-      "title": "The Living Bridges That Grow Stronger Every Year! (Meghalaya)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Most wooden bridges rot in the rain—so how do these Indian bridges GROW stronger instead?!",
-      "takeaway": "In rainy Meghalaya, Khasi and Jaintia communities gently guide living rubber-tree roots across rivers so the bridges weave themselves stronger for hundreds of years.",
-      "visual_idea": "Misty emerald rainforest waterfall; glowing green tree roots curl in fast-motion across a rushing turquoise stream as kids walk safely across the living root bridge.",
+      "episode_id": 108,
+      "title": "School bus lo 18 students ki rocket Wi‑Fi secret enti?",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "School bus lo 18 students ki rocket Wi‑Fi secret enti?",
+      "takeaway": "Rockets use telemetry radios that send data like Wi‑Fi, using specific frequencies to talk with ground stations.",
+      "visual_idea": "A bright yellow school bus parked near the Sriharikota launch pad, kids looking at a cartoon rocket with signal waves connecting to a laptop inside the bus.",
       "full_story": null
     },
     "transcript": null,
@@ -2990,13 +2990,13 @@
   },
   {
     "story": {
-      "episode_id": 108,
-      "title": "School bus lo 18 students ki rocket Wi‑Fi secret enti?",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "School bus lo 18 students ki rocket Wi‑Fi secret enti?",
-      "takeaway": "Rockets use telemetry radios that send data like Wi‑Fi, using specific frequencies to talk with ground stations.",
-      "visual_idea": "A bright yellow school bus parked near the Sriharikota launch pad, kids looking at a cartoon rocket with signal waves connecting to a laptop inside the bus.",
+      "episode_id": 13,
+      "title": "The Living Bridges That Grow Stronger Every Year! (Meghalaya)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Most wooden bridges rot in the rain—so how do these Indian bridges GROW stronger instead?!",
+      "takeaway": "In rainy Meghalaya, Khasi and Jaintia communities gently guide living rubber-tree roots across rivers so the bridges weave themselves stronger for hundreds of years.",
+      "visual_idea": "Misty emerald rainforest waterfall; glowing green tree roots curl in fast-motion across a rushing turquoise stream as kids walk safely across the living root bridge.",
       "full_story": null
     },
     "transcript": null,
@@ -3110,22 +3110,6 @@
   },
   {
     "story": {
-      "episode_id": 110,
-      "title": "Pangolin ki armor yela kachipothundi? Galli cricket lo?",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Gully cricket ball ki pangolin scales yela strong ga untayi?",
-      "takeaway": "Pangolin scales are made of keratin, the same protein that forms human nails and bird feathers, giving them a tough protective armor.",
-      "visual_idea": "A street cricket scene where a child swings a ball that bounces off a cartoon pangolin wearing shiny scales, with a close‑up of the scales.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 14,
       "title": "How Ancient India Invented Chess! (Chaturanga)",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -3142,13 +3126,13 @@
   },
   {
     "story": {
-      "episode_id": 42,
-      "title": "How Does a Magnet Know Which Way Is North?!",
+      "episode_id": 110,
+      "title": "Pangolin ki armor yela kachipothundi? Galli cricket lo?",
       "series": "Series 3: Amazing Animals & Cool Inventions",
       "series_key": "animals_inventions",
-      "hook": "Spin a compass needle any way you want—why does it ALWAYS point back toward the North Pole?",
-      "takeaway": "Earth itself acts like a giant invisible bar magnet wrapped in a magnetic field, gently tugging every compass needle into alignment to guide explorers across oceans and trails!",
-      "visual_idea": "Adventure explorer kid holding a gleaming brass compass in a forest; glowing golden-blue magnetic loops rise from Earth's poles and gently nudge the needle north.",
+      "hook": "Gully cricket ball ki pangolin scales yela strong ga untayi?",
+      "takeaway": "Pangolin scales are made of keratin, the same protein that forms human nails and bird feathers, giving them a tough protective armor.",
+      "visual_idea": "A street cricket scene where a child swings a ball that bounces off a cartoon pangolin wearing shiny scales, with a close‑up of the scales.",
       "full_story": null
     },
     "transcript": null,
@@ -3174,13 +3158,13 @@
   },
   {
     "story": {
-      "episode_id": 15,
-      "title": "The Musical Stone Pillars of Hampi",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "What happens when you gently tap these solid granite temple pillars in South India?",
-      "takeaway": "Ancient stone-carvers in Hampi shaped hollow-sounding granite pillars at the Vittala Temple so each column rings out a different musical note like a stone xylophone!",
-      "visual_idea": "Golden-hour temple pavilion; a curious kid lightly taps slender carved stone pillars with a wooden stick, sending colorful floating musical notes (`Sa, Re, Ga, Ma`) drifting into the air.",
+      "episode_id": 42,
+      "title": "How Does a Magnet Know Which Way Is North?!",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Spin a compass needle any way you want—why does it ALWAYS point back toward the North Pole?",
+      "takeaway": "Earth itself acts like a giant invisible bar magnet wrapped in a magnetic field, gently tugging every compass needle into alignment to guide explorers across oceans and trails!",
+      "visual_idea": "Adventure explorer kid holding a gleaming brass compass in a forest; glowing golden-blue magnetic loops rise from Earth's poles and gently nudge the needle north.",
       "full_story": null
     },
     "transcript": null,
@@ -3197,6 +3181,22 @@
       "hook": "KDMC school kids ki launch pad lo 10 seconds ki excitement ela untundi?",
       "takeaway": "During a launch countdown, each second is announced loudly; the final 10 seconds build huge excitement as the rocket lifts off.",
       "visual_idea": "A group of excited school children in orange uniforms standing on a launch pad, eyes wide as a digital timer shows 10 seconds before liftoff.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 15,
+      "title": "The Musical Stone Pillars of Hampi",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "What happens when you gently tap these solid granite temple pillars in South India?",
+      "takeaway": "Ancient stone-carvers in Hampi shaped hollow-sounding granite pillars at the Vittala Temple so each column rings out a different musical note like a stone xylophone!",
+      "visual_idea": "Golden-hour temple pavilion; a curious kid lightly taps slender carved stone pillars with a wooden stick, sending colorful floating musical notes (`Sa, Re, Ga, Ma`) drifting into the air.",
       "full_story": null
     },
     "transcript": null,
@@ -3238,22 +3238,6 @@
   },
   {
     "story": {
-      "episode_id": 16,
-      "title": "The Giant Stone Clock of Jaipur! (Jantar Mantar)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "How big does a sundial need to be to tell time to just TWO seconds?!",
-      "takeaway": "Maharaja Jai Singh II built Jantar Mantar in Jaipur with towering geometric stone instruments—including Samrat Yantra, a giant sundial as tall as an eight-story building.",
-      "visual_idea": "Bright pink-and-cream Jaipur courtyard; a colossal triangular stone ramp casts a crisp moving shadow across curved marble dials while tiny kids marvel from below.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 114,
       "title": "Tirupati Balaji ki secret darshan timing yela work chestundi?",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -3270,13 +3254,13 @@
   },
   {
     "story": {
-      "episode_id": 17,
-      "title": "Chhatrapati Shivaji's Unsinkable Sea Fort! (Sindhudurg)",
+      "episode_id": 16,
+      "title": "The Giant Stone Clock of Jaipur! (Jantar Mantar)",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "How do you build a giant stone castle right in the middle of crashing ocean waves?!",
-      "takeaway": "Chhatrapati Shivaji Maharaj used clever engineering—pouring molten lead and limestone mortar into interlocking rocks—to build sea forts like Sindhudurg that still stand against Arabian Sea waves.",
-      "visual_idea": "Dynamic 3D coastal waves splashing harmlessly against a mighty curved stone fortress rising out of bright blue water under a bright orange flag.",
+      "hook": "How big does a sundial need to be to tell time to just TWO seconds?!",
+      "takeaway": "Maharaja Jai Singh II built Jantar Mantar in Jaipur with towering geometric stone instruments—including Samrat Yantra, a giant sundial as tall as an eight-story building.",
+      "visual_idea": "Bright pink-and-cream Jaipur courtyard; a colossal triangular stone ramp casts a crisp moving shadow across curved marble dials while tiny kids marvel from below.",
       "full_story": null
     },
     "transcript": null,
@@ -3302,13 +3286,13 @@
   },
   {
     "story": {
-      "episode_id": 116,
-      "title": "Mango basket lo 7 mangoes, 3 friends ki share cheyyadam easy trick?",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "series_key": "magical_math",
-      "hook": "7 mangoes ni 3 pillalu ki equal ga, koncham math magic?",
-      "takeaway": "Divide 7 mangoes by 3 using the 'share and cut' method: each gets 2 whole mangoes and the remaining one is split into three equal parts.",
-      "visual_idea": "A kitchen scene with an Amma holding a basket of mangoes, three kids sitting, and a chalkboard showing the division steps.",
+      "episode_id": 17,
+      "title": "Chhatrapati Shivaji's Unsinkable Sea Fort! (Sindhudurg)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "How do you build a giant stone castle right in the middle of crashing ocean waves?!",
+      "takeaway": "Chhatrapati Shivaji Maharaj used clever engineering—pouring molten lead and limestone mortar into interlocking rocks—to build sea forts like Sindhudurg that still stand against Arabian Sea waves.",
+      "visual_idea": "Dynamic 3D coastal waves splashing harmlessly against a mighty curved stone fortress rising out of bright blue water under a bright orange flag.",
       "full_story": null
     },
     "transcript": null,
@@ -3325,6 +3309,22 @@
       "hook": "Do you know why legends say Tansen's music felt so magical it summoned monsoon clouds?",
       "takeaway": "Tansen, one of Emperor Akbar's Nine Gems, mastered classical Indian *ragas*—special musical scales matching morning light, evening calm, and joyful rain.",
       "visual_idea": "Palace courtyard at twilight; as a joyful musician plays a glowing tanpura, swirling golden and sapphire sound ribbons turn into gentle raindrops and blooming lotus flowers.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 116,
+      "title": "Mango basket lo 7 mangoes, 3 friends ki share cheyyadam easy trick?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "7 mangoes ni 3 pillalu ki equal ga, koncham math magic?",
+      "takeaway": "Divide 7 mangoes by 3 using the 'share and cut' method: each gets 2 whole mangoes and the remaining one is split into three equal parts.",
+      "visual_idea": "A kitchen scene with an Amma holding a basket of mangoes, three kids sitting, and a chalkboard showing the division steps.",
       "full_story": null
     },
     "transcript": null,
@@ -3494,13 +3494,13 @@
   },
   {
     "story": {
-      "episode_id": 54,
-      "title": "Machu Picchu: The Cloud City Built With Zero Glue!",
+      "episode_id": 122,
+      "title": "Lepakshi Hanging Pillar Mystery",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "How do stone walls high in Peru's earthquakes stay locked together for 500 years without a drop of mortar?!",
-      "takeaway": "Inca stone-masons carved giant granite blocks to interlock like custom 3D jigsaw puzzles so tightly you can't even slip a sheet of paper between them!",
-      "visual_idea": "Misty green Andes mountain peaks where cute llamas stroll past glowing interlocking puzzle-shaped grey stone walls that wiggle safely and snap back together.",
+      "hook": "Lepakshi temple lo aa kinda nundi veil kshanallo ela veltundi?",
+      "takeaway": "Lepakshi Veerabhadra temple lo unna hanging pillar kinda cloth easy ga pass avtundi.",
+      "visual_idea": "A detailed 2D architectural drawing of the famous Lepakshi stone temple pillar with traditional carvings and a soft warm glow.",
       "full_story": null
     },
     "transcript": null,
@@ -3510,13 +3510,13 @@
   },
   {
     "story": {
-      "episode_id": 122,
-      "title": "Lepakshi Hanging Pillar Mystery",
+      "episode_id": 54,
+      "title": "Machu Picchu: The Cloud City Built With Zero Glue!",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "Lepakshi temple lo aa kinda nundi veil kshanallo ela veltundi?",
-      "takeaway": "Lepakshi Veerabhadra temple lo unna hanging pillar kinda cloth easy ga pass avtundi.",
-      "visual_idea": "A detailed 2D architectural drawing of the famous Lepakshi stone temple pillar with traditional carvings and a soft warm glow.",
+      "hook": "How do stone walls high in Peru's earthquakes stay locked together for 500 years without a drop of mortar?!",
+      "takeaway": "Inca stone-masons carved giant granite blocks to interlock like custom 3D jigsaw puzzles so tightly you can't even slip a sheet of paper between them!",
+      "visual_idea": "Misty green Andes mountain peaks where cute llamas stroll past glowing interlocking puzzle-shaped grey stone walls that wiggle safely and snap back together.",
       "full_story": null
     },
     "transcript": null,
@@ -3590,13 +3590,13 @@
   },
   {
     "story": {
-      "episode_id": 57,
-      "title": "The Mysterious Giant Statues of Easter Island (Moai)",
+      "episode_id": 125,
+      "title": "Charminar lo 4 gopi story school bus kids ki",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "How did islanders move giant stone statues tall as giraffes across a rocky island without wheels?",
-      "takeaway": "Rapa Nui builders may have tied ropes to the Moai statues and rocked them side-to-side so the giant stones literally \"walked\" down dirt roads like heavy refrigerators!",
-      "visual_idea": "Sunny green Pacific island hills; playful animated ropes wiggle a big friendly stone Moai head left-right-left as it \"walks\" step by step down a coastal path.",
+      "hook": "School bus lo nunchi Charminar ki velli 4 gopi secret enti?",
+      "takeaway": "Charminar was built in 1591 by Sultan Muhammad Quli Qutb Shah. It has four grand arches, each representing a gate to the old city.",
+      "visual_idea": "A bright 2D illustration of a yellow school bus stopping in front of the iconic Charminar. Inside the bus, excited kids look out the windows, pointing at the four arches. The background shows bustling Hyderabad streets with mango stalls and a few street vendors.",
       "full_story": null
     },
     "transcript": null,
@@ -3606,13 +3606,13 @@
   },
   {
     "story": {
-      "episode_id": 125,
-      "title": "Charminar lo 4 gopi story school bus kids ki",
+      "episode_id": 57,
+      "title": "The Mysterious Giant Statues of Easter Island (Moai)",
       "series": "Series 2: Indian History, Legends & World Wonders",
       "series_key": "indian_history_wonders",
-      "hook": "School bus lo nunchi Charminar ki velli 4 gopi secret enti?",
-      "takeaway": "Charminar was built in 1591 by Sultan Muhammad Quli Qutb Shah. It has four grand arches, each representing a gate to the old city.",
-      "visual_idea": "A bright 2D illustration of a yellow school bus stopping in front of the iconic Charminar. Inside the bus, excited kids look out the windows, pointing at the four arches. The background shows bustling Hyderabad streets with mango stalls and a few street vendors.",
+      "hook": "How did islanders move giant stone statues tall as giraffes across a rocky island without wheels?",
+      "takeaway": "Rapa Nui builders may have tied ropes to the Moai statues and rocked them side-to-side so the giant stones literally \"walked\" down dirt roads like heavy refrigerators!",
+      "visual_idea": "Sunny green Pacific island hills; playful animated ropes wiggle a big friendly stone Moai head left-right-left as it \"walks\" step by step down a coastal path.",
       "full_story": null
     },
     "transcript": null,
@@ -3654,13 +3654,13 @@
   },
   {
     "story": {
-      "episode_id": 59,
-      "title": "The Ancient Greek Lighthouse That Guided Ships From Miles Away! (Alexandria)",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "Long before electric bulbs, how did an ancient lighthouse shine bright enough for sailors miles out at sea?",
-      "takeaway": "The Lighthouse of Alexandria used a roaring fire at night and polished bronze mirrors by day to bounce bright beams far across the Mediterranean waves!",
-      "visual_idea": "Towering tiered white-marble lighthouse beside sparkling harbor waves; a giant polished golden mirror bounces a warm sunbeam across the sea to guide a wooden sailboat home.",
+      "episode_id": 127,
+      "title": "Amma kitchen lo Wi‑Fi signal ki secret power explained!",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "School bus lo 18 students Wi‑Fi lo signal lose ayina scene enti?",
+      "takeaway": "Wi‑Fi uses radio waves like invisible light. Routers send and receive these waves to connect devices, just like Amma's radio catches music from the air.",
+      "visual_idea": "A bright 2D kitchen scene: Amma cooking dosa, a small Wi‑Fi router on the counter, kids on a school bus outside looking at a phone with signal bars dropping, and cartoon radio waves illustrated as wavy lines connecting the router to the phones.",
       "full_story": null
     },
     "transcript": null,
@@ -3670,13 +3670,13 @@
   },
   {
     "story": {
-      "episode_id": 127,
-      "title": "Amma kitchen lo Wi‑Fi signal ki secret power explained!",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "series_key": "science_mysteries",
-      "hook": "School bus lo 18 students Wi‑Fi lo signal lose ayina scene enti?",
-      "takeaway": "Wi‑Fi uses radio waves like invisible light. Routers send and receive these waves to connect devices, just like Amma's radio catches music from the air.",
-      "visual_idea": "A bright 2D kitchen scene: Amma cooking dosa, a small Wi‑Fi router on the counter, kids on a school bus outside looking at a phone with signal bars dropping, and cartoon radio waves illustrated as wavy lines connecting the router to the phones.",
+      "episode_id": 59,
+      "title": "The Ancient Greek Lighthouse That Guided Ships From Miles Away! (Alexandria)",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "Long before electric bulbs, how did an ancient lighthouse shine bright enough for sailors miles out at sea?",
+      "takeaway": "The Lighthouse of Alexandria used a roaring fire at night and polished bronze mirrors by day to bounce bright beams far across the Mediterranean waves!",
+      "visual_idea": "Towering tiered white-marble lighthouse beside sparkling harbor waves; a giant polished golden mirror bounces a warm sunbeam across the sea to guide a wooden sailboat home.",
       "full_story": null
     },
     "transcript": null,
@@ -3709,22 +3709,6 @@
       "hook": "Do you know farmers digging a well once accidentally discovered 8,000 clay warriors underground?",
       "takeaway": "Over 2,200 years ago, artists crafted thousands of terracotta soldiers, horses, and chariots for China's first emperor—and remarkably, almost every clay face has a unique expression!",
       "visual_idea": "Warm lantern-lit underground chamber; rows of finely sculpted colorful clay soldiers and gentle clay horses stand neatly in formation, zooming in on their varied smiling and serious expressions.",
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
-      "episode_id": 129,
-      "title": "Charminar lo 4 towers yela perfect symmetry lo stand avutayi?",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "hook": "School field trip lo Charminar chusthe, 4 arches ki secret geometry enti?",
-      "takeaway": "Charminar was built in 1591 with four identical arches, each exactly 20 meters tall, forming a perfect square plan. The design reflects Islamic architecture and city planning of Hyderabad.",
-      "visual_idea": "A sunny Hyderabad street with a school bus stopping near Charminar, children pointing at the four arches, and a sketch overlay showing the square layout.",
       "full_story": null
     },
     "transcript": null,
@@ -3814,6 +3798,22 @@
   },
   {
     "story": {
+      "episode_id": 129,
+      "title": "Charminar lo 4 towers yela perfect symmetry lo stand avutayi?",
+      "series": "Series 2: Indian History, Legends & World Wonders",
+      "series_key": "indian_history_wonders",
+      "hook": "School field trip lo Charminar chusthe, 4 arches ki secret geometry enti?",
+      "takeaway": "Charminar was built in 1591 with four identical arches, each exactly 20 meters tall, forming a perfect square plan. The design reflects Islamic architecture and city planning of Hyderabad.",
+      "visual_idea": "A sunny Hyderabad street with a school bus stopping near Charminar, children pointing at the four arches, and a sketch overlay showing the square layout.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
       "episode_id": 130,
       "title": "Bhadrachalam lo Sri Rama Navami lo chala special ritual enti?",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -3878,13 +3878,13 @@
   },
   {
     "story": {
-      "episode_id": 132,
-      "title": "Hyderabad zoo lo 2 elephants ki water pump trick enti?",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "series_key": "animals_inventions",
-      "hook": "Hyderabad zoo lo elephants water pump laga trunk use cheyadam ela work chestundi?",
-      "takeaway": "Elephants use their trunk like a suction pump, drawing up to 200 liters of water per minute to spray and bathe themselves.",
-      "visual_idea": "Two happy elephants at a zoo water hole, one sucking water with its trunk and spraying it over its back, with a kid watching amazed.",
+      "episode_id": 91,
+      "title": "How Kartikeya Became the Young Warrior of the Skies",
+      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
+      "series_key": "devotional_stories",
+      "hook": "A brave boy rides a peacock—why does the sky tremble when he battles?",
+      "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
+      "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
       "full_story": null
     },
     "transcript": null,
@@ -3894,13 +3894,13 @@
   },
   {
     "story": {
-      "episode_id": 91,
-      "title": "How Kartikeya Became the Young Warrior of the Skies",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "hook": "A brave boy rides a peacock—why does the sky tremble when he battles?",
-      "takeaway": "In Hindu mythology, Kartikeya, also known as Murugan, is the son of Shiva and Parvati, born to lead the divine army against the demon Tarakasura. He is traditionally worshipped during the Skanda Shashti festival.",
-      "visual_idea": "A vibrant animated scene of young Kartikeya on a golden peacock, brandishing a spear, with swirling clouds and a distant demon silhouette, set against a temple backdrop.",
+      "episode_id": 132,
+      "title": "Hyderabad zoo lo 2 elephants ki water pump trick enti?",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
+      "hook": "Hyderabad zoo lo elephants water pump laga trunk use cheyadam ela work chestundi?",
+      "takeaway": "Elephants use their trunk like a suction pump, drawing up to 200 liters of water per minute to spray and bathe themselves.",
+      "visual_idea": "Two happy elephants at a zoo water hole, one sucking water with its trunk and spraying it over its back, with a kid watching amazed.",
       "full_story": null
     },
     "transcript": null,
@@ -4051,5 +4051,69 @@
     ],
     "video_generated": true,
     "video_title": "When Galaxies Collide: Cosmic Fireworks Unveiled"
+  },
+  {
+    "story": {
+      "episode_id": 133,
+      "title": "Golkonda fort lo secret water tank math enti?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "School bus size tank lo water fill avadam speed yela calculate chestamu?",
+      "takeaway": "Golkonda fort lo hidden tank 30,000 liters water store chestundi. Water flow speed calculate cheyadam ki simple volume ÷ time formula use chestaru.",
+      "visual_idea": "A colorful 2D illustration of Golkonda fort interior showing a massive underground water tank. Two kids with a measuring cup and a stopwatch stand beside the tank, with a ruler overlay indicating its size. No text on the image.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 134,
+      "title": "Amma kitchen lo chapati folding math secret enti?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "hook": "School bus size chapati ni fold chesthe numbers ela double avuthayi?",
+      "takeaway": "When you fold a round chapati in half, each half covers half the area, but the perimeter doubles. This shows how folding changes shape while keeping total area same.",
+      "visual_idea": "A bright Telugu kitchen with Amma rolling a large round chapati on a wooden board, a curious child watching. Amma folds the chapati in half, and a ghost‑like overlay shows the original circle and the two half‑circles with arrows indicating area and perimeter changes.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 135,
+      "title": "Satish Dhawan garu rocket ki pedda bus laga speed enti?",
+      "series": "Series 5: Space & Cosmic Adventures",
+      "series_key": "space_cosmos",
+      "hook": "School bus lo 18 students ki rocket speed compare cheyyali?",
+      "takeaway": "Satish Dhawan 1980s lo ISRO chairman ga, SLV‑3 rocket 7.5 km/s speed tho orbit lo velladu. Rocket speed school bus speed kanna 1,000 times faster untundi.",
+      "visual_idea": "2D scene of a school bus filled with kids standing next to a towering rocket on a launch pad at Sriharikota. Kids point and compare sizes, with a simple speedometer graphic above the rocket showing a huge number, while the bus has a tiny speed readout.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 136,
+      "title": "Visvesvaraya bridge lo secret water flow trick enti?",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "hook": "Amma kitchen lo pipe laanti bridge water flow ela work chestundi?",
+      "takeaway": "M. Visvesvaraya designed the 'Flushing Valve' that automatically releases excess water from dams. This invention is still used in many Indian reservoirs today.",
+      "visual_idea": "A bright 2D scene of a Telugu village with a large stone bridge over a river. Amma is standing by a kitchen sink that morphs into the bridge, showing water flowing through hidden pipes. Kids in school uniforms watch curious.",
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
   }
 ]
