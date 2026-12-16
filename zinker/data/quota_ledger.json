@@ -20,12 +20,12 @@
     },
     "2026-12-15": {
       "calls": {
-        "comment": 3,
-        "list": 3,
-        "playlist_insert": 3,
-        "upload": 3
+        "comment": 4,
+        "list": 4,
+        "playlist_insert": 4,
+        "upload": 4
       },
-      "used": 5118
+      "used": 6824
     }
   },
   "version": 1

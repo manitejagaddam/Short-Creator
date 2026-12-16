@@ -3825,11 +3825,11 @@
         "phone",
         "receipt"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
-      "facebook_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_friend_roast/ep_29_the_i_m_a_pro_at_upi_showoff.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/xlB2ICjrxNg",
+      "instagram_url": "https://www.instagram.com/reel/DhACwwFtm0o/",
+      "facebook_url": "https://www.facebook.com/reel/1566274932001546",
       "engine": "zinker_v2",
       "premise_source": "queue_extender",
       "created_at": "2026-12-13T23:15:41+05:30",
@@ -3842,8 +3842,8 @@
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
-      "updated_at": "2026-12-16T04:44:46+05:30",
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i",
+      "updated_at": "2026-12-16T12:45:35+05:30",
+      "dynamic_insights_note": "Lead with a punchy visual hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing snappy with rapid cuts and a clear on‑screen call‑to‑action at the end card. Avoid spoken asks; let the text overlay drive l",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "The UPI Wizard Who Always Forgets Zeroes",
@@ -3958,7 +3958,12 @@
         "critic_attempts": 0
       },
       "hook": "Typing 'Sent!' on the group chat while your bank balance stays at zero rupees.",
-      "critic_score": 88
+      "critic_score": 88,
+      "v2_video_path": "zinker/output/zinker_friend_roast/ep_29_the_i_m_a_pro_at_upi_showoff.mp4",
+      "duration_sec": 20.6,
+      "visual_verified": true,
+      "youtube_playlist_id": "PLH8olUuuxry0",
+      "last_uploaded_at": "2026-12-16T12:45:35+05:30"
     },
     {
       "episode_id": 30,
@@ -4013,7 +4018,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-16T04:45:10+05:30",
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i",
+      "dynamic_insights_note": "Lead with a punchy visual hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing snappy with rapid cuts and a clear on‑screen call‑to‑action at the end card. Avoid spoken asks; let the text overlay drive l",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "Exam Hall Chaos: Sneezes, Ringtones, and Fire Alarms",
@@ -4218,7 +4223,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i",
+      "dynamic_insights_note": "Lead with a punchy visual hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing snappy with rapid cuts and a clear on‑screen call‑to‑action at the end card. Avoid spoken asks; let the text overlay drive l",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "When the Metro Doors Shut Without Your Ticket",
@@ -4365,7 +4370,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-16T04:45:38+05:30",
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i",
+      "dynamic_insights_note": "Lead with a punchy visual hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing snappy with rapid cuts and a clear on‑screen call‑to‑action at the end card. Avoid spoken asks; let the text overlay drive l",
       "sunday_target_hook": "rule_of_three_twist",
       "story_override": {
         "title": "When Your Best Friend Claims He Has 100% Attendance",
@@ -4556,7 +4561,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-16T04:45:47+05:30",
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i",
+      "dynamic_insights_note": "Lead with a punchy visual hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing snappy with rapid cuts and a clear on‑screen call‑to‑action at the end card. Avoid spoken asks; let the text overlay drive l",
       "story_override": {
         "title": "Rooftop Snack Chaos: One Bite Survives the Wind",
         "hook": "Samosa tray flies, pakoras vanish, vada pav drenches.",
@@ -4858,7 +4863,7 @@
       "hook": "I swore the Wi‑Fi would hold till 9 am, then it died.",
       "critic_score": 100,
       "updated_at": "2026-12-16T11:30:00+05:30",
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common Indian campus moment, then keep the pacing snappy—cut every beat within 2‑3 seconds. Place the call‑to‑action (tag a friend, rate the chaos) on the final on‑screen card, not i"
+      "dynamic_insights_note": "Lead with a punchy visual hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing snappy with rapid cuts and a clear on‑screen call‑to‑action at the end card. Avoid spoken asks; let the text overlay drive l"
     },
     {
       "episode_id": 35,
@@ -5765,6 +5770,6 @@
       ]
     }
   ],
-  "last_uploaded_at": "2026-12-16T09:31:00+05:30",
-  "last_uploaded_ep_id": 28
+  "last_uploaded_at": "2026-12-16T12:45:35+05:30",
+  "last_uploaded_ep_id": 29
 }
