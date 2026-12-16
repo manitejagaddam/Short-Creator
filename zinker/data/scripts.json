@@ -2999,8 +2999,8 @@
         "delivery": "quick punch"
       }
     ],
-    "video_generated": false,
-    "video_title": null
+    "video_generated": true,
+    "video_title": "Exam Hall: The Three Unexpected Interruptions"
   },
   {
     "story": {
@@ -3008,97 +3008,120 @@
       "episode_code": "EP31",
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
-      "title": "When the Metro Doors Shut Without Your Ticket",
-      "hook": "The metro doors slammed shut and my wallet was empty.",
-      "problem": "You’re late for class, board the metro, but realize you didn’t buy a ticket.",
+      "title": "iPhone Settlement Surprise Got Me Like…",
+      "hook": "The bill landed on the table, and three phones lost network together.",
+      "problem": "You hear Apple is sending money to iPhone owners. You picture a giant check landing in your mailbox.",
       "escalation": [
-        "You fumble for cash, only to find your wallet empty.",
-        "The conductor spots you and asks for fare, you start negotiating a discount."
+        "You imagine the mail carrier doing a dance with a stack of tiny $95 bills.",
+        "Your friend shows up with a tiny paper airplane labeled \"settlement\" and tries to fly it into your wallet."
       ],
-      "twist": "He lets you ride free because you’re the only one with a reusable water bottle and he’s eco‑conscious.",
-      "lesson": "always check your pockets before stepping past the turnstile",
-      "comment_cta": "Tag a friend who always forgets their pass",
+      "twist": "The 'settlement' turns out to be a coupon for a free apple pie, not cash.",
+      "lesson": null,
+      "comment_cta": "Tag the friend who loves free pie!",
       "next_tease": null,
-      "critic_score": 95,
-      "full_story": "The metro doors slammed shut and my wallet was empty. Zero coins. Nobody blinked. I started negotiating a five percent student discount. He let me ride free because of my reusable bottle."
+      "critic_score": 96,
+      "full_story": "The bill landed on the table, and three phones lost network together. Bro, Apple’s apparently sending cash to every iPhone owner! Imagine the mail guy doing a jig with stacks of tiny $95 bills. My chaotic buddy flings a paper airplane labeled 'settlement' straight into my wallet. Turns out the tiny cash surprise was just a free apple pie coupon."
     },
-    "transcript": "The metro doors slammed shut and my wallet was empty.\nZero coins. Nobody blinked.\nI started negotiating a five percent student discount.\nHe let me ride free because of my reusable bottle.",
+    "transcript": "The bill landed on the table, and three phones lost network together.\nBro, Apple’s apparently sending cash to every iPhone owner!\nImagine the mail guy doing a jig with stacks of tiny $95 bills.\nMy chaotic buddy flings a paper airplane labeled 'settlement' straight into my wallet.\nTurns out the tiny cash surprise was just a free apple pie coupon.",
     "script": [
       {
         "id": 1,
-        "name": "metro_rush",
+        "name": "Hook",
         "duration_hint": 3.8,
         "pause_after_sec": 0.16,
-        "narration": "The metro doors slammed shut and my wallet was empty.",
-        "speaker": "MainDoodle",
+        "narration": "The bill landed on the table, and three phones lost network together.",
+        "speaker": "Narrator",
         "camera_motion": "zoom_punch_in",
         "transition": "whip_pan",
-        "on_screen_text": "ZERO TICKET!",
-        "speaker_badge": "ME",
+        "on_screen_text": "HUH?!",
+        "speaker_badge": "STORY",
         "sfx": "pop_skid",
         "music_mood": "bouncy",
         "characters": [
-          "MainDoodle"
+          "MainDoodle",
+          "CalmFriend"
         ],
-        "image_prompt": "A hand-drawn watercolour stickman stands inside a crowded moving metro carriage with a digital display reading 08:45, eyes wide in absolute panic as the doors close behind him, black ink on textured paper, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-        "delivery": "panicked, fast"
+        "image_prompt": "A cramped college dorm room, watercolor background. doodle stickman with bright tangerine scarf jumps, eyes wide, holding a phone that shows a red 'No Signal' icon. doodle stickman in glasses sits at a desk, notebook open, looking up confused. Ink lines crisp, no speech bubbles, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "urgent whisper"
       },
       {
         "id": 2,
-        "name": "pocket_search",
+        "name": "Apple Money Rumor",
         "duration_hint": 4.2,
-        "pause_after_sec": 0.18,
-        "narration": "Zero coins. Nobody blinked.",
-        "speaker": "CalmFriend",
-        "camera_motion": "ken_burns_in",
-        "transition": "slide_left",
-        "on_screen_text": "EMPTY POCKETS",
-        "speaker_badge": "FRIEND",
+        "pause_after_sec": 0.12,
+        "narration": "Bro, Apple’s apparently sending cash to every iPhone owner!",
+        "speaker": "MainDoodle",
+        "camera_motion": "pan_left",
+        "transition": "zoom_dissolve",
+        "on_screen_text": "CASH?",
+        "speaker_badge": "ME",
         "sfx": "whoosh",
-        "music_mood": "bouncy",
+        "music_mood": "upbeat",
         "characters": [
+          "MainDoodle",
           "CalmFriend"
         ],
-        "image_prompt": "A tall slim stickman with tiny round glasses holds up empty pockets inside a packed metro carriage, while a reusable bottle hangs on a metal hook nearby, watercolour splash background, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-        "delivery": "deadpan"
+        "image_prompt": "doodle stickman stands in the hallway, arms flailing, bright scarf fluttering. He points at an imagined giant check floating above his head. doodle stickman watches, eyebrow raised, notebook still in hand. Watercolour walls with posters of tech ads, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
+        "delivery": "hyper excited"
       },
       {
         "id": 3,
-        "name": "conductor_talk",
-        "duration_hint": 4.5,
-        "pause_after_sec": 0.55,
-        "narration": "I started negotiating a five percent student discount.",
-        "speaker": "MainDoodle",
-        "camera_motion": "dramatic_tilt",
-        "transition": "zoom_dissolve",
-        "on_screen_text": "DISCOUNT?",
-        "speaker_badge": "ME",
-        "sfx": "boing",
-        "music_mood": "suspense",
+        "name": "Mail Carrier Dance",
+        "duration_hint": 3.5,
+        "pause_after_sec": 0.15,
+        "narration": "Imagine the mail guy doing a jig with stacks of tiny $95 bills.",
+        "speaker": "CalmFriend",
+        "camera_motion": "ken_burns_in",
+        "transition": "slide_left",
+        "on_screen_text": "DANCE",
+        "speaker_badge": "FRIEND",
+        "sfx": "ding",
+        "music_mood": "light",
         "characters": [
-          "MainDoodle"
+          "CalmFriend"
         ],
-        "image_prompt": "A stickman gestures frantically with stretchy arms toward a stern ticket collector stickman in a crowded metro carriage under flickering fluorescent lights, soft watercolour washes, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-        "delivery": "fast, pleading"
+        "image_prompt": "A hallway mailbox area, watercolor style. doodle stickman leans against a locker, notebook on lap, delivering the line. In the background, a tiny stickman mail carrier spins, holding a pile of miniature $95 notes, all in ink, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "deadpan"
       },
       {
         "id": 4,
-        "name": "twist_ending",
+        "name": "Paper Airplane Attempt",
         "duration_hint": 4.0,
-        "pause_after_sec": 0.2,
-        "narration": "He let me ride free because of my reusable bottle.",
+        "pause_after_sec": 0.18,
+        "narration": "My chaotic buddy flings a paper airplane labeled 'settlement' straight into my wallet.",
         "speaker": "MainDoodle",
-        "camera_motion": "ken_burns_out",
+        "camera_motion": "dramatic_tilt",
         "transition": "cut_flash",
-        "on_screen_text": "ECO PASS",
+        "on_screen_text": "FLY!",
         "speaker_badge": "ME",
-        "sfx": "ding",
-        "music_mood": "triumphant",
+        "sfx": "boing",
+        "music_mood": "tense",
         "characters": [
-          "MainDoodle"
+          "MainDoodle",
+          "CalmFriend"
         ],
-        "image_prompt": "A cheerful stickman points proudly at a reusable bottle hanging on a metro hook while the ticket collector gives a thumbs up, bright watercolour style on cream paper, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-        "delivery": "relieved whisper"
+        "image_prompt": "doodle stickman runs down the corridor, scarf trailing, tossing a tiny paper airplane with the word settlement printed. doodle stickman watches, notebook closed, face expression neutral. The wallet hangs from doodle stickman's belt, open like a cartoon mouth, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
+        "delivery": "panicked fast"
+      },
+      {
+        "id": 5,
+        "name": "Punchline Twist",
+        "duration_hint": 4.5,
+        "pause_after_sec": 0.6,
+        "narration": "Turns out the tiny cash surprise was just a free apple pie coupon.",
+        "speaker": "CalmFriend",
+        "camera_motion": "ken_burns_out",
+        "transition": "zoom_dissolve",
+        "on_screen_text": "PIE!",
+        "speaker_badge": "FRIEND",
+        "sfx": "yay",
+        "music_mood": "sly",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Close‑up of doodle stickman holding a tiny coupon with a cartoon apple pie, smirking. doodle stickman looks deflated, scarf drooping. Background shows the mailbox with no cash, just the coupon, all in soft watercolor, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters",
+        "delivery": "dry grin"
       }
     ],
     "video_generated": false,
@@ -3527,21 +3550,139 @@
       "episode_code": "EP35",
       "genre": "Cringe & Teasing Friends",
       "runtime_mode": "cringe_tease",
-      "title": "The ‘I Can Do All The Coding’ Friend Flex",
-      "hook": "\"I can finish the whole project in an hour,\" he bragged.",
+      "title": "When One Friend Promises to Code the Entire Project",
+      "hook": "One friend always swears coding a semester project takes twenty minutes.",
       "problem": "Group project deadline is 5 pm, and the confident friend claims he’ll code everything.",
       "escalation": [
         "He opens his laptop, types a single line, then says ‘debugging’ takes forever.",
         "He pulls out a stack of coffee cups, claiming caffeine will speed up the code."
       ],
       "twist": "He ends up sending the calm friend a screenshot of a ‘Hello World’ file as the final deliverable.",
-      "lesson": "Talk is cheap, compile faster.",
-      "comment_cta": "Rate that excuse out of 10.",
+      "lesson": "Never trust anyone who counts coffee cups instead of lines of code.",
+      "comment_cta": "Tag the group project partner who does absolutely nothing.",
       "next_tease": null,
-      "full_story": null
+      "critic_score": 88,
+      "full_story": "One friend always swears coding a semester project takes twenty minutes. Bro, chill. I will build the entire app before five PM. He typed two brackets, sighed loudly, and announced debugging had begun. Four fifty-five PM. Where is the final submission file? Check your phone. Sent the core architecture. It was a blurry screenshot of Hello World."
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "One friend always swears coding a semester project takes twenty minutes.\nBro, chill. I will build the entire app before five PM.\nHe typed two brackets, sighed loudly, and announced debugging had begun.\nFour fifty-five PM. Where is the final submission file?\nCheck your phone. Sent the core architecture.\nIt was a blurry screenshot of Hello World.",
+    "script": [
+      {
+        "id": 1,
+        "name": "The Confident Claim",
+        "duration_hint": 3.8,
+        "pause_after_sec": 0.15,
+        "narration": "One friend always swears coding a semester project takes twenty minutes.",
+        "speaker": "Narrator",
+        "camera_motion": "zoom_punch_in",
+        "transition": "cut_flash",
+        "on_screen_text": "20 MINUTES BRO",
+        "speaker_badge": "STORY",
+        "sfx": "whoosh",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Hand-drawn watercolour stickman scene of a college computer lab with desktop monitors and a whiteboard timeline. A black ink stickman with a bright tangerine neck scarf leans back on a swivel chair, arms folded smugly, no text or speech bubbles, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "flat deadpan statement"
+      },
+      {
+        "id": 2,
+        "name": "The Big Flex",
+        "duration_hint": 4.2,
+        "pause_after_sec": 0.18,
+        "narration": "Bro, chill. I will build the entire app before five PM.",
+        "speaker": "MainDoodle",
+        "camera_motion": "pan_left",
+        "transition": "whip_pan",
+        "on_screen_text": "5 PM DEADLINE",
+        "speaker_badge": "ME",
+        "sfx": "boing",
+        "music_mood": "cheeky",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Watercolour stickman sketch in a university lab. The stickman with the tangerine scarf dramatically slams ten paper coffee cups onto the desk beside glowing monitors, grinning with exaggerated cartoon swagger, pure black ink doodle art style, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "super cocky flex"
+      },
+      {
+        "id": 3,
+        "name": "The Typing Strobe",
+        "duration_hint": 3.6,
+        "pause_after_sec": 0.16,
+        "narration": "He typed two brackets, sighed loudly, and announced debugging had begun.",
+        "speaker": "Narrator",
+        "camera_motion": "ken_burns_in",
+        "transition": "slide_left",
+        "on_screen_text": "HEAVY DEBUGGING",
+        "speaker_badge": "STORY",
+        "sfx": "pop_skid",
+        "music_mood": "sneaky",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Minimalist watercolour stickman art of the scarf-wearing stickman staring intensely at a blank screen showing only two curly brackets, resting his chin on his stick hand in deep fake concentration among empty coffee cups, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "dry observational roast"
+      },
+      {
+        "id": 4,
+        "name": "The Panic Check",
+        "duration_hint": 3.9,
+        "pause_after_sec": 0.14,
+        "narration": "Four fifty-five PM. Where is the final submission file?",
+        "speaker": "CalmFriend",
+        "camera_motion": "pan_right",
+        "transition": "cut_flash",
+        "on_screen_text": "4:55 PM!",
+        "speaker_badge": "FRIEND",
+        "sfx": "ding",
+        "music_mood": "suspenseful",
+        "characters": [
+          "CalmFriend",
+          "ChillFriend"
+        ],
+        "image_prompt": "Watercolour stickman frame showing a tall slim black ink stickman wearing tiny round glasses and holding a sky-blue notebook, pointing calmly at a giant lab clock on the wall, looking deadpan at his sweating buddy, Featuring chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "calm but sharp reality check"
+      },
+      {
+        "id": 5,
+        "name": "The Unveiling",
+        "duration_hint": 3.2,
+        "pause_after_sec": 0.6,
+        "narration": "Check your phone. Sent the core architecture.",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "zoom_dissolve",
+        "on_screen_text": "SENT BRO",
+        "speaker_badge": "ME",
+        "sfx": "whoosh",
+        "music_mood": "quirky",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Close-up hand-drawn watercolour doodle scene where the scarf stickman nervously slides a smartphone across the wooden computer desk, sweat droplets popping off his round white head in classic cartoon style, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "shaky nervous whisper"
+      },
+      {
+        "id": 6,
+        "name": "The Punchline Deliverable",
+        "duration_hint": 4.1,
+        "pause_after_sec": 0.2,
+        "narration": "It was a blurry screenshot of Hello World.",
+        "speaker": "CalmFriend",
+        "camera_motion": "dramatic_tilt",
+        "transition": "cut_flash",
+        "on_screen_text": "HELLO WORLD.",
+        "speaker_badge": "FRIEND",
+        "sfx": "pop_skid",
+        "music_mood": "bouncy",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolour stickman composition where the glasses-wearing stickman holds up the phone screen revealing a crooked doodle text saying 'Hello World', while the scarf stickman slumps comically into his chair, no real, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters",
+        "delivery": "deadpan, absolute zero emotion"
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -3952,6 +4093,30 @@
       "twist": "The canteen clerk hands over the whole order for free because the dead phone showed a failed payment flag.",
       "lesson": "Sometimes a tech glitch saves the day.",
       "comment_cta": "Rate the most chaotic bill split you’ve survived /10",
+      "next_tease": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 53,
+      "episode_code": "EP53",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "title": "When the Self-Proclaimed Tech Guru Ruins the Presentation",
+      "hook": "POV: the tech genius insists he fixed the slides and the screen turns completely pink.",
+      "problem": "My friend promises he optimized the presentation file using cutting-edge AI tools before the college seminar.",
+      "escalation": [
+        "He steps up to the projector cable with the swagger of a rocket scientist plugging in a satellite.",
+        "The laptop screen flickers once, twice, and then broadcasts a giant blinking pop-up warning about expired face-swap safety software."
+      ],
+      "twist": "Instead of turning it off, he calmly explains that the pink tint is a modern artistic choice for the semester project.",
+      "lesson": "Never trust anyone who calls himself a digital pioneer.",
+      "comment_cta": "Send this to the classmate who always ruins the presentation file.",
       "next_tease": null,
       "full_story": null
     },
