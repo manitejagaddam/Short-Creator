@@ -5,9 +5,9 @@
   "errors": {
     "15": "writer unavailable",
     "103": "writer unavailable",
-    "102": "Prompt gate failed after correction"
+    "102": "director unavailable"
   },
-  "calls": 37,
+  "calls": 41,
   "rejected": [
     "15:0",
     "103:0",
@@ -186,7 +186,7 @@
           ]
         }
       ],
-      "stage": "select",
+      "stage": "audit",
       "draft": {
         "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
         "takeaway": "The Moon has no light of its own—moonlight is just sunlight bouncing off its dark surface like a giant mirror in space!",
@@ -316,7 +316,80 @@
         ]
       },
       "ranked_drafts": [],
-      "selected": true
+      "selected": true,
+      "art": {
+        "continuity": "Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.",
+        "reveal_id": 7,
+        "scenes": [
+          {
+            "id": 1,
+            "shot": "Low-angle medium shot of a young South Indian boy sitting on a rooftop terrace, his face glowing with wide-eyed wonder as he gazes up beside a small telescope at the brilliant full moon illuminating the village palms.",
+            "query": "Indian boy rooftop moon",
+            "deity": ""
+          },
+          {
+            "id": 2,
+            "shot": "Eye-level close-up of a whimsical cartoon moon shaped like an incandescent lightbulb glowing warm yellow. The owl mascot hovers in dark space holding a mock electric switch, blinking playfully, while faint electrical filaments hum inside the lunar silhouette.",
+            "query": "cartoon moon lightbulb space",
+            "deity": ""
+          },
+          {
+            "id": 3,
+            "shot": "Macro tracking shot across barren lunar terrain, showing dark jagged craters and fine powdery gray regolith. The owl peers through a magnifying glass with an open-beaked gasp of surprise, revealing totally cold, unlit stones devoid of any inherent glow.",
+            "query": "dark lunar craters surface",
+            "deity": ""
+          },
+          {
+            "id": 4,
+            "shot": "High-angle wide shot of a white Indian spacecraft orbiting closely past a stark lunar crater rim. The owl mascot in a clear dome helmet points toward the cratered wasteland, highlighting rugged boulders and undisturbed gray dust beneath harsh direct sunlight.",
+            "query": "spacecraft orbiting gray moon",
+            "deity": ""
+          },
+          {
+            "id": 5,
+            "shot": "Split-screen composition contrasting a shimmering silvery orb on the left with a dark, sunless charcoal rock on the right. Eye-level view where the owl taps its chin with a puzzled frown, standing between both halves, questioning the stark difference in appearance.",
+            "query": "split moon comparison space",
+            "deity": ""
+          },
+          {
+            "id": 6,
+            "shot": "Medium shot inside a dimly lit kitchen as the boy aims a golden flashlight beam at a circular stainless steel plate. Grinning excitedly, his face is illuminated by a sharp bounce of reflected light splashing across the dark wall, while the owl watches.",
+            "query": "flashlight reflecting steel plate",
+            "deity": ""
+          },
+          {
+            "id": 7,
+            "shot": "Cosmic wide shot showing radiant golden beams shooting from the massive fiery Sun, striking the dark gray spherical Moon, and angling directly toward the blue Earth. The mascot gestures along the illuminated ray vector, demonstrating visible reflection across space.",
+            "query": "sunlight bouncing moon earth",
+            "deity": ""
+          },
+          {
+            "id": 8,
+            "shot": "Frontal medium shot showing the Moon framed in an ornate silver celestial mirror border floating in space. The boy and owl look on in delighted astonishment as brilliant solar rays strike the polished surface, redirecting sparkling white light across the starry void.",
+            "query": "giant mirror moon space",
+            "deity": ""
+          },
+          {
+            "id": 9,
+            "shot": "Wide panoramic crane shot over a quiet river bordered by silhouette palms in an Andhra village, reflecting silvery moonlight across rippling dark water. The owl sits peacefully on a rooftop railing, watching the gentle silver sheen bathe the tranquil rural landscape.",
+            "query": "moonlight river reflection village",
+            "deity": ""
+          },
+          {
+            "id": 10,
+            "shot": "Upward-tilted wide shot centering a vast, radiant full moon glowing prominently against the indigo night sky. The boy leans on the rooftop parapet smiling curiously, while the little owl hovers cheerfully nearby, gesturing with outstretched wings toward the bright lunar disk.",
+            "query": "full moon night boy",
+            "deity": ""
+          }
+        ]
+      },
+      "repairs": 0,
+      "review": {
+        "issues": [
+          "Unsafe, repeated, missing or out-of-order shot"
+        ]
+      },
+      "ranked_art": []
     }
   },
   "slot_ids": {},
