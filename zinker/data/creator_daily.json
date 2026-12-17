@@ -3,13 +3,15 @@
   "version": 1,
   "approved": {},
   "errors": {
-    "32": "No qualifying category",
-    "33": "Unsupported topic"
+    "32": "Script failed editorial gate",
+    "33": "Script failed editorial gate"
   },
-  "calls": 4,
+  "calls": 14,
   "rejected": [
     "32:0",
-    "33:0"
+    "33:0",
+    "32:1",
+    "33:1"
   ],
   "progress": {},
   "slot_ids": {},
@@ -38,6 +40,25 @@
           "date": "2026-12-16T02:08:00+00:00",
           "excerpt": "PUNE: With drought conditions across Maharashtra affecting students and their families, Savitribai Phule Pune University (SPPU) has asked affiliated autonomous colleges and recognised autonomous institutions to revise academic schedules and complete syllabi an"
         }
+      },
+      {
+        "category": "exams",
+        "title": "The Midnight Retrieval: Why Do Students Keep Re‑Reading the Same Question?",
+        "angle": "A comic look at spaced practice where a student keeps pulling the same exam paper out of a magical locker, thinking each retrieval will boost memory.",
+        "query": "spaced practice benefits exam retention",
+        "source": null,
+        "card": "exams",
+        "scores": {
+          "relevance": 92,
+          "curiosity": 85,
+          "storytelling": 78,
+          "visuals": 80,
+          "freshness": 70,
+          "originality": 75,
+          "performance": 68
+        },
+        "score": 83.25,
+        "news": null
       }
     ],
     "33": [
@@ -57,6 +78,25 @@
           "performance": 78
         },
         "score": 80.69,
+        "news": null
+      },
+      {
+        "category": "space",
+        "title": "Moonlight Misunderstood: Who’s Really Lighting Up the Night?",
+        "angle": "A visual gag where a student points a flashlight at the Moon and the reflected “moonlight” bounces back, revealing the truth that the Moon has no own glow.",
+        "query": "moonlight reflected sunlight explanation",
+        "source": null,
+        "card": "space",
+        "scores": {
+          "relevance": 95,
+          "curiosity": 88,
+          "storytelling": 80,
+          "visuals": 92,
+          "freshness": 75,
+          "originality": 82,
+          "performance": 70
+        },
+        "score": 88.25,
         "news": null
       }
     ]
@@ -135,6 +175,13 @@
     ]
   ],
   "fifo": [],
-  "refills": {},
-  "refill_error": "topic critic unavailable"
+  "refills": {
+    "32": 1,
+    "33": 1
+  },
+  "refill_error": "topic critic unavailable",
+  "rejection_reasons": {
+    "32:1": "Script failed editorial gate",
+    "33:1": "Script failed editorial gate"
+  }
 }
