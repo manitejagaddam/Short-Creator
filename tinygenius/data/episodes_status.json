@@ -5484,18 +5484,17 @@
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Why Is Half the Rainbow Missing? | ఇంద్రధనుస్సు అసలు ఆకారం ఏంటి?",
-      "status": "pending",
-      "video_path": null,
-      "storage_video_url": null,
-      "youtube_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_15_why_is_half_the_rainbow_missing.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/bEQ8Hrvc_qA",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DhDnutNgobx/",
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "llm_source": "script_creator",
+      "llm_source": "script_override",
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-17T22:00:32+05:30",
+      "updated_at": "2026-12-17T22:06:31+05:30",
       "tts_lang": "te-IN",
       "topic_category": "free",
       "hook": "ఇంద్రధనుస్సులో మిగతా సగం ఎక్కడికి పోయింది?",
@@ -5643,7 +5642,7 @@
       "guess_prompt": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
       "quiz_question": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
       "cheat_sheet": {
-        "title": "Why Is Half the Rainbow Missing? | ఇంద్రధనుస్సు అసలు ఆకారం ఏంటి?",
+        "title": "Why Is Half the Rainbow Missing?",
         "bullets": [
           "Sun behind, droplets ahead",
           "Light bends and reflects",
@@ -5676,10 +5675,48 @@
         "reserve_id": "bccc8491698c7cc1fc28e59b4a676a6a7c9f7794563be30b5058e57924116e01",
         "hash": "0f1e0f2e2ac82c5b0a21e747609ca91484528b4fa4f2268f9f184ce36533a326",
         "reserve": 12,
-        "without_script": "0217376cb8391316e556fec53b3717e3ca6b0ae65ce5c9cdb53fcd28109af203"
+        "without_script": "0217376cb8391316e556fec53b3717e3ca6b0ae65ce5c9cdb53fcd28109af203",
+        "images": {
+          "1": {
+            "status": "unverified"
+          },
+          "8": {
+            "status": "unverified"
+          },
+          "10": {
+            "status": "unverified"
+          }
+        },
+        "estimated_neurons": 1400
       },
       "playlist_order": 19,
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/10 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
+      "visual_source": "cloudflare_flux+wikimedia",
+      "hook_framework": "curiosity_gap",
+      "bgm_preset": "play_marimba_bounce",
+      "subtitle_style": "tenglish",
+      "media_attributions": [
+        {
+          "source": "Wikimedia Commons",
+          "credit": "Christopher Hilton",
+          "license": "CC BY-SA 2.0"
+        },
+        {
+          "source": "Wikimedia Commons",
+          "credit": "Erik Pevernagie",
+          "license": "CC BY-SA 3.0"
+        },
+        {
+          "source": "Wikimedia Commons",
+          "credit": "WaldoJ at English Wikipedia",
+          "license": "CC BY-SA 3.0"
+        }
+      ],
+      "visual_verified": true,
+      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_15_why_is_half_the_rainbow_missing_poster.png",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "youtube_uploaded_at": "2026-12-17T22:05:26+05:30",
+      "last_uploaded_at": "2026-12-17T22:06:30+05:30",
+      "ig_media_id": "18132663557474717"
     },
     {
       "episode_id": 103,
@@ -9561,8 +9598,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-17T21:43:55+05:30",
-  "last_uploaded_ep_id": 102,
+  "last_uploaded_at": "2026-12-17T22:06:30+05:30",
+  "last_uploaded_ep_id": 15,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",

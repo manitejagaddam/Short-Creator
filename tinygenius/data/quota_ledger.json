@@ -33,13 +33,13 @@
       "used": 6420
     },
     "2026-12-17": {
-      "used": 3512,
+      "used": 5268,
       "calls": {
-        "upload": 2,
-        "thumbnail": 2,
-        "comment": 2,
-        "list": 2,
-        "playlist_insert": 2
+        "upload": 3,
+        "thumbnail": 3,
+        "comment": 3,
+        "list": 3,
+        "playlist_insert": 3
       }
     }
   }
