@@ -5,9 +5,9 @@
   "errors": {
     "15": "writer unavailable",
     "103": "writer unavailable",
-    "102": "writer unavailable"
+    "102": "Prompt gate failed after correction"
   },
-  "calls": 31,
+  "calls": 37,
   "rejected": [
     "15:0",
     "103:0",
@@ -186,7 +186,137 @@
           ]
         }
       ],
-      "stage": "verify"
+      "stage": "select",
+      "draft": {
+        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
+        "takeaway": "The Moon has no light of its own—moonlight is just sunlight bouncing off its dark surface like a giant mirror in space!",
+        "guess_prompt": "If the moon is like a mirror, why doesn't it glow during a lunar eclipse?",
+        "cheat_sheet": [
+          "Moonlight is reflected sunlight",
+          "Moon acts like a giant sky mirror",
+          "The Moon has no light of its own"
+        ],
+        "scenes": [
+          {
+            "id": 1,
+            "title": "Night Sky Curiosity",
+            "narration": "చీకటి రాత్రి చందమామ వెలుగు ఎక్కడి నుండి వస్తుందో తెలుసా?",
+            "subtitle_tenglish": "cheekati raatri chandamama velugu ekkadi nundi vastundho telusa?",
+            "delivery": "Wondering and curious with wide eyes",
+            "pause_after_sec": 0.65,
+            "image_query": "village night sky glowing moon telescope Indian child",
+            "visual_prompt": "A young Telugu kid sitting on a rooftop terrace in a green AP village at night, gazing up at a bright glowing full moon. An animated cute owl mascot in the bottom corner points upward. High quality 3D render, vibrant lighting, safe zone for text overlays."
+          },
+          {
+            "id": 2,
+            "title": "The Lightbulb Question",
+            "narration": "జాబిల్లి తన సొంత బల్బు లాగా వెలుగుతోందా?",
+            "subtitle_tenglish": "jaabilli tana sonta bulb laaga velugutondaa?",
+            "delivery": "Playful and questioning tone",
+            "pause_after_sec": 0.65,
+            "image_query": "cute glowing moon cartoon bulb comparison",
+            "visual_prompt": "A cute cartoon illustration of the moon glowing like an electric yellow bulb with a plug attached, floating in dark space. Lower corner cute mascot holding a light switch. Bright whimsical visual."
+          },
+          {
+            "id": 3,
+            "title": "The Shocking Truth",
+            "narration": "నిజానికి చందమామ వద్ద ఏ దీపమూ లేదు!",
+            "subtitle_tenglish": "nijaniki chandamama vadda ae deepamoo ledu!",
+            "delivery": "Surprised emphasis, revealing tone",
+            "pause_after_sec": 0.65,
+            "image_query": "dark rocky lunar surface space ISRO perspective",
+            "visual_prompt": "Close-up of the dark, dusty gray craters of the moon's surface with no light of its own, surrounded by pitch black space. Lower corner mascot looking surprised with a magnifying glass."
+          },
+          {
+            "id": 4,
+            "title": "Sriharikota Ground Truth",
+            "narration": "శ్రీహరికోట రాకెట్ వెళ్లిన అక్కడంతా రాతి నేలే!",
+            "subtitle_tenglish": "sriharikota rocket vellina akkadanta raati neele!",
+            "delivery": "Informative and proud",
+            "pause_after_sec": 0.65,
+            "image_query": "ISRO rocket orbiting dark rocky gray moon",
+            "visual_prompt": "An ISRO rocket carrying Chandrayaan flying near the dark gray lunar surface covered in deep craters. Friendly animated mascot in lower corner wearing a mini astronaut helmet."
+          },
+          {
+            "id": 5,
+            "title": "The Mystery Deepens",
+            "narration": "మరి రాత్రి పూట అంతగా ఎలా మెరుస్తోంది?",
+            "subtitle_tenglish": "mari raatri poota antaga ela merustondi?",
+            "delivery": "Intriguing and paced boost",
+            "pause_after_sec": 0.65,
+            "image_query": "sparkling moon glow mystery night",
+            "visual_prompt": "A split screen showing the moon shining brightly from Earth's view on the left, and a dark cold rock on the right. Lower corner mascot scratching chin thoughtfully."
+          },
+          {
+            "id": 6,
+            "title": "Kitchen Plate Experiment",
+            "narration": "చీకటి గదిలో స్టీలు పళ్ళెంపై టార్చ్ వేస్తే ఏమవుతుంది?",
+            "subtitle_tenglish": "cheekati gadilo steel pallem pai torch veste emavutundi?",
+            "delivery": "Energetic daily life anchor",
+            "pause_after_sec": 0.65,
+            "image_query": "child shining flashlight on steel plate in dark room",
+            "visual_prompt": "Inside a warm Indian home kitchen, a child shines a bright yellow flashlight onto a polished shiny stainless steel plate, reflecting light onto the dark wall. Mascot points to the reflection."
+          },
+          {
+            "id": 7,
+            "title": "The Sun's Secret Ray",
+            "narration": "సూర్యుడి కాంతి చందమామపై పడి మనకు తిరిగొస్తుంది!",
+            "subtitle_tenglish": "suryudi kaanti chandamama pai padi manaku tirigostundi!",
+            "delivery": "Triumphant eureka moment",
+            "pause_after_sec": 0.65,
+            "image_query": "diagram sun rays bouncing off moon to earth",
+            "visual_prompt": "A clear, colorful educational diagram in space showing bright golden sunbeams hitting the gray moon and bouncing directly down toward planet Earth. Lower corner mascot gesturing along the light beam path."
+          },
+          {
+            "id": 8,
+            "title": "The Giant Sky Mirror",
+            "narration": "జాబిల్లి అంతరిక్షంలో ఉండే ఒక పెద్ద అద్దం లాంటిది!",
+            "subtitle_tenglish": "jaabilli antarikshamlo unde oka pedda addam laantidi!",
+            "delivery": "Warm metaphorical clarity",
+            "pause_after_sec": 0.65,
+            "image_query": "giant mirror moon reflecting sunlight space",
+            "visual_prompt": "A creative visual metaphor showing the moon framed like a magnificent silver mirror reflecting the brilliant sun across cosmic space. Mascot smiling enthusiastically in lower corner."
+          },
+          {
+            "id": 9,
+            "title": "Reflecting Glory",
+            "narration": "సూర్యుడు ఇచ్చే కాంతిని అది మనకు ప్రతిబింబిస్తుంది.",
+            "subtitle_tenglish": "suryudu icche kaantini adi manaku pratibimbistundi.",
+            "delivery": "Clear explanatory conclusion",
+            "pause_after_sec": 0.65,
+            "image_query": "beautiful silver moonlight shining over Indian village",
+            "visual_prompt": "Wide beautiful shot of a calm river in Telangana reflecting the serene silvery moonlight at night with lush coconut trees around. Mascot resting happily on a star in lower corner."
+          },
+          {
+            "id": 10,
+            "title": "Open Curiosity Loop",
+            "narration": "మరి పౌర్ణమి నాడు అద్దం ఎందుకు పూర్తిగా మెరుస్తుందో తెలుసా?",
+            "subtitle_tenglish": "mari paurnami naadu addam enduku poortiga merustondo telusa?",
+            "delivery": "Inviting curiosity with a smile",
+            "pause_after_sec": 0.65,
+            "image_query": "full moon shining night sky curiosity question",
+            "visual_prompt": "A huge, glowing round full moon hanging in the starry night sky over the village, with a big glowing question mark next to it. Lower corner mascot waving happily to viewers."
+          }
+        ]
+      },
+      "revisions": 0,
+      "feedback": {
+        "score": 90.0,
+        "notes": [
+          {
+            "id": 1,
+            "issue": "First second visual and opening narration must ensure sound-off viewer retention since audio may start muted on feeds.",
+            "fix": "Ensure opening captions/text overlay prominently highlight the question 'చందమామ వెలుగు ఎక్కడిది?' in the visual safe zone."
+          },
+          {
+            "id": 8,
+            "issue": "Calling the moon a mirror is a simplified metaphor, but moonlight reflection is diffuse scatter rather than specular reflection.",
+            "fix": "Ensure the visual or delivery clarifies that it acts 'like a mirror' (అద్దం లాంటిది) by bouncing light, avoiding implying it has a glass surface."
+          }
+        ]
+      },
+      "ranked_drafts": [],
+      "selected": true
     }
   },
   "slot_ids": {},
@@ -601,5 +731,12 @@
     "103",
     "102"
   ],
-  "selected": {}
+  "selected": {
+    "102": {
+      "token": "102:1",
+      "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
+      "score": 90.0,
+      "original_hash": "582eaf2c0b588abd78a77e293edf85bb56b141a263ae3ab676e029d43950fc36"
+    }
+  }
 }

@@ -3253,6 +3253,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_50_why_do_we_yawn_and_why_is_it_contagious.mp4",
       "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_50_why_do_we_yawn_and_why_is_it_contagious_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/UHaonQQiudA",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
@@ -3265,7 +3266,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-17T17:24:02+05:30",
+      "updated_at": "2026-12-17T11:54:03.423723+00:00",
       "last_uploaded_at": "2026-12-17T17:24:02+05:30",
       "script_override": [
         {
@@ -3333,8 +3334,7 @@
         }
       ],
       "visual_verified": true,
-      "hook_framework": "curiosity_gap",
-      "facebook_crosspost_mode": "ig_crosspost"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 69,
@@ -3383,9 +3383,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-16T17:02:12.387472+00:00",
+      "updated_at": "2026-12-17T19:13:34+05:30",
       "last_uploaded_at": "2026-12-16T10:31:54+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
+      "postponed_reason": "Upload pacing active: wait ~41m (min_gap_minutes=150)",
       "script_override": [
         {
           "id": 1,
