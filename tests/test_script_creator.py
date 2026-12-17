@@ -360,6 +360,30 @@ class Scripts(unittest.TestCase):
         self.assertEqual(self.calls, ["director", "scene prompt critic"])
         self.assertEqual(result["stocked"], 0)
 
+    def test_outage_with_complete_storyboard_needs_no_more_calls(self):
+        from script_creator.state import Deferred
+
+        runner = self.runner(TINY)
+        runner._is_quota_blocked = lambda e: False
+        runner._slot_publish_datetime = lambda *args: NOW
+
+        def timeout(role, *args):
+            if role == "scene prompt critic":
+                raise Deferred("scene prompt critic unavailable")
+            return self.ask(role, *args)
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            result = run(runner, live=True, ep_id=1, ask=timeout)
+        self.assertIn("1", result["deferred"])
+        offline = Mock(side_effect=AssertionError("provider retry"))
+        result = run(runner, live=True, catchup_slot="all", ask=offline)
+        self.assertEqual(result["approved"], [1])
+        offline.assert_not_called()
+        self.assertFalse(runner.load_episodes()["episodes"][0].get("creator_pending"))
+
     def test_future_slots_do_not_spend_early_catchup_calls(self):
         r = self.runner(TINY)
         r._is_quota_blocked = lambda e: False

@@ -761,7 +761,7 @@ def run(
                     if isinstance(exc, Deferred)
                     else "Invalid editorial output " + type(exc).__name__
                 )
-                if spare or "unavailable" in reason or "budget" in reason:
+                if spare or reserve.provider_failure(reason):
                     break
                 if progress.get("selected"):
                     # A visual failure must never discard the accepted narration.
@@ -817,6 +817,11 @@ def run(
 
     # An interrupted visual job must get its chance before a new topic search
     # can spend the remaining quota. Stop once a due Short can be rendered.
+    if live and catchup and not recovery_only:
+        for original in outages:
+            process(original, offline=True)
+            if out["approved"]:
+                return out
     if not catchup and missing and not research_missing():
         targets = [e for e in targets if e not in missing]
     searched = False
@@ -828,6 +833,12 @@ def run(
         process(original)
         if catchup and out["approved"]:
             return out
+        if catchup and live and reserve.provider_failure(
+            out["deferred"].get(str(original["episode_id"]))
+        ) and (fifo or reserve.saved_score(original, cfg.slug)):
+            # Do not spend the remaining upload window retrying other agents.
+            recovery_only = True
+            break
     if (
         not recovery_only
         and out["deferred"]

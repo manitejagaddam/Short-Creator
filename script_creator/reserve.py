@@ -16,7 +16,9 @@ def script_field(channel):
 
 
 def provider_failure(reason):
-    return any(word in str(reason).lower() for word in ("unavailable", "budget", "timeout", "rate limit"))
+    return any(word in str(reason).lower() for word in (
+        "unavailable", "budget", "timeout", "rate limit", "model call ceiling"
+    ))
 
 
 def saved_score(ep, channel):
