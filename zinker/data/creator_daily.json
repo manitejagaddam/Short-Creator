@@ -3,12 +3,13 @@
   "version": 1,
   "approved": {},
   "errors": {
-    "32": "Unsupported topic",
-    "33": "No qualifying category"
+    "32": "No qualifying category",
+    "33": "Unsupported topic"
   },
-  "calls": 1,
+  "calls": 3,
   "rejected": [
-    "32:0"
+    "32:0",
+    "33:0"
   ],
   "progress": {},
   "slot_ids": {},
@@ -37,6 +38,26 @@
           "date": "2026-12-16T02:08:00+00:00",
           "excerpt": "PUNE: With drought conditions across Maharashtra affecting students and their families, Savitribai Phule Pune University (SPPU) has asked affiliated autonomous colleges and recognised autonomous institutions to revise academic schedules and complete syllabi an"
         }
+      }
+    ],
+    "33": [
+      {
+        "category": "space",
+        "title": "When the Campus Observatory Starts Broadcasting Bollywood Hits",
+        "angle": "First choice: A quirky astronomy club accidentally hijacks the college’s satellite feed, turning nightly sky‑watch sessions into impromptu dance parties.",
+        "query": "Indian college astronomy club prank satellite broadcast",
+        "source": null,
+        "scores": {
+          "relevance": 65,
+          "curiosity": 90,
+          "storytelling": 85,
+          "visuals": 80,
+          "freshness": 50,
+          "originality": 88,
+          "performance": 78
+        },
+        "score": 80.69,
+        "news": null
       }
     ]
   },
@@ -94,28 +115,22 @@
   "selection": [
     [
       {
-        "category": "exams",
-        "title": "Sunday Sprint: The Exam Countdown",
-        "angle": "Students scramble to finish syllabus after SPPU mandates Sunday classes, leading to comedic study hacks and last‑minute group revisions.",
-        "query": "Savitribai Phule Pune University Sunday classes exam schedule April 2027 news",
-        "source": 5,
+        "category": "space",
+        "title": "When the Campus Observatory Starts Broadcasting Bollywood Hits",
+        "angle": "First choice: A quirky astronomy club accidentally hijacks the college’s satellite feed, turning nightly sky‑watch sessions into impromptu dance parties.",
+        "query": "Indian college astronomy club prank satellite broadcast",
+        "source": null,
         "scores": {
-          "relevance": 88,
-          "curiosity": 82,
-          "storytelling": 77,
-          "visuals": 68,
-          "freshness": 92,
-          "originality": 73,
-          "performance": 79
+          "relevance": 65,
+          "curiosity": 90,
+          "storytelling": 85,
+          "visuals": 80,
+          "freshness": 50,
+          "originality": 88,
+          "performance": 78
         },
-        "score": 80.28,
-        "news": {
-          "title": "SPPU asks colleges to hold Sunday classes, finish exams by April 15",
-          "url": "https://www.hindustantimes.com/cities/pune-news/sppu-asks-colleges-to-hold-sunday-classes-finish-exams-by-april-15-101797358772122.html",
-          "publisher": "Hindustan Times",
-          "date": "2026-12-16T02:08:00+00:00",
-          "excerpt": "PUNE: With drought conditions across Maharashtra affecting students and their families, Savitribai Phule Pune University (SPPU) has asked affiliated autonomous colleges and recognised autonomous institutions to revise academic schedules and complete syllabi an"
-        }
+        "score": 80.69,
+        "news": null
       }
     ]
   ]
