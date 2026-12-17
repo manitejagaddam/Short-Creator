@@ -149,8 +149,12 @@ jobs:
       default_supabase_publishable_key: 'sb_publishable_r-bTULb4hV28JZEtUDv87Q_f41YFcIa'
       default_supabase_admin_email: 'tiny.genius.tiny@gmail.com'
       artifact_name_prefix: tiny-genius
-      artifact_log_paths: tinygenius/logs/
-      artifact_video_paths: 'tinygenius/output/**/*.mp4'
+      artifact_log_paths: |
+        tinygenius/logs/**/*.log
+        tinygenius/logs/**/*.txt
+        tinygenius/logs/**/*.json
+        tinygenius/logs/**/*.jsonl
+        tinygenius/logs/**/*.md
       commit_paths: >-
         tinygenius/data/episodes_status.json
         tinygenius/data/long_episodes.json

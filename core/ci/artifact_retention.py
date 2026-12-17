@@ -1,6 +1,7 @@
 """Keep short-lived CI copies only for videos without a publish receipt."""
 from __future__ import annotations
 
+from collections.abc import Iterator
 import hashlib
 import json
 import os
@@ -37,7 +38,7 @@ def record_published_video(video: Path) -> None:
         stream.write(json.dumps(entry) + "\n")
 
 
-def stage_fallback_videos(root: Path, destination: Path, receipt: Path | None) -> int:
+def unpublished_videos(root: Path, receipt: Path | None) -> Iterator[Path]:
     confirmed: set[tuple[str, str]] = set()
     if receipt is not None and receipt.is_file():
         for line in receipt.read_text(encoding="utf-8").splitlines():
@@ -52,7 +53,6 @@ def stage_fallback_videos(root: Path, destination: Path, receipt: Path | None) -
                 confirmed.add((path, digest))
     confirmed_paths = {path for path, _ in confirmed}
     root = root.resolve()
-    count = 0
     for video in sorted(root.rglob("*.mp4")):
         if video.is_symlink() or not video.is_file():
             continue
@@ -62,6 +62,13 @@ def stage_fallback_videos(root: Path, destination: Path, receipt: Path | None) -
         key = str(resolved)
         if key in confirmed_paths and (key, fingerprint(video)) in confirmed:
             continue
+        yield video
+
+
+def stage_fallback_videos(root: Path, destination: Path, receipt: Path | None) -> int:
+    root = root.resolve()
+    count = 0
+    for video in unpublished_videos(root, receipt):
         target = destination / video.relative_to(root)
         target.parent.mkdir(parents=True, exist_ok=True)
         try:

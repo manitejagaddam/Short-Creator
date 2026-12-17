@@ -172,12 +172,12 @@ on:
       artifact_log_paths:
         description: 'Diagnostic log paths'
         required: false
-        default: tinygenius/logs/
-        type: string
-      artifact_video_paths:
-        description: 'MP4 paths to preserve if selective staging fails'
-        required: false
-        default: 'tinygenius/output/**/*.mp4'
+        default: |
+          tinygenius/logs/**/*.log
+          tinygenius/logs/**/*.txt
+          tinygenius/logs/**/*.json
+          tinygenius/logs/**/*.jsonl
+          tinygenius/logs/**/*.md
         type: string
       commit_paths:
         description: 'Space-separated state files to commit back to git'
@@ -416,38 +416,18 @@ jobs:
             *) echo "::error::Unexpected credential paths"; exit 1 ;;
           esac
 
-      - name: Stage videos without a confirmed publish receipt
-        id: fallback_videos
-        if: always() && steps.gate.outcome == 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
-        continue-on-error: true
+      - name: Archive unpublished MP4s privately in Cloudinary
+        if: >-
+          ${{ !cancelled() && steps.credentials.outcome == 'success' &&
+              (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only') &&
+              inputs.dry_run != 'true' && inputs.action != 'dry_run' }}
         env:
           CHANNEL: ${{ inputs.channel }}
-        run: python -m core.ci.artifact_retention "$CHANNEL"
+          CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+          SHORTS_RECOVERY_MAX_BYTES: ${{ vars.SHORTS_RECOVERY_MAX_BYTES }}
+        run: python -m core.ci.cloudinary_recovery "$CHANNEL"
 
-      - name: Upload unconfirmed video fallback
-        if: always() && steps.fallback_videos.outcome == 'success'
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ inputs.artifact_name_prefix }}-fallback-${{ github.run_number }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/shorts-fallback-video/
-          compression-level: 0
-          if-no-files-found: ignore
-          retention-days: 2
-
-      - name: Preserve videos if fallback staging failed
-        if: always() && steps.fallback_videos.outcome == 'failure'
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ inputs.artifact_name_prefix }}-fallback-${{ github.run_number }}-${{ github.run_attempt }}
-          path: ${{ inputs.artifact_video_paths }}
-          compression-level: 0
-          if-no-files-found: ignore
-          retention-days: 2
-
-      # Preserve media first. Successful catch-ups already have the job log
-      # and delivery summary, and Zinker logs can contain large PNG frames.
+      # The media archive uses Cloudinary; only text diagnostics go to GitHub.
       - name: Upload diagnostic logs
         if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success' && (failure() || inputs.action != 'run_catchup')
         continue-on-error: true
@@ -456,6 +436,7 @@ jobs:
           name: ${{ inputs.artifact_name_prefix }}-logs-${{ github.run_number }}-${{ github.run_attempt }}
           path: |
             ${{ inputs.artifact_log_paths }}
+            ${{ runner.temp }}/shorts-recovery.jsonl
             !**/*_keyframes/**
           if-no-files-found: ignore
           retention-days: 3

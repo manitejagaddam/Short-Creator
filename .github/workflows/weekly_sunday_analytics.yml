@@ -59,11 +59,14 @@ jobs:
       default_supabase_publishable_key: 'sb_publishable_r-bTULb4hV28JZEtUDv87Q_f41YFcIa'
       default_supabase_admin_email: 'tiny.genius.tiny@gmail.com'
       artifact_name_prefix: tiny-genius-sunday-analytics
-      artifact_video_paths: 'tinygenius/output/**/*.mp4'
       artifact_log_paths: |
         tinygenius/data/weekly_report.md
         tinygenius/data/weekly_report.json
-        tinygenius/logs/
+        tinygenius/logs/**/*.log
+        tinygenius/logs/**/*.txt
+        tinygenius/logs/**/*.json
+        tinygenius/logs/**/*.jsonl
+        tinygenius/logs/**/*.md
       commit_paths: >-
         tinygenius/data/episodes_status.json
         tinygenius/data/scripts.json
@@ -113,11 +116,14 @@ jobs:
       default_edge_tts_voice: en-US-ChristopherNeural
       default_launch_start_date: '2026-12-08'
       artifact_name_prefix: zinker-sunday-analytics
-      artifact_video_paths: 'zinker/output/**/*.mp4'
       artifact_log_paths: |
         zinker/data/weekly_report.md
         zinker/data/weekly_report.json
-        zinker/logs/
+        zinker/logs/**/*.log
+        zinker/logs/**/*.txt
+        zinker/logs/**/*.json
+        zinker/logs/**/*.jsonl
+        zinker/logs/**/*.md
       commit_paths: >-
         zinker/data/stickman_episodes.json
         zinker/data/scripts.json
