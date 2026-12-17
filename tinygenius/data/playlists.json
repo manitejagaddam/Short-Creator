@@ -15,9 +15,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLdIYYZopqE2g",
-      "episode_count": 17,
-      "pending_count": 6,
-      "uploaded_count": 8,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-16T16:59:58.382848+00:00",
       "episode_ids": [
         61,
         62,
@@ -36,7 +35,8 @@
         118,
         128,
         130
-      ]
+      ],
+      "episode_count": 17
     },
     {
       "key": "indian_history_wonders_v1",
@@ -52,9 +52,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLHv3-74K5IjM",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLHv3-74K5IjM",
-      "episode_count": 21,
-      "pending_count": 10,
-      "uploaded_count": 9,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-16T16:59:58.382848+00:00",
       "episode_ids": [
         2,
         1,
@@ -77,7 +76,8 @@
         131,
         146,
         150
-      ]
+      ],
+      "episode_count": 21
     },
     {
       "key": "animals_inventions_v1",
@@ -93,9 +93,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLQWGD97tWyDk",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLQWGD97tWyDk",
-      "episode_count": 17,
-      "pending_count": 6,
-      "uploaded_count": 8,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-16T16:59:58.382848+00:00",
       "episode_ids": [
         29,
         30,
@@ -114,7 +113,8 @@
         120,
         124,
         132
-      ]
+      ],
+      "episode_count": 17
     },
     {
       "key": "science_mysteries_v1",
@@ -130,9 +130,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLXZPhFIfhl5o",
-      "episode_count": 18,
-      "pending_count": 6,
-      "uploaded_count": 6,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-16T16:59:58.382848+00:00",
       "episode_ids": [
         44,
         45,
@@ -152,7 +151,8 @@
         123,
         127,
         136
-      ]
+      ],
+      "episode_count": 18
     },
     {
       "key": "space_cosmos_v1",
@@ -168,9 +168,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLcoX6XRadycc",
-      "episode_count": 22,
-      "pending_count": 12,
-      "uploaded_count": 7,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-16T16:59:58.382848+00:00",
       "episode_ids": [
         21,
         22,
@@ -194,7 +193,8 @@
         145,
         153,
         151
-      ]
+      ],
+      "episode_count": 22
     },
     {
       "key": "magical_math_v1",
@@ -210,9 +210,8 @@
       "privacy": "public",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_playlist_url": "https://www.youtube.com/playlist?list=PLPeR6DI-yjlA",
-      "episode_count": 29,
-      "pending_count": 21,
-      "uploaded_count": 7,
+      "created_at": "2026-12-07T17:15:24.517706+00:00",
+      "updated_at": "2026-12-16T16:59:58.382848+00:00",
       "episode_ids": [
         76,
         77,
@@ -243,7 +242,8 @@
         160,
         161,
         159
-      ]
+      ],
+      "episode_count": 29
     }
   ]
 }
