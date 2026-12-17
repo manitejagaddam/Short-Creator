@@ -1,0 +1,81 @@
+"""Keep short-lived CI copies only for videos without a publish receipt."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+
+CHANNEL_DIRS = {"tiny_genius": "tinygenius", "zinker": "zinker"}
+
+
+def fingerprint(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def receipt_file() -> Path | None:
+    tmp = os.environ.get("RUNNER_TEMP")
+    run = os.environ.get("GITHUB_RUN_ID")
+    attempt = os.environ.get("GITHUB_RUN_ATTEMPT")
+    if os.environ.get("GITHUB_ACTIONS") != "true" or not tmp or not run or not attempt:
+        return None
+    if not run.isdecimal() or not attempt.isdecimal():
+        return None
+    return Path(tmp) / f"shorts-published-{run}-{attempt}.jsonl"
+
+
+def record_published_video(video: Path) -> None:
+    """Give CI proof for the exact bytes of a fully uploaded render."""
+    receipt = receipt_file()
+    if receipt is None or not video.is_file():
+        return
+    entry = [str(video.resolve()), fingerprint(video)]
+    with receipt.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(entry) + "\n")
+
+
+def stage_fallback_videos(root: Path, destination: Path, receipt: Path | None) -> int:
+    confirmed: set[tuple[str, str]] = set()
+    if receipt is not None and receipt.is_file():
+        for line in receipt.read_text(encoding="utf-8").splitlines():
+            try:
+                path, digest = json.loads(line)
+            except (ValueError, TypeError):
+                continue
+            if isinstance(path, str) and isinstance(digest, str):
+                confirmed.add((path, digest))
+    confirmed_paths = {path for path, _ in confirmed}
+    root = root.resolve()
+    count = 0
+    for video in sorted(root.rglob("*.mp4")):
+        if video.is_symlink() or not video.is_file():
+            continue
+        resolved = video.resolve()
+        if not resolved.is_relative_to(root):
+            continue
+        key = str(resolved)
+        if key in confirmed_paths and (key, fingerprint(video)) in confirmed:
+            continue
+        target = destination / video.relative_to(root)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.link(video, target)
+        except OSError:
+            shutil.copy2(video, target)
+        count += 1
+    return count
+
+
+def main() -> None:
+    channel = CHANNEL_DIRS[sys.argv[1]]
+    destination = Path(os.environ["RUNNER_TEMP"]) / "shorts-fallback-video"
+    root = Path(channel) / "output"
+    count = stage_fallback_videos(root, destination, receipt_file())
+    print(f"Staged {count} video(s) without a confirmed publish receipt.")
+
+
+if __name__ == "__main__":
+    main()

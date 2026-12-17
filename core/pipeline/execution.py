@@ -13,6 +13,7 @@ from core.pipeline.publishing import (
     _sanitize_yt_starter_comment,
 )
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
+from core.ci.artifact_retention import record_published_video
 from core.shared.youtube_core import clip_title as _clip_yt_title
 
 
@@ -664,7 +665,14 @@ class ExecutionMixin:
         if modified:
             self._sync_episode_to_store(ep)
 
+        if just_rendered and not missing_platforms and (has_yt or has_ig or has_fb):
+            try:
+                record_published_video(video_path)
+            except OSError as exc:
+                logger.warning("Could not record artifact receipt for Ep %s: %s", ep_id, exc)
+
         return modified
+
     def _process_episodes_safely(
         self,
         state: dict[str, Any],
