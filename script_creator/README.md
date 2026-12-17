@@ -31,6 +31,10 @@ python -m unittest discover -s tests -p test_script_creator.py
 
 See [shared AI quotas](../core/shared/AI_QUOTAS.md) for daily limits, the six-Short priority check, and the usage report. The 48-call editorial ceiling is separate from provider accounting.
 
+When a search yields no usable excerpts, evergreen queries can use a pinned Wikipedia revision. Current events still require timely evidence. If a slot runs out of qualifying topics, the critic gets a second selection pass over [sourced evergreen material](knowledge/evergreen.json). Existing category choices stay fixed. Unassigned slots can use any remaining eligible category. The critic must score each replacement, and the fact checker must cite the supplied source. The same writing and visual checks apply. A reference used in the last 21 queue entries is excluded from the recovery pass.
+
+Each run attempts one recovery pass, with at most two successful selection rounds per slot per IST day. Retry a deferred run through `create_scripts` or the next catch-up. Check `--status` for missing evidence, rejected premises, citation problems, exhausted alternatives and provider errors. Previously rejected indices are retained. Approved and manual work is skipped.
+
 The channel data directory holds `creator_daily.json` with the current day's assignments, structured checkpoints, approvals and deferrals. Rerun live to resume an interrupted stage. Rejected alternatives and completed approvals are skipped. A pending episode with `creator_pending` stays out of catch-up until approved or manually edited. Check `--status` for the reason.
 
 Only today's pending automatic slots can be replaced. Generated, scheduled, uploaded, quarantined and manually protected work stays in place. Automatic entries already in the queue are recognized by fingerprints from commit `1fdbb49` in `knowledge/legacy_auto.json`. New approved episodes carry their own creative fingerprint. Studio content edits and changed script overrides set `creator_locked`. Set that flag explicitly to preserve a hand-authored entry. Scheduling edits alone preserve slot ownership.

@@ -1,0 +1,99 @@
+{
+  "bee": {
+    "categories": [
+      "animals"
+    ],
+    "url": "https://content.ces.ncsu.edu/honey-bee-dance-language",
+    "excerpt": "At its core, there are two elements communicated in a dance: distance and direction.",
+    "subject": "Honeybee waggle dance"
+  },
+  "space": {
+    "categories": [
+      "space",
+      "everyday"
+    ],
+    "url": "https://science.nasa.gov/moon/moon-phases/",
+    "excerpt": "The Moon does not make its own light. \"Moonlight\" is actually reflected sunlight."
+  },
+  "sci": {
+    "categories": [
+      "science",
+      "family"
+    ],
+    "url": "https://www.weather.gov/fgz/Rainbow",
+    "excerpt": "Typically, we only see a portion of the entire circle, leading to the bow shape.",
+    "subject": "Circular rainbows"
+  },
+  "math": {
+    "categories": [
+      "math",
+      "school"
+    ],
+    "url": "https://mathworld.wolfram.com/MoebiusStrip.html",
+    "excerpt": "giving one of the two ends thus produced a half twist, and then reattaching the two ends",
+    "additional_excerpt": "a one-sided nonorientable surface",
+    "subject": "Möbius strip"
+  },
+  "exams": {
+    "categories": [
+      "exams"
+    ],
+    "url": "https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/spacedopractice/",
+    "excerpt": "Revisiting should mean retrieving or applying the concept through new problems on the same ideas, combining the benefits of spacing and retrieval practice.",
+    "subject": "Spaced practice for exams"
+  },
+  "orbit": {
+    "categories": [
+      "space"
+    ],
+    "url": "https://science.nasa.gov/science-research/astrophysics/data-sonifications/",
+    "excerpt": "most of space is essentially a vacuum, providing no medium through which sound waves can propagate."
+  },
+  "social": {
+    "categories": [
+      "social",
+      "school"
+    ],
+    "url": "https://www.buffalo.edu/catt/teach/develop/theory/multitasking.html",
+    "excerpt": "what learners actually do is task-switch very quickly between tasks, while focusing their conscious attention on only one task."
+  },
+  "history": {
+    "categories": [
+      "history"
+    ],
+    "url": "https://whc.unesco.org/pg.cfm?cid=31&id_site=241",
+    "excerpt": "Another unique feature of temples at Hampi is the wide Chariot streets flanked by the rows of Pillared Mandapas"
+  },
+  "devotional": {
+    "categories": [
+      "devotional"
+    ],
+    "url": "https://www.metmuseum.org/art/collection/search/37397",
+    "excerpt": "The potbellied, elephant-headed Hindu god Ganesha, son of Shiva and Parvati, is venerated throughout India."
+  },
+  "inventions": {
+    "categories": [
+      "inventions"
+    ],
+    "url": "https://www.invent.org/inductees/george-de-mestral",
+    "excerpt": "The idea came to him after observing the way a burr's barbed hooks clung to clothing.",
+    "subject": "George de Mestral and hook-and-loop fasteners"
+  },
+  "hostel": {
+    "categories": [
+      "hostel",
+      "slapstick",
+      "space"
+    ],
+    "url": "https://www.nasa.gov/wp-content/uploads/2020/06/international_space_station_activity_kit.pdf#page=9",
+    "excerpt": "Astronauts must attach their sleep restraints to the walls of the station so they do not float around or bump into something."
+  },
+  "friends": {
+    "categories": [
+      "friends",
+      "family"
+    ],
+    "url": "https://ggia.berkeley.edu/practice/practice_as_pdf/share_a_laugh?printPractice=Y",
+    "excerpt": "It turns out that laughter is contagious."
+  }
+}

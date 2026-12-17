@@ -207,7 +207,9 @@ class SchedulingMixin:
         if (not dry_run and not force and not render_only
                 and self.cfg.extra.get("script_creator") and target_date in (None, self.now().date().isoformat())):
             from script_creator.runner import run as prepare_today
-            prepare_today(self, live=True, state=state)
+            report = prepare_today(self, live=True, state=state)
+            for episode_id, reason in report["deferred"].items():
+                self._warn("Short %s deferred by script review (%s)", episode_id, reason)
         episodes = state.get("episodes") or []
         launch_start = self._launch_start_date(state)
         resolved_date, _ = self._resolve_target_date(state, explicit_date=target_date)
@@ -296,6 +298,7 @@ class SchedulingMixin:
                     )
                     else 1,
                     0 if self._episode_scheduled_date(e, launch_start) == cutoff else 1,
+                    0 if e.get("slot") in self.cfg.slots else 1,
                     self._slot_publish_datetime(
                         self._episode_scheduled_date(e, launch_start),
                         str(e.get("slot") or ""),

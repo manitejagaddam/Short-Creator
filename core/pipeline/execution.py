@@ -155,6 +155,14 @@ class ExecutionMixin:
                     video_path.parent.mkdir(parents=True, exist_ok=True)
                     video_path.write_bytes(dl.content)
                     print(f"  [cloud-cache] Downloaded MP4 -> {video_path.name}")
+                elif dl.status_code in (404, 410):
+                    # Preserve existing platform receipts. Force would erase them
+                    # and republish the Short to targets that already succeeded.
+                    for key in ("storage_video_url", "cloudinary_public_id", "visual_verified"):
+                        ep.pop(key, None)
+                    modified = True
+                    needs_render = True
+                    self._warn("Ep %s cached MP4 expired (HTTP %s), rebuilding from the saved script", ep_id, dl.status_code)
                 else:
                     logger.warning(
                         "Cached MP4 download for Ep %s not usable: HTTP %s, %d bytes, body=%r",
@@ -162,6 +170,11 @@ class ExecutionMixin:
                     )
             except Exception as exc:
                 logger.warning("Failed downloading cached MP4 for Ep %s: %s", ep_id, exc)
+            if video_path.is_file():
+                needs_render = False
+            elif not needs_render:
+                self._record_failure(ep, "Cached MP4 unavailable, retry download before publishing", count=False)
+                return True
 
         creative_ctx: dict[str, Any] = {}
         just_rendered = False

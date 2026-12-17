@@ -54,8 +54,7 @@ def _via_library(
 
 
 _RESULT_RE = re.compile(
-    r'<a[^>]+class="result__a"[^>]+href="(?P<href>[^"]+)"[^>]*>(?P<title>.*?)</a>.*?'
-    r'(?:<a[^>]+class="result__snippet"[^>]*>(?P<body>.*?)</a>)?',
+    r'<a[^>]+class="result__a"[^>]+href="(?P<href>[^"]+)"[^>]*>(?P<title>.*?)</a>',
     re.S,
 )
 
@@ -72,12 +71,17 @@ def _via_html(query: str, *, region: str, timelimit: str | None, max_results: in
         if not resp.ok:
             return []
         out: list[dict[str, str]] = []
-        for m in _RESULT_RE.finditer(resp.text):
+        matches = list(_RESULT_RE.finditer(resp.text))
+        for i, m in enumerate(matches):
             href = html.unescape(m.group("href"))
             if "uddg=" in href:
                 href = unquote((parse_qs(urlparse(href).query).get("uddg") or [href])[0])
             strip = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s or "")).strip()  # noqa: E731
-            n = _norm({"title": strip(m.group("title")), "body": strip(m.group("body")), "href": href})
+            # Bound the snippet by its own result. An optional group following
+            # a lazy wildcard otherwise succeeds immediately with no body.
+            end = matches[i+1].start() if i+1 < len(matches) else len(resp.text)
+            snippet = re.search(r'<a[^>]+class="result__snippet"[^>]*>(.*?)</a>', resp.text[m.end():end], re.S)
+            n = _norm({"title": strip(m.group("title")), "body": strip(snippet[1] if snippet else ""), "href": href})
             if n:
                 out.append(n)
             if len(out) >= max_results:

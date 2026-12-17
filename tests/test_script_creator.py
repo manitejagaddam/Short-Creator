@@ -1,6 +1,7 @@
 """Offline fixtures. No publishing or external model calls."""
 
 import datetime as dt
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,7 +12,7 @@ from core.config import ChannelRegistry
 from core.ci.dispatch import commands
 from script_creator.agents.image_reviewer import verify, ImagePostponeError
 from script_creator.agents.web_researcher import recent
-from script_creator.config import TINY, TOPIC, RUBRIC
+from script_creator.config import TINY, TOPIC, RUBRIC, knowledge
 from script_creator.runner import run, eligible
 from script_creator.state import fingerprint
 from script_creator.validators.factual import supported
@@ -429,6 +430,242 @@ class Scripts(unittest.TestCase):
                     ep, [scene], self.root / "test_images"
                 )
             stock.assert_not_called()
+
+    def recovery_model(self, role, instruction, data, *args):
+        if role == "topic critic":
+            self.channel = data["channel"]
+            if not data["cards"]:
+                return {"topics": []}
+            choices = (
+                [
+                    ("bee", "animals", "How a hive sends directions without a phone"),
+                    ("math", "math", "The ribbon with only one side"),
+                    ("space", "space", "Borrowed light on a moonlit night"),
+                ]
+                if self.channel == TINY
+                else [
+                    ("exams", "exams", "My timetable studied harder than I did"),
+                    ("orbit", "space", "The silent karaoke concert in orbit"),
+                    ("social", "social", "Seventeen tabs and one missing assignment"),
+                ]
+            )
+            return {
+                "topics": [
+                    dict(
+                        category=c,
+                        title=t,
+                        angle=t,
+                        query=t,
+                        source=None,
+                        card=k,
+                        scores=dict.fromkeys(TOPIC, 91),
+                    )
+                    for k, c, t in choices
+                    if k in data["cards"]
+                ]
+            }
+        if role == "fact checker":
+            excerpt = data["evidence"][0]["excerpt"]
+            return dict(
+                verified=True,
+                facts=[
+                    dict(
+                        claim=excerpt,
+                        disputed=False,
+                        evidence=[dict(index=0, quote=excerpt)],
+                    )
+                ],
+            )
+        return self.ask(role, instruction, data, *args)
+
+    def test_recover_december_slots_and_full_day_without_search(self):
+        for channel in (TINY, "zinker"):
+            r = self.runner(channel)
+            tiny = channel == TINY
+            ids = [15, 103, 102] if tiny else [31, 32, 33]
+            state = r.load_episodes()
+            for eid, slot in zip(ids, r.cfg.slots):
+                state["episodes"].append(
+                    dict(
+                        episode_id=eid,
+                        slot=slot,
+                        status="uploaded" if eid == 31 else "pending",
+                        scheduled_date=NOW.date().isoformat(),
+                        topic_source="llm_queue",
+                    )
+                )
+            reasons = {"15": "animals"} if tiny else {"32": "exams", "33": "space"}
+            journal = dict(
+                date=NOW.date().isoformat(),
+                version=1,
+                calls=1 if tiny else 3,
+                errors={},
+                progress={},
+                approved={},
+                rejected=[i + ":0" for i in reasons],
+                assignments={
+                    i: [dict(category=c, title="Former " + c, angle="Old")]
+                    for i, c in reasons.items()
+                },
+            )
+            path = r.cfg.paths.data_dir / "creator_daily.json"
+            path.write_text(json.dumps(journal))
+            with (
+                patch("script_creator.agents.web_researcher.research", return_value=[]),
+                patch(
+                    "script_creator.agents.web_researcher.ddg_text",
+                    side_effect=AssertionError("unexpected search"),
+                ),
+                patch(
+                    "script_creator.runner.knowledge",
+                    side_effect=lambda k: {} if k == "legacy_auto" else knowledge(k),
+                ),
+            ):
+                result = run(r, live=True, ask=self.recovery_model)
+                self.assertEqual(result["approved"], ids if tiny else ids[1:], result)
+                self.assertEqual(
+                    next(e for e in state["episodes"] if e["episode_id"] == ids[-1])[
+                        "creator"
+                    ]["score"],
+                    95,
+                )
+                for ep in state["episodes"]:
+                    if ep["episode_id"] == 31:
+                        self.assertNotIn("creator", ep)
+                        continue
+                    meta = ep["creator"]
+                    self.assertTrue(
+                        meta["facts"][0]["sources"][0]["url"].startswith("https://")
+                    )
+                    if str(ep["episode_id"]) in reasons:
+                        self.assertEqual(
+                            meta["category"], reasons[str(ep["episode_id"])]
+                        )
+                self.assertFalse(run(r, live=True, ask=self.recovery_model)["planned"])
+                path.unlink()
+                state["episodes"].clear()
+                result = run(r, live=True, ask=self.recovery_model)
+                self.assertEqual(result["approved"], [1, 2, 3], result)
+
+    def test_evidence_diagnostics(self):
+        from script_creator.agents import fact_checker
+        from script_creator.state import Deferred
+
+        with patch.object(fact_checker, "sources", return_value=[]):
+            with self.assertRaisesRegex(Deferred, "No usable"):
+                fact_checker.check(self.ask, TINY, {})
+        with patch.object(
+            fact_checker,
+            "sources",
+            return_value=[dict(EVIDENCE[0], excerpt="wrong source")],
+        ):
+            with self.assertRaisesRegex(Deferred, "Invalid quotation"):
+                fact_checker.check(self.ask, TINY, {})
+
+    def test_html_results_cannot_borrow_another_snippet(self):
+        from core.shared.web_search import _via_html
+
+        html = (
+            '<a class="result__a" href="https://a.example">First</a>'
+            '<a class="result__a" href="https://b.example">Second</a>'
+            '<div><a class="result__snippet">Reliable <b>evidence</b> here</a></div>'
+        )
+        with patch("requests.post", return_value=Mock(ok=True, text=html)):
+            rows = _via_html(
+                "query", region="in-en", timelimit=None, max_results=3, safesearch="on"
+            )
+        self.assertEqual([r["body"] for r in rows], ["", "Reliable evidence here"])
+
+    def test_recovery_only_accepts_reviewed_sourced_categories(self):
+        from script_creator.agents.topic_critic import select
+
+        cards = knowledge("evergreen")
+        valid = dict(
+            category="animals",
+            title="The hive points the way",
+            angle="Bee movement",
+            query="honey bee waggle dance",
+            source=None,
+            card="bee",
+            scores=dict.fromkeys(TOPIC, 90),
+        )
+        for update in (
+            {"scores": dict.fromkeys(TOPIC, 79)},
+            {"card": "unknown"},
+            {"category": "math"},
+            {"source": 0},
+        ):
+            ask = Mock(return_value={"topics": [{**valid, **update}]})
+            self.assertFalse(select(ask, TINY, [], [], [], {}, [], 3, cards=cards))
+        self.assertFalse(
+            select(
+                Mock(return_value={"topics": [valid]}),
+                TINY,
+                [],
+                [valid["title"]],
+                [],
+                {},
+                [],
+                3,
+                cards=cards,
+            )
+        )
+
+    def test_empty_search_recovers_only_evergreen_reference(self):
+        from script_creator.agents.web_researcher import sources
+
+        topic = dict(query="Honey bee", category="animals")
+        with (
+            patch("script_creator.agents.web_researcher.ddg_text", return_value=[]),
+            patch("requests.get") as get,
+        ):
+            get.return_value.json.return_value = {
+                "query": {
+                    "pages": [dict(title="Honey bee", lastrevid=1245, extract=QUOTE)]
+                }
+            }
+            self.assertEqual(
+                sources(topic)[0]["url"],
+                "https://en.wikipedia.org/w/index.php?oldid=1245",
+            )
+            topic["news"] = dict(publisher="google_news", title="Bees", excerpt="Bees")
+            self.assertFalse(sources(topic))
+            get.assert_called_once()
+
+    def test_expired_backlog_cache_cannot_reach_upload_without_media(self):
+        from core.pipeline.execution import ExecutionMixin
+
+        runner = Mock()
+        runner.cfg.slots = {"primary": None}
+        runner._is_quota_blocked.return_value = False
+        runner._effective_targets.return_value = {"yt", "ig", "fb"}
+        runner.plugin.resolve_media_path.return_value = self.root / "missing.mp4"
+        runner.plugin.generate_episode_media.side_effect = RuntimeError(
+            "entered renderer"
+        )
+        ep = dict(
+            episode_id=50,
+            slot="backlog",
+            status="generated",
+            instagram_url="instagram",
+            facebook_url="facebook",
+            storage_video_url="https://res.cloudinary.com/demo/video/upload/expired.mp4",
+        )
+        with patch("core.pipeline.execution.requests.get") as get:
+            get.return_value = Mock(ok=False, status_code=503, content=b"", text="")
+            self.assertTrue(ExecutionMixin.process_episode(runner, ep))
+            runner.plugin.generate_episode_media.assert_not_called()
+            get.return_value = Mock(ok=False, status_code=404)
+            with self.assertRaisesRegex(RuntimeError, "entered renderer"):
+                ExecutionMixin.process_episode(runner, ep)
+            runner.plugin.generate_episode_media.assert_called_once_with(
+                ep, force=False
+            )
+            runner.yt.upload_short.assert_not_called()
+            self.assertNotIn("storage_video_url", ep)
+            self.assertEqual(
+                (ep["instagram_url"], ep["facebook_url"]), ("instagram", "facebook")
+            )
 
     def test_dispatch(self):
         for ch in (TINY, "zinker"):

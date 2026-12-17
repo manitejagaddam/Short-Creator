@@ -8,6 +8,7 @@ import json
 from core.shared.util import atomic_write_json
 from core.scripts_store import has_prepared_script
 from script_creator.agents.model import Models
+from script_creator.agents.topic_critic import select
 from script_creator.agents.script_writer import adapter
 from script_creator.config import CATEGORIES, GENRES, TINY, VERSION, knowledge
 from script_creator.graph import research_graph, editorial_graph, INVALID
@@ -177,6 +178,70 @@ def slots(cfg, episodes, today):
             next_id += 1
 
 
+def refill(ask, channel, journal, targets, context, save):
+    """Append alternatives, retaining old journal indices, category choices and retry limits."""
+    assignments = journal["assignments"]
+    attempts = journal.setdefault("refills", {})
+    gaps = {}
+    for ep in targets:
+        eid = str(ep["episode_id"])
+        group = assignments.get(eid, [])
+        if attempts.get(eid, 0) >= 2 or any(
+            f"{eid}:{i}" not in journal["rejected"] for i in range(len(group))
+        ):
+            continue
+        gaps[eid] = group[0]["category"] if group else None
+    if not gaps:
+        return []
+    prior = [topic for group in assignments.values() for topic in group]
+    required = {c for c in gaps.values() if c}
+    used = set(context["used"]) | {t["category"] for t in prior}
+    used_cards = {t.get("card") for t in prior}
+    used_cards.update(context.get("recent_cards", []))
+    cards = {
+        key: card
+        for key, card in knowledge("evergreen").items()
+        if key not in used_cards
+        and any(
+            c in CATEGORIES[channel] and c not in used - required
+            for c in card["categories"]
+        )
+    }
+    if not cards:
+        return []
+    options = select(
+        ask,
+        channel,
+        [],
+        context["titles"] + [t["title"] for t in prior],
+        context["recent"][-30:] + [[t["title"], t["angle"][:60]] for t in prior],
+        context["metrics"],
+        sorted(used - required),
+        len(cards),
+        cards=cards,
+        required=sorted(required),
+    )
+    added = set()
+    # Allocate constrained slots first. A source is used at most once per day.
+    for eid, category in sorted(gaps.items(), key=lambda pair: pair[1] is None):
+        attempts[eid] = attempts.get(eid, 0) + 1
+        for group in options:
+            topic = group[0]
+            if topic["card"] in used_cards or (
+                category and topic["category"] != category
+            ):
+                continue
+            if not category and topic["category"] in used:
+                continue
+            assignments.setdefault(eid, []).append(topic)
+            used_cards.add(topic["card"])
+            used.add(topic["category"])
+            added.add(eid)
+            break
+    save()
+    return [ep for ep in targets if str(ep["episode_id"]) in added]
+
+
 def run(
     runner, *, live=False, preview=False, status=False, ep_id=None, ask=None, state=None
 ):
@@ -189,7 +254,17 @@ def run(
         report = {
             k: v
             for k, v in journal.items()
-            if k in ("date", "approved", "errors", "calls", "rejected")
+            if k
+            in (
+                "date",
+                "approved",
+                "errors",
+                "calls",
+                "rejected",
+                "rejection_reasons",
+                "refills",
+                "refill_error",
+            )
         }
         for ep in runner.load_episodes()["episodes"]:
             meta = ep.get("creator")
@@ -321,10 +396,12 @@ def run(
         except (Deferred, *INVALID) as exc:
             for ep in missing:
                 reject(ep, "Research unavailable: " + type(exc).__name__)
-            targets = [e for e in targets if e not in missing]
-    for original in targets:
+            if isinstance(exc, Deferred):
+                targets = [e for e in targets if e not in missing]
+
+    def process(original):
         eid = str(original["episode_id"])
-        reason = "No qualifying category"
+        reason = journal["errors"].get(eid, "No qualifying category")
         for i, topic in enumerate(journal["assignments"].get(eid, [])):
             token = f"{eid}:{i}"
             if token in journal["rejected"]:
@@ -353,6 +430,7 @@ def run(
                     hash=fingerprint(ep),
                     category=topic["category"],
                     source=topic["news"],
+                    card=topic.get("card"),
                     facts=result["facts"],
                     score=score,
                     revisions=result["revisions"],
@@ -378,6 +456,7 @@ def run(
                 )
                 if "unavailable" in reason or "budget" in reason:
                     break
+                journal.setdefault("rejection_reasons", {})[token] = reason
                 journal["rejected"].append(token)
                 journal["progress"].pop(token, None)
                 save()
@@ -385,7 +464,7 @@ def run(
             if live:
                 if runner.now().date().isoformat() != today:
                     out["deferred"][eid] = "IST day changed"
-                    return out
+                    return
                 if cfg.slug == TINY:
                     ep["playlist_order"] = 1 + max(
                         (
@@ -407,14 +486,34 @@ def run(
                 score=score, category=topic["category"], revisions=result["revisions"]
             )
             journal["errors"].pop(eid, None)
+            out["deferred"].pop(eid, None)
             journal["progress"].pop(token, None)
             save()
             break
         else:
             reject(original, reason)
-            continue
+            return
         if eid not in journal["approved"]:
             reject(original, reason)
+
+    for original in targets:
+        process(original)
+    if out["deferred"] and runner.now().date().isoformat() == today:
+        context["recent_cards"] = [
+            e.get("creator", {}).get("card") for e in recent[-21:]
+        ]
+        deferred = [e for e in targets if str(e["episode_id"]) in out["deferred"]]
+        try:
+            replacements = refill(call, cfg.slug, journal, deferred, context, save)
+        except (Deferred, *INVALID) as exc:
+            save(
+                refill_error=str(exc)
+                if isinstance(exc, Deferred)
+                else type(exc).__name__
+            )
+        else:
+            for original in replacements:
+                process(original)
     return out
 
 
