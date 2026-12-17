@@ -112,9 +112,8 @@ jobs:
       default_edge_tts_voice: en-US-ChristopherNeural
       default_launch_start_date: '2026-12-08'
       artifact_name_prefix: zinker
-      artifact_paths: |
-        zinker/output/**/*.mp4
-        zinker/logs/
+      artifact_log_paths: zinker/logs/
+      artifact_video_paths: 'zinker/output/**/*.mp4'
       commit_paths: >-
         zinker/data/stickman_episodes.json
         zinker/data/scripts.json
