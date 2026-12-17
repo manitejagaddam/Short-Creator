@@ -3,23 +3,492 @@
   "version": 1,
   "approved": {},
   "errors": {
-    "15": "Script failed editorial gate",
-    "103": "Fact checker rejected premise",
-    "102": "Script failed editorial gate"
+    "15": "Prompt gate failed after correction",
+    "103": "Prompt gate failed after correction",
+    "102": "Prompt gate failed after correction"
   },
-  "calls": 24,
+  "calls": 48,
   "rejected": [
     "15:0",
     "103:0",
     "102:0",
     "15:1",
-    "103:1",
-    "102:1",
-    "15:2",
     "103:2",
     "102:2"
   ],
-  "progress": {},
+  "progress": {
+    "15:2": {
+      "facts": [
+        {
+          "claim": "A Möbius strip is made by giving one of the two ends a half twist and then reattaching the ends.",
+          "sources": [
+            {
+              "url": "https://mathworld.wolfram.com/MoebiusStrip.html",
+              "quote": "giving one of the two ends thus produced a half twist, and then reattaching the two ends"
+            }
+          ]
+        },
+        {
+          "claim": "A Möbius strip is a one‑sided nonorientable surface.",
+          "sources": [
+            {
+              "url": "https://mathworld.wolfram.com/MoebiusStrip.html",
+              "quote": "a one-sided nonorientable surface"
+            }
+          ]
+        }
+      ],
+      "stage": "select",
+      "draft": {
+        "title": "The One‑Sided Loop That Turns Your Paper Into a Magic Trick",
+        "takeaway": "అర్ధ మడతతో కాగితం ఒక‑వైపు రిబ్బన్‌గా మారుతుంది!",
+        "guess_prompt": "ఇది నిజంగా ఒక‑వైపు మాత్రమేనా?",
+        "cheat_sheet": [
+          "అర్ధ మడత = 180°",
+          "కట్ = మధ్యలో",
+          "లూప్ = ఒక్క వైపు"
+        ],
+        "scenes": [
+          {
+            "id": 1,
+            "title": "Hook",
+            "narration": "ఒక కాగితం మడత, ఒక్క వైపు మాత్రమే?",
+            "subtitle_tenglish": "Oka kaagitam madatha, okka vaipu matrame?",
+            "delivery": "slow",
+            "pause_after_sec": 0.65,
+            "image_query": "close-up of a plain paper strip on a wooden table",
+            "visual_prompt": "Close-up, bright lighting, paper on desk, mascot in lower corner"
+          },
+          {
+            "id": 2,
+            "title": "Grandma's Tale",
+            "narration": "అమ్మమ్మ చెప్పింది: మాయలా మారుతుంది!",
+            "subtitle_tenglish": "Ammamma cheppindi: maayala maarutundi!",
+            "delivery": "medium",
+            "pause_after_sec": 0.65,
+            "image_query": "elderly lady smiling, handing paper to a child in a kitchen",
+            "visual_prompt": "Warm kitchen background, mascot peeking from side"
+          },
+          {
+            "id": 3,
+            "title": "Half Twist",
+            "narration": "అర్ధ మడతతో కాగితం తిప్పండి, చూద్దాం!",
+            "subtitle_tenglish": "Ardha madaththo kaagitam thippandi, chooddam!",
+            "delivery": "medium",
+            "pause_after_sec": 0.65,
+            "image_query": "hands twisting one end of the paper 180 degrees",
+            "visual_prompt": "Close hands, clear twist, mascot arrow indicating rotation"
+          },
+          {
+            "id": 4,
+            "title": "Join Ends",
+            "narration": "ఇప్పుడు రెండు చివరలను కలిసి అంటించండి.",
+            "subtitle_tenglish": "Ippudu rendu chevaralanu kalisi antinchandi.",
+            "delivery": "medium",
+            "pause_after_sec": 0.65,
+            "image_query": "paper ends being taped together",
+            "visual_prompt": "Tape glints, mascot shows a check mark"
+          },
+          {
+            "id": 5,
+            "title": "Cut the Loop",
+            "narration": "మధ్యలో కట్ చేయండి, ఏమవుతుంది?",
+            "subtitle_tenglish": "Madhyalo cut cheyyandi, emavutundi?",
+            "delivery": "medium",
+            "pause_after_sec": 0.65,
+            "image_query": "scissors cutting the loop at the middle",
+            "visual_prompt": "Scissors in action, mascot with surprised face"
+          },
+          {
+            "id": 6,
+            "title": "Separate Pieces",
+            "narration": "రెండు భాగాలు విడిపోయాయి, ఇంకా ఒకటి?",
+            "subtitle_tenglish": "Rendu bhaagalu vidipoyayi, inka okati?",
+            "delivery": "medium",
+            "pause_after_sec": 0.65,
+            "image_query": "two separate strips lying side by side",
+            "visual_prompt": "Both strips shown, mascot pointing to each"
+          },
+          {
+            "id": 7,
+            "title": "Flip and Join",
+            "narration": "ఒక భాగాన్ని మల్చి, మళ్లీ అంటించండి.",
+            "subtitle_tenglish": "Oka bhaaganni malchi, malli antinchandi.",
+            "delivery": "medium",
+            "pause_after_sec": 0.65,
+            "image_query": "one strip twisted again and re‑taped",
+            "visual_prompt": "Animation of flip, mascot with loop icon"
+          },
+          {
+            "id": 8,
+            "title": "Second Cut",
+            "narration": "ఇప్పుడు మళ్లీ కట్ చేయండి, ఆశ్చర్యం!",
+            "subtitle_tenglish": "Ippudu malli cut cheyyandi, aashcharyam!",
+            "delivery": "medium",
+            "pause_after_sec": 0.65,
+            "image_query": "scissors cutting the newly formed loop",
+            "visual_prompt": "Scissors cutting, mascot with wide eyes"
+          },
+          {
+            "id": 9,
+            "title": "Möbius Loop",
+            "narration": "మొబియస్ లూప్! ఒక వైపు మాత్రమే!",
+            "subtitle_tenglish": "Möbius loop! Oka vaipu matrame!",
+            "delivery": "medium",
+            "pause_after_sec": 0.65,
+            "image_query": "final Möbius strip being pulled, showing single surface",
+            "visual_prompt": "Slow spin, mascot with sparkle effect"
+          },
+          {
+            "id": 10,
+            "title": "One‑Side Wonder",
+            "narration": "ఇది ఎప్పటికీ ముగియదు, మీరు చూశారా?",
+            "subtitle_tenglish": "Idi eppatiki mugiyadu, meeru choosara?",
+            "delivery": "slow",
+            "pause_after_sec": 0.65,
+            "image_query": "close‑up of hand tracing the strip without lifting",
+            "visual_prompt": "Hand moving, mascot drawing a line on it"
+          },
+          {
+            "id": 11,
+            "title": "Open Loop Question",
+            "narration": "మీ కుటుంబంలో మరో మాయ ఏమిటి?",
+            "subtitle_tenglish": "Mee kutumbam lo maro maaya emiti?",
+            "delivery": "slow",
+            "pause_after_sec": 0.65,
+            "image_query": "family gathered, smiling, looking at the strip",
+            "visual_prompt": "Warm family scene, mascot waving goodbye"
+          }
+        ]
+      },
+      "revisions": 1,
+      "feedback": {
+        "score": 77.5,
+        "notes": [
+          {
+            "id": 1,
+            "issue": "First second of video is not specified as muted; guideline expects muted opening.",
+            "fix": "Add a brief silent intro (e.g., logo or ambient sound) before narration begins."
+          },
+          {
+            "id": 2,
+            "issue": "Dialogue delivery lacks explicit viewer questions in early scenes; only appears in final scene.",
+            "fix": "Insert rhetorical questions after each key step to increase conversational engagement."
+          },
+          {
+            "id": 3,
+            "issue": "Captions are provided in transliterated Telugu (tenglish) but no native Telugu script.",
+            "fix": "Add Telugu script subtitles alongside tenglish for accessibility."
+          }
+        ]
+      },
+      "ranked_drafts": [],
+      "selected": true
+    },
+    "103:1": {
+      "facts": [
+        {
+          "claim": "Rainbows appear as arcs rather than full circles because we typically only see a portion of the entire circular rainbow.",
+          "sources": [
+            {
+              "url": "https://www.weather.gov/fgz/Rainbow",
+              "quote": "Typically, we only see a portion of the entire circle, leading to the bow shape."
+            }
+          ]
+        }
+      ],
+      "stage": "select",
+      "draft": {
+        "title": "Rainbow Slice: Why Do We Only See a Bow?",
+        "takeaway": "వానవర్ణం నిజంగా ఒక పూర్తి వృత్తం, మనం చూసే భాగం మాత్రమే.",
+        "guess_prompt": "వానవర్ణం ఎందుకు అర్ధచక్రం?",
+        "cheat_sheet": [
+          "వర్షం + సూర్యకాంతి = వానవర్ణం",
+          "కంటి స్థానం = చూపు కోణం",
+          "అవకాశం = ఎత్తు + సూర్యకాంతి"
+        ],
+        "scenes": [
+          {
+            "id": 1,
+            "title": "Hook",
+            "narration": "వర్షం తర్వాత వానవర్ణం ఎందుకు అర్ధచక్రం?",
+            "subtitle_tenglish": "Varsham taruvatha vanavarnam enduku ardhachakram?",
+            "delivery": "excited",
+            "pause_after_sec": 0.65,
+            "image_query": "close-up of a child looking up at a rainbow after rain",
+            "visual_prompt": "child’s face, bright sky, rainbow arc, mascot in lower corner"
+          },
+          {
+            "id": 2,
+            "title": "First Guess",
+            "narration": "అమ్మ అంటారు, నేలపై నీరు మాత్రమే ఉండటం వల్ల.",
+            "subtitle_tenglish": "Amma antaru, nelapai neelu matrame undatam valla.",
+            "delivery": "thoughtful",
+            "pause_after_sec": 0.65,
+            "image_query": "mother in kitchen, steam rising from idli steamer",
+            "visual_prompt": "Amma stirring idli batter, steam curls like a tiny rainbow"
+          },
+          {
+            "id": 3,
+            "title": "Kid’s Idea",
+            "narration": "అన్నయ్య చెబుతాడు, సూర్యకాంతి కేవలం పైకి మాత్రమే వెళ్లుతుంది.",
+            "subtitle_tenglish": "Annayya chebutadu, suryakanti kevalam paiki matrame vellutundi.",
+            "delivery": "playful",
+            "pause_after_sec": 0.65,
+            "image_query": "older brother playing cricket, sun low in sky",
+            "visual_prompt": "brother hits ball, sun at horizon, rainbow hint"
+          },
+          {
+            "id": 4,
+            "title": "Zoom In",
+            "narration": "వాస్తవానికి, ప్రతి బొట్టు నీటి బిందువు వెలుతురు వంగిస్తుంది.",
+            "subtitle_tenglish": "Vastavanga, prati bottu neeti bindu veluthuru vangistundi.",
+            "delivery": "clear",
+            "pause_after_sec": 0.65,
+            "image_query": "microscopic view of water droplet refracting light",
+            "visual_prompt": "diagram of droplet, light entering and exiting, mascot label"
+          },
+          {
+            "id": 5,
+            "title": "Angle Magic",
+            "narration": "వెలుతురు 42° కోణంలో వంపు తీసుకుని, వలయంగా పునఃసృష్టి చేస్తుంది.",
+            "subtitle_tenglish": "Veluthuru 42 degree konamlo vampu teesukuni, valayanga punasrushti chestundi.",
+            "delivery": "enthusiastic",
+            "pause_after_sec": 0.65,
+            "image_query": "animation of light ray at 42-degree angle forming circle",
+            "visual_prompt": "light arc forming part of a circle, mascot pointing"
+          },
+          {
+            "id": 6,
+            "title": "Why Only Part?",
+            "narration": "మన కళ్ళు నేలపై ఉన్నప్పుడు, క్రింద భాగం దాగిపోతుంది.",
+            "subtitle_tenglish": "Mana kallu nelapai unnappudu, krinda bhagam dagipothundi.",
+            "delivery": "calm",
+            "pause_after_sec": 0.65,
+            "image_query": "view from ground showing only top half of a circle",
+            "visual_prompt": "ground line cutting circle, only upper arc visible"
+          },
+          {
+            "id": 7,
+            "title": "Climbing Higher",
+            "narration": "ఎగురుతూ, ఎత్తు పెంచితే, మరిన్ని భాగం కనిపిస్తుంది.",
+            "subtitle_tenglish": "Eguruthu, eththu penchite, marinji bhagam kanipistundi.",
+            "delivery": "inspiring",
+            "pause_after_sec": 0.65,
+            "image_query": "person on hilltop seeing a full rainbow circle",
+            "visual_prompt": "person on hill, full circular rainbow around sun, mascot in corner"
+          },
+          {
+            "id": 8,
+            "title": "Aha Moment",
+            "narration": "అలా చూసి, వానవర్ణం నిజంగా ఒక పూర్తి వృత్తం!",
+            "subtitle_tenglish": "Ala choosi, vanavarnam nijanga okka poorthi vrutham!",
+            "delivery": "joyful",
+            "pause_after_sec": 0.65,
+            "image_query": "full circle rainbow around the sun seen from airplane",
+            "visual_prompt": "airplane window view, complete rainbow circle, mascot smiling"
+          },
+          {
+            "id": 9,
+            "title": "Family Wrap",
+            "narration": "అమ్మ, బిడ్డలు, అన్నయ్య కలిసి, ఆకాశాన్ని చూస్తారు.",
+            "subtitle_tenglish": "Amma, pidalu, annayya kalisi, akasham choostaru.",
+            "delivery": "warm",
+            "pause_after_sec": 0.65,
+            "image_query": "family on rooftop watching rainbow after rain",
+            "visual_prompt": "family silhouettes, full rainbow overhead, mascot lower corner"
+          },
+          {
+            "id": 10,
+            "title": "Open Loop",
+            "narration": "ఇప్పుడు, మీరు ఎప్పుడైనా పూర్తి వృత్తాన్ని చూసారా?",
+            "subtitle_tenglish": "Ippudu, meeru eppudaina poorthi vruthani choosara?",
+            "delivery": "curious",
+            "pause_after_sec": 0.1,
+            "image_query": "question mark over sky with faint rainbow circle",
+            "visual_prompt": "sky with faint full circle, big question mark, mascot winking"
+          }
+        ]
+      },
+      "revisions": 0,
+      "feedback": {
+        "score": 71.75,
+        "notes": [
+          {
+            "id": 1,
+            "issue": "First second muted not indicated",
+            "fix": "Add a brief muted intro (e.g., ambient rain sound) before the first spoken line."
+          },
+          {
+            "id": 2,
+            "issue": "Dialogue delivery lacks explicit conversational questions early on",
+            "fix": "Insert a rhetorical question in the Hook (e.g., \"Did you ever wonder why it looks like a bow?\") to boost engagement."
+          },
+          {
+            "id": 3,
+            "issue": "Pause durations are uniform (0.65 s) and may feel mechanical",
+            "fix": "Vary pause lengths to match emotional beats, longer after key revelations."
+          }
+        ]
+      },
+      "ranked_drafts": [],
+      "selected": true
+    },
+    "102:1": {
+      "facts": [
+        {
+          "claim": "Moonlight is reflected sunlight; the Moon does not produce its own light.",
+          "sources": [
+            {
+              "url": "https://science.nasa.gov/moon/moon-phases/",
+              "quote": "The Moon does not make its own light. \"Moonlight\" is actually reflected sunlight."
+            }
+          ]
+        }
+      ],
+      "stage": "select",
+      "draft": {
+        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
+        "takeaway": "Moonlight is just the Sun’s reflection, like a giant night‑time mirror.",
+        "guess_prompt": "ఎందుకు చంద్రుడు ప్రకాశిస్తాడు?",
+        "cheat_sheet": [
+          "Sun = big lamp",
+          "Moon = shiny plate",
+          "Night sky = mirror"
+        ],
+        "scenes": [
+          {
+            "id": 1,
+            "title": "Hook Question",
+            "narration": "చంద్రుడు ఎందుకు వెలుగుతుంది?",
+            "subtitle_tenglish": "Chandrudu enduku velugutundi?",
+            "delivery": "curiosity",
+            "pause_after_sec": 0.65,
+            "image_query": "close‑up of a curious Telugu child looking at the full moon",
+            "visual_prompt": "child eyes wide, night sky, soft glow, mascot corner"
+          },
+          {
+            "id": 2,
+            "title": "Village Night",
+            "narration": "మొక్కల మధ్య, నక్షత్రాలు ముసురు.",
+            "subtitle_tenglish": "Mokkala madhya, nakshatralu musuru.",
+            "delivery": "scene",
+            "pause_after_sec": 0.65,
+            "image_query": "rural Andhra night with stars and a faint moon",
+            "visual_prompt": "silhouetted palm trees, twinkling stars, mascot lower corner"
+          },
+          {
+            "id": 3,
+            "title": "Sun’s Power",
+            "narration": "సూర్యుడు రోజుకు 1.4 బిలియన్ కిలోవాట్.",
+            "subtitle_tenglish": "Suriyudu roju 1.4 billion kilowatt.",
+            "delivery": "fact",
+            "pause_after_sec": 0.65,
+            "image_query": "bright sun over rice fields",
+            "visual_prompt": "sun rays, golden light, mascot icon"
+          },
+          {
+            "id": 4,
+            "title": "Moon Size",
+            "narration": "చంద్రుడు 3,500 కిలోమీటర్లు, ఐస్ బంతి లాంటిది.",
+            "subtitle_tenglish": "Chandrudu 3500 km, ice ball laanti.",
+            "delivery": "compare",
+            "pause_after_sec": 0.65,
+            "image_query": "moon beside a giant ice sphere illustration",
+            "visual_prompt": "moon and ice ball side by side, mascot corner"
+          },
+          {
+            "id": 5,
+            "title": "Reflectivity",
+            "narration": "చంద్ర ఉపరితలం 12% ప్రతిబింబిస్తుంది.",
+            "subtitle_tenglish": "Chandra upareetham 12% reflect chestundi.",
+            "delivery": "science",
+            "pause_after_sec": 0.65,
+            "image_query": "moon surface texture with sparkle effect",
+            "visual_prompt": "close‑up of moon craters, glint, mascot"
+          },
+          {
+            "id": 6,
+            "title": "Kid Analogy",
+            "narration": "ఇది పెద్ద ఐస్‌క్రీమ్ బౌల్‌లో బల్బ్ లాంటి.",
+            "subtitle_tenglish": "Idi pedda icecream bowl lo bulb laanti.",
+            "delivery": "analogy",
+            "pause_after_sec": 0.65,
+            "image_query": "ice cream bowl with a glowing bulb inside, moon reflected",
+            "visual_prompt": "bright bulb inside bowl, moon reflection, mascot"
+          },
+          {
+            "id": 7,
+            "title": "Prediction Prompt",
+            "narration": "అప్పుడు చంద్రుడి వెలుగు ఎక్కడి నుండి వస్తుంది?",
+            "subtitle_tenglish": "Appudu Chandrudi velugu ekkadi nundi vastundi?",
+            "delivery": "prompt",
+            "pause_after_sec": 0.65,
+            "image_query": "child thinking, thought bubble with sun and moon",
+            "visual_prompt": "thought bubble shows sun, mascot corner"
+          },
+          {
+            "id": 8,
+            "title": "Reveal Sun",
+            "narration": "సూర్యకాంతి చంద్రుని మీద బౌన్స్ అవుతుంది!",
+            "subtitle_tenglish": "Surya kanthi Chandruni meeda bounce avuthundi!",
+            "delivery": "reveal",
+            "pause_after_sec": 0.65,
+            "image_query": "sunray hitting moon and reflecting to Earth",
+            "visual_prompt": "arrows from sun to moon to ground, mascot"
+          },
+          {
+            "id": 9,
+            "title": "Night Mirror",
+            "narration": "రాత్రి ఆకాశం పెద్ద అద్దంలా మారుతుంది.",
+            "subtitle_tenglish": "Ratri aakasham pedda addamla maruthundi.",
+            "delivery": "visual",
+            "pause_after_sec": 0.65,
+            "image_query": "night sky with moon reflecting sun like a mirror",
+            "visual_prompt": "mirror effect, mascot in corner"
+          },
+          {
+            "id": 10,
+            "title": "Family Takeaway",
+            "narration": "చంద్రుడు సూర్యుని బొమ్మను చూపే పెద్ద లైట్‌హౌస్‌ లాంటిది, తెలుసా?",
+            "subtitle_tenglish": "Chandrudu suryuni bommanu choopene pedda lighthouse laanti, telusaa?",
+            "delivery": "closing",
+            "pause_after_sec": 0.65,
+            "image_query": "family looking up at moon together, smiling",
+            "visual_prompt": "grandparents, parents, child under moon, mascot safe zone"
+          }
+        ]
+      },
+      "revisions": 0,
+      "feedback": {
+        "score": 11.8,
+        "notes": [
+          {
+            "id": "A1",
+            "issue": "Uncited reflectivity figure (12% albedo) – no source provided.",
+            "fix": "Add a citation to a reputable source (e.g., NASA or peer‑reviewed article) for the Moon’s albedo value."
+          },
+          {
+            "id": "A2",
+            "issue": "Sun power claim (\"1.4 billion kilowatt\") is orders of magnitude too low; the Sun’s output is ~1.4 × 10^26 W.",
+            "fix": "Correct the figure or remove the claim; if kept, provide an accurate value with a citation."
+          },
+          {
+            "id": "A3",
+            "issue": "First second of the video is not specified as muted; rubric expects a muted opening.",
+            "fix": "Begin with a brief silent visual (e.g., child looking at the moon) before the first spoken line."
+          },
+          {
+            "id": "A4",
+            "issue": "Dialogue lacks explicit viewer questions after analogies; rubric expects conversational prompts.",
+            "fix": "Insert a short question like \"Did you ever wonder why the moon glows?\" after the analogy scene."
+          }
+        ]
+      },
+      "ranked_drafts": [],
+      "selected": true
+    }
+  },
   "slot_ids": {},
   "assignments": {
     "15": [
@@ -425,6 +894,31 @@
     "102:2": {
       "score": 0,
       "findings": "['Wrong word count: 38']"
+    }
+  },
+  "policy_retries": [
+    "15",
+    "103",
+    "102"
+  ],
+  "selected": {
+    "15": {
+      "token": "15:2",
+      "title": "The One‑Sided Loop That Turns Your Paper Into a Magic Trick",
+      "score": 77.5,
+      "original_hash": "8019325f4f8bfe0386e6b2f97ee0871297ff0f597b3f7fc498ac9b44916930da"
+    },
+    "103": {
+      "token": "103:1",
+      "title": "Rainbow Slice: Why Do We Only See a Bow?",
+      "score": 71.75,
+      "original_hash": "92d6bfdffdace44b43e12459667b107ccf244e2eed6d9830568f153e90e15862"
+    },
+    "102": {
+      "token": "102:1",
+      "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
+      "score": 11.8,
+      "original_hash": "582eaf2c0b588abd78a77e293edf85bb56b141a263ae3ab676e029d43950fc36"
     }
   }
 }
