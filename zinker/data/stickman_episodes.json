@@ -4570,10 +4570,10 @@
         "vada_pav",
         "biscuit"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_chaos_comedy/ep_33_rooftop_hangout_three_snacks_one_disaster.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/_hjjlWj7Uns",
+      "instagram_url": "https://www.instagram.com/reel/DhDmpdvtmTn/",
       "facebook_url": null,
       "engine": "zinker_v2",
       "premise_source": "queue_extender",
@@ -4587,8 +4587,8 @@
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
-      "updated_at": "2026-12-16T04:45:47+05:30",
-      "dynamic_insights_note": "Open with a lightning-fast visual setup of an everyday Indian college struggle within the first two seconds to stop the scroll. Maintain a snappy, high-energy pacing using exaggerated student reactions and clean slapstick humor.",
+      "updated_at": "2026-12-17T21:56:40+05:30",
+      "dynamic_insights_note": "Start with an instant high-energy visual hook about college attendance or hostel Wi-Fi drops to grab teen scrollers within two seconds. Keep punchlines snappy and purely situational, leaving all tag-your-friend calls-to-action strictly on t",
       "story_override": {
         "title": "Rooftop Snack Chaos: One Bite Survives the Wind",
         "hook": "Samosa tray flies, pakoras vanish, vada pav drenches.",
@@ -4727,7 +4727,26 @@
       },
       "hook": "Samosa tray flies, pakoras vanish, vada pav drenches.",
       "critic_score": 96,
-      "creator_pending": "2026-12-17"
+      "creator": {
+        "date": "2026-12-17",
+        "version": 1,
+        "selected": true,
+        "hash": "2d28286491bc531be5cb0376426ed60e8333d5d0cf622d08c289b51efe742cda",
+        "score": 96,
+        "saved_backup": true,
+        "reserve": 0,
+        "without_script": "f5d447f2b47e0bc0c8ae68ac2fa6cf570d1e6d8d19ad0f107683d0422fe8b21b",
+        "images": {},
+        "estimated_neurons": 1200
+      },
+      "v2_video_path": "zinker/output/zinker_chaos_comedy/ep_33_rooftop_hangout_three_snacks_one_disaster.mp4",
+      "duration_sec": 23.9,
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "youtube_uploaded_at": "2026-12-17T21:55:59+05:30",
+      "last_uploaded_at": "2026-12-17T21:56:40+05:30",
+      "youtube_playlist_id": "PLfPDYdFcoC5s",
+      "ig_media_id": "18033903701860921"
     },
     {
       "episode_id": 34,
@@ -4891,7 +4910,7 @@
       "hook": "I swore the Wi‑Fi would hold till 9 am, then it died.",
       "critic_score": 100,
       "updated_at": "2026-12-16T11:30:00+05:30",
-      "dynamic_insights_note": "Open with a lightning-fast visual setup of an everyday Indian college struggle within the first two seconds to stop the scroll. Maintain a snappy, high-energy pacing using exaggerated student reactions and clean slapstick humor."
+      "dynamic_insights_note": "Start with an instant high-energy visual hook about college attendance or hostel Wi-Fi drops to grab teen scrollers within two seconds. Keep punchlines snappy and purely situational, leaving all tag-your-friend calls-to-action strictly on t"
     },
     {
       "episode_id": 35,
@@ -5076,7 +5095,7 @@
       },
       "hook": "One friend always swears coding a semester project takes twenty minutes.",
       "critic_score": 88,
-      "dynamic_insights_note": "Open with a lightning-fast visual setup of an everyday Indian college struggle within the first two seconds to stop the scroll. Maintain a snappy, high-energy pacing using exaggerated student reactions and clean slapstick humor."
+      "dynamic_insights_note": "Start with an instant high-energy visual hook about college attendance or hostel Wi-Fi drops to grab teen scrollers within two seconds. Keep punchlines snappy and purely situational, leaving all tag-your-friend calls-to-action strictly on t"
     },
     {
       "episode_id": 36,
@@ -5133,7 +5152,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Open with a lightning-fast visual setup of an everyday Indian college struggle within the first two seconds to stop the scroll. Maintain a snappy, high-energy pacing using exaggerated student reactions and clean slapstick humor."
+      "dynamic_insights_note": "Start with an instant high-energy visual hook about college attendance or hostel Wi-Fi drops to grab teen scrollers within two seconds. Keep punchlines snappy and purely situational, leaving all tag-your-friend calls-to-action strictly on t"
     },
     {
       "episode_id": 37,
@@ -5182,7 +5201,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Open with a lightning-fast visual setup of an everyday Indian college struggle within the first two seconds to stop the scroll. Maintain a snappy, high-energy pacing using exaggerated student reactions and clean slapstick humor."
+      "dynamic_insights_note": "Start with an instant high-energy visual hook about college attendance or hostel Wi-Fi drops to grab teen scrollers within two seconds. Keep punchlines snappy and purely situational, leaving all tag-your-friend calls-to-action strictly on t"
     },
     {
       "episode_id": 38,
@@ -5235,7 +5254,8 @@
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
-      "updated_at": "2026-12-14T11:26:17+05:30"
+      "updated_at": "2026-12-14T11:26:17+05:30",
+      "dynamic_insights_note": "Start with an instant high-energy visual hook about college attendance or hostel Wi-Fi drops to grab teen scrollers within two seconds. Keep punchlines snappy and purely situational, leaving all tag-your-friend calls-to-action strictly on t"
     },
     {
       "episode_id": 39,
@@ -6039,8 +6059,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-17T21:37:08+05:30",
-  "last_uploaded_ep_id": 32,
+  "last_uploaded_at": "2026-12-17T21:56:40+05:30",
+  "last_uploaded_ep_id": 33,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"

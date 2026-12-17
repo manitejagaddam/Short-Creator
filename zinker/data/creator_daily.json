@@ -6,11 +6,14 @@
       "score": 98,
       "saved_backup": true,
       "reason": "director unavailable"
+    },
+    "33": {
+      "score": 96,
+      "saved_backup": true,
+      "reason": "writer unavailable"
     }
   },
-  "errors": {
-    "33": "writer unavailable"
-  },
+  "errors": {},
   "calls": 25,
   "rejected": [
     "32:0",
@@ -525,6 +528,142 @@
         }
       ],
       "hook_framework": "friend_roast_snap",
+      "critic_attempts": 0
+    },
+    "33": {
+      "title": "Rooftop Snack Chaos: One Bite Survives the Wind",
+      "hook": "Samosa tray flies, pakoras vanish, vada pav drenches.",
+      "lesson": "One dry line beats a storm of snacks.",
+      "comment_cta": "Which snack survived your rooftop?",
+      "end_card_text": "TAG YOUR FOOD BUDDY",
+      "next_tease": "",
+      "critic_score": 96,
+      "runtime_mode": "comedy_long",
+      "scenes": [
+        {
+          "id": 1,
+          "name": "Wind steals samosa",
+          "duration_hint": 4.2,
+          "pause_after_sec": 0.16,
+          "narration": "Samosa tray flies, pakoras vanish, vada pav drenches.",
+          "speaker": "Narrator",
+          "camera_motion": "zoom_punch_in",
+          "transition": "whip_pan",
+          "on_screen_text": "HUH?!",
+          "speaker_badge": "STORY",
+          "sfx": "whoosh",
+          "music_mood": "bouncy",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend",
+            "ChillFriend"
+          ],
+          "image_prompt": "Watercolour rooftop at dusk, single string‑lighted table, gusty wind tossing a tray of golden samosas. doodle stickman with bright tangerine scarf flails arms, eyes wide. doodle stickman in glasses watches, notebook half‑open, expression deadpan. Stray dog watches from railing, ears perked, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
+          "delivery": "urgent whisper"
+        },
+        {
+          "id": 2,
+          "name": "Pakoras poof",
+          "duration_hint": 4.0,
+          "pause_after_sec": 0.14,
+          "narration": "My friend shouts, \"Pakoras, come back!\"",
+          "speaker": "MainDoodle",
+          "camera_motion": "pan_left",
+          "transition": "zoom_dissolve",
+          "on_screen_text": "NOPE",
+          "speaker_badge": "ME",
+          "sfx": "boing",
+          "music_mood": "tense",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend"
+          ],
+          "image_prompt": "Close‑up of the table as the wind snatches a plate of pakoras, scattering crumbs. doodle stickman lunges, scarf fluttering, mouth open in a shout. doodle stickman raises an eyebrow, notebook still, a small smile. The stray dog darts toward the crumbs, tail wagging, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
+          "delivery": "panicked fast"
+        },
+        {
+          "id": 3,
+          "name": "Vada pav soak",
+          "duration_hint": 4.5,
+          "pause_after_sec": 0.18,
+          "narration": "I watch rain splash the vada pav like a soggy meme.",
+          "speaker": "CalmFriend",
+          "camera_motion": "ken_burns_in",
+          "transition": "slide_left",
+          "on_screen_text": "SOGGY",
+          "speaker_badge": "FRIEND",
+          "sfx": "splash",
+          "music_mood": "melancholy",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend",
+            "ChillFriend"
+          ],
+          "image_prompt": "Rain starts pouring over the rooftop, drenching a lone vada pav on the plate. doodle stickman, glasses glinting, holds notebook steady, lips pursed in a deadpan comment. doodle stickman looks horrified, scarf soaked. The dog shakes off water, droplets flying, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
+          "delivery": "dry deadpan"
+        },
+        {
+          "id": 4,
+          "name": "Desperate rescue",
+          "duration_hint": 4.3,
+          "pause_after_sec": 0.12,
+          "narration": "I grab a napkin, hope it’s a rescue mission.",
+          "speaker": "MainDoodle",
+          "camera_motion": "dramatic_tilt",
+          "transition": "cut_flash",
+          "on_screen_text": "SAVE?",
+          "speaker_badge": "ME",
+          "sfx": "pop_skid",
+          "music_mood": "urgent",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend"
+          ],
+          "image_prompt": "doodle stickman lunges for a stray napkin on the floor, cape‑like scarf trailing. doodle stickman watches, notebook still, expression unchanged. The napkin flutters uselessly as the wind gusts harder, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles",
+          "delivery": "frantic gasp"
+        },
+        {
+          "id": 5,
+          "name": "Deadpan reaction",
+          "duration_hint": 4.8,
+          "pause_after_sec": 0.2,
+          "narration": "my friend sighs, \"We’ve got one dry biscuit now.\"",
+          "speaker": "CalmFriend",
+          "camera_motion": "ken_burns_out",
+          "transition": "whip_pan",
+          "on_screen_text": "BISCUIT",
+          "speaker_badge": "FRIEND",
+          "sfx": "ding",
+          "music_mood": "light",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend"
+          ],
+          "image_prompt": "Under the table, a single biscuit lies untouched. doodle stickman lifts it gently, glasses reflecting the string lights, delivering a flat line. doodle stickman looks defeated, scarf drooping. The dog sniffs the biscuit, tail wagging, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text",
+          "delivery": "deadpan calm"
+        },
+        {
+          "id": 6,
+          "name": "Punchline loop",
+          "duration_hint": 5.0,
+          "pause_after_sec": 0.65,
+          "narration": "And that’s why the wind never steals a samosa again.",
+          "speaker": "Narrator",
+          "camera_motion": "pan_right",
+          "transition": "zoom_dissolve",
+          "on_screen_text": "THE END",
+          "speaker_badge": "STORY",
+          "sfx": "yay",
+          "music_mood": "upbeat",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend"
+          ],
+          "image_prompt": "Wide shot of the rooftop, string lights glowing, wind calm. doodle stickman holds the dry biscuit, scarf fluttering lightly. doodle stickman smiles, notebook closed. The stray dog sits proudly beside the biscuit. The scene loops back to the empty tray, hinting the samosa is gone, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no watermarks",
+          "delivery": "dry grin"
+        }
+      ],
+      "hook_framework": "rule_of_three_twist",
       "critic_attempts": 0
     }
   }
