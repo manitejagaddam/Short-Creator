@@ -122,6 +122,7 @@ def _fetch_youtube_retention_map(
     access_token: str,
     video_ids: list[str],
     lookback_days: int = 90,
+    extras: dict | None = None,
 ) -> tuple[dict[str, float], str | None]:
     """Query YouTube Analytics API v2 for Zinker per-video `averageViewPercentage`."""
     if not video_ids:
@@ -141,7 +142,7 @@ def _fetch_youtube_retention_map(
                     "ids": "channel==MINE",
                     "startDate": start_d.isoformat(),
                     "endDate": end_d.isoformat(),
-                    "metrics": "views,likes,comments,averageViewPercentage",
+                    "metrics": "views,likes,comments,averageViewPercentage,averageViewDuration,subscribersGained,shares",
                     "dimensions": "video",
                     "filters": f"video=={','.join(chunk)}",
                     "maxResults": 50,
@@ -161,6 +162,13 @@ def _fetch_youtube_retention_map(
             ret_idx = col_names.index("averageViewPercentage")
             for row in data.get("rows") or []:
                 if isinstance(row, list) and len(row) > max(vid_idx, ret_idx):
+                    if extras is not None:
+                        extras[str(row[vid_idx])] = {
+                            dest: row[col_names.index(metric)]
+                            for metric, dest in (("averageViewDuration", "average_view_duration"),
+                                                 ("subscribersGained", "subscribers_gained"), ("shares", "shares"))
+                            if metric in col_names and col_names.index(metric) < len(row)
+                        }
                     pct = _clamp_avg_view_pct(row[ret_idx])
                     if pct is not None:
                         out[str(row[vid_idx])] = pct
@@ -256,9 +264,10 @@ def _collect_youtube_insights() -> dict[str, Any]:
             if not page_token:
                 break
 
+        extras: dict = {}
         retention_map: dict[str, float] = {}
         if vid_ids:
-            retention_map, ret_note = _fetch_youtube_retention_map(token, vid_ids)
+            retention_map, ret_note = _fetch_youtube_retention_map(token, vid_ids, extras=extras)
             if ret_note:
                 out["notes"].append(ret_note)
 
@@ -289,6 +298,7 @@ def _collect_youtube_insights() -> dict[str, Any]:
                         "likes": int(st.get("likeCount") or 0),
                         "comments": c_cnt,
                         "avg_view_percentage": retention_map.get(vid),
+                        **extras.get(vid, {}),
                     }
                 )
                 if comment_budget > 0 and c_cnt > 0:
@@ -680,6 +690,9 @@ def sync_zinker_insights(
 
     if not dry_run:
         _save_json_atomic(INSIGHTS_FILE, insights_payload)
+        if channel_cfg is not None:
+            from script_creator.metrics import observe
+            observe(channel_cfg, episodes, insights_payload)
 
         brain = _load_json_safe(BRAIN_FILE, {})
         brain["updated_at"] = now_iso

@@ -34,6 +34,7 @@
  */
 
 const TINY_GENIUS_UTC_SLOTS = {
+  "00:15": { action: "create_scripts", slot: "all", ist: "05:45 IST" },
   "02:00": { slot: "slot_1_0730", ist: "07:30 IST" },
   "05:00": { slot: "slot_2_1030", ist: "10:30 IST" },
   "08:00": { slot: "slot_3_1330", ist: "13:30 IST" },
@@ -43,6 +44,7 @@ const TINY_GENIUS_UTC_SLOTS = {
 };
 
 const ZINKER_UTC_SLOTS = {
+  "00:45": { action: "create_scripts", slot: "all", ist: "06:15 IST" },
   "03:30": { slot: "morning_0900", ist: "09:00 IST" },
   "09:00": { slot: "afternoon_1430", ist: "14:30 IST" },
   "14:30": { slot: "evening_2000", ist: "20:00 IST" },
@@ -69,6 +71,7 @@ const ALLOWED_ACTIONS = new Set([
   "prepare_script_batch",
   "trend_daily",
   "token_health",
+  "create_scripts",
   "long_step",
   "long_prep",
   "long_publish",
@@ -168,6 +171,9 @@ export function utcKeyFromTimestamp(scheduledTime) {
   const d = new Date(scheduledTime || Date.now());
   const hh = String(d.getUTCHours()).padStart(2, "0");
   const rawMin = d.getUTCMinutes();
+  // Honor exact quarter-hour editorial triggers before rounding legacy catch-up ticks.
+  const exact = `${hh}:${String(rawMin).padStart(2, "0")}`;
+  if (TINY_GENIUS_UTC_SLOTS[exact] || ZINKER_UTC_SLOTS[exact]) return exact;
   // Snap jittered seconds/minutes to nearest :00 or :30 slot boundary
   const snappedMin = rawMin < 15 || rawMin >= 45 ? "00" : "30";
   const adjDate = new Date(d.getTime());
@@ -260,7 +266,7 @@ export default {
         }
         console.log(`[cron] ${utcKey} UTC (${job.ist}): triggering ${job.channel} -> ${wf} (slot=${job.slot})`);
         return dispatchWorkflow(env, wf, {
-          action: "run_catchup",
+          action: job.action || "run_catchup",
           slot: "all",
           dry_run: "false",
           due_gate: "true",

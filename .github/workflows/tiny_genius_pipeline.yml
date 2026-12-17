@@ -2,6 +2,7 @@ name: 01 · Tiny Genius · Pipeline
 
 on:
   schedule:
+    - cron: '15 0 * * *'
     # ~07:34, 16:34, 19:04 IST peak daily slots + 10:34, 13:34 IST backlog catch-up ticks + 21:34 IST late long-episode step (due_gate auto-skips Shorts when done)
     - cron: '4 2 * * *'
     - cron: '4 5 * * *'
@@ -28,6 +29,7 @@ on:
           - regenerate_ep
           - collect_analytics
           - sunday_analytics
+          - create_scripts
           - prepare_script_batch
           - trend_daily
           - token_health
@@ -118,7 +120,7 @@ jobs:
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: tiny_genius
-      action: ${{ inputs.action || 'run_catchup' }}
+      action: ${{ github.event.schedule == '15 0 * * *' && 'create_scripts' || inputs.action || 'run_catchup' }}
       ep: ${{ inputs.ep || '' }}
       force: ${{ inputs.force || 'false' }}
       day: ${{ inputs.day || '' }}
@@ -128,8 +130,8 @@ jobs:
       ig_schedule_mode: ${{ inputs.ig_schedule_mode || 'queue' }}
       dry_run: ${{ inputs.dry_run || 'false' }}
       due_gate: ${{ inputs.due_gate || 'false' }}
-      auto_prepare_script_batch: ${{ github.event_name == 'schedule' }}
-      auto_trend_daily: ${{ github.event_name == 'schedule' && github.event.schedule == '4 2 * * *' }}
+      auto_prepare_script_batch: false
+      auto_trend_daily: false
       auto_trend_days_ist: '1,4'
       auto_collect_analytics: ${{ github.event_name == 'schedule' && github.event.schedule == '34 13 * * *' }}
       auto_long_cycle: ${{ github.event_name == 'schedule' && github.event.schedule == '4 16 * * *' }}
@@ -157,6 +159,8 @@ jobs:
         tinygenius/data/quota_ledger.json
         tinygenius/data/cloudflare_ledger.json
         tinygenius/data/daily_context.json
+        tinygenius/data/creator_daily.json
+        tinygenius/data/creator_metrics.json
         tinygenius/data/playlists.json
         tinygenius/data/insights_history.json
         tinygenius/data/content_brain.json

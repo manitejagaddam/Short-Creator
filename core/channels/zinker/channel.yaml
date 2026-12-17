@@ -65,6 +65,7 @@ paths:
   scripts_file: zinker/data/scripts.json
 
 extra:
+  script_creator: true
   default_youtube_secrets_file: ./zinker/credentials/youtube_client_secrets_zinker.json
   default_youtube_token_file: ./zinker/credentials/youtube_token_zinker.json
   default_tags:

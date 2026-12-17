@@ -2,6 +2,7 @@ name: 02 · Zinker · Pipeline
 
 on:
   schedule:
+    - cron: '45 0 * * *'
     # ~08:47 IST (Daily 16-24s / 8-10 beats), ~14:17 IST (Cringe/Tease 16-24s / 8-10 beats), ~20:17 IST (Comedy 16-24s / 8-10 beats), ~22:17 IST (Late-IST Long Episode step)
     - cron: '17 3 * * *'
     - cron: '47 8 * * *'
@@ -26,6 +27,7 @@ on:
           - regenerate_ep
           - collect_analytics
           - sunday_analytics
+          - create_scripts
           - prepare_script_batch
           - trend_daily
           - token_health
@@ -88,14 +90,15 @@ jobs:
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: zinker
-      action: ${{ inputs.action || 'run_catchup' }}
+      action: ${{ github.event.schedule == '45 0 * * *' && 'create_scripts' || inputs.action || 'run_catchup' }}
       ep: ${{ inputs.ep || '' }}
       force: ${{ inputs.force || 'false' }}
       slot: ${{ inputs.slot || 'all' }}
       dry_run: ${{ inputs.dry_run || 'false' }}
       due_gate: ${{ inputs.due_gate || 'false' }}
-      auto_prepare_script_batch: ${{ github.event_name == 'schedule' }}
-      auto_trend_daily: ${{ github.event_name == 'schedule' && github.event.schedule == '17 3 * * *' }}
+      auto_prepare_script_batch: false
+      auto_trend_daily: false
+      auto_collect_analytics: ${{ github.event_name == 'schedule' && github.event.schedule == '47 14 * * *' }}
       auto_long_cycle: ${{ github.event_name == 'schedule' && github.event.schedule == '47 16 * * *' }}
       env_file: zinker/.env
       env_prefix: ZINKER_
@@ -117,6 +120,8 @@ jobs:
         zinker/data/quota_ledger.json
         zinker/data/cloudflare_ledger.json
         zinker/data/daily_context.json
+        zinker/data/creator_daily.json
+        zinker/data/creator_metrics.json
         zinker/data/playlists.json
         zinker/data/content_brain.json
         zinker/data/insights_history.json

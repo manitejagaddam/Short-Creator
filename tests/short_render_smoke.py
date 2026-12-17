@@ -1,6 +1,9 @@
 """Exercise both Short compositors with local synthetic inputs."""
 
-import resource
+import os
+
+if os.name != 'nt':
+    import resource
 import subprocess
 import sys
 import tempfile
@@ -72,6 +75,9 @@ def smoke(root, channel):
         }
         render_v2_cinema_episode(ep, {"scenes": scenes}, paths, audio, video)
     check(video, (1080, 1920), duration + 0.2)
+    if os.name == "nt":
+        print(f"{channel} elapsed={time.monotonic() - start:.2f}s bytes={video.stat().st_size}")
+        return
     stats = resource.getrusage(resource.RUSAGE_SELF)
     print(
         f"{channel} elapsed={time.monotonic() - start:.2f}s cpu={stats.ru_utime + stats.ru_stime:.2f}s peak_rss={stats.ru_maxrss}KiB bytes={video.stat().st_size}"

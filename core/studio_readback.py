@@ -216,6 +216,8 @@ def readback_studio_edits(
                         ep.pop("postponed_reason", None)
                     except Exception:
                         pass
+                if set(diffs) - {"slot", "scheduled_date", "publish_time_ist"}:
+                    ep["creator_locked"] = True
                 ep["updated_at"] = stamp
                 summary["merged"][eid] = sorted(diffs)
                 _log("info", f"Studio read-back: merged Ep {eid} fields {sorted(diffs)} from Supabase.")

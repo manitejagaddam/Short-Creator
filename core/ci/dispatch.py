@@ -13,6 +13,7 @@ CHANNEL_ONLY = {
 COMMON = (
     SHARED
     | LONG
+    | {"create_scripts"}
     | {
         "run_catchup",
         "run_slot",
@@ -59,6 +60,8 @@ def commands(env):
         "render_only",
     }:
         return [["--preview", channel, action]]
+    if action == "create_scripts":
+        return [["-m", "script_creator.runner", "--channel", channel, "--today", mode]]
     if action in SHARED:
         batch = env.get("INPUT_BATCH_SIZE")
         options = (

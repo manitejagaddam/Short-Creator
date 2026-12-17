@@ -143,7 +143,12 @@ class ZinkerPlugin(CreativePlugin):
 
         ep_id = int(ep.get("episode_id") or ep.get("id") or 1)
         bible = self._load_bible()
-        story = generate_v2_story(ep, bible, channel_cfg=self.cfg)
+        if ep.get("creator") and ep.get("story_override"):
+            from zinker.story_engine import _assert_story_nameless
+            story = ep["story_override"]
+            _assert_story_nameless(story)
+        else:
+            story = generate_v2_story(ep, bible, channel_cfg=self.cfg)
 
         out_mp4 = self._resolve_output_mp4_path(ep)
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -157,7 +162,13 @@ class ZinkerPlugin(CreativePlugin):
         )
         with tempfile.TemporaryDirectory(prefix=f"zinker_v2_ep_{ep_id:02d}_") as tmp:
             work_dir = Path(tmp)
-            scene_images = generate_scene_images(ep, story, work_dir, cf_ledger=cf_ledger)
+            initial_used = cf_ledger.used()
+            try:
+                scene_images = generate_scene_images(ep, story, work_dir, cf_ledger=cf_ledger, channel_cfg=self.cfg)
+            finally:
+                if ep.get("creator"):
+                    meta = ep["creator"]
+                    meta["estimated_neurons"] = meta.get("estimated_neurons", 0) + max(0, cf_ledger.used() - initial_used)
             audio_info = synthesize_v2_audio(ep, story, work_dir, channel_cfg=self.cfg)
             rendered = render_v2_cinema_episode(
                 ep=ep,

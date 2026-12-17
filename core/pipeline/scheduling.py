@@ -204,6 +204,10 @@ class SchedulingMixin:
         """Process incomplete episodes scheduled on or before `target_date`."""
         state = self.load_episodes()
         self._apply_studio_readback(state, dry_run=dry_run)
+        if (not dry_run and not force and not render_only
+                and self.cfg.extra.get("script_creator") and target_date in (None, self.now().date().isoformat())):
+            from script_creator.runner import run as prepare_today
+            prepare_today(self, live=True, state=state)
         episodes = state.get("episodes") or []
         launch_start = self._launch_start_date(state)
         resolved_date, _ = self._resolve_target_date(state, explicit_date=target_date)
@@ -269,6 +273,8 @@ class SchedulingMixin:
             if ep.get("status") == "uploaded" and not force:
                 continue
             if not force and (ep.get("quarantined") or self._is_quota_blocked(ep)):
+                continue
+            if ep.get("status") == "pending" and ep.get("creator_pending") and not ep.get("creator_locked"):
                 continue
             ep_slot = str(ep.get("slot") or "")
             pub_dt = self._slot_publish_datetime(self._episode_scheduled_date(ep, launch_start), ep_slot, ep)

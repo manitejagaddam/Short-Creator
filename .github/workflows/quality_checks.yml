@@ -26,10 +26,11 @@ jobs:
           cache-dependency-path: 'requirements-*.txt'
       - run: python -m pip install -r requirements-dev.txt
       - run: actionlint
+      - run: node tests/creator_cron.mjs
       - run: yamllint .github core/channels
-      - run: python -m compileall -q core tinygenius zinker tests
-      - run: ruff check --select F821,F811 --exclude '*.ipynb' core tinygenius zinker tests
-      - run: ruff check --select F401 core/ci core/pipeline core/analytics tests
+      - run: python -m compileall -q core tinygenius zinker script_creator tests
+      - run: ruff check --select F821,F811 --exclude '*.ipynb' core tinygenius zinker script_creator tests
+      - run: ruff check --select F401 core/ci core/pipeline core/analytics script_creator tests
       - name: Prepare audio test dependencies
         run: |
           if ! command -v ffmpeg >/dev/null; then

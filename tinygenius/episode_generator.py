@@ -621,6 +621,7 @@ def _scene_prompt_hash(ep: dict[str, Any], scene: dict[str, Any]) -> str:
     blob = "|".join(
         [
             series_style_lock(ep),
+            *(str(scene[key]) for key in ("visual_version", "deity") if scene.get(key)),
             str(ep.get("series", "")),
             str(scene.get("title", "")),
             str(scene.get("visual_prompt") or scene.get("image_query") or ep.get("visual_idea") or ep.get("title") or ""),
@@ -767,6 +768,8 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
     manifest_lock = threading.Lock()
     fetch_lock = threading.Lock()
     ledger = _get_cloudflare_ledger()
+    if ep.get("creator"):
+        initial_used = ledger.used()
     third_party_sids = _select_third_party_scene_ids(ep, scenes)
     allow_third_party = os.getenv("TINYGENIUS_THIRD_PARTY_VISUALS", "1").strip().lower() not in {"0", "false", "no"}
     used_urls: set[str] = set()
@@ -786,7 +789,7 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
         has_broll = broll_dst.is_file() and broll_dst.stat().st_size > 40_000
         entry = manifest.get(str(sid)) or {}
         attr = entry.get("attribution") if isinstance(entry.get("attribution"), dict) else None
-        if reuse_cached_local and (has_scene_visual_detail(dst) or has_broll):
+        if reuse_cached_local and not ep.get("creator") and (has_scene_visual_detail(dst) or has_broll):
             sources[sid] = str(entry.get("source") or "cached")
             if attr:
                 scene_attrs[sid] = dict(attr)
@@ -799,6 +802,9 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
         return False
 
     def _try_third_party(scene: dict[str, Any], dst: Path, broll_dst: Path) -> tuple[str | None, dict[str, str] | None]:
+        # A generic search hit cannot establish a sacred subject's identity.
+        if scene.get("deity") or (ep.get("creator") and ep.get("series_key") == "devotional_stories"):
+            return None, None
         with fetch_lock:
             src_tag, attr = fetch_third_party_visual(ep, scene, dst, broll_dst, used_urls)
         if not src_tag:
@@ -818,6 +824,8 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
         dst = scenes_dir / f"scene_{sid}.png"
         broll_dst = scenes_dir / f"scene_{sid}_broll.mp4"
         dst.unlink(missing_ok=True)
+        if ep.get("creator"):
+            broll_dst.unlink(missing_ok=True)
         src_name: str | None = None
         scene_attr: dict[str, str] | None = None
 
@@ -886,6 +894,32 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
             "(Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted); "
             "finished scenes are cached and will be reused on retry."
         )
+
+    if ep.get("creator"):
+        from core.config import ChannelRegistry
+        from script_creator.agents.image_reviewer import verify
+
+        def retry(sc, path, prompt):
+            sid = int(sc["id"])
+            fixed = {**sc, "visual_prompt": prompt}
+            manifest.pop(str(sid), None)
+            _save_manifest()
+            (scenes_dir / f"scene_{sid}_broll.mp4").unlink(missing_ok=True)
+            scene_attrs.pop(sid, None)
+            if not generate_cloudflare_scene_image(ep, fixed, path) or not has_scene_visual_detail(path):
+                return False
+            sources[sid] = "cloudflare_flux"
+            manifest[str(sid)] = {"hash": _scene_prompt_hash(ep, sc), "source": sources[sid],
+                                  "correction": _scene_prompt_hash(ep, fixed)}
+            _save_manifest()
+            return True
+
+        paths = [scenes_dir / f"scene_{s['id']}.png" for s in scenes]
+        try:
+            verify(ChannelRegistry.load("tiny_genius"), ep, scenes, paths, ledger, retry)
+        finally:
+            meta = ep["creator"]
+            meta["estimated_neurons"] = meta.get("estimated_neurons", 0) + max(0, ledger.used() - initial_used)
 
     ordered_attrs = [scene_attrs[int(s["id"])] for s in scenes if int(s["id"]) in scene_attrs]
     deduped_attrs = _dedupe_media_attributions(ordered_attrs)
@@ -1956,6 +1990,8 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                         "upgraded": False,
                         "source": "deterministic_pre_script",
                     }
+                elif ep.get("creator"):
+                    raise EpisodePostponeError("Approved script no longer passes Content Brain")
                 else:
                     scenes, brain_meta = critique_and_upgrade_script(ep, llm_scenes)
                     recheck = score_micro_critics(ep, scenes)

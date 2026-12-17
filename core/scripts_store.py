@@ -406,6 +406,8 @@ def hydrate_episodes_from_scripts_file(cfg: ChannelConfig, state: dict[str, Any]
                     changed = True
 
         if changed:
+            ep["creator_locked"] = True
+            ep.pop("creator_pending", None)
             from core.shared.util import channel_now as _channel_now
 
             ep["updated_at"] = _channel_now(cfg.timezone).isoformat(timespec="seconds")

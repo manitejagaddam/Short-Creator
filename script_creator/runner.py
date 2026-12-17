@@ -1,0 +1,452 @@
+"""Daily script preparation. Only --live mutates channel state; this entry point never publishes."""
+
+import argparse
+import copy
+import datetime as dt
+import json
+
+from core.shared.util import atomic_write_json
+from core.scripts_store import has_prepared_script
+from script_creator.agents.model import Models
+from script_creator.agents.script_writer import adapter
+from script_creator.config import CATEGORIES, GENRES, TINY, VERSION, knowledge
+from script_creator.graph import research_graph, editorial_graph, INVALID
+from script_creator.metrics import summary
+from script_creator.state import fingerprint, Deferred
+
+
+def eligible(ep, channel, today):
+    if (
+        ep.get("status") != "pending"
+        or ep.get("quarantined")
+        or ep.get("scheduled_date") != today
+    ):
+        return False
+    if any(
+        ep.get(k)
+        for k in (
+            "custom_storyline",
+            "user_storyline",
+            "manual_script",
+            "creator_locked",
+            "youtube_url",
+            "instagram_url",
+            "facebook_url",
+            "video_path",
+            "storage_video_url",
+            "youtube_scheduled_at",
+            "facebook_scheduled_at",
+            "instagram_scheduled_at",
+            "last_uploaded_at",
+        )
+    ):
+        return False
+    meta = ep.get("creator", {})
+    if meta:
+        return meta["date"] != today and meta["hash"] == fingerprint(ep)
+    expected = knowledge("legacy_auto").get(channel, {}).get(str(ep["episode_id"]))
+    if expected or has_prepared_script(ep, channel):
+        return fingerprint(ep) == expected
+    return (
+        ep.get("premise_source") in ("queue_extender", "script_creator")
+        or ep.get("topic_source") in ("llm_queue", "script_creator")
+        or str(ep.get("llm_source", "")).startswith(("groq:", "gemini:"))
+    )
+
+
+def prepare_episode(cfg, original, topic, playlists):
+    category = topic["category"]
+    key = CATEGORIES[cfg.slug][category]
+    playlist = max(
+        (p for p in playlists if p["series_key"] == key),
+        key=lambda p: p.get("playlist_volume", 1),
+    )
+    ep = copy.deepcopy(original)
+    for k in (
+        "story_override",
+        "script_override",
+        "hook_framework",
+        "hook",
+        "hook_line",
+        "takeaway",
+        "critic_score",
+        "visual_idea",
+        "youtube_title",
+        "youtube_description",
+        "youtube_tags",
+        "instagram_caption",
+        "facebook_caption",
+        "guess_prompt",
+        "cheat_sheet",
+        "media_attributions",
+        "creator",
+        "postponed_reason",
+        "creator_pending",
+        "quiz_question",
+        "script_keywords",
+        "context_sources",
+        "hook_seed",
+        "poster_path",
+        "storage_poster_url",
+        "visual_source",
+        "youtube_playlist_id",
+        "description",
+        "next_tease",
+        "end_card_text",
+        "playlist_order",
+    ):
+        ep.pop(k, None)
+    ep.update(
+        title=topic["title"][:95],
+        playlist_key=playlist["key"],
+        playlist_name=playlist["playlist_name"],
+        playlist_volume=playlist.get("playlist_volume", 1),
+        llm_source="script_creator",
+        hook=topic["angle"],
+        topic_source="script_creator",
+    )
+    if playlist.get("youtube_playlist_id"):
+        ep["youtube_playlist_id"] = playlist["youtube_playlist_id"]
+    if cfg.slug == TINY:
+        ep.update(
+            series_key=key,
+            series=playlist["series"],
+            use_mascot=bool(playlist["use_mascot"]),
+            visual_mode=playlist["visual_mode"],
+            tts_lang="te-IN",
+            takeaway=topic["angle"],
+            topic_category={"devotional": "god", "inventions": "tech"}.get(
+                category, "free"
+            ),
+            youtube_tags=["Telugu", "Tiny Genius", "Kids Education", category],
+        )
+    else:
+        ep.update(
+            playlist_slug=playlist["slug"],
+            runtime_mode=key,
+            genre=GENRES[key],
+            premise_source="script_creator",
+            setting_hint=("Outer space capsule. " if category == "space" else "")
+            + topic["angle"],
+            characters=["MainDoodle", "CalmFriend", "HyperFriend"],
+            props_used=[],
+            hook_line=topic["angle"],
+            problem=topic["angle"],
+            escalation=[],
+            twist="",
+            lesson="",
+            comment_cta="",
+        )
+    return ep
+
+
+def slots(cfg, episodes, today):
+    """Count occupied slots, including uploads and creator-owned work. Allocate missing IDs only on success."""
+    entries = [
+        e
+        for e in episodes
+        if e.get("scheduled_date") == today and e.get("slot") in cfg.slots
+    ]
+    next_id = max((int(e["episode_id"]) for e in episodes), default=0) + 1
+    day = (
+        dt.date.fromisoformat(today) - dt.date.fromisoformat(cfg.launch_start_date)
+    ).days + 1
+    for key, slot in list(cfg.slots.items())[:3]:
+        match = [e for e in entries if e["slot"] == key]
+        if match:
+            if len(match) == 1 and eligible(match[0], cfg.slug, today):
+                yield match[0]
+        elif day > 0 and len(entries) < 3:
+            new = dict(
+                episode_id=next_id,
+                scheduled_date=today,
+                slot=key,
+                publish_time_ist=slot.time_ist,
+                day=day,
+                week=(day - 1) // 7 + 1,
+                status="pending",
+                topic_source="script_creator",
+            )
+            if cfg.slug == TINY:
+                new.update(sequence_no=next_id)
+            else:
+                new.update(
+                    episode_code=f"ZK-{next_id:03}", rank=next_id, engine="zinker_v2"
+                )
+            yield new
+            next_id += 1
+
+
+def run(
+    runner, *, live=False, preview=False, status=False, ep_id=None, ask=None, state=None
+):
+    cfg = runner.cfg
+    now = runner.now()
+    today = now.date().isoformat()
+    path = cfg.paths.data_dir / "creator_daily.json"
+    journal = json.loads(path.read_text(encoding="utf8")) if path.exists() else {}
+    if status:
+        report = {
+            k: v
+            for k, v in journal.items()
+            if k in ("date", "approved", "errors", "calls", "rejected")
+        }
+        for ep in runner.load_episodes()["episodes"]:
+            meta = ep.get("creator")
+            if meta and meta["date"] == journal.get("date"):
+                images = list(meta.get("images", {}).values())
+                report.setdefault("production", {})[str(ep["episode_id"])] = dict(
+                    status=ep.get("status"),
+                    estimated_neurons=meta.get("estimated_neurons"),
+                    retries=sum(bool(img.get("retried")) for img in images),
+                    image_reviews=[img.get("status") for img in images],
+                )
+        return report
+    if journal.get("date") != today or journal.get("version") != VERSION:
+        journal = dict(
+            date=today,
+            version=VERSION,
+            approved={},
+            errors={},
+            calls=0,
+            rejected=[],
+            progress={},
+        )
+    if state is None:
+        state = runner.load_episodes()
+        if live:
+            runner._apply_studio_readback(state, dry_run=False)
+    episodes = state["episodes"]
+    targets = list(slots(cfg, episodes, today))
+    # Keep empty-slot IDs stable across partial success. Never reuse an occupied ID.
+    reserved = journal.setdefault("slot_ids", {})
+    taken = {e["episode_id"] for e in episodes}
+    for ep in targets:
+        if ep in episodes:
+            continue
+        eid = reserved.get(ep["slot"])
+        if eid is None or eid in taken:
+            eid = max([0, *taken, *reserved.values()]) + 1
+        reserved[ep["slot"]] = eid
+        taken.add(eid)
+        ep["episode_id"] = eid
+        if cfg.slug == TINY:
+            ep["sequence_no"] = eid
+        else:
+            ep.update(episode_code=f"ZK-{eid:03}", rank=eid)
+    if ep_id is not None:
+        targets = [e for e in targets if e["episode_id"] == ep_id]
+    out = dict(
+        date=today,
+        channel=cfg.slug,
+        planned=[e["episode_id"] for e in targets],
+        approved=[],
+        deferred={},
+    )
+    if not live and not preview:
+        return out
+    if preview and ep_id is not None and not targets:
+        out["existing"] = next((e for e in episodes if e["episode_id"] == ep_id), None)
+    if not targets:
+        return out
+    limit = max(0, 48 - journal["calls"])
+    model = ask or Models(cfg, limit)
+
+    def save(**fields):
+        journal.update(fields)
+        if live:
+            atomic_write_json(path, journal)
+
+    def call(*args, **kwargs):
+        if journal["calls"] >= 48:
+            raise Deferred("Daily model budget")
+        save(calls=journal["calls"] + 1)
+        return model(*args, **kwargs)
+
+    playlists = json.loads(cfg.paths.playlists_file.read_text(encoding="utf8"))[
+        "playlists"
+    ]
+    long_file = cfg.paths.data_dir / "long_episodes.json"
+    longs = (
+        json.loads(long_file.read_text(encoding="utf8"))["episodes"]
+        if long_file.exists()
+        else []
+    )
+    recent = sorted(
+        [e for e in episodes if e.get("scheduled_date", "") <= today],
+        key=lambda e: e.get("scheduled_date", ""),
+    )[-90:]
+    used = [
+        e.get("creator", {}).get("category")
+        for e in episodes
+        if e.get("scheduled_date") == today and e not in targets
+    ]
+    context = dict(
+        titles=[e.get("title", "") for e in episodes + longs],
+        recent=[
+            [e.get("title"), str(e.get("hook") or e.get("hook_line") or "")[:70]]
+            for e in recent
+        ],
+        metrics=summary(cfg),
+        used=[v for v in used if v],
+        limit=len(targets),
+    )
+
+    def reject(ep, reason):
+        eid = str(ep["episode_id"])
+        out["deferred"][eid] = journal["errors"][eid] = reason
+        if live and ep in episodes:
+            ep["creator_pending"] = today
+            runner.save_episodes(state)
+        save()
+
+    assignments = journal.setdefault("assignments", {})
+    missing = [ep for ep in targets if str(ep["episode_id"]) not in assignments]
+    if missing:
+        context["limit"] = len(missing)
+        context["used"].extend(
+            group[0]["category"] for group in assignments.values() if group
+        )
+        try:
+            ranked = research_graph(call, cfg.slug, now, context, save).invoke(
+                {"candidates": journal.get("candidates", [])}
+            )
+            assignments.update(
+                {
+                    str(ep["episode_id"]): group
+                    for ep, group in zip(missing, ranked["selection"])
+                }
+            )
+            save()
+        except (Deferred, *INVALID) as exc:
+            for ep in missing:
+                reject(ep, "Research unavailable: " + type(exc).__name__)
+            targets = [e for e in targets if e not in missing]
+    for original in targets:
+        eid = str(original["episode_id"])
+        reason = "No qualifying category"
+        for i, topic in enumerate(journal["assignments"].get(eid, [])):
+            token = f"{eid}:{i}"
+            if token in journal["rejected"]:
+                continue
+            progress = journal["progress"].setdefault(token, {})
+
+            def checkpoint(stage, fields):
+                progress.update(fields, stage=stage)
+                save()
+
+            try:
+                ep = prepare_episode(cfg, original, topic, playlists)
+                graph = editorial_graph(call, cfg, ep, topic, checkpoint)
+                result = graph.invoke(progress or {"revisions": 0})
+                story = result["job"]
+                adapter(cfg.slug).apply(ep, story)
+                score = result["feedback"]["score"]
+                ep.update(
+                    critic_score=score,
+                    hook=story["scenes"][0]["narration"],
+                    updated_at=runner.now().isoformat(),
+                )
+                ep["creator"] = dict(
+                    date=today,
+                    version=VERSION,
+                    hash=fingerprint(ep),
+                    category=topic["category"],
+                    source=topic["news"],
+                    facts=result["facts"],
+                    score=score,
+                    revisions=result["revisions"],
+                    prompt_repairs=result["repairs"],
+                    topic_score=topic["score"],
+                    reserve=12
+                    * len(
+                        {
+                            e["slot"]
+                            for e in episodes + targets
+                            if e.get("status") == "pending"
+                            and e.get("scheduled_date") == today
+                            and e.get("slot") in cfg.slots
+                            and e["slot"] != ep["slot"]
+                        }
+                    ),
+                )
+            except (Deferred, *INVALID) as exc:
+                reason = (
+                    str(exc)[:100]
+                    if isinstance(exc, Deferred)
+                    else "Invalid editorial output " + type(exc).__name__
+                )
+                if "unavailable" in reason or "budget" in reason:
+                    break
+                journal["rejected"].append(token)
+                journal["progress"].pop(token, None)
+                save()
+                continue
+            if live:
+                if runner.now().date().isoformat() != today:
+                    out["deferred"][eid] = "IST day changed"
+                    return out
+                if cfg.slug == TINY:
+                    ep["playlist_order"] = 1 + max(
+                        (
+                            int(e.get("playlist_order") or 0)
+                            for e in episodes
+                            if e is not original
+                            and e.get("playlist_key") == ep["playlist_key"]
+                        ),
+                        default=0,
+                    )
+                if original in episodes:
+                    original.clear()
+                    original.update(ep)
+                else:
+                    episodes.append(ep)
+                runner.save_episodes(state)
+            out["approved"].append(ep if preview else ep["episode_id"])
+            journal["approved"][eid] = dict(
+                score=score, category=topic["category"], revisions=result["revisions"]
+            )
+            journal["errors"].pop(eid, None)
+            journal["progress"].pop(token, None)
+            save()
+            break
+        else:
+            reject(original, reason)
+            continue
+        if eid not in journal["approved"]:
+            reject(original, reason)
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--channel", choices=list(CATEGORIES), required=True)
+    parser.add_argument("--today", action="store_true")
+    parser.add_argument("--ep", type=int)
+    modes = parser.add_mutually_exclusive_group()
+    for mode in ("dry-run", "preview", "live", "status"):
+        modes.add_argument("--" + mode, action="store_true")
+    args = parser.parse_args()
+    from core.runner import BasePipelineRunner, ChannelRegistry, _resolve_plugin_class
+
+    cfg = ChannelRegistry.load(args.channel)
+    runner = BasePipelineRunner(
+        cfg,
+        _resolve_plugin_class(cfg.creative_plugin)(cfg),
+        registry=ChannelRegistry.load_all(),
+    )
+    try:
+        result = run(
+            runner,
+            live=args.live,
+            preview=args.preview,
+            status=args.status,
+            ep_id=args.ep,
+        )
+        print(runner.redact(json.dumps(result, ensure_ascii=False, indent=2)))
+    finally:
+        runner.close()
+
+
+if __name__ == "__main__":
+    main()

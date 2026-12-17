@@ -68,6 +68,7 @@ class BaseAnalyticsCollector:
         access_token: str,
         video_ids: list[str],
         lookback_days: int = 90,
+        extras: dict | None = None,
     ) -> tuple[dict[str, float], str | None]:
         if not video_ids:
             return {}, None
@@ -81,7 +82,7 @@ class BaseAnalyticsCollector:
                     "ids": "channel==MINE",
                     "startDate": start_d.isoformat(),
                     "endDate": end_d.isoformat(),
-                    "metrics": "views,likes,comments,averageViewPercentage",
+                    "metrics": "views,likes,comments,averageViewPercentage,averageViewDuration,subscribersGained,shares",
                     "dimensions": "video",
                     "filters": f"video=={','.join(video_ids[:50])}",
                     "maxResults": 50,
@@ -102,6 +103,13 @@ class BaseAnalyticsCollector:
             out: dict[str, float] = {}
             for row in data.get("rows") or []:
                 if isinstance(row, list) and len(row) > max(vid_idx, ret_idx):
+                    if extras is not None:
+                        extras[str(row[vid_idx])] = {
+                            dest: row[col_names.index(metric)]
+                            for metric, dest in (("averageViewDuration", "average_view_duration"),
+                                                 ("subscribersGained", "subscribers_gained"), ("shares", "shares"))
+                            if metric in col_names and col_names.index(metric) < len(row)
+                        }
                     pct = _clamp_avg_view_pct(row[ret_idx])
                     if pct is not None:
                         out[str(row[vid_idx])] = pct
@@ -194,9 +202,10 @@ class BaseAnalyticsCollector:
                 out["ok"] = True
                 return out
 
+            extras: dict = {}
             retention_map: dict[str, float] = {}
             if include_yt_analytics:
-                retention_map, ret_note = self._fetch_youtube_retention_map(token, vid_ids)
+                retention_map, ret_note = self._fetch_youtube_retention_map(token, vid_ids, extras=extras)
                 if ret_note == "yt_analytics_scope_unavailable":
                     out["yt_analytics_scope_ok"] = False
                     out["notes"].append(ret_note)
@@ -238,6 +247,7 @@ class BaseAnalyticsCollector:
                         "likes": int(st.get("likeCount") or 0),
                         "comments": c_cnt,
                         "avg_view_percentage": retention_map.get(vid),
+                        **extras.get(vid, {}),
                     }
                 )
                 if c_cnt > 0 and comment_fetches < max_comment_videos:
@@ -760,6 +770,8 @@ class BaseAnalyticsCollector:
 
         if not dry_run:
             _save_json_atomic(self.cfg.paths.insights_history_file, insights_payload)
+            from script_creator.metrics import observe
+            observe(self.cfg, episodes, insights_payload)
             if self.store is not None and self.store.can_write():
                 self.store.record_run(
                     "analytics.collect",

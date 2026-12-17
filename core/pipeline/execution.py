@@ -166,6 +166,9 @@ class ExecutionMixin:
         creative_ctx: dict[str, Any] = {}
         just_rendered = False
         if needs_render:
+            if ep.get("creator_pending") and not ep.get("creator_locked"):
+                self._warn("Ep %s awaiting Script Creator approval", ep_id)
+                return modified
             if not self._has_curated_script(ep):
                 return self._postpone_missing_script(ep) or modified
             t0 = time.monotonic()

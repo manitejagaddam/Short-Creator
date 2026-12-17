@@ -35,7 +35,7 @@ def reconcile(path, base, ours, remote, work):
     for file, content in zip(files, (ours, base or b"", remote)):
         file.write_bytes(content)
     result = subprocess.run(
-        ["git", "merge-file", "-p", *files], stdout=subprocess.PIPE, check=False
+        ["git", "merge-file", "-p", *files], env=os.environ.copy(), stdout=subprocess.PIPE, check=False
     )
     if result.returncode == 0:
         if path.endswith(".json"):

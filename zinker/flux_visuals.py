@@ -681,6 +681,8 @@ def generate_scene_images(
         sid = int(scene.get("id") or idx)
         scene_seed = (base_seed + sid * 1009) & 0x7FFFFFFF
         prompt, style_lock = _scene_prompt_text(ep, story, scene)
+        if scene.get("visual_version"):
+            style_lock += " | " + scene["visual_version"]
         cache_key = _prompt_cache_key(prompt, style_lock, resolved_model, scene_seed, target_w=target_w, target_h=target_h)
         safe_tag = re.sub(r"[^a-z0-9]+", "_", str(scene.get("name") or f"scene_{sid}").lower()).strip("_")[:24]
         explicit_cutaway = ""
@@ -784,6 +786,24 @@ def generate_scene_images(
                 _finish(task, src)
         if failed is not None:
             raise _fail(failed)
+
+    if ep.get("creator") and channel_cfg and target_w < target_h:
+        from script_creator.agents.image_reviewer import verify
+
+        def retry(sc, path, prompt):
+            task = tasks[int(sc["id"]) - 1]
+            task["cached_png"].unlink(missing_ok=True)
+            fixed, _ = _scene_prompt_text(ep, story, {**sc, "image_prompt": prompt})
+            seed = task["seed"] + 1
+            # Replace the rejected image under the original prompt key for resumed renders.
+            if not _generate_cloudflare_flux(fixed, seed, task["cached_png"], model=resolved_model):
+                return False
+            if not _has_illustration_detail(task["cached_png"]):
+                return False
+            _finish(task, "cloudflare_flux")
+            return True
+
+        verify(channel_cfg, ep, scenes, [t["work_png"] for t in tasks], cf_ledger, retry)
 
     provenance = [
         {"scene_id": t["sid"], "source": t["source"] or "pending", "file": t["cached_png"].name}
