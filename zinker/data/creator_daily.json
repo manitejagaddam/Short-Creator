@@ -1,9 +1,14 @@
 {
   "date": "2026-12-17",
   "version": 1,
-  "approved": {},
+  "approved": {
+    "32": {
+      "score": 98,
+      "saved_backup": true,
+      "reason": "director unavailable"
+    }
+  },
   "errors": {
-    "32": "director unavailable",
     "33": "writer unavailable"
   },
   "calls": 25,
@@ -387,6 +392,140 @@
       "title": "The Midnight Retrieval: Why Do Students Keep Re‑Reading the Same Question?",
       "score": 10.15,
       "original_hash": "ca824f8ce00a3c4aed5ac62cb43ed02240e190d99e0fb1f6d606b3924c2e810f"
+    }
+  },
+  "copies": {
+    "32": {
+      "title": "When Your Best Friend Claims He Has 100% Attendance",
+      "hook": "Sipping tapri chai at nine AM while claiming he never misses a single lecture.",
+      "lesson": "Attendance claims fade faster than hot tapri chai.",
+      "comment_cta": "Which friend uses last week's excuses for today's late entry?",
+      "end_card_text": "TAG THE FRIEND WHO IS ALWAYS LATE",
+      "next_tease": "",
+      "critic_score": 98,
+      "runtime_mode": "cringe_tease",
+      "scenes": [
+        {
+          "id": 1,
+          "name": "The Chai Flex",
+          "duration_hint": 4.71,
+          "pause_after_sec": 0.15,
+          "narration": "Sipping tapri chai at nine AM while claiming he never misses a single lecture.",
+          "speaker": "MainDoodle",
+          "camera_motion": "zoom_punch_in",
+          "transition": "whip_pan",
+          "on_screen_text": "NEVER MISSES?!",
+          "speaker_badge": "ME",
+          "sfx": "pop_skid",
+          "music_mood": "bouncy",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend"
+          ],
+          "image_prompt": "Hand-drawn watercolour college courtyard featuring a lively chai tapri stall and a clock tower set to 9:15 AM. doodle stickman white round-headed stickman character wearing a bright tangerine neck scarf holds a steaming clay cup casually. doodle stickman white oval-headed stickman character wearing tiny round glasses stands nearby holding a sky-blue notebook, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "smug flex"
+        },
+        {
+          "id": 2,
+          "name": "Punctuality Speech",
+          "duration_hint": 4.97,
+          "pause_after_sec": 0.18,
+          "narration": "Brother, attendance is a lifestyle. I am literally punctual every single day.",
+          "speaker": "MainDoodle",
+          "camera_motion": "ken_burns_in",
+          "transition": "slide_left",
+          "on_screen_text": "100% PUNCTUAL!",
+          "speaker_badge": "ME",
+          "sfx": "boing",
+          "music_mood": "bouncy",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend"
+          ],
+          "image_prompt": "Watercolour stickman scene at the college chai tapri. doodle stickman stickman in a bright tangerine scarf poses heroically with stretchy arms, holding his clay chai cup high. doodle stickman stickman peers over his round glasses with a completely unamused, flat expression, clutching his sky-blue notebook, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "super confident, dramatic"
+        },
+        {
+          "id": 3,
+          "name": "Reality Check",
+          "duration_hint": 4.58,
+          "pause_after_sec": 0.2,
+          "narration": "You arrived fifteen minutes late today. The professor locked the door.",
+          "speaker": "CalmFriend",
+          "camera_motion": "pan_left",
+          "transition": "cut_flash",
+          "on_screen_text": "DOOR LOCKED.",
+          "speaker_badge": "FRIEND",
+          "sfx": "whoosh",
+          "music_mood": "bouncy",
+          "characters": [
+            "CalmFriend"
+          ],
+          "image_prompt": "Watercolour courtyard view showing the college clock tower clearly pointing to 9:20 AM and a classroom building with a closed door in the background. doodle stickman stickman in round glasses points toward the clock while holding his sky-blue notebook. doodle stickman stickman flinches nervously, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "deadpan reality check"
+        },
+        {
+          "id": 4,
+          "name": "The Fake Excuse",
+          "duration_hint": 4.58,
+          "pause_after_sec": 0.16,
+          "narration": "Bro, look! My bus tracker screenshot proves traffic delayed me!",
+          "speaker": "MainDoodle",
+          "camera_motion": "zoom_punch_in",
+          "transition": "whip_pan",
+          "on_screen_text": "PROOF HERE!",
+          "speaker_badge": "ME",
+          "sfx": "ding",
+          "music_mood": "bouncy",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "Close shot in watercolour style near a campus bulletin board. doodle stickman stickman with stretchy black ink arms waves a tiny doodle smartphone excitedly, his tangerine neck scarf fluttering as he tries to justify his delay. doodle stickman stickman leans in slowly to inspect, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "panicked defensive burst"
+        },
+        {
+          "id": 5,
+          "name": "Exposing the Timestamp",
+          "duration_hint": 4.19,
+          "pause_after_sec": 0.6,
+          "narration": "That screenshot timestamp is from last Wednesday.",
+          "speaker": "CalmFriend",
+          "camera_motion": "dramatic_tilt",
+          "transition": "slide_left",
+          "on_screen_text": "LAST WEEK?!",
+          "speaker_badge": "FRIEND",
+          "sfx": "pop_skid",
+          "music_mood": "bouncy",
+          "characters": [
+            "CalmFriend",
+            "ChillFriend"
+          ],
+          "image_prompt": "Watercolour stickman comedy beat by the courtyard bulletin board. doodle stickman stickman taps the phone screen deadpan while holding his sky-blue notebook, wearing tiny round glasses. doodle stickman stickman freezes in complete, awkward silence with big cartoon eyes wide open, Featuring chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "dry unimpressed monotone"
+        },
+        {
+          "id": 6,
+          "name": "The Punchline Loop",
+          "duration_hint": 4.97,
+          "pause_after_sec": 0.25,
+          "narration": "Relax! I am right on time for lecture... next semester.",
+          "speaker": "MainDoodle",
+          "camera_motion": "ken_burns_out",
+          "transition": "zoom_dissolve",
+          "on_screen_text": "NEXT SEMESTER!",
+          "speaker_badge": "ME",
+          "sfx": "splash",
+          "music_mood": "bouncy",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend"
+          ],
+          "image_prompt": "Watercolour college courtyard setting near the chai tapri stall. doodle stickman stickman in a bright tangerine scarf slumps sheepishly, taking another slow sip from his clay chai cup. doodle stickman stickman shakes his head flatly while closing his sky-blue notebook, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "nervous sheepish chuckle"
+        }
+      ],
+      "hook_framework": "friend_roast_snap",
+      "critic_attempts": 0
     }
   }
 }

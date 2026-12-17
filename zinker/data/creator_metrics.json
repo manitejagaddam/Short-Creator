@@ -157,12 +157,37 @@
   "youtube:26:48": {
     "category": null,
     "platform": "youtube",
-    "age": 45.36,
+    "age": 46.01,
     "target": 48,
-    "delta": 2.6355555555555554,
-    "observed": "2026-12-17T20:54:20+05:30",
+    "delta": 1.9916666666666671,
+    "observed": "2026-12-17T21:32:58+05:30",
     "values": {
       "views": 0
+    }
+  },
+  "youtube:10:168": {
+    "category": null,
+    "platform": "youtube",
+    "age": 156.47,
+    "target": 168,
+    "delta": 11.526388888888903,
+    "observed": "2026-12-17T21:32:58+05:30",
+    "values": {
+      "views": 895
+    }
+  },
+  "instagram:10:168": {
+    "category": null,
+    "platform": "instagram",
+    "age": 156.47,
+    "target": 168,
+    "delta": 11.528055555555568,
+    "observed": "2026-12-17T21:32:58+05:30",
+    "values": {
+      "views": 117,
+      "avg_watch_ms": 9296,
+      "shares": 0,
+      "saved": 0
     }
   }
 }
