@@ -5481,32 +5481,40 @@
       "series_key": "science_mysteries",
       "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
       "playlist_volume": 1,
+      "playlist_order": 19,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Why Is Half the Rainbow Missing? | ఇంద్రధనుస్సు అసలు ఆకారం ఏంటి?",
-      "status": "uploaded",
-      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_15_why_is_half_the_rainbow_missing.mp4",
-      "youtube_url": "https://www.youtube.com/shorts/bEQ8Hrvc_qA",
-      "youtube_scheduled_at": null,
-      "instagram_url": "https://www.instagram.com/reel/DhDnutNgobx/",
-      "instagram_schedule_note": null,
-      "facebook_url": null,
-      "facebook_scheduled_at": null,
-      "llm_source": "script_override",
-      "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-17T22:06:31+05:30",
-      "tts_lang": "te-IN",
-      "topic_category": "free",
       "hook": "ఇంద్రధనుస్సులో మిగతా సగం ఎక్కడికి పోయింది?",
-      "topic_source": "script_creator",
-      "youtube_playlist_id": "PLXZPhFIfhl5o",
       "takeaway": "From high above the ground a rainbow can appear as a full circle.",
+      "visual_idea": "Wide view of a vivid rainbow arch ending at the horizon over green paddy fields, a curious child tracing the arch with one finger.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+      "youtube_title": "",
+      "youtube_description": "",
       "youtube_tags": [
         "Telugu",
         "Tiny Genius",
         "Kids Education",
         "science"
       ],
+      "instagram_caption": "",
+      "status": "uploaded",
+      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_15_why_is_half_the_rainbow_missing.mp4",
+      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_15_why_is_half_the_rainbow_missing_poster.png",
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/bEQ8Hrvc_qA",
+      "youtube_playlist_id": "PLXZPhFIfhl5o",
+      "youtube_scheduled_at": null,
+      "instagram_url": "https://www.instagram.com/reel/DhDnutNgobx/",
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": 96.9,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux+wikimedia",
+      "created_at": "2026-12-07T17:20:17.376408+00:00",
+      "updated_at": "2026-12-17T16:36:31.591232+00:00",
+      "last_uploaded_at": "2026-12-17T22:06:30+05:30",
       "script_override": [
         {
           "id": 1,
@@ -5639,61 +5647,9 @@
           "deity": ""
         }
       ],
-      "guess_prompt": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
-      "quiz_question": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
-      "cheat_sheet": {
-        "title": "Why Is Half the Rainbow Missing?",
-        "bullets": [
-          "Sun behind, droplets ahead",
-          "Light bends and reflects",
-          "A rainbow can be a full circle"
-        ]
-      },
-      "visual_idea": "Wide view of a vivid rainbow arch ending at the horizon over green paddy fields, a curious child tracing the arch with one finger.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-      "critic_score": 96.9,
-      "creator": {
-        "date": "2026-12-17",
-        "version": 1,
-        "category": "science",
-        "score": 96.9,
-        "source": null,
-        "card": "sci",
-        "facts": [
-          {
-            "claim": "From high above the ground a rainbow can appear as a full circle.",
-            "sources": [
-              {
-                "url": "https://weather.metoffice.gov.uk/learn-about/weather/optical-effects/rainbows",
-                "quote": "From elevated viewpoints, like a mountain or airplane, you might see a full circle rainbow."
-              }
-            ]
-          }
-        ],
-        "review": "manual storyboard and Content Brain",
-        "selected": true,
-        "prepared_on": "2026-12-17",
-        "reserve_id": "bccc8491698c7cc1fc28e59b4a676a6a7c9f7794563be30b5058e57924116e01",
-        "hash": "0f1e0f2e2ac82c5b0a21e747609ca91484528b4fa4f2268f9f184ce36533a326",
-        "reserve": 12,
-        "without_script": "0217376cb8391316e556fec53b3717e3ca6b0ae65ce5c9cdb53fcd28109af203",
-        "images": {
-          "1": {
-            "status": "unverified"
-          },
-          "8": {
-            "status": "unverified"
-          },
-          "10": {
-            "status": "unverified"
-          }
-        },
-        "estimated_neurons": 1400
-      },
-      "playlist_order": 19,
-      "visual_source": "cloudflare_flux+wikimedia",
+      "visual_verified": true,
+      "tts_lang": "te-IN",
       "hook_framework": "curiosity_gap",
-      "bgm_preset": "play_marimba_bounce",
-      "subtitle_style": "tenglish",
       "media_attributions": [
         {
           "source": "Wikimedia Commons",
@@ -5711,21 +5667,29 @@
           "license": "CC BY-SA 3.0"
         }
       ],
-      "visual_verified": true,
-      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_15_why_is_half_the_rainbow_missing_poster.png",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "youtube_uploaded_at": "2026-12-17T22:05:26+05:30",
-      "last_uploaded_at": "2026-12-17T22:06:30+05:30",
-      "ig_media_id": "18132663557474717"
+      "guess_prompt": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
+      "cheat_sheet": {
+        "title": "Why Is Half the Rainbow Missing?",
+        "bullets": [
+          "Sun behind, droplets ahead",
+          "Light bends and reflects",
+          "A rainbow can be a full circle"
+        ]
+      },
+      "bgm_preset": "play_marimba_bounce",
+      "subtitle_style": "tenglish",
+      "topic_category": "free",
+      "topic_source": "script_creator",
+      "quiz_question": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?"
     },
     {
       "episode_id": 103,
       "sequence_no": 65,
       "playlist_key": "devotional_stories_v1",
-      "day": 11,
+      "day": 13,
       "week": 2,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-17",
+      "scheduled_date": "2026-12-19",
       "slot": "slot_4_1630",
       "publish_time_ist": "16:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -5765,7 +5729,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-14T05:57:59.455873+00:00",
-      "updated_at": "2026-12-17T06:51:58.494761+00:00",
+      "updated_at": "2026-12-18T00:07:42+05:30",
       "script_override": [
         {
           "id": 1,
@@ -5890,7 +5854,8 @@
         "balaji",
         "temple mystery",
         "telugu short"
-      ]
+      ],
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/10 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
       "episode_id": 102,
