@@ -294,8 +294,8 @@ class ExecutionMixin:
             return modified
 
         # Upload-speed pacing check across episodes in this channel
-        gap_min = self._effective_min_gap_minutes()
         now_dt = self.now()
+        gap_min = self._short_gap_minutes(ep, now_dt)
         if (
             gap_min > 0
             and not force

@@ -15,6 +15,36 @@ def script_field(channel):
     return "script_override" if channel == TINY else "story_override"
 
 
+def provider_failure(reason):
+    return any(word in str(reason).lower() for word in ("unavailable", "budget", "timeout", "rate limit"))
+
+
+def saved_score(ep, channel):
+    """Only trust an unchanged pre-Creator backup with complete scene assets."""
+    from script_creator.config import knowledge
+    from script_creator.agents.web_researcher import safe
+    from script_creator.validators.visual import camera_language
+
+    expected = knowledge("legacy_auto").get(channel, {}).get(str(ep["episode_id"]))
+    if not expected or ep.get("creator") or fingerprint(ep) != expected:
+        return 0
+    script = ep.get(script_field(channel))
+    rows = script.get("scenes") if isinstance(script, dict) else script
+    prompt = "visual_prompt" if channel == TINY else "image_prompt"
+    if not isinstance(rows, list) or len(rows) < (7 if channel == TINY else 6):
+        return 0
+    if channel == TINY and ep.get("series_key") == "devotional_stories":
+        # Require a full reviewed storyboard with verified deity identities.
+        return 0
+    for row in rows:
+        if not isinstance(row, dict) or not all(
+            isinstance(row.get(k), str) and safe(camera_language(row[k])) for k in ("narration", prompt)
+        ):
+            return 0
+    score = ep.get("critic_score")
+    return score if isinstance(score, (float, int)) and 85 <= score <= 100 else 0
+
+
 def remember(journal, channel, ep):
     key = script_field(channel)
     journal.setdefault("copies", {})[str(ep["episode_id"])] = deepcopy(ep[key])

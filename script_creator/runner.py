@@ -602,23 +602,15 @@ def run(
                 save()
     missing = [ep for ep in targets if str(ep["episode_id"]) not in assignments]
     requested = targets[:]
-    if (
-        catchup
-        and live
-        and fifo
-        and any(
-            str(ep["episode_id"]) in journal["errors"]
-            and str(ep["episode_id"]) not in journal.get("selected", {})
-            for ep in requested
-        )
-        and not any(
-            str(ep["episode_id"]) in journal.get("selected", {}) for ep in requested
-        )
-    ):
+    outages = [
+        ep for ep in requested
+        if reserve.provider_failure(journal["errors"].get(str(ep["episode_id"])))
+    ]
+    if catchup and live and outages and (fifo or any(
+        reserve.saved_score(ep, cfg.slug) for ep in outages
+    )):
         # A missed slot gets a reviewed standby before another provider retry.
-        requested = [
-            ep for ep in requested if str(ep["episode_id"]) in journal["errors"]
-        ]
+        requested = outages
         recovery_only = True
     if recovery_only:
         missing = []
@@ -688,7 +680,7 @@ def run(
             episodes.append(ep)
         runner.save_episodes(state)
 
-    def process(original, spare_topic=None):
+    def process(original, spare_topic=None, *, offline=False):
         spare = spare_topic is not None
         eid = str(original["episode_id"])
         reason = journal["errors"].get(eid, "No qualifying category")
@@ -722,8 +714,19 @@ def run(
 
             try:
                 ep = prepare_episode(cfg, original, topic, playlists)
-                graph = editorial_graph(call, cfg, ep, topic, checkpoint)
-                result = graph.invoke(progress or {"revisions": 0})
+                if offline:
+                    from script_creator.validators.visual import compose
+                    if not progress.get("selected") or not progress.get("art") or not progress.get("facts"):
+                        return
+                    if progress["feedback"]["score"] < 85 or progress.get("review", {}).get("issues") not in (
+                        None, [], ["Unsafe, repeated, missing or out-of-order shot"]
+                    ):
+                        return
+                    composed = compose(cfg.slug, topic["category"], progress["draft"], progress["art"])
+                    result = dict(progress, job=adapter(cfg.slug).normalize(ep, composed, cfg))
+                else:
+                    graph = editorial_graph(call, cfg, ep, topic, checkpoint)
+                    result = graph.invoke(progress or {"revisions": 0})
                 story = result["job"]
                 adapter(cfg.slug).apply(ep, story)
                 score = result["feedback"]["score"]
@@ -751,6 +754,8 @@ def run(
                     reserve=visual_reserve(ep),
                 )
             except (Deferred, *INVALID) as exc:
+                if offline:
+                    return
                 reason = (
                     str(exc)[:100]
                     if isinstance(exc, Deferred)
@@ -848,6 +853,18 @@ def run(
     if not live or runner.now().date().isoformat() != today:
         return out
 
+    # Recover a reviewed narration and its complete storyboard without another API call.
+    failed = [
+        e for e in requested
+        if reserve.provider_failure(out["deferred"].get(str(e["episode_id"])))
+    ]
+    if catchup:
+        for original in failed:
+            process(original, offline=True)
+            if out["approved"]:
+                print(f"[recovery] Validated saved storyboard for {out['approved']}")
+                return out
+
     # Serve the oldest eligible script. Prefer a different category within each day.
     occupied = {
         e.get("creator", {}).get("category")
@@ -856,7 +873,9 @@ def run(
     }
     for original in requested:
         eid = str(original["episode_id"])
-        if eid not in out["deferred"] or not fifo or eid in journal.get("selected", {}):
+        if eid not in out["deferred"] or not fifo or (
+            eid in journal.get("selected", {}) and original not in failed
+        ):
             continue
         item = next(
             (r for r in fifo if r["data"]["meta"]["category"] not in occupied), fifo[0]
@@ -898,6 +917,37 @@ def run(
         out["used_backups"].append(ep["episode_id"])
         save()
         if catchup:
+            break
+
+    if catchup and not out["approved"]:
+        # A provider outage must not strand a signed, complete original script.
+        for original in heapq.nlargest(len(failed), failed, key=lambda e: reserve.saved_score(e, cfg.slug)):
+            score = reserve.saved_score(original, cfg.slug)
+            if not score or not eligible(original, cfg.slug, today):
+                continue
+            eid = str(original["episode_id"])
+            ep = copy.deepcopy(original)
+            try:
+                story = ep[reserve.script_field(cfg.slug)]
+                if cfg.slug == TINY:
+                    story = dict(scenes=story, takeaway=ep.get("takeaway", ""))
+                adapter(cfg.slug).normalize(ep, copy.deepcopy(story), cfg)
+            except INVALID:
+                continue
+            ep.pop("creator_pending", None)
+            ep["creator"] = dict(date=today, version=VERSION, selected=True,
+                                 hash=fingerprint(ep), score=score, saved_backup=True,
+                                 reserve=visual_reserve(ep))
+            reserve.remember(journal, cfg.slug, ep)
+            original.clear()
+            original.update(ep)
+            runner.save_episodes(state)
+            journal["approved"][eid] = dict(score=score, saved_backup=True, reason=out["deferred"].pop(eid))
+            journal["errors"].pop(eid, None)
+            out["approved"].append(ep["episode_id"])
+            out["used_backups"].append(ep["episode_id"])
+            save()
+            print(f"[recovery] Restored saved backup for episode {eid}")
             break
 
     # Only spend leftover editorial calls after today's slots. Never create a fourth slot.

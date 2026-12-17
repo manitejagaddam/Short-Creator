@@ -13,6 +13,31 @@ from zinker.long_runner import DEFAULT_MAX_IMAGES_PER_DAY
 
 
 class PublicationQueue(unittest.TestCase):
+    def test_late_spacing_only_for_due_primary_slots(self):
+        runner = Mock(_min_gap_override=None)
+        runner.cfg.slots = {"primary": {}}
+        runner.cfg.extra = {"script_creator": True}
+        runner._effective_min_gap_minutes.return_value = 120
+        now = dt.datetime.fromisoformat("2026-12-17T21:30:00+05:30")
+        runner._slot_publish_datetime.return_value = now - dt.timedelta(hours=2)
+        ep = dict(slot="primary", scheduled_date="2026-12-17")
+        gap = SchedulingMixin._short_gap_minutes
+        self.assertEqual(gap(runner, ep, now), 15)
+        self.assertEqual(gap(runner, dict(ep, slot="other"), now), 120)
+        self.assertEqual(gap(runner, ep, now.replace(hour=20)), 120)
+
+    def test_saved_backup_requires_exact_content_and_complete_art(self):
+        from unittest.mock import patch
+        from script_creator.reserve import saved_score
+        from script_creator.state import fingerprint
+
+        scene = dict(narration="Why does it glow?", visual_prompt="Close shot of the moon")
+        ep = dict(episode_id=1, critic_score=94, script_override=[scene] * 8)
+        with patch("script_creator.config.knowledge", return_value={TINY: {"1": fingerprint(ep)}}):
+            self.assertEqual(saved_score(ep, TINY), 94)
+            self.assertEqual(saved_score(dict(ep, title="Edited"), TINY), 0)
+            self.assertEqual(saved_score(dict(ep, critic_score=40), TINY), 0)
+
     def test_youtube_target_excludes_social_only_and_duplicates(self):
         from core.ci.publication_status import receipts_today
 

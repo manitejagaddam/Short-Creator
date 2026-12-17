@@ -107,6 +107,16 @@ class SchedulingMixin:
             return max(0, int(self._min_gap_override))
         return max(0, int(self.cfg.min_gap_minutes))
 
+    def _short_gap_minutes(self, ep, now):
+        gap = self._effective_min_gap_minutes()
+        # Compress spacing only for late recovery of overdue primary Shorts.
+        if (self._min_gap_override is None and self.cfg.extra.get("script_creator")
+                and ep.get("scheduled_date") == now.date().isoformat()
+                and ep.get("slot") in self.cfg.slots and now.hour >= 21
+                and self._slot_publish_datetime(ep["scheduled_date"], ep["slot"], ep) <= now):
+            return min(gap, 15)
+        return gap
+
     def _seed_last_upload_from_episodes(
         self,
         episodes: list[dict[str, Any]],
