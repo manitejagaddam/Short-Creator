@@ -3266,9 +3266,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-16T16:59:39.919822+00:00",
+      "updated_at": "2026-12-17T13:48:47+05:30",
       "last_uploaded_at": "2026-12-16T06:29:39+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
+      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
       "script_override": [
         {
           "id": 1,
@@ -3336,7 +3336,10 @@
       ],
       "visual_verified": true,
       "cloudinary_public_id": "tiny_genius/episodes/ep_50",
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "last_error": "YouTube upload failed: Video file not found: /home/runner/work/tiny-genius-shorts/tiny-genius-shorts/tinygenius/output/04_science_and_everyday_mysteries/ep_50_why_do_we_yawn_and_why_is_it_contagious.mp4",
+      "attempts": 1
     },
     {
       "episode_id": 69,
@@ -3752,7 +3755,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-16T16:59:39.919822+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "last_uploaded_at": "2026-12-15T17:33:48+05:30",
       "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
       "script_override": [
@@ -4010,7 +4013,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "last_uploaded_at": "2026-12-16T15:31:57+05:30",
       "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
       "script_override": [
@@ -4129,7 +4132,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-16T17:02:12.387472+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "last_uploaded_at": "2026-12-16T11:33:34+05:30",
       "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
       "script_override": [
@@ -4256,7 +4259,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "last_uploaded_at": "2026-12-15T19:35:57+05:30",
       "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
       "script_override": [
@@ -4375,7 +4378,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-13T23:44:06.354157+00:00",
-      "updated_at": "2026-12-16T17:02:12.387472+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
       "script_override": [
         {
@@ -4495,7 +4498,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-13T23:44:06.826301+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "last_uploaded_at": "2026-12-16T21:26:27+05:30",
       "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
       "script_override": [
@@ -4759,7 +4762,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-14T02:26:59.303896+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "postponed_reason": "Upload pacing active: wait ~25m (min_gap_minutes=60)",
       "script_override": [
         {
@@ -4886,7 +4889,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-13T23:44:06.354157+00:00",
-      "updated_at": "2026-12-16T17:02:12.387472+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
       "script_override": [
         {
@@ -5139,7 +5142,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-16T17:02:12.387472+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "postponed_reason": "Upload pacing active: wait ~25m (min_gap_minutes=60)",
       "script_override": [
         {
@@ -5265,7 +5268,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-14T04:33:50.580395+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "postponed_reason": "Upload pacing active: wait ~25m (min_gap_minutes=60)",
       "script_override": [
         {
@@ -5392,7 +5395,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-16T17:02:12.387472+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "postponed_reason": "Upload pacing active: wait ~25m (min_gap_minutes=60)",
       "script_override": [
         {
@@ -5493,6 +5496,7 @@
       "takeaway": "Ancient stone-carvers in Hampi shaped hollow-sounding granite pillars at the Vittala Temple so each column rings out a different musical note like a stone xylophone!",
       "visual_idea": "Golden-hour temple pavilion; a curious kid lightly taps slender carved stone pillars with a wooden stick, sending colorful floating musical notes (`Sa, Re, Ga, Ma`) drifting into the air.",
       "youtube_title": "🎶 The Magical Musical Stone Pillars of Hampi! #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "hampi musical pillars",
         "vittala temple",
@@ -5510,6 +5514,7 @@
         "storytime for kids",
         "curious kids"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -5526,11 +5531,8 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-17T12:20:11+05:30",
-      "tts_lang": "te-IN",
-      "hook_framework": "curiosity_gap",
+      "updated_at": "2026-12-17T06:51:58.494761+00:00",
       "postponed_reason": "Waiting for pre-generated script in scripts.json (run --prepare-script-batch first)",
-      "topic_category": "free",
       "script_override": [
         {
           "id": 1,
@@ -5633,6 +5635,17 @@
           "pause_after_sec": 0.12
         }
       ],
+      "tts_lang": "te-IN",
+      "hook_framework": "curiosity_gap",
+      "guess_prompt": "A na B na? Munduga guess cheyandi!",
+      "cheat_sheet": {
+        "title": "Hampi Musical Pillars",
+        "bullets": [
+          "Each granite column rings a different",
+          "Carvers hollowed them to create a"
+        ]
+      },
+      "topic_category": "free",
       "quiz_question": "🎶 A: Sa note, B: Mi note – Which pillar sounds louder? Comment A or B!",
       "script_keywords": [
         "hampi",
@@ -5642,14 +5655,7 @@
         "stone xylophone",
         "sa re ga ma"
       ],
-      "guess_prompt": "A na B na? Munduga guess cheyandi!",
-      "cheat_sheet": {
-        "title": "Hampi Musical Pillars",
-        "bullets": [
-          "Each granite column rings a different",
-          "Carvers hollowed them to create a"
-        ]
-      }
+      "creator_pending": "2026-12-17"
     },
     {
       "episode_id": 103,
@@ -5673,6 +5679,7 @@
       "takeaway": "Tirumala Temple has exactly 108 steps leading to the main sanctum, symbolizing spiritual completion in Hindu tradition.",
       "visual_idea": "A warm kitchen scene with Amma rolling laddus, a counting bowl, and a subtle overlay of the Tirupati temple steps in the background.",
       "youtube_title": "Tirupati Balaji ki puja lo secret 108 steps mystery?",
+      "youtube_description": "",
       "youtube_tags": [
         "telugu devotional",
         "tirupati balaji story",
@@ -5680,6 +5687,7 @@
         "temple facts telugu",
         "balaji 108 steps"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -5696,22 +5704,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-14T05:57:59.455873+00:00",
-      "updated_at": "2026-12-17T12:20:29+05:30",
-      "tts_lang": "te-IN",
-      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
-      "sunday_target_hook": "curiosity_gap",
-      "hook_framework": "impossible_number",
-      "topic_category": "god",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "quiz_question": "🔢 A: 108 steps mean spiritual completeness B: 108 laddus are just sweets. Comment A or B!",
-      "script_keywords": [
-        "tirupati",
-        "108 steps",
-        "balaji",
-        "temple mystery",
-        "telugu short"
-      ],
+      "updated_at": "2026-12-17T06:51:58.494761+00:00",
       "script_override": [
         {
           "id": 1,
@@ -5814,6 +5807,10 @@
           "pause_after_sec": 0.12
         }
       ],
+      "tts_lang": "te-IN",
+      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
+      "sunday_target_hook": "curiosity_gap",
+      "hook_framework": "impossible_number",
       "guess_prompt": "108 steps? Munduga guess cheyandi!",
       "cheat_sheet": {
         "title": "108 Steps Meaning",
@@ -5821,7 +5818,19 @@
           "108 steps = spiritual completion",
           "Each step = a prayer"
         ]
-      }
+      },
+      "topic_category": "god",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "quiz_question": "🔢 A: 108 steps mean spiritual completeness B: 108 laddus are just sweets. Comment A or B!",
+      "script_keywords": [
+        "tirupati",
+        "108 steps",
+        "balaji",
+        "temple mystery",
+        "telugu short"
+      ],
+      "creator_pending": "2026-12-17"
     },
     {
       "episode_id": 102,
@@ -5845,6 +5854,7 @@
       "takeaway": "ISRO rockets launch from Sriharikota in about 10 minutes after liftoff, reaching speeds over 7 km per second and entering space.",
       "visual_idea": "2D illustrated scenes showing ISRO Sriharikota launchpad countdown, massive orange rocket boosters firing skyward, stage separation over curving blue Earth, and real NASA rocket liftoff & orbit B-roll.",
       "youtube_title": "Sriharikota nundi rocket 10 nimishallo space ki ela veltundi?",
+      "youtube_description": "",
       "youtube_tags": [
         "telugu kids science",
         "isro rockets short",
@@ -5852,6 +5862,7 @@
         "space for kids",
         "telugu science mysteries"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -5868,23 +5879,7 @@
       "llm_source": "gemini:gemini-3.6-flash",
       "visual_source": null,
       "created_at": "2026-12-14T05:57:59.455873+00:00",
-      "updated_at": "2026-12-17T12:21:13+05:30",
-      "tts_lang": "te-IN",
-      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
-      "sunday_target_hook": "story_reversal",
-      "hook_framework": "impossible_number",
-      "topic_category": "tech",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "daily_context": "Recent KDMD school visit to ISRO makes rocket explanation timely.",
-      "quiz_question": "🚀 Rocket sekanniki enni km vegamga veltundi? A) 7 km B) 70 km. Comment A or B!",
-      "script_keywords": [
-        "isro rocket",
-        "sriharikota",
-        "space science kids",
-        "telugu science mysteries",
-        "how rockets work"
-      ],
+      "updated_at": "2026-12-17T06:51:58.494761+00:00",
       "script_override": [
         {
           "id": 1,
@@ -5987,6 +5982,10 @@
           "pause_after_sec": 0.15
         }
       ],
+      "tts_lang": "te-IN",
+      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
+      "sunday_target_hook": "story_reversal",
+      "hook_framework": "impossible_number",
       "guess_prompt": "A na B na? Speed guess cheyandi!",
       "cheat_sheet": {
         "title": "ISRO Rocket Facts",
@@ -5994,7 +5993,20 @@
           "10 mins lo Space ki velthundi",
           "Speed: Sekanuki 7 km per sec!"
         ]
-      }
+      },
+      "topic_category": "tech",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "daily_context": "Recent KDMD school visit to ISRO makes rocket explanation timely.",
+      "quiz_question": "🚀 Rocket sekanniki enni km vegamga veltundi? A) 7 km B) 70 km. Comment A or B!",
+      "script_keywords": [
+        "isro rocket",
+        "sriharikota",
+        "space science kids",
+        "telugu science mysteries",
+        "how rockets work"
+      ],
+      "creator_pending": "2026-12-17"
     },
     {
       "episode_id": 104,
@@ -6043,7 +6055,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-14T17:11:45.000317+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "tts_lang": "te-IN",
       "hook_framework": "curiosity_gap",
       "topic_category": "free",
@@ -6106,7 +6118,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "tts_lang": "te-IN",
       "hook_framework": "story_reversal",
       "topic_category": "free",
@@ -6169,7 +6181,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-14T17:11:45.000317+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "tts_lang": "te-IN",
       "hook_framework": "curiosity_gap",
       "topic_category": "free",
@@ -6231,7 +6243,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "tts_lang": "te-IN",
       "hook_framework": "impossible_number",
       "topic_category": "free",
@@ -6268,6 +6280,7 @@
       "takeaway": "Balaji receives 21 laddu daily as per tradition; the number symbolizes the 21 forms of devotion described in the Tirumala Srivari Brahmotsavam.",
       "visual_idea": "A bustling Tirupati temple courtyard with devotees, a priest holding a tray of 21 golden laddu, and a child looking amazed.",
       "youtube_title": "Balaji ki 21 laddu prasadam yenta special?",
+      "youtube_description": "",
       "youtube_tags": [
         "tirupati balaji story",
         "telugu devotional shorts",
@@ -6275,6 +6288,7 @@
         "telugu kids god",
         "temple traditions"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -6291,22 +6305,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-17T12:21:38+05:30",
-      "tts_lang": "te-IN",
-      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
-      "sunday_target_hook": "curiosity_gap",
-      "hook_framework": "impossible_number",
-      "topic_category": "god",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "quiz_question": "🏛️ Tirupati Srivari 21 laddulu deniki sanketam? A) 21 forms of devotion B) 21 days festival. Comment A or B!",
-      "script_keywords": [
-        "tirupati laddu",
-        "balaji prasadam",
-        "tirumala srivaru",
-        "telugu stories",
-        "devotional facts"
-      ],
+      "updated_at": "2026-12-17T06:51:58.494761+00:00",
       "script_override": [
         {
           "id": 1,
@@ -6409,6 +6408,10 @@
           "pause_after_sec": 0.2
         }
       ],
+      "tts_lang": "te-IN",
+      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
+      "sunday_target_hook": "curiosity_gap",
+      "hook_framework": "impossible_number",
       "guess_prompt": "21 laddulu entha special? Guess cheyandi!",
       "cheat_sheet": {
         "title": "Tirupati Laddu Secret",
@@ -6417,7 +6420,18 @@
           "Traditional offering at Tirumala",
           "Represents mind, senses and soul"
         ]
-      }
+      },
+      "topic_category": "god",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "quiz_question": "🏛️ Tirupati Srivari 21 laddulu deniki sanketam? A) 21 forms of devotion B) 21 days festival. Comment A or B!",
+      "script_keywords": [
+        "tirupati laddu",
+        "balaji prasadam",
+        "tirumala srivaru",
+        "telugu stories",
+        "devotional facts"
+      ]
     },
     {
       "episode_id": 113,
@@ -6466,15 +6480,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-17T12:21:57+05:30",
-      "tts_lang": "te-IN",
-      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
-      "sunday_target_hook": "story_reversal",
-      "hook_framework": "curiosity_gap",
-      "topic_category": "tech",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "daily_context": "KDMC students will tour ISRO soon, linking school excitement with rocket facts.",
+      "updated_at": "2026-12-17T06:51:58.494761+00:00",
       "script_override": [
         {
           "id": 1,
@@ -6577,14 +6583,10 @@
           "pause_after_sec": 0.08
         }
       ],
-      "quiz_question": "🚀 Rocket speed enthauntundi? A) 7800 km/h B) 50 km/h. Comment A or B!",
-      "script_keywords": [
-        "sriharikota rocket speed",
-        "isro rocket launch telugu",
-        "science facts for kids",
-        "rocket vs school bus",
-        "space mysteries telugu"
-      ],
+      "tts_lang": "te-IN",
+      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
+      "sunday_target_hook": "story_reversal",
+      "hook_framework": "curiosity_gap",
       "guess_prompt": "Rocket speed a na b na? Guess cheyandi!",
       "cheat_sheet": {
         "title": "Rocket Speed Facts",
@@ -6593,7 +6595,19 @@
           "Beats Earth gravity easily",
           "Built by ISRO engineers"
         ]
-      }
+      },
+      "topic_category": "tech",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "daily_context": "KDMC students will tour ISRO soon, linking school excitement with rocket facts.",
+      "quiz_question": "🚀 Rocket speed enthauntundi? A) 7800 km/h B) 50 km/h. Comment A or B!",
+      "script_keywords": [
+        "sriharikota rocket speed",
+        "isro rocket launch telugu",
+        "science facts for kids",
+        "rocket vs school bus",
+        "space mysteries telugu"
+      ]
     },
     {
       "episode_id": 112,
@@ -6642,7 +6656,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "tts_lang": "te-IN",
       "hook_framework": "impossible_number",
       "topic_category": "free",
@@ -6705,11 +6719,11 @@
       "llm_source": "gemini:gemini-3.6-flash",
       "visual_source": null,
       "created_at": "2026-12-16T13:24:44.516515+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "tts_lang": "te-IN",
       "hook_framework": "impossible_number",
-      "quiz_question": "🚀 Rocket 1 minute lo entha dooram velthundi? A) 10 km B) 100 km! Comment A or B!",
-      "topic_category": "tech"
+      "topic_category": "tech",
+      "quiz_question": "🚀 Rocket 1 minute lo entha dooram velthundi? A) 10 km B) 100 km! Comment A or B!"
     },
     {
       "episode_id": 158,
@@ -6758,11 +6772,11 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-16T13:24:44.516515+00:00",
-      "updated_at": "2026-12-16T16:59:42.619921+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "tts_lang": "te-IN",
       "hook_framework": "impossible_number",
-      "quiz_question": "🍎 6 guavas ki 3 friends equal split? A) 2 each B) 3 each. Comment A or B!",
-      "topic_category": "free"
+      "topic_category": "free",
+      "quiz_question": "🍎 6 guavas ki 3 friends equal split? A) 2 each B) 3 each. Comment A or B!"
     },
     {
       "episode_id": 117,
@@ -6811,7 +6825,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "tts_lang": "te-IN",
       "hook_framework": "curiosity_gap",
       "topic_category": "free",
@@ -6873,7 +6887,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:40.009399+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free",
       "topic_source": "llm_queue",
@@ -6926,7 +6940,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
       "sunday_target_hook": "story_reversal",
@@ -6982,7 +6996,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free",
       "topic_source": "llm_queue",
@@ -7010,6 +7024,7 @@
       "takeaway": "Tirupati temple uses a timed queue system where each devotee gets a 5‑minute darshan slot, helping manage millions of visitors safely.",
       "visual_idea": "A bustling Tirupati temple entrance with a digital timer board, families waiting, and a glowing statue of Balaji in the background.",
       "youtube_title": "Tirupati Balaji ki secret darshan timing yela work chestundi?",
+      "youtube_description": "",
       "youtube_tags": [
         "telugu bhakti shorts",
         "tirupati balaji story",
@@ -7017,6 +7032,7 @@
         "temple darshan explained",
         "telugu culture"
       ],
+      "instagram_caption": "",
       "status": "pending",
       "video_path": null,
       "poster_path": null,
@@ -7033,13 +7049,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-17T12:21:25+05:30",
-      "tts_lang": "te-IN",
-      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
-      "sunday_target_hook": "curiosity_gap",
-      "topic_category": "god",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "updated_at": "2026-12-17T06:51:58.494761+00:00",
       "script_override": [
         {
           "id": 1,
@@ -7142,14 +7152,10 @@
           "pause_after_sec": 0.12
         }
       ],
-      "quiz_question": "🔢 A: 5‑minute slots, B: 10‑minute slots. Which timing really works at Tirupati? Comment A or B!",
-      "script_keywords": [
-        "tirupati darshan",
-        "balaji timing",
-        "temple queue",
-        "5 minute slot",
-        "timed darshan"
-      ],
+      "tts_lang": "te-IN",
+      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
+      "sunday_target_hook": "curiosity_gap",
+      "hook_framework": "impossible_number",
       "guess_prompt": "5‑minute slot or 10‑minute? Munduga guess cheyandi!",
       "cheat_sheet": {
         "title": "Balaji 5‑Minute Darshan",
@@ -7158,7 +7164,17 @@
           "≈3,000 devotees per slot safely"
         ]
       },
-      "hook_framework": "impossible_number"
+      "topic_category": "god",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "quiz_question": "🔢 A: 5‑minute slots, B: 10‑minute slots. Which timing really works at Tirupati? Comment A or B!",
+      "script_keywords": [
+        "tirupati darshan",
+        "balaji timing",
+        "temple queue",
+        "5 minute slot",
+        "timed darshan"
+      ]
     },
     {
       "episode_id": 115,
@@ -7207,7 +7223,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free",
       "topic_source": "llm_queue",
@@ -7260,7 +7276,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free",
       "topic_source": "llm_queue",
@@ -7313,7 +7329,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
       "sunday_target_hook": "curiosity_gap",
@@ -7369,7 +7385,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free",
       "topic_source": "llm_queue",
@@ -7422,7 +7438,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free",
       "topic_source": "llm_queue",
@@ -7475,7 +7491,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:37.016105+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free",
       "topic_source": "llm_queue",
@@ -7528,7 +7544,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:37.016105+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "tech",
       "topic_source": "llm_queue",
@@ -7582,7 +7598,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free",
       "topic_source": "llm_queue",
@@ -7635,7 +7651,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -7686,7 +7702,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:37.016105+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free",
       "topic_source": "llm_queue",
@@ -7739,7 +7755,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -7790,7 +7806,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "god"
     },
@@ -7841,7 +7857,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -7892,7 +7908,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -7943,7 +7959,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "god"
     },
@@ -7994,7 +8010,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8045,7 +8061,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8096,7 +8112,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T00:59:29.656403+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8147,7 +8163,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T00:59:29.656403+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "tech"
     },
@@ -8198,7 +8214,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T00:59:29.656403+00:00",
-      "updated_at": "2026-12-16T16:59:46.871313+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8249,7 +8265,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T03:41:24.682054+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8300,7 +8316,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T00:59:29.656403+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8351,7 +8367,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T03:41:24.682054+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "tech"
     },
@@ -8402,7 +8418,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T03:41:24.682054+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8453,7 +8469,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T05:01:28.672649+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "tech"
     },
@@ -8504,7 +8520,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T03:41:24.682054+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8555,7 +8571,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T05:01:28.672649+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8606,7 +8622,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T05:01:28.672649+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "tech"
     },
@@ -8657,7 +8673,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T05:01:28.672649+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8708,7 +8724,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T05:01:28.672649+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8759,7 +8775,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T06:47:07.960278+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8810,7 +8826,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T05:01:28.672649+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "tech"
     },
@@ -8861,7 +8877,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T06:47:07.960278+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8912,7 +8928,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T06:47:07.960278+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -8963,7 +8979,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T06:47:07.960278+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -9014,7 +9030,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T06:47:07.960278+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -9065,7 +9081,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T07:29:33.617094+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "tech"
     },
@@ -9116,7 +9132,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T06:47:07.960278+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -9167,7 +9183,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T07:29:33.617094+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -9218,7 +9234,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T07:29:33.617094+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -9269,7 +9285,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T07:29:33.617094+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -9320,7 +9336,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T13:24:44.516515+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -9371,7 +9387,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T13:24:44.516515+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     },
@@ -9422,7 +9438,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T13:24:44.516515+00:00",
-      "updated_at": "2026-12-16T16:59:49.876374+00:00",
+      "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
     }

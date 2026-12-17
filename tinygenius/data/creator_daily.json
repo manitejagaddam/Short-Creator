@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-17",
+  "version": 1,
+  "approved": {},
+  "errors": {
+    "15": "Unsupported topic",
+    "103": "No qualifying category",
+    "102": "No qualifying category"
+  },
+  "calls": 1,
+  "rejected": [
+    "15:0"
+  ],
+  "progress": {},
+  "slot_ids": {},
+  "assignments": {
+    "15": [
+      {
+        "category": "animals",
+        "title": "The Secret Language of Bees: The Waggle Dance",
+        "angle": "Introduce the waggle‑dance communication of honeybees, with a simple indoor activity where children mimic the dance to share “flower locations.”",
+        "query": "honeybee waggle dance communication explained for kids",
+        "source": null,
+        "scores": {
+          "relevance": 80,
+          "curiosity": 85,
+          "storytelling": 78,
+          "visuals": 82,
+          "freshness": 60,
+          "originality": 70,
+          "performance": 75
+        },
+        "score": 80.0,
+        "news": null
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "title": "kagiso rabada",
+      "url": "https://www.icc-cricket.com/tournaments/world-test-championship/news/proteas-lose-seamer-to-illness-ahead-of-england-tests",
+      "publisher": "google_trends_IN",
+      "date": "Wed, 16 Dec 2026 23:50:00 -0800",
+      "excerpt": "Proteas lose seamer to illness ahead of England Tests"
+    },
+    {
+      "title": "harry brook",
+      "url": "https://www.cricinfo.com/story/explainer-what-s-going-on-with-harry-brook-and-the-psl-1567165",
+      "publisher": "google_trends_IN",
+      "date": "Wed, 16 Dec 2026 23:50:00 -0800",
+      "excerpt": "Explainer - what's going on with Harry Brook and the PSL?"
+    },
+    {
+      "title": "wiaan mulder",
+      "url": "https://www.cricbuzz.com/cricket-series/ipl-2027/auction/players/11200",
+      "publisher": "google_trends_IN",
+      "date": "Wed, 16 Dec 2026 23:50:00 -0800",
+      "excerpt": "Wiaan Mulder Auction Price & Team - IPL 2027"
+    },
+    {
+      "title": "Mission Overview - NISAR Quick Facts",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE42ZkxDcUl4SDRXdVlQcS13WmVnSmllUHZSbDN6ODVIbVZmck5aa3dwb1IxclVZcFI0RGdOQkRVbHU3U1NWUmdPTE41Wmc2Tm9zLWNSbVVVaHk4TWZuLUN3dHc4Y2N6ZzA?oc=5",
+      "publisher": "google_news",
+      "date": "Wed, 16 Dec 2026 20:13:28 GMT",
+      "excerpt": "Mission Overview - NISAR Quick Facts - NASA Science (.gov)"
+    },
+    {
+      "title": "Saturn: Facts",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UbXR5ZTNKTjJwSnVfdU1Fb3Z1ZHFMQ1lURk91dmZFd2JlcEdkSmVvMlh5ZUtvZDZIQjR4VGVUOWlHRWRXbGFvcXc4aDRnOEU?oc=5",
+      "publisher": "google_news",
+      "date": "Wed, 16 Dec 2026 19:46:53 GMT",
+      "excerpt": "Saturn: Facts - NASA Science (.gov)"
+    },
+    {
+      "title": "Super Intelligence",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1LNDdCUDJLUjJFbjJuNXNwbWgyMjFJRkg0a2MzR25XNFBWb1U2WUh6QWRNMXRWd1JqXy1RVzhhSTVIVlNCOWhCSGVzdFVOcUw1bnc?oc=5",
+      "publisher": "google_news",
+      "date": "Wed, 16 Dec 2026 19:08:17 GMT",
+      "excerpt": "Super Intelligence - NASA (.gov)"
+    },
+    {
+      "title": "Dhanu Sankranti 2026 on December 16: History, Significance and Religious Traditions",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxONlFYc1VKVDRiRDN1UGUxdzZNbXhZRUxwUDNuQm5rZXhqMHAxckthTHpmbUs4OHQySkdNblhTOGlqSXN0NjFrN0RhaFl3YzRwNmFFRy1ZR2I0X2NyMkxfUVZGcUhza1RkQ1V2c3pscGx4S2lYM0pCYTJ3QXZ1bEZNMUlHNlg5Zk1DSDFUM3Iwc2ExQ1QwVWtmRVJHb2lVcklUUWMzUElHc3Ewb1AzTTJ4TFNTaWFHV2J6UzdNT2hPeThiNzM1WUF3RFd3?oc=5",
+      "publisher": "google_news",
+      "date": "Wed, 16 Dec 2026 03:46:39 GMT",
+      "excerpt": "Dhanu Sankranti 2026 on December 16: History, Significance and Religious Traditions - Dainik Jagran MP CG"
+    },
+    {
+      "title": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how?",
+      "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPblMzVU9zYTFrLWxKaVZRSWhvQ1JCZWlXalljeGI3ZHFIVTBYWHo1RWZ6LWdYQ3g3Q010WFBPWmozSHdmV1oxek9teTFsYklneS01UFpCRURhX0ZVeTBGcVRreFc1WENxRHluZ25oVHdsWFdRUUUxZ0ZZNFVOR21pZ1ZVbklGSkVpbDUzUUpXMTdoTEs0X21UWHExbmozQ2c1eEVyNlVnb0FpVWhUSnU1MmlCMzExSGNMSlhZQ0toOHpBZEFJc2lKR3J6MUxWXzJtWE5uNWh5Vlk5QmpiNDE2V9IB5gFBVV95cUxOaEN1ZTgyTGswdFpDTjFYcHZfbDhhYTBOWi00QVluV0dVRXhmNWRNaTJERHFxUkxaSERDckNBSWJ0RmJnUGt6MlI3elVKRlZUZkoyZGJHMUhZT00wdHZUME45dV9pMUV5dlM3VzFUQnhXNmFKWkZMWTYwaDNudXZ3c3NBdllDT0lGNFFsQXc4OXpMOHN1elN0R2gtUnd6ajJ6c0xkMUxjZjgxdHNSU0dSdnF1WGFDYndhRDc4M3FfX2c1dnBwZjVWUXpJM3pfb0J1dTNoQ0dTWmtnVzFkang3V2tyaEo5Zw?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 03:24:39 GMT",
+      "excerpt": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how? - Moneycontrol.com"
+    },
+    {
+      "title": "aiden markram",
+      "url": "https://www.bhaskar.com/local/rajasthan/sriganganagar/news/held-the-bat-at-the-age-of-3-dbp-140010818.html",
+      "publisher": "google_trends_IN",
+      "date": "Thu, 17 Dec 2026 00:00:00 -0800",
+      "excerpt": "3 साल की उम्र में थामा बल्ला: श्रीगंगानगर के क्रिकेटर का IPL तक पहुंचने का सफर, अब 6.40 करोड़ में बिके उदय"
+    },
+    {
+      "title": "ipl new logo",
+      "url": "https://www.cricbuzz.com/cricket-news/141301/ipl-2027-to-begin-on-march-27",
+      "publisher": "google_trends_IN",
+      "date": "Thu, 17 Dec 2026 00:00:00 -0800",
+      "excerpt": "IPL 2027 to begin on March 27"
+    },
+    {
+      "title": "What is Beal Conjecture? OpenAI AI claims to solve $1 Million worth Math problem that has been unsolved for 33 years",
+      "url": "https://www.moneycontrol.com/education/what-is-beal-conjecture-openai-ai-claims-to-solve-1-million-worth-math-problem-that-has-been-unsolved-for-33-years-article-14105382.html",
+      "publisher": "Moneycontrol",
+      "date": "2026-12-16T10:48:00+00:00",
+      "excerpt": "OpenAI claims its artificial intelligence system has proved the Beal conjecture, a mathematical problem proposed in 1993 that carries a $1 million prize. However, the claimed proof is yet to be independently verified."
+    },
+    {
+      "title": "From Jeypore to ISRO: Two young Odisha innovators turn space dreams into reality",
+      "url": "https://odishatv.in/odisha/from-jeypore-to-isro-two-young-odisha-innovators-turn-space-dreams-into-reality-12917602",
+      "publisher": "Odisha TV",
+      "date": "2026-12-16T08:18:41+00:00",
+      "excerpt": "Two innovators from Odisha's Jeypore, Adyasha Mishra, Prabhu Prasad Behera, earn an ISRO visit opportunity after excelling in ..."
+    },
+    {
+      "title": "No more left! Canada declares migratory bird \"Eskimo Curlew\" globally extinct after 100 years",
+      "url": "https://www.moneycontrol.com/science/no-more-left-canada-declares-migratory-bird-eskimo-curlew-globally-extinct-after-100-years-article-14105944.html",
+      "publisher": "Moneycontrol",
+      "date": "2026-12-16T08:18:41+00:00",
+      "excerpt": "Canada's wildlife assessment committee has declared the Eskimo Curlew globally extinct after more than 100 years without ..."
+    },
+    {
+      "title": "Dhanur Masam observances at Tirumala to run until January 14",
+      "url": "https://www.thehindu.com/news/national/andhra-pradesh/dhanur-masam-observances-at-tirumala-to-run-until-january-14/article71824163.ece",
+      "publisher": "The Hindu",
+      "date": "2026-12-16T08:18:41+00:00",
+      "excerpt": "Dhanur Masam observances begin at the Tirumala temple. Tiruppavai replaces the pre-dawn Suprabhata Seva from December 17 ..."
+    }
+  ],
+  "selection": [
+    [
+      {
+        "category": "animals",
+        "title": "The Secret Language of Bees: The Waggle Dance",
+        "angle": "Introduce the waggle‑dance communication of honeybees, with a simple indoor activity where children mimic the dance to share “flower locations.”",
+        "query": "honeybee waggle dance communication explained for kids",
+        "source": null,
+        "scores": {
+          "relevance": 80,
+          "curiosity": 85,
+          "storytelling": 78,
+          "visuals": 82,
+          "freshness": 60,
+          "originality": 70,
+          "performance": 75
+        },
+        "score": 80.0,
+        "news": null
+      }
+    ]
+  ]
+}
