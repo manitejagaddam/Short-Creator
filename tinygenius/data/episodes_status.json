@@ -5470,184 +5470,216 @@
     {
       "episode_id": 15,
       "sequence_no": 64,
-      "playlist_key": "indian_history_wonders_v1",
+      "playlist_key": "science_mysteries_v1",
       "day": 11,
       "week": 2,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
       "scheduled_date": "2026-12-17",
       "slot": "slot_1_0730",
       "publish_time_ist": "07:30",
-      "series": "Series 2: Indian History, Legends & World Wonders",
-      "series_key": "indian_history_wonders",
-      "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
+      "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
       "playlist_volume": 1,
-      "playlist_order": 10,
-      "visual_mode": "storybook_ai",
-      "use_mascot": false,
-      "title": "The Musical Stone Pillars of Hampi",
-      "hook": "ఈ రాతి స్తంభాలు తడిస్తే సంగీతం వస్తుందా?",
-      "takeaway": "Ancient stone-carvers in Hampi shaped hollow-sounding granite pillars at the Vittala Temple so each column rings out a different musical note like a stone xylophone!",
-      "visual_idea": "Golden-hour temple pavilion; a curious kid lightly taps slender carved stone pillars with a wooden stick, sending colorful floating musical notes (`Sa, Re, Ga, Ma`) drifting into the air.",
-      "youtube_title": "🎶 The Magical Musical Stone Pillars of Hampi! #shorts",
-      "youtube_description": "",
-      "youtube_tags": [
-        "hampi musical pillars",
-        "vittala temple",
-        "vijayanagara empire",
-        "karnataka heritage",
-        "stone music india",
-        "indian wonders kids",
-        "tiny genius",
-        "educational shorts",
-        "kids learning",
-        "fun facts for kids",
-        "kids education",
-        "bedtime facts",
-        "youtube shorts kids",
-        "storytime for kids",
-        "curious kids"
-      ],
-      "instagram_caption": "",
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "Why Is Half the Rainbow Missing? | ఇంద్రధనుస్సు అసలు ఆకారం ఏంటి?",
       "status": "pending",
       "video_path": null,
-      "poster_path": null,
       "storage_video_url": null,
-      "storage_poster_url": null,
       "youtube_url": null,
-      "youtube_playlist_id": "PLHv3-74K5IjM",
       "youtube_scheduled_at": null,
       "instagram_url": null,
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": 100.0,
-      "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "llm_source": "script_creator",
       "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-17T06:51:58.494761+00:00",
-      "postponed_reason": "Waiting for pre-generated script in scripts.json (run --prepare-script-batch first)",
+      "updated_at": "2026-12-17T22:00:32+05:30",
+      "tts_lang": "te-IN",
+      "topic_category": "free",
+      "hook": "ఇంద్రధనుస్సులో మిగతా సగం ఎక్కడికి పోయింది?",
+      "topic_source": "script_creator",
+      "youtube_playlist_id": "PLXZPhFIfhl5o",
+      "takeaway": "From high above the ground a rainbow can appear as a full circle.",
+      "youtube_tags": [
+        "Telugu",
+        "Tiny Genius",
+        "Kids Education",
+        "science"
+      ],
       "script_override": [
         {
           "id": 1,
-          "title": "Hook Question",
-          "narration": "ఈ రాతి స్తంభాలు తడిస్తే సంగీతం వస్తుందా?",
-          "delivery": "curious, close-up",
-          "image_query": "Hampi pillar mystery",
-          "visual_prompt": "Close-up of a golden‑hour Vittala pavilion, a slender stone pillar glinting, with a child's hand hovering above, question mark graphic implied.",
-          "subtitle_tenglish": "Ee raat i sthambhaalu tadiste sangeetam vastunda?",
-          "pause_after_sec": 0.12
+          "title": "Missing half",
+          "narration": "ఇంద్రధనుస్సులో మిగతా సగం ఎక్కడికి పోయింది?",
+          "subtitle_tenglish": "Indradhanussulo migathaa sagam ekkadiki poyindi?",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Wide view of a vivid rainbow arch ending at the horizon over green paddy fields, a curious child tracing the arch with one finger.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "c86637be4db1",
+          "review_image": true,
+          "image_query": "rainbow green fields",
+          "deity": ""
         },
         {
           "id": 2,
-          "title": "Kid taps pillar",
-          "narration": "చిన్న బాబు వుడ్డు కాయితో రాతిపై తడిచాడు.",
-          "delivery": "playful, leaning in",
-          "image_query": "child tapping stone",
-          "visual_prompt": "A curious kid holding a wooden stick lightly taps a carved granite pillar; dust sparkles in the sun.",
-          "subtitle_tenglish": "Chinna baabu wood stick tho raatipai tadichadu.",
-          "pause_after_sec": 0.12
+          "title": "Detective",
+          "narration": "మీరూ నాలాగే గాలిస్తున్నారా? ఓ క్లూ ఇస్తా!",
+          "subtitle_tenglish": "Meeroo naalaage gaalistunnaaraa? O clue isthaa!",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Close portrait of the child making pretend binoculars with both hands, grinning at the distant rainbow reflected in a puddle.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "c86637be4db1",
+          "review_image": false,
+          "image_query": "child rainbow detective",
+          "deity": ""
         },
         {
           "id": 3,
-          "title": "First note rings",
-          "narration": "అతనికి 'సా' నోటు వాయించగా!",
-          "delivery": "excited shout",
-          "image_query": "musical note burst",
-          "visual_prompt": "Bright musical note 'Sa' appears as colorful wave floating from the pillar, kid's eyes widen.",
-          "subtitle_tenglish": "Athaniki 'Sa' note vayinchaga!",
-          "pause_after_sec": 0.12
+          "title": "Behind you",
+          "narration": "మన వెనక సూర్యుడు, ఎదురుగా వాన చినుకులు.",
+          "subtitle_tenglish": "Mana venaka sooryudu, edurugaa vaana chinukulu.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Side view from a grassy path, low sunlight behind the child at left illuminates a fine curtain of rain on the right.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "c86637be4db1",
+          "review_image": false,
+          "image_query": "sun shower field",
+          "deity": ""
         },
         {
           "id": 4,
-          "title": "Each pillar unique",
-          "narration": "విట్టల మందిరం రాతి స్తంభాలు వేర్వేరు స్వరాలు.",
-          "delivery": "proud narration",
-          "image_query": "row of pillars",
-          "visual_prompt": "Pan across a row of slender stone columns, each emitting a different glowing note label (Sa, Re, Ga…).",
-          "subtitle_tenglish": "Vittala mandiram raat i sthambhaalu ververu svaralu.",
-          "pause_after_sec": 0.12
+          "title": "Inside a drop",
+          "narration": "చినుకులోకి వెళ్లేటప్పుడు సూర్యకాంతి వంగుతుంది.",
+          "subtitle_tenglish": "Chinukuloki velletappudu sooryakaanthi vanguthundi.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Macro view of a transparent round raindrop with a narrow white sunbeam entering from upper left and bending inside, soft forest background.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "c86637be4db1",
+          "review_image": false,
+          "image_query": "sunlit rain droplet",
+          "deity": ""
         },
         {
           "id": 5,
-          "title": "Guess the 'Mi' pillar",
-          "narration": "మీరు ఊహించగలరా ఏ స్తంభం 'మి' వాయిస్తుందో?",
-          "delivery": "curious, leaning in",
-          "image_query": "kid guessing pillar",
-          "visual_prompt": "Kid scratches head, looking at several pillars with floating note icons, a thought bubble shows a question mark.",
-          "subtitle_tenglish": "Meeru oohainchagala e sthambha 'Mi' vayistundo?",
-          "pause_after_sec": 0.45
+          "title": "Colours",
+          "narration": "అందులోని రంగులు వేర్వేరు కోణాల్లోకి విడిపోతాయి.",
+          "subtitle_tenglish": "Anduloni rangulu ververu konaalloki vidipothaayi.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Extreme close view inside a spherical water droplet, incoming white light separating into narrow coloured rays with slightly different directions.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "c86637be4db1",
+          "review_image": false,
+          "image_query": "raindrop spectrum light",
+          "deity": ""
         },
         {
           "id": 6,
-          "title": "Reveal: 'Mi' note",
-          "narration": "ఈ బంగారు స్తంభం 'మి' స్వరం ఇస్తుంది!",
-          "delivery": "triumphant",
-          "image_query": "golden pillar glow",
-          "visual_prompt": "A golden‑hued pillar lights up, releasing a shimmering 'Mi' note that drifts upward.",
-          "subtitle_tenglish": "Ee bangaru sthambha 'Mi' svaram istundi!",
-          "pause_after_sec": 0.12
+          "title": "Back to us",
+          "narration": "లోపల ప్రతిబింబించి, మళ్లీ వంగి బయటకొస్తాయి.",
+          "subtitle_tenglish": "Lopala prathibimbinchi, mallee vangi bayatakosthaayi.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Transparent cutaway of the droplet showing the colourful rays bouncing off its back surface then exiting toward the left, soft green bokeh.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "c86637be4db1",
+          "review_image": false,
+          "image_query": "rainbow droplet reflection",
+          "deity": ""
         },
         {
           "id": 7,
-          "title": "Craftsmen hollowed stone",
-          "narration": "కార్మికులు రాతిలో ఖాళీలు చెక్కి వాయిద్యంగా మార్చారు.",
-          "delivery": "respectful whisper",
-          "image_query": "ancient artisans",
-          "visual_prompt": "Ancient stone‑carvers with chisels hollow out a pillar, tiny sound waves emanate from the cavity.",
-          "subtitle_tenglish": "Kaarmikulu raatilo khaalilu chekki vaayidyanga marcharu.",
-          "pause_after_sec": 0.45
+          "title": "Guess",
+          "narration": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
+          "subtitle_tenglish": "Mari vimaanam nunchi choosthe ye aakaaram kanipinchochchu?",
+          "delivery": "curious",
+          "pause_after_sec": 0.55,
+          "visual_prompt": "Child seated safely beside an airplane window, tilting their head toward a sunlit misty cloud bank below, eyebrows raised with anticipation.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "c86637be4db1",
+          "review_image": false,
+          "image_query": "airplane window child",
+          "deity": ""
         },
         {
           "id": 8,
-          "title": "Stone xylophone",
-          "narration": "ఇవి రాయలుగా గిటార్ బదులుగా స్టోన్-సైలోఫోన్!",
-          "delivery": "joyful shout",
-          "image_query": "stone xylophone",
-          "visual_prompt": "All pillars together form a giant stone xylophone, a child playing them like keys, colorful notes swirl.",
-          "subtitle_tenglish": "Ivi raayaluga guitar baduluga stone-sylofone!",
-          "pause_after_sec": 0.12
+          "title": "Circle",
+          "narration": "పరిస్థితులు కుదిరితే రంగుల వలయం మొత్తం కనిపిస్తుంది!",
+          "subtitle_tenglish": "Paristhithulu kudirithe rangula valayam mottham kanipisthundi!",
+          "delivery": "delighted",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "View through an airplane window looking down toward distant mist, one complete circular rainbow with red outside and violet inside against pale grey clouds.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "c86637be4db1",
+          "review_image": true,
+          "image_query": "full circle rainbow",
+          "deity": ""
         },
         {
           "id": 9,
-          "title": "Legacy of music",
-          "narration": "ఈ సంగీతం వేల ఏళ్లుగా హంపిని గర్వంగా నిలబెడుతుంది.",
-          "delivery": "warm wonder",
-          "image_query": "timeless temple music",
-          "visual_prompt": "Sunset over Hampi, pillars glowing, tourists listening, a soft musical aura envelops the scene.",
-          "subtitle_tenglish": "Ee sangeetam vela ellalo Hampi ni garvanga nilabeduthundi.",
-          "pause_after_sec": 0.12
+          "title": "Hidden",
+          "narration": "నేల మీద ఉన్నప్పుడు కింది భాగం మరుగైపోతుంది.",
+          "subtitle_tenglish": "Nela meeda unnappudu kindi bhaagam marugaipothundi.",
+          "delivery": "delighted",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Ground level view past the child's shoulder toward a rainbow arc, both ends neatly disappearing behind the horizon of distant fields.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "c86637be4db1",
+          "review_image": false,
+          "image_query": "rainbow village horizon",
+          "deity": ""
         },
         {
           "id": 10,
-          "title": "Your first melody?",
-          "narration": "ఇప్పుడు మీరు ఏ రాగాన్ని మొదటగా విన్నారు?",
-          "delivery": "inviting question",
-          "image_query": "child thinking music",
-          "visual_prompt": "Close‑up of a child's thoughtful face, musical notes swirling around, a question mark appears.",
-          "subtitle_tenglish": "Ippudu meeru e raaganni modatga vinnaru?",
-          "pause_after_sec": 0.12
+          "title": "Reveal",
+          "narration": "సగం దాచిన రంగుల గాజులా ఉంది కదూ?",
+          "subtitle_tenglish": "Sagam daachina rangula gaajulaa undi kadoo?",
+          "delivery": "delighted",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Playful close view of the child aligning the top half of a round multicoloured bangle with the rainbow arch, palm hiding the lower half.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "c86637be4db1",
+          "review_image": true,
+          "image_query": "colourful bangle rainbow",
+          "deity": ""
         }
       ],
-      "tts_lang": "te-IN",
-      "hook_framework": "curiosity_gap",
-      "guess_prompt": "A na B na? Munduga guess cheyandi!",
+      "guess_prompt": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
+      "quiz_question": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
       "cheat_sheet": {
-        "title": "Hampi Musical Pillars",
+        "title": "Why Is Half the Rainbow Missing? | ఇంద్రధనుస్సు అసలు ఆకారం ఏంటి?",
         "bullets": [
-          "Each granite column rings a different",
-          "Carvers hollowed them to create a"
+          "Sun behind, droplets ahead",
+          "Light bends and reflects",
+          "A rainbow can be a full circle"
         ]
       },
-      "topic_category": "free",
-      "quiz_question": "🎶 A: Sa note, B: Mi note – Which pillar sounds louder? Comment A or B!",
-      "script_keywords": [
-        "hampi",
-        "musical pillars",
-        "vittala temple",
-        "vijayanagara",
-        "stone xylophone",
-        "sa re ga ma"
-      ]
+      "visual_idea": "Wide view of a vivid rainbow arch ending at the horizon over green paddy fields, a curious child tracing the arch with one finger.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+      "critic_score": 96.9,
+      "creator": {
+        "date": "2026-12-17",
+        "version": 1,
+        "category": "science",
+        "score": 96.9,
+        "source": null,
+        "card": "sci",
+        "facts": [
+          {
+            "claim": "From high above the ground a rainbow can appear as a full circle.",
+            "sources": [
+              {
+                "url": "https://weather.metoffice.gov.uk/learn-about/weather/optical-effects/rainbows",
+                "quote": "From elevated viewpoints, like a mountain or airplane, you might see a full circle rainbow."
+              }
+            ]
+          }
+        ],
+        "review": "manual storyboard and Content Brain",
+        "selected": true,
+        "prepared_on": "2026-12-17",
+        "reserve_id": "bccc8491698c7cc1fc28e59b4a676a6a7c9f7794563be30b5058e57924116e01",
+        "hash": "0f1e0f2e2ac82c5b0a21e747609ca91484528b4fa4f2268f9f184ce36533a326",
+        "reserve": 12,
+        "without_script": "0217376cb8391316e556fec53b3717e3ca6b0ae65ce5c9cdb53fcd28109af203"
+      },
+      "playlist_order": 19,
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/10 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
     },
     {
       "episode_id": 103,
@@ -5837,36 +5869,40 @@
       "series_key": "space_cosmos",
       "playlist_name": "Tiny Genius: Space & Cosmic Adventures",
       "playlist_volume": 1,
+      "playlist_order": 23,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
-      "status": "uploaded",
-      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_102_moonlight_mirror_who_s_borrowing_the_sun_s_light.mp4",
-      "youtube_url": "https://www.youtube.com/shorts/-gZm4QBmbZw",
-      "youtube_scheduled_at": null,
-      "instagram_url": "https://www.instagram.com/reel/DhDlKTvBhc7/",
-      "instagram_schedule_note": null,
-      "facebook_url": null,
-      "facebook_scheduled_at": null,
-      "llm_source": "script_override",
-      "created_at": "2026-12-14T05:57:59.455873+00:00",
-      "updated_at": "2026-12-17T21:43:55+05:30",
-      "tts_lang": "te-IN",
-      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
-      "sunday_target_hook": "story_reversal",
-      "topic_category": "free",
-      "topic_source": "script_creator",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "daily_context": "Recent KDMD school visit to ISRO makes rocket explanation timely.",
       "hook": "చీకటి రాత్రి చందమామ వెలుగు ఎక్కడి నుండి వస్తుందో తెలుసా?",
-      "youtube_playlist_id": "PLcoX6XRadycc",
       "takeaway": "The Moon has no light of its own—moonlight is just sunlight bouncing off its dark surface like a giant mirror in space!",
+      "visual_idea": "Low-angle medium view of a young South Indian boy sitting on a rooftop terrace, his face glowing with wide-eyed wonder as he gazes up beside a small telescope at the brilliant full moon illuminating the village palms.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
+      "youtube_title": "",
+      "youtube_description": "",
       "youtube_tags": [
         "Telugu",
         "Tiny Genius",
         "Kids Education",
         "space"
       ],
+      "instagram_caption": "",
+      "status": "uploaded",
+      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_102_moonlight_mirror_who_s_borrowing_the_sun_s_light.mp4",
+      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_102_moonlight_mirror_who_s_borrowing_the_sun_s_light_poster.png",
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/-gZm4QBmbZw",
+      "youtube_playlist_id": "PLcoX6XRadycc",
+      "youtube_scheduled_at": null,
+      "instagram_url": "https://www.instagram.com/reel/DhDlKTvBhc7/",
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": 97.8,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux+nasa+wikimedia",
+      "created_at": "2026-12-14T05:57:59.455873+00:00",
+      "updated_at": "2026-12-17T16:13:56.918172+00:00",
+      "last_uploaded_at": "2026-12-17T21:43:55+05:30",
       "script_override": [
         {
           "id": 1,
@@ -5999,64 +6035,11 @@
           "deity": ""
         }
       ],
-      "guess_prompt": "If the moon is like a mirror, why doesn't it glow during a lunar",
-      "quiz_question": "If the moon is like a mirror, why doesn't it glow during a lunar eclipse?",
-      "cheat_sheet": {
-        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s",
-        "bullets": [
-          "Moonlight is reflected sunlight",
-          "Moon acts like a giant sky mirror",
-          "The Moon has no light of its own"
-        ]
-      },
-      "visual_idea": "Low-angle medium view of a young South Indian boy sitting on a rooftop terrace, his face glowing with wide-eyed wonder as he gazes up beside a small telescope at the brilliant full moon illuminating the village palms.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
-      "critic_score": 97.8,
-      "creator": {
-        "date": "2026-12-17",
-        "version": 1,
-        "hash": "24f1134aa2535e892ae5797df73ccac8febea196864f3fb7c8d6182108ce3762",
-        "category": "space",
-        "source": null,
-        "card": "space",
-        "facts": [
-          {
-            "claim": "Moonlight is reflected sunlight; the Moon does not produce its own light.",
-            "sources": [
-              {
-                "url": "https://science.nasa.gov/moon/moon-phases/",
-                "quote": "The Moon does not make its own light. \"Moonlight\" is actually reflected sunlight."
-              }
-            ]
-          }
-        ],
-        "score": 90.0,
-        "revisions": 0,
-        "prompt_repairs": 0,
-        "topic_score": 88.5,
-        "topic_fallback": false,
-        "selected": true,
-        "script_fallback": false,
-        "prompt_score": null,
-        "reserve": 24,
-        "without_script": "6f16d33d6399a65d3bb39996413e8623d3cb8a8a213c1ab04d69641043332c70",
-        "images": {
-          "1": {
-            "status": "unverified"
-          },
-          "7": {
-            "status": "unverified"
-          },
-          "10": {
-            "status": "unverified"
-          }
-        },
-        "estimated_neurons": 1400
-      },
-      "playlist_order": 23,
-      "visual_source": "cloudflare_flux+nasa+wikimedia",
+      "visual_verified": true,
+      "tts_lang": "te-IN",
+      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
+      "sunday_target_hook": "story_reversal",
       "hook_framework": "curiosity_gap",
-      "bgm_preset": "play_kalimba_skip",
-      "subtitle_style": "tenglish",
       "media_attributions": [
         {
           "source": "NASA Image & Video Library",
@@ -6074,12 +6057,22 @@
           "license": "Public domain"
         }
       ],
-      "visual_verified": true,
-      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_102_moonlight_mirror_who_s_borrowing_the_sun_s_light_poster.png",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "youtube_uploaded_at": "2026-12-17T21:42:51+05:30",
-      "last_uploaded_at": "2026-12-17T21:43:55+05:30",
-      "ig_media_id": "18135734569690966"
+      "guess_prompt": "If the moon is like a mirror, why doesn't it glow during a lunar",
+      "cheat_sheet": {
+        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s",
+        "bullets": [
+          "Moonlight is reflected sunlight",
+          "Moon acts like a giant sky mirror",
+          "The Moon has no light of its own"
+        ]
+      },
+      "bgm_preset": "play_kalimba_skip",
+      "subtitle_style": "tenglish",
+      "topic_category": "free",
+      "topic_source": "script_creator",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "daily_context": "Recent KDMD school visit to ISRO makes rocket explanation timely.",
+      "quiz_question": "If the moon is like a mirror, why doesn't it glow during a lunar eclipse?"
     },
     {
       "episode_id": 104,
