@@ -561,7 +561,183 @@
       }
     ]
   ],
-  "fifo": [],
+  "fifo": [
+    {
+      "data": {
+        "channel": "tiny_genius",
+        "topic": {
+          "title": "Why Is Half the Rainbow Missing? | ఇంద్రధనుస్సు అసలు ఆకారం ఏంటి?",
+          "category": "science",
+          "angle": "Can you spot a complete circle of rainbow colours from an aeroplane?",
+          "news": null,
+          "card": "sci"
+        },
+        "story": {
+          "title": "Why Is Half the Rainbow Missing? | ఇంద్రధనుస్సు అసలు ఆకారం ఏంటి?",
+          "takeaway": "From high above the ground a rainbow can appear as a full circle.",
+          "guess_prompt": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
+          "cheat_sheet": [
+            "Sun behind, droplets ahead",
+            "Light bends and reflects",
+            "A rainbow can be a full circle"
+          ],
+          "scenes": [
+            {
+              "id": 1,
+              "title": "Missing half",
+              "narration": "ఇంద్రధనుస్సులో మిగతా సగం ఎక్కడికి పోయింది?",
+              "subtitle_tenglish": "Indradhanussulo migathaa sagam ekkadiki poyindi?",
+              "delivery": "curious",
+              "pause_after_sec": 0.13,
+              "visual_prompt": "Wide view of a vivid rainbow arch ending at the horizon over green paddy fields, a curious child tracing the arch with one finger.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "c86637be4db1",
+              "review_image": true,
+              "image_query": "rainbow green fields",
+              "deity": ""
+            },
+            {
+              "id": 2,
+              "title": "Detective",
+              "narration": "మీరూ నాలాగే గాలిస్తున్నారా? ఓ క్లూ ఇస్తా!",
+              "subtitle_tenglish": "Meeroo naalaage gaalistunnaaraa? O clue isthaa!",
+              "delivery": "curious",
+              "pause_after_sec": 0.13,
+              "visual_prompt": "Close portrait of the child making pretend binoculars with both hands, grinning at the distant rainbow reflected in a puddle.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "c86637be4db1",
+              "review_image": false,
+              "image_query": "child rainbow detective",
+              "deity": ""
+            },
+            {
+              "id": 3,
+              "title": "Behind you",
+              "narration": "మన వెనక సూర్యుడు, ఎదురుగా వాన చినుకులు.",
+              "subtitle_tenglish": "Mana venaka sooryudu, edurugaa vaana chinukulu.",
+              "delivery": "curious",
+              "pause_after_sec": 0.13,
+              "visual_prompt": "Side view from a grassy path, low sunlight behind the child at left illuminates a fine curtain of rain on the right.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "c86637be4db1",
+              "review_image": false,
+              "image_query": "sun shower field",
+              "deity": ""
+            },
+            {
+              "id": 4,
+              "title": "Inside a drop",
+              "narration": "చినుకులోకి వెళ్లేటప్పుడు సూర్యకాంతి వంగుతుంది.",
+              "subtitle_tenglish": "Chinukuloki velletappudu sooryakaanthi vanguthundi.",
+              "delivery": "curious",
+              "pause_after_sec": 0.13,
+              "visual_prompt": "Macro view of a transparent round raindrop with a narrow white sunbeam entering from upper left and bending inside, soft forest background.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "c86637be4db1",
+              "review_image": false,
+              "image_query": "sunlit rain droplet",
+              "deity": ""
+            },
+            {
+              "id": 5,
+              "title": "Colours",
+              "narration": "అందులోని రంగులు వేర్వేరు కోణాల్లోకి విడిపోతాయి.",
+              "subtitle_tenglish": "Anduloni rangulu ververu konaalloki vidipothaayi.",
+              "delivery": "curious",
+              "pause_after_sec": 0.13,
+              "visual_prompt": "Extreme close view inside a spherical water droplet, incoming white light separating into narrow coloured rays with slightly different directions.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "c86637be4db1",
+              "review_image": false,
+              "image_query": "raindrop spectrum light",
+              "deity": ""
+            },
+            {
+              "id": 6,
+              "title": "Back to us",
+              "narration": "లోపల ప్రతిబింబించి, మళ్లీ వంగి బయటకొస్తాయి.",
+              "subtitle_tenglish": "Lopala prathibimbinchi, mallee vangi bayatakosthaayi.",
+              "delivery": "curious",
+              "pause_after_sec": 0.13,
+              "visual_prompt": "Transparent cutaway of the droplet showing the colourful rays bouncing off its back surface then exiting toward the left, soft green bokeh.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "c86637be4db1",
+              "review_image": false,
+              "image_query": "rainbow droplet reflection",
+              "deity": ""
+            },
+            {
+              "id": 7,
+              "title": "Guess",
+              "narration": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
+              "subtitle_tenglish": "Mari vimaanam nunchi choosthe ye aakaaram kanipinchochchu?",
+              "delivery": "curious",
+              "pause_after_sec": 0.55,
+              "visual_prompt": "Child seated safely beside an airplane window, tilting their head toward a sunlit misty cloud bank below, eyebrows raised with anticipation.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "c86637be4db1",
+              "review_image": false,
+              "image_query": "airplane window child",
+              "deity": ""
+            },
+            {
+              "id": 8,
+              "title": "Circle",
+              "narration": "పరిస్థితులు కుదిరితే రంగుల వలయం మొత్తం కనిపిస్తుంది!",
+              "subtitle_tenglish": "Paristhithulu kudirithe rangula valayam mottham kanipisthundi!",
+              "delivery": "delighted",
+              "pause_after_sec": 0.13,
+              "visual_prompt": "View through an airplane window looking down toward distant mist, one complete circular rainbow with red outside and violet inside against pale grey clouds.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "c86637be4db1",
+              "review_image": true,
+              "image_query": "full circle rainbow",
+              "deity": ""
+            },
+            {
+              "id": 9,
+              "title": "Hidden",
+              "narration": "నేల మీద ఉన్నప్పుడు కింది భాగం మరుగైపోతుంది.",
+              "subtitle_tenglish": "Nela meeda unnappudu kindi bhaagam marugaipothundi.",
+              "delivery": "delighted",
+              "pause_after_sec": 0.13,
+              "visual_prompt": "Ground level view past the child's shoulder toward a rainbow arc, both ends neatly disappearing behind the horizon of distant fields.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "c86637be4db1",
+              "review_image": false,
+              "image_query": "rainbow village horizon",
+              "deity": ""
+            },
+            {
+              "id": 10,
+              "title": "Reveal",
+              "narration": "సగం దాచిన రంగుల గాజులా ఉంది కదూ?",
+              "subtitle_tenglish": "Sagam daachina rangula gaajulaa undi kadoo?",
+              "delivery": "delighted",
+              "pause_after_sec": 0.13,
+              "visual_prompt": "Playful close view of the child aligning the top half of a round multicoloured bangle with the rainbow arch, palm hiding the lower half.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "c86637be4db1",
+              "review_image": true,
+              "image_query": "colourful bangle rainbow",
+              "deity": ""
+            }
+          ]
+        },
+        "meta": {
+          "date": "2026-12-17",
+          "version": 1,
+          "category": "science",
+          "score": 96.9,
+          "source": null,
+          "card": "sci",
+          "facts": [
+            {
+              "claim": "From high above the ground a rainbow can appear as a full circle.",
+              "sources": [
+                {
+                  "url": "https://weather.metoffice.gov.uk/learn-about/weather/optical-effects/rainbows",
+                  "quote": "From elevated viewpoints, like a mountain or airplane, you might see a full circle rainbow."
+                }
+              ]
+            }
+          ],
+          "review": "manual storyboard and Content Brain"
+        }
+      },
+      "id": "bccc8491698c7cc1fc28e59b4a676a6a7c9f7794563be30b5058e57924116e01"
+    }
+  ],
   "rejection_reasons": {
     "103:0": "No usable source excerpts",
     "102:0": "No usable source excerpts",
