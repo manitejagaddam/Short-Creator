@@ -3250,12 +3250,11 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_50_why_do_we_yawn_and_why_is_it_contagious.mp4",
       "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_50_why_do_we_yawn_and_why_is_it_contagious_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797249883/tiny_genius/episodes/ep_50.mp4",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/UHaonQQiudA",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_scheduled_at": null,
       "instagram_url": "https://www.instagram.com/reel/Dg8fptRhDl4/",
@@ -3266,9 +3265,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-17T13:48:47+05:30",
-      "last_uploaded_at": "2026-12-16T06:29:39+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "updated_at": "2026-12-17T17:24:02+05:30",
+      "last_uploaded_at": "2026-12-17T17:24:02+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3335,11 +3333,8 @@
         }
       ],
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_50",
       "hook_framework": "curiosity_gap",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "last_error": "YouTube upload failed: Video file not found: /home/runner/work/tiny-genius-shorts/tiny-genius-shorts/tinygenius/output/04_science_and_everyday_mysteries/ep_50_why_do_we_yawn_and_why_is_it_contagious.mp4",
-      "attempts": 1
+      "facebook_crosspost_mode": "ig_crosspost"
     },
     {
       "episode_id": 69,
@@ -9495,8 +9490,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-16T21:26:27+05:30",
-  "last_uploaded_ep_id": 98,
+  "last_uploaded_at": "2026-12-17T17:24:02+05:30",
+  "last_uploaded_ep_id": 50,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",
