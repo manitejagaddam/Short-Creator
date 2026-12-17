@@ -3,10 +3,10 @@
   "version": 1,
   "approved": {},
   "errors": {
-    "32": "writer unavailable",
+    "32": "director unavailable",
     "33": "writer unavailable"
   },
-  "calls": 18,
+  "calls": 23,
   "rejected": [
     "32:0",
     "33:0"
@@ -24,7 +24,173 @@
           ]
         }
       ],
-      "stage": "verify"
+      "stage": "select",
+      "draft": {
+        "title": "The Midnight Retrieval: Why Do Students Keep Re‑Reading the Same Question?",
+        "hook": "Locker spits same paper.",
+        "hook_framework": "daily_relatable_snap",
+        "lesson": "",
+        "comment_cta": "Which friend does this remind you of?",
+        "end_card_text": "SEND THIS TO THE CULPRIT",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Hook",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.1,
+            "narration": "Locker spits same paper.",
+            "delivery": "urgent whisper",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "NO WAY!",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "A watercolor college hallway locker door flung open, a white round-headed stickman with a tangerine scarf lunges as a single exam paper flies out, other stickmen watch, ink lines crisp, no text bubbles."
+          },
+          {
+            "id": 2,
+            "name": "MainDoodle explains",
+            "duration_hint": 2.3,
+            "pause_after_sec": 0.12,
+            "narration": "Again? This is spaced practice.",
+            "delivery": "panicked fast",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_right",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "",
+            "speaker_badge": "ME",
+            "sfx": "whoosh",
+            "music_mood": "bouncy",
+            "image_prompt": "Stickman MainDoodle with bright scarf stretches arms toward the locker, eyes wide, a second identical paper hovering, background shows a chalkboard with scribbles, watercolour style."
+          },
+          {
+            "id": 3,
+            "name": "CalmFriend remarks",
+            "duration_hint": 2.1,
+            "pause_after_sec": 0.08,
+            "narration": "Same page, same jokes.",
+            "delivery": "deadpan calm",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "bouncy",
+            "image_prompt": "CalmFriend tall stickman with tiny glasses holds a notebook, looks at the paper with a flat expression, locker glows faintly, watercolour background shows other lockers."
+          },
+          {
+            "id": 4,
+            "name": "HyperFriend hype",
+            "duration_hint": 2.0,
+            "pause_after_sec": 0.09,
+            "narration": "Level up, memory boost!",
+            "delivery": "excited bounce",
+            "speaker": "HyperFriend",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "",
+            "speaker_badge": "BUDDY",
+            "sfx": "boing",
+            "music_mood": "bouncy",
+            "image_prompt": "HyperFriend short stickman jumps, crown wobbling, eyes sparkling, papers swirling around, locker door still ajar, watercolour splashes emphasize motion."
+          },
+          {
+            "id": 5,
+            "name": "First pull result",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.11,
+            "narration": "First pull, I nailed one problem.",
+            "delivery": "proud grin",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_left",
+            "transition": "whip_pan",
+            "on_screen_text": "",
+            "speaker_badge": "ME",
+            "sfx": "yay",
+            "music_mood": "bouncy",
+            "image_prompt": "MainDoodle holding the paper triumphantly, a solved equation highlighted, other stickmen clapping, hallway lights flicker, watercolor texture."
+          },
+          {
+            "id": 6,
+            "name": "Second pull fail",
+            "duration_hint": 2.1,
+            "pause_after_sec": 0.07,
+            "narration": "Second pull, still clueless.",
+            "delivery": "sighing",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_out",
+            "transition": "slide_left",
+            "on_screen_text": "",
+            "speaker_badge": "FRIEND",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "image_prompt": "CalmFriend flips the paper, a blank space where answer should be, shrugging shoulders, locker humming, watercolor shadows."
+          },
+          {
+            "id": 7,
+            "name": "Third pull belief",
+            "duration_hint": 2.3,
+            "pause_after_sec": 0.06,
+            "narration": "Third pull, I swear it’s enchanted.",
+            "delivery": "dramatic gasp",
+            "speaker": "HyperFriend",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "",
+            "speaker_badge": "BUDDY",
+            "sfx": "whoosh",
+            "music_mood": "bouncy",
+            "image_prompt": "HyperFriend eyes glowing, paper levitating, magical sparkles around locker, other stickmen looking amazed, watercolor glow effect."
+          },
+          {
+            "id": 8,
+            "name": "Punchline",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.4,
+            "narration": "Locker just repeats, no extra credit.",
+            "delivery": "deadpan grin",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "bouncy",
+            "image_prompt": "MainDoodle leans against locker, paper falling again, shrugging, HyperFriend and CalmFriend in background laughing, watercolour style loops back to opening scene."
+          }
+        ]
+      },
+      "revisions": 0,
+      "feedback": {
+        "score": 10.15,
+        "notes": [
+          {
+            "id": "hook",
+            "issue": "First second is muted and lacks a clear, attention‑grabbing question or surprise; the hook feels generic.",
+            "fix": "Add a brief spoken line that poses a puzzling question (e.g., “Why does the locker keep spitting the same paper?”) and ensure the audio starts immediately."
+          },
+          {
+            "id": "twist",
+            "issue": "No explicit reversal or payoff in the second half; the punchline repeats the premise without a surprising insight.",
+            "fix": "Introduce a ‘but’ moment that reveals the real learning point (e.g., “But the real secret is spaced practice – the locker is just a metaphor.”)."
+          },
+          {
+            "id": "dialogue",
+            "issue": "Lines are delivered as rapid jokes rather than conversational questions to the viewer.",
+            "fix": "Re‑phrase some narration as direct questions (“Did you notice how the same paper shows up again? What does that tell us about memory?”)."
+          },
+          {
+            "id": "pronunciation/captions",
+            "issue": "No explicit mention of captions; ensure all spoken terms like “spaced practice” appear as on‑screen text for clarity.",
+            "fix": "Add caption overlays for key concepts."
+          }
+        ]
+      },
+      "ranked_drafts": [],
+      "selected": true
     },
     "33:1": {
       "facts": [
@@ -215,5 +381,12 @@
     "32",
     "33"
   ],
-  "selected": {}
+  "selected": {
+    "32": {
+      "token": "32:1",
+      "title": "The Midnight Retrieval: Why Do Students Keep Re‑Reading the Same Question?",
+      "score": 10.15,
+      "original_hash": "ca824f8ce00a3c4aed5ac62cb43ed02240e190d99e0fb1f6d606b3924c2e810f"
+    }
+  }
 }
