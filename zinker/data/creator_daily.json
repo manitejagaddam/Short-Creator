@@ -3,17 +3,44 @@
   "version": 1,
   "approved": {},
   "errors": {
-    "32": "Script failed editorial gate",
-    "33": "Script failed editorial gate"
+    "32": "writer unavailable",
+    "33": "writer unavailable"
   },
-  "calls": 14,
+  "calls": 18,
   "rejected": [
     "32:0",
-    "33:0",
-    "32:1",
-    "33:1"
+    "33:0"
   ],
-  "progress": {},
+  "progress": {
+    "32:1": {
+      "facts": [
+        {
+          "claim": "Spaced practice improves exam retention by combining spacing and retrieval practice.",
+          "sources": [
+            {
+              "url": "https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/spacedopractice/",
+              "quote": "Revisiting should mean retrieving or applying the concept through new problems on the same ideas, combining the benefits of spacing and retrieval practice."
+            }
+          ]
+        }
+      ],
+      "stage": "verify"
+    },
+    "33:1": {
+      "facts": [
+        {
+          "claim": "The Moon does not make its own light; moonlight is reflected sunlight.",
+          "sources": [
+            {
+              "url": "https://science.nasa.gov/moon/moon-phases/",
+              "quote": "The Moon does not make its own light. \"Moonlight\" is actually reflected sunlight."
+            }
+          ]
+        }
+      ],
+      "stage": "verify"
+    }
+  },
   "slot_ids": {},
   "assignments": {
     "32": [
@@ -183,5 +210,10 @@
   "rejection_reasons": {
     "32:1": "Script failed editorial gate",
     "33:1": "Script failed editorial gate"
-  }
+  },
+  "policy_retries": [
+    "32",
+    "33"
+  ],
+  "selected": {}
 }
