@@ -3,13 +3,18 @@
   "version": 1,
   "approved": {},
   "errors": {
-    "15": "Unsupported topic",
-    "103": "No qualifying category",
-    "102": "No qualifying category"
+    "15": "Invalid quotation or insufficient independent evidence",
+    "103": "Invalid quotation or insufficient independent evidence",
+    "102": "Script failed editorial gate"
   },
-  "calls": 1,
+  "calls": 11,
   "rejected": [
-    "15:0"
+    "15:0",
+    "103:0",
+    "102:0",
+    "15:1",
+    "103:1",
+    "102:1"
   ],
   "progress": {},
   "slot_ids": {},
@@ -31,6 +36,115 @@
           "performance": 75
         },
         "score": 80.0,
+        "news": null
+      },
+      {
+        "category": "animals",
+        "title": "Bee‑Bop Mystery: Who’s Sending the Secret Directions?",
+        "angle": "A playful mystery where a curious kid watches a honeybee’s waggle dance and wonders how the bee tells its friends where the best flowers are.",
+        "query": "honeybee waggle dance distance direction communication",
+        "source": null,
+        "card": "bee",
+        "scores": {
+          "relevance": 92,
+          "curiosity": 88,
+          "storytelling": 85,
+          "visuals": 90,
+          "freshness": 70,
+          "originality": 80,
+          "performance": 78
+        },
+        "score": 87.81,
+        "news": null
+      }
+    ],
+    "103": [
+      {
+        "category": "science",
+        "title": "Why the New Shrew Named Miipuvuchi Can Jump Higher Than a Grasshopper",
+        "angle": "Introduce the discovery of a tiny Colorado shrew, highlighting its super‑muscle legs and what that teaches about animal adaptation.",
+        "query": "Miipuvuchi new shrew species Colorado 2026",
+        "source": 7,
+        "scores": {
+          "relevance": 90,
+          "curiosity": 86,
+          "storytelling": 80,
+          "visuals": 82,
+          "freshness": 78,
+          "originality": 80,
+          "performance": 84
+        },
+        "score": 83.67,
+        "news": {
+          "title": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how?",
+          "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPblMzVU9zYTFrLWxKaVZRSWhvQ1JCZWlXalljeGI3ZHFIVTBYWHo1RWZ6LWdYQ3g3Q010WFBPWmozSHdmV1oxek9teTFsYklneS01UFpCRURhX0ZVeTBGcVRreFc1WENxRHluZ25oVHdsWFdRUUUxZ0ZZNFVOR21pZ1ZVbklGSkVpbDUzUUpXMTdoTEs0X21UWHExbmozQ2c1eEVyNlVnb0FpVWhUSnU1MmlCMzExSGNMSlhZQ0toOHpBZEFJc2lKR3J6MUxWXzJtWE5uNWh5Vlk5QmpiNDE2V9IB5gFBVV95cUxOaEN1ZTgyTGswdFpDTjFYcHZfbDhhYTBOWi00QVluV0dVRXhmNWRNaTJERHFxUkxaSERDckNBSWJ0RmJnUGt6MlI3elVKRlZUZkoyZGJHMUhZT00wdHZUME45dV9pMUV5dlM3VzFUQnhXNmFKWkZMWTYwaDNudXZ3c3NBdllDT0lGNFFsQXc4OXpMOHN1elN0R2gtUnd6ajJ6c0xkMUxjZjgxdHNSU0dSdnF1WGFDYndhRDc4M3FfX2c1dnBwZjVWUXpJM3pfb0J1dTNoQ0dTWmtnVzFkang3V2tyaEo5Zw?oc=5",
+          "publisher": "google_news",
+          "date": "Thu, 17 Dec 2026 03:24:39 GMT",
+          "excerpt": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how? - Moneycontrol.com"
+        }
+      },
+      {
+        "category": "science",
+        "title": "Rainbow Slice: Why Do We Only See a Bow?",
+        "angle": "A kid‑friendly mystery that asks why a rainbow looks like a half‑circle and invites children to discover the hidden full circle in the sky.",
+        "query": "why rainbows appear as arcs not full circles",
+        "source": null,
+        "card": "sci",
+        "scores": {
+          "relevance": 90,
+          "curiosity": 85,
+          "storytelling": 80,
+          "visuals": 88,
+          "freshness": 68,
+          "originality": 75,
+          "performance": 77
+        },
+        "score": 84.62,
+        "news": null
+      }
+    ],
+    "102": [
+      {
+        "category": "space",
+        "title": "Saturn’s Rings Are Like Snowball Fight Zones – What Kids Can Model at Home",
+        "angle": "Explain Saturn’s icy ring particles using a simple kitchen‑sugar‑sprinkle experiment, tying NASA’s latest facts to hands‑on play.",
+        "query": "Saturn rings composition NASA facts 2026",
+        "source": 4,
+        "scores": {
+          "relevance": 87,
+          "curiosity": 88,
+          "storytelling": 83,
+          "visuals": 85,
+          "freshness": 70,
+          "originality": 77,
+          "performance": 86
+        },
+        "score": 83.22,
+        "news": {
+          "title": "Saturn: Facts",
+          "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UbXR5ZTNKTjJwSnVfdU1Fb3Z1ZHFMQ1lURk91dmZFd2JlcEdkSmVvMlh5ZUtvZDZIQjR4VGVUOWlHRWRXbGFvcXc4aDRnOEU?oc=5",
+          "publisher": "google_news",
+          "date": "Wed, 16 Dec 2026 19:46:53 GMT",
+          "excerpt": "Saturn: Facts - NASA Science (.gov)"
+        }
+      },
+      {
+        "category": "space",
+        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
+        "angle": "A mystery where a child wonders why the Moon glows at night and discovers that it’s just reflected sunlight, turning the night sky into a giant mirror.",
+        "query": "moon reflects sunlight moonlight explanation",
+        "source": null,
+        "card": "space",
+        "scores": {
+          "relevance": 94,
+          "curiosity": 89,
+          "storytelling": 84,
+          "visuals": 92,
+          "freshness": 72,
+          "originality": 78,
+          "performance": 80
+        },
+        "score": 88.5,
         "news": null
       }
     ]
@@ -138,23 +252,106 @@
   "selection": [
     [
       {
-        "category": "animals",
-        "title": "The Secret Language of Bees: The Waggle Dance",
-        "angle": "Introduce the waggle‑dance communication of honeybees, with a simple indoor activity where children mimic the dance to share “flower locations.”",
-        "query": "honeybee waggle dance communication explained for kids",
-        "source": null,
+        "category": "science",
+        "title": "Why the New Shrew Named Miipuvuchi Can Jump Higher Than a Grasshopper",
+        "angle": "Introduce the discovery of a tiny Colorado shrew, highlighting its super‑muscle legs and what that teaches about animal adaptation.",
+        "query": "Miipuvuchi new shrew species Colorado 2026",
+        "source": 7,
         "scores": {
-          "relevance": 80,
-          "curiosity": 85,
-          "storytelling": 78,
+          "relevance": 90,
+          "curiosity": 86,
+          "storytelling": 80,
           "visuals": 82,
-          "freshness": 60,
-          "originality": 70,
-          "performance": 75
+          "freshness": 78,
+          "originality": 80,
+          "performance": 84
         },
-        "score": 80.0,
+        "score": 83.67,
+        "news": {
+          "title": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how?",
+          "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPblMzVU9zYTFrLWxKaVZRSWhvQ1JCZWlXalljeGI3ZHFIVTBYWHo1RWZ6LWdYQ3g3Q010WFBPWmozSHdmV1oxek9teTFsYklneS01UFpCRURhX0ZVeTBGcVRreFc1WENxRHluZ25oVHdsWFdRUUUxZ0ZZNFVOR21pZ1ZVbklGSkVpbDUzUUpXMTdoTEs0X21UWHExbmozQ2c1eEVyNlVnb0FpVWhUSnU1MmlCMzExSGNMSlhZQ0toOHpBZEFJc2lKR3J6MUxWXzJtWE5uNWh5Vlk5QmpiNDE2V9IB5gFBVV95cUxOaEN1ZTgyTGswdFpDTjFYcHZfbDhhYTBOWi00QVluV0dVRXhmNWRNaTJERHFxUkxaSERDckNBSWJ0RmJnUGt6MlI3elVKRlZUZkoyZGJHMUhZT00wdHZUME45dV9pMUV5dlM3VzFUQnhXNmFKWkZMWTYwaDNudXZ3c3NBdllDT0lGNFFsQXc4OXpMOHN1elN0R2gtUnd6ajJ6c0xkMUxjZjgxdHNSU0dSdnF1WGFDYndhRDc4M3FfX2c1dnBwZjVWUXpJM3pfb0J1dTNoQ0dTWmtnVzFkang3V2tyaEo5Zw?oc=5",
+          "publisher": "google_news",
+          "date": "Thu, 17 Dec 2026 03:24:39 GMT",
+          "excerpt": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how? - Moneycontrol.com"
+        }
+      },
+      {
+        "category": "science",
+        "title": "Rainbow Slice: Why Do We Only See a Bow?",
+        "angle": "A kid‑friendly mystery that asks why a rainbow looks like a half‑circle and invites children to discover the hidden full circle in the sky.",
+        "query": "why rainbows appear as arcs not full circles",
+        "source": null,
+        "card": "sci",
+        "scores": {
+          "relevance": 90,
+          "curiosity": 85,
+          "storytelling": 80,
+          "visuals": 88,
+          "freshness": 68,
+          "originality": 75,
+          "performance": 77
+        },
+        "score": 84.62,
+        "news": null
+      }
+    ],
+    [
+      {
+        "category": "space",
+        "title": "Saturn’s Rings Are Like Snowball Fight Zones – What Kids Can Model at Home",
+        "angle": "Explain Saturn’s icy ring particles using a simple kitchen‑sugar‑sprinkle experiment, tying NASA’s latest facts to hands‑on play.",
+        "query": "Saturn rings composition NASA facts 2026",
+        "source": 4,
+        "scores": {
+          "relevance": 87,
+          "curiosity": 88,
+          "storytelling": 83,
+          "visuals": 85,
+          "freshness": 70,
+          "originality": 77,
+          "performance": 86
+        },
+        "score": 83.22,
+        "news": {
+          "title": "Saturn: Facts",
+          "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UbXR5ZTNKTjJwSnVfdU1Fb3Z1ZHFMQ1lURk91dmZFd2JlcEdkSmVvMlh5ZUtvZDZIQjR4VGVUOWlHRWRXbGFvcXc4aDRnOEU?oc=5",
+          "publisher": "google_news",
+          "date": "Wed, 16 Dec 2026 19:46:53 GMT",
+          "excerpt": "Saturn: Facts - NASA Science (.gov)"
+        }
+      },
+      {
+        "category": "space",
+        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
+        "angle": "A mystery where a child wonders why the Moon glows at night and discovers that it’s just reflected sunlight, turning the night sky into a giant mirror.",
+        "query": "moon reflects sunlight moonlight explanation",
+        "source": null,
+        "card": "space",
+        "scores": {
+          "relevance": 94,
+          "curiosity": 89,
+          "storytelling": 84,
+          "visuals": 92,
+          "freshness": 72,
+          "originality": 78,
+          "performance": 80
+        },
+        "score": 88.5,
         "news": null
       }
     ]
-  ]
+  ],
+  "fifo": [],
+  "rejection_reasons": {
+    "103:0": "No usable source excerpts",
+    "102:0": "No usable source excerpts",
+    "15:1": "Invalid quotation or insufficient independent evidence",
+    "103:1": "Invalid quotation or insufficient independent evidence",
+    "102:1": "Script failed editorial gate"
+  },
+  "refills": {
+    "15": 1,
+    "103": 1,
+    "102": 1
+  }
 }
