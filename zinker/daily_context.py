@@ -85,7 +85,7 @@ def _load_cache(path: Path, now: dt.datetime, ttl_hours: float) -> dict[str, Any
 
 def _grounded_via_rest(client: Any, prompt: str, timeout: int = 40) -> str:
     """Minimal Gemini `google_search` grounded call using the injected client's key + model cascade."""
-    import requests
+    from core.shared import ai_quota
 
     cfg = getattr(client, "config", None)
     api_key = str(getattr(cfg, "gemini_api_key", "") or "").strip()
@@ -95,7 +95,7 @@ def _grounded_via_rest(client: Any, prompt: str, timeout: int = 40) -> str:
     models = list(client.gemini_model_cascade()) if hasattr(client, "gemini_model_cascade") else []
     for model in models[:3]:
         try:
-            resp = requests.post(
+            resp = ai_quota.post(
                 f"{base}/{model}:generateContent",
                 headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
                 json={

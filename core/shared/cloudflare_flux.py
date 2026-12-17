@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 import requests
+from core.shared import ai_quota
 
 logger = logging.getLogger("core.cloudflare_flux")
 
@@ -156,6 +157,8 @@ def _run_flux2_multipart(
 
             if deadline is not None and time.monotonic() >= deadline:
                 return None, False
+            if not ai_quota.image(account_id, model, width, height, ref_image_path if include_ref else None):
+                return None, False
             try:
                 resp = requests.post(
                     url,
@@ -233,6 +236,8 @@ def _run_flux_json(
         schema_rejected = False
         for attempt in range(max(1, max_retries)):
             if deadline is not None and time.monotonic() >= deadline:
+                return None, False
+            if not ai_quota.image(account_id, model, width, height):
                 return None, False
             try:
                 resp = requests.post(

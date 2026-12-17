@@ -126,8 +126,22 @@ def commands(env):
     return [runner + [flag] + (["--dry-run"] if dry else [])]
 
 
+def defer_long_prep(call):
+    if "--live" not in call or not {"--long-step", "--long-prep"}.intersection(call):
+        return False
+    import time
+    from core.shared.ai_quota import shorts_ready, explain
+
+    if shorts_ready(time.time()):
+        return False
+    explain("long episode preparation", "long", "waiting for six daily Shorts")
+    return True
+
+
 if __name__ == "__main__":
     for call in commands(os.environ):
+        if defer_long_prep(call):
+            continue
         if call[0] == "--preview":
             print("Dry run: operation has no offline simulator. Skipped", *call[1:])
         else:

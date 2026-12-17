@@ -20,6 +20,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from core.shared import ai_quota
 import wave
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -233,12 +234,22 @@ class TTSHTTPError(RuntimeError):
 
 
 def _http_post_json(url: str, payload: dict, headers: dict[str, str], timeout: int = 60) -> tuple[bytes, str]:
+    ticket = None
+    if url.startswith("https://generativelanguage.googleapis.com/"):
+        ticket = ai_quota.gemini_ticket(url, payload)
+        if not ticket:
+            raise RuntimeError("Gemini TTS deferred by AI quota")
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", **headers}, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.read(), resp.headers.get("Content-Type", "")
+            raw = resp.read()
+            if ticket:
+                ai_quota.settle(ticket, json.loads(raw))
+            return raw, resp.headers.get("Content-Type", "")
     except urllib.error.HTTPError as exc:
+        if ticket:
+            ai_quota.settle(ticket, {}, exc.code)
         err_body = exc.read().decode("utf-8", errors="replace")
         retry_after: float | None = None
         try:

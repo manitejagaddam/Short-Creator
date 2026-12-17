@@ -29,6 +29,8 @@ python -m unittest discover -s tests -p test_script_creator.py
 
 ## State and recovery
 
+See [shared AI quotas](../core/shared/AI_QUOTAS.md) for daily limits, the six-Short priority check, and the usage report. The 48-call editorial ceiling is separate from provider accounting.
+
 The channel data directory holds `creator_daily.json` with the current day's assignments, structured checkpoints, approvals and deferrals. Rerun live to resume an interrupted stage. Rejected alternatives and completed approvals are skipped. A pending episode with `creator_pending` stays out of catch-up until approved or manually edited. Check `--status` for the reason.
 
 Only today's pending automatic slots can be replaced. Generated, scheduled, uploaded, quarantined and manually protected work stays in place. Automatic entries already in the queue are recognized by fingerprints from commit `1fdbb49` in `knowledge/legacy_auto.json`. New approved episodes carry their own creative fingerprint. Studio content edits and changed script overrides set `creator_locked`. Set that flag explicitly to preserve a hand-authored entry. Scheduling edits alone preserve slot ownership.

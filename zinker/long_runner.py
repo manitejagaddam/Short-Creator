@@ -51,6 +51,7 @@ from core.long_helpers import (
 )
 from core.runner import BasePipelineRunner, verify_video_specs
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, resolve_flux_model
+from core.shared.ai_quota import workload
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.whisper_align import build_srt_chunks
@@ -1081,6 +1082,7 @@ def _publish_long_episode(
     }
 
 
+@workload("long")
 def run_long_prep(
     runner: BasePipelineRunner,
     *,
@@ -1150,6 +1152,7 @@ def run_long_prep(
     return _prep_one_batch(runner, state, state_path, target_ep, force=force, allow_network=allow_network)
 
 
+@workload("long")
 def run_long_publish(
     runner: BasePipelineRunner,
     *,
@@ -1222,6 +1225,7 @@ def run_long_publish(
     return _publish_long_episode(runner, state, state_path, ep, force=force)
 
 
+@workload("long")
 def run_long_step(
     runner: BasePipelineRunner,
     *,

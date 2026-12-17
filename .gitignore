@@ -47,3 +47,4 @@ pyrefly.toml
 /tinygenius/web/dist/
 /zinker/web/dist/
 .ruff_cache/
+/.ai-quota.sqlite3*

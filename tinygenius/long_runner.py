@@ -5,6 +5,7 @@ import math
 
 from core import long_helpers as lh
 from core.shared.llm_router import LLMClient
+from core.shared.ai_quota import workload
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.util import atomic_write_json
 from tinygenius import visual_fetcher as media
@@ -134,6 +135,7 @@ def publish(runner, ep, folder, episodes, save):
     return "Uploaded"
 
 
+@workload("long")
 def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=False, mode="step", teaser=False):
     path = runner.cfg.paths.data_dir / "long_episodes.json"
     state = json.loads(path.read_text(encoding="utf-8"))

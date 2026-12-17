@@ -16,7 +16,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-import requests
+from core.shared import ai_quota
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -365,7 +365,7 @@ class LLMClient:
                 rate_state["last_ts"] = time.monotonic()
 
             try:
-                resp = requests.post(
+                resp = ai_quota.post(
                     GROQ_API_URL,
                     headers={
                         "Authorization": f"Bearer {api_key}",
@@ -374,6 +374,8 @@ class LLMClient:
                     json=payload,
                     timeout=req_timeout,
                 )
+                if getattr(resp, "quota_deferred", False) is True:
+                    return None
                 if resp.ok:
                     choices = resp.json().get("choices") or []
                     if choices:
@@ -461,7 +463,7 @@ class LLMClient:
                     body: dict[str, Any] = {"contents": [{"parts": [{"text": full_prompt}]}]}
                     if use_json_mode:
                         body["generationConfig"] = {"responseMimeType": "application/json"}
-                    resp = requests.post(
+                    resp = ai_quota.post(
                         url,
                         headers={
                             "Content-Type": "application/json",
@@ -470,6 +472,8 @@ class LLMClient:
                         json=body,
                         timeout=req_timeout,
                     )
+                    if getattr(resp, "quota_deferred", False) is True:
+                        break
                     if resp.ok:
                         cands = resp.json().get("candidates") or []
                         if cands:

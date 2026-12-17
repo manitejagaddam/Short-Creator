@@ -250,6 +250,10 @@ jobs:
     timeout-minutes: 40
     env:
       PYTHONUTF8: '1'
+      AI_CHANNEL: ${{ inputs.channel }}
+      AI_QUOTA_STORE: github
+      AI_GROQ_LIMITS: ${{ vars.AI_GROQ_LIMITS }}
+      AI_GEMINI_LIMITS: ${{ vars.AI_GEMINI_LIMITS }}
       HF_HUB_DISABLE_TELEMETRY: '1'
 
     steps:
@@ -380,6 +384,11 @@ jobs:
         env:
           INPUT_CHANNEL: ${{ inputs.channel }}
         run: python -m core.ci.scheduled long_step
+
+      - name: Summarize shared AI quota
+        if: ${{ always() && steps.credentials.outcome == 'success' }}
+        continue-on-error: true
+        run: python -m core.shared.ai_quota >> "$GITHUB_STEP_SUMMARY"
 
       - name: Scrub temporary secrets before artifacts or commit
         if: always() && (steps.credentials.outcome == 'success' || steps.credentials.outcome == 'failure')
