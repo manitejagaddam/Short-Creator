@@ -424,16 +424,6 @@ jobs:
           CHANNEL: ${{ inputs.channel }}
         run: python -m core.ci.artifact_retention "$CHANNEL"
 
-      - name: Upload diagnostic logs
-        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success'
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ inputs.artifact_name_prefix }}-logs-${{ github.run_number }}-${{ github.run_attempt }}
-          path: ${{ inputs.artifact_log_paths }}
-          if-no-files-found: ignore
-          retention-days: 3
-
       - name: Upload unconfirmed video fallback
         if: always() && steps.fallback_videos.outcome == 'success'
         continue-on-error: true
@@ -455,6 +445,20 @@ jobs:
           compression-level: 0
           if-no-files-found: ignore
           retention-days: 2
+
+      # Preserve media first. Successful catch-ups already have the job log
+      # and delivery summary, and Zinker logs can contain large PNG frames.
+      - name: Upload diagnostic logs
+        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success' && (failure() || inputs.action != 'run_catchup')
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact_name_prefix }}-logs-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            ${{ inputs.artifact_log_paths }}
+            !**/*_keyframes/**
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Commit updated channel state files
         # always(): failed / timed-out runs must still persist whatever the runner saved per episode.
