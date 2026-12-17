@@ -1,0 +1,8 @@
+name: prepare-channel
+description: Shared prepare-channel steps for channel pipelines
+runs:
+  using: composite
+  steps:
+    - name: Write isolated credentials
+      shell: bash
+      run: python core/ci/prepare_environment.py

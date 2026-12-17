@@ -1,0 +1,102 @@
+# Tiny Genius and Zinker
+
+Two channel plugins share a Python publishing pipeline, analytics engine and Cloudflare scheduler. Each channel has its own catalog, credentials, creative rules and React Studio. Read [the repository guidance](CLAUDE.md) before developing. Keep development offline, use free-tier services only, and never use production credentials for tests.
+
+## Local development
+
+Use Python 3.12, Node 22, Git, FFmpeg with ffprobe, DejaVu and Noto fonts including Telugu. Run these commands from the repository root in a clean checkout without production environment variables.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pip check
+python -m playwright install chromium
+python -m unittest discover -s tests -v
+actionlint
+yamllint .github core/channels
+ruff check --select F821,F811 --exclude '*.ipynb' core tinygenius zinker tests
+ruff check --select F401 core/ci core/pipeline core/analytics tests
+```
+
+On the prepared Codex machine, use the existing virtual environment and set `PLAYWRIGHT_BROWSERS_PATH=0` to use the configured system Chromium. The base manifest includes imports required by channel plugins, including OpenCV and the Playwright Python library. The full CI manifest adds speech and alignment dependencies. Development adds lint tools.
+
+For synthetic offline render checks, use the following commands. They create temporary images and audio and validate the encoded streams. No API tokens are required.
+
+```bash
+for channel in tiny zinker; do
+  PYTHONPATH=. python tests/short_render_smoke.py "$channel"
+  PYTHONPATH=. python tests/long_render_smoke.py "$channel"
+done
+```
+
+For either Studio, set `app=tinygenius` or `app=zinker`. Run each dev server in a separate terminal. Tiny Genius requires sign-in for cloud data. Zinker can display demo data.
+
+```bash
+app=tinygenius
+npm --prefix "$app/web" ci
+npm --prefix "$app/web" run lint
+npm --prefix "$app/web" run build
+npm --prefix "$app/web" run dev -- --host 127.0.0.1
+```
+
+Build output is ignored. Zinker's Wrangler configuration rebuilds from the web lockfile during its existing deployment process. Only the Tiny Genius Studio has an automatic deployment workflow. Changes to shared Studio modules also trigger that build on main.
+
+## Where changes belong
+
+| Responsibility | Location |
+| --- | --- |
+| Channel identity, upload settings, slots and quota defaults | `core/channels/<slug>/channel.yaml` |
+| Runner CLI and compatibility imports | `core/runner.py` |
+| Scheduling, execution, recovery, publishing and orchestration | `core/pipeline/` |
+| Token checks, data collection, slot optimization and weekly reports | `core/analytics/`, re-exported by `core/telemetry.py` |
+| Workflow decisions, command arguments, isolated credential preparation and state reconciliation | `core/ci/` |
+| Short-form rendering | `tinygenius/rendering/` and `zinker/cinema_renderer.py` |
+| Long-form planning, staged artwork, captions and encoding | Each channel's `long_runner.py`, `long_episode.py`, `long_video/` and `long_renderer.py` |
+| Shared Studio formatting and GitHub input conversion | `core/studio/` |
+| Channel-specific components and API clients | Each channel's `web/src/` |
+
+Keep changes to creative logic in each channel. Tiny Genius uses age-appropriate sources and the existing mascot policy. Zinker public metadata must pass name scrubbing. Preserve relative paths in channel data and the existing Supabase schema.
+
+## GitHub Actions
+
+The numbered workflow names organize the Actions menu. Cloudflare and the Studios use the existing filenames. Keep those filenames and dispatch input types stable.
+
+| Entry point | UTC start times | India start times |
+| --- | --- | --- |
+| 01 Tiny Genius | 02:04, 05:04, 08:04, 11:04, 13:34, 16:04 | 07:34, 10:34, 13:34, 16:34, 19:04, 21:34 |
+| 02 Zinker | 03:17, 08:47, 14:47, 16:47 | 08:47, 14:17, 20:17, 22:17 |
+| 03 Weekly analytics | Sunday 15:30 | Sunday 21:00 |
+| 04 Studio deployment | Selected main changes or manual | Same trigger |
+| 05 Quality checks | Pull request or manual | Same trigger |
+| 06 Render diagnostics | Manual, both channels | Same trigger |
+
+These are workflow start times. The runners check actual publishing eligibility separately. The last scheduled run can advance long video even if no Shorts are due. Weekly and channel jobs share each channel's concurrency group. GitHub may replace an older pending run. Check for a replaced weekly report before rerunning it.
+
+### Manual operation
+
+The channel workflows default to live catch-up. **Select dry_run=true for simulation.** An action without a safe simulator prints a preview and skips execution. This includes token health, authentication, playlist mutations, poster generation, render-only and preflight. Use diagnostics for real offline encoding. The dry workflow does not reconstruct publishing credentials or commit state.
+
+- Use `run_catchup` for due work and `run_slot` with the channel's filters for a specific slot. Use `regenerate_ep` only with an explicit episode. Force can clear quarantine and regenerate content.
+- For long videos use `long_status`, `long_prep`, `long_step` or `long_publish`. Check the target ID and recorded upload URL before retrying. Preparation stages artwork across days within the channel budget. A deferred step can indicate a quota reserve, missing art or a story awaiting review.
+- Use `collect_analytics` for current insights and `sunday_analytics` for the full report. Additional operations and supported filters are declared in the two channel workflows.
+- The due check uses only standard Python before dependency installation. Exit 10 means nothing is due. A check error falls back to catch-up. The summary shows the selected mode, cache result and elapsed time.
+
+### Credential ownership
+
+The explicit secret mappings in each caller are authoritative. Zinker normally uses the `ZINKER_` prefix. Configure only the providers enabled for that channel through GitHub settings. Never commit credential files or include values in logs.
+
+| Service | Secret names or settings |
+| --- | --- |
+| YouTube OAuth and identity | `YOUTUBE_CLIENT_SECRETS_JSON`, `YOUTUBE_TOKEN_JSON`, `YOUTUBE_CHANNEL_ID` where mapped |
+| Instagram and Facebook | `IG_USER_ID`, `FB_PAGE_ID`, `META_ACCESS_TOKEN` |
+| Scripts, speech, imagery and media | `GEMINI_API_KEY`, `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDINARY_URL`, optional `PEXELS_API_KEY`, `PIXABAY_API_KEY`, `HF_TOKEN` |
+| Studio and state | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_ADMIN_EMAIL`, `SUPABASE_ADMIN_PASSWORD` |
+| Operational settings | `FREE_TIER_ONLY`, `LAUNCH_START_DATE`, `YOUTUBE_DEFAULT_PRIVACY`, `CLOUDFLARE_IMAGE_MODEL` |
+
+### Recovery and extension
+
+1. Review the failing step, summary, and redacted artifacts. Check both remote state and platform upload IDs before retrying a publishing job. Persistent upload URLs protect against duplicate work.
+2. For incomplete long episodes, inspect staged URLs, rendered scene IDs, status, UTC prep date and quotas. Restore missing assets before forcing new generation. Never reset a published episode solely because a runner timed out.
+3. The state writer uses a temporary Git index and up to five attempts against the latest remote head. It merges episode progress and preserves known upload links. Conflicting generated reports and ledgers favor the current run. If retries fail, reconcile the recorded platform IDs and remote catalog before another live run.
+4. To add a channel, copy the channel template, implement the plugin, and give it separate data, credential bindings, locks, dispatch options and a concurrency group. Register the slug in configuration, CI dispatch, state path validation, credential cleanup and Worker routing. Add offline tests for its CLI, schedule, metadata and state recovery before enabling publishing.

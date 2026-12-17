@@ -1,0 +1,39 @@
+name: 06 · Maintenance · Diagnostics
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [tiny, zinker]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        id: python
+        with:
+          python-version: '3.12'
+      - uses: ./.github/actions/setup-python
+        with:
+          version: ${{ steps.python.outputs.python-version }}
+          requirements: requirements-ci.txt
+      - uses: ./.github/actions/setup-media
+      - name: Verify Shorts rendering
+        env:
+          PYTHONPATH: .
+          CHANNEL: ${{ matrix.channel }}
+        run: /usr/bin/time -v python tests/short_render_smoke.py "$CHANNEL"
+      - name: Verify landscape and vertical rendering
+        env:
+          PYTHONPATH: .
+          CHANNEL: ${{ matrix.channel }}
+        run: /usr/bin/time -v python tests/long_render_smoke.py "$CHANNEL"

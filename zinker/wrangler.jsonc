@@ -7,6 +7,9 @@
   "placement": {
     "mode": "off"
   },
+  "build": {
+    "command": "npm --prefix web ci && npm --prefix web run build"
+  },
   "assets": {
     "directory": "./web/dist",
     "binding": "ASSETS",

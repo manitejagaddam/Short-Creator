@@ -1,3 +1,4 @@
+import { workflowInputs } from '../../../../core/studio/workflow.mjs';
 import {
   DEFAULT_ZINKER_BRAIN,
   DEMO_ZINKER_PLAYLISTS,
@@ -564,10 +565,8 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
     body: JSON.stringify({
       ref: cfg.branch,
       inputs: {
-        action: inputs.action || 'run_catchup',
+        ...workflowInputs(inputs),
         ep: String(extra.episode_id || inputs.ep || ''),
-        slot: inputs.slot || 'all',
-        dry_run: String(inputs.dry_run || 'false'),
       },
     }),
   });

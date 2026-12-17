@@ -1,0 +1,30 @@
+name: setup-media
+description: Shared setup-media steps for channel pipelines
+runs:
+  using: composite
+  steps:
+    - name: Cache Playwright browsers
+      id: playwright-cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ runner.os }}-playwright-${{ hashFiles('requirements-*.txt') }}
+
+    - name: Cache Hugging Face Whisper models
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/huggingface
+        key: ${{ runner.os }}-hf-whisper-${{ hashFiles('requirements-*.txt') }}
+
+    - name: Install system media tools, fonts & Playwright OS deps
+      shell: bash
+      run: |
+        if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
+          python -m playwright install --with-deps chromium
+        else
+          python -m playwright install-deps chromium
+        fi
+        if ! command -v ffmpeg >/dev/null 2>&1 || ! fc-list | grep -i "Noto Sans Telugu" >/dev/null; then
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core
+        fi

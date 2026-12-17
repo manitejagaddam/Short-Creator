@@ -1,4 +1,4 @@
-name: Zinker 3x/Day Stickman Shorts & Reels Pipeline
+name: 02 · Zinker · Pipeline
 
 on:
   schedule:
@@ -110,7 +110,21 @@ jobs:
       artifact_paths: |
         zinker/output/**/*.mp4
         zinker/logs/
-      commit_paths: 'zinker/data/stickman_episodes.json zinker/data/scripts.json zinker/data/long_episodes.json zinker/data/quota_ledger.json zinker/data/cloudflare_ledger.json zinker/data/daily_context.json zinker/data/playlists.json zinker/data/content_brain.json zinker/data/insights_history.json zinker/data/token_health.json zinker/data/slot_recommendations.json zinker/data/engagement_inbox.json zinker/data/weekly_report.json zinker/data/weekly_report.md'
+      commit_paths: >-
+        zinker/data/stickman_episodes.json
+        zinker/data/scripts.json
+        zinker/data/long_episodes.json
+        zinker/data/quota_ledger.json
+        zinker/data/cloudflare_ledger.json
+        zinker/data/daily_context.json
+        zinker/data/playlists.json
+        zinker/data/content_brain.json
+        zinker/data/insights_history.json
+        zinker/data/token_health.json
+        zinker/data/slot_recommendations.json
+        zinker/data/engagement_inbox.json
+        zinker/data/weekly_report.json
+        zinker/data/weekly_report.md
       commit_message: 'chore(zinker): update episodes, insights, and Content Brain [skip ci]'
       should_commit: ${{ github.event_name != 'workflow_dispatch' || (inputs.dry_run != 'true' && inputs.action != 'dry_run') }}
     secrets:

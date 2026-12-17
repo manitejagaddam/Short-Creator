@@ -10,6 +10,7 @@ Reuses the exact same 1344x768 scene PNGs and `mixed_audio.wav` (zero extra AI/T
 from __future__ import annotations
 
 import math
+from functools import lru_cache, partial
 import subprocess
 import tempfile
 import wave
@@ -36,6 +37,7 @@ from zinker.cinema_renderer import (
     _sanitize_display_text,
 )
 from zinker.config import FPS
+from zinker.long_video.captions import write_long_srt as write_long_srt, _fmt_srt_ts as _fmt_srt_ts
 from zinker.flux_visuals import extract_scene_number, sort_scene_images_natural
 from zinker.name_scrub import scrub_text
 
@@ -58,6 +60,24 @@ def _load_scene_bgr(img_path: Path, min_w: int, min_h: int) -> np.ndarray:
             interpolation=cv2.INTER_LANCZOS4,
         )
     return img
+
+
+def _scene_reader(paths: list[Path]):
+    """Keep the current image and the next image used for transitions."""
+    @lru_cache(maxsize=2)
+    def read(index: int) -> np.ndarray:
+        return _load_scene_bgr(paths[index], 1280, 720)
+
+    return read
+
+
+def _caption_reader(chunks):
+    """Only the active word needs a highlighted card during forward playback."""
+    @lru_cache(maxsize=1)
+    def read(chunk: int, word: int) -> np.ndarray:
+        return _render_karaoke_card_rgba(chunks[chunk]["words"], word)
+
+    return read
 
 
 def _sample_landscape_frame(
@@ -158,10 +178,19 @@ def _composite_card(
     *,
     scale: float = 1.0,
     opacity: float = 1.0,
+    cache: dict | None = None,
 ) -> None:
     if opacity <= 0.01:
         return
     h_f, w_f = frame_bgr.shape[:2]
+    # Each fixed screen position holds just the latest immutable overlay.
+    # Keep the source array for identity checks rather than relying on id reuse.
+    key = (center_x, center_y, h_f, w_f)
+    cached = cache.get(key) if cache is not None and opacity >= 0.999 else None
+    if cached is not None and cached[0] is card_rgba and cached[1] == scale:
+        _, _, x0, y0, inv, premult = cached
+        _blend_card(frame_bgr, x0, y0, inv, premult)
+        return
     ch, cw = card_rgba.shape[:2]
     if abs(scale - 1.0) > 0.01:
         nw = max(2, int(round(cw * scale)))
@@ -192,7 +221,14 @@ def _composite_card(
     inv = 255 - np.repeat(alpha_u8, 3, axis=2)
     alpha_f = alpha_u8.astype(np.float32) / 255.0
     premult = np.clip(np.rint(patch[:, :, [2, 1, 0]].astype(np.float32) * alpha_f), 0, 255).astype(np.uint8)
-    roi = frame_bgr[y0:y1, x0:x1]
+    if cache is not None:
+        cache[key] = (card_rgba, scale, x0, y0, inv, premult)
+    _blend_card(frame_bgr, x0, y0, inv, premult)
+
+
+def _blend_card(frame_bgr, x0, y0, inv, premult):
+    height, width = inv.shape[:2]
+    roi = frame_bgr[y0:y0 + height, x0:x0 + width]
     cv2.multiply(roi, inv, dst=roi, scale=1.0 / 255.0)
     cv2.add(roi, premult, dst=roi)
 
@@ -436,58 +472,6 @@ def _apply_living_motion_16x9(
     return out
 
 
-def _fmt_srt_ts(sec: float) -> str:
-    ms_total = max(0, int(round(sec * 1000.0)))
-    hrs, rem = divmod(ms_total, 3_600_000)
-    mins, rem = divmod(rem, 60_000)
-    secs, ms = divmod(rem, 1000)
-    return f"{hrs:02d}:{mins:02d}:{secs:02d},{ms:03d}"
-
-
-def write_long_srt(
-    word_timings: list[dict[str, Any]],
-    scenes: list[dict[str, Any]],
-    timings: list[dict[str, Any]],
-    srt_path: Path | str,
-) -> Path:
-    """Write standard UTF-8 SubRip (.srt) captions for YouTube 16:9 upload."""
-    out_path = Path(srt_path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    chunks = _group_karaoke_chunks(word_timings, scenes, timings)
-
-    # Merge tiny adjacent chunks within the same scene up to ~6 words / 42 chars for clean CC reading
-    cues: list[dict[str, Any]] = []
-    for ch in chunks:
-        txt = _sanitize_display_text(" ".join(str(w.get("word") or "").strip() for w in ch.get("words") or [])).strip()
-        if not txt:
-            continue
-        st = max(0.0, float(ch["start"]))
-        en = max(st + 0.12, float(ch["end"]))
-        sid = ch.get("scene_id")
-        if (
-            cues
-            and cues[-1]["scene_id"] == sid
-            and (st - cues[-1]["end"]) <= 0.25
-            and len(cues[-1]["text"]) + 1 + len(txt) <= 42
-            and len((cues[-1]["text"] + " " + txt).split()) <= 7
-        ):
-            cues[-1]["text"] = f"{cues[-1]['text']} {txt}"
-            cues[-1]["end"] = max(cues[-1]["end"], en)
-        else:
-            cues.append({"start": st, "end": en, "scene_id": sid, "text": txt})
-
-    lines: list[str] = []
-    prev_end = 0.0
-    for idx, cue in enumerate(cues, start=1):
-        st = max(prev_end, float(cue["start"]))
-        en = max(st + 0.10, float(cue["end"]))
-        prev_end = en
-        lines.append(f"{idx}\n{_fmt_srt_ts(st)} --> {_fmt_srt_ts(en)}\n{cue['text']}\n")
-
-    out_path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
-    return out_path
-
-
 def _ordered_scene_images(scene_images: list[Path], count: int) -> list[Path]:
     paths = [Path(p) for p in scene_images]
     nums = [extract_scene_number(p) for p in paths]
@@ -712,7 +696,8 @@ def render_long_16x9(
     timings = _normalize_scene_timings(scenes, list(audio_info.get("scenes_timing") or []), total_dur)
 
     ordered_imgs = _ordered_scene_images([Path(p) for p in scene_images], len(scenes))
-    loaded_imgs = [_load_scene_bgr(p, 1280, 720) for p in ordered_imgs]
+    composite = partial(_composite_card, cache={})
+    scene_image = _scene_reader(ordered_imgs)
     inv_16, add_16 = _build_scrim_tiles(W_16X9, H_16X9, 720, max_alpha=0.72)
 
     header_card = _render_header_pill_rgba(ep, story)
@@ -732,11 +717,7 @@ def render_long_16x9(
 
     word_timings = list(audio_info.get("word_timings") or audio_info.get("words") or [])
     chunks = _group_karaoke_chunks(word_timings, scenes, timings)
-    chunk_cards: dict[tuple[int, int], np.ndarray] = {
-        (c_idx, w_idx): _render_karaoke_card_rgba(ch["words"], w_idx)
-        for c_idx, ch in enumerate(chunks)
-        for w_idx in range(len(ch["words"]))
-    }
+    caption = _caption_reader(chunks)
 
     out_16x9_mp4 = Path(out_16x9_mp4)
     out_16x9_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -775,7 +756,7 @@ def render_long_16x9(
             scene_age = max(0.0, t - tm["start"])
 
             frame_16 = _sample_landscape_frame(
-                loaded_imgs[cur_idx],
+                scene_image(cur_idx),
                 str(sc.get("camera_motion") or "ken_burns_in"),
                 sc_prog,
                 sc_dur,
@@ -789,7 +770,7 @@ def render_long_16x9(
                     nxt_sc, nxt_tm = scenes[nxt_idx], timings[nxt_idx]
                     nxt_dur = max(0.2, nxt_tm["end"] - nxt_tm["start"])
                     nxt_16 = _sample_landscape_frame(
-                        loaded_imgs[nxt_idx],
+                        scene_image(nxt_idx),
                         str(nxt_sc.get("camera_motion") or "ken_burns_in"),
                         max(0.0, (t - nxt_tm["start"]) / nxt_dur),
                         nxt_dur,
@@ -814,18 +795,18 @@ def render_long_16x9(
 
             if t <= 3.0:
                 op = min(1.0, (t + 0.05) / 0.25, max(0.0, (3.0 - t) / 0.35))
-                _composite_card(frame_16, header_card, W_16X9 // 2, 72, opacity=op)
+                composite(frame_16, header_card, W_16X9 // 2, 72, opacity=op)
 
             sfx_card = sfx_cards[cur_idx]
             if sfx_card is not None:
                 sfx_start = tm["start"] + 0.12
                 sfx_end = min(tm["end"] - 0.10, tm["start"] + max(1.8, sc_dur * 0.45))
                 if sfx_start <= t <= sfx_end:
-                    _composite_card(frame_16, sfx_card, W_16X9 - 290, 175, scale=0.92)
+                    composite(frame_16, sfx_card, W_16X9 - 290, 175, scale=0.92)
 
             sp_badge_key = str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip().upper()
             if sp_badge_key not in {"STORY", "POV", "NARRATOR"}:
-                _composite_card(frame_16, speaker_cards[cur_idx], W_16X9 // 2, 770)
+                composite(frame_16, speaker_cards[cur_idx], W_16X9 // 2, 770)
 
             while chunk_ptr < len(chunks) and t > chunks[chunk_ptr]["end"]:
                 chunk_ptr += 1
@@ -836,18 +817,18 @@ def render_long_16x9(
                     for w_i, w_item in enumerate(ch["words"]):
                         if t >= float(w_item["start"]) - 0.02:
                             active_w_idx = w_i
-                    card = chunk_cards[(chunk_ptr, active_w_idx)]
-                    _composite_card(frame_16, card, W_16X9 // 2, 915, scale=0.88)
+                    card = caption(chunk_ptr, active_w_idx)
+                    composite(frame_16, card, W_16X9 // 2, 915, scale=0.88)
 
             if end_card is not None and total_dur > 2.5 and t >= total_dur - 1.6:
                 ec_op = min(1.0, (t - (total_dur - 1.6)) / 0.2)
-                _composite_card(frame_16, end_card, W_16X9 // 2, 1005, scale=0.9, opacity=ec_op)
+                composite(frame_16, end_card, W_16X9 // 2, 1005, scale=0.9, opacity=ec_op)
 
             if snapshot_dir is not None and f_idx in keyframe_frames:
                 cv2.imwrite(str(snapshot_dir / f"keyframe_{keyframe_frames[f_idx]:02d}.png"), frame_16)
 
             assert proc_16.stdin is not None
-            proc_16.stdin.write(frame_16.tobytes())
+            proc_16.stdin.write(np.ascontiguousarray(frame_16))
     finally:
         _close_ffmpeg_pipe(proc_16, log_16)
 
@@ -905,7 +886,8 @@ def render_long_9x16_cutdown(
         max_duration_sec=min(174.5, float(max_duration_sec)),
     )
     sel_scenes = [scenes[i] for i in sel_indices]
-    sel_imgs = [_load_scene_bgr(ordered_imgs[i], 1280, 720) for i in sel_indices]
+    composite = partial(_composite_card, cache={})
+    scene_image = _scene_reader([ordered_imgs[i] for i in sel_indices])
     selected_ids = [int(sc.get("id") or (i + 1)) for sc, i in zip(sel_scenes, sel_indices)]
 
     out_9x16_mp4 = Path(out_9x16_mp4)
@@ -940,13 +922,12 @@ def render_long_9x16_cutdown(
             for sc in sel_scenes
         ]
         chunks = _group_karaoke_chunks(word_timings, sel_scenes, timings)
-        chunk_cards: dict[tuple[int, int], np.ndarray] = {
-            (c_idx, w_idx): _render_karaoke_card_rgba(ch["words"], w_idx)
-            for c_idx, ch in enumerate(chunks)
-            for w_idx in range(len(ch["words"]))
-        }
+        caption = _caption_reader(chunks)
 
-        blurred_cache: dict[int, np.ndarray] = {}
+        @lru_cache(maxsize=1)
+        def blurred_background(index: int) -> np.ndarray:
+            return _build_blurred_vertical_bg(scene_image(index))
+
         panel_w, panel_h = 1040, 585
         panel_x0 = (W_9X16 - panel_w) // 2
         panel_y0 = 460
@@ -968,7 +949,7 @@ def render_long_9x16_cutdown(
                 scene_age = max(0.0, t - tm["start"])
 
                 stage_16 = _sample_landscape_frame(
-                    sel_imgs[cur_idx],
+                    scene_image(cur_idx),
                     str(sc.get("camera_motion") or "ken_burns_in"),
                     sc_prog,
                     sc_dur,
@@ -982,7 +963,7 @@ def render_long_9x16_cutdown(
                         nxt_sc, nxt_tm = sel_scenes[nxt_idx], timings[nxt_idx]
                         nxt_dur = max(0.2, nxt_tm["end"] - nxt_tm["start"])
                         nxt_16 = _sample_landscape_frame(
-                            sel_imgs[nxt_idx],
+                            scene_image(nxt_idx),
                             str(nxt_sc.get("camera_motion") or "ken_burns_in"),
                             max(0.0, (t - nxt_tm["start"]) / nxt_dur),
                             nxt_dur,
@@ -996,9 +977,7 @@ def render_long_9x16_cutdown(
                             1.0 - (time_left / TRANSITION_SEC),
                         )
 
-                if cur_idx not in blurred_cache:
-                    blurred_cache[cur_idx] = _build_blurred_vertical_bg(sel_imgs[cur_idx])
-                frame_9 = blurred_cache[cur_idx].copy()
+                frame_9 = blurred_background(cur_idx).copy()
                 cv2.rectangle(
                     frame_9,
                     (panel_x0 - 4, panel_y0 - 4),
@@ -1020,18 +999,18 @@ def render_long_9x16_cutdown(
                 )
 
                 _apply_scrim(frame_9, 1220, inv_9, add_9)
-                _composite_card(frame_9, header_card, W_9X16 // 2, 230, opacity=0.96)
+                composite(frame_9, header_card, W_9X16 // 2, 230, opacity=0.96)
 
                 sfx_card = sfx_cards[cur_idx]
                 if sfx_card is not None:
                     sfx_start = tm["start"] + 0.12
                     sfx_end = min(tm["end"] - 0.10, tm["start"] + max(1.8, sc_dur * 0.45))
                     if sfx_start <= t <= sfx_end:
-                        _composite_card(frame_9, sfx_card, 760, 390, scale=0.88)
+                        composite(frame_9, sfx_card, 760, 390, scale=0.88)
 
                 sp_badge_key = str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip().upper()
                 if sp_badge_key not in {"STORY", "POV", "NARRATOR"}:
-                    _composite_card(frame_9, speaker_cards[cur_idx], W_9X16 // 2, 1245)
+                    composite(frame_9, speaker_cards[cur_idx], W_9X16 // 2, 1245)
 
                 while chunk_ptr < len(chunks) and t > chunks[chunk_ptr]["end"]:
                     chunk_ptr += 1
@@ -1042,15 +1021,15 @@ def render_long_9x16_cutdown(
                         for w_i, w_item in enumerate(ch["words"]):
                             if t >= float(w_item["start"]) - 0.02:
                                 active_w_idx = w_i
-                        card = chunk_cards[(chunk_ptr, active_w_idx)]
-                        _composite_card(frame_9, card, W_9X16 // 2, 1410, scale=0.98)
+                        card = caption(chunk_ptr, active_w_idx)
+                        composite(frame_9, card, W_9X16 // 2, 1410, scale=0.98)
 
                 if end_card is not None and total_dur > 2.5 and t >= total_dur - 1.6:
                     ec_op = min(1.0, (t - (total_dur - 1.6)) / 0.2)
-                    _composite_card(frame_9, end_card, W_9X16 // 2, 1565, opacity=ec_op)
+                    composite(frame_9, end_card, W_9X16 // 2, 1565, opacity=ec_op)
 
                 assert proc_9.stdin is not None
-                proc_9.stdin.write(frame_9.tobytes())
+                proc_9.stdin.write(np.ascontiguousarray(frame_9))
         finally:
             _close_ffmpeg_pipe(proc_9, log_9)
 

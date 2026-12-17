@@ -1,0 +1,144 @@
+import json
+
+
+def _long_status_rank(raw_status):
+    s = str(raw_status or "").strip().lower()
+    if s == "uploaded":
+        return 100
+    if s == "video_ready":
+        return 90
+    if s == "art_half_staged":
+        return 50
+    if s.startswith("rendering_day_"):
+        try:
+            return 10 + int(s.split("_")[-1])
+        except ValueError:
+            return 10
+    if s == "script_ready":
+        return 5
+    return 1
+
+
+def merge(ours, theirs, is_long):
+    by_id = {
+        int(e["episode_id"]): dict(e)
+        for e in theirs["episodes"]
+        if isinstance(e, dict) and e.get("episode_id") is not None
+    }
+    for e in ours["episodes"]:
+        if not isinstance(e, dict) or e.get("episode_id") is None:
+            continue
+        eid = int(e["episode_id"])
+        cur = by_id.get(eid)
+        if cur is None:
+            by_id[eid] = dict(e)
+            continue
+        our_ts = str(e.get("updated_at") or "")
+        th_ts = str(cur.get("updated_at") or "")
+        if is_long and our_ts == th_ts:
+            our_key = (
+                _long_status_rank(e.get("status")),
+                int(e.get("prep_day_index") or 0),
+                int(e.get("scenes_done") or 0),
+            )
+            th_key = (
+                _long_status_rank(cur.get("status")),
+                int(cur.get("prep_day_index") or 0),
+                int(cur.get("scenes_done") or 0),
+            )
+            our_wins = our_key >= th_key
+        else:
+            our_wins = our_ts >= th_ts
+        winner = dict(e) if our_wins else dict(cur)
+        loser = cur if our_wins else e
+        for url_k in (
+            "youtube_url",
+            "instagram_url",
+            "ig_media_id",
+            "facebook_url",
+            "last_uploaded_at",
+        ):
+            if not winner.get(url_k) and loser.get(url_k):
+                winner[url_k] = loser[url_k]
+        if is_long:
+            for path_k in ("video_16x9_path", "video_9x16_path", "storage_video_url"):
+                if not winner.get(path_k) and loser.get(path_k):
+                    winner[path_k] = loser[path_k]
+            if _long_status_rank(loser.get("status")) > _long_status_rank(
+                winner.get("status")
+            ):
+                winner["status"] = loser["status"]
+            seen_ids = {}
+            for x in list(winner.get("rendered_scene_ids") or []) + list(
+                loser.get("rendered_scene_ids") or []
+            ):
+                if x is not None:
+                    seen_ids[str(x)] = x
+            merged_ids = sorted(
+                seen_ids.values(),
+                key=lambda v: (0, int(v)) if str(v).isdigit() else (1, str(v)),
+            )
+            if (
+                merged_ids
+                or "rendered_scene_ids" in winner
+                or "rendered_scene_ids" in loser
+            ):
+                winner["rendered_scene_ids"] = merged_ids
+            winner["scenes_done"] = max(
+                int(winner.get("scenes_done") or 0),
+                int(loser.get("scenes_done") or 0),
+                len(merged_ids),
+            )
+            winner["prep_day_index"] = max(
+                int(winner.get("prep_day_index") or 0),
+                int(loser.get("prep_day_index") or 0),
+            )
+            last_prep = max(
+                str(winner.get("last_prep_utc_date") or ""),
+                str(loser.get("last_prep_utc_date") or ""),
+            )
+            if last_prep:
+                winner["last_prep_utc_date"] = last_prep
+            w_staged = (
+                winner.get("staged_scenes_urls")
+                if isinstance(winner.get("staged_scenes_urls"), dict)
+                else {}
+            )
+            l_staged = (
+                loser.get("staged_scenes_urls")
+                if isinstance(loser.get("staged_scenes_urls"), dict)
+                else {}
+            )
+            if w_staged or l_staged:
+                merged_staged = {k: v for k, v in l_staged.items() if v}
+                for k, v in w_staged.items():
+                    if v:
+                        merged_staged[k] = v
+                winner["staged_scenes_urls"] = merged_staged
+            w_batches = (
+                winner.get("batches") if isinstance(winner.get("batches"), list) else []
+            )
+            l_batches = (
+                loser.get("batches") if isinstance(loser.get("batches"), list) else []
+            )
+            if w_batches or l_batches:
+                batch_map = {}
+                for b in l_batches + w_batches:
+                    if isinstance(b, dict):
+                        bkey = (
+                            b.get("day_index"),
+                            str(b.get("utc_date") or ""),
+                            tuple(b.get("scene_ids") or []),
+                        )
+                        if bkey == (None, "", ()):
+                            bkey = json.dumps(b, sort_keys=True)
+                        batch_map[bkey] = dict(b)
+                winner["batches"] = list(batch_map.values())
+            max_ts = max(our_ts, th_ts)
+            if max_ts:
+                winner["updated_at"] = max_ts
+        by_id[eid] = winner
+    merged = dict(theirs)
+    merged.update({k: v for k, v in ours.items() if k != "episodes"})
+    merged["episodes"] = [by_id[k] for k in sorted(by_id)]
+    return merged

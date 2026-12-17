@@ -1,3 +1,4 @@
+import { workflowInputs } from '../../../../core/studio/workflow.mjs';
 import {
   BRAIN_FILE_PATH,
   DEFAULT_CONTENT_BRAIN,
@@ -438,13 +439,11 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
   }
 
   const payloadInputs = {
-    action: inputs.action,
+    ...workflowInputs(inputs),
     day: String(inputs.day ?? ''),
     date: String(inputs.date ?? ''),
-    slot: String(inputs.slot || 'all'),
     schedule_days: String(inputs.schedule_days ?? ''),
     ig_schedule_mode: String(inputs.ig_schedule_mode || 'queue'),
-    dry_run: String(inputs.dry_run || 'false'),
   };
 
   if (cfg.mode === 'supabase') {

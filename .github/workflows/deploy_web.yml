@@ -1,4 +1,4 @@
-name: Build & Deploy Tiny Genius Studio Web
+name: 04 · Studio · Build & Deploy
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
       - 'tinygenius/web/**'
       - 'tinygenius/wrangler.jsonc'
       - 'core/cloudflare/cron_worker.js'
+      - 'core/studio/**'
       - 'tinygenius/assets/brand/**'
       - '.github/workflows/deploy_web.yml'
   workflow_dispatch:

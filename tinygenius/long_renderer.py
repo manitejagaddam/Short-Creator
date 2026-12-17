@@ -1,5 +1,5 @@
 """Single-scene 1080p streaming renderer with native Chromium text shaping."""
-import math
+from functools import lru_cache
 import subprocess
 from pathlib import Path
 
@@ -8,38 +8,25 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 
 from core.shared.video_effects import draw_living_motion_overlays
+from tinygenius.long_video.captions import _card, phrases as phrases
 from tinygenius.poster_generator import _find_mascot_asset, generate_long_thumbnail
 
 FPS = 24
 
 
-def phrases(text):
-    words = text.split()
-    count = max(1, math.ceil(len(words) / 5))
-    return [" ".join(words[i*len(words)//count:(i+1)*len(words)//count]) for i in range(count)]
-
-
-def _card(page, text, accent=False):
-    page.evaluate("""([text,accent]) => {
-        const el = document.querySelector('div');
-        el.textContent=text;
-        el.style.color=accent?'#ffdf69':'white';
-        for(let n=58;n>=24;n-=2){
-          el.style.fontSize=n+'px';
-          if(el.offsetWidth<=1500 && el.offsetHeight<390) break;
-        }
-    }""", [text, accent])
-    data = page.locator("div").screenshot(omit_background=True, animations="disabled")
-    return cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_UNCHANGED)
+def _prepare_overlay(rgba):
+    """Precompute the constant part of alpha blending once per card."""
+    alpha = rgba[:, :, 3:4].astype(np.float32) / 255
+    return 1 - alpha, rgba[:, :, :3] * alpha
 
 
 def _overlay(frame, rgba, x, y):
-    h, w = rgba.shape[:2]
+    inverse, color = rgba
+    h, w = color.shape[:2]
     x = max(0, min(x - w//2, 1920-w))
     y = max(0, min(y - h//2, 1080-h))
     roi = frame[y:y+h, x:x+w]
-    alpha = rgba[:, :, 3:4].astype(np.float32) / 255
-    roi[:] = roi * (1-alpha) + rgba[:, :, :3] * alpha
+    roi[:] = roi * inverse + color
 
 
 def _frames(path, count):
@@ -85,6 +72,7 @@ def render_long_episode(ep: dict, assets: dict[int, Path], audio: dict, output: 
         if raw is None or raw.shape[-1] != 4:
             raise ValueError("Missing transparent mascot")
         mascot = cv2.resize(raw, (round(240*raw.shape[1]/raw.shape[0]), 240), interpolation=cv2.INTER_AREA)
+        mascot = _prepare_overlay(mascot)
     cmd = ["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt",
            "bgr24", "-s", "1920x1080", "-r", str(FPS), "-i", "-", "-i", audio["mixed_wav_path"],
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
@@ -95,6 +83,10 @@ def render_long_episode(ep: dict, assets: dict[int, Path], audio: dict, output: 
         page.set_content("""<style>body{margin:0}div{display:inline-block;white-space:pre;text-align:center;
             font: bold 58px/1.5 "Noto Sans Telugu",Gautami,"Nirmala UI",sans-serif;
             background:rgba(6,18,45,.9);border-radius:26px;padding:14px 34px}</style><div></div>""")
+        @lru_cache(maxsize=4)
+        def card(text, accent=False):
+            return _prepare_overlay(_card(page, text, accent))
+
         prev = 0
         timing = audio["scenes_timing"]
         for sc, tm in zip(story["scenes"], timing, strict=True):
@@ -102,15 +94,15 @@ def render_long_episode(ep: dict, assets: dict[int, Path], audio: dict, output: 
             start = round(tm["start"]*FPS)
             count = round(tm["end"]*FPS) - start
             text = sc["subtitle_tenglish"] if ep.get("subtitle_style") == "tenglish" else sc["narration"]
-            cards = [_card(page, p) for p in phrases(text)]
-            chapter = _card(page, f"0{act}   {story['chapters'][act-1]}", True) if act != prev else None
+            cards = [card(p) for p in phrases(text)]
+            chapter = card(f"0{act}   {story['chapters'][act-1]}", True) if act != prev else None
             prev = act
             quiz = sid == story["quiz_scene_id"]
             summary = sid == len(story["scenes"])
             special = None
             if quiz or summary:
                 label = story["quiz"] if quiz else "CHEAT SHEET\n" + "\n".join(story["cheat_sheet"])
-                special = _card(page, label, True)
+                special = card(label, True)
             speech_frames = max(1, round(tm.get("speech_end", tm["end"])*FPS) - start)
             for i, frame in enumerate(_frames(assets[sid], count)):
                 age = i/FPS
@@ -124,7 +116,7 @@ def render_long_episode(ep: dict, assets: dict[int, Path], audio: dict, output: 
                     _overlay(frame, special, 960, 455)
                 if i < speech_frames:
                     _overlay(frame, cards[i*len(cards)//speech_frames], 960, 930)
-                proc.stdin.write(frame.tobytes())
+                proc.stdin.write(np.ascontiguousarray(frame))
         proc.stdin.close()
         if proc.wait():
             raise RuntimeError("Long master encoding failed")

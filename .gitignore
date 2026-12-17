@@ -43,3 +43,7 @@ pyrefly.toml
 .vscode/
 
 
+# Rebuilt from dashboard lockfiles
+/tinygenius/web/dist/
+/zinker/web/dist/
+.ruff_cache/

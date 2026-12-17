@@ -1,0 +1,138 @@
+"""Publish only channel data, without resetting the checkout or its index."""
+
+import json
+import os
+import random
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from core.ci.merge_state import merge
+
+
+def git(*args, data=None, index=None):
+    env = os.environ.copy()
+    if index:
+        env["GIT_INDEX_FILE"] = str(index)
+    return subprocess.run(
+        ["git", *args], env=env, input=data, stdout=subprocess.PIPE, check=True
+    ).stdout
+
+
+def blob(ref, path):
+    if not git("ls-tree", ref, "--", path):
+        return None
+    return git("show", f"{ref}:{path}")
+
+
+def reconcile(path, base, ours, remote, work):
+    if remote is None or remote == base or remote == ours:
+        return ours
+    # Preserve non-overlapping edits, including updates to different channels' reports.
+    files = [work / label for label in ("ours", "base", "remote")]
+    for file, content in zip(files, (ours, base or b"", remote)):
+        file.write_bytes(content)
+    result = subprocess.run(
+        ["git", "merge-file", "-p", *files], stdout=subprocess.PIPE, check=False
+    )
+    if result.returncode == 0:
+        if path.endswith(".json"):
+            json.loads(result.stdout)
+        return result.stdout
+    if not 1 <= result.returncode <= 127:
+        raise RuntimeError(f"Could not merge {path}")
+    if path.endswith(".json"):
+        local, other = json.loads(ours), json.loads(remote)
+        if all(
+            isinstance(doc, dict) and isinstance(doc.get("episodes"), list)
+            for doc in (local, other)
+        ):
+            combined = merge(local, other, Path(path).name == "long_episodes.json")
+            return (json.dumps(combined, indent=2, ensure_ascii=False) + "\n").encode()
+    # Match the existing workflow policy for conflicting generated reports and ledgers.
+    return ours
+
+
+def publish(branch, paths, message, channel):
+    root = {"tiny_genius": "tinygenius", "zinker": "zinker"}[channel]
+    git("check-ref-format", "--branch", branch)
+    changes = {}
+    for rel in paths:
+        path = Path(rel)
+        if (
+            path.parent != Path(root, "data")
+            or path.suffix not in (".json", ".md")
+            or path.is_symlink()
+        ):
+            raise ValueError(f"Invalid state path {path}")
+        if path.is_file():
+            base, ours = blob("HEAD", rel), path.read_bytes()
+            if base != ours:
+                changes[rel] = base, ours
+    if not changes:
+        print("No state changes to commit.")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        index = work / "index"
+        ref = f"refs/heads/{branch}"
+        for attempt in range(1, 6):
+            try:
+                git("fetch", "--quiet", "--no-tags", "origin", ref)
+                parent = git("rev-parse", "FETCH_HEAD").decode().strip()
+                git("read-tree", parent, index=index)
+                for rel, (base, ours) in changes.items():
+                    merged = reconcile(rel, base, ours, blob(parent, rel), work)
+                    sha = (
+                        git("hash-object", "-w", "--stdin", data=merged)
+                        .decode()
+                        .strip()
+                    )
+                    git(
+                        "update-index",
+                        "--add",
+                        "--cacheinfo",
+                        "100644",
+                        sha,
+                        rel,
+                        index=index,
+                    )
+                tree = git("write-tree", index=index).strip()
+                if tree == git("rev-parse", parent + "^{tree}").strip():
+                    print("Remote state already current.")
+                    return
+                commit = (
+                    git(
+                        "-c",
+                        "user.name=github-actions[bot]",
+                        "-c",
+                        "user.email=github-actions[bot]@users.noreply.github.com",
+                        "commit-tree",
+                        tree.decode(),
+                        "-p",
+                        parent,
+                        "-m",
+                        message,
+                    )
+                    .decode()
+                    .strip()
+                )
+                git("push", "origin", f"{commit}:{ref}")
+                return
+            except subprocess.CalledProcessError as exc:
+                if attempt == 5 or exc.cmd[1] not in {"fetch", "push"}:
+                    raise
+                print(
+                    f"::warning::State {exc.cmd[1]} failed on attempt {attempt}/5. Retrying."
+                )
+                time.sleep(3 * attempt + random.randrange(4))
+
+
+if __name__ == "__main__":
+    publish(
+        os.environ["BRANCH_NAME"],
+        os.environ["COMMIT_PATHS"].split(),
+        os.environ["COMMIT_MSG"],
+        os.environ["INPUT_CHANNEL"],
+    )

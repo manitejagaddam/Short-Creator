@@ -1,0 +1,8 @@
+name: persist-state
+description: Shared persist-state steps for channel pipelines
+runs:
+  using: composite
+  steps:
+    - name: Reconcile and push state
+      shell: bash
+      run: python -m core.ci.persist_state

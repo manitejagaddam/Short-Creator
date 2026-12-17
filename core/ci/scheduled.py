@@ -1,0 +1,58 @@
+"""Optional operations around the scheduled catch-up, evaluated in IST."""
+
+import datetime as dt
+import os
+import subprocess
+import sys
+from zoneinfo import ZoneInfo
+
+from core.ci.dispatch import commands
+
+
+def scheduled_calls(action, env, today):
+    channel = env["INPUT_CHANNEL"]
+    if action == "trend_daily":
+        allowed = env.get("TREND_DAYS_IST", "").strip()
+        if allowed and str(today.weekday()) not in {
+            item.strip() for item in allowed.split(",")
+        }:
+            return []
+    if action == "prepare_script_batch" and today.timetuple().tm_yday % 2:
+        return []
+    if action == "insights":
+        return [
+            ["-m", "core.runner", "--channel", channel, "--sync-insights"],
+            [
+                "core/scripts/slot_optimizer.py",
+                "--recommend",
+                "--channel",
+                channel,
+                "--persist",
+            ],
+        ]
+    return commands(
+        {
+            "INPUT_CHANNEL": channel,
+            "INPUT_ACTION": action,
+            "INPUT_BATCH_SIZE": env.get("INPUT_BATCH_SIZE"),
+        }
+    )
+
+
+def main(action):
+    calls = scheduled_calls(
+        action, os.environ, dt.datetime.now(ZoneInfo("Asia/Kolkata"))
+    )
+    if not calls:
+        print(f"Skipping {action} per IST schedule.")
+    for call in calls:
+        result = subprocess.run([sys.executable, *call], check=False)
+        if result.returncode:
+            msg = f"Optional {action} command failed with exit {result.returncode}. Continuing pipeline."
+            print("::warning::" + msg)
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+                print(msg, file=out)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

@@ -1,0 +1,131 @@
+"""Map public workflow choices to argument vectors. No shell interpolation."""
+
+import os
+import subprocess
+import sys
+
+SHARED = {"sunday_analytics", "prepare_script_batch", "trend_daily"}
+LONG = {"long_step", "long_prep", "long_publish", "long_status"}
+CHANNEL_ONLY = {
+    "tiny_genius": {"schedule_days", "generate_poster", "replenish_playlists"},
+    "zinker": {"auth_check", "render_only", "sync_insights"},
+}
+COMMON = (
+    SHARED
+    | LONG
+    | {
+        "run_catchup",
+        "run_slot",
+        "regenerate_ep",
+        "dry_run",
+        "preflight",
+        "sync_playlists",
+        "token_health",
+        "collect_analytics",
+    }
+)
+
+
+def commands(env):
+    channel = env["INPUT_CHANNEL"]
+    action = env.get("INPUT_ACTION") or "run_catchup"
+    if channel not in CHANNEL_ONLY or action not in COMMON | CHANNEL_ONLY[channel]:
+        raise ValueError("Unsupported channel/action")
+    if env.get("INPUT_DRY_RUN", "false") not in ("true", "false"):
+        raise ValueError("dry_run must be true or false")
+    dry = env.get("INPUT_DRY_RUN") == "true" or action == "dry_run"
+    tiny = channel == "tiny_genius"
+    runner = ["-m", "tinygenius.daily_runner" if tiny else "zinker.runner"]
+    core = ["-m", "core.runner", "--channel", channel]
+    mode = "--dry-run" if dry else "--live"
+    flag = "--" + action.replace("_", "-")
+    args = []
+    for key in ("ep", "day", "date", "slot"):
+        value = env.get("INPUT_" + key.upper())
+        if value and not (key == "slot" and value == "all"):
+            if key in ("ep", "day") and not value.isdecimal():
+                raise ValueError(f"Invalid {key}")
+            args.extend(["--" + key, value])
+    if env.get("INPUT_FORCE") == "true":
+        args.append("--force")
+    # Commands lacking a safe simulation must never start in a dry workflow.
+    if dry and action in {
+        "auth_check",
+        "sync_playlists",
+        "token_health",
+        "replenish_playlists",
+        "preflight",
+        "generate_poster",
+        "render_only",
+    }:
+        return [["--preview", channel, action]]
+    if action in SHARED:
+        batch = env.get("INPUT_BATCH_SIZE")
+        options = (
+            ["--batch-size", batch]
+            if action == "prepare_script_batch" and batch
+            else []
+        )
+        return [core + [flag] + options + (["--dry-run"] if dry else [])]
+    if action in LONG:
+        base = core if tiny else runner
+        return [base + [flag] + ([] if action == "long_status" else [mode] + args)]
+    if action == "regenerate_ep":
+        if not env.get("INPUT_EP"):
+            raise ValueError("regenerate_ep requires ep")
+        return [runner + ["--ep", env["INPUT_EP"], "--force", mode]]
+    if action == "schedule_days":
+        return [
+            runner
+            + [
+                flag,
+                env.get("INPUT_SCHEDULE_DAYS") or "3",
+                "--ig-schedule-mode",
+                env.get("INPUT_IG_MODE") or "queue",
+                mode,
+            ]
+            + args
+        ]
+    if action in {"run_catchup", "run_slot", "dry_run", "render_only"}:
+        options = ["--catch-up"] if action == "run_catchup" else []
+        return [
+            runner + options + ([flag] if action == "render_only" else [mode]) + args
+        ]
+    if action == "generate_poster":
+        return [["-m", "core.ci.poster"]]
+    if action == "token_health":
+        script = (
+            "tinygenius/uploaders/token_health.py"
+            if tiny
+            else "zinker/uploaders/token_health_zinker.py"
+        )
+        return [[script, "--live", "--persist"]]
+    if action == "collect_analytics":
+        collect = (
+            [
+                "tinygenius/uploaders/analytics_collector.py",
+                "--dry-run" if dry else "--collect",
+            ]
+            if tiny
+            else runner + ["--sync-insights"] + (["--dry-run"] if dry else [])
+        )
+        recommend = [
+            "core/scripts/slot_optimizer.py",
+            "--recommend",
+            "--channel",
+            channel,
+        ]
+        return [collect, recommend + ([] if dry else ["--persist"])]
+    if tiny and action == "preflight":
+        return [["tinygenius/automation/preflight_check.py"]]
+    if tiny and action == "sync_playlists":
+        return [["tinygenius/uploaders/youtube_playlist_manager.py", "--sync"]]
+    return [runner + [flag] + (["--dry-run"] if dry else [])]
+
+
+if __name__ == "__main__":
+    for call in commands(os.environ):
+        if call[0] == "--preview":
+            print("Dry run: operation has no offline simulator. Skipped", *call[1:])
+        else:
+            subprocess.run([sys.executable, *call], check=True)

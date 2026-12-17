@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 import subprocess
 import wave
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -795,13 +796,13 @@ def render_v2_cinema_episode(
         total_dur,
     )
 
-    # Load and normalize all scene images (fail fast if fewer images than scenes)
+    # Validate the count before encoding and decode just the transition pair.
     if len(scene_images) < len(scenes):
         raise ValueError(f"Expected {len(scenes)} scene_images, got {len(scene_images)}")
-    loaded_imgs: list[np.ndarray] = [
-        _load_and_prepare_scene_image(Path(scene_images[idx]))
-        for idx in range(len(scenes))
-    ]
+
+    @lru_cache(maxsize=2)
+    def scene_image(index: int) -> np.ndarray:
+        return _load_and_prepare_scene_image(Path(scene_images[index]))
 
     # Pre-render UI overlays (static ones are baked per-render into local uint8 tile cache)
     baked_overlays: dict[tuple[int, int, int], tuple[np.ndarray, tuple[int, int, int, int, np.ndarray, np.ndarray]]] = {}
@@ -910,26 +911,24 @@ def render_v2_cinema_episode(
         str(out_mp4),
     ]
 
-    with open(ffmpeg_log, "w", encoding="utf-8") as log_fh:
-        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log_fh)
+    with open(ffmpeg_log, "w", encoding="utf-8") as log_fh, subprocess.Popen(
+        cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log_fh
+    ) as proc:
+        cur_idx = 0
         assert proc.stdin is not None
         try:
             for f_idx in range(total_frames):
                 t = f_idx / float(FPS)
 
-                # Locate active scene
-                cur_idx = len(timings) - 1
-                for idx, tm in enumerate(timings):
-                    if t < tm["end"]:
-                        cur_idx = idx
-                        break
+                while cur_idx + 1 < len(timings) and t >= timings[cur_idx]["end"]:
+                    cur_idx += 1
 
                 sc = scenes[cur_idx]
                 tm = timings[cur_idx]
                 sc_dur = max(0.2, tm["end"] - tm["start"])
                 sc_prog = (t - tm["start"]) / sc_dur
                 frame = _sample_camera_frame(
-                    loaded_imgs[cur_idx],
+                    scene_image(cur_idx),
                     str(sc.get("camera_motion") or "ken_burns_in"),
                     sc_prog,
                     sc_dur,
@@ -945,7 +944,7 @@ def render_v2_cinema_episode(
                         nxt_dur = max(0.2, nxt_tm["end"] - nxt_tm["start"])
                         nxt_prog = max(0.0, (t - nxt_tm["start"]) / nxt_dur)
                         nxt_frame = _sample_camera_frame(
-                            loaded_imgs[nxt_idx],
+                            scene_image(nxt_idx),
                             str(nxt_sc.get("camera_motion") or "ken_burns_in"),
                             nxt_prog,
                             nxt_dur,
@@ -1099,7 +1098,7 @@ def render_v2_cinema_episode(
                     snap_idx = keyframe_frames[f_idx]
                     cv2.imwrite(str(snapshot_dir / f"keyframe_{snap_idx:02d}.png"), frame)
 
-                proc.stdin.write(frame.tobytes())
+                proc.stdin.write(np.ascontiguousarray(frame))
 
             proc.stdin.close()
         except BrokenPipeError:

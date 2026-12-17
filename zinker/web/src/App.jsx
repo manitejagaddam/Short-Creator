@@ -1,15 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion as Motion } from 'framer-motion';
 import { Clock, RefreshCw } from 'lucide-react';
 import { ZinkerBrandMark } from './components/Sidebar';
 import { NAV_ITEMS } from './data/nav';
-import StorylineStudioView from './components/StorylineStudioView';
-import OverviewView from './components/OverviewView';
-import InsightsView from './components/InsightsView';
-import CatalogView from './components/CatalogView';
-import BrainView from './components/BrainView';
-import OrchestratorView from './components/OrchestratorView';
-import SettingsView from './components/SettingsView';
 import EpisodeInspectorDrawer from './components/EpisodeInspectorDrawer';
 import { Spotlight } from './components/aceternity/Spotlight';
 import { FloatingDock } from './components/aceternity/FloatingDock';
@@ -28,6 +21,14 @@ import {
   syncStudioData,
 } from './services/zinkerApi';
 import { getIstClockDisplay } from './utils/formatters';
+
+const StorylineStudioView = lazy(() => import('./components/StorylineStudioView'));
+const OverviewView = lazy(() => import('./components/OverviewView'));
+const InsightsView = lazy(() => import('./components/InsightsView'));
+const CatalogView = lazy(() => import('./components/CatalogView'));
+const BrainView = lazy(() => import('./components/BrainView'));
+const OrchestratorView = lazy(() => import('./components/OrchestratorView'));
+const SettingsView = lazy(() => import('./components/SettingsView'));
 
 const VIEW_META = {
   overview: {
@@ -293,6 +294,7 @@ export default function App() {
         </header>
 
         <main className="relative z-10 flex-1 px-4 py-6 sm:px-6 pb-28 max-w-7xl w-full mx-auto">
+          <Suspense fallback={<p role="status">Loading Studio module...</p>}>
           <AnimatePresence mode="wait">
             <Motion.div
               key={activeTab}
@@ -406,6 +408,7 @@ export default function App() {
               )}
             </Motion.div>
           </AnimatePresence>
+          </Suspense>
         </main>
 
         <FloatingDock items={NAV_ITEMS} activeId={activeTab} onSelect={setActiveTab} />

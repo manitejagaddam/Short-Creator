@@ -1,4 +1,4 @@
-name: Reusable Multi-Channel Shorts & Reels Pipeline
+name: Shared · Channel Execution
 
 # Concurrency / state notes (see the caller workflows):
 #  * Every job that writes a channel's state JSON (pipeline ticks AND weekly analytics) must use the SAME
@@ -248,6 +248,9 @@ jobs:
   run-pipeline:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
 
     steps:
       - name: Checkout repository
@@ -259,7 +262,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Early "anything due?" gate (scheduled run_catchup only)
+      - name: Select execution mode and check due episodes
         id: gate
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -271,82 +274,29 @@ jobs:
           INPUT_DAY: ${{ inputs.day }}
           INPUT_DATE: ${{ inputs.date }}
           INPUT_DUE_GATE: ${{ inputs.due_gate }}
+          INPUT_SLOT: ${{ inputs.slot }}
           INPUT_AUTO_LONG: ${{ inputs.auto_long_cycle }}
-          LAUNCH_START_DATE: ${{ secrets.LAUNCH_START_DATE }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL || inputs.default_supabase_url }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: |
-          # Only a plain scheduled (or cron-worker `due_gate`) run_catchup may be skipped.
-          # Manual workflow_dispatch runs, long-episode cycles, and every other action ALWAYS proceed.
-          skip=false
-          skip_shorts=false
-          action="${INPUT_ACTION:-run_catchup}"
-          if [ "$action" = "run_catchup" ] && [ "$INPUT_DRY_RUN" != "true" ] && [ "$INPUT_FORCE" != "true" ] \
-             && [ -z "$INPUT_EP" ] && [ -z "$INPUT_DAY" ] && [ -z "$INPUT_DATE" ] \
-             && { [ "$EVENT_NAME" = "schedule" ] || [ "$INPUT_DUE_GATE" = "true" ]; }; then
-            rc=0
-            python core/scripts/due_check.py --channel "$INPUT_CHANNEL" || rc=$?
-            if [ "$rc" = "10" ]; then
-              if [ "$INPUT_AUTO_LONG" = "true" ]; then
-                skip_shorts=true
-                echo "Nothing due for $INPUT_CHANNEL Shorts, but auto_long_cycle=true -> skipping Shorts catchup, keeping long-step."
-              else
-                skip=true
-                echo "Nothing due for $INPUT_CHANNEL -> skipping Playwright/apt/render steps."
-              fi
-            fi
-          else
-            echo "Gate not applicable (event=$EVENT_NAME action=$action) -> full run."
-          fi
-          echo "skip_heavy=$skip" >> "$GITHUB_OUTPUT"
-          echo "skip_shorts=$skip_shorts" >> "$GITHUB_OUTPUT"
+          LAUNCH_START_DATE: ${{ inputs.dry_run != 'true' && inputs.action != 'dry_run' && secrets.LAUNCH_START_DATE || '' }}
+          SUPABASE_URL: ${{ inputs.dry_run != 'true' && inputs.action != 'dry_run' && (secrets.SUPABASE_URL || inputs.default_supabase_url) || '' }}
+          SUPABASE_SECRET_KEY: ${{ inputs.dry_run != 'true' && inputs.action != 'dry_run' && secrets.SUPABASE_SECRET_KEY || '' }}
+        run: python core/ci/execution_plan.py
 
-      - name: Cache Python virtualenv
-        id: venv-cache
-        uses: actions/cache@v6
+      - name: Restore or install Python dependencies
+        if: steps.gate.outputs.mode != 'skip'
+        id: dependencies
+        uses: ./.github/actions/setup-python
         with:
-          path: .venv
-          key: ${{ runner.os }}-venv-${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('requirements-ci.txt') }}
+          requirements: ${{ steps.gate.outputs.mode == 'python' && 'requirements-base.txt' || 'requirements-ci.txt' }}
+          version: ${{ steps.setup-python.outputs.python-version }}
 
-      - name: Build Python virtualenv (on cache miss)
-        if: steps.venv-cache.outputs.cache-hit != 'true'
-        run: |
-          python -m venv --copies .venv
-          .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/pip install -r requirements-ci.txt
-
-      - name: Activate cached virtualenv
-        run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        if: steps.gate.outputs.skip_heavy != 'true'
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('requirements-ci.txt') }}
-
-      - name: Cache Hugging Face Whisper models
-        if: steps.gate.outputs.skip_heavy != 'true'
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/huggingface
-          key: ${{ runner.os }}-hf-whisper-${{ hashFiles('requirements-ci.txt') }}
-
-      - name: Install system media tools, fonts & Playwright OS deps
-        if: steps.gate.outputs.skip_heavy != 'true'
-        run: |
-          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
-            python -m playwright install --with-deps chromium
-          else
-            python -m playwright install-deps chromium
-          fi
-          if ! command -v ffmpeg >/dev/null 2>&1 || ! fc-list | grep -qi "Noto Sans Telugu"; then
-            sudo apt-get update
-            sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core
-          fi
+      - name: Prepare rendering tools
+        if: steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only'
+        uses: ./.github/actions/setup-media
 
       - name: Reconstruct isolated channel .env and YouTube credentials from secrets
+        id: credentials
+        if: steps.gate.outputs.mode != 'skip' && inputs.dry_run != 'true' && inputs.action != 'dry_run'
+        uses: ./.github/actions/prepare-channel
         env:
           CFG_CHANNEL: ${{ inputs.channel }}
           CFG_ENV_FILE: ${{ inputs.env_file }}
@@ -386,157 +336,31 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           SUPABASE_ADMIN_EMAIL: ${{ secrets.SUPABASE_ADMIN_EMAIL }}
           SUPABASE_ADMIN_PASSWORD: ${{ secrets.SUPABASE_ADMIN_PASSWORD }}
-        run: |
-          python - <<'PY'
-          import os
-          from pathlib import Path
-
-          prefix = os.environ.get("CFG_ENV_PREFIX", "")
-          creds_dir = Path(os.environ.get("CFG_CREDS_DIR", "credentials"))
-          creds_dir.mkdir(parents=True, exist_ok=True)
-          yt_sec_name = os.environ.get("CFG_YT_SECRETS_NAME", "youtube_client_secrets.json")
-          yt_tok_name = os.environ.get("CFG_YT_TOKEN_NAME", "youtube_token.json")
-          yt_sec_rel = f"./{creds_dir.as_posix().strip('./')}/{yt_sec_name}"
-          yt_tok_rel = f"./{creds_dir.as_posix().strip('./')}/{yt_tok_name}"
-
-          def k(name: str) -> str:
-              return f"{prefix}{name}"
-
-          env_lines: list[str] = []
-          if os.environ.get("CFG_CHANNEL_NAME"):
-              env_lines.append(f"{k('CHANNEL_NAME')}={os.environ['CFG_CHANNEL_NAME']}")
-
-          env_lines.extend([
-              f"{k('FREE_TIER_ONLY')}={os.environ.get('FREE_TIER_ONLY') or 'true'}",
-              f"{k('DRY_RUN')}=false",
-              f"{k('TIMEZONE')}=Asia/Kolkata",
-              f"{k('GEMINI_API_KEY')}={os.environ.get('GEMINI_API_KEY', '')}",
-              f"{k('GROQ_API_KEY')}={os.environ.get('GROQ_API_KEY', '')}",
-              f"{k('GROQ_MODEL')}=openai/gpt-oss-120b",
-              f"{k('GROQ_TEXT_MODEL')}=openai/gpt-oss-120b",
-              f"{k('CLOUDFLARE_ACCOUNT_ID')}={os.environ.get('CLOUDFLARE_ACCOUNT_ID', '')}",
-              f"{k('CLOUDFLARE_API_TOKEN')}={os.environ.get('CLOUDFLARE_API_TOKEN', '')}",
-              f"{k('CLOUDFLARE_IMAGE_MODEL')}={os.environ.get('CLOUDFLARE_IMAGE_MODEL') or '@cf/black-forest-labs/flux-1-schnell'}",
-              f"{k('GEMINI_TEXT_MODEL')}=gemini-3.5-flash-lite",
-              f"{k('GEMINI_TTS_MODEL')}=gemini-3.8-flash-tts",
-          ]
-          if (os.environ.get("FREE_TIER_ONLY") or "true").strip().lower() == "false":
-              env_lines.append(f"{k('GEMINI_IMAGE_MODEL')}=gemini-2.5-flash-image")
-          env_lines += [
-              f"{k('GEMINI_TTS_VOICE')}={'Charon' if prefix else 'Sulafat'}",
-              f"{k('TTS_PROVIDER')}={os.environ.get('CFG_TTS_PROVIDER') or 'auto'}",
-              f"{k('EDGE_TTS_VOICE')}={os.environ.get('CFG_EDGE_VOICE') or 'en-IN-NeerjaNeural'}",
-              f"{k('YOUTUBE_CHANNEL_ID')}={os.environ.get('YOUTUBE_CHANNEL_ID', '')}",
-              f"{k('YOUTUBE_CLIENT_SECRETS_FILE')}={yt_sec_rel}",
-              f"{k('YOUTUBE_TOKEN_FILE')}={yt_tok_rel}",
-              f"{k('YOUTUBE_DEFAULT_PRIVACY')}={os.environ.get('YOUTUBE_DEFAULT_PRIVACY') or 'public'}",
-              f"{k('IG_USER_ID')}={os.environ.get('IG_USER_ID', '')}",
-              f"{k('FB_PAGE_ID')}={os.environ.get('FB_PAGE_ID', '')}",
-              f"{k('META_ACCESS_TOKEN')}={os.environ.get('META_ACCESS_TOKEN', '')}",
-              f"{k('CLOUDINARY_URL')}={os.environ.get('CLOUDINARY_URL', '')}",
-              f"{k('LAUNCH_START_DATE')}={os.environ.get('LAUNCH_START_DATE') or os.environ.get('CFG_LAUNCH_DATE') or '2026-12-07'}",
-              f"{k('SUPABASE_URL')}={os.environ.get('SUPABASE_URL') or os.environ.get('CFG_SUPA_URL', '')}",
-              f"{k('SUPABASE_PUBLISHABLE_KEY')}={os.environ.get('SUPABASE_PUBLISHABLE_KEY') or os.environ.get('CFG_SUPA_PUB', '')}",
-              f"{k('SUPABASE_ADMIN_EMAIL')}={os.environ.get('SUPABASE_ADMIN_EMAIL') or os.environ.get('CFG_SUPA_EMAIL', '')}",
-              f"{k('SUPABASE_SECRET_KEY')}={os.environ.get('SUPABASE_SECRET_KEY', '')}",
-              f"{k('SUPABASE_ADMIN_PASSWORD')}={os.environ.get('SUPABASE_ADMIN_PASSWORD', '')}",
-          ])
-
-          if os.environ.get("CFG_EDGE_LANG"):
-              env_lines.append(f"{k('EDGE_TTS_LANG')}={os.environ['CFG_EDGE_LANG']}")
-          if os.environ.get("CFG_VISUAL_PROVIDER"):
-              env_lines.append(f"{k('VISUAL_PROVIDER')}={os.environ['CFG_VISUAL_PROVIDER']}")
-          if os.environ.get("PEXELS_API_KEY"):
-              env_lines.append(f"{k('PEXELS_API_KEY')}={os.environ['PEXELS_API_KEY']}")
-          if os.environ.get("PIXABAY_API_KEY"):
-              env_lines.append(f"{k('PIXABAY_API_KEY')}={os.environ['PIXABAY_API_KEY']}")
-          if os.environ.get("HF_TOKEN"):
-              env_lines.append(f"{k('HF_TOKEN')}={os.environ['HF_TOKEN']}")
-
-          env_path = Path(os.environ.get("CFG_ENV_FILE", ".env"))
-          env_path.parent.mkdir(parents=True, exist_ok=True)
-          env_path.write_text("\n".join(env_lines) + "\n", encoding="utf-8")
-
-          yt_sec = os.environ.get("YOUTUBE_CLIENT_SECRETS_JSON", "").strip()
-          yt_tok = os.environ.get("YOUTUBE_TOKEN_JSON", "").strip()
-          if yt_sec:
-              (creds_dir / yt_sec_name).write_text(yt_sec, encoding="utf-8")
-          if yt_tok:
-              (creds_dir / yt_tok_name).write_text(yt_tok, encoding="utf-8")
-          PY
 
       - name: Daily live trend episode prep (cron)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_trend_daily && inputs.dry_run != 'true' && steps.gate.outputs.skip_heavy != 'true' }}
+        if: ${{ github.event_name == 'schedule' && inputs.auto_trend_daily && steps.credentials.outcome == 'success' }}
         env:
-          PYTHONUTF8: '1'
-          HF_HUB_DISABLE_TELEMETRY: '1'
           INPUT_CHANNEL: ${{ inputs.channel }}
           TREND_DAYS_IST: ${{ inputs.auto_trend_days_ist }}
-        run: |
-          RUN_TREND=$(python - <<'PY'
-          import datetime as dt, os
-          from zoneinfo import ZoneInfo
-
-          allowed_raw = os.environ.get("TREND_DAYS_IST", "").strip()
-          if not allowed_raw:
-              print("true")
-          else:
-              allowed = {s.strip() for s in allowed_raw.split(",") if s.strip()}
-              wd = str(dt.datetime.now(ZoneInfo("Asia/Kolkata")).weekday())
-              print("true" if wd in allowed else "false")
-          PY
-          )
-          if [ "$RUN_TREND" = "true" ]; then
-            python -m core.runner --channel "$INPUT_CHANNEL" --trend-daily || echo "::warning::Daily trend prep skipped/failed; continuing pipeline."
-          else
-            echo "Skipping trend prep today (IST weekday filter: ${TREND_DAYS_IST})."
-          fi
+        run: python -m core.ci.scheduled trend_daily
 
       - name: Daily insights & slot recommendations sync (cron)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_collect_analytics && inputs.dry_run != 'true' && steps.gate.outputs.skip_heavy != 'true' }}
+        if: ${{ github.event_name == 'schedule' && inputs.auto_collect_analytics && steps.credentials.outcome == 'success' }}
         env:
-          PYTHONUTF8: '1'
-          HF_HUB_DISABLE_TELEMETRY: '1'
           INPUT_CHANNEL: ${{ inputs.channel }}
-        run: |
-          python -m core.runner --channel "$INPUT_CHANNEL" --sync-insights || echo "::warning::Daily insights sync skipped/failed; continuing pipeline."
-          python core/scripts/slot_optimizer.py --recommend --channel "$INPUT_CHANNEL" --persist || echo "::warning::Daily slot recommendation sync skipped/failed; continuing pipeline."
+        run: python -m core.ci.scheduled insights
 
       - name: Alternate-day script batch prep (cron day_of_year % 2 == 0)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_prepare_script_batch && inputs.dry_run != 'true' && steps.gate.outputs.skip_heavy != 'true' }}
+        if: ${{ github.event_name == 'schedule' && inputs.auto_prepare_script_batch && steps.credentials.outcome == 'success' }}
         env:
-          PYTHONUTF8: '1'
-          HF_HUB_DISABLE_TELEMETRY: '1'
           INPUT_CHANNEL: ${{ inputs.channel }}
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
-        run: |
-          DAY_INFO=$(python - <<'PY'
-          import datetime as dt
-          from zoneinfo import ZoneInfo
-
-          yday = dt.datetime.now(ZoneInfo("Asia/Kolkata")).timetuple().tm_yday
-          print(f"{yday}:{'true' if yday % 2 == 0 else 'false'}")
-          PY
-          )
-          YDAY="${DAY_INFO%%:*}"
-          IS_EVEN="${DAY_INFO##*:}"
-          if [ "$IS_EVEN" = "true" ]; then
-            echo "Running alternate-day script batch prep (IST day_of_year=$YDAY, even day)."
-            BATCH_ARGS=()
-            if [ -n "$INPUT_BATCH_SIZE" ]; then
-              BATCH_ARGS+=(--batch-size "$INPUT_BATCH_SIZE")
-            fi
-            python -m core.runner --channel "$INPUT_CHANNEL" --prepare-script-batch "${BATCH_ARGS[@]}" || echo "::warning::Batch script prep failed; continuing pipeline."
-          else
-            echo "Skipping alternate-day script batch prep (IST day_of_year=$YDAY, odd day)."
-          fi
+        run: python -m core.ci.scheduled prepare_script_batch
 
       - name: Execute channel pipeline action
-        if: ${{ steps.gate.outputs.skip_heavy != 'true' && !(steps.gate.outputs.skip_shorts == 'true' && (inputs.action == '' || inputs.action == 'run_catchup')) }}
+        if: steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'python'
         env:
-          PYTHONUTF8: '1'
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_TOKEN: ${{ inputs.dry_run != 'true' && inputs.action != 'dry_run' && secrets.HF_TOKEN || '' }}
           EVENT_NAME: ${{ github.event_name }}
           INPUT_CHANNEL: ${{ inputs.channel }}
           INPUT_ACTION: ${{ inputs.action }}
@@ -549,305 +373,28 @@ jobs:
           INPUT_IG_MODE: ${{ inputs.ig_schedule_mode }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
-        run: |
-          ACTION="${INPUT_ACTION:-run_catchup}"
-          if [ "$EVENT_NAME" = "schedule" ] && [ -z "$INPUT_ACTION" ]; then
-            ACTION="run_catchup"
-          fi
-
-          MODE_FLAG="--live"
-          DRY_OPT=()
-          if [ "$INPUT_DRY_RUN" = "true" ]; then
-            MODE_FLAG="--dry-run"
-            DRY_OPT+=(--dry-run)
-          fi
-
-          BATCH_ARGS=()
-          if [ -n "$INPUT_BATCH_SIZE" ]; then
-            BATCH_ARGS+=(--batch-size "$INPUT_BATCH_SIZE")
-          fi
-
-          ARGS=()
-          if [ -n "$INPUT_EP" ]; then
-            ARGS+=(--ep "$INPUT_EP")
-          fi
-          if [ "$INPUT_FORCE" = "true" ]; then
-            ARGS+=(--force)
-          fi
-          if [ -n "$INPUT_DAY" ]; then
-            ARGS+=(--day "$INPUT_DAY")
-          fi
-          if [ -n "$INPUT_DATE" ]; then
-            ARGS+=(--date "$INPUT_DATE")
-          fi
-          if [ -n "$INPUT_SLOT" ] && [ "$INPUT_SLOT" != "all" ]; then
-            ARGS+=(--slot "$INPUT_SLOT")
-          fi
-
-          if [ "$ACTION" = "sunday_analytics" ]; then
-            python -m core.runner --channel "$INPUT_CHANNEL" --sunday-analytics "${DRY_OPT[@]}"
-          elif [ "$ACTION" = "prepare_script_batch" ]; then
-            python -m core.runner --channel "$INPUT_CHANNEL" --prepare-script-batch "${BATCH_ARGS[@]}" "${DRY_OPT[@]}"
-          elif [ "$ACTION" = "trend_daily" ]; then
-            python -m core.runner --channel "$INPUT_CHANNEL" --trend-daily "${DRY_OPT[@]}"
-          elif [ "$INPUT_CHANNEL" = "zinker" ]; then
-            case "$ACTION" in
-              run_catchup)
-                python -m zinker.runner --catch-up "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              run_slot)
-                python -m zinker.runner "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              render_only)
-                python -m zinker.runner --render-only "${ARGS[@]}"
-                ;;
-              regenerate_ep)
-                if [ -z "$INPUT_EP" ]; then
-                  echo "Error: 'ep' input is required for regenerate_ep."
-                  exit 1
-                fi
-                python -m zinker.runner --ep "$INPUT_EP" --force "$MODE_FLAG"
-                ;;
-              preflight)
-                python -m zinker.runner --preflight
-                ;;
-              auth_check)
-                python -m zinker.runner --auth-check
-                ;;
-              sync_insights)
-                python -m zinker.runner --sync-insights
-                ;;
-              collect_analytics)
-                if [ "$INPUT_DRY_RUN" = "true" ]; then
-                  python -m zinker.runner --sync-insights --dry-run
-                  python core/scripts/slot_optimizer.py --recommend --channel zinker
-                else
-                  python -m zinker.runner --sync-insights
-                  python core/scripts/slot_optimizer.py --recommend --channel zinker --persist
-                fi
-                ;;
-              token_health)
-                if [ "$INPUT_DRY_RUN" = "true" ]; then
-                  python zinker/uploaders/token_health_zinker.py --live
-                else
-                  python zinker/uploaders/token_health_zinker.py --live --persist
-                fi
-                ;;
-              sync_playlists)
-                python -m zinker.runner --sync-playlists
-                ;;
-              long_step)
-                python -m zinker.runner --long-step "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              long_prep)
-                python -m zinker.runner --long-prep "${DRY_OPT[@]}"
-                ;;
-              long_publish)
-                if [ "$INPUT_DRY_RUN" = "true" ]; then
-                  python -m zinker.runner --long-publish --dry-run "${ARGS[@]}"
-                else
-                  python -m zinker.runner --long-publish --live "${ARGS[@]}"
-                fi
-                ;;
-              long_status)
-                python -m zinker.runner --long-status
-                ;;
-              dry_run)
-                python -m zinker.runner --dry-run "${ARGS[@]}"
-                ;;
-              *)
-                echo "Unknown action for zinker: $ACTION"
-                exit 1
-                ;;
-            esac
-          elif [ "$INPUT_CHANNEL" = "tiny_genius" ]; then
-            case "$ACTION" in
-              run_catchup)
-                python -m tinygenius.daily_runner --catch-up "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              run_slot)
-                python -m tinygenius.daily_runner "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              schedule_days)
-                DAYS="${INPUT_SCHEDULE_DAYS:-3}"
-                IG_MODE="${INPUT_IG_MODE:-queue}"
-                python -m tinygenius.daily_runner --schedule-days "$DAYS" --ig-schedule-mode "$IG_MODE" "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              preflight)
-                python tinygenius/automation/preflight_check.py
-                ;;
-              collect_analytics)
-                if [ "$INPUT_DRY_RUN" = "true" ]; then
-                  python tinygenius/uploaders/analytics_collector.py --dry-run
-                  python core/scripts/slot_optimizer.py --recommend --channel tiny_genius
-                else
-                  python tinygenius/uploaders/analytics_collector.py --collect
-                  python core/scripts/slot_optimizer.py --recommend --channel tiny_genius --persist
-                fi
-                ;;
-              token_health)
-                if [ "$INPUT_DRY_RUN" = "true" ]; then
-                  python tinygenius/uploaders/token_health.py --live
-                else
-                  python tinygenius/uploaders/token_health.py --live --persist
-                fi
-                ;;
-              sync_playlists)
-                python tinygenius/uploaders/youtube_playlist_manager.py --sync
-                ;;
-              replenish_playlists)
-                python -m tinygenius.daily_runner --replenish-playlists
-                ;;
-              dry_run)
-                python -m tinygenius.daily_runner --dry-run "${ARGS[@]}"
-                ;;
-              regenerate_ep)
-                if [ -z "$INPUT_EP" ]; then
-                  echo "Error: 'ep' input is required for regenerate_ep."
-                  exit 1
-                fi
-                python -m tinygenius.daily_runner --ep "$INPUT_EP" --force "$MODE_FLAG"
-                ;;
-              generate_poster)
-                python - <<'PY'
-          import json, os
-          from pathlib import Path
-          from tinygenius.poster_generator import ensure_episode_poster
-
-          data = json.loads(Path("tinygenius/data/episodes_status.json").read_text(encoding="utf-8"))
-          eps = data.get("episodes", [])
-          day_s = os.environ.get("INPUT_DAY", "").strip()
-          date_s = os.environ.get("INPUT_DATE", "").strip()
-          slot_s = os.environ.get("INPUT_SLOT", "all").strip()
-          selected = []
-          for ep in eps:
-              if day_s and int(ep.get("day", 0)) != int(day_s):
-                  continue
-              if date_s and ep.get("scheduled_date") != date_s:
-                  continue
-              if slot_s != "all" and ep.get("slot") != slot_s:
-                  continue
-              selected.append(ep)
-          if not selected and eps:
-              selected = [eps[0]]
-          for ep in selected:
-              p = ensure_episode_poster(ep, force=True)
-              print("Generated poster:", p)
-          PY
-                ;;
-              long_step)
-                python -m core.runner --channel "$INPUT_CHANNEL" --long-step "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              long_prep)
-                python -m core.runner --channel "$INPUT_CHANNEL" --long-prep "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              long_publish)
-                python -m core.runner --channel "$INPUT_CHANNEL" --long-publish "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              long_status)
-                python -m core.runner --channel "$INPUT_CHANNEL" --long-status
-                ;;
-              *)
-                echo "Unknown action for tiny_genius: $ACTION"
-                exit 1
-                ;;
-            esac
-          else
-            case "$ACTION" in
-              run_catchup)
-                python -m core.runner --channel "$INPUT_CHANNEL" --catch-up "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              run_slot)
-                python -m core.runner --channel "$INPUT_CHANNEL" "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              render_only)
-                python -m core.runner --channel "$INPUT_CHANNEL" --render-only "${ARGS[@]}"
-                ;;
-              schedule_days)
-                DAYS="${INPUT_SCHEDULE_DAYS:-3}"
-                IG_MODE="${INPUT_IG_MODE:-queue}"
-                python -m core.runner --channel "$INPUT_CHANNEL" --schedule-days "$DAYS" --ig-schedule-mode "$IG_MODE" "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              regenerate_ep)
-                if [ -z "$INPUT_EP" ]; then
-                  echo "Error: 'ep' input is required for regenerate_ep."
-                  exit 1
-                fi
-                python -m core.runner --channel "$INPUT_CHANNEL" --ep "$INPUT_EP" --force "$MODE_FLAG"
-                ;;
-              preflight)
-                python -m core.runner --channel "$INPUT_CHANNEL" --preflight
-                ;;
-              auth_check)
-                python -m core.runner --channel "$INPUT_CHANNEL" --auth-check
-                ;;
-              sync_insights)
-                python -m core.runner --channel "$INPUT_CHANNEL" --sync-insights
-                ;;
-              sync_playlists)
-                python -m core.runner --channel "$INPUT_CHANNEL" --sync-playlists
-                ;;
-              dry_run)
-                python -m core.runner --channel "$INPUT_CHANNEL" --dry-run "${ARGS[@]}"
-                ;;
-              collect_analytics)
-                if [ "$INPUT_DRY_RUN" = "true" ]; then
-                  python -m core.telemetry --channel "$INPUT_CHANNEL" --collect-analytics --dry-run
-                  python -m core.telemetry --channel "$INPUT_CHANNEL" --recommend
-                else
-                  python -m core.telemetry --channel "$INPUT_CHANNEL" --collect-analytics
-                  python -m core.telemetry --channel "$INPUT_CHANNEL" --recommend --persist
-                fi
-                ;;
-              token_health)
-                if [ "$INPUT_DRY_RUN" = "true" ]; then
-                  python -m core.telemetry --channel "$INPUT_CHANNEL" --health
-                else
-                  python -m core.telemetry --channel "$INPUT_CHANNEL" --health --persist
-                fi
-                ;;
-              long_step)
-                python -m core.runner --channel "$INPUT_CHANNEL" --long-step "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              long_prep)
-                python -m core.runner --channel "$INPUT_CHANNEL" --long-prep "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              long_publish)
-                python -m core.runner --channel "$INPUT_CHANNEL" --long-publish "$MODE_FLAG" "${ARGS[@]}"
-                ;;
-              long_status)
-                python -m core.runner --channel "$INPUT_CHANNEL" --long-status
-                ;;
-              *)
-                echo "Unknown action for $INPUT_CHANNEL: $ACTION"
-                exit 1
-                ;;
-            esac
-          fi
+        run: python -m core.ci.dispatch
 
       - name: Late-cycle long-episode step (cron)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && inputs.dry_run != 'true' && steps.gate.outputs.skip_heavy != 'true' }}
+        if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && steps.credentials.outcome == 'success' }}
         env:
-          PYTHONUTF8: '1'
-          HF_HUB_DISABLE_TELEMETRY: '1'
           INPUT_CHANNEL: ${{ inputs.channel }}
-        run: |
-          if [ "$INPUT_CHANNEL" = "zinker" ]; then
-            python -m zinker.runner --long-step --live || echo "::warning::Long-episode step skipped/deferred; continuing pipeline."
-          else
-            python -m core.runner --channel "$INPUT_CHANNEL" --long-step --live || echo "::warning::Long-episode step skipped/deferred; continuing pipeline."
-          fi
+        run: python -m core.ci.scheduled long_step
 
       - name: Scrub temporary secrets before artifacts or commit
-        if: always()
+        if: always() && (steps.credentials.outcome == 'success' || steps.credentials.outcome == 'failure')
         env:
           CFG_ENV_FILE: ${{ inputs.env_file }}
           CFG_CREDS_DIR: ${{ inputs.credentials_dir }}
         run: |
-          rm -rf "$CFG_ENV_FILE" "$CFG_CREDS_DIR"
+          case "$CFG_ENV_FILE:$CFG_CREDS_DIR" in
+            tinygenius/.env:tinygenius/credentials|zinker/.env:zinker/credentials)
+              rm -rf -- "$CFG_ENV_FILE" "$CFG_CREDS_DIR" ;;
+            *) echo "::error::Unexpected credential paths"; exit 1 ;;
+          esac
 
       - name: Upload generated videos and logs as artifacts
-        if: always()
+        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.artifact_name_prefix }}-run-${{ github.run_number }}
@@ -857,186 +404,25 @@ jobs:
 
       - name: Commit updated channel state files
         # always(): failed / timed-out runs must still persist whatever the runner saved per episode.
-        if: ${{ always() && inputs.should_commit && inputs.dry_run != 'true' && inputs.action != 'dry_run' && inputs.commit_paths != '' }}
+        if: ${{ always() && steps.credentials.outcome == 'success' && inputs.should_commit && inputs.dry_run != 'true' && inputs.action != 'dry_run' && inputs.commit_paths != '' }}
+        uses: ./.github/actions/persist-state
         env:
+          INPUT_CHANNEL: ${{ inputs.channel }}
           COMMIT_PATHS: ${{ inputs.commit_paths }}
           COMMIT_MSG: ${{ inputs.commit_message }}
           BRANCH_NAME: ${{ github.ref_name }}
+
+      - name: Report run result
+        if: always()
+        env:
+          RESULT: ${{ job.status }}
+          CACHE: ${{ steps.dependencies.outputs.cache-hit }}
+          START: ${{ steps.gate.outputs.start }}
         run: |
-          set -u
-          if [ ! -d .git ]; then
-            echo "No git checkout available; nothing to commit."
-            exit 0
-          fi
-          BRANCH="${BRANCH_NAME:-main}"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          read -r -a PATH_ARR <<< "$COMMIT_PATHS"
-          for f in "${PATH_ARR[@]}"; do
-            if [ -f "$f" ]; then git add -- "$f"; fi
-          done
-          if git diff --cached --quiet; then
-            echo "No state changes to commit."
-            exit 0
-          fi
-          git commit -m "$COMMIT_MSG"
-          OUR_SHA="$(git rev-parse HEAD)"
-          mapfile -t OUR_FILES_ARR < <(git diff-tree --no-commit-id --name-only -r "$OUR_SHA")
-
-          pushed=false
-          for attempt in 1 2 3 4 5; do
-            if ! git fetch --quiet origin "$BRANCH"; then
-              echo "::warning::git fetch failed (attempt $attempt/5)"
-              sleep $((attempt * 3))
-              continue
+          {
+            echo "Job result — $RESULT"
+            echo "Python cache hit — ${CACHE:-not requested}"
+            if [[ "$START" =~ ^[0-9]+$ ]]; then
+              echo "Seconds since due check — $(( $(date +%s) - START ))"
             fi
-            git reset --hard --quiet "$OUR_SHA"
-            if ! git rebase "origin/$BRANCH"; then
-              echo "::warning::Rebase conflict (attempt $attempt/5); merging state files on top of origin/$BRANCH."
-              git rebase --abort || true
-              git reset --hard --quiet "origin/$BRANCH"
-              python - "$OUR_SHA" "${OUR_FILES_ARR[@]}" <<'PY'
-          import json, subprocess, sys
-          from pathlib import Path
-
-          our_sha = sys.argv[1]
-          files = sys.argv[2:]
-          for rel in files:
-              p = Path(rel)
-              try:
-                  our_raw = subprocess.check_output(["git", "show", f"{our_sha}:{rel}"], text=True)
-              except Exception:
-                  continue
-              if not p.is_file() or p.suffix.lower() != ".json":
-                  p.parent.mkdir(parents=True, exist_ok=True)
-                  p.write_text(our_raw, encoding="utf-8")
-                  continue
-              try:
-                  ours = json.loads(our_raw)
-                  theirs = json.loads(p.read_text(encoding="utf-8"))
-              except Exception:
-                  p.write_text(our_raw, encoding="utf-8")
-                  continue
-              def _long_status_rank(raw_status):
-                  s = str(raw_status or "").strip().lower()
-                  if s == "uploaded":
-                      return 100
-                  if s == "video_ready":
-                      return 90
-                  if s == "art_half_staged":
-                      return 50
-                  if s.startswith("rendering_day_"):
-                      try:
-                          return 10 + int(s.split("_")[-1])
-                      except ValueError:
-                          return 10
-                  if s == "script_ready":
-                      return 5
-                  return 1
-
-              if isinstance(ours, dict) and isinstance(theirs, dict) and isinstance(ours.get("episodes"), list) and isinstance(theirs.get("episodes"), list):
-                  is_long = p.name == "long_episodes.json"
-                  by_id = {int(e["episode_id"]): dict(e) for e in theirs["episodes"] if isinstance(e, dict) and e.get("episode_id") is not None}
-                  for e in ours["episodes"]:
-                      if not isinstance(e, dict) or e.get("episode_id") is None:
-                          continue
-                      eid = int(e["episode_id"])
-                      cur = by_id.get(eid)
-                      if cur is None:
-                          by_id[eid] = dict(e)
-                          continue
-                      our_ts = str(e.get("updated_at") or "")
-                      th_ts = str(cur.get("updated_at") or "")
-                      if is_long and our_ts == th_ts:
-                          our_key = (_long_status_rank(e.get("status")), int(e.get("prep_day_index") or 0), int(e.get("scenes_done") or 0))
-                          th_key = (_long_status_rank(cur.get("status")), int(cur.get("prep_day_index") or 0), int(cur.get("scenes_done") or 0))
-                          our_wins = our_key >= th_key
-                      else:
-                          our_wins = our_ts >= th_ts
-                      winner = dict(e) if our_wins else dict(cur)
-                      loser = cur if our_wins else e
-                      for url_k in ("youtube_url", "instagram_url", "ig_media_id", "facebook_url", "last_uploaded_at"):
-                          if not winner.get(url_k) and loser.get(url_k):
-                              winner[url_k] = loser[url_k]
-                      if is_long:
-                          for path_k in ("video_16x9_path", "video_9x16_path", "storage_video_url"):
-                              if not winner.get(path_k) and loser.get(path_k):
-                                  winner[path_k] = loser[path_k]
-                          if _long_status_rank(loser.get("status")) > _long_status_rank(winner.get("status")):
-                              winner["status"] = loser["status"]
-                          seen_ids = {}
-                          for x in list(winner.get("rendered_scene_ids") or []) + list(loser.get("rendered_scene_ids") or []):
-                              if x is not None:
-                                  seen_ids[str(x)] = x
-                          merged_ids = sorted(seen_ids.values(), key=lambda v: (0, int(v)) if str(v).isdigit() else (1, str(v)))
-                          if merged_ids or "rendered_scene_ids" in winner or "rendered_scene_ids" in loser:
-                              winner["rendered_scene_ids"] = merged_ids
-                          winner["scenes_done"] = max(
-                              int(winner.get("scenes_done") or 0),
-                              int(loser.get("scenes_done") or 0),
-                              len(merged_ids),
-                          )
-                          winner["prep_day_index"] = max(
-                              int(winner.get("prep_day_index") or 0),
-                              int(loser.get("prep_day_index") or 0),
-                          )
-                          last_prep = max(
-                              str(winner.get("last_prep_utc_date") or ""),
-                              str(loser.get("last_prep_utc_date") or ""),
-                          )
-                          if last_prep:
-                              winner["last_prep_utc_date"] = last_prep
-                          w_staged = winner.get("staged_scenes_urls") if isinstance(winner.get("staged_scenes_urls"), dict) else {}
-                          l_staged = loser.get("staged_scenes_urls") if isinstance(loser.get("staged_scenes_urls"), dict) else {}
-                          if w_staged or l_staged:
-                              merged_staged = {k: v for k, v in l_staged.items() if v}
-                              for k, v in w_staged.items():
-                                  if v:
-                                      merged_staged[k] = v
-                              winner["staged_scenes_urls"] = merged_staged
-                          w_batches = winner.get("batches") if isinstance(winner.get("batches"), list) else []
-                          l_batches = loser.get("batches") if isinstance(loser.get("batches"), list) else []
-                          if w_batches or l_batches:
-                              batch_map = {}
-                              for b in l_batches + w_batches:
-                                  if isinstance(b, dict):
-                                      bkey = (
-                                          b.get("day_index"),
-                                          str(b.get("utc_date") or ""),
-                                          tuple(b.get("scene_ids") or []),
-                                      )
-                                      if bkey == (None, "", ()):
-                                          bkey = json.dumps(b, sort_keys=True)
-                                      batch_map[bkey] = dict(b)
-                              winner["batches"] = list(batch_map.values())
-                          max_ts = max(our_ts, th_ts)
-                          if max_ts:
-                              winner["updated_at"] = max_ts
-                      by_id[eid] = winner
-                  merged = dict(theirs)
-                  merged.update({k: v for k, v in ours.items() if k != "episodes"})
-                  merged["episodes"] = [by_id[k] for k in sorted(by_id)]
-                  p.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-              else:
-                  p.write_text(our_raw, encoding="utf-8")
-          PY
-              if git diff --quiet HEAD -- "${OUR_FILES_ARR[@]}"; then
-                echo "Remote already contains identical state; nothing to push."
-                pushed=true
-                break
-              fi
-              git add -- "${OUR_FILES_ARR[@]}"
-              git commit -m "$COMMIT_MSG"
-            fi
-            if git push origin "HEAD:$BRANCH"; then
-              pushed=true
-              break
-            fi
-            echo "::warning::git push rejected (attempt $attempt/5); retrying after backoff."
-            sleep $((attempt * 3 + RANDOM % 4))
-          done
-
-          if [ "$pushed" != "true" ]; then
-            echo "::error::Could not push channel state after 5 attempts. State exists only in this run's workspace/artifacts - re-run the workflow after resolving the push problem."
-            exit 1
-          fi
+          } >> "$GITHUB_STEP_SUMMARY"
