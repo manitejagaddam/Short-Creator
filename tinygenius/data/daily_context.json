@@ -1,54 +1,51 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "use_web": true,
   "use_trends": true,
   "trends": [
     {
-      "title": "bengal cricket team vs karnataka cricket team match scorecard",
-      "context": "Live Cricket Score, Schedule, Latest News, Stats & Videos",
-      "source": "google_trends_IN"
+      "title": "xQc Builds Game with AI Swarms and Zero Code",
+      "context": "xQc Builds Game with AI Swarms and Zero Code",
+      "source": "google_trends_US"
     },
     {
-      "title": "washington sundar",
-      "context": "Ind vs SL 2nd ODI LIVE - Rohit 179, KIshan fifty set India up for huge total",
-      "source": "google_trends_IN"
-    },
-    {
-      "title": "AI attack tools are making margin calls on tech debt",
-      "context": "AI attack tools are making margin calls on tech debt",
+      "title": "Micron and Apple expand partnership with American-made memory",
+      "context": "Micron and Apple expand partnership with American-made memory",
       "source": "hacker_news"
     },
     {
-      "title": "NASA's next-generation Roman Space Telescope arrives at its orbital parking spot to start unveiling the cosmos",
-      "context": "NASA's next-generation Roman Space Telescope arrives at its orbital parking spot to start unveiling the cosmos - Space",
-      "source": "google_news_science"
-    },
-    {
-      "title": "10 years after \"stop training radiologists\", AI fails 81-93% of full CT reports",
-      "context": "10 years after \"stop training radiologists\", AI fails 81-93% of full CT reports",
+      "title": "AI undermines decades of research on effective problem solving",
+      "context": "AI undermines decades of research on effective problem solving",
       "source": "hacker_news"
     },
     {
-      "title": "Two asteroids snuggle close together photo of the day for Dec. 15, 2026",
-      "context": "Two asteroids snuggle close together photo of the day for Dec. 15, 2026 - Space",
+      "title": "Chemical clue leads custom AI model to new family of superconductors",
+      "context": "Chemical clue leads custom AI model to new family of superconductors - Phys.org",
       "source": "google_news_science"
     },
     {
-      "title": "NASA Probe Reveals A Heliosphere Structure We've Never Seen Before",
-      "context": "NASA Probe Reveals A Heliosphere Structure We've Never Seen Before - Engadget",
-      "source": "google_news_science"
+      "title": "spacex launch",
+      "context": "Live coverage: SpaceX Falcon to launch data satellites for the U.S. Space Force",
+      "source": "google_trends_US"
     },
     {
-      "title": "How I’m using AI to help biologists reinvent discovery",
-      "context": "How I’m using AI to help biologists reinvent discovery - Nature",
+      "title": "Show HN: I'm 80 and built a wisdom playground with AI",
+      "context": "Show HN: I'm 80 and built a wisdom playground with AI",
+      "source": "hacker_news"
+    },
+    {
+      "title": "silver prices india december 17",
+      "context": "Gold extends slide to 5th session, falls Rs 500; silver remains steady",
+      "source": "google_trends_IN"
+    },
+    {
+      "title": "Building blocks of life found in samples of asteroid Bennu that NASA returned to Earth",
+      "context": "Building blocks of life found in samples of asteroid Bennu that NASA returned to Earth - Space",
       "source": "google_news_science"
     }
   ],
-  "web": [
-    "Resonance Schools brings science alive through exciting live experiments"
-  ],
+  "web": [],
   "sources": [
-    "trends",
-    "duckduckgo_search"
+    "trends"
   ]
 }

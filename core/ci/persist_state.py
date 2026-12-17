@@ -21,9 +21,10 @@ def git(*args, data=None, index=None):
 
 
 def blob(ref, path):
-    if not git("ls-tree", ref, "--", path):
+    posix_path = Path(path).as_posix()
+    if not git("ls-tree", ref, "--", posix_path):
         return None
-    return git("show", f"{ref}:{path}")
+    return git("show", f"{ref}:{posix_path}")
 
 
 def reconcile(path, base, ours, remote, work):
@@ -58,8 +59,9 @@ def publish(branch, paths, message, channel):
     root = {"tiny_genius": "tinygenius", "zinker": "zinker"}[channel]
     git("check-ref-format", "--branch", branch)
     changes = {}
-    for rel in paths:
-        path = Path(rel)
+    for raw_rel in paths:
+        path = Path(raw_rel)
+        rel = path.as_posix()
         if (
             path.parent != Path(root, "data")
             or path.suffix not in (".json", ".md")

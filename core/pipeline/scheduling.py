@@ -280,9 +280,15 @@ class SchedulingMixin:
 
         total_due = len(selected)
         if not force and selected:
-            # Prioritize today's due slots chronologically before older backlog.
+            # Prioritize ready episodes (generated/scheduled or script-prepared) and today's due slots before scriptless backlog.
             selected.sort(
                 key=lambda e: (
+                    0
+                    if (
+                        str(e.get("status") or "pending").strip().lower() in {"generated", "scheduled"}
+                        or self._has_curated_script(e)
+                    )
+                    else 1,
                     0 if self._episode_scheduled_date(e, launch_start) == cutoff else 1,
                     self._slot_publish_datetime(
                         self._episode_scheduled_date(e, launch_start),

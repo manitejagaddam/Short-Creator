@@ -136,7 +136,7 @@ class IntegrationTests(unittest.TestCase):
                 save()
             self.assertEqual(len(attempts), 2)
             result = json.loads(
-                git("--git-dir=remote.git", "show", "main:" + str(path))
+                git("--git-dir=remote.git", "show", "main:" + path.as_posix())
             )["episodes"][0]
             self.assertEqual(result["status"], "uploaded")
             self.assertEqual(result["youtube_url"], "saved")
