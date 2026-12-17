@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-17",
+  "version": 1,
+  "approved": {},
+  "errors": {
+    "32": "Unsupported topic",
+    "33": "No qualifying category"
+  },
+  "calls": 1,
+  "rejected": [
+    "32:0"
+  ],
+  "progress": {},
+  "slot_ids": {},
+  "assignments": {
+    "32": [
+      {
+        "category": "exams",
+        "title": "Sunday Sprint: The Exam Countdown",
+        "angle": "Students scramble to finish syllabus after SPPU mandates Sunday classes, leading to comedic study hacks and last‑minute group revisions.",
+        "query": "Savitribai Phule Pune University Sunday classes exam schedule April 2027 news",
+        "source": 5,
+        "scores": {
+          "relevance": 88,
+          "curiosity": 82,
+          "storytelling": 77,
+          "visuals": 68,
+          "freshness": 92,
+          "originality": 73,
+          "performance": 79
+        },
+        "score": 80.28,
+        "news": {
+          "title": "SPPU asks colleges to hold Sunday classes, finish exams by April 15",
+          "url": "https://www.hindustantimes.com/cities/pune-news/sppu-asks-colleges-to-hold-sunday-classes-finish-exams-by-april-15-101797358772122.html",
+          "publisher": "Hindustan Times",
+          "date": "2026-12-16T02:08:00+00:00",
+          "excerpt": "PUNE: With drought conditions across Maharashtra affecting students and their families, Savitribai Phule Pune University (SPPU) has asked affiliated autonomous colleges and recognised autonomous institutions to revise academic schedules and complete syllabi an"
+        }
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "title": "AILET 2027 Result Live (OUT) Updates: NLU Delhi Releases Result, Final Answer Key Released",
+      "url": "https://www.shiksha.com/news/law-ailet-2027-result-live-final-answer-key-cutoff-updates-blogId-249490",
+      "publisher": "google_trends_IN",
+      "date": "Thu, 17 Dec 2026 00:30:00 -0800",
+      "excerpt": "AILET 2027 Result Live (OUT) Updates: NLU Delhi Releases Result, Final Answer Key Released"
+    },
+    {
+      "title": "spencer johnson",
+      "url": "https://www.cricbuzz.com/cricket-series/ipl-2027/auction/players/13143",
+      "publisher": "google_trends_IN",
+      "date": "Thu, 17 Dec 2026 00:30:00 -0800",
+      "excerpt": "Spencer Johnson Auction Price & Team - IPL 2027"
+    },
+    {
+      "title": "IPL and WPL are the two biggest cricket leagues in the world: Mr Devajit Saikia",
+      "url": "https://www.bcci.tv/videos/s-ipl-and-wpl-are-the-two-biggest-cricket-leagues-in-the-world-mr-devajit-saikia-xyy20s",
+      "publisher": "google_trends_IN",
+      "date": "Thu, 17 Dec 2026 00:30:00 -0800",
+      "excerpt": "IPL and WPL are the two biggest cricket leagues in the world: Mr Devajit Saikia"
+    },
+    {
+      "title": "tim david",
+      "url": "https://www.iplt20.com/players/975975b3-d61c-4772-8271-a50be4e607d9/tim-david/stats",
+      "publisher": "google_trends_IN",
+      "date": "Thu, 17 Dec 2026 00:20:00 -0800",
+      "excerpt": "Tim David Stats"
+    },
+    {
+      "title": "South Africa Vs England, Match yet to begin",
+      "url": "https://navbharattimes.indiatimes.com/sports/cricket/live-score/sa-vs-eng/12-17-2026/scoreboard/matchid-saen12172026269793.cms",
+      "publisher": "google_trends_IN",
+      "date": "Thu, 17 Dec 2026 00:20:00 -0800",
+      "excerpt": "South Africa Vs England, Match yet to begin"
+    },
+    {
+      "title": "SPPU asks colleges to hold Sunday classes, finish exams by April 15",
+      "url": "https://www.hindustantimes.com/cities/pune-news/sppu-asks-colleges-to-hold-sunday-classes-finish-exams-by-april-15-101797358772122.html",
+      "publisher": "Hindustan Times",
+      "date": "2026-12-16T02:08:00+00:00",
+      "excerpt": "PUNE: With drought conditions across Maharashtra affecting students and their families, Savitribai Phule Pune University (SPPU) has asked affiliated autonomous colleges and recognised autonomous institutions to revise academic schedules and complete syllabi an"
+    },
+    {
+      "title": "TN to convert 29 social justice school hostels to college hostels",
+      "url": "https://www.newindianexpress.com/states/tamil-nadu/2026/Dec/16/tn-to-convert-29-social-justice-school-hostels-to-college-hostels",
+      "publisher": "The New Indian Express",
+      "date": "2026-12-16T02:07:00+00:00",
+      "excerpt": "CHENNAI: The state government has sanctioned Rs 6.35 crore to convert 29 school hostels run by the Backward Classes, Most Backward Classes and Minorities Welfar"
+    }
+  ],
+  "selection": [
+    [
+      {
+        "category": "exams",
+        "title": "Sunday Sprint: The Exam Countdown",
+        "angle": "Students scramble to finish syllabus after SPPU mandates Sunday classes, leading to comedic study hacks and last‑minute group revisions.",
+        "query": "Savitribai Phule Pune University Sunday classes exam schedule April 2027 news",
+        "source": 5,
+        "scores": {
+          "relevance": 88,
+          "curiosity": 82,
+          "storytelling": 77,
+          "visuals": 68,
+          "freshness": 92,
+          "originality": 73,
+          "performance": 79
+        },
+        "score": 80.28,
+        "news": {
+          "title": "SPPU asks colleges to hold Sunday classes, finish exams by April 15",
+          "url": "https://www.hindustantimes.com/cities/pune-news/sppu-asks-colleges-to-hold-sunday-classes-finish-exams-by-april-15-101797358772122.html",
+          "publisher": "Hindustan Times",
+          "date": "2026-12-16T02:08:00+00:00",
+          "excerpt": "PUNE: With drought conditions across Maharashtra affecting students and their families, Savitribai Phule Pune University (SPPU) has asked affiliated autonomous colleges and recognised autonomous institutions to revise academic schedules and complete syllabi an"
+        }
+      }
+    ]
+  ]
+}
