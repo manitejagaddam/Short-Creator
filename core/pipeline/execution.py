@@ -50,6 +50,7 @@ class ExecutionMixin:
         if force and not dry_run:
             for stale_k in (
                 "youtube_url",
+                "youtube_uploaded_at",
                 "instagram_url",
                 "ig_media_id",
                 "facebook_url",
@@ -462,6 +463,7 @@ class ExecutionMixin:
                     if yt_publish_at:
                         ep["youtube_scheduled_at"] = yt_publish_at
                     stamp_now = self.now()
+                    ep["youtube_uploaded_at"] = stamp_now.isoformat(timespec="seconds")
                     ep["updated_at"] = stamp_now.isoformat(timespec="seconds")
                     ep["last_uploaded_at"] = stamp_now.isoformat(timespec="seconds")
                     self._last_upload_at = stamp_now

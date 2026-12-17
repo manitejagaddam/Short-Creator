@@ -13,6 +13,24 @@ from zinker.long_runner import DEFAULT_MAX_IMAGES_PER_DAY
 
 
 class PublicationQueue(unittest.TestCase):
+    def test_youtube_target_excludes_social_only_and_duplicates(self):
+        from core.ci.publication_status import receipts_today
+
+        r = Mock()
+        r.now.return_value = dt.datetime.fromisoformat("2026-12-17T19:00:00+05:30")
+        r._effective_targets.return_value = {"yt", "ig"}
+        stamp = r.now().isoformat()
+        social = dict(instagram_url="ig", last_uploaded_at=stamp, status="generated")
+        posted = dict(
+            social, youtube_url="yt", youtube_uploaded_at=stamp, status="uploaded"
+        )
+        earlier = dict(
+            posted, youtube_url="old", youtube_uploaded_at="2026-12-16T12:00:00+05:30"
+        )
+        episodes = [social, posted, earlier, posted.copy()]
+        self.assertEqual(SchedulingMixin._uploads_done_today(r, episodes), 1)
+        self.assertEqual(receipts_today(episodes, r.now().date()), 1)
+
     def test_due_slot_and_score_order(self):
         runner = Mock()
         runner.cfg.slots = {"primary": {}}

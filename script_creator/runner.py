@@ -3,6 +3,7 @@
 import argparse
 import copy
 import datetime as dt
+import heapq
 import json
 
 from core.shared.util import atomic_write_json
@@ -274,6 +275,53 @@ def refill(ask, channel, journal, targets, context, save):
     return [ep for ep in targets if str(ep["episode_id"]) in added]
 
 
+def production_queue(targets, journal):
+    """Order eligible episodes by remaining work, deadline and review score."""
+    queue = []
+    for pos, ep in enumerate(targets):
+        eid = str(ep["episode_id"])
+        selection = journal.get("selected", {}).get(eid, {})
+        choices = journal.get("assignments", {}).get(eid, [])
+        active = [
+            journal["progress"].get(f"{eid}:{i}", {})
+            for i in range(len(choices))
+            if f"{eid}:{i}" not in journal["rejected"]
+        ]
+        rank = min(
+            (
+                0
+                if p.get("job")
+                else 1
+                if p.get("art")
+                else 2
+                if p.get("selected")
+                else 3
+                if p.get("draft")
+                else 4
+                if p.get("facts")
+                else 5
+                for p in active
+            ),
+            default=6,
+        )
+        score = selection.get("score") or max(
+            (t.get("score", 0) for t in choices), default=0
+        )
+        heapq.heappush(
+            queue,
+            (
+                rank,
+                ep["scheduled_date"],
+                ep.get("publish_time_ist") or "",
+                -score,
+                pos,
+                ep,
+            ),
+        )
+    while queue:
+        yield heapq.heappop(queue)[-1]
+
+
 def run(
     runner,
     *,
@@ -284,6 +332,8 @@ def run(
     ask=None,
     state=None,
     recovery_only=False,
+    catchup_slot=None,
+    include_future_today=False,
 ):
     cfg = runner.cfg
     now = runner.now()
@@ -425,6 +475,20 @@ def run(
             ep.update(episode_code=f"ZK-{eid:03}", rank=eid)
     if ep_id is not None:
         targets = [e for e in targets if e["episode_id"] == ep_id]
+    catchup = catchup_slot is not None
+    if catchup:
+        targets = [
+            e
+            for e in targets
+            if (catchup_slot == "all" or e["slot"] == catchup_slot)
+            and not runner._is_quota_blocked(e)
+            and (
+                include_future_today
+                or runner._slot_publish_datetime(e["scheduled_date"], e["slot"], e)
+                <= now + dt.timedelta(minutes=20)
+            )
+        ]
+        targets = list(production_queue(targets, journal))
     out = dict(
         date=today,
         channel=cfg.slug,
@@ -449,6 +513,7 @@ def run(
         return (
             live
             and ep_id is None
+            and not catchup
             and not recovery_only
             and remaining()
             and journal.get("stock_attempts", 0) < 2
@@ -537,11 +602,35 @@ def run(
                 save()
     missing = [ep for ep in targets if str(ep["episode_id"]) not in assignments]
     requested = targets[:]
+    if (
+        catchup
+        and live
+        and fifo
+        and any(
+            str(ep["episode_id"]) in journal["errors"]
+            and str(ep["episode_id"]) not in journal.get("selected", {})
+            for ep in requested
+        )
+        and not any(
+            str(ep["episode_id"]) in journal.get("selected", {}) for ep in requested
+        )
+    ):
+        # A missed slot gets a reviewed standby before another provider retry.
+        requested = [
+            ep for ep in requested if str(ep["episode_id"]) in journal["errors"]
+        ]
+        recovery_only = True
     if recovery_only:
         missing = []
         targets = []
-        out["deferred"] = {str(e["episode_id"]): "Missing script" for e in requested}
-    if missing:
+        out["deferred"] = {
+            str(e["episode_id"]): journal["errors"].get(
+                str(e["episode_id"]), "Missing script"
+            )
+            for e in requested
+        }
+
+    def research_missing():
         context["limit"] = len(missing)
         carried = {str(e["episode_id"]) for e in targets if e["scheduled_date"] < today}
         context["used"].extend(
@@ -566,8 +655,8 @@ def run(
         except (Deferred, *INVALID) as exc:
             for ep in missing:
                 reject(ep, "Research unavailable: " + type(exc).__name__)
-            if isinstance(exc, Deferred):
-                targets = [e for e in targets if e not in missing]
+            return not isinstance(exc, Deferred)
+        return True
 
     def visual_reserve(ep):
         return 12 * len(
@@ -721,8 +810,19 @@ def run(
         else:
             reject(original, reason)
 
+    # An interrupted visual job must get its chance before a new topic search
+    # can spend the remaining quota. Stop once a due Short can be rendered.
+    if not catchup and missing and not research_missing():
+        targets = [e for e in targets if e not in missing]
+    searched = False
     for original in targets:
+        if catchup and original in missing and not searched:
+            searched = True
+            if not research_missing():
+                break
         process(original)
+        if catchup and out["approved"]:
+            return out
     if (
         not recovery_only
         and out["deferred"]
@@ -743,6 +843,8 @@ def run(
         else:
             for original in replacements:
                 process(original)
+                if catchup and out["approved"]:
+                    return out
     if not live or runner.now().date().isoformat() != today:
         return out
 
@@ -795,6 +897,8 @@ def run(
         out["approved"].append(ep["episode_id"])
         out["used_backups"].append(ep["episode_id"])
         save()
+        if catchup:
+            break
 
     # Only spend leftover editorial calls after today's slots. Never create a fourth slot.
     if can_stock() and not out["deferred"] and not out["used_backups"]:

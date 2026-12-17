@@ -333,6 +333,45 @@ class Scripts(unittest.TestCase):
                 self.assertFalse(self.prepare(runner, live=True)["planned"])
                 self.assertEqual(count, len(self.calls))
 
+    def test_catchup_finishes_selection_before_new_research(self):
+        from script_creator.state import Deferred
+
+        r = self.runner(TINY)
+        r._is_quota_blocked = lambda e: False
+        r._slot_publish_datetime = lambda *args: NOW
+
+        def interrupt(role, *args):
+            if role == "director":
+                raise Deferred("director unavailable")
+            return self.ask(role, *args)
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            run(r, live=True, ep_id=3, ask=interrupt)
+        self.calls.clear()
+        with patch(
+            "script_creator.agents.web_researcher.research",
+            side_effect=AssertionError("existing script must run first"),
+        ):
+            result = run(r, live=True, catchup_slot="all", ask=self.ask)
+        self.assertEqual(result["approved"], [3])
+        self.assertEqual(self.calls, ["director", "scene prompt critic"])
+        self.assertEqual(result["stocked"], 0)
+
+    def test_future_slots_do_not_spend_early_catchup_calls(self):
+        r = self.runner(TINY)
+        r._is_quota_blocked = lambda e: False
+        r._slot_publish_datetime = lambda *args: NOW + dt.timedelta(hours=1)
+        result = run(
+            r,
+            live=True,
+            catchup_slot="all",
+            ask=Mock(side_effect=AssertionError("future slot")),
+        )
+        self.assertEqual(result["planned"], [])
+
     def test_revisions_and_preview(self):
         runner = self.runner(TINY)
         self.scores = [74, 77, 96]

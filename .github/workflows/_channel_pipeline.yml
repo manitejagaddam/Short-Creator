@@ -389,6 +389,13 @@ jobs:
           INPUT_CHANNEL: ${{ inputs.channel }}
         run: python -m core.ci.scheduled long_step
 
+      - name: Report actual Short and long video delivery
+        if: always() && steps.gate.outcome == 'success' && inputs.dry_run != 'true'
+        continue-on-error: true
+        env:
+          INPUT_CHANNEL: ${{ inputs.channel }}
+        run: python -m core.ci.publication_status
+
       - name: Summarize shared AI quota
         if: ${{ always() && steps.credentials.outcome == 'success' }}
         continue-on-error: true

@@ -229,7 +229,13 @@ def shorts_ready(now):
             if e.get("status") != "uploaded" or not e.get("youtube_url"):
                 continue
             try:
-                stamp = datetime.fromisoformat(str(e["last_uploaded_at"]))
+                stamp = datetime.fromisoformat(
+                    str(
+                        e.get("youtube_scheduled_at")
+                        or e.get("youtube_uploaded_at")
+                        or e["last_uploaded_at"]
+                    )
+                )
                 if (
                     stamp.tzinfo
                     and stamp.astimezone(ZoneInfo("Asia/Kolkata")).date().isoformat()
