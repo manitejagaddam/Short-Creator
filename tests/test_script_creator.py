@@ -691,6 +691,7 @@ class Scripts(unittest.TestCase):
         with patch.object(fact_checker, "sources", return_value=[]):
             with self.assertRaisesRegex(Deferred, "No usable"):
                 fact_checker.check(self.ask, TINY, {})
+
         with patch.object(
             fact_checker,
             "sources",
@@ -698,6 +699,47 @@ class Scripts(unittest.TestCase):
         ):
             with self.assertRaisesRegex(Deferred, "Invalid quotation"):
                 fact_checker.check(self.ask, TINY, {})
+
+    def test_card_index_and_exhausted_category(self):
+        from script_creator.agents.fact_checker import check
+        from script_creator.runner import refill
+        from script_creator.state import Deferred
+
+        topic = dict(
+            card="bee", category="animals", title="Honeybee directions", angle="Dance"
+        )
+        ref = dict(index=0)
+        ask = Mock(
+            return_value=dict(
+                verified=True,
+                facts=[
+                    dict(claim="Distance and direction", disputed=False, evidence=[ref])
+                ],
+            )
+        )
+        self.assertEqual(
+            check(ask, TINY, topic)[0]["sources"][0]["quote"],
+            knowledge("evergreen")["bee"]["excerpt"],
+        )
+        ref.update(index=1)
+        with self.assertRaises(Deferred):
+            check(ask, TINY, topic)
+        journal = dict(
+            assignments={"15": [topic]}, rejected=["15:0"], refills={"15": 1}
+        )
+        gap = [dict(episode_id=15)]
+        self.assertEqual(
+            refill(
+                self.recovery_model,
+                TINY,
+                journal,
+                gap,
+                dict(used=[], titles=[], recent=[], metrics={}),
+                Mock(),
+            ),
+            gap,
+        )
+        self.assertNotEqual(journal["assignments"]["15"][-1]["category"], "animals")
 
     def test_html_results_cannot_borrow_another_snippet(self):
         from core.shared.web_search import _via_html

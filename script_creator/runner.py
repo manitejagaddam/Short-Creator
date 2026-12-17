@@ -222,6 +222,14 @@ def refill(ask, channel, journal, targets, context, save):
     }
     if not cards:
         return []
+    # A category can run out of cards. Keep its preference only when there
+    # is another source left, otherwise let the critic fill the slot freely.
+    for eid, category in gaps.items():
+        if category and not any(
+            category in card["categories"] for card in cards.values()
+        ):
+            gaps[eid] = None
+    required = {c for c in gaps.values() if c}
     options = select(
         ask,
         channel,
@@ -238,7 +246,6 @@ def refill(ask, channel, journal, targets, context, save):
     added = set()
     # Allocate constrained slots first. A source is used at most once per day.
     for eid, category in sorted(gaps.items(), key=lambda pair: pair[1] is None):
-        attempts[eid] = attempts.get(eid, 0) + 1
         for group in options:
             topic = group[0]
             if topic["card"] in used_cards or (
@@ -248,6 +255,7 @@ def refill(ask, channel, journal, targets, context, save):
             if not category and topic["category"] in used:
                 continue
             assignments.setdefault(eid, []).append(topic)
+            attempts[eid] = attempts.get(eid, 0) + 1
             used_cards.add(topic["card"])
             used.add(topic["category"])
             added.add(eid)
@@ -554,6 +562,14 @@ def run(
                 )
                 if spare or "unavailable" in reason or "budget" in reason:
                     break
+                if progress.get("feedback") or progress.get("review"):
+                    journal.setdefault("review_diagnostics", {})[token] = dict(
+                        score=progress.get("feedback", {}).get("score"),
+                        findings=str(
+                            progress.get("review")
+                            or progress.get("feedback", {}).get("notes", [])
+                        )[:500],
+                    )
                 journal.setdefault("rejection_reasons", {})[token] = reason
                 journal["rejected"].append(token)
                 journal["progress"].pop(token, None)
