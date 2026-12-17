@@ -6,7 +6,7 @@
     "32": "No qualifying category",
     "33": "Unsupported topic"
   },
-  "calls": 3,
+  "calls": 4,
   "rejected": [
     "32:0",
     "33:0"
@@ -133,5 +133,8 @@
         "news": null
       }
     ]
-  ]
+  ],
+  "fifo": [],
+  "refills": {},
+  "refill_error": "topic critic unavailable"
 }
