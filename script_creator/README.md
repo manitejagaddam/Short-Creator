@@ -1,6 +1,6 @@
 # Script Creator
 
-The two [LangGraph state graphs](https://docs.langchain.com/oss/python/langgraph/graph-api) prepare up to three daily Shorts per channel. GitHub Actions runs `create_scripts` at 05:45 IST for Tiny Genius and 06:15 IST for Zinker. The Cloudflare cron definitions mirror those times once deployed. Normal live catch-up can resume the same day's work. Rendering and publishing remain in the existing channel workflows.
+The two [LangGraph state graphs](https://docs.langchain.com/oss/python/langgraph/graph-api) target four approved scripts per channel per IST day. Three are for publishing and one is for backup. GitHub Actions runs `create_scripts` at 05:45 IST for Tiny Genius and 06:15 IST for Zinker. The Cloudflare cron definitions mirror those times once deployed. Normal live catch-up can resume the same day's work. Rendering and publishing remain in the existing channel workflows.
 
 ## Run from the repository root
 
@@ -21,7 +21,7 @@ python -m unittest discover -s tests -p test_script_creator.py
 
 ## Editorial decisions
 
-1. Collect dated Indian news and trend candidates from today and yesterday in IST. Score relevance, curiosity, story potential, visual potential, freshness, originality and available performance. Require 80/100, distinct categories and title checks against Shorts and long episodes.
+1. Collect dated Indian news and trend candidates from today and yesterday in IST. Score relevance, curiosity, story potential, visual potential, freshness, originality and available performance. Prefer 80/100 and above. Fill gaps with the best remaining valid scored ideas, in descending score order. Require distinct categories and title checks against Shorts, long episodes and held backups. The topic score only affects selection. Evidence, script and prompt gates still apply.
 2. Look up supporting excerpts separately, including NASA and ISRO searches for space. Check exact quotes and require different hosts for claims marked disputed or consequential. This is snippet-based grounding. It cannot establish every claim independently. Try another qualifying angle or the verified evergreen backup in the same category. Defer if evidence is inadequate.
 3. Write in the channel voice and run the existing channel checks and an independent editorial review. Require 90/100. Allow two revisions, starting over below 80 and targeting specific issues otherwise.
 4. Direct each scene against shared continuity and audit every prompt at 90/100 with one repair. Tiny Genius uses explicit deity forms in [the visual reference](knowledge/deity_bible.json). Review iconography against [The Met educator guide](https://resources.metmuseum.org/resources/metpublications/pdf/The_Art_of_South_and_Southeast_Asia_A_Resource_for_Educators.pdf#page=37) and [TTD's Venkateswara guide](https://ebooks.tirumala.org/downloads/sanctorum_of_lord_venkateswara.pdf#page=74) when extending the reference.
@@ -34,6 +34,14 @@ See [shared AI quotas](../core/shared/AI_QUOTAS.md) for daily limits, the six-Sh
 When a search yields no usable excerpts, evergreen queries can use a pinned Wikipedia revision. Current events still require timely evidence. If a slot runs out of qualifying topics, the critic gets a second selection pass over [sourced evergreen material](knowledge/evergreen.json). Existing category choices stay fixed. Unassigned slots can use any remaining eligible category. The critic must score each replacement, and the fact checker must cite the supplied source. The same writing and visual checks apply. A reference used in the last 21 queue entries is excluded from the recovery pass.
 
 Each run attempts one recovery pass, with at most two successful selection rounds per slot per IST day. Retry a deferred run through `create_scripts` or the next catch-up. Check `--status` for missing evidence, rejected premises, citation problems, exhausted alternatives and provider errors. Previously rejected indices are retained. Approved and manual work is skipped.
+
+### Backup scripts
+
+After the daily slots are covered, remaining approvals toward the four-script target go into the channel's six-entry evergreen FIFO in `creator_daily.json`. The existing Actions commit paths persist this queue between days. Backups use the same review process and shared provider limits. They consume no media generation or upload quota until assigned. A full queue drops its oldest entry only after a new approval. With three fresh scripts per day, the reserve takes six successful days to fill.
+
+If a generator times out, runs out of quota or exhausts reviewed alternatives, the runner assigns the oldest usable backup, preferring a category still missing today. The episode retains its own ID and schedule. The runner saves the episode before removing the backup and checks claimed IDs and duplicate titles on restart. An empty reserve leaves the slot deferred. A missing automatic script can also be restored from today's copy when the full episode fingerprint matches. Direct slot runs can recover scripts without calling a model. Dry runs and previews leave the reserve untouched.
+
+Use `--status` to see reserve_count, full reserve_days at three scripts per day, stocked and stock_error. The approved record identifies each consumed reserve_id and its reason.
 
 The channel data directory holds `creator_daily.json` with the current day's assignments, structured checkpoints, approvals and deferrals. Rerun live to resume an interrupted stage. Rejected alternatives and completed approvals are skipped. A pending episode with `creator_pending` stays out of catch-up until approved or manually edited. Check `--status` for the reason.
 

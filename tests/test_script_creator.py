@@ -184,6 +184,143 @@ class Scripts(unittest.TestCase):
         ):
             return run(runner, ask=self.ask, **kwargs)
 
+    def test_four_daily_then_two_days_offline(self):
+        from script_creator.reserve import script_field
+        from core.scripts_store import has_prepared_script
+
+        for channel in (TINY, "zinker"):
+            r = self.runner(channel)
+            rows = r.load_episodes()["episodes"]
+            path = r.cfg.paths.data_dir / "creator_daily.json"
+            titles = []
+
+            def model(role, instruction, data, *args):
+                reply = self.ask(role, instruction, data, *args)
+                if role == "topic critic":
+                    if "timeless evergreen" in instruction:
+                        reply["topics"] = reply["topics"][:1]
+                        reply["topics"][0]["category"] = (
+                            ["math", "space", "inventions"]
+                            if channel == TINY
+                            else ["exams", "family", "social"]
+                        )[day % 3]
+                    for topic in reply["topics"]:
+                        topic["title"] = (
+                            f"Puzzle{day}{topic['category']} Mystery{day}{topic['category']}"
+                        )
+                        topic["scores"] = dict.fromkeys(TOPIC, 79)
+                return reply
+
+            with (
+                patch("script_creator.agents.web_researcher.research", return_value=[]),
+                patch(
+                    "script_creator.agents.fact_checker.sources", return_value=EVIDENCE
+                ),
+            ):
+                for day in range(7):
+                    r.now = lambda: NOW + dt.timedelta(days=day)
+                    result = run(r, live=True, ask=model)
+                    self.assertEqual(len(result["approved"]), 3, result)
+                    self.assertEqual(result["stocked"], 1, result)
+                    self.assertEqual(len(rows), 3 * (day + 1))
+                    self.assertTrue(rows[-1]["creator"]["topic_fallback"])
+                    fifo = json.loads(path.read_text(encoding="utf8"))["fifo"]
+                    titles.append(fifo[-1]["data"]["topic"]["title"])
+                    self.assertEqual(
+                        [x["data"]["topic"]["title"] for x in fifo], titles[-6:]
+                    )
+                    no_calls = Mock(side_effect=AssertionError("repeat generation"))
+                    self.assertFalse(run(r, live=True, ask=no_calls)["planned"])
+                self.assertEqual(run(r, status=True)["reserve_days"], 2)
+                last = rows[-1]
+                original = last.pop(script_field(channel))
+                result = run(r, live=True, ask=no_calls)
+                self.assertEqual(result["restored"], [last["episode_id"]])
+                self.assertEqual(last[script_field(channel)], original)
+                self.assertEqual(result["reserve_count"], 6)
+                for day in (7, 8):
+                    outage = Mock(side_effect=TimeoutError("no response"))
+                    result = run(r, live=True, ask=outage)
+                    self.assertEqual(result["reserve_count"], 3 * (8 - day), result)
+                    self.assertEqual(len(result["used_backups"]), 3)
+                    self.assertFalse(result["deferred"])
+                    self.assertTrue(
+                        all(has_prepared_script(e, channel) for e in rows[-3:])
+                    )
+                    self.assertFalse(run(r, live=True, ask=outage)["used_backups"])
+                self.assertEqual([e["title"] for e in rows[-6:]], titles[-6:])
+                day = 9
+                self.assertEqual(len(run(r, live=True, ask=outage)["deferred"]), 3)
+
+    def test_topic_fallback_rank_and_invalid_scores(self):
+        from script_creator.agents.topic_critic import select
+
+        topics = self.ask("topic critic", "", {"channel": TINY})["topics"]
+        for topic, value in zip(topics, [68, 77, 94]):
+            topic["scores"] = dict.fromkeys(TOPIC, value)
+        topics.append(
+            dict(topics[0], scores={}, title="Unsupported premise", category="math")
+        )
+        ask = Mock(return_value={"topics": topics})
+        groups = select(ask, TINY, [], [], [], {}, [], 4, allow_best=True)
+        self.assertEqual([g[0]["score"] for g in groups], [94, 77, 68])
+
+    def test_writer_timeout_and_direct_recovery(self):
+        from script_creator.reserve import pack
+
+        r = self.runner(TINY)
+        self.prepare(r, live=True)
+        rows = r.load_episodes()["episodes"]
+        path = r.cfg.paths.data_dir / "creator_daily.json"
+        journal = json.loads(path.read_text(encoding="utf8"))
+        journal["fifo"] = [
+            pack(
+                TINY,
+                dict(journal["assignments"][str(i)][0], title=title),
+                draft(True),
+                rows[i - 1]["creator"],
+            )
+            for i, title in enumerate(
+                ["Cooling in a desert", "Riddles of the coral reef"], 1
+            )
+        ]
+        path.write_text(json.dumps(journal), encoding="utf8")
+        r.now = lambda: NOW + dt.timedelta(days=1)
+        for i, slot in enumerate(r.cfg.slots, 4):
+            rows.append(
+                dict(
+                    episode_id=i,
+                    slot=slot,
+                    status="pending",
+                    topic_source="llm_queue",
+                    scheduled_date=r.now().date().isoformat(),
+                    creator_locked=i == 6,
+                )
+            )
+
+        def timeout(role, *args):
+            if role == "writer":
+                raise TimeoutError()
+            result = self.ask(role, *args)
+            if role == "topic critic":
+                result["topics"][0]["title"] = "Mystery of migrating cranes"
+            return result
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            self.assertEqual(
+                run(r, live=True, ep_id=4, ask=timeout)["used_backups"], [4]
+            )
+        no_calls = Mock(side_effect=AssertionError("recovery must be offline"))
+        for eid in (6, 5, 5):
+            result = run(r, live=True, recovery_only=True, ep_id=eid, ask=no_calls)
+            self.assertEqual(result["reserve_count"], int(eid == 6))
+        self.assertEqual(rows[3]["title"], "Cooling in a desert")
+        self.assertEqual(rows[4]["title"], "Riddles of the coral reef")
+        self.assertNotIn("creator", rows[5])
+
     def test_six_and_idempotence(self):
         for channel in (TINY, "zinker"):
             runner = self.runner(channel)

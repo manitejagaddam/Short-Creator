@@ -413,6 +413,15 @@ class SchedulingMixin:
                 and (slot == "all" or ep.get("slot") == slot)
             ]
 
+        if not dry_run and not force and self.cfg.extra.get("script_creator"):
+            from script_creator.runner import run as recover_scripts
+            for ep in selected:
+                if (ep.get("status") == "pending"
+                        and ep.get("scheduled_date") == self.now().date().isoformat()
+                        and (ep.get("creator_pending") or not self._has_curated_script(ep))):
+                    recover_scripts(self, live=True, state=state, ep_id=ep["episode_id"],
+                                    recovery_only=True)
+
         if selected:
             self._seed_last_upload_from_episodes(
                 episodes,

@@ -27,6 +27,8 @@ def select(
     *,
     cards=None,
     required=(),
+    allow_best=False,
+    evergreen=False,
 ):
     recovery = cards is not None
     task = (
@@ -39,6 +41,8 @@ def select(
         else "Consider at least five categories. Prefer strong current stories. Give a distinct evergreen "
         "backup per category even when no recent story fits. "
     )
+    if evergreen:
+        task = "Only timeless evergreen ideas for a future day. No news, dates or time-relative hooks. Set source=null. Offer several unused categories. "
     result = ask(
         "topic critic",
         task
@@ -75,9 +79,12 @@ def select(
             for k in ("title", "query", "angle")
         ):
             continue
+        row["title"] = row["title"][:95].strip()
         if index.is_duplicate(row["title"]):
             continue
         src = row.get("source")
+        if evergreen and src is not None:
+            continue
         if recovery:
             card = (
                 cards.get(row.get("card")) if isinstance(row.get("card"), str) else None
@@ -91,8 +98,10 @@ def select(
         omit = [] if metrics.get(row["category"]) else ["performance"]
         if src is None:
             omit.append("freshness")
-        score = weighted(row.get("scores", {}), TOPIC, omit)
-        if score >= 80:
+        if not isinstance(row.get("scores"), dict):
+            continue
+        score = weighted(row["scores"], TOPIC, omit)
+        if score >= 80 or (allow_best and score > 0):
             ranked.append(
                 dict(
                     row, score=score, news=candidates[src] if src is not None else None
@@ -100,7 +109,14 @@ def select(
             )
     groups = {}
     used_urls = set()
-    for row in sorted(ranked, key=lambda r: (r["news"] is None, -r["score"])):
+    for row in sorted(
+        ranked,
+        key=lambda r: (
+            r["score"] < 80,
+            r["score"] >= 80 and r["news"] is None,
+            -r["score"],
+        ),
+    ):
         cat = row["category"]
         if cat in used or index.is_duplicate(row["title"]):
             continue
