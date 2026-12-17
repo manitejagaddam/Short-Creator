@@ -1,4 +1,5 @@
 import datetime as dt
+from concurrent.futures import ThreadPoolExecutor
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote_plus, urlsplit
 import requests
@@ -8,19 +9,25 @@ from core.shared.web_search import ddg_text, is_unsafe_headline
 from script_creator.config import TINY, knowledge
 
 
-def recent(value, now):
+def publication_time(value, now):
     try:
         try:
             stamp = dt.datetime.fromisoformat(value)
         except ValueError:
             stamp = parsedate_to_datetime(value)
-        return bool(
+        if (
             stamp.tzinfo
             and stamp <= now
             and (now.date() - stamp.astimezone(now.tzinfo).date()).days in (0, 1)
-        )
+        ):
+            return stamp.timestamp()
     except (ValueError, TypeError, OverflowError):
-        return False
+        pass
+    return 0
+
+
+def recent(value, now):
+    return bool(publication_time(value, now))
 
 
 def safe(text):
@@ -29,6 +36,46 @@ def safe(text):
     return bool(
         text.strip() and not is_unsafe_headline(text) and _is_kid_safe_media_text(text)
     )
+
+
+def extra_feed(query):
+    """Independent public search endpoints. A failed feed cannot block the others."""
+    rows = []
+    with requests.Session() as session:
+        rows.extend(
+            _fetch_google_news_rss(
+                session,
+                "https://www.bing.com/news/search?format=rss&setlang=en-IN&q="
+                + quote_plus(query),
+                source_tag="bing_news",
+                geo="IN",
+                max_items=5,
+            )
+        )
+        try:
+            response = session.get(
+                "https://hn.algolia.com/api/v1/search_by_date",
+                params=dict(query=query, tags="story", hitsPerPage=5),
+                timeout=6,
+            )
+            response.raise_for_status()
+            for hit in response.json()["hits"]:
+                if (
+                    isinstance(hit, dict)
+                    and isinstance(hit.get("title"), str)
+                    and isinstance(hit.get("url"), str)
+                ):
+                    rows.append(
+                        dict(
+                            title=hit["title"],
+                            url=hit["url"],
+                            published_at=hit.get("created_at"),
+                            source="hn_algolia",
+                        )
+                    )
+        except (requests.RequestException, ValueError, TypeError, KeyError):
+            pass
+    return rows
 
 
 def research(channel, now):
@@ -59,6 +106,24 @@ def research(channel, now):
                 )
             )
         rows.extend(_fetch_google_trends_rss(session, "IN"))
+        if channel == TINY:
+            rows.extend(
+                _fetch_google_news_rss(
+                    session,
+                    "https://www.nasa.gov/feed/",
+                    source_tag="nasa",
+                    geo="GLOBAL",
+                    max_items=6,
+                )
+            )
+    terms = (
+        ["space", "India science", "inventions"]
+        if channel == TINY
+        else ["college", "student", "India education"]
+    )
+    with ThreadPoolExecutor(max_workers=3) as workers:
+        for batch in workers.map(extra_feed, terms):
+            rows.extend(batch)
     # Keep DDG publication timestamps. The general web helper discards dates.
     for q in queries:
         try:
@@ -78,22 +143,28 @@ def research(channel, now):
                 )
         except Exception:
             continue
-    out, seen = [], set()
-    for row in sorted(rows, key=lambda r: str(r.get("published_at")), reverse=True):
+    out, seen, urls = [], set(), set()
+    for row in sorted(
+        rows, key=lambda r: publication_time(r.get("published_at"), now), reverse=True
+    ):
+        if not isinstance(row.get("title"), str) or not isinstance(row.get("url"), str):
+            continue
         title, url = row["title"][:155], row["url"]
-        excerpt = (row.get("context_headline") or "")[:260]
+        excerpt = str(row.get("context_headline") or "")[:260]
         if (
             recent(row.get("published_at"), now)
             and title.casefold() not in seen
+            and url not in urls
             and url.startswith("https://")
             and safe(title + " " + excerpt)
         ):
             seen.add(title.casefold())
+            urls.add(url)
             out.append(
                 dict(
                     title=title,
                     url=url,
-                    publisher=row["source"],
+                    publisher=row.get("source") or "unknown",
                     date=row["published_at"],
                     excerpt=excerpt,
                 )
@@ -170,7 +241,8 @@ def sources(topic):
     news = topic.get("news")
     if (
         news
-        and news.get("publisher") not in ("google_news", "google_trends_IN")
+        and news.get("publisher")
+        not in ("google_news", "google_trends_IN", "bing_news", "hn_algolia", "nasa")
         and news["excerpt"] != news["title"]
     ):
         rows.insert(

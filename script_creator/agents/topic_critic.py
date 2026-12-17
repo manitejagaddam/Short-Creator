@@ -1,4 +1,6 @@
-from script_creator.config import CATEGORIES, TOPIC
+import heapq
+
+from script_creator.config import CATEGORIES, TOPIC, TOPIC_TARGET
 from script_creator.agents.web_researcher import safe
 from tinygenius.queue_planner import TitleIndex
 
@@ -71,7 +73,7 @@ def select(
     )
     index = TitleIndex(titles)
     ranked = []
-    for row in result["topics"]:
+    for order, row in enumerate(result["topics"]):
         if not isinstance(row, dict) or row.get("category") not in CATEGORIES[channel]:
             continue
         if not all(
@@ -101,22 +103,15 @@ def select(
         if not isinstance(row.get("scores"), dict):
             continue
         score = weighted(row["scores"], TOPIC, omit)
-        if score >= 80 or (allow_best and score > 0):
-            ranked.append(
-                dict(
-                    row, score=score, news=candidates[src] if src is not None else None
-                )
+        if score >= TOPIC_TARGET or (allow_best and score > 0):
+            item = dict(
+                row, score=score, news=candidates[src] if src is not None else None
             )
+            heapq.heappush(ranked, (-score, src is None, order, item))
     groups = {}
     used_urls = set()
-    for row in sorted(
-        ranked,
-        key=lambda r: (
-            r["score"] < 80,
-            r["score"] >= 80 and r["news"] is None,
-            -r["score"],
-        ),
-    ):
+    while ranked:
+        row = heapq.heappop(ranked)[-1]
         cat = row["category"]
         if cat in used or index.is_duplicate(row["title"]):
             continue

@@ -208,7 +208,7 @@ class Scripts(unittest.TestCase):
                         topic["title"] = (
                             f"Puzzle{day}{topic['category']} Mystery{day}{topic['category']}"
                         )
-                        topic["scores"] = dict.fromkeys(TOPIC, 79)
+                        topic["scores"] = dict.fromkeys(TOPIC, 69)
                 return reply
 
             with (
@@ -335,7 +335,7 @@ class Scripts(unittest.TestCase):
 
     def test_revisions_and_preview(self):
         runner = self.runner(TINY)
-        self.scores = [74, 83, 96]
+        self.scores = [74, 77, 96]
         self.bad_art = 1
         result = self.prepare(runner, preview=True, ep_id=1)
         self.assertTrue(result["approved"], result)
@@ -348,11 +348,119 @@ class Scripts(unittest.TestCase):
         runner = self.runner(TINY)
         self.prepare(runner)
         self.assertFalse(self.calls)
-        self.scores = [55] * 3
+        self.scores = [0] * 3
         result = self.prepare(runner, live=True, ep_id=1)
         self.assertIn("1", result["deferred"])
         self.assertEqual(self.calls.count("writer"), 3)
         self.assertFalse(runner.load_episodes()["episodes"])
+
+    def test_priority_queue_keeps_best_valid_script_and_art(self):
+        for channel in (TINY, "zinker"):
+            runner = self.runner(channel)
+            self.scores = [65, 76, 51]
+            self.bad_art = 2
+            result = self.prepare(runner, live=True, ep_id=1)
+            self.assertEqual(result["approved"], [1], result)
+            ep = runner.load_episodes()["episodes"][0]
+            meta = ep["creator"]
+            self.assertEqual(
+                (meta["score"], meta["revisions"], meta["prompt_score"]), (76, 1, 72)
+            )
+            self.assertTrue(meta["script_fallback"])
+            tomorrow = (NOW.date() + dt.timedelta(days=1)).isoformat()
+            self.assertFalse(
+                eligible(dict(ep, scheduled_date=tomorrow), channel, tomorrow)
+            )
+
+    def test_unsupported_draft_never_wins(self):
+        runner = self.runner(TINY)
+        self.scores = [64, 99, 61]
+
+        def model(role, *args):
+            result = self.ask(role, *args)
+            if role == "independent senior script editor" and len(self.scores) == 1:
+                result["supported"] = False
+            return result
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            result = run(runner, ask=model, preview=True, ep_id=1)
+        self.assertEqual(result["approved"][0]["creator"]["score"], 64)
+
+    def test_selected_script_survives_bad_visual_and_midnight(self):
+        runner = self.runner(TINY)
+
+        def incorrect(role, *args):
+            result = self.ask(role, *args)
+            if role == "scene prompt critic":
+                result["scenes"][0]["correct"] = False
+            return result
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            result = run(runner, ask=incorrect, live=True, ep_id=1)
+        self.assertIn("1", result["deferred"])
+        self.assertFalse(result["approved"])
+        runner.now = lambda: NOW + dt.timedelta(days=1)
+        self.calls.clear()
+        result = self.prepare(runner, live=True, ep_id=1)
+        self.assertEqual(result["approved"], [1], result)
+        self.assertEqual(self.calls, ["director", "scene prompt critic"])
+        self.assertEqual(len(runner.load_episodes()["episodes"]), 1)
+
+    def test_search_engines_date_filter_and_dedupe(self):
+        import sys
+        from script_creator.agents.web_researcher import research
+
+        session = Mock()
+        session.get.return_value.json.return_value = {
+            "hits": [
+                dict(
+                    title="Campus puzzle",
+                    url="https://example.org/puzzle",
+                    created_at=NOW.isoformat(),
+                ),
+                dict(
+                    title="Stale news",
+                    url="https://example.org/old",
+                    created_at="2026-12-13T05:00:00Z",
+                ),
+            ]
+        }
+
+        def rss(session, url, **kwargs):
+            if "bing.com" in url:
+                return [
+                    dict(
+                        title="Moon phases",
+                        url="https://example.org/moon",
+                        published_at="Wed, 16 Dec 2026 10:00:00 GMT",
+                        source="bing_news",
+                    )
+                ]
+            return []
+
+        with (
+            patch.dict(sys.modules, {"ddgs": None}),
+            patch("requests.Session") as make,
+            patch(
+                "script_creator.agents.web_researcher._fetch_google_news_rss",
+                side_effect=rss,
+            ),
+            patch(
+                "script_creator.agents.web_researcher._fetch_google_trends_rss",
+                return_value=[],
+            ),
+        ):
+            make.return_value.__enter__.return_value = session
+            self.assertEqual(
+                [r["publisher"] for r in research(TINY, NOW)],
+                ["hn_algolia", "bing_news"],
+            )
 
     def test_ownership(self):
         date = NOW.date().isoformat()
@@ -375,6 +483,76 @@ class Scripts(unittest.TestCase):
             dict(status="scheduled"),
         ):
             self.assertFalse(eligible({**ep, **change}, TINY, date))
+
+    def test_visual_repair_outage_retains_reviewed_version(self):
+        runner = self.runner(TINY)
+        self.bad_art = 1
+
+        def model(role, *args):
+            if role == "director" and "director" in self.calls:
+                raise TimeoutError()
+            return self.ask(role, *args)
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            result = run(runner, ask=model, live=True, ep_id=1)
+        self.assertEqual(result["approved"], [1], result)
+        self.assertEqual(
+            runner.load_episodes()["episodes"][0]["creator"]["prompt_score"], 72
+        )
+
+    def test_selected_render_retry_stays_due(self):
+        from core.pipeline.recovery import RecoveryMixin
+
+        r = Mock()
+        r.now.return_value = NOW
+        r._episode_scheduled_date.return_value = NOW.date().isoformat()
+        ep = dict(
+            episode_id=7,
+            creator=dict(selected=True),
+            script_override=[dict(narration="Kept")],
+        )
+        RecoveryMixin._postpone_episode(r, ep, "Media unavailable", NOW.date())
+        self.assertEqual(ep["scheduled_date"], NOW.date().isoformat())
+        self.assertEqual(ep["script_override"][0]["narration"], "Kept")
+
+    def test_old_policy_retry_is_bounded(self):
+        runner = self.runner(TINY)
+        self.channel = TINY
+        path = runner.cfg.paths.data_dir / "creator_daily.json"
+        topic = dict(
+            title="Bee dance directions",
+            angle="Finding flowers",
+            category="animals",
+            card="bee",
+            news=None,
+            score=84,
+        )
+        journal = dict(
+            date=NOW.date().isoformat(),
+            version=1,
+            calls=24,
+            progress={},
+            errors={},
+            approved={},
+            assignments={"1": [topic]},
+            refills={"1": 2},
+            rejected=["1:0"],
+            rejection_reasons={"1:0": "Script failed editorial gate"},
+        )
+        path.write_text(json.dumps(journal), encoding="utf8")
+        self.scores = [79.5]
+        result = run(runner, live=True, ep_id=1, ask=self.recovery_model)
+        self.assertEqual(result["approved"], [1], result)
+        self.assertEqual(self.calls.count("writer"), 1)
+        self.assertEqual(
+            json.loads(path.read_text(encoding="utf8"))["policy_retries"], ["1"]
+        )
+        self.assertFalse(
+            run(runner, live=True, ep_id=1, ask=self.recovery_model)["planned"]
+        )
 
     def test_ist(self):
         self.assertTrue(recent("2026-12-15T18:30:00Z", NOW))
@@ -769,7 +947,7 @@ class Scripts(unittest.TestCase):
             scores=dict.fromkeys(TOPIC, 90),
         )
         for update in (
-            {"scores": dict.fromkeys(TOPIC, 79)},
+            {"scores": dict.fromkeys(TOPIC, 69)},
             {"card": "unknown"},
             {"category": "math"},
             {"source": 0},

@@ -1,4 +1,4 @@
-from script_creator.config import knowledge
+from script_creator.config import knowledge, PROMPT_TARGET
 
 
 def review(ask, story):
@@ -13,4 +13,14 @@ def review(ask, story):
     rows = result["scenes"]
     if [r["id"] for r in rows] != [s["id"] for s in story["scenes"]]:
         raise ValueError("Incomplete prompt audit")
-    return [r for r in rows if r["correct"] is not True or not 90 <= r["score"] <= 100]
+    if any(
+        type(r["score"]) not in (int, float) or not 0 <= r["score"] <= 100 for r in rows
+    ):
+        raise ValueError("Invalid shot score")
+    return dict(
+        score=min(r["score"] for r in rows),
+        correct=all(r["correct"] is True for r in rows),
+        issues=[
+            r for r in rows if r["correct"] is not True or r["score"] < PROMPT_TARGET
+        ],
+    )

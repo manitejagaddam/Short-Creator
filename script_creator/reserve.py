@@ -59,7 +59,8 @@ def available(journal, channel, episodes, longs):
             data["channel"] != channel
             or meta["version"] != VERSION
             or meta["source"] is not None
-            or meta["score"] < 90
+            or not 0 < meta["score"] <= 100
+            or (meta["score"] < 90 and not meta.get("selected"))
             or not meta["facts"]
             or meta["category"] not in CATEGORIES[channel]
             or index.is_duplicate(title)

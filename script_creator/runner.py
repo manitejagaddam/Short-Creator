@@ -10,7 +10,15 @@ from core.scripts_store import has_prepared_script
 from script_creator.agents.model import Models
 from script_creator.agents.topic_critic import select
 from script_creator.agents.script_writer import adapter
-from script_creator.config import CATEGORIES, GENRES, TINY, VERSION, knowledge
+from script_creator.config import (
+    CATEGORIES,
+    GENRES,
+    TINY,
+    VERSION,
+    knowledge,
+    TOPIC_TARGET,
+    SCRIPT_TARGET,
+)
 from script_creator.graph import research_graph, editorial_graph, INVALID
 from script_creator.metrics import summary
 from script_creator.state import fingerprint, Deferred
@@ -57,6 +65,8 @@ def eligible(ep, channel, today):
     ):
         return meta.get("without_script") == fingerprint(ep)
     if meta:
+        if meta.get("selected"):
+            return False
         return meta["date"] != today and meta["hash"] == fingerprint(ep)
     expected = knowledge("legacy_auto").get(channel, {}).get(str(ep["episode_id"]))
     if expected or has_prepared_script(ep, channel):
@@ -294,6 +304,8 @@ def run(
                 "rejection_reasons",
                 "refills",
                 "refill_error",
+                "review_diagnostics",
+                "selected",
             )
         }
         report["reserve_count"] = len(journal.get("fifo", []))
@@ -312,6 +324,7 @@ def run(
                 )
         return report
     if journal.get("date") != today or journal.get("version") != VERSION:
+        prior = journal
         journal = dict(
             date=today,
             version=VERSION,
@@ -322,6 +335,16 @@ def run(
             progress={},
             fifo=journal.get("fifo", []),
         )
+        if prior.get("version") == VERSION:
+            for eid, selection in prior.get("selected", {}).items():
+                token = selection["token"]
+                pending = prior.get("progress", {}).get(token)
+                if pending and pending.get("selected") and eid not in prior["approved"]:
+                    journal.setdefault("selected", {})[eid] = selection
+                    journal["progress"][token] = pending
+                    journal.setdefault("assignments", {})[eid] = prior["assignments"][
+                        eid
+                    ]
     if state is None:
         state = runner.load_episodes()
         if live:
@@ -346,6 +369,17 @@ def run(
         if restored or not cfg.paths.scripts_file.exists():
             runner.save_episodes(state)
     targets = list(slots(cfg, episodes, today))
+    # Yesterday's selected stories retain their own dates and IDs.
+    for ep in episodes:
+        selection = journal.get("selected", {}).get(str(ep["episode_id"]))
+        if (
+            selection
+            and (ep.get("scheduled_date") or today) < today
+            and writable(ep, ep["scheduled_date"])
+            and fingerprint(ep) == selection.get("original_hash")
+            and ep.get("creator_pending")
+        ):
+            targets.append(ep)
     # Keep empty-slot IDs stable across partial success. Never reuse an occupied ID.
     reserved = journal.setdefault("slot_ids", {})
     taken = {e["episode_id"] for e in episodes}
@@ -452,6 +486,28 @@ def run(
         save()
 
     assignments = journal.setdefault("assignments", {})
+    # The previous policy discarded scripts below 90. Give the strongest
+    # rejected editorial topic one fresh draft under the new policy, once.
+    if live and not recovery_only:
+        for ep in targets:
+            eid = str(ep["episode_id"])
+            if eid in journal.get("policy_retries", []):
+                continue
+            retries = [
+                (topic["score"], f"{eid}:{i}")
+                for i, topic in enumerate(assignments.get(eid, []))
+                if journal.get("rejection_reasons", {}).get(f"{eid}:{i}")
+                in (
+                    "Script failed editorial gate",
+                    "Invalid quotation or insufficient independent evidence",
+                )
+                and topic.get("card")
+                and f"{eid}:{i}" in journal["rejected"]
+            ]
+            if retries:
+                journal["rejected"].remove(max(retries)[1])
+                journal.setdefault("policy_retries", []).append(eid)
+                save()
     missing = [ep for ep in targets if str(ep["episode_id"]) not in assignments]
     requested = targets[:]
     if recovery_only:
@@ -515,8 +571,11 @@ def run(
         eid = str(original["episode_id"])
         reason = journal["errors"].get(eid, "No qualifying category")
         choices = [spare_topic] if spare else assignments.get(eid, [])
+        selection = journal.setdefault("selected", {}).get(eid)
         for i, topic in enumerate(choices):
             token = f"{eid}:{i}"
+            if selection and selection["token"] != token:
+                continue
             if token in journal["rejected"]:
                 continue
             progress = {} if spare else journal["progress"].setdefault(token, {})
@@ -525,6 +584,18 @@ def run(
                 if spare:
                     return
                 progress.update(fields, stage=stage)
+                if stage == "select":
+                    journal["selected"][eid] = dict(
+                        token=token,
+                        title=topic["title"],
+                        score=fields["feedback"]["score"],
+                        original_hash=fingerprint(original),
+                    )
+                    if live:
+                        original["creator_pending"] = today
+                        if original not in episodes:
+                            episodes.append(original)
+                        runner.save_episodes(state)
                 save()
 
             try:
@@ -551,7 +622,10 @@ def run(
                     revisions=result["revisions"],
                     prompt_repairs=result["repairs"],
                     topic_score=topic["score"],
-                    topic_fallback=topic["score"] < 80,
+                    topic_fallback=topic["score"] < TOPIC_TARGET,
+                    selected=True,
+                    script_fallback=score < SCRIPT_TARGET,
+                    prompt_score=result.get("prompt_score"),
                     reserve=visual_reserve(ep),
                 )
             except (Deferred, *INVALID) as exc:
@@ -561,6 +635,13 @@ def run(
                     else "Invalid editorial output " + type(exc).__name__
                 )
                 if spare or "unavailable" in reason or "budget" in reason:
+                    break
+                if progress.get("selected"):
+                    # A visual failure must never discard the accepted narration.
+                    for field in ("art", "repairs", "review", "ranked_art"):
+                        progress.pop(field, None)
+                    progress["stage"] = "select"
+                    save()
                     break
                 if progress.get("feedback") or progress.get("review"):
                     journal.setdefault("review_diagnostics", {})[token] = dict(
@@ -636,7 +717,7 @@ def run(
     }
     for original in requested:
         eid = str(original["episode_id"])
-        if eid not in out["deferred"] or not fifo:
+        if eid not in out["deferred"] or not fifo or eid in journal.get("selected", {}):
             continue
         item = next(
             (r for r in fifo if r["data"]["meta"]["category"] not in occupied), fifo[0]
@@ -654,6 +735,7 @@ def run(
         )
         ep["creator"] = dict(
             meta,
+            selected=True,
             date=today,
             prepared_on=meta["date"],
             reserve_id=item["id"],

@@ -1285,6 +1285,7 @@ def score_micro_critics(
         "overall_score": overall,
         "min_score": min_score,
         "passed": overall >= min_score and not critical_fail,
+        "critical_fail": critical_fail,
         "enabled_count": enabled_count,
         "total_count": len(critics_cfg),
         "critics": results,

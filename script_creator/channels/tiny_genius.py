@@ -14,7 +14,7 @@ def instructions(ep, cfg):
     )
 
 
-def normalize(ep, draft, cfg):
+def normalize(ep, draft, cfg, assessment=None):
     rows = draft["scenes"]
     report = score_micro_critics(
         {**ep, "hook": rows[0]["narration"], "takeaway": draft["takeaway"]}, rows
@@ -25,8 +25,10 @@ def normalize(ep, draft, cfg):
         for f in c["findings"]
         if c["status"] in ("warn", "fail")
     ]
-    if not report["passed"]:
+    if report["critical_fail"]:
         raise ValueError("Content Brain: " + " ".join(findings)[:500])
+    if assessment is not None:
+        assessment.update(score=report["overall_score"], findings=findings[:4])
     return draft
 
 

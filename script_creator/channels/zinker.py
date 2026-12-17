@@ -20,18 +20,17 @@ def instructions(ep, cfg):
     )
 
 
-def normalize(ep, draft, cfg):
+def normalize(ep, draft, cfg, assessment=None):
     ctx = context(ep, cfg)
     story = engine._normalize_v2_story(draft, ep, ctx=ctx)
     report = engine.score_v2_script(story, ep, ctx=ctx)
-    dims = report["dimensions"]
     engine._assert_story_nameless(story)
-    if (
-        not report["passed"]
-        or dims["hook_strength"] < 75
-        or dims["cliche_hygiene"] < 100
-    ):
+    if not report["brand_safe"]:
         raise ValueError("Zinker critic: " + " ".join(report["findings"])[:500])
+    if assessment is not None:
+        assessment.update(
+            score=report["overall_score"], findings=report["findings"][:4]
+        )
     story["hook_framework"] = (
         ctx.get("hook_framework") or ep.get("sunday_target_hook") or "cold_open"
     )
