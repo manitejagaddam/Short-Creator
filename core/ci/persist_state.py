@@ -30,6 +30,19 @@ def blob(ref, path):
 def reconcile(path, base, ours, remote, work):
     if remote is None or remote == base or remote == ours:
         return ours
+    if Path(path).name == "creator_daily.json":
+        # Checkpoints, draft heaps and FIFO claims are a single transaction.
+        # Never line-merge a stale journal over a concurrent commit.
+        local, other = json.loads(ours), json.loads(remote)
+        if local["date"] != other["date"]:
+            return ours if local["date"] > other["date"] else remote
+        if base is None or json.loads(base).get("date") != local["date"]:
+            previous_calls = 0
+        else:
+            previous_calls = json.loads(base)["calls"]
+        other["calls"] += max(0, local["calls"] - previous_calls)
+        print("::warning::Concurrent Script Creator update, retaining committed journal and counting both runs")
+        return (json.dumps(other, indent=2, ensure_ascii=False) + "\n").encode()
     # Preserve non-overlapping edits, including updates to different channels' reports.
     files = [work / label for label in ("ours", "base", "remote")]
     for file, content in zip(files, (ours, base or b"", remote)):

@@ -183,6 +183,11 @@ def editorial_graph(ask, cfg, ep, topic, save):
         if s.get("job"):
             return END
         if s.get("stage") == "audit" and s.get("review"):
+            if s["review"].get("issues") == [
+                "Unsafe, repeated, missing or out-of-order shot"
+            ]:
+                # Revalidate legacy camera terminology before requesting replacement art.
+                return "audit"
             return "direct"
         if s.get("art"):
             return "audit"

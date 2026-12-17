@@ -37,7 +37,15 @@ Each run attempts one recovery pass, with at most two successful selection round
 
 ### Publication retries
 
+The daily target is three Shorts per channel. The catch-up queue ranks playable primary slots for today first, then other playable work, then episodes still missing a script. Rendered media takes precedence within each group. The scheduler respects release times, platform receipts, upload spacing and the daily cap. Zinker also checks for missed slots at noon and 17:30 IST. A ready primary Short can proceed without waiting for another writing run. Verified evergreen work interrupted before selection can resume on the following day after the new primary slots.
+
+Queued Actions jobs check out the current branch when they start. A stale journal cannot replace a concurrently committed selection or reserve. A workflow that exits successfully can still have deferred individual episodes. Check the episode tracker for YouTube URLs and the creator journal for approvals, deferred reasons and backup inventory.
+
 Selection is checkpointed before artwork begins. A failed director or incorrect image plan leaves the chosen narration in the journal for the next run. Pending selections survive the daily reset, retain their original episode IDs and do not occupy tomorrow's slots. Render postponement for selected Shorts keeps them due for the next catch-up. Existing upload receipts, manual locks, pacing, hard failure quarantine, platform limits and provider quotas remain in force.
+
+### Long episodes
+
+Each channel targets one long release every two to three days after an initial three-day cycle. Preparation waits for all six primary Shorts to be ready, with three distinct confirmed YouTube uploads for the day also satisfying that channel's target. The nightly step prioritizes a due master, then unfinished prep, then a new script. Tiny Genius reserves eight AI images per batch by default and uses free assets for roughly a third of scenes. Zinker can stage up to fifteen images per batch. Daily budgets and the UTC batch guard still apply. Delays in Shorts, provider limits or missing media can extend the cycle.
 
 ### Backup scripts
 

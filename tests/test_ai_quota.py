@@ -273,6 +273,19 @@ class Quotas(unittest.TestCase):
         )
         with patch.object(store, "ROOT", self.root):
             self.assertTrue(defer_long_prep(["--long-step", "--live"]))
+            target = self.root / "tinygenius/data/episodes_status.json"
+            receipts = [
+                dict(
+                    status="uploaded",
+                    youtube_url=f"https://youtu.be/{i}",
+                    last_uploaded_at=day + "T16:00:00+05:30",
+                )
+                for i in range(3)
+            ]
+            target.write_text(json.dumps(dict(episodes=receipts[:2] + [receipts[0]])))
+            self.assertTrue(defer_long_prep(["--long-step", "--live"]))
+            target.write_text(json.dumps(dict(episodes=receipts)))
+            self.assertFalse(defer_long_prep(["--long-step", "--live"]))
             self.assertFalse(defer_long_prep(["--long-step", "--dry-run"]))
             self.assertFalse(defer_long_prep(["--long-publish", "--live"]))
             save("tinygenius/data/episodes_status.json", tg + ["slot_5_1900"])

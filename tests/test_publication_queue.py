@@ -1,0 +1,95 @@
+"""Exercise priority, scheduling and review without calling providers."""
+
+import datetime as dt
+import unittest
+from unittest.mock import Mock
+from core import long_helpers as lh
+from core.pipeline.scheduling import SchedulingMixin
+from script_creator.agents.script_critic import review
+from script_creator.config import TINY
+from script_creator.validators.visual import camera_language
+from script_creator.agents.web_researcher import safe
+from zinker.long_runner import DEFAULT_MAX_IMAGES_PER_DAY
+
+
+class PublicationQueue(unittest.TestCase):
+    def test_due_slot_and_score_order(self):
+        runner = Mock()
+        runner.cfg.slots = {"primary": {}}
+        runner._episode_scheduled_date.side_effect = lambda ep, start: ep[
+            "scheduled_date"
+        ]
+        runner._slot_publish_datetime.side_effect = lambda date, slot, ep: date
+        runner._has_curated_script.side_effect = lambda ep: bool(ep.get("creator"))
+        day = "2026-12-17"
+        base = dict(episode_id=1, status="pending", scheduled_date=day, slot="primary")
+        rows = [
+            base,
+            dict(base, episode_id=2, creator=dict(score=76)),
+            dict(base, episode_id=3, creator=dict(score=87)),
+            dict(base, episode_id=4, status="generated", slot="backlog"),
+            dict(base, episode_id=5, status="generated"),
+        ]
+        ranked = sorted(
+            rows, key=lambda e: SchedulingMixin._short_priority(runner, e, None, day)
+        )
+        self.assertEqual([e["episode_id"] for e in ranked], [5, 3, 2, 4, 1])
+
+    def test_ready_long_beats_in_progress_and_future(self):
+        day = "2026-12-17"
+        ready = dict(status="video_ready", scheduled_date=day)
+        partial = dict(status="rendering_day_1", scenes_done=10)
+        rows = [
+            dict(status="script_ready"),
+            dict(ready, scheduled_date="2026-12-20"),
+            partial,
+            dict(ready, quarantined=True),
+            ready,
+        ]
+        self.assertIs(lh.next_long_job(rows, day), ready)
+        self.assertIs(lh.next_long_job(rows[:-1], day), partial)
+        self.assertIsNone(lh.next_long_job([dict(ready, status="uploaded")], day))
+
+    def test_two_or_three_days_between_uploads(self):
+        previous = dt.date(2026, 12, 17)
+        past = [
+            dict(
+                status="uploaded",
+                last_uploaded_at=previous.isoformat(),
+                scheduled_date="2026-12-11",
+            )
+        ]
+        for n, free, cap in [
+            (20, 7, 8),
+            (36, 12, 8),
+            (24, 0, DEFAULT_MAX_IMAGES_PER_DAY),
+            (44, 0, DEFAULT_MAX_IMAGES_PER_DAY),
+        ]:
+            days = lh.compute_prep_plan(n, cap, free)["prep_days_needed"]
+            self.assertIn(days, (2, 3))
+            date = lh.long_publish_date(past, previous + dt.timedelta(days=1), days)
+            self.assertEqual(date, (previous + dt.timedelta(days=days)).isoformat())
+        self.assertEqual(lh.long_publish_date(past, previous, 1), "2026-12-19")
+        self.assertEqual(lh.long_publish_date([], previous, 2), "2026-12-19")
+        self.assertEqual(lh.long_publish_date([], previous, 4), "2026-12-20")
+
+    def test_camera_terms_preserve_real_safety_filter(self):
+        self.assertTrue(
+            safe(
+                camera_language(
+                    "Wide panoramic crane shot with golden beams shooting from the sun"
+                )
+            )
+        )
+        self.assertFalse(safe(camera_language("A person shooting from the window")))
+
+    def test_unverified_figure_never_enters_priority_queue(self):
+        ask = Mock()
+        result = review(
+            ask,
+            TINY,
+            dict(scenes=[dict(narration="The moon reflects 12%")]),
+            [dict(sources=[dict(quote="Moonlight is reflected sunlight.")])],
+        )
+        self.assertEqual(result["score"], 0)
+        ask.assert_not_called()

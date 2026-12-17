@@ -5,6 +5,22 @@ from script_creator.config import knowledge, TINY, VERSION
 from script_creator.state import digest
 
 
+def camera_language(text):
+    """Use unambiguous wording in both safety checks and the image request."""
+    text = re.sub(
+        r"\b(close-up|close|wide|medium|establishing|tracking|long|reaction|camera|angle|aerial|overhead|detail|portrait|macro|full|shoulder|up|crane|panoramic|dolly|drone|pov|reverse|insert|frontal|tilt|zoom|low-angle|high-angle) shot\b",
+        r"\1 view",
+        text,
+        flags=re.I,
+    )
+    return re.sub(
+        r"\b(beams|sunbeams|light rays|rays of light|sunlight) shooting (from|across|through|toward)\b",
+        r"\1 streaming \2",
+        text,
+        flags=re.I,
+    )
+
+
 def compose(channel, category, draft, art):
     story = copy.deepcopy(draft)
     bible = knowledge("deity_bible")
@@ -15,24 +31,18 @@ def compose(channel, category, draft, art):
     if not 1 <= art["reveal_id"] <= len(rows) or not art["continuity"].strip():
         raise ValueError("Invalid continuity or reveal")
     for sc, plan in zip(rows, art["scenes"], strict=True):
-        shot = plan["shot"].strip()
+        shot = camera_language(plan["shot"].strip())
         identity = plan.get("deity") or ""
         if identity and (not tiny or identity not in bible):
             raise ValueError("Unknown deity reference")
-        if (
-            sc["id"] != plan["id"]
-            or shot.casefold() in seen
-            or len(shot.split()) < 15
-            or not safe(
-                re.sub(
-                    r"\b(close|wide|medium|establishing|tracking|long|reaction|camera|angle|aerial|overhead|detail|portrait|macro|full|shoulder|up) shot\b",
-                    r"\1 view",
-                    shot + " " + art["continuity"] + " " + plan["query"],
-                    flags=re.I,
-                )
+        if sc["id"] != plan["id"] or shot.casefold() in seen or len(shot.split()) < 15:
+            raise ValueError(
+                f"Scene {sc['id']} needs a distinct, ordered description of at least 15 words"
             )
-        ):
-            raise ValueError("Unsafe, repeated, missing or out-of-order shot")
+        if not safe(shot + " " + art["continuity"] + " " + plan["query"]):
+            raise ValueError(
+                f"Scene {sc['id']} failed safety review. Use clear child-safe visual language."
+            )
         seen.add(shot.casefold())
         anchor = (
             bible.get(identity, "")

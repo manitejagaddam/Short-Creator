@@ -259,6 +259,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          # Serialized runs can wait behind another writer after the event SHA is fixed.
+          # Resolve the caller's branch at job start so its latest journal and receipts win.
+          ref: ${{ github.ref }}
 
       - name: Set up Python 3.12
         id: setup-python

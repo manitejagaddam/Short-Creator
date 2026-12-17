@@ -345,6 +345,25 @@ def run(
                     journal.setdefault("assignments", {})[eid] = prior["assignments"][
                         eid
                     ]
+            # Keep verified evergreen work through one provider outage. Never
+            # carry a stale news topic or a rejected draft into a new day.
+            for token, pending in prior.get("progress", {}).items():
+                eid, _, index = token.partition(":")
+                choices = prior.get("assignments", {}).get(eid, [])
+                if (
+                    not index.isdecimal()
+                    or int(index) >= len(choices)
+                    or not choices[int(index)].get("card")
+                    or not pending.get("facts")
+                    or pending.get("selected")
+                    or eid in prior["approved"]
+                    or eid in prior.get("carry", {})
+                    or token in prior.get("rejected", [])
+                ):
+                    continue
+                journal.setdefault("carry", {})[eid] = prior["date"]
+                journal.setdefault("assignments", {})[eid] = [choices[int(index)]]
+                journal["progress"][f"{eid}:0"] = pending
     if state is None:
         state = runner.load_episodes()
         if live:
@@ -371,13 +390,21 @@ def run(
     targets = list(slots(cfg, episodes, today))
     # Yesterday's selected stories retain their own dates and IDs.
     for ep in episodes:
-        selection = journal.get("selected", {}).get(str(ep["episode_id"]))
+        eid = str(ep["episode_id"])
+        selection = journal.get("selected", {}).get(eid)
+        carry_date = journal.get("carry", {}).get(eid)
         if (
             selection
             and (ep.get("scheduled_date") or today) < today
             and writable(ep, ep["scheduled_date"])
             and fingerprint(ep) == selection.get("original_hash")
             and ep.get("creator_pending")
+        ):
+            targets.append(ep)
+        elif (
+            carry_date
+            and ep.get("creator_pending") == carry_date
+            and eligible(ep, cfg.slug, carry_date)
         ):
             targets.append(ep)
     # Keep empty-slot IDs stable across partial success. Never reuse an occupied ID.
@@ -481,7 +508,7 @@ def run(
         eid = str(ep["episode_id"])
         out["deferred"][eid] = journal["errors"][eid] = reason
         if live and ep in episodes:
-            ep["creator_pending"] = today
+            ep["creator_pending"] = journal.get("carry", {}).get(eid, today)
             runner.save_episodes(state)
         save()
 
@@ -516,8 +543,14 @@ def run(
         out["deferred"] = {str(e["episode_id"]): "Missing script" for e in requested}
     if missing:
         context["limit"] = len(missing)
+        carried = {str(e["episode_id"]) for e in targets if e["scheduled_date"] < today}
         context["used"].extend(
-            group[0]["category"] for group in assignments.values() if group
+            group[0]["category"]
+            for eid, group in assignments.items()
+            if group and eid not in carried
+        )
+        context["titles"].extend(
+            t["title"] for eid in carried for t in assignments.get(eid, [])
         )
         try:
             ranked = research_graph(call, cfg.slug, now, context, save).invoke(
@@ -638,6 +671,10 @@ def run(
                     break
                 if progress.get("selected"):
                     # A visual failure must never discard the accepted narration.
+                    journal.setdefault("review_diagnostics", {})[token] = dict(
+                        stage="visual",
+                        findings=str(progress.get("review") or reason)[:500],
+                    )
                     for field in ("art", "repairs", "review", "ranked_art"):
                         progress.pop(field, None)
                     progress["stage"] = "select"

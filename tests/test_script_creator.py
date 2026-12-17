@@ -554,6 +554,49 @@ class Scripts(unittest.TestCase):
             run(runner, live=True, ep_id=1, ask=self.recovery_model)["planned"]
         )
 
+    def test_verified_outage_resumes_next_day_without_research(self):
+        r = self.runner(TINY)
+        self.channel = TINY
+        yesterday = NOW.date().isoformat()
+        r.load_episodes()["episodes"].append(
+            dict(
+                episode_id=9,
+                scheduled_date=yesterday,
+                creator_pending=yesterday,
+                topic_source="llm_queue",
+                slot=next(iter(r.cfg.slots)),
+                status="pending",
+            )
+        )
+        topic = dict(
+            card="bee",
+            category="animals",
+            title="A dancing bee",
+            angle="Bee clues",
+            score=79,
+            news=None,
+        )
+        journal = dict(
+            date=yesterday,
+            version=1,
+            calls=48,
+            approved={},
+            rejected=[],
+            assignments={"9": [topic]},
+            progress={
+                "9:0": dict(
+                    stage="verify",
+                    facts=[dict(claim=QUOTE, sources=[dict(quote=QUOTE)])],
+                )
+            },
+        )
+        (r.cfg.paths.data_dir / "creator_daily.json").write_text(json.dumps(journal))
+        r.now = lambda: NOW + dt.timedelta(days=1)
+        result = self.prepare(r, live=True, ep_id=9)
+        self.assertEqual(result["approved"], [9], result)
+        self.assertNotIn("fact checker", self.calls)
+        self.assertNotIn("topic critic", self.calls)
+
     def test_ist(self):
         self.assertTrue(recent("2026-12-15T18:30:00Z", NOW))
         self.assertFalse(recent("2026-12-15T18:29:59Z", NOW))

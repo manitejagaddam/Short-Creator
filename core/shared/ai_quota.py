@@ -222,7 +222,23 @@ def shorts_ready(now):
             if e.get("scheduled_date") == day
             and e.get("status") in ("generated", "scheduled", "uploaded")
         }
-        if not slots.issubset(ready):
+        # Backlog replacements count only with distinct YouTube receipts
+        # from today. A merely generated backlog item is not a substitute.
+        published = set()
+        for e in episodes:
+            if e.get("status") != "uploaded" or not e.get("youtube_url"):
+                continue
+            try:
+                stamp = datetime.fromisoformat(str(e["last_uploaded_at"]))
+                if (
+                    stamp.tzinfo
+                    and stamp.astimezone(ZoneInfo("Asia/Kolkata")).date().isoformat()
+                    == day
+                ):
+                    published.add(e["youtube_url"])
+            except (KeyError, ValueError):
+                continue
+        if not slots.issubset(ready) and len(published) < len(slots):
             return False
     return True
 

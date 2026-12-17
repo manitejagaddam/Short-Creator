@@ -442,6 +442,7 @@ class LLMClient:
         system_prompt: str | None = None,
         timeout: int | None = None,
         json_mode: bool = False,
+        max_tokens: int | None = None,
     ) -> tuple[str | None, str]:
         api_key = self.config.gemini_api_key
         if not api_key:
@@ -463,6 +464,8 @@ class LLMClient:
                     body: dict[str, Any] = {"contents": [{"parts": [{"text": full_prompt}]}]}
                     if use_json_mode:
                         body["generationConfig"] = {"responseMimeType": "application/json"}
+                    if max_tokens is not None and max_tokens > 0:
+                        body.setdefault("generationConfig", {})["maxOutputTokens"] = min(max_tokens, 4096)
                     resp = ai_quota.post(
                         url,
                         headers={
@@ -604,6 +607,7 @@ class LLMClient:
             system_prompt=system_prompt,
             timeout=timeout,
             json_mode=True,
+            max_tokens=max_tokens,
         )
         parsed_gem = extract_json_payload(raw_gem)
         if parsed_gem is not None and (expect_type is None or isinstance(parsed_gem, expect_type)):

@@ -67,7 +67,7 @@ def select(
             ],
             recent=recent,
             metrics=metrics,
-            rubric=TOPIC,
+            rubric=list(TOPIC),
         ),
         3000,
     )
