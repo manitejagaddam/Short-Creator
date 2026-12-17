@@ -1,0 +1,59 @@
+name: Migrate legacy video artifacts
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options:
+          - tiny-genius
+          - zinker
+        required: true
+      artifact_ids:
+        type: string
+        required: true
+        description: "1–10 comma-separated IDs from the selected channel, no spaces."
+      apply:
+        type: boolean
+        default: false
+        description: "Upload private copies and delete verified mixed ZIPs. Check Cloudinary headroom first."
+permissions: {}
+concurrency:
+  group: legacy-artifact-migration
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/main' && !inputs.apply
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install 'requests>=2.32.4,<3'
+      - run: python -m core.ci.migrate_legacy_artifacts --channel "$CHANNEL" --ids "$ARTIFACT_IDS"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          ARTIFACT_IDS: ${{ inputs.artifact_ids }}
+          RECOVERY_CLOUDINARY_URL: ${{ inputs.channel == 'tiny-genius' && secrets.CLOUDINARY_URL || inputs.channel == 'zinker' && secrets.ZINKER_CLOUDINARY_URL || '' }}
+  migrate:
+    if: github.ref == 'refs/heads/main' && inputs.apply
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install 'requests>=2.32.4,<3' 'cloudinary>=1.44,<2'
+      - run: python -m core.ci.migrate_legacy_artifacts --apply --channel "$CHANNEL" --ids "$ARTIFACT_IDS"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          ARTIFACT_IDS: ${{ inputs.artifact_ids }}
+          RECOVERY_CLOUDINARY_URL: ${{ inputs.channel == 'tiny-genius' && secrets.CLOUDINARY_URL || inputs.channel == 'zinker' && secrets.ZINKER_CLOUDINARY_URL || '' }}
