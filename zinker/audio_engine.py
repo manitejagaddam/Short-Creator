@@ -27,6 +27,7 @@ import re
 import subprocess
 import time
 import urllib.request
+from core.shared import ai_quota
 import wave
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -492,8 +493,7 @@ def _synthesize_gemini_tts(
             headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=45) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        data = ai_quota.gemini_audio(req, payload)
         part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
         _write_decoded_gemini_audio(base64.b64decode(part["data"]), part.get("mimeType") or "audio/pcm", out_path)
         return f"gemini:{model}:{voice}"
@@ -518,8 +518,7 @@ def _synthesize_gemini_tts(
             headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=45) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        data = ai_quota.gemini_audio(req, payload)
         return _extract_gemini_interactions_audio(data)
 
     used_model = model

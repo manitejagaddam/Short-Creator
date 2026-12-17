@@ -6,7 +6,7 @@ import subprocess
 import sys
 from zoneinfo import ZoneInfo
 
-from core.ci.dispatch import commands
+from core.ci.dispatch import commands, defer_long_prep
 
 
 def scheduled_calls(action, env, today):
@@ -46,6 +46,8 @@ def main(action):
     if not calls:
         print(f"Skipping {action} per IST schedule.")
     for call in calls:
+        if defer_long_prep(call):
+            continue
         result = subprocess.run([sys.executable, *call], check=False)
         if result.returncode:
             msg = f"Optional {action} command failed with exit {result.returncode}. Continuing pipeline."

@@ -26,6 +26,7 @@ from urllib.parse import urlparse
 import cv2
 import numpy as np
 import requests
+from core.shared import ai_quota
 
 from core.config import parse_dotenv
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flux_image
@@ -616,7 +617,7 @@ def generate_gemini_scene_image(
         }
         for attempt in range(3):
             try:
-                resp = requests.post(
+                resp = ai_quota.post(
                     url,
                     headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
                     json=payload,

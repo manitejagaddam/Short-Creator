@@ -21,6 +21,22 @@ from zinker import runner
 
 
 class IntegrationTests(unittest.TestCase):
+    def test_stale_journal_cannot_replace_selection_or_fifo(self):
+        def encode(value):
+            return json.dumps(value).encode()
+
+        committed = dict(date="2026-12-17", calls=48, selected={"15": {"score": 77.5}}, fifo=[{"id": "held"}])
+        stale = dict(date="2026-12-17", calls=31, selected={}, fifo=[])
+        merged = persist_state.reconcile(
+            "tinygenius/data/creator_daily.json", encode(dict(stale, calls=24)),
+            encode(stale), encode(committed), None,
+        )
+        self.assertEqual(json.loads(merged), dict(committed, calls=55))
+        tomorrow = encode(dict(stale, date="2026-12-18", calls=1))
+        self.assertEqual(persist_state.reconcile(
+            "zinker/data/creator_daily.json", None, encode(stale), tomorrow, None,
+        ), tomorrow)
+
     def test_cli_parity(self):
         parsers = {
             "core.runner": build_arg_parser(),

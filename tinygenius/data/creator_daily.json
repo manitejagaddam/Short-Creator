@@ -3,15 +3,395 @@
   "version": 1,
   "approved": {},
   "errors": {
-    "15": "Unsupported topic",
-    "103": "No qualifying category",
-    "102": "No qualifying category"
+    "15": "writer unavailable",
+    "103": "writer unavailable",
+    "102": "director unavailable"
   },
-  "calls": 1,
+  "calls": 41,
   "rejected": [
-    "15:0"
+    "15:0",
+    "103:0",
+    "102:0",
+    "15:1",
+    "103:2",
+    "102:2"
   ],
-  "progress": {},
+  "progress": {
+    "15:2": {
+      "facts": [
+        {
+          "claim": "A Möbius strip is made by giving one of the two ends a half twist and then reattaching the ends.",
+          "sources": [
+            {
+              "url": "https://mathworld.wolfram.com/MoebiusStrip.html",
+              "quote": "giving one of the two ends thus produced a half twist, and then reattaching the two ends"
+            }
+          ]
+        },
+        {
+          "claim": "A Möbius strip is a one‑sided nonorientable surface.",
+          "sources": [
+            {
+              "url": "https://mathworld.wolfram.com/MoebiusStrip.html",
+              "quote": "a one-sided nonorientable surface"
+            }
+          ]
+        }
+      ],
+      "stage": "critique",
+      "draft": {
+        "title": "ఒక మాయా మోబియస్ స్ట్రిప్ ఎలా తయారు? #shorts",
+        "takeaway": "అర‑తిరుగు ఒకే కాగితం అంతులేని రిబ్బన్‌గా మారుతుంది!",
+        "guess_prompt": "కాగితం ఒక వైపు మాత్రమే ఉంటుందా?",
+        "cheat_sheet": [
+          "అర‑తిరుగు + కలుపు",
+          "ఒక‑వైపు ఉపరితలం",
+          "అంతులేని రిబ్బన్"
+        ],
+        "scenes": [
+          {
+            "id": 1,
+            "title": "Hook",
+            "narration": "పేపర్‌ ఒక వైపు మాత్రమే ఉంటే ఎలా?",
+            "subtitle_tenglish": "Paper one side only?",
+            "delivery": "excited",
+            "pause_after_sec": 0.65,
+            "image_query": "close-up of plain paper strip in kid’s hand",
+            "visual_prompt": "Mascot in lower corner pointing at paper"
+          },
+          {
+            "id": 2,
+            "title": "Gather",
+            "narration": "ఒక స్ట్రిప్ తీసుకుని, 10 సెం.మీ కొలువు.",
+            "subtitle_tenglish": "Take a strip, 10 cm long",
+            "delivery": "calm",
+            "pause_after_sec": 0.65,
+            "image_query": "child measuring paper with ruler",
+            "visual_prompt": "Hands holding ruler"
+          },
+          {
+            "id": 3,
+            "title": "Twist",
+            "narration": "అర్ధ‑తిరుగు (180°) చేసి, చివరలను కలుపు.",
+            "subtitle_tenglish": "Half-twist (180°) then join ends",
+            "delivery": "playful",
+            "pause_after_sec": 0.65,
+            "image_query": "paper being twisted half way",
+            "visual_prompt": "Animated arrow showing twist"
+          },
+          {
+            "id": 4,
+            "title": "First Look",
+            "narration": "ఇప్పుడు ఒకే ఎడ్జ్ మాత్రమే కనిపిస్తుంది!",
+            "subtitle_tenglish": "Now only one edge shows!",
+            "delivery": "surprised",
+            "pause_after_sec": 0.65,
+            "image_query": "close view of Moebius edge",
+            "visual_prompt": "Highlight single edge line"
+          },
+          {
+            "id": 5,
+            "title": "Test",
+            "narration": "కాగితం మధ్యలో పెన్ పెట్టి, చుట్టు వెళ్లి చూడండి.",
+            "subtitle_tenglish": "Put a pen in middle, trace around",
+            "delivery": "instructive",
+            "pause_after_sec": 0.65,
+            "image_query": "pen tracing on Moebius strip",
+            "visual_prompt": "Pen tip moving continuously"
+          },
+          {
+            "id": 6,
+            "title": "Surprise",
+            "narration": "పెన్సిల్ తిరిగి అదే బిందువులోకి వస్తుంది!",
+            "subtitle_tenglish": "Pen returns to same point!",
+            "delivery": "delighted",
+            "pause_after_sec": 0.65,
+            "image_query": "pen reaching starting spot",
+            "visual_prompt": "Glow effect on start point"
+          },
+          {
+            "id": 7,
+            "title": "Why?",
+            "narration": "అర‑తిరుగు ఒక వైపు మాత్రమే కలిపి, రెండు వైపు మార్పు చేస్తుంది.",
+            "subtitle_tenglish": "Half-twist merges sides, flips orientation",
+            "delivery": "explanatory",
+            "pause_after_sec": 2,
+            "image_query": "diagram showing side flip",
+            "visual_prompt": "Side arrows swapping"
+          },
+          {
+            "id": 8,
+            "title": "Fun Trick",
+            "narration": "ఇప్పుడు స్ట్రిప్‌ను మళ్లీ అర్ధ‑తిరుగు చేసి, మళ్లీ కలుపండి.",
+            "subtitle_tenglish": "Twist again, join again",
+            "delivery": "cheerful",
+            "pause_after_sec": 2,
+            "image_query": "second twist and rejoin",
+            "visual_prompt": "Two strips merging"
+          },
+          {
+            "id": 9,
+            "title": "Result",
+            "narration": "అంతులేని రిబ్బన్‌ గా, అంతా మలుపు లేకుండా చక్రం.",
+            "subtitle_tenglish": "Infinite ribbon, no start or end",
+            "delivery": "wonderful",
+            "pause_after_sec": 2,
+            "image_query": "looping ribbon floating",
+            "visual_prompt": "Ribbon forming endless loop"
+          },
+          {
+            "id": 10,
+            "title": "Close",
+            "narration": "మీ ఇంట్లో మాయా మోబియస్ స్ట్రిప్‌ చేయండి, ఏ వయస్సు పిల్లలు కూడా!",
+            "subtitle_tenglish": "Make magic Moebius at home, any age!",
+            "delivery": "inviting",
+            "pause_after_sec": 2,
+            "image_query": "family gathering around making strips",
+            "visual_prompt": "Mascot giving thumbs up"
+          }
+        ]
+      },
+      "revisions": 0,
+      "feedback": {
+        "score": 0,
+        "notes": [
+          "Match Tenglish subtitles to the spoken words"
+        ]
+      },
+      "ranked_drafts": []
+    },
+    "103:1": {
+      "facts": [
+        {
+          "claim": "Rainbows appear as arcs rather than full circles because we typically see only a portion of the entire circular rainbow.",
+          "sources": [
+            {
+              "url": "https://www.weather.gov/fgz/Rainbow",
+              "quote": "Typically, we only see a portion of the entire circle, leading to the bow shape."
+            }
+          ]
+        }
+      ],
+      "stage": "verify"
+    },
+    "102:1": {
+      "facts": [
+        {
+          "claim": "Moonlight is reflected sunlight; the Moon does not produce its own light.",
+          "sources": [
+            {
+              "url": "https://science.nasa.gov/moon/moon-phases/",
+              "quote": "The Moon does not make its own light. \"Moonlight\" is actually reflected sunlight."
+            }
+          ]
+        }
+      ],
+      "stage": "audit",
+      "draft": {
+        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
+        "takeaway": "The Moon has no light of its own—moonlight is just sunlight bouncing off its dark surface like a giant mirror in space!",
+        "guess_prompt": "If the moon is like a mirror, why doesn't it glow during a lunar eclipse?",
+        "cheat_sheet": [
+          "Moonlight is reflected sunlight",
+          "Moon acts like a giant sky mirror",
+          "The Moon has no light of its own"
+        ],
+        "scenes": [
+          {
+            "id": 1,
+            "title": "Night Sky Curiosity",
+            "narration": "చీకటి రాత్రి చందమామ వెలుగు ఎక్కడి నుండి వస్తుందో తెలుసా?",
+            "subtitle_tenglish": "cheekati raatri chandamama velugu ekkadi nundi vastundho telusa?",
+            "delivery": "Wondering and curious with wide eyes",
+            "pause_after_sec": 0.65,
+            "image_query": "village night sky glowing moon telescope Indian child",
+            "visual_prompt": "A young Telugu kid sitting on a rooftop terrace in a green AP village at night, gazing up at a bright glowing full moon. An animated cute owl mascot in the bottom corner points upward. High quality 3D render, vibrant lighting, safe zone for text overlays."
+          },
+          {
+            "id": 2,
+            "title": "The Lightbulb Question",
+            "narration": "జాబిల్లి తన సొంత బల్బు లాగా వెలుగుతోందా?",
+            "subtitle_tenglish": "jaabilli tana sonta bulb laaga velugutondaa?",
+            "delivery": "Playful and questioning tone",
+            "pause_after_sec": 0.65,
+            "image_query": "cute glowing moon cartoon bulb comparison",
+            "visual_prompt": "A cute cartoon illustration of the moon glowing like an electric yellow bulb with a plug attached, floating in dark space. Lower corner cute mascot holding a light switch. Bright whimsical visual."
+          },
+          {
+            "id": 3,
+            "title": "The Shocking Truth",
+            "narration": "నిజానికి చందమామ వద్ద ఏ దీపమూ లేదు!",
+            "subtitle_tenglish": "nijaniki chandamama vadda ae deepamoo ledu!",
+            "delivery": "Surprised emphasis, revealing tone",
+            "pause_after_sec": 0.65,
+            "image_query": "dark rocky lunar surface space ISRO perspective",
+            "visual_prompt": "Close-up of the dark, dusty gray craters of the moon's surface with no light of its own, surrounded by pitch black space. Lower corner mascot looking surprised with a magnifying glass."
+          },
+          {
+            "id": 4,
+            "title": "Sriharikota Ground Truth",
+            "narration": "శ్రీహరికోట రాకెట్ వెళ్లిన అక్కడంతా రాతి నేలే!",
+            "subtitle_tenglish": "sriharikota rocket vellina akkadanta raati neele!",
+            "delivery": "Informative and proud",
+            "pause_after_sec": 0.65,
+            "image_query": "ISRO rocket orbiting dark rocky gray moon",
+            "visual_prompt": "An ISRO rocket carrying Chandrayaan flying near the dark gray lunar surface covered in deep craters. Friendly animated mascot in lower corner wearing a mini astronaut helmet."
+          },
+          {
+            "id": 5,
+            "title": "The Mystery Deepens",
+            "narration": "మరి రాత్రి పూట అంతగా ఎలా మెరుస్తోంది?",
+            "subtitle_tenglish": "mari raatri poota antaga ela merustondi?",
+            "delivery": "Intriguing and paced boost",
+            "pause_after_sec": 0.65,
+            "image_query": "sparkling moon glow mystery night",
+            "visual_prompt": "A split screen showing the moon shining brightly from Earth's view on the left, and a dark cold rock on the right. Lower corner mascot scratching chin thoughtfully."
+          },
+          {
+            "id": 6,
+            "title": "Kitchen Plate Experiment",
+            "narration": "చీకటి గదిలో స్టీలు పళ్ళెంపై టార్చ్ వేస్తే ఏమవుతుంది?",
+            "subtitle_tenglish": "cheekati gadilo steel pallem pai torch veste emavutundi?",
+            "delivery": "Energetic daily life anchor",
+            "pause_after_sec": 0.65,
+            "image_query": "child shining flashlight on steel plate in dark room",
+            "visual_prompt": "Inside a warm Indian home kitchen, a child shines a bright yellow flashlight onto a polished shiny stainless steel plate, reflecting light onto the dark wall. Mascot points to the reflection."
+          },
+          {
+            "id": 7,
+            "title": "The Sun's Secret Ray",
+            "narration": "సూర్యుడి కాంతి చందమామపై పడి మనకు తిరిగొస్తుంది!",
+            "subtitle_tenglish": "suryudi kaanti chandamama pai padi manaku tirigostundi!",
+            "delivery": "Triumphant eureka moment",
+            "pause_after_sec": 0.65,
+            "image_query": "diagram sun rays bouncing off moon to earth",
+            "visual_prompt": "A clear, colorful educational diagram in space showing bright golden sunbeams hitting the gray moon and bouncing directly down toward planet Earth. Lower corner mascot gesturing along the light beam path."
+          },
+          {
+            "id": 8,
+            "title": "The Giant Sky Mirror",
+            "narration": "జాబిల్లి అంతరిక్షంలో ఉండే ఒక పెద్ద అద్దం లాంటిది!",
+            "subtitle_tenglish": "jaabilli antarikshamlo unde oka pedda addam laantidi!",
+            "delivery": "Warm metaphorical clarity",
+            "pause_after_sec": 0.65,
+            "image_query": "giant mirror moon reflecting sunlight space",
+            "visual_prompt": "A creative visual metaphor showing the moon framed like a magnificent silver mirror reflecting the brilliant sun across cosmic space. Mascot smiling enthusiastically in lower corner."
+          },
+          {
+            "id": 9,
+            "title": "Reflecting Glory",
+            "narration": "సూర్యుడు ఇచ్చే కాంతిని అది మనకు ప్రతిబింబిస్తుంది.",
+            "subtitle_tenglish": "suryudu icche kaantini adi manaku pratibimbistundi.",
+            "delivery": "Clear explanatory conclusion",
+            "pause_after_sec": 0.65,
+            "image_query": "beautiful silver moonlight shining over Indian village",
+            "visual_prompt": "Wide beautiful shot of a calm river in Telangana reflecting the serene silvery moonlight at night with lush coconut trees around. Mascot resting happily on a star in lower corner."
+          },
+          {
+            "id": 10,
+            "title": "Open Curiosity Loop",
+            "narration": "మరి పౌర్ణమి నాడు అద్దం ఎందుకు పూర్తిగా మెరుస్తుందో తెలుసా?",
+            "subtitle_tenglish": "mari paurnami naadu addam enduku poortiga merustondo telusa?",
+            "delivery": "Inviting curiosity with a smile",
+            "pause_after_sec": 0.65,
+            "image_query": "full moon shining night sky curiosity question",
+            "visual_prompt": "A huge, glowing round full moon hanging in the starry night sky over the village, with a big glowing question mark next to it. Lower corner mascot waving happily to viewers."
+          }
+        ]
+      },
+      "revisions": 0,
+      "feedback": {
+        "score": 90.0,
+        "notes": [
+          {
+            "id": 1,
+            "issue": "First second visual and opening narration must ensure sound-off viewer retention since audio may start muted on feeds.",
+            "fix": "Ensure opening captions/text overlay prominently highlight the question 'చందమామ వెలుగు ఎక్కడిది?' in the visual safe zone."
+          },
+          {
+            "id": 8,
+            "issue": "Calling the moon a mirror is a simplified metaphor, but moonlight reflection is diffuse scatter rather than specular reflection.",
+            "fix": "Ensure the visual or delivery clarifies that it acts 'like a mirror' (అద్దం లాంటిది) by bouncing light, avoiding implying it has a glass surface."
+          }
+        ]
+      },
+      "ranked_drafts": [],
+      "selected": true,
+      "art": {
+        "continuity": "Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.",
+        "reveal_id": 7,
+        "scenes": [
+          {
+            "id": 1,
+            "shot": "Low-angle medium shot of a young South Indian boy sitting on a rooftop terrace, his face glowing with wide-eyed wonder as he gazes up beside a small telescope at the brilliant full moon illuminating the village palms.",
+            "query": "Indian boy rooftop moon",
+            "deity": ""
+          },
+          {
+            "id": 2,
+            "shot": "Eye-level close-up of a whimsical cartoon moon shaped like an incandescent lightbulb glowing warm yellow. The owl mascot hovers in dark space holding a mock electric switch, blinking playfully, while faint electrical filaments hum inside the lunar silhouette.",
+            "query": "cartoon moon lightbulb space",
+            "deity": ""
+          },
+          {
+            "id": 3,
+            "shot": "Macro tracking shot across barren lunar terrain, showing dark jagged craters and fine powdery gray regolith. The owl peers through a magnifying glass with an open-beaked gasp of surprise, revealing totally cold, unlit stones devoid of any inherent glow.",
+            "query": "dark lunar craters surface",
+            "deity": ""
+          },
+          {
+            "id": 4,
+            "shot": "High-angle wide shot of a white Indian spacecraft orbiting closely past a stark lunar crater rim. The owl mascot in a clear dome helmet points toward the cratered wasteland, highlighting rugged boulders and undisturbed gray dust beneath harsh direct sunlight.",
+            "query": "spacecraft orbiting gray moon",
+            "deity": ""
+          },
+          {
+            "id": 5,
+            "shot": "Split-screen composition contrasting a shimmering silvery orb on the left with a dark, sunless charcoal rock on the right. Eye-level view where the owl taps its chin with a puzzled frown, standing between both halves, questioning the stark difference in appearance.",
+            "query": "split moon comparison space",
+            "deity": ""
+          },
+          {
+            "id": 6,
+            "shot": "Medium shot inside a dimly lit kitchen as the boy aims a golden flashlight beam at a circular stainless steel plate. Grinning excitedly, his face is illuminated by a sharp bounce of reflected light splashing across the dark wall, while the owl watches.",
+            "query": "flashlight reflecting steel plate",
+            "deity": ""
+          },
+          {
+            "id": 7,
+            "shot": "Cosmic wide shot showing radiant golden beams shooting from the massive fiery Sun, striking the dark gray spherical Moon, and angling directly toward the blue Earth. The mascot gestures along the illuminated ray vector, demonstrating visible reflection across space.",
+            "query": "sunlight bouncing moon earth",
+            "deity": ""
+          },
+          {
+            "id": 8,
+            "shot": "Frontal medium shot showing the Moon framed in an ornate silver celestial mirror border floating in space. The boy and owl look on in delighted astonishment as brilliant solar rays strike the polished surface, redirecting sparkling white light across the starry void.",
+            "query": "giant mirror moon space",
+            "deity": ""
+          },
+          {
+            "id": 9,
+            "shot": "Wide panoramic crane shot over a quiet river bordered by silhouette palms in an Andhra village, reflecting silvery moonlight across rippling dark water. The owl sits peacefully on a rooftop railing, watching the gentle silver sheen bathe the tranquil rural landscape.",
+            "query": "moonlight river reflection village",
+            "deity": ""
+          },
+          {
+            "id": 10,
+            "shot": "Upward-tilted wide shot centering a vast, radiant full moon glowing prominently against the indigo night sky. The boy leans on the rooftop parapet smiling curiously, while the little owl hovers cheerfully nearby, gesturing with outstretched wings toward the bright lunar disk.",
+            "query": "full moon night boy",
+            "deity": ""
+          }
+        ]
+      },
+      "repairs": 0,
+      "review": {
+        "issues": [
+          "Unsafe, repeated, missing or out-of-order shot"
+        ]
+      },
+      "ranked_art": []
+    }
+  },
   "slot_ids": {},
   "assignments": {
     "15": [
@@ -31,6 +411,172 @@
           "performance": 75
         },
         "score": 80.0,
+        "news": null
+      },
+      {
+        "category": "animals",
+        "title": "Bee‑Bop Mystery: Who’s Sending the Secret Directions?",
+        "angle": "A playful mystery where a curious kid watches a honeybee’s waggle dance and wonders how the bee tells its friends where the best flowers are.",
+        "query": "honeybee waggle dance distance direction communication",
+        "source": null,
+        "card": "bee",
+        "scores": {
+          "relevance": 92,
+          "curiosity": 88,
+          "storytelling": 85,
+          "visuals": 90,
+          "freshness": 70,
+          "originality": 80,
+          "performance": 78
+        },
+        "score": 87.81,
+        "news": null
+      },
+      {
+        "category": "math",
+        "title": "The One‑Sided Loop That Turns Your Paper Into a Magic Trick",
+        "angle": "Show kids how a Möbius strip can be made with a single cut, then twist into a never‑ending ribbon that flips inside‑out.",
+        "query": "Möbius strip construction half twist reattach ends",
+        "source": null,
+        "card": "math",
+        "scores": {
+          "relevance": 90,
+          "curiosity": 94,
+          "storytelling": 88,
+          "visuals": 86,
+          "freshness": 80,
+          "originality": 82,
+          "performance": 84
+        },
+        "score": 88.88,
+        "news": null
+      }
+    ],
+    "103": [
+      {
+        "category": "science",
+        "title": "Why the New Shrew Named Miipuvuchi Can Jump Higher Than a Grasshopper",
+        "angle": "Introduce the discovery of a tiny Colorado shrew, highlighting its super‑muscle legs and what that teaches about animal adaptation.",
+        "query": "Miipuvuchi new shrew species Colorado 2026",
+        "source": 7,
+        "scores": {
+          "relevance": 90,
+          "curiosity": 86,
+          "storytelling": 80,
+          "visuals": 82,
+          "freshness": 78,
+          "originality": 80,
+          "performance": 84
+        },
+        "score": 83.67,
+        "news": {
+          "title": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how?",
+          "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPblMzVU9zYTFrLWxKaVZRSWhvQ1JCZWlXalljeGI3ZHFIVTBYWHo1RWZ6LWdYQ3g3Q010WFBPWmozSHdmV1oxek9teTFsYklneS01UFpCRURhX0ZVeTBGcVRreFc1WENxRHluZ25oVHdsWFdRUUUxZ0ZZNFVOR21pZ1ZVbklGSkVpbDUzUUpXMTdoTEs0X21UWHExbmozQ2c1eEVyNlVnb0FpVWhUSnU1MmlCMzExSGNMSlhZQ0toOHpBZEFJc2lKR3J6MUxWXzJtWE5uNWh5Vlk5QmpiNDE2V9IB5gFBVV95cUxOaEN1ZTgyTGswdFpDTjFYcHZfbDhhYTBOWi00QVluV0dVRXhmNWRNaTJERHFxUkxaSERDckNBSWJ0RmJnUGt6MlI3elVKRlZUZkoyZGJHMUhZT00wdHZUME45dV9pMUV5dlM3VzFUQnhXNmFKWkZMWTYwaDNudXZ3c3NBdllDT0lGNFFsQXc4OXpMOHN1elN0R2gtUnd6ajJ6c0xkMUxjZjgxdHNSU0dSdnF1WGFDYndhRDc4M3FfX2c1dnBwZjVWUXpJM3pfb0J1dTNoQ0dTWmtnVzFkang3V2tyaEo5Zw?oc=5",
+          "publisher": "google_news",
+          "date": "Thu, 17 Dec 2026 03:24:39 GMT",
+          "excerpt": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how? - Moneycontrol.com"
+        }
+      },
+      {
+        "category": "science",
+        "title": "Rainbow Slice: Why Do We Only See a Bow?",
+        "angle": "A kid‑friendly mystery that asks why a rainbow looks like a half‑circle and invites children to discover the hidden full circle in the sky.",
+        "query": "why rainbows appear as arcs not full circles",
+        "source": null,
+        "card": "sci",
+        "scores": {
+          "relevance": 90,
+          "curiosity": 85,
+          "storytelling": 80,
+          "visuals": 88,
+          "freshness": 68,
+          "originality": 75,
+          "performance": 77
+        },
+        "score": 84.62,
+        "news": null
+      },
+      {
+        "category": "history",
+        "title": "The Singing Pillars of Hampi: How Stone Beats Made a Temple Dance",
+        "angle": "Investigate the mysterious acoustic columns of Hampi’s stone chariot streets and why striking them creates musical tones.",
+        "query": "Hampi stone pillars acoustic music",
+        "source": null,
+        "card": "history",
+        "scores": {
+          "relevance": 84,
+          "curiosity": 89,
+          "storytelling": 82,
+          "visuals": 81,
+          "freshness": 73,
+          "originality": 80,
+          "performance": 79
+        },
+        "score": 83.81,
+        "news": null
+      }
+    ],
+    "102": [
+      {
+        "category": "space",
+        "title": "Saturn’s Rings Are Like Snowball Fight Zones – What Kids Can Model at Home",
+        "angle": "Explain Saturn’s icy ring particles using a simple kitchen‑sugar‑sprinkle experiment, tying NASA’s latest facts to hands‑on play.",
+        "query": "Saturn rings composition NASA facts 2026",
+        "source": 4,
+        "scores": {
+          "relevance": 87,
+          "curiosity": 88,
+          "storytelling": 83,
+          "visuals": 85,
+          "freshness": 70,
+          "originality": 77,
+          "performance": 86
+        },
+        "score": 83.22,
+        "news": {
+          "title": "Saturn: Facts",
+          "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UbXR5ZTNKTjJwSnVfdU1Fb3Z1ZHFMQ1lURk91dmZFd2JlcEdkSmVvMlh5ZUtvZDZIQjR4VGVUOWlHRWRXbGFvcXc4aDRnOEU?oc=5",
+          "publisher": "google_news",
+          "date": "Wed, 16 Dec 2026 19:46:53 GMT",
+          "excerpt": "Saturn: Facts - NASA Science (.gov)"
+        }
+      },
+      {
+        "category": "space",
+        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
+        "angle": "A mystery where a child wonders why the Moon glows at night and discovers that it’s just reflected sunlight, turning the night sky into a giant mirror.",
+        "query": "moon reflects sunlight moonlight explanation",
+        "source": null,
+        "card": "space",
+        "scores": {
+          "relevance": 94,
+          "curiosity": 89,
+          "storytelling": 84,
+          "visuals": 92,
+          "freshness": 72,
+          "originality": 78,
+          "performance": 80
+        },
+        "score": 88.5,
+        "news": null
+      },
+      {
+        "category": "space",
+        "title": "Why Does Space Need a Soundtrack? (Kid‑Safe Mystery)",
+        "angle": "Explore how scientists turn invisible space data into audible music, turning vacuum silence into a cosmic song.",
+        "query": "NASA space data sonification vacuum sound waves",
+        "source": null,
+        "card": "orbit",
+        "scores": {
+          "relevance": 88,
+          "curiosity": 92,
+          "storytelling": 85,
+          "visuals": 80,
+          "freshness": 78,
+          "originality": 84,
+          "performance": 80
+        },
+        "score": 86.44,
         "news": null
       }
     ]
@@ -138,23 +684,132 @@
   "selection": [
     [
       {
-        "category": "animals",
-        "title": "The Secret Language of Bees: The Waggle Dance",
-        "angle": "Introduce the waggle‑dance communication of honeybees, with a simple indoor activity where children mimic the dance to share “flower locations.”",
-        "query": "honeybee waggle dance communication explained for kids",
-        "source": null,
+        "category": "science",
+        "title": "Why the New Shrew Named Miipuvuchi Can Jump Higher Than a Grasshopper",
+        "angle": "Introduce the discovery of a tiny Colorado shrew, highlighting its super‑muscle legs and what that teaches about animal adaptation.",
+        "query": "Miipuvuchi new shrew species Colorado 2026",
+        "source": 7,
         "scores": {
-          "relevance": 80,
-          "curiosity": 85,
-          "storytelling": 78,
+          "relevance": 90,
+          "curiosity": 86,
+          "storytelling": 80,
           "visuals": 82,
-          "freshness": 60,
-          "originality": 70,
-          "performance": 75
+          "freshness": 78,
+          "originality": 80,
+          "performance": 84
         },
-        "score": 80.0,
+        "score": 83.67,
+        "news": {
+          "title": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how?",
+          "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPblMzVU9zYTFrLWxKaVZRSWhvQ1JCZWlXalljeGI3ZHFIVTBYWHo1RWZ6LWdYQ3g3Q010WFBPWmozSHdmV1oxek9teTFsYklneS01UFpCRURhX0ZVeTBGcVRreFc1WENxRHluZ25oVHdsWFdRUUUxZ0ZZNFVOR21pZ1ZVbklGSkVpbDUzUUpXMTdoTEs0X21UWHExbmozQ2c1eEVyNlVnb0FpVWhUSnU1MmlCMzExSGNMSlhZQ0toOHpBZEFJc2lKR3J6MUxWXzJtWE5uNWh5Vlk5QmpiNDE2V9IB5gFBVV95cUxOaEN1ZTgyTGswdFpDTjFYcHZfbDhhYTBOWi00QVluV0dVRXhmNWRNaTJERHFxUkxaSERDckNBSWJ0RmJnUGt6MlI3elVKRlZUZkoyZGJHMUhZT00wdHZUME45dV9pMUV5dlM3VzFUQnhXNmFKWkZMWTYwaDNudXZ3c3NBdllDT0lGNFFsQXc4OXpMOHN1elN0R2gtUnd6ajJ6c0xkMUxjZjgxdHNSU0dSdnF1WGFDYndhRDc4M3FfX2c1dnBwZjVWUXpJM3pfb0J1dTNoQ0dTWmtnVzFkang3V2tyaEo5Zw?oc=5",
+          "publisher": "google_news",
+          "date": "Thu, 17 Dec 2026 03:24:39 GMT",
+          "excerpt": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how? - Moneycontrol.com"
+        }
+      },
+      {
+        "category": "science",
+        "title": "Rainbow Slice: Why Do We Only See a Bow?",
+        "angle": "A kid‑friendly mystery that asks why a rainbow looks like a half‑circle and invites children to discover the hidden full circle in the sky.",
+        "query": "why rainbows appear as arcs not full circles",
+        "source": null,
+        "card": "sci",
+        "scores": {
+          "relevance": 90,
+          "curiosity": 85,
+          "storytelling": 80,
+          "visuals": 88,
+          "freshness": 68,
+          "originality": 75,
+          "performance": 77
+        },
+        "score": 84.62,
+        "news": null
+      }
+    ],
+    [
+      {
+        "category": "space",
+        "title": "Saturn’s Rings Are Like Snowball Fight Zones – What Kids Can Model at Home",
+        "angle": "Explain Saturn’s icy ring particles using a simple kitchen‑sugar‑sprinkle experiment, tying NASA’s latest facts to hands‑on play.",
+        "query": "Saturn rings composition NASA facts 2026",
+        "source": 4,
+        "scores": {
+          "relevance": 87,
+          "curiosity": 88,
+          "storytelling": 83,
+          "visuals": 85,
+          "freshness": 70,
+          "originality": 77,
+          "performance": 86
+        },
+        "score": 83.22,
+        "news": {
+          "title": "Saturn: Facts",
+          "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UbXR5ZTNKTjJwSnVfdU1Fb3Z1ZHFMQ1lURk91dmZFd2JlcEdkSmVvMlh5ZUtvZDZIQjR4VGVUOWlHRWRXbGFvcXc4aDRnOEU?oc=5",
+          "publisher": "google_news",
+          "date": "Wed, 16 Dec 2026 19:46:53 GMT",
+          "excerpt": "Saturn: Facts - NASA Science (.gov)"
+        }
+      },
+      {
+        "category": "space",
+        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
+        "angle": "A mystery where a child wonders why the Moon glows at night and discovers that it’s just reflected sunlight, turning the night sky into a giant mirror.",
+        "query": "moon reflects sunlight moonlight explanation",
+        "source": null,
+        "card": "space",
+        "scores": {
+          "relevance": 94,
+          "curiosity": 89,
+          "storytelling": 84,
+          "visuals": 92,
+          "freshness": 72,
+          "originality": 78,
+          "performance": 80
+        },
+        "score": 88.5,
         "news": null
       }
     ]
-  ]
+  ],
+  "fifo": [],
+  "rejection_reasons": {
+    "103:0": "No usable source excerpts",
+    "102:0": "No usable source excerpts",
+    "15:1": "Invalid quotation or insufficient independent evidence",
+    "103:1": "Invalid quotation or insufficient independent evidence",
+    "102:1": "Script failed editorial gate",
+    "15:2": "Script failed editorial gate",
+    "103:2": "Fact checker rejected premise",
+    "102:2": "Script failed editorial gate"
+  },
+  "refills": {
+    "15": 2,
+    "103": 2,
+    "102": 2
+  },
+  "review_diagnostics": {
+    "15:2": {
+      "score": 79.5,
+      "findings": "[{'id': 'dialogue', 'issue': 'The script relies on narration rather than spoken dialogue, which may lower engagement for dialogue‑focused rubrics.', 'fix': 'Add brief spoken lines or questions for the presenter to address the audience directly.'}, {'id': 'escalation', 'issue': 'The escalation of surprise could be stronger between scenes 5 and 6.', 'fix': 'Insert a moment of curiosity (e.g., \"Can we cut it? What happens?\") before the test of the edge.'}, {'id': 'payoff', 'issue': 'The final payof"
+    },
+    "102:2": {
+      "score": 0,
+      "findings": "['Wrong word count: 38']"
+    }
+  },
+  "policy_retries": [
+    "15",
+    "103",
+    "102"
+  ],
+  "selected": {
+    "102": {
+      "token": "102:1",
+      "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
+      "score": 90.0,
+      "original_hash": "582eaf2c0b588abd78a77e293edf85bb56b141a263ae3ab676e029d43950fc36"
+    }
+  }
 }

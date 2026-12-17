@@ -5,6 +5,7 @@ import json
 
 import cv2
 import requests
+from core.shared import ai_quota
 
 from core.shared.llm_router import LLMClient, GEMINI_API_BASE, is_free_tier_model
 from script_creator.state import digest
@@ -39,10 +40,10 @@ def inspect(cfg, path, prompt):
                 ]
             }
         ],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0, "maxOutputTokens": 512},
     }
     try:
-        resp = requests.post(
+        resp = ai_quota.post(
             f"{GEMINI_API_BASE}/{models[0]}:generateContent",
             headers={"x-goog-api-key": key},
             json=body,

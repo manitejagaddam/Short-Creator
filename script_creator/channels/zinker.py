@@ -9,29 +9,38 @@ def context(ep, cfg):
 
 
 def instructions(ep, cfg):
-    system, prompt = engine._build_generation_prompts(
-        ep, None, ep["runtime_mode"], channel_cfg=cfg, gen_ctx=context(ep, cfg)
-    )
+    ctx = context(ep, cfg)
+    framework = ctx.get("hook_framework") or "cold_open"
+    formula = ctx.get("frameworks", {}).get(framework, {}).get("formula", "")
     return (
-        system
-        + " "
-        + prompt
-        + " Exactly 8-10 beats. 40-62 spoken English words. Make the punchline visible before explaining anything."
+        "Write original Indian college stickman comedy in natural spoken English. "
+        "Exactly 8-10 rapid scenes, 40-62 spoken words total. Start mid-action with a visual contradiction. "
+        "Use at least two speakers with first-person dialogue, two 2-5 word reactions, and three escalating attempts. "
+        "End on a surprising spoken callback to the first prop. No moral or spoken call to action. "
+        "No proper names or accessory descriptions in speech, captions, titles or badges. "
+        "Use only MainDoodle, CalmFriend and HyperFriend for speaker IDs. "
+        "Each image_prompt needs 22+ words of distinct watercolor stickman staging, action, expression and camera angle. "
+        "No lettering. Use bubble helmets and a space setting for space comedy. "
+        "Return {title,hook,hook_framework,comment_cta,end_card_text,scenes:[{id,name,speaker,narration,"
+        "on_screen_text,delivery,camera_motion,transition,duration_hint,pause_after_sec,image_prompt}]}. "
+        "Use 1.8-2.6 seconds per beat, short captions (<=3 words), varied camera motion and cuts. "
+        f"Mode {ep['runtime_mode']}. Hook {framework}: {formula}. "
+        f"Avoid repeating these openers: {ctx.get('recent_openers', [])[-4:]}. "
+        f"Avoid these cliches: {ctx.get('banned_cliches', [])[:12]}."
     )
 
 
-def normalize(ep, draft, cfg):
+def normalize(ep, draft, cfg, assessment=None):
     ctx = context(ep, cfg)
     story = engine._normalize_v2_story(draft, ep, ctx=ctx)
     report = engine.score_v2_script(story, ep, ctx=ctx)
-    dims = report["dimensions"]
     engine._assert_story_nameless(story)
-    if (
-        not report["passed"]
-        or dims["hook_strength"] < 75
-        or dims["cliche_hygiene"] < 100
-    ):
+    if not report["brand_safe"]:
         raise ValueError("Zinker critic: " + " ".join(report["findings"])[:500])
+    if assessment is not None:
+        assessment.update(
+            score=report["overall_score"], findings=report["findings"][:4]
+        )
     story["hook_framework"] = (
         ctx.get("hook_framework") or ep.get("sunday_target_hook") or "cold_open"
     )

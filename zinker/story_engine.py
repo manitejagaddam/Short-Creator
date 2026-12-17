@@ -854,8 +854,10 @@ def score_v2_script(
         if w_phrase in all_narr:
             hygiene_score -= 22.0
             findings.append(f"Western cliché '{w_phrase}' feels unrelated; use clear Indian relatable everyday life instead.")
+    brand_safe = True
     for bad in _UNSAFE_WORDS:
         if re.search(rf"\b{re.escape(bad)}\b", public_blob):
+            brand_safe = False
             hygiene_score -= 45.0
             findings.append(f"Brand-unsafe term detected: '{bad}'.")
     for leak_word in ("hoodie", "cardigan", "raincoat", "bandana", "goggles"):
@@ -1068,6 +1070,7 @@ def score_v2_script(
         "overall_score": overall,
         "score": overall,
         "passed": overall >= min_pass,
+        "brand_safe": brand_safe,
         "min_pass_score": min_pass,
         "runtime_mode": mode,
         "scene_count": len(scenes),

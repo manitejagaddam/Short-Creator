@@ -253,11 +253,19 @@ jobs:
     timeout-minutes: 40
     env:
       PYTHONUTF8: '1'
+      AI_CHANNEL: ${{ inputs.channel }}
+      AI_QUOTA_STORE: github
+      AI_GROQ_LIMITS: ${{ vars.AI_GROQ_LIMITS }}
+      AI_GEMINI_LIMITS: ${{ vars.AI_GEMINI_LIMITS }}
       HF_HUB_DISABLE_TELEMETRY: '1'
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          # Serialized runs can wait behind another writer after the event SHA is fixed.
+          # Resolve the caller's branch at job start so its latest journal and receipts win.
+          ref: ${{ github.ref }}
 
       - name: Set up Python 3.12
         id: setup-python
@@ -384,6 +392,18 @@ jobs:
           INPUT_CHANNEL: ${{ inputs.channel }}
         run: python -m core.ci.scheduled long_step
 
+      - name: Report actual Short and long video delivery
+        if: always() && steps.gate.outcome == 'success' && inputs.dry_run != 'true'
+        continue-on-error: true
+        env:
+          INPUT_CHANNEL: ${{ inputs.channel }}
+        run: python -m core.ci.publication_status
+
+      - name: Summarize shared AI quota
+        if: ${{ always() && steps.credentials.outcome == 'success' }}
+        continue-on-error: true
+        run: python -m core.shared.ai_quota >> "$GITHUB_STEP_SUMMARY"
+
       - name: Scrub temporary secrets before artifacts or commit
         if: always() && (steps.credentials.outcome == 'success' || steps.credentials.outcome == 'failure')
         env:
@@ -398,7 +418,7 @@ jobs:
 
       - name: Stage videos without a confirmed publish receipt
         id: fallback_videos
-        if: always() && steps.gate.outputs.mode != 'skip' && steps.setup-python.outcome == 'success'
+        if: always() && steps.gate.outcome == 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
         continue-on-error: true
         env:
           CHANNEL: ${{ inputs.channel }}
@@ -421,6 +441,7 @@ jobs:
         with:
           name: ${{ inputs.artifact_name_prefix }}-fallback-${{ github.run_number }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/shorts-fallback-video/
+          compression-level: 0
           if-no-files-found: ignore
           retention-days: 2
 
@@ -431,6 +452,7 @@ jobs:
         with:
           name: ${{ inputs.artifact_name_prefix }}-fallback-${{ github.run_number }}-${{ github.run_attempt }}
           path: ${{ inputs.artifact_video_paths }}
+          compression-level: 0
           if-no-files-found: ignore
           retention-days: 2
 

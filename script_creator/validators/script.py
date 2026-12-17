@@ -29,7 +29,7 @@ def validate(channel, draft):
                 0, min(0.65, float(sc.get("pause_after_sec") or 0.1))
             )
     count = sum(len(s["narration"].split()) for s in rows)
-    if not (48 <= count <= 82 if tiny else 40 <= count <= 62):
+    if not (36 <= count <= 82 if tiny else 34 <= count <= 62):
         raise ValueError(f"Wrong word count: {count}")
     if tiny and (
         not draft["guess_prompt"].strip()

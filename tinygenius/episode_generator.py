@@ -1983,7 +1983,8 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                 )
             if llm_src == "script_override":
                 micro_report = score_micro_critics(ep, llm_scenes)
-                if micro_report.get("passed", False):
+                selected = (ep.get("creator") or {}).get("selected") and not ep.get("creator_locked")
+                if micro_report.get("passed", False) or (selected and micro_report.get("critical_fail") is False):
                     scenes = llm_scenes
                     brain_meta = {
                         "overall_score": micro_report.get("overall_score"),

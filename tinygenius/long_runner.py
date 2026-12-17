@@ -5,6 +5,7 @@ import math
 
 from core import long_helpers as lh
 from core.shared.llm_router import LLMClient
+from core.shared.ai_quota import workload
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.util import atomic_write_json
 from tinygenius import visual_fetcher as media
@@ -134,12 +135,13 @@ def publish(runner, ep, folder, episodes, save):
     return "Uploaded"
 
 
+@workload("long")
 def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=False, mode="step", teaser=False):
     path = runner.cfg.paths.data_dir / "long_episodes.json"
     state = json.loads(path.read_text(encoding="utf-8"))
     episodes = state["episodes"]
-    ep = next((e for e in episodes if e["episode_id"] == ep_id), None) if ep_id is not None else next(
-        (e for e in episodes if e["status"] != "uploaded"), None)
+    ep = next((e for e in episodes if e["episode_id"] == ep_id), None) if ep_id is not None else lh.next_long_job(
+        episodes, runner.now().date().isoformat())
     if mode == "status":
         return {"episodes": [{k: e.get(k) for k in ("episode_id", "status", "title", "scheduled_date",
                             "scenes_done", "scenes_total", "last_prep_utc_date")} for e in episodes]}
@@ -165,6 +167,7 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
         eid = max((e["episode_id"] for e in episodes), default=0) + 1
         ep = generate_long_episode(LLMClient(runner.cfg.get_llm_config()), eid, shorts, episodes)
         initialize(ep, today, cap)
+        ep["scheduled_date"] = lh.long_publish_date(episodes, today, ep["prep_days_needed"])
         ep["tts_provider"] = runner.cfg.extra.get("tts_provider", "auto")
         ep["subtitle_style"] = runner.cfg.extra.get("long_subtitle_style", "telugu")
         episodes.append(ep)

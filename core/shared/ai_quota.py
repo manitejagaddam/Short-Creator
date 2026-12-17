@@ -1,0 +1,524 @@
+"""Reserve before sending. Retain uncertain charges, reconcile reported token counts."""
+
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from functools import lru_cache
+import hashlib
+import json
+import logging
+from pathlib import Path
+import math
+import os
+import re
+import sys
+import time
+import uuid
+import urllib.request
+import urllib.error
+from contextvars import ContextVar
+from functools import wraps
+from zoneinfo import ZoneInfo
+
+import requests
+
+from core.shared.quota_store import transaction
+
+log = logging.getLogger(__name__)
+CHANNELS = ("tiny_genius", "zinker")
+
+
+@dataclass(frozen=True)
+class Limits:
+    daily: int
+    requests: int
+    tpm: int
+    rpm: int
+
+
+def limits(provider, model):
+    if provider == "groq":
+        config = json.loads(os.getenv("AI_GROQ_LIMITS") or "{}")
+        return Limits(
+            *(
+                max(0, min(v, int(config.get(k, v))))
+                for k, v in (("tpd", 200000), ("rpd", 100), ("tpm", 8000), ("rpm", 10))
+            )
+        )
+    if provider == "cloudflare":
+        return Limits(10000, 10000, 0, 0)
+    # Shared Gemini project by default. These are operational ceilings, not a
+    # claim that every project has the same allocation. Zero disables a model.
+    overrides = json.loads(os.getenv("AI_GEMINI_LIMITS") or "{}")
+    cfg = overrides.get(model, overrides.get("*", {}))
+    return Limits(
+        *(
+            max(0, int(cfg.get(k, v)))
+            for k, v in (
+                ("tpd", 200000),
+                ("rpd", 10 if "tts" in model else 20),
+                ("tpm", 10000),
+                ("rpm", 3 if "tts" in model else 5),
+            )
+        )
+    )
+
+
+_work = ContextVar("ai_work", default=None)
+
+
+def workload(kind):
+    """Explicit scope for programmatic callers. CLI flags cover rendering threads."""
+
+    def decorate(fn):
+        @wraps(fn)
+        def call(*args, **kwargs):
+            token = _work.set(kind)
+            try:
+                return fn(*args, **kwargs)
+            finally:
+                _work.reset(token)
+
+        return call
+
+    return decorate
+
+
+def context():
+    args = sys.argv[1:]
+    channel = os.getenv("AI_CHANNEL")
+    if "--channel" in args:
+        channel = args[args.index("--channel") + 1]
+    if channel not in CHANNELS:
+        channel = "zinker" if "zinker" in sys.argv[0].lower() else "tiny_genius"
+    if _work.get():
+        return channel, _work.get()
+    if any(arg.startswith("--long-") for arg in args):
+        return channel, "long"
+    if any(
+        arg in args
+        for arg in (
+            "--sync-insights",
+            "--sunday-analytics",
+            "--trend-daily",
+            "--collect",
+            "--preview",
+            "--prepare-script-batch",
+        )
+    ):
+        return channel, "other"
+    return channel, os.getenv("AI_WORKLOAD") or "short"
+
+
+def active(row, now):
+    stamp = row["at"]
+    if row["provider"] == "groq":
+        return stamp > now - 86400
+    zone = (
+        timezone.utc
+        if row["provider"] == "cloudflare"
+        else ZoneInfo("America/Los_Angeles")
+    )
+    return (
+        datetime.fromtimestamp(stamp, zone).date()
+        == datetime.fromtimestamp(now, zone).date()
+    )
+
+
+def fits(rows, provider, channel, work, field, amount, cap):
+    used = sum(r[field] for r in rows)
+    if used + amount > cap:
+        return False
+    shorts = {
+        c: sum(r[field] for r in rows if r["channel"] == c and r["work"] == "short")
+        for c in CHANNELS
+    }
+    if provider == "cloudflare":
+        # Each account has its own 10k pool. Non-Short traffic only uses surplus
+        # once all six primaries have media ready (checked separately).
+        return True
+    groq_tokens = provider == "groq" and field == "units"
+    floor = (
+        min(65000, int(cap * 0.4))
+        if groq_tokens
+        else (min(32, int(cap * 0.4)) if provider == "groq" else int(cap * 0.4))
+    )
+    if work == "short":
+        return (
+            used
+            + amount
+            + sum(max(0, floor - v) for c, v in shorts.items() if c != channel)
+            <= cap
+        )
+    if groq_tokens:
+        ceiling = 35000 if work == "long" else 10000
+        if sum(r[field] for r in rows if r["work"] == work) + amount > ceiling:
+            return False
+    reserve = sum(max(0, floor - v) for v in shorts.values())
+    if groq_tokens:
+        reserve += min(25000, int(cap * 0.125))
+    return used + amount + reserve <= cap
+
+
+def opening_neurons(state, now):
+    opening = state.get("opening", {})
+    if (
+        opening.get("utc_day")
+        == datetime.fromtimestamp(now, timezone.utc).date().isoformat()
+    ):
+        return opening["neurons"]
+    return 0
+
+
+def admit(state, row, quota, now):
+    # Keep the trailing minute even when a provider day resets.
+    recent = [
+        r for r in state.get("events", []) if r["at"] > now - 60 or active(r, now)
+    ]
+    group = [r for r in recent if r["pool"] == row["pool"]]
+    if any(r["id"] == row.get("id") for r in group if "id" in r):
+        # A push can succeed even if the acknowledgement is lost.
+        return ("ok", 0), False
+    daily = [r for r in group if active(r, now)]
+    if any(r.get("blocked_until", 0) > now for r in group):
+        return ("cooldown", 0), False
+    opening = opening_neurons(state, now) if row["provider"] == "cloudflare" else 0
+    for field, cap in (("units", quota.daily - opening), ("calls", quota.requests)):
+        if not fits(
+            daily, row["provider"], row["channel"], row["work"], field, row[field], cap
+        ):
+            return ("daily " + field, 0), False
+    if row["provider"] != "cloudflare":
+        if row["units"] > quota.tpm or not quota.rpm:
+            return ("request too large", 0), False
+        minute = [r for r in group if r["at"] > now - 60]
+        if (
+            len(minute) >= quota.rpm
+            or sum(r["units"] for r in minute) + row["units"] > quota.tpm
+        ):
+            return ("minute", max(0.2, 61 + min(r["at"] for r in minute) - now)), False
+    state["events"] = recent + [dict(row, at=now)]
+    return ("ok", 0), True
+
+
+def shorts_ready(now):
+    from core.shared.quota_store import ROOT
+
+    day = datetime.fromtimestamp(now, ZoneInfo("Asia/Kolkata")).date().isoformat()
+    for name, slots in (
+        (
+            "tinygenius/data/episodes_status.json",
+            {"slot_1_0730", "slot_4_1630", "slot_5_1900"},
+        ),
+        (
+            "zinker/data/stickman_episodes.json",
+            {"morning_0900", "afternoon_1430", "evening_2000"},
+        ),
+    ):
+        episodes = json.loads((ROOT / name).read_text(encoding="utf8"))["episodes"]
+        ready = {
+            e.get("slot")
+            for e in episodes
+            if e.get("scheduled_date") == day
+            and e.get("status") in ("generated", "scheduled", "uploaded")
+        }
+        # Backlog replacements count only with distinct YouTube receipts
+        # from today. A merely generated backlog item is not a substitute.
+        published = set()
+        for e in episodes:
+            if e.get("status") != "uploaded" or not e.get("youtube_url"):
+                continue
+            try:
+                stamp = datetime.fromisoformat(
+                    str(
+                        e.get("youtube_scheduled_at")
+                        or e.get("youtube_uploaded_at")
+                        or e["last_uploaded_at"]
+                    )
+                )
+                if (
+                    stamp.tzinfo
+                    and stamp.astimezone(ZoneInfo("Asia/Kolkata")).date().isoformat()
+                    == day
+                ):
+                    published.add(e["youtube_url"])
+            except (KeyError, ValueError):
+                continue
+        if not slots.issubset(ready) and len(published) < len(slots):
+            return False
+    return True
+
+
+def explain(provider, work, reason):
+    message = f"AI quota deferred {provider} for {work} ({reason})"
+    log.warning(message)
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path and os.getenv("AI_QUOTA_STORE") == "github":
+        try:
+            with Path(summary_path).open("a", encoding="utf8") as handle:
+                print("- " + message, file=handle)
+        except OSError:
+            pass
+
+
+def reserve(provider, model, units, account=""):
+    channel, work = context()
+    pool = provider
+    if provider == "cloudflare":
+        pool += ":" + hashlib.sha256(account.encode()).hexdigest()[:20]
+    if provider == "gemini":
+        pool += ":" + model
+    row = dict(
+        id=uuid.uuid4().hex,
+        channel=channel,
+        work=work,
+        provider=provider,
+        pool=pool,
+        model=model,
+        units=units,
+        calls=1,
+        estimated=True,
+    )
+    try:
+        if (
+            work == "long" or (provider == "cloudflare" and work != "short")
+        ) and not shorts_ready(time.time()):
+            explain(provider, work, "waiting for six daily Shorts")
+            return None
+        quota = limits(provider, model)
+        stop = time.monotonic() + 65
+        while True:
+            reason, delay = transaction(
+                lambda state: admit(state, row, quota, time.time())
+            )
+            if reason == "ok":
+                return row["id"]
+            if (
+                delay <= 0
+                or delay + time.monotonic() > stop
+                or work != "short"
+                or provider != "groq"
+            ):
+                explain(provider, work, reason)
+                return None
+            time.sleep(delay)
+    except Exception as exc:
+        explain(provider, work, "ledger unavailable: " + type(exc).__name__)
+        return None
+
+
+def settle(ticket, data, status=200):
+    try:
+        usage = data.get("usageMetadata") or data.get("usage") or {}
+        prompt = int(
+            usage.get("prompt_tokens")
+            or usage.get("promptTokenCount")
+            or usage.get("total_input_tokens")
+            or 0
+        )
+        output = int(
+            usage.get("completion_tokens")
+            or usage.get("candidatesTokenCount")
+            or usage.get("total_output_tokens")
+            or 0
+        )
+        total = int(usage.get("total_tokens") or usage.get("totalTokenCount") or 0)
+        if prompt and output:
+            total = max(total, prompt + output)
+        if status != 429 and not total:
+            return
+
+        def update(state):
+            for r in state.get("events", []):
+                if r["id"] == ticket:
+                    if total > 0 and 0 <= prompt <= total:
+                        r.update(
+                            units=total,
+                            input=prompt,
+                            output=total - prompt,
+                            estimated=False,
+                        )
+                    if status == 429:
+                        r["blocked_until"] = time.time() + 60
+                    return None, True
+            return None, False
+
+        transaction(update)
+    except Exception as exc:
+        log.warning("Retaining AI quota reservation (%s)", type(exc).__name__)
+
+
+@lru_cache(maxsize=1)
+def tokenizer():
+    try:
+        import tiktoken
+
+        return tiktoken.get_encoding("o200k_base")
+    except Exception:
+        return None
+
+
+def tokens(value):
+    text = json.dumps(value, ensure_ascii=False)
+    enc = tokenizer()
+    return (len(enc.encode_ordinary(text)) if enc else len(text.encode())) + 80
+
+
+def gemini_ticket(url, body):
+    from core.shared.llm_router import is_free_tier_model
+
+    model = body.get("model") or url.rsplit("/", 1)[-1].split(":")[0]
+    if model not in {
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+        "gemini-3.8-flash-tts",
+        "gemini-3.8-flash-lite-tts",
+    }:
+        return None
+    if body.get("tools"):
+        # Grounded searches have a separate billing allowance. Use the free
+        # RSS/DDG path rather than assuming they share text quotas.
+        return None
+    if not re.fullmatch(r"gemini-[A-Za-z0-9.-]+", model) or not is_free_tier_model(
+        model
+    ):
+        return None
+    config = body.get("generationConfig", {})
+    if "IMAGE" in config.get("responseModalities", []):
+        return None
+    # Inline image bytes are transported as base64, not tokenized text.
+    clean = json.dumps(body, ensure_ascii=False)
+    images = clean.count('"inlineData"')
+    if images:
+        clean = re.sub(r'"data":\s*"[A-Za-z0-9+/=]+"', '"data":""', clean)
+    size = tokens(json.loads(clean)) + images * 512
+    if "tts" in model:
+        maximum = 4096
+    else:
+        maximum = int(config.setdefault("maxOutputTokens", 4096))
+        body["generationConfig"] = config
+    return reserve("gemini", model, size + maximum)
+
+
+def gemini_audio(req, body):
+    ticket = gemini_ticket(req.full_url, body)
+    if not ticket:
+        raise RuntimeError("Gemini TTS deferred by AI quota")
+    try:
+        with urllib.request.urlopen(req, timeout=45) as response:
+            data = json.loads(response.read())
+    except urllib.error.HTTPError as exc:
+        settle(ticket, {}, exc.code)
+        raise
+    settle(ticket, data)
+    return data
+
+
+def image(account, model, width, height, reference=None):
+    from PIL import Image
+
+    def tiles(w, h):
+        return math.ceil(w / 512) * math.ceil(h / 512)
+
+    if model == "@cf/black-forest-labs/flux-2-klein-4b":
+        count = tiles(width, height) * 26.05
+        if reference:
+            with Image.open(reference) as img:
+                count += tiles(*img.size) * 5.37
+    elif model == "@cf/black-forest-labs/flux-1-schnell":
+        count = 4.8 * max(4, tiles(width, height)) + 9.6 * 8
+    else:
+        log.warning("No free quota estimate configured for Cloudflare model")
+        return None
+    return reserve("cloudflare", model, max(200, math.ceil(count)), account)
+
+
+def denied():
+    resp = requests.Response()
+    resp.quota_deferred = True
+    resp.status_code = 403
+    resp._content = b"AI request deferred by free quota policy"
+    return resp
+
+
+def post(url, **kwargs):
+    body = kwargs["json"]
+    if "api.groq.com/" in url:
+        body = body.copy()
+        kwargs["json"] = body
+        model = body["model"]
+        if model != "openai/gpt-oss-120b":
+            return denied()
+        size = tokens(body["messages"])
+        try:
+            budget = min(body["max_tokens"], limits("groq", model).tpm - size)
+        except (ValueError, TypeError, AttributeError):
+            return denied()
+        if budget < min(512, body["max_tokens"]):
+            explain("groq", context()[1], "input leaves too few tokens for completion")
+            return denied()
+        body["max_tokens"] = budget
+        ticket = reserve("groq", model, size + budget)
+    else:
+        ticket = gemini_ticket(url, body)
+    if not ticket:
+        return denied()
+    resp = requests.post(url, **kwargs)
+    try:
+        data = resp.json()
+    except ValueError:
+        data = {}
+    settle(ticket, data, resp.status_code)
+    return resp
+
+
+def summary(state, now):
+    groups = defaultdict(
+        lambda: dict(requests=0, units=0, estimated_calls=0, input=0, output=0)
+    )
+    for row in state.get("events", []):
+        if active(row, now):
+            group = groups[
+                "/".join((row["pool"], row["model"], row["channel"], row["work"]))
+            ]
+            group["requests"] += 1
+            group["units"] += row["units"]
+            group["estimated_calls"] += int(row["estimated"])
+            for k in ("input", "output"):
+                group[k] += row.get(k, 0)
+    return dict(groups)
+
+
+def print_report(state, now):
+    report = summary(state, now)
+    print("### AI quota usage\n")
+    pools = {}
+    for row in state.get("events", []):
+        if not active(row, now):
+            continue
+        cap = limits(row["provider"], row["model"])
+        opening = opening_neurons(state, now) if row["provider"] == "cloudflare" else 0
+        remaining = pools.setdefault(row["pool"], [cap.daily - opening, cap.requests])
+        remaining[0] -= row["units"]
+        remaining[1] -= 1
+    for pool, (units, calls) in sorted(pools.items()):
+        label = (
+            f"{max(0, units):,} neurons"
+            if pool.startswith("cloudflare:")
+            else f"{max(0, units):,} tokens and {max(0, calls)} calls"
+        )
+        print(f"- {pool} has {label} left before priority reserves.")
+    if not pools:
+        print("No active reservations.")
+    print()
+    print(
+        "| Pool / model / channel / workload | Calls | Tokens or neurons | Estimated calls | Input | Output |"
+    )
+    print("|---|---:|---:|---:|---:|---:|")
+    for key, row in sorted(report.items()):
+        print("|", key, "|", " | ".join(str(v) for v in row.values()), "|")
+
+
+if __name__ == "__main__":
+    print_report(transaction(lambda state: (state, False)), time.time())

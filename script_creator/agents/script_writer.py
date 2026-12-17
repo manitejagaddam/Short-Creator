@@ -10,8 +10,16 @@ def write(ask, cfg, ep, topic, facts, prior=None, feedback=None):
     draft = ask(
         "writer",
         adapter(cfg.slug).instructions(ep, cfg)
-        + " Use only supported claims. Keep the chosen title. If a draft exists, address the notes, "
-        "returning the full script. Preserve strong beats for scores >=80. Below 80, start again.",
+        + (
+            " Timeless reserve script. Avoid dates, today's events, relative time and episode numbers."
+            if topic.get("evergreen_reserve")
+            else ""
+        )
+        + " Use only supported claims. Keep the chosen title. Treat the source as the boundary of the facts. "
+        "Use an everyday visual analogy, a surprising prediction and a satisfying reveal. "
+        "Count spoken words before answering. Address every revision note even when starting fresh. "
+        "If a draft exists, address the notes, "
+        "returning the full script. Preserve strong beats when revising an existing draft.",
         dict(topic=topic, facts=facts, prior=prior, feedback=feedback),
         4000,
     )

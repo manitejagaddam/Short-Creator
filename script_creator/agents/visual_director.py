@@ -7,6 +7,25 @@ def direct(ask, channel, category, draft, previous=None, feedback=None):
         if channel == TINY
         else knowledge("stickman_visuals")
     )
+    # The shot planner needs spoken text and staging, not subtitle, audio
+    # timing, or renderer metadata repeated in every scene.
+    story = dict(
+        title=draft.get("title"),
+        scenes=[
+            {
+                key: scene[key]
+                for key in (
+                    "id",
+                    "narration",
+                    "speaker",
+                    "visual_prompt",
+                    "image_prompt",
+                )
+                if key in scene
+            }
+            for scene in draft["scenes"]
+        ],
+    )
     return ask(
         "director",
         "Read the complete episode before storyboarding. Return {continuity:string, reveal_id:int, "
@@ -17,13 +36,14 @@ def direct(ask, channel, category, draft, previous=None, feedback=None):
         "Use exact deity keys when visible, otherwise empty string. For unlisted deities use symbolic "
         "settings only. Never substitute a human. Include a recognizable deity in "
         "devotional stories. For comedy use stickman cast and preserve role attributes. "
+        "Use 'view' for camera framing and 'streaming' for light. Never draw a mascot overlay. "
         "If fixing, preserve accepted shots and update only flagged ones.",
         dict(
             category=category,
             rules=knowledge("storytelling_rules"),
             style=styles.get(category, styles),
             deities=knowledge("deity_bible") if channel == TINY else {},
-            story=draft,
+            story=story,
             previous=previous,
             feedback=feedback,
         ),

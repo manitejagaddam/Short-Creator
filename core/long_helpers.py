@@ -8,6 +8,7 @@ YouTube Data API quota, while keeping per-channel credential/storage isolation.
 from __future__ import annotations
 
 import datetime as dt
+import heapq
 import json
 import logging
 import math
@@ -172,6 +173,41 @@ def _resolve_total_scenes(ep: dict[str, Any]) -> int:
     explicit = int(ep.get("scenes_total") or ep.get("scene_count") or 0)
     ids = _extract_scene_ids(ep)
     return max(explicit, len(ids))
+
+
+def long_publish_date(episodes, today, prep_days):
+    """Day one includes today's batch. Keep two calendar days between releases."""
+    earliest = today + dt.timedelta(days=max(1, int(prep_days) - 1))
+    has_release = False
+    for ep in episodes:
+        if normalize_long_status(ep.get("status")) != STATUS_UPLOADED and not ep.get("youtube_url"):
+            continue
+        stamp = ep.get("last_uploaded_at") or ep.get("scheduled_date")
+        if stamp:
+            try:
+                released = dt.date.fromisoformat(str(stamp)[:10])
+            except ValueError:
+                continue
+            has_release = True
+            earliest = max(earliest, released + dt.timedelta(days=2))
+    if not has_release:
+        earliest = max(earliest, today + dt.timedelta(days=2))
+    return earliest.isoformat()
+
+
+def next_long_job(episodes, today):
+    """Publish due masters first, then finish active prep before starting new work."""
+    queue = []
+    for index, ep in enumerate(episodes):
+        status = normalize_long_status(ep.get("status"))
+        if status == STATUS_UPLOADED or ep.get("quarantined"):
+            continue
+        due = ep.get("scheduled_date") or today
+        rank = (0 if due <= today else 3) if status == STATUS_VIDEO_READY else (
+            1 if is_rendering_status(status) or ep.get("scenes_done") else 2
+        )
+        heapq.heappush(queue, (rank, due, index, ep))
+    return heapq.heappop(queue)[-1] if queue else None
 
 
 def compute_prep_plan(

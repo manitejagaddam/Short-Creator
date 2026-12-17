@@ -42,7 +42,10 @@ def stage_fallback_videos(root: Path, destination: Path, receipt: Path | None) -
     if receipt is not None and receipt.is_file():
         for line in receipt.read_text(encoding="utf-8").splitlines():
             try:
-                path, digest = json.loads(line)
+                entry = json.loads(line)
+                if not isinstance(entry, list) or len(entry) != 2:
+                    continue
+                path, digest = entry
             except (ValueError, TypeError):
                 continue
             if isinstance(path, str) and isinstance(digest, str):

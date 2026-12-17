@@ -23,12 +23,14 @@ import re
 import shutil
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextvars import copy_context
 from io import BytesIO
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import requests
+from core.shared import ai_quota
 from PIL import Image, ImageFilter
 
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flux_image
@@ -408,7 +410,7 @@ def _generate_gemini_image(
             "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]},
         }
         try:
-            resp = requests.post(
+            resp = ai_quota.post(
                 url,
                 headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
                 json=payload,
@@ -758,7 +760,7 @@ def generate_scene_images(
         with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="zinker-img") as pool:
             futures = {
                 pool.submit(
-                    _generate_one_scene,
+                    copy_context().run, _generate_one_scene,
                     t,
                     first_ref,
                     abort,

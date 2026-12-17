@@ -5,7 +5,9 @@ on:
     - cron: '45 0 * * *'
     # ~08:47 IST (Daily 16-24s / 8-10 beats), ~14:17 IST (Cringe/Tease 16-24s / 8-10 beats), ~20:17 IST (Comedy 16-24s / 8-10 beats), ~22:17 IST (Late-IST Long Episode step)
     - cron: '17 3 * * *'
+    - cron: '30 6 * * *'  # 12:00 IST retry when a morning Short is still due
     - cron: '47 8 * * *'
+    - cron: '0 12 * * *'  # 17:30 IST retry before the evening slot
     - cron: '47 14 * * *'
     - cron: '47 16 * * *'
   workflow_dispatch:

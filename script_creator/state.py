@@ -14,6 +14,10 @@ class CreativeState(TypedDict, total=False):
     facts: list
     draft: dict
     feedback: dict
+    ranked_drafts: list
+    selected: bool
+    ranked_art: list
+    prompt_score: float
     revisions: int
     art: dict
     review: dict

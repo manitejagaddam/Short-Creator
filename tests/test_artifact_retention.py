@@ -1,12 +1,27 @@
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from core.ci.artifact_retention import record_published_video, stage_fallback_videos
+from core.ci.artifact_retention import receipt_file, record_published_video, stage_fallback_videos
 
 
 class ArtifactRetentionTests(unittest.TestCase):
+    def test_receipts_do_not_carry_over_to_retries(self):
+        with TemporaryDirectory() as work, patch.dict(os.environ, {
+            "RUNNER_TEMP": work, "GITHUB_ACTIONS": "true",
+            "GITHUB_RUN_ID": "123", "GITHUB_RUN_ATTEMPT": "1",
+        }):
+            root = Path(work) / "output"
+            root.mkdir()
+            video = root / "episode.mp4"
+            video.write_bytes(b"original")
+            record_published_video(video)
+            self.assertTrue(receipt_file().is_file())
+            os.environ["GITHUB_RUN_ATTEMPT"] = "2"
+            self.assertEqual(stage_fallback_videos(root, Path(work) / "retry", receipt_file()), 1)
+
     def test_only_exact_published_bytes_are_skipped(self):
         with TemporaryDirectory() as work:
             base = Path(work)

@@ -37,7 +37,10 @@ class RecoveryMixin:
     ) -> bool:
         sched_date = self._episode_scheduled_date(ep, launch_start)
         base_d = max(self.now().date(), dt.date.fromisoformat(sched_date))
-        next_d = base_d + dt.timedelta(days=1)
+        # A selected Short stays due for the next catch-up. Moving it to a
+        # different date would also consume tomorrow's primary slot.
+        selected = (ep.get("creator") or {}).get("selected") and not ep.get("creator_locked")
+        next_d = dt.date.fromisoformat(sched_date) if selected else base_d + dt.timedelta(days=1)
         ep["scheduled_date"] = next_d.isoformat()
         ep["day"] = (next_d - launch_start).days + 1
         ep["week"] = ((ep["day"] - 1) // 7) + 1

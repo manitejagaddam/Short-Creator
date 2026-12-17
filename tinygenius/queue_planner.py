@@ -312,7 +312,7 @@ def _grounded_web_search(llm_cfg: Any, today: dt.date, *, timeout: int = 25) -> 
     if not api_key:
         return []
     try:
-        import requests
+        from core.shared import ai_quota
 
         from core.shared.llm_router import LLMClient
 
@@ -329,7 +329,7 @@ def _grounded_web_search(llm_cfg: Any, today: dt.date, *, timeout: int = 25) -> 
     )
     for model in models:
         try:
-            resp = requests.post(
+            resp = ai_quota.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                 headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
                 json={"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]},

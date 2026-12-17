@@ -41,6 +41,8 @@ from core.long_helpers import (
     estimate_due_shorts_yt_units,
     estimate_unrendered_shorts_images,
     is_rendering_status,
+    long_publish_date,
+    next_long_job,
     next_scenes_batch,
     normalize_long_status,
     record_long_failure,
@@ -51,6 +53,7 @@ from core.long_helpers import (
 )
 from core.runner import BasePipelineRunner, verify_video_specs
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, resolve_flux_model
+from core.shared.ai_quota import workload
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.whisper_align import build_srt_chunks
@@ -77,8 +80,7 @@ from zinker.name_scrub import scrub_text
 logger = logging.getLogger("zinker.long_runner")
 
 LONG_PUBLISH_TIME_IST = "17:30"
-LONG_CADENCE_DAYS = 2
-DEFAULT_MAX_IMAGES_PER_DAY = 12
+DEFAULT_MAX_IMAGES_PER_DAY = 15  # Up to 44 scenes in three batches, subject to Shorts reserves.
 LONG_YT_NEED_UNITS = COST_TABLE["upload"] + READ_MARGIN_UNITS
 LONG_DURATION_BOUNDS = (120.0, 420.0)
 IG_CUTDOWN_DURATION_BOUNDS = (10.0, 175.0)
@@ -209,23 +211,7 @@ def _next_long_schedule_date(
     prep_days_needed: int = 2,
 ) -> str:
     """Pick the next cadence publish date accounting for multi-day prep duration."""
-    today = now.date()
-    latest: dt.date | None = None
-    for item in state.get("episodes") or []:
-        if not isinstance(item, dict):
-            continue
-        raw = str(item.get("scheduled_date") or "").strip()
-        try:
-            d = dt.date.fromisoformat(raw[:10])
-            if latest is None or d > latest:
-                latest = d
-        except ValueError:
-            continue
-    prep_offset = max(1, int(prep_days_needed) - 1)
-    candidate = today + dt.timedelta(days=prep_offset)
-    if latest is not None and latest >= today:
-        candidate = max(candidate, latest + dt.timedelta(days=LONG_CADENCE_DAYS))
-    return candidate.isoformat()
+    return long_publish_date(state.get("episodes") or [], now.date(), prep_days_needed)
 
 
 def _resolve_long_outputs(ep: dict[str, Any], runner: BasePipelineRunner) -> tuple[Path, Path, Path]:
@@ -1081,6 +1067,7 @@ def _publish_long_episode(
     }
 
 
+@workload("long")
 def run_long_prep(
     runner: BasePipelineRunner,
     *,
@@ -1150,6 +1137,7 @@ def run_long_prep(
     return _prep_one_batch(runner, state, state_path, target_ep, force=force, allow_network=allow_network)
 
 
+@workload("long")
 def run_long_publish(
     runner: BasePipelineRunner,
     *,
@@ -1222,6 +1210,7 @@ def run_long_publish(
     return _publish_long_episode(runner, state, state_path, ep, force=force)
 
 
+@workload("long")
 def run_long_step(
     runner: BasePipelineRunner,
     *,
@@ -1267,16 +1256,7 @@ def run_long_step(
                 "status": STATUS_UPLOADED,
             }
     else:
-        target_ep = next(
-            (
-                e
-                for e in episodes
-                if isinstance(e, dict)
-                and normalize_long_status(e.get("status")) != STATUS_UPLOADED
-                and (force or not e.get("quarantined"))
-            ),
-            None,
-        )
+        target_ep = next_long_job(episodes, today_iso)
 
     if target_ep is None:
         if dry_run:
@@ -1372,6 +1352,19 @@ def run_long_step(
             )
             return {**prep_res, "mode": "long_step", "action": step_action}
 
+    # Keep staged images until release day instead of losing an early MP4 with the CI runner.
+    if ep_id is None and not force and not render_only and str(target_ep.get("scheduled_date") or today_iso) > today_iso:
+        return {
+            "channel": runner.cfg.slug,
+            "mode": "long_step",
+            "action": "waiting_schedule",
+            "ok": True,
+            "episode_id": eid,
+            "status": target_ep.get("status"),
+            "scheduled_date": target_ep.get("scheduled_date"),
+            "staged_images": int((prep_res or {}).get("staged_images") or 0),
+        }
+
     # All scenes are ready -> final render -> `video_ready`
     render_res = _render_long_episode(runner, state, state_path, target_ep, force=force)
     if not render_res.get("ok"):
@@ -1398,18 +1391,6 @@ def run_long_step(
             "video_9x16": str(render_res["video_9x16"]),
             "thumbnail": str(render_res["thumbnail"]),
             "srt_path": str(render_res["srt_path"]) if render_res.get("srt_path") else None,
-        }
-
-    if ep_id is None and not force and str(target_ep.get("scheduled_date") or today_iso) > today_iso:
-        return {
-            "channel": runner.cfg.slug,
-            "mode": "long_step",
-            "action": "rendered_waiting_schedule",
-            "ok": True,
-            "episode_id": eid,
-            "status": target_ep.get("status"),
-            "scheduled_date": target_ep.get("scheduled_date"),
-            "staged_images": int((prep_res or {}).get("staged_images") or 0),
         }
 
     pub_res = _publish_long_episode(runner, state, state_path, target_ep, force=force)

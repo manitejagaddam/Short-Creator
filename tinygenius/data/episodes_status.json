@@ -3250,12 +3250,12 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_50_why_do_we_yawn_and_why_is_it_contagious.mp4",
       "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_50_why_do_we_yawn_and_why_is_it_contagious_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797249883/tiny_genius/episodes/ep_50.mp4",
+      "storage_video_url": null,
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/UHaonQQiudA",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_scheduled_at": null,
       "instagram_url": "https://www.instagram.com/reel/Dg8fptRhDl4/",
@@ -3266,9 +3266,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-17T13:48:47+05:30",
-      "last_uploaded_at": "2026-12-16T06:29:39+05:30",
-      "postponed_reason": "Retained in Cloudinary for auto-retry (YouTube pending)",
+      "updated_at": "2026-12-17T11:54:03.423723+00:00",
+      "last_uploaded_at": "2026-12-17T17:24:02+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3335,20 +3334,16 @@
         }
       ],
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_50",
-      "hook_framework": "curiosity_gap",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "last_error": "YouTube upload failed: Video file not found: /home/runner/work/tiny-genius-shorts/tiny-genius-shorts/tinygenius/output/04_science_and_everyday_mysteries/ep_50_why_do_we_yawn_and_why_is_it_contagious.mp4",
-      "attempts": 1
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 69,
       "sequence_no": 47,
       "playlist_key": "devotional_stories_v1",
-      "day": 11,
+      "day": 12,
       "week": 2,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-17",
+      "scheduled_date": "2026-12-18",
       "slot": "slot_3_1330",
       "publish_time_ist": "13:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -3372,10 +3367,9 @@
         "courage"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "pending",
       "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_69_young_prahlad_why_true_courage_needs_zero_fear.mp4",
       "poster_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_69_young_prahlad_why_true_courage_needs_zero_fear_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797300315/tiny_genius/episodes/ep_69.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLdIYYZopqE2g",
@@ -3388,9 +3382,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-16T17:02:12.387472+00:00",
+      "updated_at": "2026-12-17T20:37:17+05:30",
       "last_uploaded_at": "2026-12-16T10:31:54+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
+      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [7]/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted); finished scenes are cached and will be reused on retry.",
       "script_override": [
         {
           "id": 1,
@@ -3456,8 +3450,6 @@
           "pause_after_sec": 0.12
         }
       ],
-      "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_69",
       "hook_framework": "impossible_number"
     },
     {
@@ -9495,8 +9487,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-16T21:26:27+05:30",
-  "last_uploaded_ep_id": 98,
+  "last_uploaded_at": "2026-12-17T17:24:02+05:30",
+  "last_uploaded_ep_id": 50,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",

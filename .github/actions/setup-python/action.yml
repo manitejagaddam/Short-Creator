@@ -19,7 +19,7 @@ runs:
       uses: actions/cache@v6
       with:
         path: .venv
-        key: ${{ runner.os }}-${{ runner.arch }}-venv-${{ inputs.version }}-${{ inputs.requirements }}-${{ hashFiles('requirements-*.txt') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-venv-${{ inputs.version }}-${{ inputs.requirements }}-${{ hashFiles('requirements-base.txt', inputs.requirements) }}
 
     - name: Build Python virtualenv (on cache miss)
       if: steps.venv-cache.outputs.cache-hit != 'true'

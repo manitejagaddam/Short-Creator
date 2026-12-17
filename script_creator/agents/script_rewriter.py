@@ -8,6 +8,6 @@ def rewrite(ask, cfg, ep, topic, facts, draft, feedback):
         ep,
         topic,
         facts,
-        prior=draft if feedback["score"] >= 80 else None,
+        prior=draft if feedback["score"] > 0 else None,
         feedback=feedback,
     )

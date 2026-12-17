@@ -1,6 +1,7 @@
 """Offline fixtures. No publishing or external model calls."""
 
 import datetime as dt
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,7 +12,7 @@ from core.config import ChannelRegistry
 from core.ci.dispatch import commands
 from script_creator.agents.image_reviewer import verify, ImagePostponeError
 from script_creator.agents.web_researcher import recent
-from script_creator.config import TINY, TOPIC, RUBRIC
+from script_creator.config import TINY, TOPIC, RUBRIC, knowledge
 from script_creator.runner import run, eligible
 from script_creator.state import fingerprint
 from script_creator.validators.factual import supported
@@ -183,6 +184,143 @@ class Scripts(unittest.TestCase):
         ):
             return run(runner, ask=self.ask, **kwargs)
 
+    def test_four_daily_then_two_days_offline(self):
+        from script_creator.reserve import script_field
+        from core.scripts_store import has_prepared_script
+
+        for channel in (TINY, "zinker"):
+            r = self.runner(channel)
+            rows = r.load_episodes()["episodes"]
+            path = r.cfg.paths.data_dir / "creator_daily.json"
+            titles = []
+
+            def model(role, instruction, data, *args):
+                reply = self.ask(role, instruction, data, *args)
+                if role == "topic critic":
+                    if "timeless evergreen" in instruction:
+                        reply["topics"] = reply["topics"][:1]
+                        reply["topics"][0]["category"] = (
+                            ["math", "space", "inventions"]
+                            if channel == TINY
+                            else ["exams", "family", "social"]
+                        )[day % 3]
+                    for topic in reply["topics"]:
+                        topic["title"] = (
+                            f"Puzzle{day}{topic['category']} Mystery{day}{topic['category']}"
+                        )
+                        topic["scores"] = dict.fromkeys(TOPIC, 69)
+                return reply
+
+            with (
+                patch("script_creator.agents.web_researcher.research", return_value=[]),
+                patch(
+                    "script_creator.agents.fact_checker.sources", return_value=EVIDENCE
+                ),
+            ):
+                for day in range(7):
+                    r.now = lambda: NOW + dt.timedelta(days=day)
+                    result = run(r, live=True, ask=model)
+                    self.assertEqual(len(result["approved"]), 3, result)
+                    self.assertEqual(result["stocked"], 1, result)
+                    self.assertEqual(len(rows), 3 * (day + 1))
+                    self.assertTrue(rows[-1]["creator"]["topic_fallback"])
+                    fifo = json.loads(path.read_text(encoding="utf8"))["fifo"]
+                    titles.append(fifo[-1]["data"]["topic"]["title"])
+                    self.assertEqual(
+                        [x["data"]["topic"]["title"] for x in fifo], titles[-6:]
+                    )
+                    no_calls = Mock(side_effect=AssertionError("repeat generation"))
+                    self.assertFalse(run(r, live=True, ask=no_calls)["planned"])
+                self.assertEqual(run(r, status=True)["reserve_days"], 2)
+                last = rows[-1]
+                original = last.pop(script_field(channel))
+                result = run(r, live=True, ask=no_calls)
+                self.assertEqual(result["restored"], [last["episode_id"]])
+                self.assertEqual(last[script_field(channel)], original)
+                self.assertEqual(result["reserve_count"], 6)
+                for day in (7, 8):
+                    outage = Mock(side_effect=TimeoutError("no response"))
+                    result = run(r, live=True, ask=outage)
+                    self.assertEqual(result["reserve_count"], 3 * (8 - day), result)
+                    self.assertEqual(len(result["used_backups"]), 3)
+                    self.assertFalse(result["deferred"])
+                    self.assertTrue(
+                        all(has_prepared_script(e, channel) for e in rows[-3:])
+                    )
+                    self.assertFalse(run(r, live=True, ask=outage)["used_backups"])
+                self.assertEqual([e["title"] for e in rows[-6:]], titles[-6:])
+                day = 9
+                self.assertEqual(len(run(r, live=True, ask=outage)["deferred"]), 3)
+
+    def test_topic_fallback_rank_and_invalid_scores(self):
+        from script_creator.agents.topic_critic import select
+
+        topics = self.ask("topic critic", "", {"channel": TINY})["topics"]
+        for topic, value in zip(topics, [68, 77, 94]):
+            topic["scores"] = dict.fromkeys(TOPIC, value)
+        topics.append(
+            dict(topics[0], scores={}, title="Unsupported premise", category="math")
+        )
+        ask = Mock(return_value={"topics": topics})
+        groups = select(ask, TINY, [], [], [], {}, [], 4, allow_best=True)
+        self.assertEqual([g[0]["score"] for g in groups], [94, 77, 68])
+
+    def test_writer_timeout_and_direct_recovery(self):
+        from script_creator.reserve import pack
+
+        r = self.runner(TINY)
+        self.prepare(r, live=True)
+        rows = r.load_episodes()["episodes"]
+        path = r.cfg.paths.data_dir / "creator_daily.json"
+        journal = json.loads(path.read_text(encoding="utf8"))
+        journal["fifo"] = [
+            pack(
+                TINY,
+                dict(journal["assignments"][str(i)][0], title=title),
+                draft(True),
+                rows[i - 1]["creator"],
+            )
+            for i, title in enumerate(
+                ["Cooling in a desert", "Riddles of the coral reef"], 1
+            )
+        ]
+        path.write_text(json.dumps(journal), encoding="utf8")
+        r.now = lambda: NOW + dt.timedelta(days=1)
+        for i, slot in enumerate(r.cfg.slots, 4):
+            rows.append(
+                dict(
+                    episode_id=i,
+                    slot=slot,
+                    status="pending",
+                    topic_source="llm_queue",
+                    scheduled_date=r.now().date().isoformat(),
+                    creator_locked=i == 6,
+                )
+            )
+
+        def timeout(role, *args):
+            if role == "writer":
+                raise TimeoutError()
+            result = self.ask(role, *args)
+            if role == "topic critic":
+                result["topics"][0]["title"] = "Mystery of migrating cranes"
+            return result
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            self.assertEqual(
+                run(r, live=True, ep_id=4, ask=timeout)["used_backups"], [4]
+            )
+        no_calls = Mock(side_effect=AssertionError("recovery must be offline"))
+        for eid in (6, 5, 5):
+            result = run(r, live=True, recovery_only=True, ep_id=eid, ask=no_calls)
+            self.assertEqual(result["reserve_count"], int(eid == 6))
+        self.assertEqual(rows[3]["title"], "Cooling in a desert")
+        self.assertEqual(rows[4]["title"], "Riddles of the coral reef")
+        self.assertNotIn("creator", rows[5])
+
     def test_six_and_idempotence(self):
         for channel in (TINY, "zinker"):
             runner = self.runner(channel)
@@ -195,9 +333,48 @@ class Scripts(unittest.TestCase):
                 self.assertFalse(self.prepare(runner, live=True)["planned"])
                 self.assertEqual(count, len(self.calls))
 
+    def test_catchup_finishes_selection_before_new_research(self):
+        from script_creator.state import Deferred
+
+        r = self.runner(TINY)
+        r._is_quota_blocked = lambda e: False
+        r._slot_publish_datetime = lambda *args: NOW
+
+        def interrupt(role, *args):
+            if role == "director":
+                raise Deferred("director unavailable")
+            return self.ask(role, *args)
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            run(r, live=True, ep_id=3, ask=interrupt)
+        self.calls.clear()
+        with patch(
+            "script_creator.agents.web_researcher.research",
+            side_effect=AssertionError("existing script must run first"),
+        ):
+            result = run(r, live=True, catchup_slot="all", ask=self.ask)
+        self.assertEqual(result["approved"], [3])
+        self.assertEqual(self.calls, ["director", "scene prompt critic"])
+        self.assertEqual(result["stocked"], 0)
+
+    def test_future_slots_do_not_spend_early_catchup_calls(self):
+        r = self.runner(TINY)
+        r._is_quota_blocked = lambda e: False
+        r._slot_publish_datetime = lambda *args: NOW + dt.timedelta(hours=1)
+        result = run(
+            r,
+            live=True,
+            catchup_slot="all",
+            ask=Mock(side_effect=AssertionError("future slot")),
+        )
+        self.assertEqual(result["planned"], [])
+
     def test_revisions_and_preview(self):
         runner = self.runner(TINY)
-        self.scores = [74, 83, 96]
+        self.scores = [74, 77, 96]
         self.bad_art = 1
         result = self.prepare(runner, preview=True, ep_id=1)
         self.assertTrue(result["approved"], result)
@@ -210,11 +387,119 @@ class Scripts(unittest.TestCase):
         runner = self.runner(TINY)
         self.prepare(runner)
         self.assertFalse(self.calls)
-        self.scores = [55] * 3
+        self.scores = [0] * 3
         result = self.prepare(runner, live=True, ep_id=1)
         self.assertIn("1", result["deferred"])
         self.assertEqual(self.calls.count("writer"), 3)
         self.assertFalse(runner.load_episodes()["episodes"])
+
+    def test_priority_queue_keeps_best_valid_script_and_art(self):
+        for channel in (TINY, "zinker"):
+            runner = self.runner(channel)
+            self.scores = [65, 76, 51]
+            self.bad_art = 2
+            result = self.prepare(runner, live=True, ep_id=1)
+            self.assertEqual(result["approved"], [1], result)
+            ep = runner.load_episodes()["episodes"][0]
+            meta = ep["creator"]
+            self.assertEqual(
+                (meta["score"], meta["revisions"], meta["prompt_score"]), (76, 1, 72)
+            )
+            self.assertTrue(meta["script_fallback"])
+            tomorrow = (NOW.date() + dt.timedelta(days=1)).isoformat()
+            self.assertFalse(
+                eligible(dict(ep, scheduled_date=tomorrow), channel, tomorrow)
+            )
+
+    def test_unsupported_draft_never_wins(self):
+        runner = self.runner(TINY)
+        self.scores = [64, 99, 61]
+
+        def model(role, *args):
+            result = self.ask(role, *args)
+            if role == "independent senior script editor" and len(self.scores) == 1:
+                result["supported"] = False
+            return result
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            result = run(runner, ask=model, preview=True, ep_id=1)
+        self.assertEqual(result["approved"][0]["creator"]["score"], 64)
+
+    def test_selected_script_survives_bad_visual_and_midnight(self):
+        runner = self.runner(TINY)
+
+        def incorrect(role, *args):
+            result = self.ask(role, *args)
+            if role == "scene prompt critic":
+                result["scenes"][0]["correct"] = False
+            return result
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            result = run(runner, ask=incorrect, live=True, ep_id=1)
+        self.assertIn("1", result["deferred"])
+        self.assertFalse(result["approved"])
+        runner.now = lambda: NOW + dt.timedelta(days=1)
+        self.calls.clear()
+        result = self.prepare(runner, live=True, ep_id=1)
+        self.assertEqual(result["approved"], [1], result)
+        self.assertEqual(self.calls, ["director", "scene prompt critic"])
+        self.assertEqual(len(runner.load_episodes()["episodes"]), 1)
+
+    def test_search_engines_date_filter_and_dedupe(self):
+        import sys
+        from script_creator.agents.web_researcher import research
+
+        session = Mock()
+        session.get.return_value.json.return_value = {
+            "hits": [
+                dict(
+                    title="Campus puzzle",
+                    url="https://example.org/puzzle",
+                    created_at=NOW.isoformat(),
+                ),
+                dict(
+                    title="Stale news",
+                    url="https://example.org/old",
+                    created_at="2026-12-13T05:00:00Z",
+                ),
+            ]
+        }
+
+        def rss(session, url, **kwargs):
+            if "bing.com" in url:
+                return [
+                    dict(
+                        title="Moon phases",
+                        url="https://example.org/moon",
+                        published_at="Wed, 16 Dec 2026 10:00:00 GMT",
+                        source="bing_news",
+                    )
+                ]
+            return []
+
+        with (
+            patch.dict(sys.modules, {"ddgs": None}),
+            patch("requests.Session") as make,
+            patch(
+                "script_creator.agents.web_researcher._fetch_google_news_rss",
+                side_effect=rss,
+            ),
+            patch(
+                "script_creator.agents.web_researcher._fetch_google_trends_rss",
+                return_value=[],
+            ),
+        ):
+            make.return_value.__enter__.return_value = session
+            self.assertEqual(
+                [r["publisher"] for r in research(TINY, NOW)],
+                ["hn_algolia", "bing_news"],
+            )
 
     def test_ownership(self):
         date = NOW.date().isoformat()
@@ -237,6 +522,119 @@ class Scripts(unittest.TestCase):
             dict(status="scheduled"),
         ):
             self.assertFalse(eligible({**ep, **change}, TINY, date))
+
+    def test_visual_repair_outage_retains_reviewed_version(self):
+        runner = self.runner(TINY)
+        self.bad_art = 1
+
+        def model(role, *args):
+            if role == "director" and "director" in self.calls:
+                raise TimeoutError()
+            return self.ask(role, *args)
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            result = run(runner, ask=model, live=True, ep_id=1)
+        self.assertEqual(result["approved"], [1], result)
+        self.assertEqual(
+            runner.load_episodes()["episodes"][0]["creator"]["prompt_score"], 72
+        )
+
+    def test_selected_render_retry_stays_due(self):
+        from core.pipeline.recovery import RecoveryMixin
+
+        r = Mock()
+        r.now.return_value = NOW
+        r._episode_scheduled_date.return_value = NOW.date().isoformat()
+        ep = dict(
+            episode_id=7,
+            creator=dict(selected=True),
+            script_override=[dict(narration="Kept")],
+        )
+        RecoveryMixin._postpone_episode(r, ep, "Media unavailable", NOW.date())
+        self.assertEqual(ep["scheduled_date"], NOW.date().isoformat())
+        self.assertEqual(ep["script_override"][0]["narration"], "Kept")
+
+    def test_old_policy_retry_is_bounded(self):
+        runner = self.runner(TINY)
+        self.channel = TINY
+        path = runner.cfg.paths.data_dir / "creator_daily.json"
+        topic = dict(
+            title="Bee dance directions",
+            angle="Finding flowers",
+            category="animals",
+            card="bee",
+            news=None,
+            score=84,
+        )
+        journal = dict(
+            date=NOW.date().isoformat(),
+            version=1,
+            calls=24,
+            progress={},
+            errors={},
+            approved={},
+            assignments={"1": [topic]},
+            refills={"1": 2},
+            rejected=["1:0"],
+            rejection_reasons={"1:0": "Script failed editorial gate"},
+        )
+        path.write_text(json.dumps(journal), encoding="utf8")
+        self.scores = [79.5]
+        result = run(runner, live=True, ep_id=1, ask=self.recovery_model)
+        self.assertEqual(result["approved"], [1], result)
+        self.assertEqual(self.calls.count("writer"), 1)
+        self.assertEqual(
+            json.loads(path.read_text(encoding="utf8"))["policy_retries"], ["1"]
+        )
+        self.assertFalse(
+            run(runner, live=True, ep_id=1, ask=self.recovery_model)["planned"]
+        )
+
+    def test_verified_outage_resumes_next_day_without_research(self):
+        r = self.runner(TINY)
+        self.channel = TINY
+        yesterday = NOW.date().isoformat()
+        r.load_episodes()["episodes"].append(
+            dict(
+                episode_id=9,
+                scheduled_date=yesterday,
+                creator_pending=yesterday,
+                topic_source="llm_queue",
+                slot=next(iter(r.cfg.slots)),
+                status="pending",
+            )
+        )
+        topic = dict(
+            card="bee",
+            category="animals",
+            title="A dancing bee",
+            angle="Bee clues",
+            score=79,
+            news=None,
+        )
+        journal = dict(
+            date=yesterday,
+            version=1,
+            calls=48,
+            approved={},
+            rejected=[],
+            assignments={"9": [topic]},
+            progress={
+                "9:0": dict(
+                    stage="verify",
+                    facts=[dict(claim=QUOTE, sources=[dict(quote=QUOTE)])],
+                )
+            },
+        )
+        (r.cfg.paths.data_dir / "creator_daily.json").write_text(json.dumps(journal))
+        r.now = lambda: NOW + dt.timedelta(days=1)
+        result = self.prepare(r, live=True, ep_id=9)
+        self.assertEqual(result["approved"], [9], result)
+        self.assertNotIn("fact checker", self.calls)
+        self.assertNotIn("topic critic", self.calls)
 
     def test_ist(self):
         self.assertTrue(recent("2026-12-15T18:30:00Z", NOW))
@@ -429,6 +827,284 @@ class Scripts(unittest.TestCase):
                     ep, [scene], self.root / "test_images"
                 )
             stock.assert_not_called()
+
+    def recovery_model(self, role, instruction, data, *args):
+        if role == "topic critic":
+            self.channel = data["channel"]
+            if not data["cards"]:
+                return {"topics": []}
+            choices = (
+                [
+                    ("bee", "animals", "How a hive sends directions without a phone"),
+                    ("math", "math", "The ribbon with only one side"),
+                    ("space", "space", "Borrowed light on a moonlit night"),
+                ]
+                if self.channel == TINY
+                else [
+                    ("exams", "exams", "My timetable studied harder than I did"),
+                    ("orbit", "space", "The silent karaoke concert in orbit"),
+                    ("social", "social", "Seventeen tabs and one missing assignment"),
+                ]
+            )
+            return {
+                "topics": [
+                    dict(
+                        category=c,
+                        title=t,
+                        angle=t,
+                        query=t,
+                        source=None,
+                        card=k,
+                        scores=dict.fromkeys(TOPIC, 91),
+                    )
+                    for k, c, t in choices
+                    if k in data["cards"]
+                ]
+            }
+        if role == "fact checker":
+            excerpt = data["evidence"][0]["excerpt"]
+            return dict(
+                verified=True,
+                facts=[
+                    dict(
+                        claim=excerpt,
+                        disputed=False,
+                        evidence=[dict(index=0, quote=excerpt)],
+                    )
+                ],
+            )
+        return self.ask(role, instruction, data, *args)
+
+    def test_recover_december_slots_and_full_day_without_search(self):
+        for channel in (TINY, "zinker"):
+            r = self.runner(channel)
+            tiny = channel == TINY
+            ids = [15, 103, 102] if tiny else [31, 32, 33]
+            state = r.load_episodes()
+            for eid, slot in zip(ids, r.cfg.slots):
+                state["episodes"].append(
+                    dict(
+                        episode_id=eid,
+                        slot=slot,
+                        status="uploaded" if eid == 31 else "pending",
+                        scheduled_date=NOW.date().isoformat(),
+                        topic_source="llm_queue",
+                    )
+                )
+            reasons = {"15": "animals"} if tiny else {"32": "exams", "33": "space"}
+            journal = dict(
+                date=NOW.date().isoformat(),
+                version=1,
+                calls=1 if tiny else 3,
+                errors={},
+                progress={},
+                approved={},
+                rejected=[i + ":0" for i in reasons],
+                assignments={
+                    i: [dict(category=c, title="Former " + c, angle="Old")]
+                    for i, c in reasons.items()
+                },
+            )
+            path = r.cfg.paths.data_dir / "creator_daily.json"
+            path.write_text(json.dumps(journal))
+            with (
+                patch("script_creator.agents.web_researcher.research", return_value=[]),
+                patch(
+                    "script_creator.agents.web_researcher.ddg_text",
+                    side_effect=AssertionError("unexpected search"),
+                ),
+                patch(
+                    "script_creator.runner.knowledge",
+                    side_effect=lambda k: {} if k == "legacy_auto" else knowledge(k),
+                ),
+            ):
+                result = run(r, live=True, ask=self.recovery_model)
+                self.assertEqual(result["approved"], ids if tiny else ids[1:], result)
+                self.assertEqual(
+                    next(e for e in state["episodes"] if e["episode_id"] == ids[-1])[
+                        "creator"
+                    ]["score"],
+                    95,
+                )
+                for ep in state["episodes"]:
+                    if ep["episode_id"] == 31:
+                        self.assertNotIn("creator", ep)
+                        continue
+                    meta = ep["creator"]
+                    self.assertTrue(
+                        meta["facts"][0]["sources"][0]["url"].startswith("https://")
+                    )
+                    if str(ep["episode_id"]) in reasons:
+                        self.assertEqual(
+                            meta["category"], reasons[str(ep["episode_id"])]
+                        )
+                self.assertFalse(run(r, live=True, ask=self.recovery_model)["planned"])
+                path.unlink()
+                state["episodes"].clear()
+                result = run(r, live=True, ask=self.recovery_model)
+                self.assertEqual(result["approved"], [1, 2, 3], result)
+
+    def test_evidence_diagnostics(self):
+        from script_creator.agents import fact_checker
+        from script_creator.state import Deferred
+
+        with patch.object(fact_checker, "sources", return_value=[]):
+            with self.assertRaisesRegex(Deferred, "No usable"):
+                fact_checker.check(self.ask, TINY, {})
+
+        with patch.object(
+            fact_checker,
+            "sources",
+            return_value=[dict(EVIDENCE[0], excerpt="wrong source")],
+        ):
+            with self.assertRaisesRegex(Deferred, "Invalid quotation"):
+                fact_checker.check(self.ask, TINY, {})
+
+    def test_card_index_and_exhausted_category(self):
+        from script_creator.agents.fact_checker import check
+        from script_creator.runner import refill
+        from script_creator.state import Deferred
+
+        topic = dict(
+            card="bee", category="animals", title="Honeybee directions", angle="Dance"
+        )
+        ref = dict(index=0)
+        ask = Mock(
+            return_value=dict(
+                verified=True,
+                facts=[
+                    dict(claim="Distance and direction", disputed=False, evidence=[ref])
+                ],
+            )
+        )
+        self.assertEqual(
+            check(ask, TINY, topic)[0]["sources"][0]["quote"],
+            knowledge("evergreen")["bee"]["excerpt"],
+        )
+        ref.update(index=1)
+        with self.assertRaises(Deferred):
+            check(ask, TINY, topic)
+        journal = dict(
+            assignments={"15": [topic]}, rejected=["15:0"], refills={"15": 1}
+        )
+        gap = [dict(episode_id=15)]
+        self.assertEqual(
+            refill(
+                self.recovery_model,
+                TINY,
+                journal,
+                gap,
+                dict(used=[], titles=[], recent=[], metrics={}),
+                Mock(),
+            ),
+            gap,
+        )
+        self.assertNotEqual(journal["assignments"]["15"][-1]["category"], "animals")
+
+    def test_html_results_cannot_borrow_another_snippet(self):
+        from core.shared.web_search import _via_html
+
+        html = (
+            '<a class="result__a" href="https://a.example">First</a>'
+            '<a class="result__a" href="https://b.example">Second</a>'
+            '<div><a class="result__snippet">Reliable <b>evidence</b> here</a></div>'
+        )
+        with patch("requests.post", return_value=Mock(ok=True, text=html)):
+            rows = _via_html(
+                "query", region="in-en", timelimit=None, max_results=3, safesearch="on"
+            )
+        self.assertEqual([r["body"] for r in rows], ["", "Reliable evidence here"])
+
+    def test_recovery_only_accepts_reviewed_sourced_categories(self):
+        from script_creator.agents.topic_critic import select
+
+        cards = knowledge("evergreen")
+        valid = dict(
+            category="animals",
+            title="The hive points the way",
+            angle="Bee movement",
+            query="honey bee waggle dance",
+            source=None,
+            card="bee",
+            scores=dict.fromkeys(TOPIC, 90),
+        )
+        for update in (
+            {"scores": dict.fromkeys(TOPIC, 69)},
+            {"card": "unknown"},
+            {"category": "math"},
+            {"source": 0},
+        ):
+            ask = Mock(return_value={"topics": [{**valid, **update}]})
+            self.assertFalse(select(ask, TINY, [], [], [], {}, [], 3, cards=cards))
+        self.assertFalse(
+            select(
+                Mock(return_value={"topics": [valid]}),
+                TINY,
+                [],
+                [valid["title"]],
+                [],
+                {},
+                [],
+                3,
+                cards=cards,
+            )
+        )
+
+    def test_empty_search_recovers_only_evergreen_reference(self):
+        from script_creator.agents.web_researcher import sources
+
+        topic = dict(query="Honey bee", category="animals")
+        with (
+            patch("script_creator.agents.web_researcher.ddg_text", return_value=[]),
+            patch("requests.get") as get,
+        ):
+            get.return_value.json.return_value = {
+                "query": {
+                    "pages": [dict(title="Honey bee", lastrevid=1245, extract=QUOTE)]
+                }
+            }
+            self.assertEqual(
+                sources(topic)[0]["url"],
+                "https://en.wikipedia.org/w/index.php?oldid=1245",
+            )
+            topic["news"] = dict(publisher="google_news", title="Bees", excerpt="Bees")
+            self.assertFalse(sources(topic))
+            get.assert_called_once()
+
+    def test_expired_backlog_cache_cannot_reach_upload_without_media(self):
+        from core.pipeline.execution import ExecutionMixin
+
+        runner = Mock()
+        runner.cfg.slots = {"primary": None}
+        runner._is_quota_blocked.return_value = False
+        runner._effective_targets.return_value = {"yt", "ig", "fb"}
+        runner.plugin.resolve_media_path.return_value = self.root / "missing.mp4"
+        runner.plugin.generate_episode_media.side_effect = RuntimeError(
+            "entered renderer"
+        )
+        ep = dict(
+            episode_id=50,
+            slot="backlog",
+            status="generated",
+            instagram_url="instagram",
+            facebook_url="facebook",
+            storage_video_url="https://res.cloudinary.com/demo/video/upload/expired.mp4",
+        )
+        with patch("core.pipeline.execution.requests.get") as get:
+            get.return_value = Mock(ok=False, status_code=503, content=b"", text="")
+            self.assertTrue(ExecutionMixin.process_episode(runner, ep))
+            runner.plugin.generate_episode_media.assert_not_called()
+            get.return_value = Mock(ok=False, status_code=404)
+            with self.assertRaisesRegex(RuntimeError, "entered renderer"):
+                ExecutionMixin.process_episode(runner, ep)
+            runner.plugin.generate_episode_media.assert_called_once_with(
+                ep, force=False
+            )
+            runner.yt.upload_short.assert_not_called()
+            self.assertNotIn("storage_video_url", ep)
+            self.assertEqual(
+                (ep["instagram_url"], ep["facebook_url"]), ("instagram", "facebook")
+            )
 
     def test_dispatch(self):
         for ch in (TINY, "zinker"):
