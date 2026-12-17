@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import io
+import json
 import math
 import os
 import re
@@ -75,7 +76,7 @@ def digest_stream(chunks, limit):
         digest.update(chunk)
     return digest.hexdigest(), count
 
-def migrate(data, channel, artifact_id, uploader, delete, remaining):
+def migrate(data, channel, artifact_id, uploader, delete, remaining, approved=frozenset()):
     """When an upload is uncertain, leave the original ZIP intact."""
     with ZipFile(io.BytesIO(data)) as archive:
         members = candidates(archive)
@@ -84,18 +85,28 @@ def migrate(data, channel, artifact_id, uploader, delete, remaining):
         total = sum(member.file_size for member in members)
         if total > remaining:
             raise Hold("remaining video budget too small")
-        unique = set()
+        # Check the complete ZIP's hash set before the first write. Paths are
+        # JSON-escaped and prefixed so they cannot become workflow commands.
+        indexed = []
         for member in members:
-            data = archive.read(member)
-            sha = hashlib.sha256(data).hexdigest()
+            sha = hashlib.sha256(archive.read(member)).hexdigest()
+            indexed.append((member, sha))
+            if uploader is None:
+                print(f"{artifact_id}: candidate " + json.dumps(
+                    {"path": member.filename, "sha256": sha, "bytes": member.file_size},
+                    ensure_ascii=True), flush=True)
+        if uploader is not None and not {sha for _, sha in indexed} <= approved:
+            raise Hold("not every video hash in this ZIP was approved")
+        unique = set()
+        for member, sha in indexed:
             if sha in unique:
                 continue
             public_id = f"shorts-recovery/legacy/{channel}/{sha}"
-            if uploader is not None and not uploader(public_id, data, sha):
+            if uploader is not None and not uploader(public_id, archive.read(member), sha):
                 raise Hold("private copy could not be verified")
             unique.add(sha)
-            # IDs and hashes make the copy discoverable without logging private URLs.
-            print(f"{artifact_id}: {'planned' if uploader is None else 'verified'} {public_id} ({len(data)} bytes)", flush=True)
+            if uploader is not None:
+                print(f"{artifact_id}: verified {public_id} ({member.file_size} bytes)", flush=True)
         if uploader is not None:
             delete(artifact_id)
             return "deleted migrated mixed archive", total
@@ -184,9 +195,13 @@ def main():
     p.add_argument("--ids", required=True, help="comma-separated numeric artifact IDs (1–10)")
     p.add_argument("--channel", required=True, choices=("tiny-genius", "zinker"))
     p.add_argument("--apply", action="store_true")
+    p.add_argument("--approved-sha256", default="", help="comma-separated SHA-256 hashes from reviewed dry run")
     args = p.parse_args()
     if not re.fullmatch(r"[1-9][0-9]{0,17}(,[1-9][0-9]{0,17}){0,9}", args.ids):
         p.error("supply one to ten comma-separated artifact IDs")
+    if args.apply and not re.fullmatch(r"[0-9a-f]{64}(,[0-9a-f]{64}){0,399}", args.approved_sha256):
+        p.error("Apply requires reviewed lowercase SHA-256 values, comma-separated with no spaces")
+    approved = frozenset(args.approved_sha256.split(",")) if args.approved_sha256 else frozenset()
     ids = list(dict.fromkeys(map(int, args.ids.split(","))))
     token = os.environ.get("GH_TOKEN")
     if not token or os.environ.get("GITHUB_REPOSITORY") != REPO:
@@ -258,7 +273,7 @@ def main():
                 size = sum(x.file_size for x in candidates(archive))
             if size > budget:
                 raise Hold("remaining video budget too small")
-            outcome, _ = migrate(buf, channel, artifact_id, upload, delete, budget)
+            outcome, _ = migrate(buf, channel, artifact_id, upload, delete, budget, approved)
             budget -= size
             print(f"{artifact_id}: {outcome}", flush=True)
         except Exception as exc:

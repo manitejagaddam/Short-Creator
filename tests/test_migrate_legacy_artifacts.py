@@ -1,4 +1,6 @@
+import hashlib
 import io
+import contextlib
 import stat
 import unittest
 from datetime import datetime, timezone
@@ -13,6 +15,8 @@ def archive(files):
             zipped.writestr(name, data)
     return buf.getvalue()
 
+APPROVED = {hashlib.sha256(b"a").hexdigest(), hashlib.sha256(b"b").hexdigest()}
+
 class LegacyMigrationTest(unittest.TestCase):
     def test_only_after_all_verified(self):
         data = archive([("output/a.mp4", b"a"), ("output/b.mp4", b"b"),
@@ -21,7 +25,7 @@ class LegacyMigrationTest(unittest.TestCase):
         def upload(key, content, sha):
             committed.append((key, content, sha))
             return True
-        result, size = migrate(data, "zinker", 3, upload, lambda i: committed.append(i), 2)
+        result, size = migrate(data, "zinker", 3, upload, lambda i: committed.append(i), 2, APPROVED)
         self.assertEqual((result, size), ("deleted migrated mixed archive", 2))
         self.assertEqual(committed[-1], 3)
         self.assertTrue(all(item[0].startswith("shorts-recovery/legacy/zinker/")
@@ -31,8 +35,26 @@ class LegacyMigrationTest(unittest.TestCase):
         data = archive([("a.mp4", b"a"), ("b.mp4", b"b")])
         deleted = []
         with self.assertRaises(Hold):
-            migrate(data, "tiny-genius", 5, lambda _, x, __: x == b"a", deleted.append, 2)
+            migrate(data, "tiny-genius", 5, lambda _, x, __: x == b"a", deleted.append, 2, APPROVED)
         self.assertEqual(deleted, [])
+
+    def test_unapproved_member_holds_entire_zip_before_writes(self):
+        data = archive([("a.mp4", b"a"), ("b.mp4", b"b")])
+        calls = []
+        with self.assertRaisesRegex(Hold, "not every video hash"):
+            migrate(data, "tiny-genius", 5, lambda *x: calls.append(x), calls.append, 2,
+                    {hashlib.sha256(b"a").hexdigest()})
+        self.assertEqual(calls, [])
+
+    def test_candidate_paths_are_logged_as_safe_json(self):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            migrate(archive([("out/\nerror.mp4", b"a")]), "zinker", 3,
+                    None, lambda i: None, 80)
+        output = buffer.getvalue()
+        self.assertEqual(len(output.splitlines()), 1)
+        self.assertTrue(output.startswith("3: candidate "))
+        self.assertIn('"path": "out/\\nerror.mp4"', output)
 
     def test_unknown_files_and_traversal_hold_before_uploading(self):
         for name in ("../video.mp4", "unclassified.bin", "/a.mp4", "c:\\video.mp4"):
