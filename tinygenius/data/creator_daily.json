@@ -3,18 +3,21 @@
   "version": 1,
   "approved": {},
   "errors": {
-    "15": "Invalid quotation or insufficient independent evidence",
-    "103": "Invalid quotation or insufficient independent evidence",
+    "15": "Script failed editorial gate",
+    "103": "Fact checker rejected premise",
     "102": "Script failed editorial gate"
   },
-  "calls": 11,
+  "calls": 24,
   "rejected": [
     "15:0",
     "103:0",
     "102:0",
     "15:1",
     "103:1",
-    "102:1"
+    "102:1",
+    "15:2",
+    "103:2",
+    "102:2"
   ],
   "progress": {},
   "slot_ids": {},
@@ -55,6 +58,25 @@
           "performance": 78
         },
         "score": 87.81,
+        "news": null
+      },
+      {
+        "category": "math",
+        "title": "The One‑Sided Loop That Turns Your Paper Into a Magic Trick",
+        "angle": "Show kids how a Möbius strip can be made with a single cut, then twist into a never‑ending ribbon that flips inside‑out.",
+        "query": "Möbius strip construction half twist reattach ends",
+        "source": null,
+        "card": "math",
+        "scores": {
+          "relevance": 90,
+          "curiosity": 94,
+          "storytelling": 88,
+          "visuals": 86,
+          "freshness": 80,
+          "originality": 82,
+          "performance": 84
+        },
+        "score": 88.88,
         "news": null
       }
     ],
@@ -101,6 +123,25 @@
         },
         "score": 84.62,
         "news": null
+      },
+      {
+        "category": "history",
+        "title": "The Singing Pillars of Hampi: How Stone Beats Made a Temple Dance",
+        "angle": "Investigate the mysterious acoustic columns of Hampi’s stone chariot streets and why striking them creates musical tones.",
+        "query": "Hampi stone pillars acoustic music",
+        "source": null,
+        "card": "history",
+        "scores": {
+          "relevance": 84,
+          "curiosity": 89,
+          "storytelling": 82,
+          "visuals": 81,
+          "freshness": 73,
+          "originality": 80,
+          "performance": 79
+        },
+        "score": 83.81,
+        "news": null
       }
     ],
     "102": [
@@ -145,6 +186,25 @@
           "performance": 80
         },
         "score": 88.5,
+        "news": null
+      },
+      {
+        "category": "space",
+        "title": "Why Does Space Need a Soundtrack? (Kid‑Safe Mystery)",
+        "angle": "Explore how scientists turn invisible space data into audible music, turning vacuum silence into a cosmic song.",
+        "query": "NASA space data sonification vacuum sound waves",
+        "source": null,
+        "card": "orbit",
+        "scores": {
+          "relevance": 88,
+          "curiosity": 92,
+          "storytelling": 85,
+          "visuals": 80,
+          "freshness": 78,
+          "originality": 84,
+          "performance": 80
+        },
+        "score": 86.44,
         "news": null
       }
     ]
@@ -347,11 +407,24 @@
     "102:0": "No usable source excerpts",
     "15:1": "Invalid quotation or insufficient independent evidence",
     "103:1": "Invalid quotation or insufficient independent evidence",
-    "102:1": "Script failed editorial gate"
+    "102:1": "Script failed editorial gate",
+    "15:2": "Script failed editorial gate",
+    "103:2": "Fact checker rejected premise",
+    "102:2": "Script failed editorial gate"
   },
   "refills": {
-    "15": 1,
-    "103": 1,
-    "102": 1
+    "15": 2,
+    "103": 2,
+    "102": 2
+  },
+  "review_diagnostics": {
+    "15:2": {
+      "score": 79.5,
+      "findings": "[{'id': 'dialogue', 'issue': 'The script relies on narration rather than spoken dialogue, which may lower engagement for dialogue‑focused rubrics.', 'fix': 'Add brief spoken lines or questions for the presenter to address the audience directly.'}, {'id': 'escalation', 'issue': 'The escalation of surprise could be stronger between scenes 5 and 6.', 'fix': 'Insert a moment of curiosity (e.g., \"Can we cut it? What happens?\") before the test of the edge.'}, {'id': 'payoff', 'issue': 'The final payof"
+    },
+    "102:2": {
+      "score": 0,
+      "findings": "['Wrong word count: 38']"
+    }
   }
 }
