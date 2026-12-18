@@ -4690,5 +4690,115 @@
     ],
     "video_generated": true,
     "video_title": "Nine Mangoes and Three Empty Baskets"
+  },
+  {
+    "story": {
+      "episode_id": 163,
+      "title": "Can a Square Hide Five Squares?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "topic_category": "free",
+      "hook": "ఈ బొమ్మలో ఎన్ని చతురస్రాలు దాక్కున్నాయి?",
+      "takeaway": "A two by two grid has four small squares and one large square.",
+      "visual_idea": "Close view of a square board divided into four equal square tiles. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+      "quiz_question": "వేలితో బయట అంచుని చుట్టూ తిప్పు.",
+      "full_story": "ఈ బొమ్మలో ఎన్ని చతురస్రాలు దాక్కున్నాయి? నాలుగు రంగుల పలకలు దగ్గరగా పెట్టు. పైన రెండు కింద మరో రెండు. నాలుగే అనుకున్నావా? ఇంకొకటి వెతుకు! వేలితో బయట అంచుని చుట్టూ తిప్పు. అరే నాలుగూ కలిసి పెద్ద చతురస్రం అయ్యాయి! చిన్నవి నాలుగు పెద్దది ఒకటి మొత్తం ఐదు!"
+    },
+    "transcript": "ఈ బొమ్మలో ఎన్ని చతురస్రాలు దాక్కున్నాయి?\nనాలుగు రంగుల పలకలు దగ్గరగా పెట్టు.\nపైన రెండు కింద మరో రెండు.\nనాలుగే అనుకున్నావా? ఇంకొకటి వెతుకు!\nవేలితో బయట అంచుని చుట్టూ తిప్పు.\nఅరే నాలుగూ కలిసి పెద్ద చతురస్రం అయ్యాయి!\nచిన్నవి నాలుగు పెద్దది ఒకటి మొత్తం ఐదు!",
+    "script": [
+      {
+        "id": 1,
+        "narration": "ఈ బొమ్మలో ఎన్ని చతురస్రాలు దాక్కున్నాయి?",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "a square board divided into four equal square tiles",
+        "subtitle_tenglish": "Ee bommalo enni chathurasraalu daakkunnaayi?",
+        "visual_prompt": "Close view of a square board divided into four equal square tiles. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "Can a Square",
+        "deity": ""
+      },
+      {
+        "id": 2,
+        "narration": "నాలుగు రంగుల పలకలు దగ్గరగా పెట్టు.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "four colourful square tiles sliding into a square",
+        "subtitle_tenglish": "Naalugu rangula palakalu daggaragaa pettu.",
+        "visual_prompt": "Wide establishing view of four colourful square tiles sliding into a square. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Can a Square",
+        "deity": ""
+      },
+      {
+        "id": 3,
+        "narration": "పైన రెండు కింద మరో రెండు.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "two rows of two tiles viewed straight down",
+        "subtitle_tenglish": "Paina rendu kinda maro rendu.",
+        "visual_prompt": "Overhead view of two rows of two tiles viewed straight down. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Can a Square",
+        "deity": ""
+      },
+      {
+        "id": 4,
+        "narration": "నాలుగే అనుకున్నావా? ఇంకొకటి వెతుకు!",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "child leaning closer with a magnifier over the board",
+        "subtitle_tenglish": "Naaluge anukunnaavaa? Inkokati vethuku!",
+        "visual_prompt": "Low angle view of child leaning closer with a magnifier over the board. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Can a Square",
+        "deity": ""
+      },
+      {
+        "id": 5,
+        "narration": "వేలితో బయట అంచుని చుట్టూ తిప్పు.",
+        "pause_after_sec": 0.45,
+        "delivery": "curious",
+        "title": "finger tracing the outside border of all four tiles",
+        "subtitle_tenglish": "Velitho bayata anchuni chuttoo thippu.",
+        "visual_prompt": "Over shoulder view of finger tracing the outside border of all four tiles. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Can a Square",
+        "deity": ""
+      },
+      {
+        "id": 6,
+        "narration": "అరే నాలుగూ కలిసి పెద్ద చతురస్రం అయ్యాయి!",
+        "pause_after_sec": 0.13,
+        "delivery": "delighted",
+        "title": "golden outline around the whole two by two grid",
+        "subtitle_tenglish": "Are naalugu kalisi pedda chathurasram ayyaayi!",
+        "visual_prompt": "Side view of golden outline around the whole two by two grid. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "Can a Square",
+        "deity": ""
+      },
+      {
+        "id": 7,
+        "narration": "చిన్నవి నాలుగు పెద్దది ఒకటి మొత్తం ఐదు!",
+        "pause_after_sec": 0.13,
+        "delivery": "delighted",
+        "title": "four coloured tiles inside a bold square frame",
+        "subtitle_tenglish": "Chinnavi naalugu peddadi okati motham aidu!",
+        "visual_prompt": "Front reaction view of four coloured tiles inside a bold square frame. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "Can a Square",
+        "deity": ""
+      }
+    ],
+    "video_generated": true,
+    "video_title": "Can a Square Hide Five Squares?"
   }
 ]
