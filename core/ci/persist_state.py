@@ -38,6 +38,20 @@ def reconcile(path, base, ours, remote, work):
                 report = {key: hashlib.sha256(raw or b"").hexdigest()
                           for key, raw in (("base", base), ("local", ours), ("remote", remote))}
                 report["ledger"] = Path(path).name
+                # Include only numeric balances and opaque operation IDs, never labels or raw documents.
+                import re
+                for label, raw in (("base", base), ("local", ours), ("remote", remote)):
+                    try:
+                        report[label + "_balances"] = {
+                            day: {"used": int(row["used"]), "images": int(row.get("images", 0)),
+                                  "operations": {key: [int(v[0]), int(v[2]), int(v[3])]
+                                                 for key, v in row.get("operations", {}).items()
+                                                 if re.fullmatch("[0-9a-f]{32}", key)}}
+                            for day, row in json.loads(raw or b"{}").get("days", {}).items()
+                            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day)
+                        }
+                    except (KeyError, ValueError, TypeError, AttributeError, IndexError):
+                        pass
                 (Path(os.environ["RUNNER_TEMP"]) / "quota-conflict.json").write_text(json.dumps(report))
             raise RuntimeError("Quota ledger needs reconciliation") from exc
     if remote is None or remote == base or remote == ours:

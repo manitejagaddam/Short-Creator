@@ -840,6 +840,7 @@ def _publish_long_episode(
     def checkpoint():
         save_long_episodes_doc(state, state_path)
 
+    attempts_before = int(ep.get("attempts") or 0)
     long_cld_ep_id = 100_000 + eid
 
     # 1. YouTube regular Video upload (16:9, watch?v=, zero #Shorts, optional .srt)
@@ -1040,13 +1041,17 @@ def _publish_long_episode(
         ep["status"] = STATUS_UPLOADED
         ep.pop("postponed_reason", None)
         ep.pop("last_error", None)
-        if ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
-            cld_cleanup = {**ep, "episode_id": long_cld_ep_id}
-            runner.meta.delete_cloudinary_cache(cld_cleanup)
-            ep.pop("cloudinary_public_id", None)
-            ep.pop("storage_video_url", None)
-        cleanup_supabase_staging(runner.store, ep)
-        ep.pop("staged_scenes_urls", None)
+        checkpoint()
+        try:
+            if ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
+                cld_cleanup = {**ep, "episode_id": long_cld_ep_id}
+                runner.meta.delete_cloudinary_cache(cld_cleanup)
+                ep.pop("cloudinary_public_id", None)
+                ep.pop("storage_video_url", None)
+            cleanup_supabase_staging(runner.store, ep)
+            ep.pop("staged_scenes_urls", None)
+        except Exception:
+            print("::warning::Long episode published. Temporary media cleanup remains pending.")
 
     ep["updated_at"] = runner.now().isoformat(timespec="seconds")
     save_long_episodes_doc(state, state_path)
@@ -1055,7 +1060,9 @@ def _publish_long_episode(
     return {
         "channel": runner.cfg.slug,
         "mode": "long_publish",
-        "ok": True,
+        "ok": not missing,
+        "postponed": bool(missing and ep.get("postponed_reason") and
+                          int(ep.get("attempts") or 0) == attempts_before and not ep.get("quarantined")),
         "episode_id": eid,
         "status": ep.get("status"),
         "youtube_url": ep.get("youtube_url"),

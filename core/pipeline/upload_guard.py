@@ -1,5 +1,6 @@
 """Persist upload intent and minimal receipts across runner restarts."""
 
+from datetime import datetime
 import hashlib
 import os
 from pathlib import Path
@@ -35,7 +36,9 @@ def guarded(
         scope = f"{runner.cfg.slug}:{'long' if long else 'short'}:{ep['episode_id']}:{platform}"
         journal = ep.setdefault("upload_operations", {})
         attempt = uuid4().hex
+        title = str(kwargs.get("title") or "").strip()
         new = dict(
+            title_hash=hashlib.sha256(title.encode()).hexdigest(),
             key=f"{scope}:{version}",
             attempt=attempt,
             status="pending",
@@ -54,9 +57,43 @@ def guarded(
 
         op = transaction(claim) if shared else claim({})[0]
         journal[platform] = op
-        if op["attempt"] == attempt:
-            save()
-            result = upload(**kwargs)
+        if op["status"] != "confirmed":
+            if op["attempt"] == attempt:
+                save()
+                result = upload(**kwargs)
+            else:
+                found = None
+                if (
+                    platform == "youtube"
+                    and title
+                    and op["key"] == new["key"]
+                    and op.get("title_hash") == new["title_hash"]
+                ):
+                    found = runner._find_existing_youtube_upload(ep, title)
+                if (
+                    not found
+                    or not found.get("video_id")
+                    or not found.get("published_at")
+                ):
+                    raise UnresolvedUpload(
+                        f"{scope} pending. Verify platform identity before retry."
+                    )
+                published = datetime.fromisoformat(
+                    found["published_at"].replace("Z", "+00:00")
+                )
+                started = datetime.fromisoformat(op["started"])
+                if (
+                    not published.tzinfo
+                    or not started.tzinfo
+                    or published < started.replace(microsecond=0)
+                ):
+                    raise UnresolvedUpload(
+                        "Candidate predates upload intent or has no timezone"
+                    )
+                result = dict(
+                    video_id=found["video_id"],
+                    url="https://www.youtube.com/watch?v=" + found["video_id"],
+                )
             receipt = {
                 k: result[k] for k in ("video_id", "media_id", "url") if result.get(k)
             }
@@ -69,7 +106,9 @@ def guarded(
 
                 def confirm(state):
                     current = state["publications"][scope]
-                    if current["attempt"] != attempt:
+                    if current["attempt"] != op["attempt"] or (
+                        current.get("receipt") and current["receipt"] != receipt
+                    ):
                         raise UnresolvedUpload("Upload ownership changed")
                     state["publications"][scope] = op
                     return None, True
@@ -77,15 +116,11 @@ def guarded(
                 transaction(confirm)
             # The durable receipt precedes optional metadata and quota writes.
             save()
-        elif op.get("status") == "confirmed":
+        else:
             result = dict(op["receipt"])
             if platform == "youtube" and not result.get("url"):
                 result["url"] = "https://www.youtube.com/watch?v=" + result["video_id"]
             save()
-        else:
-            raise UnresolvedUpload(
-                f"{scope} has an unresolved upload. Verify the platform before retry."
-            )
         if platform == "youtube":
             runner.quota.record(
                 COST_TABLE["upload"] + READ_MARGIN_UNITS,

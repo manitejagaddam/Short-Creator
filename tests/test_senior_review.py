@@ -97,6 +97,30 @@ class ReviewTests(unittest.TestCase):
                     uploader.assert_called_once()
                     self.assertEqual(runner.quota._today()["calls"]["upload"], 1)
 
+    @patch.dict(os.environ, AI_QUOTA_STORE="local")
+    def test_lost_response_reconciles_without_reupload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = Mock()
+            runner.cfg.slug = "tiny_genius"
+            runner.now.return_value.isoformat.return_value = "2026-12-17T18:00:00+05:30"
+            runner.quota = YouTubeQuotaLedger(Path(tmp) / "ledger.json")
+            runner._find_existing_youtube_upload.return_value = dict(
+                video_id="abcdefghi12", published_at="2026-12-17T12:31:00Z"
+            )
+            upload = Mock(side_effect=TimeoutError())
+            wrapped = guarded(
+                runner, {"episode_id": 12}, "youtube", Mock(), upload, long=True
+            )
+            with self.assertRaises(TimeoutError):
+                wrapped(title="episode", video_url="render")
+            with self.assertRaises(UnresolvedUpload):
+                wrapped(title="episode", video_url="other")
+            self.assertEqual(
+                wrapped(title="episode", video_url="render")["video_id"], "abcdefghi12"
+            )
+            upload.assert_called_once()
+            self.assertEqual(runner.quota._today()["calls"]["upload"], 1)
+
     def test_unicode_matching(self):
         self.assertNotEqual(_normalize_title_key("కల"), _normalize_title_key("కాల"))
         self.assertEqual(_normalize_title_key("⭐ ఏది ABC #Shorts"), "ఏది abc")

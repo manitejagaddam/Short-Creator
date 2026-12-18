@@ -52,9 +52,17 @@ def report(channel, day, root=Path(".")):
     bonus = [e for e in shorts if e.get("slot") == "bonus_2300"]
     scores = sorted((r.get("data", {}).get("meta", {}).get("score", 0)
                      for r in journal.get("fifo", [])), reverse=True)
+    unresolved = [
+        f"{kind} #{int(ep['episode_id'])} {platform}"
+        for kind, rows in (("Short", shorts), ("Long", longs)) for ep in rows
+        for platform, op in ep.get("upload_operations", {}).items()
+        if platform in ("youtube", "instagram", "facebook") and not ep.get(platform + "_url")
+        and op.get("status") in ("pending", "confirmed")
+    ]
     entries = [
         f"### {channel} delivery for {today} IST",
         f"- YouTube Shorts receipts today {receipts_today(regular, day)}/3",
+        f"- Uploads needing reconciliation {', '.join(unresolved) or 'none'}",
         f"- Bonus YouTube receipts {receipts_today(bonus, day)}",
         f"- Ranked backup scores {scores}",
         f"- Today's generated Shorts awaiting YouTube {sum(e.get('status') == 'generated' for e in pending)}",
