@@ -13,7 +13,7 @@ CHANNEL_ONLY = {
 COMMON = (
     SHARED
     | LONG
-    | {"create_scripts"}
+    | {"create_scripts", "refill_reserve"}
     | {
         "run_catchup",
         "run_slot",
@@ -60,6 +60,8 @@ def commands(env):
         "render_only",
     }:
         return [["--preview", channel, action]]
+    if action == "refill_reserve":
+        return [["-m", "script_creator.runner", "--channel", channel, "--stock-only", mode]]
     if action == "create_scripts":
         return [["-m", "script_creator.runner", "--channel", channel, "--today", mode]]
     if action in SHARED:

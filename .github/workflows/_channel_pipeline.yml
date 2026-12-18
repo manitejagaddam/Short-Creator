@@ -478,7 +478,7 @@ jobs:
       # Preserve media first. Successful catch-ups already have the job log
       # and delivery summary, and Zinker logs can contain large PNG frames.
       - name: Upload diagnostic logs
-        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success' && (failure() || inputs.action != 'run_catchup')
+        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success' && (failure() || (inputs.action != 'run_catchup' && inputs.action != 'refill_reserve'))
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:

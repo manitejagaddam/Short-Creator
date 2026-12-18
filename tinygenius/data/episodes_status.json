@@ -3470,12 +3470,11 @@
       "playlist_order": 8,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
-      "title": "Why Every Triangle Makes Bridges Nearly Unbreakable!",
-      "hook": "Why does a square frame wobble flat the second you push its side?",
-      "takeaway": "A triangle's three sides lock every angle tight, spreading heavy weight evenly across bridges!",
+      "title": "Why One Stick Stops a Square From Wobbling",
+      "hook": "నాలుగు కర్రల చతురస్రం ఎందుకు వాలిపోతోంది?",
+      "takeaway": "A diagonal brace makes triangles that resist changes of shape.",
       "visual_idea": "Animated force arrows showing a square collapsing sideways while a crisp truss triangle stays rock solid",
-      "youtube_title": "🔺 Why Bridges Use Triangles Instead of Squares! #shorts",
-      "youtube_description": "",
+      "youtube_title": "Why One Stick Stops a Square From Wobbling #shorts",
       "youtube_tags": [
         "why triangles are strong",
         "bridge math kids",
@@ -3485,10 +3484,6 @@
       ],
       "instagram_caption": "",
       "status": "generated",
-      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_every_triangle_makes_bridges_nearly_unbreakable.mp4",
-      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_every_triangle_makes_bridges_nearly_unbreakable_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797264292/tiny_genius/episodes/ep_83.mp4",
-      "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_scheduled_at": null,
@@ -3500,77 +3495,107 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-16T16:59:39.919822+00:00",
+      "updated_at": "2026-12-18T11:50:16.931669+05:30",
       "last_uploaded_at": "2026-12-16T09:12:06+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
           "title": "The Square Wobble",
-          "narration": "Why does a square frame wobble flat the second you push its side?",
+          "narration": "నాలుగు కర్రల చతురస్రం ఎందుకు వాలిపోతోంది?",
           "delivery": "curious, leaning in",
           "image_query": "wobbly square frame",
-          "visual_prompt": "Animated 2D cartoon square frame collapsing sideways under a push hand, big worried eyes, bright colors, diagram safe zone x=120..1176 y=280..1140, mascot ON in lower corner",
-          "pause_after_sec": 0.12
+          "visual_prompt": "A child's fingertips nudging a hinged square made of four craft sticks, top edge shifting sideways. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.12,
+          "subtitle_tenglish": "Naalugu karrala chathurasram enduku vaalipothondhi?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 2,
           "title": "The Triangle Challenger",
-          "narration": "But build a triangle and it refuses to budge an inch!",
+          "narration": "కర్రలు వంగలేదు కదా మరి ఏం కదిలింది?",
           "delivery": "excited gasp",
           "image_query": "stiff triangle truss",
-          "visual_prompt": "Side-by-side comparison showing a solid triangle laughing at a squished square, energetic motion lines, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.15
+          "visual_prompt": "Close view of straight wooden sticks forming a leaning parallelogram on blue paper. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.15,
+          "subtitle_tenglish": "Karralu vangaledhu kadhaa mari em kadhilindhi?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 3,
           "title": "The Secret Lock",
-          "narration": "No matter how hard you shove, those three straight sides lock every angle tight.",
+          "narration": "మూలల్లోని జాయింట్లు తిరిగాయి చూశావా?",
           "delivery": "suspenseful whisper",
           "image_query": "locked geometric angles",
-          "visual_prompt": "Zoomed cross-section of triangle corners glowing with bright neon lock icons, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.12
+          "visual_prompt": "Macro detail of round brass pivots rotating where two sticks meet, changing the corner angle. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.12,
+          "subtitle_tenglish": "Moolalloni jointlu thirigaayi choosaavaa?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 4,
           "title": "The Heavy Weight",
-          "narration": "Heavy weight!",
+          "narration": "ఒక్క కర్రతో ఆపాలంటే ఎక్కడ పెట్టాలి?",
           "delivery": "punchy, dramatic",
           "image_query": "giant school bus weight",
-          "visual_prompt": "A heavy cartoon school bus landing on top of a single tiny triangle, dramatic pause, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.4
+          "visual_prompt": "Child holding a fifth longer stick over a square frame and considering opposite corners. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.4,
+          "subtitle_tenglish": "Okka karratho aapaalante ekkada pettaali?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 5,
           "title": "Spreading the Load",
-          "narration": "Instead of breaking, the triangle shares that giant load down both legs evenly.",
+          "narration": "ఎదురెదురు మూలల్ని కలిపితే రెండు త్రిభుజాలు!",
           "delivery": "amazed tone",
           "image_query": "force arrows splitting",
-          "visual_prompt": "Bright colorful force arrows splitting evenly down the two sides of the triangle, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.12
+          "visual_prompt": "Overhead exact square with a single bright diagonal brace connecting opposite corners to form two triangles. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.12,
+          "subtitle_tenglish": "Edhuredhuru moolalni kalipithe rendu thribhujaalu!",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 6,
           "title": "Bridge Builders",
-          "narration": "That is why giant steel bridges use thousands of triangles to stay unbreakable.",
+          "narration": "ఇప్పుడు నెట్టినా ఆకారం అంత తేలిగ్గా మారదు.",
           "delivery": "warm wonder",
           "image_query": "steel bridge triangles",
-          "visual_prompt": "Chunky animated cartoon bridge made of glowing crisscross triangles over a blue river, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.15
+          "visual_prompt": "Side by side leaning unbraced frame and stable diagonally braced square frame under a gentle push. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.15,
+          "subtitle_tenglish": "Ippudu nettinaa aakaaram antha theliggaa maaradhu.",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 7,
           "title": "The Rewatch Question",
-          "narration": "Can you spot three triangles hiding in your bicycle right now?",
+          "narration": "వంతెన మీద ఇలాంటి త్రిభుజాలు వెతుకుతావా?",
           "delivery": "playful challenge",
           "image_query": "bicycle frame triangles",
-          "visual_prompt": "A bicycle blinking bright star highlights on its frame triangles, inviting rewatch, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.15
+          "visual_prompt": "Child spotting a row of triangular steel braces along a real railway bridge across a river. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.15,
+          "subtitle_tenglish": "Vanthena meedha ilaanti thribhujaalu vethukuthaavaa?",
+          "visual_version": "telugu-v2"
         }
       ],
-      "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_83",
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "guess_prompt": "ఒక్క కర్ర ఎక్కడ పెట్టాలి?",
+      "cheat_sheet": {
+        "title": "Try a brace",
+        "bullets": [
+          "Four loose corners",
+          "Add one diagonal",
+          "Two triangles"
+        ]
+      },
+      "tts_lang": "te-IN",
+      "creator": {
+        "date": "2026-12-18",
+        "selected": true,
+        "score": 94.3,
+        "hash": "76e55f6964ee390b627f01e456d8608dc9672c64b2e58d0317ebab707a25702d",
+        "category": "math",
+        "version": 1,
+        "without_script": "6479ca881478761f6de5f8debf082a1de2f171eaf24df133140bfba545deeea6"
+      }
     },
     {
       "episode_id": 28,
@@ -3589,12 +3614,11 @@
       "playlist_order": 8,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
-      "title": "You Are Literally Made of Stardust!",
-      "hook": "Did you know the tiny pieces inside your bones were actually baked inside ancient stars?",
-      "takeaway": "Giant stars long ago forged elements like carbon, calcium, and iron before bursting into space clouds that later formed our Sun, Earth, and every living thing!",
+      "title": "How Did Stardust Reach Your Bones?",
+      "hook": "నీ ఎముకలకీ నక్షత్రాలకీ సంబంధం తెలుసా?",
+      "takeaway": "Calcium in our bones has a stellar origin.",
       "visual_idea": "Magical shimmering nebula bursting into colorful stardust sparkles that swirl down onto Earth, forming a glowing golden apple and a smiling kid's hand.",
-      "youtube_title": "✨ You Are Literally Made of Ancient Stardust! #shorts",
-      "youtube_description": "",
+      "youtube_title": "How Did Stardust Reach Your Bones? #shorts",
       "youtube_tags": [
         "made of stardust",
         "how stars make elements",
@@ -3614,10 +3638,6 @@
       ],
       "instagram_caption": "",
       "status": "generated",
-      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_you_are_literally_made_of_stardust.mp4",
-      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_you_are_literally_made_of_stardust_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797257168/tiny_genius/episodes/ep_28.mp4",
-      "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
@@ -3629,77 +3649,107 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-16T17:02:12.387472+00:00",
+      "updated_at": "2026-12-18T11:50:16.936584+05:30",
       "last_uploaded_at": "2026-12-16T07:32:00+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
           "title": "The Stardust Question",
-          "narration": "Did you know the tiny pieces inside your bones were actually baked inside ancient stars?",
+          "narration": "నీ ఎముకలకీ నక్షత్రాలకీ సంబంధం తెలుసా?",
           "delivery": "curious, leaning in",
           "image_query": "glowing hand cosmic dust",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 pointing at a glowing hand with floating star sparkles and bright neon speed lines.",
-          "pause_after_sec": 0.45
+          "visual_prompt": "A child comparing a glowing cartoon bone model with a star in the dark night sky. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.45,
+          "subtitle_tenglish": "Nee emukalakee nakshathraalakee sambandham thelusaa?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 2,
           "title": "The Giant Furnace",
-          "narration": "Billions of years ago, giant space suns burned hotter than a mega volcano!",
+          "narration": "ఎముకల్లో కాల్షియం ఉంటుంది కదా!",
           "delivery": "excited gasp",
           "image_query": "huge burning star furnace",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 with a giant cartoon star sweating and glowing orange-red with bubbling heat waves.",
-          "pause_after_sec": 0.12
+          "visual_prompt": "Close view of a classroom bone model with a magnified circle showing little golden calcium particles. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.12,
+          "subtitle_tenglish": "Emukallo calcium untundhi kadhaa!",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 3,
           "title": "The Big Boom",
-          "narration": "Then, BOOM! They popped like giant cosmic fireworks, blasting colorful glitter everywhere!",
+          "narration": "అలాంటి కాల్షియం పెద్ద నక్షత్రాల్లో ఏర్పడగలదు.",
           "delivery": "dramatic shock",
           "image_query": "supernova star explosion",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 reacting to a bright cartoon star popping with glowing rings and star bits.",
-          "pause_after_sec": 0.15
+          "visual_prompt": "Cutaway of a massive star showing concentric burning layers and tiny golden specks deep inside. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.15,
+          "subtitle_tenglish": "Alaanti calcium pedda nakshathraallo erpadagaladhu.",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 4,
           "title": "The Secret Ingredients",
-          "narration": "That sparkling space dust floated across the dark galaxy for ages.",
+          "narration": "అది భూమికి ఎలా చేరిందో ఊహించగలవా?",
           "delivery": "mysterious whisper",
           "image_query": "swirling nebula stardust clouds",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 looking at swirling purple and gold dust clouds floating in deep space.",
-          "pause_after_sec": 0.12
+          "visual_prompt": "Child studying a model of the Earth and a distant giant star, hands spread in wonder. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.12,
+          "subtitle_tenglish": "Adhi bhoomiki elaa cherindho oohinchagalavaa?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 5,
           "title": "Building Earth",
-          "narration": "Until finally, it clumped together to make our planet, your tasty apple snack, and YOU!",
+          "narration": "కొన్ని నక్షత్రాలు పేలినప్పుడు ఆ పదార్థం అంతరిక్షంలోకి వెళ్తుంది.",
           "delivery": "playful reveal",
           "image_query": "glowing earth apple kid",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 holding a glowing golden apple next to a smiling child icon.",
-          "pause_after_sec": 0.15
+          "visual_prompt": "A distant supernova spreading luminous golden particles into a cloud of gas and dust. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.15,
+          "subtitle_tenglish": "Konni nakshathraalu pelinappudu aa padhaartham antharikshamloki velthundhi.",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 6,
           "title": "Stellar Connection",
-          "narration": "Every single breath you take carries pieces of ancient stardust.",
+          "narration": "అలాంటి ధూళి కలిసిన మేఘం నుంచే భూమి పుట్టింది.",
           "delivery": "warm wonder",
           "image_query": "child stargazing night sky",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 looking up at a starry night sky with big starry eyes.",
-          "pause_after_sec": 0.14
+          "visual_prompt": "A young rocky Earth forming from orbiting dust grains in the warm early solar system. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.14,
+          "subtitle_tenglish": "Alaanti dhooli kalisina megham nunche bhoomi puttindhi.",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 7,
           "title": "Open Loop",
-          "narration": "Are you made more of star iron or star carbon? Tell me your guess!",
+          "narration": "ఆహారం ద్వారా ఆ కాల్షియం నీ ఎముకల్లోకి చేరింది!",
           "delivery": "cheeky grin",
           "image_query": "cartoon mascot questioning",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 shrugging with giant question marks floating around.",
-          "pause_after_sec": 0.2
+          "visual_prompt": "Child eating a bowl of curd beneath the stars with the same golden particle motif. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.2,
+          "subtitle_tenglish": "Aahaaram dwaaraa aa calcium nee emukalloki cherindhi!",
+          "visual_version": "telugu-v2"
         }
       ],
-      "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_28",
-      "hook_framework": "myth_buster"
+      "hook_framework": "myth_buster",
+      "guess_prompt": "ఆ కాల్షియం భూమికి ఎలా చేరింది?",
+      "cheat_sheet": {
+        "title": "Stellar ingredients",
+        "bullets": [
+          "Stars form elements",
+          "Debris mixes with gas",
+          "Calcium reaches bones"
+        ]
+      },
+      "tts_lang": "te-IN",
+      "creator": {
+        "date": "2026-12-18",
+        "selected": true,
+        "score": 92.3,
+        "hash": "a1080c92f0a032e994301479387f2ff2692767ca23bb0e6fe0f386f3652c4fe8",
+        "category": "space",
+        "version": 1,
+        "without_script": "b24fb56dda34648f9caefa3da8711ea31ae935c9629c76f116c1efb386048a85"
+      }
     },
     {
       "episode_id": 71,

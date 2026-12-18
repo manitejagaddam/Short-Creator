@@ -332,6 +332,7 @@ def run(
     ask=None,
     state=None,
     recovery_only=False,
+    stock_only=False,
     catchup_slot=None,
     include_future_today=False,
 ):
@@ -414,6 +415,8 @@ def run(
                 journal.setdefault("carry", {})[eid] = prior["date"]
                 journal.setdefault("assignments", {})[eid] = [choices[int(index)]]
                 journal["progress"][f"{eid}:0"] = pending
+    if stock_only and state is None:
+        state = runner.load_episodes()
     if state is None:
         state = runner.load_episodes()
         if live:
@@ -425,9 +428,12 @@ def run(
         if long_file.exists()
         else []
     )
-    fifo = journal["fifo"] = reserve.available(journal, cfg.slug, episodes, longs)
+    before = list(journal.get("fifo", []))
+    fifo = reserve.reconcile(cfg, journal, episodes, longs)
+    if live and before != fifo:
+        atomic_write_json(path, journal)
     restored = []
-    if live:
+    if live and not stock_only:
         for ep in episodes:
             if (
                 (ep_id is None or ep["episode_id"] == ep_id)
@@ -457,6 +463,8 @@ def run(
             and eligible(ep, cfg.slug, carry_date)
         ):
             targets.append(ep)
+    if stock_only:
+        targets = []
     # Keep empty-slot IDs stable across partial success. Never reuse an occupied ID.
     reserved = journal.setdefault("slot_ids", {})
     taken = {e["episode_id"] for e in episodes}
@@ -506,8 +514,7 @@ def run(
         out["existing"] = next((e for e in episodes if e["episode_id"] == ep_id), None)
 
     def remaining():
-        fresh = sum(not info.get("reserve_id") for info in journal["approved"].values())
-        return max(0, max(reserve.DAILY, cfg.daily_quota + 1) - fresh - journal.get("stocked", 0))
+        return max(0, reserve.CAPACITY - len(fifo))
 
     def can_stock():
         return (
@@ -516,7 +523,9 @@ def run(
             and not catchup
             and not recovery_only
             and remaining()
-            and journal.get("stock_attempts", 0) < 2
+            and journal["calls"] < 48
+            and journal.get("stock_attempts", 0) < 4
+            and (stock_only or not journal.get("stock_attempts"))
         )
 
     if not targets and not can_stock():
@@ -792,8 +801,12 @@ def run(
                     out["deferred"][eid] = "IST day changed"
                     return
                 if spare:
-                    fifo.append(reserve.pack(cfg.slug, topic, story, ep["creator"]))
-                    del fifo[: -reserve.CAPACITY]
+                    item = reserve.pack(cfg.slug, topic, story, ep["creator"])
+                    checked = reserve.available({"fifo": fifo + [item]}, cfg.slug, episodes, longs)
+                    if item not in checked:
+                        save(stock_error="Duplicate or invalid reserve story")
+                        return
+                    fifo[:] = checked
                     journal["stocked"] = journal.get("stocked", 0) + 1
                     out["stocked"] += 1
                     journal["progress"].pop(token, None)
@@ -914,6 +927,8 @@ def run(
         install(original, ep)
         occupied.add(meta["category"])
         fifo.remove(item)
+        reserve.reconcile(cfg, journal, episodes, longs)
+        out["reserve_count"] = len(fifo)
         journal["approved"][eid] = dict(
             score=meta["score"],
             category=meta["category"],
@@ -962,7 +977,7 @@ def run(
             break
 
     # Only spend leftover editorial calls after today's slots. Never create a fourth slot.
-    if can_stock() and not out["deferred"] and not out["used_backups"]:
+    if can_stock() and not out["deferred"]:
         save(stock_attempts=journal.get("stock_attempts", 0) + 1)
         try:
             previous = [t for group in assignments.values() for t in group]
@@ -979,12 +994,12 @@ def run(
                 + [[t["title"], t["angle"][:60]] for t in previous],
                 context["metrics"],
                 sorted(occupied - {None}),
-                4,
+                remaining(),
                 evergreen=True,
                 allow_best=True,
             )
             if not options:
-                save(stock_error="No distinct evergreen topic", stock_attempts=2)
+                save(stock_error="No distinct evergreen topic")
             for group in options:
                 if not remaining() or runner.now().date().isoformat() != today:
                     break
@@ -1042,6 +1057,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--channel", choices=list(CATEGORIES), required=True)
     parser.add_argument("--today", action="store_true")
+    parser.add_argument("--stock-only", action="store_true")
     parser.add_argument("--ep", type=int)
     modes = parser.add_mutually_exclusive_group()
     for mode in ("dry-run", "preview", "live", "status"):
@@ -1062,7 +1078,10 @@ def main():
             preview=args.preview,
             status=args.status,
             ep_id=args.ep,
+            stock_only=args.stock_only,
         )
+        if args.stock_only and result["reserve_count"] < reserve.CAPACITY:
+            print(f"::warning::Reserve below target {result['reserve_count']}/{reserve.CAPACITY}")
         if args.live and args.today and args.ep is None:
             morning(runner, result)
         print(runner.redact(json.dumps(result, ensure_ascii=False, indent=2)))

@@ -1,6 +1,7 @@
 """Reviewed evergreen scripts carried across daily journals, never scheduled directly."""
 
 from copy import deepcopy
+import json
 
 from core.scripts_store import has_prepared_script
 from script_creator.config import TINY, VERSION, CATEGORIES
@@ -8,7 +9,6 @@ from script_creator.state import digest, fingerprint
 from tinygenius.queue_planner import TitleIndex
 
 CAPACITY = 6
-DAILY = 4
 
 
 def script_field(channel):
@@ -100,4 +100,15 @@ def available(journal, channel, episodes, longs):
             continue
         index.add(title)
         valid.append(item)
-    return valid[-CAPACITY:]
+    return valid[:CAPACITY]
+
+
+def reconcile(cfg, journal, episodes, longs):
+    """Append unused offline stories behind the current FIFO, never evict live work."""
+    library = cfg.paths.data_dir / "reserve_library.json"
+    current = journal.setdefault("fifo", [])
+    candidates = list(current)
+    if library.is_file():
+        candidates.extend(json.loads(library.read_text(encoding="utf8")))
+    current[:] = available({"fifo": candidates}, cfg.slug, episodes, longs)
+    return current
