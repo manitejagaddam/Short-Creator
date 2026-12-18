@@ -14,14 +14,34 @@
       "publish_time_ist": "22:20",
       "playlist_key": "zinker_comedy_specials",
       "playlist_name": "Zinker Comedy Specials",
-      "status": "script_ready",
+      "status": "rendering_day_1",
       "max_images_per_day": 15,
-      "prep_day_index": 0,
-      "scenes_done": 0,
-      "rendered_scene_ids": [],
-      "batches": [],
-      "staged_scenes_urls": {},
-      "last_prep_utc_date": null,
+      "prep_day_index": 1,
+      "scenes_done": 3,
+      "rendered_scene_ids": [
+        1,
+        2,
+        3
+      ],
+      "batches": [
+        {
+          "day_index": 1,
+          "utc_date": "2026-12-18",
+          "scene_ids": [
+            1,
+            2,
+            3
+          ],
+          "count": 3,
+          "neurons_est": 600
+        }
+      ],
+      "staged_scenes_urls": {
+        "s01_four_wildly_applauding_s_ai_99e9998d0ba2f09faa37560b.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s01_four_wildly_applauding_s_ai_99e9998d0ba2f09faa37560b.png",
+        "s02_purse_beside_a_lectern_ai_995b2f7316140036561abada.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s02_purse_beside_a_lectern_ai_995b2f7316140036561abada.png",
+        "s03_ceiling_fan_in_flashback_ai_20b86a141b22865012cd77d2.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s03_ceiling_fan_in_flashback_ai_20b86a141b22865012cd77d2.png"
+      },
+      "last_prep_utc_date": "2026-12-18",
       "title": "I Paid People to Clap and My Chair Left the Room",
       "hook": "I rented a professional audience for our college presentation. They just gave our empty stage a standing ovation.",
       "topic_source": "college_life",
@@ -682,10 +702,11 @@
         "llm_source": "story_override"
       },
       "scenes_total": 28,
-      "prep_days_needed": 2,
+      "prep_days_needed": 3,
       "critic_score": 100,
       "llm_source": "editorial",
-      "updated_at": "2026-12-18T17:35:27.092841+05:30"
+      "updated_at": "2026-12-19T02:22:01+05:30",
+      "visual_source": "@cf/black-forest-labs/flux-2-klein-4b"
     }
   ]
 }
