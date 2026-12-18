@@ -1,53 +1,53 @@
 {
-  "fetched_at": "2026-12-15T00:47:40+05:30",
-  "summary": "Today: Tuesday 15 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.\nTalking about right now (web-grounded):\n- 'Ashamed to call him our teacher…': Handique Girls' College students hit out at 'predator' professor\n- Indian-origin CEO whose father never finished college helps US student pursue his degree\n- Karnataka School Children Risk Their Lives to Board Overcrowded Bus, Viral Video Sparks Safety Concerns\n- Newham College celebrates achievements of higher education graduates\nTrending headlines (use only as a loose relatable hook, never invent facts):\n- dubai capitals vs abu dhabi knight riders standings\n- warren buffett headquarters staff inheritance\n- international league t20\n- sabres vs senators\n- hunger games prequel dropped theaters\n- ap top 25 basketball",
-  "season": "Tuesday 15 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.",
+  "fetched_at": "2026-12-18T17:28:48+05:30",
+  "summary": "Today: Friday 18 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.\nTalking about right now (web-grounded):\n- School Floor Caves In During Class In Madhya Pradesh, Teacher May Face Action For Video\n- 2026 Year-Ender: From Ravi Kishan To Varun Dhawan, The Celebrity Moments That Became Memes\n- Memes and viral trends that dominated social media in Pakistan in 2026Published on: December 18, 2026 12:51 PM\n- Upcoming Government Exams 2027: Latest Updates on UPSC, SSC ...\nTrending headlines (use only as a loose relatable hook, never invent facts):\n- APOD: 2026 December 17 - Geminids Between Winter Walnut Trees\n- school closings ky\n- Qualcomm confirms job cuts amid smartphone chip slump\n- 1Password autofill leaked name, email and partial card numbers\n- Paradox Leadership Threaten Workers Over Mandatory AI Usage In Deranged Town Hall Meeting\n- NASA targeting Jan. 19 for bounceback launch of Boeing's Starliner astronaut taxi",
+  "season": "Friday 18 Dec 2026 (IST). December: semester exams and last-minute revision, winter mornings, New Year plans, year-end reels and recaps.",
   "grounded": [
-    "'Ashamed to call him our teacher…': Handique Girls' College students hit out at 'predator' professor",
-    "Indian-origin CEO whose father never finished college helps US student pursue his degree",
-    "Karnataka School Children Risk Their Lives to Board Overcrowded Bus, Viral Video Sparks Safety Concerns",
-    "Newham College celebrates achievements of higher education graduates"
+    "School Floor Caves In During Class In Madhya Pradesh, Teacher May Face Action For Video",
+    "2026 Year-Ender: From Ravi Kishan To Varun Dhawan, The Celebrity Moments That Became Memes",
+    "Memes and viral trends that dominated social media in Pakistan in 2026Published on: December 18, 2026 12:51 PM",
+    "Upcoming Government Exams 2027: Latest Updates on UPSC, SSC ..."
   ],
   "trends": [
     {
-      "title": "dubai capitals vs abu dhabi knight riders standings",
-      "source": "google_trends_IN",
-      "context": "ADKR vs DCP, 30th Match, International League T20 2026 - Commentary"
-    },
-    {
-      "title": "warren buffett headquarters staff inheritance",
-      "source": "google_trends_US",
-      "context": "Billionaire Warren Buffett leaves money for his family and all the longtime employees at his HQ"
-    },
-    {
-      "title": "international league t20",
-      "source": "google_trends_IN",
-      "context": "Live Cricket Score, Schedule, Latest News, Stats & Videos"
-    },
-    {
-      "title": "sabres vs senators",
-      "source": "google_trends_US",
-      "context": "Sabres at Senators | How to watch, lineup notes, and storylines | Buffalo Sabres"
-    },
-    {
-      "title": "hunger games prequel dropped theaters",
-      "source": "google_trends_US",
-      "context": "Weekend Preview: HUNGER GAMES Angling for Fourth Straight Win"
-    },
-    {
-      "title": "ap top 25 basketball",
-      "source": "google_trends_US",
-      "context": "Illinois grabs No. 1 in AP Top 25 for 1st time since '04-05"
-    },
-    {
-      "title": "Firefight Winter Update: Firefight, Theater, and more",
-      "source": "google_news_tech",
-      "context": "Firefight Winter Update: Firefight, Theater, and more - Halo Waypoint"
-    },
-    {
-      "title": "NASA maps previously unknown structures at the most distant edges of our solar system",
+      "title": "APOD: 2026 December 17 - Geminids Between Winter Walnut Trees",
       "source": "google_news_science",
-      "context": "NASA maps previously unknown structures at the most distant edges of our solar system - Space"
+      "context": "APOD: 2026 December 17 - Geminids Between Winter Walnut Trees - NASA Science (.gov)"
+    },
+    {
+      "title": "school closings ky",
+      "source": "google_trends_US",
+      "context": "CLOSINGS & DELAYS: Several districts delaying start due to early morning snow showers"
+    },
+    {
+      "title": "Qualcomm confirms job cuts amid smartphone chip slump",
+      "source": "google_trends_IN",
+      "context": "Qualcomm confirms job cuts amid smartphone chip slump"
+    },
+    {
+      "title": "1Password autofill leaked name, email and partial card numbers",
+      "source": "hacker_news",
+      "context": "1Password autofill leaked name, email and partial card numbers"
+    },
+    {
+      "title": "Paradox Leadership Threaten Workers Over Mandatory AI Usage In Deranged Town Hall Meeting",
+      "source": "google_news_tech",
+      "context": "Paradox Leadership Threaten Workers Over Mandatory AI Usage In Deranged Town Hall Meeting - Aftermath"
+    },
+    {
+      "title": "NASA targeting Jan. 19 for bounceback launch of Boeing's Starliner astronaut taxi",
+      "source": "google_news_science",
+      "context": "NASA targeting Jan. 19 for bounceback launch of Boeing's Starliner astronaut taxi - Space"
+    },
+    {
+      "title": "Science in 2027: the discoveries to watch for in the coming year",
+      "source": "google_news_science",
+      "context": "Science in 2027: the discoveries to watch for in the coming year - Nature"
+    },
+    {
+      "title": "Seth MacFarlane Just Revived His Raunchiest Movie Franchise to Make Another Family Guy",
+      "source": "google_news_entertainment",
+      "context": "Seth MacFarlane Just Revived His Raunchiest Movie Franchise to Make Another Family Guy - Comic Book Resources"
     }
   ],
   "sources": [
