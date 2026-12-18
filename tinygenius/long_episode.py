@@ -88,7 +88,7 @@ def generate_long_episode(client, episode_id, shorts, longs):
     def ask(prompt, data):
         result, _ = client.generate_json(prompt + "\n" + json.dumps(data, ensure_ascii=False),
             system_prompt="Tiny Genius educational producer for ages 4–11. Kid-safe JSON object only.",
-            expect_type=dict, max_tokens=4800)
+            expect_type=dict, max_tokens=4800, timeout=150)
         if not result:
             raise ValueError("Deep dive generation deferred: missing JSON")
         return result

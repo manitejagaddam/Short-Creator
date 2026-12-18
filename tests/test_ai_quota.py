@@ -291,6 +291,13 @@ class Quotas(unittest.TestCase):
             save("tinygenius/data/episodes_status.json", tg + ["slot_5_1900"])
             self.assertFalse(defer_long_prep(["--long-prep", "--live"]))
 
+    def test_long_script_retries_minute_limit_but_never_daily_exhaustion(self):
+        with patch.object(q, "transaction", side_effect=[("minute", 5), ("daily units", 0)]) as tx, \
+                patch.object(q.time, "sleep") as sleep, patch.dict(os.environ, AI_WORKLOAD="long_script"):
+            self.assertIsNone(q.reserve("groq", MODEL, 500))
+            sleep.assert_called_once_with(5)
+            self.assertEqual(tx.call_count, 2)
+
     def test_midnight_grace_expires_at_cloudflare_reset(self):
         def ready(stamp):
             return q.shorts_ready(datetime.fromisoformat("2026-12-18T" + stamp + "+05:30").timestamp())

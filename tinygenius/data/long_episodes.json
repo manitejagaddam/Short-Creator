@@ -2,5 +2,292 @@
   "channel_name": "Tiny Genius",
   "format": "16:9",
   "cadence_days": 3,
-  "episodes": []
+  "episodes": [
+    {
+      "episode_id": 1,
+      "series_key": "magical_math",
+      "series": "Series 6: Math puzzles",
+      "long_series": 6,
+      "use_mascot": true,
+      "tts_lang": "te-IN",
+      "format": "long",
+      "title": "50 Poolatho 10 Varusala Muggu Veyagalava?",
+      "hook": "యాభై పూలతో పది వరుసల ముగ్గు వేయగలవా?",
+      "takeaway": "రేపు మా తమ్ముడు ఏడు వరుసల ముగ్గు వేస్తాడట. వాడి దగ్గర ముప్పై పూలున్నాయి. అన్నీ వాడతాడా లేక కొన్ని మిగులుతాయా? నువ్వు కనిపెట్టగలవా?",
+      "youtube_tags": [
+        "TeluguEducation",
+        "TeluguScience",
+        "TinyGeniusTelugu",
+        "magical_math"
+      ],
+      "tts_provider": "auto",
+      "subtitle_style": "telugu",
+      "status": "script_ready",
+      "llm_source": "editorial",
+      "word_count": 420,
+      "story_override": {
+        "scenes": [
+          {
+            "id": 1,
+            "act": 1,
+            "title": "Yaabhai poolatho padi varusala muggu veyagalava?",
+            "narration": "యాభై పూలతో పది వరుసల ముగ్గు వేయగలవా?",
+            "subtitle_tenglish": "Yaabhai poolatho padi varusala muggu veyagalava?",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, overhead mystery basket of orange marigolds beside an unfinished triangle on red stone. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "overhead mystery basket of orange marigolds beside an unfinished triangle on red stone"
+          },
+          {
+            "id": 2,
+            "act": 1,
+            "title": "Pandaga mugguki ammamma oka sharathu pettindi",
+            "narration": "మా ఇంటి ముందు పండగ కోసం ఓ పెద్ద ముగ్గు వేస్తున్నాం. పూల బుట్ట నా చేతిలో పెట్టి అమ్మమ్మ ఒక చిన్న షరతు పెట్టింది.",
+            "subtitle_tenglish": "Pandaga mugguki ammamma oka sharathu pettindi",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, grandmother handing a bamboo basket to a curious girl in yellow. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "grandmother handing a bamboo basket to a curious girl in yellow"
+          },
+          {
+            "id": 3,
+            "act": 1,
+            "title": "Okati rendu tarvata enni poolu",
+            "narration": "మొదటి వరుసలో ఒక్క పువ్వే పెట్టాలి. దాని కింద రెండో వరుసలో రెండు పూలు. మరి మూడో వరుసలో ఎన్ని పెట్టాలో చెప్పగలవా?",
+            "subtitle_tenglish": "Okati rendu tarvata enni poolu",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, close overhead single orange bloom above two aligned flowers. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "close overhead single orange bloom above two aligned flowers"
+          },
+          {
+            "id": 4,
+            "act": 1,
+            "title": "Prathi varusaki okka puvvu ekkuva",
+            "narration": "మూడు కదా! అంటే కిందకి వెళ్ళే ప్రతిసారీ ఒక పువ్వు ఎక్కువ పెడతాం. ఇలా పది వరుసలు పూర్తయితే మన ముగ్గు రెడీ.",
+            "subtitle_tenglish": "Prathi varusaki okka puvvu ekkuva",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, three blossoms added beneath the first two rows. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "three blossoms added beneath the first two rows"
+          },
+          {
+            "id": 5,
+            "act": 1,
+            "title": "Pera kunda lekka telustunda",
+            "narration": "నా దగ్గర సరిగ్గా యాభై పూలున్నాయి. సరిపోతాయో లేదో తెలియాలంటే మొత్తం పూలన్నీ నేల మీద పేర్చి చూడాలా? నీకేమైనా ఐడియా ఉందా?",
+            "subtitle_tenglish": "Pera kunda lekka telustunda",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, girl in yellow weighing a basket thoughtfully by the doorstep. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "girl in yellow weighing a basket thoughtfully by the doorstep"
+          },
+          {
+            "id": 6,
+            "act": 1,
+            "title": "Rendu varusallo moodu poolu",
+            "narration": "ముందు చిన్న ముగ్గుతో ప్రయత్నిద్దాం. మొదటి రెండు వరుసల్లో ఒకటి, రెండు కలిపితే మూడు పూలు. ఇంకో వరుస వేస్తే మూడు పూలు చేరతాయి.",
+            "subtitle_tenglish": "Rendu varusallo moodu poolu",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, low angle on a tiny triangular flower arrangement in morning light. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "low angle on a tiny triangular flower arrangement in morning light"
+          },
+          {
+            "id": 7,
+            "act": 1,
+            "title": "Aidu varusalaki padihenu poolu",
+            "narration": "ఇప్పుడు మొత్తం ఆరు పూలు. నాలుగో వరుసకి మరో నాలుగు వేస్తే పది. ఐదో వరుసలో ఐదు చేరితే మొత్తం పదిహేను పూలు.",
+            "subtitle_tenglish": "Aidu varusalaki padihenu poolu",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, small completed triangular patch of marigolds beside a chalk border. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "small completed triangular patch of marigolds beside a chalk border"
+          },
+          {
+            "id": 8,
+            "act": 1,
+            "title": "Veetini triangular numbers antaru",
+            "narration": "ఒకటి, మూడు, ఆరు, పది, పదిహేను. ఇలా త్రిభుజం ఆకారంలో పేర్చగల సంఖ్యల్ని త్రిభుజ సంఖ్యలు అంటారు. ఇంగ్లీషులో వీటినే ట్రయాంగులర్ నంబర్స్ అంటారు.",
+            "subtitle_tenglish": "Veetini triangular numbers antaru",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, bird's eye progression of increasingly large floral triangles. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "bird's eye progression of increasingly large floral triangles"
+          },
+          {
+            "id": 9,
+            "act": 2,
+            "title": "Poola badulu chukkalu petteddaama",
+            "narration": "ఇంకా ఐదు వరుసలు లెక్కపెట్టాలి. అప్పుడే అమ్మమ్మ నాకు ఖాళీ కాగితం ఇచ్చింది. పూల బదులు చుక్కలు పెట్టి చూద్దామా అంది.",
+            "subtitle_tenglish": "Poola badulu chukkalu petteddaama",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, grandmother sliding cream paper and two crayons across a wooden table. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "grandmother sliding cream paper and two crayons across a wooden table"
+          },
+          {
+            "id": 10,
+            "act": 2,
+            "title": "Edama vaipu naalugu varusalu geeyi",
+            "narration": "నువ్వూ ఓ కాగితం తీసుకో. ఎడమ అంచు దగ్గర ఒక చుక్క పెట్టు. కింద రెండు, తర్వాత మూడు, చివరగా నాలుగు చుక్కలు పెట్టు.",
+            "subtitle_tenglish": "Edama vaipu naalugu varusalu geeyi",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, macro view orange crayon drawing a left aligned staircase of dots. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "macro view orange crayon drawing a left aligned staircase of dots"
+          },
+          {
+            "id": 11,
+            "act": 2,
+            "title": "Rendo metlanu tirageste emavutundi",
+            "narration": "చూశావా? ఒక వైపు మెట్లలా ఉంది. ఇప్పుడు ఇంకో రంగుతో అలాంటి మెట్లనే తలకిందులు చేసి పక్కన పెడితే ఏ ఆకారం వస్తుందో ఊహించు.",
+            "subtitle_tenglish": "Rendo metlanu tirageste emavutundi",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, two matching triangular paper staircases one orange one indigo rotated upside down. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "two matching triangular paper staircases one orange one indigo rotated upside down"
+          },
+          {
+            "id": 12,
+            "act": 2,
+            "title": "Oka orange naalugu blue mottham enni",
+            "narration": "వీడియో ఇక్కడ కాసేపు ఆపు. పైన ఒక నారింజ చుక్క పక్కన నాలుగు నీలం చుక్కలు పెడితే ఆ వరుసలో మొత్తం ఎన్ని చుక్కలు ఉంటాయి?",
+            "subtitle_tenglish": "Oka orange naalugu blue mottham enni",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, orange dot and four blue dots in one horizontal line with pencil hovering. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "orange dot and four blue dots in one horizontal line with pencil hovering"
+          },
+          {
+            "id": 13,
+            "act": 2,
+            "title": "Rendo varusalo kuda aide",
+            "narration": "ఐదు! రెండో వరుసలో రెండు నారింజ చుక్కలు, మూడు నీలం చుక్కలు. ఇక్కడ కూడా ఐదే. మూడో వరుసలో మూడు పక్కన రెండు పెడదాం.",
+            "subtitle_tenglish": "Rendo varusalo kuda aide",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, two rows of alternating orange and indigo dots on gridded paper. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "two rows of alternating orange and indigo dots on gridded paper"
+          },
+          {
+            "id": 14,
+            "act": 2,
+            "title": "Naalugu varusalu okko danilo aidu",
+            "narration": "చివరి వరుసలో నాలుగు పక్కన ఒకటి. ఇప్పుడు ప్రతి వరుసలో ఐదు చుక్కలున్నాయి. నాలుగు వరుసలూ కలిస్తే చక్కని దీర్ఘచతురస్రం తయారైంది కదా!",
+            "subtitle_tenglish": "Naalugu varusalu okko danilo aidu",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, flat overhead neat rectangular grid with diagonal divide of orange and indigo. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "flat overhead neat rectangular grid with diagonal divide of orange and indigo"
+          },
+          {
+            "id": 15,
+            "act": 2,
+            "title": "Rendu rangulu kalipi iravai",
+            "narration": "నాలుగు సార్లు ఐదు అంటే ఇరవై. ఆగు ఆగు! మనం అడిగింది నారింజ చుక్కలు మాత్రమే కదా? నీలం చుక్కలు కూడా లెక్కలోకి వచ్చేశాయి.",
+            "subtitle_tenglish": "Rendu rangulu kalipi iravai",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, girl in yellow catches herself pointing at both colored halves. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "girl in yellow catches herself pointing at both colored halves"
+          },
+          {
+            "id": 16,
+            "act": 2,
+            "title": "Irava lo sagam padi",
+            "narration": "రెండు రంగుల్లోనూ సమానంగా చుక్కలున్నాయి. అందుకే ఇరవైలో సగం తీసుకుంటే పది. మొదట మనం నాలుగు వరుసలకి లెక్కించిన సమాధానం కూడా పదే కదా!",
+            "subtitle_tenglish": "Irava lo sagam padi",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, folded paper reveals the orange staircase on top of its blue twin. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "folded paper reveals the orange staircase on top of its blue twin"
+          },
+          {
+            "id": 17,
+            "act": 3,
+            "title": "Padi varusalaki jatha kalipithe",
+            "narration": "ఇప్పుడు అసలు ముగ్గు దగ్గరికి వెళ్దాం. పది వరుసల త్రిభుజానికి ఇంకో కాపీ తిప్పి జత చేస్తే ఒక్కో వరుసలో ఎన్ని పూలు వస్తాయి?",
+            "subtitle_tenglish": "Padi varusalaki jatha kalipithe",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, wide view festival courtyard with orange floral steps opposite a mirrored white jasmine pattern. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "wide view festival courtyard with orange floral steps opposite a mirrored white jasmine pattern"
+          },
+          {
+            "id": 18,
+            "act": 3,
+            "title": "Prathi jatha kalipithe padakonde",
+            "narration": "పై వరుసలో ఒకటి పక్కన పది. రెండో వరుసలో రెండు పక్కన తొమ్మిది. చివరి వరుసలో పది పక్కన ఒకటి. ప్రతిసారీ పదకొండే!",
+            "subtitle_tenglish": "Prathi jatha kalipithe padakonde",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, parallel rows of marigolds and jasmine meeting along a diagonal. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "parallel rows of marigolds and jasmine meeting along a diagonal"
+          },
+          {
+            "id": 19,
+            "act": 3,
+            "title": "Noota padi lo sagam entha",
+            "narration": "పది వరుసలు, ఒక్కో వరుసలో పదకొండు. మొత్తం నూట పది పూలు. మనకి ఒక త్రిభుజమే కావాలి కాబట్టి అందులో సగం తీసుకుందాం.",
+            "subtitle_tenglish": "Noota padi lo sagam entha",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, top view of two interlocking floral triangles framed by a rectangle. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "top view of two interlocking floral triangles framed by a rectangle"
+          },
+          {
+            "id": 20,
+            "act": 3,
+            "title": "Yaabhai aiduki aidu poolu thakkuva",
+            "narration": "నూట పదిలో సగం యాభై ఐదు. నా బుట్టలో ఉన్నవి యాభై మాత్రమే. అరే, ఇంకో ఐదు పూలు తక్కువయ్యాయి! ఇప్పుడు ముగ్గు ఎలా పూర్తి చేయాలి?",
+            "subtitle_tenglish": "Yaabhai aiduki aidu poolu thakkuva",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, nearly empty wicker basket and a small unfinished area in the rangoli. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "nearly empty wicker basket and a small unfinished area in the rangoli"
+          },
+          {
+            "id": 21,
+            "act": 3,
+            "title": "Aidu mallelatho muggu poorthi",
+            "narration": "అమ్మమ్మ నవ్వుతూ నా జడలో ఉన్న ఐదు మల్లెపూలు చూపించింది. వాటిని మధ్యలో పెట్టగానే మన ముగ్గుకి తెల్లని మెరిసే గీత వచ్చేసింది. భలే ఉంది కదూ!",
+            "subtitle_tenglish": "Aidu mallelatho muggu poorthi",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, grandmother and girl placing a short white jasmine accent through orange flowers. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "grandmother and girl placing a short white jasmine accent through orange flowers"
+          },
+          {
+            "id": 22,
+            "act": 3,
+            "title": "Varusala sankhyaki okati kalupu",
+            "narration": "ఇదిగో మన చిన్న చీట్ షీట్. ముందు వరుసలు లెక్కించు. ఆ సంఖ్యకి ఒకటి కలిపితే, జత చేసిన దీర్ఘచతురస్రంలో ఒక్కో వరుస పొడవు తెలుస్తుంది.",
+            "subtitle_tenglish": "Varusala sankhyaki okati kalupu",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, crayon staircase diagram next to two matching triangular paper cutouts. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "crayon staircase diagram next to two matching triangular paper cutouts"
+          },
+          {
+            "id": 23,
+            "act": 3,
+            "title": "Guninchina tharvatha sagam teesuko",
+            "narration": "వరుసల సంఖ్యని ఆ పొడవుతో గుణించు. వచ్చిన జవాబులో సగం తీసుకో. ఉదాహరణకి ఆరు వరుసలైతే ఆరు సార్లు ఏడు నలభై రెండు. సగం ఇరవై ఒకటి.",
+            "subtitle_tenglish": "Guninchina tharvatha sagam teesuko",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, two identical triangles of small clay tokens beside a wooden counting board. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "two identical triangles of small clay tokens beside a wooden counting board"
+          },
+          {
+            "id": 24,
+            "act": 3,
+            "title": "Edu varusalaki enni poolu migulutayi",
+            "narration": "రేపు మా తమ్ముడు ఏడు వరుసల ముగ్గు వేస్తాడట. వాడి దగ్గర ముప్పై పూలున్నాయి. అన్నీ వాడతాడా లేక కొన్ని మిగులుతాయా? నువ్వు కనిపెట్టగలవా?",
+            "subtitle_tenglish": "Edu varusalaki enni poolu migulutayi",
+            "visual_prompt": "Widescreen 16:9 warm illustrated Telugu family courtyard, terracotta floor, golden morning light, smiling little brother holding a fresh flower basket beside the finished festive rangoli. Keep bottom third and lower right clear for mascot, no lettering.",
+            "image_query": "smiling little brother holding a fresh flower basket beside the finished festive rangoli"
+          }
+        ],
+        "chapters": [
+          "Poola puzzle",
+          "Rangu chukkala trick",
+          "Muggu mystery solved"
+        ],
+        "quiz": "వీడియో ఇక్కడ కాసేపు ఆపు. పైన ఒక నారింజ చుక్క పక్కన నాలుగు నీలం చుక్కలు పెడితే ఆ వరుసలో మొత్తం ఎన్ని చుక్కలు ఉంటాయి?",
+        "quiz_scene_id": 12,
+        "cheat_sheet": [
+          "Varusalu n",
+          "Jatha chesthe n × (n + 1)",
+          "Sagam teesuko = 55 for n = 10"
+        ],
+        "facts": [
+          {
+            "url": "https://mathworld.wolfram.com/TriangularNumber.html",
+            "quote": "the first row contains a single element",
+            "claim": "Start at one"
+          },
+          {
+            "url": "https://mathworld.wolfram.com/TriangularNumber.html",
+            "quote": "one more element than the previous one",
+            "claim": "Each row grows by one"
+          },
+          {
+            "url": "https://www.mathsisfun.com/algebra/triangular-numbers.html",
+            "quote": "1, 3, 6, 10, 15, 21, 28, 36, 45",
+            "claim": "The first numbers are cumulative sums"
+          },
+          {
+            "url": "https://www.mathsisfun.com/algebra/triangular-numbers.html",
+            "quote": "form them into a rectangle",
+            "claim": "Two copies make an n by n+1 rectangle"
+          }
+        ]
+      },
+      "critic_score": 99.1,
+      "scenes_total": 24,
+      "broll_scenes": [],
+      "rendered_scene_ids": [],
+      "scenes_done": 0,
+      "max_images_per_day": 12,
+      "prep_days_needed": 2,
+      "prep_day_index": 0,
+      "scheduled_date": "2026-12-20"
+    }
+  ]
 }

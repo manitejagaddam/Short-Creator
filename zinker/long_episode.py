@@ -361,7 +361,7 @@ def select_best_long_topic(
         sc = c.get("scores") if isinstance(c.get("scores"), dict) else {}
         return sum(float(sc.get(k) or 0) for k in ("relatability", "visual_gags", "shareability", "arc_payoff"))
 
-    non_dup = [c for c in cands if not near_duplicate(_clean(c["title"]), ctx["all_titles"])]
+    non_dup = [c for c in cands if not near_duplicate(_clean(c["title"]), ctx["all_titles"])[0]]
     pool = non_dup or cands
     winner = max(pool, key=_cand_score)
 
@@ -677,7 +677,7 @@ def score_long_script(
     if re.match(r"^(hello|hi|welcome|today we|in this video)\b", hook_txt, re.I):
         hook_score -= 40.0
         findings.append("Open mid-action at 0.0s with zero greeting.")
-    if any(near_duplicate(hook_txt, [o]) for o in ctx.get("recent_openers") or []):
+    if any(near_duplicate(hook_txt, [o])[0] for o in ctx.get("recent_openers") or []):
         hook_score -= 25.0
         findings.append("Hook echoes a recent opener; make it distinct.")
 
@@ -910,7 +910,7 @@ def _expand_act_scenes(
     parsed, _ = client.generate_json(
         prompt,
         system_prompt=system_prompt,
-        timeout=95,
+        timeout=150,
         max_tokens=5600,
         temperature=0.78,
         expect_type=dict,
@@ -1135,7 +1135,7 @@ def generate_long_story(
         rewritten_raw, _ = client.generate_json(
             fix_prompt,
             system_prompt=system_prompt,
-            timeout=95,
+            timeout=150,
             max_tokens=7200,
             temperature=0.55,
             expect_type=dict,

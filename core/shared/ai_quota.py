@@ -309,8 +309,11 @@ def reserve(provider, model, units, account=""):
             if (
                 delay <= 0
                 or delay + time.monotonic() > stop
-                or work != "short"
-                or provider != "groq"
+                or not (
+                    (work == "short" and provider == "groq")
+                    or (work in ("long", "long_script") and provider in ("groq", "gemini")
+                        and reason == "minute")
+                )
             ):
                 explain(provider, work, reason)
                 return None
