@@ -73,7 +73,10 @@ def workload(kind):
     def decorate(fn):
         @wraps(fn)
         def call(*args, **kwargs):
-            token = _work.set(kind)
+            text_only = kind == "long" and (
+                kwargs.get("script_only") is True or kwargs.get("mode") == "script"
+            )
+            token = _work.set("long_script" if text_only else kind)
             try:
                 return fn(*args, **kwargs)
             finally:
@@ -151,8 +154,8 @@ def fits(rows, provider, channel, work, field, amount, cap):
             <= cap
         )
     if groq_tokens:
-        ceiling = 35000 if work == "long" else 10000
-        if sum(r[field] for r in rows if r["work"] == work) + amount > ceiling:
+        ceiling = 35000 if work in ("long", "long_script") else 10000
+        if sum(r[field] for r in rows if r["work"].removesuffix("_script") == work.removesuffix("_script")) + amount > ceiling:
             return False
     reserve = sum(max(0, floor - v) for v in shorts.values())
     if groq_tokens:
@@ -208,7 +211,7 @@ def shorts_ready(now):
     for name, slots in (
         (
             "tinygenius/data/episodes_status.json",
-            {"slot_1_0730", "slot_4_1630", "slot_5_1900"},
+            {"slot_1_0730", "slot_2_1030", "slot_3_1330", "slot_4_1630", "slot_5_1900", "slot_6_2100"},
         ),
         (
             "zinker/data/stickman_episodes.json",
@@ -283,7 +286,7 @@ def reserve(provider, model, units, account=""):
         if (
             work == "long" or (provider == "cloudflare" and work != "short")
         ) and not shorts_ready(time.time()):
-            explain(provider, work, "waiting for six daily Shorts")
+            explain(provider, work, "waiting for nine daily Shorts")
             return None
         quota = limits(provider, model)
         stop = time.monotonic() + 65

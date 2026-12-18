@@ -44,7 +44,7 @@ def saved_score(ep, channel):
         ):
             return 0
     score = ep.get("critic_score")
-    return score if isinstance(score, (float, int)) and 85 <= score <= 100 else 0
+    return score if isinstance(score, (float, int)) and 70 <= score <= 100 else 0
 
 
 def remember(journal, channel, ep):

@@ -744,7 +744,7 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
     """Generate/fetch real per-scene images for all 7-12 scenes (no static templates or blank gradients).
 
     Scene 1 is produced first (it is the continuity reference); scenes 2..N run on `VISUAL_WORKERS` threads.
-    Up to 2-4 eligible mid-video scenes try free 3rd-party APIs (NASA/Wikimedia/Pexels/Pixabay) BEFORE FLUX
+    Only generated illustrations are used. Cloudflare FLUX and Gemini Image provide scene art.
     to save neurons and capture `ep["media_attributions"]`; Cloudflare FLUX uses atomic `reserve_image()` /
     `refund_image()` on `CloudflareNeuronLedger`. Finished scenes are cached (prompt-hash manifest).
     """
@@ -766,13 +766,7 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
     manifest_path = scenes_dir / "manifest.json"
     manifest = _load_manifest(manifest_path)
     manifest_lock = threading.Lock()
-    fetch_lock = threading.Lock()
     ledger = _get_cloudflare_ledger()
-    if ep.get("creator"):
-        initial_used = ledger.used()
-    third_party_sids = _select_third_party_scene_ids(ep, scenes)
-    allow_third_party = os.getenv("TINYGENIUS_THIRD_PARTY_VISUALS", "1").strip().lower() not in {"0", "false", "no"}
-    used_urls: set[str] = set()
     sources: dict[int, str] = {}
     scene_attrs: dict[int, dict[str, str]] = {}
 
@@ -785,53 +779,21 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
     def _cached(scene: dict[str, Any]) -> bool:
         sid = int(scene["id"])
         dst = scenes_dir / f"scene_{sid}.png"
-        broll_dst = scenes_dir / f"scene_{sid}_broll.mp4"
-        has_broll = broll_dst.is_file() and broll_dst.stat().st_size > 40_000
         entry = manifest.get(str(sid)) or {}
-        attr = entry.get("attribution") if isinstance(entry.get("attribution"), dict) else None
-        if reuse_cached_local and not ep.get("creator") and (has_scene_visual_detail(dst) or has_broll):
-            sources[sid] = str(entry.get("source") or "cached")
-            if attr:
-                scene_attrs[sid] = dict(attr)
-            return True
-        if entry.get("hash") == _scene_prompt_hash(ep, scene) and (has_scene_visual_detail(dst) or has_broll):
-            sources[sid] = str(entry.get("source") or "cached")
-            if attr:
-                scene_attrs[sid] = dict(attr)
+        if (entry.get("source") in ("cloudflare_flux", "gemini_image")
+                and entry.get("hash") == _scene_prompt_hash(ep, scene) and has_scene_visual_detail(dst)):
+            sources[sid] = entry["source"]
             return True
         return False
-
-    def _try_third_party(scene: dict[str, Any], dst: Path, broll_dst: Path) -> tuple[str | None, dict[str, str] | None]:
-        # A generic search hit cannot establish a sacred subject's identity.
-        if scene.get("deity") or (ep.get("creator") and ep.get("series_key") == "devotional_stories"):
-            return None, None
-        with fetch_lock:
-            src_tag, attr = fetch_third_party_visual(ep, scene, dst, broll_dst, used_urls)
-        if not src_tag:
-            return None, None
-        if src_tag.endswith("_video"):
-            if broll_dst.is_file() and broll_dst.stat().st_size > 40_000:
-                _extract_broll_poster_frame(broll_dst, dst)
-                return src_tag, attr
-            return None, None
-        if has_scene_visual_detail(dst):
-            return src_tag, attr
-        dst.unlink(missing_ok=True)
-        return None, None
 
     def _generate(scene: dict[str, Any], ref: Path | None) -> bool:
         sid = int(scene["id"])
         dst = scenes_dir / f"scene_{sid}.png"
         broll_dst = scenes_dir / f"scene_{sid}_broll.mp4"
         dst.unlink(missing_ok=True)
-        if ep.get("creator"):
-            broll_dst.unlink(missing_ok=True)
+        broll_dst.unlink(missing_ok=True)
         src_name: str | None = None
         scene_attr: dict[str, str] | None = None
-
-        # 1. Eligible mid-video scenes try free 3rd-party APIs BEFORE FLUX to save daily neurons.
-        if allow_third_party and sid in third_party_sids:
-            src_name, scene_attr = _try_third_party(scene, dst, broll_dst)
 
         # 2. Style-locked Cloudflare FLUX (thread-safe atomic neuron reservation + refund on failure).
         if not src_name:
@@ -849,10 +811,6 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
         # 3. Google Gemini Image fallback.
         if not src_name and generate_gemini_scene_image(ep, scene, dst) and has_scene_visual_detail(dst):
             src_name = "gemini_image"
-
-        # 4. Final 3rd-party free API fallback if AI generators are exhausted/unavailable.
-        if not src_name:
-            src_name, scene_attr = _try_third_party(scene, dst, broll_dst)
 
         if not src_name:
             dst.unlink(missing_ok=True)
@@ -873,7 +831,7 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
     if not _cached(first) and not _generate(first, None):
         raise EpisodePostponeError(
             f"Could not generate real AI/fetched image for scene {first['id']}/{len(scenes)} "
-            "(Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted)."
+            "(Cloudflare FLUX and Gemini Image unavailable or exhausted)."
         )
     first_ref = scenes_dir / f"scene_{int(first['id'])}.png"
 
@@ -891,35 +849,9 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
     if failed:
         raise EpisodePostponeError(
             f"Could not generate real AI/fetched image for scene(s) {sorted(failed)}/{len(scenes)} "
-            "(Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted); "
+            "(Cloudflare FLUX and Gemini Image unavailable or exhausted); "
             "finished scenes are cached and will be reused on retry."
         )
-
-    if ep.get("creator"):
-        from core.config import ChannelRegistry
-        from script_creator.agents.image_reviewer import verify
-
-        def retry(sc, path, prompt):
-            sid = int(sc["id"])
-            fixed = {**sc, "visual_prompt": prompt}
-            manifest.pop(str(sid), None)
-            _save_manifest()
-            (scenes_dir / f"scene_{sid}_broll.mp4").unlink(missing_ok=True)
-            scene_attrs.pop(sid, None)
-            if not generate_cloudflare_scene_image(ep, fixed, path) or not has_scene_visual_detail(path):
-                return False
-            sources[sid] = "cloudflare_flux"
-            manifest[str(sid)] = {"hash": _scene_prompt_hash(ep, sc), "source": sources[sid],
-                                  "correction": _scene_prompt_hash(ep, fixed)}
-            _save_manifest()
-            return True
-
-        paths = [scenes_dir / f"scene_{s['id']}.png" for s in scenes]
-        try:
-            verify(ChannelRegistry.load("tiny_genius"), ep, scenes, paths, ledger, retry)
-        finally:
-            meta = ep["creator"]
-            meta["estimated_neurons"] = meta.get("estimated_neurons", 0) + max(0, ledger.used() - initial_used)
 
     ordered_attrs = [scene_attrs[int(s["id"])] for s in scenes if int(s["id"]) in scene_attrs]
     deduped_attrs = _dedupe_media_attributions(ordered_attrs)

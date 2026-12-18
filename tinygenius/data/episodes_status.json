@@ -1,7 +1,7 @@
 {
   "launch_start_date": "2026-12-07",
   "timezone": "Asia/Kolkata",
-  "daily_quota": 3,
+  "daily_quota": 6,
   "episodes": [
     {
       "episode_id": 2,
@@ -9568,7 +9568,10 @@
   "last_uploaded_ep_id": 15,
   "slots": [
     "slot_1_0730",
+    "slot_2_1030",
+    "slot_3_1330",
     "slot_4_1630",
-    "slot_5_1900"
+    "slot_5_1900",
+    "slot_6_2100"
   ]
 }

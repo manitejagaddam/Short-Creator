@@ -7,7 +7,7 @@ def validate(channel, draft):
     rows = draft["scenes"]
     tiny = channel == TINY
     if not isinstance(rows, list) or len(rows) not in (
-        range(10, 13) if tiny else range(8, 11)
+        range(7, 13) if tiny else range(8, 11)
     ):
         raise ValueError("Wrong scene count")
     for i, sc in enumerate(rows, 1):

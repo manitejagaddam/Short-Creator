@@ -30,12 +30,12 @@ def budget(runner, shorts, ledger):
     if drain:
         yt = max(yt, generated * runner._yt_upload_need_units())
     return dict(drain=drain, reserve=reserve, available=ledger.remaining_images(reserve_images=reserve),
-                yt_reserve=yt, yt_ok=runner.quota.can_spend(YT_COST, reserve=yt))
+                yt_reserve=yt, yt_ok=runner.quota.can_upload() and runner.quota.can_spend(YT_COST, reserve=yt))
 
 
 def initialize(ep, today, cap):
     total = len(ep["story_override"]["scenes"])
-    free = list(range(2, total+1, 3))
+    free = []
     plan = lh.compute_prep_plan(total, cap, len(free))
     ep.update(scenes_total=total, broll_scenes=free, rendered_scene_ids=[], scenes_done=0,
               max_images_per_day=cap, prep_days_needed=plan["prep_days_needed"], prep_day_index=0,
@@ -82,19 +82,10 @@ def prep_batch(ep, folder, ledger, store, limits, save):
 
 
 def collect_assets(ep, folder):
-    """Resolve free scenes only on render day. Avoid storing large MP4s across CI runs."""
-    used, assets, credits = set(), {}, []
+    assets, credits = {}, []
     for sc in ep["story_override"]["scenes"]:
         sid = sc["id"]
         path = png(folder, sid)
-        if sid in ep["broll_scenes"]:
-            clip = path.with_suffix(".mp4")
-            source, attr = media.fetch_third_party_visual(ep, sc, path, clip, used, aspect="16:9")
-            if not source or not attr:
-                raise ValueError(f"No verified free landscape source for scene {sid}")
-            credits.append(dict(attr, scene_id=sid))
-            if source.endswith("_video"):
-                path = clip
         if path.suffix == ".png" and not media.has_scene_visual_detail(path):
             raise ValueError(f"Missing landscape art for scene {sid}")
         assets[sid] = path
@@ -159,10 +150,10 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
         return dict(dry_run=True, action=mode, status=ep["status"] if ep else "new", **limits)
     cap = max(1, int(runner.cfg.extra.get("long_max_images_per_day", 8)))
     batch_size = len(lh.next_scenes_batch(ep, cap)) if ep else cap
-    if limits["drain"] and (not limits["yt_ok"] or limits["available"] < batch_size):
+    if mode != "script" and limits["drain"] and (not limits["yt_ok"] or limits["available"] < batch_size):
         return {"deferred": "December Shorts backlog reserve", **limits}
     if not ep:
-        if not limits["available"]:
+        if mode != "script" and not limits["available"]:
             return {"deferred": "No spare neurons"}
         eid = max((e["episode_id"] for e in episodes), default=0) + 1
         ep = generate_long_episode(LLMClient(runner.cfg.get_llm_config()), eid, shorts, episodes)
@@ -182,6 +173,12 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
         if runner.store.can_write():
             runner.store.upsert_long_episodes([ep])
 
+    if ep.get("broll_scenes") and ep.get("status") != "video_ready":
+        ep["broll_scenes"] = []
+        ep["status"] = "script_ready"
+    if mode == "script":
+        save()
+        return {"episode_id": ep["episode_id"], "status": ep["status"]}
     folder = runner.cfg.paths.output_dir / "long" / str(ep["episode_id"])
     folder.mkdir(parents=True, exist_ok=True)
     save()

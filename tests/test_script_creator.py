@@ -103,6 +103,10 @@ class Scripts(unittest.TestCase):
     def runner(self, channel):
         with patch("core.config._load_channel_env", return_value={}):
             cfg = ChannelRegistry.load(channel)
+        # Existing editorial fixtures supply exactly three synthetic categories.
+        if channel == TINY:
+            object.__setattr__(cfg, "daily_quota", 3)
+            object.__setattr__(cfg, "slots", {k: cfg.slots[k] for k in ("slot_1_0730", "slot_4_1630", "slot_5_1900")})
         object.__setattr__(cfg.paths, "data_dir", self.root / channel)
         cfg.paths.data_dir.mkdir()
         state = {"episodes": []}
@@ -208,7 +212,7 @@ class Scripts(unittest.TestCase):
                         topic["title"] = (
                             f"Puzzle{day}{topic['category']} Mystery{day}{topic['category']}"
                         )
-                        topic["scores"] = dict.fromkeys(TOPIC, 69)
+                        topic["scores"] = dict.fromkeys(TOPIC, 59)
                 return reply
 
             with (
@@ -398,7 +402,7 @@ class Scripts(unittest.TestCase):
 
     def test_revisions_and_preview(self):
         runner = self.runner(TINY)
-        self.scores = [74, 77, 96]
+        self.scores = [64, 67, 96]
         self.bad_art = 1
         result = self.prepare(runner, preview=True, ep_id=1)
         self.assertTrue(result["approved"], result)
@@ -420,14 +424,14 @@ class Scripts(unittest.TestCase):
     def test_priority_queue_keeps_best_valid_script_and_art(self):
         for channel in (TINY, "zinker"):
             runner = self.runner(channel)
-            self.scores = [65, 76, 51]
+            self.scores = [65, 69, 51]
             self.bad_art = 2
             result = self.prepare(runner, live=True, ep_id=1)
             self.assertEqual(result["approved"], [1], result)
             ep = runner.load_episodes()["episodes"][0]
             meta = ep["creator"]
             self.assertEqual(
-                (meta["score"], meta["revisions"], meta["prompt_score"]), (76, 1, 72)
+                (meta["score"], meta["revisions"], meta["prompt_score"]), (69, 1, 72)
             )
             self.assertTrue(meta["script_fallback"])
             tomorrow = (NOW.date() + dt.timedelta(days=1)).isoformat()
@@ -1053,7 +1057,7 @@ class Scripts(unittest.TestCase):
             scores=dict.fromkeys(TOPIC, 90),
         )
         for update in (
-            {"scores": dict.fromkeys(TOPIC, 69)},
+            {"scores": dict.fromkeys(TOPIC, 59)},
             {"card": "unknown"},
             {"category": "math"},
             {"source": 0},

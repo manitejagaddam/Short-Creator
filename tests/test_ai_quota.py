@@ -245,7 +245,7 @@ class Quotas(unittest.TestCase):
         stored = store._remote(roots[1], lambda s: (s, False))
         self.assertEqual(stored["events"][0]["units"], 480)
 
-    def test_six_primary_slots_exclude_backlog_and_duplicates(self):
+    def test_nine_primary_slots_exclude_backlog_and_duplicates(self):
         from core.ci.dispatch import defer_long_prep
 
         now = time.time()
@@ -280,7 +280,7 @@ class Quotas(unittest.TestCase):
                     youtube_url=f"https://youtu.be/{i}",
                     last_uploaded_at=day + "T16:00:00+05:30",
                 )
-                for i in range(3)
+                for i in range(6)
             ]
             target.write_text(json.dumps(dict(episodes=receipts[:2] + [receipts[0]])))
             self.assertTrue(defer_long_prep(["--long-step", "--live"]))
@@ -288,7 +288,7 @@ class Quotas(unittest.TestCase):
             self.assertFalse(defer_long_prep(["--long-step", "--live"]))
             self.assertFalse(defer_long_prep(["--long-step", "--dry-run"]))
             self.assertFalse(defer_long_prep(["--long-publish", "--live"]))
-            save("tinygenius/data/episodes_status.json", tg + ["slot_5_1900"])
+            save("tinygenius/data/episodes_status.json", tg + ["slot_3_1330", "slot_5_1900", "slot_6_2100"])
             self.assertFalse(defer_long_prep(["--long-prep", "--live"]))
 
     def test_retry_and_cloudflare_transport(self):

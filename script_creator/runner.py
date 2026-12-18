@@ -176,12 +176,12 @@ def slots(cfg, episodes, today):
     day = (
         dt.date.fromisoformat(today) - dt.date.fromisoformat(cfg.launch_start_date)
     ).days + 1
-    for key, slot in list(cfg.slots.items())[:3]:
+    for key, slot in list(cfg.slots.items())[:cfg.daily_quota]:
         match = [e for e in entries if e["slot"] == key]
         if match:
             if len(match) == 1 and eligible(match[0], cfg.slug, today):
                 yield match[0]
-        elif day > 0 and len(entries) < 3:
+        elif day > 0 and len({e["slot"] for e in entries}) < cfg.daily_quota:
             new = dict(
                 episode_id=next_id,
                 scheduled_date=today,
@@ -359,7 +359,7 @@ def run(
             )
         }
         report["reserve_count"] = len(journal.get("fifo", []))
-        report["reserve_days"] = report["reserve_count"] // 3
+        report["reserve_days"] = report["reserve_count"] // cfg.daily_quota
         report["stocked"] = journal.get("stocked", 0)
         report["stock_error"] = journal.get("stock_error")
         for ep in runner.load_episodes()["episodes"]:
@@ -507,7 +507,7 @@ def run(
 
     def remaining():
         fresh = sum(not info.get("reserve_id") for info in journal["approved"].values())
-        return max(0, reserve.DAILY - fresh - journal.get("stocked", 0))
+        return max(0, max(reserve.DAILY, cfg.daily_quota + 1) - fresh - journal.get("stocked", 0))
 
     def can_stock():
         return (
@@ -718,7 +718,7 @@ def run(
                     from script_creator.validators.visual import compose
                     if not progress.get("selected") or not progress.get("art") or not progress.get("facts"):
                         return
-                    if progress["feedback"]["score"] < 85 or progress.get("review", {}).get("issues") not in (
+                    if progress["feedback"]["score"] < 70 or progress.get("review", {}).get("issues") not in (
                         None, [], ["Unsafe, repeated, missing or out-of-order shot"]
                     ):
                         return
@@ -930,7 +930,7 @@ def run(
         if catchup:
             break
 
-    if catchup and not out["approved"]:
+    if (catchup or ep_id is not None) and not out["approved"]:
         # A provider outage must not strand a signed, complete original script.
         for original in heapq.nlargest(len(failed), failed, key=lambda e: reserve.saved_score(e, cfg.slug)):
             score = reserve.saved_score(original, cfg.slug)
@@ -1004,6 +1004,40 @@ def run(
     return out
 
 
+def morning(runner, result):
+    """Finish due slots from reserves before attempting long-form text only."""
+    cfg = runner.cfg
+    day = runner.now().date().isoformat()
+    state = runner.load_episodes()
+    for eid in list(result["deferred"]):
+        recovered = run(runner, live=True, state=state, ep_id=int(eid),
+                        recovery_only=True, catchup_slot="all", include_future_today=True)
+        if recovered["approved"]:
+            result["deferred"].pop(eid)
+            result["approved"].extend(recovered["approved"])
+    ready = {e.get("slot") for e in state["episodes"]
+             if e.get("scheduled_date") == day and not e.get("quarantined")
+             and (e.get("status") in ("generated", "scheduled", "uploaded")
+                  or (not e.get("creator_pending") and has_prepared_script(e, cfg.slug)))}
+    result["missing_slots"] = sorted(set(cfg.slots) - ready)
+    result["reserve_count"] = run(runner, status=True)["reserve_count"]
+    if result["missing_slots"]:
+        print("::warning::Morning scripts still missing " + ", ".join(result["missing_slots"]))
+        return
+
+    def prepare():
+        if cfg.slug == TINY:
+            from tinygenius.long_runner import run_long_step
+            return run_long_step(runner, dry_run=False, mode="script")
+        from zinker.long_runner import run_long_step
+        return run_long_step(runner, dry_run=False, script_only=True)
+
+    try:
+        result["long_script"] = prepare()
+    except Exception as exc:
+        print("::warning::Long script pending " + type(exc).__name__)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--channel", choices=list(CATEGORIES), required=True)
@@ -1029,6 +1063,8 @@ def main():
             status=args.status,
             ep_id=args.ep,
         )
+        if args.live and args.today and args.ep is None:
+            morning(runner, result)
         print(runner.redact(json.dumps(result, ensure_ascii=False, indent=2)))
     finally:
         runner.close()

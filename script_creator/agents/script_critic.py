@@ -21,7 +21,7 @@ def review(ask, channel, draft, facts, assessment=None):
             )
     report = ask(
         "independent senior script editor",
-        "Evaluate the script critically against the evidence. Give each dimension an independent 0 to 100 score. "
+        "Reward a clear muted opening and a single visual payoff. Prefer prediction and observable evidence for Tiny Genius, escalating irony and a silent reaction for Zinker. Penalize repeated explanations. Evaluate the script critically against the evidence. Give each dimension an independent 0 to 100 score. "
         "For example, strong pacing might be 86. Do not divide by ten, apply weights or sum the scores. "
         "For Telugu educational narration evaluate dialogue as conversational delivery and questions to the viewer. "
         "Check whether the opening visual makes sense with sound off. Do not require a silent intro. "

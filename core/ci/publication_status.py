@@ -50,7 +50,7 @@ def report(channel, day, root=Path(".")):
     blocked = [str(int(e["episode_id"])) for e in pending if e.get("creator_pending")]
     entries = [
         f"### {channel} delivery for {today} IST",
-        f"- YouTube Shorts receipts today {receipts_today(shorts, day)}/3",
+        f"- YouTube Shorts receipts today {receipts_today(shorts, day)}/{6 if tiny else 3}",
         f"- Today's generated Shorts awaiting YouTube {sum(e.get('status') == 'generated' for e in pending)}",
         f"- Awaiting script or artwork review {', '.join(blocked) or 'none'}",
         f"- Stored backup scripts {len(journal.get('fifo', []))}/6",

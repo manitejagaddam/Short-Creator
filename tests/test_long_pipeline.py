@@ -46,7 +46,7 @@ class Pipeline(unittest.TestCase):
         return True
 
     def test_days(self):
-        for days, cap in enumerate([16,8,6,4], 1):
+        for days, cap in enumerate([24,12,8,6], 1):
             with self.subTest(days=days):
                 for sid in range(1,25):
                     lr.png(self.folder,sid).unlink(missing_ok=True)
@@ -59,7 +59,7 @@ class Pipeline(unittest.TestCase):
                     self.assertEqual(self.ep["prep_day_index"], i+1)
                     self.now += dt.timedelta(days=1)
                 self.assertFalse(lh.next_scenes_batch(self.ep, 1))
-                self.assertEqual(len(self.ep["staged_scenes_urls"]),16)
+                self.assertEqual(len(self.ep["staged_scenes_urls"]),24)
                 self.assertFalse(set(self.ep["broll_scenes"]) & set(self.ep["rendered_scene_ids"]))
 
     def test_partial(self):
@@ -69,12 +69,12 @@ class Pipeline(unittest.TestCase):
             return self.draw(ep, sc, path)
         with self.assertRaises(RuntimeError):
             self.batch(draw)
-        self.assertEqual(self.ep["rendered_scene_ids"], [1,3])
-        self.assertEqual(len(self.ep["staged_scenes_urls"]), 2)
+        self.assertEqual(self.ep["rendered_scene_ids"], [1,2,3])
+        self.assertEqual(len(self.ep["staged_scenes_urls"]), 3)
         self.save.assert_called_once()
         self.now += dt.timedelta(days=2)
         self.batch(self.draw)
-        self.assertEqual(self.ep["scheduled_date"], "2026-12-20")
+        self.assertEqual(self.ep["scheduled_date"], "2026-12-21")
 
     def test_reserve(self):
         self.limits["reserve"] = 48
@@ -88,7 +88,7 @@ class Pipeline(unittest.TestCase):
         runner = SimpleNamespace(now=lambda:self.now, load_episodes=lambda **kw:dict(episodes=shorts),
             _uploads_done_today=lambda _:3, _yt_upload_need_units=lambda:1605,
             quota=YouTubeQuotaLedger(self.folder/"yt.json", now_fn=lambda:self.now))
-        runner.quota.record(6000,"upload")
+        runner.quota.record(7000,"other")
         limits = lr.budget(runner, shorts, self.ledger)
         self.assertTrue(limits["drain"])
         self.assertEqual(limits["reserve"],12)
@@ -196,7 +196,7 @@ class Pipeline(unittest.TestCase):
                 self.now += dt.timedelta(days=1)
             result = lr.run_long_step(runner,dry_run=False)
             self.assertEqual(result["status"],"uploaded")
-            self.assertEqual(flux.call_count,16)
+            self.assertEqual(flux.call_count,24)
             lr.run_long_step(runner,dry_run=False,ep_id=ep["episode_id"])
             runner.yt.upload_long_video.assert_called_once()
             self.assertTrue(lh.validate_long_catalog(path)[0])

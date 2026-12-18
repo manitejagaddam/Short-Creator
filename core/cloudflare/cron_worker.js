@@ -40,6 +40,7 @@ const TINY_GENIUS_UTC_SLOTS = {
   "08:00": { slot: "slot_3_1330", ist: "13:30 IST" },
   "11:00": { slot: "slot_4_1630", ist: "16:30 IST" },
   "13:30": { slot: "slot_5_1900", ist: "19:00 IST" },
+  "15:30": { slot: "slot_6_2100", ist: "21:00 IST" },
   "16:00": { slot: "catchup_2130", ist: "21:30 IST" },
 };
 
@@ -87,6 +88,7 @@ const ALLOWED_SLOTS = new Set([
   "slot_3_1330",
   "slot_4_1630",
   "slot_5_1900",
+  "slot_6_2100",
   "morning_0900",
   "afternoon_1430",
   "evening_2000",

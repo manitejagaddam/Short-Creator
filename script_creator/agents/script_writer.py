@@ -10,6 +10,14 @@ def write(ask, cfg, ep, topic, facts, prior=None, feedback=None):
     draft = ask(
         "writer",
         adapter(cfg.slug).instructions(ep, cfg)
+        + (" Follow the senior creator review: open on a visible puzzle even on mute. "
+           "Use a safe household comparison, invite a prediction, show the mechanism and its limits. "
+           "Use natural spoken Telugu and short matching captions. No comment request or repeated explanation."
+           if cfg.slug == TINY else
+           " Follow the senior creator review: show one relatable lie, plant a prop, escalate one joke. "
+           "Let the viewer catch the contradiction first. Hold the final visual reaction. "
+           "No spoken tag request, second punchline, explanation or proper names.")
+        + " Include a distinct detailed English image prompt for each scene, at least 18 words, with consistent cast."
         + (
             " Timeless reserve script. Avoid dates, today's events, relative time and episode numbers."
             if topic.get("evergreen_reserve")
