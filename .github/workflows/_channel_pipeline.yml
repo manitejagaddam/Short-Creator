@@ -368,6 +368,21 @@ jobs:
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
         run: python -m core.ci.scheduled prepare_script_batch
 
+      - name: Restore unfinished Short artwork
+        id: artwork
+        if: steps.gate.outputs.mode == 'media' && (inputs.action == 'run_catchup' || inputs.action == 'run_slot' || inputs.action == 'nightly')
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/short-scenes
+          key: scenes-v1-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: scenes-v1-${{ inputs.channel }}-
+
+      - name: Load pending scenes
+        if: steps.artwork.outcome == 'success'
+        continue-on-error: true
+        run: python -m core.ci.scene_recovery restore
+
       - name: Execute channel pipeline action
         if: steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'python'
         env:
@@ -385,6 +400,20 @@ jobs:
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
         run: python -m core.ci.dispatch
+
+      - name: Stage unfinished scenes
+        id: scenes
+        if: always() && steps.artwork.outcome == 'success'
+        continue-on-error: true
+        run: python -m core.ci.scene_recovery save
+
+      - name: Cache changed unfinished artwork
+        if: always() && steps.scenes.outputs.changed == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/short-scenes
+          key: scenes-v1-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Late-cycle long-episode step (cron)
         if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && steps.credentials.outcome == 'success' }}
@@ -449,7 +478,7 @@ jobs:
       # Preserve media first. Successful catch-ups already have the job log
       # and delivery summary, and Zinker logs can contain large PNG frames.
       - name: Upload diagnostic logs
-        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success' && (failure() || inputs.action != 'run_catchup')
+        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success' && (failure() || (inputs.action != 'run_catchup' && inputs.action != 'refill_reserve' && inputs.action != 'nightly' && inputs.action != 'long_step'))
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:

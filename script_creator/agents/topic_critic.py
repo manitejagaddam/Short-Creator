@@ -40,7 +40,7 @@ def select(
         "Create a distinct visual question or fictional comedy setup and payoff, not a recycled title. "
         "Give alternatives where possible. "
         if recovery
-        else "Consider at least five categories. Prefer strong current stories. Give a distinct evergreen "
+        else "Cover every available category and provide enough distinct topics for all requested slots. Prefer strong current stories. Give a distinct evergreen "
         "backup per category even when no recent story fits. "
     )
     if evergreen:
@@ -58,6 +58,7 @@ def select(
         dict(
             channel=channel,
             categories=list(CATEGORIES[channel]),
+            slots_needed=limit,
             required=list(required),
             cards=cards or {},
             used=used,

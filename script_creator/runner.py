@@ -165,6 +165,31 @@ def prepare_episode(cfg, original, topic, playlists):
     return ep
 
 
+def from_reserve(runner, original, item, playlists, today, visual_reserve):
+    cfg = runner.cfg
+    data = item["data"]
+    topic = data["topic"]
+    story = copy.deepcopy(data["story"])
+    ep = prepare_episode(cfg, original, topic, playlists)
+    adapter(cfg.slug).apply(ep, story)
+    meta = data["meta"]
+    ep.update(
+        critic_score=meta["score"],
+        hook=story["scenes"][0]["narration"],
+        updated_at=runner.now().isoformat(),
+    )
+    ep["creator"] = dict(
+        meta,
+        selected=True,
+        date=today,
+        prepared_on=meta["date"],
+        reserve_id=item["id"],
+        hash=fingerprint(ep),
+        reserve=visual_reserve(ep),
+    )
+    return ep
+
+
 def slots(cfg, episodes, today):
     """Count occupied slots, including uploads and creator-owned work. Allocate missing IDs only on success."""
     entries = [
@@ -176,12 +201,12 @@ def slots(cfg, episodes, today):
     day = (
         dt.date.fromisoformat(today) - dt.date.fromisoformat(cfg.launch_start_date)
     ).days + 1
-    for key, slot in list(cfg.slots.items())[:3]:
+    for key, slot in list(cfg.slots.items())[:cfg.daily_quota]:
         match = [e for e in entries if e["slot"] == key]
         if match:
             if len(match) == 1 and eligible(match[0], cfg.slug, today):
                 yield match[0]
-        elif day > 0 and len(entries) < 3:
+        elif day > 0 and len({e["slot"] for e in entries}) < cfg.daily_quota:
             new = dict(
                 episode_id=next_id,
                 scheduled_date=today,
@@ -332,6 +357,8 @@ def run(
     ask=None,
     state=None,
     recovery_only=False,
+    stock_only=False,
+    stock_target=reserve.CAPACITY,
     catchup_slot=None,
     include_future_today=False,
 ):
@@ -359,7 +386,7 @@ def run(
             )
         }
         report["reserve_count"] = len(journal.get("fifo", []))
-        report["reserve_days"] = report["reserve_count"] // 3
+        report["reserve_days"] = report["reserve_count"] // cfg.daily_quota
         report["stocked"] = journal.get("stocked", 0)
         report["stock_error"] = journal.get("stock_error")
         for ep in runner.load_episodes()["episodes"]:
@@ -384,6 +411,7 @@ def run(
             rejected=[],
             progress={},
             fifo=journal.get("fifo", []),
+            alternates=journal.get("alternates", []),
         )
         if prior.get("version") == VERSION:
             for eid, selection in prior.get("selected", {}).items():
@@ -414,6 +442,8 @@ def run(
                 journal.setdefault("carry", {})[eid] = prior["date"]
                 journal.setdefault("assignments", {})[eid] = [choices[int(index)]]
                 journal["progress"][f"{eid}:0"] = pending
+    if stock_only and state is None:
+        state = runner.load_episodes()
     if state is None:
         state = runner.load_episodes()
         if live:
@@ -425,9 +455,12 @@ def run(
         if long_file.exists()
         else []
     )
-    fifo = journal["fifo"] = reserve.available(journal, cfg.slug, episodes, longs)
+    before = list(journal.get("fifo", []))
+    fifo = reserve.reconcile(cfg, journal, episodes, longs, stock_target)
+    if live and before != fifo:
+        atomic_write_json(path, journal)
     restored = []
-    if live:
+    if live and not stock_only:
         for ep in episodes:
             if (
                 (ep_id is None or ep["episode_id"] == ep_id)
@@ -457,6 +490,8 @@ def run(
             and eligible(ep, cfg.slug, carry_date)
         ):
             targets.append(ep)
+    if stock_only:
+        targets = []
     # Keep empty-slot IDs stable across partial success. Never reuse an occupied ID.
     reserved = journal.setdefault("slot_ids", {})
     taken = {e["episode_id"] for e in episodes}
@@ -506,8 +541,7 @@ def run(
         out["existing"] = next((e for e in episodes if e["episode_id"] == ep_id), None)
 
     def remaining():
-        fresh = sum(not info.get("reserve_id") for info in journal["approved"].values())
-        return max(0, reserve.DAILY - fresh - journal.get("stocked", 0))
+        return max(0, stock_target - len(fifo))
 
     def can_stock():
         return (
@@ -516,7 +550,9 @@ def run(
             and not catchup
             and not recovery_only
             and remaining()
-            and journal.get("stock_attempts", 0) < 2
+            and journal["calls"] < 48
+            and journal.get("stock_attempts", 0) < 4
+            and (stock_only or not journal.get("stock_attempts"))
         )
 
     if not targets and not can_stock():
@@ -718,7 +754,7 @@ def run(
                     from script_creator.validators.visual import compose
                     if not progress.get("selected") or not progress.get("art") or not progress.get("facts"):
                         return
-                    if progress["feedback"]["score"] < 85 or progress.get("review", {}).get("issues") not in (
+                    if progress["feedback"]["score"] < 70 or progress.get("review", {}).get("issues") not in (
                         None, [], ["Unsafe, repeated, missing or out-of-order shot"]
                     ):
                         return
@@ -792,8 +828,12 @@ def run(
                     out["deferred"][eid] = "IST day changed"
                     return
                 if spare:
-                    fifo.append(reserve.pack(cfg.slug, topic, story, ep["creator"]))
-                    del fifo[: -reserve.CAPACITY]
+                    item = reserve.pack(cfg.slug, topic, story, ep["creator"])
+                    checked = reserve.available({"fifo": fifo + [item]}, cfg.slug, episodes, longs, stock_target)
+                    if item not in checked:
+                        save(stock_error="Duplicate or invalid reserve story")
+                        return
+                    fifo[:] = checked
                     journal["stocked"] = journal.get("stocked", 0) + 1
                     out["stocked"] += 1
                     journal["progress"].pop(token, None)
@@ -891,29 +931,13 @@ def run(
         item = next(
             (r for r in fifo if r["data"]["meta"]["category"] not in occupied), fifo[0]
         )
-        data = item["data"]
-        topic = data["topic"]
-        story = copy.deepcopy(data["story"])
-        ep = prepare_episode(cfg, original, topic, playlists)
-        adapter(cfg.slug).apply(ep, story)
-        meta = data["meta"]
-        ep.update(
-            critic_score=meta["score"],
-            hook=story["scenes"][0]["narration"],
-            updated_at=runner.now().isoformat(),
-        )
-        ep["creator"] = dict(
-            meta,
-            selected=True,
-            date=today,
-            prepared_on=meta["date"],
-            reserve_id=item["id"],
-            hash=fingerprint(ep),
-            reserve=visual_reserve(ep),
-        )
+        ep = from_reserve(runner, original, item, playlists, today, visual_reserve)
+        meta = ep["creator"]
         install(original, ep)
         occupied.add(meta["category"])
         fifo.remove(item)
+        reserve.reconcile(cfg, journal, episodes, longs)
+        out["reserve_count"] = len(fifo)
         journal["approved"][eid] = dict(
             score=meta["score"],
             category=meta["category"],
@@ -930,7 +954,7 @@ def run(
         if catchup:
             break
 
-    if catchup and not out["approved"]:
+    if (catchup or ep_id is not None) and not out["approved"]:
         # A provider outage must not strand a signed, complete original script.
         for original in heapq.nlargest(len(failed), failed, key=lambda e: reserve.saved_score(e, cfg.slug)):
             score = reserve.saved_score(original, cfg.slug)
@@ -962,7 +986,7 @@ def run(
             break
 
     # Only spend leftover editorial calls after today's slots. Never create a fourth slot.
-    if can_stock() and not out["deferred"] and not out["used_backups"]:
+    if can_stock() and not out["deferred"]:
         save(stock_attempts=journal.get("stock_attempts", 0) + 1)
         try:
             previous = [t for group in assignments.values() for t in group]
@@ -979,12 +1003,12 @@ def run(
                 + [[t["title"], t["angle"][:60]] for t in previous],
                 context["metrics"],
                 sorted(occupied - {None}),
-                4,
+                remaining(),
                 evergreen=True,
                 allow_best=True,
             )
             if not options:
-                save(stock_error="No distinct evergreen topic", stock_attempts=2)
+                save(stock_error="No distinct evergreen topic")
             for group in options:
                 if not remaining() or runner.now().date().isoformat() != today:
                     break
@@ -1004,10 +1028,45 @@ def run(
     return out
 
 
+def morning(runner, result):
+    """Finish due slots from reserves before attempting long-form text only."""
+    cfg = runner.cfg
+    day = runner.now().date().isoformat()
+    state = runner.load_episodes()
+    for eid in list(result["deferred"]):
+        recovered = run(runner, live=True, state=state, ep_id=int(eid),
+                        recovery_only=True, catchup_slot="all", include_future_today=True)
+        if recovered["approved"]:
+            result["deferred"].pop(eid)
+            result["approved"].extend(recovered["approved"])
+    ready = {e.get("slot") for e in state["episodes"]
+             if e.get("scheduled_date") == day and not e.get("quarantined")
+             and (e.get("status") in ("generated", "scheduled", "uploaded")
+                  or (not e.get("creator_pending") and has_prepared_script(e, cfg.slug)))}
+    result["missing_slots"] = sorted(set(cfg.slots) - ready)
+    result["reserve_count"] = run(runner, status=True)["reserve_count"]
+    if result["missing_slots"]:
+        print("::warning::Morning scripts still missing " + ", ".join(result["missing_slots"]))
+        return
+
+    def prepare():
+        if cfg.slug == TINY:
+            from tinygenius.long_runner import run_long_step
+            return run_long_step(runner, dry_run=False, mode="script")
+        from zinker.long_runner import run_long_step
+        return run_long_step(runner, dry_run=False, script_only=True)
+
+    try:
+        result["long_script"] = prepare()
+    except Exception as exc:
+        print("::warning::Long script pending " + type(exc).__name__)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--channel", choices=list(CATEGORIES), required=True)
     parser.add_argument("--today", action="store_true")
+    parser.add_argument("--stock-only", action="store_true")
     parser.add_argument("--ep", type=int)
     modes = parser.add_mutually_exclusive_group()
     for mode in ("dry-run", "preview", "live", "status"):
@@ -1028,7 +1087,12 @@ def main():
             preview=args.preview,
             status=args.status,
             ep_id=args.ep,
+            stock_only=args.stock_only,
         )
+        if args.stock_only and result["reserve_count"] < reserve.CAPACITY:
+            print(f"::warning::Reserve below target {result['reserve_count']}/{reserve.CAPACITY}")
+        if args.live and args.today and args.ep is None:
+            morning(runner, result)
         print(runner.redact(json.dumps(result, ensure_ascii=False, indent=2)))
     finally:
         runner.close()

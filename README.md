@@ -64,14 +64,21 @@ The numbered workflow names organize the Actions menu. Cloudflare and the Studio
 
 | Entry point | UTC start times | India start times |
 | --- | --- | --- |
-| 01 Tiny Genius | 02:04, 05:04, 08:04, 11:04, 13:34, 16:04 | 07:34, 10:34, 13:34, 16:34, 19:04, 21:34 |
-| 02 Zinker | 03:17, 08:47, 14:47, 16:47 | 08:47, 14:17, 20:17, 22:17 |
+| Both channels, script preparation | 00:15 | 05:45 |
+| 01 Tiny Genius, regular Shorts | 02:00, 11:00, 13:30 | 07:30, 16:30, 19:00 |
+| 02 Zinker, regular Shorts | 03:30, 09:00, 14:30 | 09:00, 14:30, 20:00 |
+| Both channels, long video step | 16:00 | 21:30 |
+| Both channels, refill and optional bonus | 17:30 | 23:00 |
 | 03 Weekly analytics | Sunday 15:30 | Sunday 21:00 |
 | 04 Studio deployment | Selected main changes or manual | Same trigger |
 | 05 Quality checks | Pull request or manual | Same trigger |
 | 06 Render diagnostics | Manual, both channels | Same trigger |
 
-These are workflow start times. The runners check actual publishing eligibility separately. The last scheduled run can advance long video even if no Shorts are due. Weekly and channel jobs share each channel's concurrency group. GitHub may replace an older pending run. Check for a replaced weekly report before rerunning it.
+These are workflow start times. The runners check actual publishing eligibility separately. Each channel has its own concurrency group. One hour after each regular slot, the Tiny Genius Worker checks unique YouTube receipts in the private repository for the relevant channel. Its GitHub token needs Contents read and Actions write. A shortfall can trigger one gated catch-up. The Zinker Studio has no separate timer.
+
+At 23:00 each channel refills six reviewed backups. After both channels have three regular YouTube receipts each, a channel with a seventh script and sufficient estimated free quota can use the highest-scoring affordable story. Ties favor the oldest story. No bonus starts after 23:39 IST. A failed bonus stays available for manual recovery by episode ID and cannot take the next regular slot.
+
+Weekly and channel jobs share each channel's concurrency group. GitHub may replace an older pending run. Check for a replaced weekly report before rerunning it.
 
 ### Manual operation
 

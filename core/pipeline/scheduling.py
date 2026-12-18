@@ -323,6 +323,8 @@ class SchedulingMixin:
         for ep in episodes:
             if not isinstance(ep, dict):
                 continue
+            if ep.get("slot") == "bonus_2300":
+                continue
             if self._episode_scheduled_date(ep, launch_start) > cutoff:
                 continue
             if ep.get("status") == "uploaded" and not force:

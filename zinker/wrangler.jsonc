@@ -20,16 +20,11 @@
     ]
   },
   "triggers": {
-    "crons": [
-      "45 0 * * *",
-      "30 3 * * *",
-      "0 9 * * *",
-      "30 14 * * *",
-      "0 18 * * *"
-    ]
+    "crons": []
   },
   "vars": {
     "CHANNEL_MODE": "zinker",
+    "SCHEDULE_MODE": "off",
     "GITHUB_OWNER": "manitejagaddam",
     "GITHUB_REPO": "tiny-genius-shorts",
     "GITHUB_REF": "main",

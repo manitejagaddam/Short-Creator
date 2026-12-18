@@ -48,9 +48,15 @@ def report(channel, day, root=Path(".")):
         if e.get("scheduled_date") == today and not e.get("youtube_url")
     ]
     blocked = [str(int(e["episode_id"])) for e in pending if e.get("creator_pending")]
+    regular = [e for e in shorts if e.get("slot") != "bonus_2300"]
+    bonus = [e for e in shorts if e.get("slot") == "bonus_2300"]
+    scores = sorted((r.get("data", {}).get("meta", {}).get("score", 0)
+                     for r in journal.get("fifo", [])), reverse=True)
     entries = [
         f"### {channel} delivery for {today} IST",
-        f"- YouTube Shorts receipts today {receipts_today(shorts, day)}/3",
+        f"- YouTube Shorts receipts today {receipts_today(regular, day)}/3",
+        f"- Bonus YouTube receipts {receipts_today(bonus, day)}",
+        f"- Ranked backup scores {scores}",
         f"- Today's generated Shorts awaiting YouTube {sum(e.get('status') == 'generated' for e in pending)}",
         f"- Awaiting script or artwork review {', '.join(blocked) or 'none'}",
         f"- Stored backup scripts {len(journal.get('fifo', []))}/6",

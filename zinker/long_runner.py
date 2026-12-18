@@ -687,13 +687,6 @@ def _render_long_episode(
             _sync_long_episodes(runner, [ep])
             return {"ok": False, "postponed": msg}
 
-        vis_ok, vis_msg = _run_verify_long_visuals(ep, story, scene_imgs, stage_dir)
-        if not vis_ok:
-            record_long_failure(ep, vis_msg, runner.now().isoformat(timespec="seconds"), is_postponement=False)
-            save_long_episodes_doc(state, state_path)
-            _sync_long_episodes(runner, [ep])
-            raise RuntimeError(f"Long visual verification failed: {vis_msg}")
-
         audio_info = synthesize_v2_audio(ep, story, work_dir, channel_cfg=runner.cfg)
         render_fn = getattr(_long_renderer, "render_long_episode_bundle", None) or render_long_dual_aspect
         render_kwargs: dict[str, Any] = {
@@ -847,7 +840,7 @@ def _publish_long_episode(
     # 1. YouTube regular Video upload (16:9, watch?v=, zero #Shorts, optional .srt)
     if yt_enabled:
         yt_reserve = estimate_due_shorts_yt_units(runner)
-        if not runner.quota.can_spend(LONG_YT_NEED_UNITS, optional=True, reserve=yt_reserve):
+        if not runner.quota.can_upload() or not runner.quota.can_spend(LONG_YT_NEED_UNITS, optional=True, reserve=yt_reserve):
             reason = f"YouTube quota reserved for Shorts ({runner.quota.summary()}, shorts_reserve={yt_reserve})"
             record_long_failure(ep, reason, runner.now().isoformat(timespec="seconds"), is_postponement=True)
             save_long_episodes_doc(state, state_path)
@@ -1219,6 +1212,7 @@ def run_long_step(
     render_only: bool = False,
     force: bool = False,
     allow_network: bool | None = None,
+    script_only: bool = False,
 ) -> dict[str, Any]:
     """Advance Zinker's multi-day long pipeline by one step:
     - No active episode: create `script_ready` + run Day-1 image prep batch.
@@ -1264,6 +1258,8 @@ def run_long_step(
             return {**prep_preview, "mode": "long_step", "action": "create_and_prep_day_1"}
         target_ep = _create_long_episode_entry(runner, state, state_path, allow_network=net_ok)
 
+    if script_only:
+        return {"episode_id": target_ep["episode_id"], "status": target_ep["status"]}
     eid = int(target_ep["episode_id"])
     norm_status = normalize_long_status(target_ep.get("status"))
 

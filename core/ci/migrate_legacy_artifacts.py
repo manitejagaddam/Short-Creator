@@ -30,7 +30,7 @@ def select(info, artifact_id, now):
     match = NAMESPACE.fullmatch(info.get("name", ""))
     created = datetime.fromisoformat(info["created_at"].replace("Z", "+00:00"))
     if (not match or info.get("id") != artifact_id or info.get("expired")
-            or created > now - timedelta(hours=48)):
+            or created >= now - timedelta(days=3)):
         raise Hold("not an eligible legacy archive")
     if not 0 < int(info["size_in_bytes"]) <= MAX_ARCHIVE:
         raise Hold("archive exceeds the bounded batch limit")
@@ -76,7 +76,7 @@ def digest_stream(chunks, limit):
         digest.update(chunk)
     return digest.hexdigest(), count
 
-def migrate(data, channel, artifact_id, uploader, delete, remaining, approved=frozenset()):
+def migrate(data, channel, artifact_id, uploader, remaining, approved=frozenset()):
     """When an upload is uncertain, leave the original ZIP intact."""
     with ZipFile(io.BytesIO(data)) as archive:
         members = candidates(archive)
@@ -108,8 +108,7 @@ def migrate(data, channel, artifact_id, uploader, delete, remaining, approved=fr
             if uploader is not None:
                 print(f"{artifact_id}: verified {public_id} ({member.file_size} bytes)", flush=True)
         if uploader is not None:
-            delete(artifact_id)
-            return "deleted migrated mixed archive", total
+            return "verified private copies; source unchanged", total
         return "would copy videos; source unchanged", total
 
 def checked_status(response, status, what):
@@ -230,11 +229,6 @@ def main():
         print("Cloudinary configuration failed; no archives touched", file=sys.stderr)
         return 1
 
-    def delete(artifact_id):
-        # This callback is reached only after all selected MP4 bytes were verified.
-        result = session.delete(f"{API}/{artifact_id}", headers=headers, timeout=30, allow_redirects=False)
-        checked_status(result, 204, "GitHub delete")
-
     if not args.apply:
         budget = MAX_TOTAL  # show planned bytes even when quota would block apply
     compressed = MAX_TOTAL
@@ -273,7 +267,7 @@ def main():
                 size = sum(x.file_size for x in candidates(archive))
             if size > budget:
                 raise Hold("remaining video budget too small")
-            outcome, _ = migrate(buf, channel, artifact_id, upload, delete, budget, approved)
+            outcome, _ = migrate(buf, channel, artifact_id, upload, budget, approved)
             budget -= size
             print(f"{artifact_id}: {outcome}", flush=True)
         except Exception as exc:

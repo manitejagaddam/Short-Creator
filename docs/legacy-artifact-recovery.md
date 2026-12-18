@@ -29,13 +29,7 @@ never overwrite, and require a signed download to match the original bytes. No
 expiry is added to legacy recovered copies; do not set a purge policy until any
 videos worth keeping have been recovered elsewhere.
 
-Deletion is per archive and follows successful verification of every video in
-that archive. Original GitHub workflow logs are not affected; bundled old
-diagnostic files are removed along with a successfully migrated mixed ZIP. Standalone
-logs and analytics, archives without MP4s, and the most recent 48 hours remain
-untouched. If bundled diagnostic downloads are required, keep or download the
-original ZIP before confirming Apply.
-
-Initial dry-run candidates (verify current expiration, channel and byte size first):
-Tiny Genius 16071223965, 16073621737, 16088336869. A dry run does not pause GitHub
-artifact expiry. Stop if Cloudinary verification fails, and keep the source ZIP.
+Both jobs have read-only GitHub access. Apply leaves every original archive
+and its diagnostics intact. Only archives older than three days are eligible.
+GitHub retention still applies. A private recovery receipt alone does not
+establish publication. Check the published upload separately before any cleanup.

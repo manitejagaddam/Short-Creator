@@ -26,7 +26,7 @@ logger = logging.getLogger("core.quota")
 
 # Official per-call quota costs (YouTube Data API v3).
 COST_TABLE: dict[str, int] = {
-    "upload": 1600,  # videos.insert
+    "upload": 0,  # videos.insert has its own daily call bucket
     "caption": 400,  # captions.insert
     "thumbnail": 50,  # thumbnails.set
     "comment": 50,  # commentThreads.insert
@@ -141,6 +141,11 @@ class YouTubeQuotaLedger:
             entry = (self._data.get("days") or {}).get(self.date_key()) or {}
             return int(entry.get("used") or 0)
 
+    def can_upload(self) -> bool:
+        with self._lock:
+            self._reload_if_changed_unlocked()
+            return int(self._today()["calls"].get("upload", 0)) < 100
+
     def remaining(self) -> int:
         """Units left today (never negative)."""
         return max(0, self.daily_limit - self.used())
@@ -148,10 +153,12 @@ class YouTubeQuotaLedger:
     def can_spend(self, units: int, optional: bool = True, *, reserve: int = 0) -> bool:
         """Return True if `units` fit in today's budget.
 
-        Required calls (`optional=False`, e.g. the 1600-unit upload) only need the units
+        Required calls (`optional=False`, e.g. upload-related reads) only need the units
         themselves. Optional calls must additionally leave `reserve` units untouched (units
         held back for required uploads of other still-due episodes).
         """
+        if not optional and not self.can_upload():
+            return False
         need = max(0, int(units))
         if optional:
             need += max(0, int(reserve))
@@ -162,7 +169,7 @@ class YouTubeQuotaLedger:
         spent = max(0, int(units))
         with self._lock:
             self._reload_if_changed_unlocked()
-            if spent == 0:
+            if spent == 0 and label != "upload":
                 entry = (self._data.get("days") or {}).get(self.date_key()) or {}
                 return int(entry.get("used") or 0)
             entry = self._today()

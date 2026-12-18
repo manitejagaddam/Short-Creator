@@ -25,24 +25,22 @@ class LegacyMigrationTest(unittest.TestCase):
         def upload(key, content, sha):
             committed.append((key, content, sha))
             return True
-        result, size = migrate(data, "zinker", 3, upload, lambda i: committed.append(i), 2, APPROVED)
-        self.assertEqual((result, size), ("deleted migrated mixed archive", 2))
-        self.assertEqual(committed[-1], 3)
+        result, size = migrate(data, "zinker", 3, upload, 2, APPROVED)
+        self.assertEqual((result, size), ("verified private copies; source unchanged", 2))
+        self.assertEqual(len(committed), 2)
         self.assertTrue(all(item[0].startswith("shorts-recovery/legacy/zinker/")
-                            for item in committed[:-1]))
+                            for item in committed))
 
     def test_upload_failure_keeps_source(self):
         data = archive([("a.mp4", b"a"), ("b.mp4", b"b")])
-        deleted = []
         with self.assertRaises(Hold):
-            migrate(data, "tiny-genius", 5, lambda _, x, __: x == b"a", deleted.append, 2, APPROVED)
-        self.assertEqual(deleted, [])
+            migrate(data, "tiny-genius", 5, lambda _, x, __: x == b"a", 2, APPROVED)
 
     def test_unapproved_member_holds_entire_zip_before_writes(self):
         data = archive([("a.mp4", b"a"), ("b.mp4", b"b")])
         calls = []
         with self.assertRaisesRegex(Hold, "not every video hash"):
-            migrate(data, "tiny-genius", 5, lambda *x: calls.append(x), calls.append, 2,
+            migrate(data, "tiny-genius", 5, lambda *x: calls.append(x), 2,
                     {hashlib.sha256(b"a").hexdigest()})
         self.assertEqual(calls, [])
 
@@ -50,7 +48,7 @@ class LegacyMigrationTest(unittest.TestCase):
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             migrate(archive([("out/\nerror.mp4", b"a")]), "zinker", 3,
-                    None, lambda i: None, 80)
+                    None, 80)
         output = buffer.getvalue()
         self.assertEqual(len(output.splitlines()), 1)
         self.assertTrue(output.startswith("3: candidate "))
@@ -62,7 +60,7 @@ class LegacyMigrationTest(unittest.TestCase):
                 data = archive([("a.mp4", b"a"), (name, b"b")])
                 calls = []
                 with self.assertRaises(Hold):
-                    migrate(data, "tiny-genius", 5, lambda *x: calls.append(x), calls.append, 2)
+                    migrate(data, "tiny-genius", 5, lambda *x: calls.append(x), 2)
                 self.assertEqual(calls, [])
 
     def test_symlink_member_is_rejected(self):
@@ -70,15 +68,13 @@ class LegacyMigrationTest(unittest.TestCase):
         info.create_system = 3
         info.external_attr = (stat.S_IFLNK | 0o777) << 16
         with self.assertRaises(Hold):
-            migrate(archive([(info, b"target")]), "zinker", 3, None, lambda i: None, 80)
+            migrate(archive([(info, b"target")]), "zinker", 3, None, 80)
 
     def test_dry_run_and_log_only_leave_artifacts(self):
-        deleted = []
         self.assertEqual(migrate(archive([("out/a.mp4", b"a")]), "zinker", 3,
-                                 None, deleted.append, 80)[0], "would copy videos; source unchanged")
+                                 None, 80)[0], "would copy videos; source unchanged")
         self.assertEqual(migrate(archive([("logs/a.log", b"a")]), "zinker", 3,
-                                 lambda *x: False, deleted.append, 80)[0], "kept log-only archive")
-        self.assertEqual(deleted, [])
+                                 lambda *x: False, 80)[0], "kept log-only archive")
 
     def test_selected_name_and_age(self):
         now = datetime(2026, 12, 17, tzinfo=timezone.utc)
@@ -86,7 +82,7 @@ class LegacyMigrationTest(unittest.TestCase):
                 "expired": False, "size_in_bytes": 1000}
         self.assertEqual(select(base, 7, now), "tiny-genius")
         for override in ({"name": "zinker-logs-99-1"}, {"name": "zinker-sunday-analytics-run-9"},
-                         {"created_at": "2026-12-16T00:00:00Z"}, {"id": 2}, {"expired": True}):
+                         {"created_at": "2026-12-14T00:00:00Z"}, {"created_at": "2026-12-16T00:00:00Z"}, {"id": 2}, {"expired": True}):
             with self.subTest(override=override), self.assertRaises(Hold):
                 select(base | override, 7, now)
 

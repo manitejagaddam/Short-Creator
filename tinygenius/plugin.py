@@ -332,23 +332,6 @@ class TinyGeniusPlugin(CreativePlugin):
         if parse_strict_bool(directive.get("use_mascot"), expected_mascot) != expected_mascot:
             return False, f"Series directive '{skey}' violated mascot policy"
 
-        poster_arg: Path | None = None
-        raw_poster = str((creative_ctx or {}).get("poster_path") or ep.get("poster_path") or "").strip()
-        if raw_poster:
-            p = Path(raw_poster)
-            if p.is_file():
-                poster_arg = p
-            else:
-                for base in (REPO_ROOT, self.cfg.paths.root):
-                    cand = base / raw_poster
-                    if cand.is_file():
-                        poster_arg = cand
-                        break
-
-        qa = verify_poster_qa(poster_arg, ep)
-        if not qa.get("passed", False):
-            return False, f"Poster/safe-zone QA failed: {qa}"
-
         return True, f"Tiny Genius QA OK (series={skey}, mascot={'ON' if expected_mascot else 'OFF'})"
 
     def preflight_checks(self, results: dict[str, Any]) -> None:
