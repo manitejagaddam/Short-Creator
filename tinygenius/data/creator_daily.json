@@ -7,7 +7,7 @@
     "162": "Research unavailable: Deferred",
     "163": "Research unavailable: Deferred"
   },
-  "calls": 1,
+  "calls": 3,
   "rejected": [],
   "progress": {
     "103:0": {
@@ -253,5 +253,8 @@
       "date": "2026-12-17T00:16:27+00:00",
       "excerpt": "The James Webb Space Telescope has captured 19 spiral galaxies \"face-on\" in near- and mid-infrared. The images \"show stars, ..."
     }
-  ]
+  ],
+  "selected": {},
+  "refills": {},
+  "refill_error": "topic critic unavailable"
 }
