@@ -287,7 +287,8 @@
       "max_images_per_day": 12,
       "prep_days_needed": 2,
       "prep_day_index": 0,
-      "scheduled_date": "2026-12-20"
+      "scheduled_date": "2026-12-20",
+      "updated_at": "2026-12-18T17:36:39.394987+05:30"
     }
   ]
 }
