@@ -5172,10 +5172,10 @@
         "floating_samosa",
         "chutney_packet"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_chaos_comedy/ep_36_zero_gravity_orbit_who_stole_the_last_samosa.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/ys3izilkCDs",
+      "instagram_url": "https://www.instagram.com/reel/DhGCaMaskMG/",
       "facebook_url": null,
       "engine": "zinker_v2",
       "premise_source": "space_comedy_curated",
@@ -5189,8 +5189,8 @@
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
-      "updated_at": "2026-12-18T11:38:13+05:30",
-      "dynamic_insights_note": "Start with a fast-paced visual hook showcasing everyday Indian college chaos, like a last-minute assignment panic or a crowded canteen counter. Keep the dialogue snappy with natural campus slang, ensuring the spoken punchline lands clean be",
+      "updated_at": "2026-12-18T20:37:50+05:30",
+      "dynamic_insights_note": "Open with a punchy visual hook that mirrors a common campus scenario within the first 2‑3 seconds, then crank the pacing with rapid‑cut jokes about friends’ goofy habits. End with a silent on‑screen call‑to‑action (e.g., \"Tag your friend wh",
       "story_override": {
         "title": "Zero-Gravity Orbit: Who Stole the Last Samosa?",
         "hook": "One samosa left. Three hungry astronauts. Nobody move.",
@@ -5328,10 +5328,45 @@
         "score": 87,
         "category": "space",
         "hash": "5b77ecb7fea5823c54b137d39b8725843cac752d18a8f9c904938696f5792707",
-        "without_script": "346fca53a90ef8d866bae6e21656fdb5c89ce4006736c68198d6919b8f056006"
+        "without_script": "346fca53a90ef8d866bae6e21656fdb5c89ce4006736c68198d6919b8f056006",
+        "estimated_neurons": 1200
       },
       "hook": "One samosa left. Three hungry astronauts. Nobody move.",
-      "creator_locked": true
+      "creator_locked": true,
+      "v2_video_path": "zinker/output/zinker_chaos_comedy/ep_36_zero_gravity_orbit_who_stole_the_last_samosa.mp4",
+      "duration_sec": 19.4,
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "993a8797a93ed2caa75a22d0faa19ce23fb2e39f41e9d42c4074bb1cdc6e2d67",
+          "key": "zinker:short:36:youtube:a77867479cf87f8e0963715df6121a58605c8fbb3cf31f58a7de1e5ce5d10c4f",
+          "attempt": "e24beec25c944313bdc6806ddc361d5e",
+          "status": "confirmed",
+          "day": "2026-12-18",
+          "started": "2026-12-18T20:36:56.026325+05:30",
+          "receipt": {
+            "video_id": "ys3izilkCDs",
+            "url": "https://www.youtube.com/shorts/ys3izilkCDs"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "zinker:short:36:instagram:a77867479cf87f8e0963715df6121a58605c8fbb3cf31f58a7de1e5ce5d10c4f",
+          "attempt": "f4e7bd334627438e9732b8135c8e1297",
+          "status": "confirmed",
+          "day": "2026-12-18",
+          "started": "2026-12-18T20:37:05.567934+05:30",
+          "receipt": {
+            "media_id": "18159039661532950",
+            "url": "https://www.instagram.com/reel/DhGCaMaskMG/"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-18T20:37:02+05:30",
+      "last_uploaded_at": "2026-12-18T20:37:50+05:30",
+      "youtube_playlist_id": "PLfPDYdFcoC5s",
+      "ig_media_id": "18159039661532950"
     },
     {
       "episode_id": 37,
@@ -5380,7 +5415,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start with a fast-paced visual hook showcasing everyday Indian college chaos, like a last-minute assignment panic or a crowded canteen counter. Keep the dialogue snappy with natural campus slang, ensuring the spoken punchline lands clean be"
+      "dynamic_insights_note": "Open with a punchy visual hook that mirrors a common campus scenario within the first 2‑3 seconds, then crank the pacing with rapid‑cut jokes about friends’ goofy habits. End with a silent on‑screen call‑to‑action (e.g., \"Tag your friend wh"
     },
     {
       "episode_id": 38,
@@ -5434,7 +5469,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Start with a fast-paced visual hook showcasing everyday Indian college chaos, like a last-minute assignment panic or a crowded canteen counter. Keep the dialogue snappy with natural campus slang, ensuring the spoken punchline lands clean be"
+      "dynamic_insights_note": "Open with a punchy visual hook that mirrors a common campus scenario within the first 2‑3 seconds, then crank the pacing with rapid‑cut jokes about friends’ goofy habits. End with a silent on‑screen call‑to‑action (e.g., \"Tag your friend wh"
     },
     {
       "episode_id": 39,
@@ -5489,7 +5524,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Start with a fast-paced visual hook showcasing everyday Indian college chaos, like a last-minute assignment panic or a crowded canteen counter. Keep the dialogue snappy with natural campus slang, ensuring the spoken punchline lands clean be"
+      "dynamic_insights_note": "Open with a punchy visual hook that mirrors a common campus scenario within the first 2‑3 seconds, then crank the pacing with rapid‑cut jokes about friends’ goofy habits. End with a silent on‑screen call‑to‑action (e.g., \"Tag your friend wh"
     },
     {
       "episode_id": 40,
@@ -5538,7 +5573,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start with a fast-paced visual hook showcasing everyday Indian college chaos, like a last-minute assignment panic or a crowded canteen counter. Keep the dialogue snappy with natural campus slang, ensuring the spoken punchline lands clean be"
+      "dynamic_insights_note": "Open with a punchy visual hook that mirrors a common campus scenario within the first 2‑3 seconds, then crank the pacing with rapid‑cut jokes about friends’ goofy habits. End with a silent on‑screen call‑to‑action (e.g., \"Tag your friend wh"
     },
     {
       "episode_id": 41,
@@ -5590,7 +5625,8 @@
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
-      "updated_at": "2026-12-14T11:26:17+05:30"
+      "updated_at": "2026-12-14T11:26:17+05:30",
+      "dynamic_insights_note": "Open with a punchy visual hook that mirrors a common campus scenario within the first 2‑3 seconds, then crank the pacing with rapid‑cut jokes about friends’ goofy habits. End with a silent on‑screen call‑to‑action (e.g., \"Tag your friend wh"
     },
     {
       "episode_id": 42,
@@ -6240,8 +6276,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-18T14:35:24+05:30",
-  "last_uploaded_ep_id": 35,
+  "last_uploaded_at": "2026-12-18T20:37:50+05:30",
+  "last_uploaded_ep_id": 36,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"

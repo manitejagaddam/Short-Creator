@@ -30,10 +30,48 @@
     },
     "2026-12-18": {
       "calls": {
-        "flux_scene": 11
+        "flux_scene": 17
       },
-      "images": 11,
-      "used": 2200
+      "images": 17,
+      "operations": {
+        "5a75af24d52b49e0ace8bdb9074aea49": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "6cd56c614c834fa288a0e9c706706e4c": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "8cc86f0c167b444ebc120c638d5fbc87": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "c27d158d161f4031b9f50fe626a44898": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "c702abba14c74cc0a356c5a75d90a334": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "fe23a3a6c0de461aae2e9d3499c6349a": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ]
+      },
+      "used": 3400
     }
   },
   "version": 1
