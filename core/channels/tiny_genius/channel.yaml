@@ -89,7 +89,7 @@ extra:
   max_catchup_per_run: 1
   enforce_daily_quota: true
   backlog_extra_per_day: 0
-  long_max_images_per_day: 8
+  long_max_images_per_day: 12
   long_subtitle_style: "telugu"
   script_batch_size: 4
   batch_cadence_days: 1

@@ -205,9 +205,19 @@ def admit(state, row, quota, now):
 
 
 def shorts_ready(now):
+    """An evening batch may finish after IST midnight, but never borrow a new UTC allocation."""
+    local = datetime.fromtimestamp(now, ZoneInfo("Asia/Kolkata")).date()
+    if _shorts_ready_on(local.isoformat()):
+        return True
+    # Between 00:00 and 05:30 IST the previous IST evening still shares
+    # the current Cloudflare UTC day. Re-evaluate at each provider call.
+    utc = datetime.fromtimestamp(now, timezone.utc).date()
+    return utc != local and _shorts_ready_on(utc.isoformat())
+
+
+def _shorts_ready_on(day):
     from core.shared.quota_store import ROOT
 
-    day = datetime.fromtimestamp(now, ZoneInfo("Asia/Kolkata")).date().isoformat()
     for name, slots in (
         (
             "tinygenius/data/episodes_status.json",
@@ -229,7 +239,7 @@ def shorts_ready(now):
         # from today. A merely generated backlog item is not a substitute.
         published = set()
         for e in episodes:
-            if e.get("status") != "uploaded" or not e.get("youtube_url"):
+            if e.get("slot") == "bonus_2300" or e.get("status") != "uploaded" or not e.get("youtube_url"):
                 continue
             try:
                 stamp = datetime.fromisoformat(

@@ -142,9 +142,30 @@ def defer_long_prep(call):
     return True
 
 
+def prepare_long_script(channel):
+    """Advance text only under the shared long-script token ceiling."""
+    from core.runner import BasePipelineRunner, ChannelRegistry, _resolve_plugin_class
+
+    cfg = ChannelRegistry.load(channel)
+    runner = BasePipelineRunner(cfg, _resolve_plugin_class(cfg.creative_plugin)(cfg),
+                                registry=ChannelRegistry.load_all())
+    try:
+        if channel == "tiny_genius":
+            from tinygenius.long_runner import run_long_step
+            result = run_long_step(runner, dry_run=False, mode="script")
+        else:
+            from zinker.long_runner import run_long_step
+            result = run_long_step(runner, dry_run=False, script_only=True)
+        print("Long script checkpoint", result)
+    finally:
+        runner.close()
+
+
 if __name__ == "__main__":
     for call in commands(os.environ):
         if defer_long_prep(call):
+            if "--long-step" in call and not os.getenv("INPUT_EP") and "--force" not in call:
+                prepare_long_script(os.environ["INPUT_CHANNEL"])
             continue
         if call[0] == "--preview":
             print("Dry run: operation has no offline simulator. Skipped", *call[1:])

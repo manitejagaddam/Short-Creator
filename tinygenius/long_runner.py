@@ -148,7 +148,7 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
     limits = budget(runner, shorts, ledger)
     if dry_run:
         return dict(dry_run=True, action=mode, status=ep["status"] if ep else "new", **limits)
-    cap = max(1, int(runner.cfg.extra.get("long_max_images_per_day", 8)))
+    cap = max(1, int(runner.cfg.extra.get("long_max_images_per_day", 12)))
     batch_size = len(lh.next_scenes_batch(ep, cap)) if ep else cap
     if mode != "script" and limits["drain"] and (not limits["yt_ok"] or limits["available"] < batch_size):
         return {"deferred": "December Shorts backlog reserve", **limits}

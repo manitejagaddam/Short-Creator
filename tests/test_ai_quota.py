@@ -291,6 +291,19 @@ class Quotas(unittest.TestCase):
             save("tinygenius/data/episodes_status.json", tg + ["slot_5_1900"])
             self.assertFalse(defer_long_prep(["--long-prep", "--live"]))
 
+    def test_midnight_grace_expires_at_cloudflare_reset(self):
+        def ready(stamp):
+            return q.shorts_ready(datetime.fromisoformat("2026-12-18T" + stamp + "+05:30").timestamp())
+
+        with patch.object(q, "_shorts_ready_on", side_effect=lambda day: day == "2026-12-17"):
+            self.assertTrue(ready("00:00"))
+            self.assertTrue(ready("02:19"))
+            self.assertTrue(ready("05:29:59"))
+            self.assertFalse(ready("05:30"))
+            self.assertFalse(ready("21:30"))
+        with patch.object(q, "_shorts_ready_on", return_value=False):
+            self.assertFalse(ready("02:19"))
+
     def test_retry_and_cloudflare_transport(self):
         from core.shared import cloudflare_flux
         from PIL import Image
