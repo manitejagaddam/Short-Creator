@@ -165,6 +165,31 @@ def prepare_episode(cfg, original, topic, playlists):
     return ep
 
 
+def from_reserve(runner, original, item, playlists, today, visual_reserve):
+    cfg = runner.cfg
+    data = item["data"]
+    topic = data["topic"]
+    story = copy.deepcopy(data["story"])
+    ep = prepare_episode(cfg, original, topic, playlists)
+    adapter(cfg.slug).apply(ep, story)
+    meta = data["meta"]
+    ep.update(
+        critic_score=meta["score"],
+        hook=story["scenes"][0]["narration"],
+        updated_at=runner.now().isoformat(),
+    )
+    ep["creator"] = dict(
+        meta,
+        selected=True,
+        date=today,
+        prepared_on=meta["date"],
+        reserve_id=item["id"],
+        hash=fingerprint(ep),
+        reserve=visual_reserve(ep),
+    )
+    return ep
+
+
 def slots(cfg, episodes, today):
     """Count occupied slots, including uploads and creator-owned work. Allocate missing IDs only on success."""
     entries = [
@@ -333,6 +358,7 @@ def run(
     state=None,
     recovery_only=False,
     stock_only=False,
+    stock_target=reserve.CAPACITY,
     catchup_slot=None,
     include_future_today=False,
 ):
@@ -385,6 +411,7 @@ def run(
             rejected=[],
             progress={},
             fifo=journal.get("fifo", []),
+            alternates=journal.get("alternates", []),
         )
         if prior.get("version") == VERSION:
             for eid, selection in prior.get("selected", {}).items():
@@ -429,7 +456,7 @@ def run(
         else []
     )
     before = list(journal.get("fifo", []))
-    fifo = reserve.reconcile(cfg, journal, episodes, longs)
+    fifo = reserve.reconcile(cfg, journal, episodes, longs, stock_target)
     if live and before != fifo:
         atomic_write_json(path, journal)
     restored = []
@@ -514,7 +541,7 @@ def run(
         out["existing"] = next((e for e in episodes if e["episode_id"] == ep_id), None)
 
     def remaining():
-        return max(0, reserve.CAPACITY - len(fifo))
+        return max(0, stock_target - len(fifo))
 
     def can_stock():
         return (
@@ -802,7 +829,7 @@ def run(
                     return
                 if spare:
                     item = reserve.pack(cfg.slug, topic, story, ep["creator"])
-                    checked = reserve.available({"fifo": fifo + [item]}, cfg.slug, episodes, longs)
+                    checked = reserve.available({"fifo": fifo + [item]}, cfg.slug, episodes, longs, stock_target)
                     if item not in checked:
                         save(stock_error="Duplicate or invalid reserve story")
                         return
@@ -904,26 +931,8 @@ def run(
         item = next(
             (r for r in fifo if r["data"]["meta"]["category"] not in occupied), fifo[0]
         )
-        data = item["data"]
-        topic = data["topic"]
-        story = copy.deepcopy(data["story"])
-        ep = prepare_episode(cfg, original, topic, playlists)
-        adapter(cfg.slug).apply(ep, story)
-        meta = data["meta"]
-        ep.update(
-            critic_score=meta["score"],
-            hook=story["scenes"][0]["narration"],
-            updated_at=runner.now().isoformat(),
-        )
-        ep["creator"] = dict(
-            meta,
-            selected=True,
-            date=today,
-            prepared_on=meta["date"],
-            reserve_id=item["id"],
-            hash=fingerprint(ep),
-            reserve=visual_reserve(ep),
-        )
+        ep = from_reserve(runner, original, item, playlists, today, visual_reserve)
+        meta = ep["creator"]
         install(original, ep)
         occupied.add(meta["category"])
         fifo.remove(item)

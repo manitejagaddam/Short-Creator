@@ -17,15 +17,11 @@
     ]
   },
   "triggers": {
-    "crons": [
-      "15 0 * * *",
-      "4 2 * * *",
-      "4 11 * * *",
-      "34 13 * * *"
-    ]
+    "crons": ["0 3,10,12 * * *", "30 4,14,15 * * *"]
   },
   "vars": {
     "CHANNEL_MODE": "tiny_genius",
+    "SCHEDULE_MODE": "both",
     "GITHUB_OWNER": "manitejagaddam",
     "GITHUB_REPO": "tiny-genius-shorts",
     "GITHUB_REF": "main",

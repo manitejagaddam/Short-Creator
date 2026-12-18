@@ -74,7 +74,7 @@ def pack(channel, topic, story, meta):
     return dict(data=data, id=digest(data))
 
 
-def available(journal, channel, episodes, longs):
+def available(journal, channel, episodes, longs, limit=CAPACITY):
     """Reconcile a crash between saving an episode and removing its backup."""
     index = TitleIndex([ep.get("title", "") for ep in episodes + longs])
     claimed = {ep.get("creator", {}).get("reserve_id") for ep in episodes}
@@ -100,15 +100,15 @@ def available(journal, channel, episodes, longs):
             continue
         index.add(title)
         valid.append(item)
-    return valid[:CAPACITY]
+    return valid[:limit]
 
 
-def reconcile(cfg, journal, episodes, longs):
+def reconcile(cfg, journal, episodes, longs, limit=CAPACITY):
     """Append unused offline stories behind the current FIFO, never evict live work."""
     library = cfg.paths.data_dir / "reserve_library.json"
     current = journal.setdefault("fifo", [])
-    candidates = list(current)
+    candidates = list(current) + journal.get("alternates", [])
     if library.is_file():
         candidates.extend(json.loads(library.read_text(encoding="utf8")))
-    current[:] = available({"fifo": candidates}, cfg.slug, episodes, longs)
+    current[:] = available({"fifo": candidates}, cfg.slug, episodes, longs, limit)
     return current

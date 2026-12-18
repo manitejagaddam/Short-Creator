@@ -3,19 +3,46 @@ import { readFileSync } from "node:fs";
 
 // Load the Worker as an ES module without changing the repo's package type.
 const source = readFileSync(new URL("../core/cloudflare/cron_worker.js", import.meta.url));
-const { utcKeyFromTimestamp, resolveSchedulesForUtcKey } = await import(
+const { default: worker, needsRetry, utcKeyFromTimestamp, resolveSchedulesForUtcKey } = await import(
   "data:text/javascript;base64," + source.toString("base64")
 );
 
-for (const [time, channel, action] of [
-  ["00:15", "tiny_genius", "create_scripts"],
-  ["00:45", "zinker", "create_scripts"],
-  ["02:04", "tiny_genius", "run_catchup"],
-  ["14:30", "zinker", "run_catchup"],
-]) {
-  const key = utcKeyFromTimestamp(Date.parse(`2026-12-17T${time}:00Z`));
-  const jobs = resolveSchedulesForUtcKey(key);
-  assert.equal(jobs.length, 1);
-  assert.equal(jobs[0].channel, channel);
-  assert.equal(jobs[0].action || "run_catchup", action);
+for (const [channel, slots] of Object.entries({
+  tiny_genius: ["02:00", "11:00", "13:30"],
+  zinker: ["03:30", "09:00", "14:30"],
+})) {
+  for (const [i, time] of slots.entries()) {
+    const ms = Date.parse(`2026-12-17T${time}:00Z`);
+    assert.equal(resolveSchedulesForUtcKey(utcKeyFromTimestamp(ms), channel).length, 0);
+    const [job] = resolveSchedulesForUtcKey(utcKeyFromTimestamp(ms + 3600000), channel);
+    assert.equal(job.due, i + 1);
+    const rows = Array.from({length: i+1}, (_, k) => ({
+      youtube_url: String(k), youtube_uploaded_at: "2026-12-16T19:30:00Z",
+    }));
+    assert.equal(needsRetry(rows, ms, job.due), false);
+    rows.pop();
+    assert.equal(needsRetry([...rows, ...rows], ms, job.due), true);
+  }
 }
+
+const env = JSON.parse(readFileSync(new URL("../tinygenius/wrangler.jsonc", import.meta.url))).vars;
+const ms = Date.parse("2026-12-18T04:30:00Z");
+const dispatched = [];
+let episodes = [{ youtube_url: "abc", youtube_uploaded_at: new Date(ms).toISOString() }];
+globalThis.fetch = async (url, opts) => {
+  if (url.includes("/contents/")) return Response.json({episodes});
+  if (url.includes("/runs?")) return Response.json({workflow_runs: []});
+  dispatched.push(url);
+  return new Response(null, {status: 204});
+};
+async function tick() {
+  let work;
+  await worker.scheduled({scheduledTime: ms}, {...env, GITHUB_TOKEN: "mock"}, {waitUntil: p => {work = p;}});
+  await work;
+}
+await tick();
+assert.equal(dispatched.length, 0);
+episodes = [];
+await tick();
+assert.equal(dispatched.length, 1);
+assert.ok(dispatched[0].includes("zinker_pipeline.yml/dispatches"));

@@ -2,16 +2,12 @@ name: 01 · Tiny Genius · Pipeline
 
 on:
   schedule:
-    - cron: '15 17 * * *'  # Evening reserve refill, no media generation
     - cron: '15 0 * * *'
-    - cron: '10 1 * * *'
-    # ~07:34, 16:34, 19:04 IST peak daily slots + 10:34, 13:34 IST backlog catch-up ticks + 21:34 IST late long-episode step (due_gate auto-skips Shorts when done)
-    - cron: '4 2 * * *'
-    - cron: '4 5 * * *'
-    - cron: '4 8 * * *'
-    - cron: '4 11 * * *'
-    - cron: '34 13 * * *'
-    - cron: '4 16 * * *'
+    - cron: '0 2 * * *'
+    - cron: '0 11 * * *'
+    - cron: '30 13 * * *'
+    - cron: '0 16 * * *'
+    - cron: '30 17 * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -124,7 +120,7 @@ jobs:
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: tiny_genius
-      action: ${{ (github.event.schedule == '15 0 * * *' || github.event.schedule == '10 1 * * *') && 'create_scripts' || github.event.schedule == '15 17 * * *' && 'refill_reserve' || inputs.action || 'run_catchup' }}
+      action: ${{ github.event.schedule == '15 0 * * *' && 'create_scripts' || github.event.schedule == '30 17 * * *' && 'nightly' || github.event.schedule == '0 16 * * *' && 'long_step' || inputs.action || 'run_catchup' }}
       ep: ${{ inputs.ep || '' }}
       force: ${{ inputs.force || 'false' }}
       day: ${{ inputs.day || '' }}
@@ -137,8 +133,8 @@ jobs:
       auto_prepare_script_batch: false
       auto_trend_daily: false
       auto_trend_days_ist: '1,4'
-      auto_collect_analytics: ${{ github.event_name == 'schedule' && github.event.schedule == '34 13 * * *' }}
-      auto_long_cycle: ${{ github.event_name == 'schedule' && github.event.schedule == '4 16 * * *' }}
+      auto_collect_analytics: ${{ github.event.schedule == '30 13 * * *' }}
+      auto_long_cycle: false
       env_file: tinygenius/.env
       env_prefix: ''
       credentials_dir: tinygenius/credentials

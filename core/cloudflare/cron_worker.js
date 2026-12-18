@@ -1,54 +1,14 @@
-/**
- * Cloudflare Worker Cron Dispatcher + Static Studio Asset Server
- *
- * Uses periodic Cron Triggers to dispatch GitHub Actions `run_catchup`:
- *   - Tiny Genius (`tinygenius/wrangler.jsonc`):
- *       Peak IST catch-up ticks at 02:00, 11:00, 13:30 UTC (07:30, 16:30, 19:00 IST) + 16:00 UTC (21:30 IST) safety net,
- *       covering all 3 daily peak slots (07:30, 16:30, 19:00 IST).
- *   - Zinker (`zinker/wrangler.jsonc`):
- *       Peak IST catch-up ticks at 03:30, 09:00, 14:30 UTC (09:00, 14:30, 20:00 IST) + 18:00 UTC (23:30 IST) safety net,
- *       covering all 3 daily slots (09:00, 14:30, 20:00 IST).
- *
- * De-duplication (IMPORTANT): the GitHub workflows ALSO have native `schedule:` crons
- * (tiny: 02:04/11:04/13:34/16:04 UTC; zinker: 03:17/08:47/14:47/16:47 UTC). This worker's ticks
- * therefore overlap the same Shorts slots. Note that late-IST long-episode steps (`auto_long_cycle`)
- * run ONLY on the native GitHub schedule crons (`4 16 * * *` = 21:34 IST for Tiny Genius,
- * `47 16 * * *` = 22:17 IST for Zinker, both AFTER daily Shorts slots) or via explicit manual
- * `POST /api/cron/trigger` with `action: "long_step"`. The worker's scheduled `run_catchup` ticks
- * never trigger `auto_long_cycle`, so Long never starves Shorts or double-fires. To avoid dispatching
- * the same slot twice, `scheduled()` first asks
- * GitHub whether the target workflow already has a run created within `DEDUPE_WINDOW_MIN` minutes
- * (any event: schedule / workflow_dispatch) and skips the dispatch if so. The lookup is fail-open
- * (an API error still dispatches). A native cron that fires AFTER this worker's tick cannot be
- * seen here, so it still runs -- but the workflow's early "anything due?" gate
- * (`core/scripts/due_check.py`, enabled for these dispatches via `due_gate: "true"`) makes that second
- * run finish in seconds without installing Playwright/ffmpeg when nothing is due.
- * NOTE: `due_gate` must exist as a workflow_dispatch input (added to tiny_genius_pipeline.yml and
- * zinker_pipeline.yml); redeploy this worker only after those workflow changes are on the default branch,
- * otherwise GitHub rejects the dispatch with HTTP 422.
- *
- * Required Wrangler Secret:
- *   - `GITHUB_TOKEN`: Fine-grained PAT with `Actions: Read & Write` on the repo.
- * Optional Wrangler Secret:
- *   - `CRON_TRIGGER_SECRET`: Bearer token for manual HTTP `POST /api/cron/trigger`.
- */
-
+// GitHub runs primary slots. Check committed YouTube receipts once, one hour later.
+// The Worker token needs Contents read and Actions write permissions.
 const TINY_GENIUS_UTC_SLOTS = {
-  "00:15": { action: "create_scripts", slot: "all", ist: "05:45 IST" },
-  "02:00": { slot: "slot_1_0730", ist: "07:30 IST" },
-  "05:00": { slot: "slot_2_1030", ist: "10:30 IST" },
-  "08:00": { slot: "slot_3_1330", ist: "13:30 IST" },
-  "11:00": { slot: "slot_4_1630", ist: "16:30 IST" },
-  "13:30": { slot: "slot_5_1900", ist: "19:00 IST" },
-  "16:00": { slot: "catchup_2130", ist: "21:30 IST" },
+  "03:00": { due: 1, ist: "08:30" },
+  "12:00": { due: 2, ist: "17:30" },
+  "14:30": { due: 3, ist: "20:00" },
 };
-
 const ZINKER_UTC_SLOTS = {
-  "00:45": { action: "create_scripts", slot: "all", ist: "06:15 IST" },
-  "03:30": { slot: "morning_0900", ist: "09:00 IST" },
-  "09:00": { slot: "afternoon_1430", ist: "14:30 IST" },
-  "14:30": { slot: "evening_2000", ist: "20:00 IST" },
-  "18:00": { slot: "catchup_2330", ist: "23:30 IST" },
+  "04:30": { due: 1, ist: "10:00" },
+  "10:00": { due: 2, ist: "15:30" },
+  "15:30": { due: 3, ist: "21:00" },
 };
 
 const DEDUPE_WINDOW_MIN = 25;
@@ -168,21 +128,31 @@ export async function hasRecentRun(env, workflowFile, windowMin = DEDUPE_WINDOW_
   }
 }
 
-export function utcKeyFromTimestamp(scheduledTime) {
-  const d = new Date(scheduledTime || Date.now());
-  const hh = String(d.getUTCHours()).padStart(2, "0");
-  const rawMin = d.getUTCMinutes();
-  // Honor exact quarter-hour editorial triggers before rounding legacy catch-up ticks.
-  const exact = `${hh}:${String(rawMin).padStart(2, "0")}`;
-  if (TINY_GENIUS_UTC_SLOTS[exact] || ZINKER_UTC_SLOTS[exact]) return exact;
-  // Snap jittered seconds/minutes to nearest :00 or :30 slot boundary
-  const snappedMin = rawMin < 15 || rawMin >= 45 ? "00" : "30";
-  const adjDate = new Date(d.getTime());
-  if (rawMin >= 45) {
-    adjDate.setUTCHours(adjDate.getUTCHours() + 1);
+export function utcKeyFromTimestamp(ms) {
+  return new Date(ms).toISOString().slice(11, 16);
+}
+
+export function needsRetry(episodes, ms, due) {
+  const ist = t => new Date(t + 19800000).toISOString().slice(0, 10);
+  const today = ist(ms);
+  const delivered = new Set();
+  for (const e of episodes) {
+    if (!e.youtube_url || e.slot === "bonus_2300") continue;
+    const stamp = Date.parse(e.youtube_scheduled_at || e.youtube_uploaded_at || e.last_uploaded_at);
+    if (Number.isFinite(stamp) && ist(stamp) === today) delivered.add(e.youtube_url);
   }
-  const finalHh = String(adjDate.getUTCHours()).padStart(2, "0");
-  return `${finalHh}:${snappedMin}`;
+  return delivered.size < due;
+}
+
+async function missing(env, job, ms) {
+  const path = job.channel === "tiny_genius" ? "tinygenius/data/episodes_status.json" : "zinker/data/stickman_episodes.json";
+  const url = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}?ref=${env.GITHUB_REF || "main"}`;
+  const response = await fetch(url, { headers: {
+    Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github.raw+json",
+    "User-Agent": "shorts-recovery",
+  } });
+  if (!response.ok) throw new Error(`Receipt check failed: ${response.status}`);
+  return needsRetry((await response.json()).episodes, ms, job.due);
 }
 
 export function resolveSchedulesForUtcKey(utcKey, channelMode = "both") {
@@ -249,7 +219,7 @@ function jsonResponse(payload, status = 200) {
 
 export default {
   async scheduled(event, env, ctx) {
-    const channelMode = String(env.CHANNEL_MODE || "both").trim().toLowerCase();
+    const channelMode = String(env.SCHEDULE_MODE || env.CHANNEL_MODE || "both").trim().toLowerCase();
     const utcKey = utcKeyFromTimestamp(event.scheduledTime);
     const jobs = resolveSchedulesForUtcKey(utcKey, channelMode);
 
@@ -261,11 +231,12 @@ export default {
     const work = Promise.allSettled(
       jobs.map(async (job) => {
         const wf = env[job.workflowEnvKey] || job.defaultWorkflow;
+        if (!(await missing(env, job, event.scheduledTime))) return;
         if (await hasRecentRun(env, wf, DEDUPE_WINDOW_MIN, event.scheduledTime || Date.now())) {
           console.log(`[cron] ${utcKey} UTC (${job.ist}): ${job.channel} already ran in the last ${DEDUPE_WINDOW_MIN}m -> skipping duplicate dispatch.`);
           return { workflowFile: wf, skipped: "recent_run" };
         }
-        console.log(`[cron] ${utcKey} UTC (${job.ist}): triggering ${job.channel} -> ${wf} (slot=${job.slot})`);
+        console.log(`[cron] ${utcKey} UTC (${job.ist}): triggering ${job.channel} -> ${wf} (due=${job.due})`);
         return dispatchWorkflow(env, wf, {
           action: job.action || "run_catchup",
           slot: "all",
@@ -277,7 +248,7 @@ export default {
       for (const r of results) {
         if (r.status === "rejected") {
           console.error("[cron] Dispatch error:", r.reason?.message || r.reason);
-        } else {
+        } else if (r.value) {
           console.log("[cron] Dispatched OK:", JSON.stringify(r.value));
         }
       }
@@ -292,7 +263,7 @@ export default {
     if (url.pathname === "/api/cron/status" && request.method === "GET") {
       const authErr = authorizeBearerRequest(request, env);
       if (authErr) return authErr;
-      const mode = String(env.CHANNEL_MODE || "both").trim().toLowerCase();
+      const mode = String(env.SCHEDULE_MODE || env.CHANNEL_MODE || "both").trim().toLowerCase();
       const schedules = {};
       if (mode === "tiny_genius" || mode === "both") {
         schedules.tiny_genius = TINY_GENIUS_UTC_SLOTS;

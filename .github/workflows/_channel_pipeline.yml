@@ -370,7 +370,7 @@ jobs:
 
       - name: Restore unfinished Short artwork
         id: artwork
-        if: steps.gate.outputs.mode == 'media' && (inputs.action == 'run_catchup' || inputs.action == 'run_slot')
+        if: steps.gate.outputs.mode == 'media' && (inputs.action == 'run_catchup' || inputs.action == 'run_slot' || inputs.action == 'nightly')
         continue-on-error: true
         uses: actions/cache/restore@v6
         with:
@@ -478,7 +478,7 @@ jobs:
       # Preserve media first. Successful catch-ups already have the job log
       # and delivery summary, and Zinker logs can contain large PNG frames.
       - name: Upload diagnostic logs
-        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success' && (failure() || (inputs.action != 'run_catchup' && inputs.action != 'refill_reserve'))
+        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success' && (failure() || (inputs.action != 'run_catchup' && inputs.action != 'refill_reserve' && inputs.action != 'nightly' && inputs.action != 'long_step'))
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:

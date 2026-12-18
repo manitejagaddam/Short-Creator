@@ -1,6 +1,6 @@
 # Script Creator
 
-The two [LangGraph state graphs](https://docs.langchain.com/oss/python/langgraph/graph-api) target four approved scripts per channel per IST day. Three are for publishing and one is for backup. GitHub Actions runs `create_scripts` at 05:45 IST for Tiny Genius and 06:15 IST for Zinker. The Cloudflare cron definitions mirror those times once deployed. Normal live catch-up can resume the same day's work. Rendering and publishing remain in the existing channel workflows.
+The two [LangGraph state graphs](https://docs.langchain.com/oss/python/langgraph/graph-api) target four approved scripts per channel per IST day. Three are for publishing and one is for backup. GitHub Actions runs `create_scripts` at 05:45 IST for both channels. The 23:00 IST refill protects six backups per channel before considering an optional ranked bonus. See the [schedule and recovery rules](../README.md#github-actions). Normal live catch-up can resume the same day's work. Rendering and publishing remain in the existing channel workflows.
 
 ## Run from the repository root
 
