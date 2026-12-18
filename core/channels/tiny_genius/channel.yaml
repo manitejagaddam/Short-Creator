@@ -3,7 +3,7 @@ display_name: "Tiny Genius"
 creative_plugin: tiny_genius
 timezone: Asia/Kolkata
 launch_start_date: "2026-12-07"
-daily_quota: 6
+daily_quota: 3
 min_gap_minutes: 100
 upload_targets:
   - yt
@@ -23,16 +23,6 @@ slots:
     cron_utc: "4 2 * * *"
     prior_weight: 0.85
     audience_window: "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)"
-  slot_2_1030:
-    time_ist: "10:30"
-    cron_utc: "4 5 * * *"
-    prior_weight: 0.85
-    audience_window: "Morning"
-  slot_3_1330:
-    time_ist: "13:30"
-    cron_utc: "4 8 * * *"
-    prior_weight: 0.85
-    audience_window: "Lunch"
   slot_4_1630:
     time_ist: "16:30"
     cron_utc: "4 11 * * *"
@@ -43,12 +33,6 @@ slots:
     cron_utc: "34 13 * * *"
     prior_weight: 0.96
     audience_window: "India prime family evening + US East morning wakeup (08:30 EST / 05:30 PST)"
-
-  slot_6_2100:
-    time_ist: "21:00"
-    cron_utc: "34 15 * * *"
-    prior_weight: 0.85
-    audience_window: "Evening"
 
 quotas:
   youtube_units_day: 10000
@@ -107,13 +91,13 @@ extra:
   backlog_extra_per_day: 0
   long_max_images_per_day: 8
   long_subtitle_style: "telugu"
-  script_batch_size: 6
+  script_batch_size: 4
   batch_cadence_days: 1
-  # Daily topic mix: exactly 1 tech + 1 god-info + 4 additional topics per day.
+  # Daily topic mix: exactly 1 tech + 1 god-info + 1 additional topic per day.
   queue_horizon_days: 6
   queue_fresh_free_per_day: 1
   queue_daily_mix:
     tech: 1
     god: 1
-    free: 4
+    free: 1
   sunday_analytics_cron_utc: "30 15 * * 0"

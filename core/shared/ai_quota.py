@@ -211,7 +211,7 @@ def shorts_ready(now):
     for name, slots in (
         (
             "tinygenius/data/episodes_status.json",
-            {"slot_1_0730", "slot_2_1030", "slot_3_1330", "slot_4_1630", "slot_5_1900", "slot_6_2100"},
+            {"slot_1_0730", "slot_4_1630", "slot_5_1900"},
         ),
         (
             "zinker/data/stickman_episodes.json",
@@ -286,7 +286,7 @@ def reserve(provider, model, units, account=""):
         if (
             work == "long" or (provider == "cloudflare" and work != "short")
         ) and not shorts_ready(time.time()):
-            explain(provider, work, "waiting for nine daily Shorts")
+            explain(provider, work, "waiting for six daily Shorts")
             return None
         quota = limits(provider, model)
         stop = time.monotonic() + 65

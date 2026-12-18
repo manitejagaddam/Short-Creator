@@ -1,9 +1,15 @@
 {
   "date": "2026-12-18",
   "version": 1,
-  "approved": {},
+  "approved": {
+    "114": {
+      "score": 95.0,
+      "category": "math",
+      "reserve_id": "15fbe7e17185d4de37464ffe46d0f0a09cae98e9474c4e23411f5b0d2ac47909",
+      "reason": "Research unavailable: Deferred"
+    }
+  },
   "errors": {
-    "114": "Research unavailable: Deferred",
     "162": "Research unavailable: Deferred",
     "163": "Research unavailable: Deferred"
   },
@@ -256,5 +262,113 @@
   ],
   "selected": {},
   "refills": {},
-  "refill_error": "topic critic unavailable"
+  "refill_error": "topic critic unavailable",
+  "copies": {
+    "114": [
+      {
+        "id": 1,
+        "title": "One line",
+        "narration": "పెన్సిల్ ఎత్తకుండా కాగితానికి రెండువైపులా గీత గీయగలవా?",
+        "subtitle_tenglish": "Pencil etthakunda kaagithaaniki rendu vaipulaa geetha geeyagalavaa?",
+        "delivery": "curious",
+        "pause_after_sec": 0.13,
+        "visual_prompt": "Close view of a curious child holding a narrow yellow paper strip beside a blue pencil, glancing between the two faces.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "09a42c30c5fb",
+        "review_image": true,
+        "image_query": "paper pencil challenge",
+        "deity": ""
+      },
+      {
+        "id": 2,
+        "title": "The strip",
+        "narration": "పొడవాటి కాగితం పట్టీ ఒకటి తీసుకుందాం.",
+        "subtitle_tenglish": "Podavaati kaagitham pattee okati teesukundaam.",
+        "delivery": "curious",
+        "pause_after_sec": 0.13,
+        "visual_prompt": "Overhead view of a long yellow paper strip laid flat on a teal desk, two small hands holding the ends.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "09a42c30c5fb",
+        "review_image": false,
+        "image_query": "paper strip table",
+        "deity": ""
+      },
+      {
+        "id": 3,
+        "title": "Twist",
+        "narration": "ఒక చివరని సగం మెలిక తిప్పు.",
+        "subtitle_tenglish": "Oka chivarani sagam melika thippu.",
+        "delivery": "curious",
+        "pause_after_sec": 0.13,
+        "visual_prompt": "Side view of fingers turning the right end of the yellow paper strip upside down while the left end stays flat.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "09a42c30c5fb",
+        "review_image": false,
+        "image_query": "paper half twist",
+        "deity": ""
+      },
+      {
+        "id": 4,
+        "title": "Loop",
+        "narration": "ఇప్పుడు రెండు చివర్లనీ టేపుతో కలిపేయ్.",
+        "subtitle_tenglish": "Ippudu rendu chivarlanee tape tho kalippey.",
+        "delivery": "curious",
+        "pause_after_sec": 0.13,
+        "visual_prompt": "Macro view of transparent tape joining the ends of a yellow paper loop with exactly one half twist visible opposite the seam.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "09a42c30c5fb",
+        "review_image": false,
+        "image_query": "taped paper loop",
+        "deity": ""
+      },
+      {
+        "id": 5,
+        "title": "Guess",
+        "narration": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
+        "subtitle_tenglish": "Madhyalo geetha geesthe ekkadiki velthundho oohinchu!",
+        "delivery": "curious",
+        "pause_after_sec": 0.13,
+        "visual_prompt": "A blue pencil makes a starting dot halfway across the yellow band, the child's eyebrows raised behind the loop.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "09a42c30c5fb",
+        "review_image": false,
+        "image_query": "pencil starting dot",
+        "deity": ""
+      },
+      {
+        "id": 6,
+        "title": "Follow",
+        "narration": "అంచు దాటకుండా గీతనే అనుసరించు.",
+        "subtitle_tenglish": "Anchu daatakunda geethane anusarinchu.",
+        "delivery": "curious",
+        "pause_after_sec": 0.13,
+        "visual_prompt": "Close overhead view of the blue pencil tracing a single line along the centre of the twisted yellow strip, far from both edges.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "09a42c30c5fb",
+        "review_image": false,
+        "image_query": "blue pencil tracing",
+        "deity": ""
+      },
+      {
+        "id": 7,
+        "title": "Surprise",
+        "narration": "అరే! వెనక్కి వెళ్లి మళ్లీ మొదటికొచ్చింది!",
+        "subtitle_tenglish": "Arey! Venakki velli mallee modhatikochchindhi!",
+        "delivery": "curious",
+        "pause_after_sec": 0.55,
+        "visual_prompt": "The blue line returns to its starting dot along the centre of the yellow twisted loop, the child smiling in surprise.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "09a42c30c5fb",
+        "review_image": true,
+        "image_query": "blue line loop",
+        "deity": ""
+      },
+      {
+        "id": 8,
+        "title": "Reveal",
+        "narration": "దీన్నే మోబియస్ పట్టీ అంటారు. దీనికి ఒకటే వైపు!",
+        "subtitle_tenglish": "Deenne Mobius pattee antaaru. Deeniki okate vaipu!",
+        "delivery": "delighted",
+        "pause_after_sec": 0.13,
+        "visual_prompt": "Hero view of a yellow Mobius band with one continuous blue centre line balanced on the child's open palm against a teal wall.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "09a42c30c5fb",
+        "review_image": true,
+        "image_query": "Mobius strip model",
+        "deity": ""
+      }
+    ]
+  }
 }

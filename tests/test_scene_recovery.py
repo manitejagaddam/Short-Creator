@@ -25,7 +25,7 @@ class RecoveryTests(unittest.TestCase):
         from unittest.mock import patch
 
         with patch("core.config._load_channel_env", return_value={}):
-            for channel, count in (("tiny_genius", 6), ("zinker", 3)):
+            for channel, count in (("tiny_genius", 3), ("zinker", 3)):
                 cfg = ChannelRegistry.load(channel)
                 rows = list(slots(cfg, [], "2026-12-18"))
                 self.assertEqual(len({r["slot"] for r in rows}), count)

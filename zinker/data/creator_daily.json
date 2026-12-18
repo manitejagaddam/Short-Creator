@@ -1,11 +1,21 @@
 {
   "date": "2026-12-18",
   "version": 1,
-  "approved": {},
-  "errors": {
-    "34": "Research unavailable: Deferred",
-    "35": "Research unavailable: Deferred"
+  "approved": {
+    "34": {
+      "score": 90,
+      "category": "hostel"
+    },
+    "35": {
+      "score": 82,
+      "category": "friends"
+    },
+    "36": {
+      "score": 87,
+      "category": "space"
+    }
   },
+  "errors": {},
   "calls": 1,
   "rejected": [],
   "progress": {},
@@ -118,5 +128,379 @@
       "date": "2026-12-17T05:55:17+00:00",
       "excerpt": "Can a tablet with a keyboard replace your laptop? Compare Windows 2-in-1 laptops, iPads and Android tablets on software, everyday usability and prices in India."
     }
-  ]
+  ],
+  "copies": {
+    "34": {
+      "title": "When the Hostel Wi‑Fi Drops Right Before Class",
+      "hook": "Class starts in one minute. My PDF is still loading!",
+      "lesson": "",
+      "comment_cta": "",
+      "end_card_text": "",
+      "next_tease": "",
+      "critic_score": 100,
+      "runtime_mode": "daily_short",
+      "scenes": [
+        {
+          "id": 1,
+          "name": "confession_hook",
+          "duration_hint": 3.6,
+          "pause_after_sec": 0.16,
+          "narration": "Class starts in one minute. My PDF is still loading!",
+          "speaker": "MainDoodle",
+          "camera_motion": "zoom_punch_in",
+          "transition": "whip_pan",
+          "on_screen_text": "HUH?!",
+          "speaker_badge": "ME",
+          "sfx": "pop_skid",
+          "music_mood": "bouncy",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend"
+          ],
+          "image_prompt": "A cramped hostel room with two bunk beds, a flickering router on a nightstand blinking red, a laptop open on a desk showing a loading circle, doodle stickman with tangerine scarf clutching the laptop, doodle stickman with glasses holding a sky‑blue notebook, watercolor wash background, no speech bubbles, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "urgent whisper"
+        },
+        {
+          "id": 2,
+          "name": "panic_attempt",
+          "duration_hint": 3.2,
+          "pause_after_sec": 0.12,
+          "narration": "I tried the window. One bar.",
+          "speaker": "MainDoodle",
+          "camera_motion": "pan_right",
+          "transition": "zoom_dissolve",
+          "on_screen_text": "FAIL",
+          "speaker_badge": "ME",
+          "sfx": "whoosh",
+          "music_mood": "tense",
+          "characters": [
+            "MainDoodle",
+            "ChillFriend"
+          ],
+          "image_prompt": "Close‑up of doodle stickman hunched over the laptop, eyes wide, hands trembling, the screen showing a spinning wheel, the router blinking erratically, doodle stickman in the background watching with a deadpan expression, watercolor texture, no text overlays, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing",
+          "delivery": "panicked, fast"
+        },
+        {
+          "id": 3,
+          "name": "escalation_run",
+          "duration_hint": 3.4,
+          "pause_after_sec": 0.15,
+          "narration": "I climbed the bunk. Zero bars.",
+          "speaker": "MainDoodle",
+          "camera_motion": "ken_burns_in",
+          "transition": "slide_left",
+          "on_screen_text": "HELP!",
+          "speaker_badge": "ME",
+          "sfx": "ding",
+          "music_mood": "urgent",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend"
+          ],
+          "image_prompt": "doodle stickman dashing across the room towards a dusty corner where the router sits, a senior stickman lounging, scrolling phone, doodle stickman standing still with notebook, watercolor lighting emphasizing motion, no speech bubbles, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text",
+          "delivery": "dramatic gasp"
+        },
+        {
+          "id": 4,
+          "name": "deadpan_reveal",
+          "duration_hint": 3.0,
+          "pause_after_sec": 0.55,
+          "narration": "Bro, I sent it five minutes ago. Check the group.",
+          "speaker": "CalmFriend",
+          "camera_motion": "ken_burns_out",
+          "transition": "cut_flash",
+          "on_screen_text": "LOL",
+          "speaker_badge": "FRIEND",
+          "sfx": "boing",
+          "music_mood": "dry",
+          "characters": [
+            "CalmFriend"
+          ],
+          "image_prompt": "doodle stickman holding the sky‑blue notebook, looking straight at doodle stickman, a faint ghosted overlay of a phone chat showing the PDF file, the router still blinking, watercolor style, no extra text, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "deadpan calm"
+        },
+        {
+          "id": 5,
+          "name": "punchline_twist",
+          "duration_hint": 3.5,
+          "pause_after_sec": 0.1,
+          "narration": "Oh. Group muted. For one year.",
+          "speaker": "MainDoodle",
+          "camera_motion": "dramatic_tilt",
+          "transition": "zoom_dissolve",
+          "on_screen_text": "MUTED FOR 1 YEAR",
+          "speaker_badge": "ME",
+          "sfx": "yay",
+          "music_mood": "light",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "Watercolour black ink stickman in a tangerine scarf frozen in disbelief beside a phone showing a huge crossed-out bell icon, roommate with glasses silently pointing at it. Hostel bunk bed, no lettering.",
+          "delivery": "cheeky grin"
+        }
+      ],
+      "hook_framework": "confession",
+      "critic_attempts": 0
+    },
+    "35": {
+      "title": "The ‘I Can Do All The Coding’ Friend Flex",
+      "hook": "One friend always swears coding a semester project takes twenty minutes.",
+      "lesson": "",
+      "comment_cta": "",
+      "end_card_text": "",
+      "next_tease": "",
+      "critic_score": 88,
+      "runtime_mode": "cringe_tease",
+      "scenes": [
+        {
+          "id": 1,
+          "name": "The Confident Claim",
+          "duration_hint": 3.8,
+          "pause_after_sec": 0.15,
+          "narration": "One friend always swears coding a semester project takes twenty minutes.",
+          "speaker": "Narrator",
+          "camera_motion": "zoom_punch_in",
+          "transition": "cut_flash",
+          "on_screen_text": "20 MINUTES BRO",
+          "speaker_badge": "STORY",
+          "sfx": "whoosh",
+          "music_mood": "bouncy",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "Hand-drawn watercolour stickman scene of a college computer lab with desktop monitors and a whiteboard timeline. A black ink stickman with a bright tangerine neck scarf leans back on a swivel chair, arms folded smugly, no text or speech bubbles, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "flat deadpan statement"
+        },
+        {
+          "id": 2,
+          "name": "The Big Flex",
+          "duration_hint": 4.2,
+          "pause_after_sec": 0.18,
+          "narration": "Bro, chill. I will build the entire app before five PM.",
+          "speaker": "MainDoodle",
+          "camera_motion": "pan_left",
+          "transition": "whip_pan",
+          "on_screen_text": "5 PM DEADLINE",
+          "speaker_badge": "ME",
+          "sfx": "boing",
+          "music_mood": "cheeky",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "Watercolour black ink stickman in a tangerine scarf confidently balancing a tower of paper coffee cups next to an untouched laptop in the computer lab, no lettering.",
+          "delivery": "super cocky flex"
+        },
+        {
+          "id": 3,
+          "name": "The Typing Strobe",
+          "duration_hint": 3.6,
+          "pause_after_sec": 0.16,
+          "narration": "He typed two brackets, sighed loudly, and announced debugging had begun.",
+          "speaker": "Narrator",
+          "camera_motion": "ken_burns_in",
+          "transition": "slide_left",
+          "on_screen_text": "HEAVY DEBUGGING",
+          "speaker_badge": "STORY",
+          "sfx": "pop_skid",
+          "music_mood": "sneaky",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "Minimalist watercolour stickman art of the scarf-wearing stickman staring intensely at a blank screen showing only two curly brackets, resting his chin on his stick hand in deep fake concentration among empty coffee cups, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "dry observational roast"
+        },
+        {
+          "id": 4,
+          "name": "The Panic Check",
+          "duration_hint": 3.9,
+          "pause_after_sec": 0.14,
+          "narration": "Four fifty-five PM. Where is the final submission file?",
+          "speaker": "CalmFriend",
+          "camera_motion": "pan_right",
+          "transition": "cut_flash",
+          "on_screen_text": "4:55 PM!",
+          "speaker_badge": "FRIEND",
+          "sfx": "ding",
+          "music_mood": "suspenseful",
+          "characters": [
+            "CalmFriend",
+            "ChillFriend"
+          ],
+          "image_prompt": "Watercolour stickman frame showing a tall slim black ink stickman wearing tiny round glasses and holding a sky-blue notebook, pointing calmly at a giant lab clock on the wall, looking deadpan at his sweating buddy, Featuring chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "calm but sharp reality check"
+        },
+        {
+          "id": 5,
+          "name": "The Unveiling",
+          "duration_hint": 3.2,
+          "pause_after_sec": 0.6,
+          "narration": "Check your phone. Sent the core architecture.",
+          "speaker": "MainDoodle",
+          "camera_motion": "zoom_punch_in",
+          "transition": "zoom_dissolve",
+          "on_screen_text": "SENT BRO",
+          "speaker_badge": "ME",
+          "sfx": "whoosh",
+          "music_mood": "quirky",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "Close-up hand-drawn watercolour doodle scene where the scarf stickman nervously slides a smartphone across the wooden computer desk, sweat droplets popping off his round white head in classic cartoon style, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "shaky nervous whisper"
+        },
+        {
+          "id": 6,
+          "name": "The Punchline Deliverable",
+          "duration_hint": 4.1,
+          "pause_after_sec": 0.2,
+          "narration": "It was a blurry screenshot of Hello World.",
+          "speaker": "CalmFriend",
+          "camera_motion": "dramatic_tilt",
+          "transition": "cut_flash",
+          "on_screen_text": "Hello World",
+          "speaker_badge": "FRIEND",
+          "sfx": "pop_skid",
+          "music_mood": "bouncy",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend"
+          ],
+          "image_prompt": "Watercolour stickman composition where the glasses-wearing stickman holds up the phone screen revealing a crooked doodle text saying 'Hello World', while the scarf stickman slumps comically into his chair, no real, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters",
+          "delivery": "deadpan, absolute zero emotion"
+        }
+      ],
+      "hook_framework": "statement_snap",
+      "critic_attempts": 0
+    },
+    "36": {
+      "title": "Zero-Gravity Orbit: Who Stole the Last Samosa?",
+      "hook": "One samosa left. Three hungry astronauts. Nobody move.",
+      "lesson": "",
+      "comment_cta": "",
+      "end_card_text": "",
+      "next_tease": "",
+      "critic_score": 88,
+      "runtime_mode": "comedy_long",
+      "scenes": [
+        {
+          "id": 1,
+          "name": "Three hungry friends stare",
+          "duration_hint": 3.5,
+          "pause_after_sec": 0.15,
+          "narration": "One samosa left. Three hungry astronauts. Nobody move.",
+          "speaker": "Narrator",
+          "camera_motion": "zoom_punch_in",
+          "transition": "cut_flash",
+          "on_screen_text": "",
+          "speaker_badge": "STORY",
+          "sfx": "whoosh",
+          "music_mood": "bouncy",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "Three hungry friends stare at a single triangular golden samosa inside a silver lunchbox. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+          "delivery": "flat deadpan statement"
+        },
+        {
+          "id": 2,
+          "name": "The scarf wearer cautiousl",
+          "duration_hint": 3.5,
+          "pause_after_sec": 0.18,
+          "narration": "I opened the lunchbox just a crack.",
+          "speaker": "Narrator",
+          "camera_motion": "pan_left",
+          "transition": "whip_pan",
+          "on_screen_text": "",
+          "speaker_badge": "STORY",
+          "sfx": "boing",
+          "music_mood": "cheeky",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "The scarf wearer cautiously lifts the silver lid with a gloved fingertip. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+          "delivery": "super cocky flex"
+        },
+        {
+          "id": 3,
+          "name": "One golden samosa drifts i",
+          "duration_hint": 3.5,
+          "pause_after_sec": 0.16,
+          "narration": "The samosa floated straight past my nose.",
+          "speaker": "Narrator",
+          "camera_motion": "ken_burns_in",
+          "transition": "slide_left",
+          "on_screen_text": "",
+          "speaker_badge": "STORY",
+          "sfx": "pop_skid",
+          "music_mood": "sneaky",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "One golden samosa drifts inches away from the startled lead astronaut's nose. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+          "delivery": "dry observational roast"
+        },
+        {
+          "id": 4,
+          "name": "Three friends paddle throu",
+          "duration_hint": 3.5,
+          "pause_after_sec": 0.14,
+          "narration": "We chased it around the capsule twice.",
+          "speaker": "Narrator",
+          "camera_motion": "pan_right",
+          "transition": "cut_flash",
+          "on_screen_text": "",
+          "speaker_badge": "STORY",
+          "sfx": "ding",
+          "music_mood": "suspenseful",
+          "characters": [
+            "CalmFriend",
+            "ChillFriend"
+          ],
+          "image_prompt": "Three friends paddle through the air in a circle past the same round window. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+          "delivery": "calm but sharp reality check"
+        },
+        {
+          "id": 5,
+          "name": "Two friends point upwards ",
+          "duration_hint": 3.5,
+          "pause_after_sec": 0.6,
+          "narration": "Wait. Why is everyone pointing at me?",
+          "speaker": "Narrator",
+          "camera_motion": "zoom_punch_in",
+          "transition": "zoom_dissolve",
+          "on_screen_text": "",
+          "speaker_badge": "STORY",
+          "sfx": "whoosh",
+          "music_mood": "quirky",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "Two friends point upwards as the scarf wearer searches the empty silver box. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+          "delivery": "shaky nervous whisper"
+        },
+        {
+          "id": 6,
+          "name": "Close reveal of a triangul",
+          "duration_hint": 3.5,
+          "pause_after_sec": 0.2,
+          "narration": "It was stuck to my helmet.",
+          "speaker": "Narrator",
+          "camera_motion": "dramatic_tilt",
+          "transition": "cut_flash",
+          "on_screen_text": "",
+          "speaker_badge": "STORY",
+          "sfx": "pop_skid",
+          "music_mood": "bouncy",
+          "characters": [
+            "MainDoodle",
+            "CalmFriend"
+          ],
+          "image_prompt": "Close reveal of a triangular golden samosa perched on the outside of the confused astronaut's clear helmet. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+          "delivery": "deadpan, absolute zero emotion"
+        }
+      ],
+      "hook_framework": "statement_snap",
+      "critic_attempts": 0
+    }
+  }
 }

@@ -1,7 +1,7 @@
 {
   "launch_start_date": "2026-12-07",
   "timezone": "Asia/Kolkata",
-  "daily_quota": 6,
+  "daily_quota": 3,
   "episodes": [
     {
       "episode_id": 2,
@@ -7073,177 +7073,192 @@
     {
       "episode_id": 114,
       "sequence_no": 80,
-      "playlist_key": "devotional_stories_v1",
+      "playlist_key": "magical_math_v1",
       "day": 12,
       "week": 2,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-18",
       "slot": "slot_1_0730",
       "publish_time_ist": "07:30",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "playlist_order": 11,
-      "visual_mode": "storybook_ai",
-      "use_mascot": false,
-      "title": "Tirupati Balaji ki secret darshan timing yela work chestundi?",
-      "hook": "తిరుపతి బలాజీకి 5 నిమిషాల మాయ ఏమిటి?",
-      "takeaway": "Tirupati temple uses a timed queue system where each devotee gets a 5‑minute darshan slot, helping manage millions of visitors safely.",
-      "visual_idea": "A bustling Tirupati temple entrance with a digital timer board, families waiting, and a glowing statue of Balaji in the background.",
-      "youtube_title": "Tirupati Balaji ki secret darshan timing yela work chestundi?",
-      "youtube_description": "",
-      "youtube_tags": [
-        "telugu bhakti shorts",
-        "tirupati balaji story",
-        "telugu kids devotional",
-        "temple darshan explained",
-        "telugu culture"
-      ],
-      "instagram_caption": "",
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "Can You Draw on Both Sides Without Lifting Your Pencil? | మాయా కాగితం",
       "status": "pending",
       "video_path": null,
-      "poster_path": null,
       "storage_video_url": null,
-      "storage_poster_url": null,
       "youtube_url": null,
-      "youtube_playlist_id": null,
       "youtube_scheduled_at": null,
       "instagram_url": null,
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": 100.0,
-      "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "llm_source": "script_creator",
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-17T06:51:58.494761+00:00",
-      "script_override": [
-        {
-          "id": 1,
-          "title": "Mystery Hook",
-          "narration": "తిరుపతి బలాజీకి 5 నిమిషాల మాయ ఏమిటి?",
-          "delivery": "curious",
-          "image_query": "timer question",
-          "visual_prompt": "Close‑up of a glowing digital timer board at the temple entrance, a big question mark appears, crowds of families in the background.",
-          "subtitle_tenglish": "Tirupati Balaji ki 5 nimishala maya emiti?",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 2,
-          "title": "Waiting Line",
-          "narration": "భక్తులు వరుసగా నిలబడి, గంటల గణన.",
-          "delivery": "warm",
-          "image_query": "devotee queue",
-          "visual_prompt": "Wide shot of families holding hands, standing in a long line under temple gopuram, kids looking excited.",
-          "subtitle_tenglish": "Bhaktulu varusaga nilabadi, gantal ganana.",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 3,
-          "title": "Digital Board",
-          "narration": "డిజిటల్ టైమర్ బోర్డు, ప్రతి ఒక్కరి పాస్.",
-          "delivery": "explanatory",
-          "image_query": "timer screen",
-          "visual_prompt": "Close‑up of the electronic board showing scrolling numbers and green lights for each devotee.",
-          "subtitle_tenglish": "Digital timer board, prati okkari pass.",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 4,
-          "title": "5‑Minute Slot",
-          "narration": "ఒక్కో వ్యక్తి 5‑నిమిషపు విండో, మంత్రం వలె.",
-          "delivery": "soft wonder",
-          "image_query": "slot sparkle",
-          "visual_prompt": "Animated 5‑minute slot highlighted with sparkling borders, a tiny clock ticking beside a devotee’s silhouette.",
-          "subtitle_tenglish": "Okko vyakti 5-nimishapu window, mantram vale.",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 5,
-          "title": "Queue Boom",
-          "narration": "క్యూ బూమ్, ఆటల వంటివి, వేగంగా!",
-          "delivery": "excited",
-          "image_query": "fast queue",
-          "visual_prompt": "The line transforms into a fast‑moving ribbon, like a roller coaster, with happy faces zooming forward.",
-          "subtitle_tenglish": "Queue boom, atala vantivi, veganga!",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 6,
-          "title": "Temple Clock",
-          "narration": "మందిరం గోడలపై, గడియారం టిక్‑టిక్స్.",
-          "delivery": "calm",
-          "image_query": "wall clock",
-          "visual_prompt": "A large traditional clock mounted on the temple wall, its hands moving rhythmically, soft golden light.",
-          "subtitle_tenglish": "Mandiram godalapai, gadyaram tik-tiks.",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 7,
-          "title": "Kid’s Question",
-          "narration": "ఒక పిల్లవాడు అడిగాడు, ‘ఎలా?’",
-          "delivery": "inquisitive",
-          "image_query": "curious boy",
-          "visual_prompt": "A little boy with wide eyes points at the timer, lips forming a tiny question mark.",
-          "subtitle_tenglish": "Oka pillavadu adigadu, 'ela?'",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 8,
-          "title": "Big Reveal",
-          "narration": "ప్రతి 5 నిమిషానికి, 3,000 మందికి స్థలం!",
-          "delivery": "dramatic",
-          "image_query": "number burst",
-          "visual_prompt": "A burst of golden numbers ‘3,000’ explodes from the timer, illuminating the crowd with a magical glow.",
-          "subtitle_tenglish": "Prati 5 nimishanki, 3,000 mandiki sthalam!",
-          "pause_after_sec": 0.45
-        },
-        {
-          "id": 9,
-          "title": "Safe Darshan",
-          "narration": "అలా మిలియన్ల భక్తులు, సురక్షితంగా చూస్తారు.",
-          "delivery": "reassuring",
-          "image_query": "crowd view",
-          "visual_prompt": "Panoramic view of thousands of devotees inside the darshan hall, each in their own 5‑minute window, calm and happy.",
-          "subtitle_tenglish": "Ala milyanla bhaktulu, surakshithanga choostaru.",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 10,
-          "title": "Open Loop",
-          "narration": "ఇంకా ఏ టెక్ బుద్ధి, బలాజీకి?",
-          "delivery": "thoughtful",
-          "image_query": "question ending",
-          "visual_prompt": "A gentle Ammamma figure smiles, hand on chin, with a subtle glow behind the deity, inviting viewers to wonder.",
-          "subtitle_tenglish": "Inka e tech buddhi, Balajiki?",
-          "pause_after_sec": 0.12
-        }
-      ],
+      "updated_at": "2026-12-18T11:35:00.879197+05:30",
       "tts_lang": "te-IN",
       "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
       "sunday_target_hook": "curiosity_gap",
-      "hook_framework": "impossible_number",
-      "guess_prompt": "5‑minute slot or 10‑minute? Munduga guess cheyandi!",
+      "topic_category": "free",
+      "topic_source": "script_creator",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "hook": "పెన్సిల్ ఎత్తకుండా కాగితానికి రెండువైపులా గీత గీయగలవా?",
+      "youtube_playlist_id": "PLPeR6DI-yjlA",
+      "takeaway": "A half twist turns a strip of paper into a one-sided loop.",
+      "youtube_tags": [
+        "Telugu",
+        "Tiny Genius",
+        "Kids Education",
+        "math"
+      ],
+      "script_override": [
+        {
+          "id": 1,
+          "title": "One line",
+          "narration": "పెన్సిల్ ఎత్తకుండా కాగితానికి రెండువైపులా గీత గీయగలవా?",
+          "subtitle_tenglish": "Pencil etthakunda kaagithaaniki rendu vaipulaa geetha geeyagalavaa?",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Close view of a curious child holding a narrow yellow paper strip beside a blue pencil, glancing between the two faces.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": true,
+          "image_query": "paper pencil challenge",
+          "deity": ""
+        },
+        {
+          "id": 2,
+          "title": "The strip",
+          "narration": "పొడవాటి కాగితం పట్టీ ఒకటి తీసుకుందాం.",
+          "subtitle_tenglish": "Podavaati kaagitham pattee okati teesukundaam.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Overhead view of a long yellow paper strip laid flat on a teal desk, two small hands holding the ends.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": false,
+          "image_query": "paper strip table",
+          "deity": ""
+        },
+        {
+          "id": 3,
+          "title": "Twist",
+          "narration": "ఒక చివరని సగం మెలిక తిప్పు.",
+          "subtitle_tenglish": "Oka chivarani sagam melika thippu.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Side view of fingers turning the right end of the yellow paper strip upside down while the left end stays flat.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": false,
+          "image_query": "paper half twist",
+          "deity": ""
+        },
+        {
+          "id": 4,
+          "title": "Loop",
+          "narration": "ఇప్పుడు రెండు చివర్లనీ టేపుతో కలిపేయ్.",
+          "subtitle_tenglish": "Ippudu rendu chivarlanee tape tho kalippey.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Macro view of transparent tape joining the ends of a yellow paper loop with exactly one half twist visible opposite the seam.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": false,
+          "image_query": "taped paper loop",
+          "deity": ""
+        },
+        {
+          "id": 5,
+          "title": "Guess",
+          "narration": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
+          "subtitle_tenglish": "Madhyalo geetha geesthe ekkadiki velthundho oohinchu!",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "A blue pencil makes a starting dot halfway across the yellow band, the child's eyebrows raised behind the loop.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": false,
+          "image_query": "pencil starting dot",
+          "deity": ""
+        },
+        {
+          "id": 6,
+          "title": "Follow",
+          "narration": "అంచు దాటకుండా గీతనే అనుసరించు.",
+          "subtitle_tenglish": "Anchu daatakunda geethane anusarinchu.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Close overhead view of the blue pencil tracing a single line along the centre of the twisted yellow strip, far from both edges.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": false,
+          "image_query": "blue pencil tracing",
+          "deity": ""
+        },
+        {
+          "id": 7,
+          "title": "Surprise",
+          "narration": "అరే! వెనక్కి వెళ్లి మళ్లీ మొదటికొచ్చింది!",
+          "subtitle_tenglish": "Arey! Venakki velli mallee modhatikochchindhi!",
+          "delivery": "curious",
+          "pause_after_sec": 0.55,
+          "visual_prompt": "The blue line returns to its starting dot along the centre of the yellow twisted loop, the child smiling in surprise.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": true,
+          "image_query": "blue line loop",
+          "deity": ""
+        },
+        {
+          "id": 8,
+          "title": "Reveal",
+          "narration": "దీన్నే మోబియస్ పట్టీ అంటారు. దీనికి ఒకటే వైపు!",
+          "subtitle_tenglish": "Deenne Mobius pattee antaaru. Deeniki okate vaipu!",
+          "delivery": "delighted",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Hero view of a yellow Mobius band with one continuous blue centre line balanced on the child's open palm against a teal wall.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": true,
+          "image_query": "Mobius strip model",
+          "deity": ""
+        }
+      ],
+      "guess_prompt": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
+      "quiz_question": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
       "cheat_sheet": {
-        "title": "Balaji 5‑Minute Darshan",
+        "title": "Can You Draw on Both Sides Without Lifting Your Pencil? | మాయా కాగితం",
         "bullets": [
-          "Digital timer assigns 5‑min slot",
-          "≈3,000 devotees per slot safely"
+          "Half twist",
+          "Tape the ends",
+          "One continuous surface"
         ]
       },
-      "topic_category": "god",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "quiz_question": "🔢 A: 5‑minute slots, B: 10‑minute slots. Which timing really works at Tirupati? Comment A or B!",
-      "script_keywords": [
-        "tirupati darshan",
-        "balaji timing",
-        "temple queue",
-        "5 minute slot",
-        "timed darshan"
-      ],
-      "creator_pending": "2026-12-18"
+      "visual_idea": "Close view of a curious child holding a narrow yellow paper strip beside a blue pencil, glancing between the two faces.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+      "critic_score": 95.0,
+      "creator": {
+        "date": "2026-12-18",
+        "version": 1,
+        "category": "math",
+        "score": 95.0,
+        "source": null,
+        "card": "math",
+        "facts": [
+          {
+            "claim": "A half twist turns a strip of paper into a one-sided loop.",
+            "sources": [
+              {
+                "url": "https://mathworld.wolfram.com/MoebiusStrip.html",
+                "quote": "a one-sided nonorientable surface"
+              }
+            ]
+          }
+        ],
+        "review": "manual storyboard and Content Brain",
+        "selected": true,
+        "prepared_on": "2026-12-18",
+        "reserve_id": "15fbe7e17185d4de37464ffe46d0f0a09cae98e9474c4e23411f5b0d2ac47909",
+        "hash": "01dab2da2529b18a12b56ff6e32e881dfdffd92c4a3cc08821524ac45cc6b9e0",
+        "reserve": 0,
+        "without_script": "de08cc5c455f11eac7e8936e925eeebe18b0f5d326e287619b34b53e3d64f5f5"
+      },
+      "playlist_order": 30
     },
     {
       "episode_id": 115,
@@ -9568,10 +9583,7 @@
   "last_uploaded_ep_id": 15,
   "slots": [
     "slot_1_0730",
-    "slot_2_1030",
-    "slot_3_1330",
     "slot_4_1630",
-    "slot_5_1900",
-    "slot_6_2100"
+    "slot_5_1900"
   ]
 }
