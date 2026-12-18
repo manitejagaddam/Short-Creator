@@ -4964,10 +4964,10 @@
         "laptop",
         "coffee_mug"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_friend_roast/ep_35_the_i_can_do_all_the_coding_friend_flex.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/DQ-pPnmqJEI",
+      "instagram_url": "https://www.instagram.com/reel/DhFY78gzWaQ/",
       "facebook_url": null,
       "engine": "zinker_v2",
       "premise_source": "queue_extender",
@@ -4981,7 +4981,7 @@
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
-      "updated_at": "2026-12-18T11:38:13+05:30",
+      "updated_at": "2026-12-18T14:35:25+05:30",
       "story_override": {
         "title": "The ‘I Can Do All The Coding’ Friend Flex",
         "hook": "One friend always swears coding a semester project takes twenty minutes.",
@@ -5114,7 +5114,7 @@
       },
       "hook": "One friend always swears coding a semester project takes twenty minutes.",
       "critic_score": 88,
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card.",
+      "dynamic_insights_note": "Start with a fast-paced visual hook showcasing everyday Indian college chaos, like a last-minute assignment panic or a crowded canteen counter. Keep the dialogue snappy with natural campus slang, ensuring the spoken punchline lands clean be",
       "creator": {
         "selected": true,
         "date": "2026-12-18",
@@ -5122,9 +5122,18 @@
         "score": 82,
         "category": "friends",
         "hash": "abfdfcfcd4452ac2bc0bcac65f574ea194d4dd0559175971329a5af8d209057a",
-        "without_script": "5b3cda63c3a2719b1a1f410817406d1fb7c6fabf33f0b642dabd97082de88a62"
+        "without_script": "5b3cda63c3a2719b1a1f410817406d1fb7c6fabf33f0b642dabd97082de88a62",
+        "estimated_neurons": 1200
       },
-      "creator_locked": true
+      "creator_locked": true,
+      "v2_video_path": "zinker/output/zinker_friend_roast/ep_35_the_i_can_do_all_the_coding_friend_flex.mp4",
+      "duration_sec": 22.5,
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "youtube_uploaded_at": "2026-12-18T14:33:59+05:30",
+      "last_uploaded_at": "2026-12-18T14:35:24+05:30",
+      "youtube_playlist_id": "PLH8olUuuxry0",
+      "ig_media_id": "17920123263474135"
     },
     {
       "episode_id": 36,
@@ -5181,7 +5190,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-18T11:38:13+05:30",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card.",
+      "dynamic_insights_note": "Start with a fast-paced visual hook showcasing everyday Indian college chaos, like a last-minute assignment panic or a crowded canteen counter. Keep the dialogue snappy with natural campus slang, ensuring the spoken punchline lands clean be",
       "story_override": {
         "title": "Zero-Gravity Orbit: Who Stole the Last Samosa?",
         "hook": "One samosa left. Three hungry astronauts. Nobody move.",
@@ -5371,7 +5380,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card."
+      "dynamic_insights_note": "Start with a fast-paced visual hook showcasing everyday Indian college chaos, like a last-minute assignment panic or a crowded canteen counter. Keep the dialogue snappy with natural campus slang, ensuring the spoken punchline lands clean be"
     },
     {
       "episode_id": 38,
@@ -5425,7 +5434,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card."
+      "dynamic_insights_note": "Start with a fast-paced visual hook showcasing everyday Indian college chaos, like a last-minute assignment panic or a crowded canteen counter. Keep the dialogue snappy with natural campus slang, ensuring the spoken punchline lands clean be"
     },
     {
       "episode_id": 39,
@@ -5480,7 +5489,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card."
+      "dynamic_insights_note": "Start with a fast-paced visual hook showcasing everyday Indian college chaos, like a last-minute assignment panic or a crowded canteen counter. Keep the dialogue snappy with natural campus slang, ensuring the spoken punchline lands clean be"
     },
     {
       "episode_id": 40,
@@ -5528,7 +5537,8 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "dynamic_insights_note": "Start with a fast-paced visual hook showcasing everyday Indian college chaos, like a last-minute assignment panic or a crowded canteen counter. Keep the dialogue snappy with natural campus slang, ensuring the spoken punchline lands clean be"
     },
     {
       "episode_id": 41,
@@ -6230,8 +6240,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-18T11:40:28+05:30",
-  "last_uploaded_ep_id": 34,
+  "last_uploaded_at": "2026-12-18T14:35:24+05:30",
+  "last_uploaded_ep_id": 35,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"

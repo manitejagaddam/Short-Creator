@@ -226,10 +226,10 @@
   "youtube:12:168": {
     "category": null,
     "platform": "youtube",
-    "age": 159.53,
+    "age": 162.44,
     "target": 168,
-    "delta": 8.468333333333334,
-    "observed": "2026-12-18T11:36:37+05:30",
+    "delta": 5.556666666666672,
+    "observed": "2026-12-18T14:31:19+05:30",
     "values": {
       "views": 981
     }
@@ -237,10 +237,10 @@
   "youtube:11:168": {
     "category": null,
     "platform": "youtube",
-    "age": 165.04,
+    "age": 167.96,
     "target": 168,
-    "delta": 2.956111111111113,
-    "observed": "2026-12-18T11:36:37+05:30",
+    "delta": 0.04444444444445139,
+    "observed": "2026-12-18T14:31:19+05:30",
     "values": {
       "views": 1048
     }
@@ -276,10 +276,10 @@
   "instagram:12:168": {
     "category": null,
     "platform": "instagram",
-    "age": 159.52,
+    "age": 162.43,
     "target": 168,
-    "delta": 8.478611111111121,
-    "observed": "2026-12-18T11:36:37+05:30",
+    "delta": 5.566944444444431,
+    "observed": "2026-12-18T14:31:19+05:30",
     "values": {
       "views": 115,
       "avg_watch_ms": 7812,
@@ -319,6 +319,42 @@
     "target": 48,
     "delta": 2.096666666666664,
     "observed": "2026-12-18T11:36:37+05:30",
+    "values": {
+      "views": 0
+    }
+  },
+  "youtube:30:48": {
+    "category": null,
+    "platform": "youtube",
+    "age": 42.5,
+    "target": 48,
+    "delta": 5.495555555555555,
+    "observed": "2026-12-18T14:31:19+05:30",
+    "values": {
+      "views": 0
+    }
+  },
+  "instagram:30:48": {
+    "category": null,
+    "platform": "instagram",
+    "age": 42.5,
+    "target": 48,
+    "delta": 5.498055555555553,
+    "observed": "2026-12-18T14:31:19+05:30",
+    "values": {
+      "views": 102,
+      "avg_watch_ms": 5933,
+      "shares": 0,
+      "saved": 0
+    }
+  },
+  "facebook:30:48": {
+    "category": null,
+    "platform": "facebook",
+    "age": 42.5,
+    "target": 48,
+    "delta": 5.501111111111108,
+    "observed": "2026-12-18T14:31:19+05:30",
     "values": {
       "views": 0
     }

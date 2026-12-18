@@ -47,6 +47,16 @@
         "comment": 3,
         "playlist_insert": 3
       }
+    },
+    "2026-12-18": {
+      "used": 157,
+      "calls": {
+        "list": 2,
+        "upload": 1,
+        "thumbnail": 1,
+        "comment": 1,
+        "playlist_insert": 1
+      }
     }
   }
 }
