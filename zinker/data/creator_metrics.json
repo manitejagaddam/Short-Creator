@@ -358,5 +358,27 @@
     "values": {
       "views": 0
     }
+  },
+  "youtube:13:168": {
+    "category": null,
+    "platform": "youtube",
+    "age": 159.62,
+    "target": 168,
+    "delta": 8.381388888888893,
+    "observed": "2026-12-19T00:41:15+05:30",
+    "values": {
+      "views": 4
+    }
+  },
+  "facebook:13:168": {
+    "category": null,
+    "platform": "facebook",
+    "age": 159.59,
+    "target": 168,
+    "delta": 8.406111111111102,
+    "observed": "2026-12-19T00:41:15+05:30",
+    "values": {
+      "views": 0
+    }
   }
 }
