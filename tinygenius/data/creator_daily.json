@@ -1,33 +1,16 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "version": 1,
-  "approved": {
-    "102": {
-      "score": 90.0,
-      "category": "space",
-      "revisions": 0
-    },
-    "15": {
-      "score": 96.9,
-      "category": "science",
-      "reserve_id": "bccc8491698c7cc1fc28e59b4a676a6a7c9f7794563be30b5058e57924116e01",
-      "reason": "writer unavailable"
-    }
-  },
+  "approved": {},
   "errors": {
-    "103": "writer unavailable"
+    "114": "Research unavailable: Deferred",
+    "162": "Research unavailable: Deferred",
+    "163": "Research unavailable: Deferred"
   },
-  "calls": 41,
-  "rejected": [
-    "15:0",
-    "103:0",
-    "102:0",
-    "15:1",
-    "103:2",
-    "102:2"
-  ],
+  "calls": 1,
+  "rejected": [],
   "progress": {
-    "103:1": {
+    "103:0": {
       "facts": [
         {
           "claim": "Rainbows appear as arcs rather than full circles because we typically see only a portion of the entire circular rainbow.",
@@ -42,93 +25,14 @@
       "stage": "verify"
     }
   },
-  "slot_ids": {},
+  "fifo": [],
+  "carry": {
+    "103": "2026-12-17"
+  },
   "assignments": {
-    "15": [
-      {
-        "category": "animals",
-        "title": "The Secret Language of Bees: The Waggle Dance",
-        "angle": "Introduce the waggle‑dance communication of honeybees, with a simple indoor activity where children mimic the dance to share “flower locations.”",
-        "query": "honeybee waggle dance communication explained for kids",
-        "source": null,
-        "scores": {
-          "relevance": 80,
-          "curiosity": 85,
-          "storytelling": 78,
-          "visuals": 82,
-          "freshness": 60,
-          "originality": 70,
-          "performance": 75
-        },
-        "score": 80.0,
-        "news": null
-      },
-      {
-        "category": "animals",
-        "title": "Bee‑Bop Mystery: Who’s Sending the Secret Directions?",
-        "angle": "A playful mystery where a curious kid watches a honeybee’s waggle dance and wonders how the bee tells its friends where the best flowers are.",
-        "query": "honeybee waggle dance distance direction communication",
-        "source": null,
-        "card": "bee",
-        "scores": {
-          "relevance": 92,
-          "curiosity": 88,
-          "storytelling": 85,
-          "visuals": 90,
-          "freshness": 70,
-          "originality": 80,
-          "performance": 78
-        },
-        "score": 87.81,
-        "news": null
-      },
-      {
-        "category": "math",
-        "title": "The One‑Sided Loop That Turns Your Paper Into a Magic Trick",
-        "angle": "Show kids how a Möbius strip can be made with a single cut, then twist into a never‑ending ribbon that flips inside‑out.",
-        "query": "Möbius strip construction half twist reattach ends",
-        "source": null,
-        "card": "math",
-        "scores": {
-          "relevance": 90,
-          "curiosity": 94,
-          "storytelling": 88,
-          "visuals": 86,
-          "freshness": 80,
-          "originality": 82,
-          "performance": 84
-        },
-        "score": 88.88,
-        "news": null
-      }
-    ],
     "103": [
       {
         "category": "science",
-        "title": "Why the New Shrew Named Miipuvuchi Can Jump Higher Than a Grasshopper",
-        "angle": "Introduce the discovery of a tiny Colorado shrew, highlighting its super‑muscle legs and what that teaches about animal adaptation.",
-        "query": "Miipuvuchi new shrew species Colorado 2026",
-        "source": 7,
-        "scores": {
-          "relevance": 90,
-          "curiosity": 86,
-          "storytelling": 80,
-          "visuals": 82,
-          "freshness": 78,
-          "originality": 80,
-          "performance": 84
-        },
-        "score": 83.67,
-        "news": {
-          "title": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how?",
-          "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPblMzVU9zYTFrLWxKaVZRSWhvQ1JCZWlXalljeGI3ZHFIVTBYWHo1RWZ6LWdYQ3g3Q010WFBPWmozSHdmV1oxek9teTFsYklneS01UFpCRURhX0ZVeTBGcVRreFc1WENxRHluZ25oVHdsWFdRUUUxZ0ZZNFVOR21pZ1ZVbklGSkVpbDUzUUpXMTdoTEs0X21UWHExbmozQ2c1eEVyNlVnb0FpVWhUSnU1MmlCMzExSGNMSlhZQ0toOHpBZEFJc2lKR3J6MUxWXzJtWE5uNWh5Vlk5QmpiNDE2V9IB5gFBVV95cUxOaEN1ZTgyTGswdFpDTjFYcHZfbDhhYTBOWi00QVluV0dVRXhmNWRNaTJERHFxUkxaSERDckNBSWJ0RmJnUGt6MlI3elVKRlZUZkoyZGJHMUhZT00wdHZUME45dV9pMUV5dlM3VzFUQnhXNmFKWkZMWTYwaDNudXZ3c3NBdllDT0lGNFFsQXc4OXpMOHN1elN0R2gtUnd6ajJ6c0xkMUxjZjgxdHNSU0dSdnF1WGFDYndhRDc4M3FfX2c1dnBwZjVWUXpJM3pfb0J1dTNoQ0dTWmtnVzFkang3V2tyaEo5Zw?oc=5",
-          "publisher": "google_news",
-          "date": "Thu, 17 Dec 2026 03:24:39 GMT",
-          "excerpt": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how? - Moneycontrol.com"
-        }
-      },
-      {
-        "category": "science",
         "title": "Rainbow Slice: Why Do We Only See a Bow?",
         "angle": "A kid‑friendly mystery that asks why a rainbow looks like a half‑circle and invites children to discover the hidden full circle in the sky.",
         "query": "why rainbows appear as arcs not full circles",
@@ -145,587 +49,209 @@
         },
         "score": 84.62,
         "news": null
-      },
-      {
-        "category": "history",
-        "title": "The Singing Pillars of Hampi: How Stone Beats Made a Temple Dance",
-        "angle": "Investigate the mysterious acoustic columns of Hampi’s stone chariot streets and why striking them creates musical tones.",
-        "query": "Hampi stone pillars acoustic music",
-        "source": null,
-        "card": "history",
-        "scores": {
-          "relevance": 84,
-          "curiosity": 89,
-          "storytelling": 82,
-          "visuals": 81,
-          "freshness": 73,
-          "originality": 80,
-          "performance": 79
-        },
-        "score": 83.81,
-        "news": null
-      }
-    ],
-    "102": [
-      {
-        "category": "space",
-        "title": "Saturn’s Rings Are Like Snowball Fight Zones – What Kids Can Model at Home",
-        "angle": "Explain Saturn’s icy ring particles using a simple kitchen‑sugar‑sprinkle experiment, tying NASA’s latest facts to hands‑on play.",
-        "query": "Saturn rings composition NASA facts 2026",
-        "source": 4,
-        "scores": {
-          "relevance": 87,
-          "curiosity": 88,
-          "storytelling": 83,
-          "visuals": 85,
-          "freshness": 70,
-          "originality": 77,
-          "performance": 86
-        },
-        "score": 83.22,
-        "news": {
-          "title": "Saturn: Facts",
-          "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UbXR5ZTNKTjJwSnVfdU1Fb3Z1ZHFMQ1lURk91dmZFd2JlcEdkSmVvMlh5ZUtvZDZIQjR4VGVUOWlHRWRXbGFvcXc4aDRnOEU?oc=5",
-          "publisher": "google_news",
-          "date": "Wed, 16 Dec 2026 19:46:53 GMT",
-          "excerpt": "Saturn: Facts - NASA Science (.gov)"
-        }
-      },
-      {
-        "category": "space",
-        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
-        "angle": "A mystery where a child wonders why the Moon glows at night and discovers that it’s just reflected sunlight, turning the night sky into a giant mirror.",
-        "query": "moon reflects sunlight moonlight explanation",
-        "source": null,
-        "card": "space",
-        "scores": {
-          "relevance": 94,
-          "curiosity": 89,
-          "storytelling": 84,
-          "visuals": 92,
-          "freshness": 72,
-          "originality": 78,
-          "performance": 80
-        },
-        "score": 88.5,
-        "news": null
-      },
-      {
-        "category": "space",
-        "title": "Why Does Space Need a Soundtrack? (Kid‑Safe Mystery)",
-        "angle": "Explore how scientists turn invisible space data into audible music, turning vacuum silence into a cosmic song.",
-        "query": "NASA space data sonification vacuum sound waves",
-        "source": null,
-        "card": "orbit",
-        "scores": {
-          "relevance": 88,
-          "curiosity": 92,
-          "storytelling": 85,
-          "visuals": 80,
-          "freshness": 78,
-          "originality": 84,
-          "performance": 80
-        },
-        "score": 86.44,
-        "news": null
       }
     ]
+  },
+  "slot_ids": {
+    "slot_4_1630": 162,
+    "slot_5_1900": 163
   },
   "candidates": [
     {
-      "title": "kagiso rabada",
-      "url": "https://www.icc-cricket.com/tournaments/world-test-championship/news/proteas-lose-seamer-to-illness-ahead-of-england-tests",
+      "title": "What India's young talents learned from Gukesh and Sindarov",
+      "url": "https://chessbase.in/news/indian-youngsters-give-their-thoughts-on-gukesh-sindarov-world-championship-2026",
       "publisher": "google_trends_IN",
-      "date": "Wed, 16 Dec 2026 23:50:00 -0800",
-      "excerpt": "Proteas lose seamer to illness ahead of England Tests"
+      "date": "Thu, 17 Dec 2026 15:50:00 -0800",
+      "excerpt": "What India's young talents learned from Gukesh and Sindarov"
     },
     {
-      "title": "harry brook",
-      "url": "https://www.cricinfo.com/story/explainer-what-s-going-on-with-harry-brook-and-the-psl-1567165",
+      "title": "india news",
+      "url": "https://www.thehindu.com/opinion/editorial/different-tracks-on-indias-eu-and-us-trade-deals/article71827310.ece",
       "publisher": "google_trends_IN",
-      "date": "Wed, 16 Dec 2026 23:50:00 -0800",
-      "excerpt": "Explainer - what's going on with Harry Brook and the PSL?"
+      "date": "Thu, 17 Dec 2026 15:50:00 -0800",
+      "excerpt": "Different tracks: on India’s EU and U.S. trade deals"
     },
     {
-      "title": "wiaan mulder",
-      "url": "https://www.cricbuzz.com/cricket-series/ipl-2027/auction/players/11200",
+      "title": "Apple launches new repair options in India",
+      "url": "https://www.apple.com/in/newsroom/2026/12/apple-launches-new-repair-options-in-india/",
       "publisher": "google_trends_IN",
-      "date": "Wed, 16 Dec 2026 23:50:00 -0800",
-      "excerpt": "Wiaan Mulder Auction Price & Team - IPL 2027"
+      "date": "Thu, 17 Dec 2026 15:40:00 -0800",
+      "excerpt": "Apple launches new repair options in India"
     },
     {
-      "title": "Mission Overview - NISAR Quick Facts",
-      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE42ZkxDcUl4SDRXdVlQcS13WmVnSmllUHZSbDN6ODVIbVZmck5aa3dwb1IxclVZcFI0RGdOQkRVbHU3U1NWUmdPTE41Wmc2Tm9zLWNSbVVVaHk4TWZuLUN3dHc4Y2N6ZzA?oc=5",
+      "title": "Advanced Space Biology, Spacesuit Duties Keep Station Crew Busy",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQMk5LbmpWVTdZSWY4ZjA0eTBSM0hsbW1KYXNUWG9mcDVvRHdmdnlfMFNTNE9GMk1aXzAwcFV6eUozTHhVejVIRXpuNlhDMm1EN1VxNG5mT0lPNDJ1Z1BDSFhDR2FrMHNsSnA0akZDdkxuRFpvZFF5OFVYdTBHTFNhZjY1OVgzMzczaGY1b2NfdGZGZWxyUTI2Umd4OXJZbkxzS200cklncF9jZXdQa290T2F2VVc?oc=5",
       "publisher": "google_news",
-      "date": "Wed, 16 Dec 2026 20:13:28 GMT",
-      "excerpt": "Mission Overview - NISAR Quick Facts - NASA Science (.gov)"
+      "date": "Thu, 17 Dec 2026 23:24:11 GMT",
+      "excerpt": "Advanced Space Biology, Spacesuit Duties Keep Station Crew Busy - NASA (.gov)"
     },
     {
-      "title": "Saturn: Facts",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UbXR5ZTNKTjJwSnVfdU1Fb3Z1ZHFMQ1lURk91dmZFd2JlcEdkSmVvMlh5ZUtvZDZIQjR4VGVUOWlHRWRXbGFvcXc4aDRnOEU?oc=5",
-      "publisher": "google_news",
-      "date": "Wed, 16 Dec 2026 19:46:53 GMT",
-      "excerpt": "Saturn: Facts - NASA Science (.gov)"
+      "title": "NASA Leaders, Gene Kranz to Discuss Moon Base Mission Control",
+      "url": "https://www.nasa.gov/news-release/nasa-leaders-gene-kranz-to-discuss-moon-base-mission-control/",
+      "publisher": "nasa",
+      "date": "Thu, 17 Dec 2026 23:11:51 +0000",
+      "excerpt": "NASA Leaders, Gene Kranz to Discuss Moon Base Mission Control"
     },
     {
-      "title": "Super Intelligence",
-      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1LNDdCUDJLUjJFbjJuNXNwbWgyMjFJRkg0a2MzR25XNFBWb1U2WUh6QWRNMXRWd1JqXy1RVzhhSTVIVlNCOWhCSGVzdFVOcUw1bnc?oc=5",
-      "publisher": "google_news",
-      "date": "Wed, 16 Dec 2026 19:08:17 GMT",
-      "excerpt": "Super Intelligence - NASA (.gov)"
-    },
-    {
-      "title": "Dhanu Sankranti 2026 on December 16: History, Significance and Religious Traditions",
-      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxONlFYc1VKVDRiRDN1UGUxdzZNbXhZRUxwUDNuQm5rZXhqMHAxckthTHpmbUs4OHQySkdNblhTOGlqSXN0NjFrN0RhaFl3YzRwNmFFRy1ZR2I0X2NyMkxfUVZGcUhza1RkQ1V2c3pscGx4S2lYM0pCYTJ3QXZ1bEZNMUlHNlg5Zk1DSDFUM3Iwc2ExQ1QwVWtmRVJHb2lVcklUUWMzUElHc3Ewb1AzTTJ4TFNTaWFHV2J6UzdNT2hPeThiNzM1WUF3RFd3?oc=5",
-      "publisher": "google_news",
-      "date": "Wed, 16 Dec 2026 03:46:39 GMT",
-      "excerpt": "Dhanu Sankranti 2026 on December 16: History, Significance and Religious Traditions - Dainik Jagran MP CG"
-    },
-    {
-      "title": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how?",
-      "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPblMzVU9zYTFrLWxKaVZRSWhvQ1JCZWlXalljeGI3ZHFIVTBYWHo1RWZ6LWdYQ3g3Q010WFBPWmozSHdmV1oxek9teTFsYklneS01UFpCRURhX0ZVeTBGcVRreFc1WENxRHluZ25oVHdsWFdRUUUxZ0ZZNFVOR21pZ1ZVbklGSkVpbDUzUUpXMTdoTEs0X21UWHExbmozQ2c1eEVyNlVnb0FpVWhUSnU1MmlCMzExSGNMSlhZQ0toOHpBZEFJc2lKR3J6MUxWXzJtWE5uNWh5Vlk5QmpiNDE2V9IB5gFBVV95cUxOaEN1ZTgyTGswdFpDTjFYcHZfbDhhYTBOWi00QVluV0dVRXhmNWRNaTJERHFxUkxaSERDckNBSWJ0RmJnUGt6MlI3elVKRlZUZkoyZGJHMUhZT00wdHZUME45dV9pMUV5dlM3VzFUQnhXNmFKWkZMWTYwaDNudXZ3c3NBdllDT0lGNFFsQXc4OXpMOHN1elN0R2gtUnd6ajJ6c0xkMUxjZjgxdHNSU0dSdnF1WGFDYndhRDc4M3FfX2c1dnBwZjVWUXpJM3pfb0J1dTNoQ0dTWmtnVzFkang3V2tyaEo5Zw?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 03:24:39 GMT",
-      "excerpt": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how? - Moneycontrol.com"
-    },
-    {
-      "title": "aiden markram",
-      "url": "https://www.bhaskar.com/local/rajasthan/sriganganagar/news/held-the-bat-at-the-age-of-3-dbp-140010818.html",
+      "title": "gpt 6.3 astra",
+      "url": "https://deploymentsafety.openai.com/gpt-6-3-astra",
       "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 00:00:00 -0800",
-      "excerpt": "3 साल की उम्र में थामा बल्ला: श्रीगंगानगर के क्रिकेटर का IPL तक पहुंचने का सफर, अब 6.40 करोड़ में बिके उदय"
+      "date": "Thu, 17 Dec 2026 14:40:00 -0800",
+      "excerpt": "GPT-6.3 Astra System Card"
     },
     {
-      "title": "ipl new logo",
-      "url": "https://www.cricbuzz.com/cricket-news/141301/ipl-2027-to-begin-on-march-27",
+      "title": "Dow pops 1,000 points, Nasdaq gains 4% as tech sector leads market rebound",
+      "url": "https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html",
       "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 00:00:00 -0800",
-      "excerpt": "IPL 2027 to begin on March 27"
+      "date": "Thu, 17 Dec 2026 14:30:00 -0800",
+      "excerpt": "Dow pops 1,000 points, Nasdaq gains 4% as tech sector leads market rebound"
     },
     {
-      "title": "What is Beal Conjecture? OpenAI AI claims to solve $1 Million worth Math problem that has been unsolved for 33 years",
-      "url": "https://www.moneycontrol.com/education/what-is-beal-conjecture-openai-ai-claims-to-solve-1-million-worth-math-problem-that-has-been-unsolved-for-33-years-article-14105382.html",
-      "publisher": "Moneycontrol",
-      "date": "2026-12-16T10:48:00+00:00",
-      "excerpt": "OpenAI claims its artificial intelligence system has proved the Beal conjecture, a mathematical problem proposed in 1993 that carries a $1 million prize. However, the claimed proof is yet to be independently verified."
+      "title": "Curiosity Blog, Sols 5097–5103: Flaky Layers and a Sprinkling of Dark Pebbles",
+      "url": "https://science.nasa.gov/blog/curiosity-blog-sols-5097-5103-flaky-layers-and-a-sprinkling-of-dark-pebbles/",
+      "publisher": "nasa",
+      "date": "Thu, 17 Dec 2026 22:05:52 +0000",
+      "excerpt": "Curiosity Blog, Sols 5097–5103: Flaky Layers and a Sprinkling of Dark Pebbles"
     },
     {
-      "title": "From Jeypore to ISRO: Two young Odisha innovators turn space dreams into reality",
-      "url": "https://odishatv.in/odisha/from-jeypore-to-isro-two-young-odisha-innovators-turn-space-dreams-into-reality-12917602",
-      "publisher": "Odisha TV",
-      "date": "2026-12-16T08:18:41+00:00",
-      "excerpt": "Two innovators from Odisha's Jeypore, Adyasha Mishra, Prabhu Prasad Behera, earn an ISRO visit opportunity after excelling in ..."
+      "title": "Avakai 2.0 festival to promote Telugu culture, arts, traditions: Chandrababu",
+      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOdExxVFB3MjhaLTk2YTlmV2JTR09jenNHTThqd0NPV0FwUExFNWlvQVF1SGpSRWdkUTM2Qk5SRmhsd1AwMFpFVGoya1BZU2tMNDZhVXVuZVFsNm5DVjRMSkxsTEhSUHZVUlYteWYtblVGMkhDNDV0dWlDM3RrTW1CWUYzYlZNaDNxSEZjN1Qwd1ZOOTYtUlZWTVlYZHo5OHRqWVc3Y1Q5TWVwWXpQOTdYVFlQOGFMdFNFWG53Mm04WjNGdHY4eHNGZmkxZG9WRDJFNnfSAdIBQVVfeXFMTnRMcVRQdzI4Wi05NmE5ZldiU0dPY3pzR004andDT1dBcFBMRTVpb0FRdUhqUkVnZFEzNkJOUkZobHdQMDBaRVRqMmtQWVNrTDQ2YVV1bmVRbDZuQ1Y0TEpMbExIUlB2VVJWLXlmLW5VRjJIQzQ1dHVpQzN0a01tQllGM2JWTWgzcUhGYzdUMHdWTjk2LVJWVk1ZWGR6OTh0allXN2NUOU1lcFl6UDk3WFRZUDhhTHRTRVhudzJtOFozRnR2OHhzRmZpMWRvVkQyRTZ3?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 21:44:54 GMT",
+      "excerpt": "Avakai 2.0 festival to promote Telugu culture, arts, traditions: Chandrababu - The Hans India"
     },
     {
-      "title": "No more left! Canada declares migratory bird \"Eskimo Curlew\" globally extinct after 100 years",
-      "url": "https://www.moneycontrol.com/science/no-more-left-canada-declares-migratory-bird-eskimo-curlew-globally-extinct-after-100-years-article-14105944.html",
-      "publisher": "Moneycontrol",
-      "date": "2026-12-16T08:18:41+00:00",
-      "excerpt": "Canada's wildlife assessment committee has declared the Eskimo Curlew globally extinct after more than 100 years without ..."
+      "title": "Show HN: I made a daily game where the answer is alphabetically between 2 words",
+      "url": "https://wordgap.app/",
+      "publisher": "hn_algolia",
+      "date": "2026-12-17T21:41:27Z",
+      "excerpt": ""
     },
     {
-      "title": "Dhanur Masam observances at Tirumala to run until January 14",
-      "url": "https://www.thehindu.com/news/national/andhra-pradesh/dhanur-masam-observances-at-tirumala-to-run-until-january-14/article71824163.ece",
-      "publisher": "The Hindu",
-      "date": "2026-12-16T08:18:41+00:00",
-      "excerpt": "Dhanur Masam observances begin at the Tirumala temple. Tiruppavai replaces the pre-dawn Suprabhata Seva from December 17 ..."
+      "title": "Show HN: DBOS Rust – Postgres-Native Durable Execution in Rust",
+      "url": "https://github.com/dbos-inc/dbos-transact-rust",
+      "publisher": "hn_algolia",
+      "date": "2026-12-17T19:45:40Z",
+      "excerpt": ""
+    },
+    {
+      "title": "Show HN: Coffeehouse – Chat rooms for your team's coding agents",
+      "url": "https://github.com/trailhq/coffeehouse",
+      "publisher": "hn_algolia",
+      "date": "2026-12-17T18:56:14Z",
+      "excerpt": ""
+    },
+    {
+      "title": "Opposition grows to NTIA's new BEAD deal with SpaceX",
+      "url": "https://www.lightreading.com/broadband/opposition-grows-to-ntia-s-new-bead-deal-with-spacex",
+      "publisher": "hn_algolia",
+      "date": "2026-12-17T18:11:44Z",
+      "excerpt": ""
+    },
+    {
+      "title": "Marigold V2: Revisiting Diffusion Transformers for Monocular Depth Estimation",
+      "url": "https://huggingface.co/spaces/huawei-bayerlab/marigold-v2-web",
+      "publisher": "hn_algolia",
+      "date": "2026-12-17T18:08:57Z",
+      "excerpt": ""
+    },
+    {
+      "title": "Northern Coalsack Nebula",
+      "url": "https://www.nasa.gov/image-article/northern-coalsack-nebula/",
+      "publisher": "nasa",
+      "date": "Thu, 17 Dec 2026 17:13:58 +0000",
+      "excerpt": "Northern Coalsack Nebula"
+    },
+    {
+      "title": "NASA Updates Exploration Architecture to Align with Space Policy",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOaTBidTZDa2NlQVNPOHdlTVl5bFhEZ2d1ekFUaVlMYjBGYW1SaGExWTM2YXRpeHk2T1hGdjZJd2ZEQmJSMnhPV25LSHNrdFN2R0ZlT01wY1ZoZmNRUFFpTlBndmZjTVg0aUo3U25yOXJCMjV2TlB1cG52ZUZsRTh0WFBmcVBLRUJWSm1BQVMtakdwOUtWWko2OUhB?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 16:52:46 GMT",
+      "excerpt": "NASA Updates Exploration Architecture to Align with Space Policy - NASA (.gov)"
+    },
+    {
+      "title": "India’s 2026 Space Review: Satellite Navigation Restored, First Private Rocket Reaches Orbit",
+      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPcVNxN0ZtdnVKd2J3UlloUVNyOXRpbVNwc3YtWFBrczMwOXB0NkdGbXY3UTQ2WDU5MDlPeUkxU0RpdzJYbGhNOGJ0NGhPYjJQeWI3NEFUeXIydlEzbWNKNzJGRDNHTzdPR2JOOE5EajZMQ3Nyd0F5ZVVUVGN0cE1KcWlaUUNFd2ZFRExMai1TZWpfRVZZSjJNVUhWUDJiM0FXbW93RzVXWlJpcl9Zc2dZRFNiMEFyVDdq?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 16:34:37 GMT",
+      "excerpt": "India’s 2026 Space Review: Satellite Navigation Restored, First Private Rocket Reaches Orbit - The Policy Edge"
+    },
+    {
+      "title": "What happens when you clench your fist? Children explore science at Bengaluru event",
+      "url": "https://indianexpress.com/article/cities/bangalore/murty-science-spark-bengaluru-teenage-innovators-narayana-murthy-sudha-murty-11010380/",
+      "publisher": "The Indian Express",
+      "date": "2026-12-17T14:55:00+00:00",
+      "excerpt": "More than 3,750 students attended the first Murty Science Spark in Bengaluru, where two teenage innovators demonstrated how mathematical equations can create art and muscle signals can be converted into sound."
+    },
+    {
+      "title": "Show HN: OpenSpans – Open-source router for AI agent traces, in Rust",
+      "url": "https://github.com/openspans/openspans",
+      "publisher": "hn_algolia",
+      "date": "2026-12-17T14:33:08Z",
+      "excerpt": ""
+    },
+    {
+      "title": "Show HN: 99% compatible MIT-licensed cleanroom implementation of Apple IIe ROM",
+      "url": "https://openii.gs/",
+      "publisher": "hn_algolia",
+      "date": "2026-12-17T14:31:16Z",
+      "excerpt": ""
+    },
+    {
+      "title": "The Load Choker: An Australian Invention That Makes Tie-Down Faster and Safer",
+      "url": "https://www.core77.com/posts/145995/The-Load-Choker-An-Australian-Invention-That-Makes-Tie-Down-Faster-and-Safer",
+      "publisher": "hn_algolia",
+      "date": "2026-12-17T14:00:17Z",
+      "excerpt": ""
+    },
+    {
+      "title": "Trisha Krishnan Visits Mumbai's 225-year-old Siddhivinayak Temple: What Makes The Shrine So Special?",
+      "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPVEtyN1pPR3VnWV84c1hRQ1hlUWczOWx5c2NiU2I0aktUczFkdVlfdExDVjZTOU1zbUU2ZjdvNkZZNmFiQkI3ajFwMkJQX0c3SFlXajhKYlZzOGpEWjQzLWtia1doTldzQkRsaElwMmIzZ1ZnV05SbkpBelV2VmI4RTNRLTJlZ3QzdUpQMjhKbXV0eVRGSm1NVWFMWjJyaFU4M2xvOU9IOUlWVnpLQV83a2F3R0kzRFhGYWhXaERsU3g4QjR4R2MtUlNfRnNpMmItQzhfdXhvR3JpTXFMcl9tTFkwVjdfWFBIVHdUNlZB0gHzAUFVX3lxTE1rcWcycnZ5d0JaMlZmVS1zT2FhOWlBS3NNUHR6cEZNTzBxOWV3dTMxeG5ROGJNV3BRZ2MxZEJiTkRhZzlDNnVibWNPODBWRFhFQTBmM3FocXI2VWxkejdrUTV4QjZyYXVBLWc2ZG85Z0J3dW5JM21KYV9hWk5nSnBFRGtuQ0VWRjlnNDBPbVJGd010RU1uRDRtNTI0YVB1TDZ2SzU3UTF5UlhJZ1BZQkJ6dWlvOXFvZ016WFdCNDRhVW1lc1RpYWVjMWVKQnZ4ZzJmZ0RRd0YwcVFjVTlFcDNwODVlYzNHLWdPYlpYTHdMbUNpbw?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 11:51:38 GMT",
+      "excerpt": "Trisha Krishnan Visits Mumbai's 225-year-old Siddhivinayak Temple: What Makes The Shrine So Special? - News18"
+    },
+    {
+      "title": "‘Billions of pixels’: zoom in and explore Nasa’s astounding new images of the cosmos",
+      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPYkczNnJ5dTZ0VEZRVjRVZ2xLLUZXbzRTT3pYMHNxTlpOMGdjZXVNQWFFSGJvT2FBNlg2WTZBeEhpQ3NNUzFDSm1oVVVObFhjVFlMMV9wUEplSTFkTjNlX21ZS25TaFJHTWk0SVphd2Rtc1plMTBJQmlLNnhxTnZraVJvazlzMUoxWHE4UnpkU2M0ZEhzeDJDY2RBUzJHaXRLVDltMzAxQldZeEt0MXBWaG50Y0FPaU5YaUxmR0NUTDVWLW9zMEVXalZMZlhyNW1lSXlIWTZQM2g2R1E?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 09:58:00 GMT",
+      "excerpt": "‘Billions of pixels’: zoom in and explore Nasa’s astounding new images of the cosmos - The Guardian"
+    },
+    {
+      "title": "DEPARTMENT OF SPACE YEAR-END REVIEW 2026",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBMcDc3bFRhT2lLQlp1b3E1NUJOeUh6aWFNS0tGdEZHSE51VWJGLU5uaF9xazZyemVmdHEzNGNrNkJHblVOajJtQ2dESEFNNEpzNzRmMHlFaHQ5ZGhRVzV4U3A4WmstdWlW?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 09:56:00 GMT",
+      "excerpt": "DEPARTMENT OF SPACE YEAR-END REVIEW 2026 - Press Information Bureau"
+    },
+    {
+      "title": "APOD: 2026 December 17 – Geminids Between Winter Walnut Trees",
+      "url": "https://science.nasa.gov/image-article/apod-2026-december-17-geminids-between-winter-walnut-trees/",
+      "publisher": "nasa",
+      "date": "Thu, 17 Dec 2026 05:05:00 +0000",
+      "excerpt": "APOD: 2026 December 17 – Geminids Between Winter Walnut Trees"
+    },
+    {
+      "title": "Trisha Krishnan visits Mumbai’s Siddhivinayak Temple with Radikaa Sarathkumar; seeks Lord Ganesha’s bless",
+      "url": "https://news.google.com/rss/articles/CBMiqAJBVV95cUxQZ3k0NjM1UEJpdmdlVmpRZTdSamRteHpFcjR3T1duS2dKcFVHYm9OamdKSDV3NXZ4M1lmZnpJSTZBX3o0S1h6OVVmNnJPNFNYcGF1eUM1aFlUUmlhUWd2VE1ldzF0dVZXOG1vdmtzdTdUTWprU3lobFhRcC15QUNqWHpqbjBlNXNlbURTc010VDNqUnF0aGwxdDRkN1VPOU1DaEhUTHZsd2taSmxRXzcxMEMtUFpUV1g2V1BzZVYzVGwtQi1IWWFnZzNhUTVQenZ5Wjl0YzZXU0p0NXJFTUtfSkpxaFMteW5vMnh0NDc2a29HMnlGaW5xTjZYajlhN2lzeWhQNWJmLUZFLXFjUUV1UHl4b2ZmcWRGRzB6YndqcDgtdkRsanpxUtIBrgJBVV95cUxQNTA1YmdXYkRseXVnbXlYT283QTZ1RUdIcnRSaXJiaHo5NkxLLVlzcU5UVTNCeGJxbVoyeGRJcmphWE1GdnZEQzliMHZxTUpwWHd2QXRWZ0wwR1VoOTA5TUhsOFFGNlFBZ0FnYmZ3VDFxRlNWemxSRHBNVXJObjF3OUFIMzVQR2x5VEh4WGF0U1FGM0tQMFpodXlVNGN4em5qb0J2WlJvWXR2U0hiemJ5TXVjaHRleXVYX3hUVVdkWjRySVpHUzlwQ2kzTDVmdzhRbmZQc0J0dVRMVVFha1BvX3A2a0hFTE1HV202ODZHWnFhbVFFM1lHVFkxT3Z2aGdXeGRPZGI4Yk9fckY5WDZUc251TDVSRjU5N3lyQnNlajVtb2V4ZklXamRiYngtdw?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 03:27:00 GMT",
+      "excerpt": "Trisha Krishnan visits Mumbai’s Siddhivinayak Temple with Radikaa Sarathkumar; seeks Lord Ganesha’s bless - The Times of India"
+    },
+    {
+      "title": "NASA’s Roman Space Telescope just captured 300 million stars in a single image",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9TdkJ2ajZPU0lGU3VoTDVabS1iaHRBQmlwV285TTVTZG1kcGlLMDJRWEoyeXBQY2Q1dGR5ZGRoZ2NoTU5tbnhnRWdXMUxfQVZsSmVrd00zd3otZjM3bEQxY0dteU4ycUVpeTlMbGotQQ?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 02:57:41 GMT",
+      "excerpt": "NASA’s Roman Space Telescope just captured 300 million stars in a single image - Science Daily"
+    },
+    {
+      "title": "James Webb Space Telescope: Breathtaking face-on views of 19 spiral galaxies",
+      "url": "https://www.msn.com/en-us/news/other/james-webb-space-telescope-breathtaking-face-on-views-of-19-spiral-galaxies/vi-AA2jP2Mu?ocid=BingNewsVerp",
+      "publisher": "Dailymotion on MSN",
+      "date": "2026-12-17T00:16:27+00:00",
+      "excerpt": "The James Webb Space Telescope has captured 19 spiral galaxies \"face-on\" in near- and mid-infrared. The images \"show stars, ..."
     }
-  ],
-  "selection": [
-    [
-      {
-        "category": "science",
-        "title": "Why the New Shrew Named Miipuvuchi Can Jump Higher Than a Grasshopper",
-        "angle": "Introduce the discovery of a tiny Colorado shrew, highlighting its super‑muscle legs and what that teaches about animal adaptation.",
-        "query": "Miipuvuchi new shrew species Colorado 2026",
-        "source": 7,
-        "scores": {
-          "relevance": 90,
-          "curiosity": 86,
-          "storytelling": 80,
-          "visuals": 82,
-          "freshness": 78,
-          "originality": 80,
-          "performance": 84
-        },
-        "score": 83.67,
-        "news": {
-          "title": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how?",
-          "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPblMzVU9zYTFrLWxKaVZRSWhvQ1JCZWlXalljeGI3ZHFIVTBYWHo1RWZ6LWdYQ3g3Q010WFBPWmozSHdmV1oxek9teTFsYklneS01UFpCRURhX0ZVeTBGcVRreFc1WENxRHluZ25oVHdsWFdRUUUxZ0ZZNFVOR21pZ1ZVbklGSkVpbDUzUUpXMTdoTEs0X21UWHExbmozQ2c1eEVyNlVnb0FpVWhUSnU1MmlCMzExSGNMSlhZQ0toOHpBZEFJc2lKR3J6MUxWXzJtWE5uNWh5Vlk5QmpiNDE2V9IB5gFBVV95cUxOaEN1ZTgyTGswdFpDTjFYcHZfbDhhYTBOWi00QVluV0dVRXhmNWRNaTJERHFxUkxaSERDckNBSWJ0RmJnUGt6MlI3elVKRlZUZkoyZGJHMUhZT00wdHZUME45dV9pMUV5dlM3VzFUQnhXNmFKWkZMWTYwaDNudXZ3c3NBdllDT0lGNFFsQXc4OXpMOHN1elN0R2gtUnd6ajJ6c0xkMUxjZjgxdHNSU0dSdnF1WGFDYndhRDc4M3FfX2c1dnBwZjVWUXpJM3pfb0J1dTNoQ0dTWmtnVzFkang3V2tyaEo5Zw?oc=5",
-          "publisher": "google_news",
-          "date": "Thu, 17 Dec 2026 03:24:39 GMT",
-          "excerpt": "Meet Miipuvuchi: Scientists discover new shrew species in Colorado after 80 years, but how? - Moneycontrol.com"
-        }
-      },
-      {
-        "category": "science",
-        "title": "Rainbow Slice: Why Do We Only See a Bow?",
-        "angle": "A kid‑friendly mystery that asks why a rainbow looks like a half‑circle and invites children to discover the hidden full circle in the sky.",
-        "query": "why rainbows appear as arcs not full circles",
-        "source": null,
-        "card": "sci",
-        "scores": {
-          "relevance": 90,
-          "curiosity": 85,
-          "storytelling": 80,
-          "visuals": 88,
-          "freshness": 68,
-          "originality": 75,
-          "performance": 77
-        },
-        "score": 84.62,
-        "news": null
-      }
-    ],
-    [
-      {
-        "category": "space",
-        "title": "Saturn’s Rings Are Like Snowball Fight Zones – What Kids Can Model at Home",
-        "angle": "Explain Saturn’s icy ring particles using a simple kitchen‑sugar‑sprinkle experiment, tying NASA’s latest facts to hands‑on play.",
-        "query": "Saturn rings composition NASA facts 2026",
-        "source": 4,
-        "scores": {
-          "relevance": 87,
-          "curiosity": 88,
-          "storytelling": 83,
-          "visuals": 85,
-          "freshness": 70,
-          "originality": 77,
-          "performance": 86
-        },
-        "score": 83.22,
-        "news": {
-          "title": "Saturn: Facts",
-          "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UbXR5ZTNKTjJwSnVfdU1Fb3Z1ZHFMQ1lURk91dmZFd2JlcEdkSmVvMlh5ZUtvZDZIQjR4VGVUOWlHRWRXbGFvcXc4aDRnOEU?oc=5",
-          "publisher": "google_news",
-          "date": "Wed, 16 Dec 2026 19:46:53 GMT",
-          "excerpt": "Saturn: Facts - NASA Science (.gov)"
-        }
-      },
-      {
-        "category": "space",
-        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
-        "angle": "A mystery where a child wonders why the Moon glows at night and discovers that it’s just reflected sunlight, turning the night sky into a giant mirror.",
-        "query": "moon reflects sunlight moonlight explanation",
-        "source": null,
-        "card": "space",
-        "scores": {
-          "relevance": 94,
-          "curiosity": 89,
-          "storytelling": 84,
-          "visuals": 92,
-          "freshness": 72,
-          "originality": 78,
-          "performance": 80
-        },
-        "score": 88.5,
-        "news": null
-      }
-    ]
-  ],
-  "fifo": [],
-  "rejection_reasons": {
-    "103:0": "No usable source excerpts",
-    "102:0": "No usable source excerpts",
-    "15:1": "Invalid quotation or insufficient independent evidence",
-    "103:1": "Invalid quotation or insufficient independent evidence",
-    "102:1": "Script failed editorial gate",
-    "15:2": "Script failed editorial gate",
-    "103:2": "Fact checker rejected premise",
-    "102:2": "Script failed editorial gate"
-  },
-  "refills": {
-    "15": 2,
-    "103": 2,
-    "102": 2
-  },
-  "review_diagnostics": {
-    "15:2": {
-      "score": 79.5,
-      "findings": "[{'id': 'dialogue', 'issue': 'The script relies on narration rather than spoken dialogue, which may lower engagement for dialogue‑focused rubrics.', 'fix': 'Add brief spoken lines or questions for the presenter to address the audience directly.'}, {'id': 'escalation', 'issue': 'The escalation of surprise could be stronger between scenes 5 and 6.', 'fix': 'Insert a moment of curiosity (e.g., \"Can we cut it? What happens?\") before the test of the edge.'}, {'id': 'payoff', 'issue': 'The final payof"
-    },
-    "102:2": {
-      "score": 0,
-      "findings": "['Wrong word count: 38']"
-    }
-  },
-  "policy_retries": [
-    "15",
-    "103",
-    "102"
-  ],
-  "selected": {
-    "102": {
-      "token": "102:1",
-      "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light?",
-      "score": 90.0,
-      "original_hash": "582eaf2c0b588abd78a77e293edf85bb56b141a263ae3ab676e029d43950fc36"
-    }
-  },
-  "copies": {
-    "102": [
-      {
-        "id": 1,
-        "title": "Night Sky Curiosity",
-        "narration": "చీకటి రాత్రి చందమామ వెలుగు ఎక్కడి నుండి వస్తుందో తెలుసా?",
-        "subtitle_tenglish": "cheekati raatri chandamama velugu ekkadi nundi vastundho telusa?",
-        "delivery": "Wondering and curious with wide eyes",
-        "pause_after_sec": 0.65,
-        "image_query": "Indian boy rooftop moon",
-        "visual_prompt": "Low-angle medium view of a young South Indian boy sitting on a rooftop terrace, his face glowing with wide-eyed wonder as he gazes up beside a small telescope at the brilliant full moon illuminating the village palms.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "00811e64b197",
-        "review_image": true,
-        "deity": ""
-      },
-      {
-        "id": 2,
-        "title": "The Lightbulb Question",
-        "narration": "జాబిల్లి తన సొంత బల్బు లాగా వెలుగుతోందా?",
-        "subtitle_tenglish": "jaabilli tana sonta bulb laaga velugutondaa?",
-        "delivery": "Playful and questioning tone",
-        "pause_after_sec": 0.65,
-        "image_query": "cartoon moon lightbulb space",
-        "visual_prompt": "Eye-level close-up of a whimsical cartoon moon shaped like an incandescent lightbulb glowing warm yellow. The owl mascot hovers in dark space holding a mock electric switch, blinking playfully, while faint electrical filaments hum inside the lunar silhouette.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "00811e64b197",
-        "review_image": false,
-        "deity": ""
-      },
-      {
-        "id": 3,
-        "title": "The Shocking Truth",
-        "narration": "నిజానికి చందమామ వద్ద ఏ దీపమూ లేదు!",
-        "subtitle_tenglish": "nijaniki chandamama vadda ae deepamoo ledu!",
-        "delivery": "Surprised emphasis, revealing tone",
-        "pause_after_sec": 0.65,
-        "image_query": "dark lunar craters surface",
-        "visual_prompt": "Macro tracking view across barren lunar terrain, showing dark jagged craters and fine powdery gray regolith. The owl peers through a magnifying glass with an open-beaked gasp of surprise, revealing totally cold, unlit stones devoid of any inherent glow.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "00811e64b197",
-        "review_image": false,
-        "deity": ""
-      },
-      {
-        "id": 4,
-        "title": "Sriharikota Ground Truth",
-        "narration": "శ్రీహరికోట రాకెట్ వెళ్లిన అక్కడంతా రాతి నేలే!",
-        "subtitle_tenglish": "sriharikota rocket vellina akkadanta raati neele!",
-        "delivery": "Informative and proud",
-        "pause_after_sec": 0.65,
-        "image_query": "spacecraft orbiting gray moon",
-        "visual_prompt": "High-angle wide view of a white Indian spacecraft orbiting closely past a stark lunar crater rim. The owl mascot in a clear dome helmet points toward the cratered wasteland, highlighting rugged boulders and undisturbed gray dust beneath harsh direct sunlight.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "00811e64b197",
-        "review_image": false,
-        "deity": ""
-      },
-      {
-        "id": 5,
-        "title": "The Mystery Deepens",
-        "narration": "మరి రాత్రి పూట అంతగా ఎలా మెరుస్తోంది?",
-        "subtitle_tenglish": "mari raatri poota antaga ela merustondi?",
-        "delivery": "Intriguing and paced boost",
-        "pause_after_sec": 0.65,
-        "image_query": "split moon comparison space",
-        "visual_prompt": "Split-screen composition contrasting a shimmering silvery orb on the left with a dark, sunless charcoal rock on the right. Eye-level view where the owl taps its chin with a puzzled frown, standing between both halves, questioning the stark difference in appearance.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "00811e64b197",
-        "review_image": false,
-        "deity": ""
-      },
-      {
-        "id": 6,
-        "title": "Kitchen Plate Experiment",
-        "narration": "చీకటి గదిలో స్టీలు పళ్ళెంపై టార్చ్ వేస్తే ఏమవుతుంది?",
-        "subtitle_tenglish": "cheekati gadilo steel pallem pai torch veste emavutundi?",
-        "delivery": "Energetic daily life anchor",
-        "pause_after_sec": 0.65,
-        "image_query": "flashlight reflecting steel plate",
-        "visual_prompt": "Medium view inside a dimly lit kitchen as the boy aims a golden flashlight beam at a circular stainless steel plate. Grinning excitedly, his face is illuminated by a sharp bounce of reflected light splashing across the dark wall, while the owl watches.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "00811e64b197",
-        "review_image": false,
-        "deity": ""
-      },
-      {
-        "id": 7,
-        "title": "The Sun's Secret Ray",
-        "narration": "సూర్యుడి కాంతి చందమామపై పడి మనకు తిరిగొస్తుంది!",
-        "subtitle_tenglish": "suryudi kaanti chandamama pai padi manaku tirigostundi!",
-        "delivery": "Triumphant eureka moment",
-        "pause_after_sec": 0.65,
-        "image_query": "sunlight bouncing moon earth",
-        "visual_prompt": "Cosmic wide view showing radiant golden beams streaming from the massive fiery Sun, striking the dark gray spherical Moon, and angling directly toward the blue Earth. The mascot gestures along the illuminated ray vector, demonstrating visible reflection across space.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "00811e64b197",
-        "review_image": true,
-        "deity": ""
-      },
-      {
-        "id": 8,
-        "title": "The Giant Sky Mirror",
-        "narration": "జాబిల్లి అంతరిక్షంలో ఉండే ఒక పెద్ద అద్దం లాంటిది!",
-        "subtitle_tenglish": "jaabilli antarikshamlo unde oka pedda addam laantidi!",
-        "delivery": "Warm metaphorical clarity",
-        "pause_after_sec": 0.65,
-        "image_query": "giant mirror moon space",
-        "visual_prompt": "Frontal medium view showing the Moon framed in an ornate silver celestial mirror border floating in space. The boy and owl look on in delighted astonishment as brilliant solar rays strike the polished surface, redirecting sparkling white light across the starry void.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "00811e64b197",
-        "review_image": false,
-        "deity": ""
-      },
-      {
-        "id": 9,
-        "title": "Reflecting Glory",
-        "narration": "సూర్యుడు ఇచ్చే కాంతిని అది మనకు ప్రతిబింబిస్తుంది.",
-        "subtitle_tenglish": "suryudu icche kaantini adi manaku pratibimbistundi.",
-        "delivery": "Clear explanatory conclusion",
-        "pause_after_sec": 0.65,
-        "image_query": "moonlight river reflection village",
-        "visual_prompt": "Wide panoramic crane view over a quiet river bordered by silhouette palms in an Andhra village, reflecting silvery moonlight across rippling dark water. The owl sits peacefully on a rooftop railing, watching the gentle silver sheen bathe the tranquil rural landscape.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "00811e64b197",
-        "review_image": false,
-        "deity": ""
-      },
-      {
-        "id": 10,
-        "title": "Open Curiosity Loop",
-        "narration": "మరి పౌర్ణమి నాడు అద్దం ఎందుకు పూర్తిగా మెరుస్తుందో తెలుసా?",
-        "subtitle_tenglish": "mari paurnami naadu addam enduku poortiga merustondo telusa?",
-        "delivery": "Inviting curiosity with a smile",
-        "pause_after_sec": 0.65,
-        "image_query": "full moon night boy",
-        "visual_prompt": "Upward-tilted wide view centering a vast, radiant full moon glowing prominently against the indigo night sky. The boy leans on the rooftop parapet smiling curiously, while the little owl hovers cheerfully nearby, gesturing with outstretched wings toward the bright lunar disk.. Young South Indian boy in blue tee, cute cartoon owl mascot, deep indigo cosmos, bright golden sunbeams, dusty gray moon, warm rim light.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "00811e64b197",
-        "review_image": true,
-        "deity": ""
-      }
-    ],
-    "15": [
-      {
-        "id": 1,
-        "title": "Missing half",
-        "narration": "ఇంద్రధనుస్సులో మిగతా సగం ఎక్కడికి పోయింది?",
-        "subtitle_tenglish": "Indradhanussulo migathaa sagam ekkadiki poyindi?",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Wide view of a vivid rainbow arch ending at the horizon over green paddy fields, a curious child tracing the arch with one finger.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "c86637be4db1",
-        "review_image": true,
-        "image_query": "rainbow green fields",
-        "deity": ""
-      },
-      {
-        "id": 2,
-        "title": "Detective",
-        "narration": "మీరూ నాలాగే గాలిస్తున్నారా? ఓ క్లూ ఇస్తా!",
-        "subtitle_tenglish": "Meeroo naalaage gaalistunnaaraa? O clue isthaa!",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Close portrait of the child making pretend binoculars with both hands, grinning at the distant rainbow reflected in a puddle.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "c86637be4db1",
-        "review_image": false,
-        "image_query": "child rainbow detective",
-        "deity": ""
-      },
-      {
-        "id": 3,
-        "title": "Behind you",
-        "narration": "మన వెనక సూర్యుడు, ఎదురుగా వాన చినుకులు.",
-        "subtitle_tenglish": "Mana venaka sooryudu, edurugaa vaana chinukulu.",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Side view from a grassy path, low sunlight behind the child at left illuminates a fine curtain of rain on the right.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "c86637be4db1",
-        "review_image": false,
-        "image_query": "sun shower field",
-        "deity": ""
-      },
-      {
-        "id": 4,
-        "title": "Inside a drop",
-        "narration": "చినుకులోకి వెళ్లేటప్పుడు సూర్యకాంతి వంగుతుంది.",
-        "subtitle_tenglish": "Chinukuloki velletappudu sooryakaanthi vanguthundi.",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Macro view of a transparent round raindrop with a narrow white sunbeam entering from upper left and bending inside, soft forest background.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "c86637be4db1",
-        "review_image": false,
-        "image_query": "sunlit rain droplet",
-        "deity": ""
-      },
-      {
-        "id": 5,
-        "title": "Colours",
-        "narration": "అందులోని రంగులు వేర్వేరు కోణాల్లోకి విడిపోతాయి.",
-        "subtitle_tenglish": "Anduloni rangulu ververu konaalloki vidipothaayi.",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Extreme close view inside a spherical water droplet, incoming white light separating into narrow coloured rays with slightly different directions.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "c86637be4db1",
-        "review_image": false,
-        "image_query": "raindrop spectrum light",
-        "deity": ""
-      },
-      {
-        "id": 6,
-        "title": "Back to us",
-        "narration": "లోపల ప్రతిబింబించి, మళ్లీ వంగి బయటకొస్తాయి.",
-        "subtitle_tenglish": "Lopala prathibimbinchi, mallee vangi bayatakosthaayi.",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Transparent cutaway of the droplet showing the colourful rays bouncing off its back surface then exiting toward the left, soft green bokeh.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "c86637be4db1",
-        "review_image": false,
-        "image_query": "rainbow droplet reflection",
-        "deity": ""
-      },
-      {
-        "id": 7,
-        "title": "Guess",
-        "narration": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
-        "subtitle_tenglish": "Mari vimaanam nunchi choosthe ye aakaaram kanipinchochchu?",
-        "delivery": "curious",
-        "pause_after_sec": 0.55,
-        "visual_prompt": "Child seated safely beside an airplane window, tilting their head toward a sunlit misty cloud bank below, eyebrows raised with anticipation.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "c86637be4db1",
-        "review_image": false,
-        "image_query": "airplane window child",
-        "deity": ""
-      },
-      {
-        "id": 8,
-        "title": "Circle",
-        "narration": "పరిస్థితులు కుదిరితే రంగుల వలయం మొత్తం కనిపిస్తుంది!",
-        "subtitle_tenglish": "Paristhithulu kudirithe rangula valayam mottham kanipisthundi!",
-        "delivery": "delighted",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "View through an airplane window looking down toward distant mist, one complete circular rainbow with red outside and violet inside against pale grey clouds.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "c86637be4db1",
-        "review_image": true,
-        "image_query": "full circle rainbow",
-        "deity": ""
-      },
-      {
-        "id": 9,
-        "title": "Hidden",
-        "narration": "నేల మీద ఉన్నప్పుడు కింది భాగం మరుగైపోతుంది.",
-        "subtitle_tenglish": "Nela meeda unnappudu kindi bhaagam marugaipothundi.",
-        "delivery": "delighted",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Ground level view past the child's shoulder toward a rainbow arc, both ends neatly disappearing behind the horizon of distant fields.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "c86637be4db1",
-        "review_image": false,
-        "image_query": "rainbow village horizon",
-        "deity": ""
-      },
-      {
-        "id": 10,
-        "title": "Reveal",
-        "narration": "సగం దాచిన రంగుల గాజులా ఉంది కదూ?",
-        "subtitle_tenglish": "Sagam daachina rangula gaajulaa undi kadoo?",
-        "delivery": "delighted",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Playful close view of the child aligning the top half of a round multicoloured bangle with the rainbow arch, palm hiding the lower half.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "c86637be4db1",
-        "review_image": true,
-        "image_query": "colourful bangle rainbow",
-        "deity": ""
-      }
-    ]
-  }
+  ]
 }
