@@ -7087,18 +7087,17 @@
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Can You Draw on Both Sides Without Lifting Your Pencil? | మాయా కాగితం",
-      "status": "pending",
-      "video_path": null,
-      "storage_video_url": null,
-      "youtube_url": null,
+      "status": "uploaded",
+      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_114_can_you_draw_on_both_sides_without_lifting_your_pencil.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/KlH6-wlNcUU",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DhFEtdenZ-n/",
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "llm_source": "script_creator",
+      "llm_source": "script_override",
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-18T11:35:00.879197+05:30",
+      "updated_at": "2026-12-18T11:39:27+05:30",
       "tts_lang": "te-IN",
       "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
       "sunday_target_hook": "curiosity_gap",
@@ -7223,7 +7222,7 @@
       "guess_prompt": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
       "quiz_question": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
       "cheat_sheet": {
-        "title": "Can You Draw on Both Sides Without Lifting Your Pencil? | మాయా కాగితం",
+        "title": "Can You Draw on Both Sides Without Lifting",
         "bullets": [
           "Half twist",
           "Tape the ends",
@@ -7258,7 +7257,17 @@
         "reserve": 0,
         "without_script": "de08cc5c455f11eac7e8936e925eeebe18b0f5d326e287619b34b53e3d64f5f5"
       },
-      "playlist_order": 30
+      "playlist_order": 30,
+      "visual_source": "cloudflare_flux",
+      "hook_framework": "story_reversal",
+      "bgm_preset": "play_marimba_classic",
+      "subtitle_style": "tenglish",
+      "visual_verified": true,
+      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_114_can_you_draw_on_both_sides_without_lifting_your_pencil_poster.png",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "youtube_uploaded_at": "2026-12-18T11:37:58+05:30",
+      "last_uploaded_at": "2026-12-18T11:39:27+05:30",
+      "ig_media_id": "17959760538313681"
     },
     {
       "episode_id": 115,
@@ -9579,8 +9588,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-17T22:06:30+05:30",
-  "last_uploaded_ep_id": 15,
+  "last_uploaded_at": "2026-12-18T11:39:27+05:30",
+  "last_uploaded_ep_id": 114,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",
