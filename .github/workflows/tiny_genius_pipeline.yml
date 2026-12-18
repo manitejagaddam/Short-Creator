@@ -3,13 +3,11 @@ name: 01 · Tiny Genius · Pipeline
 on:
   schedule:
     - cron: '15 0 * * *'
-    # ~07:34, 16:34, 19:04 IST peak daily slots + 10:34, 13:34 IST backlog catch-up ticks + 21:34 IST late long-episode step (due_gate auto-skips Shorts when done)
-    - cron: '4 2 * * *'
-    - cron: '4 5 * * *'
-    - cron: '4 8 * * *'
-    - cron: '4 11 * * *'
-    - cron: '34 13 * * *'
-    - cron: '4 16 * * *'
+    - cron: '0 2 * * *'
+    - cron: '0 11 * * *'
+    - cron: '30 13 * * *'
+    - cron: '0 16 * * *'
+    - cron: '30 17 * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -30,6 +28,7 @@ on:
           - collect_analytics
           - sunday_analytics
           - create_scripts
+          - refill_reserve
           - prepare_script_batch
           - trend_daily
           - token_health
@@ -74,6 +73,7 @@ on:
           - slot_3_1330
           - slot_4_1630
           - slot_5_1900
+          - slot_6_2100
       schedule_days:
         description: 'Days ahead for travel pre-scheduler (N)'
         required: false
@@ -120,7 +120,7 @@ jobs:
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: tiny_genius
-      action: ${{ github.event.schedule == '15 0 * * *' && 'create_scripts' || inputs.action || 'run_catchup' }}
+      action: ${{ github.event.schedule == '15 0 * * *' && 'create_scripts' || github.event.schedule == '30 17 * * *' && 'nightly' || github.event.schedule == '0 16 * * *' && 'long_step' || inputs.action || 'run_catchup' }}
       ep: ${{ inputs.ep || '' }}
       force: ${{ inputs.force || 'false' }}
       day: ${{ inputs.day || '' }}
@@ -133,8 +133,8 @@ jobs:
       auto_prepare_script_batch: false
       auto_trend_daily: false
       auto_trend_days_ist: '1,4'
-      auto_collect_analytics: ${{ github.event_name == 'schedule' && github.event.schedule == '34 13 * * *' }}
-      auto_long_cycle: ${{ github.event_name == 'schedule' && github.event.schedule == '4 16 * * *' }}
+      auto_collect_analytics: ${{ github.event.schedule == '30 13 * * *' }}
+      auto_long_cycle: false
       env_file: tinygenius/.env
       env_prefix: ''
       credentials_dir: tinygenius/credentials
@@ -149,12 +149,8 @@ jobs:
       default_supabase_publishable_key: 'sb_publishable_r-bTULb4hV28JZEtUDv87Q_f41YFcIa'
       default_supabase_admin_email: 'tiny.genius.tiny@gmail.com'
       artifact_name_prefix: tiny-genius
-      artifact_log_paths: |
-        tinygenius/logs/**/*.log
-        tinygenius/logs/**/*.txt
-        tinygenius/logs/**/*.json
-        tinygenius/logs/**/*.jsonl
-        tinygenius/logs/**/*.md
+      artifact_log_paths: tinygenius/logs/
+      artifact_video_paths: 'tinygenius/output/**/*.mp4'
       commit_paths: >-
         tinygenius/data/episodes_status.json
         tinygenius/data/long_episodes.json

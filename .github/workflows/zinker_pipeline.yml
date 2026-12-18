@@ -2,14 +2,12 @@ name: 02 · Zinker · Pipeline
 
 on:
   schedule:
-    - cron: '45 0 * * *'
-    # ~08:47 IST (Daily 16-24s / 8-10 beats), ~14:17 IST (Cringe/Tease 16-24s / 8-10 beats), ~20:17 IST (Comedy 16-24s / 8-10 beats), ~22:17 IST (Late-IST Long Episode step)
-    - cron: '17 3 * * *'
-    - cron: '30 6 * * *'  # 12:00 IST retry when a morning Short is still due
-    - cron: '47 8 * * *'
-    - cron: '0 12 * * *'  # 17:30 IST retry before the evening slot
-    - cron: '47 14 * * *'
-    - cron: '47 16 * * *'
+    - cron: '15 0 * * *'
+    - cron: '30 3 * * *'
+    - cron: '0 9 * * *'
+    - cron: '30 14 * * *'
+    - cron: '0 16 * * *'
+    - cron: '30 17 * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -30,6 +28,7 @@ on:
           - collect_analytics
           - sunday_analytics
           - create_scripts
+          - refill_reserve
           - prepare_script_batch
           - trend_daily
           - token_health
@@ -92,7 +91,7 @@ jobs:
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: zinker
-      action: ${{ github.event.schedule == '45 0 * * *' && 'create_scripts' || inputs.action || 'run_catchup' }}
+      action: ${{ github.event.schedule == '15 0 * * *' && 'create_scripts' || github.event.schedule == '30 17 * * *' && 'nightly' || github.event.schedule == '0 16 * * *' && 'long_step' || inputs.action || 'run_catchup' }}
       ep: ${{ inputs.ep || '' }}
       force: ${{ inputs.force || 'false' }}
       slot: ${{ inputs.slot || 'all' }}
@@ -100,8 +99,8 @@ jobs:
       due_gate: ${{ inputs.due_gate || 'false' }}
       auto_prepare_script_batch: false
       auto_trend_daily: false
-      auto_collect_analytics: ${{ github.event_name == 'schedule' && github.event.schedule == '47 14 * * *' }}
-      auto_long_cycle: ${{ github.event_name == 'schedule' && github.event.schedule == '47 16 * * *' }}
+      auto_collect_analytics: ${{ github.event.schedule == '30 14 * * *' }}
+      auto_long_cycle: false
       env_file: zinker/.env
       env_prefix: ZINKER_
       credentials_dir: zinker/credentials
@@ -112,12 +111,8 @@ jobs:
       default_edge_tts_voice: en-US-ChristopherNeural
       default_launch_start_date: '2026-12-08'
       artifact_name_prefix: zinker
-      artifact_log_paths: |
-        zinker/logs/**/*.log
-        zinker/logs/**/*.txt
-        zinker/logs/**/*.json
-        zinker/logs/**/*.jsonl
-        zinker/logs/**/*.md
+      artifact_log_paths: zinker/logs/
+      artifact_video_paths: 'zinker/output/**/*.mp4'
       commit_paths: >-
         zinker/data/stickman_episodes.json
         zinker/data/scripts.json

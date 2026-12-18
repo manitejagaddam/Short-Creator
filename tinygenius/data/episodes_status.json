@@ -3470,12 +3470,11 @@
       "playlist_order": 8,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
-      "title": "Why Every Triangle Makes Bridges Nearly Unbreakable!",
-      "hook": "Why does a square frame wobble flat the second you push its side?",
-      "takeaway": "A triangle's three sides lock every angle tight, spreading heavy weight evenly across bridges!",
+      "title": "Why One Stick Stops a Square From Wobbling",
+      "hook": "నాలుగు కర్రల చతురస్రం ఎందుకు వాలిపోతోంది?",
+      "takeaway": "A diagonal brace makes triangles that resist changes of shape.",
       "visual_idea": "Animated force arrows showing a square collapsing sideways while a crisp truss triangle stays rock solid",
-      "youtube_title": "🔺 Why Bridges Use Triangles Instead of Squares! #shorts",
-      "youtube_description": "",
+      "youtube_title": "Why One Stick Stops a Square From Wobbling #shorts",
       "youtube_tags": [
         "why triangles are strong",
         "bridge math kids",
@@ -3485,10 +3484,6 @@
       ],
       "instagram_caption": "",
       "status": "generated",
-      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_every_triangle_makes_bridges_nearly_unbreakable.mp4",
-      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_every_triangle_makes_bridges_nearly_unbreakable_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797264292/tiny_genius/episodes/ep_83.mp4",
-      "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_scheduled_at": null,
@@ -3500,77 +3495,107 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-16T16:59:39.919822+00:00",
+      "updated_at": "2026-12-18T11:50:16.931669+05:30",
       "last_uploaded_at": "2026-12-16T09:12:06+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
           "title": "The Square Wobble",
-          "narration": "Why does a square frame wobble flat the second you push its side?",
+          "narration": "నాలుగు కర్రల చతురస్రం ఎందుకు వాలిపోతోంది?",
           "delivery": "curious, leaning in",
           "image_query": "wobbly square frame",
-          "visual_prompt": "Animated 2D cartoon square frame collapsing sideways under a push hand, big worried eyes, bright colors, diagram safe zone x=120..1176 y=280..1140, mascot ON in lower corner",
-          "pause_after_sec": 0.12
+          "visual_prompt": "A child's fingertips nudging a hinged square made of four craft sticks, top edge shifting sideways. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.12,
+          "subtitle_tenglish": "Naalugu karrala chathurasram enduku vaalipothondhi?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 2,
           "title": "The Triangle Challenger",
-          "narration": "But build a triangle and it refuses to budge an inch!",
+          "narration": "కర్రలు వంగలేదు కదా మరి ఏం కదిలింది?",
           "delivery": "excited gasp",
           "image_query": "stiff triangle truss",
-          "visual_prompt": "Side-by-side comparison showing a solid triangle laughing at a squished square, energetic motion lines, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.15
+          "visual_prompt": "Close view of straight wooden sticks forming a leaning parallelogram on blue paper. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.15,
+          "subtitle_tenglish": "Karralu vangaledhu kadhaa mari em kadhilindhi?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 3,
           "title": "The Secret Lock",
-          "narration": "No matter how hard you shove, those three straight sides lock every angle tight.",
+          "narration": "మూలల్లోని జాయింట్లు తిరిగాయి చూశావా?",
           "delivery": "suspenseful whisper",
           "image_query": "locked geometric angles",
-          "visual_prompt": "Zoomed cross-section of triangle corners glowing with bright neon lock icons, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.12
+          "visual_prompt": "Macro detail of round brass pivots rotating where two sticks meet, changing the corner angle. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.12,
+          "subtitle_tenglish": "Moolalloni jointlu thirigaayi choosaavaa?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 4,
           "title": "The Heavy Weight",
-          "narration": "Heavy weight!",
+          "narration": "ఒక్క కర్రతో ఆపాలంటే ఎక్కడ పెట్టాలి?",
           "delivery": "punchy, dramatic",
           "image_query": "giant school bus weight",
-          "visual_prompt": "A heavy cartoon school bus landing on top of a single tiny triangle, dramatic pause, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.4
+          "visual_prompt": "Child holding a fifth longer stick over a square frame and considering opposite corners. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.4,
+          "subtitle_tenglish": "Okka karratho aapaalante ekkada pettaali?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 5,
           "title": "Spreading the Load",
-          "narration": "Instead of breaking, the triangle shares that giant load down both legs evenly.",
+          "narration": "ఎదురెదురు మూలల్ని కలిపితే రెండు త్రిభుజాలు!",
           "delivery": "amazed tone",
           "image_query": "force arrows splitting",
-          "visual_prompt": "Bright colorful force arrows splitting evenly down the two sides of the triangle, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.12
+          "visual_prompt": "Overhead exact square with a single bright diagonal brace connecting opposite corners to form two triangles. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.12,
+          "subtitle_tenglish": "Edhuredhuru moolalni kalipithe rendu thribhujaalu!",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 6,
           "title": "Bridge Builders",
-          "narration": "That is why giant steel bridges use thousands of triangles to stay unbreakable.",
+          "narration": "ఇప్పుడు నెట్టినా ఆకారం అంత తేలిగ్గా మారదు.",
           "delivery": "warm wonder",
           "image_query": "steel bridge triangles",
-          "visual_prompt": "Chunky animated cartoon bridge made of glowing crisscross triangles over a blue river, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.15
+          "visual_prompt": "Side by side leaning unbraced frame and stable diagonally braced square frame under a gentle push. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.15,
+          "subtitle_tenglish": "Ippudu nettinaa aakaaram antha theliggaa maaradhu.",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 7,
           "title": "The Rewatch Question",
-          "narration": "Can you spot three triangles hiding in your bicycle right now?",
+          "narration": "వంతెన మీద ఇలాంటి త్రిభుజాలు వెతుకుతావా?",
           "delivery": "playful challenge",
           "image_query": "bicycle frame triangles",
-          "visual_prompt": "A bicycle blinking bright star highlights on its frame triangles, inviting rewatch, diagram safe zone x=120..1176 y=280..1140, mascot ON",
-          "pause_after_sec": 0.15
+          "visual_prompt": "Child spotting a row of triangular steel braces along a real railway bridge across a river. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.15,
+          "subtitle_tenglish": "Vanthena meedha ilaanti thribhujaalu vethukuthaavaa?",
+          "visual_version": "telugu-v2"
         }
       ],
-      "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_83",
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "guess_prompt": "ఒక్క కర్ర ఎక్కడ పెట్టాలి?",
+      "cheat_sheet": {
+        "title": "Try a brace",
+        "bullets": [
+          "Four loose corners",
+          "Add one diagonal",
+          "Two triangles"
+        ]
+      },
+      "tts_lang": "te-IN",
+      "creator": {
+        "date": "2026-12-18",
+        "selected": true,
+        "score": 94.3,
+        "hash": "76e55f6964ee390b627f01e456d8608dc9672c64b2e58d0317ebab707a25702d",
+        "category": "math",
+        "version": 1,
+        "without_script": "6479ca881478761f6de5f8debf082a1de2f171eaf24df133140bfba545deeea6"
+      }
     },
     {
       "episode_id": 28,
@@ -3589,12 +3614,11 @@
       "playlist_order": 8,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
-      "title": "You Are Literally Made of Stardust!",
-      "hook": "Did you know the tiny pieces inside your bones were actually baked inside ancient stars?",
-      "takeaway": "Giant stars long ago forged elements like carbon, calcium, and iron before bursting into space clouds that later formed our Sun, Earth, and every living thing!",
+      "title": "How Did Stardust Reach Your Bones?",
+      "hook": "నీ ఎముకలకీ నక్షత్రాలకీ సంబంధం తెలుసా?",
+      "takeaway": "Calcium in our bones has a stellar origin.",
       "visual_idea": "Magical shimmering nebula bursting into colorful stardust sparkles that swirl down onto Earth, forming a glowing golden apple and a smiling kid's hand.",
-      "youtube_title": "✨ You Are Literally Made of Ancient Stardust! #shorts",
-      "youtube_description": "",
+      "youtube_title": "How Did Stardust Reach Your Bones? #shorts",
       "youtube_tags": [
         "made of stardust",
         "how stars make elements",
@@ -3614,10 +3638,6 @@
       ],
       "instagram_caption": "",
       "status": "generated",
-      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_you_are_literally_made_of_stardust.mp4",
-      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_you_are_literally_made_of_stardust_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797257168/tiny_genius/episodes/ep_28.mp4",
-      "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
@@ -3629,77 +3649,107 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-16T17:02:12.387472+00:00",
+      "updated_at": "2026-12-18T11:50:16.936584+05:30",
       "last_uploaded_at": "2026-12-16T07:32:00+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
       "script_override": [
         {
           "id": 1,
           "title": "The Stardust Question",
-          "narration": "Did you know the tiny pieces inside your bones were actually baked inside ancient stars?",
+          "narration": "నీ ఎముకలకీ నక్షత్రాలకీ సంబంధం తెలుసా?",
           "delivery": "curious, leaning in",
           "image_query": "glowing hand cosmic dust",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 pointing at a glowing hand with floating star sparkles and bright neon speed lines.",
-          "pause_after_sec": 0.45
+          "visual_prompt": "A child comparing a glowing cartoon bone model with a star in the dark night sky. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.45,
+          "subtitle_tenglish": "Nee emukalakee nakshathraalakee sambandham thelusaa?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 2,
           "title": "The Giant Furnace",
-          "narration": "Billions of years ago, giant space suns burned hotter than a mega volcano!",
+          "narration": "ఎముకల్లో కాల్షియం ఉంటుంది కదా!",
           "delivery": "excited gasp",
           "image_query": "huge burning star furnace",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 with a giant cartoon star sweating and glowing orange-red with bubbling heat waves.",
-          "pause_after_sec": 0.12
+          "visual_prompt": "Close view of a classroom bone model with a magnified circle showing little golden calcium particles. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.12,
+          "subtitle_tenglish": "Emukallo calcium untundhi kadhaa!",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 3,
           "title": "The Big Boom",
-          "narration": "Then, BOOM! They popped like giant cosmic fireworks, blasting colorful glitter everywhere!",
+          "narration": "అలాంటి కాల్షియం పెద్ద నక్షత్రాల్లో ఏర్పడగలదు.",
           "delivery": "dramatic shock",
           "image_query": "supernova star explosion",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 reacting to a bright cartoon star popping with glowing rings and star bits.",
-          "pause_after_sec": 0.15
+          "visual_prompt": "Cutaway of a massive star showing concentric burning layers and tiny golden specks deep inside. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.15,
+          "subtitle_tenglish": "Alaanti calcium pedda nakshathraallo erpadagaladhu.",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 4,
           "title": "The Secret Ingredients",
-          "narration": "That sparkling space dust floated across the dark galaxy for ages.",
+          "narration": "అది భూమికి ఎలా చేరిందో ఊహించగలవా?",
           "delivery": "mysterious whisper",
           "image_query": "swirling nebula stardust clouds",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 looking at swirling purple and gold dust clouds floating in deep space.",
-          "pause_after_sec": 0.12
+          "visual_prompt": "Child studying a model of the Earth and a distant giant star, hands spread in wonder. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.12,
+          "subtitle_tenglish": "Adhi bhoomiki elaa cherindho oohinchagalavaa?",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 5,
           "title": "Building Earth",
-          "narration": "Until finally, it clumped together to make our planet, your tasty apple snack, and YOU!",
+          "narration": "కొన్ని నక్షత్రాలు పేలినప్పుడు ఆ పదార్థం అంతరిక్షంలోకి వెళ్తుంది.",
           "delivery": "playful reveal",
           "image_query": "glowing earth apple kid",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 holding a glowing golden apple next to a smiling child icon.",
-          "pause_after_sec": 0.15
+          "visual_prompt": "A distant supernova spreading luminous golden particles into a cloud of gas and dust. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.15,
+          "subtitle_tenglish": "Konni nakshathraalu pelinappudu aa padhaartham antharikshamloki velthundhi.",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 6,
           "title": "Stellar Connection",
-          "narration": "Every single breath you take carries pieces of ancient stardust.",
+          "narration": "అలాంటి ధూళి కలిసిన మేఘం నుంచే భూమి పుట్టింది.",
           "delivery": "warm wonder",
           "image_query": "child stargazing night sky",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 looking up at a starry night sky with big starry eyes.",
-          "pause_after_sec": 0.14
+          "visual_prompt": "A young rocky Earth forming from orbiting dust grains in the warm early solar system. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.14,
+          "subtitle_tenglish": "Alaanti dhooli kalisina megham nunche bhoomi puttindhi.",
+          "visual_version": "telugu-v2"
         },
         {
           "id": 7,
           "title": "Open Loop",
-          "narration": "Are you made more of star iron or star carbon? Tell me your guess!",
+          "narration": "ఆహారం ద్వారా ఆ కాల్షియం నీ ఎముకల్లోకి చేరింది!",
           "delivery": "cheeky grin",
           "image_query": "cartoon mascot questioning",
-          "visual_prompt": "Mascot ON inside safe zone x=120..1176 y=280..1140 shrugging with giant question marks floating around.",
-          "pause_after_sec": 0.2
+          "visual_prompt": "Child eating a bowl of curd beneath the stars with the same golden particle motif. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
+          "pause_after_sec": 0.2,
+          "subtitle_tenglish": "Aahaaram dwaaraa aa calcium nee emukalloki cherindhi!",
+          "visual_version": "telugu-v2"
         }
       ],
-      "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_28",
-      "hook_framework": "myth_buster"
+      "hook_framework": "myth_buster",
+      "guess_prompt": "ఆ కాల్షియం భూమికి ఎలా చేరింది?",
+      "cheat_sheet": {
+        "title": "Stellar ingredients",
+        "bullets": [
+          "Stars form elements",
+          "Debris mixes with gas",
+          "Calcium reaches bones"
+        ]
+      },
+      "tts_lang": "te-IN",
+      "creator": {
+        "date": "2026-12-18",
+        "selected": true,
+        "score": 92.3,
+        "hash": "a1080c92f0a032e994301479387f2ff2692767ca23bb0e6fe0f386f3652c4fe8",
+        "category": "space",
+        "version": 1,
+        "without_script": "b24fb56dda34648f9caefa3da8711ea31ae935c9629c76f116c1efb386048a85"
+      }
     },
     {
       "episode_id": 71,
@@ -5481,32 +5531,40 @@
       "series_key": "science_mysteries",
       "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
       "playlist_volume": 1,
+      "playlist_order": 19,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Why Is Half the Rainbow Missing? | ఇంద్రధనుస్సు అసలు ఆకారం ఏంటి?",
-      "status": "uploaded",
-      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_15_why_is_half_the_rainbow_missing.mp4",
-      "youtube_url": "https://www.youtube.com/shorts/bEQ8Hrvc_qA",
-      "youtube_scheduled_at": null,
-      "instagram_url": "https://www.instagram.com/reel/DhDnutNgobx/",
-      "instagram_schedule_note": null,
-      "facebook_url": null,
-      "facebook_scheduled_at": null,
-      "llm_source": "script_override",
-      "created_at": "2026-12-07T17:20:17.376408+00:00",
-      "updated_at": "2026-12-17T22:06:31+05:30",
-      "tts_lang": "te-IN",
-      "topic_category": "free",
       "hook": "ఇంద్రధనుస్సులో మిగతా సగం ఎక్కడికి పోయింది?",
-      "topic_source": "script_creator",
-      "youtube_playlist_id": "PLXZPhFIfhl5o",
       "takeaway": "From high above the ground a rainbow can appear as a full circle.",
+      "visual_idea": "Wide view of a vivid rainbow arch ending at the horizon over green paddy fields, a curious child tracing the arch with one finger.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
+      "youtube_title": "",
+      "youtube_description": "",
       "youtube_tags": [
         "Telugu",
         "Tiny Genius",
         "Kids Education",
         "science"
       ],
+      "instagram_caption": "",
+      "status": "uploaded",
+      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_15_why_is_half_the_rainbow_missing.mp4",
+      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_15_why_is_half_the_rainbow_missing_poster.png",
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/bEQ8Hrvc_qA",
+      "youtube_playlist_id": "PLXZPhFIfhl5o",
+      "youtube_scheduled_at": null,
+      "instagram_url": "https://www.instagram.com/reel/DhDnutNgobx/",
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": 96.9,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux+wikimedia",
+      "created_at": "2026-12-07T17:20:17.376408+00:00",
+      "updated_at": "2026-12-17T16:36:31.591232+00:00",
+      "last_uploaded_at": "2026-12-17T22:06:30+05:30",
       "script_override": [
         {
           "id": 1,
@@ -5639,61 +5697,9 @@
           "deity": ""
         }
       ],
-      "guess_prompt": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
-      "quiz_question": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
-      "cheat_sheet": {
-        "title": "Why Is Half the Rainbow Missing?",
-        "bullets": [
-          "Sun behind, droplets ahead",
-          "Light bends and reflects",
-          "A rainbow can be a full circle"
-        ]
-      },
-      "visual_idea": "Wide view of a vivid rainbow arch ending at the horizon over green paddy fields, a curious child tracing the arch with one finger.. Warm storybook illustration, Telugu child in a teal shirt with dark curly hair, gentle golden light and lush green valley.. Vertical 9:16, clear lower quarter, no lettering.",
-      "critic_score": 96.9,
-      "creator": {
-        "date": "2026-12-17",
-        "version": 1,
-        "category": "science",
-        "score": 96.9,
-        "source": null,
-        "card": "sci",
-        "facts": [
-          {
-            "claim": "From high above the ground a rainbow can appear as a full circle.",
-            "sources": [
-              {
-                "url": "https://weather.metoffice.gov.uk/learn-about/weather/optical-effects/rainbows",
-                "quote": "From elevated viewpoints, like a mountain or airplane, you might see a full circle rainbow."
-              }
-            ]
-          }
-        ],
-        "review": "manual storyboard and Content Brain",
-        "selected": true,
-        "prepared_on": "2026-12-17",
-        "reserve_id": "bccc8491698c7cc1fc28e59b4a676a6a7c9f7794563be30b5058e57924116e01",
-        "hash": "0f1e0f2e2ac82c5b0a21e747609ca91484528b4fa4f2268f9f184ce36533a326",
-        "reserve": 12,
-        "without_script": "0217376cb8391316e556fec53b3717e3ca6b0ae65ce5c9cdb53fcd28109af203",
-        "images": {
-          "1": {
-            "status": "unverified"
-          },
-          "8": {
-            "status": "unverified"
-          },
-          "10": {
-            "status": "unverified"
-          }
-        },
-        "estimated_neurons": 1400
-      },
-      "playlist_order": 19,
-      "visual_source": "cloudflare_flux+wikimedia",
+      "visual_verified": true,
+      "tts_lang": "te-IN",
       "hook_framework": "curiosity_gap",
-      "bgm_preset": "play_marimba_bounce",
-      "subtitle_style": "tenglish",
       "media_attributions": [
         {
           "source": "Wikimedia Commons",
@@ -5711,21 +5717,29 @@
           "license": "CC BY-SA 3.0"
         }
       ],
-      "visual_verified": true,
-      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_15_why_is_half_the_rainbow_missing_poster.png",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "youtube_uploaded_at": "2026-12-17T22:05:26+05:30",
-      "last_uploaded_at": "2026-12-17T22:06:30+05:30",
-      "ig_media_id": "18132663557474717"
+      "guess_prompt": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?",
+      "cheat_sheet": {
+        "title": "Why Is Half the Rainbow Missing?",
+        "bullets": [
+          "Sun behind, droplets ahead",
+          "Light bends and reflects",
+          "A rainbow can be a full circle"
+        ]
+      },
+      "bgm_preset": "play_marimba_bounce",
+      "subtitle_style": "tenglish",
+      "topic_category": "free",
+      "topic_source": "script_creator",
+      "quiz_question": "మరి విమానం నుంచి చూస్తే ఏ ఆకారం కనిపించొచ్చు?"
     },
     {
       "episode_id": 103,
       "sequence_no": 65,
       "playlist_key": "devotional_stories_v1",
-      "day": 11,
+      "day": 13,
       "week": 2,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-17",
+      "scheduled_date": "2026-12-19",
       "slot": "slot_4_1630",
       "publish_time_ist": "16:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -5765,7 +5779,8 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-14T05:57:59.455873+00:00",
-      "updated_at": "2026-12-17T06:51:58.494761+00:00",
+      "updated_at": "2026-12-17T18:37:45.166371+00:00",
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/10 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
       "script_override": [
         {
           "id": 1,
@@ -7108,176 +7123,201 @@
     {
       "episode_id": 114,
       "sequence_no": 80,
-      "playlist_key": "devotional_stories_v1",
+      "playlist_key": "magical_math_v1",
       "day": 12,
       "week": 2,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
       "scheduled_date": "2026-12-18",
       "slot": "slot_1_0730",
       "publish_time_ist": "07:30",
-      "series": "Series 1: Sacred Devi Maa & Indian God Stories",
-      "series_key": "devotional_stories",
-      "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "playlist_order": 11,
-      "visual_mode": "storybook_ai",
-      "use_mascot": false,
-      "title": "Tirupati Balaji ki secret darshan timing yela work chestundi?",
-      "hook": "తిరుపతి బలాజీకి 5 నిమిషాల మాయ ఏమిటి?",
-      "takeaway": "Tirupati temple uses a timed queue system where each devotee gets a 5‑minute darshan slot, helping manage millions of visitors safely.",
-      "visual_idea": "A bustling Tirupati temple entrance with a digital timer board, families waiting, and a glowing statue of Balaji in the background.",
-      "youtube_title": "Tirupati Balaji ki secret darshan timing yela work chestundi?",
-      "youtube_description": "",
-      "youtube_tags": [
-        "telugu bhakti shorts",
-        "tirupati balaji story",
-        "telugu kids devotional",
-        "temple darshan explained",
-        "telugu culture"
-      ],
-      "instagram_caption": "",
-      "status": "pending",
-      "video_path": null,
-      "poster_path": null,
-      "storage_video_url": null,
-      "storage_poster_url": null,
-      "youtube_url": null,
-      "youtube_playlist_id": null,
+      "visual_mode": "explainer_mascot",
+      "use_mascot": true,
+      "title": "Can You Draw on Both Sides Without Lifting Your Pencil? | మాయా కాగితం",
+      "status": "uploaded",
+      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_114_can_you_draw_on_both_sides_without_lifting_your_pencil.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/KlH6-wlNcUU",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DhFEtdenZ-n/",
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
-      "critic_score": 100.0,
-      "llm_source": "groq:openai/gpt-oss-120b",
-      "visual_source": null,
+      "llm_source": "script_override",
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-17T06:51:58.494761+00:00",
-      "script_override": [
-        {
-          "id": 1,
-          "title": "Mystery Hook",
-          "narration": "తిరుపతి బలాజీకి 5 నిమిషాల మాయ ఏమిటి?",
-          "delivery": "curious",
-          "image_query": "timer question",
-          "visual_prompt": "Close‑up of a glowing digital timer board at the temple entrance, a big question mark appears, crowds of families in the background.",
-          "subtitle_tenglish": "Tirupati Balaji ki 5 nimishala maya emiti?",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 2,
-          "title": "Waiting Line",
-          "narration": "భక్తులు వరుసగా నిలబడి, గంటల గణన.",
-          "delivery": "warm",
-          "image_query": "devotee queue",
-          "visual_prompt": "Wide shot of families holding hands, standing in a long line under temple gopuram, kids looking excited.",
-          "subtitle_tenglish": "Bhaktulu varusaga nilabadi, gantal ganana.",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 3,
-          "title": "Digital Board",
-          "narration": "డిజిటల్ టైమర్ బోర్డు, ప్రతి ఒక్కరి పాస్.",
-          "delivery": "explanatory",
-          "image_query": "timer screen",
-          "visual_prompt": "Close‑up of the electronic board showing scrolling numbers and green lights for each devotee.",
-          "subtitle_tenglish": "Digital timer board, prati okkari pass.",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 4,
-          "title": "5‑Minute Slot",
-          "narration": "ఒక్కో వ్యక్తి 5‑నిమిషపు విండో, మంత్రం వలె.",
-          "delivery": "soft wonder",
-          "image_query": "slot sparkle",
-          "visual_prompt": "Animated 5‑minute slot highlighted with sparkling borders, a tiny clock ticking beside a devotee’s silhouette.",
-          "subtitle_tenglish": "Okko vyakti 5-nimishapu window, mantram vale.",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 5,
-          "title": "Queue Boom",
-          "narration": "క్యూ బూమ్, ఆటల వంటివి, వేగంగా!",
-          "delivery": "excited",
-          "image_query": "fast queue",
-          "visual_prompt": "The line transforms into a fast‑moving ribbon, like a roller coaster, with happy faces zooming forward.",
-          "subtitle_tenglish": "Queue boom, atala vantivi, veganga!",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 6,
-          "title": "Temple Clock",
-          "narration": "మందిరం గోడలపై, గడియారం టిక్‑టిక్స్.",
-          "delivery": "calm",
-          "image_query": "wall clock",
-          "visual_prompt": "A large traditional clock mounted on the temple wall, its hands moving rhythmically, soft golden light.",
-          "subtitle_tenglish": "Mandiram godalapai, gadyaram tik-tiks.",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 7,
-          "title": "Kid’s Question",
-          "narration": "ఒక పిల్లవాడు అడిగాడు, ‘ఎలా?’",
-          "delivery": "inquisitive",
-          "image_query": "curious boy",
-          "visual_prompt": "A little boy with wide eyes points at the timer, lips forming a tiny question mark.",
-          "subtitle_tenglish": "Oka pillavadu adigadu, 'ela?'",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 8,
-          "title": "Big Reveal",
-          "narration": "ప్రతి 5 నిమిషానికి, 3,000 మందికి స్థలం!",
-          "delivery": "dramatic",
-          "image_query": "number burst",
-          "visual_prompt": "A burst of golden numbers ‘3,000’ explodes from the timer, illuminating the crowd with a magical glow.",
-          "subtitle_tenglish": "Prati 5 nimishanki, 3,000 mandiki sthalam!",
-          "pause_after_sec": 0.45
-        },
-        {
-          "id": 9,
-          "title": "Safe Darshan",
-          "narration": "అలా మిలియన్ల భక్తులు, సురక్షితంగా చూస్తారు.",
-          "delivery": "reassuring",
-          "image_query": "crowd view",
-          "visual_prompt": "Panoramic view of thousands of devotees inside the darshan hall, each in their own 5‑minute window, calm and happy.",
-          "subtitle_tenglish": "Ala milyanla bhaktulu, surakshithanga choostaru.",
-          "pause_after_sec": 0.12
-        },
-        {
-          "id": 10,
-          "title": "Open Loop",
-          "narration": "ఇంకా ఏ టెక్ బుద్ధి, బలాజీకి?",
-          "delivery": "thoughtful",
-          "image_query": "question ending",
-          "visual_prompt": "A gentle Ammamma figure smiles, hand on chin, with a subtle glow behind the deity, inviting viewers to wonder.",
-          "subtitle_tenglish": "Inka e tech buddhi, Balajiki?",
-          "pause_after_sec": 0.12
-        }
-      ],
+      "updated_at": "2026-12-18T11:39:27+05:30",
       "tts_lang": "te-IN",
       "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
       "sunday_target_hook": "curiosity_gap",
-      "hook_framework": "impossible_number",
-      "guess_prompt": "5‑minute slot or 10‑minute? Munduga guess cheyandi!",
+      "topic_category": "free",
+      "topic_source": "script_creator",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "hook": "పెన్సిల్ ఎత్తకుండా కాగితానికి రెండువైపులా గీత గీయగలవా?",
+      "youtube_playlist_id": "PLPeR6DI-yjlA",
+      "takeaway": "A half twist turns a strip of paper into a one-sided loop.",
+      "youtube_tags": [
+        "Telugu",
+        "Tiny Genius",
+        "Kids Education",
+        "math"
+      ],
+      "script_override": [
+        {
+          "id": 1,
+          "title": "One line",
+          "narration": "పెన్సిల్ ఎత్తకుండా కాగితానికి రెండువైపులా గీత గీయగలవా?",
+          "subtitle_tenglish": "Pencil etthakunda kaagithaaniki rendu vaipulaa geetha geeyagalavaa?",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Close view of a curious child holding a narrow yellow paper strip beside a blue pencil, glancing between the two faces.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": true,
+          "image_query": "paper pencil challenge",
+          "deity": ""
+        },
+        {
+          "id": 2,
+          "title": "The strip",
+          "narration": "పొడవాటి కాగితం పట్టీ ఒకటి తీసుకుందాం.",
+          "subtitle_tenglish": "Podavaati kaagitham pattee okati teesukundaam.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Overhead view of a long yellow paper strip laid flat on a teal desk, two small hands holding the ends.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": false,
+          "image_query": "paper strip table",
+          "deity": ""
+        },
+        {
+          "id": 3,
+          "title": "Twist",
+          "narration": "ఒక చివరని సగం మెలిక తిప్పు.",
+          "subtitle_tenglish": "Oka chivarani sagam melika thippu.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Side view of fingers turning the right end of the yellow paper strip upside down while the left end stays flat.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": false,
+          "image_query": "paper half twist",
+          "deity": ""
+        },
+        {
+          "id": 4,
+          "title": "Loop",
+          "narration": "ఇప్పుడు రెండు చివర్లనీ టేపుతో కలిపేయ్.",
+          "subtitle_tenglish": "Ippudu rendu chivarlanee tape tho kalippey.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Macro view of transparent tape joining the ends of a yellow paper loop with exactly one half twist visible opposite the seam.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": false,
+          "image_query": "taped paper loop",
+          "deity": ""
+        },
+        {
+          "id": 5,
+          "title": "Guess",
+          "narration": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
+          "subtitle_tenglish": "Madhyalo geetha geesthe ekkadiki velthundho oohinchu!",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "A blue pencil makes a starting dot halfway across the yellow band, the child's eyebrows raised behind the loop.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": false,
+          "image_query": "pencil starting dot",
+          "deity": ""
+        },
+        {
+          "id": 6,
+          "title": "Follow",
+          "narration": "అంచు దాటకుండా గీతనే అనుసరించు.",
+          "subtitle_tenglish": "Anchu daatakunda geethane anusarinchu.",
+          "delivery": "curious",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Close overhead view of the blue pencil tracing a single line along the centre of the twisted yellow strip, far from both edges.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": false,
+          "image_query": "blue pencil tracing",
+          "deity": ""
+        },
+        {
+          "id": 7,
+          "title": "Surprise",
+          "narration": "అరే! వెనక్కి వెళ్లి మళ్లీ మొదటికొచ్చింది!",
+          "subtitle_tenglish": "Arey! Venakki velli mallee modhatikochchindhi!",
+          "delivery": "curious",
+          "pause_after_sec": 0.55,
+          "visual_prompt": "The blue line returns to its starting dot along the centre of the yellow twisted loop, the child smiling in surprise.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": true,
+          "image_query": "blue line loop",
+          "deity": ""
+        },
+        {
+          "id": 8,
+          "title": "Reveal",
+          "narration": "దీన్నే మోబియస్ పట్టీ అంటారు. దీనికి ఒకటే వైపు!",
+          "subtitle_tenglish": "Deenne Mobius pattee antaaru. Deeniki okate vaipu!",
+          "delivery": "delighted",
+          "pause_after_sec": 0.13,
+          "visual_prompt": "Hero view of a yellow Mobius band with one continuous blue centre line balanced on the child's open palm against a teal wall.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "09a42c30c5fb",
+          "review_image": true,
+          "image_query": "Mobius strip model",
+          "deity": ""
+        }
+      ],
+      "guess_prompt": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
+      "quiz_question": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
       "cheat_sheet": {
-        "title": "Balaji 5‑Minute Darshan",
+        "title": "Can You Draw on Both Sides Without Lifting",
         "bullets": [
-          "Digital timer assigns 5‑min slot",
-          "≈3,000 devotees per slot safely"
+          "Half twist",
+          "Tape the ends",
+          "One continuous surface"
         ]
       },
-      "topic_category": "god",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "quiz_question": "🔢 A: 5‑minute slots, B: 10‑minute slots. Which timing really works at Tirupati? Comment A or B!",
-      "script_keywords": [
-        "tirupati darshan",
-        "balaji timing",
-        "temple queue",
-        "5 minute slot",
-        "timed darshan"
-      ]
+      "visual_idea": "Close view of a curious child holding a narrow yellow paper strip beside a blue pencil, glancing between the two faces.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+      "critic_score": 95.0,
+      "creator": {
+        "date": "2026-12-18",
+        "version": 1,
+        "category": "math",
+        "score": 95.0,
+        "source": null,
+        "card": "math",
+        "facts": [
+          {
+            "claim": "A half twist turns a strip of paper into a one-sided loop.",
+            "sources": [
+              {
+                "url": "https://mathworld.wolfram.com/MoebiusStrip.html",
+                "quote": "a one-sided nonorientable surface"
+              }
+            ]
+          }
+        ],
+        "review": "manual storyboard and Content Brain",
+        "selected": true,
+        "prepared_on": "2026-12-18",
+        "reserve_id": "15fbe7e17185d4de37464ffe46d0f0a09cae98e9474c4e23411f5b0d2ac47909",
+        "hash": "01dab2da2529b18a12b56ff6e32e881dfdffd92c4a3cc08821524ac45cc6b9e0",
+        "reserve": 0,
+        "without_script": "de08cc5c455f11eac7e8936e925eeebe18b0f5d326e287619b34b53e3d64f5f5"
+      },
+      "playlist_order": 30,
+      "visual_source": "cloudflare_flux",
+      "hook_framework": "story_reversal",
+      "bgm_preset": "play_marimba_classic",
+      "subtitle_style": "tenglish",
+      "visual_verified": true,
+      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_114_can_you_draw_on_both_sides_without_lifting_your_pencil_poster.png",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "youtube_uploaded_at": "2026-12-18T11:37:58+05:30",
+      "last_uploaded_at": "2026-12-18T11:39:27+05:30",
+      "ig_media_id": "17959760538313681"
     },
     {
       "episode_id": 115,
@@ -9598,8 +9638,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-17T22:06:30+05:30",
-  "last_uploaded_ep_id": 15,
+  "last_uploaded_at": "2026-12-18T11:39:27+05:30",
+  "last_uploaded_ep_id": 114,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",

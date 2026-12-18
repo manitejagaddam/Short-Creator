@@ -116,6 +116,22 @@ def editorial_graph(ask, cfg, ep, topic, save):
         }
 
     def direct(s):
+        # Reuse the writer's scene prompts when the selected story is complete.
+        # Devotional scenes still need explicit deity keys from the director.
+        if topic["category"] != "devotional" and not s.get("review"):
+            try:
+                rows = s["draft"]["scenes"]
+                art = dict(
+                    continuity="Keep the same cast, clothing, palette and recurring props throughout.",
+                    reveal_id=max(1, len(rows)-1),
+                    scenes=[dict(id=sc["id"], shot=sc.get("visual_prompt") or sc["image_prompt"],
+                                 query=" ".join((sc.get("image_query") or "story scene").split()[:4]))
+                            for sc in rows],
+                )
+                story = visual.compose(channel, topic["category"], s["draft"], art)
+                return dict(job=adapter.normalize(ep, story, cfg), review={}, ranked_art=[])
+            except INVALID:
+                pass
         try:
             art = visual_director.direct(
                 ask,

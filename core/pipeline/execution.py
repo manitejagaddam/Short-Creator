@@ -407,7 +407,7 @@ class ExecutionMixin:
         elif need_yt:
             yt_rep = self.yt.check_youtube_config(verify_live=True)
             if yt_rep.get("ready_to_upload") and not yt_rep.get("collision_blocked"):
-                # Budget plan: the 1600-unit upload is required; every optional call must leave
+                # Budget plan: the upload is required; every optional call must leave
                 # enough headroom for the other still-due uploads (`self._yt_reserve_units`).
                 kids = bool(ep.get("made_for_kids", self.cfg.made_for_kids))
                 planned = self._yt_upload_need_units()

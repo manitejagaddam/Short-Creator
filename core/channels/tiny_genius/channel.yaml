@@ -4,7 +4,7 @@ creative_plugin: tiny_genius
 timezone: Asia/Kolkata
 launch_start_date: "2026-12-07"
 daily_quota: 3
-min_gap_minutes: 150
+min_gap_minutes: 100
 upload_targets:
   - yt
   - ig
@@ -88,15 +88,12 @@ extra:
   auto_reply_comments: true
   max_catchup_per_run: 1
   enforce_daily_quota: true
-  backlog_extra_per_day: 2
-  backlog_slots:
-    slot_2_1030: "10:30"
-    slot_3_1330: "13:30"
+  backlog_extra_per_day: 0
   long_max_images_per_day: 8
   long_subtitle_style: "telugu"
-  script_batch_size: 6  # 2 days x 3 slots (cadence below is every 2nd IST day)
-  batch_cadence_days: 2
-  # Daily topic mix: exactly 1 tech + 1 god-info + 1 LLM-chosen free topic per day.
+  script_batch_size: 4
+  batch_cadence_days: 1
+  # Daily topic mix: exactly 1 tech + 1 god-info + 1 additional topic per day.
   queue_horizon_days: 6
   queue_fresh_free_per_day: 1
   queue_daily_mix:

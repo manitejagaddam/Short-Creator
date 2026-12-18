@@ -73,7 +73,10 @@ def workload(kind):
     def decorate(fn):
         @wraps(fn)
         def call(*args, **kwargs):
-            token = _work.set(kind)
+            text_only = kind == "long" and (
+                kwargs.get("script_only") is True or kwargs.get("mode") == "script"
+            )
+            token = _work.set("long_script" if text_only else kind)
             try:
                 return fn(*args, **kwargs)
             finally:
@@ -151,8 +154,8 @@ def fits(rows, provider, channel, work, field, amount, cap):
             <= cap
         )
     if groq_tokens:
-        ceiling = 35000 if work == "long" else 10000
-        if sum(r[field] for r in rows if r["work"] == work) + amount > ceiling:
+        ceiling = 35000 if work in ("long", "long_script") else 10000
+        if sum(r[field] for r in rows if r["work"].removesuffix("_script") == work.removesuffix("_script")) + amount > ceiling:
             return False
     reserve = sum(max(0, floor - v) for v in shorts.values())
     if groq_tokens:

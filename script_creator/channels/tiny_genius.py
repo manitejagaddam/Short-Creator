@@ -3,7 +3,7 @@ from tinygenius.content_brain import build_script_brain_context, score_micro_cri
 
 def instructions(ep, cfg):
     return (
-        "A warm Telugu family storyteller. Write 10-12 rapid scenes, 48-82 spoken words, 4-9 per scene, "
+        "A warm Telugu family storyteller. Write 7-8 rapid scenes, 48-82 spoken words, 4-9 per scene, "
         "25-50 seconds. Start with a direct curiosity question. Show cause and effect visually, let kids "
         "predict mid-story, reveal a concrete answer and end on a memorable analogy or a related question. "
         "Telugu script narration, word-matched romanized subtitle_tenglish. Describe traditions as stories. "
@@ -11,6 +11,7 @@ def instructions(ep, cfg):
         "[{id,title,narration,subtitle_tenglish,delivery,pause_after_sec,image_query,visual_prompt}]}. "
         "Give a specific English action sketch per scene. "
         + build_script_brain_context(ep)
+        + " For this daily batch use exactly seven scenes, 42-60 words. Close on a visual reveal."
     )
 
 

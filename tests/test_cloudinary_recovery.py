@@ -15,7 +15,7 @@ class CloudinaryRecoveryTests(unittest.TestCase):
     def setUp(self):
         self.tmp = TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.output = Path(self.tmp.name) / "output"
+        self.output = Path(self.tmp.name).resolve() / "output"
         self.output.mkdir()
         self.video = self.output / "unpublished.mp4"
         self.video.write_bytes(b"render-bytes")
@@ -104,7 +104,7 @@ class CloudinaryRecoveryTests(unittest.TestCase):
     def test_exact_duplicate_reuses_recovery_asset(self):
         (self.output / "second-copy.mp4").write_bytes(self.video.read_bytes())
         receipt = {"asset_id": "test", "sha256": self.digest}
-        with patch.object(recovery, "archive_video", return_value=receipt) as upload:
+        with patch.object(recovery, "verify_download"), patch.object(recovery, "archive_video", return_value=receipt) as upload:
             saved, failed = recovery.archive_pending(
                 self.output, None, self.manifest, "zinker", "cloudinary://test:secret@fake",
             )
@@ -117,3 +117,14 @@ class CloudinaryRecoveryTests(unittest.TestCase):
             with self.assertRaisesRegex(recovery.RecoveryError, "over the configured 10-byte"):
                 recovery.archive_video(self.session, self.cfg, "tiny_genius", self.video, self.digest)
         self.session.request.assert_not_called()
+
+    def test_corrupt_download_remains_in_fallback(self):
+        from core.ci.artifact_retention import unpublished_videos
+        receipts = self.output.parent / "receipts"
+        with patch.object(recovery, "archive_video", return_value={}), patch.object(recovery.requests, "Session") as client:
+            response = client.return_value.__enter__.return_value.get.return_value.__enter__.return_value
+            response.status_code = 200
+            for data, expected in [(b"x" * self.video.stat().st_size, 1), (self.video.read_bytes(), 0)]:
+                response.iter_content.return_value = [data]
+                recovery.archive_pending(self.output, receipts, self.manifest, "zinker", "cloudinary://key:test@fake")
+                self.assertEqual(len(list(unpublished_videos(self.output, receipts))), expected)

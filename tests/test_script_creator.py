@@ -208,7 +208,7 @@ class Scripts(unittest.TestCase):
                         topic["title"] = (
                             f"Puzzle{day}{topic['category']} Mystery{day}{topic['category']}"
                         )
-                        topic["scores"] = dict.fromkeys(TOPIC, 69)
+                        topic["scores"] = dict.fromkeys(TOPIC, 59)
                 return reply
 
             with (
@@ -221,11 +221,12 @@ class Scripts(unittest.TestCase):
                     r.now = lambda: NOW + dt.timedelta(days=day)
                     result = run(r, live=True, ask=model)
                     self.assertEqual(len(result["approved"]), 3, result)
-                    self.assertEqual(result["stocked"], 1, result)
+                    self.assertEqual(result["stocked"], int(day < 6), result)
                     self.assertEqual(len(rows), 3 * (day + 1))
                     self.assertTrue(rows[-1]["creator"]["topic_fallback"])
                     fifo = json.loads(path.read_text(encoding="utf8"))["fifo"]
-                    titles.append(fifo[-1]["data"]["topic"]["title"])
+                    if day < 6:
+                        titles.append(fifo[-1]["data"]["topic"]["title"])
                     self.assertEqual(
                         [x["data"]["topic"]["title"] for x in fifo], titles[-6:]
                     )
@@ -251,6 +252,36 @@ class Scripts(unittest.TestCase):
                 self.assertEqual([e["title"] for e in rows[-6:]], titles[-6:])
                 day = 9
                 self.assertEqual(len(run(r, live=True, ask=outage)["deferred"]), 3)
+
+    def test_offline_library_refill_and_no_repeat_after_claim(self):
+        from script_creator.reserve import reconcile
+        from core.ci.dispatch import commands
+        import shutil
+
+        for channel in (TINY, "zinker"):
+            r = self.runner(channel)
+            folder = "tinygenius" if channel == TINY else "zinker"
+            library = Path(__file__).resolve().parents[1] / folder / "data" / "reserve_library.json"
+            shutil.copyfile(library, r.cfg.paths.data_dir / library.name)
+            offline = Mock(side_effect=AssertionError("full reserve requested a model"))
+            result = run(r, live=True, stock_only=True, ask=offline)
+            self.assertEqual(result["reserve_count"], 6)
+            self.assertEqual(result["planned"], [])
+            r.save_episodes.assert_not_called()
+            file = r.cfg.paths.data_dir / "creator_daily.json"
+            initial = json.loads(file.read_text(encoding="utf8"))["fifo"]
+            for item in initial:
+                scenes = item["data"]["story"]["scenes"]
+                self.assertGreaterEqual(len(scenes), 7)
+                self.assertTrue(all(s.get("narration") and (s.get("visual_prompt") or s.get("image_prompt")) for s in scenes))
+            journal = {"fifo": list(initial)}
+            claimed = [{"creator": {"reserve_id": x["id"]}} for x in initial[:2]]
+            current = reconcile(r.cfg, journal, claimed, [])
+            self.assertEqual(current[:4], initial[2:])
+            self.assertEqual(len({x["id"] for x in current}), 6)
+            self.assertFalse(any(x in current for x in initial[:2]))
+            self.assertEqual(len(reconcile(r.cfg, journal, claimed, [])), 6)
+            self.assertIn("--stock-only", commands({"INPUT_ACTION": "refill_reserve", "INPUT_CHANNEL": channel})[0])
 
     def test_topic_fallback_rank_and_invalid_scores(self):
         from script_creator.agents.topic_critic import select
@@ -398,7 +429,7 @@ class Scripts(unittest.TestCase):
 
     def test_revisions_and_preview(self):
         runner = self.runner(TINY)
-        self.scores = [74, 77, 96]
+        self.scores = [64, 67, 96]
         self.bad_art = 1
         result = self.prepare(runner, preview=True, ep_id=1)
         self.assertTrue(result["approved"], result)
@@ -420,14 +451,14 @@ class Scripts(unittest.TestCase):
     def test_priority_queue_keeps_best_valid_script_and_art(self):
         for channel in (TINY, "zinker"):
             runner = self.runner(channel)
-            self.scores = [65, 76, 51]
+            self.scores = [65, 69, 51]
             self.bad_art = 2
             result = self.prepare(runner, live=True, ep_id=1)
             self.assertEqual(result["approved"], [1], result)
             ep = runner.load_episodes()["episodes"][0]
             meta = ep["creator"]
             self.assertEqual(
-                (meta["score"], meta["revisions"], meta["prompt_score"]), (76, 1, 72)
+                (meta["score"], meta["revisions"], meta["prompt_score"]), (69, 1, 72)
             )
             self.assertTrue(meta["script_fallback"])
             tomorrow = (NOW.date() + dt.timedelta(days=1)).isoformat()
@@ -1053,7 +1084,7 @@ class Scripts(unittest.TestCase):
             scores=dict.fromkeys(TOPIC, 90),
         )
         for update in (
-            {"scores": dict.fromkeys(TOPIC, 69)},
+            {"scores": dict.fromkeys(TOPIC, 59)},
             {"card": "unknown"},
             {"category": "math"},
             {"source": 0},

@@ -4763,7 +4763,7 @@
       "runtime_mode": "daily_short",
       "setting_hint": "Hostel room with bunk beds, a flickering router, laptop on a desk.",
       "title": "When the Hostel Wi‑Fi Drops Right Before Class",
-      "hook_line": "The Wi‑Fi died as soon as I opened the lecture PDF.",
+      "hook_line": "Class starts in one minute. My PDF is still loading!",
       "problem": "You need the PDF for the 9 am class, but the hostel router flickers off.",
       "escalation": [
         "You sprint to the corner where the router blinks red.",
@@ -4781,10 +4781,10 @@
         "laptop",
         "router"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_school_life/ep_34_when_the_hostel_wi_fi_drops_right_before_class.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/Gd7CX90MKrw",
+      "instagram_url": "https://www.instagram.com/reel/DhFE7F-B-aH/",
       "facebook_url": null,
       "engine": "zinker_v2",
       "premise_source": "queue_extender",
@@ -4796,11 +4796,11 @@
         "core.trends"
       ],
       "story_override": {
-        "title": "When the Hostel Wi‑Fi Dies Right Before Class",
-        "hook": "I swore the Wi‑Fi would hold till 9 am, then it died.",
+        "title": "When the Hostel Wi‑Fi Drops Right Before Class",
+        "hook": "Class starts in one minute. My PDF is still loading!",
         "lesson": "Always have a backup in the chat.",
-        "comment_cta": "Tag the friend who always 'saves' the file.",
-        "end_card_text": "WHICH ONE ARE YOU?",
+        "comment_cta": "Who’s your secret PDF savior?",
+        "end_card_text": "",
         "next_tease": "",
         "critic_score": 100,
         "runtime_mode": "daily_short",
@@ -4810,7 +4810,7 @@
             "name": "confession_hook",
             "duration_hint": 3.6,
             "pause_after_sec": 0.16,
-            "narration": "I swore the Wi‑Fi would hold till 9 am, then it died.",
+            "narration": "Class starts in one minute. My PDF is still loading!",
             "speaker": "MainDoodle",
             "camera_motion": "zoom_punch_in",
             "transition": "whip_pan",
@@ -4830,7 +4830,7 @@
             "name": "panic_attempt",
             "duration_hint": 3.2,
             "pause_after_sec": 0.12,
-            "narration": "Laptop screaming, PDF loading… No signal!",
+            "narration": "I tried the window. One bar.",
             "speaker": "MainDoodle",
             "camera_motion": "pan_right",
             "transition": "zoom_dissolve",
@@ -4850,7 +4850,7 @@
             "name": "escalation_run",
             "duration_hint": 3.4,
             "pause_after_sec": 0.15,
-            "narration": "I sprint to the corner, beg senior to reset it.",
+            "narration": "I climbed the bunk. Zero bars.",
             "speaker": "MainDoodle",
             "camera_motion": "ken_burns_in",
             "transition": "slide_left",
@@ -4870,7 +4870,7 @@
             "name": "deadpan_reveal",
             "duration_hint": 3.0,
             "pause_after_sec": 0.55,
-            "narration": "my friend: It was already in the group chat five minutes ago.",
+            "narration": "Bro, I sent it five minutes ago. Check the group.",
             "speaker": "CalmFriend",
             "camera_motion": "ken_burns_out",
             "transition": "cut_flash",
@@ -4889,18 +4889,18 @@
             "name": "punchline_twist",
             "duration_hint": 3.5,
             "pause_after_sec": 0.1,
-            "narration": "Turns out the Wi‑Fi died just as I saved the PDF.",
+            "narration": "Oh. Group muted. For one year.",
             "speaker": "MainDoodle",
             "camera_motion": "dramatic_tilt",
             "transition": "zoom_dissolve",
-            "on_screen_text": "🤦‍♂️",
+            "on_screen_text": "MUTED FOR 1 YEAR",
             "speaker_badge": "ME",
             "sfx": "yay",
             "music_mood": "light",
             "characters": [
               "MainDoodle"
             ],
-            "image_prompt": "doodle stickman smirking, laptop screen now showing the PDF open, router flickering off, doodle stickman giving a small shrug, watercolor background with soft light, no speech bubbles, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "image_prompt": "Watercolour black ink stickman in a tangerine scarf frozen in disbelief beside a phone showing a huge crossed-out bell icon, roommate with glasses silently pointing at it. Hostel bunk bed, no lettering.",
             "delivery": "cheeky grin"
           }
         ],
@@ -4909,8 +4909,27 @@
       },
       "hook": "I swore the Wi‑Fi would hold till 9 am, then it died.",
       "critic_score": 100,
-      "updated_at": "2026-12-16T11:30:00+05:30",
-      "dynamic_insights_note": "Start with an instant high-energy visual hook about college attendance or hostel Wi-Fi drops to grab teen scrollers within two seconds. Keep punchlines snappy and purely situational, leaving all tag-your-friend calls-to-action strictly on t"
+      "updated_at": "2026-12-18T11:40:29+05:30",
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card.",
+      "creator": {
+        "selected": true,
+        "date": "2026-12-18",
+        "version": 1,
+        "score": 90,
+        "category": "hostel",
+        "hash": "3cebebb46fb3fd81c0f4129149ec3336360d991eba57cb9a102449dc66089c67",
+        "without_script": "20157e64af5d49a173abd2afd5801764bb4589e2e97074233acdfd229ec1a332",
+        "estimated_neurons": 1000
+      },
+      "creator_locked": true,
+      "v2_video_path": "zinker/output/zinker_school_life/ep_34_when_the_hostel_wi_fi_drops_right_before_class.mp4",
+      "duration_sec": 19.5,
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "youtube_uploaded_at": "2026-12-18T11:39:48+05:30",
+      "last_uploaded_at": "2026-12-18T11:40:28+05:30",
+      "youtube_playlist_id": "PLeIDVk2dIMk0",
+      "ig_media_id": "18152885476528234"
     },
     {
       "episode_id": 35,
@@ -4927,7 +4946,7 @@
       "runtime_mode": "cringe_tease",
       "setting_hint": "College lab with rows of desktops, coffee mugs, a whiteboard with project timeline.",
       "title": "The ‘I Can Do All The Coding’ Friend Flex",
-      "hook_line": "\"I can finish the whole project in an hour,\" he bragged.",
+      "hook_line": "One friend always swears coding a semester project takes twenty minutes.",
       "problem": "Group project deadline is 5 pm, and the confident friend claims he’ll code everything.",
       "escalation": [
         "He opens his laptop, types a single line, then says ‘debugging’ takes forever.",
@@ -4962,13 +4981,13 @@
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
-      "updated_at": "2026-12-16T19:57:59+05:30",
+      "updated_at": "2026-12-18T11:38:13+05:30",
       "story_override": {
-        "title": "When One Friend Promises to Code the Entire Project",
+        "title": "The ‘I Can Do All The Coding’ Friend Flex",
         "hook": "One friend always swears coding a semester project takes twenty minutes.",
-        "lesson": "Never trust anyone who counts coffee cups instead of lines of code.",
-        "comment_cta": "Tag the group project partner who does absolutely nothing.",
-        "end_card_text": "TAG YOUR LAB PARTNER",
+        "lesson": "Talk is cheap, compile faster.",
+        "comment_cta": "Rate that excuse out of 10.",
+        "end_card_text": "",
         "next_tease": "",
         "critic_score": 88,
         "runtime_mode": "cringe_tease",
@@ -5008,7 +5027,7 @@
             "characters": [
               "MainDoodle"
             ],
-            "image_prompt": "Watercolour stickman sketch in a university lab. The stickman with the tangerine scarf dramatically slams ten paper coffee cups onto the desk beside glowing monitors, grinning with exaggerated cartoon swagger, pure black ink doodle art style, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
+            "image_prompt": "Watercolour black ink stickman in a tangerine scarf confidently balancing a tower of paper coffee cups next to an untouched laptop in the computer lab, no lettering.",
             "delivery": "super cocky flex"
           },
           {
@@ -5078,7 +5097,7 @@
             "speaker": "CalmFriend",
             "camera_motion": "dramatic_tilt",
             "transition": "cut_flash",
-            "on_screen_text": "HELLO WORLD.",
+            "on_screen_text": "Hello World",
             "speaker_badge": "FRIEND",
             "sfx": "pop_skid",
             "music_mood": "bouncy",
@@ -5095,7 +5114,17 @@
       },
       "hook": "One friend always swears coding a semester project takes twenty minutes.",
       "critic_score": 88,
-      "dynamic_insights_note": "Start with an instant high-energy visual hook about college attendance or hostel Wi-Fi drops to grab teen scrollers within two seconds. Keep punchlines snappy and purely situational, leaving all tag-your-friend calls-to-action strictly on t"
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card.",
+      "creator": {
+        "selected": true,
+        "date": "2026-12-18",
+        "version": 1,
+        "score": 82,
+        "category": "friends",
+        "hash": "abfdfcfcd4452ac2bc0bcac65f574ea194d4dd0559175971329a5af8d209057a",
+        "without_script": "5b3cda63c3a2719b1a1f410817406d1fb7c6fabf33f0b642dabd97082de88a62"
+      },
+      "creator_locked": true
     },
     {
       "episode_id": 36,
@@ -5112,7 +5141,7 @@
       "runtime_mode": "comedy_long",
       "setting_hint": "Comic zero-gravity space capsule cabin with glowing Earth outside round porthole, stickmen wearing clear bubble helmets, floating chutney packet and steel tiffin box.",
       "title": "Zero-Gravity Orbit: Who Stole the Last Samosa?",
-      "hook_line": "Floating upside down in orbit, someone took a bite out of my emergency samosa.",
+      "hook_line": "One samosa left. Three hungry astronauts. Nobody move.",
       "problem": "Three stickman buddies smuggle a hot hostel tiffin aboard their cardboard-budget space capsule, only to find zero gravity turns snack sharing into total orbital chaos.",
       "escalation": [
         "Open the tiffin gently: twenty mini samosas slowly float away like tiny brown satellites.",
@@ -5151,8 +5180,149 @@
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
-      "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Start with an instant high-energy visual hook about college attendance or hostel Wi-Fi drops to grab teen scrollers within two seconds. Keep punchlines snappy and purely situational, leaving all tag-your-friend calls-to-action strictly on t"
+      "updated_at": "2026-12-18T11:38:13+05:30",
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card.",
+      "story_override": {
+        "title": "Zero-Gravity Orbit: Who Stole the Last Samosa?",
+        "hook": "One samosa left. Three hungry astronauts. Nobody move.",
+        "lesson": "Even in orbit, hide your second tiffin from your hungry friends.",
+        "comment_cta": "Who in your group eats the last snack first?",
+        "end_card_text": "",
+        "next_tease": "",
+        "critic_score": 88,
+        "runtime_mode": "comedy_long",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Three hungry friends stare",
+            "duration_hint": 3.5,
+            "pause_after_sec": 0.15,
+            "narration": "One samosa left. Three hungry astronauts. Nobody move.",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "cut_flash",
+            "on_screen_text": "",
+            "speaker_badge": "STORY",
+            "sfx": "whoosh",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Three hungry friends stare at a single triangular golden samosa inside a silver lunchbox. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+            "delivery": "flat deadpan statement"
+          },
+          {
+            "id": 2,
+            "name": "The scarf wearer cautiousl",
+            "duration_hint": 3.5,
+            "pause_after_sec": 0.18,
+            "narration": "I opened the lunchbox just a crack.",
+            "speaker": "Narrator",
+            "camera_motion": "pan_left",
+            "transition": "whip_pan",
+            "on_screen_text": "",
+            "speaker_badge": "STORY",
+            "sfx": "boing",
+            "music_mood": "cheeky",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "The scarf wearer cautiously lifts the silver lid with a gloved fingertip. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+            "delivery": "super cocky flex"
+          },
+          {
+            "id": 3,
+            "name": "One golden samosa drifts i",
+            "duration_hint": 3.5,
+            "pause_after_sec": 0.16,
+            "narration": "The samosa floated straight past my nose.",
+            "speaker": "Narrator",
+            "camera_motion": "ken_burns_in",
+            "transition": "slide_left",
+            "on_screen_text": "",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "sneaky",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "One golden samosa drifts inches away from the startled lead astronaut's nose. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+            "delivery": "dry observational roast"
+          },
+          {
+            "id": 4,
+            "name": "Three friends paddle throu",
+            "duration_hint": 3.5,
+            "pause_after_sec": 0.14,
+            "narration": "We chased it around the capsule twice.",
+            "speaker": "Narrator",
+            "camera_motion": "pan_right",
+            "transition": "cut_flash",
+            "on_screen_text": "",
+            "speaker_badge": "STORY",
+            "sfx": "ding",
+            "music_mood": "suspenseful",
+            "characters": [
+              "CalmFriend",
+              "ChillFriend"
+            ],
+            "image_prompt": "Three friends paddle through the air in a circle past the same round window. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+            "delivery": "calm but sharp reality check"
+          },
+          {
+            "id": 5,
+            "name": "Two friends point upwards ",
+            "duration_hint": 3.5,
+            "pause_after_sec": 0.6,
+            "narration": "Wait. Why is everyone pointing at me?",
+            "speaker": "Narrator",
+            "camera_motion": "zoom_punch_in",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "",
+            "speaker_badge": "STORY",
+            "sfx": "whoosh",
+            "music_mood": "quirky",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Two friends point upwards as the scarf wearer searches the empty silver box. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+            "delivery": "shaky nervous whisper"
+          },
+          {
+            "id": 6,
+            "name": "Close reveal of a triangul",
+            "duration_hint": 3.5,
+            "pause_after_sec": 0.2,
+            "narration": "It was stuck to my helmet.",
+            "speaker": "Narrator",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "",
+            "speaker_badge": "STORY",
+            "sfx": "pop_skid",
+            "music_mood": "bouncy",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Close reveal of a triangular golden samosa perched on the outside of the confused astronaut's clear helmet. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
+            "delivery": "deadpan, absolute zero emotion"
+          }
+        ],
+        "hook_framework": "statement_snap",
+        "critic_attempts": 0
+      },
+      "creator": {
+        "selected": true,
+        "date": "2026-12-18",
+        "version": 1,
+        "score": 87,
+        "category": "space",
+        "hash": "5b77ecb7fea5823c54b137d39b8725843cac752d18a8f9c904938696f5792707",
+        "without_script": "346fca53a90ef8d866bae6e21656fdb5c89ce4006736c68198d6919b8f056006"
+      },
+      "hook": "One samosa left. Three hungry astronauts. Nobody move.",
+      "creator_locked": true
     },
     {
       "episode_id": 37,
@@ -5201,7 +5371,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start with an instant high-energy visual hook about college attendance or hostel Wi-Fi drops to grab teen scrollers within two seconds. Keep punchlines snappy and purely situational, leaving all tag-your-friend calls-to-action strictly on t"
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card."
     },
     {
       "episode_id": 38,
@@ -5255,7 +5425,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Start with an instant high-energy visual hook about college attendance or hostel Wi-Fi drops to grab teen scrollers within two seconds. Keep punchlines snappy and purely situational, leaving all tag-your-friend calls-to-action strictly on t"
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card."
     },
     {
       "episode_id": 39,
@@ -5309,7 +5479,8 @@
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
-      "updated_at": "2026-12-14T11:26:17+05:30"
+      "updated_at": "2026-12-14T11:26:17+05:30",
+      "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card."
     },
     {
       "episode_id": 40,
@@ -6059,8 +6230,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-17T21:56:40+05:30",
-  "last_uploaded_ep_id": 33,
+  "last_uploaded_at": "2026-12-18T11:40:28+05:30",
+  "last_uploaded_ep_id": 34,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"

@@ -1,6 +1,7 @@
 """Archive an Actions runner's unpublished MP4s as authenticated Cloudinary assets."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -137,6 +138,25 @@ def archive_video(
     return {"asset_id": result["asset_id"], "public_id": public_id, "bytes": size, "sha256": digest}
 
 
+def verify_download(session, cfg, channel, video, digest):
+    params = dict(public_id=f"shorts_recovery/{channel}/{digest}", format="mp4",
+                  type=DELIVERY_TYPE, timestamp=int(time.time()), expires_at=int(time.time()) + 600)
+    params.update(signature=cloudinary_sign(params, cfg["api_secret"]), api_key=cfg["api_key"])
+    url = f"https://api.cloudinary.com/v1_1/{quote(cfg['cloud_name'], safe='')}/video/download"
+    checksum = hashlib.sha256()
+    size = video.stat().st_size
+    with session.get(url, params=params, stream=True, timeout=(10, 60), allow_redirects=False) as copy:
+        if copy.status_code != 200:
+            raise RecoveryError("Private download unavailable.")
+        for chunk in copy.iter_content(1024 * 1024):
+            size -= len(chunk)
+            if size < 0:
+                raise RecoveryError("Oversized private download.")
+            checksum.update(chunk)
+    if size or checksum.hexdigest() != digest:
+        raise RecoveryError("Private copy differs from the render.")
+
+
 def archive_pending(
     output: Path, receipts: Path | None, manifest: Path, channel: str, cloudinary_url: str,
 ) -> tuple[int, int]:
@@ -158,14 +178,19 @@ def archive_pending(
                     raise RecoveryError("The channel's Cloudinary credentials are missing or invalid.")
                 digest = fingerprint(video)
                 if digest not in archived_by_hash:
-                    archived_by_hash[digest] = archive_video(session, cfg, channel, video, digest)
+                    asset = archive_video(session, cfg, channel, video, digest)
+                    verify_download(session, cfg, channel, video, digest)
+                    archived_by_hash[digest] = asset
                 record.update(status="verified", **archived_by_hash[digest])
+                if receipts:
+                    with receipts.open("a", encoding="utf8") as stream:
+                        stream.write(json.dumps([str(video.resolve()), digest]) + "\n")
                 verified += 1
             except (OSError, RecoveryError, requests.RequestException) as exc:
                 # Never write raw API bodies, URLs or credential-bearing exceptions to logs.
                 detail = str(exc) if isinstance(exc, RecoveryError) else "Could not read or upload this render."
                 record.update(status="not_archived", error=detail)
-                print(f"::error::Recovery copy {verified + failed + 1} not saved: {detail}")
+                print(f"::warning::Recovery copy {verified + failed + 1} not saved: {detail}")
                 failed += 1
             log.write(json.dumps(record) + "\n")
             log.flush()
@@ -178,8 +203,11 @@ def main() -> None:
     manifest = Path(os.environ["RUNNER_TEMP"]) / "shorts-recovery.jsonl"
     saved, failed = archive_pending(root, receipt_file(), manifest, channel, os.getenv("CLOUDINARY_URL", ""))
     print(f"Private Cloudinary recovery: {saved} confirmed, {failed} failed.")
+    if manifest.exists():
+        for line in manifest.read_text(encoding="utf8").splitlines():
+            print("Recovery manifest", line)
     if failed:
-        print("::error::Unarchived MP4s are not backed up; the hosted runner discards local copies.")
+        print("::warning::Routing unverified files to GitHub fallback.")
         raise SystemExit(1)
 
 

@@ -84,6 +84,9 @@ def main() -> None:
     destination = Path(os.environ["RUNNER_TEMP"]) / "shorts-fallback-video"
     root = Path(channel) / "output"
     count = stage_fallback_videos(root, destination, receipt_file())
+    if os.getenv("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as outputs:
+            print(f"count={count}", file=outputs)
     print(f"Staged {count} video(s) without a confirmed publish receipt.")
 
 

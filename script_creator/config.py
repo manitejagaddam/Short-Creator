@@ -3,8 +3,8 @@ import json
 
 ROOT = Path(__file__).parent
 VERSION = 1
-TOPIC_TARGET = 70
-SCRIPT_TARGET = 78
+TOPIC_TARGET = 60
+SCRIPT_TARGET = 70
 PROMPT_TARGET = 80
 TINY = "tiny_genius"
 CATEGORIES = {

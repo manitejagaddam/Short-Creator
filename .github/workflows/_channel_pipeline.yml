@@ -172,12 +172,12 @@ on:
       artifact_log_paths:
         description: 'Diagnostic log paths'
         required: false
-        default: |
-          tinygenius/logs/**/*.log
-          tinygenius/logs/**/*.txt
-          tinygenius/logs/**/*.json
-          tinygenius/logs/**/*.jsonl
-          tinygenius/logs/**/*.md
+        default: tinygenius/logs/
+        type: string
+      artifact_video_paths:
+        description: 'MP4 paths to preserve if selective staging fails'
+        required: false
+        default: 'tinygenius/output/**/*.mp4'
         type: string
       commit_paths:
         description: 'Space-separated state files to commit back to git'
@@ -368,6 +368,21 @@ jobs:
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
         run: python -m core.ci.scheduled prepare_script_batch
 
+      - name: Restore unfinished Short artwork
+        id: artwork
+        if: steps.gate.outputs.mode == 'media' && (inputs.action == 'run_catchup' || inputs.action == 'run_slot' || inputs.action == 'nightly')
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/short-scenes
+          key: scenes-v1-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: scenes-v1-${{ inputs.channel }}-
+
+      - name: Load pending scenes
+        if: steps.artwork.outcome == 'success'
+        continue-on-error: true
+        run: python -m core.ci.scene_recovery restore
+
       - name: Execute channel pipeline action
         if: steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'python'
         env:
@@ -385,6 +400,20 @@ jobs:
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
         run: python -m core.ci.dispatch
+
+      - name: Stage unfinished scenes
+        id: scenes
+        if: always() && steps.artwork.outcome == 'success'
+        continue-on-error: true
+        run: python -m core.ci.scene_recovery save
+
+      - name: Cache changed unfinished artwork
+        if: always() && steps.scenes.outputs.changed == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/short-scenes
+          key: scenes-v1-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Late-cycle long-episode step (cron)
         if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && steps.credentials.outcome == 'success' }}
@@ -416,27 +445,53 @@ jobs:
             *) echo "::error::Unexpected credential paths"; exit 1 ;;
           esac
 
-      - name: Archive unpublished MP4s privately in Cloudinary
-        if: >-
-          ${{ !cancelled() && steps.credentials.outcome == 'success' &&
-              (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only') &&
-              inputs.dry_run != 'true' && inputs.action != 'dry_run' }}
+      - name: Verify private copies of unpublished renders
+        if: always() && steps.gate.outcome == 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
+        timeout-minutes: 5
+        continue-on-error: true
         env:
           CHANNEL: ${{ inputs.channel }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
-          SHORTS_RECOVERY_MAX_BYTES: ${{ vars.SHORTS_RECOVERY_MAX_BYTES }}
         run: python -m core.ci.cloudinary_recovery "$CHANNEL"
 
-      # The media archive uses Cloudinary; only text diagnostics go to GitHub.
+      - name: Stage videos without a confirmed publish receipt
+        id: fallback_videos
+        if: always() && steps.gate.outcome == 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
+        continue-on-error: true
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: python -m core.ci.artifact_retention "$CHANNEL"
+
+      - name: Upload unconfirmed video fallback
+        if: always() && steps.fallback_videos.outcome == 'success' && steps.fallback_videos.outputs.count != '0'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact_name_prefix }}-fallback-${{ github.run_number }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/shorts-fallback-video/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+
+      - name: Preserve videos if fallback staging failed
+        if: always() && steps.fallback_videos.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact_name_prefix }}-fallback-${{ github.run_number }}-${{ github.run_attempt }}
+          path: ${{ inputs.artifact_video_paths }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+
+      # Preserve media first. Successful catch-ups already have the job log
+      # and delivery summary, and Zinker logs can contain large PNG frames.
       - name: Upload diagnostic logs
-        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success' && (failure() || inputs.action != 'run_catchup')
+        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success' && (failure() || (inputs.action != 'run_catchup' && inputs.action != 'refill_reserve' && inputs.action != 'nightly' && inputs.action != 'long_step'))
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.artifact_name_prefix }}-logs-${{ github.run_number }}-${{ github.run_attempt }}
           path: |
             ${{ inputs.artifact_log_paths }}
-            ${{ runner.temp }}/shorts-recovery.jsonl
             !**/*_keyframes/**
           if-no-files-found: ignore
           retention-days: 3

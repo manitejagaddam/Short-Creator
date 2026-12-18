@@ -176,7 +176,7 @@ def due_episode_ids(
             continue
         if str(ep.get("status") or "pending").strip().lower() == "uploaded":
             continue
-        if ep.get("quarantined"):
+        if ep.get("quarantined") or ep.get("slot") == "bonus_2300":
             continue
         blocked = _parse_iso(ep.get("quota_blocked_until"))
         if blocked is not None and dt.datetime.now(dt.timezone.utc) < blocked:
