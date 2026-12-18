@@ -9570,14 +9570,14 @@
       "publish_time_ist": "16:30",
       "day": 12,
       "week": 2,
-      "status": "pending",
+      "status": "uploaded",
       "topic_source": "script_creator",
       "sequence_no": 162,
       "title": "Nine Mangoes and Three Empty Baskets",
       "playlist_key": "magical_math_v1",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "llm_source": "script_creator",
+      "llm_source": "script_override",
       "hook": "మూడు బుట్టల్లో మామిడిపండ్లు సమానంగా పంచగలవా?",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "series_key": "magical_math",
@@ -9698,7 +9698,7 @@
       },
       "visual_idea": "Close view of three empty baskets beside nine ripe mangoes. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
       "critic_score": 96.4,
-      "updated_at": "2026-12-18T17:32:36+05:30",
+      "updated_at": "2026-12-18T20:05:02+05:30",
       "creator": {
         "date": "2026-12-18",
         "version": 1,
@@ -9720,7 +9720,45 @@
         "without_script": "5cae91cf9e5fd86398aca39b83a1cbd4b91a34bf759da28e1bf4e9b211480e88"
       },
       "playlist_order": 31,
-      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [7]/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry."
+      "visual_source": "cloudflare_flux",
+      "hook_framework": "curiosity_gap",
+      "bgm_preset": "play_kalimba_skip",
+      "subtitle_style": "tenglish",
+      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_162_nine_mangoes_and_three_empty_baskets.mp4",
+      "visual_verified": true,
+      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_162_nine_mangoes_and_three_empty_baskets_poster.png",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "f04cacf4e5c1dc726d8dba7bf5326b2ab3e4a03912f0fba81afdabed79966da4",
+          "key": "tiny_genius:short:162:youtube:ef442300530f8eda10259f2a576fd67e70dd42df354041c53192e4efbe0316c1",
+          "attempt": "f63416012ce2482b827268fff9587140",
+          "status": "confirmed",
+          "day": "2026-12-18",
+          "started": "2026-12-18T20:03:14.887046+05:30",
+          "receipt": {
+            "video_id": "0kHqwfGciVQ",
+            "url": "https://www.youtube.com/shorts/0kHqwfGciVQ"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "tiny_genius:short:162:instagram:ef442300530f8eda10259f2a576fd67e70dd42df354041c53192e4efbe0316c1",
+          "attempt": "2e47e2ab6096460ca8daac62a4ed4c20",
+          "status": "confirmed",
+          "day": "2026-12-18",
+          "started": "2026-12-18T20:03:25.860552+05:30",
+          "receipt": {
+            "media_id": "18115470659177797",
+            "url": "https://www.instagram.com/reel/DhF-jtRqT8a/"
+          }
+        }
+      },
+      "youtube_url": "https://www.youtube.com/shorts/0kHqwfGciVQ",
+      "youtube_uploaded_at": "2026-12-18T20:03:22+05:30",
+      "last_uploaded_at": "2026-12-18T20:05:02+05:30",
+      "ig_media_id": "18115470659177797",
+      "instagram_url": "https://www.instagram.com/reel/DhF-jtRqT8a/"
     }
   ],
   "brand_name": "Tiny Genius",
@@ -9775,8 +9813,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-18T11:39:27+05:30",
-  "last_uploaded_ep_id": 114,
+  "last_uploaded_at": "2026-12-18T20:05:02+05:30",
+  "last_uploaded_ep_id": 162,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",
