@@ -835,6 +835,11 @@ def _publish_long_episode(
     yt_enabled = runner.cfg.has_target("yt") and not bool(ep.get("youtube_url"))
     ig_enabled = runner.cfg.has_target("ig") and not bool(ep.get("instagram_url"))
     fb_enabled = runner.cfg.has_target("fb") and not fb_suppressed and not bool(ep.get("facebook_url"))
+    from core.pipeline.upload_guard import guarded
+
+    def checkpoint():
+        save_long_episodes_doc(state, state_path)
+
     long_cld_ep_id = 100_000 + eid
 
     # 1. YouTube regular Video upload (16:9, watch?v=, zero #Shorts, optional .srt)
@@ -863,7 +868,7 @@ def _publish_long_episode(
 
                 try:
                     if hasattr(runner.yt, "upload_long_video"):
-                        yt_res = runner.yt.upload_long_video(
+                        yt_res = guarded(runner, ep, "youtube", checkpoint, runner.yt.upload_long_video, long=True, force=force)(
                             video_path=out_16x9,
                             title=yt_title,
                             description=yt_desc,
@@ -876,7 +881,7 @@ def _publish_long_episode(
                             captions_srt_path=srt_file if captions_ok else None,
                         )
                     else:
-                        yt_res = runner.yt.upload_short(
+                        yt_res = guarded(runner, ep, "youtube", checkpoint, runner.yt.upload_short, long=True, force=force)(
                             video_path=out_16x9,
                             title=yt_title,
                             description=yt_desc,
@@ -888,8 +893,6 @@ def _publish_long_episode(
                             comment_text=meta["youtube_comment_cta"] if comment_ok else None,
                             is_short=False,
                         )
-                    runner.quota.record(COST_TABLE["upload"], "upload")
-                    runner.quota.record(READ_MARGIN_UNITS, "list")
                     if yt_res.get("thumbnail_attempted"):
                         runner.quota.record(COST_TABLE["thumbnail"], "thumbnail")
                     if yt_res.get("captions_attempted") or yt_res.get("caption_id"):
@@ -904,6 +907,7 @@ def _publish_long_episode(
                     ep["youtube_tags"] = yt_tags
                     ep["last_uploaded_at"] = runner.now().isoformat(timespec="seconds")
 
+                    checkpoint()
                     if vid and runner.quota.can_spend(
                         COST_TABLE["playlist_insert"] + COST_TABLE["list"],
                         optional=True,
@@ -952,7 +956,7 @@ def _publish_long_episode(
                     if cld_ep.get("cloudinary_public_id"):
                         ep["cloudinary_public_id"] = cld_ep["cloudinary_public_id"]
                     save_long_episodes_doc(state, state_path)
-                ig_res = runner.meta.upload_ig_reel(
+                ig_res = guarded(runner, ep, "instagram", checkpoint, runner.meta.upload_ig_reel, long=True, force=force)(
                     video_path=out_9x16 if out_9x16.is_file() else None,
                     caption=meta["instagram_caption"],
                     video_url=cld_url if cld_url and "res.cloudinary.com" in cld_url else None,
@@ -995,7 +999,7 @@ def _publish_long_episode(
         fb_rep = runner.meta.check_facebook_config(verify_live=True)
         if fb_rep.get("ready_to_upload") and not fb_rep.get("collision_blocked"):
             try:
-                fb_res = runner.meta.upload_fb_reel(
+                fb_res = guarded(runner, ep, "facebook", checkpoint, runner.meta.upload_fb_reel, long=True, force=force)(
                     video_path=out_16x9,
                     description=meta["facebook_caption"],
                     title=yt_title,

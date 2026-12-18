@@ -39,6 +39,7 @@ def plan(env):
         "schedule_days",
         "render_only",
         "generate_poster",
+        "generate_all_posters",
         "regenerate_ep",
         "long_step",
         "long_prep",

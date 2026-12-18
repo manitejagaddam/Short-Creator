@@ -107,20 +107,25 @@ def publish(runner, ep, folder, episodes, save):
     if not runner.quota.can_spend(YT_COST, reserve=reserve):
         return "YouTube quota reserved for Shorts"
     meta = build_long_upload_metadata(ep)
-    found = runner._find_existing_youtube_upload(ep, meta["youtube_title"])
+    found = None if ep.get("upload_operations", {}).get("youtube") else runner._find_existing_youtube_upload(ep, meta["youtube_title"])
     if not found:
-        found = runner.yt.upload_long_video(video_path=master, title=meta["youtube_title"],
+        from core.pipeline.upload_guard import guarded
+        found = guarded(runner, ep, "youtube", save, runner.yt.upload_long_video, long=True)(video_path=master, title=meta["youtube_title"],
             description=meta["youtube_description"], tags=meta["youtube_tags"], default_tags=meta["youtube_tags"],
             thumbnail_path=thumb, made_for_kids=runner.cfg.made_for_kids, auto_comment=False, hashtag_suffix="")
-        runner.quota.record(COST_TABLE["upload"] + READ_MARGIN_UNITS, "upload")
-        if found.get("thumbnail_attempted"):
-            runner.quota.record(COST_TABLE["thumbnail"], "thumbnail")
+
     url = ("https://www.youtube.com/watch?v=" + found["video_id"]) if found.get("video_id") else found.get("url")
     if not url:
         raise ValueError("YouTube upload returned no video ID")
     ep.update(meta, youtube_url=url, status="uploaded", last_uploaded_at=runner.now().isoformat())
     save()
-    lh.cleanup_supabase_staging(runner.store, ep)
+    if found.get("thumbnail_attempted"):
+        runner.quota.record(COST_TABLE["thumbnail"], "thumbnail")
+    try:
+        lh.cleanup_supabase_staging(runner.store, ep)
+    except Exception:
+        print("::warning::Video published. Staging cleanup remains pending.")
+        return "Uploaded"
     ep["staged_scenes_urls"] = {}
     save()
     return "Uploaded"

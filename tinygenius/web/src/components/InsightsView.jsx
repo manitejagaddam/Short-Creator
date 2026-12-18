@@ -137,6 +137,7 @@ export default function InsightsView({
     };
   }, [episodes, dailyQuota, todayIso]);
 
+  const ytRows = insightsHistory?.youtube?.videos || [];
   const perfModel = useMemo(
     () => buildInsightsDashboardModel(analytics, insightsHistory, episodes),
     [analytics, insightsHistory, episodes]
@@ -626,7 +627,7 @@ export default function InsightsView({
                 </p>
               </div>
               <span className="font-mono text-[11px] text-slate-400">
-                {perfModel.topEpisodes.length} tracked videos
+                {perfModel.topEpisodes.length} tracked videos · YouTube matched {ytRows.filter(row => row.episode_id != null).length}/{ytRows.length} · Retention available {ytRows.filter(row => row.avg_view_percentage != null).length}/{ytRows.length}
               </span>
             </div>
 

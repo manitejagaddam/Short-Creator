@@ -7,7 +7,7 @@ import sys
 SHARED = {"sunday_analytics", "prepare_script_batch", "trend_daily"}
 LONG = {"long_step", "long_prep", "long_publish", "long_status"}
 CHANNEL_ONLY = {
-    "tiny_genius": {"schedule_days", "generate_poster", "replenish_playlists"},
+    "tiny_genius": {"schedule_days", "generate_poster", "generate_all_posters", "replenish_playlists"},
     "zinker": {"auth_check", "render_only", "sync_insights"},
 }
 COMMON = (
@@ -56,7 +56,6 @@ def commands(env):
         "token_health",
         "replenish_playlists",
         "preflight",
-        "generate_poster",
         "render_only",
     }:
         return [["--preview", channel, action]]
@@ -98,8 +97,8 @@ def commands(env):
         return [
             runner + options + ([flag] if action == "render_only" else [mode]) + args
         ]
-    if action == "generate_poster":
-        return [["-m", "core.ci.poster"]]
+    if action in {"generate_poster", "generate_all_posters"}:
+        return [["-m", "core.ci.poster"] + (["--dry-run"] if dry else [])]
     if action == "token_health":
         script = (
             "tinygenius/uploaders/token_health.py"
@@ -161,13 +160,45 @@ def prepare_long_script(channel):
         runner.close()
 
 
-if __name__ == "__main__":
+def report(action, outcome, detail=""):
+    message = f"- {action} — {outcome} {detail}".strip()
+    print(message)
+    if os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as out:
+            print(message, file=out)
+
+
+def main():
+    action = os.environ.get("INPUT_ACTION") or "run_catchup"
     for call in commands(os.environ):
-        if defer_long_prep(call):
-            if "--long-step" in call and not os.getenv("INPUT_EP") and "--force" not in call:
-                prepare_long_script(os.environ["INPUT_CHANNEL"])
-            continue
-        if call[0] == "--preview":
-            print("Dry run: operation has no offline simulator. Skipped", *call[1:])
-        else:
+        try:
+            if defer_long_prep(call):
+                report(action, "deferred", "Shorts reserve")
+                if "--long-step" in call and not os.getenv("INPUT_EP") and "--force" not in call:
+                    prepare_long_script(os.environ["INPUT_CHANNEL"])
+                    report("Long script checkpoint", "completed")
+                continue
+            if call[0] == "--preview":
+                report(action, "preview-only", "0 operations executed")
+                continue
             subprocess.run([sys.executable, *call], check=True)
+            if "--dry-run" in call or os.getenv("INPUT_DRY_RUN") == "true":
+                report(action, "preview-only", "0 live operations executed")
+            elif action not in LONG or action == "long_status":
+                report(action, "completed")
+        except Exception as exc:
+            report(action, "failed", type(exc).__name__)
+            raise
+
+
+def long_result(result):
+    if result.get("deferred") or result.get("postponed") or result.get("action") in {"waiting_schedule", "postponed"}:
+        report("Long video", "deferred", "see scheduling and quota details in run log")
+    elif result.get("ok") is False or result.get("error"):
+        raise RuntimeError("Long pipeline returned failure")
+    else:
+        report("Long video step", "completed")
+
+
+if __name__ == "__main__":
+    main()

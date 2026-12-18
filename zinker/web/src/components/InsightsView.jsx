@@ -194,6 +194,7 @@ export default function InsightsView({
     : null;
 
   // Platform & Video insights aggregation
+  const ytRows = insightsData?.youtube?.videos || [];
   const { platformTotals, mergedVideos } = usePlatformInsights(episodes, insightsData);
 
   const sortedVideos = useMemo(() => {
@@ -1133,7 +1134,7 @@ export default function InsightsView({
               <h3 className="text-sm font-bold text-white">Top Videos Leaderboard</h3>
               <p className="text-xs text-slate-400">Ranked by {videoMetric} across YouTube Shorts, IG Reels &amp; FB Reels</p>
             </div>
-            <span className="font-mono text-[11px] text-slate-400">{sortedVideos.length} tracked videos</span>
+            <span className="font-mono text-[11px] text-slate-400">{sortedVideos.length} tracked videos · YouTube matched {ytRows.filter(row => row.episode_id != null).length}/{ytRows.length} · Retention available {ytRows.filter(row => row.avg_view_percentage != null).length}/{ytRows.length}</span>
           </div>
 
           {sortedVideos.length === 0 ? (

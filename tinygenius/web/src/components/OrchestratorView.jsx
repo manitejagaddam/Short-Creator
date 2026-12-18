@@ -72,6 +72,12 @@ export default function OrchestratorView({
   );
 
   const clampedTravelDays = Math.max(1, Math.min(30, Number(schedDays || 3)));
+  const posterTargets = episodes.filter((ep) =>
+    (customDay.trim() || customDate.trim() || customSlot !== 'all') &&
+    (!customDay.trim() || Number(customDay) === Number(ep.day)) &&
+    (!customDate.trim() || customDate.trim() === ep.scheduled_date) &&
+    (customSlot === 'all' || customSlot === ep.slot)
+  );
   const isScheduleDaysAction = customAction === 'schedule_days';
 
   const recordNotice = (inputs, label) => {
@@ -101,12 +107,13 @@ export default function OrchestratorView({
     if (!selectedEpisode) return;
     const inputs = {
       action,
-      day: String(selectedEpisode.day),
+      ep: String(selectedEpisode.episode_id),
+      day: String(selectedEpisode.day ?? ""),
       date: String(selectedEpisode.scheduled_date || todayIso),
       slot: String(selectedEpisode.slot || 'slot_1_0730'),
       schedule_days: '',
       ig_schedule_mode: 'queue',
-      dry_run: action === 'generate_poster' ? 'false' : singleDryRun ? 'true' : 'false',
+      dry_run: singleDryRun ? 'true' : 'false',
     };
     onDispatch(inputs, { episode_id: selectedEpisode.episode_id });
     recordNotice(
@@ -306,7 +313,7 @@ export default function OrchestratorView({
               </select>
               {selectedEpisode && (
                 <p className="font-mono text-[11px] text-slate-400 truncate">
-                  {selectedEpisode.scheduled_date || todayIso} · {selectedEpisode.visual_mode || 'storybook_ai'} ·{' '}
+                  Poster target (1) #{selectedEpisode.episode_id} · {selectedEpisode.scheduled_date || todayIso} · {selectedEpisode.visual_mode || 'storybook_ai'} ·{' '}
                   {selectedEpisode.use_mascot ? 'Mascot ON' : 'Mascot OFF'}
                 </p>
               )}
@@ -454,6 +461,9 @@ export default function OrchestratorView({
         </div>
 
         <form onSubmit={handleCustomDispatch} className="space-y-4">
+          {customAction === 'generate_poster' && (
+            <p role="status">Poster targets ({posterTargets.length}) {posterTargets.map(e => '#' + e.episode_id).join(', ') || 'Select a matching filter'}</p>
+          )}
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
             <label className="block space-y-1.5 lg:col-span-3">
               <span className="text-[11px] font-medium text-slate-300">Action</span>
@@ -572,7 +582,7 @@ export default function OrchestratorView({
             <div className="lg:col-span-2 flex justify-end">
               <MovingBorderButton
                 type="submit"
-                disabled={dispatching}
+                disabled={dispatching || (customAction === 'generate_poster' && !posterTargets.length)}
                 containerClassName="w-full"
                 className="min-h-[42px] w-full px-4 py-2"
               >

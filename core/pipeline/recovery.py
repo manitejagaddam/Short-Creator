@@ -222,4 +222,4 @@ class RecoveryMixin:
         try:
             cb()
         except Exception as exc:
-            self._warn("State checkpoint failed: %s", exc)
+            raise RuntimeError("State checkpoint failed") from exc

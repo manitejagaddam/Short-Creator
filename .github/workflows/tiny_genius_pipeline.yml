@@ -24,6 +24,7 @@ on:
           - preflight
           - dry_run
           - generate_poster
+          - generate_all_posters
           - regenerate_ep
           - collect_analytics
           - sunday_analytics

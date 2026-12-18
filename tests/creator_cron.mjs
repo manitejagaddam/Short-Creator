@@ -46,3 +46,13 @@ episodes = [];
 await tick();
 assert.equal(dispatched.length, 1);
 assert.ok(dispatched[0].includes("zinker_pipeline.yml/dispatches"));
+
+const { episodeIndex } = await import('../core/studio/analytics.mjs');
+const { match } = episodeIndex([
+  {episode_id: 1, title: 'కల', youtube_url: 'https://youtu.be/abcdefg'},
+  {episode_id: 2, title: 'కల'},
+  {episode_id: 3, title: 'కాల'},
+]);
+assert.equal(match({title: 'కల'}), null);
+assert.equal(match({title: 'కాల ⭐'}).episode_id, 3);
+assert.equal(match({video_id: 'abcdefg', title: 'కాల', episode_id: 3}).episode_id, 1);

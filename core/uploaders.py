@@ -334,6 +334,7 @@ class YouTubeChannelUploader:
             cutoff = _dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(hours=float(max_age_hours))
         from core.shared.util import parse_iso_dt
 
+        matches = []
         for item in list_recent_uploads(access_token, channel_id, max_results=max_results):
             if item["video_id"] in excluded:
                 continue
@@ -342,8 +343,8 @@ class YouTubeChannelUploader:
             published = parse_iso_dt(item.get("published_at"))
             if cutoff is not None and published is not None and published < cutoff:
                 continue
-            return item
-        return None
+            matches.append(item)
+        return matches[0] if len(matches) == 1 else None
 
     def ensure_playlist_and_add(
         self,

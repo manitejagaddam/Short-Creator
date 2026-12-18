@@ -1,32 +1,11 @@
 import { useMemo } from 'react';
 import { PLATFORM_META } from './platformMeta';
 
-function normalizeTitleKey(str) {
-  return String(str || '')
-    .toLowerCase()
-    .replace(/#shorts/gi, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
-function extractYtId(url) {
-  const m = String(url || '').match(/(?:shorts\/|v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-  return m ? m[1] : '';
-}
+import { episodeIndex, normalizeTitleKey } from '../../../../core/studio/analytics.mjs';
 
 export function usePlatformInsights(episodes, insightsData) {
   return useMemo(() => {
-    const epById = new Map();
-    const epByYt = new Map();
-    const epByTitle = new Map();
-
-    for (const ep of episodes) {
-      epById.set(Number(ep.episode_id), ep);
-      const yid = extractYtId(ep.youtube_url);
-      if (yid) epByYt.set(yid, ep);
-      const tKey = normalizeTitleKey(ep.title);
-      if (tKey) epByTitle.set(tKey, ep);
-    }
+    const { ids: epById, titles: epByTitle, match } = episodeIndex(episodes);
 
     const ytVideosRaw = Array.isArray(insightsData?.youtube?.videos) ? insightsData.youtube.videos : [];
     const igMediaRaw = Array.isArray(insightsData?.instagram?.media) ? insightsData.instagram.media : [];
@@ -95,15 +74,12 @@ export function usePlatformInsights(episodes, insightsData) {
     };
 
     for (const v of ytVideosRaw) {
-      const matchedEp =
-        (v.episode_id && epById.get(Number(v.episode_id))) ||
-        (v.video_id && epByYt.get(String(v.video_id))) ||
-        epByTitle.get(normalizeTitleKey(v.title));
+      const matchedEp = match(v);
       const rowKey = matchedEp ? `ep-${matchedEp.episode_id}` : `yt-${v.video_id || normalizeTitleKey(v.title)}`;
       upsertRow(rowKey, {
         platform: 'youtube',
         episode: matchedEp,
-        episode_id: v.episode_id,
+        episode_id: matchedEp?.episode_id,
         title: v.title,
         views: v.views,
         likes: v.likes,

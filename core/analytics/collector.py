@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+import unicodedata
 from typing import Any
 
 import requests
@@ -37,7 +38,8 @@ def _extract_yt_id(url_or_id: str | None) -> str:
 
 def _normalize_title_key(title: str | None) -> str:
     cleaned = re.sub(r"\s*#shorts\b", "", str(title or ""), flags=re.IGNORECASE)
-    return re.sub(r"[^a-z0-9]+", " ", cleaned.lower()).strip()
+    text = unicodedata.normalize("NFC", cleaned.casefold())
+    return " ".join("".join(c if unicodedata.category(c)[0] in "LMN" else " " for c in text).split())
 
 
 def _clamp_avg_view_pct(val: Any) -> float | None:
@@ -530,7 +532,7 @@ class BaseAnalyticsCollector:
         by_yt: dict[str, dict[str, Any]] = {}
         by_ig: dict[str, dict[str, Any]] = {}
         by_fb: dict[str, dict[str, Any]] = {}
-        by_title: dict[str, dict[str, Any]] = {}
+        by_title = {}
 
         def _norm_ig_permalink(raw_url: Any) -> str:
             text = str(raw_url or "").strip()
@@ -547,7 +549,7 @@ class BaseAnalyticsCollector:
                 continue
             yid = _extract_yt_id(ep.get("youtube_url"))
             if yid:
-                by_yt[yid] = ep
+                by_yt.setdefault(yid, {})[ep["episode_id"]] = ep
             if ep.get("instagram_url"):
                 ig_key = _norm_ig_permalink(ep["instagram_url"])
                 if ig_key:
@@ -561,7 +563,7 @@ class BaseAnalyticsCollector:
             for t_field in ("title", "youtube_title"):
                 t_clean = _normalize_title_key(ep.get(t_field))
                 if t_clean:
-                    by_title[t_clean] = ep
+                    by_title.setdefault(t_clean, {})[ep["episode_id"]] = ep
 
         track_stats: dict[str, dict[str, Any]] = {}
         hook_stats: dict[str, dict[str, Any]] = {}
@@ -626,7 +628,16 @@ class BaseAnalyticsCollector:
                     cur["_ret_vals"].append(avg_view_pct)
 
         for v in yt_data.get("videos") or []:
-            matched = by_yt.get(str(v.get("video_id") or "")) or by_title.get(_normalize_title_key(v.get("title")))
+            vid = str(v.get("video_id") or "").strip()
+            ids = by_yt.get(vid)
+            candidates = ids or by_title.get(_normalize_title_key(v.get("title")), {})
+            matched = next(iter(candidates.values())) if len(candidates) == 1 else None
+            reason = "video_id" if ids else "title"
+            if matched is None:
+                reason = "ambiguous" if candidates else "unmatched"
+            elif vid and not ids and _extract_yt_id(matched.get("youtube_url")):
+                matched, reason = None, "conflicting_id"
+            v["match_status"] = reason
             v["episode_id"] = int(matched["episode_id"]) if matched and matched.get("episode_id") is not None else None
             _acc(
                 matched,

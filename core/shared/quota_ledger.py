@@ -86,12 +86,13 @@ class YouTubeQuotaLedger:
                 st = self.path.stat()
                 sig = (int(st.st_mtime_ns), int(st.st_size))
                 raw = json.loads(self.path.read_text(encoding="utf-8"))
-                if isinstance(raw, dict) and isinstance(raw.get("days"), dict):
-                    self._data = {"version": 1, "days": dict(raw["days"])}
-                    self._last_sig = sig
+                from core.shared.spend import baseline
+                for entry in raw["days"].values():
+                    baseline(entry)
+                self._data = {"version": 1, "days": dict(raw["days"])}
+                self._last_sig = sig
         except Exception as exc:
-            logger.warning("Quota ledger unreadable (%s); starting empty: %s", self.path, exc)
-            self._data = {"version": 1, "days": {}}
+            raise RuntimeError("Quota ledger unreadable. Refusing to reset spend.") from exc
 
     def _reload_if_changed_unlocked(self) -> None:
         try:
@@ -119,10 +120,10 @@ class YouTubeQuotaLedger:
             except OSError:
                 pass
         except Exception as exc:
-            logger.warning("Could not save quota ledger %s: %s", self.path, exc)
+            raise RuntimeError("Quota checkpoint failed") from exc
 
     def save(self) -> None:
-        """Atomically persist the ledger (best-effort; never raises)."""
+        """Atomically persist the ledger (raise on write failure)."""
         with self._lock:
             self._save_unlocked()
 
@@ -164,7 +165,7 @@ class YouTubeQuotaLedger:
             need += max(0, int(reserve))
         return self.remaining() >= need
 
-    def record(self, units: int, label: str = "") -> int:
+    def record(self, units: int, label: str = "", *, operation_id=None, day=None) -> int:
         """Record actual spend (persisted immediately). Returns units used today."""
         spent = max(0, int(units))
         with self._lock:
@@ -172,11 +173,9 @@ class YouTubeQuotaLedger:
             if spent == 0 and label != "upload":
                 entry = (self._data.get("days") or {}).get(self.date_key()) or {}
                 return int(entry.get("used") or 0)
-            entry = self._today()
-            entry["used"] = int(entry.get("used") or 0) + spent
-            if label:
-                calls = entry["calls"]
-                calls[label] = int(calls.get(label) or 0) + 1
+            from core.shared.spend import apply
+            entry = self._data["days"].setdefault(day or self.date_key(), {"used": 0, "calls": {}})
+            apply(entry, spent, label, operation_id=operation_id)
             self._save_unlocked()
             return int(entry["used"])
 

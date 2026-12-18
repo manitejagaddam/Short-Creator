@@ -440,6 +440,7 @@ export async function dispatchPipelineAction(cfg, inputs, extra = {}) {
 
   const payloadInputs = {
     ...workflowInputs(inputs),
+    ep: String(inputs.ep ?? extra.episode_id ?? ""),
     day: String(inputs.day ?? ''),
     date: String(inputs.date ?? ''),
     schedule_days: String(inputs.schedule_days ?? ''),

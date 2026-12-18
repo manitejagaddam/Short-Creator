@@ -264,38 +264,26 @@ class TinyGeniusDashboardApp(BaseDashboardApp):
         def _worker() -> None:
             try:
                 if action == "generate_poster":
-                    ep_id = int(payload["episode_id"])
+                    from core.ci.poster import select
                     st = self.load_episodes_state()
-                    ep_match = next(
-                        (e for e in st.get("episodes", []) if int(e.get("episode_id", -1)) == ep_id),
-                        None,
-                    )
-                    if ep_match is None:
-                        raise KeyError(f"Episode {ep_id} not found")
-                    self.append_job_output(
-                        job_id,
-                        f"Generating 1080x1920 cover poster for Ep {ep_id} [{ep_match.get('slot')}]...",
-                    )
-                    poster_path = self.plugin.generate_poster(ep_match, force=True)  # type: ignore[attr-defined]
-                    rel_poster = poster_path.relative_to(self.repo_root).as_posix()
-                    st2 = self.load_episodes_state()
-                    ep2 = next(
-                        (e for e in st2.get("episodes", []) if int(e.get("episode_id", -1)) == ep_id),
-                        None,
-                    )
-                    if ep2 is not None:
-                        ep2["poster_path"] = rel_poster
-                        ep2["updated_at"] = self.now().isoformat(timespec="seconds")
-                        self.save_episodes_state(st2)
-                    self.append_job_output(job_id, f"Saved poster: {rel_poster}")
-                    self.log_event(
-                        "dashboard.generate_poster",
-                        episode_id=ep_id,
-                        slot=ep_match.get("slot"),
-                        status="ok",
-                        details={"poster_path": rel_poster},
-                    )
-                    self.finish_job(job_id, 0, result_extra={"poster_path": rel_poster})
+                    filters = {"INPUT_" + k.upper(): str(payload.get(k) or "") for k in ("day", "date", "slot")}
+                    filters["INPUT_EP"] = str(payload.get("episode_id") or "")
+                    targets = select(st["episodes"], filters)
+                    if not targets:
+                        raise ValueError("No matching episodes for poster")
+                    ids = [ep["episode_id"] for ep in targets]
+                    self.append_job_output(job_id, f"Poster targets ({len(ids)}) {ids}")
+                    paths = {}
+                    if payload.get("dry_run") not in (True, "true"):
+                        for ep in targets:
+                            poster = self.plugin.generate_poster(ep, force=True)
+                            paths[ep["episode_id"]] = poster.relative_to(self.repo_root).as_posix()
+                        current = self.load_episodes_state()
+                        for ep in current["episodes"]:
+                            if ep["episode_id"] in paths:
+                                ep.update(poster_path=paths[ep["episode_id"]], updated_at=self.now().isoformat())
+                        self.save_episodes_state(current)
+                    self.finish_job(job_id, 0, result_extra={"poster_paths": paths, "poster_path": next(iter(paths.values()), None)})
                     return
 
                 assert cmd is not None

@@ -28,6 +28,18 @@ def blob(ref, path):
 
 
 def reconcile(path, base, ours, remote, work):
+    if Path(path).name in {"quota_ledger.json", "cloudflare_ledger.json"}:
+        from core.shared.spend import reconcile_ledger
+        try:
+            return reconcile_ledger(base, ours, remote)
+        except (KeyError, ValueError, TypeError, AttributeError) as exc:
+            if os.getenv("RUNNER_TEMP"):
+                import hashlib
+                report = {key: hashlib.sha256(raw or b"").hexdigest()
+                          for key, raw in (("base", base), ("local", ours), ("remote", remote))}
+                report["ledger"] = Path(path).name
+                (Path(os.environ["RUNNER_TEMP"]) / "quota-conflict.json").write_text(json.dumps(report))
+            raise RuntimeError("Quota ledger needs reconciliation") from exc
     if remote is None or remote == base or remote == ours:
         return ours
     if Path(path).name == "creator_daily.json":

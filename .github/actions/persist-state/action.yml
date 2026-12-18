@@ -6,3 +6,12 @@ runs:
     - name: Reconcile and push state
       shell: bash
       run: python -m core.ci.persist_state
+
+    - name: Preserve redacted quota conflict fingerprints
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: quota-conflict-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/quota-conflict.json
+        if-no-files-found: ignore
+        retention-days: 3

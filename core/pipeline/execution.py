@@ -12,7 +12,7 @@ from core.pipeline.publishing import (
     _extract_video_id,
     _sanitize_yt_starter_comment,
 )
-from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
+from core.shared.quota_ledger import COST_TABLE
 from core.ci.artifact_retention import record_published_video
 from core.shared.youtube_core import clip_title as _clip_yt_title
 
@@ -378,10 +378,11 @@ class ExecutionMixin:
         seed_meta_comments = bool(self.cfg.extra.get("seed_meta_comments", False)) and not is_future_publish
         seed_yt_comments = bool(self.cfg.extra.get("seed_yt_comments", True))
 
+        from core.pipeline.upload_guard import guarded
         uploaded_any_now = False
 
         # Duplicate-upload guard: a previous run may have uploaded this video but lost state.
-        if need_yt and not force and not yt_quota_block:
+        if need_yt and not force and not yt_quota_block and not ep.get("upload_operations", {}).get("youtube"):
             dup = self._find_existing_youtube_upload(ep, _clip_yt_title(yt_title))
             if dup:
                 ep["youtube_url"] = f"https://www.youtube.com/shorts/{dup['video_id']}"
@@ -443,7 +444,7 @@ class ExecutionMixin:
                 )
                 caption_ok = caption_info is not None and _optional_ok("captions", COST_TABLE["caption"])
                 try:
-                    yt_res = self.yt.upload_short(
+                    yt_res = guarded(self, ep, "youtube", self._checkpoint, self.yt.upload_short, force=force)(
                         video_path=video_path,
                         title=yt_title,
                         description=yt_desc,
@@ -454,12 +455,10 @@ class ExecutionMixin:
                         comment_text=starter_comment if comment_ok else None,
                         logger=logger,
                     )
-                    self.quota.record(COST_TABLE["upload"], "upload")
                     if yt_res.get("thumbnail_attempted"):
                         self.quota.record(COST_TABLE["thumbnail"], "thumbnail")
                     if yt_res.get("comment_id"):
                         self.quota.record(COST_TABLE["comment"], "comment")
-                    self.quota.record(READ_MARGIN_UNITS, "list")
                     ep["youtube_url"] = yt_res["url"]
                     if yt_publish_at:
                         ep["youtube_scheduled_at"] = yt_publish_at
@@ -532,7 +531,7 @@ class ExecutionMixin:
                 elif ig_rep.get("ready_to_upload") and not ig_rep.get("collision_blocked"):
                     try:
                         cld_existing = str(ep.get("storage_video_url") or "").strip()
-                        ig_res = self.meta.upload_ig_reel(
+                        ig_res = guarded(self, ep, "instagram", self._checkpoint, self.meta.upload_ig_reel, force=force)(
                             video_path=video_path if video_path.is_file() else None,
                             caption=ig_caption,
                             cover_path=cover_path if use_ig_cover else None,
@@ -589,7 +588,7 @@ class ExecutionMixin:
             fb_rep = self.meta.check_facebook_config(verify_live=True)
             if fb_rep.get("ready_to_upload") and not fb_rep.get("collision_blocked"):
                 try:
-                    fb_res = self.meta.upload_fb_reel(
+                    fb_res = guarded(self, ep, "facebook", self._checkpoint, self.meta.upload_fb_reel, force=force)(
                         video_path=video_path,
                         description=fb_caption,
                         title=yt_title,

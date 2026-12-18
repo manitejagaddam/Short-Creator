@@ -51,6 +51,12 @@ def merge(ours, theirs, is_long):
             our_wins = our_ts >= th_ts
         winner = dict(e) if our_wins else dict(cur)
         loser = cur if our_wins else e
+        for platform, operation in loser.get("upload_operations", {}).items():
+            operations = winner.setdefault("upload_operations", {}).copy()
+            current = operations.get(platform)
+            if not current or (current.get("attempt") == operation.get("attempt") and operation.get("status") == "confirmed"):
+                operations[platform] = operation
+            winner["upload_operations"] = operations
         for url_k in (
             "youtube_url",
             "instagram_url",

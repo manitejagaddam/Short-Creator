@@ -6,7 +6,7 @@ import subprocess
 import sys
 from zoneinfo import ZoneInfo
 
-from core.ci.dispatch import commands, defer_long_prep
+from core.ci.dispatch import commands, defer_long_prep, report
 
 
 def scheduled_calls(action, env, today):
@@ -44,16 +44,20 @@ def main(action):
         action, os.environ, dt.datetime.now(ZoneInfo("Asia/Kolkata"))
     )
     if not calls:
-        print(f"Skipping {action} per IST schedule.")
+        report(action, "skipped")
+    failed = False
     for call in calls:
         if defer_long_prep(call):
+            report(action, "deferred", "Shorts reserve")
             continue
         result = subprocess.run([sys.executable, *call], check=False)
         if result.returncode:
-            msg = f"Optional {action} command failed with exit {result.returncode}. Continuing pipeline."
-            print("::warning::" + msg)
-            with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-                print(msg, file=out)
+            failed = True
+            report(action, "failed", f"exit {result.returncode}")
+        elif action != "long_step":
+            report(action, "completed")
+    if failed and action == "long_step":
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

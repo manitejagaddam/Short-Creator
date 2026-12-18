@@ -416,6 +416,9 @@ def main(argv: list[str] | None = None) -> None:
                 render_only=bool(args.render_only),
                 force=bool(args.force),
             )
+            if not args.dry_run:
+                from core.ci.dispatch import long_result
+                long_result(res)
             print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
             return
 
@@ -429,6 +432,9 @@ def main(argv: list[str] | None = None) -> None:
                 allow_network=not bool(args.dry_run),
                 force=bool(args.force),
             )
+            if not args.dry_run:
+                from core.ci.dispatch import long_result
+                long_result(res)
             print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
             return
 
@@ -442,6 +448,9 @@ def main(argv: list[str] | None = None) -> None:
                 render_only=bool(args.render_only),
                 force=bool(args.force),
             )
+            if not args.dry_run:
+                from core.ci.dispatch import long_result
+                long_result(res)
             print(runner.redact(json.dumps(res, indent=2, ensure_ascii=False)))
             return
 

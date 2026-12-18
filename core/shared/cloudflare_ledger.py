@@ -72,12 +72,13 @@ class CloudflareNeuronLedger:
                 st = self.path.stat()
                 sig = (int(st.st_mtime_ns), int(st.st_size))
                 raw = json.loads(self.path.read_text(encoding="utf-8"))
-                if isinstance(raw, dict) and isinstance(raw.get("days"), dict):
-                    self._data = {"version": 1, "days": dict(raw["days"])}
-                    self._last_sig = sig
+                from core.shared.spend import baseline
+                for entry in raw["days"].values():
+                    baseline(entry)
+                self._data = {"version": 1, "days": dict(raw["days"])}
+                self._last_sig = sig
         except Exception as exc:
-            logger.warning("Cloudflare ledger unreadable (%s); starting empty: %s", self.path, exc)
-            self._data = {"version": 1, "days": {}}
+            raise RuntimeError("Quota ledger unreadable. Refusing to reset spend.") from exc
 
     def _reload_if_changed_unlocked(self) -> None:
         try:
@@ -96,7 +97,7 @@ class CloudflareNeuronLedger:
             days.pop(key, None)
 
     def save(self) -> None:
-        """Atomically persist ledger (best-effort; thread-safe; never raises)."""
+        """Atomically persist ledger (thread-safe)."""
         with self._lock:
             self._save_unlocked()
 
@@ -121,7 +122,7 @@ class CloudflareNeuronLedger:
                     pass
                 raise
         except Exception as exc:
-            logger.warning("Could not save Cloudflare ledger %s: %s", self.path, exc)
+            raise RuntimeError("Quota checkpoint failed") from exc
 
     # ------------------------------------------------------------- accounting
     def _today(self) -> dict[str, Any]:
@@ -183,11 +184,8 @@ class CloudflareNeuronLedger:
             avail = max(0, self.daily_limit - used_now - reserve_neurons)
             if avail < need_neurons:
                 return False
-            entry["used"] = used_now + need_neurons
-            entry["images"] = int(entry.get("images") or 0) + count
-            if label:
-                calls = entry["calls"]
-                calls[label] = int(calls.get(label) or 0) + count
+            from core.shared.spend import apply
+            apply(entry, need_neurons, label, count, count)
             self._save_unlocked()
             return True
 
@@ -206,16 +204,8 @@ class CloudflareNeuronLedger:
             self._reload_if_changed_unlocked()
             entry = self._today()
             if count > 0:
-                entry["used"] = max(0, int(entry.get("used") or 0) - refund_neurons)
-                entry["images"] = max(0, int(entry.get("images") or 0) - count)
-                if label:
-                    calls = entry["calls"]
-                    if label in calls:
-                        rem_calls = max(0, int(calls.get(label) or 0) - count)
-                        if rem_calls > 0:
-                            calls[label] = rem_calls
-                        else:
-                            calls.pop(label, None)
+                from core.shared.spend import apply
+                apply(entry, -min(entry["used"], refund_neurons), label, -min(entry["calls"].get(label, 0), count), -min(entry["images"], count))
                 self._save_unlocked()
             return int(entry.get("used") or 0)
 
@@ -224,11 +214,8 @@ class CloudflareNeuronLedger:
         with self._lock:
             self._reload_if_changed_unlocked()
             entry = self._today()
-            entry["used"] = int(entry.get("used") or 0) + spent
-            entry["images"] = int(entry.get("images") or 0) + 1
-            if label:
-                calls = entry["calls"]
-                calls[label] = int(calls.get(label) or 0) + 1
+            from core.shared.spend import apply
+            apply(entry, spent, label, 1, 1)
             self._save_unlocked()
             return int(entry["used"])
 
@@ -239,9 +226,8 @@ class CloudflareNeuronLedger:
             entry = self._today()
             rem = max(0, self.daily_limit - int(entry.get("used") or 0))
             if rem > 0:
-                entry["used"] = int(entry.get("used") or 0) + rem
-                calls = entry["calls"]
-                calls[label] = int(calls.get(label) or 0) + 1
+                from core.shared.spend import apply
+                apply(entry, rem, label)
                 self._save_unlocked()
             return int(entry.get("used") or 0)
 

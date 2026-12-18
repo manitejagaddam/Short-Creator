@@ -19,7 +19,7 @@ runs:
       uses: actions/cache@v6
       with:
         path: .venv
-        key: ${{ runner.os }}-${{ runner.arch }}-venv-${{ inputs.version }}-${{ inputs.requirements }}-${{ hashFiles('requirements-base.txt', inputs.requirements) }}
+        key: ${{ runner.os }}-${{ runner.arch }}-venv-${{ inputs.version }}-${{ inputs.requirements }}-${{ hashFiles('constraints-linux-py312.txt', 'requirements-base.txt', inputs.requirements) }}
 
     - name: Build Python virtualenv (on cache miss)
       if: steps.venv-cache.outputs.cache-hit != 'true'
@@ -29,8 +29,11 @@ runs:
       run: |
         python -m venv --copies .venv
         .venv/bin/python -m pip install --upgrade pip
-        .venv/bin/pip install -r "$REQUIREMENTS"
-        .venv/bin/python -m pip check
+        .venv/bin/pip install -c constraints-linux-py312.txt -r "$REQUIREMENTS"
+
+    - name: Verify installed or restored environment
+      shell: bash
+      run: .venv/bin/python -m pip check
 
     - name: Activate cached virtualenv
       shell: bash

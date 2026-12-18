@@ -667,6 +667,9 @@ class BasePipelineRunner(
         if args.long_mode and self.cfg.slug == "tiny_genius":
             res = self.plugin.run_long_step(self, ep_id=args.ep, dry_run=dry_run, mode=args.long_mode,
                                             force=args.force, render_only=args.render_only, teaser=args.teaser)
+            if not dry_run and args.long_mode != "status":
+                from core.ci.dispatch import long_result
+                long_result(res)
             print(self.redact(json.dumps(res, indent=2, ensure_ascii=False)))
             return 0
         if args.long_mode and args.long_mode != "step":

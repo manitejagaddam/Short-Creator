@@ -1,31 +1,55 @@
-def main():
-    import json
-    import os
-    from pathlib import Path
+"""Resolve an explicit poster scope before importing any rendering dependencies."""
 
+import json
+import os
+from pathlib import Path
+
+
+def select(episodes, env):
+    filters = {}
+    for key, field in (
+        ("EP", "episode_id"),
+        ("DAY", "day"),
+        ("DATE", "scheduled_date"),
+        ("SLOT", "slot"),
+    ):
+        value = env.get("INPUT_" + key, "").strip()
+        if not value or (key == "SLOT" and value == "all"):
+            continue
+        filters[field] = str(int(value)) if key in {"EP", "DAY"} else value
+    bulk = env.get("INPUT_ACTION") == "generate_all_posters"
+    if not filters and not bulk:
+        return []
+    result = [
+        ep for ep in episodes if all(str(ep.get(k)) == v for k, v in filters.items())
+    ]
+    if "episode_id" in filters and len(result) > 1:
+        raise ValueError("Duplicate poster episode ID")
+    return result
+
+
+def main():
+    data = json.loads(
+        Path("tinygenius/data/episodes_status.json").read_text(encoding="utf8")
+    )
+    selected = select(data["episodes"], os.environ)
+    print(
+        "Poster targets",
+        len(selected),
+        [ep["episode_id"] for ep in selected],
+        flush=True,
+    )
+    if not selected:
+        raise SystemExit(
+            "No poster targets. Supply matching filters or explicitly select generate_all_posters."
+        )
+    if os.getenv("INPUT_DRY_RUN") == "true":
+        print("Preview only. Zero posters rendered.")
+        return
     from tinygenius.poster_generator import ensure_episode_poster
 
-    data = json.loads(
-        Path("tinygenius/data/episodes_status.json").read_text(encoding="utf-8")
-    )
-    eps = data.get("episodes", [])
-    day_s = os.environ.get("INPUT_DAY", "").strip()
-    date_s = os.environ.get("INPUT_DATE", "").strip()
-    slot_s = os.environ.get("INPUT_SLOT", "all").strip()
-    selected = []
-    for ep in eps:
-        if day_s and int(ep.get("day", 0)) != int(day_s):
-            continue
-        if date_s and ep.get("scheduled_date") != date_s:
-            continue
-        if slot_s != "all" and ep.get("slot") != slot_s:
-            continue
-        selected.append(ep)
-    if not selected and eps:
-        selected = [eps[0]]
     for ep in selected:
-        p = ensure_episode_poster(ep, force=True)
-        print("Generated poster:", p)
+        print("Generated poster", ensure_episode_poster(ep, force=True))
 
 
 if __name__ == "__main__":

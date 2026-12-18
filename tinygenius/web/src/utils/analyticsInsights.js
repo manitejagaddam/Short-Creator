@@ -1,3 +1,4 @@
+import { episodeIndex, normalizeTitleKey } from '../../../../core/studio/analytics.mjs';
 export function summarizeAnalytics(analytics = [], episodes = []) {
   const rows = Array.isArray(analytics) ? analytics : [];
   const epById = new Map();
@@ -252,35 +253,14 @@ export const SERIES_ORDER = [
 
 export function buildAnalyticsFromInsightsHistory(insightsHistory, episodes = []) {
   if (!insightsHistory || typeof insightsHistory !== 'object') return [];
-  const epByTitle = new Map();
-  for (const ep of Array.isArray(episodes) ? episodes : []) {
-    const clean = String(ep?.title || '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, ' ')
-      .trim();
-    if (clean) epByTitle.set(clean, ep);
-  }
-
-  const resolveEpisodeId = (rawId, text) => {
-    if (rawId != null && Number.isFinite(Number(rawId))) return Number(rawId);
-    const cleanText = String(text || '')
-      .toLowerCase()
-      .replace(/#shorts/gi, '')
-      .replace(/[^a-z0-9]+/g, ' ')
-      .trim();
-    if (!cleanText) return null;
-    for (const [titleKey, ep] of epByTitle.entries()) {
-      if (cleanText.includes(titleKey.slice(0, 24)) || titleKey.includes(cleanText.slice(0, 24))) {
-        return Number(ep.episode_id);
-      }
-    }
-    return null;
-  };
+  const { titles, match } = episodeIndex(episodes);
+  const resolveEpisodeId = (rawId, text) =>
+    rawId != null ? Number(rawId) : titles.get(normalizeTitleKey(text))?.episode_id;
 
   const rows = [];
   const ytVideos = Array.isArray(insightsHistory.youtube?.videos) ? insightsHistory.youtube.videos : [];
   for (const v of ytVideos) {
-    const epId = resolveEpisodeId(v.episode_id, v.title);
+    const epId = match(v)?.episode_id;
     if (epId == null) continue;
     rows.push({
       episode_id: epId,
