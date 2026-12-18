@@ -445,6 +445,15 @@ jobs:
             *) echo "::error::Unexpected credential paths"; exit 1 ;;
           esac
 
+      - name: Verify private copies of unpublished renders
+        if: always() && steps.gate.outcome == 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+        run: python -m core.ci.cloudinary_recovery "$CHANNEL"
+
       - name: Stage videos without a confirmed publish receipt
         id: fallback_videos
         if: always() && steps.gate.outcome == 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
@@ -454,25 +463,23 @@ jobs:
         run: python -m core.ci.artifact_retention "$CHANNEL"
 
       - name: Upload unconfirmed video fallback
-        if: always() && steps.fallback_videos.outcome == 'success'
-        continue-on-error: true
+        if: always() && steps.fallback_videos.outcome == 'success' && steps.fallback_videos.outputs.count != '0'
         uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.artifact_name_prefix }}-fallback-${{ github.run_number }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/shorts-fallback-video/
           compression-level: 0
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 2
 
       - name: Preserve videos if fallback staging failed
         if: always() && steps.fallback_videos.outcome == 'failure'
-        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.artifact_name_prefix }}-fallback-${{ github.run_number }}-${{ github.run_attempt }}
           path: ${{ inputs.artifact_video_paths }}
           compression-level: 0
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 2
 
       # Preserve media first. Successful catch-ups already have the job log
