@@ -80,6 +80,12 @@ At 23:00 each channel refills six reviewed backups. After both channels have thr
 
 Weekly and channel jobs share each channel's concurrency group. GitHub may replace an older pending run. Check for a replaced weekly report before rerunning it.
 
+### Recover an unpublished video
+
+Check the **Verify private copies of unpublished renders** step. Each verified manifest line lists the relative path, SHA-256 and authenticated Cloudinary public ID. In the corresponding channel account, locate `shorts_recovery/<channel>/<sha256>` and download the original privately. Check its SHA-256 before reusing it. Confirm the platform has no upload receipt before retrying.
+
+If credit checks, upload or download verification failed, retrieve the run's `-fallback-` artifact within two days. A failed fallback upload needs immediate attention. Ordinary successful runs keep their Actions log and summary without a separate diagnostic archive. See [legacy archive recovery](docs/legacy-artifact-recovery.md) for older ZIPs.
+
 ### Manual operation
 
 The channel workflows default to live catch-up. **Select dry_run=true for simulation.** An action without a safe simulator prints a preview and skips execution. This includes token health, authentication, playlist mutations, poster generation, render-only and preflight. Use diagnostics for real offline encoding. The dry workflow does not reconstruct publishing credentials or commit state.

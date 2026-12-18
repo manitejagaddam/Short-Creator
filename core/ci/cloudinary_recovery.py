@@ -14,6 +14,7 @@ import uuid
 import requests
 
 from core.ci.artifact_retention import CHANNEL_DIRS, fingerprint, receipt_file, unpublished_videos
+from core.ci.migrate_legacy_artifacts import Hold, cloud_budget
 from core.shared.cloudinary_client import cloudinary_sign, parse_cloudinary_url
 
 CHUNK_SIZE = 20 * 1024 * 1024
@@ -158,9 +159,10 @@ def verify_download(session, cfg, channel, video, digest):
 
 
 def archive_pending(
-    output: Path, receipts: Path | None, manifest: Path, channel: str, cloudinary_url: str,
+    output: Path, receipts: Path | None, manifest: Path, channel: str, cloudinary_url: str, *, pending=None,
 ) -> tuple[int, int]:
-    pending = list(unpublished_videos(output, receipts))
+    if pending is None:
+        pending = list(unpublished_videos(output, receipts))
     if not pending:
         return 0, 0
     verified = failed = 0
@@ -201,7 +203,20 @@ def main() -> None:
     channel = sys.argv[1]
     root = Path(CHANNEL_DIRS[channel]) / "output"
     manifest = Path(os.environ["RUNNER_TEMP"]) / "shorts-recovery.jsonl"
-    saved, failed = archive_pending(root, receipt_file(), manifest, channel, os.getenv("CLOUDINARY_URL", ""))
+    receipts = receipt_file()
+    pending = list(unpublished_videos(root, receipts))
+    if not pending:
+        print("No unpublished videos to archive.")
+        return
+    raw = os.getenv("CLOUDINARY_URL", "")
+    try:
+        with requests.Session() as session:
+            if sum(video.stat().st_size for video in pending) > cloud_budget(raw, session):
+                raise Hold("Insufficient private recovery headroom")
+    except (Hold, ValueError, TypeError, AttributeError, requests.RequestException):
+        print("::warning::Private storage quota unavailable or insufficient. Using GitHub fallback.")
+        raise SystemExit(1) from None
+    saved, failed = archive_pending(root, receipts, manifest, channel, raw, pending=pending)
     print(f"Private Cloudinary recovery: {saved} confirmed, {failed} failed.")
     if manifest.exists():
         for line in manifest.read_text(encoding="utf8").splitlines():

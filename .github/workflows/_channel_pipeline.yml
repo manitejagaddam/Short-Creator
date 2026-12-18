@@ -446,6 +446,7 @@ jobs:
           esac
 
       - name: Verify private copies of unpublished renders
+        id: private_copy
         if: always() && steps.gate.outcome == 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
         timeout-minutes: 5
         continue-on-error: true
@@ -456,7 +457,7 @@ jobs:
 
       - name: Stage videos without a confirmed publish receipt
         id: fallback_videos
-        if: always() && steps.gate.outcome == 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
+        if: always() && steps.private_copy.outcome != 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
         continue-on-error: true
         env:
           CHANNEL: ${{ inputs.channel }}
@@ -485,7 +486,7 @@ jobs:
       # Preserve media first. Successful catch-ups already have the job log
       # and delivery summary, and Zinker logs can contain large PNG frames.
       - name: Upload diagnostic logs
-        if: always() && steps.gate.outputs.mode != 'skip' && steps.gate.outcome == 'success' && (failure() || (inputs.action != 'run_catchup' && inputs.action != 'refill_reserve' && inputs.action != 'nightly' && inputs.action != 'long_step'))
+        if: always() && steps.gate.outputs.mode != 'skip' && (failure() || inputs.action == 'sunday_analytics')
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:

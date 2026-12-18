@@ -128,3 +128,15 @@ class CloudinaryRecoveryTests(unittest.TestCase):
                 response.iter_content.return_value = [data]
                 recovery.archive_pending(self.output, receipts, self.manifest, "zinker", "cloudinary://key:test@fake")
                 self.assertEqual(len(list(unpublished_videos(self.output, receipts))), expected)
+
+    def test_no_pending_no_requests_and_low_credit_routes_to_github(self):
+        with patch.dict(os.environ, {"RUNNER_TEMP": self.tmp.name}), patch.object(
+            recovery.sys, "argv", ["recovery", "zinker"]
+        ), patch.object(recovery, "unpublished_videos", side_effect=[[], [self.video]]), patch.object(
+            recovery, "cloud_budget", return_value=0
+        ) as quota, patch.object(recovery, "archive_pending") as archive:
+            recovery.main()
+            quota.assert_not_called()
+            with self.assertRaises(SystemExit):
+                recovery.main()
+            archive.assert_not_called()
