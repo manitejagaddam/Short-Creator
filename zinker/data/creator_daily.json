@@ -1,670 +1,122 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "version": 1,
-  "approved": {
-    "32": {
-      "score": 98,
-      "saved_backup": true,
-      "reason": "director unavailable"
-    },
-    "33": {
-      "score": 96,
-      "saved_backup": true,
-      "reason": "writer unavailable"
-    }
+  "approved": {},
+  "errors": {
+    "34": "Research unavailable: Deferred",
+    "35": "Research unavailable: Deferred"
   },
-  "errors": {},
-  "calls": 25,
-  "rejected": [
-    "32:0",
-    "33:0"
-  ],
-  "progress": {
-    "32:1": {
-      "facts": [
-        {
-          "claim": "Spaced practice improves exam retention by combining spacing and retrieval practice.",
-          "sources": [
-            {
-              "url": "https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/spacedopractice/",
-              "quote": "Revisiting should mean retrieving or applying the concept through new problems on the same ideas, combining the benefits of spacing and retrieval practice."
-            }
-          ]
-        }
-      ],
-      "stage": "select",
-      "draft": {
-        "title": "The Midnight Retrieval: Why Do Students Keep Re‑Reading the Same Question?",
-        "hook": "Locker spits same paper.",
-        "hook_framework": "daily_relatable_snap",
-        "lesson": "",
-        "comment_cta": "Which friend does this remind you of?",
-        "end_card_text": "SEND THIS TO THE CULPRIT",
-        "scenes": [
-          {
-            "id": 1,
-            "name": "Hook",
-            "duration_hint": 2.2,
-            "pause_after_sec": 0.1,
-            "narration": "Locker spits same paper.",
-            "delivery": "urgent whisper",
-            "speaker": "Narrator",
-            "camera_motion": "zoom_punch_in",
-            "transition": "whip_pan",
-            "on_screen_text": "NO WAY!",
-            "speaker_badge": "STORY",
-            "sfx": "pop_skid",
-            "music_mood": "bouncy",
-            "image_prompt": "A watercolor college hallway locker door flung open, a white round-headed stickman with a tangerine scarf lunges as a single exam paper flies out, other stickmen watch, ink lines crisp, no text bubbles."
-          },
-          {
-            "id": 2,
-            "name": "MainDoodle explains",
-            "duration_hint": 2.3,
-            "pause_after_sec": 0.12,
-            "narration": "Again? This is spaced practice.",
-            "delivery": "panicked fast",
-            "speaker": "MainDoodle",
-            "camera_motion": "pan_right",
-            "transition": "zoom_dissolve",
-            "on_screen_text": "",
-            "speaker_badge": "ME",
-            "sfx": "whoosh",
-            "music_mood": "bouncy",
-            "image_prompt": "Stickman MainDoodle with bright scarf stretches arms toward the locker, eyes wide, a second identical paper hovering, background shows a chalkboard with scribbles, watercolour style."
-          },
-          {
-            "id": 3,
-            "name": "CalmFriend remarks",
-            "duration_hint": 2.1,
-            "pause_after_sec": 0.08,
-            "narration": "Same page, same jokes.",
-            "delivery": "deadpan calm",
-            "speaker": "CalmFriend",
-            "camera_motion": "ken_burns_in",
-            "transition": "slide_left",
-            "on_screen_text": "",
-            "speaker_badge": "FRIEND",
-            "sfx": "ding",
-            "music_mood": "bouncy",
-            "image_prompt": "CalmFriend tall stickman with tiny glasses holds a notebook, looks at the paper with a flat expression, locker glows faintly, watercolour background shows other lockers."
-          },
-          {
-            "id": 4,
-            "name": "HyperFriend hype",
-            "duration_hint": 2.0,
-            "pause_after_sec": 0.09,
-            "narration": "Level up, memory boost!",
-            "delivery": "excited bounce",
-            "speaker": "HyperFriend",
-            "camera_motion": "dramatic_tilt",
-            "transition": "cut_flash",
-            "on_screen_text": "",
-            "speaker_badge": "BUDDY",
-            "sfx": "boing",
-            "music_mood": "bouncy",
-            "image_prompt": "HyperFriend short stickman jumps, crown wobbling, eyes sparkling, papers swirling around, locker door still ajar, watercolour splashes emphasize motion."
-          },
-          {
-            "id": 5,
-            "name": "First pull result",
-            "duration_hint": 2.2,
-            "pause_after_sec": 0.11,
-            "narration": "First pull, I nailed one problem.",
-            "delivery": "proud grin",
-            "speaker": "MainDoodle",
-            "camera_motion": "pan_left",
-            "transition": "whip_pan",
-            "on_screen_text": "",
-            "speaker_badge": "ME",
-            "sfx": "yay",
-            "music_mood": "bouncy",
-            "image_prompt": "MainDoodle holding the paper triumphantly, a solved equation highlighted, other stickmen clapping, hallway lights flicker, watercolor texture."
-          },
-          {
-            "id": 6,
-            "name": "Second pull fail",
-            "duration_hint": 2.1,
-            "pause_after_sec": 0.07,
-            "narration": "Second pull, still clueless.",
-            "delivery": "sighing",
-            "speaker": "CalmFriend",
-            "camera_motion": "ken_burns_out",
-            "transition": "slide_left",
-            "on_screen_text": "",
-            "speaker_badge": "FRIEND",
-            "sfx": "pop_skid",
-            "music_mood": "bouncy",
-            "image_prompt": "CalmFriend flips the paper, a blank space where answer should be, shrugging shoulders, locker humming, watercolor shadows."
-          },
-          {
-            "id": 7,
-            "name": "Third pull belief",
-            "duration_hint": 2.3,
-            "pause_after_sec": 0.06,
-            "narration": "Third pull, I swear it’s enchanted.",
-            "delivery": "dramatic gasp",
-            "speaker": "HyperFriend",
-            "camera_motion": "zoom_punch_in",
-            "transition": "whip_pan",
-            "on_screen_text": "",
-            "speaker_badge": "BUDDY",
-            "sfx": "whoosh",
-            "music_mood": "bouncy",
-            "image_prompt": "HyperFriend eyes glowing, paper levitating, magical sparkles around locker, other stickmen looking amazed, watercolor glow effect."
-          },
-          {
-            "id": 8,
-            "name": "Punchline",
-            "duration_hint": 2.2,
-            "pause_after_sec": 0.4,
-            "narration": "Locker just repeats, no extra credit.",
-            "delivery": "deadpan grin",
-            "speaker": "MainDoodle",
-            "camera_motion": "dramatic_tilt",
-            "transition": "cut_flash",
-            "on_screen_text": "",
-            "speaker_badge": "ME",
-            "sfx": "ding",
-            "music_mood": "bouncy",
-            "image_prompt": "MainDoodle leans against locker, paper falling again, shrugging, HyperFriend and CalmFriend in background laughing, watercolour style loops back to opening scene."
-          }
-        ]
-      },
-      "revisions": 0,
-      "feedback": {
-        "score": 10.15,
-        "notes": [
-          {
-            "id": "hook",
-            "issue": "First second is muted and lacks a clear, attention‑grabbing question or surprise; the hook feels generic.",
-            "fix": "Add a brief spoken line that poses a puzzling question (e.g., “Why does the locker keep spitting the same paper?”) and ensure the audio starts immediately."
-          },
-          {
-            "id": "twist",
-            "issue": "No explicit reversal or payoff in the second half; the punchline repeats the premise without a surprising insight.",
-            "fix": "Introduce a ‘but’ moment that reveals the real learning point (e.g., “But the real secret is spaced practice – the locker is just a metaphor.”)."
-          },
-          {
-            "id": "dialogue",
-            "issue": "Lines are delivered as rapid jokes rather than conversational questions to the viewer.",
-            "fix": "Re‑phrase some narration as direct questions (“Did you notice how the same paper shows up again? What does that tell us about memory?”)."
-          },
-          {
-            "id": "pronunciation/captions",
-            "issue": "No explicit mention of captions; ensure all spoken terms like “spaced practice” appear as on‑screen text for clarity.",
-            "fix": "Add caption overlays for key concepts."
-          }
-        ]
-      },
-      "ranked_drafts": [],
-      "selected": true
-    },
-    "33:1": {
-      "facts": [
-        {
-          "claim": "The Moon does not make its own light; moonlight is reflected sunlight.",
-          "sources": [
-            {
-              "url": "https://science.nasa.gov/moon/moon-phases/",
-              "quote": "The Moon does not make its own light. \"Moonlight\" is actually reflected sunlight."
-            }
-          ]
-        }
-      ],
-      "stage": "verify"
-    }
-  },
+  "calls": 1,
+  "rejected": [],
+  "progress": {},
+  "fifo": [],
   "slot_ids": {},
-  "assignments": {
-    "32": [
-      {
-        "category": "exams",
-        "title": "Sunday Sprint: The Exam Countdown",
-        "angle": "Students scramble to finish syllabus after SPPU mandates Sunday classes, leading to comedic study hacks and last‑minute group revisions.",
-        "query": "Savitribai Phule Pune University Sunday classes exam schedule April 2027 news",
-        "source": 5,
-        "scores": {
-          "relevance": 88,
-          "curiosity": 82,
-          "storytelling": 77,
-          "visuals": 68,
-          "freshness": 92,
-          "originality": 73,
-          "performance": 79
-        },
-        "score": 80.28,
-        "news": {
-          "title": "SPPU asks colleges to hold Sunday classes, finish exams by April 15",
-          "url": "https://www.hindustantimes.com/cities/pune-news/sppu-asks-colleges-to-hold-sunday-classes-finish-exams-by-april-15-101797358772122.html",
-          "publisher": "Hindustan Times",
-          "date": "2026-12-16T02:08:00+00:00",
-          "excerpt": "PUNE: With drought conditions across Maharashtra affecting students and their families, Savitribai Phule Pune University (SPPU) has asked affiliated autonomous colleges and recognised autonomous institutions to revise academic schedules and complete syllabi an"
-        }
-      },
-      {
-        "category": "exams",
-        "title": "The Midnight Retrieval: Why Do Students Keep Re‑Reading the Same Question?",
-        "angle": "A comic look at spaced practice where a student keeps pulling the same exam paper out of a magical locker, thinking each retrieval will boost memory.",
-        "query": "spaced practice benefits exam retention",
-        "source": null,
-        "card": "exams",
-        "scores": {
-          "relevance": 92,
-          "curiosity": 85,
-          "storytelling": 78,
-          "visuals": 80,
-          "freshness": 70,
-          "originality": 75,
-          "performance": 68
-        },
-        "score": 83.25,
-        "news": null
-      }
-    ],
-    "33": [
-      {
-        "category": "space",
-        "title": "When the Campus Observatory Starts Broadcasting Bollywood Hits",
-        "angle": "First choice: A quirky astronomy club accidentally hijacks the college’s satellite feed, turning nightly sky‑watch sessions into impromptu dance parties.",
-        "query": "Indian college astronomy club prank satellite broadcast",
-        "source": null,
-        "scores": {
-          "relevance": 65,
-          "curiosity": 90,
-          "storytelling": 85,
-          "visuals": 80,
-          "freshness": 50,
-          "originality": 88,
-          "performance": 78
-        },
-        "score": 80.69,
-        "news": null
-      },
-      {
-        "category": "space",
-        "title": "Moonlight Misunderstood: Who’s Really Lighting Up the Night?",
-        "angle": "A visual gag where a student points a flashlight at the Moon and the reflected “moonlight” bounces back, revealing the truth that the Moon has no own glow.",
-        "query": "moonlight reflected sunlight explanation",
-        "source": null,
-        "card": "space",
-        "scores": {
-          "relevance": 95,
-          "curiosity": 88,
-          "storytelling": 80,
-          "visuals": 92,
-          "freshness": 75,
-          "originality": 82,
-          "performance": 70
-        },
-        "score": 88.25,
-        "news": null
-      }
-    ]
-  },
+  "assignments": {},
   "candidates": [
     {
-      "title": "AILET 2027 Result Live (OUT) Updates: NLU Delhi Releases Result, Final Answer Key Released",
-      "url": "https://www.shiksha.com/news/law-ailet-2027-result-live-final-answer-key-cutoff-updates-blogId-249490",
+      "title": "capricorn horoscope today",
+      "url": "https://www.vogue.in/content/capricorn-horoscope-today-december-18-2026",
       "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 00:30:00 -0800",
-      "excerpt": "AILET 2027 Result Live (OUT) Updates: NLU Delhi Releases Result, Final Answer Key Released"
+      "date": "Thu, 17 Dec 2026 21:40:00 -0800",
+      "excerpt": "Capricorn Horoscope Today: December 18, 2026"
     },
     {
-      "title": "spencer johnson",
-      "url": "https://www.cricbuzz.com/cricket-series/ipl-2027/auction/players/13143",
-      "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 00:30:00 -0800",
-      "excerpt": "Spencer Johnson Auction Price & Team - IPL 2027"
+      "title": "Winter school timings revised across India: Check latest updates from UP, Punjab and Jammu and Kashmir",
+      "url": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxNRVU5THp0ZEs0eFNVOEtXVXQ2Z0FTd01QeXZXckhLXzdKcmZ5Xy13c2Nmb3g1NE96U2d1UG1BdTBRY2NvdUdvQlBnQUFYYzhYekxiRmNuZm1SM1huV3ZOalU2WENyMHEzZXA2V3o2SnJZd0toak9GVXBBYVlmbTM4TmhpQTFFeWFMT0Z0Y1hQWFFzdENYN01TMXFVVUtlU2dhY0U3SjB3X05NMzNsQXlyTFdrdm5NOUQ1VE4zdzVZcGlJWk9FWlJzd3dqLXVJLTFzaVdCYkYyR2RxZENBbDBZSVJSWnNTbXlVMEZ1ajVsVmV3UHhKdzRqZ1Q5UldSakRLMWZoQXc4Sk_SAY4CQVVfeXFMUC1ST01VVDRzWUhBZ1VsSmxUUHN0aHRNUjVraGkzb1lkM0N1YjlBSmMzbTk1ZDNrc3ZWcTlxSUxkX0x2aVZPT2dOYmJaTVFfTlpRNnVhTkFza25iOUJtZGl1Y0w0R2xWVFpBcW15blBEVXBWRkZIRkxkel81Vm92V3p6cHlCUHJYOHVXMUQ1UjFXdHROUzNkNzJWcGJHZHJsRTdYd0dJbjRXT3NvZnRXQ1dFdm1qeGx6LVZUc1k0cV96MnFjSjJuUnlNTTF4eWtfaEtCQm44SF9KenhyYVdsTWJUaXBvSUhER0UxeGxTWV84dlMyZE0ydERQQnBYaWoxSDVqYV9Fbk9LaGJkT0JB?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 03:16:00 GMT",
+      "excerpt": "Winter school timings revised across India: Check latest updates from UP, Punjab and Jammu and Kashmir - The Times of India"
     },
     {
-      "title": "IPL and WPL are the two biggest cricket leagues in the world: Mr Devajit Saikia",
-      "url": "https://www.bcci.tv/videos/s-ipl-and-wpl-are-the-two-biggest-cricket-leagues-in-the-world-mr-devajit-saikia-xyy20s",
-      "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 00:30:00 -0800",
-      "excerpt": "IPL and WPL are the two biggest cricket leagues in the world: Mr Devajit Saikia"
+      "title": "They Work in Silicon Valley but Fly Back for Finals. They're 'Vibeschooling.'",
+      "url": "https://www.nytimes.com/2026/12/15/business/vibeschooling-ai-college-students.html",
+      "publisher": "hn_algolia",
+      "date": "2026-12-18T01:02:56Z",
+      "excerpt": ""
     },
     {
-      "title": "tim david",
-      "url": "https://www.iplt20.com/players/975975b3-d61c-4772-8271-a50be4e607d9/tim-david/stats",
-      "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 00:20:00 -0800",
-      "excerpt": "Tim David Stats"
+      "title": "India needs national strategy for football as mandatory school subject under PE: Book",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPcVB1bUtobldHaHdvOUppQTdsc2dlcXZpbGRvdnBiUVY0aEt1S1RZcUE2Z0pJYlFGV3BnRnVwV0F5X2hpbXZqS3FUdHE5MTVCMVNRdEtrYzJDWnBfQWdZV1BhYUdPRVNxOWYzVTg5RkNWV0VhaHc2Nno3TW5sMnE2d3pRSTdkaTV0b1hucEdNVEpkRldaeFVLNVNnWXFwX2JhNVRUWUpFTmwxY18tMk1uTkxvMXNpcDjSAbsBQVVfeXFMTjJBZGVaajNKMk44cE9GRzBvblRxQWhmeV9qMjhkTW5SX2k1M3dKaERtMFdVZ0xENGJzN2pGb19MZ1FVMjdXV3QyNUk1Vmt5d2doUEZ1aTRVanJLWWxNRm1WbE45RXcyVjNhU2cwd05JQm9Wa25Kc05QVkpndHBnYXc0NlFYbTZlZzMza19IcElWamNvSzA5T1Y5U2J3bF9scXJCRkRmX1REdmZwZWpJMkxrLXJ0WThPTlBtMA?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 22:49:21 GMT",
+      "excerpt": "India needs national strategy for football as mandatory school subject under PE: Book - Daily Excelsior"
     },
     {
-      "title": "South Africa Vs England, Match yet to begin",
-      "url": "https://navbharattimes.indiatimes.com/sports/cricket/live-score/sa-vs-eng/12-17-2026/scoreboard/matchid-saen12172026269793.cms",
-      "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 00:20:00 -0800",
-      "excerpt": "South Africa Vs England, Match yet to begin"
+      "title": "Collective Effervescence",
+      "url": "https://en.wikipedia.org/wiki/Collective_effervescence",
+      "publisher": "hn_algolia",
+      "date": "2026-12-17T21:03:23Z",
+      "excerpt": ""
     },
     {
-      "title": "SPPU asks colleges to hold Sunday classes, finish exams by April 15",
-      "url": "https://www.hindustantimes.com/cities/pune-news/sppu-asks-colleges-to-hold-sunday-classes-finish-exams-by-april-15-101797358772122.html",
-      "publisher": "Hindustan Times",
-      "date": "2026-12-16T02:08:00+00:00",
-      "excerpt": "PUNE: With drought conditions across Maharashtra affecting students and their families, Savitribai Phule Pune University (SPPU) has asked affiliated autonomous colleges and recognised autonomous institutions to revise academic schedules and complete syllabi an"
+      "title": "Palampur veterinary students take part in campus recruitment drive",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPNUE4cXpKY1VYSElNWEdnSkxzY2owU3RIZ1NNRkhmZmhKbU5QaE5TS1lOMHJvYzk3YWpGNE9STV9NclhTcHctM2xkZjZMVkdTQXlIdW5iU05naFBneHFLb3BNNzA1czgyRG9mX3BSYUZJc0NsZVdaTlRhczFSbGk0QnU3ZVBqcGtmdkMzV3BtNjVTRUJRa3Y4VjVlS3NxbmNIZTJR0gGnAUFVX3lxTE93ek0wckljQ0p6UERuQlUtT1FLQk1TVWpsaW5yUlFaYkNiN0IwcHU5S3ZtS3hFQm53SHVNYVFFWUVhYU1DZVNiZFhBUzVWMlJrVUVJeUw4Z2QzQ0RPcWZjaGdfLTFkMEFlZThfcU1HU3h6VEhmeWRMTE1IWVZKUmQ2TFNXREI2ZlE4NWp5M200NUdKd0toeEJxTlVwSG1RYm1XSm5CXzNZ?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 19:59:35 GMT",
+      "excerpt": "Palampur veterinary students take part in campus recruitment drive - The Tribune"
     },
     {
-      "title": "TN to convert 29 social justice school hostels to college hostels",
-      "url": "https://www.newindianexpress.com/states/tamil-nadu/2026/Dec/16/tn-to-convert-29-social-justice-school-hostels-to-college-hostels",
-      "publisher": "The New Indian Express",
-      "date": "2026-12-16T02:07:00+00:00",
-      "excerpt": "CHENNAI: The state government has sanctioned Rs 6.35 crore to convert 29 school hostels run by the Backward Classes, Most Backward Classes and Minorities Welfar"
+      "title": "Innovations (India) Inc. and Dr. L.H. Hiranandani College of Pharmacy Sign MoU to Advance Medical Cannabis Research in India",
+      "url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxOSjRNR0RpaGZFV3R5YWJjY0Fib2h5ZVlRbHFNV0stczgzYnBQTk85LUFteEZIVk1pOXd0czRqblI3X3Z5d2k3RVcwd1lnU3VGeThWYl9vM19lQnM1OXFOT0hkcGVtOEdrSnFzM05QUGF3ckdReUY5QTFLeGxUenpqNkVyVE9kTGdnX2FVUjAtM0lBeVFqS1loTjc2TFVFVlRTb0IzdTVZaFNqWExrTm9mcDkzamk4dDNWUi1DTnk1WkoxY2hGdzk0WkdpSzJOVXZfQks0MzFia0VIMko5MTJVeUNLX0ZDS1pwSV9Vc21Vb3lLOWNDQWF3Wnp2VHFudEk?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 17:52:19 GMT",
+      "excerpt": "Innovations (India) Inc. and Dr. L.H. Hiranandani College of Pharmacy Sign MoU to Advance Medical Cannabis Research in India - ANI News"
+    },
+    {
+      "title": "Show HN: profiler-md – Let your coding agent read performance profiles",
+      "url": "https://github.com/TomerAberbach/profiler-md",
+      "publisher": "hn_algolia",
+      "date": "2026-12-17T15:52:11Z",
+      "excerpt": ""
+    },
+    {
+      "title": "School assembly news headlines for December 18, 2026: Top India, International, Sports and Business news",
+      "url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxQV0JGY3BnWTJBbVJWd01SYlYwWHZuZHNuYnY3c0VYLVNtS0pDV1dnRTQwQktlVmc1SHNNdFlPTW9LSk11TF9NM0ZlaFNOeVg1N0NsNXdrcm1SNXZGYnA4Ym1OajFOaWFYY3l1eS04SzhBRTFWUW1jVXozeUFiSzJES1FpTndROThxVmZ3M0FpOWxELWQ3YlB1bGtJWWFCUFBIb250em5IZXRqOFR0MGt0aDVkSVh6SC1JSWJydDI5djBBWTg1cmVwLTV6S1A1QVkzejJ0NmE4alprR3BabllVRzBmY3FHbFZYODVwaHVra3lRWk5S0gH6AUFVX3lxTE1XQXRCeGpSYTVvUzZ3a3RyeXI1WUQwSjZHT3pDSmxFZjFzNnI5YnEwc2RMOHJjSDR2c1hDZGl5SU1kR0FJdS1BbnFxTjdid3VVX1YzQU1DVTBYZ0ZDemN2bERKZEdVVGxVUVh4M1FaU3Q5RHg5cUh2XzNqbHFrekNrc3pjYkZFZUlrblo3LVB2TXUzbVUxTjQ2blMydXJSMXFIRlJZVHNfMjc3Ql9mZWhxMnJ4VXJFV0hBV1JGM29HeUtJd3E3SWctc0t2MnQzUkQwUFFxZkF5Y1YzRzNrVDBnUnRMQTdtRkF3UUFsczVpckU0Vm9JUEhTS0E?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 13:04:00 GMT",
+      "excerpt": "School assembly news headlines for December 18, 2026: Top India, International, Sports and Business news - Education Times"
+    },
+    {
+      "title": "India-EU deal opens €93.5 billion in European research funding to Indian universities and scientists",
+      "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNc1pRY1FqbGRQSUJ2R0Ywd1FDbHBvOWpVbDhWT2FTQUU0M3pMcWx2cmFYOUpZYVhvQ3dxQllIMmU2bzQ3WC0xTFpsRVViWFhvMS1sbmRPZmx6Z09XS2JObWd2OFprVm1pcTU5MGYtWXN2SWFMeHJ4THdiT1UyS2xkVWdHWGFPWVZ0bnB5RUswazc0TmdQS1d3LWJVRl9ObU1IRDgtRngzZ1ZVQ25mOGtCdG9qQUYtNURIajVJa0s2MGZLRDJyZ0tlWmJlWGk0VzQ4eGhqOHRmSlZKLWNzd2dBWTV0Q3FKWUZJdV9ZZU5TV0hGekZ3MXfSAfsBQVVfeXFMUEpRd2xHTVRFaGptTmRpYk5hV0hBczllSG9JaWtuS2l1OUgtZVp4RGh6VUw0c2RYaXdsbnVHR1MyWFFoWEdBeEZEa3VhVXhMbTN6OXhmMjIwdFpzdjFkVThnSlJyYjR5Y29yZEFrcmh0eWk2eHNJLWdmYTJ0am1jd3VBR3dmSFY2cUxNYUZpUHRpLUZlbk5UZ2pKWFloTXdZaWNjZ1VacElDTkVwaXpTWHJBRUx6WVN2RjVLOVJrb1ZmcWM2dFFwbFJXRkNCeFkweDdqZEZ6bENyQy1jbWNiRG9fODZTc2U3djV5UHNhUzYxcmZFelNiX0ppNzg?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 12:00:08 GMT",
+      "excerpt": "India-EU deal opens €93.5 billion in European research funding to Indian universities and scientists - The Economic Times"
+    },
+    {
+      "title": "'Rs 370 biryani' remark: SC transfers Maharashtra FIR against comedian Pranit More to Gurugram",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNbFZKX1JnUEhDUUV4MWpTN2JvSExLLUg3Ry14SDJPMzBiTlZnbG14QTFXQ1V2dllQczVLcGRkeTBkNzZHR2tQc1JfMVNhT3FlUTV2c2YwbDVCRmRPVnoyOTgwcDloV3RtNkJ3TXh6WERfV1kzMVZ6dkNnZmF6bkRFRjI0b0ljYWJiaEFNRGtCSEo1WThMbTBkU0dHWmNBamZQVWh2Y0JWckRpRGR0QzF1OFIxbERBamVjZDNyTEkyWWJQUQ?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 11:54:39 GMT",
+      "excerpt": "'Rs 370 biryani' remark: SC transfers Maharashtra FIR against comedian Pranit More to Gurugram - Udayavani"
+    },
+    {
+      "title": "Two IIST students selected for ISRO receive a hero’s welcome back home in Assam",
+      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQRnJVbWtYOV9lMHhqcXR0S1VUWTV0dF9VMjh5UVMwcFMzQzM0VHoza3V6ek1hR3lKYlNFSVhqNTIyRDJXSFhnMmZqTktDS2RXTUoyTHhqZ0wzUUJ6My1KQ1FqbXZndXl6TDlLWkxHZHNwMHFoVWFlay1pbFMxaFpXXy1vTWE3Z1hoOWR1OWRQNl9wWUpwemF0VnlFa1NnZi1lQjN3UkNHb29heEs3UGcyQlZDOVFsbUNPTlFqNHNiTFB2Y1hhTVhFREhoVkFTMXJMVHfSAd8BQVVfeXFMTi05ZzhPWl9Sbm5Memw3NUJnV0pqWFVUN3gxLUpyWVZiazV6N1JkZDR6MldLR010UG1lZXNyTWx2ZWpLcWo0aTJ3YjFZeV9pc0JqLXJ2VXZBUldoYW4xWWtLa29XREp2cXUzNmhpWGg3T1FUMXZoVV90NF9kWTVmcDE2S2pQbE1DZmtsQzVpSW5yWm1Xckk2ckJSY2RGVVZENFdkXzZ6ZF9nX0VEZjBUeDZLc1VzOExQdlZRWVpFcW5BM2E3dU5OVWZFM0QtUF9TelR3THJUcEdmS19XdEpIdw?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 10:35:12 GMT",
+      "excerpt": "Two IIST students selected for ISRO receive a hero’s welcome back home in Assam - The New Indian Express"
+    },
+    {
+      "title": "Want To Level Up Your Riding Game in 2027? California Superbike School Is Coming Back To India",
+      "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxOdHp5UkpSdmJFZk1ZZ2g2SkhDeTRQSVFlQWZKTExyQm10VkozdER0WVlGOHN6RUR3U2ZwZWFBcjUwekZmU2dSQm5US1NDaHdPUkRGNmMtX2w3Nm9qMG5vXzdhMmFxalhSQVZnd3B4SGxhX3pvd1RJTVR0eWtHWFhOajV0QUgyc0x1cGxzM2dVNFVleGpOYXJ2S2xkQWFWUW03S1hoMTR5VWZtMUpKR3ZmU3FNN3R1Y3ZLNURYcmNjQnFRTHBBQ2hRamdabXZ5dTNBLTZ6dlljZ2o3QllXN0lYdk1zcmlXejNF?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 09:55:28 GMT",
+      "excerpt": "Want To Level Up Your Riding Game in 2027? California Superbike School Is Coming Back To India - ZigWheels.com"
+    },
+    {
+      "title": "More Indian Women Are Studying in the US, but Marriage and Financial Pressures Persist, Says Prodigy Finance",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZXVJSTJLTUs3S1o3MWNnMS01YjZ6b3NCWDZJRm16VFd2LVJYM1ByTjJxczVYUU9yb19rZndHUjBfZ3czdGRmWXdfQU9SRDhhTWYwdjQ2b1ptd0Q0NlVVMDQyTHhnMklSSzVTNUhDRTFXNkNNZUJpNENuNWRqYzA5clltUEhyNDdpLVotMWNia2w2MnNuNnFvcnRIUlcxM0dWMkVpdzZxd21QWENjVmVrbEhQVTdwX2VyQ09waC1hX21xUQ?oc=5",
+      "publisher": "google_news",
+      "date": "Thu, 17 Dec 2026 08:12:22 GMT",
+      "excerpt": "More Indian Women Are Studying in the US, but Marriage and Financial Pressures Persist, Says Prodigy Finance - Prittle Prattle News"
+    },
+    {
+      "title": "2-in-1 laptop vs tablet with keyboard: What should you really buy?",
+      "url": "https://www.pcquest.com/computers-laptops/2-in-1-laptop-vs-tablet-with-keyboard-12918454",
+      "publisher": "PCQuest",
+      "date": "2026-12-17T05:55:17+00:00",
+      "excerpt": "Can a tablet with a keyboard replace your laptop? Compare Windows 2-in-1 laptops, iPads and Android tablets on software, everyday usability and prices in India."
     }
-  ],
-  "selection": [
-    [
-      {
-        "category": "space",
-        "title": "When the Campus Observatory Starts Broadcasting Bollywood Hits",
-        "angle": "First choice: A quirky astronomy club accidentally hijacks the college’s satellite feed, turning nightly sky‑watch sessions into impromptu dance parties.",
-        "query": "Indian college astronomy club prank satellite broadcast",
-        "source": null,
-        "scores": {
-          "relevance": 65,
-          "curiosity": 90,
-          "storytelling": 85,
-          "visuals": 80,
-          "freshness": 50,
-          "originality": 88,
-          "performance": 78
-        },
-        "score": 80.69,
-        "news": null
-      }
-    ]
-  ],
-  "fifo": [],
-  "refills": {
-    "32": 1,
-    "33": 1
-  },
-  "refill_error": "topic critic unavailable",
-  "rejection_reasons": {
-    "32:1": "Script failed editorial gate",
-    "33:1": "Script failed editorial gate"
-  },
-  "policy_retries": [
-    "32",
-    "33"
-  ],
-  "selected": {
-    "32": {
-      "token": "32:1",
-      "title": "The Midnight Retrieval: Why Do Students Keep Re‑Reading the Same Question?",
-      "score": 10.15,
-      "original_hash": "ca824f8ce00a3c4aed5ac62cb43ed02240e190d99e0fb1f6d606b3924c2e810f"
-    }
-  },
-  "copies": {
-    "32": {
-      "title": "When Your Best Friend Claims He Has 100% Attendance",
-      "hook": "Sipping tapri chai at nine AM while claiming he never misses a single lecture.",
-      "lesson": "Attendance claims fade faster than hot tapri chai.",
-      "comment_cta": "Which friend uses last week's excuses for today's late entry?",
-      "end_card_text": "TAG THE FRIEND WHO IS ALWAYS LATE",
-      "next_tease": "",
-      "critic_score": 98,
-      "runtime_mode": "cringe_tease",
-      "scenes": [
-        {
-          "id": 1,
-          "name": "The Chai Flex",
-          "duration_hint": 4.71,
-          "pause_after_sec": 0.15,
-          "narration": "Sipping tapri chai at nine AM while claiming he never misses a single lecture.",
-          "speaker": "MainDoodle",
-          "camera_motion": "zoom_punch_in",
-          "transition": "whip_pan",
-          "on_screen_text": "NEVER MISSES?!",
-          "speaker_badge": "ME",
-          "sfx": "pop_skid",
-          "music_mood": "bouncy",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Hand-drawn watercolour college courtyard featuring a lively chai tapri stall and a clock tower set to 9:15 AM. doodle stickman white round-headed stickman character wearing a bright tangerine neck scarf holds a steaming clay cup casually. doodle stickman white oval-headed stickman character wearing tiny round glasses stands nearby holding a sky-blue notebook, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "smug flex"
-        },
-        {
-          "id": 2,
-          "name": "Punctuality Speech",
-          "duration_hint": 4.97,
-          "pause_after_sec": 0.18,
-          "narration": "Brother, attendance is a lifestyle. I am literally punctual every single day.",
-          "speaker": "MainDoodle",
-          "camera_motion": "ken_burns_in",
-          "transition": "slide_left",
-          "on_screen_text": "100% PUNCTUAL!",
-          "speaker_badge": "ME",
-          "sfx": "boing",
-          "music_mood": "bouncy",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolour stickman scene at the college chai tapri. doodle stickman stickman in a bright tangerine scarf poses heroically with stretchy arms, holding his clay chai cup high. doodle stickman stickman peers over his round glasses with a completely unamused, flat expression, clutching his sky-blue notebook, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "super confident, dramatic"
-        },
-        {
-          "id": 3,
-          "name": "Reality Check",
-          "duration_hint": 4.58,
-          "pause_after_sec": 0.2,
-          "narration": "You arrived fifteen minutes late today. The professor locked the door.",
-          "speaker": "CalmFriend",
-          "camera_motion": "pan_left",
-          "transition": "cut_flash",
-          "on_screen_text": "DOOR LOCKED.",
-          "speaker_badge": "FRIEND",
-          "sfx": "whoosh",
-          "music_mood": "bouncy",
-          "characters": [
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolour courtyard view showing the college clock tower clearly pointing to 9:20 AM and a classroom building with a closed door in the background. doodle stickman stickman in round glasses points toward the clock while holding his sky-blue notebook. doodle stickman stickman flinches nervously, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "deadpan reality check"
-        },
-        {
-          "id": 4,
-          "name": "The Fake Excuse",
-          "duration_hint": 4.58,
-          "pause_after_sec": 0.16,
-          "narration": "Bro, look! My bus tracker screenshot proves traffic delayed me!",
-          "speaker": "MainDoodle",
-          "camera_motion": "zoom_punch_in",
-          "transition": "whip_pan",
-          "on_screen_text": "PROOF HERE!",
-          "speaker_badge": "ME",
-          "sfx": "ding",
-          "music_mood": "bouncy",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "Close shot in watercolour style near a campus bulletin board. doodle stickman stickman with stretchy black ink arms waves a tiny doodle smartphone excitedly, his tangerine neck scarf fluttering as he tries to justify his delay. doodle stickman stickman leans in slowly to inspect, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "panicked defensive burst"
-        },
-        {
-          "id": 5,
-          "name": "Exposing the Timestamp",
-          "duration_hint": 4.19,
-          "pause_after_sec": 0.6,
-          "narration": "That screenshot timestamp is from last Wednesday.",
-          "speaker": "CalmFriend",
-          "camera_motion": "dramatic_tilt",
-          "transition": "slide_left",
-          "on_screen_text": "LAST WEEK?!",
-          "speaker_badge": "FRIEND",
-          "sfx": "pop_skid",
-          "music_mood": "bouncy",
-          "characters": [
-            "CalmFriend",
-            "ChillFriend"
-          ],
-          "image_prompt": "Watercolour stickman comedy beat by the courtyard bulletin board. doodle stickman stickman taps the phone screen deadpan while holding his sky-blue notebook, wearing tiny round glasses. doodle stickman stickman freezes in complete, awkward silence with big cartoon eyes wide open, Featuring chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "dry unimpressed monotone"
-        },
-        {
-          "id": 6,
-          "name": "The Punchline Loop",
-          "duration_hint": 4.97,
-          "pause_after_sec": 0.25,
-          "narration": "Relax! I am right on time for lecture... next semester.",
-          "speaker": "MainDoodle",
-          "camera_motion": "ken_burns_out",
-          "transition": "zoom_dissolve",
-          "on_screen_text": "NEXT SEMESTER!",
-          "speaker_badge": "ME",
-          "sfx": "splash",
-          "music_mood": "bouncy",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolour college courtyard setting near the chai tapri stall. doodle stickman stickman in a bright tangerine scarf slumps sheepishly, taking another slow sip from his clay chai cup. doodle stickman stickman shakes his head flatly while closing his sky-blue notebook, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "nervous sheepish chuckle"
-        }
-      ],
-      "hook_framework": "friend_roast_snap",
-      "critic_attempts": 0
-    },
-    "33": {
-      "title": "Rooftop Snack Chaos: One Bite Survives the Wind",
-      "hook": "Samosa tray flies, pakoras vanish, vada pav drenches.",
-      "lesson": "One dry line beats a storm of snacks.",
-      "comment_cta": "Which snack survived your rooftop?",
-      "end_card_text": "TAG YOUR FOOD BUDDY",
-      "next_tease": "",
-      "critic_score": 96,
-      "runtime_mode": "comedy_long",
-      "scenes": [
-        {
-          "id": 1,
-          "name": "Wind steals samosa",
-          "duration_hint": 4.2,
-          "pause_after_sec": 0.16,
-          "narration": "Samosa tray flies, pakoras vanish, vada pav drenches.",
-          "speaker": "Narrator",
-          "camera_motion": "zoom_punch_in",
-          "transition": "whip_pan",
-          "on_screen_text": "HUH?!",
-          "speaker_badge": "STORY",
-          "sfx": "whoosh",
-          "music_mood": "bouncy",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend",
-            "ChillFriend"
-          ],
-          "image_prompt": "Watercolour rooftop at dusk, single string‑lighted table, gusty wind tossing a tray of golden samosas. doodle stickman with bright tangerine scarf flails arms, eyes wide. doodle stickman in glasses watches, notebook half‑open, expression deadpan. Stray dog watches from railing, ears perked, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
-          "delivery": "urgent whisper"
-        },
-        {
-          "id": 2,
-          "name": "Pakoras poof",
-          "duration_hint": 4.0,
-          "pause_after_sec": 0.14,
-          "narration": "My friend shouts, \"Pakoras, come back!\"",
-          "speaker": "MainDoodle",
-          "camera_motion": "pan_left",
-          "transition": "zoom_dissolve",
-          "on_screen_text": "NOPE",
-          "speaker_badge": "ME",
-          "sfx": "boing",
-          "music_mood": "tense",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Close‑up of the table as the wind snatches a plate of pakoras, scattering crumbs. doodle stickman lunges, scarf fluttering, mouth open in a shout. doodle stickman raises an eyebrow, notebook still, a small smile. The stray dog darts toward the crumbs, tail wagging, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
-          "delivery": "panicked fast"
-        },
-        {
-          "id": 3,
-          "name": "Vada pav soak",
-          "duration_hint": 4.5,
-          "pause_after_sec": 0.18,
-          "narration": "I watch rain splash the vada pav like a soggy meme.",
-          "speaker": "CalmFriend",
-          "camera_motion": "ken_burns_in",
-          "transition": "slide_left",
-          "on_screen_text": "SOGGY",
-          "speaker_badge": "FRIEND",
-          "sfx": "splash",
-          "music_mood": "melancholy",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend",
-            "ChillFriend"
-          ],
-          "image_prompt": "Rain starts pouring over the rooftop, drenching a lone vada pav on the plate. doodle stickman, glasses glinting, holds notebook steady, lips pursed in a deadpan comment. doodle stickman looks horrified, scarf soaked. The dog shakes off water, droplets flying, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, no text, no watermarks",
-          "delivery": "dry deadpan"
-        },
-        {
-          "id": 4,
-          "name": "Desperate rescue",
-          "duration_hint": 4.3,
-          "pause_after_sec": 0.12,
-          "narration": "I grab a napkin, hope it’s a rescue mission.",
-          "speaker": "MainDoodle",
-          "camera_motion": "dramatic_tilt",
-          "transition": "cut_flash",
-          "on_screen_text": "SAVE?",
-          "speaker_badge": "ME",
-          "sfx": "pop_skid",
-          "music_mood": "urgent",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "doodle stickman lunges for a stray napkin on the floor, cape‑like scarf trailing. doodle stickman watches, notebook still, expression unchanged. The napkin flutters uselessly as the wind gusts harder, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles",
-          "delivery": "frantic gasp"
-        },
-        {
-          "id": 5,
-          "name": "Deadpan reaction",
-          "duration_hint": 4.8,
-          "pause_after_sec": 0.2,
-          "narration": "my friend sighs, \"We’ve got one dry biscuit now.\"",
-          "speaker": "CalmFriend",
-          "camera_motion": "ken_burns_out",
-          "transition": "whip_pan",
-          "on_screen_text": "BISCUIT",
-          "speaker_badge": "FRIEND",
-          "sfx": "ding",
-          "music_mood": "light",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Under the table, a single biscuit lies untouched. doodle stickman lifts it gently, glasses reflecting the string lights, delivering a flat line. doodle stickman looks defeated, scarf drooping. The dog sniffs the biscuit, tail wagging, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text",
-          "delivery": "deadpan calm"
-        },
-        {
-          "id": 6,
-          "name": "Punchline loop",
-          "duration_hint": 5.0,
-          "pause_after_sec": 0.65,
-          "narration": "And that’s why the wind never steals a samosa again.",
-          "speaker": "Narrator",
-          "camera_motion": "pan_right",
-          "transition": "zoom_dissolve",
-          "on_screen_text": "THE END",
-          "speaker_badge": "STORY",
-          "sfx": "yay",
-          "music_mood": "upbeat",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Wide shot of the rooftop, string lights glowing, wind calm. doodle stickman holds the dry biscuit, scarf fluttering lightly. doodle stickman smiles, notebook closed. The stray dog sits proudly beside the biscuit. The scene loops back to the empty tray, hinting the samosa is gone, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no watermarks",
-          "delivery": "dry grin"
-        }
-      ],
-      "hook_framework": "rule_of_three_twist",
-      "critic_attempts": 0
-    }
-  }
+  ]
 }
