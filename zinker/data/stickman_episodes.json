@@ -4781,10 +4781,10 @@
         "laptop",
         "router"
       ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_school_life/ep_34_when_the_hostel_wi_fi_drops_right_before_class.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/Gd7CX90MKrw",
+      "instagram_url": "https://www.instagram.com/reel/DhFE7F-B-aH/",
       "facebook_url": null,
       "engine": "zinker_v2",
       "premise_source": "queue_extender",
@@ -4798,8 +4798,8 @@
       "story_override": {
         "title": "When the Hostel Wi‑Fi Drops Right Before Class",
         "hook": "Class starts in one minute. My PDF is still loading!",
-        "lesson": "",
-        "comment_cta": "",
+        "lesson": "Always have a backup in the chat.",
+        "comment_cta": "Who’s your secret PDF savior?",
         "end_card_text": "",
         "next_tease": "",
         "critic_score": 100,
@@ -4909,7 +4909,7 @@
       },
       "hook": "I swore the Wi‑Fi would hold till 9 am, then it died.",
       "critic_score": 100,
-      "updated_at": "2026-12-18T11:34:57.427365+05:30",
+      "updated_at": "2026-12-18T11:40:29+05:30",
       "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card.",
       "creator": {
         "selected": true,
@@ -4918,8 +4918,18 @@
         "score": 90,
         "category": "hostel",
         "hash": "3cebebb46fb3fd81c0f4129149ec3336360d991eba57cb9a102449dc66089c67",
-        "without_script": "20157e64af5d49a173abd2afd5801764bb4589e2e97074233acdfd229ec1a332"
-      }
+        "without_script": "20157e64af5d49a173abd2afd5801764bb4589e2e97074233acdfd229ec1a332",
+        "estimated_neurons": 1000
+      },
+      "creator_locked": true,
+      "v2_video_path": "zinker/output/zinker_school_life/ep_34_when_the_hostel_wi_fi_drops_right_before_class.mp4",
+      "duration_sec": 19.5,
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "youtube_uploaded_at": "2026-12-18T11:39:48+05:30",
+      "last_uploaded_at": "2026-12-18T11:40:28+05:30",
+      "youtube_playlist_id": "PLeIDVk2dIMk0",
+      "ig_media_id": "18152885476528234"
     },
     {
       "episode_id": 35,
@@ -4971,12 +4981,12 @@
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
-      "updated_at": "2026-12-18T11:34:57.437606+05:30",
+      "updated_at": "2026-12-18T11:38:13+05:30",
       "story_override": {
         "title": "The ‘I Can Do All The Coding’ Friend Flex",
         "hook": "One friend always swears coding a semester project takes twenty minutes.",
-        "lesson": "",
-        "comment_cta": "",
+        "lesson": "Talk is cheap, compile faster.",
+        "comment_cta": "Rate that excuse out of 10.",
         "end_card_text": "",
         "next_tease": "",
         "critic_score": 88,
@@ -5113,7 +5123,8 @@
         "category": "friends",
         "hash": "abfdfcfcd4452ac2bc0bcac65f574ea194d4dd0559175971329a5af8d209057a",
         "without_script": "5b3cda63c3a2719b1a1f410817406d1fb7c6fabf33f0b642dabd97082de88a62"
-      }
+      },
+      "creator_locked": true
     },
     {
       "episode_id": 36,
@@ -5169,13 +5180,13 @@
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
-      "updated_at": "2026-12-18T11:34:57.453206+05:30",
+      "updated_at": "2026-12-18T11:38:13+05:30",
       "dynamic_insights_note": "Prioritize fluent conversational comedy in 'daily_short' pacing with 'daily_relatable_snap' hooks in Scene 1, a punchline as the last spoken line, and the friend-tag ask on the on-screen end card.",
       "story_override": {
         "title": "Zero-Gravity Orbit: Who Stole the Last Samosa?",
         "hook": "One samosa left. Three hungry astronauts. Nobody move.",
-        "lesson": "",
-        "comment_cta": "",
+        "lesson": "Even in orbit, hide your second tiffin from your hungry friends.",
+        "comment_cta": "Who in your group eats the last snack first?",
         "end_card_text": "",
         "next_tease": "",
         "critic_score": 88,
@@ -5309,7 +5320,9 @@
         "category": "space",
         "hash": "5b77ecb7fea5823c54b137d39b8725843cac752d18a8f9c904938696f5792707",
         "without_script": "346fca53a90ef8d866bae6e21656fdb5c89ce4006736c68198d6919b8f056006"
-      }
+      },
+      "hook": "One samosa left. Three hungry astronauts. Nobody move.",
+      "creator_locked": true
     },
     {
       "episode_id": 37,
@@ -6217,8 +6230,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-17T21:56:40+05:30",
-  "last_uploaded_ep_id": 33,
+  "last_uploaded_at": "2026-12-18T11:40:28+05:30",
+  "last_uploaded_ep_id": 34,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"
