@@ -7,10 +7,15 @@
       "category": "math",
       "reserve_id": "15fbe7e17185d4de37464ffe46d0f0a09cae98e9474c4e23411f5b0d2ac47909",
       "reason": "Research unavailable: Deferred"
+    },
+    "162": {
+      "score": 96.4,
+      "category": "math",
+      "reserve_id": "36f5da06ec2b5685fe3f74d2c29a03445b2aba1d1824afa4f3df51eba0a79bd5",
+      "reason": "Research unavailable: Deferred"
     }
   },
   "errors": {
-    "162": "Research unavailable: Deferred",
     "163": "Research unavailable: Deferred"
   },
   "calls": 4,
@@ -32,138 +37,6 @@
     }
   },
   "fifo": [
-    {
-      "data": {
-        "channel": "tiny_genius",
-        "topic": {
-          "category": "math",
-          "title": "Nine Mangoes and Three Empty Baskets",
-          "angle": "Nine mangoes shared equally among three baskets gives three each.",
-          "news": null,
-          "evergreen_reserve": true
-        },
-        "story": {
-          "title": "Nine Mangoes and Three Empty Baskets",
-          "hook": "మూడు బుట్టల్లో మామిడిపండ్లు సమానంగా పంచగలవా?",
-          "scenes": [
-            {
-              "id": 1,
-              "narration": "మూడు బుట్టల్లో మామిడిపండ్లు సమానంగా పంచగలవా?",
-              "pause_after_sec": 0.13,
-              "delivery": "curious",
-              "title": "three empty baskets beside nine ripe mangoes",
-              "subtitle_tenglish": "Moodu buttallo maamidipandlu samaananga panchagalavaa?",
-              "visual_prompt": "Close view of three empty baskets beside nine ripe mangoes. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": true,
-              "image_query": "Nine Mangoes and",
-              "deity": ""
-            },
-            {
-              "id": 2,
-              "narration": "చూడు ఇక్కడ మొత్తం తొమ్మిది పండ్లు ఉన్నాయి.",
-              "pause_after_sec": 0.13,
-              "delivery": "curious",
-              "title": "nine mangoes in three neat rows",
-              "subtitle_tenglish": "Choodu ikkada motham thommidi pandlu unnaayi.",
-              "visual_prompt": "Wide establishing view of nine mangoes in three neat rows. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": false,
-              "image_query": "Nine Mangoes and",
-              "deity": ""
-            },
-            {
-              "id": 3,
-              "narration": "ఒక్కో బుట్టలో ఒక్కో పండు పెట్టు.",
-              "pause_after_sec": 0.13,
-              "delivery": "curious",
-              "title": "small hand placing one mango in each basket",
-              "subtitle_tenglish": "Okko buttalo okko pandu pettu.",
-              "visual_prompt": "Overhead view of small hand placing one mango in each basket. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": false,
-              "image_query": "Nine Mangoes and",
-              "deity": ""
-            },
-            {
-              "id": 4,
-              "narration": "మరోసారి పంచితే బుట్టకి రెండేసి వచ్చాయి.",
-              "pause_after_sec": 0.13,
-              "delivery": "curious",
-              "title": "two mangoes per basket with three left outside",
-              "subtitle_tenglish": "Marosaari panchithe buttaki rendesi vachchaayi.",
-              "visual_prompt": "Low angle view of two mangoes per basket with three left outside. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": false,
-              "image_query": "Nine Mangoes and",
-              "deity": ""
-            },
-            {
-              "id": 5,
-              "narration": "మిగిలిన మూడు ఎక్కడ పెట్టాలి చెప్పు?",
-              "pause_after_sec": 0.45,
-              "delivery": "curious",
-              "title": "child pointing to the last three mangoes",
-              "subtitle_tenglish": "Migilina moodu ekkada pettaali cheppu?",
-              "visual_prompt": "Over shoulder view of child pointing to the last three mangoes. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": false,
-              "image_query": "Nine Mangoes and",
-              "deity": ""
-            },
-            {
-              "id": 6,
-              "narration": "ఒక్కొక్కటి వేస్తే బుట్టకి మూడేసి పండ్లు!",
-              "pause_after_sec": 0.13,
-              "delivery": "delighted",
-              "title": "three equal baskets holding three mangoes each",
-              "subtitle_tenglish": "Okkokkati vesthe buttaki moodesi pandlu!",
-              "visual_prompt": "Side view of three equal baskets holding three mangoes each. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": true,
-              "image_query": "Nine Mangoes and",
-              "deity": ""
-            },
-            {
-              "id": 7,
-              "narration": "మరొక బుట్ట తెస్తే సమానంగా పంచగలమా?",
-              "pause_after_sec": 0.13,
-              "delivery": "delighted",
-              "title": "one new empty basket joining three full baskets",
-              "subtitle_tenglish": "Maroka butta thesthe samaananga panchagalamaa?",
-              "visual_prompt": "Front reaction view of one new empty basket joining three full baskets. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": true,
-              "image_query": "Nine Mangoes and",
-              "deity": ""
-            }
-          ],
-          "takeaway": "Nine mangoes shared equally among three baskets gives three each.",
-          "guess_prompt": "మిగిలిన మూడు ఎక్కడ పెట్టాలి చెప్పు?",
-          "cheat_sheet": [
-            "Nine mangoes",
-            "Three baskets",
-            "Three per basket"
-          ]
-        },
-        "meta": {
-          "date": "2026-12-18",
-          "version": 1,
-          "source": null,
-          "category": "math",
-          "score": 96.4,
-          "selected": true,
-          "manual_reserve": true,
-          "facts": [
-            {
-              "claim": "Nine mangoes shared equally among three baskets gives three each.",
-              "sources": []
-            }
-          ]
-        }
-      },
-      "id": "36f5da06ec2b5685fe3f74d2c29a03445b2aba1d1824afa4f3df51eba0a79bd5"
-    },
     {
       "data": {
         "channel": "tiny_genius",
@@ -823,6 +696,138 @@
         }
       },
       "id": "270629c5bd57ad005f3adc7801d2c88aef7c2f65512df1670e0aebb2f82bcd32"
+    },
+    {
+      "data": {
+        "channel": "tiny_genius",
+        "topic": {
+          "category": "math",
+          "title": "How Many Legs Under the Curtain?",
+          "angle": "Two toy ducks and one toy dog have eight legs in total.",
+          "news": null,
+          "evergreen_reserve": true
+        },
+        "story": {
+          "title": "How Many Legs Under the Curtain?",
+          "hook": "తెర వెనక ఎనిమిది కాళ్లు కనిపిస్తున్నాయి!",
+          "scenes": [
+            {
+              "id": 1,
+              "narration": "తెర వెనక ఎనిమిది కాళ్లు కనిపిస్తున్నాయి!",
+              "pause_after_sec": 0.13,
+              "delivery": "curious",
+              "title": "little stage curtain with eight toy feet underneath",
+              "subtitle_tenglish": "Thera venaka enimidhi kaallu kanipisthunnaayi!",
+              "visual_prompt": "Close view of little stage curtain with eight toy feet underneath. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "ace060b0ff0d",
+              "review_image": true,
+              "image_query": "How Many Legs",
+              "deity": ""
+            },
+            {
+              "id": 2,
+              "narration": "ఇక్కడ తెర వెనక దాక్కున్నవి మొత్తం మూడు బొమ్మలే.",
+              "pause_after_sec": 0.13,
+              "delivery": "curious",
+              "title": "three mysterious silhouettes behind a theatre curtain",
+              "subtitle_tenglish": "Ikkada thera venaka daakkunnavi motham moodu bommale.",
+              "visual_prompt": "Wide establishing view of three mysterious silhouettes behind a theatre curtain. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "ace060b0ff0d",
+              "review_image": false,
+              "image_query": "How Many Legs",
+              "deity": ""
+            },
+            {
+              "id": 3,
+              "narration": "వాటిలో రెండు బాతులు అని తెలుసు.",
+              "pause_after_sec": 0.13,
+              "delivery": "curious",
+              "title": "two yellow toy duck heads peeking out",
+              "subtitle_tenglish": "Vaatilo rendu baathulu ani thelusu.",
+              "visual_prompt": "Overhead view of two yellow toy duck heads peeking out. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "ace060b0ff0d",
+              "review_image": false,
+              "image_query": "How Many Legs",
+              "deity": ""
+            },
+            {
+              "id": 4,
+              "narration": "రెండేసి కాళ్లు కలిపితే మొత్తం నాలుగు.",
+              "pause_after_sec": 0.13,
+              "delivery": "curious",
+              "title": "two toy ducks standing on four orange feet",
+              "subtitle_tenglish": "Rendesi kaallu kalipithe motham naalugu.",
+              "visual_prompt": "Low angle view of two toy ducks standing on four orange feet. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "ace060b0ff0d",
+              "review_image": false,
+              "image_query": "How Many Legs",
+              "deity": ""
+            },
+            {
+              "id": 5,
+              "narration": "మిగిలిన బొమ్మకి ఎన్ని కాళ్లు ఉండాలి?",
+              "pause_after_sec": 0.45,
+              "delivery": "curious",
+              "title": "four brown paws remain behind the red curtain",
+              "subtitle_tenglish": "Migilina bommaki enni kaallu undaali?",
+              "visual_prompt": "Over shoulder view of four brown paws remain behind the red curtain. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "ace060b0ff0d",
+              "review_image": false,
+              "image_query": "How Many Legs",
+              "deity": ""
+            },
+            {
+              "id": 6,
+              "narration": "ఎనిమిదిలో నాలుగు తీసేస్తే నాలుగు మిగిలాయి.",
+              "pause_after_sec": 0.13,
+              "delivery": "delighted",
+              "title": "child counting the four brown paws",
+              "subtitle_tenglish": "Enimidhilo naalugu theesesthe naalugu migilaayi.",
+              "visual_prompt": "Side view of child counting the four brown paws. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "ace060b0ff0d",
+              "review_image": true,
+              "image_query": "How Many Legs",
+              "deity": ""
+            },
+            {
+              "id": 7,
+              "narration": "అదిగో కుక్కపిల్ల బొమ్మ బయటకొచ్చేసింది!",
+              "pause_after_sec": 0.13,
+              "delivery": "delighted",
+              "title": "toy puppy rolling out to join two toy ducks",
+              "subtitle_tenglish": "Adhigo kukkapilla bomma bayatakochchesindhi!",
+              "visual_prompt": "Front reaction view of toy puppy rolling out to join two toy ducks. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+              "visual_version": "ace060b0ff0d",
+              "review_image": true,
+              "image_query": "How Many Legs",
+              "deity": ""
+            }
+          ],
+          "takeaway": "Two toy ducks and one toy dog have eight legs in total.",
+          "guess_prompt": "మిగిలిన బొమ్మకి ఎన్ని కాళ్లు ఉండాలి?",
+          "cheat_sheet": [
+            "Eight legs total",
+            "Two ducks have four",
+            "Four legs left"
+          ]
+        },
+        "meta": {
+          "date": "2026-12-18",
+          "version": 1,
+          "source": null,
+          "category": "math",
+          "score": 86.6,
+          "selected": true,
+          "manual_reserve": true,
+          "facts": [
+            {
+              "claim": "Two toy ducks and one toy dog have eight legs in total.",
+              "sources": []
+            }
+          ]
+        }
+      },
+      "id": "067af62e0f2d57868848cbbe47c0eb2b314f939d470f0192ed3eac6e2b797ca2"
     }
   ],
   "carry": {
@@ -1319,6 +1324,99 @@
         "pause_after_sec": 0.2,
         "subtitle_tenglish": "Aahaaram dwaaraa aa calcium nee emukalloki cherindhi!",
         "visual_version": "telugu-v2"
+      }
+    ],
+    "162": [
+      {
+        "id": 1,
+        "narration": "మూడు బుట్టల్లో మామిడిపండ్లు సమానంగా పంచగలవా?",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "three empty baskets beside nine ripe mangoes",
+        "subtitle_tenglish": "Moodu buttallo maamidipandlu samaananga panchagalavaa?",
+        "visual_prompt": "Close view of three empty baskets beside nine ripe mangoes. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "Nine Mangoes and",
+        "deity": ""
+      },
+      {
+        "id": 2,
+        "narration": "చూడు ఇక్కడ మొత్తం తొమ్మిది పండ్లు ఉన్నాయి.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "nine mangoes in three neat rows",
+        "subtitle_tenglish": "Choodu ikkada motham thommidi pandlu unnaayi.",
+        "visual_prompt": "Wide establishing view of nine mangoes in three neat rows. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Nine Mangoes and",
+        "deity": ""
+      },
+      {
+        "id": 3,
+        "narration": "ఒక్కో బుట్టలో ఒక్కో పండు పెట్టు.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "small hand placing one mango in each basket",
+        "subtitle_tenglish": "Okko buttalo okko pandu pettu.",
+        "visual_prompt": "Overhead view of small hand placing one mango in each basket. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Nine Mangoes and",
+        "deity": ""
+      },
+      {
+        "id": 4,
+        "narration": "మరోసారి పంచితే బుట్టకి రెండేసి వచ్చాయి.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "two mangoes per basket with three left outside",
+        "subtitle_tenglish": "Marosaari panchithe buttaki rendesi vachchaayi.",
+        "visual_prompt": "Low angle view of two mangoes per basket with three left outside. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Nine Mangoes and",
+        "deity": ""
+      },
+      {
+        "id": 5,
+        "narration": "మిగిలిన మూడు ఎక్కడ పెట్టాలి చెప్పు?",
+        "pause_after_sec": 0.45,
+        "delivery": "curious",
+        "title": "child pointing to the last three mangoes",
+        "subtitle_tenglish": "Migilina moodu ekkada pettaali cheppu?",
+        "visual_prompt": "Over shoulder view of child pointing to the last three mangoes. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Nine Mangoes and",
+        "deity": ""
+      },
+      {
+        "id": 6,
+        "narration": "ఒక్కొక్కటి వేస్తే బుట్టకి మూడేసి పండ్లు!",
+        "pause_after_sec": 0.13,
+        "delivery": "delighted",
+        "title": "three equal baskets holding three mangoes each",
+        "subtitle_tenglish": "Okkokkati vesthe buttaki moodesi pandlu!",
+        "visual_prompt": "Side view of three equal baskets holding three mangoes each. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "Nine Mangoes and",
+        "deity": ""
+      },
+      {
+        "id": 7,
+        "narration": "మరొక బుట్ట తెస్తే సమానంగా పంచగలమా?",
+        "pause_after_sec": 0.13,
+        "delivery": "delighted",
+        "title": "one new empty basket joining three full baskets",
+        "subtitle_tenglish": "Maroka butta thesthe samaananga panchagalamaa?",
+        "visual_prompt": "Front reaction view of one new empty basket joining three full baskets. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "Nine Mangoes and",
+        "deity": ""
       }
     ]
   }

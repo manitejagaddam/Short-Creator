@@ -3595,7 +3595,8 @@
         "category": "math",
         "version": 1,
         "without_script": "6479ca881478761f6de5f8debf082a1de2f171eaf24df133140bfba545deeea6"
-      }
+      },
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797264292/tiny_genius/episodes/ep_83.mp4"
     },
     {
       "episode_id": 28,
@@ -3749,7 +3750,8 @@
         "category": "space",
         "version": 1,
         "without_script": "b24fb56dda34648f9caefa3da8711ea31ae935c9629c76f116c1efb386048a85"
-      }
+      },
+      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797257168/tiny_genius/episodes/ep_28.mp4"
     },
     {
       "episode_id": 71,
@@ -7134,35 +7136,40 @@
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
+      "playlist_order": 30,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "Can You Draw on Both Sides Without Lifting Your Pencil? | మాయా కాగితం",
-      "status": "uploaded",
-      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_114_can_you_draw_on_both_sides_without_lifting_your_pencil.mp4",
-      "youtube_url": "https://www.youtube.com/shorts/KlH6-wlNcUU",
-      "youtube_scheduled_at": null,
-      "instagram_url": "https://www.instagram.com/reel/DhFEtdenZ-n/",
-      "instagram_schedule_note": null,
-      "facebook_url": null,
-      "facebook_scheduled_at": null,
-      "llm_source": "script_override",
-      "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-18T11:39:27+05:30",
-      "tts_lang": "te-IN",
-      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
-      "sunday_target_hook": "curiosity_gap",
-      "topic_category": "free",
-      "topic_source": "script_creator",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
       "hook": "పెన్సిల్ ఎత్తకుండా కాగితానికి రెండువైపులా గీత గీయగలవా?",
-      "youtube_playlist_id": "PLPeR6DI-yjlA",
       "takeaway": "A half twist turns a strip of paper into a one-sided loop.",
+      "visual_idea": "Close view of a curious child holding a narrow yellow paper strip beside a blue pencil, glancing between the two faces.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
+      "youtube_title": "",
+      "youtube_description": "",
       "youtube_tags": [
         "Telugu",
         "Tiny Genius",
         "Kids Education",
         "math"
       ],
+      "instagram_caption": "",
+      "status": "uploaded",
+      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_114_can_you_draw_on_both_sides_without_lifting_your_pencil.mp4",
+      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_114_can_you_draw_on_both_sides_without_lifting_your_pencil_poster.png",
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/KlH6-wlNcUU",
+      "youtube_playlist_id": "PLPeR6DI-yjlA",
+      "youtube_scheduled_at": null,
+      "instagram_url": "https://www.instagram.com/reel/DhFEtdenZ-n/",
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": 95.0,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
+      "created_at": "2026-12-15T17:44:35.768921+00:00",
+      "updated_at": "2026-12-18T06:09:28.281354+00:00",
+      "last_uploaded_at": "2026-12-18T11:39:27+05:30",
       "script_override": [
         {
           "id": 1,
@@ -7269,8 +7276,12 @@
           "deity": ""
         }
       ],
+      "visual_verified": true,
+      "tts_lang": "te-IN",
+      "dynamic_insights_note": "Live Brain (2026-12-16): Top='devotional_stories' & 'science_mysteries'; use 'curiosity_gap'/'myth_buster' 0.0s Telugu '?' hook (<=18w), daily-life scale anchors, and end with an A/B curiosity-loop question.",
+      "sunday_target_hook": "curiosity_gap",
+      "hook_framework": "story_reversal",
       "guess_prompt": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
-      "quiz_question": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
       "cheat_sheet": {
         "title": "Can You Draw on Both Sides Without Lifting",
         "bullets": [
@@ -7279,45 +7290,12 @@
           "One continuous surface"
         ]
       },
-      "visual_idea": "Close view of a curious child holding a narrow yellow paper strip beside a blue pencil, glancing between the two faces.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
-      "critic_score": 95.0,
-      "creator": {
-        "date": "2026-12-18",
-        "version": 1,
-        "category": "math",
-        "score": 95.0,
-        "source": null,
-        "card": "math",
-        "facts": [
-          {
-            "claim": "A half twist turns a strip of paper into a one-sided loop.",
-            "sources": [
-              {
-                "url": "https://mathworld.wolfram.com/MoebiusStrip.html",
-                "quote": "a one-sided nonorientable surface"
-              }
-            ]
-          }
-        ],
-        "review": "manual storyboard and Content Brain",
-        "selected": true,
-        "prepared_on": "2026-12-18",
-        "reserve_id": "15fbe7e17185d4de37464ffe46d0f0a09cae98e9474c4e23411f5b0d2ac47909",
-        "hash": "01dab2da2529b18a12b56ff6e32e881dfdffd92c4a3cc08821524ac45cc6b9e0",
-        "reserve": 0,
-        "without_script": "de08cc5c455f11eac7e8936e925eeebe18b0f5d326e287619b34b53e3d64f5f5"
-      },
-      "playlist_order": 30,
-      "visual_source": "cloudflare_flux",
-      "hook_framework": "story_reversal",
       "bgm_preset": "play_marimba_classic",
       "subtitle_style": "tenglish",
-      "visual_verified": true,
-      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_114_can_you_draw_on_both_sides_without_lifting_your_pencil_poster.png",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "youtube_uploaded_at": "2026-12-18T11:37:58+05:30",
-      "last_uploaded_at": "2026-12-18T11:39:27+05:30",
-      "ig_media_id": "17959760538313681"
+      "topic_category": "free",
+      "topic_source": "script_creator",
+      "queue_llm_source": "groq:openai/gpt-oss-120b",
+      "quiz_question": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!"
     },
     {
       "episode_id": 115,
@@ -9584,6 +9562,165 @@
       "updated_at": "2026-12-17T06:48:45.623262+00:00",
       "tts_lang": "te-IN",
       "topic_category": "free"
+    },
+    {
+      "episode_id": 162,
+      "scheduled_date": "2026-12-18",
+      "slot": "slot_4_1630",
+      "publish_time_ist": "16:30",
+      "day": 12,
+      "week": 2,
+      "status": "pending",
+      "topic_source": "script_creator",
+      "sequence_no": 162,
+      "title": "Nine Mangoes and Three Empty Baskets",
+      "playlist_key": "magical_math_v1",
+      "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
+      "playlist_volume": 1,
+      "llm_source": "script_creator",
+      "hook": "మూడు బుట్టల్లో మామిడిపండ్లు సమానంగా పంచగలవా?",
+      "youtube_playlist_id": "PLPeR6DI-yjlA",
+      "series_key": "magical_math",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "use_mascot": true,
+      "visual_mode": "explainer_mascot",
+      "tts_lang": "te-IN",
+      "takeaway": "Nine mangoes shared equally among three baskets gives three each.",
+      "topic_category": "free",
+      "youtube_tags": [
+        "Telugu",
+        "Tiny Genius",
+        "Kids Education",
+        "math"
+      ],
+      "script_override": [
+        {
+          "id": 1,
+          "narration": "మూడు బుట్టల్లో మామిడిపండ్లు సమానంగా పంచగలవా?",
+          "pause_after_sec": 0.13,
+          "delivery": "curious",
+          "title": "three empty baskets beside nine ripe mangoes",
+          "subtitle_tenglish": "Moodu buttallo maamidipandlu samaananga panchagalavaa?",
+          "visual_prompt": "Close view of three empty baskets beside nine ripe mangoes. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": true,
+          "image_query": "Nine Mangoes and",
+          "deity": ""
+        },
+        {
+          "id": 2,
+          "narration": "చూడు ఇక్కడ మొత్తం తొమ్మిది పండ్లు ఉన్నాయి.",
+          "pause_after_sec": 0.13,
+          "delivery": "curious",
+          "title": "nine mangoes in three neat rows",
+          "subtitle_tenglish": "Choodu ikkada motham thommidi pandlu unnaayi.",
+          "visual_prompt": "Wide establishing view of nine mangoes in three neat rows. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": false,
+          "image_query": "Nine Mangoes and",
+          "deity": ""
+        },
+        {
+          "id": 3,
+          "narration": "ఒక్కో బుట్టలో ఒక్కో పండు పెట్టు.",
+          "pause_after_sec": 0.13,
+          "delivery": "curious",
+          "title": "small hand placing one mango in each basket",
+          "subtitle_tenglish": "Okko buttalo okko pandu pettu.",
+          "visual_prompt": "Overhead view of small hand placing one mango in each basket. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": false,
+          "image_query": "Nine Mangoes and",
+          "deity": ""
+        },
+        {
+          "id": 4,
+          "narration": "మరోసారి పంచితే బుట్టకి రెండేసి వచ్చాయి.",
+          "pause_after_sec": 0.13,
+          "delivery": "curious",
+          "title": "two mangoes per basket with three left outside",
+          "subtitle_tenglish": "Marosaari panchithe buttaki rendesi vachchaayi.",
+          "visual_prompt": "Low angle view of two mangoes per basket with three left outside. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": false,
+          "image_query": "Nine Mangoes and",
+          "deity": ""
+        },
+        {
+          "id": 5,
+          "narration": "మిగిలిన మూడు ఎక్కడ పెట్టాలి చెప్పు?",
+          "pause_after_sec": 0.45,
+          "delivery": "curious",
+          "title": "child pointing to the last three mangoes",
+          "subtitle_tenglish": "Migilina moodu ekkada pettaali cheppu?",
+          "visual_prompt": "Over shoulder view of child pointing to the last three mangoes. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": false,
+          "image_query": "Nine Mangoes and",
+          "deity": ""
+        },
+        {
+          "id": 6,
+          "narration": "ఒక్కొక్కటి వేస్తే బుట్టకి మూడేసి పండ్లు!",
+          "pause_after_sec": 0.13,
+          "delivery": "delighted",
+          "title": "three equal baskets holding three mangoes each",
+          "subtitle_tenglish": "Okkokkati vesthe buttaki moodesi pandlu!",
+          "visual_prompt": "Side view of three equal baskets holding three mangoes each. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": true,
+          "image_query": "Nine Mangoes and",
+          "deity": ""
+        },
+        {
+          "id": 7,
+          "narration": "మరొక బుట్ట తెస్తే సమానంగా పంచగలమా?",
+          "pause_after_sec": 0.13,
+          "delivery": "delighted",
+          "title": "one new empty basket joining three full baskets",
+          "subtitle_tenglish": "Maroka butta thesthe samaananga panchagalamaa?",
+          "visual_prompt": "Front reaction view of one new empty basket joining three full baskets. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": true,
+          "image_query": "Nine Mangoes and",
+          "deity": ""
+        }
+      ],
+      "guess_prompt": "మిగిలిన మూడు ఎక్కడ పెట్టాలి చెప్పు?",
+      "quiz_question": "మిగిలిన మూడు ఎక్కడ పెట్టాలి చెప్పు?",
+      "cheat_sheet": {
+        "title": "Nine Mangoes and Three Empty Baskets",
+        "bullets": [
+          "Nine mangoes",
+          "Three baskets",
+          "Three per basket"
+        ]
+      },
+      "visual_idea": "Close view of three empty baskets beside nine ripe mangoes. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+      "critic_score": 96.4,
+      "updated_at": "2026-12-18T17:32:36+05:30",
+      "creator": {
+        "date": "2026-12-18",
+        "version": 1,
+        "source": null,
+        "category": "math",
+        "score": 96.4,
+        "selected": true,
+        "manual_reserve": true,
+        "facts": [
+          {
+            "claim": "Nine mangoes shared equally among three baskets gives three each.",
+            "sources": []
+          }
+        ],
+        "prepared_on": "2026-12-18",
+        "reserve_id": "36f5da06ec2b5685fe3f74d2c29a03445b2aba1d1824afa4f3df51eba0a79bd5",
+        "hash": "02c15d4ac818ce026b7565faa58b2126d62fc72fa2ead4fbf15a9c7f9179a786",
+        "reserve": 0,
+        "without_script": "5cae91cf9e5fd86398aca39b83a1cbd4b91a34bf759da28e1bf4e9b211480e88"
+      },
+      "playlist_order": 31,
+      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [7]/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry."
     }
   ],
   "brand_name": "Tiny Genius",
