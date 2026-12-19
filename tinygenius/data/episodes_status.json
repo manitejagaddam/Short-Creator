@@ -3475,6 +3475,7 @@
       "takeaway": "A diagonal brace makes triangles that resist changes of shape.",
       "visual_idea": "Animated force arrows showing a square collapsing sideways while a crisp truss triangle stays rock solid",
       "youtube_title": "Why One Stick Stops a Square From Wobbling #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "why triangles are strong",
         "bridge math kids",
@@ -3484,6 +3485,10 @@
       ],
       "instagram_caption": "",
       "status": "uploaded",
+      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_one_stick_stops_a_square_from_wobbling.mp4",
+      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_one_stick_stops_a_square_from_wobbling_poster.png",
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/uilnshDPcRI",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_scheduled_at": null,
@@ -3495,7 +3500,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-19T08:36:23+05:30",
+      "updated_at": "2026-12-19T03:06:23.452765+00:00",
       "last_uploaded_at": "2026-12-19T08:36:22+05:30",
       "script_override": [
         {
@@ -3576,6 +3581,8 @@
           "visual_version": "telugu-v2"
         }
       ],
+      "visual_verified": true,
+      "tts_lang": "te-IN",
       "hook_framework": "curiosity_gap",
       "guess_prompt": "ఒక్క కర్ర ఎక్కడ పెట్టాలి?",
       "cheat_sheet": {
@@ -3586,37 +3593,8 @@
           "Two triangles"
         ]
       },
-      "tts_lang": "te-IN",
-      "creator": {
-        "date": "2026-12-18",
-        "selected": true,
-        "score": 94.3,
-        "hash": "76e55f6964ee390b627f01e456d8608dc9672c64b2e58d0317ebab707a25702d",
-        "category": "math",
-        "version": 1,
-        "without_script": "6479ca881478761f6de5f8debf082a1de2f171eaf24df133140bfba545deeea6"
-      },
       "bgm_preset": "play_marimba_bounce",
-      "subtitle_style": "tenglish",
-      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_one_stick_stops_a_square_from_wobbling.mp4",
-      "visual_verified": true,
-      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_one_stick_stops_a_square_from_wobbling_poster.png",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "upload_operations": {
-        "youtube": {
-          "title_hash": "409d0447b37dd1a1fb206299d053876cb52e6fc3475dc71c2db8923aaedebd01",
-          "key": "tiny_genius:short:83:youtube:1c4b6a67b5890c3eba738bb301a6a1aa4e50f2ccb1a754e7747a45f7dc6bf9ec",
-          "attempt": "950d5d63cc984752b250c07b60f5441c",
-          "status": "confirmed",
-          "day": "2026-12-18",
-          "started": "2026-12-19T08:36:15.098555+05:30",
-          "receipt": {
-            "video_id": "uilnshDPcRI",
-            "url": "https://www.youtube.com/shorts/uilnshDPcRI"
-          }
-        }
-      },
-      "youtube_uploaded_at": "2026-12-19T08:36:21+05:30"
+      "subtitle_style": "tenglish"
     },
     {
       "episode_id": 28,
@@ -3658,20 +3636,20 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "generated",
-      "youtube_url": null,
+      "status": "uploaded",
+      "youtube_url": "https://www.youtube.com/shorts/5qIaxKFIjHQ",
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
       "instagram_url": "https://www.instagram.com/reel/Dg86KthJue1/",
       "instagram_schedule_note": null,
       "facebook_url": "https://www.facebook.com/reel/1906550193849103",
       "facebook_scheduled_at": null,
-      "critic_score": 99.6,
+      "critic_score": 92.3,
       "llm_source": "script_override",
-      "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
+      "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-18T11:50:16.936584+05:30",
-      "last_uploaded_at": "2026-12-16T07:32:00+05:30",
+      "updated_at": "2026-12-19T13:09:50+05:30",
+      "last_uploaded_at": "2026-12-19T13:09:49+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3771,7 +3749,27 @@
         "version": 1,
         "without_script": "b24fb56dda34648f9caefa3da8711ea31ae935c9629c76f116c1efb386048a85"
       },
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797257168/tiny_genius/episodes/ep_28.mp4"
+      "bgm_preset": "play_music_box",
+      "subtitle_style": "tenglish",
+      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_how_did_stardust_reach_your_bones.mp4",
+      "visual_verified": true,
+      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_how_did_stardust_reach_your_bones_poster.png",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "37f46366e877fdbe67b4cdd9f1e07b4df588e820d4d2d3230cb1dffff1db55e2",
+          "key": "tiny_genius:short:28:youtube:05c997a88dc252c30cca151a76668fc003aacc44a89f2566de0ab8556fd636c7",
+          "attempt": "5becdc82c5454b83a319674ae38535f8",
+          "status": "confirmed",
+          "day": "2026-12-18",
+          "started": "2026-12-19T13:09:41.451444+05:30",
+          "receipt": {
+            "video_id": "5qIaxKFIjHQ",
+            "url": "https://www.youtube.com/shorts/5qIaxKFIjHQ"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-19T13:09:48+05:30"
     },
     {
       "episode_id": 71,
@@ -6747,8 +6745,7 @@
         "science facts for kids",
         "rocket vs school bus",
         "space mysteries telugu"
-      ],
-      "creator_pending": "2026-12-19"
+      ]
     },
     {
       "episode_id": 112,
@@ -9967,8 +9964,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-19T08:36:22+05:30",
-  "last_uploaded_ep_id": 83,
+  "last_uploaded_at": "2026-12-19T13:09:49+05:30",
+  "last_uploaded_ep_id": 28,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",
