@@ -12,11 +12,24 @@ from core.config import ChannelRegistry
 from core.ci.dispatch import commands
 from script_creator.agents.image_reviewer import verify, ImagePostponeError
 from script_creator.agents.web_researcher import recent
-from script_creator.config import TINY, TOPIC, RUBRIC, knowledge
+from script_creator.config import (
+    TINY,
+    TOPIC,
+    LINEAR_MODE,
+    MAX_SCRIPT_REWRITES,
+    MAX_PROMPT_REPAIRS,
+    knowledge,
+)
 from script_creator.runner import run, eligible
 from script_creator.state import fingerprint
 from script_creator.validators.factual import supported
-from script_creator.validators.visual import compose
+from script_creator.validators.script import validate as validate_script
+from script_creator.validators.visual import (
+    compose,
+    FRAME_SUFFIX,
+    TINY_PROMPT_MAX,
+    ZINKER_PROMPT_MAX,
+)
 
 NOW = dt.datetime(
     2026, 12, 17, 6, tzinfo=dt.timezone(dt.timedelta(hours=5, minutes=30))
@@ -27,48 +40,91 @@ EVIDENCE = [dict(host="zoo.example", url="https://zoo.example/info", excerpt=QUO
 
 def draft(tiny):
     if tiny:
-        lines = [
-            "ఏనుగు చెవులు అంత పెద్దగా ఎందుకు ఉంటాయో తెలుసా?",
-            "ఎండలో అది చెవులు ఇలా ఊపుతుంది.",
-            "ఆ చెవుల్లో చిన్న రక్త నాళాలు ఉంటాయి.",
-            "వాటిలో వెచ్చని రక్తం మెల్లగా కదులుతుంది.",
-            "ఇప్పుడు ఒక్కసారి నువ్వు ఊహించి చెప్పు?",
-            "గాలి తగిలితే వేడి ఏం అవుతుంది?",
-            "కొంత వేడి బయటకు పోతుంది.",
-            "చెవులు అలా వేడిని తగ్గించడానికి సాయం చేస్తాయి.",
-            "అదే దాని చిన్న ఫ్యాన్ లాంటిది.",
-            "నీ చేతికి గాలి తగిలితే ఎలా ఉంటుంది?",
+        pairs = [
+            (
+                "ఏనుగు చెవులు అంత పెద్దగా ఎందుకు ఉంటాయో తెలుసా?",
+                "enugu chevulu antha peddaga enduku untayo thelusa?",
+            ),
+            (
+                "ఎండలో అది చెవులు మెల్లగా ఇలా ఊపుతుంది.",
+                "endalo adi chevulu mellaga ila ooputhundi.",
+            ),
+            (
+                "ఆ చెవుల్లో చిన్న రక్త నాళాలు చాలా ఉంటాయి.",
+                "aa chevullo chinna raktha naalaalu chaala untayi.",
+            ),
+            (
+                "వాటిలో వెచ్చని రక్తం ఎప్పుడూ మెల్లగా కదులుతుంది.",
+                "vaatilo vecchani raktham eppudu mellaga kaduluthundi.",
+            ),
+            (
+                "ఇప్పుడు ఒక్కసారి గాలి తగిలితే ఏం అవుతుంది?",
+                "ippudu okkasaari gaali thagilithe em avuthundi?",
+            ),
+            (
+                "కొంత వేడి మెల్లగా గాలిలోకి బయటకు పోతుంది.",
+                "kontha vedi mellaga gaaliloki bayataku pothundi.",
+            ),
+            (
+                "అదే ఏనుగుకు సహజమైన చిన్న ఫ్యాన్ లాంటిది.",
+                "ade enuguku sahajamaina chinna fan laantidi.",
+            ),
         ]
-    else:
-        lines = [
-            "Bro, where are you?",
-            "Two minutes away, I swear.",
-            "I can hear your fan.",
-            "That's the wind outside.",
-            "Then why is your pillow moving?",
-            "Wait, my camera is on?",
-            "Yes. So where are you?",
-            "Two minutes away from getting up.",
-        ]
+        return dict(
+            title="Fan puzzle",
+            takeaway="Elephant ears release heat",
+            guess_prompt="Guess how elephants cool down?",
+            cheat_sheet=["Large ears help", "Warm blood flows", "Wind cools fast"],
+            scenes=[
+                dict(
+                    id=i,
+                    title=f"Beat {i}",
+                    narration=line,
+                    subtitle_tenglish=sub,
+                    delivery="curious",
+                    pause_after_sec=0.12,
+                    image_query="elephant cooling ears",
+                    visual_prompt=(
+                        f"Warm sunlit courtyard view {i} where an elephant gently flaps "
+                        "its enormous curved ears beside dusty green trees under clear morning sky"
+                    ),
+                )
+                for i, (line, sub) in enumerate(pairs, 1)
+            ],
+        )
+    lines = [
+        "Bro, where are you right now?",
+        "Two minutes away.",
+        "I can hear your ceiling fan.",
+        "That is the wind outside.",
+        "Then why is your pillow moving?",
+        "Wait, is my camera on?",
+        "Yes, wake up before lecture starts.",
+        "Two minutes away from getting up.",
+    ]
     return dict(
         title="Fan puzzle",
-        takeaway="cooling",
-        guess_prompt="Guess?",
-        cheat_sheet=["Ears", "Wind", "Heat"],
+        hook=lines[0],
+        hook_framework="cold_open",
+        comment_cta="Have you ever lied about distance?",
+        end_card_text="Wait for the next excuse",
         scenes=[
             dict(
                 id=i,
-                title="Fan",
-                name="Beat",
-                narration=line,
-                subtitle_tenglish="nee chethiki gaali thagilithe ela untundi?",
-                delivery="curious",
-                pause_after_sec=0.12,
-                image_query="elephant ear",
+                name=f"Beat {i}",
                 speaker="MainDoodle" if i % 2 else "CalmFriend",
+                narration=line,
                 on_screen_text="WAIT",
-                visual_prompt="An elephant flaps its enormous ears under the midday sun.",
-                image_prompt=f"Watercolor stickman with wide open eyes turns to a ceiling fan at angle {i} by a pillow",
+                delivery="deadpan",
+                camera_motion="slow_push",
+                transition="cut",
+                duration_hint=2.1,
+                pause_after_sec=0.12,
+                image_prompt=(
+                    f"Watercolor doodle stickman with wide expressive eyes leans at angle {i} "
+                    "under a spinning ceiling fan beside a rumpled hostel pillow in warm soft "
+                    "morning window light with messy blanket folds"
+                ),
             )
             for i, line in enumerate(lines, 1)
         ],
@@ -156,26 +212,9 @@ class Scripts(unittest.TestCase):
             )
         if role == "writer":
             return draft(self.channel == TINY)
-        if role == "independent senior script editor":
-            return dict(
-                safe=True,
-                supported=True,
-                scores=dict.fromkeys(
-                    RUBRIC[self.channel], self.scores.pop(0) if self.scores else 95
-                ),
-            )
         if role == "director":
             return art(len(data["story"]["scenes"]))
-        if role == "scene prompt critic":
-            score = 72 if self.bad_art else 94
-            self.bad_art = max(0, self.bad_art - 1)
-            return dict(
-                scenes=[
-                    dict(id=sc["id"], score=score, correct=True)
-                    for sc in data["scenes"]
-                ]
-            )
-        raise AssertionError(role)
+        raise AssertionError(f"Unexpected role in linear pipeline: {role}")
 
     def prepare(self, runner, **kwargs):
         with (
@@ -371,44 +410,84 @@ class Scripts(unittest.TestCase):
         r._is_quota_blocked = lambda e: False
         r._slot_publish_datetime = lambda *args: NOW
 
-        def interrupt(role, *args):
-            if role == "director":
+        def devotional_topic(role, *args):
+            result = self.ask(role, *args)
+            if role == "topic critic":
+                result["topics"][0]["category"] = "devotional"
+            elif role == "director":
                 raise Deferred("director unavailable")
-            return self.ask(role, *args)
+            return result
 
         with (
             patch("script_creator.agents.web_researcher.research", return_value=[]),
             patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
         ):
-            run(r, live=True, ep_id=3, ask=interrupt)
+            run(r, live=True, ep_id=3, ask=devotional_topic)
         self.calls.clear()
+
+        def finish_director(role, *args):
+            result = self.ask(role, *args)
+            if role == "director":
+                result["scenes"][0]["deity"] = "bala_hanuman"
+            return result
+
         with patch(
             "script_creator.agents.web_researcher.research",
             side_effect=AssertionError("existing script must run first"),
         ):
-            result = run(r, live=True, catchup_slot="all", ask=self.ask)
+            result = run(r, live=True, catchup_slot="all", ask=finish_director)
         self.assertEqual(result["approved"], [3])
-        self.assertEqual(self.calls, ["director", "scene prompt critic"])
+        self.assertEqual(self.calls, ["director"])
         self.assertEqual(result["stocked"], 0)
 
     def test_outage_with_complete_storyboard_needs_no_more_calls(self):
-        from script_creator.state import Deferred
-
         runner = self.runner(TINY)
         runner._is_quota_blocked = lambda e: False
         runner._slot_publish_datetime = lambda *args: NOW
-
-        def timeout(role, *args):
-            if role == "scene prompt critic":
-                raise Deferred("scene prompt critic unavailable")
-            return self.ask(role, *args)
-
-        with (
-            patch("script_creator.agents.web_researcher.research", return_value=[]),
-            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
-        ):
-            result = run(runner, live=True, ep_id=1, ask=timeout)
-        self.assertIn("1", result["deferred"])
+        today = NOW.date().isoformat()
+        story = draft(True)
+        plan = art(len(story["scenes"]))
+        topic = dict(
+            category="science",
+            title="Elephant ear cooling mystery",
+            angle="Cooling",
+            query="elephant ears",
+            news=None,
+            score=95,
+        )
+        journal = dict(
+            date=today,
+            version=1,
+            calls=10,
+            approved={},
+            errors={},
+            rejected=[],
+            assignments={"1": [topic]},
+            selected={"1": dict(token="1:0", title=topic["title"], score=88)},
+            progress={
+                "1:0": dict(
+                    stage="audit",
+                    selected=True,
+                    facts=[dict(claim=QUOTE, sources=[dict(quote=QUOTE)])],
+                    draft=story,
+                    art=plan,
+                    assessment=dict(score=88, findings=[]),
+                )
+            },
+        )
+        runner.load_episodes()["episodes"].append(
+            dict(
+                episode_id=1,
+                slot=next(iter(runner.cfg.slots)),
+                status="pending",
+                topic_source="llm_queue",
+                scheduled_date=today,
+                creator_pending=today,
+            )
+        )
+        (runner.cfg.paths.data_dir / "creator_daily.json").write_text(
+            json.dumps(journal), encoding="utf8"
+        )
         offline = Mock(side_effect=AssertionError("provider retry"))
         result = run(runner, live=True, catchup_slot="all", ask=offline)
         self.assertEqual(result["approved"], [1])
@@ -427,14 +506,20 @@ class Scripts(unittest.TestCase):
         )
         self.assertEqual(result["planned"], [])
 
-    def test_revisions_and_preview(self):
+    def test_single_pass_and_preview(self):
+        self.assertTrue(LINEAR_MODE)
+        self.assertEqual((MAX_SCRIPT_REWRITES, MAX_PROMPT_REPAIRS), (0, 0))
         runner = self.runner(TINY)
-        self.scores = [64, 67, 96]
-        self.bad_art = 1
         result = self.prepare(runner, preview=True, ep_id=1)
         self.assertTrue(result["approved"], result)
-        self.assertEqual(result["approved"][0]["creator"]["revisions"], 2)
-        self.assertEqual(self.calls.count("director"), 2)
+        meta = result["approved"][0]["creator"]
+        self.assertEqual(meta["revisions"], 0)
+        self.assertEqual(meta["prompt_repairs"], 0)
+        self.assertGreater(meta["score"], 0)
+        self.assertEqual(self.calls.count("writer"), 1)
+        self.assertEqual(self.calls.count("director"), 0)
+        self.assertNotIn("independent senior script editor", self.calls)
+        self.assertNotIn("scene prompt critic", self.calls)
         runner.save_episodes.assert_not_called()
         self.assertEqual(list(runner.cfg.paths.data_dir.iterdir()), [])
 
@@ -442,68 +527,110 @@ class Scripts(unittest.TestCase):
         runner = self.runner(TINY)
         self.prepare(runner)
         self.assertFalse(self.calls)
-        self.scores = [0] * 3
-        result = self.prepare(runner, live=True, ep_id=1)
+
+        def invalid_writer(role, *args):
+            if role == "writer":
+                bad = draft(True)
+                bad["scenes"] = bad["scenes"][:5]
+                return bad
+            return self.ask(role, *args)
+
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            result = run(runner, ask=invalid_writer, live=True, ep_id=1)
         self.assertIn("1", result["deferred"])
-        self.assertEqual(self.calls.count("writer"), 3)
+        self.assertEqual(self.calls.count("writer"), 0)
         self.assertFalse(runner.load_episodes()["episodes"])
 
-    def test_priority_queue_keeps_best_valid_script_and_art(self):
+    def test_linear_deterministic_score_and_no_critic_calls(self):
         for channel in (TINY, "zinker"):
+            self.calls.clear()
             runner = self.runner(channel)
-            self.scores = [65, 69, 51]
-            self.bad_art = 2
             result = self.prepare(runner, live=True, ep_id=1)
             self.assertEqual(result["approved"], [1], result)
             ep = runner.load_episodes()["episodes"][0]
             meta = ep["creator"]
-            self.assertEqual(
-                (meta["score"], meta["revisions"], meta["prompt_score"]), (69, 1, 72)
-            )
-            self.assertTrue(meta["script_fallback"])
+            self.assertEqual((meta["revisions"], meta["prompt_repairs"]), (0, 0))
+            self.assertGreater(meta["score"], 0)
+            self.assertEqual(ep["critic_score"], meta["score"])
+            self.assertNotIn("independent senior script editor", self.calls)
+            self.assertNotIn("scene prompt critic", self.calls)
+            self.assertEqual(self.calls.count("director"), 0)
             tomorrow = (NOW.date() + dt.timedelta(days=1)).isoformat()
             self.assertFalse(
                 eligible(dict(ep, scheduled_date=tomorrow), channel, tomorrow)
             )
 
-    def test_unsupported_draft_never_wins(self):
-        runner = self.runner(TINY)
-        self.scores = [64, 99, 61]
+    def test_linear_graph_structure_and_legacy_resume(self):
+        from langgraph.graph import END
+        from script_creator.graph import editorial_graph, research_graph
 
-        def model(role, *args):
-            result = self.ask(role, *args)
-            if role == "independent senior script editor" and len(self.scores) == 1:
-                result["supported"] = False
-            return result
+        cfg = self.runner(TINY).cfg
+        topic = dict(category="science", title="Fan puzzle", news=None, score=90)
+        ep = dict(episode_id=1, title="Fan puzzle", series_key="science_mysteries")
+        rgraph = research_graph(Mock(), TINY, NOW, {}, Mock())
+        self.assertEqual(
+            set(rgraph.get_graph().nodes),
+            {"__start__", "research", "rank", "__end__"},
+        )
+        egraph = editorial_graph(Mock(), cfg, ep, topic, Mock())
+        nodes = set(egraph.get_graph().nodes)
+        self.assertEqual(nodes, {"__start__", "verify", "write", "direct", "__end__"})
+        for removed in ("critique", "rewrite", "select", "audit"):
+            self.assertNotIn(removed, nodes)
 
-        with (
-            patch("script_creator.agents.web_researcher.research", return_value=[]),
-            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
-        ):
-            result = run(runner, ask=model, preview=True, ep_id=1)
-        self.assertEqual(result["approved"][0]["creator"]["score"], 64)
+        # Legacy checkpoints resume cleanly without invoking critics/rewriters/directors.
+        story = draft(True)
+        plan = art(len(story["scenes"]))
+        facts = [dict(claim=QUOTE, sources=[dict(quote=QUOTE)])]
+        no_llm = Mock(side_effect=AssertionError("unexpected LLM call on resume"))
+        g = editorial_graph(no_llm, cfg, ep, topic, Mock())
+        for stage in ("critique", "rewrite", "select", "audit"):
+            res = g.invoke(
+                dict(stage=stage, facts=facts, draft=story, art=plan, assessment=dict(score=85))
+            )
+            self.assertTrue(res["job"]["scenes"])
+            self.assertEqual(res["repairs"], 0)
+        done = g.invoke(dict(job=story))
+        self.assertEqual(done["job"], story)
+        no_llm.assert_not_called()
+        self.assertEqual(END, "__end__")
 
     def test_selected_script_survives_bad_visual_and_midnight(self):
         runner = self.runner(TINY)
+        first = {"fail": True}
 
-        def incorrect(role, *args):
+        def devotional_with_bad_visual(role, *args):
             result = self.ask(role, *args)
-            if role == "scene prompt critic":
-                result["scenes"][0]["correct"] = False
+            if role == "topic critic":
+                result["topics"][0]["category"] = "devotional"
+            elif role == "director" and first["fail"]:
+                first["fail"] = False
+                # Missing deity key in devotional story fails visual.compose.
+                return result
+            elif role == "director":
+                result["scenes"][0]["deity"] = "bala_hanuman"
             return result
 
         with (
             patch("script_creator.agents.web_researcher.research", return_value=[]),
             patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
         ):
-            result = run(runner, ask=incorrect, live=True, ep_id=1)
+            result = run(runner, ask=devotional_with_bad_visual, live=True, ep_id=1)
         self.assertIn("1", result["deferred"])
         self.assertFalse(result["approved"])
         runner.now = lambda: NOW + dt.timedelta(days=1)
         self.calls.clear()
-        result = self.prepare(runner, live=True, ep_id=1)
+        result = run(
+            runner,
+            ask=devotional_with_bad_visual,
+            live=True,
+            ep_id=1,
+        )
         self.assertEqual(result["approved"], [1], result)
-        self.assertEqual(self.calls, ["director", "scene prompt critic"])
+        self.assertEqual(self.calls, ["director"])
         self.assertEqual(len(runner.load_episodes()["episodes"]), 1)
 
     def test_search_engines_date_filter_and_dedupe(self):
@@ -578,24 +705,28 @@ class Scripts(unittest.TestCase):
         ):
             self.assertFalse(eligible({**ep, **change}, TINY, date))
 
-    def test_visual_repair_outage_retains_reviewed_version(self):
+    def test_visual_director_outage_retains_selected_script_for_retry(self):
         runner = self.runner(TINY)
-        self.bad_art = 1
 
         def model(role, *args):
-            if role == "director" and "director" in self.calls:
+            result = self.ask(role, *args)
+            if role == "topic critic":
+                result["topics"][0]["category"] = "devotional"
+            elif role == "director":
                 raise TimeoutError()
-            return self.ask(role, *args)
+            return result
 
         with (
             patch("script_creator.agents.web_researcher.research", return_value=[]),
             patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
         ):
             result = run(runner, ask=model, live=True, ep_id=1)
-        self.assertEqual(result["approved"], [1], result)
-        self.assertEqual(
-            runner.load_episodes()["episodes"][0]["creator"]["prompt_score"], 72
+        self.assertIn("1", result["deferred"])
+        journal = json.loads(
+            (runner.cfg.paths.data_dir / "creator_daily.json").read_text(encoding="utf8")
         )
+        self.assertIn("1", journal["selected"])
+        self.assertTrue(journal["progress"]["1:0"]["draft"]["scenes"])
 
     def test_selected_render_retry_stays_due(self):
         from core.pipeline.recovery import RecoveryMixin
@@ -705,13 +836,124 @@ class Scripts(unittest.TestCase):
         self.assertFalse(supported(report, [dict(EVIDENCE[0], excerpt="unrelated")]))
 
     def test_deity(self):
-        plan = art(10)
+        story = draft(True)
+        plan = art(len(story["scenes"]))
         with self.assertRaises(ValueError):
-            compose(TINY, "devotional", draft(True), plan)
+            compose(TINY, "devotional", story, plan)
         plan["scenes"][0]["deity"] = "bala_hanuman"
-        scene = compose(TINY, "devotional", draft(True), plan)["scenes"][0]
+        scene = compose(TINY, "devotional", story, plan)["scenes"][0]
         self.assertIn("simian", scene["visual_prompt"])
         self.assertTrue(scene["review_image"])
+
+    def test_deity_bible_longest_entry_fits_without_truncating_anchor(self):
+        bible = knowledge("deity_bible")
+        longest_key = max(bible, key=lambda k: len(bible[k]))
+        self.assertEqual(longest_key, "lakshmi")
+        anchor = bible[longest_key]
+        self.assertEqual(len(anchor), 554)
+        story = draft(True)
+        plan = art(len(story["scenes"]))
+        plan["continuity"] = (
+            "Same luminous golden temple courtyard with warm morning oil lamps, "
+            "carved sandstone pillars, soft marigold garlands, gentle mist and sacred pond reflection"
+        )
+        realistic_40w_shot = (
+            "Medium view of the radiant divine goddess seated calmly upon a wide open pink lotus "
+            "over tranquil temple pond water while gentle golden oil lamps glow beside carved "
+            "sandstone pillars and delicate marigold petals drift softly across the warm morning breeze"
+        )
+        self.assertGreaterEqual(len(realistic_40w_shot.split()), 38)
+        plan["scenes"][0]["deity"] = longest_key
+        plan["scenes"][0]["shot"] = realistic_40w_shot
+        scene = compose(TINY, "devotional", story, plan)["scenes"][0]
+        prompt = scene["visual_prompt"]
+        self.assertLessEqual(len(prompt), TINY_PROMPT_MAX)
+        self.assertTrue(prompt.startswith(anchor))
+        self.assertTrue(prompt.endswith(FRAME_SUFFIX))
+        self.assertTrue(scene["review_image"])
+
+        zstory = draft(False)
+        zplan = art(len(zstory["scenes"]))
+        zscene = compose("zinker", "space", zstory, zplan)["scenes"][0]
+        self.assertLessEqual(len(zscene["image_prompt"]), ZINKER_PROMPT_MAX)
+        self.assertIn("astronaut helmets", zscene["image_prompt"])
+        self.assertTrue(zscene["image_prompt"].endswith(FRAME_SUFFIX))
+
+    def test_tiny_genius_strict_validation(self):
+        validate_script(TINY, draft(True))
+        # Reject wrong scene count.
+        bad = draft(True)
+        bad["scenes"] = bad["scenes"][:6]
+        with self.assertRaises(ValueError):
+            validate_script(TINY, bad)
+        # Reject Telugu script in subtitle_tenglish.
+        bad = draft(True)
+        bad["scenes"][0]["subtitle_tenglish"] = "ఏనుగు చెవులు"
+        with self.assertRaises(ValueError):
+            validate_script(TINY, bad)
+        # Reject out-of-range word count (< 42).
+        bad = draft(True)
+        for sc in bad["scenes"]:
+            sc["narration"] = "ఏనుగు చెవులు"
+            sc["subtitle_tenglish"] = "enugu chevulu"
+        with self.assertRaises(ValueError):
+            validate_script(TINY, bad)
+        # Reject subtitle/narration word-count delta > 2.
+        bad = draft(True)
+        bad["scenes"][0]["subtitle_tenglish"] = "ok"
+        with self.assertRaises(ValueError):
+            validate_script(TINY, bad)
+        # Clamp oversized non-negative pause_after_sec.
+        clamped = draft(True)
+        clamped["scenes"][0]["pause_after_sec"] = 2.0
+        validate_script(TINY, clamped)
+        self.assertEqual(clamped["scenes"][0]["pause_after_sec"], 0.65)
+
+    def test_zinker_v2_schema_and_prompt_minimum(self):
+        validate_script("zinker", draft(False))
+        # Reject missing v2 top-level field.
+        for field in ("hook", "hook_framework", "comment_cta", "end_card_text"):
+            bad = draft(False)
+            del bad[field]
+            with self.assertRaises(ValueError):
+                validate_script("zinker", bad)
+        # Reject image_prompt shorter than 22 words.
+        bad = draft(False)
+        bad["scenes"][0]["image_prompt"] = " ".join(["stickman"] * 21)
+        with self.assertRaises(ValueError):
+            validate_script("zinker", bad)
+        # Reject out-of-range duration_hint.
+        bad = draft(False)
+        bad["scenes"][0]["duration_hint"] = 3.0
+        with self.assertRaises(ValueError):
+            validate_script("zinker", bad)
+        # Reject caption exceeding 3 words.
+        bad = draft(False)
+        bad["scenes"][0]["on_screen_text"] = "one two three four"
+        with self.assertRaises(ValueError):
+            validate_script("zinker", bad)
+        # Reject single speaker.
+        bad = draft(False)
+        for sc in bad["scenes"]:
+            sc["speaker"] = "MainDoodle"
+        with self.assertRaises(ValueError):
+            validate_script("zinker", bad)
+
+    def test_channel_isolation_and_no_secret_leakage(self):
+        tiny_runner = self.runner(TINY)
+        zinker_runner = self.runner("zinker")
+        self.prepare(tiny_runner, live=True, ep_id=1)
+        self.prepare(zinker_runner, live=True, ep_id=1)
+        tiny_ep = tiny_runner.load_episodes()["episodes"][0]
+        zinker_ep = zinker_runner.load_episodes()["episodes"][0]
+        self.assertEqual(tiny_ep["creator"]["category"], "science")
+        self.assertEqual(zinker_ep["creator"]["category"], "school")
+        self.assertNotEqual(tiny_runner.cfg.paths.data_dir, zinker_runner.cfg.paths.data_dir)
+        for r in (tiny_runner, zinker_runner):
+            journal_text = (r.cfg.paths.data_dir / "creator_daily.json").read_text(encoding="utf8")
+            blob = journal_text + json.dumps(r.load_episodes())
+            for secret_marker in ("AIza", "gsk_", "GITHUB_TOKEN", "CLIENT_SECRET", "API_KEY"):
+                self.assertNotIn(secret_marker, blob)
 
     def test_image_failure(self):
         ep = {"creator": {"reserve": 12}}
@@ -736,9 +978,12 @@ class Scripts(unittest.TestCase):
         runner = self.runner(TINY)
 
         def interrupt(role, *args):
-            if role == "director":
+            result = self.ask(role, *args)
+            if role == "topic critic":
+                result["topics"][0]["category"] = "devotional"
+            elif role == "director":
                 raise Deferred("director unavailable")
-            return self.ask(role, *args)
+            return result
 
         with (
             patch("script_creator.agents.web_researcher.research", return_value=[]),
@@ -746,9 +991,23 @@ class Scripts(unittest.TestCase):
         ):
             result = run(runner, ask=interrupt, live=True, ep_id=1)
         self.assertIn("1", result["deferred"])
-        result = self.prepare(runner, live=True)
+
+        def resume_model(role, *args):
+            result = self.ask(role, *args)
+            if role == "director":
+                result["scenes"][0]["deity"] = "bala_hanuman"
+            return result
+
+        self.calls.clear()
+        with (
+            patch("script_creator.agents.web_researcher.research", return_value=[]),
+            patch("script_creator.agents.fact_checker.sources", return_value=EVIDENCE),
+        ):
+            result = run(runner, ask=resume_model, live=True)
         self.assertEqual(result["approved"], [1, 2, 3], result)
-        self.assertEqual(self.calls.count("writer"), 3)
+        # Slot 1 resumes at director (no rewrite); writers only run for slots 2, 3 + any stocked reserve.
+        self.assertEqual(self.calls.count("director"), 1)
+        self.assertEqual(self.calls.count("writer"), 2 + result["stocked"])
 
     def test_evergreen_fallback(self):
         runner = self.runner(TINY)
@@ -975,12 +1234,10 @@ class Scripts(unittest.TestCase):
             ):
                 result = run(r, live=True, ask=self.recovery_model)
                 self.assertEqual(result["approved"], ids if tiny else ids[1:], result)
-                self.assertEqual(
-                    next(e for e in state["episodes"] if e["episode_id"] == ids[-1])[
-                        "creator"
-                    ]["score"],
-                    95,
-                )
+                last_score = next(
+                    e for e in state["episodes"] if e["episode_id"] == ids[-1]
+                )["creator"]["score"]
+                self.assertGreater(last_score, 0)
                 for ep in state["episodes"]:
                     if ep["episode_id"] == 31:
                         self.assertNotIn("creator", ep)

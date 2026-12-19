@@ -4,8 +4,13 @@ import json
 ROOT = Path(__file__).parent
 VERSION = 1
 TOPIC_TARGET = 60
+# Linear single-pass mode: deterministic scores come from adapter.normalize().
+# Existing target constants remain for runner/reserve/test compatibility.
 SCRIPT_TARGET = 70
 PROMPT_TARGET = 80
+LINEAR_MODE = True
+MAX_SCRIPT_REWRITES = 0
+MAX_PROMPT_REPAIRS = 0
 TINY = "tiny_genius"
 CATEGORIES = {
     TINY: {

@@ -319,15 +319,13 @@ def production_queue(targets, journal):
                 else 1
                 if p.get("art")
                 else 2
-                if p.get("selected")
+                if p.get("selected") or p.get("draft")
                 else 3
-                if p.get("draft")
-                else 4
                 if p.get("facts")
-                else 5
+                else 4
                 for p in active
             ),
-            default=6,
+            default=5,
         )
         score = selection.get("score") or max(
             (t.get("score", 0) for t in choices), default=0
@@ -734,11 +732,14 @@ def run(
                 if spare:
                     return
                 progress.update(fields, stage=stage)
-                if stage == "select":
+                if stage == "write" and fields.get("selected"):
+                    score_val = (
+                        fields.get("assessment") or fields.get("feedback") or {}
+                    ).get("score", 0)
                     journal["selected"][eid] = dict(
                         token=token,
                         title=topic["title"],
-                        score=fields["feedback"]["score"],
+                        score=score_val,
                         original_hash=fingerprint(original),
                     )
                     if live:
@@ -754,18 +755,38 @@ def run(
                     from script_creator.validators.visual import compose
                     if not progress.get("selected") or not progress.get("art") or not progress.get("facts"):
                         return
-                    if progress["feedback"]["score"] < 70 or progress.get("review", {}).get("issues") not in (
+                    saved_score = (
+                        progress.get("assessment") or progress.get("feedback") or {}
+                    ).get("score", 0)
+                    if saved_score < SCRIPT_TARGET or progress.get("review", {}).get("issues") not in (
                         None, [], ["Unsafe, repeated, missing or out-of-order shot"]
                     ):
                         return
                     composed = compose(cfg.slug, topic["category"], progress["draft"], progress["art"])
-                    result = dict(progress, job=adapter(cfg.slug).normalize(ep, composed, cfg))
+                    offline_assessment = {}
+                    normalized = adapter(cfg.slug).normalize(ep, composed, cfg, offline_assessment)
+                    for sc, raw in zip(normalized["scenes"], composed["scenes"], strict=True):
+                        sc.update(
+                            review_image=raw["review_image"],
+                            visual_version=raw["visual_version"],
+                        )
+                        if "deity" in raw:
+                            sc["deity"] = raw["deity"]
+                    result = dict(
+                        progress,
+                        job=normalized,
+                        assessment=offline_assessment or progress.get("assessment") or {},
+                    )
                 else:
                     graph = editorial_graph(call, cfg, ep, topic, checkpoint)
-                    result = graph.invoke(progress or {"revisions": 0})
+                    result = graph.invoke(progress or {"revisions": 0, "repairs": 0})
                 story = result["job"]
                 adapter(cfg.slug).apply(ep, story)
-                score = result["feedback"]["score"]
+                score = (
+                    result.get("assessment") or result.get("feedback") or {}
+                ).get("score", 0)
+                revisions = result.get("revisions", 0)
+                repairs = result.get("repairs", 0)
                 ep.update(
                     critic_score=score,
                     hook=story["scenes"][0]["narration"],
@@ -780,8 +801,8 @@ def run(
                     card=topic.get("card"),
                     facts=result["facts"],
                     score=score,
-                    revisions=result["revisions"],
-                    prompt_repairs=result["repairs"],
+                    revisions=revisions,
+                    prompt_repairs=repairs,
                     topic_score=topic["score"],
                     topic_fallback=topic["score"] < TOPIC_TARGET,
                     selected=True,
@@ -807,14 +828,17 @@ def run(
                     )
                     for field in ("art", "repairs", "review", "ranked_art"):
                         progress.pop(field, None)
-                    progress["stage"] = "select"
+                    progress["stage"] = "write"
                     save()
                     break
-                if progress.get("feedback") or progress.get("review"):
+                if progress.get("assessment") or progress.get("feedback") or progress.get("review"):
                     journal.setdefault("review_diagnostics", {})[token] = dict(
-                        score=progress.get("feedback", {}).get("score"),
+                        score=(
+                            progress.get("assessment") or progress.get("feedback") or {}
+                        ).get("score"),
                         findings=str(
                             progress.get("review")
+                            or (progress.get("assessment") or {}).get("findings")
                             or progress.get("feedback", {}).get("notes", [])
                         )[:500],
                     )
@@ -843,7 +867,7 @@ def run(
                 install(original, ep)
             out["approved"].append(ep if preview else ep["episode_id"])
             journal["approved"][eid] = dict(
-                score=score, category=topic["category"], revisions=result["revisions"]
+                score=score, category=topic["category"], revisions=revisions
             )
             journal["errors"].pop(eid, None)
             out["deferred"].pop(eid, None)
