@@ -3,9 +3,10 @@
   "version": 1,
   "approved": {},
   "errors": {
-    "164": "Invalid editorial output KeyError"
+    "164": "Invalid editorial output KeyError",
+    "113": "Invalid editorial output KeyError"
   },
-  "calls": 6,
+  "calls": 12,
   "rejected": [
     "164:0"
   ],
@@ -225,6 +226,218 @@
             "pause_after_sec": 0.65,
             "image_query": "sunset over a hill,",
             "visual_prompt": "Sun setting behind misty hills, a low horizon where a faint full rainbow circle peeks, inviting viewers to imagine the moment.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": true,
+            "deity": ""
+          }
+        ]
+      }
+    },
+    "113:0": {
+      "facts": [
+        {
+          "claim": "Moonlight is reflected sunlight; the Moon does not produce its own light.",
+          "sources": [
+            {
+              "url": "https://science.nasa.gov/moon/moon-phases/",
+              "quote": "The Moon does not make its own light. \"Moonlight\" is actually reflected sunlight."
+            }
+          ]
+        }
+      ],
+      "stage": "select",
+      "draft": {
+        "title": "Who Steals the Sun’s Light for the Moon?",
+        "takeaway": "చంద్రుడు సూర్యుని కాంతిని ప్రతిబింబించి రాత్రి ప్రకాశిస్తుంది.",
+        "guess_prompt": "చంద్రుడు ఎందుకు మెరుస్తుంది?",
+        "cheat_sheet": [
+          "సూర్యుడు = మూల కాంతి",
+          "చంద్రుడు = అద్దం",
+          "ప్రతిబింబం = రాత్రి"
+        ],
+        "scenes": [
+          {
+            "id": 1,
+            "title": "Hook Question",
+            "narration": "చంద్రుడు రాత్రి ఆకాశంలో నిజంగా ఎందుకు మెరుస్తున్నాడు?",
+            "subtitle_tenglish": "Chandradhu raatri aakashamlo nijanga enduku merusthunnadu?",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Night sky over a Telugu village with a bright full moon, close-up on moon, warm family setting",
+            "visual_prompt": "A clear night sky over a rural Andhra village, a large glowing full moon centered, soft ambient light, subtle silhouette of a house roof, mascot logo in lower corner."
+          },
+          {
+            "id": 2,
+            "title": "Sun's Light",
+            "narration": "సూర్యుడి కాంతి మాత్రమే దొరుకుతుంది చంద్రునికి మరియు మరి",
+            "subtitle_tenglish": "Sooryudi kaanti maathrame dorukutundi chandruniki mari",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Sunrise over the Bay of Bengal, rays shining toward a distant moon illustration",
+            "visual_prompt": "Golden sunrise over the Bay of Bengal, sun rays extending outward, a faint silhouette of the moon in the far sky, bright colors, mascot in safe zone."
+          },
+          {
+            "id": 3,
+            "title": "Moon as Mirror",
+            "narration": "చంద్రుడు ఒక పెద్ద అద్దంగా ఆకాశంలో ఉంటుంది",
+            "subtitle_tenglish": "Chandradhu oka pedda addanga aakashamlo untundi",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Cartoon moon shaped like a shiny mirror hanging in the sky above a Telugu school playground",
+            "visual_prompt": "Playful cartoon moon with a reflective surface, floating in a bright blue sky above a school playground, children looking up, mascot in corner."
+          },
+          {
+            "id": 4,
+            "title": "Reflection Returns",
+            "narration": "సూర్యకాంతి అద్దంలో తిరిగి వస్తుంది చంద్రుని పై",
+            "subtitle_tenglish": "Soorya kaanti addamlo tirigi vastundi chandrunipai",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Sunbeam hitting a mirror-like moon, light bouncing back toward Earth, illustrated with arrows",
+            "visual_prompt": "Illustrated diagram: sun on left, beam of light hitting a silver moon mirror, reflected beam heading toward Earth, simple arrows, mascot in safe zone."
+          },
+          {
+            "id": 5,
+            "title": "Earth Dance",
+            "narration": "అప్పుడు నేల మీద నృత్యం కాంతి లాగే",
+            "subtitle_tenglish": "Appudu nela meeda nrutyam kaanti lagae",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Children dancing in a courtyard under moonlight, shadows playing on walls",
+            "visual_prompt": "Group of Telugu children dancing in a courtyard at night, moonlight casting soft shadows, festive atmosphere, mascot positioned lower corner."
+          },
+          {
+            "id": 6,
+            "title": "Predict the Power",
+            "narration": "మీరు ఊహించండి, ఇది ఎంత బలంగా వెయ్యి?",
+            "subtitle_tenglish": "Meeru oohinchandi, idi entha balanga veyyi?",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Close-up of a child pointing at the moon, eyes wide, thought bubble with question marks",
+            "visual_prompt": "Close-up of a curious Telugu child looking up at the moon, eyes sparkling, thought bubble with question marks, mascot in corner."
+          },
+          {
+            "id": 7,
+            "title": "Final Glow",
+            "narration": "అలా చంద్రుడు రాత్రి నక్షత్రంలా ప్రకాశిస్తుంది అద్భుతంగా",
+            "subtitle_tenglish": "Ala chandradhu raatri nakshatramla prakaasistundi adbhutanga",
+            "delivery": "voice",
+            "pause_after_sec": 0.1,
+            "image_query": "Full moon shining brightly over a quiet Telugu village, stars twinkling, families looking up",
+            "visual_prompt": "Bright full moon dominating the night sky above a quiet Telugu village, twinkling stars, silhouettes of families on rooftops, mascot in safe zone."
+          }
+        ]
+      },
+      "revisions": 1,
+      "feedback": {
+        "score": 78.7,
+        "notes": [
+          {
+            "id": "closing_line",
+            "issue": "Final line ends without a curiosity question, reducing replay value.",
+            "fix": "Add a prompt like \"Did you ever wonder what would happen if the Moon stopped reflecting?\""
+          }
+        ]
+      },
+      "ranked_drafts": [],
+      "selected": true,
+      "job": {
+        "title": "Who Steals the Sun’s Light for the Moon?",
+        "takeaway": "చంద్రుడు సూర్యుని కాంతిని ప్రతిబింబించి రాత్రి ప్రకాశిస్తుంది.",
+        "guess_prompt": "చంద్రుడు ఎందుకు మెరుస్తుంది?",
+        "cheat_sheet": [
+          "సూర్యుడు = మూల కాంతి",
+          "చంద్రుడు = అద్దం",
+          "ప్రతిబింబం = రాత్రి"
+        ],
+        "scenes": [
+          {
+            "id": 1,
+            "title": "Hook Question",
+            "narration": "చంద్రుడు రాత్రి ఆకాశంలో నిజంగా ఎందుకు మెరుస్తున్నాడు?",
+            "subtitle_tenglish": "Chandradhu raatri aakashamlo nijanga enduku merusthunnadu?",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Night sky over a",
+            "visual_prompt": "A clear night sky over a rural Andhra village, a large glowing full moon centered, soft ambient light, subtle silhouette of a house roof, mascot logo in lower corner.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": true,
+            "deity": ""
+          },
+          {
+            "id": 2,
+            "title": "Sun's Light",
+            "narration": "సూర్యుడి కాంతి మాత్రమే దొరుకుతుంది చంద్రునికి మరియు మరి",
+            "subtitle_tenglish": "Sooryudi kaanti maathrame dorukutundi chandruniki mari",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Sunrise over the Bay",
+            "visual_prompt": "Golden sunrise over the Bay of Bengal, sun rays extending outward, a faint silhouette of the moon in the far sky, bright colors, mascot in safe zone.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": false,
+            "deity": ""
+          },
+          {
+            "id": 3,
+            "title": "Moon as Mirror",
+            "narration": "చంద్రుడు ఒక పెద్ద అద్దంగా ఆకాశంలో ఉంటుంది",
+            "subtitle_tenglish": "Chandradhu oka pedda addanga aakashamlo untundi",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Cartoon moon shaped like",
+            "visual_prompt": "Playful cartoon moon with a reflective surface, floating in a bright blue sky above a school playground, children looking up, mascot in corner.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": false,
+            "deity": ""
+          },
+          {
+            "id": 4,
+            "title": "Reflection Returns",
+            "narration": "సూర్యకాంతి అద్దంలో తిరిగి వస్తుంది చంద్రుని పై",
+            "subtitle_tenglish": "Soorya kaanti addamlo tirigi vastundi chandrunipai",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Sunbeam hitting a mirror-like",
+            "visual_prompt": "Illustrated diagram: sun on left, beam of light hitting a silver moon mirror, reflected beam heading toward Earth, simple arrows, mascot in safe zone.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": false,
+            "deity": ""
+          },
+          {
+            "id": 5,
+            "title": "Earth Dance",
+            "narration": "అప్పుడు నేల మీద నృత్యం కాంతి లాగే",
+            "subtitle_tenglish": "Appudu nela meeda nrutyam kaanti lagae",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Children dancing in a",
+            "visual_prompt": "Group of Telugu children dancing in a courtyard at night, moonlight casting soft shadows, festive atmosphere, mascot positioned lower corner.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": false,
+            "deity": ""
+          },
+          {
+            "id": 6,
+            "title": "Predict the Power",
+            "narration": "మీరు ఊహించండి, ఇది ఎంత బలంగా వెయ్యి?",
+            "subtitle_tenglish": "Meeru oohinchandi, idi entha balanga veyyi?",
+            "delivery": "voice",
+            "pause_after_sec": 0.65,
+            "image_query": "Close-up of a child",
+            "visual_prompt": "Close-up of a curious Telugu child looking up at the moon, eyes sparkling, thought bubble with question marks, mascot in corner.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": true,
+            "deity": ""
+          },
+          {
+            "id": 7,
+            "title": "Final Glow",
+            "narration": "అలా చంద్రుడు రాత్రి నక్షత్రంలా ప్రకాశిస్తుంది అద్భుతంగా",
+            "subtitle_tenglish": "Ala chandradhu raatri nakshatramla prakaasistundi adbhutanga",
+            "delivery": "voice",
+            "pause_after_sec": 0.1,
+            "image_query": "Full moon shining brightly",
+            "visual_prompt": "Bright full moon dominating the night sky above a quiet Telugu village, twinkling stars, silhouettes of families on rooftops, mascot in safe zone.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
             "visual_version": "7131594a039c",
             "review_image": true,
             "deity": ""
@@ -1076,6 +1289,27 @@
         "score": 87.81,
         "news": null
       }
+    ],
+    "113": [
+      {
+        "category": "space",
+        "title": "Who Steals the Sun’s Light for the Moon?",
+        "angle": "A playful explanation of why the Moon glows – it’s just borrowing sunlight, shown with a cartoon moon‑mirror.",
+        "query": "moonlight reflected sunlight",
+        "source": null,
+        "card": "space",
+        "scores": {
+          "relevance": 95,
+          "curiosity": 90,
+          "storytelling": 87,
+          "visuals": 93,
+          "freshness": 82,
+          "originality": 80,
+          "performance": 88
+        },
+        "score": 90.0,
+        "news": null
+      }
     ]
   },
   "candidates": [
@@ -1283,69 +1517,34 @@
       "excerpt": "Avakai Festival 2026 in Vijayawada | Cinema, Culture & Literature - The Hindu"
     }
   ],
-  "selection": [
-    [
-      {
-        "category": "science",
-        "title": "Quantum Leap: India’s New Quantum Centre of Excellence with IonQ",
-        "angle": "A partnership between IonQ and IISc launches India’s first quantum research hub, promising breakthroughs in computing and cryptography.",
-        "query": "IonQ IISc quantum centre of excellence 2026",
-        "source": 20,
-        "scores": {
-          "relevance": 90,
-          "curiosity": 88,
-          "storytelling": 82,
-          "visuals": 85,
-          "freshness": 92,
-          "originality": 86,
-          "performance": 0
-        },
-        "score": 87.17,
-        "news": {
-          "title": "IonQ and Indian Institute of Science Sign MoU to Establish Quantum Centre of Excellence in India",
-          "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPME00aHkyUE1LZ1d1MFNyV25BTzFibktNVUJpaExLVUZPV0NPMnpKaVhnMUE1M2RTSkpMTkVLOE5UVTZIMDgtZU8ydy0yZnEtVkcwUDlkVHB3ZUhjOVlSTEU4Z014cXE3T2k2SUxMSGVDQ3NhM2lhYlU1Mm5BX01TeEF1U2xKZ3F0T19kdi1FenpKcEhHX0xjQ0tMcy1hcnZDVzZHS1phWDd4WmdVSGczcXhpdlFtUHdEUkNLRDVieUZXY0FaZ0tWQWtJeVPSAdIBQVVfeXFMT1Exb2tMeDBHT2VXOWdXeE9wYlQ0NDNMbUVlUmM3VkZLYmRxbzVGQ1JEYkIzVkNlZnNQZnNGWGctdThYNWJCTnRzY01MY1pueVFaVWJ2ai1mbE0wcVkyZ1ltbWtndzVXOGhoQnc3ZWRvbFJReVdvMjZQYmdqU1ptZFhvTVc0NEhVT0hFbE1YQks3NG52cWIwVHBldGk1aGdNTUt2akNuaTd2RmFDTWZUNGRfNWVkZjFiaEFZaldkcEVwQlZ4YzREMmJXRkF2WGVUXy1B?oc=5",
-          "publisher": "google_news",
-          "date": "Fri, 18 Dec 2026 12:00:23 GMT",
-          "excerpt": "IonQ and Indian Institute of Science Sign MoU to Establish Quantum Centre of Excellence in India - Quantum Computing Report"
-        }
-      },
-      {
-        "category": "science",
-        "title": "Why Does a Rainbow Look Like a Smiling Bow?",
-        "angle": "A kid‑friendly mystery: what hides the missing half of a rainbow’s circle?",
-        "query": "how are circular rainbows formed and why do we only see an arc",
-        "source": null,
-        "card": "sci",
-        "scores": {
-          "relevance": 92,
-          "curiosity": 88,
-          "storytelling": 85,
-          "visuals": 90,
-          "freshness": 70,
-          "originality": 80,
-          "performance": 84
-        },
-        "score": 87.81,
-        "news": null
-      }
-    ]
-  ],
+  "selection": [],
   "selected": {
     "164": {
       "token": "164:1",
       "title": "Why Does a Rainbow Look Like a Smiling Bow?",
       "score": 77.4,
       "original_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "113": {
+      "token": "113:0",
+      "title": "Who Steals the Sun’s Light for the Moon?",
+      "score": 78.7,
+      "original_hash": "8e93fc8fe2c196942f594d294e8e166d66992b0a18013e708ee75404ed353af9"
     }
   },
   "rejection_reasons": {
     "164:0": "Fact checker rejected premise"
   },
   "refills": {
-    "164": 1
+    "164": 1,
+    "113": 1
   },
   "review_diagnostics": {
     "164:1": {
+      "stage": "visual",
+      "findings": "Invalid editorial output KeyError"
+    },
+    "113:0": {
       "stage": "visual",
       "findings": "Invalid editorial output KeyError"
     }
