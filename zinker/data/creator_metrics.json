@@ -527,5 +527,27 @@
       "shares": 0,
       "saved": 0
     }
+  },
+  "youtube:16:168": {
+    "category": null,
+    "platform": "youtube",
+    "age": 159.13,
+    "target": 168,
+    "delta": 8.865833333333342,
+    "observed": "2026-12-20T00:11:49+05:30",
+    "values": {
+      "views": 4
+    }
+  },
+  "facebook:16:168": {
+    "category": null,
+    "platform": "facebook",
+    "age": 159.13,
+    "target": 168,
+    "delta": 8.871944444444438,
+    "observed": "2026-12-20T00:11:49+05:30",
+    "values": {
+      "views": 0
+    }
   }
 }
