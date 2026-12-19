@@ -395,10 +395,10 @@
   "youtube:15:168": {
     "category": null,
     "platform": "youtube",
-    "age": 162.45,
+    "age": 162.92,
     "target": 168,
-    "delta": 5.550833333333344,
-    "observed": "2026-12-19T14:31:33+05:30",
+    "delta": 5.076388888888886,
+    "observed": "2026-12-19T15:00:01+05:30",
     "values": {
       "views": 870
     }
@@ -459,10 +459,10 @@
   "facebook:15:168": {
     "category": null,
     "platform": "facebook",
-    "age": 162.43,
+    "age": 162.91,
     "target": 168,
-    "delta": 5.565277777777766,
-    "observed": "2026-12-19T14:31:33+05:30",
+    "delta": 5.090833333333336,
+    "observed": "2026-12-19T15:00:01+05:30",
     "values": {
       "views": 0
     }
