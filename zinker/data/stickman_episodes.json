@@ -6007,10 +6007,10 @@
         "HyperFriend"
       ],
       "props_used": [],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_school_life/ep_39_when_the_classroom_clock_stops.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/ZkM2TQY7FD8",
+      "instagram_url": "https://www.instagram.com/reel/DhImR8vSZc_/",
       "facebook_url": null,
       "engine": "zinker_v2",
       "premise_source": "script_creator",
@@ -6018,8 +6018,8 @@
       "slot_time_adjusted_from": "20:00",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
-      "updated_at": "2026-12-19T10:51:36.704051+05:30",
-      "dynamic_insights_note": "Lead with a punchy, relatable hook in the first 3 seconds—think a common classroom or canteen scenario that instantly sparks a \"that's me\" reaction. Keep the pacing snappy, end with a visual call‑to‑action on the screen (e.g., \"Tag your sna",
+      "updated_at": "2026-12-19T20:29:45+05:30",
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that instantly shows a familiar college scenario (e.g., the canteen line jam or a busted Wi‑Fi claim). Keep pacing tight—15‑20 seconds of rapid beats, then end with a silent on‑screen tag prompt li",
       "playlist_volume": 1,
       "llm_source": "script_creator",
       "hook": "I swear this class has lasted three years.",
@@ -6221,8 +6221,42 @@
         "reserve_id": "76da9cc72367659abaa79f53d6e2c2dc7b6b4dc2178c266e103a4505184f9083",
         "hash": "941194b1ede1d4c94f948828bbd3919cbae05a4616adec211aaf5abbab77de02",
         "reserve": 12,
-        "without_script": "351446418cdbf7b38aa4ad3e45e466d4cfee7d9315e7c0ec91bcef5c3e7b4698"
-      }
+        "without_script": "351446418cdbf7b38aa4ad3e45e466d4cfee7d9315e7c0ec91bcef5c3e7b4698",
+        "estimated_neurons": 1600
+      },
+      "v2_video_path": "zinker/output/zinker_school_life/ep_39_when_the_classroom_clock_stops.mp4",
+      "duration_sec": 21.1,
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "a08a13788ff54b2b1bdff7e9745d424d08594d233b352184166ca16cdb794de8",
+          "key": "zinker:short:39:youtube:249e062a543ada7840ec6041b4bcc2d9ba437498bc916c1d43b34122b0037c52",
+          "attempt": "4d9b7d6cfcca4edf96f771dbf95636d7",
+          "status": "confirmed",
+          "day": "2026-12-19",
+          "started": "2026-12-19T20:28:48.329819+05:30",
+          "receipt": {
+            "video_id": "ZkM2TQY7FD8",
+            "url": "https://www.youtube.com/shorts/ZkM2TQY7FD8"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "zinker:short:39:instagram:249e062a543ada7840ec6041b4bcc2d9ba437498bc916c1d43b34122b0037c52",
+          "attempt": "f878957dd2b843c18a2969b4de54ab18",
+          "status": "confirmed",
+          "day": "2026-12-19",
+          "started": "2026-12-19T20:28:59.453887+05:30",
+          "receipt": {
+            "media_id": "18034821599927507",
+            "url": "https://www.instagram.com/reel/DhImR8vSZc_/"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-19T20:28:55+05:30",
+      "last_uploaded_at": "2026-12-19T20:29:45+05:30",
+      "ig_media_id": "18034821599927507"
     },
     {
       "episode_id": 40,
@@ -6271,7 +6305,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, relatable hook in the first 3 seconds—think a common classroom or canteen scenario that instantly sparks a \"that's me\" reaction. Keep the pacing snappy, end with a visual call‑to‑action on the screen (e.g., \"Tag your sna"
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that instantly shows a familiar college scenario (e.g., the canteen line jam or a busted Wi‑Fi claim). Keep pacing tight—15‑20 seconds of rapid beats, then end with a silent on‑screen tag prompt li"
     },
     {
       "episode_id": 41,
@@ -6324,7 +6358,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy, relatable hook in the first 3 seconds—think a common classroom or canteen scenario that instantly sparks a \"that's me\" reaction. Keep the pacing snappy, end with a visual call‑to‑action on the screen (e.g., \"Tag your sna"
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that instantly shows a familiar college scenario (e.g., the canteen line jam or a busted Wi‑Fi claim). Keep pacing tight—15‑20 seconds of rapid beats, then end with a silent on‑screen tag prompt li"
     },
     {
       "episode_id": 42,
@@ -6381,7 +6415,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy, relatable hook in the first 3 seconds—think a common classroom or canteen scenario that instantly sparks a \"that's me\" reaction. Keep the pacing snappy, end with a visual call‑to‑action on the screen (e.g., \"Tag your sna"
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that instantly shows a familiar college scenario (e.g., the canteen line jam or a busted Wi‑Fi claim). Keep pacing tight—15‑20 seconds of rapid beats, then end with a silent on‑screen tag prompt li"
     },
     {
       "episode_id": 43,
@@ -6430,7 +6464,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, relatable hook in the first 3 seconds—think a common classroom or canteen scenario that instantly sparks a \"that's me\" reaction. Keep the pacing snappy, end with a visual call‑to‑action on the screen (e.g., \"Tag your sna"
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that instantly shows a familiar college scenario (e.g., the canteen line jam or a busted Wi‑Fi claim). Keep pacing tight—15‑20 seconds of rapid beats, then end with a silent on‑screen tag prompt li"
     },
     {
       "episode_id": 44,
@@ -6480,7 +6514,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, relatable hook in the first 3 seconds—think a common classroom or canteen scenario that instantly sparks a \"that's me\" reaction. Keep the pacing snappy, end with a visual call‑to‑action on the screen (e.g., \"Tag your sna"
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that instantly shows a familiar college scenario (e.g., the canteen line jam or a busted Wi‑Fi claim). Keep pacing tight—15‑20 seconds of rapid beats, then end with a silent on‑screen tag prompt li"
     },
     {
       "episode_id": 45,
@@ -6977,8 +7011,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-19T14:35:42+05:30",
-  "last_uploaded_ep_id": 38,
+  "last_uploaded_at": "2026-12-19T20:29:45+05:30",
+  "last_uploaded_ep_id": 39,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"

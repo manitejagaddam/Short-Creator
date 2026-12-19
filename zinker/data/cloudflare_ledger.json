@@ -93,10 +93,22 @@
     },
     "2026-12-19": {
       "calls": {
-        "flux_scene": 17
+        "flux_scene": 25
       },
-      "images": 17,
+      "images": 25,
       "operations": {
+        "0ac62b2c257e45d0adc9d0fdf631fb2d": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "1ca80164a97c4ffb89e394d730650ea2": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "1f309b225fa14631bbb10fab49536a25": [
           200,
           "flux_scene",
@@ -109,7 +121,19 @@
           1,
           1
         ],
+        "3dcf6c31c33844da9d8a255eeee4c101": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "40c96a8192f34f6a8b060ea62ebce69d": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "45862660c912481597b05829ce181fc5": [
           200,
           "flux_scene",
           1,
@@ -121,13 +145,31 @@
           1,
           1
         ],
+        "760b8b3c15cd4a9c9eda743e80191ee5": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "7963cf659a1a4f4298632b3a8ce02224": [
           200,
           "flux_scene",
           1,
           1
         ],
+        "7c162dfac73b436c94073681d5c0baa0": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "81e55e8ceccd4194a4a7c4e7f6820519": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "868c6c6690c84eddb1e73e311865a6da": [
           200,
           "flux_scene",
           1,
@@ -198,9 +240,15 @@
           "flux_scene",
           1,
           1
+        ],
+        "e38f92f77a2e4873a7ed97b1705d17ec": [
+          200,
+          "flux_scene",
+          1,
+          1
         ]
       },
-      "used": 3400
+      "used": 5000
     }
   },
   "version": 1
