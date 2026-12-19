@@ -5723,10 +5723,10 @@
         "HyperFriend"
       ],
       "props_used": [],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_school_life/ep_38_the_quietest_midnight_snack.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/9eY3hEl1rP4",
+      "instagram_url": "https://www.instagram.com/reel/DhH9waIiocE/",
       "facebook_url": null,
       "engine": "zinker_v2",
       "premise_source": "script_creator",
@@ -5734,8 +5734,8 @@
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
-      "updated_at": "2026-12-19T10:51:35.888134+05:30",
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o",
+      "updated_at": "2026-12-19T14:35:43+05:30",
+      "dynamic_insights_note": "Lead each short with a punchy visual hook that mirrors a common campus moment—like a frantic canteen line or a busted payment app—then drop a quick, snappy punchline before the 15‑second mark. End with a silent on‑screen call‑to‑action (e.g",
       "playlist_volume": 1,
       "llm_source": "script_creator",
       "hook": "Why are you hugging a pillow?",
@@ -5937,8 +5937,42 @@
         "reserve_id": "13d9c97027a1c1c36e9eb3b8e4fa698cecc4b82bf2b3d133989ff6b841d4ff95",
         "hash": "d66b0e83ddc32e30281b717a0ebcd8ee6a250a1e7e03624454046b8f05578934",
         "reserve": 12,
-        "without_script": "bbc966d9104fc184989ebf7fbacc5fa9da0781f0f9f1e6773afdb1f158960e9e"
-      }
+        "without_script": "bbc966d9104fc184989ebf7fbacc5fa9da0781f0f9f1e6773afdb1f158960e9e",
+        "estimated_neurons": 1600
+      },
+      "v2_video_path": "zinker/output/zinker_school_life/ep_38_the_quietest_midnight_snack.mp4",
+      "duration_sec": 21.1,
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "52e36e630fff62778dd37ad3145137baca48209d50b9f6825a70bbb42fe851cb",
+          "key": "zinker:short:38:youtube:72ea0a059a527c782bd27f2446f74e525bc31885a11ae1e7bbc7c99dbd16af90",
+          "attempt": "a55640fb8672426cb467ed5f837e160e",
+          "status": "confirmed",
+          "day": "2026-12-19",
+          "started": "2026-12-19T14:34:39.621986+05:30",
+          "receipt": {
+            "video_id": "9eY3hEl1rP4",
+            "url": "https://www.youtube.com/shorts/9eY3hEl1rP4"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "zinker:short:38:instagram:72ea0a059a527c782bd27f2446f74e525bc31885a11ae1e7bbc7c99dbd16af90",
+          "attempt": "63db860e0e85430889ec82ca1c9511fc",
+          "status": "confirmed",
+          "day": "2026-12-19",
+          "started": "2026-12-19T14:34:50.778588+05:30",
+          "receipt": {
+            "media_id": "18117617354236568",
+            "url": "https://www.instagram.com/reel/DhH9waIiocE/"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-19T14:34:47+05:30",
+      "last_uploaded_at": "2026-12-19T14:35:42+05:30",
+      "ig_media_id": "18117617354236568"
     },
     {
       "episode_id": 39,
@@ -5985,7 +6019,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-19T10:51:36.704051+05:30",
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o",
+      "dynamic_insights_note": "Lead each short with a punchy visual hook that mirrors a common campus moment—like a frantic canteen line or a busted payment app—then drop a quick, snappy punchline before the 15‑second mark. End with a silent on‑screen call‑to‑action (e.g",
       "playlist_volume": 1,
       "llm_source": "script_creator",
       "hook": "I swear this class has lasted three years.",
@@ -6237,7 +6271,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o"
+      "dynamic_insights_note": "Lead each short with a punchy visual hook that mirrors a common campus moment—like a frantic canteen line or a busted payment app—then drop a quick, snappy punchline before the 15‑second mark. End with a silent on‑screen call‑to‑action (e.g"
     },
     {
       "episode_id": 41,
@@ -6290,7 +6324,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o"
+      "dynamic_insights_note": "Lead each short with a punchy visual hook that mirrors a common campus moment—like a frantic canteen line or a busted payment app—then drop a quick, snappy punchline before the 15‑second mark. End with a silent on‑screen call‑to‑action (e.g"
     },
     {
       "episode_id": 42,
@@ -6347,7 +6381,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o"
+      "dynamic_insights_note": "Lead each short with a punchy visual hook that mirrors a common campus moment—like a frantic canteen line or a busted payment app—then drop a quick, snappy punchline before the 15‑second mark. End with a silent on‑screen call‑to‑action (e.g"
     },
     {
       "episode_id": 43,
@@ -6396,7 +6430,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o"
+      "dynamic_insights_note": "Lead each short with a punchy visual hook that mirrors a common campus moment—like a frantic canteen line or a busted payment app—then drop a quick, snappy punchline before the 15‑second mark. End with a silent on‑screen call‑to‑action (e.g"
     },
     {
       "episode_id": 44,
@@ -6942,8 +6976,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-19T10:08:44+05:30",
-  "last_uploaded_ep_id": 37,
+  "last_uploaded_at": "2026-12-19T14:35:42+05:30",
+  "last_uploaded_ep_id": 38,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"
