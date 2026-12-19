@@ -1,34 +1,19 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "version": 1,
-  "approved": {
-    "114": {
-      "score": 95.0,
-      "category": "math",
-      "reserve_id": "15fbe7e17185d4de37464ffe46d0f0a09cae98e9474c4e23411f5b0d2ac47909",
-      "reason": "Research unavailable: Deferred"
-    },
-    "162": {
-      "score": 96.4,
-      "category": "math",
-      "reserve_id": "36f5da06ec2b5685fe3f74d2c29a03445b2aba1d1824afa4f3df51eba0a79bd5",
-      "reason": "Research unavailable: Deferred"
-    },
-    "163": {
-      "score": 94.5,
-      "category": "math",
-      "reserve_id": "c3e093f747412593ed786e083cd2c690bc9c0bd7f2c956010629523f0b89a5c7",
-      "reason": "Research unavailable: Deferred"
-    }
+  "approved": {},
+  "errors": {
+    "164": "Invalid editorial output KeyError"
   },
-  "errors": {},
-  "calls": 4,
-  "rejected": [],
+  "calls": 6,
+  "rejected": [
+    "164:0"
+  ],
   "progress": {
-    "103:0": {
+    "164:1": {
       "facts": [
         {
-          "claim": "Rainbows appear as arcs rather than full circles because we typically see only a portion of the entire circular rainbow.",
+          "claim": "Rainbows are full circles, but we usually see only an arc because the ground blocks the rest of the circle.",
           "sources": [
             {
               "url": "https://www.weather.gov/fgz/Rainbow",
@@ -37,7 +22,215 @@
           ]
         }
       ],
-      "stage": "verify"
+      "stage": "select",
+      "draft": {
+        "title": "Why Does a Rainbow Look Like a Smiling Bow?",
+        "takeaway": "వర్షం తర్వాత వంకర వలయం నేలతో బ్లాక్ అయి, మాత్రమే అర్ధ భాగం కనిపిస్తుంది.",
+        "guess_prompt": "మీ ఊహ ఏమిటి? వంకర ఎందుకు ఆర్ధంగా మాత్రమే?",
+        "cheat_sheet": [
+          "వర్షపు బిందువులు సూర్యకాంతి విరిచేలా",
+          "భూమి నేల వలయాన్ని దాచుతుంది",
+          "వలయపు కేంద్రం ఆకాశంలో"
+        ],
+        "scenes": [
+          {
+            "id": 1,
+            "title": "Hook",
+            "narration": "ఎందుకు వానలో వంకర హసిస్తుందో? పూర్తి వలయం?",
+            "subtitle_tenglish": "Enduku vanalo vankara hasistundo? Purni valayam?",
+            "delivery": "curious",
+            "pause_after_sec": 0.65,
+            "image_query": "young Telugu child looking up at a rainbow after rain, kitchen window view, warm lighting",
+            "visual_prompt": "A curious Telugu child in a bright kitchen doorway, eyes wide, pointing at a rainbow arch outside, raindrops glistening on the window, soft monsoon light."
+          },
+          {
+            "id": 2,
+            "title": "Myth Buster",
+            "narration": "అమ్మ అంటారు, వంకర మిగిలినది మాయమని.",
+            "subtitle_tenglish": "Amma antaru, vankara migilindi mayam ani.",
+            "delivery": "playful",
+            "pause_after_sec": 0.65,
+            "image_query": "grandmother wiping a plate, smiling, child listening, kitchen background with idli steamer",
+            "visual_prompt": "Grandmother cleaning a plate in a traditional kitchen, smiling, while the child leans in, idli steamer steaming nearby, warm homely atmosphere."
+          },
+          {
+            "id": 3,
+            "title": "Prediction Prompt",
+            "narration": "మీరు ఊహించండి, ఏ భాగం దాగి ఉంటుంది?",
+            "subtitle_tenglish": "Meeru oohinchandi, ye bhagam dagi untundi?",
+            "delivery": "engaging",
+            "pause_after_sec": 0.65,
+            "image_query": "child with finger on chin, looking thoughtful, school bag beside, rainy street outside",
+            "visual_prompt": "Child sitting at a wooden table, hand on chin, school bag beside, rain pouring outside the window, thoughtful expression."
+          },
+          {
+            "id": 4,
+            "title": "Zoom Diagram",
+            "narration": "వర్షపు బిందువులు సూర్యకాంతి విరిచేలా, వలయం ఏర్పడుతుంది.",
+            "subtitle_tenglish": "Varshapu bindulu suryakanti virichela, valayam erpadutundi.",
+            "delivery": "explanatory",
+            "pause_after_sec": 0.65,
+            "image_query": "close-up illustration of raindrop prism splitting light, rainbow circle overlay, scientific diagram style",
+            "visual_prompt": "Close-up graphic of a raindrop acting as a prism, light entering and splitting into colors, forming a full circular rainbow overlay, labeled arrows."
+          },
+          {
+            "id": 5,
+            "title": "Ground Block",
+            "narration": "భూమి నేల వలయాన్ని దిగువన దాచుతుంది, కేవలం పై భాగమే కనిపిస్తుంది.",
+            "subtitle_tenglish": "Bhoomi neela valayanni diguvana dachutundi, kevalam pai bhagame kanipistundi.",
+            "delivery": "clear",
+            "pause_after_sec": 0.65,
+            "image_query": "side view of earth horizon cutting a full rainbow circle, only top arc visible",
+            "visual_prompt": "Side perspective showing a full rainbow circle intersected by the ground line, only the upper arc visible above the horizon."
+          },
+          {
+            "id": 6,
+            "title": "Aha Reveal",
+            "narration": "అందుకే మనకు వంకర మాత్రమే, పూర్తి వలయం దూరంలో దాగి ఉంది.",
+            "subtitle_tenglish": "Anduke manaku vankara matrame, purni valayam dooramlo dagi undi.",
+            "delivery": "excited",
+            "pause_after_sec": 0.65,
+            "image_query": "child jumping with joy, rainbow arc bright, background shows faint full circle faintly behind clouds",
+            "visual_prompt": "Child leaping joyfully in a garden, bright rainbow arc above, faint outline of a full circle subtly visible behind light clouds."
+          },
+          {
+            "id": 7,
+            "title": "Closing Question",
+            "narration": "అప్పుడు, మీరు ఏ సమయంలో పూర్తి వలయం చూడగలరు?",
+            "subtitle_tenglish": "Appudu, meeru ye samayamlo purni valayam choogalaru?",
+            "delivery": "thoughtful",
+            "pause_after_sec": 0.65,
+            "image_query": "sunset over a hill, misty valley, hint of full rainbow circle low on horizon",
+            "visual_prompt": "Sun setting behind misty hills, a low horizon where a faint full rainbow circle peeks, inviting viewers to imagine the moment."
+          }
+        ]
+      },
+      "revisions": 0,
+      "feedback": {
+        "score": 77.4,
+        "notes": [
+          {
+            "id": "dialogue-1",
+            "issue": "Subtitle Tenglish mixes transliteration and English inconsistently.",
+            "fix": "Standardize to either pure Telugu script with English subtitles or consistent transliteration."
+          },
+          {
+            "id": "visual-1",
+            "issue": "Opening visual relies on sound for context (child pointing).",
+            "fix": "Add a clear visual cue like a highlighted rainbow shape in the frame for mute viewing."
+          },
+          {
+            "id": "pacing-1",
+            "issue": "Uniform 0.65 s pauses feel mechanical.",
+            "fix": "Vary pause lengths to match narrative tension, longer before reveal."
+          }
+        ]
+      },
+      "ranked_drafts": [],
+      "selected": true,
+      "job": {
+        "title": "Why Does a Rainbow Look Like a Smiling Bow?",
+        "takeaway": "వర్షం తర్వాత వంకర వలయం నేలతో బ్లాక్ అయి, మాత్రమే అర్ధ భాగం కనిపిస్తుంది.",
+        "guess_prompt": "మీ ఊహ ఏమిటి? వంకర ఎందుకు ఆర్ధంగా మాత్రమే?",
+        "cheat_sheet": [
+          "వర్షపు బిందువులు సూర్యకాంతి విరిచేలా",
+          "భూమి నేల వలయాన్ని దాచుతుంది",
+          "వలయపు కేంద్రం ఆకాశంలో"
+        ],
+        "scenes": [
+          {
+            "id": 1,
+            "title": "Hook",
+            "narration": "ఎందుకు వానలో వంకర హసిస్తుందో? పూర్తి వలయం?",
+            "subtitle_tenglish": "Enduku vanalo vankara hasistundo? Purni valayam?",
+            "delivery": "curious",
+            "pause_after_sec": 0.65,
+            "image_query": "young Telugu child looking",
+            "visual_prompt": "A curious Telugu child in a bright kitchen doorway, eyes wide, pointing at a rainbow arch outside, raindrops glistening on the window, soft monsoon light.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": true,
+            "deity": ""
+          },
+          {
+            "id": 2,
+            "title": "Myth Buster",
+            "narration": "అమ్మ అంటారు, వంకర మిగిలినది మాయమని.",
+            "subtitle_tenglish": "Amma antaru, vankara migilindi mayam ani.",
+            "delivery": "playful",
+            "pause_after_sec": 0.65,
+            "image_query": "grandmother wiping a plate,",
+            "visual_prompt": "Grandmother cleaning a plate in a traditional kitchen, smiling, while the child leans in, idli steamer steaming nearby, warm homely atmosphere.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": false,
+            "deity": ""
+          },
+          {
+            "id": 3,
+            "title": "Prediction Prompt",
+            "narration": "మీరు ఊహించండి, ఏ భాగం దాగి ఉంటుంది?",
+            "subtitle_tenglish": "Meeru oohinchandi, ye bhagam dagi untundi?",
+            "delivery": "engaging",
+            "pause_after_sec": 0.65,
+            "image_query": "child with finger on",
+            "visual_prompt": "Child sitting at a wooden table, hand on chin, school bag beside, rain pouring outside the window, thoughtful expression.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": false,
+            "deity": ""
+          },
+          {
+            "id": 4,
+            "title": "Zoom Diagram",
+            "narration": "వర్షపు బిందువులు సూర్యకాంతి విరిచేలా, వలయం ఏర్పడుతుంది.",
+            "subtitle_tenglish": "Varshapu bindulu suryakanti virichela, valayam erpadutundi.",
+            "delivery": "explanatory",
+            "pause_after_sec": 0.65,
+            "image_query": "close-up illustration of raindrop",
+            "visual_prompt": "Close-up graphic of a raindrop acting as a prism, light entering and splitting into colors, forming a full circular rainbow overlay, labeled arrows.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": false,
+            "deity": ""
+          },
+          {
+            "id": 5,
+            "title": "Ground Block",
+            "narration": "భూమి నేల వలయాన్ని దిగువన దాచుతుంది, కేవలం పై భాగమే కనిపిస్తుంది.",
+            "subtitle_tenglish": "Bhoomi neela valayanni diguvana dachutundi, kevalam pai bhagame kanipistundi.",
+            "delivery": "clear",
+            "pause_after_sec": 0.65,
+            "image_query": "side view of earth",
+            "visual_prompt": "Side perspective showing a full rainbow circle intersected by the ground line, only the upper arc visible above the horizon.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": false,
+            "deity": ""
+          },
+          {
+            "id": 6,
+            "title": "Aha Reveal",
+            "narration": "అందుకే మనకు వంకర మాత్రమే, పూర్తి వలయం దూరంలో దాగి ఉంది.",
+            "subtitle_tenglish": "Anduke manaku vankara matrame, purni valayam dooramlo dagi undi.",
+            "delivery": "excited",
+            "pause_after_sec": 0.65,
+            "image_query": "child jumping with joy,",
+            "visual_prompt": "Child leaping joyfully in a garden, bright rainbow arc above, faint outline of a full circle subtly visible behind light clouds.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": true,
+            "deity": ""
+          },
+          {
+            "id": 7,
+            "title": "Closing Question",
+            "narration": "అప్పుడు, మీరు ఏ సమయంలో పూర్తి వలయం చూడగలరు?",
+            "subtitle_tenglish": "Appudu, meeru ye samayamlo purni valayam choogalaru?",
+            "delivery": "thoughtful",
+            "pause_after_sec": 0.65,
+            "image_query": "sunset over a hill,",
+            "visual_prompt": "Sun setting behind misty hills, a low horizon where a faint full rainbow circle peeks, inviting viewers to imagine the moment.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+            "visual_version": "7131594a039c",
+            "review_image": true,
+            "deity": ""
+          }
+        ]
+      }
     }
   },
   "fifo": [
@@ -834,687 +1027,327 @@
       "id": "c37078b0c0b32f8ad7c2bad3f775e24b175be5ae48bfb9da28ff949a02b7fe0d"
     }
   ],
-  "carry": {
-    "103": "2026-12-17"
+  "alternates": [],
+  "slot_ids": {
+    "slot_1_0730": 164
   },
   "assignments": {
-    "103": [
+    "164": [
       {
         "category": "science",
-        "title": "Rainbow Slice: Why Do We Only See a Bow?",
-        "angle": "A kid‑friendly mystery that asks why a rainbow looks like a half‑circle and invites children to discover the hidden full circle in the sky.",
-        "query": "why rainbows appear as arcs not full circles",
+        "title": "Quantum Leap: India’s New Quantum Centre of Excellence with IonQ",
+        "angle": "A partnership between IonQ and IISc launches India’s first quantum research hub, promising breakthroughs in computing and cryptography.",
+        "query": "IonQ IISc quantum centre of excellence 2026",
+        "source": 20,
+        "scores": {
+          "relevance": 90,
+          "curiosity": 88,
+          "storytelling": 82,
+          "visuals": 85,
+          "freshness": 92,
+          "originality": 86,
+          "performance": 0
+        },
+        "score": 87.17,
+        "news": {
+          "title": "IonQ and Indian Institute of Science Sign MoU to Establish Quantum Centre of Excellence in India",
+          "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPME00aHkyUE1LZ1d1MFNyV25BTzFibktNVUJpaExLVUZPV0NPMnpKaVhnMUE1M2RTSkpMTkVLOE5UVTZIMDgtZU8ydy0yZnEtVkcwUDlkVHB3ZUhjOVlSTEU4Z014cXE3T2k2SUxMSGVDQ3NhM2lhYlU1Mm5BX01TeEF1U2xKZ3F0T19kdi1FenpKcEhHX0xjQ0tMcy1hcnZDVzZHS1phWDd4WmdVSGczcXhpdlFtUHdEUkNLRDVieUZXY0FaZ0tWQWtJeVPSAdIBQVVfeXFMT1Exb2tMeDBHT2VXOWdXeE9wYlQ0NDNMbUVlUmM3VkZLYmRxbzVGQ1JEYkIzVkNlZnNQZnNGWGctdThYNWJCTnRzY01MY1pueVFaVWJ2ai1mbE0wcVkyZ1ltbWtndzVXOGhoQnc3ZWRvbFJReVdvMjZQYmdqU1ptZFhvTVc0NEhVT0hFbE1YQks3NG52cWIwVHBldGk1aGdNTUt2akNuaTd2RmFDTWZUNGRfNWVkZjFiaEFZaldkcEVwQlZ4YzREMmJXRkF2WGVUXy1B?oc=5",
+          "publisher": "google_news",
+          "date": "Fri, 18 Dec 2026 12:00:23 GMT",
+          "excerpt": "IonQ and Indian Institute of Science Sign MoU to Establish Quantum Centre of Excellence in India - Quantum Computing Report"
+        }
+      },
+      {
+        "category": "science",
+        "title": "Why Does a Rainbow Look Like a Smiling Bow?",
+        "angle": "A kid‑friendly mystery: what hides the missing half of a rainbow’s circle?",
+        "query": "how are circular rainbows formed and why do we only see an arc",
         "source": null,
         "card": "sci",
         "scores": {
-          "relevance": 90,
-          "curiosity": 85,
-          "storytelling": 80,
-          "visuals": 88,
-          "freshness": 68,
-          "originality": 75,
-          "performance": 77
+          "relevance": 92,
+          "curiosity": 88,
+          "storytelling": 85,
+          "visuals": 90,
+          "freshness": 70,
+          "originality": 80,
+          "performance": 84
         },
-        "score": 84.62,
+        "score": 87.81,
         "news": null
       }
     ]
   },
-  "slot_ids": {
-    "slot_4_1630": 162,
-    "slot_5_1900": 163
-  },
   "candidates": [
     {
-      "title": "What India's young talents learned from Gukesh and Sindarov",
-      "url": "https://chessbase.in/news/indian-youngsters-give-their-thoughts-on-gukesh-sindarov-world-championship-2026",
+      "title": "josh inglis",
+      "url": "https://www.cricbuzz.com/cricket-news/141330/pbks-to-take-legal-action-against-marco-jansen-cricbuzzcom",
       "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 15:50:00 -0800",
-      "excerpt": "What India's young talents learned from Gukesh and Sindarov"
+      "date": "Fri, 18 Dec 2026 18:40:00 -0800",
+      "excerpt": "PBKS to take legal action against Marco Jansen, says Ness Wadia"
     },
     {
-      "title": "india news",
-      "url": "https://www.thehindu.com/opinion/editorial/different-tracks-on-indias-eu-and-us-trade-deals/article71827310.ece",
+      "title": "real madrid football",
+      "url": "https://www.nytimes.com/athletic/7872501/2026/12/18/endrick-real-madrid-mourinho-transfer-milan/",
       "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 15:50:00 -0800",
-      "excerpt": "Different tracks: on India’s EU and U.S. trade deals"
+      "date": "Fri, 18 Dec 2026 18:40:00 -0800",
+      "excerpt": "Real Madrid’s new Endrick tensions: Exit talk annoys Mourinho, Milan’s €80m interest - The Athletic"
     },
     {
-      "title": "Apple launches new repair options in India",
-      "url": "https://www.apple.com/in/newsroom/2026/12/apple-launches-new-repair-options-in-india/",
+      "title": "wizards vs knicks",
+      "url": "https://www.espn.in/nba/preview/_/gameId/401910135",
       "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 15:40:00 -0800",
-      "excerpt": "Apple launches new repair options in India"
+      "date": "Fri, 18 Dec 2026 18:40:00 -0800",
+      "excerpt": "Knicks vs. Wizards (19 Dec, 2026) Pregame"
     },
     {
-      "title": "Advanced Space Biology, Spacesuit Duties Keep Station Crew Busy",
-      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQMk5LbmpWVTdZSWY4ZjA0eTBSM0hsbW1KYXNUWG9mcDVvRHdmdnlfMFNTNE9GMk1aXzAwcFV6eUozTHhVejVIRXpuNlhDMm1EN1VxNG5mT0lPNDJ1Z1BDSFhDR2FrMHNsSnA0akZDdkxuRFpvZFF5OFVYdTBHTFNhZjY1OVgzMzczaGY1b2NfdGZGZWxyUTI2Umd4OXJZbkxzS200cklncF9jZXdQa290T2F2VVc?oc=5",
+      "title": "gautam gambhir",
+      "url": "https://sports.ndtv.com/india-vs-sri-lanka-2026-27/rohit-sharma-gautam-gambhir-refused-to-shake-hands-after-2nd-odi-heres-the-truth-behind-viral-moment-12476072",
+      "publisher": "google_trends_IN",
+      "date": "Fri, 18 Dec 2026 18:30:00 -0800",
+      "excerpt": "Rohit Sharma, Gautam Gambhir Refused To Shake Hands After 2nd ODI? Here's The Truth Behind Viral Moment"
+    },
+    {
+      "title": "singapore vs philippines",
+      "url": "https://www.cricbuzz.com/live-cricket-scores/185799/phi-vs-sin-3rd-match-thailand-t20i-tri-series-2026",
+      "publisher": "google_trends_IN",
+      "date": "Fri, 18 Dec 2026 18:20:00 -0800",
+      "excerpt": "Philippines vs Singapore, 3rd Match, Thailand T20I Tri-Series, 2026 Live Cricket Stream, live scores, ball-by-ball commentary, highlights, videos, news, and more in USA & Canada"
+    },
+    {
+      "title": "Western disturbance brings snow to hills as fog returns across North today",
+      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOQ0Vzd1BFZFNhRDJLbm91MEM5UVFiTFpoZ21NdldNeDBseEZMTDRCcVdFZW92TXlCNVhLTW4tTXRxNThaSnJxTzVsc05yR3c0ekJpcGZ0Q0hNdlJIaWlEdXRhejlHanpsOFdZZUJYaTY0NzFpVGhNVXROTHNiYk1VdFJoUnBpcnFkSm51SXZYRl9HdXJWSFZIRjZVc1VyVjVEOHpFbFhFdHFEMG9Sd2tNRGZTcXM3YlN5alJaWThvRW5SR1M2SWM2UHUxU0tSMVpw0gHQAUFVX3lxTE5DRXN3UEVkU2FEMktub3UwQzlRUWJMWmhnbU12V014MGx4RkxMNEJxV0Vlb3ZNeUI1WEtNbi1NdHE1OFpKcnFPNWxzTnJHdzR6QmlwZnRDSE12UkhpaUR1dGF6OUdqemw4V1llQlhpNjQ3MWlUaE1VdE5Mc2JiTVV0UmhScGlycWRKbnVJdlhGX0d1clZIVkhGNlVzVXJWNUQ4ekVsWEV0cUQwb1J3a01EZlNxczdiU3lqUlpZOG9FblJHUzZJYzZQdTFTS1IxWnA?oc=5",
       "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 23:24:11 GMT",
-      "excerpt": "Advanced Space Biology, Spacesuit Duties Keep Station Crew Busy - NASA (.gov)"
+      "date": "Sat, 19 Dec 2026 01:30:00 GMT",
+      "excerpt": "Western disturbance brings snow to hills as fog returns across North today - India Today"
     },
     {
-      "title": "NASA Leaders, Gene Kranz to Discuss Moon Base Mission Control",
-      "url": "https://www.nasa.gov/news-release/nasa-leaders-gene-kranz-to-discuss-moon-base-mission-control/",
+      "title": "‘Slum Dog: 33 Temple Road’ locks MARCH 5 release",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOTTJVLTJUWHFJVkllc3Z0YzlsUjcySWtRcEZuM3FuSGtNeEZlT1hLQm9FdGZPampFb0FtVEJKdkVEX1Z5Smh1VmpWWTFxQ2c3eGZIazViU2NJTWFQenhwNnpaYjI4MFRGS21zVFVELUI5QmMtNHhfekJ0TjN5aHJqZDVUaG9hRWxmN0NCaUU3dW4yTEJMdkNRbGRXZjRkUXpr0gGmAUFVX3lxTFA4UzNoS0xSOEpRUWN6bVBNdy1nNnF1TUtLWW1iajJhREpPODJwZW1lWkNuYWVWbFNHUWlyS0h2Y1l1SG1vdGU5T2Y3dUhHa2ZBNWNFUGVRNENjNDhXeUhMV3JOeG5DUkJITU52MjVZUmI1R0FFYTRBdGp5YTlkMmpneUo0SmNSTi1RRmNUeDBMdHVmLVh2bWJaejFHRGlQYnhsejE2aHc?oc=5",
+      "publisher": "google_news",
+      "date": "Sat, 19 Dec 2026 00:39:34 GMT",
+      "excerpt": "‘Slum Dog: 33 Temple Road’ locks MARCH 5 release - The Hans India"
+    },
+    {
+      "title": "Space Technology Early Stage Innovations Smallsat Technology Partnerships Released",
+      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOMGtPQWJFeXJlWngtNFNFRTRnVmJXVjF2cXNNRWFocEVRNURkbHFiSVZpQVh4YTdaR1p3Y3QxSEhDdE8wcXRBdUx6X3RJYXNGckF5dzd0QW5rZnhGV2l5V1dZOFZ5YjVPc2NWdzJZejRoM2RVSVVBeFhUUTVERnFpUVkxaGJLZDJ6akU4Und0ODd5RHVkcTRpRlgxQmRjOTBkMVpaeFpDMEUxS3c2QnctVk9uVVg0akVSOGZYaHQzc0tzZWFlVjR0a0lOZjU?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 23:22:21 GMT",
+      "excerpt": "Space Technology Early Stage Innovations Smallsat Technology Partnerships Released - NASA (.gov)"
+    },
+    {
+      "title": "On this day in space! Dec. 18, 1999: NASA launches Terra Earth-watching satellite on a 27-year mission to study our home planet from space",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQRVpseXRkc3dRbk1mUmo2Y1lMMHctRDJTN005czJqYXM1Umx1S1RoVE80Um5vWndkWXJ3akdEYVVuM19yNWZyOU9mY2h2c2RwWjVJTWlYdHFXUUgzandzRjhjQ3hUR24tNmVNSWRPeXl0T3NLZy1TSWZWamhMVUgwYWdkQQ?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 21:02:34 GMT",
+      "excerpt": "On this day in space! Dec. 18, 1999: NASA launches Terra Earth-watching satellite on a 27-year mission to study our home planet from space - Space"
+    },
+    {
+      "title": "NASA Spaceline Current Awareness List #1,230 18 December 2026 (Space Life Science Research Results)",
+      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPLURLeXN4WXE4cWlGN1czaEgyWExxWm9PZHJWajlJdndMbEdtczcwcnlrWnNmcHRNTThzMkgxVWI2eE10dDlhS3ZkYzdEZWpRN2xncjQ5V2JSd3hldDVDM0xrNThOb3pETHduc3NtVmV0U0FSSHZIUzVtT1kyX013QXlJellmSUE0aVFIME5BblJqZWp0T3RiTzJlcWk4TEFYMFNqZFU0N3pwclNLTHU1R2hHa2p1cHhNYkR1WlBfdHpKdURYUGdKeHpHcUU?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 20:46:55 GMT",
+      "excerpt": "NASA Spaceline Current Awareness List #1,230 18 December 2026 (Space Life Science Research Results) - Astrobiology Web"
+    },
+    {
+      "title": "NASA-Supported Mission to Test Cryogenic Propellant Technologies",
+      "url": "https://www.nasa.gov/directorates/rtmd/nasa-supported-mission-to-test-cryogenic-propellant-technologies/",
       "publisher": "nasa",
-      "date": "Thu, 17 Dec 2026 23:11:51 +0000",
-      "excerpt": "NASA Leaders, Gene Kranz to Discuss Moon Base Mission Control"
+      "date": "Fri, 18 Dec 2026 20:21:49 +0000",
+      "excerpt": "NASA-Supported Mission to Test Cryogenic Propellant Technologies"
     },
     {
-      "title": "gpt 6.3 astra",
-      "url": "https://deploymentsafety.openai.com/gpt-6-3-astra",
-      "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 14:40:00 -0800",
-      "excerpt": "GPT-6.3 Astra System Card"
+      "title": "Vijay Sethupathi teams up with Puri Jagannadh for Slumdog 33 Temple Road, set for March 2027 release",
+      "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNQ0pfSzV6ZENpN2VmNGFEcFk1OHN2ejJod3c1SnBvclVVZ0xRM0gyU3ZJNFc1VGNseHJxLWFMZi1JazFrREdlV3JBU0dndHdabkxlWU55M3JNSm1fMThCZl82UVZ5MEtXOVhVa3VkNmptRTVzQ3ctaUpMWmRnQ3c0a2dlNmVubFFnMXNEZ0ljajU4WkdxWEI0Qm1Qc0JZUmhJU1VXcUdMQjNibUdtQkFLTklnWkRCbWU3X3Q4QmE4R0N0eFpyYW9OcFlyS3o1MUVmX2hfMGpJcFkxeGExVUQ5YS1WWkdfdDJ2Q3VCd2ZCTnbSAYMCQVVfeXFMTXg4YVZ3X2NVQ2Q1MWFiajNuYXcxTlBaQWxLNE92Mmo5SUVLZEU1bWExUjZHS1J3Qnk4dnhFT1Z2MkotelNSRmZPM1BlVVlfeHNPNUo3SWtTNWxGWjFsUEd5Ym5RNTFrWWRheHFIY2lNWFU3Q1ZTX1B5Sk5YdjJ2UlRkcGhUR2sxNF9neGR0cE01VzBYdEpaaUZVbDltWk1lVGtUZkl4S3ZQWU5KcFhpU01sT2ljc0twM1NKa2lwbDl4QlF3S0VUMXdSa21iak1yMExYX3hSZXZ4VS1IYno1YWtBRTJhM0l6Q3Z6cDM3a0wtelFTR21MYVhZZExQb05jM2F1Zw?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 20:00:18 GMT",
+      "excerpt": "Vijay Sethupathi teams up with Puri Jagannadh for Slumdog 33 Temple Road, set for March 2027 release - Gulf News"
     },
     {
-      "title": "Dow pops 1,000 points, Nasdaq gains 4% as tech sector leads market rebound",
-      "url": "https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html",
-      "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 14:30:00 -0800",
-      "excerpt": "Dow pops 1,000 points, Nasdaq gains 4% as tech sector leads market rebound"
-    },
-    {
-      "title": "Curiosity Blog, Sols 5097–5103: Flaky Layers and a Sprinkling of Dark Pebbles",
-      "url": "https://science.nasa.gov/blog/curiosity-blog-sols-5097-5103-flaky-layers-and-a-sprinkling-of-dark-pebbles/",
+      "title": "NASA Takes Quantum Communications to Skies",
+      "url": "https://www.nasa.gov/aeronautics/quantum-communications-first/",
       "publisher": "nasa",
-      "date": "Thu, 17 Dec 2026 22:05:52 +0000",
-      "excerpt": "Curiosity Blog, Sols 5097–5103: Flaky Layers and a Sprinkling of Dark Pebbles"
+      "date": "Fri, 18 Dec 2026 19:22:10 +0000",
+      "excerpt": "NASA Takes Quantum Communications to Skies"
     },
     {
-      "title": "Avakai 2.0 festival to promote Telugu culture, arts, traditions: Chandrababu",
-      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOdExxVFB3MjhaLTk2YTlmV2JTR09jenNHTThqd0NPV0FwUExFNWlvQVF1SGpSRWdkUTM2Qk5SRmhsd1AwMFpFVGoya1BZU2tMNDZhVXVuZVFsNm5DVjRMSkxsTEhSUHZVUlYteWYtblVGMkhDNDV0dWlDM3RrTW1CWUYzYlZNaDNxSEZjN1Qwd1ZOOTYtUlZWTVlYZHo5OHRqWVc3Y1Q5TWVwWXpQOTdYVFlQOGFMdFNFWG53Mm04WjNGdHY4eHNGZmkxZG9WRDJFNnfSAdIBQVVfeXFMTnRMcVRQdzI4Wi05NmE5ZldiU0dPY3pzR004andDT1dBcFBMRTVpb0FRdUhqUkVnZFEzNkJOUkZobHdQMDBaRVRqMmtQWVNrTDQ2YVV1bmVRbDZuQ1Y0TEpMbExIUlB2VVJWLXlmLW5VRjJIQzQ1dHVpQzN0a01tQllGM2JWTWgzcUhGYzdUMHdWTjk2LVJWVk1ZWGR6OTh0allXN2NUOU1lcFl6UDk3WFRZUDhhTHRTRVhudzJtOFozRnR2OHhzRmZpMWRvVkQyRTZ3?oc=5",
+      "title": "Space Station Festivities",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE4xcjRoNDI1emItRE14N21Xdkdxb1lkWnpXQjNnWWtSVTBwSHRNd25pWkg2NWhFaWJlRlpXcUlfNEZqRGlyanh2RG9WcDIzSTBSSk84a2JrZHdGNXRMQWdNUkNSdkNYcjZmNlQ5LVhR?oc=5",
       "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 21:44:54 GMT",
-      "excerpt": "Avakai 2.0 festival to promote Telugu culture, arts, traditions: Chandrababu - The Hans India"
+      "date": "Fri, 18 Dec 2026 17:11:26 GMT",
+      "excerpt": "Space Station Festivities - NASA (.gov)"
     },
     {
-      "title": "Show HN: I made a daily game where the answer is alphabetically between 2 words",
-      "url": "https://wordgap.app/",
-      "publisher": "hn_algolia",
-      "date": "2026-12-17T21:41:27Z",
-      "excerpt": ""
-    },
-    {
-      "title": "Show HN: DBOS Rust – Postgres-Native Durable Execution in Rust",
-      "url": "https://github.com/dbos-inc/dbos-transact-rust",
-      "publisher": "hn_algolia",
-      "date": "2026-12-17T19:45:40Z",
-      "excerpt": ""
-    },
-    {
-      "title": "Show HN: Coffeehouse – Chat rooms for your team's coding agents",
-      "url": "https://github.com/trailhq/coffeehouse",
-      "publisher": "hn_algolia",
-      "date": "2026-12-17T18:56:14Z",
-      "excerpt": ""
-    },
-    {
-      "title": "Opposition grows to NTIA's new BEAD deal with SpaceX",
-      "url": "https://www.lightreading.com/broadband/opposition-grows-to-ntia-s-new-bead-deal-with-spacex",
-      "publisher": "hn_algolia",
-      "date": "2026-12-17T18:11:44Z",
-      "excerpt": ""
-    },
-    {
-      "title": "Marigold V2: Revisiting Diffusion Transformers for Monocular Depth Estimation",
-      "url": "https://huggingface.co/spaces/huawei-bayerlab/marigold-v2-web",
-      "publisher": "hn_algolia",
-      "date": "2026-12-17T18:08:57Z",
-      "excerpt": ""
-    },
-    {
-      "title": "Northern Coalsack Nebula",
-      "url": "https://www.nasa.gov/image-article/northern-coalsack-nebula/",
+      "title": "NASA’s Dragonfly Gears Up to Probe Titan, Element by Element",
+      "url": "https://science.nasa.gov/directorates/smd/nasas-dragonfly-gears-up-to-probe-titan-element-by-element/",
       "publisher": "nasa",
-      "date": "Thu, 17 Dec 2026 17:13:58 +0000",
-      "excerpt": "Northern Coalsack Nebula"
+      "date": "Fri, 18 Dec 2026 16:56:28 +0000",
+      "excerpt": "NASA’s Dragonfly Gears Up to Probe Titan, Element by Element"
     },
     {
-      "title": "NASA Updates Exploration Architecture to Align with Space Policy",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOaTBidTZDa2NlQVNPOHdlTVl5bFhEZ2d1ekFUaVlMYjBGYW1SaGExWTM2YXRpeHk2T1hGdjZJd2ZEQmJSMnhPV25LSHNrdFN2R0ZlT01wY1ZoZmNRUFFpTlBndmZjTVg0aUo3U25yOXJCMjV2TlB1cG52ZUZsRTh0WFBmcVBLRUJWSm1BQVMtakdwOUtWWko2OUhB?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 16:52:46 GMT",
-      "excerpt": "NASA Updates Exploration Architecture to Align with Space Policy - NASA (.gov)"
-    },
-    {
-      "title": "India’s 2026 Space Review: Satellite Navigation Restored, First Private Rocket Reaches Orbit",
-      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPcVNxN0ZtdnVKd2J3UlloUVNyOXRpbVNwc3YtWFBrczMwOXB0NkdGbXY3UTQ2WDU5MDlPeUkxU0RpdzJYbGhNOGJ0NGhPYjJQeWI3NEFUeXIydlEzbWNKNzJGRDNHTzdPR2JOOE5EajZMQ3Nyd0F5ZVVUVGN0cE1KcWlaUUNFd2ZFRExMai1TZWpfRVZZSjJNVUhWUDJiM0FXbW93RzVXWlJpcl9Zc2dZRFNiMEFyVDdq?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 16:34:37 GMT",
-      "excerpt": "India’s 2026 Space Review: Satellite Navigation Restored, First Private Rocket Reaches Orbit - The Policy Edge"
-    },
-    {
-      "title": "What happens when you clench your fist? Children explore science at Bengaluru event",
-      "url": "https://indianexpress.com/article/cities/bangalore/murty-science-spark-bengaluru-teenage-innovators-narayana-murthy-sudha-murty-11010380/",
-      "publisher": "The Indian Express",
-      "date": "2026-12-17T14:55:00+00:00",
-      "excerpt": "More than 3,750 students attended the first Murty Science Spark in Bengaluru, where two teenage innovators demonstrated how mathematical equations can create art and muscle signals can be converted into sound."
-    },
-    {
-      "title": "Show HN: OpenSpans – Open-source router for AI agent traces, in Rust",
-      "url": "https://github.com/openspans/openspans",
-      "publisher": "hn_algolia",
-      "date": "2026-12-17T14:33:08Z",
-      "excerpt": ""
-    },
-    {
-      "title": "Show HN: 99% compatible MIT-licensed cleanroom implementation of Apple IIe ROM",
-      "url": "https://openii.gs/",
-      "publisher": "hn_algolia",
-      "date": "2026-12-17T14:31:16Z",
-      "excerpt": ""
-    },
-    {
-      "title": "The Load Choker: An Australian Invention That Makes Tie-Down Faster and Safer",
-      "url": "https://www.core77.com/posts/145995/The-Load-Choker-An-Australian-Invention-That-Makes-Tie-Down-Faster-and-Safer",
-      "publisher": "hn_algolia",
-      "date": "2026-12-17T14:00:17Z",
-      "excerpt": ""
-    },
-    {
-      "title": "Trisha Krishnan Visits Mumbai's 225-year-old Siddhivinayak Temple: What Makes The Shrine So Special?",
-      "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPVEtyN1pPR3VnWV84c1hRQ1hlUWczOWx5c2NiU2I0aktUczFkdVlfdExDVjZTOU1zbUU2ZjdvNkZZNmFiQkI3ajFwMkJQX0c3SFlXajhKYlZzOGpEWjQzLWtia1doTldzQkRsaElwMmIzZ1ZnV05SbkpBelV2VmI4RTNRLTJlZ3QzdUpQMjhKbXV0eVRGSm1NVWFMWjJyaFU4M2xvOU9IOUlWVnpLQV83a2F3R0kzRFhGYWhXaERsU3g4QjR4R2MtUlNfRnNpMmItQzhfdXhvR3JpTXFMcl9tTFkwVjdfWFBIVHdUNlZB0gHzAUFVX3lxTE1rcWcycnZ5d0JaMlZmVS1zT2FhOWlBS3NNUHR6cEZNTzBxOWV3dTMxeG5ROGJNV3BRZ2MxZEJiTkRhZzlDNnVibWNPODBWRFhFQTBmM3FocXI2VWxkejdrUTV4QjZyYXVBLWc2ZG85Z0J3dW5JM21KYV9hWk5nSnBFRGtuQ0VWRjlnNDBPbVJGd010RU1uRDRtNTI0YVB1TDZ2SzU3UTF5UlhJZ1BZQkJ6dWlvOXFvZ016WFdCNDRhVW1lc1RpYWVjMWVKQnZ4ZzJmZ0RRd0YwcVFjVTlFcDNwODVlYzNHLWdPYlpYTHdMbUNpbw?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 11:51:38 GMT",
-      "excerpt": "Trisha Krishnan Visits Mumbai's 225-year-old Siddhivinayak Temple: What Makes The Shrine So Special? - News18"
-    },
-    {
-      "title": "‘Billions of pixels’: zoom in and explore Nasa’s astounding new images of the cosmos",
-      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPYkczNnJ5dTZ0VEZRVjRVZ2xLLUZXbzRTT3pYMHNxTlpOMGdjZXVNQWFFSGJvT2FBNlg2WTZBeEhpQ3NNUzFDSm1oVVVObFhjVFlMMV9wUEplSTFkTjNlX21ZS25TaFJHTWk0SVphd2Rtc1plMTBJQmlLNnhxTnZraVJvazlzMUoxWHE4UnpkU2M0ZEhzeDJDY2RBUzJHaXRLVDltMzAxQldZeEt0MXBWaG50Y0FPaU5YaUxmR0NUTDVWLW9zMEVXalZMZlhyNW1lSXlIWTZQM2g2R1E?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 09:58:00 GMT",
-      "excerpt": "‘Billions of pixels’: zoom in and explore Nasa’s astounding new images of the cosmos - The Guardian"
-    },
-    {
-      "title": "DEPARTMENT OF SPACE YEAR-END REVIEW 2026",
-      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBMcDc3bFRhT2lLQlp1b3E1NUJOeUh6aWFNS0tGdEZHSE51VWJGLU5uaF9xazZyemVmdHEzNGNrNkJHblVOajJtQ2dESEFNNEpzNzRmMHlFaHQ5ZGhRVzV4U3A4WmstdWlW?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 09:56:00 GMT",
-      "excerpt": "DEPARTMENT OF SPACE YEAR-END REVIEW 2026 - Press Information Bureau"
-    },
-    {
-      "title": "APOD: 2026 December 17 – Geminids Between Winter Walnut Trees",
-      "url": "https://science.nasa.gov/image-article/apod-2026-december-17-geminids-between-winter-walnut-trees/",
+      "title": "EIC: Earth Science Technology Office",
+      "url": "https://science.nasa.gov/svs/eic-earth-science-technology-office/",
       "publisher": "nasa",
-      "date": "Thu, 17 Dec 2026 05:05:00 +0000",
-      "excerpt": "APOD: 2026 December 17 – Geminids Between Winter Walnut Trees"
+      "date": "Fri, 18 Dec 2026 16:00:00 +0000",
+      "excerpt": "EIC: Earth Science Technology Office"
     },
     {
-      "title": "Trisha Krishnan visits Mumbai’s Siddhivinayak Temple with Radikaa Sarathkumar; seeks Lord Ganesha’s bless",
-      "url": "https://news.google.com/rss/articles/CBMiqAJBVV95cUxQZ3k0NjM1UEJpdmdlVmpRZTdSamRteHpFcjR3T1duS2dKcFVHYm9OamdKSDV3NXZ4M1lmZnpJSTZBX3o0S1h6OVVmNnJPNFNYcGF1eUM1aFlUUmlhUWd2VE1ldzF0dVZXOG1vdmtzdTdUTWprU3lobFhRcC15QUNqWHpqbjBlNXNlbURTc010VDNqUnF0aGwxdDRkN1VPOU1DaEhUTHZsd2taSmxRXzcxMEMtUFpUV1g2V1BzZVYzVGwtQi1IWWFnZzNhUTVQenZ5Wjl0YzZXU0p0NXJFTUtfSkpxaFMteW5vMnh0NDc2a29HMnlGaW5xTjZYajlhN2lzeWhQNWJmLUZFLXFjUUV1UHl4b2ZmcWRGRzB6YndqcDgtdkRsanpxUtIBrgJBVV95cUxQNTA1YmdXYkRseXVnbXlYT283QTZ1RUdIcnRSaXJiaHo5NkxLLVlzcU5UVTNCeGJxbVoyeGRJcmphWE1GdnZEQzliMHZxTUpwWHd2QXRWZ0wwR1VoOTA5TUhsOFFGNlFBZ0FnYmZ3VDFxRlNWemxSRHBNVXJObjF3OUFIMzVQR2x5VEh4WGF0U1FGM0tQMFpodXlVNGN4em5qb0J2WlJvWXR2U0hiemJ5TXVjaHRleXVYX3hUVVdkWjRySVpHUzlwQ2kzTDVmdzhRbmZQc0J0dVRMVVFha1BvX3A2a0hFTE1HV202ODZHWnFhbVFFM1lHVFkxT3Z2aGdXeGRPZGI4Yk9fckY5WDZUc251TDVSRjU5N3lyQnNlajVtb2V4ZklXamRiYngtdw?oc=5",
+      "title": "Vaikuntha Ekadashi: Traffic diversions near Jubilee Hills TTD temple",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNT3dhdElEREl5SE8zd1dndTl2WXNoZDVTaXVDOXJ6SkhCRC1CMlZYMDFtbk8xaHk1ZkRHOEhyTTdqRTZJVndMLWdxOWl1cHdSZzB1RkxwY2g0ZTczS0N6QU52RmtTaDdLNEdnakFqdndMa3IzMlBvaVBwZ01HQXFJdVRtMUx2R09XXzQ3V01SNzc4aDlyOXlsaG15akRwem810gGmAUFVX3lxTE5xOUxRTG1ScjFZeXhpWTRjZFBfTzhjUDhldEhhTV9TZWltYWtkdFlrUGdpb1ZoQVZxWHM5U1pPcmdvb21QOEZkdzdxcmpLUExTWXpLN2M5SVVYMG0yY3ZOOGY1dDdDUHNxbDZXRTZqVHlQNnNKLVBiaEJ6cWNTczJiQTY3cVlUc3p0TVByOWJjX2NNQ2hTZHk5dVRkNnFoOXhfVl9WcHc?oc=5",
       "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 03:27:00 GMT",
-      "excerpt": "Trisha Krishnan visits Mumbai’s Siddhivinayak Temple with Radikaa Sarathkumar; seeks Lord Ganesha’s bless - The Times of India"
+      "date": "Fri, 18 Dec 2026 15:05:06 GMT",
+      "excerpt": "Vaikuntha Ekadashi: Traffic diversions near Jubilee Hills TTD temple - The Siasat Daily"
     },
     {
-      "title": "NASA’s Roman Space Telescope just captured 300 million stars in a single image",
-      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9TdkJ2ajZPU0lGU3VoTDVabS1iaHRBQmlwV285TTVTZG1kcGlLMDJRWEoyeXBQY2Q1dGR5ZGRoZ2NoTU5tbnhnRWdXMUxfQVZsSmVrd00zd3otZjM3bEQxY0dteU4ycUVpeTlMbGotQQ?oc=5",
+      "title": "The future of space propulsion: Inside NASA’s next generation of spacecraft engines",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOZWRRdWkyWmVna3JiSXU4WUlYelFCZlNRZllqVUVJLVlPaWVVdzctX3FqVjdUeGVJZlFFNDJSbXd0WkNIUWNyWC1LSVRFQVpVRWJBbGVyMmpfRHBxZjRZNjZhXzBCZUY3OXNONlRTalZpWkRTUUhYcnNyNTBpeUVaOWk0bTVRbkdNdldNWmtQOVBUMG1xb1hmV1NkSGM1RVNwRkZURUdmWTNGcTRuMXZVdG1neUpHeVY5YjJyaVdtZFVoNFgy?oc=5",
       "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 02:57:41 GMT",
-      "excerpt": "NASA’s Roman Space Telescope just captured 300 million stars in a single image - Science Daily"
+      "date": "Fri, 18 Dec 2026 14:19:13 GMT",
+      "excerpt": "The future of space propulsion: Inside NASA’s next generation of spacecraft engines - Innovation News Network"
     },
     {
-      "title": "James Webb Space Telescope: Breathtaking face-on views of 19 spiral galaxies",
-      "url": "https://www.msn.com/en-us/news/other/james-webb-space-telescope-breathtaking-face-on-views-of-19-spiral-galaxies/vi-AA2jP2Mu?ocid=BingNewsVerp",
-      "publisher": "Dailymotion on MSN",
-      "date": "2026-12-17T00:16:27+00:00",
-      "excerpt": "The James Webb Space Telescope has captured 19 spiral galaxies \"face-on\" in near- and mid-infrared. The images \"show stars, ..."
+      "title": "JNCASR hosts curtain raiser for India International Science Festival",
+      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOa3NHeW9sdkdNZ3Z2LVpsVHJMYXpJdjRiYlRzX2pSM01ab3F5ZkR1UmdVREVlaGc3SmlBTW9CNHQ2NTZqZGxfaDlFMHdtTm9YNlkxUGI5R1RfdnZzeUdVS3VVZ1NJUVFqSzZsSjh5VWtkd3laQ2s5dUNoNER3WXg1bnhwdE13dUU5Z1dQZjNMdlJ1SGs4VmQ5UWdHQWVwSjRnUlU3MHJRZHYtNjc3TDFJcjZma0NER3ZSbTY0ZE9VM01zQ0x1dG9Na3JxZw?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 13:56:17 GMT",
+      "excerpt": "JNCASR hosts curtain raiser for India International Science Festival - Deccan Herald"
+    },
+    {
+      "title": "It's beginning to look a lot like Christmas ... in space: Nasa releases winter-themed images showing cosm",
+      "url": "https://news.google.com/rss/articles/CBMimwJBVV95cUxPamI4eVNiblpNeEF6YzlfRDdmTzRYN21uSlNUa0FyRk45Z3FMUVFZdVliaTJsUmdzbFNsX2ZTQnFxY2FWSHQ5WVkzeG9pX0hnaXItS2FoY1dRTHdzZWRuaU8xLWpUcjVnY2Y1dlNBUFlOTURZQ0FOMXl4ZHBJQjB6cXRWbGRiOGszdGZQSGNNWVJWYlU5bG01ZzR6MHdIblp0bm1OLTVfS0xTaURnb2FWYV9uVncydU96MmFlVTlOX0w3SnpZWUszaTNkODV6aXVFQXVydHljQzNnd1BZTFhKc3g2OWZvVFJTYzVLTGoyRTV4Qm5rRUhKZTUwWHFSVWJaaEQ4SWJIam9fOW5EeFR2Y3RNck5GeWtDTG040gGgAkFVX3lxTE56Tnktb0NwY0ZxMHNvbk8tTDk3TGhPYm1OdDNEYk93M2JoM1YwVkNoNC00WmNjU1VuTTNrMzVzaGhtQUhkbWJITXJkeVZHalNyV0NyLTh2dEJaeGVFWFBSdHpHZjRWVkRFX0FFTnFiSlNqSHRpSW1KYlVDQUxMUGQxamRkSzlMYVg3N1J6WmdhNjdxZ3d4RERtV1RXUGFfSmUtX1BIUWVtdmtNLTFYYjU3b0NQOWJDSG9HS215ZFpRWnB6RG55VXd5X1hKZkJ6aDVfRW54ak9hVWRMUHl1SDNQU2p3eGdnZmhHQVlOSDByREozaUNkeUhmandveExOMks5cGRpWXBFS2pOUmtrUFRNSWVjOTQyLVo5d3A3SEplNA?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 12:52:00 GMT",
+      "excerpt": "It's beginning to look a lot like Christmas ... in space: Nasa releases winter-themed images showing cosm - The Times of India"
+    },
+    {
+      "title": "IonQ and Indian Institute of Science Sign MoU to Establish Quantum Centre of Excellence in India",
+      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPME00aHkyUE1LZ1d1MFNyV25BTzFibktNVUJpaExLVUZPV0NPMnpKaVhnMUE1M2RTSkpMTkVLOE5UVTZIMDgtZU8ydy0yZnEtVkcwUDlkVHB3ZUhjOVlSTEU4Z014cXE3T2k2SUxMSGVDQ3NhM2lhYlU1Mm5BX01TeEF1U2xKZ3F0T19kdi1FenpKcEhHX0xjQ0tMcy1hcnZDVzZHS1phWDd4WmdVSGczcXhpdlFtUHdEUkNLRDVieUZXY0FaZ0tWQWtJeVPSAdIBQVVfeXFMT1Exb2tMeDBHT2VXOWdXeE9wYlQ0NDNMbUVlUmM3VkZLYmRxbzVGQ1JEYkIzVkNlZnNQZnNGWGctdThYNWJCTnRzY01MY1pueVFaVWJ2ai1mbE0wcVkyZ1ltbWtndzVXOGhoQnc3ZWRvbFJReVdvMjZQYmdqU1ptZFhvTVc0NEhVT0hFbE1YQks3NG52cWIwVHBldGk1aGdNTUt2akNuaTd2RmFDTWZUNGRfNWVkZjFiaEFZaldkcEVwQlZ4YzREMmJXRkF2WGVUXy1B?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 12:00:23 GMT",
+      "excerpt": "IonQ and Indian Institute of Science Sign MoU to Establish Quantum Centre of Excellence in India - Quantum Computing Report"
+    },
+    {
+      "title": "Mekedatu survey, project in Amrabad reserve among proposals recommended by wildlife panel",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQdjNCZDdJSHV0LXVHZE9uRDNNS0o1OVFDU2JvQmoySmw1MmZXeVhVUDB0N2s2bmhBbWFnVmpRUlRwUmx6bWZFYmU3eDg5bUttY3M3RHA5QmY4QXhXQUVkVldCNllRODlCaEZtX2tjRWFIUmpzRENiX1JlYkVSalVFcEVSSWRzX3NHQmYzdkxPWEhjeDBsY0VIYTE4VHdQazlGMHR2Z2RkREFOVGFGbTJEN3VQRDI1UdIBvAFBVV95cUxPdm55ZDFrRVM5WFlEVVZWU0JaOEhxQ2Q5YXlJdDFpU2VWT0s2eEZWRjdmSTdCYjRpT0d3VjBsWklGd1M4bHJia0x4d0hLNjJWZ2pNWE5USWkwS0FFNkhMdUM2T2E2bzBwQ3dIM19XUGFiQWdpOENuQzFGdVRaeHREVFZ3S0JCTmhMTG5ZcHVPcTAzX2o3aUVrU004bGhCcl9mNXJqeTdMcGtLQUhKOGNEdmk3eVVkZG9JLTE4OQ?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 11:29:36 GMT",
+      "excerpt": "Mekedatu survey, project in Amrabad reserve among proposals recommended by wildlife panel - The Indian Express"
+    },
+    {
+      "title": "NASA reveals stunning first images from its revolutionary Roman Space Telescope",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1HVm50S1NPRXZJdDduZHB6dDFyYUtBWVlBRUpXeUVVUnpTNzJObVlCMGo3Rmh4aWdPZW0zV3p6YVlNSjZORU9lUFpfRFBqSFJQck1WUy1uOGdWNDJ1aGI2ek1LUWNfTHJvQVVFajhiMA?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 10:59:06 GMT",
+      "excerpt": "NASA reveals stunning first images from its revolutionary Roman Space Telescope - Science Daily"
+    },
+    {
+      "title": "India’s Quantum–Atomic Energy Nexus: Science, Industry, and Strategic Choices",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPSENkMkwwMW9pblVDczROTHR6Wng4c2xqYUlBckJUeVU0Q3ZnaWpzLVhVVzBQWmN5Z1VLaWthd2kyX1AtSl9iNGQtMW1LWmNnd1QxTzFKNkNiQkR0eW9jcmR6M25aNzVkVEgzZmxCWklRTjBtTks3Y21jU1daOFdZU0FrX2RKTnJCLUJXdlVQZGNCeGdQTFFzekhsOWZGUzJ2VzNWSE9wUXd2X2dWMXBwa1l0NA?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 10:00:40 GMT",
+      "excerpt": "India’s Quantum–Atomic Energy Nexus: Science, Industry, and Strategic Choices - orfonline.org"
+    },
+    {
+      "title": "SlumDog - 33 Temple Road Release Date Set for March 5, 2027 Worldwide",
+      "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE84SGg1WXczMkpGR0dta0s0LUpXLWl2aWl3dno1dHFMQ0JXRUxCVnRkV3lDd3F1VXZycGM0?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 09:50:27 GMT",
+      "excerpt": "SlumDog - 33 Temple Road Release Date Set for March 5, 2027 Worldwide - Howl.Link"
+    },
+    {
+      "title": "Puri Jagannadh announces March 5, 2027 release for Vijay Sethupathi’s Slumdog 33 Temple Road",
+      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQWTdKZ0tZOFJLaTNNakJQVTFzYnd6dEhRQmY1cUxVcDRZX1VyMllVY0JBa3hKYkMxVlRwQmJ5bW9SLXlRV3lpTTV6YlVXakRVSTNDR2hFOXhuSWdkV09VWDZxdUlyRndzZHBBdVNYTXNBbGZCLVRSby1nYldyblhxeEdVcnNLb05HaDlyV1FDZGdzSFRIU2VUelhaelVHLU9PcnktVlR2X2tJYmVxbDY2aTFuUVRYYnRu?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 09:28:31 GMT",
+      "excerpt": "Puri Jagannadh announces March 5, 2027 release for Vijay Sethupathi’s Slumdog 33 Temple Road - Telangana Today"
+    },
+    {
+      "title": "'Slum Dog - 33 Temple Road': Vijay Sethupathi-Puri Jagannadh Action Drama Locks March 2027 Release",
+      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxNZWpOS0NaZk5PaEtjcEJmZXZnWllQYUl5WUVfWVA4Y09KdVFaRmVSTjlPZTFYNncwSW9wakhQQUVkaUl5TXRvQ1BobUNqeUlYaG1yeVcxNE9rd3Q3TTFidWNaZXdtS3FrcmkzaC1RZ1JBc2tzRUc5NU82ZS1URTE1Q25waE54Z2ZjempIRjREaV85XzVpbFdEX2ZjcFQ4ZmwzN3FmYUFzZm5vQlJSOU5aN09mVzk0TEZZcHUzVjNUd01qemxqbUFySWU1U0lKWFlMaGVpQTZRbjNGNE9OMEJ2OVVVVdIB8AFBVV95cUxOWFp2a3ZJejdiVXFmTnNHMnFldlFtdGJ6amNqYkF2U3k5OGlyUk5MOWl3eThfR05hMVpYWUpxTjE5X0hJSnNScmhrblNLeXV6c3FMX2JrS3NJdGYxaUM1dE9qc1dkVW9NeTdvbEwwbElZVGZTd0FoN2tBd0taNk1xd3J2ZmJURmpOWWZZTmhnUXlxOWlUVmctOGwweS01amtYMzZMckN5X2haQkQ4ZXFTTGxsanptRmVIall1RG1oVFByMGFvdHprenYxUVhsd1laVUhiZ0xSYjlBNnl3Tm00VDFUTE82cUJxSUl1elE3N2U?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 07:58:36 GMT",
+      "excerpt": "'Slum Dog - 33 Temple Road': Vijay Sethupathi-Puri Jagannadh Action Drama Locks March 2027 Release - The Hollywood Reporter India"
+    },
+    {
+      "title": "AI's transformation of mathematics named 2026 Breakthrough of the Year by Science",
+      "url": "https://www.indiatoday.in/science/story/ais-transformation-of-mathematics-named-scientific-breakthrough-of-the-year-by-science-3063897-2026-12-18",
+      "publisher": "India Today",
+      "date": "2026-12-18T05:55:00+00:00",
+      "excerpt": "Science has named AI's transformation of mathematics its 2026 Breakthrough of the Year. The advances could shift researchers towards validating proofs and interpreting their significance."
+    },
+    {
+      "title": "Avakai Festival 2026 in Vijayawada | Cinema, Culture & Literature",
+      "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxNZWdlV0pPdW9zTUcwMDFoYkp3dXlXN2dBeG1PSkVZQWJtQUJEYTFudDhnakVrZlgtcDgtcnJIOXIyYkpselFpbVVRNXlaYnh4dENRUFhNMXI2LTNyZkp5elY5QjZ6ZWVrQy0wcHF0RFdTMHcxSDlCSVFFUFRlRzlScmZuYjFMQl9nVURNeVFQR0kweTNXYmM3NHlXT3pfcHZYbnM4REZIcHRVR0I2VXUtTmhJLTZ6bjRCcERIaTdJUXE2RWpFMk9tZTJ6d1RFcUVjZ2RHa3NSSVc1ZE9TS2ZQOXd6dznSAesBQVVfeXFMTTY3VTMycHBBem11MUg3QzhNeXpYTm1ldEQ5UlRfRE84eEUxaF96bUMyY3NCZld6UmNJVUs4X2lucEdycTRWMUFRN2s2eU04OVU1ekJiRy05SmI3RG1RUmdDM1FjTXpUYzEtN0lKaHdocXAyY3hxN3ZTREFLRkhZMTBYM2VMTGFKeFBneEFXYzNrbEg1S2s4SEs0NzhyMFlhc1J1RmY0OWRBQnVZRzRncVJSbXdhVnR1aTNYd1U0bThuVWRQa2NTRk83N05xN1VNTXhMaDNsLUQ5MnhCVEt4cUVjMXRBT3lyNk9hOA?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 05:18:48 GMT",
+      "excerpt": "Avakai Festival 2026 in Vijayawada | Cinema, Culture & Literature - The Hindu"
     }
   ],
-  "selected": {},
-  "refills": {},
-  "refill_error": "topic critic unavailable",
-  "copies": {
-    "114": [
+  "selection": [
+    [
       {
-        "id": 1,
-        "title": "One line",
-        "narration": "పెన్సిల్ ఎత్తకుండా కాగితానికి రెండువైపులా గీత గీయగలవా?",
-        "subtitle_tenglish": "Pencil etthakunda kaagithaaniki rendu vaipulaa geetha geeyagalavaa?",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Close view of a curious child holding a narrow yellow paper strip beside a blue pencil, glancing between the two faces.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "09a42c30c5fb",
-        "review_image": true,
-        "image_query": "paper pencil challenge",
-        "deity": ""
+        "category": "science",
+        "title": "Quantum Leap: India’s New Quantum Centre of Excellence with IonQ",
+        "angle": "A partnership between IonQ and IISc launches India’s first quantum research hub, promising breakthroughs in computing and cryptography.",
+        "query": "IonQ IISc quantum centre of excellence 2026",
+        "source": 20,
+        "scores": {
+          "relevance": 90,
+          "curiosity": 88,
+          "storytelling": 82,
+          "visuals": 85,
+          "freshness": 92,
+          "originality": 86,
+          "performance": 0
+        },
+        "score": 87.17,
+        "news": {
+          "title": "IonQ and Indian Institute of Science Sign MoU to Establish Quantum Centre of Excellence in India",
+          "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPME00aHkyUE1LZ1d1MFNyV25BTzFibktNVUJpaExLVUZPV0NPMnpKaVhnMUE1M2RTSkpMTkVLOE5UVTZIMDgtZU8ydy0yZnEtVkcwUDlkVHB3ZUhjOVlSTEU4Z014cXE3T2k2SUxMSGVDQ3NhM2lhYlU1Mm5BX01TeEF1U2xKZ3F0T19kdi1FenpKcEhHX0xjQ0tMcy1hcnZDVzZHS1phWDd4WmdVSGczcXhpdlFtUHdEUkNLRDVieUZXY0FaZ0tWQWtJeVPSAdIBQVVfeXFMT1Exb2tMeDBHT2VXOWdXeE9wYlQ0NDNMbUVlUmM3VkZLYmRxbzVGQ1JEYkIzVkNlZnNQZnNGWGctdThYNWJCTnRzY01MY1pueVFaVWJ2ai1mbE0wcVkyZ1ltbWtndzVXOGhoQnc3ZWRvbFJReVdvMjZQYmdqU1ptZFhvTVc0NEhVT0hFbE1YQks3NG52cWIwVHBldGk1aGdNTUt2akNuaTd2RmFDTWZUNGRfNWVkZjFiaEFZaldkcEVwQlZ4YzREMmJXRkF2WGVUXy1B?oc=5",
+          "publisher": "google_news",
+          "date": "Fri, 18 Dec 2026 12:00:23 GMT",
+          "excerpt": "IonQ and Indian Institute of Science Sign MoU to Establish Quantum Centre of Excellence in India - Quantum Computing Report"
+        }
       },
       {
-        "id": 2,
-        "title": "The strip",
-        "narration": "పొడవాటి కాగితం పట్టీ ఒకటి తీసుకుందాం.",
-        "subtitle_tenglish": "Podavaati kaagitham pattee okati teesukundaam.",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Overhead view of a long yellow paper strip laid flat on a teal desk, two small hands holding the ends.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "09a42c30c5fb",
-        "review_image": false,
-        "image_query": "paper strip table",
-        "deity": ""
-      },
-      {
-        "id": 3,
-        "title": "Twist",
-        "narration": "ఒక చివరని సగం మెలిక తిప్పు.",
-        "subtitle_tenglish": "Oka chivarani sagam melika thippu.",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Side view of fingers turning the right end of the yellow paper strip upside down while the left end stays flat.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "09a42c30c5fb",
-        "review_image": false,
-        "image_query": "paper half twist",
-        "deity": ""
-      },
-      {
-        "id": 4,
-        "title": "Loop",
-        "narration": "ఇప్పుడు రెండు చివర్లనీ టేపుతో కలిపేయ్.",
-        "subtitle_tenglish": "Ippudu rendu chivarlanee tape tho kalippey.",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Macro view of transparent tape joining the ends of a yellow paper loop with exactly one half twist visible opposite the seam.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "09a42c30c5fb",
-        "review_image": false,
-        "image_query": "taped paper loop",
-        "deity": ""
-      },
-      {
-        "id": 5,
-        "title": "Guess",
-        "narration": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
-        "subtitle_tenglish": "Madhyalo geetha geesthe ekkadiki velthundho oohinchu!",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "A blue pencil makes a starting dot halfway across the yellow band, the child's eyebrows raised behind the loop.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "09a42c30c5fb",
-        "review_image": false,
-        "image_query": "pencil starting dot",
-        "deity": ""
-      },
-      {
-        "id": 6,
-        "title": "Follow",
-        "narration": "అంచు దాటకుండా గీతనే అనుసరించు.",
-        "subtitle_tenglish": "Anchu daatakunda geethane anusarinchu.",
-        "delivery": "curious",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Close overhead view of the blue pencil tracing a single line along the centre of the twisted yellow strip, far from both edges.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "09a42c30c5fb",
-        "review_image": false,
-        "image_query": "blue pencil tracing",
-        "deity": ""
-      },
-      {
-        "id": 7,
-        "title": "Surprise",
-        "narration": "అరే! వెనక్కి వెళ్లి మళ్లీ మొదటికొచ్చింది!",
-        "subtitle_tenglish": "Arey! Venakki velli mallee modhatikochchindhi!",
-        "delivery": "curious",
-        "pause_after_sec": 0.55,
-        "visual_prompt": "The blue line returns to its starting dot along the centre of the yellow twisted loop, the child smiling in surprise.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "09a42c30c5fb",
-        "review_image": true,
-        "image_query": "blue line loop",
-        "deity": ""
-      },
-      {
-        "id": 8,
-        "title": "Reveal",
-        "narration": "దీన్నే మోబియస్ పట్టీ అంటారు. దీనికి ఒకటే వైపు!",
-        "subtitle_tenglish": "Deenne Mobius pattee antaaru. Deeniki okate vaipu!",
-        "delivery": "delighted",
-        "pause_after_sec": 0.13,
-        "visual_prompt": "Hero view of a yellow Mobius band with one continuous blue centre line balanced on the child's open palm against a teal wall.. Warm storybook illustration, child with curly black hair in a red shirt, yellow paper and blue pencil on a teal desk.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "09a42c30c5fb",
-        "review_image": true,
-        "image_query": "Mobius strip model",
-        "deity": ""
-      }
-    ],
-    "83": [
-      {
-        "id": 1,
-        "title": "The Square Wobble",
-        "narration": "నాలుగు కర్రల చతురస్రం ఎందుకు వాలిపోతోంది?",
-        "delivery": "curious, leaning in",
-        "image_query": "wobbly square frame",
-        "visual_prompt": "A child's fingertips nudging a hinged square made of four craft sticks, top edge shifting sideways. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.12,
-        "subtitle_tenglish": "Naalugu karrala chathurasram enduku vaalipothondhi?",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 2,
-        "title": "The Triangle Challenger",
-        "narration": "కర్రలు వంగలేదు కదా మరి ఏం కదిలింది?",
-        "delivery": "excited gasp",
-        "image_query": "stiff triangle truss",
-        "visual_prompt": "Close view of straight wooden sticks forming a leaning parallelogram on blue paper. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.15,
-        "subtitle_tenglish": "Karralu vangaledhu kadhaa mari em kadhilindhi?",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 3,
-        "title": "The Secret Lock",
-        "narration": "మూలల్లోని జాయింట్లు తిరిగాయి చూశావా?",
-        "delivery": "suspenseful whisper",
-        "image_query": "locked geometric angles",
-        "visual_prompt": "Macro detail of round brass pivots rotating where two sticks meet, changing the corner angle. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.12,
-        "subtitle_tenglish": "Moolalloni jointlu thirigaayi choosaavaa?",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 4,
-        "title": "The Heavy Weight",
-        "narration": "ఒక్క కర్రతో ఆపాలంటే ఎక్కడ పెట్టాలి?",
-        "delivery": "punchy, dramatic",
-        "image_query": "giant school bus weight",
-        "visual_prompt": "Child holding a fifth longer stick over a square frame and considering opposite corners. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.4,
-        "subtitle_tenglish": "Okka karratho aapaalante ekkada pettaali?",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 5,
-        "title": "Spreading the Load",
-        "narration": "ఎదురెదురు మూలల్ని కలిపితే రెండు త్రిభుజాలు!",
-        "delivery": "amazed tone",
-        "image_query": "force arrows splitting",
-        "visual_prompt": "Overhead exact square with a single bright diagonal brace connecting opposite corners to form two triangles. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.12,
-        "subtitle_tenglish": "Edhuredhuru moolalni kalipithe rendu thribhujaalu!",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 6,
-        "title": "Bridge Builders",
-        "narration": "ఇప్పుడు నెట్టినా ఆకారం అంత తేలిగ్గా మారదు.",
-        "delivery": "warm wonder",
-        "image_query": "steel bridge triangles",
-        "visual_prompt": "Side by side leaning unbraced frame and stable diagonally braced square frame under a gentle push. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.15,
-        "subtitle_tenglish": "Ippudu nettinaa aakaaram antha theliggaa maaradhu.",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 7,
-        "title": "The Rewatch Question",
-        "narration": "వంతెన మీద ఇలాంటి త్రిభుజాలు వెతుకుతావా?",
-        "delivery": "playful challenge",
-        "image_query": "bicycle frame triangles",
-        "visual_prompt": "Child spotting a row of triangular steel braces along a real railway bridge across a river. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.15,
-        "subtitle_tenglish": "Vanthena meedha ilaanti thribhujaalu vethukuthaavaa?",
-        "visual_version": "telugu-v2"
-      }
-    ],
-    "28": [
-      {
-        "id": 1,
-        "title": "The Stardust Question",
-        "narration": "నీ ఎముకలకీ నక్షత్రాలకీ సంబంధం తెలుసా?",
-        "delivery": "curious, leaning in",
-        "image_query": "glowing hand cosmic dust",
-        "visual_prompt": "A child comparing a glowing cartoon bone model with a star in the dark night sky. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.45,
-        "subtitle_tenglish": "Nee emukalakee nakshathraalakee sambandham thelusaa?",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 2,
-        "title": "The Giant Furnace",
-        "narration": "ఎముకల్లో కాల్షియం ఉంటుంది కదా!",
-        "delivery": "excited gasp",
-        "image_query": "huge burning star furnace",
-        "visual_prompt": "Close view of a classroom bone model with a magnified circle showing little golden calcium particles. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.12,
-        "subtitle_tenglish": "Emukallo calcium untundhi kadhaa!",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 3,
-        "title": "The Big Boom",
-        "narration": "అలాంటి కాల్షియం పెద్ద నక్షత్రాల్లో ఏర్పడగలదు.",
-        "delivery": "dramatic shock",
-        "image_query": "supernova star explosion",
-        "visual_prompt": "Cutaway of a massive star showing concentric burning layers and tiny golden specks deep inside. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.15,
-        "subtitle_tenglish": "Alaanti calcium pedda nakshathraallo erpadagaladhu.",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 4,
-        "title": "The Secret Ingredients",
-        "narration": "అది భూమికి ఎలా చేరిందో ఊహించగలవా?",
-        "delivery": "mysterious whisper",
-        "image_query": "swirling nebula stardust clouds",
-        "visual_prompt": "Child studying a model of the Earth and a distant giant star, hands spread in wonder. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.12,
-        "subtitle_tenglish": "Adhi bhoomiki elaa cherindho oohinchagalavaa?",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 5,
-        "title": "Building Earth",
-        "narration": "కొన్ని నక్షత్రాలు పేలినప్పుడు ఆ పదార్థం అంతరిక్షంలోకి వెళ్తుంది.",
-        "delivery": "playful reveal",
-        "image_query": "glowing earth apple kid",
-        "visual_prompt": "A distant supernova spreading luminous golden particles into a cloud of gas and dust. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.15,
-        "subtitle_tenglish": "Konni nakshathraalu pelinappudu aa padhaartham antharikshamloki velthundhi.",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 6,
-        "title": "Stellar Connection",
-        "narration": "అలాంటి ధూళి కలిసిన మేఘం నుంచే భూమి పుట్టింది.",
-        "delivery": "warm wonder",
-        "image_query": "child stargazing night sky",
-        "visual_prompt": "A young rocky Earth forming from orbiting dust grains in the warm early solar system. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.14,
-        "subtitle_tenglish": "Alaanti dhooli kalisina megham nunche bhoomi puttindhi.",
-        "visual_version": "telugu-v2"
-      },
-      {
-        "id": 7,
-        "title": "Open Loop",
-        "narration": "ఆహారం ద్వారా ఆ కాల్షియం నీ ఎముకల్లోకి చేరింది!",
-        "delivery": "cheeky grin",
-        "image_query": "cartoon mascot questioning",
-        "visual_prompt": "Child eating a bowl of curd beneath the stars with the same golden particle motif. Detailed warm educational storybook illustration, teal and gold, clear shapes, no lettering.",
-        "pause_after_sec": 0.2,
-        "subtitle_tenglish": "Aahaaram dwaaraa aa calcium nee emukalloki cherindhi!",
-        "visual_version": "telugu-v2"
-      }
-    ],
-    "162": [
-      {
-        "id": 1,
-        "narration": "మూడు బుట్టల్లో మామిడిపండ్లు సమానంగా పంచగలవా?",
-        "pause_after_sec": 0.13,
-        "delivery": "curious",
-        "title": "three empty baskets beside nine ripe mangoes",
-        "subtitle_tenglish": "Moodu buttallo maamidipandlu samaananga panchagalavaa?",
-        "visual_prompt": "Close view of three empty baskets beside nine ripe mangoes. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": true,
-        "image_query": "Nine Mangoes and",
-        "deity": ""
-      },
-      {
-        "id": 2,
-        "narration": "చూడు ఇక్కడ మొత్తం తొమ్మిది పండ్లు ఉన్నాయి.",
-        "pause_after_sec": 0.13,
-        "delivery": "curious",
-        "title": "nine mangoes in three neat rows",
-        "subtitle_tenglish": "Choodu ikkada motham thommidi pandlu unnaayi.",
-        "visual_prompt": "Wide establishing view of nine mangoes in three neat rows. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": false,
-        "image_query": "Nine Mangoes and",
-        "deity": ""
-      },
-      {
-        "id": 3,
-        "narration": "ఒక్కో బుట్టలో ఒక్కో పండు పెట్టు.",
-        "pause_after_sec": 0.13,
-        "delivery": "curious",
-        "title": "small hand placing one mango in each basket",
-        "subtitle_tenglish": "Okko buttalo okko pandu pettu.",
-        "visual_prompt": "Overhead view of small hand placing one mango in each basket. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": false,
-        "image_query": "Nine Mangoes and",
-        "deity": ""
-      },
-      {
-        "id": 4,
-        "narration": "మరోసారి పంచితే బుట్టకి రెండేసి వచ్చాయి.",
-        "pause_after_sec": 0.13,
-        "delivery": "curious",
-        "title": "two mangoes per basket with three left outside",
-        "subtitle_tenglish": "Marosaari panchithe buttaki rendesi vachchaayi.",
-        "visual_prompt": "Low angle view of two mangoes per basket with three left outside. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": false,
-        "image_query": "Nine Mangoes and",
-        "deity": ""
-      },
-      {
-        "id": 5,
-        "narration": "మిగిలిన మూడు ఎక్కడ పెట్టాలి చెప్పు?",
-        "pause_after_sec": 0.45,
-        "delivery": "curious",
-        "title": "child pointing to the last three mangoes",
-        "subtitle_tenglish": "Migilina moodu ekkada pettaali cheppu?",
-        "visual_prompt": "Over shoulder view of child pointing to the last three mangoes. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": false,
-        "image_query": "Nine Mangoes and",
-        "deity": ""
-      },
-      {
-        "id": 6,
-        "narration": "ఒక్కొక్కటి వేస్తే బుట్టకి మూడేసి పండ్లు!",
-        "pause_after_sec": 0.13,
-        "delivery": "delighted",
-        "title": "three equal baskets holding three mangoes each",
-        "subtitle_tenglish": "Okkokkati vesthe buttaki moodesi pandlu!",
-        "visual_prompt": "Side view of three equal baskets holding three mangoes each. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": true,
-        "image_query": "Nine Mangoes and",
-        "deity": ""
-      },
-      {
-        "id": 7,
-        "narration": "మరొక బుట్ట తెస్తే సమానంగా పంచగలమా?",
-        "pause_after_sec": 0.13,
-        "delivery": "delighted",
-        "title": "one new empty basket joining three full baskets",
-        "subtitle_tenglish": "Maroka butta thesthe samaananga panchagalamaa?",
-        "visual_prompt": "Front reaction view of one new empty basket joining three full baskets. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": true,
-        "image_query": "Nine Mangoes and",
-        "deity": ""
-      }
-    ],
-    "163": [
-      {
-        "id": 1,
-        "narration": "ఈ బొమ్మలో ఎన్ని చతురస్రాలు దాక్కున్నాయి?",
-        "pause_after_sec": 0.13,
-        "delivery": "curious",
-        "title": "a square board divided into four equal square tiles",
-        "subtitle_tenglish": "Ee bommalo enni chathurasraalu daakkunnaayi?",
-        "visual_prompt": "Close view of a square board divided into four equal square tiles. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": true,
-        "image_query": "Can a Square",
-        "deity": ""
-      },
-      {
-        "id": 2,
-        "narration": "నాలుగు రంగుల పలకలు దగ్గరగా పెట్టు.",
-        "pause_after_sec": 0.13,
-        "delivery": "curious",
-        "title": "four colourful square tiles sliding into a square",
-        "subtitle_tenglish": "Naalugu rangula palakalu daggaragaa pettu.",
-        "visual_prompt": "Wide establishing view of four colourful square tiles sliding into a square. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": false,
-        "image_query": "Can a Square",
-        "deity": ""
-      },
-      {
-        "id": 3,
-        "narration": "పైన రెండు కింద మరో రెండు.",
-        "pause_after_sec": 0.13,
-        "delivery": "curious",
-        "title": "two rows of two tiles viewed straight down",
-        "subtitle_tenglish": "Paina rendu kinda maro rendu.",
-        "visual_prompt": "Overhead view of two rows of two tiles viewed straight down. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": false,
-        "image_query": "Can a Square",
-        "deity": ""
-      },
-      {
-        "id": 4,
-        "narration": "నాలుగే అనుకున్నావా? ఇంకొకటి వెతుకు!",
-        "pause_after_sec": 0.13,
-        "delivery": "curious",
-        "title": "child leaning closer with a magnifier over the board",
-        "subtitle_tenglish": "Naaluge anukunnaavaa? Inkokati vethuku!",
-        "visual_prompt": "Low angle view of child leaning closer with a magnifier over the board. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": false,
-        "image_query": "Can a Square",
-        "deity": ""
-      },
-      {
-        "id": 5,
-        "narration": "వేలితో బయట అంచుని చుట్టూ తిప్పు.",
-        "pause_after_sec": 0.45,
-        "delivery": "curious",
-        "title": "finger tracing the outside border of all four tiles",
-        "subtitle_tenglish": "Velitho bayata anchuni chuttoo thippu.",
-        "visual_prompt": "Over shoulder view of finger tracing the outside border of all four tiles. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": false,
-        "image_query": "Can a Square",
-        "deity": ""
-      },
-      {
-        "id": 6,
-        "narration": "అరే నాలుగూ కలిసి పెద్ద చతురస్రం అయ్యాయి!",
-        "pause_after_sec": 0.13,
-        "delivery": "delighted",
-        "title": "golden outline around the whole two by two grid",
-        "subtitle_tenglish": "Are naalugu kalisi pedda chathurasram ayyaayi!",
-        "visual_prompt": "Side view of golden outline around the whole two by two grid. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": true,
-        "image_query": "Can a Square",
-        "deity": ""
-      },
-      {
-        "id": 7,
-        "narration": "చిన్నవి నాలుగు పెద్దది ఒకటి మొత్తం ఐదు!",
-        "pause_after_sec": 0.13,
-        "delivery": "delighted",
-        "title": "four coloured tiles inside a bold square frame",
-        "subtitle_tenglish": "Chinnavi naalugu peddadi okati motham aidu!",
-        "visual_prompt": "Front reaction view of four coloured tiles inside a bold square frame. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-        "visual_version": "ace060b0ff0d",
-        "review_image": true,
-        "image_query": "Can a Square",
-        "deity": ""
+        "category": "science",
+        "title": "Why Does a Rainbow Look Like a Smiling Bow?",
+        "angle": "A kid‑friendly mystery: what hides the missing half of a rainbow’s circle?",
+        "query": "how are circular rainbows formed and why do we only see an arc",
+        "source": null,
+        "card": "sci",
+        "scores": {
+          "relevance": 92,
+          "curiosity": 88,
+          "storytelling": 85,
+          "visuals": 90,
+          "freshness": 70,
+          "originality": 80,
+          "performance": 84
+        },
+        "score": 87.81,
+        "news": null
       }
     ]
+  ],
+  "selected": {
+    "164": {
+      "token": "164:1",
+      "title": "Why Does a Rainbow Look Like a Smiling Bow?",
+      "score": 77.4,
+      "original_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  },
+  "rejection_reasons": {
+    "164:0": "Fact checker rejected premise"
+  },
+  "refills": {
+    "164": 1
+  },
+  "review_diagnostics": {
+    "164:1": {
+      "stage": "visual",
+      "findings": "Invalid editorial output KeyError"
+    }
   }
 }

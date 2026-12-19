@@ -3483,20 +3483,20 @@
         "math shorts"
       ],
       "instagram_caption": "",
-      "status": "generated",
-      "youtube_url": null,
+      "status": "uploaded",
+      "youtube_url": "https://www.youtube.com/shorts/uilnshDPcRI",
       "youtube_playlist_id": "PLPeR6DI-yjlA",
       "youtube_scheduled_at": null,
       "instagram_url": "https://www.instagram.com/reel/Dg9H5XNhCSA/",
       "instagram_schedule_note": null,
       "facebook_url": "https://www.facebook.com/reel/1238130635499248",
       "facebook_scheduled_at": null,
-      "critic_score": 99.1,
+      "critic_score": 94.3,
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-18T11:50:16.931669+05:30",
-      "last_uploaded_at": "2026-12-16T09:12:06+05:30",
+      "updated_at": "2026-12-19T08:36:23+05:30",
+      "last_uploaded_at": "2026-12-19T08:36:22+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3596,7 +3596,27 @@
         "version": 1,
         "without_script": "6479ca881478761f6de5f8debf082a1de2f171eaf24df133140bfba545deeea6"
       },
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797264292/tiny_genius/episodes/ep_83.mp4"
+      "bgm_preset": "play_marimba_bounce",
+      "subtitle_style": "tenglish",
+      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_one_stick_stops_a_square_from_wobbling.mp4",
+      "visual_verified": true,
+      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_83_why_one_stick_stops_a_square_from_wobbling_poster.png",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "409d0447b37dd1a1fb206299d053876cb52e6fc3475dc71c2db8923aaedebd01",
+          "key": "tiny_genius:short:83:youtube:1c4b6a67b5890c3eba738bb301a6a1aa4e50f2ccb1a754e7747a45f7dc6bf9ec",
+          "attempt": "950d5d63cc984752b250c07b60f5441c",
+          "status": "confirmed",
+          "day": "2026-12-18",
+          "started": "2026-12-19T08:36:15.098555+05:30",
+          "receipt": {
+            "video_id": "uilnshDPcRI",
+            "url": "https://www.youtube.com/shorts/uilnshDPcRI"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-19T08:36:21+05:30"
     },
     {
       "episode_id": 28,
@@ -9724,34 +9744,52 @@
     },
     {
       "episode_id": 163,
+      "sequence_no": 163,
+      "playlist_key": "magical_math_v1",
+      "day": 12,
+      "week": 2,
+      "week_label": "",
       "scheduled_date": "2026-12-18",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
-      "day": 12,
-      "week": 2,
-      "status": "uploaded",
-      "topic_source": "script_creator",
-      "sequence_no": 163,
-      "title": "Can a Square Hide Five Squares?",
-      "playlist_key": "magical_math_v1",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "llm_source": "script_override",
-      "hook": "ఈ బొమ్మలో ఎన్ని చతురస్రాలు దాక్కున్నాయి?",
-      "youtube_playlist_id": "PLPeR6DI-yjlA",
-      "series_key": "magical_math",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "use_mascot": true,
+      "playlist_order": 32,
       "visual_mode": "explainer_mascot",
-      "tts_lang": "te-IN",
+      "use_mascot": true,
+      "title": "Can a Square Hide Five Squares?",
+      "hook": "ఈ బొమ్మలో ఎన్ని చతురస్రాలు దాక్కున్నాయి?",
       "takeaway": "A two by two grid has four small squares and one large square.",
-      "topic_category": "free",
+      "visual_idea": "Close view of a square board divided into four equal square tiles. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+      "youtube_title": "",
+      "youtube_description": "",
       "youtube_tags": [
         "Telugu",
         "Tiny Genius",
         "Kids Education",
         "math"
       ],
+      "instagram_caption": "",
+      "status": "uploaded",
+      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_163_can_a_square_hide_five_squares.mp4",
+      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_163_can_a_square_hide_five_squares_poster.png",
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/a1lwNU5taNw",
+      "youtube_playlist_id": "PLPeR6DI-yjlA",
+      "youtube_scheduled_at": null,
+      "instagram_url": "https://www.instagram.com/reel/DhGNXyqB1S9/",
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": 94.5,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
+      "created_at": "2026-12-18T16:41:30.171793+00:00",
+      "updated_at": "2026-12-18T16:43:53.868135+00:00",
+      "last_uploaded_at": "2026-12-18T22:13:52+05:30",
       "script_override": [
         {
           "id": 1,
@@ -9845,8 +9883,10 @@
           "deity": ""
         }
       ],
+      "visual_verified": true,
+      "tts_lang": "te-IN",
+      "hook_framework": "curiosity_gap",
       "guess_prompt": "వేలితో బయట అంచుని చుట్టూ తిప్పు.",
-      "quiz_question": "వేలితో బయట అంచుని చుట్టూ తిప్పు.",
       "cheat_sheet": {
         "title": "Can a Square Hide Five Squares?",
         "bullets": [
@@ -9855,69 +9895,23 @@
           "Five squares in all"
         ]
       },
-      "visual_idea": "Close view of a square board divided into four equal square tiles. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-      "critic_score": 94.5,
-      "updated_at": "2026-12-18T22:13:53+05:30",
-      "creator": {
-        "date": "2026-12-18",
-        "version": 1,
-        "source": null,
-        "category": "math",
-        "score": 94.5,
-        "selected": true,
-        "manual_reserve": true,
-        "facts": [
-          {
-            "claim": "A two by two grid has four small squares and one large square.",
-            "sources": []
-          }
-        ],
-        "prepared_on": "2026-12-18",
-        "reserve_id": "c3e093f747412593ed786e083cd2c690bc9c0bd7f2c956010629523f0b89a5c7",
-        "hash": "edb16aa8999e108739f4a923b429aa9e98474a3c73740d2ea263bc56c658ad1b",
-        "reserve": 0,
-        "without_script": "adeb8c7aac5e12f9693a2eea639c8d65f8010f34515906c3c957cb6b196f4872"
-      },
-      "playlist_order": 32,
-      "visual_source": "cloudflare_flux",
-      "hook_framework": "curiosity_gap",
       "bgm_preset": "play_marimba_classic",
       "subtitle_style": "tenglish",
-      "video_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_163_can_a_square_hide_five_squares.mp4",
-      "visual_verified": true,
-      "poster_path": "tinygenius/output/06_magical_mathematics_and_brain_tricks/ep_163_can_a_square_hide_five_squares_poster.png",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "upload_operations": {
-        "youtube": {
-          "title_hash": "32381a5a0a3a37b8484351d9bf50fccc677a5e7816197dd98733172619b5c87d",
-          "key": "tiny_genius:short:163:youtube:90aefc0a3f8496f83bf2cb1d838d7898b65a4120c536a840a66ff6eae638a23e",
-          "attempt": "0352edfad868406a93dd1737e9ccfca3",
-          "status": "confirmed",
-          "day": "2026-12-18",
-          "started": "2026-12-18T22:12:43.769300+05:30",
-          "receipt": {
-            "video_id": "a1lwNU5taNw",
-            "url": "https://www.youtube.com/shorts/a1lwNU5taNw"
-          }
-        },
-        "instagram": {
-          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "key": "tiny_genius:short:163:instagram:90aefc0a3f8496f83bf2cb1d838d7898b65a4120c536a840a66ff6eae638a23e",
-          "attempt": "1f88d7ccec604cee8e3dca41b1ca2643",
-          "status": "confirmed",
-          "day": "2026-12-18",
-          "started": "2026-12-18T22:12:53.545535+05:30",
-          "receipt": {
-            "media_id": "17973142239204307",
-            "url": "https://www.instagram.com/reel/DhGNXyqB1S9/"
-          }
-        }
-      },
-      "youtube_url": "https://www.youtube.com/shorts/a1lwNU5taNw",
-      "youtube_uploaded_at": "2026-12-18T22:12:50+05:30",
-      "last_uploaded_at": "2026-12-18T22:13:52+05:30",
-      "ig_media_id": "17973142239204307",
-      "instagram_url": "https://www.instagram.com/reel/DhGNXyqB1S9/"
+      "topic_category": "free",
+      "topic_source": "script_creator",
+      "quiz_question": "వేలితో బయట అంచుని చుట్టూ తిప్పు."
+    },
+    {
+      "episode_id": 164,
+      "scheduled_date": "2026-12-19",
+      "slot": "slot_1_0730",
+      "publish_time_ist": "07:30",
+      "day": 13,
+      "week": 2,
+      "status": "pending",
+      "topic_source": "script_creator",
+      "sequence_no": 164,
+      "creator_pending": "2026-12-19"
     }
   ],
   "brand_name": "Tiny Genius",
@@ -9972,8 +9966,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-18T22:13:52+05:30",
-  "last_uploaded_ep_id": 163,
+  "last_uploaded_at": "2026-12-19T08:36:22+05:30",
+  "last_uploaded_ep_id": 83,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",
