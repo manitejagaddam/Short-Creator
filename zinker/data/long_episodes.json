@@ -705,8 +705,9 @@
       "prep_days_needed": 3,
       "critic_score": 100,
       "llm_source": "editorial",
-      "updated_at": "2026-12-19T02:22:01+05:30",
-      "visual_source": "@cf/black-forest-labs/flux-2-klein-4b"
+      "updated_at": "2026-12-20T01:29:14+05:30",
+      "visual_source": "@cf/black-forest-labs/flux-2-klein-4b",
+      "postponed_reason": "Cloudflare neuron reserve active for Shorts (reserve_images=30, Cloudflare AI 5000/10000 neurons (25 imgs, UTC 2026-12-19, ~25 imgs left))"
     }
   ]
 }
