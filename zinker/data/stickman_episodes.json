@@ -5426,7 +5426,6 @@
         "next_tease": "",
         "critic_score": 96,
         "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor outer-space cosmos, glowing stars, curving blue Earth and cozy comic spaceship cabin background, bold black ink outlines, minimalist white circular stick-figure heads wearing clear round bubble astronaut helmets, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
-        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
         "runtime_mode": "comedy_long",
         "scenes": [
           {
@@ -5736,7 +5735,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-19T10:51:35.888134+05:30",
-      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common campus moment—like the race for the last samosa—then jump quickly into a 2‑second beat before the punchline; end with a silent on‑screen call‑to‑action (e.g., \"Tag the friend w",
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o",
       "playlist_volume": 1,
       "llm_source": "script_creator",
       "hook": "Why are you hugging a pillow?",
@@ -5751,8 +5750,6 @@
         "end_card_text": "SEND THIS TO THE CULPRIT",
         "next_tease": "",
         "critic_score": 97,
-        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
-        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
         "runtime_mode": "daily_short",
         "scenes": [
           {
@@ -5988,7 +5985,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-19T10:51:36.704051+05:30",
-      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common campus moment—like the race for the last samosa—then jump quickly into a 2‑second beat before the punchline; end with a silent on‑screen call‑to‑action (e.g., \"Tag the friend w",
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o",
       "playlist_volume": 1,
       "llm_source": "script_creator",
       "hook": "I swear this class has lasted three years.",
@@ -6003,8 +6000,6 @@
         "end_card_text": "SEND THIS TO THE CULPRIT",
         "next_tease": "",
         "critic_score": 97,
-        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
-        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
         "runtime_mode": "daily_short",
         "scenes": [
           {
@@ -6242,7 +6237,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common campus moment—like the race for the last samosa—then jump quickly into a 2‑second beat before the punchline; end with a silent on‑screen call‑to‑action (e.g., \"Tag the friend w"
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o"
     },
     {
       "episode_id": 41,
@@ -6295,7 +6290,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common campus moment—like the race for the last samosa—then jump quickly into a 2‑second beat before the punchline; end with a silent on‑screen call‑to‑action (e.g., \"Tag the friend w"
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o"
     },
     {
       "episode_id": 42,
@@ -6352,7 +6347,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common campus moment—like the race for the last samosa—then jump quickly into a 2‑second beat before the punchline; end with a silent on‑screen call‑to‑action (e.g., \"Tag the friend w"
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o"
     },
     {
       "episode_id": 43,
@@ -6400,7 +6395,8 @@
         "calendar",
         "duckduckgo_search",
         "core.trends"
-      ]
+      ],
+      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment—like a frantic canteen line or a failed UPI payment—then jump quickly into the comedic payoff within the first 3 seconds. Keep pacing snappy, end with a clear o"
     },
     {
       "episode_id": 44,
