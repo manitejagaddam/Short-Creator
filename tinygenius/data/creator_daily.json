@@ -1,9 +1,14 @@
 {
   "date": "2026-12-19",
   "version": 1,
-  "approved": {},
+  "approved": {
+    "164": {
+      "score": 77.4,
+      "category": "science",
+      "revisions": 0
+    }
+  },
   "errors": {
-    "164": "Invalid editorial output KeyError",
     "113": "Invalid editorial output KeyError"
   },
   "calls": 12,
@@ -11,228 +16,6 @@
     "164:0"
   ],
   "progress": {
-    "164:1": {
-      "facts": [
-        {
-          "claim": "Rainbows are full circles, but we usually see only an arc because the ground blocks the rest of the circle.",
-          "sources": [
-            {
-              "url": "https://www.weather.gov/fgz/Rainbow",
-              "quote": "Typically, we only see a portion of the entire circle, leading to the bow shape."
-            }
-          ]
-        }
-      ],
-      "stage": "select",
-      "draft": {
-        "title": "Why Does a Rainbow Look Like a Smiling Bow?",
-        "takeaway": "వర్షం తర్వాత వంకర వలయం నేలతో బ్లాక్ అయి, మాత్రమే అర్ధ భాగం కనిపిస్తుంది.",
-        "guess_prompt": "మీ ఊహ ఏమిటి? వంకర ఎందుకు ఆర్ధంగా మాత్రమే?",
-        "cheat_sheet": [
-          "వర్షపు బిందువులు సూర్యకాంతి విరిచేలా",
-          "భూమి నేల వలయాన్ని దాచుతుంది",
-          "వలయపు కేంద్రం ఆకాశంలో"
-        ],
-        "scenes": [
-          {
-            "id": 1,
-            "title": "Hook",
-            "narration": "ఎందుకు వానలో వంకర హసిస్తుందో? పూర్తి వలయం?",
-            "subtitle_tenglish": "Enduku vanalo vankara hasistundo? Purni valayam?",
-            "delivery": "curious",
-            "pause_after_sec": 0.65,
-            "image_query": "young Telugu child looking up at a rainbow after rain, kitchen window view, warm lighting",
-            "visual_prompt": "A curious Telugu child in a bright kitchen doorway, eyes wide, pointing at a rainbow arch outside, raindrops glistening on the window, soft monsoon light."
-          },
-          {
-            "id": 2,
-            "title": "Myth Buster",
-            "narration": "అమ్మ అంటారు, వంకర మిగిలినది మాయమని.",
-            "subtitle_tenglish": "Amma antaru, vankara migilindi mayam ani.",
-            "delivery": "playful",
-            "pause_after_sec": 0.65,
-            "image_query": "grandmother wiping a plate, smiling, child listening, kitchen background with idli steamer",
-            "visual_prompt": "Grandmother cleaning a plate in a traditional kitchen, smiling, while the child leans in, idli steamer steaming nearby, warm homely atmosphere."
-          },
-          {
-            "id": 3,
-            "title": "Prediction Prompt",
-            "narration": "మీరు ఊహించండి, ఏ భాగం దాగి ఉంటుంది?",
-            "subtitle_tenglish": "Meeru oohinchandi, ye bhagam dagi untundi?",
-            "delivery": "engaging",
-            "pause_after_sec": 0.65,
-            "image_query": "child with finger on chin, looking thoughtful, school bag beside, rainy street outside",
-            "visual_prompt": "Child sitting at a wooden table, hand on chin, school bag beside, rain pouring outside the window, thoughtful expression."
-          },
-          {
-            "id": 4,
-            "title": "Zoom Diagram",
-            "narration": "వర్షపు బిందువులు సూర్యకాంతి విరిచేలా, వలయం ఏర్పడుతుంది.",
-            "subtitle_tenglish": "Varshapu bindulu suryakanti virichela, valayam erpadutundi.",
-            "delivery": "explanatory",
-            "pause_after_sec": 0.65,
-            "image_query": "close-up illustration of raindrop prism splitting light, rainbow circle overlay, scientific diagram style",
-            "visual_prompt": "Close-up graphic of a raindrop acting as a prism, light entering and splitting into colors, forming a full circular rainbow overlay, labeled arrows."
-          },
-          {
-            "id": 5,
-            "title": "Ground Block",
-            "narration": "భూమి నేల వలయాన్ని దిగువన దాచుతుంది, కేవలం పై భాగమే కనిపిస్తుంది.",
-            "subtitle_tenglish": "Bhoomi neela valayanni diguvana dachutundi, kevalam pai bhagame kanipistundi.",
-            "delivery": "clear",
-            "pause_after_sec": 0.65,
-            "image_query": "side view of earth horizon cutting a full rainbow circle, only top arc visible",
-            "visual_prompt": "Side perspective showing a full rainbow circle intersected by the ground line, only the upper arc visible above the horizon."
-          },
-          {
-            "id": 6,
-            "title": "Aha Reveal",
-            "narration": "అందుకే మనకు వంకర మాత్రమే, పూర్తి వలయం దూరంలో దాగి ఉంది.",
-            "subtitle_tenglish": "Anduke manaku vankara matrame, purni valayam dooramlo dagi undi.",
-            "delivery": "excited",
-            "pause_after_sec": 0.65,
-            "image_query": "child jumping with joy, rainbow arc bright, background shows faint full circle faintly behind clouds",
-            "visual_prompt": "Child leaping joyfully in a garden, bright rainbow arc above, faint outline of a full circle subtly visible behind light clouds."
-          },
-          {
-            "id": 7,
-            "title": "Closing Question",
-            "narration": "అప్పుడు, మీరు ఏ సమయంలో పూర్తి వలయం చూడగలరు?",
-            "subtitle_tenglish": "Appudu, meeru ye samayamlo purni valayam choogalaru?",
-            "delivery": "thoughtful",
-            "pause_after_sec": 0.65,
-            "image_query": "sunset over a hill, misty valley, hint of full rainbow circle low on horizon",
-            "visual_prompt": "Sun setting behind misty hills, a low horizon where a faint full rainbow circle peeks, inviting viewers to imagine the moment."
-          }
-        ]
-      },
-      "revisions": 0,
-      "feedback": {
-        "score": 77.4,
-        "notes": [
-          {
-            "id": "dialogue-1",
-            "issue": "Subtitle Tenglish mixes transliteration and English inconsistently.",
-            "fix": "Standardize to either pure Telugu script with English subtitles or consistent transliteration."
-          },
-          {
-            "id": "visual-1",
-            "issue": "Opening visual relies on sound for context (child pointing).",
-            "fix": "Add a clear visual cue like a highlighted rainbow shape in the frame for mute viewing."
-          },
-          {
-            "id": "pacing-1",
-            "issue": "Uniform 0.65 s pauses feel mechanical.",
-            "fix": "Vary pause lengths to match narrative tension, longer before reveal."
-          }
-        ]
-      },
-      "ranked_drafts": [],
-      "selected": true,
-      "job": {
-        "title": "Why Does a Rainbow Look Like a Smiling Bow?",
-        "takeaway": "వర్షం తర్వాత వంకర వలయం నేలతో బ్లాక్ అయి, మాత్రమే అర్ధ భాగం కనిపిస్తుంది.",
-        "guess_prompt": "మీ ఊహ ఏమిటి? వంకర ఎందుకు ఆర్ధంగా మాత్రమే?",
-        "cheat_sheet": [
-          "వర్షపు బిందువులు సూర్యకాంతి విరిచేలా",
-          "భూమి నేల వలయాన్ని దాచుతుంది",
-          "వలయపు కేంద్రం ఆకాశంలో"
-        ],
-        "scenes": [
-          {
-            "id": 1,
-            "title": "Hook",
-            "narration": "ఎందుకు వానలో వంకర హసిస్తుందో? పూర్తి వలయం?",
-            "subtitle_tenglish": "Enduku vanalo vankara hasistundo? Purni valayam?",
-            "delivery": "curious",
-            "pause_after_sec": 0.65,
-            "image_query": "young Telugu child looking",
-            "visual_prompt": "A curious Telugu child in a bright kitchen doorway, eyes wide, pointing at a rainbow arch outside, raindrops glistening on the window, soft monsoon light.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
-            "visual_version": "7131594a039c",
-            "review_image": true,
-            "deity": ""
-          },
-          {
-            "id": 2,
-            "title": "Myth Buster",
-            "narration": "అమ్మ అంటారు, వంకర మిగిలినది మాయమని.",
-            "subtitle_tenglish": "Amma antaru, vankara migilindi mayam ani.",
-            "delivery": "playful",
-            "pause_after_sec": 0.65,
-            "image_query": "grandmother wiping a plate,",
-            "visual_prompt": "Grandmother cleaning a plate in a traditional kitchen, smiling, while the child leans in, idli steamer steaming nearby, warm homely atmosphere.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
-            "visual_version": "7131594a039c",
-            "review_image": false,
-            "deity": ""
-          },
-          {
-            "id": 3,
-            "title": "Prediction Prompt",
-            "narration": "మీరు ఊహించండి, ఏ భాగం దాగి ఉంటుంది?",
-            "subtitle_tenglish": "Meeru oohinchandi, ye bhagam dagi untundi?",
-            "delivery": "engaging",
-            "pause_after_sec": 0.65,
-            "image_query": "child with finger on",
-            "visual_prompt": "Child sitting at a wooden table, hand on chin, school bag beside, rain pouring outside the window, thoughtful expression.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
-            "visual_version": "7131594a039c",
-            "review_image": false,
-            "deity": ""
-          },
-          {
-            "id": 4,
-            "title": "Zoom Diagram",
-            "narration": "వర్షపు బిందువులు సూర్యకాంతి విరిచేలా, వలయం ఏర్పడుతుంది.",
-            "subtitle_tenglish": "Varshapu bindulu suryakanti virichela, valayam erpadutundi.",
-            "delivery": "explanatory",
-            "pause_after_sec": 0.65,
-            "image_query": "close-up illustration of raindrop",
-            "visual_prompt": "Close-up graphic of a raindrop acting as a prism, light entering and splitting into colors, forming a full circular rainbow overlay, labeled arrows.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
-            "visual_version": "7131594a039c",
-            "review_image": false,
-            "deity": ""
-          },
-          {
-            "id": 5,
-            "title": "Ground Block",
-            "narration": "భూమి నేల వలయాన్ని దిగువన దాచుతుంది, కేవలం పై భాగమే కనిపిస్తుంది.",
-            "subtitle_tenglish": "Bhoomi neela valayanni diguvana dachutundi, kevalam pai bhagame kanipistundi.",
-            "delivery": "clear",
-            "pause_after_sec": 0.65,
-            "image_query": "side view of earth",
-            "visual_prompt": "Side perspective showing a full rainbow circle intersected by the ground line, only the upper arc visible above the horizon.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
-            "visual_version": "7131594a039c",
-            "review_image": false,
-            "deity": ""
-          },
-          {
-            "id": 6,
-            "title": "Aha Reveal",
-            "narration": "అందుకే మనకు వంకర మాత్రమే, పూర్తి వలయం దూరంలో దాగి ఉంది.",
-            "subtitle_tenglish": "Anduke manaku vankara matrame, purni valayam dooramlo dagi undi.",
-            "delivery": "excited",
-            "pause_after_sec": 0.65,
-            "image_query": "child jumping with joy,",
-            "visual_prompt": "Child leaping joyfully in a garden, bright rainbow arc above, faint outline of a full circle subtly visible behind light clouds.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
-            "visual_version": "7131594a039c",
-            "review_image": true,
-            "deity": ""
-          },
-          {
-            "id": 7,
-            "title": "Closing Question",
-            "narration": "అప్పుడు, మీరు ఏ సమయంలో పూర్తి వలయం చూడగలరు?",
-            "subtitle_tenglish": "Appudu, meeru ye samayamlo purni valayam choogalaru?",
-            "delivery": "thoughtful",
-            "pause_after_sec": 0.65,
-            "image_query": "sunset over a hill,",
-            "visual_prompt": "Sun setting behind misty hills, a low horizon where a faint full rainbow circle peeks, inviting viewers to imagine the moment.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
-            "visual_version": "7131594a039c",
-            "review_image": true,
-            "deity": ""
-          }
-        ]
-      }
-    },
     "113:0": {
       "facts": [
         {
@@ -1548,5 +1331,100 @@
       "stage": "visual",
       "findings": "Invalid editorial output KeyError"
     }
+  },
+  "copies": {
+    "164": [
+      {
+        "id": 1,
+        "title": "Hook",
+        "narration": "ఎందుకు వానలో వంకర హసిస్తుందో? పూర్తి వలయం?",
+        "subtitle_tenglish": "Enduku vanalo vankara hasistundo? Purni valayam?",
+        "delivery": "curious",
+        "pause_after_sec": 0.65,
+        "image_query": "young Telugu child looking",
+        "visual_prompt": "A curious Telugu child in a bright kitchen doorway, eyes wide, pointing at a rainbow arch outside, raindrops glistening on the window, soft monsoon light.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "7131594a039c",
+        "review_image": true,
+        "deity": ""
+      },
+      {
+        "id": 2,
+        "title": "Myth Buster",
+        "narration": "అమ్మ అంటారు, వంకర మిగిలినది మాయమని.",
+        "subtitle_tenglish": "Amma antaru, vankara migilindi mayam ani.",
+        "delivery": "playful",
+        "pause_after_sec": 0.65,
+        "image_query": "grandmother wiping a plate,",
+        "visual_prompt": "Grandmother cleaning a plate in a traditional kitchen, smiling, while the child leans in, idli steamer steaming nearby, warm homely atmosphere.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "7131594a039c",
+        "review_image": false,
+        "deity": ""
+      },
+      {
+        "id": 3,
+        "title": "Prediction Prompt",
+        "narration": "మీరు ఊహించండి, ఏ భాగం దాగి ఉంటుంది?",
+        "subtitle_tenglish": "Meeru oohinchandi, ye bhagam dagi untundi?",
+        "delivery": "engaging",
+        "pause_after_sec": 0.65,
+        "image_query": "child with finger on",
+        "visual_prompt": "Child sitting at a wooden table, hand on chin, school bag beside, rain pouring outside the window, thoughtful expression.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "7131594a039c",
+        "review_image": false,
+        "deity": ""
+      },
+      {
+        "id": 4,
+        "title": "Zoom Diagram",
+        "narration": "వర్షపు బిందువులు సూర్యకాంతి విరిచేలా, వలయం ఏర్పడుతుంది.",
+        "subtitle_tenglish": "Varshapu bindulu suryakanti virichela, valayam erpadutundi.",
+        "delivery": "explanatory",
+        "pause_after_sec": 0.65,
+        "image_query": "close-up illustration of raindrop",
+        "visual_prompt": "Close-up graphic of a raindrop acting as a prism, light entering and splitting into colors, forming a full circular rainbow overlay, labeled arrows.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "7131594a039c",
+        "review_image": false,
+        "deity": ""
+      },
+      {
+        "id": 5,
+        "title": "Ground Block",
+        "narration": "భూమి నేల వలయాన్ని దిగువన దాచుతుంది, కేవలం పై భాగమే కనిపిస్తుంది.",
+        "subtitle_tenglish": "Bhoomi neela valayanni diguvana dachutundi, kevalam pai bhagame kanipistundi.",
+        "delivery": "clear",
+        "pause_after_sec": 0.65,
+        "image_query": "side view of earth",
+        "visual_prompt": "Side perspective showing a full rainbow circle intersected by the ground line, only the upper arc visible above the horizon.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "7131594a039c",
+        "review_image": false,
+        "deity": ""
+      },
+      {
+        "id": 6,
+        "title": "Aha Reveal",
+        "narration": "అందుకే మనకు వంకర మాత్రమే, పూర్తి వలయం దూరంలో దాగి ఉంది.",
+        "subtitle_tenglish": "Anduke manaku vankara matrame, purni valayam dooramlo dagi undi.",
+        "delivery": "excited",
+        "pause_after_sec": 0.65,
+        "image_query": "child jumping with joy,",
+        "visual_prompt": "Child leaping joyfully in a garden, bright rainbow arc above, faint outline of a full circle subtly visible behind light clouds.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "7131594a039c",
+        "review_image": true,
+        "deity": ""
+      },
+      {
+        "id": 7,
+        "title": "Closing Question",
+        "narration": "అప్పుడు, మీరు ఏ సమయంలో పూర్తి వలయం చూడగలరు?",
+        "subtitle_tenglish": "Appudu, meeru ye samayamlo purni valayam choogalaru?",
+        "delivery": "thoughtful",
+        "pause_after_sec": 0.65,
+        "image_query": "sunset over a hill,",
+        "visual_prompt": "Sun setting behind misty hills, a low horizon where a faint full rainbow circle peeks, inviting viewers to imagine the moment.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "7131594a039c",
+        "review_image": true,
+        "deity": ""
+      }
+    ]
   }
 }

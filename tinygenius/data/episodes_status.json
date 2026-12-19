@@ -3618,6 +3618,7 @@
       "takeaway": "Calcium in our bones has a stellar origin.",
       "visual_idea": "Magical shimmering nebula bursting into colorful stardust sparkles that swirl down onto Earth, forming a glowing golden apple and a smiling kid's hand.",
       "youtube_title": "How Did Stardust Reach Your Bones? #shorts",
+      "youtube_description": "",
       "youtube_tags": [
         "made of stardust",
         "how stars make elements",
@@ -3637,6 +3638,10 @@
       ],
       "instagram_caption": "",
       "status": "uploaded",
+      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_how_did_stardust_reach_your_bones.mp4",
+      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_how_did_stardust_reach_your_bones_poster.png",
+      "storage_video_url": null,
+      "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/5qIaxKFIjHQ",
       "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
@@ -3648,7 +3653,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-19T13:09:50+05:30",
+      "updated_at": "2026-12-19T07:39:51.051619+00:00",
       "last_uploaded_at": "2026-12-19T13:09:49+05:30",
       "script_override": [
         {
@@ -3729,6 +3734,8 @@
           "visual_version": "telugu-v2"
         }
       ],
+      "visual_verified": true,
+      "tts_lang": "te-IN",
       "hook_framework": "myth_buster",
       "guess_prompt": "ఆ కాల్షియం భూమికి ఎలా చేరింది?",
       "cheat_sheet": {
@@ -3739,37 +3746,8 @@
           "Calcium reaches bones"
         ]
       },
-      "tts_lang": "te-IN",
-      "creator": {
-        "date": "2026-12-18",
-        "selected": true,
-        "score": 92.3,
-        "hash": "a1080c92f0a032e994301479387f2ff2692767ca23bb0e6fe0f386f3652c4fe8",
-        "category": "space",
-        "version": 1,
-        "without_script": "b24fb56dda34648f9caefa3da8711ea31ae935c9629c76f116c1efb386048a85"
-      },
       "bgm_preset": "play_music_box",
-      "subtitle_style": "tenglish",
-      "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_how_did_stardust_reach_your_bones.mp4",
-      "visual_verified": true,
-      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_28_how_did_stardust_reach_your_bones_poster.png",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "upload_operations": {
-        "youtube": {
-          "title_hash": "37f46366e877fdbe67b4cdd9f1e07b4df588e820d4d2d3230cb1dffff1db55e2",
-          "key": "tiny_genius:short:28:youtube:05c997a88dc252c30cca151a76668fc003aacc44a89f2566de0ab8556fd636c7",
-          "attempt": "5becdc82c5454b83a319674ae38535f8",
-          "status": "confirmed",
-          "day": "2026-12-18",
-          "started": "2026-12-19T13:09:41.451444+05:30",
-          "receipt": {
-            "video_id": "5qIaxKFIjHQ",
-            "url": "https://www.youtube.com/shorts/5qIaxKFIjHQ"
-          }
-        }
-      },
-      "youtube_uploaded_at": "2026-12-19T13:09:48+05:30"
+      "subtitle_style": "tenglish"
     },
     {
       "episode_id": 71,
@@ -9909,7 +9887,163 @@
       "status": "pending",
       "topic_source": "script_creator",
       "sequence_no": 164,
-      "creator_pending": "2026-12-19"
+      "title": "Why Does a Rainbow Look Like a Smiling Bow?",
+      "playlist_key": "science_mysteries_v1",
+      "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
+      "playlist_volume": 1,
+      "llm_source": "script_creator",
+      "hook": "ఎందుకు వానలో వంకర హసిస్తుందో? పూర్తి వలయం?",
+      "youtube_playlist_id": "PLXZPhFIfhl5o",
+      "series_key": "science_mysteries",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "use_mascot": true,
+      "visual_mode": "explainer_mascot",
+      "tts_lang": "te-IN",
+      "takeaway": "వర్షం తర్వాత వంకర వలయం నేలతో బ్లాక్ అయి, మాత్రమే అర్ధ భాగం కనిపిస్తుంది.",
+      "topic_category": "free",
+      "youtube_tags": [
+        "Telugu",
+        "Tiny Genius",
+        "Kids Education",
+        "science"
+      ],
+      "script_override": [
+        {
+          "id": 1,
+          "title": "Hook",
+          "narration": "ఎందుకు వానలో వంకర హసిస్తుందో? పూర్తి వలయం?",
+          "subtitle_tenglish": "Enduku vanalo vankara hasistundo? Purni valayam?",
+          "delivery": "curious",
+          "pause_after_sec": 0.65,
+          "image_query": "young Telugu child looking",
+          "visual_prompt": "A curious Telugu child in a bright kitchen doorway, eyes wide, pointing at a rainbow arch outside, raindrops glistening on the window, soft monsoon light.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "7131594a039c",
+          "review_image": true,
+          "deity": ""
+        },
+        {
+          "id": 2,
+          "title": "Myth Buster",
+          "narration": "అమ్మ అంటారు, వంకర మిగిలినది మాయమని.",
+          "subtitle_tenglish": "Amma antaru, vankara migilindi mayam ani.",
+          "delivery": "playful",
+          "pause_after_sec": 0.65,
+          "image_query": "grandmother wiping a plate,",
+          "visual_prompt": "Grandmother cleaning a plate in a traditional kitchen, smiling, while the child leans in, idli steamer steaming nearby, warm homely atmosphere.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "7131594a039c",
+          "review_image": false,
+          "deity": ""
+        },
+        {
+          "id": 3,
+          "title": "Prediction Prompt",
+          "narration": "మీరు ఊహించండి, ఏ భాగం దాగి ఉంటుంది?",
+          "subtitle_tenglish": "Meeru oohinchandi, ye bhagam dagi untundi?",
+          "delivery": "engaging",
+          "pause_after_sec": 0.65,
+          "image_query": "child with finger on",
+          "visual_prompt": "Child sitting at a wooden table, hand on chin, school bag beside, rain pouring outside the window, thoughtful expression.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "7131594a039c",
+          "review_image": false,
+          "deity": ""
+        },
+        {
+          "id": 4,
+          "title": "Zoom Diagram",
+          "narration": "వర్షపు బిందువులు సూర్యకాంతి విరిచేలా, వలయం ఏర్పడుతుంది.",
+          "subtitle_tenglish": "Varshapu bindulu suryakanti virichela, valayam erpadutundi.",
+          "delivery": "explanatory",
+          "pause_after_sec": 0.65,
+          "image_query": "close-up illustration of raindrop",
+          "visual_prompt": "Close-up graphic of a raindrop acting as a prism, light entering and splitting into colors, forming a full circular rainbow overlay, labeled arrows.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "7131594a039c",
+          "review_image": false,
+          "deity": ""
+        },
+        {
+          "id": 5,
+          "title": "Ground Block",
+          "narration": "భూమి నేల వలయాన్ని దిగువన దాచుతుంది, కేవలం పై భాగమే కనిపిస్తుంది.",
+          "subtitle_tenglish": "Bhoomi neela valayanni diguvana dachutundi, kevalam pai bhagame kanipistundi.",
+          "delivery": "clear",
+          "pause_after_sec": 0.65,
+          "image_query": "side view of earth",
+          "visual_prompt": "Side perspective showing a full rainbow circle intersected by the ground line, only the upper arc visible above the horizon.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "7131594a039c",
+          "review_image": false,
+          "deity": ""
+        },
+        {
+          "id": 6,
+          "title": "Aha Reveal",
+          "narration": "అందుకే మనకు వంకర మాత్రమే, పూర్తి వలయం దూరంలో దాగి ఉంది.",
+          "subtitle_tenglish": "Anduke manaku vankara matrame, purni valayam dooramlo dagi undi.",
+          "delivery": "excited",
+          "pause_after_sec": 0.65,
+          "image_query": "child jumping with joy,",
+          "visual_prompt": "Child leaping joyfully in a garden, bright rainbow arc above, faint outline of a full circle subtly visible behind light clouds.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "7131594a039c",
+          "review_image": true,
+          "deity": ""
+        },
+        {
+          "id": 7,
+          "title": "Closing Question",
+          "narration": "అప్పుడు, మీరు ఏ సమయంలో పూర్తి వలయం చూడగలరు?",
+          "subtitle_tenglish": "Appudu, meeru ye samayamlo purni valayam choogalaru?",
+          "delivery": "thoughtful",
+          "pause_after_sec": 0.65,
+          "image_query": "sunset over a hill,",
+          "visual_prompt": "Sun setting behind misty hills, a low horizon where a faint full rainbow circle peeks, inviting viewers to imagine the moment.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "7131594a039c",
+          "review_image": true,
+          "deity": ""
+        }
+      ],
+      "guess_prompt": "మీ ఊహ ఏమిటి? వంకర ఎందుకు ఆర్ధంగా మాత్రమే?",
+      "quiz_question": "మీ ఊహ ఏమిటి? వంకర ఎందుకు ఆర్ధంగా మాత్రమే?",
+      "cheat_sheet": {
+        "title": "Why Does a Rainbow Look Like a Smiling Bow?",
+        "bullets": [
+          "వర్షపు బిందువులు సూర్యకాంతి విరిచేలా",
+          "భూమి నేల వలయాన్ని దాచుతుంది",
+          "వలయపు కేంద్రం ఆకాశంలో"
+        ]
+      },
+      "visual_idea": "A curious Telugu child in a bright kitchen doorway, eyes wide, pointing at a rainbow arch outside, raindrops glistening on the window, soft monsoon light.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+      "critic_score": 77.4,
+      "updated_at": "2026-12-19T20:01:57+05:30",
+      "creator": {
+        "date": "2026-12-19",
+        "version": 1,
+        "hash": "02bbf109495d9376b9afedadc35c6a118e74d7fc66ccc4d163c2db63c74b519d",
+        "category": "science",
+        "source": null,
+        "card": "sci",
+        "facts": [
+          {
+            "claim": "Rainbows are full circles, but we usually see only an arc because the ground blocks the rest of the circle.",
+            "sources": [
+              {
+                "url": "https://www.weather.gov/fgz/Rainbow",
+                "quote": "Typically, we only see a portion of the entire circle, leading to the bow shape."
+              }
+            ]
+          }
+        ],
+        "score": 77.4,
+        "revisions": 0,
+        "prompt_repairs": 0,
+        "topic_score": 87.81,
+        "topic_fallback": false,
+        "selected": true,
+        "script_fallback": false,
+        "prompt_score": null,
+        "reserve": 24,
+        "without_script": "729924b72a49bcdb3bbc2bbb128d9c758480d41670da4a72457158753cc69177"
+      },
+      "playlist_order": 20,
+      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [7]/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry."
     }
   ],
   "brand_name": "Tiny Genius",
