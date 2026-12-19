@@ -1,27 +1,93 @@
 {
   "channel": "tiny_genius",
-  "updated_at": "2026-12-18T00:06:41+05:30",
+  "updated_at": "2026-12-19T23:18:22+05:30",
   "youtube": {
     "ok": true,
     "channel": {
       "id": "UCU-iBDmgIBGvauaTB9Hvt0A",
       "title": "Tiny Genius",
-      "views": 3290,
-      "subscribers": 6,
-      "videos": 55
+      "views": 4163,
+      "subscribers": 7,
+      "videos": 60
     },
     "videos_count": 30,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "5qIaxKFIjHQ",
+        "url": "https://www.youtube.com/shorts/5qIaxKFIjHQ",
+        "title": "How Did Stardust Reach Your Bones? #shorts",
+        "published_at": "2026-12-19T07:40:02Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "avg_view_percentage": null,
+        "match_status": "video_id",
+        "episode_id": 28
+      },
+      {
+        "platform": "youtube",
+        "video_id": "uilnshDPcRI",
+        "url": "https://www.youtube.com/shorts/uilnshDPcRI",
+        "title": "Why One Stick Stops a Square From Wobbling #shorts",
+        "published_at": "2026-12-19T03:06:34Z",
+        "views": 38,
+        "likes": 1,
+        "comments": 1,
+        "avg_view_percentage": null,
+        "match_status": "video_id",
+        "episode_id": 83
+      },
+      {
+        "platform": "youtube",
+        "video_id": "a1lwNU5taNw",
+        "url": "https://www.youtube.com/shorts/a1lwNU5taNw",
+        "title": "🔢 Can a Square Hide Five Squares? #shorts",
+        "published_at": "2026-12-18T16:43:01Z",
+        "views": 2,
+        "likes": 0,
+        "comments": 1,
+        "avg_view_percentage": null,
+        "match_status": "video_id",
+        "episode_id": 163
+      },
+      {
+        "platform": "youtube",
+        "video_id": "0kHqwfGciVQ",
+        "url": "https://www.youtube.com/shorts/0kHqwfGciVQ",
+        "title": "Nine Mangoes and Three Empty Baskets #shorts",
+        "published_at": "2026-12-18T14:33:44Z",
+        "views": 99,
+        "likes": 0,
+        "comments": 1,
+        "avg_view_percentage": null,
+        "match_status": "video_id",
+        "episode_id": 162
+      },
+      {
+        "platform": "youtube",
+        "video_id": "KlH6-wlNcUU",
+        "url": "https://www.youtube.com/shorts/KlH6-wlNcUU",
+        "title": "Can You Draw on Both Sides Without Lifting Your Pencil? | మాయా… #shorts",
+        "published_at": "2026-12-18T06:08:25Z",
+        "views": 332,
+        "likes": 1,
+        "comments": 1,
+        "avg_view_percentage": null,
+        "match_status": "video_id",
+        "episode_id": 114
+      },
       {
         "platform": "youtube",
         "video_id": "bEQ8Hrvc_qA",
         "url": "https://www.youtube.com/shorts/bEQ8Hrvc_qA",
         "title": "🌈 Why Is Half the Rainbow Missing? | ఇంద్రధనుస్సు అసలు ఆకారం ఏంటి? #shorts",
         "published_at": "2026-12-17T16:36:02Z",
-        "views": 25,
-        "likes": 0,
+        "views": 105,
+        "likes": 1,
         "comments": 1,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 15
       },
       {
@@ -30,10 +96,11 @@
         "url": "https://www.youtube.com/shorts/-gZm4QBmbZw",
         "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light? #shorts",
         "published_at": "2026-12-17T16:13:11Z",
-        "views": 193,
+        "views": 390,
         "likes": 1,
         "comments": 1,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 102
       },
       {
@@ -42,10 +109,11 @@
         "url": "https://www.youtube.com/shorts/UHaonQQiudA",
         "title": "🥱 Try Watching Without Yawning! Why Are Yawns Contagious? #shorts",
         "published_at": "2026-12-17T11:54:20Z",
-        "views": 1,
+        "views": 2,
         "likes": 0,
         "comments": 1,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 50
       },
       {
@@ -58,6 +126,7 @@
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 36
       },
       {
@@ -70,6 +139,7 @@
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
+        "match_status": "unmatched",
         "episode_id": null
       },
       {
@@ -82,6 +152,7 @@
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
+        "match_status": "title",
         "episode_id": 9
       },
       {
@@ -94,6 +165,7 @@
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 10
       },
       {
@@ -106,6 +178,7 @@
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
+        "match_status": "title",
         "episode_id": 69
       },
       {
@@ -114,11 +187,12 @@
         "url": "https://www.youtube.com/shorts/x8vOp0VGaWU",
         "title": "🔺 Why Bridges Use Triangles Instead of Squares! #shorts",
         "published_at": "2026-12-16T03:42:22Z",
-        "views": 187,
+        "views": 195,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
-        "episode_id": 83
+        "match_status": "unmatched",
+        "episode_id": null
       },
       {
         "platform": "youtube",
@@ -126,11 +200,12 @@
         "url": "https://www.youtube.com/shorts/-6Vf-zOL5AQ",
         "title": "✨ You Are Literally Made of Ancient Stardust! #shorts",
         "published_at": "2026-12-16T02:02:24Z",
-        "views": 2,
+        "views": 3,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
-        "episode_id": 28
+        "match_status": "unmatched",
+        "episode_id": null
       },
       {
         "platform": "youtube",
@@ -142,7 +217,8 @@
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
-        "episode_id": 50
+        "match_status": "conflicting_id",
+        "episode_id": null
       },
       {
         "platform": "youtube",
@@ -150,11 +226,12 @@
         "url": "https://www.youtube.com/shorts/BnTpVljAI4A",
         "title": "🐘 An Elephant's Ears Are Built-In Air Conditioners! #shorts",
         "published_at": "2026-12-15T21:31:56Z",
-        "views": 2,
+        "views": 5,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
-        "episode_id": 36
+        "match_status": "conflicting_id",
+        "episode_id": null
       },
       {
         "platform": "youtube",
@@ -162,10 +239,11 @@
         "url": "https://www.youtube.com/shorts/FrpcSBnt4p0",
         "title": "🐰 Panchatantra: How a Tiny Bunny Outsmarted a Lion! #shorts",
         "published_at": "2026-12-15T16:03:22Z",
-        "views": 2,
+        "views": 5,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 8
       },
       {
@@ -178,6 +256,7 @@
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 35
       },
       {
@@ -190,6 +269,7 @@
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 7
       },
       {
@@ -202,6 +282,7 @@
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 6
       },
       {
@@ -210,10 +291,11 @@
         "url": "https://www.youtube.com/shorts/zsoc0pQS6kA",
         "title": "🌺 Why Navratri Honors Devi Maa for Nine Nights! #shorts",
         "published_at": "2026-12-14T04:02:14Z",
-        "views": 4,
+        "views": 5,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 68
       },
       {
@@ -226,6 +308,7 @@
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 64
       },
       {
@@ -234,10 +317,11 @@
         "url": "https://www.youtube.com/shorts/7sGRAIYBgTk",
         "title": "Why do sunflower heads hide secret numbers like 5, 8, 13? #shorts",
         "published_at": "2026-12-13T18:02:24Z",
-        "views": 4,
+        "views": 5,
         "likes": 0,
         "comments": 1,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 82
       },
       {
@@ -250,6 +334,7 @@
         "likes": 0,
         "comments": 1,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 27
       },
       {
@@ -258,10 +343,11 @@
         "url": "https://www.youtube.com/shorts/2Ioomy_ghIM",
         "title": "🦴 How Broken Bones Glue Themselves Back Together! #shorts",
         "published_at": "2026-12-13T12:04:33Z",
-        "views": 6,
+        "views": 10,
         "likes": 0,
         "comments": 1,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 49
       },
       {
@@ -270,10 +356,11 @@
         "url": "https://www.youtube.com/shorts/2UiS2EBYNGc",
         "title": "🌊 How Shiva Caught the Heavenly River Ganga! #shorts",
         "published_at": "2026-12-13T04:02:13Z",
-        "views": 3,
+        "views": 5,
         "likes": 0,
         "comments": 1,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 67
       },
       {
@@ -286,6 +373,7 @@
         "likes": 0,
         "comments": 1,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 66
       },
       {
@@ -294,10 +382,11 @@
         "url": "https://www.youtube.com/shorts/-8jjOdRywWI",
         "title": "🌍 Measuring the Entire Earth With Just One Stick! #shorts",
         "published_at": "2026-12-12T20:32:53Z",
-        "views": 2,
+        "views": 3,
         "likes": 0,
         "comments": 1,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 81
       },
       {
@@ -310,67 +399,8 @@
         "likes": 0,
         "comments": 1,
         "avg_view_percentage": null,
+        "match_status": "video_id",
         "episode_id": 26
-      },
-      {
-        "platform": "youtube",
-        "video_id": "NblWrE8S9sE",
-        "url": "https://www.youtube.com/shorts/NblWrE8S9sE",
-        "title": "🌈 Why Is the Sky Blue at Noon and Red at Sunset?! #shorts",
-        "published_at": "2026-12-12T16:02:13Z",
-        "views": 0,
-        "likes": 0,
-        "comments": 1,
-        "avg_view_percentage": null,
-        "episode_id": 48
-      },
-      {
-        "platform": "youtube",
-        "video_id": "MzBScyMCmEQ",
-        "url": "https://www.youtube.com/shorts/MzBScyMCmEQ",
-        "title": "💍 Saturn's Rings Are Billions of Space Snowballs! #shorts",
-        "published_at": "2026-12-12T14:03:49Z",
-        "views": 3,
-        "likes": 0,
-        "comments": 1,
-        "avg_view_percentage": null,
-        "episode_id": 25
-      },
-      {
-        "platform": "youtube",
-        "video_id": "7ouHRG6zilI",
-        "url": "https://www.youtube.com/shorts/7ouHRG6zilI",
-        "title": "🛁 Why Do Fingers Wrinkle Like Raisins in the Bath?! #shorts",
-        "published_at": "2026-12-12T12:04:10Z",
-        "views": 48,
-        "likes": 0,
-        "comments": 1,
-        "avg_view_percentage": null,
-        "episode_id": 46
-      },
-      {
-        "platform": "youtube",
-        "video_id": "4pnwVfD0c0M",
-        "url": "https://www.youtube.com/shorts/4pnwVfD0c0M",
-        "title": "🐧 Why Don't Penguins' Bare Feet Freeze on Ice?! #shorts",
-        "published_at": "2026-12-12T07:53:04Z",
-        "views": 1,
-        "likes": 0,
-        "comments": 1,
-        "avg_view_percentage": null,
-        "episode_id": 34
-      },
-      {
-        "platform": "youtube",
-        "video_id": "GV2osCymI40",
-        "url": "https://www.youtube.com/shorts/GV2osCymI40",
-        "title": "☀️ Konark Sun Temple: The Giant Stone Clock Chariot! #shorts",
-        "published_at": "2026-12-12T06:06:39Z",
-        "views": 1,
-        "likes": 0,
-        "comments": 1,
-        "avg_view_percentage": null,
-        "episode_id": 5
       }
     ],
     "errors": [],
@@ -387,20 +417,74 @@
     "media": [
       {
         "platform": "instagram",
-        "media_id": "18132663557474717",
-        "permalink": "https://www.instagram.com/reel/DhDnutNgobx/",
-        "caption": "🔬 ఇంద్రధనుస్సులో మిగతా సగం ఎక్కడికి పోయింది?\n\n💡 Why Is Half the Rainbow Missing? | ఇంద్రధనుస్సు అసలు ఆకారం ఏంటి?: Ee Tiny Genius Telugu katha lo, from high above the ground a rainb",
-        "timestamp": "2026-12-17T16:36:22+0000",
-        "reach": 117,
-        "views": 147,
-        "plays": 147,
+        "media_id": "17973142239204307",
+        "permalink": "https://www.instagram.com/reel/DhGNXyqB1S9/",
+        "caption": "🧮 ఈ బొమ్మలో ఎన్ని చతురస్రాలు దాక్కున్నాయి?\n\n💡 Can a Square Hide Five Squares?: Ee Tiny Genius Telugu katha lo, a two by two grid has four small squares and one large square.\n\n💬 Mee",
+        "timestamp": "2026-12-18T16:43:43+0000",
+        "reach": 308,
+        "views": 385,
+        "plays": 385,
+        "likes": 1,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 8836,
+        "total_watch_ms": 2765809,
+        "episode_id": 163
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18115470659177797",
+        "permalink": "https://www.instagram.com/reel/DhF-jtRqT8a/",
+        "caption": "🧮 మూడు బుట్టల్లో మామిడిపండ్లు సమానంగా పంచగలవా?\n\n💡 Nine Mangoes and Three Empty Baskets: Ee Tiny Genius Telugu katha lo, nine mangoes shared equally among three baskets gives three ",
+        "timestamp": "2026-12-18T14:34:54+0000",
+        "reach": 1005,
+        "views": 1305,
+        "plays": 1305,
+        "likes": 11,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 11,
+        "avg_watch_ms": 10858,
+        "total_watch_ms": 11010485,
+        "episode_id": 162
+      },
+      {
+        "platform": "instagram",
+        "media_id": "17959760538313681",
+        "permalink": "https://www.instagram.com/reel/DhFEtdenZ-n/",
+        "caption": "🧮 పెన్సిల్ ఎత్తకుండా కాగితానికి రెండువైపులా గీత గీయగలవా?\n\n💡 Can You Draw on Both Sides Without Lifting Your Pencil? | మాయా కాగితం: Ee Tiny Genius Telugu katha lo, a half twist turn",
+        "timestamp": "2026-12-18T06:09:21+0000",
+        "reach": 105,
+        "views": 133,
+        "plays": 133,
         "likes": 0,
         "comments": 0,
         "shares": 0,
         "saved": 0,
         "total_interactions": 0,
-        "avg_watch_ms": 8839,
-        "total_watch_ms": 1078468,
+        "avg_watch_ms": 10459,
+        "total_watch_ms": 1192421,
+        "episode_id": 114
+      },
+      {
+        "platform": "instagram",
+        "media_id": "18132663557474717",
+        "permalink": "https://www.instagram.com/reel/DhDnutNgobx/",
+        "caption": "🔬 ఇంద్రధనుస్సులో మిగతా సగం ఎక్కడికి పోయింది?\n\n💡 Why Is Half the Rainbow Missing? | ఇంద్రధనుస్సు అసలు ఆకారం ఏంటి?: Ee Tiny Genius Telugu katha lo, from high above the ground a rainb",
+        "timestamp": "2026-12-17T16:36:22+0000",
+        "reach": 131,
+        "views": 156,
+        "plays": 156,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 8502,
+        "total_watch_ms": 1130870,
         "episode_id": 15
       },
       {
@@ -409,16 +493,16 @@
         "permalink": "https://www.instagram.com/reel/DhDlKTvBhc7/",
         "caption": "🚀 చీకటి రాత్రి చందమామ వెలుగు ఎక్కడి నుండి వస్తుందో తెలుసా?\n\n💡 Moonlight Mirror: Who’s Borrowing the Sun’s Light?: Ee Tiny Genius Telugu katha lo, the Moon has no light of its own—m",
         "timestamp": "2026-12-17T16:13:46+0000",
-        "reach": 111,
-        "views": 136,
-        "plays": 136,
-        "likes": 2,
+        "reach": 165,
+        "views": 185,
+        "plays": 185,
+        "likes": 3,
         "comments": 0,
         "shares": 0,
         "saved": 1,
-        "total_interactions": 3,
-        "avg_watch_ms": 8293,
-        "total_watch_ms": 978591,
+        "total_interactions": 4,
+        "avg_watch_ms": 8921,
+        "total_watch_ms": 1409575,
         "episode_id": 102
       },
       {
@@ -651,8 +735,8 @@
         "shares": 0,
         "saved": 0,
         "total_interactions": 1,
-        "avg_watch_ms": 4912,
-        "total_watch_ms": 58944,
+        "avg_watch_ms": 6896,
+        "total_watch_ms": 89657,
         "episode_id": 8
       },
       {
@@ -780,67 +864,13 @@
         "avg_watch_ms": 3437,
         "total_watch_ms": 10311,
         "episode_id": 27
-      },
-      {
-        "platform": "instagram",
-        "media_id": "18115221971268337",
-        "permalink": "https://www.instagram.com/reel/Dg5DM7bBf-G/",
-        "caption": "🕳️ What's in space that's so super-sticky with gravity that not even a flashlight beam can escape?\n\nA black hole isn't a vacuum cleaner sucking up the universe—it's an ultra-heavy ",
-        "timestamp": "2026-12-13T14:04:28+0000",
-        "reach": 5,
-        "views": 6,
-        "plays": 6,
-        "likes": 0,
-        "comments": 1,
-        "shares": 0,
-        "saved": 0,
-        "total_interactions": 1,
-        "avg_watch_ms": 7248,
-        "total_watch_ms": 43493,
-        "episode_id": null
-      },
-      {
-        "platform": "instagram",
-        "media_id": "17924555505532291",
-        "permalink": "https://www.instagram.com/reel/Dg41k4cuhN4/",
-        "caption": "🦴 Wait—if a wooden chair snaps, it stays broken forever, so how does a broken arm glue itself back together?!\n\nBones are alive! Special builder cells rush to a fracture, spin a sof",
-        "timestamp": "2026-12-13T12:05:21+0000",
-        "reach": 25,
-        "views": 30,
-        "plays": 30,
-        "likes": 0,
-        "comments": 1,
-        "shares": 0,
-        "saved": 0,
-        "total_interactions": 1,
-        "avg_watch_ms": 5006,
-        "total_watch_ms": 125162,
-        "episode_id": 49
-      },
-      {
-        "platform": "instagram",
-        "media_id": "17968474056205646",
-        "permalink": "https://www.instagram.com/reel/Dg3-T42SC7l/",
-        "caption": "🪔 [Part 7 of 10] If a giant heavenly river crashed down from space, why didn't it wash away the Earth?!\n\n📌 Saveable 30-Sec Fact (Shiva's Crescent Moon & How the River Ganga Landed ",
-        "timestamp": "2026-12-13T04:02:26+0000",
-        "reach": 97,
-        "views": 113,
-        "plays": 113,
-        "likes": 3,
-        "comments": 1,
-        "shares": 0,
-        "saved": 0,
-        "total_interactions": 4,
-        "avg_watch_ms": 5780,
-        "total_watch_ms": 595362,
-        "episode_id": 67
       }
     ],
     "account_insights": {
-      "reach": 227,
-      "views": 504,
-      "accounts_engaged": 11,
-      "profile_views": 0
+      "reach": 83,
+      "views": 1674,
+      "accounts_engaged": 12,
+      "profile_views": 1
     }
   },
   "facebook": {
@@ -1124,13 +1154,48 @@
       }
     ],
     "page_insights": {
-      "page_post_engagements": 39,
+      "page_post_engagements": 40,
       "page_views_total": 0,
       "page_follows": 0,
       "page_video_views": 2
     }
   },
   "recent_comments": [
+    {
+      "platform": "youtube",
+      "video_id": "5qIaxKFIjHQ",
+      "title": "How Did Stardust Reach Your Bones? #shorts",
+      "text": "🚀 Family vote about &quot;How Did Stardust Reach Your Bones&quot;: A) biggest space fact or B) strangest moon fact? Comments lo cheppandi!",
+      "likes": 0
+    },
+    {
+      "platform": "youtube",
+      "video_id": "uilnshDPcRI",
+      "title": "Why One Stick Stops a Square From Wobbling #shorts",
+      "text": "🧮 Family vote about &quot;Why One Stick Stops a Square From Wobbling&quot;: A) trick kanipetta or B) malli chustunna? Comments lo cheppandi!",
+      "likes": 0
+    },
+    {
+      "platform": "youtube",
+      "video_id": "a1lwNU5taNw",
+      "title": "🔢 Can a Square Hide Five Squares? #shorts",
+      "text": "వేలితో బయట అంచుని చుట్టూ తిప్పు.",
+      "likes": 0
+    },
+    {
+      "platform": "youtube",
+      "video_id": "0kHqwfGciVQ",
+      "title": "Nine Mangoes and Three Empty Baskets #shorts",
+      "text": "మిగిలిన మూడు ఎక్కడ పెట్టాలి చెప్పు?",
+      "likes": 0
+    },
+    {
+      "platform": "youtube",
+      "video_id": "KlH6-wlNcUU",
+      "title": "Can You Draw on Both Sides Without Lifting Your Pencil? | మాయా… #shorts",
+      "text": "మధ్యలో గీత గీస్తే ఎక్కడికి వెళ్తుందో ఊహించు!",
+      "likes": 0
+    },
     {
       "platform": "youtube",
       "video_id": "bEQ8Hrvc_qA",
@@ -1178,41 +1243,6 @@
       "video_id": "2UiS2EBYNGc",
       "title": "🌊 How Shiva Caught the Heavenly River Ganga! #shorts",
       "text": "🪔 Family Story Quiz on &quot;Shiva&#39;s Crescent Moon &amp; How the River Ganga…&quot;! Which superpower matters most here: A) Quiet courage, or B) Kind wisdom? Vote A or B with your child! 👇 📺 Part 7 of 10 • Next up (Part 8 of 10): Navratri: The Magical Meaning of Nine Nights o",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "eEHBcJBc1cs",
-      "title": "Why do tiny glowing lamps dance around Lakshmi Maa tonight? #shorts",
-      "text": "🪔 Family Story Quiz on &quot;Lakshmi Maa &amp; The Legend of the Glowing Lotus…&quot;! Which superpower matters most here: A) Quiet courage, or B) Kind wisdom? Vote A or B with your child! 👇 📺 Part 6 of 10 • Next up (Part 7 of 10): Shiva&#39;s Crescent Moon &amp; How the River Ga",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "-8jjOdRywWI",
-      "title": "🌍 Measuring the Entire Earth With Just One Stick! #shorts",
-      "text": "🧮 Brain Trick Challenge on &quot;How One Stick &amp; Shadow Measured the Whole Earth!&quot;! Did you spot the math shortcut on the first watch? Comment A) Solved it! or B) Rewatching to check! 👇 📺 Part 6 of 10 • Next up (Part 7 of 10): The Magic Fibonacci Spiral Inside Every Sunf",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "Ne4u-Ek9w6k",
-      "title": "🌅 On Venus, One Day Is Longer Than a Whole Year! #shorts",
-      "text": "🚀 Space Explorer Quiz on &quot;A Day on Venus Is Longer Than Its Whole Year!&quot;! Would you rather A) float in zero gravity, or B) land a rover on an unexplored moon? Vote A or B! 👇 📺 Part 6 of 10 • Next up (Part 7 of 10): What Really Happens Inside a Black Hole? (Kid-Safe Edit",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "NblWrE8S9sE",
-      "title": "🌈 Why Is the Sky Blue at Noon and Red at Sunset?! #shorts",
-      "text": "🔬 Mini Scientist Challenge on &quot;Why Is the Sky Blue During the Day and Red at…&quot;! Before the reveal, did you guess WHY it happens? Comment A) Guessed it! or B) Surprised me! 👇 📺 Part 5 of 10 • Next up (Part 6 of 10): How Do Your Bones Heal Like Magic When They Break? | Fu",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "MzBScyMCmEQ",
-      "title": "💍 Saturn's Rings Are Billions of Space Snowballs! #shorts",
-      "text": "🚀 Space Explorer Quiz on &quot;Saturn&#39;s Giant Rings Are Made of Space…&quot;! Would you rather A) float in zero gravity, or B) land a rover on an unexplored moon? Vote A or B! 👇 📺 Part 5 of 10 • Next up (Part 6 of 10): A Day on Venus Is Longer Than Its Whole Year! | Full seri",
       "likes": 0
     },
     {
@@ -1357,406 +1387,405 @@
     }
   ],
   "track_performance": {
-    "science_mysteries": {
-      "key": "science_mysteries",
-      "videos": 15,
-      "views": 290,
-      "likes": 0,
-      "comments": 13,
-      "shares": 0,
-      "saved": 0,
-      "score": 524.0,
-      "avg_score": 34.93
-    },
     "space_cosmos": {
       "key": "space_cosmos",
-      "videos": 10,
-      "views": 369,
-      "likes": 3,
+      "videos": 9,
+      "views": 610,
+      "likes": 4,
       "comments": 8,
       "shares": 0,
       "saved": 1,
-      "score": 556.0,
-      "avg_score": 55.6
-    },
-    "animals_inventions": {
-      "key": "animals_inventions",
-      "videos": 10,
-      "views": 16,
-      "likes": 0,
-      "comments": 7,
-      "shares": 0,
-      "saved": 0,
-      "score": 142.0,
-      "avg_score": 14.2
-    },
-    "indian_history_wonders": {
-      "key": "indian_history_wonders",
-      "videos": 16,
-      "views": 84,
-      "likes": 0,
-      "comments": 11,
-      "shares": 0,
-      "saved": 0,
-      "score": 282.0,
-      "avg_score": 17.62
-    },
-    "devotional_stories": {
-      "key": "devotional_stories",
-      "videos": 18,
-      "views": 533,
-      "likes": 11,
-      "comments": 15,
-      "shares": 0,
-      "saved": 0,
-      "score": 869.0,
-      "avg_score": 48.28
+      "score": 803.0,
+      "avg_score": 89.22
     },
     "magical_math": {
       "key": "magical_math",
-      "videos": 8,
-      "views": 200,
-      "likes": 0,
-      "comments": 7,
+      "videos": 14,
+      "views": 2309,
+      "likes": 14,
+      "comments": 11,
       "shares": 0,
       "saved": 0,
-      "score": 326.0,
-      "avg_score": 40.75
-    }
-  },
-  "hook_performance": {
-    "curiosity_gap": {
-      "key": "curiosity_gap",
-      "videos": 51,
-      "views": 1196,
-      "likes": 7,
-      "comments": 40,
-      "shares": 0,
-      "saved": 1,
-      "score": 1983.0,
-      "avg_score": 38.88
+      "score": 2591.0,
+      "avg_score": 185.07
     },
-    "myth_buster": {
-      "key": "myth_buster",
-      "videos": 12,
-      "views": 138,
-      "likes": 3,
+    "science_mysteries": {
+      "key": "science_mysteries",
+      "videos": 11,
+      "views": 306,
+      "likes": 1,
       "comments": 10,
       "shares": 0,
       "saved": 0,
-      "score": 336.0,
-      "avg_score": 28.0
+      "score": 492.0,
+      "avg_score": 44.73
+    },
+    "animals_inventions": {
+      "key": "animals_inventions",
+      "videos": 8,
+      "views": 13,
+      "likes": 0,
+      "comments": 6,
+      "shares": 0,
+      "saved": 0,
+      "score": 121.0,
+      "avg_score": 15.12
+    },
+    "indian_history_wonders": {
+      "key": "indian_history_wonders",
+      "videos": 15,
+      "views": 86,
+      "likes": 0,
+      "comments": 10,
+      "shares": 0,
+      "saved": 0,
+      "score": 266.0,
+      "avg_score": 17.73
+    },
+    "devotional_stories": {
+      "key": "devotional_stories",
+      "videos": 17,
+      "views": 423,
+      "likes": 8,
+      "comments": 14,
+      "shares": 0,
+      "saved": 0,
+      "score": 723.0,
+      "avg_score": 42.53
+    }
+  },
+  "hook_performance": {
+    "myth_buster": {
+      "key": "myth_buster",
+      "videos": 10,
+      "views": 24,
+      "likes": 0,
+      "comments": 9,
+      "shares": 0,
+      "saved": 0,
+      "score": 186.0,
+      "avg_score": 18.6
+    },
+    "curiosity_gap": {
+      "key": "curiosity_gap",
+      "videos": 48,
+      "views": 3096,
+      "likes": 22,
+      "comments": 38,
+      "shares": 0,
+      "saved": 1,
+      "score": 3937.0,
+      "avg_score": 82.02
+    },
+    "story_reversal": {
+      "key": "story_reversal",
+      "videos": 10,
+      "views": 604,
+      "likes": 5,
+      "comments": 7,
+      "shares": 0,
+      "saved": 0,
+      "score": 760.0,
+      "avg_score": 76.0
     },
     "impossible_number": {
       "key": "impossible_number",
       "videos": 6,
-      "views": 22,
+      "views": 23,
       "likes": 0,
       "comments": 5,
       "shares": 0,
       "saved": 0,
-      "score": 112.0,
-      "avg_score": 18.67
-    },
-    "story_reversal": {
-      "key": "story_reversal",
-      "videos": 8,
-      "views": 136,
-      "likes": 4,
-      "comments": 6,
-      "shares": 0,
-      "saved": 0,
-      "score": 268.0,
-      "avg_score": 33.5
+      "score": 113.0,
+      "avg_score": 18.83
     }
   },
   "track_ranking": [
     {
-      "key": "space_cosmos",
-      "videos": 10,
-      "views": 369,
-      "likes": 3,
-      "comments": 8,
-      "shares": 0,
-      "saved": 1,
-      "score": 556.0,
-      "avg_score": 55.6
-    },
-    {
-      "key": "devotional_stories",
-      "videos": 18,
-      "views": 533,
-      "likes": 11,
-      "comments": 15,
-      "shares": 0,
-      "saved": 0,
-      "score": 869.0,
-      "avg_score": 48.28
-    },
-    {
       "key": "magical_math",
-      "videos": 8,
-      "views": 200,
-      "likes": 0,
-      "comments": 7,
-      "shares": 0,
-      "saved": 0,
-      "score": 326.0,
-      "avg_score": 40.75
-    },
-    {
-      "key": "science_mysteries",
-      "videos": 15,
-      "views": 290,
-      "likes": 0,
-      "comments": 13,
-      "shares": 0,
-      "saved": 0,
-      "score": 524.0,
-      "avg_score": 34.93
-    },
-    {
-      "key": "indian_history_wonders",
-      "videos": 16,
-      "views": 84,
-      "likes": 0,
+      "videos": 14,
+      "views": 2309,
+      "likes": 14,
       "comments": 11,
       "shares": 0,
       "saved": 0,
-      "score": 282.0,
-      "avg_score": 17.62
+      "score": 2591.0,
+      "avg_score": 185.07
+    },
+    {
+      "key": "space_cosmos",
+      "videos": 9,
+      "views": 610,
+      "likes": 4,
+      "comments": 8,
+      "shares": 0,
+      "saved": 1,
+      "score": 803.0,
+      "avg_score": 89.22
+    },
+    {
+      "key": "science_mysteries",
+      "videos": 11,
+      "views": 306,
+      "likes": 1,
+      "comments": 10,
+      "shares": 0,
+      "saved": 0,
+      "score": 492.0,
+      "avg_score": 44.73
+    },
+    {
+      "key": "devotional_stories",
+      "videos": 17,
+      "views": 423,
+      "likes": 8,
+      "comments": 14,
+      "shares": 0,
+      "saved": 0,
+      "score": 723.0,
+      "avg_score": 42.53
+    },
+    {
+      "key": "indian_history_wonders",
+      "videos": 15,
+      "views": 86,
+      "likes": 0,
+      "comments": 10,
+      "shares": 0,
+      "saved": 0,
+      "score": 266.0,
+      "avg_score": 17.73
     },
     {
       "key": "animals_inventions",
-      "videos": 10,
-      "views": 16,
+      "videos": 8,
+      "views": 13,
       "likes": 0,
-      "comments": 7,
+      "comments": 6,
       "shares": 0,
       "saved": 0,
-      "score": 142.0,
-      "avg_score": 14.2
+      "score": 121.0,
+      "avg_score": 15.12
     }
   ],
   "hook_ranking": [
     {
       "key": "curiosity_gap",
-      "videos": 51,
-      "views": 1196,
-      "likes": 7,
-      "comments": 40,
+      "videos": 48,
+      "views": 3096,
+      "likes": 22,
+      "comments": 38,
       "shares": 0,
       "saved": 1,
-      "score": 1983.0,
-      "avg_score": 38.88
+      "score": 3937.0,
+      "avg_score": 82.02
     },
     {
       "key": "story_reversal",
-      "videos": 8,
-      "views": 136,
-      "likes": 4,
-      "comments": 6,
+      "videos": 10,
+      "views": 604,
+      "likes": 5,
+      "comments": 7,
       "shares": 0,
       "saved": 0,
-      "score": 268.0,
-      "avg_score": 33.5
-    },
-    {
-      "key": "myth_buster",
-      "videos": 12,
-      "views": 138,
-      "likes": 3,
-      "comments": 10,
-      "shares": 0,
-      "saved": 0,
-      "score": 336.0,
-      "avg_score": 28.0
+      "score": 760.0,
+      "avg_score": 76.0
     },
     {
       "key": "impossible_number",
       "videos": 6,
-      "views": 22,
+      "views": 23,
       "likes": 0,
       "comments": 5,
       "shares": 0,
       "saved": 0,
-      "score": 112.0,
-      "avg_score": 18.67
+      "score": 113.0,
+      "avg_score": 18.83
+    },
+    {
+      "key": "myth_buster",
+      "videos": 10,
+      "views": 24,
+      "likes": 0,
+      "comments": 9,
+      "shares": 0,
+      "saved": 0,
+      "score": 186.0,
+      "avg_score": 18.6
     }
   ],
-  "top_performing_track": "space_cosmos",
+  "top_performing_track": "magical_math",
   "top_performing_hook": "curiosity_gap",
   "meta_errors": [],
   "supabase_sync": {
     "ok": true,
     "skipped": false,
     "auth_mode": "secret_key",
-    "upserted": 75,
+    "upserted": 74,
     "errors": []
   },
   "brain_tuning": {
     "analytics_tuning": {
-      "tuned_at": "2026-12-18T00:07:05+05:30",
+      "tuned_at": "2026-12-19T23:18:57+05:30",
       "min_samples": 5,
       "top_hooks": [
-        "curiosity_gap",
-        "myth_buster"
+        "curiosity_gap"
       ],
       "top_series": [
-        "space_cosmos",
-        "devotional_stories",
-        "science_mysteries"
+        "magical_math",
+        "science_mysteries",
+        "devotional_stories"
       ],
       "hook_ranking": [
         {
           "key": "curiosity_gap",
           "label": "Curiosity Gap",
-          "records": 22,
-          "episode_count": 22,
-          "views": 1196,
-          "views_per_day": 62.03,
-          "likes": 7,
-          "comments": 40,
+          "records": 20,
+          "episode_count": 20,
+          "views": 3096,
+          "views_per_day": 109.0,
+          "likes": 22,
+          "comments": 38,
           "avg_view_percentage": null,
-          "like_view_ratio": 0.0059,
-          "score": 59.4,
+          "like_view_ratio": 0.0071,
+          "score": 66.67,
           "insufficient_data": false,
           "rank": 1
         },
         {
-          "key": "myth_buster",
-          "label": "Myth Buster",
-          "records": 5,
-          "episode_count": 5,
-          "views": 138,
-          "views_per_day": 7.9,
-          "likes": 3,
-          "comments": 10,
-          "avg_view_percentage": null,
-          "like_view_ratio": 0.0217,
-          "score": 50.73,
-          "insufficient_data": false,
-          "rank": 2
-        },
-        {
           "key": "story_reversal",
           "label": "Story Reversal",
-          "records": 3,
-          "episode_count": 3,
-          "views": 136,
-          "views_per_day": 27.56,
-          "likes": 4,
-          "comments": 6,
+          "records": 4,
+          "episode_count": 4,
+          "views": 604,
+          "views_per_day": 87.72,
+          "likes": 5,
+          "comments": 7,
           "avg_view_percentage": null,
-          "like_view_ratio": 0.0294,
-          "score": 57.5,
+          "like_view_ratio": 0.0083,
+          "score": 64.1,
           "insufficient_data": true,
-          "rank": 3
+          "rank": 2
         },
         {
           "key": "impossible_number",
           "label": "Impossible Number",
           "records": 2,
           "episode_count": 2,
-          "views": 22,
-          "views_per_day": 5.46,
+          "views": 23,
+          "views_per_day": 2.73,
           "likes": 0,
           "comments": 5,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0,
-          "score": 52.7,
+          "score": 59.03,
+          "insufficient_data": true,
+          "rank": 3
+        },
+        {
+          "key": "myth_buster",
+          "label": "Myth Buster",
+          "records": 4,
+          "episode_count": 4,
+          "views": 24,
+          "views_per_day": 1.57,
+          "likes": 0,
+          "comments": 9,
+          "avg_view_percentage": null,
+          "like_view_ratio": 0.0,
+          "score": 54.85,
           "insufficient_data": true,
           "rank": 4
         }
       ],
       "series_ranking": [
         {
-          "key": "space_cosmos",
-          "label": "Series 5: Space & Cosmic Adventures",
-          "records": 5,
-          "episode_count": 5,
-          "views": 369,
-          "views_per_day": 133.37,
-          "likes": 3,
-          "comments": 8,
+          "key": "magical_math",
+          "label": "Series 6: Magical Mathematics & Brain Tricks",
+          "records": 6,
+          "episode_count": 6,
+          "views": 2309,
+          "views_per_day": 331.55,
+          "likes": 14,
+          "comments": 11,
           "avg_view_percentage": null,
-          "like_view_ratio": 0.0081,
-          "score": 65.29,
+          "like_view_ratio": 0.0061,
+          "score": 76.57,
           "insufficient_data": false,
           "rank": 1
+        },
+        {
+          "key": "science_mysteries",
+          "label": "Series 4: Science & Everyday Mysteries",
+          "records": 5,
+          "episode_count": 5,
+          "views": 306,
+          "views_per_day": 28.28,
+          "likes": 1,
+          "comments": 10,
+          "avg_view_percentage": null,
+          "like_view_ratio": 0.0033,
+          "score": 57.52,
+          "insufficient_data": false,
+          "rank": 2
         },
         {
           "key": "devotional_stories",
           "label": "Series 1: Sacred Devi Maa & Indian God Stories",
           "records": 7,
           "episode_count": 7,
-          "views": 533,
-          "views_per_day": 36.54,
-          "likes": 11,
-          "comments": 15,
+          "views": 423,
+          "views_per_day": 14.97,
+          "likes": 8,
+          "comments": 14,
           "avg_view_percentage": null,
-          "like_view_ratio": 0.0206,
-          "score": 57.84,
-          "insufficient_data": false,
-          "rank": 2
-        },
-        {
-          "key": "science_mysteries",
-          "label": "Series 4: Science & Everyday Mysteries",
-          "records": 7,
-          "episode_count": 7,
-          "views": 290,
-          "views_per_day": 58.05,
-          "likes": 0,
-          "comments": 13,
-          "avg_view_percentage": null,
-          "like_view_ratio": 0.0,
-          "score": 57.69,
+          "like_view_ratio": 0.0189,
+          "score": 56.01,
           "insufficient_data": false,
           "rank": 3
         },
         {
           "key": "indian_history_wonders",
           "label": "Series 2: Indian History, Legends & World Wonders",
-          "records": 6,
-          "episode_count": 6,
-          "views": 84,
-          "views_per_day": 7.15,
+          "records": 5,
+          "episode_count": 5,
+          "views": 86,
+          "views_per_day": 4.24,
           "likes": 0,
-          "comments": 11,
+          "comments": 10,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0,
-          "score": 46.3,
+          "score": 52.95,
           "insufficient_data": false,
           "rank": 4
         },
         {
-          "key": "magical_math",
-          "label": "Series 6: Magical Mathematics & Brain Tricks",
-          "records": 3,
-          "episode_count": 3,
-          "views": 200,
-          "views_per_day": 39.86,
-          "likes": 0,
-          "comments": 7,
+          "key": "space_cosmos",
+          "label": "Series 5: Space & Cosmic Adventures",
+          "records": 4,
+          "episode_count": 4,
+          "views": 610,
+          "views_per_day": 70.84,
+          "likes": 4,
+          "comments": 8,
           "avg_view_percentage": null,
-          "like_view_ratio": 0.0,
-          "score": 56.23,
+          "like_view_ratio": 0.0066,
+          "score": 63.17,
           "insufficient_data": true,
           "rank": 5
         },
         {
           "key": "animals_inventions",
           "label": "Series 3: Amazing Animals & Cool Inventions",
-          "records": 4,
-          "episode_count": 4,
-          "views": 16,
-          "views_per_day": 1.55,
+          "records": 3,
+          "episode_count": 3,
+          "views": 13,
+          "views_per_day": 0.91,
           "likes": 0,
-          "comments": 7,
+          "comments": 6,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0,
-          "score": 46.93,
+          "score": 55.94,
           "insufficient_data": true,
           "rank": 6
         }

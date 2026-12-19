@@ -9884,14 +9884,14 @@
       "publish_time_ist": "07:30",
       "day": 13,
       "week": 2,
-      "status": "pending",
+      "status": "uploaded",
       "topic_source": "script_creator",
       "sequence_no": 164,
       "title": "Why Does a Rainbow Look Like a Smiling Bow?",
       "playlist_key": "science_mysteries_v1",
       "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
       "playlist_volume": 1,
-      "llm_source": "script_creator",
+      "llm_source": "script_override",
       "hook": "ఎందుకు వానలో వంకర హసిస్తుందో? పూర్తి వలయం?",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "series_key": "science_mysteries",
@@ -10011,8 +10011,8 @@
         ]
       },
       "visual_idea": "A curious Telugu child in a bright kitchen doorway, eyes wide, pointing at a rainbow arch outside, raindrops glistening on the window, soft monsoon light.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
-      "critic_score": 77.4,
-      "updated_at": "2026-12-19T21:16:57+05:30",
+      "critic_score": 100.0,
+      "updated_at": "2026-12-19T23:22:56+05:30",
       "creator": {
         "date": "2026-12-19",
         "version": 1,
@@ -10043,7 +10043,45 @@
         "without_script": "729924b72a49bcdb3bbc2bbb128d9c758480d41670da4a72457158753cc69177"
       },
       "playlist_order": 20,
-      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [7]/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry."
+      "visual_source": "cloudflare_flux",
+      "hook_framework": "curiosity_gap",
+      "bgm_preset": "play_marimba_bounce",
+      "subtitle_style": "tenglish",
+      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_164_why_does_a_rainbow_look_like_a_smiling_bow.mp4",
+      "visual_verified": true,
+      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_164_why_does_a_rainbow_look_like_a_smiling_bow_poster.png",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "8827550498f669448578c2a88b8066d257598b0e3a58211085593ac2d046c93f",
+          "key": "tiny_genius:short:164:youtube:8295bdc6147b842b0c43e5caa71a6c4dd056d2d66a0a6155f4e4d6224f1c278a",
+          "attempt": "27259a36449742a689f3e0c33a47e6cc",
+          "status": "confirmed",
+          "day": "2026-12-19",
+          "started": "2026-12-19T23:20:59.407509+05:30",
+          "receipt": {
+            "video_id": "IoGKBXDynjU",
+            "url": "https://www.youtube.com/shorts/IoGKBXDynjU"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "tiny_genius:short:164:instagram:8295bdc6147b842b0c43e5caa71a6c4dd056d2d66a0a6155f4e4d6224f1c278a",
+          "attempt": "ec64eb66c64141eaac376566d3d16b7a",
+          "status": "confirmed",
+          "day": "2026-12-19",
+          "started": "2026-12-19T23:21:07.931152+05:30",
+          "receipt": {
+            "media_id": "18381945682240552",
+            "url": "https://www.instagram.com/reel/DhI6AQWBAyc/"
+          }
+        }
+      },
+      "youtube_url": "https://www.youtube.com/shorts/IoGKBXDynjU",
+      "youtube_uploaded_at": "2026-12-19T23:21:04+05:30",
+      "last_uploaded_at": "2026-12-19T23:22:56+05:30",
+      "ig_media_id": "18381945682240552",
+      "instagram_url": "https://www.instagram.com/reel/DhI6AQWBAyc/"
     }
   ],
   "brand_name": "Tiny Genius",
@@ -10098,8 +10136,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-19T13:09:49+05:30",
-  "last_uploaded_ep_id": 28,
+  "last_uploaded_at": "2026-12-19T23:22:56+05:30",
+  "last_uploaded_ep_id": 164,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",

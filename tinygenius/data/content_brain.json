@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-12-17T18:37:06.496027+00:00",
+  "updated_at": "2026-12-19T17:48:58.197021+00:00",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "curiosity_gap": {
@@ -14,13 +14,13 @@
       ],
       "enabled": true,
       "performance": {
-        "likes": 7,
-        "score": 59.4,
-        "views": 1196,
-        "comments": 40,
-        "episode_count": 22,
-        "views_per_day": 62.03,
-        "like_view_ratio": 0.0059,
+        "likes": 22,
+        "score": 66.67,
+        "views": 3096,
+        "comments": 38,
+        "episode_count": 20,
+        "views_per_day": 109.0,
+        "like_view_ratio": 0.0071,
         "insufficient_data": false,
         "avg_view_percentage": null
       },
@@ -39,16 +39,16 @@
       "enabled": true,
       "performance": {
         "likes": 0,
-        "score": 52.7,
-        "views": 22,
+        "score": 59.03,
+        "views": 23,
         "comments": 5,
         "episode_count": 2,
-        "views_per_day": 5.46,
+        "views_per_day": 2.73,
         "like_view_ratio": 0.0,
         "insufficient_data": true,
         "avg_view_percentage": null
       },
-      "analytics_rank": 4
+      "analytics_rank": 3
     },
     "story_reversal": {
       "label": "Story Reversal",
@@ -61,17 +61,17 @@
       ],
       "enabled": true,
       "performance": {
-        "likes": 4,
-        "score": 57.5,
-        "views": 136,
-        "comments": 6,
-        "episode_count": 3,
-        "views_per_day": 27.56,
-        "like_view_ratio": 0.0294,
+        "likes": 5,
+        "score": 64.1,
+        "views": 604,
+        "comments": 7,
+        "episode_count": 4,
+        "views_per_day": 87.72,
+        "like_view_ratio": 0.0083,
         "insufficient_data": true,
         "avg_view_percentage": null
       },
-      "analytics_rank": 3
+      "analytics_rank": 2
     },
     "myth_buster": {
       "label": "Myth Buster",
@@ -84,17 +84,17 @@
       ],
       "enabled": true,
       "performance": {
-        "likes": 3,
-        "score": 50.73,
-        "views": 138,
-        "comments": 10,
-        "episode_count": 5,
-        "views_per_day": 7.9,
-        "like_view_ratio": 0.0217,
-        "insufficient_data": false,
+        "likes": 0,
+        "score": 54.85,
+        "views": 24,
+        "comments": 9,
+        "episode_count": 4,
+        "views_per_day": 1.57,
+        "like_view_ratio": 0.0,
+        "insufficient_data": true,
         "avg_view_percentage": null
       },
-      "analytics_rank": 2
+      "analytics_rank": 4
     }
   },
   "retention_rules": {
@@ -162,17 +162,17 @@
       "visual_focus": "Full-bleed 2D Indian/Telugu storybook art with temple gopurams, brass deepams, marigold garlands, golden-hour lighting, and NO mascot or embedded text.",
       "narrative_arc": "0.0s vivid moment -> challenge or wonder -> divine wisdom/courage -> heartwarming moral -> gentle reflection question",
       "performance": {
-        "likes": 11,
-        "score": 57.84,
-        "views": 533,
-        "comments": 15,
+        "likes": 8,
+        "score": 56.01,
+        "views": 423,
+        "comments": 14,
         "episode_count": 7,
-        "views_per_day": 36.54,
-        "like_view_ratio": 0.0206,
+        "views_per_day": 14.97,
+        "like_view_ratio": 0.0189,
         "insufficient_data": false,
         "avg_view_percentage": null
       },
-      "analytics_rank": 2
+      "analytics_rank": 3
     },
     "indian_history_wonders": {
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -180,6 +180,7 @@
       "use_mascot": false,
       "tone": "Cinematic, proud Telugu storytelling celebrating Tenali Ramakrishna, Sri Krishnadevaraya, Bammera Potana, Lepakshi, Kakatiya/Charminar heritage, and AP/Telangana legends.",
       "hook_preference": [
+        "myth_buster",
         "impossible_number",
         "story_reversal"
       ],
@@ -187,16 +188,17 @@
       "narrative_arc": "0.0s astonishing feat -> historical puzzle -> ingenious craft/bravery -> enduring legacy -> wonder question",
       "performance": {
         "likes": 0,
-        "score": 46.3,
-        "views": 84,
-        "comments": 11,
-        "episode_count": 6,
-        "views_per_day": 7.15,
+        "score": 52.95,
+        "views": 86,
+        "comments": 10,
+        "episode_count": 5,
+        "views_per_day": 4.24,
         "like_view_ratio": 0.0,
         "insufficient_data": false,
         "avg_view_percentage": null
       },
-      "analytics_rank": 4
+      "analytics_rank": 4,
+      "exploration_hook": "myth_buster"
     },
     "animals_inventions": {
       "series": "Series 3: Amazing Animals & Cool Inventions",
@@ -211,11 +213,11 @@
       "narrative_arc": "0.0s surprising superpower -> everyday obstacle -> clever twist or mechanism -> real-world impact -> curiosity prompt",
       "performance": {
         "likes": 0,
-        "score": 46.93,
-        "views": 16,
-        "comments": 7,
-        "episode_count": 4,
-        "views_per_day": 1.55,
+        "score": 55.94,
+        "views": 13,
+        "comments": 6,
+        "episode_count": 3,
+        "views_per_day": 0.91,
         "like_view_ratio": 0.0,
         "insufficient_data": true,
         "avg_view_percentage": null
@@ -235,17 +237,17 @@
       "visual_focus": "Animated HTML5/SVG cross-section diagrams (arrows, thermal/pressure cues, bold callouts inside x=120..1176, y=280..1140) with Mascot ON.",
       "narrative_arc": "0.0s everyday Telugu home/school paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge",
       "performance": {
-        "likes": 0,
-        "score": 57.69,
-        "views": 290,
-        "comments": 13,
-        "episode_count": 7,
-        "views_per_day": 58.05,
-        "like_view_ratio": 0.0,
+        "likes": 1,
+        "score": 57.52,
+        "views": 306,
+        "comments": 10,
+        "episode_count": 5,
+        "views_per_day": 28.28,
+        "like_view_ratio": 0.0033,
         "insufficient_data": false,
         "avg_view_percentage": null
       },
-      "analytics_rank": 3
+      "analytics_rank": 2
     },
     "space_cosmos": {
       "series": "Series 5: Space & Cosmic Adventures",
@@ -260,17 +262,17 @@
       "visual_focus": "Animated HTML5/SVG orbital diagrams, ISRO rocket cutaways, and kid-scale comparisons inside x=120..1176, y=280..1140 with Mascot ON.",
       "narrative_arc": "0.0s cosmic contrast -> zoom into Sriharikota/space -> physical law in action -> Telugu kid-scale comparison -> stargazing question",
       "performance": {
-        "likes": 3,
-        "score": 65.29,
-        "views": 369,
+        "likes": 4,
+        "score": 63.17,
+        "views": 610,
         "comments": 8,
-        "episode_count": 5,
-        "views_per_day": 133.37,
-        "like_view_ratio": 0.0081,
-        "insufficient_data": false,
+        "episode_count": 4,
+        "views_per_day": 70.84,
+        "like_view_ratio": 0.0066,
+        "insufficient_data": true,
         "avg_view_percentage": null
       },
-      "analytics_rank": 1
+      "analytics_rank": 5
     },
     "magical_math": {
       "series": "Series 6: Magical Mathematics & Brain Tricks",
@@ -284,17 +286,17 @@
       "visual_focus": "Animated HTML5/SVG chunky number blocks, Telugu daily-life props (mangoes, cricket balls), and bold callouts inside x=120..1176, y=280..1140 with Mascot ON.",
       "narrative_arc": "0.0s seemingly impossible Telugu kid math puzzle -> clever pattern reveal -> step-by-step visual proof -> instant trick -> try-it challenge",
       "performance": {
-        "likes": 0,
-        "score": 56.23,
-        "views": 200,
-        "comments": 7,
-        "episode_count": 3,
-        "views_per_day": 39.86,
-        "like_view_ratio": 0.0,
-        "insufficient_data": true,
+        "likes": 14,
+        "score": 76.57,
+        "views": 2309,
+        "comments": 11,
+        "episode_count": 6,
+        "views_per_day": 331.55,
+        "like_view_ratio": 0.0061,
+        "insufficient_data": false,
         "avg_view_percentage": null
       },
-      "analytics_rank": 5
+      "analytics_rank": 1
     }
   },
   "banned_cliches": [
@@ -322,9 +324,8 @@
     "Vary camera framing across 10-12 rapid visual scenes: 0.0s hook close-up -> comic daily-life beat -> Scene 5-8 interactive curiosity climax -> warm family payoff.",
     "Keep devotional and Telugu history frames respectful, emotionally vivid, and strictly free of mascot overlays (Series 1-3).",
     "In Science, Space, and Math explainers (Series 4-6), pair expressive 2D cartoon characters with animated diagram callouts.",
-    "[Analytics] Hook 'Curiosity Gap' (like_ratio=0.6%, views/day=62.03, n=22): Open an irresistible unanswered Telugu curiosity question in the first 3 seconds without giving away the twist.",
-    "[Analytics] Hook 'Myth Buster' (like_ratio=2.2%, views/day=7.9, n=5): Challenge a common Telugu daily-life or school myth kids believe and reveal the hidden truth immediately in spoken Telugu + Tenglish subtitles.",
-    "[Analytics] Leading series 'space_cosmos' (like_ratio=0.8%, views/day=133.37, n=5)."
+    "[Analytics] Hook 'Curiosity Gap' (like_ratio=0.7%, views/day=109.0, n=20): Open an irresistible unanswered Telugu curiosity question in the first 3 seconds without giving away the twist.",
+    "[Analytics] Leading series 'magical_math' (like_ratio=0.6%, views/day=331.55, n=6)."
   ],
   "micro_critics": {
     "zero_sec_hook_punch": {
@@ -625,167 +626,166 @@
     }
   },
   "analytics_tuning": {
-    "tuned_at": "2026-12-18T00:07:05+05:30",
+    "tuned_at": "2026-12-19T23:18:57+05:30",
     "min_samples": 5,
     "top_hooks": [
-      "curiosity_gap",
-      "myth_buster"
+      "curiosity_gap"
     ],
     "top_series": [
-      "space_cosmos",
-      "devotional_stories",
-      "science_mysteries"
+      "magical_math",
+      "science_mysteries",
+      "devotional_stories"
     ],
     "hook_ranking": [
       {
         "key": "curiosity_gap",
         "label": "Curiosity Gap",
-        "records": 22,
-        "episode_count": 22,
-        "views": 1196,
-        "views_per_day": 62.03,
-        "likes": 7,
-        "comments": 40,
+        "records": 20,
+        "episode_count": 20,
+        "views": 3096,
+        "views_per_day": 109.0,
+        "likes": 22,
+        "comments": 38,
         "avg_view_percentage": null,
-        "like_view_ratio": 0.0059,
-        "score": 59.4,
+        "like_view_ratio": 0.0071,
+        "score": 66.67,
         "insufficient_data": false,
         "rank": 1
       },
       {
-        "key": "myth_buster",
-        "label": "Myth Buster",
-        "records": 5,
-        "episode_count": 5,
-        "views": 138,
-        "views_per_day": 7.9,
-        "likes": 3,
-        "comments": 10,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.0217,
-        "score": 50.73,
-        "insufficient_data": false,
-        "rank": 2
-      },
-      {
         "key": "story_reversal",
         "label": "Story Reversal",
-        "records": 3,
-        "episode_count": 3,
-        "views": 136,
-        "views_per_day": 27.56,
-        "likes": 4,
-        "comments": 6,
+        "records": 4,
+        "episode_count": 4,
+        "views": 604,
+        "views_per_day": 87.72,
+        "likes": 5,
+        "comments": 7,
         "avg_view_percentage": null,
-        "like_view_ratio": 0.0294,
-        "score": 57.5,
+        "like_view_ratio": 0.0083,
+        "score": 64.1,
         "insufficient_data": true,
-        "rank": 3
+        "rank": 2
       },
       {
         "key": "impossible_number",
         "label": "Impossible Number",
         "records": 2,
         "episode_count": 2,
-        "views": 22,
-        "views_per_day": 5.46,
+        "views": 23,
+        "views_per_day": 2.73,
         "likes": 0,
         "comments": 5,
         "avg_view_percentage": null,
         "like_view_ratio": 0.0,
-        "score": 52.7,
+        "score": 59.03,
+        "insufficient_data": true,
+        "rank": 3
+      },
+      {
+        "key": "myth_buster",
+        "label": "Myth Buster",
+        "records": 4,
+        "episode_count": 4,
+        "views": 24,
+        "views_per_day": 1.57,
+        "likes": 0,
+        "comments": 9,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0,
+        "score": 54.85,
         "insufficient_data": true,
         "rank": 4
       }
     ],
     "series_ranking": [
       {
-        "key": "space_cosmos",
-        "label": "Series 5: Space & Cosmic Adventures",
-        "records": 5,
-        "episode_count": 5,
-        "views": 369,
-        "views_per_day": 133.37,
-        "likes": 3,
-        "comments": 8,
+        "key": "magical_math",
+        "label": "Series 6: Magical Mathematics & Brain Tricks",
+        "records": 6,
+        "episode_count": 6,
+        "views": 2309,
+        "views_per_day": 331.55,
+        "likes": 14,
+        "comments": 11,
         "avg_view_percentage": null,
-        "like_view_ratio": 0.0081,
-        "score": 65.29,
+        "like_view_ratio": 0.0061,
+        "score": 76.57,
         "insufficient_data": false,
         "rank": 1
+      },
+      {
+        "key": "science_mysteries",
+        "label": "Series 4: Science & Everyday Mysteries",
+        "records": 5,
+        "episode_count": 5,
+        "views": 306,
+        "views_per_day": 28.28,
+        "likes": 1,
+        "comments": 10,
+        "avg_view_percentage": null,
+        "like_view_ratio": 0.0033,
+        "score": 57.52,
+        "insufficient_data": false,
+        "rank": 2
       },
       {
         "key": "devotional_stories",
         "label": "Series 1: Sacred Devi Maa & Indian God Stories",
         "records": 7,
         "episode_count": 7,
-        "views": 533,
-        "views_per_day": 36.54,
-        "likes": 11,
-        "comments": 15,
+        "views": 423,
+        "views_per_day": 14.97,
+        "likes": 8,
+        "comments": 14,
         "avg_view_percentage": null,
-        "like_view_ratio": 0.0206,
-        "score": 57.84,
-        "insufficient_data": false,
-        "rank": 2
-      },
-      {
-        "key": "science_mysteries",
-        "label": "Series 4: Science & Everyday Mysteries",
-        "records": 7,
-        "episode_count": 7,
-        "views": 290,
-        "views_per_day": 58.05,
-        "likes": 0,
-        "comments": 13,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.0,
-        "score": 57.69,
+        "like_view_ratio": 0.0189,
+        "score": 56.01,
         "insufficient_data": false,
         "rank": 3
       },
       {
         "key": "indian_history_wonders",
         "label": "Series 2: Indian History, Legends & World Wonders",
-        "records": 6,
-        "episode_count": 6,
-        "views": 84,
-        "views_per_day": 7.15,
+        "records": 5,
+        "episode_count": 5,
+        "views": 86,
+        "views_per_day": 4.24,
         "likes": 0,
-        "comments": 11,
+        "comments": 10,
         "avg_view_percentage": null,
         "like_view_ratio": 0.0,
-        "score": 46.3,
+        "score": 52.95,
         "insufficient_data": false,
         "rank": 4
       },
       {
-        "key": "magical_math",
-        "label": "Series 6: Magical Mathematics & Brain Tricks",
-        "records": 3,
-        "episode_count": 3,
-        "views": 200,
-        "views_per_day": 39.86,
-        "likes": 0,
-        "comments": 7,
+        "key": "space_cosmos",
+        "label": "Series 5: Space & Cosmic Adventures",
+        "records": 4,
+        "episode_count": 4,
+        "views": 610,
+        "views_per_day": 70.84,
+        "likes": 4,
+        "comments": 8,
         "avg_view_percentage": null,
-        "like_view_ratio": 0.0,
-        "score": 56.23,
+        "like_view_ratio": 0.0066,
+        "score": 63.17,
         "insufficient_data": true,
         "rank": 5
       },
       {
         "key": "animals_inventions",
         "label": "Series 3: Amazing Animals & Cool Inventions",
-        "records": 4,
-        "episode_count": 4,
-        "views": 16,
-        "views_per_day": 1.55,
+        "records": 3,
+        "episode_count": 3,
+        "views": 13,
+        "views_per_day": 0.91,
         "likes": 0,
-        "comments": 7,
+        "comments": 6,
         "avg_view_percentage": null,
         "like_view_ratio": 0.0,
-        "score": 46.93,
+        "score": 55.94,
         "insufficient_data": true,
         "rank": 6
       }
