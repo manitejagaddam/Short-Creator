@@ -90,6 +90,69 @@
         ]
       },
       "used": 4000
+    },
+    "2026-12-19": {
+      "calls": {
+        "flux_scene": 9
+      },
+      "images": 9,
+      "operations": {
+        "1f309b225fa14631bbb10fab49536a25": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "40c96a8192f34f6a8b060ea62ebce69d": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "7963cf659a1a4f4298632b3a8ce02224": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "81e55e8ceccd4194a4a7c4e7f6820519": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "88eea284ab004dfab9e7a82f570287e7": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "8a6e129201f049a1bdbba8a9fe8ffa66": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "b520c22715274aefa8e87b1cb4fdcdc2": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "ca0668cd94a247a387ef26f315b8403f": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "d0d59d1f72a04d1096a4c0bb87afc42e": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ]
+      },
+      "used": 1800
     }
   },
   "version": 1

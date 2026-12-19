@@ -5376,46 +5376,320 @@
       "scheduled_date": "2026-12-19",
       "slot": "morning_0900",
       "publish_time_ist": "09:00",
-      "playlist_key": "zinker_school_life",
-      "playlist_slug": "zinker_school_life",
-      "playlist_name": "Zinker: School & College Life",
-      "genre": "Daily Life Relatable",
-      "runtime_mode": "daily_short",
-      "setting_hint": "College canteen with a long queue, sizzling pan, and a clock showing 8:55 am.",
-      "title": "Canteen Line vs. Late‑Morning Lecture",
-      "hook_line": "The canteen line stretched past the lecture hall door.",
-      "problem": "You’re 5 minutes late for a 9 am lecture, but the canteen queue is endless.",
+      "playlist_key": "zinker_chaos_comedy",
+      "playlist_slug": "zinker_chaos_comedy",
+      "playlist_name": "Zinker: Chaos Comedy Skits",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "setting_hint": "Outer space capsule. In a hostel‑style ISS dorm, a freshman astronaut forgets to attach his sleep restraint, causing his pillow to drift into the snack tray and start a zero‑gravity food fight.",
+      "title": "How do astronauts keep their pillows from floating away during a midnight snack?",
+      "problem": "A drifting pillow turns snack time into a space‑fight.",
       "escalation": [
-        "You speed‑walk, but the queue moves at a snail’s pace.",
-        "You try cutting, but the vendor’s ‘no line‑jumpers’ sign stops you."
+        "Whoa!",
+        "I tried snagging it with a fork.",
+        "I grabbed a cup, missed, it bounced.",
+        "Nice!",
+        "I used the water bottle, still drifting.",
+        "Finally I tethered it with my charger cord.",
+        "Victory!"
       ],
-      "twist": "The calm friend already ate the same samosa at home and shares the leftover with you.",
-      "lesson": "Never rely on a canteen for punctuality.",
-      "comment_cta": "Send this to the friend who always ‘just one more bite’.",
-      "next_tease": "",
+      "twist": "Now the pillow's back, and the charger’s gone.",
+      "lesson": "",
+      "comment_cta": "What would you grab first?",
       "characters": [
         "MainDoodle",
-        "CalmFriend"
+        "CalmFriend",
+        "HyperFriend"
       ],
-      "props_used": [
-        "samosa_plate",
-        "clock"
-      ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "props_used": [],
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_chaos_comedy/ep_37_how_do_astronauts_keep_their_pillows_from_floating.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/PHXjoFQERO0",
+      "instagram_url": "https://www.instagram.com/reel/DhHfNthhfDS/",
       "facebook_url": null,
       "engine": "zinker_v2",
-      "premise_source": "queue_extender",
+      "premise_source": "script_creator",
       "created_at": "2026-12-14T05:39:38+05:30",
-      "hook_framework": "cliffhanger_open",
-      "context_sources": [
-        "calendar",
-        "duckduckgo_search",
-        "core.trends"
-      ],
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a recognizable college moment—like the frantic race for the last samosa or a failed UPI payment at the canteen—then keep the pacing tight with rapid cuts and a recurring “tag‑your‑friend"
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common campus moment—like the race for the last samosa—then jump quickly into a 2‑second beat before the punchline; end with a silent on‑screen call‑to‑action (e.g., \"Tag the friend w",
+      "playlist_volume": 1,
+      "llm_source": "script_creator",
+      "hook": "My pillow just floated into the snack tray.",
+      "topic_source": "script_creator",
+      "youtube_playlist_id": "PLfPDYdFcoC5s",
+      "hook_line": "A drifting pillow turns snack time into a space‑fight.",
+      "story_override": {
+        "title": "How do astronauts keep their pillows from floating away during a midnight snack?",
+        "hook": "A drifting pillow turns snack time into a space‑fight.",
+        "lesson": "",
+        "comment_cta": "What would you grab first?",
+        "end_card_text": "STAY FLOATED!",
+        "next_tease": "",
+        "critic_score": 96,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor outer-space cosmos, glowing stars, curving blue Earth and cozy comic spaceship cabin background, bold black ink outlines, minimalist white circular stick-figure heads wearing clear round bubble astronaut helmets, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "comedy_long",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "Pillow intrusion",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.3,
+            "narration": "My pillow just floated into the snack tray.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "cut_flash",
+            "on_screen_text": "WHOA!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. View from above captures doodle stickman's alarmed expression as the pink pillow drifts toward a tray of floating chips, helmet visor reflecting the soft ambient streaming light in the cramped dorm.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text",
+            "delivery": "spoken",
+            "review_image": true,
+            "visual_version": "8f67cb613f9f"
+          },
+          {
+            "id": 2,
+            "name": "First reaction",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.2,
+            "narration": "Whoa!",
+            "speaker": "CalmFriend",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "WAIT?!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "CalmFriend",
+              "ChillFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Low-angle view shows doodle stickman with a deadpan grin, arms crossed, hovering calmly beside the drifting pillow, blurred ISS wall behind and streaming light highlighting his helmet.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, no text, no watermarks",
+            "delivery": "spoken",
+            "review_image": false,
+            "visual_version": "8f67cb613f9f"
+          },
+          {
+            "id": 3,
+            "name": "Fork attempt",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.3,
+            "narration": "I tried snagging it with a fork.",
+            "speaker": "HyperFriend",
+            "camera_motion": "pan_right",
+            "transition": "cut_flash",
+            "on_screen_text": "NO WAY!",
+            "speaker_badge": "BUDDY",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "HyperFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Side view records doodle stickman lunging with a metallic fork, the pillow bobbing away, motion lines emphasizing the chaotic reach, visor reflecting floating chips under streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "spoken",
+            "review_image": false,
+            "visual_version": "8f67cb613f9f"
+          },
+          {
+            "id": 4,
+            "name": "Cup miss",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.3,
+            "narration": "I grabbed a cup, missed, it bounced.",
+            "speaker": "MainDoodle",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "OOPS!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Camera looks up from the floor as doodle stickman clutches a clear cup, the pillow ricocheting off it, snack packets drifting nearby, soft shadows cast by streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
+            "delivery": "spoken",
+            "review_image": false,
+            "visual_version": "8f67cb613f9f"
+          },
+          {
+            "id": 5,
+            "name": "Second reaction",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.2,
+            "narration": "Nice!",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "BUSTED!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Close-up view focuses on doodle stickman giving a thumbs‑up, smiling face, pillow still drifting, pastel lighting softening the scene, helmet visor catching a glint of streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "spoken",
+            "review_image": false,
+            "visual_version": "8f67cb613f9f"
+          },
+          {
+            "id": 6,
+            "name": "Bottle fail",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.3,
+            "narration": "I used the water bottle, still drifting.",
+            "speaker": "HyperFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "cut_flash",
+            "on_screen_text": "BOOM!",
+            "speaker_badge": "BUDDY",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "HyperFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Rotating view circles doodle stickman swinging a water bottle, the pillow gliding past, Earth visible through the ISS window, streaming light outlining the motion.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "spoken",
+            "review_image": false,
+            "visual_version": "8f67cb613f9f"
+          },
+          {
+            "id": 7,
+            "name": "Final tether",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.4,
+            "narration": "Finally I tethered it with my charger cord.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "cut_flash",
+            "on_screen_text": "GG!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Pull‑back view shows doodle stickman looping a bright charger cord around the pillow, both now secured, full dorm module visible, ambient streaming light filling the space.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
+            "delivery": "spoken",
+            "review_image": false,
+            "visual_version": "8f67cb613f9f"
+          },
+          {
+            "id": 8,
+            "name": "Victory shout",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.2,
+            "narration": "Victory!",
+            "speaker": "CalmFriend",
+            "camera_motion": "ken_burns_out",
+            "transition": "cut_flash",
+            "on_screen_text": "RIP!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Zoom‑out captures doodle stickman raising both arms in triumph, pillow anchored, control panels glowing softly, streaming light accentuating the victorious pose.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "spoken",
+            "review_image": false,
+            "visual_version": "8f67cb613f9f"
+          },
+          {
+            "id": 9,
+            "name": "Callback line",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.45,
+            "narration": "Now the pillow's back, and the charger’s gone.",
+            "speaker": "MainDoodle",
+            "camera_motion": "pan_right",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "WHAT?!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Steady view holds doodle stickman smiling at the secured pillow while the charger cord disappears into a storage locker, starfield visible through walls, streaming light steady.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
+            "delivery": "spoken",
+            "review_image": true,
+            "visual_version": "8f67cb613f9f"
+          }
+        ],
+        "hook_framework": "contrast_gag"
+      },
+      "hook_framework": "contrast_gag",
+      "end_card_text": "STAY FLOATED!",
+      "next_tease": "",
+      "critic_score": 71.5,
+      "updated_at": "2026-12-19T10:08:45+05:30",
+      "creator": {
+        "date": "2026-12-19",
+        "version": 1,
+        "hash": "eed9bf377b7b1cc2cf5ad2501811ae5d4cf837458bfb0c78adc7635d7411cc79",
+        "category": "space",
+        "source": null,
+        "card": "hostel",
+        "facts": [
+          {
+            "claim": "Astronauts must attach their sleep restraints to the walls of the station so they do not float around or bump into something.",
+            "sources": [
+              {
+                "url": "https://www.nasa.gov/wp-content/uploads/2020/06/international_space_station_activity_kit.pdf#page=9",
+                "quote": "Astronauts must attach their sleep restraints to the walls of the station so they do not float around or bump into something."
+              }
+            ]
+          }
+        ],
+        "score": 71.5,
+        "revisions": 0,
+        "prompt_repairs": 1,
+        "topic_score": 86.12,
+        "topic_fallback": false,
+        "selected": true,
+        "script_fallback": false,
+        "prompt_score": 85,
+        "reserve": 24,
+        "without_script": "fe1dc2f75351053a31a9c45d0ed00d8b6e68eedc64305eebdfe636bdec9c601b",
+        "estimated_neurons": 1800
+      },
+      "v2_video_path": "zinker/output/zinker_chaos_comedy/ep_37_how_do_astronauts_keep_their_pillows_from_floating.mp4",
+      "duration_sec": 18.9,
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "fa3412cd53424fe4f051a6f518deab9a77e7c9763e6e5e7ec2727cbd60068452",
+          "key": "zinker:short:37:youtube:0d6743ec13dc16112fa4a2262af0747ac91c3ae068844158a12d81e709458aa7",
+          "attempt": "594250667104453485ececf8a68e807c",
+          "status": "confirmed",
+          "day": "2026-12-18",
+          "started": "2026-12-19T10:07:46.670221+05:30",
+          "receipt": {
+            "video_id": "PHXjoFQERO0",
+            "url": "https://www.youtube.com/shorts/PHXjoFQERO0"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "zinker:short:37:instagram:0d6743ec13dc16112fa4a2262af0747ac91c3ae068844158a12d81e709458aa7",
+          "attempt": "950803b1ba1c47e89ea1ac119a4ed89c",
+          "status": "confirmed",
+          "day": "2026-12-18",
+          "started": "2026-12-19T10:07:59.362937+05:30",
+          "receipt": {
+            "media_id": "17993753249876550",
+            "url": "https://www.instagram.com/reel/DhHfNthhfDS/"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-19T10:07:56+05:30",
+      "last_uploaded_at": "2026-12-19T10:08:44+05:30",
+      "ig_media_id": "17993753249876550"
     },
     {
       "episode_id": 38,
@@ -5469,7 +5743,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a recognizable college moment—like the frantic race for the last samosa or a failed UPI payment at the canteen—then keep the pacing tight with rapid cuts and a recurring “tag‑your‑friend"
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common campus moment—like the race for the last samosa—then jump quickly into a 2‑second beat before the punchline; end with a silent on‑screen call‑to‑action (e.g., \"Tag the friend w"
     },
     {
       "episode_id": 39,
@@ -5524,7 +5798,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a recognizable college moment—like the frantic race for the last samosa or a failed UPI payment at the canteen—then keep the pacing tight with rapid cuts and a recurring “tag‑your‑friend"
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common campus moment—like the race for the last samosa—then jump quickly into a 2‑second beat before the punchline; end with a silent on‑screen call‑to‑action (e.g., \"Tag the friend w"
     },
     {
       "episode_id": 40,
@@ -5573,7 +5847,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a recognizable college moment—like the frantic race for the last samosa or a failed UPI payment at the canteen—then keep the pacing tight with rapid cuts and a recurring “tag‑your‑friend"
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common campus moment—like the race for the last samosa—then jump quickly into a 2‑second beat before the punchline; end with a silent on‑screen call‑to‑action (e.g., \"Tag the friend w"
     },
     {
       "episode_id": 41,
@@ -5626,7 +5900,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a recognizable college moment—like the frantic race for the last samosa or a failed UPI payment at the canteen—then keep the pacing tight with rapid cuts and a recurring “tag‑your‑friend"
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common campus moment—like the race for the last samosa—then jump quickly into a 2‑second beat before the punchline; end with a silent on‑screen call‑to‑action (e.g., \"Tag the friend w"
     },
     {
       "episode_id": 42,
@@ -5683,7 +5957,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a recognizable college moment—like the frantic race for the last samosa or a failed UPI payment at the canteen—then keep the pacing tight with rapid cuts and a recurring “tag‑your‑friend"
+      "dynamic_insights_note": "Open each short with a punchy visual hook that mirrors a common campus moment—like the race for the last samosa—then jump quickly into a 2‑second beat before the punchline; end with a silent on‑screen call‑to‑action (e.g., \"Tag the friend w"
     },
     {
       "episode_id": 43,
@@ -6277,8 +6551,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-18T20:37:50+05:30",
-  "last_uploaded_ep_id": 36,
+  "last_uploaded_at": "2026-12-19T10:08:44+05:30",
+  "last_uploaded_ep_id": 37,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"

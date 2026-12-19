@@ -3905,27 +3905,224 @@
     "story": {
       "episode_id": 37,
       "episode_code": "EP37",
-      "genre": "Daily Life Relatable",
-      "runtime_mode": "daily_short",
-      "title": "Canteen Line vs. Late‑Morning Lecture",
-      "hook": "The canteen line stretched past the lecture hall door.",
-      "hook_framework": "cliffhanger_open",
-      "end_card_text": null,
-      "problem": "You’re 5 minutes late for a 9 am lecture, but the canteen queue is endless.",
+      "genre": "Comedy Slapstick",
+      "runtime_mode": "comedy_long",
+      "title": "How do astronauts keep their pillows from floating away during a midnight snack?",
+      "hook": "A drifting pillow turns snack time into a space‑fight.",
+      "hook_framework": "contrast_gag",
+      "end_card_text": "STAY FLOATED!",
+      "problem": "A drifting pillow turns snack time into a space‑fight.",
       "escalation": [
-        "You speed‑walk, but the queue moves at a snail’s pace.",
-        "You try cutting, but the vendor’s ‘no line‑jumpers’ sign stops you."
+        "Whoa!",
+        "I tried snagging it with a fork.",
+        "I grabbed a cup, missed, it bounced.",
+        "Nice!",
+        "I used the water bottle, still drifting.",
+        "Finally I tethered it with my charger cord.",
+        "Victory!"
       ],
-      "twist": "The calm friend already ate the same samosa at home and shares the leftover with you.",
-      "lesson": "Never rely on a canteen for punctuality.",
-      "comment_cta": "Send this to the friend who always ‘just one more bite’.",
+      "twist": "Now the pillow's back, and the charger’s gone.",
+      "lesson": null,
+      "comment_cta": "What would you grab first?",
       "next_tease": null,
-      "full_story": null
+      "critic_score": 96,
+      "full_story": "My pillow just floated into the snack tray. Whoa! I tried snagging it with a fork. I grabbed a cup, missed, it bounced. Nice! I used the water bottle, still drifting. Finally I tethered it with my charger cord. Victory! Now the pillow's back, and the charger’s gone."
     },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
+    "transcript": "My pillow just floated into the snack tray.\nWhoa!\nI tried snagging it with a fork.\nI grabbed a cup, missed, it bounced.\nNice!\nI used the water bottle, still drifting.\nFinally I tethered it with my charger cord.\nVictory!\nNow the pillow's back, and the charger’s gone.",
+    "script": [
+      {
+        "id": 1,
+        "name": "Pillow intrusion",
+        "duration_hint": 2.2,
+        "pause_after_sec": 0.3,
+        "narration": "My pillow just floated into the snack tray.",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "cut_flash",
+        "on_screen_text": "WHOA!",
+        "speaker_badge": "ME",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. View from above captures doodle stickman's alarmed expression as the pink pillow drifts toward a tray of floating chips, helmet visor reflecting the soft ambient streaming light in the cramped dorm.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text",
+        "delivery": "spoken",
+        "review_image": true,
+        "visual_version": "8f67cb613f9f"
+      },
+      {
+        "id": 2,
+        "name": "First reaction",
+        "duration_hint": 2.2,
+        "pause_after_sec": 0.2,
+        "narration": "Whoa!",
+        "speaker": "CalmFriend",
+        "camera_motion": "dramatic_tilt",
+        "transition": "cut_flash",
+        "on_screen_text": "WAIT?!",
+        "speaker_badge": "FRIEND",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "CalmFriend",
+          "ChillFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Low-angle view shows doodle stickman with a deadpan grin, arms crossed, hovering calmly beside the drifting pillow, blurred ISS wall behind and streaming light highlighting his helmet.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, no text, no watermarks",
+        "delivery": "spoken",
+        "review_image": false,
+        "visual_version": "8f67cb613f9f"
+      },
+      {
+        "id": 3,
+        "name": "Fork attempt",
+        "duration_hint": 2.2,
+        "pause_after_sec": 0.3,
+        "narration": "I tried snagging it with a fork.",
+        "speaker": "HyperFriend",
+        "camera_motion": "pan_right",
+        "transition": "cut_flash",
+        "on_screen_text": "NO WAY!",
+        "speaker_badge": "BUDDY",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "HyperFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Side view records doodle stickman lunging with a metallic fork, the pillow bobbing away, motion lines emphasizing the chaotic reach, visor reflecting floating chips under streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "spoken",
+        "review_image": false,
+        "visual_version": "8f67cb613f9f"
+      },
+      {
+        "id": 4,
+        "name": "Cup miss",
+        "duration_hint": 2.2,
+        "pause_after_sec": 0.3,
+        "narration": "I grabbed a cup, missed, it bounced.",
+        "speaker": "MainDoodle",
+        "camera_motion": "dramatic_tilt",
+        "transition": "cut_flash",
+        "on_screen_text": "OOPS!",
+        "speaker_badge": "ME",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Camera looks up from the floor as doodle stickman clutches a clear cup, the pillow ricocheting off it, snack packets drifting nearby, soft shadows cast by streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
+        "delivery": "spoken",
+        "review_image": false,
+        "visual_version": "8f67cb613f9f"
+      },
+      {
+        "id": 5,
+        "name": "Second reaction",
+        "duration_hint": 2.2,
+        "pause_after_sec": 0.2,
+        "narration": "Nice!",
+        "speaker": "CalmFriend",
+        "camera_motion": "pan_left",
+        "transition": "cut_flash",
+        "on_screen_text": "BUSTED!",
+        "speaker_badge": "FRIEND",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Close-up view focuses on doodle stickman giving a thumbs‑up, smiling face, pillow still drifting, pastel lighting softening the scene, helmet visor catching a glint of streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "spoken",
+        "review_image": false,
+        "visual_version": "8f67cb613f9f"
+      },
+      {
+        "id": 6,
+        "name": "Bottle fail",
+        "duration_hint": 2.2,
+        "pause_after_sec": 0.3,
+        "narration": "I used the water bottle, still drifting.",
+        "speaker": "HyperFriend",
+        "camera_motion": "ken_burns_in",
+        "transition": "cut_flash",
+        "on_screen_text": "BOOM!",
+        "speaker_badge": "BUDDY",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "HyperFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Rotating view circles doodle stickman swinging a water bottle, the pillow gliding past, Earth visible through the ISS window, streaming light outlining the motion.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "spoken",
+        "review_image": false,
+        "visual_version": "8f67cb613f9f"
+      },
+      {
+        "id": 7,
+        "name": "Final tether",
+        "duration_hint": 2.2,
+        "pause_after_sec": 0.4,
+        "narration": "Finally I tethered it with my charger cord.",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "cut_flash",
+        "on_screen_text": "GG!",
+        "speaker_badge": "ME",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Pull‑back view shows doodle stickman looping a bright charger cord around the pillow, both now secured, full dorm module visible, ambient streaming light filling the space.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
+        "delivery": "spoken",
+        "review_image": false,
+        "visual_version": "8f67cb613f9f"
+      },
+      {
+        "id": 8,
+        "name": "Victory shout",
+        "duration_hint": 2.2,
+        "pause_after_sec": 0.2,
+        "narration": "Victory!",
+        "speaker": "CalmFriend",
+        "camera_motion": "ken_burns_out",
+        "transition": "cut_flash",
+        "on_screen_text": "RIP!",
+        "speaker_badge": "FRIEND",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Zoom‑out captures doodle stickman raising both arms in triumph, pillow anchored, control panels glowing softly, streaming light accentuating the victorious pose.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "spoken",
+        "review_image": false,
+        "visual_version": "8f67cb613f9f"
+      },
+      {
+        "id": 9,
+        "name": "Callback line",
+        "duration_hint": 2.2,
+        "pause_after_sec": 0.45,
+        "narration": "Now the pillow's back, and the charger’s gone.",
+        "speaker": "MainDoodle",
+        "camera_motion": "pan_right",
+        "transition": "zoom_dissolve",
+        "on_screen_text": "WHAT?!",
+        "speaker_badge": "ME",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Steady view holds doodle stickman smiling at the secured pillow while the charger cord disappears into a storage locker, starfield visible through walls, streaming light steady.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
+        "delivery": "spoken",
+        "review_image": true,
+        "visual_version": "8f67cb613f9f"
+      }
+    ],
+    "video_generated": true,
+    "video_title": "How do astronauts keep their pillows from floating away during a midnight snack?"
   },
   {
     "story": {

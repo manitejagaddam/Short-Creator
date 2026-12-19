@@ -1,22 +1,15 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "version": 1,
   "approved": {
-    "34": {
-      "score": 90,
-      "category": "hostel"
-    },
-    "35": {
-      "score": 82,
-      "category": "friends"
-    },
-    "36": {
-      "score": 87,
-      "category": "space"
+    "37": {
+      "score": 71.5,
+      "category": "space",
+      "revisions": 0
     }
   },
   "errors": {},
-  "calls": 1,
+  "calls": 8,
   "rejected": [],
   "progress": {},
   "fifo": [
@@ -1239,22 +1232,122 @@
       "id": "2b153cb6656cbf50869f82d9aad9b8979701f57fcab3af92313f8289f1bbf397"
     }
   ],
+  "alternates": [],
   "slot_ids": {},
-  "assignments": {},
+  "assignments": {
+    "37": [
+      {
+        "category": "space",
+        "title": "How do astronauts keep their pillows from floating away during a midnight snack?",
+        "angle": "In a hostel‑style ISS dorm, a freshman astronaut forgets to attach his sleep restraint, causing his pillow to drift into the snack tray and start a zero‑gravity food fight.",
+        "query": "astronaut sleep restraints ISS",
+        "source": null,
+        "card": "hostel",
+        "scores": {
+          "relevance": 87,
+          "curiosity": 80,
+          "storytelling": 88,
+          "visuals": 92,
+          "freshness": 73,
+          "originality": 85,
+          "performance": 84
+        },
+        "score": 86.12,
+        "news": null
+      }
+    ]
+  },
   "candidates": [
     {
-      "title": "capricorn horoscope today",
-      "url": "https://www.vogue.in/content/capricorn-horoscope-today-december-18-2026",
+      "title": "sakib hussain",
+      "url": "https://www.iplt20.com/players/fdad16f9-f2ae-438b-afbe-0157a206c2c9/sakib-hussain/stats",
       "publisher": "google_trends_IN",
-      "date": "Thu, 17 Dec 2026 21:40:00 -0800",
-      "excerpt": "Capricorn Horoscope Today: December 18, 2026"
+      "date": "Fri, 18 Dec 2026 20:10:00 -0800",
+      "excerpt": "Sakib Hussain Stats"
     },
     {
-      "title": "Winter school timings revised across India: Check latest updates from UP, Punjab and Jammu and Kashmir",
-      "url": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxNRVU5THp0ZEs0eFNVOEtXVXQ2Z0FTd01QeXZXckhLXzdKcmZ5Xy13c2Nmb3g1NE96U2d1UG1BdTBRY2NvdUdvQlBnQUFYYzhYekxiRmNuZm1SM1huV3ZOalU2WENyMHEzZXA2V3o2SnJZd0toak9GVXBBYVlmbTM4TmhpQTFFeWFMT0Z0Y1hQWFFzdENYN01TMXFVVUtlU2dhY0U3SjB3X05NMzNsQXlyTFdrdm5NOUQ1VE4zdzVZcGlJWk9FWlJzd3dqLXVJLTFzaVdCYkYyR2RxZENBbDBZSVJSWnNTbXlVMEZ1ajVsVmV3UHhKdzRqZ1Q5UldSakRLMWZoQXc4Sk_SAY4CQVVfeXFMUC1ST01VVDRzWUhBZ1VsSmxUUHN0aHRNUjVraGkzb1lkM0N1YjlBSmMzbTk1ZDNrc3ZWcTlxSUxkX0x2aVZPT2dOYmJaTVFfTlpRNnVhTkFza25iOUJtZGl1Y0w0R2xWVFpBcW15blBEVXBWRkZIRkxkel81Vm92V3p6cHlCUHJYOHVXMUQ1UjFXdHROUzNkNzJWcGJHZHJsRTdYd0dJbjRXT3NvZnRXQ1dFdm1qeGx6LVZUc1k0cV96MnFjSjJuUnlNTTF4eWtfaEtCQm44SF9KenhyYVdsTWJUaXBvSUhER0UxeGxTWV84dlMyZE0ydERQQnBYaWoxSDVqYV9Fbk9LaGJkT0JB?oc=5",
+      "title": "avesh khan",
+      "url": "https://www.cricinfo.com/story/how-the-squads-stack-up-after-the-ipl-2027-auction-1567296",
+      "publisher": "google_trends_IN",
+      "date": "Fri, 18 Dec 2026 20:10:00 -0800",
+      "excerpt": "How the squads stack up after the IPL 2027 auction"
+    },
+    {
+      "title": "Varun Dhawan enters the alco-bev market with low-sugar RTD brand VICE",
+      "url": "https://www.afaqs.com/news/mktg/varun-dhawan-launches-a-new-low-sugar-ready-to-drink-alcoholic-beverage-brand-12920766",
+      "publisher": "google_trends_IN",
+      "date": "Fri, 18 Dec 2026 20:10:00 -0800",
+      "excerpt": "Varun Dhawan enters the alco-bev market with low-sugar RTD brand VICE"
+    },
+    {
+      "title": "Vijay Hazare Trophy 2026-27 Round 3 LIVE updates: Mumbai faces Jharkhand, Maharashtra up against Punjab",
+      "url": "https://sportstar.thehindu.com/cricket/domestic/vijay-hazare-trophy-2026-27-round-3-live-updates-scores-highlights/article71833975.ece",
+      "publisher": "google_trends_IN",
+      "date": "Fri, 18 Dec 2026 20:10:00 -0800",
+      "excerpt": "Vijay Hazare Trophy 2026-27 Round 3 LIVE updates: Mumbai faces Jharkhand, Maharashtra up against Punjab"
+    },
+    {
+      "title": "luka dončić",
+      "url": "https://apnews.com/article/lakers-timberwolves-score-f8ac2667722d1451130ee8e0bc203aa5",
+      "publisher": "google_trends_IN",
+      "date": "Fri, 18 Dec 2026 20:00:00 -0800",
+      "excerpt": "Lakers hold off Timberwolves 121-118 with Luka Doncic’s 42 points and tough late defense"
+    },
+    {
+      "title": "Bengaluru's IZee Business School Announces Three New Institutions at Graduation Ceremony Attended by Former ..",
+      "url": "https://news.google.com/rss/articles/CBMivwJBVV95cUxQNTR3aGpsSjgyX3h2dWZYSGxjT29hekp3NE5IUVI0R000VXRsbDlraWRxZVgzeFVVRExlSDYwemRwVmdIdWdZS0pZb1BwTTJ0THV4UVlZeW5NUU0zVGZOZEhGYk0tbFVDdmdHUEhvVEMySDhuSVQ1SmxkN0ZIY1NldGVGWHNjVWtidnA0NUZXZ3hidUEwdTdVRDJQdElmZEtmems2MXZFUEFKaFhyYVI4amtyeThVekhSaWlWU1FTTzJSdVlTTHNOS3BMdFdQTUlGV1J0d2xmMXl3NS0tTVVTZHpLS1NLUHZkdE0xamRzM05VLV9KQXM1NmNSUS15X252VlBXOUVmOWNSV2loTmVNNVVFb3A1eTJPSjlCbjJaRDROTlNiWWhyVUFqZmJPTVVQN3RaNTlWMkY2bnR4VDJV0gHEAkFVX3lxTFBzNVRuYjBVaVoxN2VMZWhzRXBVN0pYczVLQVBxQ01iT2FJaFk4RjJ4dktCWkQ4QXpzR1FoUmJlbWZWX09uZmxRVzY2Xy1CYmVYZUpLNG5EVHVSUkZsRVZtb2FTQ3A0SDlVR0NtV2duZEJ6ME5qOHkzUFVsOXpXSlZGT2o2WUluUFZXNzZtZWNoZmZBUjFyOFV0aDJpWjluRmdiYk1tM2NFZmNFYlc3WUlKTlk1V0JkOXlPWGg2c0tmZkNDZkY5STZwbVlSbnc2dzB5QUlnamNtNVVDUEdoSklqN2lHcVlHZWFFRkh5d3ZxOXlCdjhMM1JMSUlRWHFhVVNVNG9IWWdrWEpYN2cyMWlsaExmSTJnTG1HaUl3Y3owd0hRR01WaWJnT25KR1I5aHNRREluaHkxWUpfOXRUZS1wOGhkVA?oc=5",
       "publisher": "google_news",
-      "date": "Fri, 18 Dec 2026 03:16:00 GMT",
-      "excerpt": "Winter school timings revised across India: Check latest updates from UP, Punjab and Jammu and Kashmir - The Times of India"
+      "date": "Sat, 19 Dec 2026 03:22:30 GMT",
+      "excerpt": "Bengaluru's IZee Business School Announces Three New Institutions at Graduation Ceremony Attended by Former .. - ET Education"
+    },
+    {
+      "title": "Pomona College, once a great academic institution, is now run by zombies",
+      "url": "https://statmodeling.stat.columbia.edu/2026/12/18/pomona-college-a-once-great-academic-institution-has-been-taken-over-by-zombies-no-im-not-kidding/",
+      "publisher": "hn_algolia",
+      "date": "2026-12-19T02:24:14Z",
+      "excerpt": ""
+    },
+    {
+      "title": "A little boy's thank you letter takes this Indian film to Oscars",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE54YXVGWWlVSFAzRWRlN2gtTlVyOXRCSUdWanVZYng0TDhJR0J4d1VhTFIwNmtaTFVwaXVEVWs2c0o5MWY2VnZqLTRxOXduSF9CWG5NUkRDMlhMU1U?oc=5",
+      "publisher": "google_news",
+      "date": "Sat, 19 Dec 2026 00:01:55 GMT",
+      "excerpt": "A little boy's thank you letter takes this Indian film to Oscars - BBC"
+    },
+    {
+      "title": "Revanth Reddy directs officials to expedite Young India Integrated Schools works",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQSGRTMm95YTR1Z3BQUnNtMW9FS2loN1hFNE1Tb1ZOOWZWc3BVUG9KTm5mMDk0S3RUd0dGcFJmdjEzQXV5ZzlaRF9LSVIyM2xsYzhNMkh1RHdXdURlR0dvVTNETzhEZFoxbVRwTEZ4R3FTNlg2QndhY01jOW9NWnZGRzJ3SQ?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 15:25:14 GMT",
+      "excerpt": "Revanth Reddy directs officials to expedite Young India Integrated Schools works - Telangana Today"
+    },
+    {
+      "title": "SVG Agentic Swarm Collage",
+      "url": "https://swarm.remyhax.xyz/",
+      "publisher": "hn_algolia",
+      "date": "2026-12-18T15:24:21Z",
+      "excerpt": ""
+    },
+    {
+      "title": "Madhya Pradesh school floor collapses during class, students escape unhurt",
+      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPeTZHMmZBUGZzamtVSXZtMEgzOXNlLTRhbEdTYUFPeFVxMkl3dGJQZnViejNkNW9PRmF1bmV4T0FxU1phU3UyeTQ5c19Vemp1d0ZUQkUxTm51MjhaUkJVbGd3cFlYMjZvNUtKaU5fXzlBcnR3VXM3MXFLUEYxUTFpX3B2LWNQSTNXbkhVOTVnOGROaENDcWlBbkY1MFIxcGpZcTBpT2kzSEQ3RG5EaDg4NzNvS0F5RGs2M0FRbEpFWE5DS19ObnhINlRkV2NlTXdGcWNPedIB2gFBVV95cUxQNjE3RnFGd2o5cVlQLUJ3Z0ZGYW1yaUlnQTZWWGFIQjBiSjVUN0pwczFQSGdXNXVjQU5BLWU2Qk9kX1FWY0lXT2RpNlJUcEFzODY0b1RmUVlZeDc4SllNRkI5QzR4SjBHY3ZoMEFyTE1rQXhISGF5T01tMDF6TVJsS29GLUlpbEZFaEdWZTY1UWRTYW5TTWxQUzFQbjZJNmtqSW44MzIxM29Bb2tYZG9tbkppR0NqbElQeDFGVmE4UFRyNW1jZHNTUExKTjRmZmp1MTVBYkZjdGtUZw?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 07:59:11 GMT",
+      "excerpt": "Madhya Pradesh school floor collapses during class, students escape unhurt - India Today"
+    },
+    {
+      "title": "What Should Students of Machine Learning Still Learn?",
+      "url": "https://arxiv.org/abs/2612.28743",
+      "publisher": "hn_algolia",
+      "date": "2026-12-18T07:55:04Z",
+      "excerpt": ""
+    },
+    {
+      "title": "India Must Prioritise School Education to Bridge the Inequality Gap",
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOeXR3ZXh4SEdIOFotTC1QaHBfaHczem5VeUtGdDVpMG9oV1F2VWRlSkVNVExGWXdKZ1B3M2lMSS1PbURBeVdzUGpYUG04UjhBMU52MXphRWFZYkJZOE1LRDBMRWdXYXJiTmxnMVRUMUhPVXh1aHRvamEwcnR0ZmpIcGtOc012d25fNzg0LUFvZm1LQTYyQzNDN2NDWHNxSWhxejdnbzhqNG8?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 07:27:58 GMT",
+      "excerpt": "India Must Prioritise School Education to Bridge the Inequality Gap - IndiaTomorrow"
     },
     {
       "title": "They Work in Silicon Valley but Fly Back for Finals. They're 'Vibeschooling.'",
@@ -1262,464 +1355,225 @@
       "publisher": "hn_algolia",
       "date": "2026-12-18T01:02:56Z",
       "excerpt": ""
-    },
-    {
-      "title": "India needs national strategy for football as mandatory school subject under PE: Book",
-      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPcVB1bUtobldHaHdvOUppQTdsc2dlcXZpbGRvdnBiUVY0aEt1S1RZcUE2Z0pJYlFGV3BnRnVwV0F5X2hpbXZqS3FUdHE5MTVCMVNRdEtrYzJDWnBfQWdZV1BhYUdPRVNxOWYzVTg5RkNWV0VhaHc2Nno3TW5sMnE2d3pRSTdkaTV0b1hucEdNVEpkRldaeFVLNVNnWXFwX2JhNVRUWUpFTmwxY18tMk1uTkxvMXNpcDjSAbsBQVVfeXFMTjJBZGVaajNKMk44cE9GRzBvblRxQWhmeV9qMjhkTW5SX2k1M3dKaERtMFdVZ0xENGJzN2pGb19MZ1FVMjdXV3QyNUk1Vmt5d2doUEZ1aTRVanJLWWxNRm1WbE45RXcyVjNhU2cwd05JQm9Wa25Kc05QVkpndHBnYXc0NlFYbTZlZzMza19IcElWamNvSzA5T1Y5U2J3bF9scXJCRkRmX1REdmZwZWpJMkxrLXJ0WThPTlBtMA?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 22:49:21 GMT",
-      "excerpt": "India needs national strategy for football as mandatory school subject under PE: Book - Daily Excelsior"
-    },
-    {
-      "title": "Collective Effervescence",
-      "url": "https://en.wikipedia.org/wiki/Collective_effervescence",
-      "publisher": "hn_algolia",
-      "date": "2026-12-17T21:03:23Z",
-      "excerpt": ""
-    },
-    {
-      "title": "Palampur veterinary students take part in campus recruitment drive",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPNUE4cXpKY1VYSElNWEdnSkxzY2owU3RIZ1NNRkhmZmhKbU5QaE5TS1lOMHJvYzk3YWpGNE9STV9NclhTcHctM2xkZjZMVkdTQXlIdW5iU05naFBneHFLb3BNNzA1czgyRG9mX3BSYUZJc0NsZVdaTlRhczFSbGk0QnU3ZVBqcGtmdkMzV3BtNjVTRUJRa3Y4VjVlS3NxbmNIZTJR0gGnAUFVX3lxTE93ek0wckljQ0p6UERuQlUtT1FLQk1TVWpsaW5yUlFaYkNiN0IwcHU5S3ZtS3hFQm53SHVNYVFFWUVhYU1DZVNiZFhBUzVWMlJrVUVJeUw4Z2QzQ0RPcWZjaGdfLTFkMEFlZThfcU1HU3h6VEhmeWRMTE1IWVZKUmQ2TFNXREI2ZlE4NWp5M200NUdKd0toeEJxTlVwSG1RYm1XSm5CXzNZ?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 19:59:35 GMT",
-      "excerpt": "Palampur veterinary students take part in campus recruitment drive - The Tribune"
-    },
-    {
-      "title": "Innovations (India) Inc. and Dr. L.H. Hiranandani College of Pharmacy Sign MoU to Advance Medical Cannabis Research in India",
-      "url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxOSjRNR0RpaGZFV3R5YWJjY0Fib2h5ZVlRbHFNV0stczgzYnBQTk85LUFteEZIVk1pOXd0czRqblI3X3Z5d2k3RVcwd1lnU3VGeThWYl9vM19lQnM1OXFOT0hkcGVtOEdrSnFzM05QUGF3ckdReUY5QTFLeGxUenpqNkVyVE9kTGdnX2FVUjAtM0lBeVFqS1loTjc2TFVFVlRTb0IzdTVZaFNqWExrTm9mcDkzamk4dDNWUi1DTnk1WkoxY2hGdzk0WkdpSzJOVXZfQks0MzFia0VIMko5MTJVeUNLX0ZDS1pwSV9Vc21Vb3lLOWNDQWF3Wnp2VHFudEk?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 17:52:19 GMT",
-      "excerpt": "Innovations (India) Inc. and Dr. L.H. Hiranandani College of Pharmacy Sign MoU to Advance Medical Cannabis Research in India - ANI News"
-    },
-    {
-      "title": "Show HN: profiler-md – Let your coding agent read performance profiles",
-      "url": "https://github.com/TomerAberbach/profiler-md",
-      "publisher": "hn_algolia",
-      "date": "2026-12-17T15:52:11Z",
-      "excerpt": ""
-    },
-    {
-      "title": "School assembly news headlines for December 18, 2026: Top India, International, Sports and Business news",
-      "url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxQV0JGY3BnWTJBbVJWd01SYlYwWHZuZHNuYnY3c0VYLVNtS0pDV1dnRTQwQktlVmc1SHNNdFlPTW9LSk11TF9NM0ZlaFNOeVg1N0NsNXdrcm1SNXZGYnA4Ym1OajFOaWFYY3l1eS04SzhBRTFWUW1jVXozeUFiSzJES1FpTndROThxVmZ3M0FpOWxELWQ3YlB1bGtJWWFCUFBIb250em5IZXRqOFR0MGt0aDVkSVh6SC1JSWJydDI5djBBWTg1cmVwLTV6S1A1QVkzejJ0NmE4alprR3BabllVRzBmY3FHbFZYODVwaHVra3lRWk5S0gH6AUFVX3lxTE1XQXRCeGpSYTVvUzZ3a3RyeXI1WUQwSjZHT3pDSmxFZjFzNnI5YnEwc2RMOHJjSDR2c1hDZGl5SU1kR0FJdS1BbnFxTjdid3VVX1YzQU1DVTBYZ0ZDemN2bERKZEdVVGxVUVh4M1FaU3Q5RHg5cUh2XzNqbHFrekNrc3pjYkZFZUlrblo3LVB2TXUzbVUxTjQ2blMydXJSMXFIRlJZVHNfMjc3Ql9mZWhxMnJ4VXJFV0hBV1JGM29HeUtJd3E3SWctc0t2MnQzUkQwUFFxZkF5Y1YzRzNrVDBnUnRMQTdtRkF3UUFsczVpckU0Vm9JUEhTS0E?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 13:04:00 GMT",
-      "excerpt": "School assembly news headlines for December 18, 2026: Top India, International, Sports and Business news - Education Times"
-    },
-    {
-      "title": "India-EU deal opens €93.5 billion in European research funding to Indian universities and scientists",
-      "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNc1pRY1FqbGRQSUJ2R0Ywd1FDbHBvOWpVbDhWT2FTQUU0M3pMcWx2cmFYOUpZYVhvQ3dxQllIMmU2bzQ3WC0xTFpsRVViWFhvMS1sbmRPZmx6Z09XS2JObWd2OFprVm1pcTU5MGYtWXN2SWFMeHJ4THdiT1UyS2xkVWdHWGFPWVZ0bnB5RUswazc0TmdQS1d3LWJVRl9ObU1IRDgtRngzZ1ZVQ25mOGtCdG9qQUYtNURIajVJa0s2MGZLRDJyZ0tlWmJlWGk0VzQ4eGhqOHRmSlZKLWNzd2dBWTV0Q3FKWUZJdV9ZZU5TV0hGekZ3MXfSAfsBQVVfeXFMUEpRd2xHTVRFaGptTmRpYk5hV0hBczllSG9JaWtuS2l1OUgtZVp4RGh6VUw0c2RYaXdsbnVHR1MyWFFoWEdBeEZEa3VhVXhMbTN6OXhmMjIwdFpzdjFkVThnSlJyYjR5Y29yZEFrcmh0eWk2eHNJLWdmYTJ0am1jd3VBR3dmSFY2cUxNYUZpUHRpLUZlbk5UZ2pKWFloTXdZaWNjZ1VacElDTkVwaXpTWHJBRUx6WVN2RjVLOVJrb1ZmcWM2dFFwbFJXRkNCeFkweDdqZEZ6bENyQy1jbWNiRG9fODZTc2U3djV5UHNhUzYxcmZFelNiX0ppNzg?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 12:00:08 GMT",
-      "excerpt": "India-EU deal opens €93.5 billion in European research funding to Indian universities and scientists - The Economic Times"
-    },
-    {
-      "title": "'Rs 370 biryani' remark: SC transfers Maharashtra FIR against comedian Pranit More to Gurugram",
-      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNbFZKX1JnUEhDUUV4MWpTN2JvSExLLUg3Ry14SDJPMzBiTlZnbG14QTFXQ1V2dllQczVLcGRkeTBkNzZHR2tQc1JfMVNhT3FlUTV2c2YwbDVCRmRPVnoyOTgwcDloV3RtNkJ3TXh6WERfV1kzMVZ6dkNnZmF6bkRFRjI0b0ljYWJiaEFNRGtCSEo1WThMbTBkU0dHWmNBamZQVWh2Y0JWckRpRGR0QzF1OFIxbERBamVjZDNyTEkyWWJQUQ?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 11:54:39 GMT",
-      "excerpt": "'Rs 370 biryani' remark: SC transfers Maharashtra FIR against comedian Pranit More to Gurugram - Udayavani"
-    },
-    {
-      "title": "Two IIST students selected for ISRO receive a hero’s welcome back home in Assam",
-      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQRnJVbWtYOV9lMHhqcXR0S1VUWTV0dF9VMjh5UVMwcFMzQzM0VHoza3V6ek1hR3lKYlNFSVhqNTIyRDJXSFhnMmZqTktDS2RXTUoyTHhqZ0wzUUJ6My1KQ1FqbXZndXl6TDlLWkxHZHNwMHFoVWFlay1pbFMxaFpXXy1vTWE3Z1hoOWR1OWRQNl9wWUpwemF0VnlFa1NnZi1lQjN3UkNHb29heEs3UGcyQlZDOVFsbUNPTlFqNHNiTFB2Y1hhTVhFREhoVkFTMXJMVHfSAd8BQVVfeXFMTi05ZzhPWl9Sbm5Memw3NUJnV0pqWFVUN3gxLUpyWVZiazV6N1JkZDR6MldLR010UG1lZXNyTWx2ZWpLcWo0aTJ3YjFZeV9pc0JqLXJ2VXZBUldoYW4xWWtLa29XREp2cXUzNmhpWGg3T1FUMXZoVV90NF9kWTVmcDE2S2pQbE1DZmtsQzVpSW5yWm1Xckk2ckJSY2RGVVZENFdkXzZ6ZF9nX0VEZjBUeDZLc1VzOExQdlZRWVpFcW5BM2E3dU5OVWZFM0QtUF9TelR3THJUcEdmS19XdEpIdw?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 10:35:12 GMT",
-      "excerpt": "Two IIST students selected for ISRO receive a hero’s welcome back home in Assam - The New Indian Express"
-    },
-    {
-      "title": "Want To Level Up Your Riding Game in 2027? California Superbike School Is Coming Back To India",
-      "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxOdHp5UkpSdmJFZk1ZZ2g2SkhDeTRQSVFlQWZKTExyQm10VkozdER0WVlGOHN6RUR3U2ZwZWFBcjUwekZmU2dSQm5US1NDaHdPUkRGNmMtX2w3Nm9qMG5vXzdhMmFxalhSQVZnd3B4SGxhX3pvd1RJTVR0eWtHWFhOajV0QUgyc0x1cGxzM2dVNFVleGpOYXJ2S2xkQWFWUW03S1hoMTR5VWZtMUpKR3ZmU3FNN3R1Y3ZLNURYcmNjQnFRTHBBQ2hRamdabXZ5dTNBLTZ6dlljZ2o3QllXN0lYdk1zcmlXejNF?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 09:55:28 GMT",
-      "excerpt": "Want To Level Up Your Riding Game in 2027? California Superbike School Is Coming Back To India - ZigWheels.com"
-    },
-    {
-      "title": "More Indian Women Are Studying in the US, but Marriage and Financial Pressures Persist, Says Prodigy Finance",
-      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZXVJSTJLTUs3S1o3MWNnMS01YjZ6b3NCWDZJRm16VFd2LVJYM1ByTjJxczVYUU9yb19rZndHUjBfZ3czdGRmWXdfQU9SRDhhTWYwdjQ2b1ptd0Q0NlVVMDQyTHhnMklSSzVTNUhDRTFXNkNNZUJpNENuNWRqYzA5clltUEhyNDdpLVotMWNia2w2MnNuNnFvcnRIUlcxM0dWMkVpdzZxd21QWENjVmVrbEhQVTdwX2VyQ09waC1hX21xUQ?oc=5",
-      "publisher": "google_news",
-      "date": "Thu, 17 Dec 2026 08:12:22 GMT",
-      "excerpt": "More Indian Women Are Studying in the US, but Marriage and Financial Pressures Persist, Says Prodigy Finance - Prittle Prattle News"
-    },
-    {
-      "title": "2-in-1 laptop vs tablet with keyboard: What should you really buy?",
-      "url": "https://www.pcquest.com/computers-laptops/2-in-1-laptop-vs-tablet-with-keyboard-12918454",
-      "publisher": "PCQuest",
-      "date": "2026-12-17T05:55:17+00:00",
-      "excerpt": "Can a tablet with a keyboard replace your laptop? Compare Windows 2-in-1 laptops, iPads and Android tablets on software, everyday usability and prices in India."
     }
   ],
+  "selection": [],
+  "selected": {
+    "37": {
+      "token": "37:0",
+      "title": "How do astronauts keep their pillows from floating away during a midnight snack?",
+      "score": 71.5,
+      "original_hash": "e94d8cc6ccb1c33fc8f8600f612308b52fddc936cc2fa23615f7efb08a58328a"
+    }
+  },
+  "refills": {
+    "37": 1
+  },
   "copies": {
-    "34": {
-      "title": "When the Hostel Wi‑Fi Drops Right Before Class",
-      "hook": "Class starts in one minute. My PDF is still loading!",
+    "37": {
+      "title": "How do astronauts keep their pillows from floating away during a midnight snack?",
+      "hook": "A drifting pillow turns snack time into a space‑fight.",
       "lesson": "",
-      "comment_cta": "",
-      "end_card_text": "",
+      "comment_cta": "What would you grab first?",
+      "end_card_text": "STAY FLOATED!",
       "next_tease": "",
-      "critic_score": 100,
-      "runtime_mode": "daily_short",
-      "scenes": [
-        {
-          "id": 1,
-          "name": "confession_hook",
-          "duration_hint": 3.6,
-          "pause_after_sec": 0.16,
-          "narration": "Class starts in one minute. My PDF is still loading!",
-          "speaker": "MainDoodle",
-          "camera_motion": "zoom_punch_in",
-          "transition": "whip_pan",
-          "on_screen_text": "HUH?!",
-          "speaker_badge": "ME",
-          "sfx": "pop_skid",
-          "music_mood": "bouncy",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "A cramped hostel room with two bunk beds, a flickering router on a nightstand blinking red, a laptop open on a desk showing a loading circle, doodle stickman with tangerine scarf clutching the laptop, doodle stickman with glasses holding a sky‑blue notebook, watercolor wash background, no speech bubbles, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "urgent whisper"
-        },
-        {
-          "id": 2,
-          "name": "panic_attempt",
-          "duration_hint": 3.2,
-          "pause_after_sec": 0.12,
-          "narration": "I tried the window. One bar.",
-          "speaker": "MainDoodle",
-          "camera_motion": "pan_right",
-          "transition": "zoom_dissolve",
-          "on_screen_text": "FAIL",
-          "speaker_badge": "ME",
-          "sfx": "whoosh",
-          "music_mood": "tense",
-          "characters": [
-            "MainDoodle",
-            "ChillFriend"
-          ],
-          "image_prompt": "Close‑up of doodle stickman hunched over the laptop, eyes wide, hands trembling, the screen showing a spinning wheel, the router blinking erratically, doodle stickman in the background watching with a deadpan expression, watercolor texture, no text overlays, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing",
-          "delivery": "panicked, fast"
-        },
-        {
-          "id": 3,
-          "name": "escalation_run",
-          "duration_hint": 3.4,
-          "pause_after_sec": 0.15,
-          "narration": "I climbed the bunk. Zero bars.",
-          "speaker": "MainDoodle",
-          "camera_motion": "ken_burns_in",
-          "transition": "slide_left",
-          "on_screen_text": "HELP!",
-          "speaker_badge": "ME",
-          "sfx": "ding",
-          "music_mood": "urgent",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "doodle stickman dashing across the room towards a dusty corner where the router sits, a senior stickman lounging, scrolling phone, doodle stickman standing still with notebook, watercolor lighting emphasizing motion, no speech bubbles, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text",
-          "delivery": "dramatic gasp"
-        },
-        {
-          "id": 4,
-          "name": "deadpan_reveal",
-          "duration_hint": 3.0,
-          "pause_after_sec": 0.55,
-          "narration": "Bro, I sent it five minutes ago. Check the group.",
-          "speaker": "CalmFriend",
-          "camera_motion": "ken_burns_out",
-          "transition": "cut_flash",
-          "on_screen_text": "LOL",
-          "speaker_badge": "FRIEND",
-          "sfx": "boing",
-          "music_mood": "dry",
-          "characters": [
-            "CalmFriend"
-          ],
-          "image_prompt": "doodle stickman holding the sky‑blue notebook, looking straight at doodle stickman, a faint ghosted overlay of a phone chat showing the PDF file, the router still blinking, watercolor style, no extra text, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "deadpan calm"
-        },
-        {
-          "id": 5,
-          "name": "punchline_twist",
-          "duration_hint": 3.5,
-          "pause_after_sec": 0.1,
-          "narration": "Oh. Group muted. For one year.",
-          "speaker": "MainDoodle",
-          "camera_motion": "dramatic_tilt",
-          "transition": "zoom_dissolve",
-          "on_screen_text": "MUTED FOR 1 YEAR",
-          "speaker_badge": "ME",
-          "sfx": "yay",
-          "music_mood": "light",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "Watercolour black ink stickman in a tangerine scarf frozen in disbelief beside a phone showing a huge crossed-out bell icon, roommate with glasses silently pointing at it. Hostel bunk bed, no lettering.",
-          "delivery": "cheeky grin"
-        }
-      ],
-      "hook_framework": "confession",
-      "critic_attempts": 0
-    },
-    "35": {
-      "title": "The ‘I Can Do All The Coding’ Friend Flex",
-      "hook": "One friend always swears coding a semester project takes twenty minutes.",
-      "lesson": "",
-      "comment_cta": "",
-      "end_card_text": "",
-      "next_tease": "",
-      "critic_score": 88,
-      "runtime_mode": "cringe_tease",
-      "scenes": [
-        {
-          "id": 1,
-          "name": "The Confident Claim",
-          "duration_hint": 3.8,
-          "pause_after_sec": 0.15,
-          "narration": "One friend always swears coding a semester project takes twenty minutes.",
-          "speaker": "Narrator",
-          "camera_motion": "zoom_punch_in",
-          "transition": "cut_flash",
-          "on_screen_text": "20 MINUTES BRO",
-          "speaker_badge": "STORY",
-          "sfx": "whoosh",
-          "music_mood": "bouncy",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "Hand-drawn watercolour stickman scene of a college computer lab with desktop monitors and a whiteboard timeline. A black ink stickman with a bright tangerine neck scarf leans back on a swivel chair, arms folded smugly, no text or speech bubbles, no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "flat deadpan statement"
-        },
-        {
-          "id": 2,
-          "name": "The Big Flex",
-          "duration_hint": 4.2,
-          "pause_after_sec": 0.18,
-          "narration": "Bro, chill. I will build the entire app before five PM.",
-          "speaker": "MainDoodle",
-          "camera_motion": "pan_left",
-          "transition": "whip_pan",
-          "on_screen_text": "5 PM DEADLINE",
-          "speaker_badge": "ME",
-          "sfx": "boing",
-          "music_mood": "cheeky",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "Watercolour black ink stickman in a tangerine scarf confidently balancing a tower of paper coffee cups next to an untouched laptop in the computer lab, no lettering.",
-          "delivery": "super cocky flex"
-        },
-        {
-          "id": 3,
-          "name": "The Typing Strobe",
-          "duration_hint": 3.6,
-          "pause_after_sec": 0.16,
-          "narration": "He typed two brackets, sighed loudly, and announced debugging had begun.",
-          "speaker": "Narrator",
-          "camera_motion": "ken_burns_in",
-          "transition": "slide_left",
-          "on_screen_text": "HEAVY DEBUGGING",
-          "speaker_badge": "STORY",
-          "sfx": "pop_skid",
-          "music_mood": "sneaky",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "Minimalist watercolour stickman art of the scarf-wearing stickman staring intensely at a blank screen showing only two curly brackets, resting his chin on his stick hand in deep fake concentration among empty coffee cups, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "dry observational roast"
-        },
-        {
-          "id": 4,
-          "name": "The Panic Check",
-          "duration_hint": 3.9,
-          "pause_after_sec": 0.14,
-          "narration": "Four fifty-five PM. Where is the final submission file?",
-          "speaker": "CalmFriend",
-          "camera_motion": "pan_right",
-          "transition": "cut_flash",
-          "on_screen_text": "4:55 PM!",
-          "speaker_badge": "FRIEND",
-          "sfx": "ding",
-          "music_mood": "suspenseful",
-          "characters": [
-            "CalmFriend",
-            "ChillFriend"
-          ],
-          "image_prompt": "Watercolour stickman frame showing a tall slim black ink stickman wearing tiny round glasses and holding a sky-blue notebook, pointing calmly at a giant lab clock on the wall, looking deadpan at his sweating buddy, Featuring chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "calm but sharp reality check"
-        },
-        {
-          "id": 5,
-          "name": "The Unveiling",
-          "duration_hint": 3.2,
-          "pause_after_sec": 0.6,
-          "narration": "Check your phone. Sent the core architecture.",
-          "speaker": "MainDoodle",
-          "camera_motion": "zoom_punch_in",
-          "transition": "zoom_dissolve",
-          "on_screen_text": "SENT BRO",
-          "speaker_badge": "ME",
-          "sfx": "whoosh",
-          "music_mood": "quirky",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "Close-up hand-drawn watercolour doodle scene where the scarf stickman nervously slides a smartphone across the wooden computer desk, sweat droplets popping off his round white head in classic cartoon style, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "shaky nervous whisper"
-        },
-        {
-          "id": 6,
-          "name": "The Punchline Deliverable",
-          "duration_hint": 4.1,
-          "pause_after_sec": 0.2,
-          "narration": "It was a blurry screenshot of Hello World.",
-          "speaker": "CalmFriend",
-          "camera_motion": "dramatic_tilt",
-          "transition": "cut_flash",
-          "on_screen_text": "Hello World",
-          "speaker_badge": "FRIEND",
-          "sfx": "pop_skid",
-          "music_mood": "bouncy",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolour stickman composition where the glasses-wearing stickman holds up the phone screen revealing a crooked doodle text saying 'Hello World', while the scarf stickman slumps comically into his chair, no real, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human); tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, vertical 9:16 portrait framing, clean uncluttered lower third, no text, no letters",
-          "delivery": "deadpan, absolute zero emotion"
-        }
-      ],
-      "hook_framework": "statement_snap",
-      "critic_attempts": 0
-    },
-    "36": {
-      "title": "Zero-Gravity Orbit: Who Stole the Last Samosa?",
-      "hook": "One samosa left. Three hungry astronauts. Nobody move.",
-      "lesson": "",
-      "comment_cta": "",
-      "end_card_text": "",
-      "next_tease": "",
-      "critic_score": 88,
+      "critic_score": 96,
+      "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor outer-space cosmos, glowing stars, curving blue Earth and cozy comic spaceship cabin background, bold black ink outlines, minimalist white circular stick-figure heads wearing clear round bubble astronaut helmets, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+      "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
       "runtime_mode": "comedy_long",
       "scenes": [
         {
           "id": 1,
-          "name": "Three hungry friends stare",
-          "duration_hint": 3.5,
-          "pause_after_sec": 0.15,
-          "narration": "One samosa left. Three hungry astronauts. Nobody move.",
-          "speaker": "Narrator",
+          "name": "Pillow intrusion",
+          "duration_hint": 2.2,
+          "pause_after_sec": 0.3,
+          "narration": "My pillow just floated into the snack tray.",
+          "speaker": "MainDoodle",
           "camera_motion": "zoom_punch_in",
           "transition": "cut_flash",
-          "on_screen_text": "",
-          "speaker_badge": "STORY",
-          "sfx": "whoosh",
-          "music_mood": "bouncy",
+          "on_screen_text": "WHOA!",
+          "speaker_badge": "ME",
+          "sfx": "ding",
+          "music_mood": "playful",
           "characters": [
             "MainDoodle"
           ],
-          "image_prompt": "Three hungry friends stare at a single triangular golden samosa inside a silver lunchbox. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
-          "delivery": "flat deadpan statement"
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. View from above captures doodle stickman's alarmed expression as the pink pillow drifts toward a tray of floating chips, helmet visor reflecting the soft ambient streaming light in the cramped dorm.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text",
+          "delivery": "spoken",
+          "review_image": true,
+          "visual_version": "8f67cb613f9f"
         },
         {
           "id": 2,
-          "name": "The scarf wearer cautiousl",
-          "duration_hint": 3.5,
-          "pause_after_sec": 0.18,
-          "narration": "I opened the lunchbox just a crack.",
-          "speaker": "Narrator",
-          "camera_motion": "pan_left",
-          "transition": "whip_pan",
-          "on_screen_text": "",
-          "speaker_badge": "STORY",
-          "sfx": "boing",
-          "music_mood": "cheeky",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "The scarf wearer cautiously lifts the silver lid with a gloved fingertip. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
-          "delivery": "super cocky flex"
-        },
-        {
-          "id": 3,
-          "name": "One golden samosa drifts i",
-          "duration_hint": 3.5,
-          "pause_after_sec": 0.16,
-          "narration": "The samosa floated straight past my nose.",
-          "speaker": "Narrator",
-          "camera_motion": "ken_burns_in",
-          "transition": "slide_left",
-          "on_screen_text": "",
-          "speaker_badge": "STORY",
-          "sfx": "pop_skid",
-          "music_mood": "sneaky",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "One golden samosa drifts inches away from the startled lead astronaut's nose. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
-          "delivery": "dry observational roast"
-        },
-        {
-          "id": 4,
-          "name": "Three friends paddle throu",
-          "duration_hint": 3.5,
-          "pause_after_sec": 0.14,
-          "narration": "We chased it around the capsule twice.",
-          "speaker": "Narrator",
-          "camera_motion": "pan_right",
+          "name": "First reaction",
+          "duration_hint": 2.2,
+          "pause_after_sec": 0.2,
+          "narration": "Whoa!",
+          "speaker": "CalmFriend",
+          "camera_motion": "dramatic_tilt",
           "transition": "cut_flash",
-          "on_screen_text": "",
-          "speaker_badge": "STORY",
+          "on_screen_text": "WAIT?!",
+          "speaker_badge": "FRIEND",
           "sfx": "ding",
-          "music_mood": "suspenseful",
+          "music_mood": "playful",
           "characters": [
             "CalmFriend",
             "ChillFriend"
           ],
-          "image_prompt": "Three friends paddle through the air in a circle past the same round window. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
-          "delivery": "calm but sharp reality check"
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Low-angle view shows doodle stickman with a deadpan grin, arms crossed, hovering calmly beside the drifting pillow, blurred ISS wall behind and streaming light highlighting his helmet.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, no text, no watermarks",
+          "delivery": "spoken",
+          "review_image": false,
+          "visual_version": "8f67cb613f9f"
         },
         {
-          "id": 5,
-          "name": "Two friends point upwards ",
-          "duration_hint": 3.5,
-          "pause_after_sec": 0.6,
-          "narration": "Wait. Why is everyone pointing at me?",
-          "speaker": "Narrator",
-          "camera_motion": "zoom_punch_in",
-          "transition": "zoom_dissolve",
-          "on_screen_text": "",
-          "speaker_badge": "STORY",
-          "sfx": "whoosh",
-          "music_mood": "quirky",
+          "id": 3,
+          "name": "Fork attempt",
+          "duration_hint": 2.2,
+          "pause_after_sec": 0.3,
+          "narration": "I tried snagging it with a fork.",
+          "speaker": "HyperFriend",
+          "camera_motion": "pan_right",
+          "transition": "cut_flash",
+          "on_screen_text": "NO WAY!",
+          "speaker_badge": "BUDDY",
+          "sfx": "ding",
+          "music_mood": "playful",
+          "characters": [
+            "HyperFriend"
+          ],
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Side view records doodle stickman lunging with a metallic fork, the pillow bobbing away, motion lines emphasizing the chaotic reach, visor reflecting floating chips under streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "spoken",
+          "review_image": false,
+          "visual_version": "8f67cb613f9f"
+        },
+        {
+          "id": 4,
+          "name": "Cup miss",
+          "duration_hint": 2.2,
+          "pause_after_sec": 0.3,
+          "narration": "I grabbed a cup, missed, it bounced.",
+          "speaker": "MainDoodle",
+          "camera_motion": "dramatic_tilt",
+          "transition": "cut_flash",
+          "on_screen_text": "OOPS!",
+          "speaker_badge": "ME",
+          "sfx": "ding",
+          "music_mood": "playful",
           "characters": [
             "MainDoodle"
           ],
-          "image_prompt": "Two friends point upwards as the scarf wearer searches the empty silver box. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
-          "delivery": "shaky nervous whisper"
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Camera looks up from the floor as doodle stickman clutches a clear cup, the pillow ricocheting off it, snack packets drifting nearby, soft shadows cast by streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
+          "delivery": "spoken",
+          "review_image": false,
+          "visual_version": "8f67cb613f9f"
+        },
+        {
+          "id": 5,
+          "name": "Second reaction",
+          "duration_hint": 2.2,
+          "pause_after_sec": 0.2,
+          "narration": "Nice!",
+          "speaker": "CalmFriend",
+          "camera_motion": "pan_left",
+          "transition": "cut_flash",
+          "on_screen_text": "BUSTED!",
+          "speaker_badge": "FRIEND",
+          "sfx": "ding",
+          "music_mood": "playful",
+          "characters": [
+            "CalmFriend"
+          ],
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Close-up view focuses on doodle stickman giving a thumbs‑up, smiling face, pillow still drifting, pastel lighting softening the scene, helmet visor catching a glint of streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "spoken",
+          "review_image": false,
+          "visual_version": "8f67cb613f9f"
         },
         {
           "id": 6,
-          "name": "Close reveal of a triangul",
-          "duration_hint": 3.5,
-          "pause_after_sec": 0.2,
-          "narration": "It was stuck to my helmet.",
-          "speaker": "Narrator",
-          "camera_motion": "dramatic_tilt",
+          "name": "Bottle fail",
+          "duration_hint": 2.2,
+          "pause_after_sec": 0.3,
+          "narration": "I used the water bottle, still drifting.",
+          "speaker": "HyperFriend",
+          "camera_motion": "ken_burns_in",
           "transition": "cut_flash",
-          "on_screen_text": "",
-          "speaker_badge": "STORY",
-          "sfx": "pop_skid",
-          "music_mood": "bouncy",
+          "on_screen_text": "BOOM!",
+          "speaker_badge": "BUDDY",
+          "sfx": "ding",
+          "music_mood": "playful",
           "characters": [
-            "MainDoodle",
+            "HyperFriend"
+          ],
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Rotating view circles doodle stickman swinging a water bottle, the pillow gliding past, Earth visible through the ISS window, streaming light outlining the motion.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "spoken",
+          "review_image": false,
+          "visual_version": "8f67cb613f9f"
+        },
+        {
+          "id": 7,
+          "name": "Final tether",
+          "duration_hint": 2.2,
+          "pause_after_sec": 0.4,
+          "narration": "Finally I tethered it with my charger cord.",
+          "speaker": "MainDoodle",
+          "camera_motion": "zoom_punch_in",
+          "transition": "cut_flash",
+          "on_screen_text": "GG!",
+          "speaker_badge": "ME",
+          "sfx": "ding",
+          "music_mood": "playful",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Pull‑back view shows doodle stickman looping a bright charger cord around the pillow, both now secured, full dorm module visible, ambient streaming light filling the space.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
+          "delivery": "spoken",
+          "review_image": false,
+          "visual_version": "8f67cb613f9f"
+        },
+        {
+          "id": 8,
+          "name": "Victory shout",
+          "duration_hint": 2.2,
+          "pause_after_sec": 0.2,
+          "narration": "Victory!",
+          "speaker": "CalmFriend",
+          "camera_motion": "ken_burns_out",
+          "transition": "cut_flash",
+          "on_screen_text": "RIP!",
+          "speaker_badge": "FRIEND",
+          "sfx": "ding",
+          "music_mood": "playful",
+          "characters": [
             "CalmFriend"
           ],
-          "image_prompt": "Close reveal of a triangular golden samosa perched on the outside of the confused astronaut's clear helmet. Watercolour ink stickmen in clear bubble helmets, tangerine scarf on the lead, blue Earth through capsule window, no lettering.",
-          "delivery": "deadpan, absolute zero emotion"
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Zoom‑out captures doodle stickman raising both arms in triumph, pillow anchored, control panels glowing softly, streaming light accentuating the victorious pose.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "delivery": "spoken",
+          "review_image": false,
+          "visual_version": "8f67cb613f9f"
+        },
+        {
+          "id": 9,
+          "name": "Callback line",
+          "duration_hint": 2.2,
+          "pause_after_sec": 0.45,
+          "narration": "Now the pillow's back, and the charger’s gone.",
+          "speaker": "MainDoodle",
+          "camera_motion": "pan_right",
+          "transition": "zoom_dissolve",
+          "on_screen_text": "WHAT?!",
+          "speaker_badge": "ME",
+          "sfx": "ding",
+          "music_mood": "playful",
+          "characters": [
+            "MainDoodle"
+          ],
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Steady view holds doodle stickman smiling at the secured pillow while the charger cord disappears into a storage locker, starfield visible through walls, streaming light steady.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
+          "delivery": "spoken",
+          "review_image": true,
+          "visual_version": "8f67cb613f9f"
         }
       ],
-      "hook_framework": "statement_snap",
-      "critic_attempts": 0
+      "hook_framework": "contrast_gag"
     }
   }
 }
