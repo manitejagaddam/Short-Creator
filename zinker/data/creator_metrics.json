@@ -553,10 +553,10 @@
   "youtube:35:48": {
     "category": "friends",
     "platform": "youtube",
-    "age": 43.45,
+    "age": 44.95,
     "target": 48,
-    "delta": 4.548055555555557,
-    "observed": "2026-12-20T10:01:19+05:30",
+    "delta": 3.048055555555557,
+    "observed": "2026-12-20T11:31:19+05:30",
     "values": {
       "views": 2
     }
@@ -564,10 +564,10 @@
   "youtube:34:48": {
     "category": "hostel",
     "platform": "youtube",
-    "age": 46.35,
+    "age": 47.85,
     "target": 48,
-    "delta": 1.6483333333333334,
-    "observed": "2026-12-20T10:01:19+05:30",
+    "delta": 0.14833333333333343,
+    "observed": "2026-12-20T11:31:19+05:30",
     "values": {
       "views": 3
     }
@@ -575,10 +575,10 @@
   "youtube:18:168": {
     "category": null,
     "platform": "youtube",
-    "age": 157.95,
+    "age": 159.45,
     "target": 168,
-    "delta": 10.053888888888878,
-    "observed": "2026-12-20T10:01:19+05:30",
+    "delta": 8.553888888888878,
+    "observed": "2026-12-20T11:31:19+05:30",
     "values": {
       "views": 0
     }
@@ -586,10 +586,10 @@
   "youtube:17:168": {
     "category": null,
     "platform": "youtube",
-    "age": 163.46,
+    "age": 164.96,
     "target": 168,
-    "delta": 4.535555555555561,
-    "observed": "2026-12-20T10:01:19+05:30",
+    "delta": 3.035555555555561,
+    "observed": "2026-12-20T11:31:19+05:30",
     "values": {
       "views": 967
     }
@@ -597,10 +597,10 @@
   "instagram:35:48": {
     "category": "friends",
     "platform": "instagram",
-    "age": 43.43,
+    "age": 44.93,
     "target": 48,
-    "delta": 4.565555555555555,
-    "observed": "2026-12-20T10:01:19+05:30",
+    "delta": 3.065555555555555,
+    "observed": "2026-12-20T11:31:19+05:30",
     "values": {
       "views": 190,
       "avg_watch_ms": 7839,
@@ -611,10 +611,10 @@
   "instagram:34:48": {
     "category": "hostel",
     "platform": "instagram",
-    "age": 46.35,
+    "age": 47.85,
     "target": 48,
-    "delta": 1.6508333333333312,
-    "observed": "2026-12-20T10:01:19+05:30",
+    "delta": 0.15083333333333115,
+    "observed": "2026-12-20T11:31:19+05:30",
     "values": {
       "views": 131,
       "avg_watch_ms": 7372,
@@ -625,10 +625,10 @@
   "instagram:18:168": {
     "category": null,
     "platform": "instagram",
-    "age": 157.94,
+    "age": 159.44,
     "target": 168,
-    "delta": 10.05694444444444,
-    "observed": "2026-12-20T10:01:19+05:30",
+    "delta": 8.55694444444444,
+    "observed": "2026-12-20T11:31:19+05:30",
     "values": {
       "views": 133,
       "avg_watch_ms": 10261,
@@ -653,10 +653,10 @@
   "facebook:18:168": {
     "category": null,
     "platform": "facebook",
-    "age": 157.94,
+    "age": 159.44,
     "target": 168,
-    "delta": 10.060000000000002,
-    "observed": "2026-12-20T10:01:19+05:30",
+    "delta": 8.560000000000002,
+    "observed": "2026-12-20T11:31:19+05:30",
     "values": {
       "views": 0
     }
@@ -664,10 +664,10 @@
   "facebook:17:168": {
     "category": null,
     "platform": "facebook",
-    "age": 163.45,
+    "age": 164.95,
     "target": 168,
-    "delta": 4.545555555555552,
-    "observed": "2026-12-20T10:01:19+05:30",
+    "delta": 3.045555555555552,
+    "observed": "2026-12-20T11:31:19+05:30",
     "values": {
       "views": 0
     }

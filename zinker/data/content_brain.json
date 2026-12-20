@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-20T10:01:19+05:30",
+  "updated_at": "2026-12-20T11:31:19+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -33,7 +33,7 @@
         "cringe_tease"
       ],
       "enabled": true,
-      "analytics_rank": 7,
+      "analytics_rank": 8,
       "performance": {
         "videos": 4,
         "reach_views": 132,
@@ -41,7 +41,7 @@
         "comments": 1,
         "shares": 0,
         "like_view_ratio": 0.0152,
-        "avg_score": 39.65
+        "avg_score": 37.78
       }
     },
     "friend_roast_snap": {
@@ -55,13 +55,13 @@
       "enabled": true,
       "analytics_rank": 3,
       "performance": {
-        "videos": 18,
-        "reach_views": 3825,
-        "likes": 25,
-        "comments": 14,
+        "videos": 17,
+        "reach_views": 3698,
+        "likes": 24,
+        "comments": 13,
         "shares": 0,
         "like_view_ratio": 0.0065,
-        "avg_score": 93.6
+        "avg_score": 95.14
       }
     },
     "rule_of_three_twist": {
@@ -80,7 +80,7 @@
         "comments": 17,
         "shares": 0,
         "like_view_ratio": 0.0074,
-        "avg_score": 104.06
+        "avg_score": 103.85
       }
     },
     "wonder_flip": {
@@ -120,7 +120,7 @@
         "comments": 4,
         "shares": 0,
         "like_view_ratio": 0.0048,
-        "avg_score": 49.48
+        "avg_score": 49.04
       }
     },
     "pov_scene": {
@@ -156,12 +156,12 @@
       "analytics_rank": 5,
       "performance": {
         "videos": 7,
-        "reach_views": 390,
+        "reach_views": 391,
         "likes": 0,
         "comments": 5,
         "shares": 0,
         "like_view_ratio": 0.0,
-        "avg_score": 74.11
+        "avg_score": 69.5
       }
     },
     "number_hook": {
@@ -193,15 +193,15 @@
         "cringe_tease"
       ],
       "enabled": true,
-      "analytics_rank": 8,
+      "analytics_rank": 7,
       "performance": {
-        "videos": 2,
-        "reach_views": 140,
+        "videos": 4,
+        "reach_views": 166,
         "likes": 0,
-        "comments": 1,
+        "comments": 2,
         "shares": 0,
         "like_view_ratio": 0.0,
-        "avg_score": 32.41
+        "avg_score": 46.67
       }
     },
     "statement_snap": {
@@ -221,7 +221,7 @@
         "comments": 7,
         "shares": 0,
         "like_view_ratio": 0.0023,
-        "avg_score": 39.51
+        "avg_score": 39.07
       }
     },
     "dialogue_open": {
@@ -377,7 +377,7 @@
     "Morning 09:00, Afternoon 14:30, and Evening 20:00 all target 16–24s across 8–10 rapid stickman beats (1.8–2.6s per cut, ~40–62 spoken words)—never break English grammar.",
     "Use short, everyday English words (no essay vocabulary), keep all scripts strictly nameless, and open Scene 1 mid-action in a varied style (statement, confession, POV:, number, dialogue, cliffhanger); a question mark is optional.",
     "Show physical comedy in the drawing and act 1st-person dialogue in the voice—never read 3rd-person picture descriptions aloud, and mix 2-5 word punch lines with 8-13 word setups.",
-    "[Insights] Top hook 'daily_relatable_snap' (views=4128, like_ratio=0.6%, avg_score=186.22): Lead with a punchy, 2‑second visual hook that mirrors a common college/canteen moment, then quickly cut to a fast‑paced, exaggerated reaction. End each short with a silent on‑screen prompt (e.g., “Tag your snack‑stealing friend!”) rather than a spoken call‑out."
+    "[Insights] Top hook 'daily_relatable_snap' (views=4128, like_ratio=0.6%, avg_score=186.22): Start each short with a punchy visual hook that mirrors a common college moment within the first 2 seconds, then keep the pacing tight with rapid cuts and a clear on‑screen call‑to‑action at the end. Use familiar Indian campus settings—canteen lines, cricket grounds, exam halls—to boost shareability without embedding the ask in dialogue."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -411,31 +411,31 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-20T10:01:19+05:30",
-    "total_remote_videos": 75,
-    "total_comments_collected": 41,
+    "last_synced_at": "2026-12-20T11:31:19+05:30",
+    "total_remote_videos": 76,
+    "total_comments_collected": 40,
     "top_performing_track": "daily_short",
     "top_performing_hook": "daily_relatable_snap",
     "track_performance": {
       "daily_short": {
         "videos": 26,
-        "reach_views": 5173,
+        "reach_views": 5174,
         "likes": 26,
         "comments": 22,
         "shares": 0,
         "like_view_ratio": 0.005,
-        "score": 2599.9849231782136,
-        "avg_score": 100.0
+        "score": 2565.3690056933847,
+        "avg_score": 98.67
       },
       "cringe_tease": {
-        "videos": 23,
-        "reach_views": 4152,
-        "likes": 25,
+        "videos": 24,
+        "reach_views": 4051,
+        "likes": 24,
         "comments": 18,
         "shares": 0,
-        "like_view_ratio": 0.006,
-        "score": 1907.9400627911916,
-        "avg_score": 82.95
+        "like_view_ratio": 0.0059,
+        "score": 1958.8824828333036,
+        "avg_score": 81.62
       },
       "comedy_long": {
         "videos": 26,
@@ -444,8 +444,8 @@
         "comments": 21,
         "shares": 0,
         "like_view_ratio": 0.0076,
-        "score": 2197.7298854747814,
-        "avg_score": 84.53
+        "score": 2186.288667944135,
+        "avg_score": 84.09
       }
     },
     "hook_performance": {
@@ -466,18 +466,18 @@
         "comments": 1,
         "shares": 0,
         "like_view_ratio": 0.0152,
-        "score": 158.6040469391979,
-        "avg_score": 39.65
+        "score": 151.1234024666169,
+        "avg_score": 37.78
       },
       "friend_roast_snap": {
-        "videos": 18,
-        "reach_views": 3825,
-        "likes": 25,
-        "comments": 14,
+        "videos": 17,
+        "reach_views": 3698,
+        "likes": 24,
+        "comments": 13,
         "shares": 0,
         "like_view_ratio": 0.0065,
-        "score": 1684.8642706402402,
-        "avg_score": 93.6
+        "score": 1617.347101705977,
+        "avg_score": 95.14
       },
       "rule_of_three_twist": {
         "videos": 19,
@@ -486,8 +486,8 @@
         "comments": 17,
         "shares": 0,
         "like_view_ratio": 0.0074,
-        "score": 1977.1258385355836,
-        "avg_score": 104.06
+        "score": 1973.1652654775178,
+        "avg_score": 103.85
       },
       "wonder_flip": {
         "videos": 0,
@@ -506,8 +506,8 @@
         "comments": 4,
         "shares": 0,
         "like_view_ratio": 0.0048,
-        "score": 247.37728021675105,
-        "avg_score": 49.48
+        "score": 245.20275509935664,
+        "avg_score": 49.04
       },
       "pov_scene": {
         "videos": 0,
@@ -521,13 +521,13 @@
       },
       "contradiction": {
         "videos": 7,
-        "reach_views": 390,
+        "reach_views": 391,
         "likes": 0,
         "comments": 5,
         "shares": 0,
         "like_view_ratio": 0.0,
-        "score": 518.7803032483245,
-        "avg_score": 74.11
+        "score": 486.4995839273618,
+        "avg_score": 69.5
       },
       "number_hook": {
         "videos": 0,
@@ -540,14 +540,14 @@
         "avg_score": 0.0
       },
       "cliffhanger_open": {
-        "videos": 2,
-        "reach_views": 140,
+        "videos": 4,
+        "reach_views": 166,
         "likes": 0,
-        "comments": 1,
+        "comments": 2,
         "shares": 0,
         "like_view_ratio": 0.0,
-        "score": 64.82733971313846,
-        "avg_score": 32.41
+        "score": 186.66666666666666,
+        "avg_score": 46.67
       },
       "statement_snap": {
         "videos": 8,
@@ -556,8 +556,8 @@
         "comments": 7,
         "shares": 0,
         "like_view_ratio": 0.0023,
-        "score": 316.07579215095114,
-        "avg_score": 39.51
+        "score": 312.53538112732673,
+        "avg_score": 39.07
       },
       "dialogue_open": {
         "videos": 3,
@@ -574,13 +574,13 @@
       {
         "key": "daily_short",
         "videos": 26,
-        "reach_views": 5173,
+        "reach_views": 5174,
         "likes": 26,
         "comments": 22,
         "shares": 0,
         "like_view_ratio": 0.005,
-        "score": 2599.9849231782136,
-        "avg_score": 100.0,
+        "score": 2565.3690056933847,
+        "avg_score": 98.67,
         "qualified": true
       },
       {
@@ -591,20 +591,20 @@
         "comments": 21,
         "shares": 0,
         "like_view_ratio": 0.0076,
-        "score": 2197.7298854747814,
-        "avg_score": 84.53,
+        "score": 2186.288667944135,
+        "avg_score": 84.09,
         "qualified": true
       },
       {
         "key": "cringe_tease",
-        "videos": 23,
-        "reach_views": 4152,
-        "likes": 25,
+        "videos": 24,
+        "reach_views": 4051,
+        "likes": 24,
         "comments": 18,
         "shares": 0,
-        "like_view_ratio": 0.006,
-        "score": 1907.9400627911916,
-        "avg_score": 82.95,
+        "like_view_ratio": 0.0059,
+        "score": 1958.8824828333036,
+        "avg_score": 81.62,
         "qualified": true
       }
     ],
@@ -629,20 +629,20 @@
         "comments": 17,
         "shares": 0,
         "like_view_ratio": 0.0074,
-        "score": 1977.1258385355836,
-        "avg_score": 104.06,
+        "score": 1973.1652654775178,
+        "avg_score": 103.85,
         "qualified": true
       },
       {
         "key": "friend_roast_snap",
-        "videos": 18,
-        "reach_views": 3825,
-        "likes": 25,
-        "comments": 14,
+        "videos": 17,
+        "reach_views": 3698,
+        "likes": 24,
+        "comments": 13,
         "shares": 0,
         "like_view_ratio": 0.0065,
-        "score": 1684.8642706402402,
-        "avg_score": 93.6,
+        "score": 1617.347101705977,
+        "avg_score": 95.14,
         "qualified": true
       },
       {
@@ -653,20 +653,20 @@
         "comments": 7,
         "shares": 0,
         "like_view_ratio": 0.0023,
-        "score": 316.07579215095114,
-        "avg_score": 39.51,
+        "score": 312.53538112732673,
+        "avg_score": 39.07,
         "qualified": true
       },
       {
         "key": "contradiction",
         "videos": 7,
-        "reach_views": 390,
+        "reach_views": 391,
         "likes": 0,
         "comments": 5,
         "shares": 0,
         "like_view_ratio": 0.0,
-        "score": 518.7803032483245,
-        "avg_score": 74.11,
+        "score": 486.4995839273618,
+        "avg_score": 69.5,
         "qualified": false
       },
       {
@@ -677,8 +677,20 @@
         "comments": 4,
         "shares": 0,
         "like_view_ratio": 0.0048,
-        "score": 247.37728021675105,
-        "avg_score": 49.48,
+        "score": 245.20275509935664,
+        "avg_score": 49.04,
+        "qualified": false
+      },
+      {
+        "key": "cliffhanger_open",
+        "videos": 4,
+        "reach_views": 166,
+        "likes": 0,
+        "comments": 2,
+        "shares": 0,
+        "like_view_ratio": 0.0,
+        "score": 186.66666666666666,
+        "avg_score": 46.67,
         "qualified": false
       },
       {
@@ -689,20 +701,8 @@
         "comments": 1,
         "shares": 0,
         "like_view_ratio": 0.0152,
-        "score": 158.6040469391979,
-        "avg_score": 39.65,
-        "qualified": false
-      },
-      {
-        "key": "cliffhanger_open",
-        "videos": 2,
-        "reach_views": 140,
-        "likes": 0,
-        "comments": 1,
-        "shares": 0,
-        "like_view_ratio": 0.0,
-        "score": 64.82733971313846,
-        "avg_score": 32.41,
+        "score": 151.1234024666169,
+        "avg_score": 37.78,
         "qualified": false
       },
       {
@@ -755,14 +755,15 @@
       }
     ],
     "comment_themes": [
-      "Friends tagging each other for relatable quirks (late arrivals, snack stealing, UPI fails)",
-      "Calls to rate everyday situations (snack survival, chaos, excuses)",
-      "Requests to share with specific friend archetypes (the ‘always‑late’ buddy, the ‘free‑pie’ lover, the ‘UPI wizard’)"
+      "Tag‑friend challenges that highlight typical campus quirks",
+      "Quick polls about snack choices, last‑minute excuses, and exam panic",
+      "Calls to share with the “always‑late” or “UPI wizard” friend",
+      "Relatable scenarios involving canteen queues, battery drain, and free Wi‑Fi bragging"
     ],
-    "dynamic_guidance": "Lead with a punchy, 2‑second visual hook that mirrors a common college/canteen moment, then quickly cut to a fast‑paced, exaggerated reaction. End each short with a silent on‑screen prompt (e.g., “Tag your snack‑stealing friend!”) rather than a spoken call‑out.",
+    "dynamic_guidance": "Start each short with a punchy visual hook that mirrors a common college moment within the first 2 seconds, then keep the pacing tight with rapid cuts and a clear on‑screen call‑to‑action at the end. Use familiar Indian campus settings—canteen lines, cricket grounds, exam halls—to boost shareability without embedding the ask in dialogue.",
     "suggested_future_hooks": [
-      "‘Ever seen a canteen line turn into a battlefield for the last samosa?’",
-      "‘When your Wi‑Fi brag backfires during a group project…’"
+      "“Ever seen a pen that refuses to write after the first line? Watch what happens next!”",
+      "“What’s the most ridiculous excuse you’ve used to skip a group project? Drop it in the comments!”"
     ]
   }
 }
