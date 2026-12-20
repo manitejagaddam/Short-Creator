@@ -1,10 +1,265 @@
 {
   "channel": "zinker",
-  "updated_at": "2026-12-14T11:26:06+05:30",
+  "updated_at": "2026-12-21T00:58:50+05:30",
   "dry_run": false,
-  "youtube_comments_count": 0,
-  "youtube_comments": [],
-  "replied_comment_ids": [],
+  "youtube_comments_count": 25,
+  "youtube_comments": [
+    {
+      "thread_id": "UgzV8eSOV527IiVttil4AaABAg",
+      "top_comment_id": "UgzV8eSOV527IiVttil4AaABAg",
+      "video_id": "48tth4vJc9s",
+      "author": "@Zinker-stickman",
+      "text": "Which one are you? Be honest.",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-20T09:04:35Z"
+    },
+    {
+      "thread_id": "UgzSSqUqv21U3q3tYwp4AaABAg",
+      "top_comment_id": "UgzSSqUqv21U3q3tYwp4AaABAg",
+      "video_id": "h2l6JtUaFy8",
+      "author": "@Zinker-stickman",
+      "text": "Which one are you? Be honest.",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-20T04:35:37Z"
+    },
+    {
+      "thread_id": "UgwkRNZlp1QiOECpMxZ4AaABAg",
+      "top_comment_id": "UgwkRNZlp1QiOECpMxZ4AaABAg",
+      "video_id": "ZkM2TQY7FD8",
+      "author": "@Zinker-stickman",
+      "text": "Which one are you? Be honest.",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-19T14:58:53Z"
+    },
+    {
+      "thread_id": "Ugxug-eaRQEItmIsjP14AaABAg",
+      "top_comment_id": "Ugxug-eaRQEItmIsjP14AaABAg",
+      "video_id": "9eY3hEl1rP4",
+      "author": "@Zinker-stickman",
+      "text": "Which one are you? Be honest.",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-19T09:04:45Z"
+    },
+    {
+      "thread_id": "Ugz_4ntYBYWPtZ3QO154AaABAg",
+      "top_comment_id": "Ugz_4ntYBYWPtZ3QO154AaABAg",
+      "video_id": "PHXjoFQERO0",
+      "author": "@Zinker-stickman",
+      "text": "What would you grab first?",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-19T04:37:54Z"
+    },
+    {
+      "thread_id": "UgxdbtEFXNfYC_CEUHR4AaABAg",
+      "top_comment_id": "UgxdbtEFXNfYC_CEUHR4AaABAg",
+      "video_id": "ys3izilkCDs",
+      "author": "@Zinker-stickman",
+      "text": "Who in your group eats the last snack first?",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-18T15:07:00Z"
+    },
+    {
+      "thread_id": "UgzgaD6EzhGg0GQu0bV4AaABAg",
+      "top_comment_id": "UgzgaD6EzhGg0GQu0bV4AaABAg",
+      "video_id": "DQ-pPnmqJEI",
+      "author": "@Zinker-stickman",
+      "text": "Rate that excuse out of 10.",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-18T09:03:59Z"
+    },
+    {
+      "thread_id": "UgwXYzDbmH6NgGhHVmN4AaABAg",
+      "top_comment_id": "UgwXYzDbmH6NgGhHVmN4AaABAg",
+      "video_id": "Gd7CX90MKrw",
+      "author": "@Zinker-stickman",
+      "text": "Who’s your secret PDF savior?",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-18T06:09:48Z"
+    },
+    {
+      "thread_id": "UgzRkp9TO0B6HAVAFRl4AaABAg",
+      "top_comment_id": "UgzRkp9TO0B6HAVAFRl4AaABAg",
+      "video_id": "_hjjlWj7Uns",
+      "author": "@Zinker-stickman",
+      "text": "Rate the snack survival skill from 1‑10.",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-17T16:25:59Z"
+    },
+    {
+      "thread_id": "UgzNk9xs94yXAjThCpF4AaABAg",
+      "top_comment_id": "UgzNk9xs94yXAjThCpF4AaABAg",
+      "video_id": "1Qo9FxlStHg",
+      "author": "@Zinker-stickman",
+      "text": "Tag the ‘always‑late’ friend who needs this.",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-17T16:05:45Z"
+    },
+    {
+      "thread_id": "UgzEvgM0ghIw0Ez3JaF4AaABAg",
+      "top_comment_id": "UgzEvgM0ghIw0Ez3JaF4AaABAg",
+      "video_id": "N4HCkGk1Rm8",
+      "author": "@Zinker-stickman",
+      "text": "Tag the friend who loves free pie!",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-17T04:45:53Z"
+    },
+    {
+      "thread_id": "Ugz62zXwA1fxOsCgoCN4AaABAg",
+      "top_comment_id": "Ugz62zXwA1fxOsCgoCN4AaABAg",
+      "video_id": "xDCOGJea3uk",
+      "author": "@Zinker-stickman",
+      "text": "Which interruption would you blame for a low score?",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-16T14:30:39Z"
+    },
+    {
+      "thread_id": "UgxzPJZT0VD-LKoH6Y94AaABAg",
+      "top_comment_id": "UgxzPJZT0VD-LKoH6Y94AaABAg",
+      "video_id": "xlB2ICjrxNg",
+      "author": "@Zinker-stickman",
+      "text": "Send this to the friend who thinks they’re a UPI wizard.",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-16T07:14:43Z"
+    },
+    {
+      "thread_id": "Ugy3ZvWGzdDLeOr2NqV4AaABAg",
+      "top_comment_id": "Ugy3ZvWGzdDLeOr2NqV4AaABAg",
+      "video_id": "ZK6YXMfks1E",
+      "author": "@Zinker-stickman",
+      "text": "Send this to the friend who argues with their phone",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-16T04:00:04Z"
+    },
+    {
+      "thread_id": "Ugy4ck1PhSro7iqASnF4AaABAg",
+      "top_comment_id": "Ugy4ck1PhSro7iqASnF4AaABAg",
+      "video_id": "ziU8HAmq19o",
+      "author": "@Zinker-stickman",
+      "text": "Rate the chaos from 1 to 10.",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-15T23:16:21Z"
+    },
+    {
+      "thread_id": "UgzZ0riEkfVECx1FSsB4AaABAg",
+      "top_comment_id": "UgzZ0riEkfVECx1FSsB4AaABAg",
+      "video_id": "g7iAR08YAw0",
+      "author": "@Zinker-stickman",
+      "text": "Tag the friend who always &#39;gets&#39; discounts.",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-15T18:01:47Z"
+    },
+    {
+      "thread_id": "UgzuecAUzavzbgfoBAd4AaABAg",
+      "top_comment_id": "UgzuecAUzavzbgfoBAd4AaABAg",
+      "video_id": "xadf6X_Jbts",
+      "author": "@Zinker-stickman",
+      "text": "Tag a friend who brakes like a roller coaster!",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-15T05:44:31Z"
+    },
+    {
+      "thread_id": "UgwhFsyXfQajSYbAjyR4AaABAg",
+      "top_comment_id": "UgwhFsyXfQajSYbAjyR4AaABAg",
+      "video_id": "ejuf5g_YlKk",
+      "author": "@Zinker-stickman",
+      "text": "Tag your confident friend who pulls a PUSH door twice and blames the lock!",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-14T15:04:50Z"
+    },
+    {
+      "thread_id": "Ugx8Wlf0mXRKSTzpVtB4AaABAg",
+      "top_comment_id": "Ugx8Wlf0mXRKSTzpVtB4AaABAg",
+      "video_id": "xnEorInOYoU",
+      "author": "@Zinker-stickman",
+      "text": "Tag THAT friend who borrows a brand-new pen and returns it chewed up without the cap!",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-14T12:01:37Z"
+    },
+    {
+      "thread_id": "UgwQ1TSomzpTtK9ILXN4AaABAg",
+      "top_comment_id": "UgwQ1TSomzpTtK9ILXN4AaABAg",
+      "video_id": "Geq5-JwIkDI",
+      "author": "@Zinker-stickman",
+      "text": "Tag someone whose phone battery dies instantly.",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-14T05:25:11Z"
+    },
+    {
+      "thread_id": "UgzFTnMXRlHNzIKjuXV4AaABAg",
+      "top_comment_id": "UgzFTnMXRlHNzIKjuXV4AaABAg",
+      "video_id": "dLYR0fQ3MBQ",
+      "author": "@Zinker-stickman",
+      "text": "Tag your friend whose payment app magically stops working only when the food bill arrives!",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-13T14:34:07Z"
+    },
+    {
+      "thread_id": "Ugw0oAOnX3TDq1AGBth4AaABAg",
+      "top_comment_id": "Ugw0oAOnX3TDq1AGBth4AaABAg",
+      "video_id": "olvn4WDGo10",
+      "author": "@Zinker-stickman",
+      "text": "Tag THAT friend who cries &#39;I studied nothing!&#39; and steals first rank every time!",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-13T09:03:04Z"
+    },
+    {
+      "thread_id": "Ugz56AFuqRTxqkWWz9Z4AaABAg",
+      "top_comment_id": "Ugz56AFuqRTxqkWWz9Z4AaABAg",
+      "video_id": "eNmIMoBI7kI",
+      "author": "@Zinker-stickman",
+      "text": "Tag the buddy who always peeks over your shoulder!",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-13T03:33:21Z"
+    },
+    {
+      "thread_id": "Ugz_E8X8cdlMlGz74Hh4AaABAg",
+      "top_comment_id": "Ugz_E8X8cdlMlGz74Hh4AaABAg",
+      "video_id": "CH--_DZHDeg",
+      "author": "@Zinker-stickman",
+      "text": "Mention the friend who does that slow awkward fake-jog whenever you hold a door open!",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-12T14:34:16Z"
+    },
+    {
+      "thread_id": "Ugyu7ql1P5FO6FfQcnN4AaABAg",
+      "top_comment_id": "Ugyu7ql1P5FO6FfQcnN4AaABAg",
+      "video_id": "-Hy93g4bW9s",
+      "author": "@Zinker-stickman",
+      "text": "Tag your friend who hits you with &#39;Haha totally!&#39; when they clearly missed the whole story!",
+      "likes": 0,
+      "total_replies": 0,
+      "published_at": "2026-12-12T09:04:13Z"
+    }
+  ],
+  "replied_comment_ids": [
+    "UgzV8eSOV527IiVttil4AaABAg",
+    "UgzSSqUqv21U3q3tYwp4AaABAg",
+    "UgwkRNZlp1QiOECpMxZ4AaABAg"
+  ],
   "instagram_tags": {
     "ok": true,
     "permission_missing": false,
@@ -28,5 +283,34 @@
     "remaining": 98,
     "quota_duration": 86400
   },
-  "facebook_page_insights": {}
+  "facebook_page_insights": {
+    "page_post_engagements": 25,
+    "page_views_total": 0,
+    "page_follows": 0,
+    "page_video_views": 3
+  },
+  "last_reply_at": "2026-12-21T00:59:06+05:30",
+  "recent_replies": [
+    {
+      "comment_id": "UgzV8eSOV527IiVttil4AaABAg",
+      "video_id": "48tth4vJc9s",
+      "comment_preview": "Which one are you? Be honest.",
+      "reply_text": "Just a curious mind sharing fun ideas, hoping you enjoy every moment!",
+      "reply_id": "UgzV8eSOV527IiVttil4AaABAg.Aed2N0KC8MCAee9p9ueGhv"
+    },
+    {
+      "comment_id": "UgzSSqUqv21U3q3tYwp4AaABAg",
+      "video_id": "h2l6JtUaFy8",
+      "comment_preview": "Which one are you? Be honest.",
+      "reply_text": "I'm just the curious mind behind the videos, sharing fun discoveries with you!",
+      "reply_id": "UgzSSqUqv21U3q3tYwp4AaABAg.AecZa3l_mt5Aee9peBBOow"
+    },
+    {
+      "comment_id": "UgwkRNZlp1QiOECpMxZ4AaABAg",
+      "video_id": "ZkM2TQY7FD8",
+      "comment_preview": "Which one are you? Be honest.",
+      "reply_text": "I’m just the curious mind behind the videos, sharing fun and learning together!",
+      "reply_id": "UgwkRNZlp1QiOECpMxZ4AaABAg.Aeb67AEjUsXAee9q9rTvhF"
+    }
+  ]
 }

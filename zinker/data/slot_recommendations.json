@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21T00:14:01+05:30",
+  "generated_at": "2026-12-21T00:59:06+05:30",
   "channel": "zinker",
   "display_name": "Zinker",
   "daily_quota": 3,
   "sample_count": 87,
   "confidence": "high",
-  "insights_updated_at": "2026-12-21T00:13:25+05:30",
+  "insights_updated_at": "2026-12-21T00:58:23+05:30",
   "slot_rankings": [
     {
       "slot": "morning_0900",
@@ -61,7 +61,7 @@
       "views": 4979,
       "likes": 28,
       "comments": 23,
-      "total_score": 6515.1,
+      "total_score": 6515.099999999999,
       "avg_score": 217.17,
       "avg_views": 166.0,
       "avg_view_percentage": 38.73,
@@ -156,9 +156,7 @@
       "cron_utc": [
         "34 5 * * *"
       ],
-      "composite_index": 96.5,
-      "us_et": "00:30 EST",
-      "us_pt": "21:30 PST"
+      "composite_index": 96.5
     },
     {
       "window": "India peak evening comedy + US morning (09:30 EST / 06:30 PST)",
@@ -169,9 +167,7 @@
       "cron_utc": [
         "47 14 * * *"
       ],
-      "composite_index": 91.3,
-      "us_et": "09:30 EST",
-      "us_pt": "06:30 PST"
+      "composite_index": 91.3
     },
     {
       "window": "India afternoon break / post-class scroll (16:45 IST alt vs 14:30 IST)",
@@ -182,9 +178,7 @@
       "cron_utc": [
         "4 11 * * *"
       ],
-      "composite_index": 87.3,
-      "us_et": "06:00 EST",
-      "us_pt": "03:00 PST"
+      "composite_index": 87.3
     }
   ],
   "playlist_end_linking_readiness": {
