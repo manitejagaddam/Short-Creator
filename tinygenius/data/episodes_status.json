@@ -3910,6 +3910,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_37_how_burrs_on_a_dog_s_fur_invented_velcro.mp4",
       "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_37_how_burrs_on_a_dog_s_fur_invented_velcro_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/TSrm6zqn29w",
       "youtube_playlist_id": "PLQWGD97tWyDk",
@@ -3922,7 +3923,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-20T13:19:12+05:30",
+      "updated_at": "2026-12-20T07:49:13.15111+00:00",
       "last_uploaded_at": "2026-12-20T13:19:12+05:30",
       "script_override": [
         {
@@ -3989,6 +3990,8 @@
           "pause_after_sec": 0.12
         }
       ],
+      "visual_verified": true,
+      "tts_lang": "te-IN",
       "hook_framework": "curiosity_gap",
       "guess_prompt": "A na B na? Munduga guess cheyandi!",
       "cheat_sheet": {
@@ -4000,25 +4003,7 @@
         ]
       },
       "bgm_preset": "play_kalimba_skip",
-      "tts_lang": "te-IN",
-      "subtitle_style": "tenglish",
-      "visual_verified": true,
-      "facebook_crosspost_mode": "ig_crosspost",
-      "upload_operations": {
-        "youtube": {
-          "title_hash": "8bc8812094d30ec7ca661636875ec2bf86150716ae348b585fffe138d4cb2308",
-          "key": "tiny_genius:short:37:youtube:194c742ab03d25ed2fe4cc96fb618bcb45b985687387a8ca82b86705783c3022",
-          "attempt": "3d419e3c25564419988a566b583e4f5e",
-          "status": "confirmed",
-          "day": "2026-12-19",
-          "started": "2026-12-20T13:19:03.366877+05:30",
-          "receipt": {
-            "video_id": "TSrm6zqn29w",
-            "url": "https://www.youtube.com/shorts/TSrm6zqn29w"
-          }
-        }
-      },
-      "youtube_uploaded_at": "2026-12-20T13:19:11+05:30"
+      "subtitle_style": "tenglish"
     },
     {
       "episode_id": 9,
@@ -6815,10 +6800,10 @@
       "episode_id": 157,
       "sequence_no": 74,
       "playlist_key": "magical_math_v1",
-      "day": 14,
-      "week": 2,
+      "day": 15,
+      "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-20",
+      "scheduled_date": "2026-12-21",
       "slot": "slot_4_1630",
       "publish_time_ist": "16:30",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
@@ -6857,7 +6842,7 @@
       "llm_source": "script_creator",
       "visual_source": null,
       "created_at": "2026-12-16T13:24:44.516515+00:00",
-      "updated_at": "2026-12-20T05:09:53.637354+00:00",
+      "updated_at": "2026-12-20T20:02:16+05:30",
       "script_override": [
         {
           "id": 1,
@@ -6963,7 +6948,8 @@
       },
       "topic_category": "free",
       "topic_source": "script_creator",
-      "quiz_question": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?"
+      "quiz_question": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?",
+      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [6]/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry."
     },
     {
       "episode_id": 158,
