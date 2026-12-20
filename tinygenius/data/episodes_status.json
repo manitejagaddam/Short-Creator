@@ -3780,12 +3780,11 @@
         "science shorts"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_71_why_lakes_freeze_only_on_top_never_from_the_bottom.mp4",
       "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_71_why_lakes_freeze_only_on_top_never_from_the_bottom_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797332468/tiny_genius/episodes/ep_71.mp4",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/SrsTD_XHpZs",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
       "youtube_scheduled_at": null,
       "instagram_url": "https://www.instagram.com/reel/Dg9-7vBAEqu/",
@@ -3796,9 +3795,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-17T06:48:40.009399+00:00",
-      "last_uploaded_at": "2026-12-15T17:33:48+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
+      "updated_at": "2026-12-20T08:35:15+05:30",
+      "last_uploaded_at": "2026-12-20T08:35:15+05:30",
       "script_override": [
         {
           "id": 1,
@@ -3865,8 +3863,23 @@
         }
       ],
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_71",
-      "hook_framework": "myth_buster"
+      "hook_framework": "myth_buster",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "a43eb8baad5c2eb7ed90cc357984722da7aae84a50af4a458615022c08456840",
+          "key": "tiny_genius:short:71:youtube:ca7b5b855b73f71f784e5f7204f4cbdd0925ba6e74c4339ad91e40d5e8267f62",
+          "attempt": "82944556fe44426fb31fd0a3fcf546b3",
+          "status": "confirmed",
+          "day": "2026-12-19",
+          "started": "2026-12-20T08:35:08.401073+05:30",
+          "receipt": {
+            "video_id": "SrsTD_XHpZs",
+            "url": "https://www.youtube.com/shorts/SrsTD_XHpZs"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-20T08:35:14+05:30"
     },
     {
       "episode_id": 37,
@@ -9879,34 +9892,52 @@
     },
     {
       "episode_id": 164,
+      "sequence_no": 164,
+      "playlist_key": "science_mysteries_v1",
+      "day": 13,
+      "week": 2,
+      "week_label": "",
       "scheduled_date": "2026-12-19",
       "slot": "slot_1_0730",
       "publish_time_ist": "07:30",
-      "day": 13,
-      "week": 2,
-      "status": "uploaded",
-      "topic_source": "script_creator",
-      "sequence_no": 164,
-      "title": "Why Does a Rainbow Look Like a Smiling Bow?",
-      "playlist_key": "science_mysteries_v1",
+      "series": "Series 4: Science & Everyday Mysteries",
+      "series_key": "science_mysteries",
       "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
       "playlist_volume": 1,
-      "llm_source": "script_override",
-      "hook": "ఎందుకు వానలో వంకర హసిస్తుందో? పూర్తి వలయం?",
-      "youtube_playlist_id": "PLXZPhFIfhl5o",
-      "series_key": "science_mysteries",
-      "series": "Series 4: Science & Everyday Mysteries",
-      "use_mascot": true,
+      "playlist_order": 20,
       "visual_mode": "explainer_mascot",
-      "tts_lang": "te-IN",
+      "use_mascot": true,
+      "title": "Why Does a Rainbow Look Like a Smiling Bow?",
+      "hook": "ఎందుకు వానలో వంకర హసిస్తుందో? పూర్తి వలయం?",
       "takeaway": "వర్షం తర్వాత వంకర వలయం నేలతో బ్లాక్ అయి, మాత్రమే అర్ధ భాగం కనిపిస్తుంది.",
-      "topic_category": "free",
+      "visual_idea": "A curious Telugu child in a bright kitchen doorway, eyes wide, pointing at a rainbow arch outside, raindrops glistening on the window, soft monsoon light.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
+      "youtube_title": "",
+      "youtube_description": "",
       "youtube_tags": [
         "Telugu",
         "Tiny Genius",
         "Kids Education",
         "science"
       ],
+      "instagram_caption": "",
+      "status": "uploaded",
+      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_164_why_does_a_rainbow_look_like_a_smiling_bow.mp4",
+      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_164_why_does_a_rainbow_look_like_a_smiling_bow_poster.png",
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/IoGKBXDynjU",
+      "youtube_playlist_id": "PLXZPhFIfhl5o",
+      "youtube_scheduled_at": null,
+      "instagram_url": "https://www.instagram.com/reel/DhI6AQWBAyc/",
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": 100.0,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
+      "created_at": "2026-12-19T14:31:29.793256+00:00",
+      "updated_at": "2026-12-19T17:52:58.490589+00:00",
+      "last_uploaded_at": "2026-12-19T23:22:56+05:30",
       "script_override": [
         {
           "id": 1,
@@ -10000,8 +10031,10 @@
           "deity": ""
         }
       ],
+      "visual_verified": true,
+      "tts_lang": "te-IN",
+      "hook_framework": "curiosity_gap",
       "guess_prompt": "మీ ఊహ ఏమిటి? వంకర ఎందుకు ఆర్ధంగా మాత్రమే?",
-      "quiz_question": "మీ ఊహ ఏమిటి? వంకర ఎందుకు ఆర్ధంగా మాత్రమే?",
       "cheat_sheet": {
         "title": "Why Does a Rainbow Look Like a Smiling Bow?",
         "bullets": [
@@ -10010,78 +10043,23 @@
           "వలయపు కేంద్రం ఆకాశంలో"
         ]
       },
-      "visual_idea": "A curious Telugu child in a bright kitchen doorway, eyes wide, pointing at a rainbow arch outside, raindrops glistening on the window, soft monsoon light.. Keep the same cast, clothing, palette and recurring props throughout.. Vertical 9:16, clear lower quarter, no lettering.",
-      "critic_score": 100.0,
-      "updated_at": "2026-12-19T23:22:56+05:30",
-      "creator": {
-        "date": "2026-12-19",
-        "version": 1,
-        "hash": "02bbf109495d9376b9afedadc35c6a118e74d7fc66ccc4d163c2db63c74b519d",
-        "category": "science",
-        "source": null,
-        "card": "sci",
-        "facts": [
-          {
-            "claim": "Rainbows are full circles, but we usually see only an arc because the ground blocks the rest of the circle.",
-            "sources": [
-              {
-                "url": "https://www.weather.gov/fgz/Rainbow",
-                "quote": "Typically, we only see a portion of the entire circle, leading to the bow shape."
-              }
-            ]
-          }
-        ],
-        "score": 77.4,
-        "revisions": 0,
-        "prompt_repairs": 0,
-        "topic_score": 87.81,
-        "topic_fallback": false,
-        "selected": true,
-        "script_fallback": false,
-        "prompt_score": null,
-        "reserve": 24,
-        "without_script": "729924b72a49bcdb3bbc2bbb128d9c758480d41670da4a72457158753cc69177"
-      },
-      "playlist_order": 20,
-      "visual_source": "cloudflare_flux",
-      "hook_framework": "curiosity_gap",
       "bgm_preset": "play_marimba_bounce",
       "subtitle_style": "tenglish",
-      "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_164_why_does_a_rainbow_look_like_a_smiling_bow.mp4",
-      "visual_verified": true,
-      "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_164_why_does_a_rainbow_look_like_a_smiling_bow_poster.png",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "upload_operations": {
-        "youtube": {
-          "title_hash": "8827550498f669448578c2a88b8066d257598b0e3a58211085593ac2d046c93f",
-          "key": "tiny_genius:short:164:youtube:8295bdc6147b842b0c43e5caa71a6c4dd056d2d66a0a6155f4e4d6224f1c278a",
-          "attempt": "27259a36449742a689f3e0c33a47e6cc",
-          "status": "confirmed",
-          "day": "2026-12-19",
-          "started": "2026-12-19T23:20:59.407509+05:30",
-          "receipt": {
-            "video_id": "IoGKBXDynjU",
-            "url": "https://www.youtube.com/shorts/IoGKBXDynjU"
-          }
-        },
-        "instagram": {
-          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "key": "tiny_genius:short:164:instagram:8295bdc6147b842b0c43e5caa71a6c4dd056d2d66a0a6155f4e4d6224f1c278a",
-          "attempt": "ec64eb66c64141eaac376566d3d16b7a",
-          "status": "confirmed",
-          "day": "2026-12-19",
-          "started": "2026-12-19T23:21:07.931152+05:30",
-          "receipt": {
-            "media_id": "18381945682240552",
-            "url": "https://www.instagram.com/reel/DhI6AQWBAyc/"
-          }
-        }
-      },
-      "youtube_url": "https://www.youtube.com/shorts/IoGKBXDynjU",
-      "youtube_uploaded_at": "2026-12-19T23:21:04+05:30",
-      "last_uploaded_at": "2026-12-19T23:22:56+05:30",
-      "ig_media_id": "18381945682240552",
-      "instagram_url": "https://www.instagram.com/reel/DhI6AQWBAyc/"
+      "topic_category": "free",
+      "topic_source": "script_creator",
+      "quiz_question": "మీ ఊహ ఏమిటి? వంకర ఎందుకు ఆర్ధంగా మాత్రమే?"
+    },
+    {
+      "episode_id": 165,
+      "scheduled_date": "2026-12-20",
+      "slot": "slot_1_0730",
+      "publish_time_ist": "07:30",
+      "day": 14,
+      "week": 2,
+      "status": "pending",
+      "topic_source": "script_creator",
+      "sequence_no": 165,
+      "creator_pending": "2026-12-20"
     }
   ],
   "brand_name": "Tiny Genius",
@@ -10136,8 +10114,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-19T23:22:56+05:30",
-  "last_uploaded_ep_id": 164,
+  "last_uploaded_at": "2026-12-20T08:35:15+05:30",
+  "last_uploaded_ep_id": 71,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",
