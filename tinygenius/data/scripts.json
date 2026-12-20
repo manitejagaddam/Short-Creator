@@ -5005,22 +5005,6 @@
   },
   {
     "story": {
-      "episode_id": 165,
-      "title": null,
-      "series": null,
-      "series_key": null,
-      "hook": null,
-      "takeaway": null,
-      "visual_idea": null,
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 166,
       "title": "How a Stubborn Burr Invented the Velcro on Your Shoes",
       "series": "Series 3: Amazing Animals & Cool Inventions",
@@ -5126,6 +5110,22 @@
         "deity": ""
       }
     ],
+    "video_generated": true,
+    "video_title": "How a Stubborn Burr Invented the Velcro on Your Shoes"
+  },
+  {
+    "story": {
+      "episode_id": 165,
+      "title": null,
+      "series": null,
+      "series_key": null,
+      "hook": null,
+      "takeaway": null,
+      "visual_idea": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
     "video_generated": false,
     "video_title": null
   }

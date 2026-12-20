@@ -10147,32 +10147,20 @@
       "quiz_question": "మీ ఊహ ఏమిటి? వంకర ఎందుకు ఆర్ధంగా మాత్రమే?"
     },
     {
-      "episode_id": 165,
-      "scheduled_date": "2026-12-20",
-      "slot": "slot_1_0730",
-      "publish_time_ist": "07:30",
-      "day": 14,
-      "week": 2,
-      "status": "pending",
-      "topic_source": "script_creator",
-      "sequence_no": 165,
-      "creator_pending": "2026-12-20"
-    },
-    {
       "episode_id": 166,
       "scheduled_date": "2026-12-20",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
       "day": 14,
       "week": 2,
-      "status": "pending",
+      "status": "uploaded",
       "topic_source": "script_creator",
       "sequence_no": 166,
       "title": "How a Stubborn Burr Invented the Velcro on Your Shoes",
       "playlist_key": "animals_inventions_v1",
       "playlist_name": "Tiny Genius: Amazing Animals & Cool Inventions",
       "playlist_volume": 1,
-      "llm_source": "script_creator",
+      "llm_source": "script_override",
       "hook": "బొబ్బలు మీ షూకు ఎందుకు అంటిస్తాయి?",
       "youtube_playlist_id": "PLQWGD97tWyDk",
       "series_key": "animals_inventions",
@@ -10284,7 +10272,7 @@
       "guess_prompt": "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
       "quiz_question": "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
       "cheat_sheet": {
-        "title": "How a Stubborn Burr Invented the Velcro on Your Shoes",
+        "title": "How a Stubborn Burr Invented the Velcro on",
         "bullets": [
           "బొబ్బల ఉపరితలం హుక్‌లతో ఉంటుంది",
           "వెల్‌క్రో హుక్‑అండ్‑లూప్",
@@ -10293,7 +10281,7 @@
       },
       "visual_idea": "View from waist up shows the child's right hand pulling the red Velcro strap on his shoe, fingers curled around tiny hooks; his wide eyes sparkle with curiosity; a single burr lies beside the shoe; streaming warm light from left highlights the strap against a soft pastel background, leaving the lower quarter empty. Child in bright yellow shirt, denim shorts, brown shoes with red Velcro straps; coat navy blue; burr brown; George de Mestral in white lab coat, silver. Vertical 9:16, clear lower quarter, no lettering.",
       "critic_score": 97.1,
-      "updated_at": "2026-12-20T21:33:21+05:30",
+      "updated_at": "2026-12-20T23:29:14+05:30",
       "creator": {
         "date": "2026-12-20",
         "version": 1,
@@ -10324,7 +10312,57 @@
         "without_script": "91c0aa60cf5005fdce36cdb9c9891b96081f943491cd4bf24f33fa61a93b4d10"
       },
       "playlist_order": 18,
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted)."
+      "visual_source": "cloudflare_flux",
+      "hook_framework": "curiosity_gap",
+      "bgm_preset": "tech_chip_pulse",
+      "subtitle_style": "tenglish",
+      "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_166_how_a_stubborn_burr_invented_the_velcro_on_your_shoes.mp4",
+      "visual_verified": true,
+      "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_166_how_a_stubborn_burr_invented_the_velcro_on_your_shoes_poster.png",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "17c64a2a827f697030d271a27a9158058afaeb4b31a60c4c0dc3460020ff7ab2",
+          "key": "tiny_genius:short:166:youtube:41d43bbc0f3bc6adb4a4a2bcde0cd906844459c40873c2293f2cb943a508b3d2",
+          "attempt": "611c24640abb494182d70065c2c0730b",
+          "status": "confirmed",
+          "day": "2026-12-20",
+          "started": "2026-12-20T23:26:37.644626+05:30",
+          "receipt": {
+            "video_id": "yCzBJAEWy2k",
+            "url": "https://www.youtube.com/shorts/yCzBJAEWy2k"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "tiny_genius:short:166:instagram:41d43bbc0f3bc6adb4a4a2bcde0cd906844459c40873c2293f2cb943a508b3d2",
+          "attempt": "ea5b03e1119b4b3b9333c74de05c67ad",
+          "status": "confirmed",
+          "day": "2026-12-20",
+          "started": "2026-12-20T23:26:46.833668+05:30",
+          "receipt": {
+            "media_id": "18118454075152686",
+            "url": "https://www.instagram.com/reel/DhLfhs6gBJA/"
+          }
+        }
+      },
+      "youtube_url": "https://www.youtube.com/shorts/yCzBJAEWy2k",
+      "youtube_uploaded_at": "2026-12-20T23:26:43+05:30",
+      "last_uploaded_at": "2026-12-20T23:29:13+05:30",
+      "ig_media_id": "18118454075152686",
+      "instagram_url": "https://www.instagram.com/reel/DhLfhs6gBJA/"
+    },
+    {
+      "episode_id": 165,
+      "scheduled_date": "2026-12-20",
+      "slot": "slot_1_0730",
+      "publish_time_ist": "07:30",
+      "day": 14,
+      "week": 2,
+      "status": "pending",
+      "topic_source": "script_creator",
+      "sequence_no": 165,
+      "creator_pending": "2026-12-20"
     }
   ],
   "brand_name": "Tiny Genius",
@@ -10379,8 +10417,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-20T13:19:12+05:30",
-  "last_uploaded_ep_id": 37,
+  "last_uploaded_at": "2026-12-20T23:29:13+05:30",
+  "last_uploaded_ep_id": 166,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",
