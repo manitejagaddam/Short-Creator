@@ -1,12 +1,23 @@
 {
   "date": "2026-12-20",
   "version": 1,
-  "approved": {},
-  "errors": {
-    "165": "Invalid editorial output ValueError"
+  "approved": {
+    "157": {
+      "score": 97.4,
+      "category": "math",
+      "reserve_id": "3a9fbcbb12cc001c5f4578e4efbddf01c9118534a5571731350ffe65621c5c50",
+      "reason": "Fact checker rejected premise"
+    }
   },
-  "calls": 4,
-  "rejected": [],
+  "errors": {
+    "165": "Invalid editorial output ValueError",
+    "166": "Invalid editorial output ValueError"
+  },
+  "calls": 12,
+  "rejected": [
+    "157:0",
+    "157:1"
+  ],
   "progress": {
     "113:0": {
       "facts": [
@@ -337,141 +348,119 @@
       },
       "selected": true,
       "revisions": 0
-    }
-  },
-  "fifo": [
-    {
-      "data": {
-        "channel": "tiny_genius",
-        "topic": {
-          "category": "math",
-          "title": "A Paper Pizza With Two Straight Cuts",
-          "angle": "Two perpendicular cuts through a circle's centre give four equal sectors.",
-          "news": null,
-          "evergreen_reserve": true
-        },
-        "story": {
-          "title": "A Paper Pizza With Two Straight Cuts",
-          "hook": "రెండు గీతలతో నలుగురికి పిజ్జా పంచగలవా?",
-          "scenes": [
+    },
+    "166:0": {
+      "facts": [
+        {
+          "claim": "George de Mestral invented hook‑and‑loop fasteners (Velcro) after observing burrs clinging to clothing.",
+          "sources": [
             {
-              "id": 1,
-              "narration": "రెండు గీతలతో నలుగురికి పిజ్జా పంచగలవా?",
-              "pause_after_sec": 0.13,
-              "delivery": "curious",
-              "title": "four eager children around a circular paper pizza",
-              "subtitle_tenglish": "Rendu geethalatho naluguriki pizza panchagalavaa?",
-              "visual_prompt": "Close view of four eager children around a circular paper pizza. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": true,
-              "image_query": "A Paper Pizza",
-              "deity": ""
-            },
-            {
-              "id": 2,
-              "narration": "తెల్ల కాగితం మీద ఒక గుండ్రని పిజ్జా గీయి.",
-              "pause_after_sec": 0.13,
-              "delivery": "curious",
-              "title": "pencil drawing a round paper pizza with tomato toppings",
-              "subtitle_tenglish": "Thella kaagitham meeda oka gundrani pizza geeyi.",
-              "visual_prompt": "Wide establishing view of pencil drawing a round paper pizza with tomato toppings. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": false,
-              "image_query": "A Paper Pizza",
-              "deity": ""
-            },
-            {
-              "id": 3,
-              "narration": "మధ్యలో చిన్న చుక్క పెట్టుకుందాం.",
-              "pause_after_sec": 0.13,
-              "delivery": "curious",
-              "title": "blue pencil dot exactly at the centre",
-              "subtitle_tenglish": "Madhyalo chinna chukka pettukundaam.",
-              "visual_prompt": "Overhead view of blue pencil dot exactly at the centre. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": false,
-              "image_query": "A Paper Pizza",
-              "deity": ""
-            },
-            {
-              "id": 4,
-              "narration": "చుక్క మీదుగా నిలువు గీత గీయి.",
-              "pause_after_sec": 0.13,
-              "delivery": "curious",
-              "title": "a vertical diameter through the centre dot",
-              "subtitle_tenglish": "Chukka meedugaa niluvu geetha geeyi.",
-              "visual_prompt": "Low angle view of a vertical diameter through the centre dot. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": false,
-              "image_query": "A Paper Pizza",
-              "deity": ""
-            },
-            {
-              "id": 5,
-              "narration": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?",
-              "pause_after_sec": 0.45,
-              "delivery": "curious",
-              "title": "child holding a pencil horizontally above the paper",
-              "subtitle_tenglish": "Ippudu rendo geetha etu geeyaali?",
-              "visual_prompt": "Over shoulder view of child holding a pencil horizontally above the paper. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": false,
-              "image_query": "A Paper Pizza",
-              "deity": ""
-            },
-            {
-              "id": 6,
-              "narration": "అదే చుక్క మీదుగా అడ్డంగా గీయి.",
-              "pause_after_sec": 0.13,
-              "delivery": "delighted",
-              "title": "horizontal diameter meeting the first at a right angle",
-              "subtitle_tenglish": "Adhe chukka meedugaa addangaa geeyi.",
-              "visual_prompt": "Side view of horizontal diameter meeting the first at a right angle. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": true,
-              "image_query": "A Paper Pizza",
-              "deity": ""
-            },
-            {
-              "id": 7,
-              "narration": "నాలుగు సమానమైన ముక్కలు వచ్చాయి కదూ?",
-              "pause_after_sec": 0.13,
-              "delivery": "delighted",
-              "title": "four matching quarter circles moving toward four plates",
-              "subtitle_tenglish": "Naalugu samaanamaina mukkalu vachchaayi kadoo?",
-              "visual_prompt": "Front reaction view of four matching quarter circles moving toward four plates. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-              "visual_version": "ace060b0ff0d",
-              "review_image": true,
-              "image_query": "A Paper Pizza",
-              "deity": ""
-            }
-          ],
-          "takeaway": "Two perpendicular cuts through a circle's centre give four equal sectors.",
-          "guess_prompt": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?",
-          "cheat_sheet": [
-            "Mark the centre",
-            "Draw two perpendicular lines",
-            "Four equal shares"
-          ]
-        },
-        "meta": {
-          "date": "2026-12-18",
-          "version": 1,
-          "source": null,
-          "category": "math",
-          "score": 97.4,
-          "selected": true,
-          "manual_reserve": true,
-          "facts": [
-            {
-              "claim": "Two perpendicular cuts through a circle's centre give four equal sectors.",
-              "sources": []
+              "url": "https://www.invent.org/inductees/george-de-mestral",
+              "quote": "The idea came to him after observing the way a burr's barbed hooks clung to clothing."
             }
           ]
         }
+      ],
+      "stage": "write",
+      "draft": {
+        "title": "How a Stubborn Burr Invented the Velcro on Your Shoes",
+        "takeaway": "ప్రకృతిని గమనించడం ఆవిష్కారాన్ని సృష్టిస్తుంది",
+        "guess_prompt": "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
+        "cheat_sheet": [
+          "బొబ్బల ఉపరితలం హుక్‌లతో ఉంటుంది",
+          "వెల్‌క్రో హుక్‑అండ్‑లూప్",
+          "నిర్మాణం ప్రకృతిలోని పద్ధతి"
+        ],
+        "scenes": [
+          {
+            "id": 1,
+            "title": "కుతూహలం",
+            "narration": "బొబ్బలు మీ షూకు ఎందుకు అంటిస్తాయి?",
+            "subtitle_tenglish": "Bobbalu mee shoeku enduku antistayi?",
+            "delivery": "Curious",
+            "pause_after_sec": 0.5,
+            "image_query": "close-up child shoe Velcro hooks",
+            "visual_prompt": "Close-up of a child's shoe Velcro strap, bright background, focus on tiny hooks, child's face showing curiosity, medium shot"
+          },
+          {
+            "id": 2,
+            "title": "సాధారణ స్థలం",
+            "narration": "బొబ్బలతో నిండిన గడ్డి里, చిన్న పిల్లవాడు కోటపై బొబ్బను పట్టుకున్నాడు.",
+            "subtitle_tenglish": "Bobbalato nindina gaddi lo, chinna pillavadu kota pai bobbanu patukunnadu.",
+            "delivery": "Warm",
+            "pause_after_sec": 0.4,
+            "image_query": "child picking burr in garden",
+            "visual_prompt": "Wide shot of a garden with grass, a child in a bright shirt bending to pick a burr, smiling, sunny day"
+          },
+          {
+            "id": 3,
+            "title": "ఆశ్చర్యం",
+            "narration": "అది ఎలా బలంగా పట్టుకుంటుందో చూసి, అతను ఆలోచించాడు.",
+            "subtitle_tenglish": "Adi ela balanga patukuntundo choosi, athanu alochinchadu.",
+            "delivery": "Thoughtful",
+            "pause_after_sec": 0.4,
+            "image_query": "child examining burr stuck on coat",
+            "visual_prompt": "Medium shot of the child holding his coat with a burr stuck, looking puzzled, close-up on the burr"
+          },
+          {
+            "id": 4,
+            "title": "అనుమానం",
+            "narration": "బొబ్బలు చిన్న దంతాలు లాంటివో, వాటి కారణం ఏమిటి?",
+            "subtitle_tenglish": "Bobbalu chinna danthalu lantivo, vati karanam emiti?",
+            "delivery": "Playful",
+            "pause_after_sec": 0.6,
+            "image_query": "close-up of burr surface hooks",
+            "visual_prompt": "Close-up of a burr surface showing tiny hook-like teeth, soft lighting, depth of field highlighting hooks"
+          },
+          {
+            "id": 5,
+            "title": "వివరణ",
+            "narration": "బొబ్బల ఉపరితలం మైనపు హుక్‌లతో, నారాలు దానికి చొప్పుతాయి.",
+            "subtitle_tenglish": "Bobbala uparitlam mainapu hooklato, naralu daniki chopputhayi.",
+            "delivery": "Explanatory",
+            "pause_after_sec": 0.4,
+            "image_query": "burr hooks catching fibers illustration",
+            "visual_prompt": "Illustration style close-up of burr hooks catching tiny fibers, arrows showing attachment, neutral background"
+          },
+          {
+            "id": 6,
+            "title": "కనెక్షన్",
+            "narration": "ఇదే కారణంగా, జార్జ్ డి మెస్త్రాల్ బొబ్బల్ని చూసి వెల్‌క్రో ఆవిష్కరించాడు.",
+            "subtitle_tenglish": "Ide karananga, George de Mestral bobbalu choosi Velcro avishkarincharu.",
+            "delivery": "Calm",
+            "pause_after_sec": 0.5,
+            "image_query": "George de Mestral with burr and Velcro prototype",
+            "visual_prompt": "Medium shot of George de Mestral in a lab, holding a burr in one hand and a Velcro strip in the other, thoughtful expression"
+          },
+          {
+            "id": 7,
+            "title": "సారాంశం",
+            "narration": "అందుకే మీ షూకు బొబ్బల లాంటి హుక్-లూప్ బంధనం ఉంది!",
+            "subtitle_tenglish": "Anduke mee shoeku bobbala lanti hook-loop bandhanam undi!",
+            "delivery": "Satisfying",
+            "pause_after_sec": 0.3,
+            "image_query": "child fastening shoes with Velcro",
+            "visual_prompt": "Close-up of child's hands fastening shoe Velcro, joyful face in background, bright indoor lighting"
+          }
+        ]
       },
-      "id": "3a9fbcbb12cc001c5f4578e4efbddf01c9118534a5571731350ffe65621c5c50"
-    },
+      "assessment": {
+        "score": 97.1,
+        "findings": [
+          "Closing line lacks an open '?' curiosity question"
+        ]
+      },
+      "feedback": {
+        "score": 97.1,
+        "notes": [
+          "Closing line lacks an open '?' curiosity question"
+        ]
+      },
+      "selected": true,
+      "revisions": 0
+    }
+  },
+  "fifo": [
     {
       "data": {
         "channel": "tiny_genius",
@@ -1146,6 +1135,12 @@
       "title": "Why Do Elephants Flap Their Ears? The Cool Mystery",
       "score": 96.1,
       "original_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "166": {
+      "token": "166:0",
+      "title": "How a Stubborn Burr Invented the Velcro on Your Shoes",
+      "score": 97.1,
+      "original_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
     }
   },
   "assignments": {
@@ -1194,6 +1189,72 @@
           "date": "Sun, 20 Dec 2026 00:12:02 GMT",
           "excerpt": "Are Wild Animals Miserable? - The New Atlantis"
         }
+      }
+    ],
+    "157": [
+      {
+        "category": "history",
+        "title": "Mystery of the Hidden Stupa at Ujjain’s Vaish Tekri",
+        "angle": "A kid‑friendly detective tale where young explorers uncover clues about an ancient Buddhist stupa that has been hidden for 88 years, sparking curiosity about India’s layered past.",
+        "query": "Ujjain Vaish Tekri Buddhist stupa excavation 2026",
+        "source": 4,
+        "scores": {
+          "relevance": 88,
+          "curiosity": 92,
+          "storytelling": 85,
+          "visuals": 80,
+          "freshness": 78,
+          "originality": 84,
+          "performance": 0
+        },
+        "score": 85.5,
+        "news": {
+          "title": "After 88 Years, ASI Resumes Excavation At Ujjain’s Vaish Tekri To Uncover Ancient Buddhist Stupa Potentially",
+          "url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxOYVRrX3JUUG5EZXltcnAxZi1iV05rOVVoQ2xDX0NoTlZLMXZheFBNOHFWUkM3cjVyWHFtT1JnMTN6REw2Vy1IcGZJdmo5TzFDTFAwNnlkOGxpN2dPTGpTYmdNZmxkWmVucTQtMkt5Ty05MUVwckh2VXNPM1RIWWRnM0lEd2ZwMk5EWXVsdmFGSldhRG0yQTdvR255MERPN29ka09NT1FkT2dKX0dQRHJDb0ttRlY1S0VHMUYwZ3YzMXZYRExPay02OVNCdTctbDRvNXlYQmp5Z2x1QzUzNkd3NVoyZTRpRTZValRmbWdpbk5zR25aNzdqcFUzYy0wMWVHMjlTMmtR0gGLAkFVX3lxTE9aRUNtcXFha3g4SXRFdkNtVmdEZGo4TE9oME5LX0p2TzUwWGZLcDl3X0ZNdEVDaDVfRUtneTZUc1NMMHk0X1JscEdQTGRHTi0xY1BrMU12T0dNbXdXZnlWdk9rOXd1Q0pCUzkzMkRndnF0OTJtUGNLSVVHdDBMNk43dVE2M3BvcVN4LXFVSVJ3RXR3dVl3WUpQdWI2OEZXbHJ5WFZ4S3hrXzRiLU1lV0JEYnc0Sk1XVk9aTHFTaExjX0JKbzFjSFctcXoyOFdiWVNwQnNKVWxUakRsQndqQmU1c3dZLWM3TS1nY3FOVmlGdFo5T1ByYURNRW1XVnNpb3h4aC11Qm5mdlJoVQ?oc=5",
+          "publisher": "google_news",
+          "date": "Sat, 19 Dec 2026 21:30:00 GMT",
+          "excerpt": "After 88 Years, ASI Resumes Excavation At Ujjain’s Vaish Tekri To Uncover Ancient Buddhist Stupa Potentially - Free Press Journal"
+        }
+      },
+      {
+        "category": "history",
+        "title": "Mystery of the Chariot Streets at Hampi",
+        "angle": "A curious kid wonders why the ancient temples have giant roadways shaped like chariots and what secret races might have happened there.",
+        "query": "Hampi chariot streets history",
+        "source": null,
+        "card": "history",
+        "scores": {
+          "relevance": 92,
+          "curiosity": 88,
+          "storytelling": 85,
+          "visuals": 90,
+          "freshness": 70,
+          "originality": 80,
+          "performance": 84
+        },
+        "score": 87.81,
+        "news": null
+      }
+    ],
+    "166": [
+      {
+        "category": "inventions",
+        "title": "How a Stubborn Burr Invented the Velcro on Your Shoes",
+        "angle": "A tiny burr clings to a child's coat, sparking a mystery that leads to the invention of hook‑and‑loop fasteners.",
+        "query": "George de Mestral burr hook and loop invention",
+        "source": null,
+        "card": "inventions",
+        "scores": {
+          "relevance": 93,
+          "curiosity": 89,
+          "storytelling": 84,
+          "visuals": 85,
+          "freshness": 77,
+          "originality": 88,
+          "performance": 83
+        },
+        "score": 88.19,
+        "news": null
       }
     ]
   },
@@ -1388,11 +1449,36 @@
   "selection": [
     [
       {
-        "category": "animals",
-        "title": "Why Do Elephants Flap Their Ears? The Cool Mystery",
-        "angle": "A kid‑friendly mystery that explores how elephants use their huge ears to stay cool, with a simple experiment kids can try at home using a fan and a paper elephant.",
-        "query": "elephant ear cooling mechanism",
-        "source": 2,
+        "category": "history",
+        "title": "Mystery of the Hidden Stupa at Ujjain’s Vaish Tekri",
+        "angle": "A kid‑friendly detective tale where young explorers uncover clues about an ancient Buddhist stupa that has been hidden for 88 years, sparking curiosity about India’s layered past.",
+        "query": "Ujjain Vaish Tekri Buddhist stupa excavation 2026",
+        "source": 4,
+        "scores": {
+          "relevance": 88,
+          "curiosity": 92,
+          "storytelling": 85,
+          "visuals": 80,
+          "freshness": 78,
+          "originality": 84,
+          "performance": 0
+        },
+        "score": 85.5,
+        "news": {
+          "title": "After 88 Years, ASI Resumes Excavation At Ujjain’s Vaish Tekri To Uncover Ancient Buddhist Stupa Potentially",
+          "url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxOYVRrX3JUUG5EZXltcnAxZi1iV05rOVVoQ2xDX0NoTlZLMXZheFBNOHFWUkM3cjVyWHFtT1JnMTN6REw2Vy1IcGZJdmo5TzFDTFAwNnlkOGxpN2dPTGpTYmdNZmxkWmVucTQtMkt5Ty05MUVwckh2VXNPM1RIWWRnM0lEd2ZwMk5EWXVsdmFGSldhRG0yQTdvR255MERPN29ka09NT1FkT2dKX0dQRHJDb0ttRlY1S0VHMUYwZ3YzMXZYRExPay02OVNCdTctbDRvNXlYQmp5Z2x1QzUzNkd3NVoyZTRpRTZValRmbWdpbk5zR25aNzdqcFUzYy0wMWVHMjlTMmtR0gGLAkFVX3lxTE9aRUNtcXFha3g4SXRFdkNtVmdEZGo4TE9oME5LX0p2TzUwWGZLcDl3X0ZNdEVDaDVfRUtneTZUc1NMMHk0X1JscEdQTGRHTi0xY1BrMU12T0dNbXdXZnlWdk9rOXd1Q0pCUzkzMkRndnF0OTJtUGNLSVVHdDBMNk43dVE2M3BvcVN4LXFVSVJ3RXR3dVl3WUpQdWI2OEZXbHJ5WFZ4S3hrXzRiLU1lV0JEYnc0Sk1XVk9aTHFTaExjX0JKbzFjSFctcXoyOFdiWVNwQnNKVWxUakRsQndqQmU1c3dZLWM3TS1nY3FOVmlGdFo5T1ByYURNRW1XVnNpb3h4aC11Qm5mdlJoVQ?oc=5",
+          "publisher": "google_news",
+          "date": "Sat, 19 Dec 2026 21:30:00 GMT",
+          "excerpt": "After 88 Years, ASI Resumes Excavation At Ujjain’s Vaish Tekri To Uncover Ancient Buddhist Stupa Potentially - Free Press Journal"
+        }
+      },
+      {
+        "category": "history",
+        "title": "Mystery of the Chariot Streets at Hampi",
+        "angle": "A curious kid wonders why the ancient temples have giant roadways shaped like chariots and what secret races might have happened there.",
+        "query": "Hampi chariot streets history",
+        "source": null,
+        "card": "history",
         "scores": {
           "relevance": 92,
           "curiosity": 88,
@@ -1402,14 +1488,8 @@
           "originality": 80,
           "performance": 84
         },
-        "score": 85.83,
-        "news": {
-          "title": "Are Wild Animals Miserable?",
-          "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBqOTd1Vm1CQmQ3TWFEdzlZbm1EdEZ0R0drR2hIeVFFUGhZNkI1Wkl0Y3JDbUQxMlJBREhPa2c1dWlhNXA5OHpYM0hWdXRHd1VZX0dCY1JudWpQaHB4NHlxeXdJTW8ycWVwR1hMVGFCVVpuZmh1XzAwVi1B?oc=5",
-          "publisher": "google_news",
-          "date": "Sun, 20 Dec 2026 00:12:02 GMT",
-          "excerpt": "Are Wild Animals Miserable? - The New Atlantis"
-        }
+        "score": 87.81,
+        "news": null
       }
     ]
   ],
@@ -1417,6 +1497,113 @@
     "165:0": {
       "stage": "visual",
       "findings": "Invalid editorial output ValueError"
+    },
+    "166:0": {
+      "stage": "visual",
+      "findings": "Invalid editorial output ValueError"
     }
+  },
+  "rejection_reasons": {
+    "157:0": "Invalid quotation or insufficient independent evidence",
+    "157:1": "Fact checker rejected premise"
+  },
+  "refills": {
+    "157": 1,
+    "166": 1
+  },
+  "copies": {
+    "157": [
+      {
+        "id": 1,
+        "narration": "రెండు గీతలతో నలుగురికి పిజ్జా పంచగలవా?",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "four eager children around a circular paper pizza",
+        "subtitle_tenglish": "Rendu geethalatho naluguriki pizza panchagalavaa?",
+        "visual_prompt": "Close view of four eager children around a circular paper pizza. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 2,
+        "narration": "తెల్ల కాగితం మీద ఒక గుండ్రని పిజ్జా గీయి.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "pencil drawing a round paper pizza with tomato toppings",
+        "subtitle_tenglish": "Thella kaagitham meeda oka gundrani pizza geeyi.",
+        "visual_prompt": "Wide establishing view of pencil drawing a round paper pizza with tomato toppings. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 3,
+        "narration": "మధ్యలో చిన్న చుక్క పెట్టుకుందాం.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "blue pencil dot exactly at the centre",
+        "subtitle_tenglish": "Madhyalo chinna chukka pettukundaam.",
+        "visual_prompt": "Overhead view of blue pencil dot exactly at the centre. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 4,
+        "narration": "చుక్క మీదుగా నిలువు గీత గీయి.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "a vertical diameter through the centre dot",
+        "subtitle_tenglish": "Chukka meedugaa niluvu geetha geeyi.",
+        "visual_prompt": "Low angle view of a vertical diameter through the centre dot. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 5,
+        "narration": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?",
+        "pause_after_sec": 0.45,
+        "delivery": "curious",
+        "title": "child holding a pencil horizontally above the paper",
+        "subtitle_tenglish": "Ippudu rendo geetha etu geeyaali?",
+        "visual_prompt": "Over shoulder view of child holding a pencil horizontally above the paper. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 6,
+        "narration": "అదే చుక్క మీదుగా అడ్డంగా గీయి.",
+        "pause_after_sec": 0.13,
+        "delivery": "delighted",
+        "title": "horizontal diameter meeting the first at a right angle",
+        "subtitle_tenglish": "Adhe chukka meedugaa addangaa geeyi.",
+        "visual_prompt": "Side view of horizontal diameter meeting the first at a right angle. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 7,
+        "narration": "నాలుగు సమానమైన ముక్కలు వచ్చాయి కదూ?",
+        "pause_after_sec": 0.13,
+        "delivery": "delighted",
+        "title": "four matching quarter circles moving toward four plates",
+        "subtitle_tenglish": "Naalugu samaanamaina mukkalu vachchaayi kadoo?",
+        "visual_prompt": "Front reaction view of four matching quarter circles moving toward four plates. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      }
+    ]
   }
 }

@@ -3608,18 +3608,110 @@
   {
     "story": {
       "episode_id": 157,
-      "title": "KDMC kids ki 1 minute lo 100 km rocket distance secret?",
-      "series": "Series 5: Space & Cosmic Adventures",
-      "series_key": "space_cosmos",
-      "topic_category": "tech",
-      "hook": "మన స్కూల్ బస్సు ఒక్క నిమిషానికి ఒక కిలోమీటర్ వెళ్తే చాలా పెద్ద వేగం అనుకుంటున్నారా?",
-      "takeaway": "ISRO rockets 1 minute lo roughly 100 km travel chestayi. I speed is about 1.7 km per second, which is much faster than any school bus.",
-      "visual_idea": "A bright 2D scene of a school bus parked near a launch pad at Sriharikota. Kids in uniforms watch a cartoon rocket zooming upward, with a speedometer showing 100 km in 1 minute. No text on the image.",
-      "quiz_question": "🚀 Rocket 1 minute lo entha dooram velthundi? A) 10 km B) 100 km! Comment A or B!",
-      "full_story": null
+      "title": "A Paper Pizza With Two Straight Cuts",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "topic_category": "free",
+      "hook": "రెండు గీతలతో నలుగురికి పిజ్జా పంచగలవా?",
+      "takeaway": "Two perpendicular cuts through a circle's centre give four equal sectors.",
+      "visual_idea": "Close view of four eager children around a circular paper pizza. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+      "quiz_question": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?",
+      "full_story": "రెండు గీతలతో నలుగురికి పిజ్జా పంచగలవా? తెల్ల కాగితం మీద ఒక గుండ్రని పిజ్జా గీయి. మధ్యలో చిన్న చుక్క పెట్టుకుందాం. చుక్క మీదుగా నిలువు గీత గీయి. ఇప్పుడు రెండో గీత ఎటు గీయాలి? అదే చుక్క మీదుగా అడ్డంగా గీయి. నాలుగు సమానమైన ముక్కలు వచ్చాయి కదూ?"
     },
-    "transcript": null,
-    "script": null,
+    "transcript": "రెండు గీతలతో నలుగురికి పిజ్జా పంచగలవా?\nతెల్ల కాగితం మీద ఒక గుండ్రని పిజ్జా గీయి.\nమధ్యలో చిన్న చుక్క పెట్టుకుందాం.\nచుక్క మీదుగా నిలువు గీత గీయి.\nఇప్పుడు రెండో గీత ఎటు గీయాలి?\nఅదే చుక్క మీదుగా అడ్డంగా గీయి.\nనాలుగు సమానమైన ముక్కలు వచ్చాయి కదూ?",
+    "script": [
+      {
+        "id": 1,
+        "narration": "రెండు గీతలతో నలుగురికి పిజ్జా పంచగలవా?",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "four eager children around a circular paper pizza",
+        "subtitle_tenglish": "Rendu geethalatho naluguriki pizza panchagalavaa?",
+        "visual_prompt": "Close view of four eager children around a circular paper pizza. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 2,
+        "narration": "తెల్ల కాగితం మీద ఒక గుండ్రని పిజ్జా గీయి.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "pencil drawing a round paper pizza with tomato toppings",
+        "subtitle_tenglish": "Thella kaagitham meeda oka gundrani pizza geeyi.",
+        "visual_prompt": "Wide establishing view of pencil drawing a round paper pizza with tomato toppings. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 3,
+        "narration": "మధ్యలో చిన్న చుక్క పెట్టుకుందాం.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "blue pencil dot exactly at the centre",
+        "subtitle_tenglish": "Madhyalo chinna chukka pettukundaam.",
+        "visual_prompt": "Overhead view of blue pencil dot exactly at the centre. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 4,
+        "narration": "చుక్క మీదుగా నిలువు గీత గీయి.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "a vertical diameter through the centre dot",
+        "subtitle_tenglish": "Chukka meedugaa niluvu geetha geeyi.",
+        "visual_prompt": "Low angle view of a vertical diameter through the centre dot. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 5,
+        "narration": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?",
+        "pause_after_sec": 0.45,
+        "delivery": "curious",
+        "title": "child holding a pencil horizontally above the paper",
+        "subtitle_tenglish": "Ippudu rendo geetha etu geeyaali?",
+        "visual_prompt": "Over shoulder view of child holding a pencil horizontally above the paper. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 6,
+        "narration": "అదే చుక్క మీదుగా అడ్డంగా గీయి.",
+        "pause_after_sec": 0.13,
+        "delivery": "delighted",
+        "title": "horizontal diameter meeting the first at a right angle",
+        "subtitle_tenglish": "Adhe chukka meedugaa addangaa geeyi.",
+        "visual_prompt": "Side view of horizontal diameter meeting the first at a right angle. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      },
+      {
+        "id": 7,
+        "narration": "నాలుగు సమానమైన ముక్కలు వచ్చాయి కదూ?",
+        "pause_after_sec": 0.13,
+        "delivery": "delighted",
+        "title": "four matching quarter circles moving toward four plates",
+        "subtitle_tenglish": "Naalugu samaanamaina mukkalu vachchaayi kadoo?",
+        "visual_prompt": "Front reaction view of four matching quarter circles moving toward four plates. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "A Paper Pizza",
+        "deity": ""
+      }
+    ],
     "video_generated": false,
     "video_title": null
   },
@@ -4914,6 +5006,22 @@
   {
     "story": {
       "episode_id": 165,
+      "title": null,
+      "series": null,
+      "series_key": null,
+      "hook": null,
+      "takeaway": null,
+      "visual_idea": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 166,
       "title": null,
       "series": null,
       "series_key": null,
