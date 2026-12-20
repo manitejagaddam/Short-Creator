@@ -700,10 +700,10 @@
   "youtube:19:168": {
     "category": null,
     "platform": "youtube",
-    "age": 156.59,
+    "age": 157.31,
     "target": 168,
-    "delta": 11.40527777777777,
-    "observed": "2026-12-20T23:31:25+05:30",
+    "delta": 10.694444444444457,
+    "observed": "2026-12-21T00:14:04+05:30",
     "values": {
       "views": 0
     }
