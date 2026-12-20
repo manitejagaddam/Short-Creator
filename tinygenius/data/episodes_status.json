@@ -3783,6 +3783,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_71_why_lakes_freeze_only_on_top_never_from_the_bottom.mp4",
       "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_71_why_lakes_freeze_only_on_top_never_from_the_bottom_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/SrsTD_XHpZs",
       "youtube_playlist_id": "PLXZPhFIfhl5o",
@@ -3795,7 +3796,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-20T08:35:15+05:30",
+      "updated_at": "2026-12-20T03:05:16.099626+00:00",
       "last_uploaded_at": "2026-12-20T08:35:15+05:30",
       "script_override": [
         {
@@ -3863,23 +3864,7 @@
         }
       ],
       "visual_verified": true,
-      "hook_framework": "myth_buster",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "upload_operations": {
-        "youtube": {
-          "title_hash": "a43eb8baad5c2eb7ed90cc357984722da7aae84a50af4a458615022c08456840",
-          "key": "tiny_genius:short:71:youtube:ca7b5b855b73f71f784e5f7204f4cbdd0925ba6e74c4339ad91e40d5e8267f62",
-          "attempt": "82944556fe44426fb31fd0a3fcf546b3",
-          "status": "confirmed",
-          "day": "2026-12-19",
-          "started": "2026-12-20T08:35:08.401073+05:30",
-          "receipt": {
-            "video_id": "SrsTD_XHpZs",
-            "url": "https://www.youtube.com/shorts/SrsTD_XHpZs"
-          }
-        }
-      },
-      "youtube_uploaded_at": "2026-12-20T08:35:14+05:30"
+      "hook_framework": "myth_buster"
     },
     {
       "episode_id": 37,
@@ -3922,12 +3907,11 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_37_how_burrs_on_a_dog_s_fur_invented_velcro.mp4",
       "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_37_how_burrs_on_a_dog_s_fur_invented_velcro_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797321895/tiny_genius/episodes/ep_37.mp4",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/TSrm6zqn29w",
       "youtube_playlist_id": "PLQWGD97tWyDk",
       "youtube_scheduled_at": null,
       "instagram_url": "https://www.instagram.com/reel/Dg9xIPAMgKg/",
@@ -3938,9 +3922,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-16T17:02:12.387472+00:00",
-      "last_uploaded_at": "2026-12-16T17:32:06+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
+      "updated_at": "2026-12-20T13:19:12+05:30",
+      "last_uploaded_at": "2026-12-20T13:19:12+05:30",
       "script_override": [
         {
           "id": 1,
@@ -4006,9 +3989,36 @@
           "pause_after_sec": 0.12
         }
       ],
+      "hook_framework": "curiosity_gap",
+      "guess_prompt": "A na B na? Munduga guess cheyandi!",
+      "cheat_sheet": {
+        "title": "How Burrs on a Dog's Fur Invented Velcro!",
+        "bullets": [
+          "Swiss engineer George de Mestral",
+          "zoomed in on sticky burrs under a",
+          "microscope"
+        ]
+      },
+      "bgm_preset": "play_kalimba_skip",
+      "tts_lang": "te-IN",
+      "subtitle_style": "tenglish",
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_37",
-      "hook_framework": "curiosity_gap"
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "8bc8812094d30ec7ca661636875ec2bf86150716ae348b585fffe138d4cb2308",
+          "key": "tiny_genius:short:37:youtube:194c742ab03d25ed2fe4cc96fb618bcb45b985687387a8ca82b86705783c3022",
+          "attempt": "3d419e3c25564419988a566b583e4f5e",
+          "status": "confirmed",
+          "day": "2026-12-19",
+          "started": "2026-12-20T13:19:03.366877+05:30",
+          "receipt": {
+            "video_id": "TSrm6zqn29w",
+            "url": "https://www.youtube.com/shorts/TSrm6zqn29w"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-20T13:19:11+05:30"
     },
     {
       "episode_id": 9,
@@ -6815,33 +6825,39 @@
       "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
+      "playlist_order": 33,
       "visual_mode": "explainer_mascot",
       "use_mascot": true,
       "title": "A Paper Pizza With Two Straight Cuts",
-      "status": "pending",
-      "video_path": null,
-      "storage_video_url": null,
-      "youtube_url": null,
-      "youtube_scheduled_at": null,
-      "instagram_url": null,
-      "instagram_schedule_note": null,
-      "facebook_url": null,
-      "facebook_scheduled_at": null,
-      "llm_source": "script_creator",
-      "created_at": "2026-12-16T13:24:44.516515+00:00",
-      "updated_at": "2026-12-20T10:39:51.925342+05:30",
-      "tts_lang": "te-IN",
-      "topic_category": "free",
       "hook": "రెండు గీతలతో నలుగురికి పిజ్జా పంచగలవా?",
-      "topic_source": "script_creator",
-      "youtube_playlist_id": "PLPeR6DI-yjlA",
       "takeaway": "Two perpendicular cuts through a circle's centre give four equal sectors.",
+      "visual_idea": "Close view of four eager children around a circular paper pizza. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+      "youtube_title": "",
+      "youtube_description": "",
       "youtube_tags": [
         "Telugu",
         "Tiny Genius",
         "Kids Education",
         "math"
       ],
+      "instagram_caption": "",
+      "status": "pending",
+      "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": null,
+      "youtube_playlist_id": "PLPeR6DI-yjlA",
+      "youtube_scheduled_at": null,
+      "instagram_url": null,
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": 97.4,
+      "llm_source": "script_creator",
+      "visual_source": null,
+      "created_at": "2026-12-16T13:24:44.516515+00:00",
+      "updated_at": "2026-12-20T05:09:53.637354+00:00",
       "script_override": [
         {
           "id": 1,
@@ -6935,8 +6951,8 @@
           "deity": ""
         }
       ],
+      "tts_lang": "te-IN",
       "guess_prompt": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?",
-      "quiz_question": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?",
       "cheat_sheet": {
         "title": "A Paper Pizza With Two Straight Cuts",
         "bullets": [
@@ -6945,29 +6961,9 @@
           "Four equal shares"
         ]
       },
-      "visual_idea": "Close view of four eager children around a circular paper pizza. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-      "critic_score": 97.4,
-      "creator": {
-        "date": "2026-12-20",
-        "version": 1,
-        "source": null,
-        "category": "math",
-        "score": 97.4,
-        "selected": true,
-        "manual_reserve": true,
-        "facts": [
-          {
-            "claim": "Two perpendicular cuts through a circle's centre give four equal sectors.",
-            "sources": []
-          }
-        ],
-        "prepared_on": "2026-12-18",
-        "reserve_id": "3a9fbcbb12cc001c5f4578e4efbddf01c9118534a5571731350ffe65621c5c50",
-        "hash": "e9e1c30d6f8650da7564f8c017c59f8276615bdcd09ef176c625a9a6d65e0cc3",
-        "reserve": 24,
-        "without_script": "73fdbcaaed1404bd4b1c28a20fa4c412563c5dfa75490867ae15534ba2c558ca"
-      },
-      "playlist_order": 33
+      "topic_category": "free",
+      "topic_source": "script_creator",
+      "quiz_question": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?"
     },
     {
       "episode_id": 158,
@@ -10241,8 +10237,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-20T08:35:15+05:30",
-  "last_uploaded_ep_id": 71,
+  "last_uploaded_at": "2026-12-20T13:19:12+05:30",
+  "last_uploaded_ep_id": 37,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",
