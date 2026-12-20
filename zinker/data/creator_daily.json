@@ -1,237 +1,22 @@
 {
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "version": 1,
   "approved": {
-    "37": {
-      "score": 71.5,
-      "category": "space",
-      "revisions": 0
-    },
-    "38": {
-      "score": 97,
-      "category": "hostel",
-      "reserve_id": "13d9c97027a1c1c36e9eb3b8e4fa698cecc4b82bf2b3d133989ff6b841d4ff95",
-      "reason": "Fact checker rejected premise"
-    },
-    "39": {
-      "score": 97,
-      "category": "school",
-      "reserve_id": "76da9cc72367659abaa79f53d6e2c2dc7b6b4dc2178c266e103a4505184f9083",
+    "40": {
+      "score": 98,
+      "category": "friends",
+      "reserve_id": "cd27e96d93390d0b73da192b27d2c14588c7bb866431ffacb9596f7c2a290ecd",
       "reason": "Fact checker rejected premise"
     }
   },
   "errors": {},
-  "calls": 13,
+  "calls": 4,
   "rejected": [
-    "38:0",
-    "38:1",
-    "39:0"
+    "40:0",
+    "40:1"
   ],
   "progress": {},
   "fifo": [
-    {
-      "data": {
-        "channel": "zinker",
-        "topic": {
-          "category": "friends",
-          "title": "The Ultimate Group Selfie Timer",
-          "angle": "I finally got everyone smiling together.",
-          "news": null,
-          "evergreen_reserve": true
-        },
-        "story": {
-          "title": "The Ultimate Group Selfie Timer",
-          "hook": "I finally got everyone smiling together.",
-          "lesson": "",
-          "comment_cta": "Which one are you? Be honest.",
-          "end_card_text": "SEND THIS TO THE CULPRIT",
-          "next_tease": "",
-          "critic_score": 98,
-          "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
-          "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
-          "runtime_mode": "cringe_tease",
-          "scenes": [
-            {
-              "id": 1,
-              "name": "friends squeezing into a selfie pose",
-              "duration_hint": 2.5,
-              "pause_after_sec": 0.13,
-              "narration": "I finally got everyone smiling together.",
-              "speaker": "MainDoodle",
-              "camera_motion": "zoom_punch_in",
-              "transition": "whip_pan",
-              "on_screen_text": "WHOA!",
-              "speaker_badge": "ME",
-              "sfx": "ding",
-              "music_mood": "playful",
-              "characters": [
-                "MainDoodle",
-                "CalmFriend"
-              ],
-              "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Close view of friends squeezing into a selfie pose. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-              "delivery": "curious"
-            },
-            {
-              "id": 2,
-              "name": "one nervous friend blinking rapidly",
-              "duration_hint": 2.5,
-              "pause_after_sec": 0.13,
-              "narration": "Even the guy who always blinks?",
-              "speaker": "CalmFriend",
-              "camera_motion": "pan_left",
-              "transition": "cut_flash",
-              "on_screen_text": "WAIT?!",
-              "speaker_badge": "FRIEND",
-              "sfx": "ding",
-              "music_mood": "playful",
-              "characters": [
-                "MainDoodle",
-                "CalmFriend"
-              ],
-              "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Wide establishing view of one nervous friend blinking rapidly. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-              "delivery": "curious"
-            },
-            {
-              "id": 3,
-              "name": "phone propped on a water bottle",
-              "duration_hint": 2.5,
-              "pause_after_sec": 0.13,
-              "narration": "Yep. Phone balanced. Timer set.",
-              "speaker": "MainDoodle",
-              "camera_motion": "zoom_punch_in",
-              "transition": "whip_pan",
-              "on_screen_text": "NO WAY!",
-              "speaker_badge": "ME",
-              "sfx": "ding",
-              "music_mood": "playful",
-              "characters": [
-                "MainDoodle",
-                "CalmFriend"
-              ],
-              "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Overhead view of phone propped on a water bottle. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-              "delivery": "curious"
-            },
-            {
-              "id": 4,
-              "name": "friends waving frantically toward the camera",
-              "duration_hint": 2.5,
-              "pause_after_sec": 0.13,
-              "narration": "Run faster!",
-              "speaker": "CalmFriend",
-              "camera_motion": "pan_left",
-              "transition": "cut_flash",
-              "on_screen_text": "OOPS!",
-              "speaker_badge": "FRIEND",
-              "sfx": "ding",
-              "music_mood": "playful",
-              "characters": [
-                "MainDoodle",
-                "CalmFriend"
-              ],
-              "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Low angle view of friends waving frantically toward the camera. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-              "delivery": "curious"
-            },
-            {
-              "id": 5,
-              "name": "scarfed friend sliding across the floor",
-              "duration_hint": 2.5,
-              "pause_after_sec": 0.45,
-              "narration": "I jumped over two bags and slid in.",
-              "speaker": "MainDoodle",
-              "camera_motion": "zoom_punch_in",
-              "transition": "whip_pan",
-              "on_screen_text": "BUSTED!",
-              "speaker_badge": "ME",
-              "sfx": "ding",
-              "music_mood": "playful",
-              "characters": [
-                "MainDoodle",
-                "CalmFriend"
-              ],
-              "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Over shoulder view of scarfed friend sliding across the floor. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-              "delivery": "curious"
-            },
-            {
-              "id": 6,
-              "name": "four friends frozen in big smiles",
-              "duration_hint": 2.5,
-              "pause_after_sec": 0.13,
-              "narration": "That pose was perfect!",
-              "speaker": "CalmFriend",
-              "camera_motion": "pan_left",
-              "transition": "cut_flash",
-              "on_screen_text": "BOOM!",
-              "speaker_badge": "FRIEND",
-              "sfx": "ding",
-              "music_mood": "playful",
-              "characters": [
-                "MainDoodle",
-                "CalmFriend"
-              ],
-              "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Side view of four friends frozen in big smiles. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-              "delivery": "delighted"
-            },
-            {
-              "id": 7,
-              "name": "vibrating phone wobbling on the bottle",
-              "duration_hint": 2.5,
-              "pause_after_sec": 0.13,
-              "narration": "Wait. Why is the phone ringing?",
-              "speaker": "MainDoodle",
-              "camera_motion": "zoom_punch_in",
-              "transition": "whip_pan",
-              "on_screen_text": "GG!",
-              "speaker_badge": "ME",
-              "sfx": "ding",
-              "music_mood": "playful",
-              "characters": [
-                "MainDoodle",
-                "CalmFriend"
-              ],
-              "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Front reaction view of vibrating phone wobbling on the bottle. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-              "delivery": "delighted"
-            },
-            {
-              "id": 8,
-              "name": "phone displaying a large kitchen timer dial",
-              "duration_hint": 2.5,
-              "pause_after_sec": 0.13,
-              "narration": "I set a kitchen timer.",
-              "speaker": "CalmFriend",
-              "camera_motion": "pan_left",
-              "transition": "cut_flash",
-              "on_screen_text": "RIP!",
-              "speaker_badge": "FRIEND",
-              "sfx": "ding",
-              "music_mood": "playful",
-              "characters": [
-                "MainDoodle",
-                "CalmFriend"
-              ],
-              "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Tight reveal of phone displaying a large kitchen timer dial. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-              "delivery": "delighted"
-            }
-          ],
-          "hook_framework": "cliffhanger_open"
-        },
-        "meta": {
-          "date": "2026-12-18",
-          "version": 1,
-          "source": null,
-          "category": "friends",
-          "score": 98,
-          "selected": true,
-          "manual_reserve": true,
-          "facts": [
-            {
-              "claim": "Original fictional comedy",
-              "sources": []
-            }
-          ]
-        }
-      },
-      "id": "cd27e96d93390d0b73da192b27d2c14588c7bb866431ffacb9596f7c2a290ecd"
-    },
     {
       "data": {
         "channel": "zinker",
@@ -1251,466 +1036,298 @@
   "alternates": [],
   "slot_ids": {},
   "assignments": {
-    "37": [
+    "40": [
       {
-        "category": "space",
-        "title": "How do astronauts keep their pillows from floating away during a midnight snack?",
-        "angle": "In a hostel‑style ISS dorm, a freshman astronaut forgets to attach his sleep restraint, causing his pillow to drift into the snack tray and start a zero‑gravity food fight.",
-        "query": "astronaut sleep restraints ISS",
-        "source": null,
-        "card": "hostel",
-        "scores": {
-          "relevance": 87,
-          "curiosity": 80,
-          "storytelling": 88,
-          "visuals": 92,
-          "freshness": 73,
-          "originality": 85,
-          "performance": 84
-        },
-        "score": 86.12,
-        "news": null
-      }
-    ],
-    "38": [
-      {
-        "category": "friends",
-        "title": "When the Friend Who Says ‘Just One Small Bite’ Becomes a Campus Legend",
-        "angle": "A light‑hearted tale of a mischievous sophomore who promises to take just a nibble of his roommate’s snack, only to spark a chain reaction of hilarious misunderstandings that ends with a surprise campus‑wide food fight.",
-        "query": "Indian college friend prank snack sharing",
+        "category": "hostel",
+        "title": "Roommate Roulette: The Great Midnight Pizza Heist",
+        "angle": "A light‑hearted, anonymous college comedy set in a mixed‑gender hostel where two roommates scheme to steal the last slice of pizza at 2 AM, only to discover the pizza was a prank by the warden. The mishap spirals into a campus‑wide chase, showcasing quirky dorm customs, sneaky snack tactics, and the absurdity of hostel rules—all without referencing real people or tragedies.",
+        "query": "Indian college hostel life funny incidents midnight snack prank",
         "source": null,
         "scores": {
-          "relevance": 74,
-          "curiosity": 80,
-          "storytelling": 86,
-          "visuals": 78,
-          "freshness": 68,
-          "originality": 79,
-          "performance": 77
+          "relevance": 85,
+          "curiosity": 78,
+          "storytelling": 82,
+          "visuals": 70,
+          "freshness": 65,
+          "originality": 80,
+          "performance": 75
         },
-        "score": 79.12,
+        "score": 78.78,
         "news": null
       },
       {
         "category": "friends",
-        "title": "Why Does Laughter Spread Faster Than Gossip in the Dorm?",
-        "angle": "A freshman discovers that a single giggle in the hostel hallway triggers a chain reaction of uncontrollable laughs among roommates.",
-        "query": "contagious laughter studies",
+        "title": "Why Laughter Is the Best Study Break (Even If It Turns the Library Into a Giggle Zone)",
+        "angle": "A group of friends discover that contagious laughter actually helps them remember formulas, but the library staff isn’t amused.",
+        "query": "laughter contagious effect on learning",
         "source": null,
         "card": "friends",
         "scores": {
-          "relevance": 88,
-          "curiosity": 81,
-          "storytelling": 85,
-          "visuals": 78,
-          "freshness": 73,
-          "originality": 80,
-          "performance": 84
-        },
-        "score": 82.81,
-        "news": null
-      }
-    ],
-    "39": [
-      {
-        "category": "school",
-        "title": "What Happens When a Möbius Strip Becomes the New Classroom Seating Plan?",
-        "angle": "Students attempt to arrange desks in a Möbius‑strip pattern, leading to endless loops of “who’s next?” and a hilarious chase around the room.",
-        "query": "Möbius strip classroom seating",
-        "source": null,
-        "card": "math",
-        "scores": {
-          "relevance": 85,
+          "relevance": 81,
           "curiosity": 84,
-          "storytelling": 78,
-          "visuals": 82,
+          "storytelling": 85,
+          "visuals": 72,
           "freshness": 71,
-          "originality": 88,
-          "performance": 79
+          "originality": 78,
+          "performance": 82
         },
-        "score": 83.25,
+        "score": 80.61,
         "news": null
       }
     ]
   },
   "candidates": [
     {
-      "title": "sakib hussain",
-      "url": "https://www.iplt20.com/players/fdad16f9-f2ae-438b-afbe-0157a206c2c9/sakib-hussain/stats",
-      "publisher": "google_trends_IN",
-      "date": "Fri, 18 Dec 2026 20:10:00 -0800",
-      "excerpt": "Sakib Hussain Stats"
-    },
-    {
-      "title": "avesh khan",
-      "url": "https://www.cricinfo.com/story/how-the-squads-stack-up-after-the-ipl-2027-auction-1567296",
-      "publisher": "google_trends_IN",
-      "date": "Fri, 18 Dec 2026 20:10:00 -0800",
-      "excerpt": "How the squads stack up after the IPL 2027 auction"
-    },
-    {
-      "title": "Varun Dhawan enters the alco-bev market with low-sugar RTD brand VICE",
-      "url": "https://www.afaqs.com/news/mktg/varun-dhawan-launches-a-new-low-sugar-ready-to-drink-alcoholic-beverage-brand-12920766",
-      "publisher": "google_trends_IN",
-      "date": "Fri, 18 Dec 2026 20:10:00 -0800",
-      "excerpt": "Varun Dhawan enters the alco-bev market with low-sugar RTD brand VICE"
-    },
-    {
-      "title": "Vijay Hazare Trophy 2026-27 Round 3 LIVE updates: Mumbai faces Jharkhand, Maharashtra up against Punjab",
-      "url": "https://sportstar.thehindu.com/cricket/domestic/vijay-hazare-trophy-2026-27-round-3-live-updates-scores-highlights/article71833975.ece",
-      "publisher": "google_trends_IN",
-      "date": "Fri, 18 Dec 2026 20:10:00 -0800",
-      "excerpt": "Vijay Hazare Trophy 2026-27 Round 3 LIVE updates: Mumbai faces Jharkhand, Maharashtra up against Punjab"
-    },
-    {
-      "title": "luka dončić",
-      "url": "https://apnews.com/article/lakers-timberwolves-score-f8ac2667722d1451130ee8e0bc203aa5",
-      "publisher": "google_trends_IN",
-      "date": "Fri, 18 Dec 2026 20:00:00 -0800",
-      "excerpt": "Lakers hold off Timberwolves 121-118 with Luka Doncic’s 42 points and tough late defense"
-    },
-    {
-      "title": "Bengaluru's IZee Business School Announces Three New Institutions at Graduation Ceremony Attended by Former ..",
-      "url": "https://news.google.com/rss/articles/CBMivwJBVV95cUxQNTR3aGpsSjgyX3h2dWZYSGxjT29hekp3NE5IUVI0R000VXRsbDlraWRxZVgzeFVVRExlSDYwemRwVmdIdWdZS0pZb1BwTTJ0THV4UVlZeW5NUU0zVGZOZEhGYk0tbFVDdmdHUEhvVEMySDhuSVQ1SmxkN0ZIY1NldGVGWHNjVWtidnA0NUZXZ3hidUEwdTdVRDJQdElmZEtmems2MXZFUEFKaFhyYVI4amtyeThVekhSaWlWU1FTTzJSdVlTTHNOS3BMdFdQTUlGV1J0d2xmMXl3NS0tTVVTZHpLS1NLUHZkdE0xamRzM05VLV9KQXM1NmNSUS15X252VlBXOUVmOWNSV2loTmVNNVVFb3A1eTJPSjlCbjJaRDROTlNiWWhyVUFqZmJPTVVQN3RaNTlWMkY2bnR4VDJV0gHEAkFVX3lxTFBzNVRuYjBVaVoxN2VMZWhzRXBVN0pYczVLQVBxQ01iT2FJaFk4RjJ4dktCWkQ4QXpzR1FoUmJlbWZWX09uZmxRVzY2Xy1CYmVYZUpLNG5EVHVSUkZsRVZtb2FTQ3A0SDlVR0NtV2duZEJ6ME5qOHkzUFVsOXpXSlZGT2o2WUluUFZXNzZtZWNoZmZBUjFyOFV0aDJpWjluRmdiYk1tM2NFZmNFYlc3WUlKTlk1V0JkOXlPWGg2c0tmZkNDZkY5STZwbVlSbnc2dzB5QUlnamNtNVVDUEdoSklqN2lHcVlHZWFFRkh5d3ZxOXlCdjhMM1JMSUlRWHFhVVNVNG9IWWdrWEpYN2cyMWlsaExmSTJnTG1HaUl3Y3owd0hRR01WaWJnT25KR1I5aHNRREluaHkxWUpfOXRUZS1wOGhkVA?oc=5",
+      "title": "The latest wedding flex? Getting a gorilla to embarrass the groom",
+      "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPU1NzZE9QWmNTOHJoc0F2WlJWcEdWMWRpazhRRVR3aXJoSC02aEI5TEUzLURJb1FqS29JTjk1TS00TkhZQnVaQTYzeXNiZkZXOVExWlpROEp1NVlEcWpFUnJfSTR3LTVkMVhncVlBOV93TjNneF9hUTRtamYzX0pHaUtLcDZwWnhmcGlfVzRNMGhwSGFsNnJMTnlUODVJYXNLM21FcWhZdHBlZmR0Mk9kdnk1WW4tYVVLTDBmRzVLQ0NmQnlaQmJoTGZBUmg2Tm94eVVweGNjR29oM1dKOVA40gHfAUFVX3lxTE9TU3NkT1BaY1M4cmhzQXZaUlZwR1YxZGlrOFFFVHdpcmhILTZoQjlMRTMtRElvUWpLb0lOOTVNLTROSFlCdVpBNjN5c2JmRlc5UTFaWlE4SnU1WURxakVScl9JNHctNWQxWGdxWUE5X3dOM2d4X2FRNG1qZjNfSkdpS0twNnBaeGZwaV9XNE0waHBIYWw2ckxOeVQ4NUlhc0szbUVxaFl0cGVmZHQyT2R2eTVZbi1hVUtMMGZHNUtDQ2ZCeVpCYmhMZkFSaDZOb3h5VXB4Y2NHb2gzV0o5UDg?oc=5",
       "publisher": "google_news",
-      "date": "Sat, 19 Dec 2026 03:22:30 GMT",
-      "excerpt": "Bengaluru's IZee Business School Announces Three New Institutions at Graduation Ceremony Attended by Former .. - ET Education"
+      "date": "Sun, 20 Dec 2026 04:26:10 GMT",
+      "excerpt": "The latest wedding flex? Getting a gorilla to embarrass the groom - India Today"
     },
     {
-      "title": "Pomona College, once a great academic institution, is now run by zombies",
-      "url": "https://statmodeling.stat.columbia.edu/2026/12/18/pomona-college-a-once-great-academic-institution-has-been-taken-over-by-zombies-no-im-not-kidding/",
+      "title": "australia women's national cricket team vs sri lanka women's national cricket team match scorecard",
+      "url": "https://www.cricbuzz.com/cricket-news/141348/sl-w-vs-aus-w-2nd-odi-rain-voids-australias-stronghold-in-dambulla-damp-squib-cricbuzzcom",
+      "publisher": "google_trends_IN",
+      "date": "Sat, 19 Dec 2026 20:10:00 -0800",
+      "excerpt": "SL-W vs AUS-W, 2nd ODI: Rain voids Australia's stronghold in Dambulla damp squib"
+    },
+    {
+      "title": "Aer Lingus: Staff call off strike action over Christmas",
+      "url": "https://www.bbc.com/news/articles/cvx2xxzd3w3ko",
+      "publisher": "google_trends_IN",
+      "date": "Sat, 19 Dec 2026 20:10:00 -0800",
+      "excerpt": "Aer Lingus: Staff call off strike action over Christmas"
+    },
+    {
+      "title": "cooper flagg",
+      "url": "https://www.espn.in/nba/recap?gameId=401910147",
+      "publisher": "google_trends_IN",
+      "date": "Sat, 19 Dec 2026 20:00:00 -0800",
+      "excerpt": "Mavericks 128-107 Bulls (20 Dec, 2026) Game Recap"
+    },
+    {
+      "title": "sl-w vs au-w",
+      "url": "https://www.cricinfo.com/series/pakistan-women-in-west-indies-2026-27-1564605/west-indies-women-vs-pakistan-women-2nd-odi-1564612/live-cricket-score",
+      "publisher": "google_trends_IN",
+      "date": "Sat, 19 Dec 2026 19:40:00 -0800",
+      "excerpt": "WI Women beat PAK Women, WI Women won by 39 runs"
+    },
+    {
+      "title": "Oyo lists with 13% gains, Atomberg shares surge 40% on market debut",
+      "url": "https://www.telegraphindia.com/business/oyo-lists-with-13-gains-atomberg-shares-surge-40-on-market-debut-prnt/cid/2195098",
+      "publisher": "google_trends_IN",
+      "date": "Sat, 19 Dec 2026 19:40:00 -0800",
+      "excerpt": "Oyo lists with 13% gains, Atomberg shares surge 40% on market debut"
+    },
+    {
+      "title": "up tgt admit card",
+      "url": "https://www.jagranjosh.com/articles/up-tgt-exam-2026-is-the-exam-cancelled-upessc-clarifies-on-viral-fake-news-1800020895-1",
+      "publisher": "google_trends_IN",
+      "date": "Sat, 19 Dec 2026 19:30:00 -0800",
+      "excerpt": "UP TGT Exam 2026: Is the Exam Cancelled? Commission Clarifies on Viral Fake News"
+    },
+    {
+      "title": "Open schooling sees 4-5 lakh admissions every year: Students study from home; enrolments rise 161% in a year",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOV0lJMjNfU3J0UnRUWTZXa2hySzNMaFFXV24ySnY2MHpXR2ZLZmJHbzhnVzFZQ2E2M2k3SGZuQjR1emZjTm9WMU1JdTdlZUVQY3FSdFlTam91ZkZfc0tXOHU0TVVvdTZiWDJta0U4dXpOTXpXUS1HcE9aeDl1Z3o3Q0tGTVB1VUtHRnhTTkx1QVhYOXlhOWtCdEFtOTlPQnZNX3NVX2J4SVlRajNfTWEwVDdlaXlfTnVvQWs00gHAAUFVX3lxTE94ZlowSC1RaUd3ZEtmenVCZzRHMDB5SURkd19kNVVHOVJzQkZGWnQ3MmozOW01Vk9MNEdMdGp6dFpGMzlZLVAzbE9ObUlWYUcxaXdnV081NTkzVjdPdEwzLWNZVGEyeFNGNU5WY3FQVVBJY2hCaGN0UG5BNUR6QVp6Nnl6WC04SFlCRlB4bkZmMVRROHctTE4yMGdYZ29PRWRkZTdCUjFnODR6cnhTS3lQSW9TQUJGajRHYzY2THpyMA?oc=5",
+      "publisher": "google_news",
+      "date": "Sun, 20 Dec 2026 02:30:00 GMT",
+      "excerpt": "Open schooling sees 4-5 lakh admissions every year: Students study from home; enrolments rise 161% in a year - Bhaskar English"
+    },
+    {
+      "title": "He lost his father during MBA. How IIM Calcutta helped him move forward",
+      "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxOdjRIQzRVcEFpTVZGdDFZUmpqV3JOU2Vtb2pOQnFhRTctQXVCS1RDczRTbUpOR0M3UGRDUUtMMTVXZ1NCZm1Xa3JBRXkxeXEweFE1djZFMi1ZUUo4TXZNSjc4R3F0YjJVal82ak1sbEQwNktzbS1VbGZrTDk1a09ZbFFWMkhHVnJKQlF5OTRKcVRiSHZ4NnU2SzJ6TmtnZ09WRjhzZjBhYnJoNGJPTDNlalFBQmNRcVYxeFM4eUVfRzhWbm1BZzIyOTZGTndMYVhnZFNiYTc0c2JrdE9mMGJNWkc2dDBTUFVQNzJRM2JfRF9wajNwR1l0NXdSTThQdkVDVS1GS2Y3MWNxMlg4aUQ40gGUAkFVX3lxTE52MWNZOC1iNHJiZV9yTFRMYjA5MHhhVzlERVJUcWZDSGpCVm5fQU1VWjQxZDk0UDFSZ2gxTzZScEpOWXVva1ZpSjRIZFh4VkNKMTZoQmR1cG8xdV9YMjZMRW0wVnBFSzJpWUtHcTFSN212QmE0dTdNUmZ4SVdiaF9LUEZlNGgwYWhnZ2ROR0NZY0RhVkhpd2hIR0ZxR0JCOVhqZVpJMkY4QnF5ZmZEejVIZENNeENDM3FUNm9SZEhtcDl0cDNxRlhwLTFXZk4xZ2JCdzZMbHg2czhRUjdYLUduT1dINHRBa2k2VEhVSlZhLVc3MHppbFhMM21yNWpYSzZIZEdIOV9ZM0FHdkxNZDFLT1JfWg?oc=5",
+      "publisher": "google_news",
+      "date": "Sun, 20 Dec 2026 02:15:00 GMT",
+      "excerpt": "He lost his father during MBA. How IIM Calcutta helped him move forward - India Today"
+    },
+    {
+      "title": "Vows of Change",
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5vUWdLc1dQdUwtaTh6THNMR1pTVkZ6ZmZhcjhEYnlUVXlzczJadC1JMXlLdzV5OFNSTFpHUnF0VlBORmw4aWp6RVVzMjhhNDBtVHF0XzFQYUtJdXB6aTZjWm96bVhkV1F3M1RFRTB4dHUxR2xQZHhj0gGEAUFVX3lxTFA0ZkVBZ3JoUUlIZnFkWTNxX0lYSENwVjdFNVhnRUFISXhxZDdDdmp1ZHFxenF5V1hlazZvMURTZXNMOW1TZDFwdEVUU29Ua3B3VFpxdDZ2R0Mwa180MXBpcnRBRUg5N1pRUkV5UnNXZDlNWUFYTWJON1lKbmRWNkpoSllhbw?oc=5",
+      "publisher": "google_news",
+      "date": "Sun, 20 Dec 2026 00:34:00 GMT",
+      "excerpt": "Vows of Change - The New Indian Express"
+    },
+    {
+      "title": "When a medical college crumbled",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOdmdLaXFfYURLMm9STUxpZVJNSVpmV2Q4WElxYm1fTjlnRmN3eVV4bkQ4dzlQb2x2ZmNIVjNOek9EQnRfcm5pajk5TTV1bFVMdmVyUzlyVmJETEd0VDNISVgxV0w5LVhSNTNwX3pqeEhKUGtrUE9RRTVvQ3p2cEJCOWVFaElDYm1waVpPQkhCR1fSAZcBQVVfeXFMTk5UeGhzLVd2RFBJdzFwN2hpbjhfR0ZYNVRLR19CaTYtWG5UanR0UTZJRnlWU04wc0sydTJSRnB6ZmV3WlcwSXl3ZWhrX2U0cmpNWWE1ZmQtQVdwbm5pTkpvU3ZBZ1kxRWJsUk8wRE1xQ1pXZUE5RHlKNmQ2bkg2M25NSEtuNFViUE9mbDdQUk94RkNZMDdBQQ?oc=5",
+      "publisher": "google_news",
+      "date": "Sat, 19 Dec 2026 23:44:56 GMT",
+      "excerpt": "When a medical college crumbled - The Indian Express"
+    },
+    {
+      "title": "MacKenzie Scott nearly dropped out of college before a roommate lent her $1,000; she has now donated $50",
+      "url": "https://news.google.com/rss/articles/CBMi9wJBVV95cUxQMU5RVWlWQjJGWVlWT1M4YUZzWjZ4aElIdy1PTDU3T0F2MGVCVFFFLWs2dlluTnhORDYtZTA1Q3dDRkozcnNONkZ1QXBhbG9aRmdVZlkzMjdxR1FGUlJreXNTMmdscUl4UjAzaWpBMm1WUGdmdGNaVFpJbWhPWnZiMzZPY05VOGxvMUVVLVl0MGhNUlJxQTVwQ0VEZHNzd3dOT2JYUFFONjQ1MzBsYzNmLXM3TkFtU3FoVDVPVjVXbUhucGtHNzVMOWcxdnRJY3l4TmdNb1VKZExTT1VfUU1reEVlaElTOTVPRnFJSFVhS3lya041X2lzaksyaWhnel9rTjlnZGNzTVJndW1raHV6MkxUYjU3Wkt1MXVPRmYtRmZpT0JqY3h6eEszdGlZXzBpS1BpcmJkb0I4VHRMSTRsLVZkS2ZLbVlDYmZhbmZEUTVNSzk3T1ZNOFZCWkJMUFNLa0R4d2lDemNFMURRV2Z5WG5CYTkybW_SAfwCQVVfeXFMT2lDOFNxN09aRlJMWjloRjdrTUdnbVNGVW9aMUVWemRTWEtTWDl2aDVlR2hxLWNjYUQxYXpGZkxsREtmYmExeDRxV2lxa3ZWN0RzaDJrOHpoc1pNc0l6M1pHTDMtNllodk4wdjJyRVNLc1RCUlRSbHQ5dzFfeHYtTHpEWDBUNkJDZEdPUlZoc1dMaWtjckpDeEN4U045NmZEaGJFRVFwZlZNVzBVbnlZYS1rbXQ2VjB6bzZlOVNPbHBNZzF3dmo2UkZxTGZTVEpncHhPSkwwWnc3VDhMMFVTYmRmTUJDTmg1bEdqdEhLVndnbTBCWlhqMHJaN3Vldk9MNkptZmEwdUpxSGZwODFNMzRKVHNPT2k1WGJZWjVZVmQxQVFMMFBrRnRRTDhJbkZmekJKR0VLTXowVVJTd0VFYTg0X296a0hWWERjdkFxeF9WWE5ZWHVlTGJXcGZWcEdjOGpRbGFGcWJqVGRyWFp5bVlyVklSNm5RemRvcS0?oc=5",
+      "publisher": "google_news",
+      "date": "Sat, 19 Dec 2026 20:30:00 GMT",
+      "excerpt": "MacKenzie Scott nearly dropped out of college before a roommate lent her $1,000; she has now donated $50 - The Times of India"
+    },
+    {
+      "title": "Medical college on life support: Third batch in, govt facility awaits basic infra",
+      "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPejgzVXRyMkdocmtOUmd0N3hfT0VMSGM2b3lwTWZoZl9DQW1YYUdEZy1GUXpYNVA1enZGSzhYZnFhQ00wS1l6dnBFQUIwMDFOaU94VG1EcjVIeHVrUE1xQzZBX09zUThpRC1ERDhHX0M0VEhrSHJwQzZ0dzduQUtfZ2VBSHZJUHI2NlhlTWZ6eGRoR2xrU19NbjhGa21jRXlXYnFHQXpwSVM3QlFxSUFueW03OGZscWRLamp5d2JVUmZpdjU5YjRhTmtwNDdfS29nWjMzZ3BQbk02R0RvQnRBZWdkcDhKZ2wz0gHuAUFVX3lxTE04eEk0VWYwcUNNQ3BFR3R2dEdkYUxkZ1h6VmFTNG1kT2tpaFJoN0ktWk9oaDd6QmVLZXBfbHh5bkgtZmZUYjRXQWxmT1FJN0lYTkZYRkRhUWF5aDEyQmcyTG9pSEVCQXo0N3ByZTluZkYxNXJZVU85dVIwenRuWDVONExEOTZOMUY3dTBTSWZjd1VlQ2wzQzhGa0VfaU5WcXhKVHJXTjlDMXZqRVdWSlo4el84UWo3cGgyeGFWM3pTS1dEMV9UcHh2X1BTNmZUZDhGR2RUTllTNjFYMEQ1TkJieHdEMHRFWjEyV0ZXekE?oc=5",
+      "publisher": "google_news",
+      "date": "Sat, 19 Dec 2026 16:50:00 GMT",
+      "excerpt": "Medical college on life support: Third batch in, govt facility awaits basic infra - The Times of India"
+    },
+    {
+      "title": "Young people fear AI is taking their jobs; mounting evidence suggests they're right",
+      "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTFBrNjRCWXdheTVLQ3ZkenpEcllMT0VRNi16cXg1bXhpN2Fjdy15anFTRE1zaHVpX0NQU1dV?oc=5",
+      "publisher": "google_news",
+      "date": "Sat, 19 Dec 2026 16:00:00 GMT",
+      "excerpt": "Young people fear AI is taking their jobs; mounting evidence suggests they're right - Howl.link"
+    },
+    {
+      "title": "A college student used AI to reassemble shredded Epstei [video]",
+      "url": "https://www.youtube.com/watch?v=-10cRlg4pSk",
       "publisher": "hn_algolia",
-      "date": "2026-12-19T02:24:14Z",
+      "date": "2026-12-19T15:16:13Z",
       "excerpt": ""
     },
     {
-      "title": "A little boy's thank you letter takes this Indian film to Oscars",
-      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE54YXVGWWlVSFAzRWRlN2gtTlVyOXRCSUdWanVZYng0TDhJR0J4d1VhTFIwNmtaTFVwaXVEVWs2c0o5MWY2VnZqLTRxOXduSF9CWG5NUkRDMlhMU1U?oc=5",
+      "title": "AMP Conducts National Talent Search Exam Across 569 Districts, 67,734 Students Register",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOMVVxY0JuU25MY2NwMEUtMHlRZUQyQUJZMUpYQU9rWmhwT09mM21zM21CMjllM2lNY1FtWmdDTjUxWXFNRWVYVThFN0lpaHhvMjcwMFZDQjFXWFZNSEhEX1VRLWo4R0hEOHRxTGpfbGJoQnVycnVMN19DVVJ2UEh3MmFDbko0LTFrcFN0bWdaRlh1OV9UNkl5NFVHN1gzUUNuMmZBTU9GZWdFaWhkVkFRWg?oc=5",
       "publisher": "google_news",
-      "date": "Sat, 19 Dec 2026 00:01:55 GMT",
-      "excerpt": "A little boy's thank you letter takes this Indian film to Oscars - BBC"
+      "date": "Sat, 19 Dec 2026 15:12:22 GMT",
+      "excerpt": "AMP Conducts National Talent Search Exam Across 569 Districts, 67,734 Students Register - Clarion India"
     },
     {
-      "title": "Revanth Reddy directs officials to expedite Young India Integrated Schools works",
-      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQSGRTMm95YTR1Z3BQUnNtMW9FS2loN1hFNE1Tb1ZOOWZWc3BVUG9KTm5mMDk0S3RUd0dGcFJmdjEzQXV5ZzlaRF9LSVIyM2xsYzhNMkh1RHdXdURlR0dvVTNETzhEZFoxbVRwTEZ4R3FTNlg2QndhY01jOW9NWnZGRzJ3SQ?oc=5",
+      "title": "'Would we be better off': Nikhil Kamath says Indian kids should aspire to be entrepreneurs, not...",
+      "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxOLV9JZ3B3UUl6YUswV3VZOUlwOU96Qld0aWdtRkk3ZGRWT2NBcXh5M2R6TmZZWmViTzNFV1ViNEJxTkRha205akgtNU1mOFgteUN0X0tQLXZGdG9VQS1iQlhnZmtsS0RuWDgyQmQxMllZZ0tmT0lZMHUxV1VSZ1lwZDFlaVdZaWlvX0F0YkpBd2tWcWRGalc5d3Z3SXNUYlI1bVI2UGNhdlRBRTEzbmtMYXFxdGFKQzhjZFhzX0t2VG1LX2h3SmtjcERCLUhjRGFzbnNrbllFUmZTS2ZSSnpRNnFCNDBxcUdfUFFwTGxXNGdHVUkwMy05VWlKV0pjWnBzUlJBajNlc9IBhwJBVV95cUxOLV9JZ3B3UUl6YUswV3VZOUlwOU96Qld0aWdtRkk3ZGRWT2NBcXh5M2R6TmZZWmViTzNFV1ViNEJxTkRha205akgtNU1mOFgteUN0X0tQLXZGdG9VQS1iQlhnZmtsS0RuWDgyQmQxMllZZ0tmT0lZMHUxV1VSZ1lwZDFlaVdZaWlvX0F0YkpBd2tWcWRGalc5d3Z3SXNUYlI1bVI2UGNhdlRBRTEzbmtMYXFxdGFKQzhjZFhzX0t2VG1LX2h3SmtjcERCLUhjRGFzbnNrbllFUmZTS2ZSSnpRNnFCNDBxcUdfUFFwTGxXNGdHVUkwMy05VWlKV0pjWnBzUlJBajNlcw?oc=5",
       "publisher": "google_news",
-      "date": "Fri, 18 Dec 2026 15:25:14 GMT",
-      "excerpt": "Revanth Reddy directs officials to expedite Young India Integrated Schools works - Telangana Today"
+      "date": "Sat, 19 Dec 2026 09:54:12 GMT",
+      "excerpt": "'Would we be better off': Nikhil Kamath says Indian kids should aspire to be entrepreneurs, not... - Moneycontrol.com"
     },
     {
-      "title": "SVG Agentic Swarm Collage",
-      "url": "https://swarm.remyhax.xyz/",
-      "publisher": "hn_algolia",
-      "date": "2026-12-18T15:24:21Z",
-      "excerpt": ""
-    },
-    {
-      "title": "Madhya Pradesh school floor collapses during class, students escape unhurt",
-      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPeTZHMmZBUGZzamtVSXZtMEgzOXNlLTRhbEdTYUFPeFVxMkl3dGJQZnViejNkNW9PRmF1bmV4T0FxU1phU3UyeTQ5c19Vemp1d0ZUQkUxTm51MjhaUkJVbGd3cFlYMjZvNUtKaU5fXzlBcnR3VXM3MXFLUEYxUTFpX3B2LWNQSTNXbkhVOTVnOGROaENDcWlBbkY1MFIxcGpZcTBpT2kzSEQ3RG5EaDg4NzNvS0F5RGs2M0FRbEpFWE5DS19ObnhINlRkV2NlTXdGcWNPedIB2gFBVV95cUxQNjE3RnFGd2o5cVlQLUJ3Z0ZGYW1yaUlnQTZWWGFIQjBiSjVUN0pwczFQSGdXNXVjQU5BLWU2Qk9kX1FWY0lXT2RpNlJUcEFzODY0b1RmUVlZeDc4SllNRkI5QzR4SjBHY3ZoMEFyTE1rQXhISGF5T01tMDF6TVJsS29GLUlpbEZFaEdWZTY1UWRTYW5TTWxQUzFQbjZJNmtqSW44MzIxM29Bb2tYZG9tbkppR0NqbElQeDFGVmE4UFRyNW1jZHNTUExKTjRmZmp1MTVBYkZjdGtUZw?oc=5",
+      "title": "No jobs after engineering? AI turns India's IT hiring dream into a nightmare",
+      "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQTVF0T28tVTZnTG44NjVjWmxUQzVLVjl6RTRRenVHNnlnLTd6eVBvSTVqWURwdTJZZ0ltOGhZYlh3YzFJN1lNY1dnU0lIeEtXeXU0NEhXMExOV2lscFR6MzNVYWdsUERDNi1GUjZHZC1CUWZNb1BoT1FBU0RKTXBENmZNa0V2ejRJZ0VXMXVsYU4tV0ljT2xKdzRWeW5mUEs4aGQyckp3ajB3WDNPdk5qSjUzQW1jc1kwSjc3WDNVS1VteVRsMmp1NlNBZkNsZmU1WUhmejc2X0c0d9IB3wFBVV95cUxNNno4WHJXNWpqZDlmOGlucTZYNTQ1alQ5SC1vbnIzMnFpTnJNM1hZM00tamtZdkoyNElsQU0tY3dtR1NqNEI4VWlWTUdoRkNCUS1ncHpLeVdqalhaU1pXdl9tc1dPT1F4U1NHS1lZSlpTUFZ4bDdKRUVzRjB2c2tvREZlZFVlN1pCMzRYUmJkYkFqQ3FxS01lYjh3VXFEcjVpWUlsbDNBUVZqSmVlS2J2ZU51ZEJDMXNqaFVibWRUSmNvYkhoOW1jelJaN3UtSmp4bHJmOHU4dXhOaE1GSDJv?oc=5",
       "publisher": "google_news",
-      "date": "Fri, 18 Dec 2026 07:59:11 GMT",
-      "excerpt": "Madhya Pradesh school floor collapses during class, students escape unhurt - India Today"
+      "date": "Sat, 19 Dec 2026 09:05:00 GMT",
+      "excerpt": "No jobs after engineering? AI turns India's IT hiring dream into a nightmare - The Times of India"
     },
     {
-      "title": "What Should Students of Machine Learning Still Learn?",
-      "url": "https://arxiv.org/abs/2612.28743",
-      "publisher": "hn_algolia",
-      "date": "2026-12-18T07:55:04Z",
-      "excerpt": ""
-    },
-    {
-      "title": "India Must Prioritise School Education to Bridge the Inequality Gap",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOeXR3ZXh4SEdIOFotTC1QaHBfaHczem5VeUtGdDVpMG9oV1F2VWRlSkVNVExGWXdKZ1B3M2lMSS1PbURBeVdzUGpYUG04UjhBMU52MXphRWFZYkJZOE1LRDBMRWdXYXJiTmxnMVRUMUhPVXh1aHRvamEwcnR0ZmpIcGtOc012d25fNzg0LUFvZm1LQTYyQzNDN2NDWHNxSWhxejdnbzhqNG8?oc=5",
+      "title": "The psychology of herd mentality: Why people follow social media trends without questioning them",
+      "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPRE1SOXYzTXVwVE9KSW5OYjlLanp3OGZCZzU2WmMyXzdRZGNlX2FJZXUtSGJyMGZ5YzVkVEYtZkpveVcxSVJrY2lNOXJBeUtFaW93dWwxMHBzUG5KZ24yV0JoNUhyeFdzejdFSFY2LWlUMVVyRjlvZ3J1THZqV1dEZWNuR2E0d2dKVFRidkVXZFZ1Ry1mLTg1aU94bkp6U29PdHB2UmdsblFZNkppeERXN0llcEItQ3oxalpCTndMYWZWM29GRFUzMExQN2daU3pBNDZ4dWRLWE05Z9IB3wFBVV95cUxOS3JfQXZ2UWRqeUJ4RVM1UWdQd3F0WTAxaEhJN0E4bS1FdlozYlRKLWM4RkkxdVY2WWJNZU5TMEJscmVMUjJfSHFNdGJ2QlZkQUt5YXFBUmJ4eXk4VVBUSnBuckVsNGhZWUN3bFhKNDNFUlRuMW4tWjFWOVk1RTAyUHVEME9TbkdJSld6S2FnYXR1R204RmRpSnQtQm9Fc1o2RmhJaE1TN2NQQ3hQV3FJQURGT2NSNE5ZSUdwNWoxUm5JbnVWd0NjQWZRbWhKRkJpc2JoYy1mdFFBdTk4SkxF?oc=5",
       "publisher": "google_news",
-      "date": "Fri, 18 Dec 2026 07:27:58 GMT",
-      "excerpt": "India Must Prioritise School Education to Bridge the Inequality Gap - IndiaTomorrow"
+      "date": "Sat, 19 Dec 2026 08:24:55 GMT",
+      "excerpt": "The psychology of herd mentality: Why people follow social media trends without questioning them - The Week"
     },
     {
-      "title": "They Work in Silicon Valley but Fly Back for Finals. They're 'Vibeschooling.'",
-      "url": "https://www.nytimes.com/2026/12/15/business/vibeschooling-ai-college-students.html",
-      "publisher": "hn_algolia",
-      "date": "2026-12-18T01:02:56Z",
-      "excerpt": ""
+      "title": "CLAT 2027 take a plunge as scores rise; students say paper was ‘unusually easy’",
+      "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxQTnRlbkJ4RmlPWDktNTdTV09WcHJnUy1sRVNkM2I0OV90S3Nld2huMUplS0htckxrWkk2M0doSG8wdDhoV2hyS0NJQWlPaTVzTjA5WUJIUndRQWVlbUJkZVBFRldNR3ZTZXNkN09lS1FsWndvWGhVOFd1UzlzUzRnZVRDU01SZ0taa0ZhZ2otOFdtajZFaERZamI3bFozRnFTN3lOU0wybmd3Q21BSS1pc2FkNjB2aExSaVhlOHQzX0toeHYyMFIwbUduVFdZZG5BZmpfd1lqSi1xMHlBZmRQN29fOUJ2THdjVXdNLThvQXM?oc=5",
+      "publisher": "google_news",
+      "date": "Sat, 19 Dec 2026 07:57:59 GMT",
+      "excerpt": "CLAT 2027 take a plunge as scores rise; students say paper was ‘unusually easy’ - The Indian Express"
+    },
+    {
+      "title": "AI threatens the entry-level jobs that built India's IT middle class",
+      "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxPQmlaX0E2QjRLVGhwMjZHSDlMVGl1cURuYXI1S29wRjJHTlVjYWZjSTl4NTh3azJXZlh1a1RVYXk4eDVVeXQtY2tlY0tpdmJGd3NSX2lGa0lGNi1uS19URm9HdV85bzIxR2xpTlNPelo4aDJJeVMzMHp1YVBsV2dvOG5RTHplWGdzUmM1U0o3czVGMEF2dEFmSDU3d1plOFl5Q2luU3VleF9xYmVyMHk2S1NhUXRoNTlYQUhNZlB1MXZNSG1xLXZaUUZzNUlpYU5NLVZFTXVGQnlTRGt1a1HSAeMBQVVfeXFMUEZfbWs0Y1dFQWlfTklRM1cyLVp0bnpBbDcyU3EtbDZMdndYSGxKR1hob0JBVk9USTNaNVVjMnpuNl9XcVVOdVgyaE95ZzRWU0IwY0ZnWkw2NVFfMDdzZW9xSEcxZ3ZxTTY2VHBPY09uQ2E1aDBZaU5QWGthNFdWR2E1SkF2ZlFhdUFheS1kNmVHLWJHN0RZWHhVRjhWekN2dFd3WjZzTGlUNFI3b1d3NlJBNjhEUGdZbzlFcVdZUGk5WkpRQXc3MTE2aTUyV3hzcEdXV1djamxhZF9sNW5VTy1URU0?oc=5",
+      "publisher": "google_news",
+      "date": "Sat, 19 Dec 2026 07:27:41 GMT",
+      "excerpt": "AI threatens the entry-level jobs that built India's IT middle class - The Economic Times"
+    },
+    {
+      "title": "Veg identity needn’t conflict with diversity",
+      "url": "https://www.theweek.in/magazine/theweek/cover/2026/12/18/veg-identity-neednt-conflict-with-diversity.html",
+      "publisher": "The Week",
+      "date": "2026-12-19T04:31:50+00:00",
+      "excerpt": "Ahmedabad Municipal Commissioner Banchhanidhi Pani discusses the city's enduring vegetarian culture, the rise of veganism ..."
+    },
+    {
+      "title": "Chose NLIU Bhopal Over NLU Delhi: Sadhana Tiwari on CLAT Strategy and Life at NLIU",
+      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxON1I5VTNwcEhybEt3dEdIWHZiMGQ0dnFoOF9nSFh1M0xpaTN1c05INVZadW5ZUHg3R2w3cFNvejlMV3ppcXFyTXpsanFjbDRRaHNfbmlFYy1LQTJ0b0RURlNzOGd5MEMxQ09YdkgtS0FuZkhpek5ZU0RTakVicUhhbHpZMGZaeGo2TXRqMnFXVDBCX0Y2UGJ0WmItSGNETFhwaEtlcElzSUhibjZGNkpOMWtxaHlDenQw?oc=5",
+      "publisher": "google_news",
+      "date": "Sat, 19 Dec 2026 03:29:00 GMT",
+      "excerpt": "Chose NLIU Bhopal Over NLU Delhi: Sadhana Tiwari on CLAT Strategy and Life at NLIU - Careers360"
+    },
+    {
+      "title": "25% quota, fee waivers proposed in Delhi Private Universities Bill",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQOVFvQTVJOEhTR25NRHQ4Ym52ME5kS2xjTU5UUVYtU3JTSU93ZjQxWERUOHM2T2xQS09yY3VJMmRxZWk4dW5HT3NHSkZ5dmRHLU9HNExHSEV5Ry0tNmhrMTRobW1TcnRHUGlCczVNSW1yR1N6VHdidk50Q20tNDVVQTFhMkMzNzA3TjdyODZMYUs4dGY0TlZxdktlemFnam8wZHc2NThEV1BBUlVWV0t3R3M4bWc0MjNXQkpFV3l2MNIBzAFBVV95cUxNaXdnVEVla194VWl4MHR6b2E2a1VnUURpNWNTSDBicWNnNlhBQjVQSmpiZVo0aDM0Rk5OWjNfNlBzMVpiVkJPTzVXTEMweG9fX1BOenZkcVZQTWZCRXB2M3pYZEdHcHZ0QkpDNHMwakdWREFQSDZBbjRXVmZQOTVNRkpja0V3cjZrTEdiM0pLZ2N3QnE5U3BxOEtfRExlNFlLSTI1azZoQ1VHTzNmV2V6UWZmX0tRVWFEZEJsbFdHWVIzU3Yycmc1UGRNblM?oc=5",
+      "publisher": "google_news",
+      "date": "Sat, 19 Dec 2026 02:52:26 GMT",
+      "excerpt": "25% quota, fee waivers proposed in Delhi Private Universities Bill - The New Indian Express"
+    },
+    {
+      "title": "Punjab Board Class 10, 12 Practical Exams From January 8: Check Full Schedule",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPOHZhVmR3bXpuOW5pZWdZVkhMVFlBYnNGRnhLTE5yRnlsaDAwMVJTbUZkZ1BIS0V5Wl9sR1FtcWg3LVJXS0FOUUlpRW9rM2lhRFVHUzVXWHlBTjdJMkQ5a3VxbmRnR2lRUFFQM285bFhCNFZYb19LeXdaLTdYM3YtQUlhT0tVN0xaTGs0U3lkNVcwclNjRkhkdmNzQ3VPVHhrcnBlSEdfU0pOMUVOY3pIcGF5aXVUZ9IBvgFBVV95cUxOWExXZkg5bU1YZGJTWlplUWFpR1dxaFlLc2pDVUlfSUIxMnBxS2wwY0UtNThwc1N1RUhYdE9xU0hzVWVEWEdsZzR3QjBadUI2WUNTRVRfc2xYUzVMNDk0a0txSHpZWTlSRUxqZnBCSUJWbmd4ckVtcFBfeUEzZWRBRDRjNjdCTEFwdXFKSENUazJVS2NWR05yR2xmaVloSE03U2hNZ2xUMXlCcGpWTGxRckM1dzYxMFFTVU82bnVR?oc=5",
+      "publisher": "google_news",
+      "date": "Sat, 19 Dec 2026 01:36:09 GMT",
+      "excerpt": "Punjab Board Class 10, 12 Practical Exams From January 8: Check Full Schedule - NDTV"
+    },
+    {
+      "title": "Ohio Teen Crowned Miss Teen India USA 2026 - India Tribune",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5zcVJGMGtQWWJRaXdpMHl5RjdXbHhtZi1SVjh0eDN4Y0lzalB4amd6ZlRVUEFlbGJuUlZ0bW04bGgyTGtlOXRZbVozcVp2ZDVjTXFQUnFLSnZjbU9XYUxTRWFCc0ExcGFNT3pLZ1NtNXlaQ2VGVUNfVmpZOA?oc=5",
+      "publisher": "google_news",
+      "date": "Fri, 18 Dec 2026 22:18:45 GMT",
+      "excerpt": "Ohio Teen Crowned Miss Teen India USA 2026 - India Tribune - Chicago"
     }
   ],
   "selection": [
     [
       {
-        "category": "friends",
-        "title": "When the Friend Who Says ‘Just One Small Bite’ Becomes a Campus Legend",
-        "angle": "A light‑hearted tale of a mischievous sophomore who promises to take just a nibble of his roommate’s snack, only to spark a chain reaction of hilarious misunderstandings that ends with a surprise campus‑wide food fight.",
-        "query": "Indian college friend prank snack sharing",
+        "category": "hostel",
+        "title": "Roommate Roulette: The Great Midnight Pizza Heist",
+        "angle": "A light‑hearted, anonymous college comedy set in a mixed‑gender hostel where two roommates scheme to steal the last slice of pizza at 2 AM, only to discover the pizza was a prank by the warden. The mishap spirals into a campus‑wide chase, showcasing quirky dorm customs, sneaky snack tactics, and the absurdity of hostel rules—all without referencing real people or tragedies.",
+        "query": "Indian college hostel life funny incidents midnight snack prank",
         "source": null,
         "scores": {
-          "relevance": 74,
-          "curiosity": 80,
-          "storytelling": 86,
-          "visuals": 78,
-          "freshness": 68,
-          "originality": 79,
-          "performance": 77
+          "relevance": 85,
+          "curiosity": 78,
+          "storytelling": 82,
+          "visuals": 70,
+          "freshness": 65,
+          "originality": 80,
+          "performance": 75
         },
-        "score": 79.12,
+        "score": 78.78,
         "news": null
       },
       {
         "category": "friends",
-        "title": "Why Does Laughter Spread Faster Than Gossip in the Dorm?",
-        "angle": "A freshman discovers that a single giggle in the hostel hallway triggers a chain reaction of uncontrollable laughs among roommates.",
-        "query": "contagious laughter studies",
+        "title": "Why Laughter Is the Best Study Break (Even If It Turns the Library Into a Giggle Zone)",
+        "angle": "A group of friends discover that contagious laughter actually helps them remember formulas, but the library staff isn’t amused.",
+        "query": "laughter contagious effect on learning",
         "source": null,
         "card": "friends",
         "scores": {
-          "relevance": 88,
-          "curiosity": 81,
+          "relevance": 81,
+          "curiosity": 84,
           "storytelling": 85,
-          "visuals": 78,
-          "freshness": 73,
-          "originality": 80,
-          "performance": 84
+          "visuals": 72,
+          "freshness": 71,
+          "originality": 78,
+          "performance": 82
         },
-        "score": 82.81,
+        "score": 80.61,
         "news": null
       }
     ]
   ],
-  "selected": {
-    "37": {
-      "token": "37:0",
-      "title": "How do astronauts keep their pillows from floating away during a midnight snack?",
-      "score": 71.5,
-      "original_hash": "e94d8cc6ccb1c33fc8f8600f612308b52fddc936cc2fa23615f7efb08a58328a"
-    }
+  "selected": {},
+  "rejection_reasons": {
+    "40:0": "Fact checker rejected premise",
+    "40:1": "Fact checker rejected premise"
   },
   "refills": {
-    "37": 1,
-    "38": 1,
-    "39": 1
+    "40": 1
   },
   "copies": {
-    "37": {
-      "title": "How do astronauts keep their pillows from floating away during a midnight snack?",
-      "hook": "A drifting pillow turns snack time into a space‑fight.",
-      "lesson": "",
-      "comment_cta": "What would you grab first?",
-      "end_card_text": "STAY FLOATED!",
-      "next_tease": "",
-      "critic_score": 96,
-      "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor outer-space cosmos, glowing stars, curving blue Earth and cozy comic spaceship cabin background, bold black ink outlines, minimalist white circular stick-figure heads wearing clear round bubble astronaut helmets, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
-      "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
-      "runtime_mode": "comedy_long",
-      "scenes": [
-        {
-          "id": 1,
-          "name": "Pillow intrusion",
-          "duration_hint": 2.2,
-          "pause_after_sec": 0.3,
-          "narration": "My pillow just floated into the snack tray.",
-          "speaker": "MainDoodle",
-          "camera_motion": "zoom_punch_in",
-          "transition": "cut_flash",
-          "on_screen_text": "WHOA!",
-          "speaker_badge": "ME",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. View from above captures doodle stickman's alarmed expression as the pink pillow drifts toward a tray of floating chips, helmet visor reflecting the soft ambient streaming light in the cramped dorm.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text",
-          "delivery": "spoken",
-          "review_image": true,
-          "visual_version": "8f67cb613f9f"
-        },
-        {
-          "id": 2,
-          "name": "First reaction",
-          "duration_hint": 2.2,
-          "pause_after_sec": 0.2,
-          "narration": "Whoa!",
-          "speaker": "CalmFriend",
-          "camera_motion": "dramatic_tilt",
-          "transition": "cut_flash",
-          "on_screen_text": "WAIT?!",
-          "speaker_badge": "FRIEND",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "CalmFriend",
-            "ChillFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Low-angle view shows doodle stickman with a deadpan grin, arms crossed, hovering calmly beside the drifting pillow, blurred ISS wall behind and streaming light highlighting his helmet.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human); chubby round white-headed stickman doodle character drawn with bold black ink lines, no text, no watermarks",
-          "delivery": "spoken",
-          "review_image": false,
-          "visual_version": "8f67cb613f9f"
-        },
-        {
-          "id": 3,
-          "name": "Fork attempt",
-          "duration_hint": 2.2,
-          "pause_after_sec": 0.3,
-          "narration": "I tried snagging it with a fork.",
-          "speaker": "HyperFriend",
-          "camera_motion": "pan_right",
-          "transition": "cut_flash",
-          "on_screen_text": "NO WAY!",
-          "speaker_badge": "BUDDY",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "HyperFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Side view records doodle stickman lunging with a metallic fork, the pillow bobbing away, motion lines emphasizing the chaotic reach, visor reflecting floating chips under streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "spoken",
-          "review_image": false,
-          "visual_version": "8f67cb613f9f"
-        },
-        {
-          "id": 4,
-          "name": "Cup miss",
-          "duration_hint": 2.2,
-          "pause_after_sec": 0.3,
-          "narration": "I grabbed a cup, missed, it bounced.",
-          "speaker": "MainDoodle",
-          "camera_motion": "dramatic_tilt",
-          "transition": "cut_flash",
-          "on_screen_text": "OOPS!",
-          "speaker_badge": "ME",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Camera looks up from the floor as doodle stickman clutches a clear cup, the pillow ricocheting off it, snack packets drifting nearby, soft shadows cast by streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
-          "delivery": "spoken",
-          "review_image": false,
-          "visual_version": "8f67cb613f9f"
-        },
-        {
-          "id": 5,
-          "name": "Second reaction",
-          "duration_hint": 2.2,
-          "pause_after_sec": 0.2,
-          "narration": "Nice!",
-          "speaker": "CalmFriend",
-          "camera_motion": "pan_left",
-          "transition": "cut_flash",
-          "on_screen_text": "BUSTED!",
-          "speaker_badge": "FRIEND",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Close-up view focuses on doodle stickman giving a thumbs‑up, smiling face, pillow still drifting, pastel lighting softening the scene, helmet visor catching a glint of streaming light.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "spoken",
-          "review_image": false,
-          "visual_version": "8f67cb613f9f"
-        },
-        {
-          "id": 6,
-          "name": "Bottle fail",
-          "duration_hint": 2.2,
-          "pause_after_sec": 0.3,
-          "narration": "I used the water bottle, still drifting.",
-          "speaker": "HyperFriend",
-          "camera_motion": "ken_burns_in",
-          "transition": "cut_flash",
-          "on_screen_text": "BOOM!",
-          "speaker_badge": "BUDDY",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "HyperFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Rotating view circles doodle stickman swinging a water bottle, the pillow gliding past, Earth visible through the ISS window, streaming light outlining the motion.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "spoken",
-          "review_image": false,
-          "visual_version": "8f67cb613f9f"
-        },
-        {
-          "id": 7,
-          "name": "Final tether",
-          "duration_hint": 2.2,
-          "pause_after_sec": 0.4,
-          "narration": "Finally I tethered it with my charger cord.",
-          "speaker": "MainDoodle",
-          "camera_motion": "zoom_punch_in",
-          "transition": "cut_flash",
-          "on_screen_text": "GG!",
-          "speaker_badge": "ME",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Pull‑back view shows doodle stickman looping a bright charger cord around the pillow, both now secured, full dorm module visible, ambient streaming light filling the space.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
-          "delivery": "spoken",
-          "review_image": false,
-          "visual_version": "8f67cb613f9f"
-        },
-        {
-          "id": 8,
-          "name": "Victory shout",
-          "duration_hint": 2.2,
-          "pause_after_sec": 0.2,
-          "narration": "Victory!",
-          "speaker": "CalmFriend",
-          "camera_motion": "ken_burns_out",
-          "transition": "cut_flash",
-          "on_screen_text": "RIP!",
-          "speaker_badge": "FRIEND",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Zoom‑out captures doodle stickman raising both arms in triumph, pillow anchored, control panels glowing softly, streaming light accentuating the victorious pose.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "spoken",
-          "review_image": false,
-          "visual_version": "8f67cb613f9f"
-        },
-        {
-          "id": 9,
-          "name": "Callback line",
-          "duration_hint": 2.2,
-          "pause_after_sec": 0.45,
-          "narration": "Now the pillow's back, and the charger’s gone.",
-          "speaker": "MainDoodle",
-          "camera_motion": "pan_right",
-          "transition": "zoom_dissolve",
-          "on_screen_text": "WHAT?!",
-          "speaker_badge": "ME",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs, clear bubble astronaut helmets. Steady view holds doodle stickman smiling at the secured pillow while the charger cord disappears into a storage locker, starfield visible through walls, streaming light steady.. Stickman crew in pastel bubble helmets, pink pillow, floating snacks, bright streaming light, ISS dorm module, consistent colors and props.. Vertical 9:16, clear lower quarter, no lettering, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters",
-          "delivery": "spoken",
-          "review_image": true,
-          "visual_version": "8f67cb613f9f"
-        }
-      ],
-      "hook_framework": "contrast_gag"
-    },
-    "38": {
-      "title": "The Quietest Midnight Snack",
-      "hook": "Why are you hugging a pillow?",
+    "40": {
+      "title": "The Ultimate Group Selfie Timer",
+      "hook": "I finally got everyone smiling together.",
       "lesson": "",
       "comment_cta": "Which one are you? Be honest.",
       "end_card_text": "SEND THIS TO THE CULPRIT",
       "next_tease": "",
-      "critic_score": 97,
+      "critic_score": 98,
       "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
       "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
-      "runtime_mode": "daily_short",
+      "runtime_mode": "cringe_tease",
       "scenes": [
         {
           "id": 1,
-          "name": "pillow covering a crinkly chip packet",
+          "name": "friends squeezing into a selfie pose",
           "duration_hint": 2.5,
           "pause_after_sec": 0.13,
-          "narration": "Why are you hugging a pillow?",
+          "narration": "I finally got everyone smiling together.",
           "speaker": "MainDoodle",
           "camera_motion": "zoom_punch_in",
           "transition": "whip_pan",
@@ -1722,15 +1339,15 @@
             "MainDoodle",
             "CalmFriend"
           ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Close view of pillow covering a crinkly chip packet. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Close view of friends squeezing into a selfie pose. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
           "delivery": "curious"
         },
         {
           "id": 2,
-          "name": "roommate asleep beside a dim lamp",
+          "name": "one nervous friend blinking rapidly",
           "duration_hint": 2.5,
           "pause_after_sec": 0.13,
-          "narration": "I need silence. Everyone's asleep.",
+          "narration": "Even the guy who always blinks?",
           "speaker": "CalmFriend",
           "camera_motion": "pan_left",
           "transition": "cut_flash",
@@ -1742,15 +1359,15 @@
             "MainDoodle",
             "CalmFriend"
           ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Wide establishing view of roommate asleep beside a dim lamp. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Wide establishing view of one nervous friend blinking rapidly. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
           "delivery": "curious"
         },
         {
           "id": 3,
-          "name": "friend lifting a corner of the pillow",
+          "name": "phone propped on a water bottle",
           "duration_hint": 2.5,
           "pause_after_sec": 0.13,
-          "narration": "So why the pillow?",
+          "narration": "Yep. Phone balanced. Timer set.",
           "speaker": "MainDoodle",
           "camera_motion": "zoom_punch_in",
           "transition": "whip_pan",
@@ -1762,15 +1379,15 @@
             "MainDoodle",
             "CalmFriend"
           ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Overhead view of friend lifting a corner of the pillow. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Overhead view of phone propped on a water bottle. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
           "delivery": "curious"
         },
         {
           "id": 4,
-          "name": "packet disappearing under bedding",
+          "name": "friends waving frantically toward the camera",
           "duration_hint": 2.5,
           "pause_after_sec": 0.13,
-          "narration": "I'm opening chips underneath it.",
+          "narration": "Run faster!",
           "speaker": "CalmFriend",
           "camera_motion": "pan_left",
           "transition": "cut_flash",
@@ -1782,15 +1399,15 @@
             "MainDoodle",
             "CalmFriend"
           ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Low angle view of packet disappearing under bedding. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Low angle view of friends waving frantically toward the camera. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
           "delivery": "curious"
         },
         {
           "id": 5,
-          "name": "two pillows stacked above the blanket",
+          "name": "scarfed friend sliding across the floor",
           "duration_hint": 2.5,
           "pause_after_sec": 0.45,
-          "narration": "First the blanket. Then two pillows.",
+          "narration": "I jumped over two bags and slid in.",
           "speaker": "MainDoodle",
           "camera_motion": "zoom_punch_in",
           "transition": "whip_pan",
@@ -1802,15 +1419,15 @@
             "MainDoodle",
             "CalmFriend"
           ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Over shoulder view of two pillows stacked above the blanket. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Over shoulder view of scarfed friend sliding across the floor. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
           "delivery": "curious"
         },
         {
           "id": 6,
-          "name": "smug face peeking around the pillow",
+          "name": "four friends frozen in big smiles",
           "duration_hint": 2.5,
           "pause_after_sec": 0.13,
-          "narration": "Perfect. Nobody heard a thing.",
+          "narration": "That pose was perfect!",
           "speaker": "CalmFriend",
           "camera_motion": "pan_left",
           "transition": "cut_flash",
@@ -1822,15 +1439,15 @@
             "MainDoodle",
             "CalmFriend"
           ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Side view of smug face peeking around the pillow. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Side view of four friends frozen in big smiles. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
           "delivery": "delighted"
         },
         {
           "id": 7,
-          "name": "six open hands emerging from bunk beds",
+          "name": "vibrating phone wobbling on the bottle",
           "duration_hint": 2.5,
           "pause_after_sec": 0.13,
-          "narration": "Then why are six hands here?",
+          "narration": "Wait. Why is the phone ringing?",
           "speaker": "MainDoodle",
           "camera_motion": "zoom_punch_in",
           "transition": "whip_pan",
@@ -1842,15 +1459,15 @@
             "MainDoodle",
             "CalmFriend"
           ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Front reaction view of six open hands emerging from bunk beds. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Front reaction view of vibrating phone wobbling on the bottle. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
           "delivery": "delighted"
         },
         {
           "id": 8,
-          "name": "one lonely chip on the pillow",
+          "name": "phone displaying a large kitchen timer dial",
           "duration_hint": 2.5,
           "pause_after_sec": 0.13,
-          "narration": "Pass the silent chips.",
+          "narration": "I set a kitchen timer.",
           "speaker": "CalmFriend",
           "camera_motion": "pan_left",
           "transition": "cut_flash",
@@ -1862,191 +1479,11 @@
             "MainDoodle",
             "CalmFriend"
           ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Tight reveal of one lonely chip on the pillow. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Tight reveal of phone displaying a large kitchen timer dial. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
           "delivery": "delighted"
         }
       ],
-      "hook_framework": "contradiction"
-    },
-    "39": {
-      "title": "When the Classroom Clock Stops",
-      "hook": "I swear this class has lasted three years.",
-      "lesson": "",
-      "comment_cta": "Which one are you? Be honest.",
-      "end_card_text": "SEND THIS TO THE CULPRIT",
-      "next_tease": "",
-      "critic_score": 97,
-      "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
-      "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
-      "runtime_mode": "daily_short",
-      "scenes": [
-        {
-          "id": 1,
-          "name": "student glaring at an enormous wall clock",
-          "duration_hint": 2.5,
-          "pause_after_sec": 0.13,
-          "narration": "I swear this class has lasted three years.",
-          "speaker": "MainDoodle",
-          "camera_motion": "zoom_punch_in",
-          "transition": "whip_pan",
-          "on_screen_text": "WHOA!",
-          "speaker_badge": "ME",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Close view of student glaring at an enormous wall clock. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "curious"
-        },
-        {
-          "id": 2,
-          "name": "friend calmly checking a wristwatch",
-          "duration_hint": 2.5,
-          "pause_after_sec": 0.13,
-          "narration": "It's only been ten minutes.",
-          "speaker": "CalmFriend",
-          "camera_motion": "pan_left",
-          "transition": "cut_flash",
-          "on_screen_text": "WAIT?!",
-          "speaker_badge": "FRIEND",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Wide establishing view of friend calmly checking a wristwatch. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "curious"
-        },
-        {
-          "id": 3,
-          "name": "finger pointing at frozen clock hands",
-          "duration_hint": 2.5,
-          "pause_after_sec": 0.13,
-          "narration": "Look! The clock hasn't moved.",
-          "speaker": "MainDoodle",
-          "camera_motion": "zoom_punch_in",
-          "transition": "whip_pan",
-          "on_screen_text": "NO WAY!",
-          "speaker_badge": "ME",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Overhead view of finger pointing at frozen clock hands. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "curious"
-        },
-        {
-          "id": 4,
-          "name": "student squeezing eyes tightly shut",
-          "duration_hint": 2.5,
-          "pause_after_sec": 0.13,
-          "narration": "Try blinking really slowly.",
-          "speaker": "CalmFriend",
-          "camera_motion": "pan_left",
-          "transition": "cut_flash",
-          "on_screen_text": "OOPS!",
-          "speaker_badge": "FRIEND",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Low angle view of student squeezing eyes tightly shut. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "curious"
-        },
-        {
-          "id": 5,
-          "name": "notebook filling with tiny sketches",
-          "duration_hint": 2.5,
-          "pause_after_sec": 0.45,
-          "narration": "I blinked. I stretched. I took notes.",
-          "speaker": "MainDoodle",
-          "camera_motion": "zoom_punch_in",
-          "transition": "whip_pan",
-          "on_screen_text": "BUSTED!",
-          "speaker_badge": "ME",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Over shoulder view of notebook filling with tiny sketches. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "curious"
-        },
-        {
-          "id": 6,
-          "name": "friend looking up in disbelief",
-          "duration_hint": 2.5,
-          "pause_after_sec": 0.13,
-          "narration": "Still ten minutes?",
-          "speaker": "CalmFriend",
-          "camera_motion": "pan_left",
-          "transition": "cut_flash",
-          "on_screen_text": "BOOM!",
-          "speaker_badge": "FRIEND",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Side view of friend looking up in disbelief. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "delighted"
-        },
-        {
-          "id": 7,
-          "name": "curling paper corner revealing a wall drawing",
-          "duration_hint": 2.5,
-          "pause_after_sec": 0.13,
-          "narration": "Wait. That's a drawing of a clock.",
-          "speaker": "MainDoodle",
-          "camera_motion": "zoom_punch_in",
-          "transition": "whip_pan",
-          "on_screen_text": "GG!",
-          "speaker_badge": "ME",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Front reaction view of curling paper corner revealing a wall drawing. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "delighted"
-        },
-        {
-          "id": 8,
-          "name": "friend holding the matching black marker",
-          "duration_hint": 2.5,
-          "pause_after_sec": 0.13,
-          "narration": "I drew it last semester.",
-          "speaker": "CalmFriend",
-          "camera_motion": "pan_left",
-          "transition": "cut_flash",
-          "on_screen_text": "RIP!",
-          "speaker_badge": "FRIEND",
-          "sfx": "ding",
-          "music_mood": "playful",
-          "characters": [
-            "MainDoodle",
-            "CalmFriend"
-          ],
-          "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Tight reveal of friend holding the matching black marker. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
-          "delivery": "delighted"
-        }
-      ],
-      "hook_framework": "contradiction"
+      "hook_framework": "cliffhanger_open"
     }
-  },
-  "rejection_reasons": {
-    "38:0": "Fact checker rejected premise",
-    "38:1": "Fact checker rejected premise",
-    "39:0": "Fact checker rejected premise"
   }
 }

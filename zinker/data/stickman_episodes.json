@@ -6266,46 +6266,280 @@
       "scheduled_date": "2026-12-20",
       "slot": "morning_0900",
       "publish_time_ist": "09:00",
-      "playlist_key": "zinker_school_life",
-      "playlist_slug": "zinker_school_life",
-      "playlist_name": "Zinker: School & College Life",
-      "genre": "Daily Life Relatable",
-      "runtime_mode": "daily_short",
-      "setting_hint": "College canteen, metal tray, pakora plate, morning rush.",
-      "title": "Canteen Line: The One‑Bite Snack Heist",
-      "hook_line": "He says 'just one bite' and the tray disappears.",
-      "problem": "Your friend grabs a plate of pakoras and promises he’ll only take one bite before sharing.",
+      "playlist_key": "zinker_friend_roast",
+      "playlist_slug": "zinker_friend_roast",
+      "playlist_name": "Zinker: Friend Roast & Cringe",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "setting_hint": "I finally got everyone smiling together.",
+      "title": "The Ultimate Group Selfie Timer",
+      "problem": "I finally got everyone smiling together.",
       "escalation": [
-        "He takes that bite, then another, then a third, and the plate is empty.",
-        "He offers you the empty plate, saying ‘your turn’."
+        "Even the guy who always blinks?",
+        "Yep. Phone balanced. Timer set.",
+        "Run faster!",
+        "I jumped over two bags and slid in.",
+        "That pose was perfect!",
+        "Wait. Why is the phone ringing?"
       ],
-      "twist": "The canteen manager smiles and says, ‘That’s the free sample today, enjoy!’",
-      "lesson": "Never trust a ‘one‑bite’ promise at the canteen.",
-      "comment_cta": "Send this to the one‑bite thief in your group!",
-      "next_tease": "",
+      "twist": "I set a kitchen timer.",
+      "lesson": "",
+      "comment_cta": "Which one are you? Be honest.",
       "characters": [
         "MainDoodle",
-        "CalmFriend"
+        "CalmFriend",
+        "HyperFriend"
       ],
-      "props_used": [
-        "plate",
-        "pakora"
-      ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "props_used": [],
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_friend_roast/ep_40_the_ultimate_group_selfie_timer.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/h2l6JtUaFy8",
+      "instagram_url": "https://www.instagram.com/reel/DhKDvqITZGf/",
       "facebook_url": null,
       "engine": "zinker_v2",
-      "premise_source": "queue_extender",
+      "premise_source": "script_creator",
       "created_at": "2026-12-14T10:51:29+05:30",
-      "hook_framework": "statement_snap",
-      "context_sources": [
-        "calendar",
-        "duckduckgo_search",
-        "core.trends"
-      ],
-      "dynamic_insights_note": "Lead with a punchy, relatable hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing tight with rapid visual beats and a surprise twist. Place a clear call‑to‑action on the final frame (e.g., \"Tag your fri"
+      "dynamic_insights_note": "Lead with a punchy, 2‑second visual hook that mirrors a common college/canteen moment, then quickly cut to a fast‑paced, exaggerated reaction. End each short with a silent on‑screen prompt (e.g., “Tag your snack‑stealing friend!”) rather th",
+      "playlist_volume": 1,
+      "llm_source": "script_creator",
+      "hook": "I finally got everyone smiling together.",
+      "topic_source": "script_creator",
+      "youtube_playlist_id": "PLH8olUuuxry0",
+      "hook_line": "I finally got everyone smiling together.",
+      "story_override": {
+        "title": "The Ultimate Group Selfie Timer",
+        "hook": "I finally got everyone smiling together.",
+        "lesson": "",
+        "comment_cta": "Which one are you? Be honest.",
+        "end_card_text": "SEND THIS TO THE CULPRIT",
+        "next_tease": "",
+        "critic_score": 98,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "cringe_tease",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "friends squeezing into a selfie pose",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "I finally got everyone smiling together.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "WHOA!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Close view of friends squeezing into a selfie pose. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 2,
+            "name": "one nervous friend blinking rapidly",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "Even the guy who always blinks?",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "WAIT?!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Wide establishing view of one nervous friend blinking rapidly. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 3,
+            "name": "phone propped on a water bottle",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "Yep. Phone balanced. Timer set.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "NO WAY!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Overhead view of phone propped on a water bottle. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 4,
+            "name": "friends waving frantically toward the camera",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "Run faster!",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "OOPS!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Low angle view of friends waving frantically toward the camera. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 5,
+            "name": "scarfed friend sliding across the floor",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.45,
+            "narration": "I jumped over two bags and slid in.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "BUSTED!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Over shoulder view of scarfed friend sliding across the floor. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 6,
+            "name": "four friends frozen in big smiles",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "That pose was perfect!",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "BOOM!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Side view of four friends frozen in big smiles. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "delighted"
+          },
+          {
+            "id": 7,
+            "name": "vibrating phone wobbling on the bottle",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "Wait. Why is the phone ringing?",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "GG!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Front reaction view of vibrating phone wobbling on the bottle. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "delighted"
+          },
+          {
+            "id": 8,
+            "name": "phone displaying a large kitchen timer dial",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "I set a kitchen timer.",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "RIP!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Tight reveal of phone displaying a large kitchen timer dial. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "delighted"
+          }
+        ],
+        "hook_framework": "cliffhanger_open"
+      },
+      "hook_framework": "cliffhanger_open",
+      "end_card_text": "SEND THIS TO THE CULPRIT",
+      "next_tease": "",
+      "critic_score": 98,
+      "updated_at": "2026-12-20T10:06:23+05:30",
+      "creator": {
+        "date": "2026-12-20",
+        "version": 1,
+        "source": null,
+        "category": "friends",
+        "score": 98,
+        "selected": true,
+        "manual_reserve": true,
+        "facts": [
+          {
+            "claim": "Original fictional comedy",
+            "sources": []
+          }
+        ],
+        "prepared_on": "2026-12-18",
+        "reserve_id": "cd27e96d93390d0b73da192b27d2c14588c7bb866431ffacb9596f7c2a290ecd",
+        "hash": "940623ef1b7ad34a4b2294f44eb85c07fdf9d301d22360cb6341484114fa9756",
+        "reserve": 24,
+        "without_script": "a1af405fcca0756c29adba0d5d750d371de7c328787b2985d2663831767e1c57",
+        "estimated_neurons": 1600
+      },
+      "v2_video_path": "zinker/output/zinker_friend_roast/ep_40_the_ultimate_group_selfie_timer.mp4",
+      "duration_sec": 19.5,
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "fb060c2906af61b7f542b8739969a3958a1cde822aeb3f13c8d5323e6f9fe4a2",
+          "key": "zinker:short:40:youtube:4102bc041355106d492988a4a46fc09c0cbb4c10bd425694156ff4706571738e",
+          "attempt": "3ee62c1591684ea49fc3f8af5c0bab1d",
+          "status": "confirmed",
+          "day": "2026-12-19",
+          "started": "2026-12-20T10:05:33.258914+05:30",
+          "receipt": {
+            "video_id": "h2l6JtUaFy8",
+            "url": "https://www.youtube.com/shorts/h2l6JtUaFy8"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "zinker:short:40:instagram:4102bc041355106d492988a4a46fc09c0cbb4c10bd425694156ff4706571738e",
+          "attempt": "44008312a3fa427e9c73f8f2007565ee",
+          "status": "confirmed",
+          "day": "2026-12-19",
+          "started": "2026-12-20T10:05:42.181345+05:30",
+          "receipt": {
+            "media_id": "18363723649218397",
+            "url": "https://www.instagram.com/reel/DhKDvqITZGf/"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-20T10:05:39+05:30",
+      "last_uploaded_at": "2026-12-20T10:06:23+05:30",
+      "ig_media_id": "18363723649218397"
     },
     {
       "episode_id": 41,
@@ -6358,7 +6592,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy, relatable hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing tight with rapid visual beats and a surprise twist. Place a clear call‑to‑action on the final frame (e.g., \"Tag your fri"
+      "dynamic_insights_note": "Lead with a punchy, 2‑second visual hook that mirrors a common college/canteen moment, then quickly cut to a fast‑paced, exaggerated reaction. End each short with a silent on‑screen prompt (e.g., “Tag your snack‑stealing friend!”) rather th"
     },
     {
       "episode_id": 42,
@@ -6415,7 +6649,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Lead with a punchy, relatable hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing tight with rapid visual beats and a surprise twist. Place a clear call‑to‑action on the final frame (e.g., \"Tag your fri"
+      "dynamic_insights_note": "Lead with a punchy, 2‑second visual hook that mirrors a common college/canteen moment, then quickly cut to a fast‑paced, exaggerated reaction. End each short with a silent on‑screen prompt (e.g., “Tag your snack‑stealing friend!”) rather th"
     },
     {
       "episode_id": 43,
@@ -6464,7 +6698,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, relatable hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing tight with rapid visual beats and a surprise twist. Place a clear call‑to‑action on the final frame (e.g., \"Tag your fri"
+      "dynamic_insights_note": "Lead with a punchy, 2‑second visual hook that mirrors a common college/canteen moment, then quickly cut to a fast‑paced, exaggerated reaction. End each short with a silent on‑screen prompt (e.g., “Tag your snack‑stealing friend!”) rather th"
     },
     {
       "episode_id": 44,
@@ -6514,7 +6748,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, relatable hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing tight with rapid visual beats and a surprise twist. Place a clear call‑to‑action on the final frame (e.g., \"Tag your fri"
+      "dynamic_insights_note": "Lead with a punchy, 2‑second visual hook that mirrors a common college/canteen moment, then quickly cut to a fast‑paced, exaggerated reaction. End each short with a silent on‑screen prompt (e.g., “Tag your snack‑stealing friend!”) rather th"
     },
     {
       "episode_id": 45,
@@ -6565,7 +6799,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, relatable hook that mirrors a common campus moment within the first 3 seconds, then keep the pacing tight with rapid visual beats and a surprise twist. Place a clear call‑to‑action on the final frame (e.g., \"Tag your fri"
+      "dynamic_insights_note": "Lead with a punchy, 2‑second visual hook that mirrors a common college/canteen moment, then quickly cut to a fast‑paced, exaggerated reaction. End each short with a silent on‑screen prompt (e.g., “Tag your snack‑stealing friend!”) rather th"
     },
     {
       "episode_id": 46,
@@ -7012,8 +7246,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-19T20:29:45+05:30",
-  "last_uploaded_ep_id": 39,
+  "last_uploaded_at": "2026-12-20T10:06:23+05:30",
+  "last_uploaded_ep_id": 40,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"

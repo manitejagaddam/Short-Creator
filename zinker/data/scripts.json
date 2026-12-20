@@ -4512,27 +4512,193 @@
     "story": {
       "episode_id": 40,
       "episode_code": "EP40",
-      "genre": "Daily Life Relatable",
-      "runtime_mode": "daily_short",
-      "title": "Canteen Line: The One‑Bite Snack Heist",
-      "hook": "He says 'just one bite' and the tray disappears.",
-      "hook_framework": "statement_snap",
-      "end_card_text": null,
-      "problem": "Your friend grabs a plate of pakoras and promises he’ll only take one bite before sharing.",
+      "genre": "Cringe & Teasing Friends",
+      "runtime_mode": "cringe_tease",
+      "title": "The Ultimate Group Selfie Timer",
+      "hook": "I finally got everyone smiling together.",
+      "hook_framework": "cliffhanger_open",
+      "end_card_text": "SEND THIS TO THE CULPRIT",
+      "problem": "I finally got everyone smiling together.",
       "escalation": [
-        "He takes that bite, then another, then a third, and the plate is empty.",
-        "He offers you the empty plate, saying ‘your turn’."
+        "Even the guy who always blinks?",
+        "Yep. Phone balanced. Timer set.",
+        "Run faster!",
+        "I jumped over two bags and slid in.",
+        "That pose was perfect!",
+        "Wait. Why is the phone ringing?"
       ],
-      "twist": "The canteen manager smiles and says, ‘That’s the free sample today, enjoy!’",
-      "lesson": "Never trust a ‘one‑bite’ promise at the canteen.",
-      "comment_cta": "Send this to the one‑bite thief in your group!",
+      "twist": "I set a kitchen timer.",
+      "lesson": null,
+      "comment_cta": "Which one are you? Be honest.",
       "next_tease": null,
-      "full_story": null
+      "critic_score": 98,
+      "full_story": "I finally got everyone smiling together. Even the guy who always blinks? Yep. Phone balanced. Timer set. Run faster! I jumped over two bags and slid in. That pose was perfect! Wait. Why is the phone ringing? I set a kitchen timer."
     },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
+    "transcript": "I finally got everyone smiling together.\nEven the guy who always blinks?\nYep. Phone balanced. Timer set.\nRun faster!\nI jumped over two bags and slid in.\nThat pose was perfect!\nWait. Why is the phone ringing?\nI set a kitchen timer.",
+    "script": [
+      {
+        "id": 1,
+        "name": "friends squeezing into a selfie pose",
+        "duration_hint": 2.5,
+        "pause_after_sec": 0.13,
+        "narration": "I finally got everyone smiling together.",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "whip_pan",
+        "on_screen_text": "WHOA!",
+        "speaker_badge": "ME",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Close view of friends squeezing into a selfie pose. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "curious"
+      },
+      {
+        "id": 2,
+        "name": "one nervous friend blinking rapidly",
+        "duration_hint": 2.5,
+        "pause_after_sec": 0.13,
+        "narration": "Even the guy who always blinks?",
+        "speaker": "CalmFriend",
+        "camera_motion": "pan_left",
+        "transition": "cut_flash",
+        "on_screen_text": "WAIT?!",
+        "speaker_badge": "FRIEND",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Wide establishing view of one nervous friend blinking rapidly. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "curious"
+      },
+      {
+        "id": 3,
+        "name": "phone propped on a water bottle",
+        "duration_hint": 2.5,
+        "pause_after_sec": 0.13,
+        "narration": "Yep. Phone balanced. Timer set.",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "whip_pan",
+        "on_screen_text": "NO WAY!",
+        "speaker_badge": "ME",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Overhead view of phone propped on a water bottle. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "curious"
+      },
+      {
+        "id": 4,
+        "name": "friends waving frantically toward the camera",
+        "duration_hint": 2.5,
+        "pause_after_sec": 0.13,
+        "narration": "Run faster!",
+        "speaker": "CalmFriend",
+        "camera_motion": "pan_left",
+        "transition": "cut_flash",
+        "on_screen_text": "OOPS!",
+        "speaker_badge": "FRIEND",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Low angle view of friends waving frantically toward the camera. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "curious"
+      },
+      {
+        "id": 5,
+        "name": "scarfed friend sliding across the floor",
+        "duration_hint": 2.5,
+        "pause_after_sec": 0.45,
+        "narration": "I jumped over two bags and slid in.",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "whip_pan",
+        "on_screen_text": "BUSTED!",
+        "speaker_badge": "ME",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Over shoulder view of scarfed friend sliding across the floor. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "curious"
+      },
+      {
+        "id": 6,
+        "name": "four friends frozen in big smiles",
+        "duration_hint": 2.5,
+        "pause_after_sec": 0.13,
+        "narration": "That pose was perfect!",
+        "speaker": "CalmFriend",
+        "camera_motion": "pan_left",
+        "transition": "cut_flash",
+        "on_screen_text": "BOOM!",
+        "speaker_badge": "FRIEND",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Side view of four friends frozen in big smiles. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "delighted"
+      },
+      {
+        "id": 7,
+        "name": "vibrating phone wobbling on the bottle",
+        "duration_hint": 2.5,
+        "pause_after_sec": 0.13,
+        "narration": "Wait. Why is the phone ringing?",
+        "speaker": "MainDoodle",
+        "camera_motion": "zoom_punch_in",
+        "transition": "whip_pan",
+        "on_screen_text": "GG!",
+        "speaker_badge": "ME",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Front reaction view of vibrating phone wobbling on the bottle. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "delighted"
+      },
+      {
+        "id": 8,
+        "name": "phone displaying a large kitchen timer dial",
+        "duration_hint": 2.5,
+        "pause_after_sec": 0.13,
+        "narration": "I set a kitchen timer.",
+        "speaker": "CalmFriend",
+        "camera_motion": "pan_left",
+        "transition": "cut_flash",
+        "on_screen_text": "RIP!",
+        "speaker_badge": "FRIEND",
+        "sfx": "ding",
+        "music_mood": "playful",
+        "characters": [
+          "MainDoodle",
+          "CalmFriend"
+        ],
+        "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Tight reveal of phone displaying a large kitchen timer dial. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+        "delivery": "delighted"
+      }
+    ],
+    "video_generated": true,
+    "video_title": "The Ultimate Group Selfie Timer"
   },
   {
     "story": {

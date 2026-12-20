@@ -531,10 +531,10 @@
   "youtube:16:168": {
     "category": null,
     "platform": "youtube",
-    "age": 159.13,
+    "age": 168.96,
     "target": 168,
-    "delta": 8.865833333333342,
-    "observed": "2026-12-20T00:11:49+05:30",
+    "delta": 0.9591666666666754,
+    "observed": "2026-12-20T10:01:19+05:30",
     "values": {
       "views": 4
     }
@@ -542,10 +542,132 @@
   "facebook:16:168": {
     "category": null,
     "platform": "facebook",
-    "age": 159.13,
+    "age": 168.95,
     "target": 168,
-    "delta": 8.871944444444438,
-    "observed": "2026-12-20T00:11:49+05:30",
+    "delta": 0.9530555555555509,
+    "observed": "2026-12-20T10:01:19+05:30",
+    "values": {
+      "views": 0
+    }
+  },
+  "youtube:35:48": {
+    "category": "friends",
+    "platform": "youtube",
+    "age": 43.45,
+    "target": 48,
+    "delta": 4.548055555555557,
+    "observed": "2026-12-20T10:01:19+05:30",
+    "values": {
+      "views": 2
+    }
+  },
+  "youtube:34:48": {
+    "category": "hostel",
+    "platform": "youtube",
+    "age": 46.35,
+    "target": 48,
+    "delta": 1.6483333333333334,
+    "observed": "2026-12-20T10:01:19+05:30",
+    "values": {
+      "views": 3
+    }
+  },
+  "youtube:18:168": {
+    "category": null,
+    "platform": "youtube",
+    "age": 157.95,
+    "target": 168,
+    "delta": 10.053888888888878,
+    "observed": "2026-12-20T10:01:19+05:30",
+    "values": {
+      "views": 0
+    }
+  },
+  "youtube:17:168": {
+    "category": null,
+    "platform": "youtube",
+    "age": 163.46,
+    "target": 168,
+    "delta": 4.535555555555561,
+    "observed": "2026-12-20T10:01:19+05:30",
+    "values": {
+      "views": 967
+    }
+  },
+  "instagram:35:48": {
+    "category": "friends",
+    "platform": "instagram",
+    "age": 43.43,
+    "target": 48,
+    "delta": 4.565555555555555,
+    "observed": "2026-12-20T10:01:19+05:30",
+    "values": {
+      "views": 190,
+      "avg_watch_ms": 7839,
+      "shares": 0,
+      "saved": 0
+    }
+  },
+  "instagram:34:48": {
+    "category": "hostel",
+    "platform": "instagram",
+    "age": 46.35,
+    "target": 48,
+    "delta": 1.6508333333333312,
+    "observed": "2026-12-20T10:01:19+05:30",
+    "values": {
+      "views": 131,
+      "avg_watch_ms": 7372,
+      "shares": 0,
+      "saved": 0
+    }
+  },
+  "instagram:18:168": {
+    "category": null,
+    "platform": "instagram",
+    "age": 157.94,
+    "target": 168,
+    "delta": 10.05694444444444,
+    "observed": "2026-12-20T10:01:19+05:30",
+    "values": {
+      "views": 133,
+      "avg_watch_ms": 10261,
+      "shares": 0,
+      "saved": 0
+    }
+  },
+  "instagram:17:168": {
+    "category": null,
+    "platform": "instagram",
+    "age": 163.46,
+    "target": 168,
+    "delta": 4.542222222222222,
+    "observed": "2026-12-20T10:01:19+05:30",
+    "values": {
+      "views": 127,
+      "avg_watch_ms": 8195,
+      "shares": 0,
+      "saved": 0
+    }
+  },
+  "facebook:18:168": {
+    "category": null,
+    "platform": "facebook",
+    "age": 157.94,
+    "target": 168,
+    "delta": 10.060000000000002,
+    "observed": "2026-12-20T10:01:19+05:30",
+    "values": {
+      "views": 0
+    }
+  },
+  "facebook:17:168": {
+    "category": null,
+    "platform": "facebook",
+    "age": 163.45,
+    "target": 168,
+    "delta": 4.545555555555552,
+    "observed": "2026-12-20T10:01:19+05:30",
     "values": {
       "views": 0
     }
