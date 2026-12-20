@@ -1,6 +1,6 @@
 {
   "channel": "tiny_genius",
-  "updated_at": "2026-12-20T23:24:07+05:30",
+  "updated_at": "2026-12-21T00:56:43+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -8,10 +8,23 @@
       "title": "Tiny Genius",
       "views": 4371,
       "subscribers": 7,
-      "videos": 63
+      "videos": 64
     },
     "videos_count": 30,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "yCzBJAEWy2k",
+        "url": "https://www.youtube.com/shorts/yCzBJAEWy2k",
+        "title": "How a Stubborn Burr Invented the Velcro on Your Shoes #shorts",
+        "published_at": "2026-12-20T17:57:05Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "avg_view_percentage": null,
+        "match_status": "video_id",
+        "episode_id": 166
+      },
       {
         "platform": "youtube",
         "video_id": "TSrm6zqn29w",
@@ -70,7 +83,7 @@
         "url": "https://www.youtube.com/shorts/uilnshDPcRI",
         "title": "Why One Stick Stops a Square From Wobbling #shorts",
         "published_at": "2026-12-19T03:06:34Z",
-        "views": 128,
+        "views": 118,
         "likes": 0,
         "comments": 1,
         "avg_view_percentage": null,
@@ -388,19 +401,6 @@
         "avg_view_percentage": null,
         "match_status": "video_id",
         "episode_id": 49
-      },
-      {
-        "platform": "youtube",
-        "video_id": "2UiS2EBYNGc",
-        "url": "https://www.youtube.com/shorts/2UiS2EBYNGc",
-        "title": "🌊 How Shiva Caught the Heavenly River Ganga! #shorts",
-        "published_at": "2026-12-13T04:02:13Z",
-        "views": 7,
-        "likes": 0,
-        "comments": 1,
-        "avg_view_percentage": null,
-        "match_status": "video_id",
-        "episode_id": 67
       }
     ],
     "errors": [],
@@ -415,6 +415,24 @@
     "ok": true,
     "media_count": 25,
     "media": [
+      {
+        "platform": "instagram",
+        "media_id": "18118454075152686",
+        "permalink": "https://www.instagram.com/reel/DhLfhs6gBJA/",
+        "caption": "🦁 బొబ్బలు మీ షూకు ఎందుకు అంటిస్తాయి?\n\n💡 How a Stubborn Burr Invented the Velcro on Your Shoes: Ee Tiny Genius Telugu katha lo, ప్రకృతిని గమనించడం ఆవిష్కారాన్ని సృష్టిస్తుంది\n\n💬 Mee",
+        "timestamp": "2026-12-20T17:59:06+0000",
+        "reach": 119,
+        "views": 132,
+        "plays": 132,
+        "likes": 1,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 1,
+        "avg_watch_ms": 6980,
+        "total_watch_ms": 851655,
+        "episode_id": 166
+      },
       {
         "platform": "instagram",
         "media_id": "18381945682240552",
@@ -846,30 +864,12 @@
         "avg_watch_ms": 2262,
         "total_watch_ms": 348439,
         "episode_id": 64
-      },
-      {
-        "platform": "instagram",
-        "media_id": "18134353837889306",
-        "permalink": "https://www.instagram.com/reel/Dg5ejLmgrfV/",
-        "caption": "🧮 [Part 7 of 10] Why do sunflower heads hide secret numbers like 5, 8, 13?\n\n📌 Saveable 30-Sec Fact (The Magic Fibonacci Spiral Inside Every Sunflower!): In today's Tiny Genius stor",
-        "timestamp": "2026-12-13T18:03:43+0000",
-        "reach": 4,
-        "views": 4,
-        "plays": 4,
-        "likes": 0,
-        "comments": 1,
-        "shares": 0,
-        "saved": 0,
-        "total_interactions": 1,
-        "avg_watch_ms": 10794,
-        "total_watch_ms": 43177,
-        "episode_id": 82
       }
     ],
     "account_insights": {
-      "reach": 4,
-      "views": 230,
-      "accounts_engaged": 4,
+      "reach": 123,
+      "views": 361,
+      "accounts_engaged": 5,
       "profile_views": 0
     }
   },
@@ -1163,6 +1163,13 @@
   "recent_comments": [
     {
       "platform": "youtube",
+      "video_id": "yCzBJAEWy2k",
+      "title": "How a Stubborn Burr Invented the Velcro on Your Shoes #shorts",
+      "text": "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
+      "likes": 0
+    },
+    {
+      "platform": "youtube",
       "video_id": "TSrm6zqn29w",
       "title": "What if a grumpy dog’s burrs invented the straps on your sneakers? #shorts",
       "text": "🦁 Mee turn! &quot;How Burrs on a Dog&#39;s Fur Invented Velcro&quot; chusaka meeru team A) animal superpower or team B) human invention? Comment cheyandi!",
@@ -1236,13 +1243,6 @@
       "video_id": "UHaonQQiudA",
       "title": "🥱 Try Watching Without Yawning! Why Are Yawns Contagious? #shorts",
       "text": "🔬 Mee turn! &quot;Why Do We Yawn&quot; chusaka meeru team A) surprising reason or team B) simple science? Comment cheyandi!",
-      "likes": 0
-    },
-    {
-      "platform": "youtube",
-      "video_id": "7sGRAIYBgTk",
-      "title": "Why do sunflower heads hide secret numbers like 5, 8, 13? #shorts",
-      "text": "🧮 Family vote about &quot;The Magic Fibonacci Spiral Inside Every…&quot;: A) I spotted the trick or B) I need to rewatch? Tell us in the comments! 📺 Part 7 of 10 • Next up (Part 8 of 10): Why Every Triangle Makes Bridges Nearly Unbreakable! | Full series playlist:  https://www.yo",
       "likes": 0
     },
     {
@@ -1389,14 +1389,14 @@
   "track_performance": {
     "animals_inventions": {
       "key": "animals_inventions",
-      "videos": 9,
-      "views": 14,
-      "likes": 0,
-      "comments": 7,
+      "videos": 11,
+      "views": 146,
+      "likes": 1,
+      "comments": 8,
       "shares": 0,
       "saved": 0,
-      "score": 140.0,
-      "avg_score": 15.56
+      "score": 296.0,
+      "avg_score": 26.91
     },
     "science_mysteries": {
       "key": "science_mysteries",
@@ -1422,14 +1422,14 @@
     },
     "magical_math": {
       "key": "magical_math",
-      "videos": 13,
-      "views": 2407,
+      "videos": 12,
+      "views": 2393,
       "likes": 13,
-      "comments": 10,
+      "comments": 9,
       "shares": 0,
       "saved": 0,
-      "score": 2665.0,
-      "avg_score": 205.0
+      "score": 2633.0,
+      "avg_score": 219.42
     },
     "indian_history_wonders": {
       "key": "indian_history_wonders",
@@ -1444,38 +1444,38 @@
     },
     "devotional_stories": {
       "key": "devotional_stories",
-      "videos": 16,
-      "views": 425,
+      "videos": 15,
+      "views": 418,
       "likes": 8,
-      "comments": 13,
+      "comments": 12,
       "shares": 0,
       "saved": 0,
-      "score": 707.0,
-      "avg_score": 44.19
+      "score": 682.0,
+      "avg_score": 45.47
     }
   },
   "hook_performance": {
     "curiosity_gap": {
       "key": "curiosity_gap",
-      "videos": 47,
-      "views": 3298,
-      "likes": 23,
-      "comments": 36,
+      "videos": 49,
+      "views": 3420,
+      "likes": 24,
+      "comments": 37,
       "shares": 0,
       "saved": 1,
-      "score": 4109.0,
-      "avg_score": 87.43
+      "score": 4255.0,
+      "avg_score": 86.84
     },
     "myth_buster": {
       "key": "myth_buster",
-      "videos": 11,
-      "views": 28,
+      "videos": 10,
+      "views": 21,
       "likes": 0,
-      "comments": 10,
+      "comments": 9,
       "shares": 0,
       "saved": 0,
-      "score": 208.0,
-      "avg_score": 18.91
+      "score": 183.0,
+      "avg_score": 18.3
     },
     "story_reversal": {
       "key": "story_reversal",
@@ -1490,27 +1490,27 @@
     },
     "impossible_number": {
       "key": "impossible_number",
-      "videos": 6,
-      "views": 23,
+      "videos": 5,
+      "views": 19,
       "likes": 0,
-      "comments": 5,
+      "comments": 4,
       "shares": 0,
       "saved": 0,
-      "score": 113.0,
-      "avg_score": 18.83
+      "score": 91.0,
+      "avg_score": 18.2
     }
   },
   "track_ranking": [
     {
       "key": "magical_math",
-      "videos": 13,
-      "views": 2407,
+      "videos": 12,
+      "views": 2393,
       "likes": 13,
-      "comments": 10,
+      "comments": 9,
       "shares": 0,
       "saved": 0,
-      "score": 2665.0,
-      "avg_score": 205.0
+      "score": 2633.0,
+      "avg_score": 219.42
     },
     {
       "key": "space_cosmos",
@@ -1536,14 +1536,25 @@
     },
     {
       "key": "devotional_stories",
-      "videos": 16,
-      "views": 425,
+      "videos": 15,
+      "views": 418,
       "likes": 8,
-      "comments": 13,
+      "comments": 12,
       "shares": 0,
       "saved": 0,
-      "score": 707.0,
-      "avg_score": 44.19
+      "score": 682.0,
+      "avg_score": 45.47
+    },
+    {
+      "key": "animals_inventions",
+      "videos": 11,
+      "views": 146,
+      "likes": 1,
+      "comments": 8,
+      "shares": 0,
+      "saved": 0,
+      "score": 296.0,
+      "avg_score": 26.91
     },
     {
       "key": "indian_history_wonders",
@@ -1555,30 +1566,19 @@
       "saved": 0,
       "score": 267.0,
       "avg_score": 17.8
-    },
-    {
-      "key": "animals_inventions",
-      "videos": 9,
-      "views": 14,
-      "likes": 0,
-      "comments": 7,
-      "shares": 0,
-      "saved": 0,
-      "score": 140.0,
-      "avg_score": 15.56
     }
   ],
   "hook_ranking": [
     {
       "key": "curiosity_gap",
-      "videos": 47,
-      "views": 3298,
-      "likes": 23,
-      "comments": 36,
+      "videos": 49,
+      "views": 3420,
+      "likes": 24,
+      "comments": 37,
       "shares": 0,
       "saved": 1,
-      "score": 4109.0,
-      "avg_score": 87.43
+      "score": 4255.0,
+      "avg_score": 86.84
     },
     {
       "key": "story_reversal",
@@ -1593,25 +1593,25 @@
     },
     {
       "key": "myth_buster",
-      "videos": 11,
-      "views": 28,
+      "videos": 10,
+      "views": 21,
       "likes": 0,
-      "comments": 10,
+      "comments": 9,
       "shares": 0,
       "saved": 0,
-      "score": 208.0,
-      "avg_score": 18.91
+      "score": 183.0,
+      "avg_score": 18.3
     },
     {
       "key": "impossible_number",
-      "videos": 6,
-      "views": 23,
+      "videos": 5,
+      "views": 19,
       "likes": 0,
-      "comments": 5,
+      "comments": 4,
       "shares": 0,
       "saved": 0,
-      "score": 113.0,
-      "avg_score": 18.83
+      "score": 91.0,
+      "avg_score": 18.2
     }
   ],
   "top_performing_track": "magical_math",
@@ -1626,7 +1626,7 @@
   },
   "brain_tuning": {
     "analytics_tuning": {
-      "tuned_at": "2026-12-20T23:24:42+05:30",
+      "tuned_at": "2026-12-21T00:57:08+05:30",
       "min_samples": 5,
       "top_hooks": [
         "curiosity_gap"
@@ -1640,15 +1640,15 @@
         {
           "key": "curiosity_gap",
           "label": "Curiosity Gap",
-          "records": 20,
-          "episode_count": 20,
-          "views": 3298,
-          "views_per_day": 71.01,
-          "likes": 23,
-          "comments": 36,
+          "records": 21,
+          "episode_count": 21,
+          "views": 3420,
+          "views_per_day": 77.88,
+          "likes": 24,
+          "comments": 37,
           "avg_view_percentage": null,
           "like_view_ratio": 0.007,
-          "score": 61.1,
+          "score": 61.98,
           "insufficient_data": false,
           "rank": 1
         },
@@ -1658,12 +1658,12 @@
           "records": 4,
           "episode_count": 4,
           "views": 606,
-          "views_per_day": 54.28,
+          "views_per_day": 53.0,
           "likes": 5,
           "comments": 7,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0083,
-          "score": 58.59,
+          "score": 58.69,
           "insufficient_data": true,
           "rank": 2
         },
@@ -1672,13 +1672,13 @@
           "label": "Impossible Number",
           "records": 2,
           "episode_count": 2,
-          "views": 23,
-          "views_per_day": 2.19,
+          "views": 19,
+          "views_per_day": 1.88,
           "likes": 0,
-          "comments": 5,
+          "comments": 4,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0,
-          "score": 53.92,
+          "score": 53.63,
           "insufficient_data": true,
           "rank": 3
         },
@@ -1687,13 +1687,13 @@
           "label": "Myth Buster",
           "records": 4,
           "episode_count": 4,
-          "views": 28,
-          "views_per_day": 2.25,
+          "views": 21,
+          "views_per_day": 1.91,
           "likes": 0,
-          "comments": 10,
+          "comments": 9,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0,
-          "score": 50.77,
+          "score": 50.79,
           "insufficient_data": true,
           "rank": 4
         }
@@ -1704,13 +1704,13 @@
           "label": "Series 6: Magical Mathematics & Brain Tricks",
           "records": 6,
           "episode_count": 6,
-          "views": 2407,
-          "views_per_day": 186.58,
+          "views": 2393,
+          "views_per_day": 180.03,
           "likes": 13,
-          "comments": 10,
+          "comments": 9,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0054,
-          "score": 69.21,
+          "score": 68.27,
           "insufficient_data": false,
           "rank": 1
         },
@@ -1720,12 +1720,12 @@
           "records": 6,
           "episode_count": 6,
           "views": 445,
-          "views_per_day": 39.47,
+          "views_per_day": 37.71,
           "likes": 3,
           "comments": 12,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0067,
-          "score": 56.76,
+          "score": 56.72,
           "insufficient_data": false,
           "rank": 2
         },
@@ -1734,13 +1734,13 @@
           "label": "Series 1: Sacred Devi Maa & Indian God Stories",
           "records": 7,
           "episode_count": 7,
-          "views": 425,
-          "views_per_day": 11.9,
+          "views": 418,
+          "views_per_day": 11.6,
           "likes": 8,
-          "comments": 13,
+          "comments": 12,
           "avg_view_percentage": null,
-          "like_view_ratio": 0.0188,
-          "score": 51.17,
+          "like_view_ratio": 0.0191,
+          "score": 51.15,
           "insufficient_data": false,
           "rank": 3
         },
@@ -1750,14 +1750,29 @@
           "records": 5,
           "episode_count": 5,
           "views": 87,
-          "views_per_day": 3.42,
+          "views_per_day": 3.37,
           "likes": 0,
           "comments": 10,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0,
-          "score": 48.09,
+          "score": 48.81,
           "insufficient_data": false,
           "rank": 4
+        },
+        {
+          "key": "animals_inventions",
+          "label": "Series 3: Amazing Animals & Cool Inventions",
+          "records": 4,
+          "episode_count": 4,
+          "views": 146,
+          "views_per_day": 67.49,
+          "likes": 1,
+          "comments": 8,
+          "avg_view_percentage": null,
+          "like_view_ratio": 0.0068,
+          "score": 60.83,
+          "insufficient_data": true,
+          "rank": 5
         },
         {
           "key": "space_cosmos",
@@ -1765,27 +1780,12 @@
           "records": 3,
           "episode_count": 3,
           "views": 577,
-          "views_per_day": 62.71,
+          "views_per_day": 61.42,
           "likes": 4,
           "comments": 6,
           "avg_view_percentage": null,
           "like_view_ratio": 0.0069,
-          "score": 59.98,
-          "insufficient_data": true,
-          "rank": 5
-        },
-        {
-          "key": "animals_inventions",
-          "label": "Series 3: Amazing Animals & Cool Inventions",
-          "records": 3,
-          "episode_count": 3,
-          "views": 14,
-          "views_per_day": 2.0,
-          "likes": 0,
-          "comments": 7,
-          "avg_view_percentage": null,
-          "like_view_ratio": 0.0,
-          "score": 51.91,
+          "score": 60.1,
           "insufficient_data": true,
           "rank": 6
         }
@@ -1912,15 +1912,31 @@
         }
       ],
       "comment_themes": [
-        "Channel-pinned A/B choice quizzes ('A or B?', 'Comments lo cheppandi!') invite kids to pick a side.",
-        "Family-vote and mini-challenge prompts link current episode curiosity to the next series part.",
-        "Zero organic replies yet: pair stronger 0.0s Telugu visual conflict with saveable cheat-sheet reveals."
+        "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
+        "🦁 Mee turn! &quot;How Burrs on a Dog&#39;s Fur Invented Velcro&quot; chusaka meeru team A) animal superpower or team B) human invention? Com",
+        "🔬 Family vote about &quot;Why Lakes Freeze ONLY on Top&quot;: A) surprising reason or B) simple science? Comments lo cheppandi!"
       ],
       "dynamic_guidance": "Lead at 0.0s in warm spoken Telugu with a 'curiosity_gap' or 'myth_buster' visual paradox (<=18 words, '?'), use Telugu kid-scale anchors (idli/school bus/cricket), and close with a crisp A/B curiosity-loop question.",
       "suggested_future_hooks": [
         "Sriharikota rocket kevalam 10 nimishallo space ki veltunda? Nijama leka magic aa?",
         "Gully cricket ball spin avvadaniki air magic chestunda? Lekapote mana finger trick aa?"
-      ]
+      ],
+      "sunday_decisions": {
+        "top_series": [
+          "magical_math",
+          "science_mysteries",
+          "devotional_stories"
+        ],
+        "top_hooks": [
+          "curiosity_gap"
+        ],
+        "weak_series": [
+          "devotional_stories",
+          "indian_history_wonders"
+        ],
+        "annotated_count": 12,
+        "rewritten_hook_count": 3
+      }
     }
   }
 }

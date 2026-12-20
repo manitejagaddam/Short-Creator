@@ -1,232 +1,245 @@
 {
   "channel": "tiny_genius",
   "display_name": "Tiny Genius",
-  "generated_at": "2026-12-14T11:23:03+05:30",
+  "generated_at": "2026-12-21T00:57:55+05:30",
   "window_days": 7,
-  "window_start": "2026-12-07",
-  "window_end": "2026-12-14",
+  "window_start": "2026-12-13",
+  "window_end": "2026-12-21",
+  "yt_analytics_scope_ok": false,
   "platforms": {
     "youtube": {
-      "channel_views_total": 3035,
-      "subscribers": 6,
-      "videos_7d": 30,
-      "views_7d": 1214,
-      "likes_7d": 16,
-      "comments_7d": 22,
+      "channel_views_total": 4371,
+      "subscribers": 7,
+      "videos_7d": 27,
+      "views_7d": 1288,
+      "likes_7d": 3,
+      "comments_7d": 12,
       "avg_view_percentage_7d": null,
       "videos_tracked": 30,
-      "views_tracked": 1214,
-      "likes_tracked": 16,
-      "comments_tracked": 22,
-      "avg_view_percentage_tracked": null
+      "views_tracked": 1304,
+      "likes_tracked": 3,
+      "comments_tracked": 15,
+      "avg_view_percentage_tracked": null,
+      "yt_analytics_scope_ok": false,
+      "yt_analytics_remediation": "YouTube Analytics scope (yt-analytics.readonly) unavailable for 'tiny_genius'. Re-run `python tinygenius/uploaders/youtube_uploader.py --auth`."
     },
     "instagram": {
       "reels_7d": 25,
-      "views_7d": 294,
-      "reach_7d": 17,
-      "likes_7d": 6,
-      "comments_7d": 24,
+      "views_7d": 2965,
+      "reach_7d": 2432,
+      "likes_7d": 26,
+      "comments_7d": 18,
       "shares_7d": 0,
-      "saved_7d": 0,
-      "ig_reels_avg_watch_time_ms_7d": 3833.0,
-      "ig_reels_avg_watch_time_sec_7d": 3.83,
+      "saved_7d": 1,
+      "ig_reels_avg_watch_time_ms_7d": 8819.0,
+      "ig_reels_avg_watch_time_sec_7d": 8.82,
       "reels_tracked": 25,
-      "views_tracked": 294,
-      "likes_tracked": 6,
-      "comments_tracked": 24,
+      "views_tracked": 2965,
+      "likes_tracked": 26,
+      "comments_tracked": 18,
       "shares_tracked": 0,
-      "saved_tracked": 0,
-      "ig_reels_avg_watch_time_ms": 3833.0,
-      "ig_reels_avg_watch_time_sec": 3.83,
-      "account_insights": {}
+      "saved_tracked": 1,
+      "ig_reels_avg_watch_time_ms": 8819.0,
+      "ig_reels_avg_watch_time_sec": 8.82,
+      "account_insights": {
+        "reach": 123,
+        "views": 361,
+        "accounts_engaged": 5,
+        "profile_views": 0
+      }
     },
     "facebook": {
-      "videos_7d": 24,
+      "videos_7d": 18,
       "views_7d": 0,
       "likes_7d": 0,
-      "comments_7d": 23,
+      "comments_7d": 18,
       "videos_tracked": 25,
       "views_tracked": 0,
       "likes_tracked": 0,
-      "comments_tracked": 24,
-      "page_insights": {}
+      "comments_tracked": 25,
+      "page_insights": {
+        "page_post_engagements": 40,
+        "page_views_total": 0,
+        "page_follows": 0,
+        "page_video_views": 2
+      }
     },
     "totals_7d": {
-      "views": 1508,
-      "likes": 22,
-      "comments": 69,
+      "views": 4253,
+      "likes": 29,
+      "comments": 48,
       "shares": 0,
-      "saved": 0,
-      "published_episodes": 33
+      "saved": 1,
+      "published_episodes": 20
     },
     "totals_tracked": {
-      "views": 1508,
-      "likes": 22,
-      "comments": 70,
+      "views": 4269,
+      "likes": 29,
+      "comments": 58,
       "shares": 0,
-      "saved": 0
+      "saved": 1
     },
     "catalog": {
-      "total_episodes": 99,
+      "total_episodes": 129,
       "status_counts": {
         "pending": 60,
-        "generated": 1,
+        "generated": 12,
         "scheduled": 0,
-        "uploaded": 38
+        "uploaded": 57
       },
-      "curated_pending_scripts": 12
+      "curated_pending_scripts": 5
     }
   },
   "hooks_and_tracks": {
     "top_tracks": [
       {
-        "key": "animals_inventions",
-        "videos": 10,
-        "views": 795,
-        "likes": 9,
+        "key": "magical_math",
+        "videos": 12,
+        "views": 2393,
+        "likes": 13,
         "comments": 9,
         "shares": 0,
         "saved": 0,
-        "avg_score": 101.1
-      },
-      {
-        "key": "science_mysteries",
-        "videos": 15,
-        "views": 410,
-        "likes": 1,
-        "comments": 12,
-        "shares": 0,
-        "saved": 0,
-        "avg_score": 42.13
+        "avg_score": 219.42
       },
       {
         "key": "space_cosmos",
-        "videos": 16,
-        "views": 216,
-        "likes": 2,
-        "comments": 15,
+        "videos": 7,
+        "views": 577,
+        "likes": 4,
+        "comments": 6,
+        "shares": 0,
+        "saved": 1,
+        "avg_score": 104.86
+      },
+      {
+        "key": "science_mysteries",
+        "videos": 14,
+        "views": 445,
+        "likes": 3,
+        "comments": 12,
         "shares": 0,
         "saved": 0,
-        "avg_score": 31.12
+        "avg_score": 48.5
       }
     ],
     "weak_tracks": [
       {
-        "key": "devotional_stories",
-        "videos": 14,
-        "views": 7,
-        "likes": 7,
-        "comments": 11,
-        "shares": 0,
-        "saved": 0,
-        "avg_score": 17.64
-      },
-      {
-        "key": "magical_math",
-        "videos": 16,
-        "views": 32,
-        "likes": 1,
-        "comments": 15,
-        "shares": 0,
-        "saved": 0,
-        "avg_score": 19.25
-      },
-      {
         "key": "indian_history_wonders",
-        "videos": 7,
-        "views": 48,
-        "likes": 2,
-        "comments": 6,
+        "videos": 15,
+        "views": 87,
+        "likes": 0,
+        "comments": 10,
         "shares": 0,
         "saved": 0,
-        "avg_score": 24.0
+        "avg_score": 17.8
+      },
+      {
+        "key": "animals_inventions",
+        "videos": 11,
+        "views": 146,
+        "likes": 1,
+        "comments": 8,
+        "shares": 0,
+        "saved": 0,
+        "avg_score": 26.91
+      },
+      {
+        "key": "devotional_stories",
+        "videos": 15,
+        "views": 418,
+        "likes": 8,
+        "comments": 12,
+        "shares": 0,
+        "saved": 0,
+        "avg_score": 45.47
       }
     ],
     "top_hooks": [
       {
         "key": "curiosity_gap",
-        "videos": 57,
-        "views": 1348,
-        "likes": 14,
-        "comments": 50,
+        "videos": 49,
+        "views": 3420,
+        "likes": 24,
+        "comments": 37,
         "shares": 0,
-        "saved": 0,
-        "avg_score": 40.91
+        "saved": 1,
+        "avg_score": 86.84
       },
       {
         "key": "story_reversal",
-        "videos": 1,
-        "views": 20,
-        "likes": 2,
-        "comments": 0,
+        "videos": 10,
+        "views": 606,
+        "likes": 5,
+        "comments": 7,
         "shares": 0,
         "saved": 0,
-        "avg_score": 32.0
+        "avg_score": 76.2
       },
       {
-        "key": "impossible_number",
-        "videos": 9,
-        "views": 104,
-        "likes": 2,
+        "key": "myth_buster",
+        "videos": 10,
+        "views": 21,
+        "likes": 0,
         "comments": 9,
         "shares": 0,
         "saved": 0,
-        "avg_score": 30.89
+        "avg_score": 18.3
       }
     ],
     "weak_hooks": [
       {
-        "key": "myth_buster",
-        "videos": 11,
-        "views": 36,
-        "likes": 4,
-        "comments": 9,
+        "key": "impossible_number",
+        "videos": 5,
+        "views": 19,
+        "likes": 0,
+        "comments": 4,
         "shares": 0,
         "saved": 0,
-        "avg_score": 20.18
+        "avg_score": 18.2
       }
     ],
     "top_videos": [
       {
-        "platform": "youtube",
-        "episode_id": 31,
-        "title": "🦐 Meet the Tiny Shrimp With a Rocket-Fast Punch! #shorts",
-        "views": 784,
-        "likes": 9
+        "platform": "instagram",
+        "episode_id": 162,
+        "title": "🧮 మూడు బుట్టల్లో మామిడిపండ్లు సమానంగా పంచగలవా?",
+        "views": 1310,
+        "likes": 11,
+        "shares": 0,
+        "saved": 0,
+        "avg_watch_ms": 10847
       },
       {
         "platform": "youtube",
-        "episode_id": 47,
-        "title": "😮 What Actually Happens Inside You When You HICCUP?! #shorts",
-        "views": 147,
+        "episode_id": 102,
+        "title": "Moonlight Mirror: Who’s Borrowing the Sun’s Light? #shorts",
+        "views": 390,
         "likes": 1
       },
       {
         "platform": "instagram",
-        "episode_id": 47,
-        "title": "😮 Hic! Why does your chest suddenly jump when you eat your favorite pizza too fast?!",
-        "views": 112,
-        "likes": 0,
+        "episode_id": 163,
+        "title": "🧮 ఈ బొమ్మలో ఎన్ని చతురస్రాలు దాక్కున్నాయి?",
+        "views": 388,
+        "likes": 1,
         "shares": 0,
         "saved": 0,
-        "avg_watch_ms": 0
+        "avg_watch_ms": 8833
       },
       {
         "platform": "youtube",
-        "episode_id": 23,
-        "title": "🛰️ How India's Chandrayaan-3 Landed at Moon's South Pole! #shorts",
-        "views": 104,
-        "likes": 2
+        "episode_id": 114,
+        "title": "Can You Draw on Both Sides Without Lifting Your Pencil? | మాయా… #shorts",
+        "views": 333,
+        "likes": 1
       },
       {
-        "platform": "instagram",
-        "episode_id": 45,
-        "title": "🧅 Why does chopping one little onion make tough grown-ups burst into tears?!",
-        "views": 93,
-        "likes": 0,
-        "shares": 0,
-        "saved": 0,
-        "avg_watch_ms": 3833
+        "platform": "youtube",
+        "episode_id": null,
+        "title": "🔺 Why Bridges Use Triangles Instead of Squares! #shorts",
+        "views": 195,
+        "likes": 0
       }
     ],
     "dynamic_guidance": "",
@@ -234,7 +247,7 @@
   },
   "slot_recommendations": {
     "confidence": "high",
-    "sample_count": 193,
+    "sample_count": 176,
     "slot_rankings": [
       {
         "slot": "slot_4_1630",
@@ -246,35 +259,15 @@
         "recommended_cron_utc": "4 11 * * *",
         "audience_window": "India after-school snack/screen peak + US East early morning (06:00 EST)",
         "prior_weight": 0.88,
-        "samples": 36,
-        "views": 2191,
-        "likes": 14,
-        "comments": 24,
-        "total_score": 3127.92,
-        "avg_score": 86.89,
-        "avg_views": 60.9,
-        "avg_view_percentage": 57.49,
+        "samples": 23,
+        "views": 3225,
+        "likes": 24,
+        "comments": 13,
+        "total_score": 4009.6800000000003,
+        "avg_score": 174.33,
+        "avg_views": 140.2,
+        "avg_view_percentage": 55.45,
         "composite_index": 97.0
-      },
-      {
-        "slot": "slot_3_1330",
-        "publish_time_ist": "13:30",
-        "recommended_publish_time_ist": "13:30",
-        "slot_time_shift_minutes": 0,
-        "window_label": "13:30 IST (03:00 EST / 00:00 PST)",
-        "current_cron_utc": "4 8 * * *",
-        "recommended_cron_utc": "4 8 * * *",
-        "audience_window": "India afternoon post-school transition (13:30 IST / 03:00 EST)",
-        "prior_weight": 0.65,
-        "samples": 28,
-        "views": 1656,
-        "likes": 20,
-        "comments": 18,
-        "total_score": 2214.52,
-        "avg_score": 79.09,
-        "avg_views": 59.1,
-        "avg_view_percentage": 9.63,
-        "composite_index": 84.5
       },
       {
         "slot": "slot_5_1900",
@@ -286,35 +279,15 @@
         "recommended_cron_utc": "34 13 * * *",
         "audience_window": "India prime family evening + US East morning wakeup (08:30 EST / 05:30 PST)",
         "prior_weight": 0.96,
-        "samples": 34,
-        "views": 486,
-        "likes": 4,
-        "comments": 30,
-        "total_score": 1131.56,
-        "avg_score": 33.28,
-        "avg_views": 14.3,
-        "avg_view_percentage": 6.78,
-        "composite_index": 52.7
-      },
-      {
-        "slot": "slot_2_1030",
-        "publish_time_ist": "10:30",
-        "recommended_publish_time_ist": "10:30",
-        "slot_time_shift_minutes": 0,
-        "window_label": "10:30 IST (00:00 EST / 21:00 PST)",
-        "current_cron_utc": "4 5 * * *",
-        "recommended_cron_utc": "4 5 * * *",
-        "audience_window": "India mid-morning parents/preschool + US late evening (00:00 EST / 21:00 PST)",
-        "prior_weight": 0.72,
-        "samples": 19,
-        "views": 329,
-        "likes": 6,
-        "comments": 12,
-        "total_score": 696.92,
-        "avg_score": 36.68,
-        "avg_views": 17.3,
-        "avg_view_percentage": 19.98,
-        "composite_index": 49.7
+        "samples": 24,
+        "views": 1369,
+        "likes": 8,
+        "comments": 18,
+        "total_score": 1826.6799999999998,
+        "avg_score": 76.11,
+        "avg_views": 57.0,
+        "avg_view_percentage": 8.42,
+        "composite_index": 56.7
       },
       {
         "slot": "slot_1_0730",
@@ -326,35 +299,15 @@
         "recommended_cron_utc": "4 4 * * *",
         "audience_window": "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)",
         "prior_weight": 0.85,
-        "samples": 39,
-        "views": 345,
-        "likes": 21,
-        "comments": 22,
-        "total_score": 1134.34,
-        "avg_score": 29.09,
-        "avg_views": 8.8,
-        "avg_view_percentage": 22.67,
-        "composite_index": 46.4
-      },
-      {
-        "slot": "slot_6_2100",
-        "publish_time_ist": "21:00",
-        "recommended_publish_time_ist": "20:00",
-        "slot_time_shift_minutes": -60,
-        "window_label": "21:00 IST (10:30 EST / 07:30 PST)",
-        "current_cron_utc": "34 15 * * *",
-        "recommended_cron_utc": "34 14 * * *",
-        "audience_window": "India bedtime curiosity storytime + US morning peak (10:30 EST / 07:30 PST)",
-        "prior_weight": 0.94,
-        "samples": 37,
-        "views": 124,
-        "likes": 3,
-        "comments": 30,
-        "total_score": 841.9,
-        "avg_score": 22.75,
-        "avg_views": 3.4,
-        "avg_view_percentage": 15.65,
-        "composite_index": 43.1
+        "samples": 129,
+        "views": 3350,
+        "likes": 43,
+        "comments": 83,
+        "total_score": 5800.72,
+        "avg_score": 44.97,
+        "avg_views": 26.0,
+        "avg_view_percentage": 18.61,
+        "composite_index": 40.6
       }
     ],
     "recommended_ist_us_windows": [
@@ -370,17 +323,6 @@
         "composite_index": 97.0
       },
       {
-        "window": "India afternoon post-school transition (13:30 IST / 03:00 EST)",
-        "ist": "13:30 IST",
-        "recommended_slots": [
-          "slot_3_1330"
-        ],
-        "cron_utc": [
-          "4 8 * * *"
-        ],
-        "composite_index": 84.5
-      },
-      {
         "window": "India prime family evening + US East morning wakeup (08:30 EST / 05:30 PST)",
         "ist": "19:00 IST",
         "recommended_slots": [
@@ -389,37 +331,48 @@
         "cron_utc": [
           "34 13 * * *"
         ],
-        "composite_index": 52.7
+        "composite_index": 56.7
+      },
+      {
+        "window": "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)",
+        "ist": "09:30 IST",
+        "recommended_slots": [
+          "slot_1_0730"
+        ],
+        "cron_utc": [
+          "4 4 * * *"
+        ],
+        "composite_index": 40.6
       }
     ],
     "playlist_end_linking_readiness": {
       "playlists_count": 6,
       "playlists_with_youtube_id": 6,
-      "uploaded_episodes": 39,
-      "uploaded_with_playlist_id": 39,
+      "uploaded_episodes": 57,
+      "uploaded_with_playlist_id": 57,
       "playlist_coverage_pct": 100.0,
-      "sequential_next_links_ready": 33
+      "sequential_next_links_ready": 47
     }
   },
   "pause_and_simplicity_guidance": {
-    "ig_reels_avg_watch_time_sec": 3.83,
+    "ig_reels_avg_watch_time_sec": 8.82,
     "yt_avg_view_percentage": null,
     "target_max_pause_sec": 0.22,
     "readability_level": "Grade 5-6 everyday conversational English",
-    "script_batch_size": 12,
-    "batch_cadence_days": 2,
+    "script_batch_size": 4,
+    "batch_cadence_days": 1,
     "notes": [
-      "Early swipe-away signal (IG avg watch 3.83s < 4.5s): tighten first-2s hook, clamp all scene/beat pauses <= 0.22s, and eliminate long dead air.",
+      "Healthy IG retention signal (avg watch 8.82s): keep crisp <= 0.22s beat pauses and zero filler setup.",
       "Simplicity rule: Grade-5/6 everyday conversational words only — replace multi-syllable jargon with short, spoken words kids and parents grasp on first listen.",
-      "Alternating cadence: keep at most 12 upcoming pending scripts prepared every 2 days so weekly hook winners steer new scripts immediately."
+      "Alternating cadence: keep at most 4 upcoming pending scripts prepared every 1 days so weekly hook winners steer new scripts immediately."
     ]
   },
   "next_week_action_priorities": [
-    "Double down on winning formula: pair track 'animals_inventions' + hook 'curiosity_gap' in the next 12-episode script batch.",
-    "Fix underperformers: rewrite weak track 'devotional_stories' / hook 'myth_buster' openings with an immediate '?' hook, Grade-5/6 simple words, and <= 0.22s pauses.",
-    "Boost IG watch time (3.83s -> 6s+) and shares/saves (0 last 7d): open with a visual payoff in frame 1 and end with a save/tag CTA.",
+    "Double down on winning formula: pair track 'magical_math' + hook 'curiosity_gap' in the next 4-episode script batch.",
+    "Fix underperformers: rewrite weak track 'indian_history_wonders' / hook 'impossible_number' openings with an immediate '?' hook, Grade-5/6 simple words, and <= 0.22s pauses.",
+    "Lift shares & saves (1 last 7d): run `--refresh-low-views` on 48h+ low-view YT Shorts and test save-worthy twist endings.",
     "Prioritize top SlotOptimizer window 'slot_4_1630' (16:30 IST / index 97.0, confidence=high).",
-    "Reply to recent audience comments (0 YT comments polled) and keep alternate-day script batching active."
+    "Restore YouTube retention metrics (avgViewPercentage): run `python tinygenius/uploaders/youtube_uploader.py --auth` to grant yt-analytics.readonly."
   ],
   "sunday_actions": {
     "slot_adjustments": {
@@ -429,12 +382,6 @@
       "skipped_reason": null,
       "shifted_slots": [
         {
-          "slot": "slot_6_2100",
-          "from_ist": "21:00",
-          "to_ist": "20:00",
-          "shift_minutes": -60
-        },
-        {
           "slot": "slot_1_0730",
           "from_ist": "07:30",
           "to_ist": "09:30",
@@ -442,82 +389,92 @@
         }
       ],
       "updated_episode_ids": [
-        83,
-        69,
-        70,
-        72,
-        85,
-        15,
-        43,
-        53,
-        56,
-        59,
-        91,
-        94,
-        96,
-        97,
-        98,
-        99,
-        100,
-        101
+        104,
+        106,
+        112,
+        117,
+        111,
+        116,
+        119,
+        121,
+        125,
+        128,
+        129,
+        131,
+        133,
+        137,
+        139,
+        142,
+        145,
+        148,
+        151,
+        154,
+        159
       ]
     },
     "content_decisions": {
       "ok": true,
       "dry_run": false,
       "top_series": [
-        "devotional_stories",
+        "magical_math",
         "science_mysteries",
-        "space_cosmos"
+        "devotional_stories"
       ],
       "top_hooks": [
-        "curiosity_gap",
-        "myth_buster"
+        "curiosity_gap"
       ],
       "weak_series": [
-        "magical_math",
-        "space_cosmos"
+        "devotional_stories",
+        "indian_history_wonders"
       ],
       "annotated_episode_ids": [
-        6,
-        7,
-        8,
-        35,
-        36,
-        50,
-        28,
-        83,
         69,
-        9,
-        37,
-        71
+        103,
+        109,
+        113,
+        165,
+        128,
+        157,
+        123,
+        118,
+        130,
+        104,
+        108
       ],
-      "rewritten_hook_ids": [],
-      "comment_themes": []
+      "rewritten_hook_ids": [
+        165,
+        128,
+        118
+      ],
+      "comment_themes": [
+        "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
+        "🦁 Mee turn! &quot;How Burrs on a Dog&#39;s Fur Invented Velcro&quot; chusaka meeru team A) animal superpower or team B) human invention? Com",
+        "🔬 Family vote about &quot;Why Lakes Freeze ONLY on Top&quot;: A) surprising reason or B) simple science? Comments lo cheppandi!"
+      ]
     },
     "low_view_refreshes": {
       "channel": "tiny_genius",
       "dry_run": false,
       "candidates": [
         {
-          "episode_id": 22,
-          "video_id": "fvZ4lc5JALk",
+          "episode_id": 49,
+          "video_id": "2Ioomy_ghIM",
           "current_views": 10,
-          "new_title": "🪐 What Happens If You Try to Stand on Jupiter?!",
+          "new_title": "🦴 How Broken Bones Glue Themselves Back Together! #shorts",
           "applied": true
         },
         {
-          "episode_id": 77,
-          "video_id": "-S0O9Q4Iqlg",
-          "current_views": 22,
-          "new_title": "🖐️ The 9-Times Table Finger Trick Every Kid Loves!",
+          "episode_id": 27,
+          "video_id": "Qkp-_dEzQwg",
+          "current_views": 1,
+          "new_title": "🕳️ What Really Happens Near a Black Hole? (Kid-Safe!) #shorts",
           "applied": true
         },
         {
-          "episode_id": 63,
-          "video_id": "ptYqq6hHxIw",
-          "current_views": 6,
-          "new_title": "🎶 Why Saraswati Maa Sits With a Swan & Veena!",
+          "episode_id": 82,
+          "video_id": "7sGRAIYBgTk",
+          "current_views": 5,
+          "new_title": "Why do sunflower heads hide secret numbers like 5, 8, 13? #shorts",
           "applied": true
         }
       ],

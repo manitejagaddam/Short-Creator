@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-20T23:24:44+05:30",
+  "generated_at": "2026-12-21T00:57:28+05:30",
   "channel": "tiny_genius",
   "display_name": "Tiny Genius",
   "daily_quota": 3,
-  "sample_count": 174,
+  "sample_count": 176,
   "confidence": "high",
-  "insights_updated_at": "2026-12-20T23:24:07+05:30",
+  "insights_updated_at": "2026-12-21T00:56:43+05:30",
   "slot_rankings": [
     {
       "slot": "slot_4_1630",
@@ -37,15 +37,15 @@
       "recommended_cron_utc": "34 13 * * *",
       "audience_window": "India prime family evening + US East morning wakeup (08:30 EST / 05:30 PST)",
       "prior_weight": 0.96,
-      "samples": 22,
-      "views": 1237,
-      "likes": 7,
-      "comments": 17,
-      "total_score": 1666.6799999999998,
-      "avg_score": 75.76,
-      "avg_views": 56.2,
+      "samples": 24,
+      "views": 1369,
+      "likes": 8,
+      "comments": 18,
+      "total_score": 1826.6799999999998,
+      "avg_score": 76.11,
+      "avg_views": 57.0,
       "avg_view_percentage": 8.42,
-      "composite_index": 56.6
+      "composite_index": 56.7
     },
     {
       "slot": "slot_1_0730",
@@ -58,11 +58,11 @@
       "audience_window": "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)",
       "prior_weight": 0.85,
       "samples": 129,
-      "views": 3360,
+      "views": 3350,
       "likes": 43,
       "comments": 83,
-      "total_score": 5810.72,
-      "avg_score": 45.04,
+      "total_score": 5800.72,
+      "avg_score": 44.97,
       "avg_views": 26.0,
       "avg_view_percentage": 18.61,
       "composite_index": 40.6
@@ -74,7 +74,7 @@
       "from_ist": "07:30",
       "to_ist": "09:30",
       "shift_minutes": 120,
-      "reason": "Shift toward peak 16:00 IST window (avg_score 45.04 vs peak 174.33)"
+      "reason": "Shift toward peak 16:00 IST window (avg_score 44.97 vs peak 174.33)"
     }
   ],
   "observed_hourly_peaks": [
@@ -105,13 +105,13 @@
     {
       "hour_ist": 19,
       "window_label": "19:00 IST (08:30 EST / 05:30 PST)",
-      "samples": 23,
-      "views": 1237,
-      "likes": 7,
-      "comments": 18,
-      "total_score": 1686.6799999999998,
-      "avg_score": 73.33,
-      "avg_views": 53.8,
+      "samples": 25,
+      "views": 1369,
+      "likes": 8,
+      "comments": 19,
+      "total_score": 1846.6799999999998,
+      "avg_score": 73.87,
+      "avg_views": 54.8,
       "suggested_cron_utc": "4 14 * * *"
     },
     {
@@ -149,9 +149,7 @@
       "cron_utc": [
         "4 11 * * *"
       ],
-      "composite_index": 97.0,
-      "us_et": "06:00 EST",
-      "us_pt": "03:00 PST"
+      "composite_index": 97.0
     },
     {
       "window": "India prime family evening + US East morning wakeup (08:30 EST / 05:30 PST)",
@@ -162,9 +160,7 @@
       "cron_utc": [
         "34 13 * * *"
       ],
-      "composite_index": 56.6,
-      "us_et": "08:30 EST",
-      "us_pt": "05:30 PST"
+      "composite_index": 56.7
     },
     {
       "window": "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)",
@@ -175,16 +171,14 @@
       "cron_utc": [
         "4 4 * * *"
       ],
-      "composite_index": 40.6,
-      "us_et": "23:00 EST",
-      "us_pt": "20:00 PST"
+      "composite_index": 40.6
     }
   ],
   "playlist_end_linking_readiness": {
     "playlists_count": 6,
     "playlists_with_youtube_id": 6,
-    "uploaded_episodes": 56,
-    "uploaded_with_playlist_id": 56,
+    "uploaded_episodes": 57,
+    "uploaded_with_playlist_id": 57,
     "playlist_coverage_pct": 100.0,
     "sequential_next_links_ready": 47
   }
