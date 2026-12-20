@@ -675,10 +675,10 @@
   "youtube:36:48": {
     "category": "space",
     "platform": "youtube",
-    "age": 47.9,
+    "age": 48.03,
     "target": 48,
-    "delta": 0.10027777777777658,
-    "observed": "2026-12-20T20:31:20+05:30",
+    "delta": 0.02750000000000341,
+    "observed": "2026-12-20T20:39:00+05:30",
     "values": {
       "views": 1
     }
@@ -686,10 +686,10 @@
   "instagram:36:48": {
     "category": "space",
     "platform": "instagram",
-    "age": 47.9,
+    "age": 48.02,
     "target": 48,
-    "delta": 0.10499999999999687,
-    "observed": "2026-12-20T20:31:20+05:30",
+    "delta": 0.02277777777777601,
+    "observed": "2026-12-20T20:39:00+05:30",
     "values": {
       "views": 117,
       "avg_watch_ms": 5950,
