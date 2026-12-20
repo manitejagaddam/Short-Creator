@@ -6842,7 +6842,8 @@
       "llm_source": "script_creator",
       "visual_source": null,
       "created_at": "2026-12-16T13:24:44.516515+00:00",
-      "updated_at": "2026-12-20T20:02:16+05:30",
+      "updated_at": "2026-12-20T14:32:17.62456+00:00",
+      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [6]/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry.",
       "script_override": [
         {
           "id": 1,
@@ -6948,8 +6949,7 @@
       },
       "topic_category": "free",
       "topic_source": "script_creator",
-      "quiz_question": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?",
-      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [6]/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry."
+      "quiz_question": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?"
     },
     {
       "episode_id": 158,
@@ -10168,7 +10168,163 @@
       "status": "pending",
       "topic_source": "script_creator",
       "sequence_no": 166,
-      "creator_pending": "2026-12-20"
+      "title": "How a Stubborn Burr Invented the Velcro on Your Shoes",
+      "playlist_key": "animals_inventions_v1",
+      "playlist_name": "Tiny Genius: Amazing Animals & Cool Inventions",
+      "playlist_volume": 1,
+      "llm_source": "script_creator",
+      "hook": "బొబ్బలు మీ షూకు ఎందుకు అంటిస్తాయి?",
+      "youtube_playlist_id": "PLQWGD97tWyDk",
+      "series_key": "animals_inventions",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "use_mascot": false,
+      "visual_mode": "hybrid_story_explainer",
+      "tts_lang": "te-IN",
+      "takeaway": "ప్రకృతిని గమనించడం ఆవిష్కారాన్ని సృష్టిస్తుంది",
+      "topic_category": "tech",
+      "youtube_tags": [
+        "Telugu",
+        "Tiny Genius",
+        "Kids Education",
+        "inventions"
+      ],
+      "script_override": [
+        {
+          "id": 1,
+          "title": "కుతూహలం",
+          "narration": "బొబ్బలు మీ షూకు ఎందుకు అంటిస్తాయి?",
+          "subtitle_tenglish": "Bobbalu mee shoeku enduku antistayi?",
+          "delivery": "Curious",
+          "pause_after_sec": 0.5,
+          "image_query": "shoe Velcro burr hand",
+          "visual_prompt": "View from waist up shows the child's right hand pulling the red Velcro strap on his shoe, fingers curled around tiny hooks; his wide eyes sparkle with curiosity; a single burr lies beside the shoe; streaming warm light from left highlights the strap against a soft pastel background, leaving the lower quarter empty. Child in bright yellow shirt, denim shorts, brown shoes with red Velcro straps; coat navy blue; burr brown; George de Mestral in white lab coat, silver. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "2ab5d181dd65",
+          "review_image": true,
+          "deity": ""
+        },
+        {
+          "id": 2,
+          "title": "సాధారణ స్థలం",
+          "narration": "బొబ్బలతో నిండిన గడ్డి里, చిన్న పిల్లవాడు కోటపై బొబ్బను పట్టుకున్నాడు.",
+          "subtitle_tenglish": "Bobbalato nindina gaddi lo, chinna pillavadu kota pai bobbanu patukunnadu.",
+          "delivery": "Warm",
+          "pause_after_sec": 0.4,
+          "image_query": "garden grass burr child",
+          "visual_prompt": "Wide view captures the child kneeling in a sun‑drenched garden, bright yellow shirt contrasting green grass; he reaches toward a brown burr clinging to a stalk, smiling broadly; a distant oak provides depth; streaming golden light pours from the right, casting long shadows behind him, lower quarter clear. Child in bright yellow shirt, denim shorts, brown shoes with red Velcro straps; coat navy blue; burr brown; George de Mestral in white lab coat, silver. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "2ab5d181dd65",
+          "review_image": false,
+          "deity": ""
+        },
+        {
+          "id": 3,
+          "title": "ఆశ్చర్యం",
+          "narration": "అది ఎలా బలంగా పట్టుకుంటుందో చూసి, అతను ఆలోచించాడు.",
+          "subtitle_tenglish": "Adi ela balanga patukuntundo choosi, athanu alochinchadu.",
+          "delivery": "Thoughtful",
+          "pause_after_sec": 0.4,
+          "image_query": "coat burr child",
+          "visual_prompt": "Medium view frames the child holding his navy coat open, a brown burr stuck to the fabric; his puzzled frown and tilted head convey wonder; the coat folds create midground depth; streaming soft light from left outlines the burr’s hooks, background blurred, lower quarter left empty. Child in bright yellow shirt, denim shorts, brown shoes with red Velcro straps; coat navy blue; burr brown; George de Mestral in white lab coat, silver. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "2ab5d181dd65",
+          "review_image": false,
+          "deity": ""
+        },
+        {
+          "id": 4,
+          "title": "అనుమానం",
+          "narration": "బొబ్బలు చిన్న దంతాలు లాంటివో, వాటి కారణం ఏమిటి?",
+          "subtitle_tenglish": "Bobbalu chinna danthalu lantivo, vati karanam emiti?",
+          "delivery": "Playful",
+          "pause_after_sec": 0.6,
+          "image_query": "burr hooks closeup",
+          "visual_prompt": "Close‑up view isolates a single burr against a muted backdrop; its surface bristling with microscopic hook‑like teeth, each caught in razor focus; the child's blurred hand hovers near, hinting at touch; streaming cool white light from the right emphasizes the texture, leaving space below for captions. Child in bright yellow shirt, denim shorts, brown shoes with red Velcro straps; coat navy blue; burr brown; George de Mestral in white lab coat, silver. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "2ab5d181dd65",
+          "review_image": false,
+          "deity": ""
+        },
+        {
+          "id": 5,
+          "title": "వివరణ",
+          "narration": "బొబ్బల ఉపరితలం మైనపు హుక్‌లతో, నారాలు దానికి చొప్పుతాయి.",
+          "subtitle_tenglish": "Bobbala uparitlam mainapu hooklato, naralu daniki chopputhayi.",
+          "delivery": "Explanatory",
+          "pause_after_sec": 0.4,
+          "image_query": "hooks fibers arrows",
+          "visual_prompt": "Illustrative close‑up view shows brown burr hooks interlocking with fine white fibers, arrows drawn in the air to indicate direction of attachment; a faint schematic grid adds engineering clarity; streaming amber light from left casts gentle shadows on the fibers, background neutral, lower quarter empty. Child in bright yellow shirt, denim shorts, brown shoes with red Velcro straps; coat navy blue; burr brown; George de Mestral in white lab coat, silver. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "2ab5d181dd65",
+          "review_image": false,
+          "deity": ""
+        },
+        {
+          "id": 6,
+          "title": "కనెక్షన్",
+          "narration": "ఇదే కారణంగా, జార్జ్ డి మెస్త్రాల్ బొబ్బల్ని చూసి వెల్‌క్రో ఆవిష్కరించాడు.",
+          "subtitle_tenglish": "Ide karananga, George de Mestral bobbalu choosi Velcro avishkarincharu.",
+          "delivery": "Calm",
+          "pause_after_sec": 0.5,
+          "image_query": "scientist burr Velcro",
+          "visual_prompt": "Medium view presents George de Mestral in a sleek white lab coat, silver glasses reflecting light; he holds a brown burr in his left hand and a red‑striped Velcro sample in his right, eyes thoughtful; a stainless bench with tools lies behind; streaming crisp daylight from above highlights both objects, lower quarter clear. Child in bright yellow shirt, denim shorts, brown shoes with red Velcro straps; coat navy blue; burr brown; George de Mestral in white lab coat, silver. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "2ab5d181dd65",
+          "review_image": true,
+          "deity": ""
+        },
+        {
+          "id": 7,
+          "title": "సారాంశం",
+          "narration": "అందుకే మీ షూకు బొబ్బల లాంటి హుక్-లూప్ బంధనం ఉంది!",
+          "subtitle_tenglish": "Anduke mee shoeku bobbala lanti hook-loop bandhanam undi!",
+          "delivery": "Satisfying",
+          "pause_after_sec": 0.3,
+          "image_query": "hands shoe Velcro",
+          "visual_prompt": "Close‑up view captures the child's small hands snapping the red Velcro strap onto his shoe, a joyful grin lit on his face behind; the Velcro teeth interlock visibly; streaming warm indoor light from left casts a soft halo, background blurred, lower quarter left blank for captions. Child in bright yellow shirt, denim shorts, brown shoes with red Velcro straps; coat navy blue; burr brown; George de Mestral in white lab coat, silver. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "2ab5d181dd65",
+          "review_image": true,
+          "deity": ""
+        }
+      ],
+      "guess_prompt": "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
+      "quiz_question": "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
+      "cheat_sheet": {
+        "title": "How a Stubborn Burr Invented the Velcro on Your Shoes",
+        "bullets": [
+          "బొబ్బల ఉపరితలం హుక్‌లతో ఉంటుంది",
+          "వెల్‌క్రో హుక్‑అండ్‑లూప్",
+          "నిర్మాణం ప్రకృతిలోని పద్ధతి"
+        ]
+      },
+      "visual_idea": "View from waist up shows the child's right hand pulling the red Velcro strap on his shoe, fingers curled around tiny hooks; his wide eyes sparkle with curiosity; a single burr lies beside the shoe; streaming warm light from left highlights the strap against a soft pastel background, leaving the lower quarter empty. Child in bright yellow shirt, denim shorts, brown shoes with red Velcro straps; coat navy blue; burr brown; George de Mestral in white lab coat, silver. Vertical 9:16, clear lower quarter, no lettering.",
+      "critic_score": 97.1,
+      "updated_at": "2026-12-20T21:33:21+05:30",
+      "creator": {
+        "date": "2026-12-20",
+        "version": 1,
+        "hash": "7ba2ed21e6f19e15817d466ab644a549cc6897bae9221d10eb23c9675651de5d",
+        "category": "inventions",
+        "source": null,
+        "card": "inventions",
+        "facts": [
+          {
+            "claim": "George de Mestral invented hook‑and‑loop fasteners (Velcro) after observing burrs clinging to clothing.",
+            "sources": [
+              {
+                "url": "https://www.invent.org/inductees/george-de-mestral",
+                "quote": "The idea came to him after observing the way a burr's barbed hooks clung to clothing."
+              }
+            ]
+          }
+        ],
+        "score": 97.1,
+        "revisions": 0,
+        "prompt_repairs": 0,
+        "topic_score": 88.19,
+        "topic_fallback": false,
+        "selected": true,
+        "script_fallback": false,
+        "prompt_score": null,
+        "reserve": 24,
+        "without_script": "91c0aa60cf5005fdce36cdb9c9891b96081f943491cd4bf24f33fa61a93b4d10"
+      },
+      "playlist_order": 18,
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted)."
     }
   ],
   "brand_name": "Tiny Genius",
