@@ -6572,10 +6572,10 @@
         "HyperFriend"
       ],
       "props_used": [],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_school_life/ep_41_when_your_lucky_pen_has_one_job.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/48tth4vJc9s",
+      "instagram_url": "https://www.instagram.com/reel/DhKiiF8Pb1a/",
       "facebook_url": null,
       "engine": "zinker_v2",
       "premise_source": "script_creator",
@@ -6583,8 +6583,8 @@
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 12:30 IST",
-      "updated_at": "2026-12-20T10:40:51.912423+05:30",
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment within the first 2 seconds, then keep the pacing tight with rapid cuts and a clear on‑screen call‑to‑action at the end. Use familiar Indian campus settings—cant",
+      "updated_at": "2026-12-20T14:35:26+05:30",
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a familiar college moment within the first 2 seconds, then accelerate the punchline with rapid cuts and a relatable Indian twist. Place the share‑or‑tag prompt on a bold end‑card graph",
       "playlist_volume": 1,
       "llm_source": "script_creator",
       "hook": "I brought my lucky pen for finals.",
@@ -6786,8 +6786,42 @@
         "reserve_id": "852b0835a2e6e410988b15a7fd649602519a01d32ebf0c5d6808ff723cf3a704",
         "hash": "0d075785608c33b1bef2a8f66d22fb1014b3f51972f53e6d4fa8a62cca2567c4",
         "reserve": 12,
-        "without_script": "d4867ac4f3dff7c18ebc2c5229b65d69b9d0b90b22efbb9c2d3070d13dba45be"
-      }
+        "without_script": "d4867ac4f3dff7c18ebc2c5229b65d69b9d0b90b22efbb9c2d3070d13dba45be",
+        "estimated_neurons": 1600
+      },
+      "v2_video_path": "zinker/output/zinker_school_life/ep_41_when_your_lucky_pen_has_one_job.mp4",
+      "duration_sec": 17.5,
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "ce1303c0edca8b2c8d854dfa0fc2951e9ad64e3937abe6f808eda9b59fb9210b",
+          "key": "zinker:short:41:youtube:1cd5f5c469e686c6fa703e74ab2de4e00a70b6cde8a118053c6842f0f0aa6b7b",
+          "attempt": "a7545d38b8d94e1baaba1546fa4b4386",
+          "status": "confirmed",
+          "day": "2026-12-20",
+          "started": "2026-12-20T14:34:30.019192+05:30",
+          "receipt": {
+            "video_id": "48tth4vJc9s",
+            "url": "https://www.youtube.com/shorts/48tth4vJc9s"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "zinker:short:41:instagram:1cd5f5c469e686c6fa703e74ab2de4e00a70b6cde8a118053c6842f0f0aa6b7b",
+          "attempt": "328f63728faf47cfa8a2d24932d4b1aa",
+          "status": "confirmed",
+          "day": "2026-12-20",
+          "started": "2026-12-20T14:34:40.182271+05:30",
+          "receipt": {
+            "media_id": "18055782104819827",
+            "url": "https://www.instagram.com/reel/DhKiiF8Pb1a/"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-20T14:34:37+05:30",
+      "last_uploaded_at": "2026-12-20T14:35:26+05:30",
+      "ig_media_id": "18055782104819827"
     },
     {
       "episode_id": 42,
@@ -6844,7 +6878,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-14T11:26:17+05:30",
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment within the first 2 seconds, then keep the pacing tight with rapid cuts and a clear on‑screen call‑to‑action at the end. Use familiar Indian campus settings—cant"
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a familiar college moment within the first 2 seconds, then accelerate the punchline with rapid cuts and a relatable Indian twist. Place the share‑or‑tag prompt on a bold end‑card graph"
     },
     {
       "episode_id": 43,
@@ -6893,7 +6927,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment within the first 2 seconds, then keep the pacing tight with rapid cuts and a clear on‑screen call‑to‑action at the end. Use familiar Indian campus settings—cant"
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a familiar college moment within the first 2 seconds, then accelerate the punchline with rapid cuts and a relatable Indian twist. Place the share‑or‑tag prompt on a bold end‑card graph"
     },
     {
       "episode_id": 44,
@@ -6943,7 +6977,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment within the first 2 seconds, then keep the pacing tight with rapid cuts and a clear on‑screen call‑to‑action at the end. Use familiar Indian campus settings—cant"
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a familiar college moment within the first 2 seconds, then accelerate the punchline with rapid cuts and a relatable Indian twist. Place the share‑or‑tag prompt on a bold end‑card graph"
     },
     {
       "episode_id": 45,
@@ -6994,7 +7028,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment within the first 2 seconds, then keep the pacing tight with rapid cuts and a clear on‑screen call‑to‑action at the end. Use familiar Indian campus settings—cant"
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a familiar college moment within the first 2 seconds, then accelerate the punchline with rapid cuts and a relatable Indian twist. Place the share‑or‑tag prompt on a bold end‑card graph"
     },
     {
       "episode_id": 46,
@@ -7043,7 +7077,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start each short with a punchy visual hook that mirrors a common college moment within the first 2 seconds, then keep the pacing tight with rapid cuts and a clear on‑screen call‑to‑action at the end. Use familiar Indian campus settings—cant"
+      "dynamic_insights_note": "Lead each short with a punchy, visual hook that mirrors a familiar college moment within the first 2 seconds, then accelerate the punchline with rapid cuts and a relatable Indian twist. Place the share‑or‑tag prompt on a bold end‑card graph"
     },
     {
       "episode_id": 47,
@@ -7442,8 +7476,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-20T10:06:23+05:30",
-  "last_uploaded_ep_id": 40,
+  "last_uploaded_at": "2026-12-20T14:35:26+05:30",
+  "last_uploaded_ep_id": 41,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"

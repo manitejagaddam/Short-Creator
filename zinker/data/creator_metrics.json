@@ -553,10 +553,10 @@
   "youtube:35:48": {
     "category": "friends",
     "platform": "youtube",
-    "age": 44.95,
+    "age": 47.96,
     "target": 48,
-    "delta": 3.048055555555557,
-    "observed": "2026-12-20T11:31:19+05:30",
+    "delta": 0.04472222222221944,
+    "observed": "2026-12-20T14:31:31+05:30",
     "values": {
       "views": 2
     }
@@ -575,10 +575,10 @@
   "youtube:18:168": {
     "category": null,
     "platform": "youtube",
-    "age": 159.45,
+    "age": 162.45,
     "target": 168,
-    "delta": 8.553888888888878,
-    "observed": "2026-12-20T11:31:19+05:30",
+    "delta": 5.5505555555555475,
+    "observed": "2026-12-20T14:31:31+05:30",
     "values": {
       "views": 0
     }
@@ -586,10 +586,10 @@
   "youtube:17:168": {
     "category": null,
     "platform": "youtube",
-    "age": 164.96,
+    "age": 167.97,
     "target": 168,
-    "delta": 3.035555555555561,
-    "observed": "2026-12-20T11:31:19+05:30",
+    "delta": 0.03222222222223081,
+    "observed": "2026-12-20T14:31:31+05:30",
     "values": {
       "views": 967
     }
@@ -597,10 +597,10 @@
   "instagram:35:48": {
     "category": "friends",
     "platform": "instagram",
-    "age": 44.93,
+    "age": 47.94,
     "target": 48,
-    "delta": 3.065555555555555,
-    "observed": "2026-12-20T11:31:19+05:30",
+    "delta": 0.06222222222222484,
+    "observed": "2026-12-20T14:31:31+05:30",
     "values": {
       "views": 190,
       "avg_watch_ms": 7839,
@@ -625,10 +625,10 @@
   "instagram:18:168": {
     "category": null,
     "platform": "instagram",
-    "age": 159.44,
+    "age": 162.45,
     "target": 168,
-    "delta": 8.55694444444444,
-    "observed": "2026-12-20T11:31:19+05:30",
+    "delta": 5.55361111111111,
+    "observed": "2026-12-20T14:31:31+05:30",
     "values": {
       "views": 133,
       "avg_watch_ms": 10261,
@@ -653,10 +653,10 @@
   "facebook:18:168": {
     "category": null,
     "platform": "facebook",
-    "age": 159.44,
+    "age": 162.44,
     "target": 168,
-    "delta": 8.560000000000002,
-    "observed": "2026-12-20T11:31:19+05:30",
+    "delta": 5.556666666666672,
+    "observed": "2026-12-20T14:31:31+05:30",
     "values": {
       "views": 0
     }
@@ -664,10 +664,10 @@
   "facebook:17:168": {
     "category": null,
     "platform": "facebook",
-    "age": 164.95,
+    "age": 167.96,
     "target": 168,
-    "delta": 3.045555555555552,
-    "observed": "2026-12-20T11:31:19+05:30",
+    "delta": 0.04222222222222172,
+    "observed": "2026-12-20T14:31:31+05:30",
     "values": {
       "views": 0
     }
