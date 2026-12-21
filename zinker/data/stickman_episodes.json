@@ -6940,7 +6940,8 @@
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted morning_0900 09:00 -> 11:00 IST",
       "updated_at": "2026-12-21T00:59:08+05:30",
-      "sunday_target_hook": "daily_relatable_snap"
+      "sunday_target_hook": "daily_relatable_snap",
+      "creator_pending": "2026-12-21"
     },
     {
       "episode_id": 44,
@@ -6955,47 +6956,245 @@
       "playlist_name": "Zinker: Friend Roast & Cringe",
       "genre": "Cringe & Teasing Friends",
       "runtime_mode": "cringe_tease",
-      "setting_hint": "Hostel room with bunk beds, shared bathroom, flickering bulb.",
-      "title": "The ‘I Got Wi‑Fi Everywhere’ Flex",
-      "hook_line": "He bragged, \"My 4G works even in the hostel bathroom!\"",
-      "problem": "Friend claims his phone never loses signal, even in the most dead zones.",
+      "setting_hint": "I can hear my food delivery downstairs.",
+      "title": "The Doorbell Delivery Detective",
+      "problem": "I can hear my food delivery downstairs.",
       "escalation": [
-        "He streams a video during a group study, everyone watches his flawless connection.",
-        "The video buffers at 0.2 s, and his screen freezes on a meme.",
-        "He pulls out a hotspot router, but the power goes out in the hostel."
+        "We're on the seventh floor.",
+        "I heard the lift. Then footsteps.",
+        "Grab the plates!",
+        "I opened the door with a tip.",
+        "Nobody there?",
+        "Then the exact same footsteps started again."
       ],
-      "twist": "He was actually using the Wi‑Fi from the next room’s study hall through the wall.",
-      "lesson": "Confidence is great until the power switch flips.",
-      "comment_cta": "Rate his signal claim /10",
-      "next_tease": "",
+      "twist": "Pause your movie.",
+      "lesson": "",
+      "comment_cta": "Which one are you? Be honest.",
       "characters": [
         "MainDoodle",
-        "CalmFriend"
+        "CalmFriend",
+        "HyperFriend"
       ],
-      "props_used": [
-        "phone",
-        "router"
-      ],
+      "props_used": [],
       "status": "pending",
       "video_path": null,
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "premise_source": "queue_extender",
+      "premise_source": "script_creator",
       "created_at": "2026-12-16T04:43:23+05:30",
-      "hook_framework": "confession",
-      "context_sources": [
-        "calendar",
-        "duckduckgo_search",
-        "core.trends"
-      ],
       "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a common campus or hostel moment, then jump quickly into fast‑paced, exaggerated slapstick before the 15‑second mark. End with a bold on‑screen call‑to‑action (e.g., \"Tag your friend who",
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 16:30 IST",
-      "updated_at": "2026-12-21T00:59:08+05:30",
-      "sunday_target_hook": "daily_relatable_snap"
+      "updated_at": "2026-12-21T11:20:44.455334+05:30",
+      "sunday_target_hook": "daily_relatable_snap",
+      "playlist_volume": 1,
+      "llm_source": "script_creator",
+      "hook": "I can hear my food delivery downstairs.",
+      "topic_source": "script_creator",
+      "youtube_playlist_id": "PLH8olUuuxry0",
+      "hook_line": "I can hear my food delivery downstairs.",
+      "story_override": {
+        "title": "The Doorbell Delivery Detective",
+        "hook": "I can hear my food delivery downstairs.",
+        "lesson": "",
+        "comment_cta": "Which one are you? Be honest.",
+        "end_card_text": "SEND THIS TO THE CULPRIT",
+        "next_tease": "",
+        "critic_score": 95,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "cringe_tease",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "hungry student pressing ear to door",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "I can hear my food delivery downstairs.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "WHOA!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Close view of hungry student pressing ear to door. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 2,
+            "name": "friend pointing to distant city below",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "We're on the seventh floor.",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "WAIT?!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Wide establishing view of friend pointing to distant city below. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 3,
+            "name": "student listening beside an apartment entrance",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "I heard the lift. Then footsteps.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "NO WAY!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Overhead view of student listening beside an apartment entrance. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 4,
+            "name": "friend holding two empty plates",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "Grab the plates!",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "OOPS!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Low angle view of friend holding two empty plates. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 5,
+            "name": "door swinging open onto an empty hallway",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.45,
+            "narration": "I opened the door with a tip.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "BUSTED!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Over shoulder view of door swinging open onto an empty hallway. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 6,
+            "name": "two puzzled faces checking the corridor",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "Nobody there?",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "BOOM!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Side view of two puzzled faces checking the corridor. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "delighted"
+          },
+          {
+            "id": 7,
+            "name": "television showing boots walking down a corridor",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "Then the exact same footsteps started again.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "GG!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Front reaction view of television showing boots walking down a corridor. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "delighted"
+          },
+          {
+            "id": 8,
+            "name": "remote control freezing the boots mid stride",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "Pause your movie.",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "RIP!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Tight reveal of remote control freezing the boots mid stride. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "delighted"
+          }
+        ],
+        "hook_framework": "cliffhanger_open"
+      },
+      "hook_framework": "cliffhanger_open",
+      "end_card_text": "SEND THIS TO THE CULPRIT",
+      "next_tease": "",
+      "critic_score": 95,
+      "creator": {
+        "date": "2026-12-21",
+        "version": 1,
+        "source": null,
+        "category": "family",
+        "score": 95,
+        "selected": true,
+        "manual_reserve": true,
+        "facts": [
+          {
+            "claim": "Original fictional comedy",
+            "sources": []
+          }
+        ],
+        "prepared_on": "2026-12-18",
+        "reserve_id": "8843b8ada239972a348e338f35d8d2f876faeb7abc42a5fd9dbfeba2d4f82b52",
+        "hash": "65ed04da2133ad6981e29914bc1c91bb23f48a4424fa62865b1b8f8d14853853",
+        "reserve": 24,
+        "without_script": "82a42a4bdeeaed145630ee829d26986ab853d1b50fddccfbf4651a8ce15d87a3"
+      }
     },
     {
       "episode_id": 45,
@@ -7010,44 +7209,242 @@
       "playlist_name": "Zinker: Chaos Comedy Skits",
       "genre": "Comedy Slapstick",
       "runtime_mode": "comedy_long",
-      "setting_hint": "Exam hall with wooden desks, ceiling fan, loudspeaker, emergency exit sign.",
-      "title": "Exam Hall: The Triple Disaster",
-      "hook_line": "First the pen leaks, then the fire alarm, then the projector dies.",
-      "problem": "You sit in the exam hall with a fresh answer sheet and a brand‑new pen.",
+      "setting_hint": "I booked the best window seat.",
+      "title": "I Paid Extra for a Window Seat",
+      "problem": "I booked the best window seat.",
       "escalation": [
-        "The pen's ink smears across the paper as soon as you start writing.",
-        "A fire alarm blares, and everyone stands up, dropping their sheets.",
-        "The projector flickers, showing a meme instead of the question paper."
+        "Show me the view!",
+        "I cleaned the glass twice.",
+        "Still foggy?",
+        "I pulled the curtain all the way back.",
+        "And there's the ocean?",
+        "No. Another bus parked beside us."
       ],
-      "twist": "The invigilator declares the exam cancelled, but the professor hands out a surprise pop‑quiz on the hallway walls.",
-      "lesson": "Expect the unexpected, especially when you’re already messy.",
-      "comment_cta": "Send this to the friend who always brings the ‘lucky’ pen",
-      "next_tease": "",
+      "twist": "He's cleaning his window too.",
+      "lesson": "",
+      "comment_cta": "Which one are you? Be honest.",
       "characters": [
         "MainDoodle",
-        "CalmFriend"
+        "CalmFriend",
+        "HyperFriend"
       ],
-      "props_used": [
-        "pen",
-        "answer_sheet",
-        "projector"
-      ],
+      "props_used": [],
       "status": "pending",
       "video_path": null,
       "youtube_url": null,
       "instagram_url": null,
       "facebook_url": null,
       "engine": "zinker_v2",
-      "premise_source": "queue_extender",
+      "premise_source": "script_creator",
       "created_at": "2026-12-16T04:43:23+05:30",
-      "hook_framework": "rule_of_three_twist",
-      "context_sources": [
-        "calendar",
-        "duckduckgo_search",
-        "core.trends"
-      ],
       "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a common campus or hostel moment, then jump quickly into fast‑paced, exaggerated slapstick before the 15‑second mark. End with a bold on‑screen call‑to‑action (e.g., \"Tag your friend who",
-      "sunday_target_hook": "daily_relatable_snap"
+      "sunday_target_hook": "daily_relatable_snap",
+      "playlist_volume": 1,
+      "llm_source": "script_creator",
+      "hook": "I booked the best window seat.",
+      "topic_source": "script_creator",
+      "youtube_playlist_id": "PLfPDYdFcoC5s",
+      "hook_line": "I booked the best window seat.",
+      "story_override": {
+        "title": "I Paid Extra for a Window Seat",
+        "hook": "I booked the best window seat.",
+        "lesson": "",
+        "comment_cta": "Which one are you? Be honest.",
+        "end_card_text": "SEND THIS TO THE CULPRIT",
+        "next_tease": "",
+        "critic_score": 96,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "comedy_long",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "student hugging a bus window seat",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "I booked the best window seat.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "WHOA!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Close view of student hugging a bus window seat. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 2,
+            "name": "friend leaning across the aisle",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "Show me the view!",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "WAIT?!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Wide establishing view of friend leaning across the aisle. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 3,
+            "name": "scarfed student polishing glass with a cloth",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "I cleaned the glass twice.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "NO WAY!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Overhead view of scarfed student polishing glass with a cloth. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 4,
+            "name": "finger tracing a circle on foggy glass",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "Still foggy?",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "OOPS!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Low angle view of finger tracing a circle on foggy glass. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 5,
+            "name": "bright curtain being pulled wide",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.45,
+            "narration": "I pulled the curtain all the way back.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "BUSTED!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Over shoulder view of bright curtain being pulled wide. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "curious"
+          },
+          {
+            "id": 6,
+            "name": "friend lifting sunglasses expectantly",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "And there's the ocean?",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "BOOM!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Side view of friend lifting sunglasses expectantly. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "delighted"
+          },
+          {
+            "id": 7,
+            "name": "second bus window inches away",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "No. Another bus parked beside us.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "GG!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Front reaction view of second bus window inches away. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "delighted"
+          },
+          {
+            "id": 8,
+            "name": "two identical poses polishing opposite windows",
+            "duration_hint": 2.5,
+            "pause_after_sec": 0.13,
+            "narration": "He's cleaning his window too.",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "cut_flash",
+            "on_screen_text": "RIP!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "playful",
+            "characters": [
+              "MainDoodle",
+              "CalmFriend"
+            ],
+            "image_prompt": "Watercolor stickman doodle, white heads and black ink limbs. Tight reveal of two identical poses polishing opposite windows. Expressive ink stickmen with round white heads, tangerine scarf on the lead, glasses on the friend, playful watercolour textures, clear physical comedy.. Same two college friends, consistent props and clothing, bright Indian campus comedy.. Vertical 9:16, clear lower quarter, no lettering, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "delighted"
+          }
+        ],
+        "hook_framework": "cliffhanger_open"
+      },
+      "hook_framework": "cliffhanger_open",
+      "end_card_text": "SEND THIS TO THE CULPRIT",
+      "next_tease": "",
+      "critic_score": 96,
+      "updated_at": "2026-12-21T11:20:45.266727+05:30",
+      "creator": {
+        "date": "2026-12-21",
+        "version": 1,
+        "source": null,
+        "category": "everyday",
+        "score": 96,
+        "selected": true,
+        "manual_reserve": true,
+        "facts": [
+          {
+            "claim": "Original fictional comedy",
+            "sources": []
+          }
+        ],
+        "prepared_on": "2026-12-18",
+        "reserve_id": "2b153cb6656cbf50869f82d9aad9b8979701f57fcab3af92313f8289f1bbf397",
+        "hash": "204a4455ae7d7048d5914ca6cb57bd99c98ddc085d20a3985a52b252df6f58f7",
+        "reserve": 24,
+        "without_script": "d7e8be7b797b1a7d4d4175a1e765e4c0e1b338298dab590d4418840cad81ae67"
+      }
     },
     {
       "episode_id": 46,
