@@ -6884,7 +6884,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-20T20:31:56+05:30",
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common campus moment, then jump into fast‑paced, 3‑second punchlines that amplify the relatable twist. Place the call‑to‑action (tag a friend or rate the scene) on the final frame’s",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, 5‑second conflict before the payoff. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who…\") so",
       "postponed_reason": "Waiting for pre-generated script in scripts.json (run --prepare-script-batch first)",
       "sunday_target_hook": "daily_relatable_snap"
     },
@@ -6950,8 +6950,6 @@
         "end_card_text": "STAY INSPIRED, STAY QUIRKY!",
         "next_tease": "",
         "critic_score": 70,
-        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
-        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
         "runtime_mode": "daily_short",
         "scenes": [
           {
@@ -7464,15 +7462,15 @@
         "HyperFriend"
       ],
       "props_used": [],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_chaos_comedy/ep_45_i_paid_extra_for_a_window_seat.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/IXEk2swGQu4",
+      "instagram_url": "https://www.instagram.com/reel/DhNdlazBGXm/",
       "facebook_url": null,
       "engine": "zinker_v2",
       "premise_source": "script_creator",
       "created_at": "2026-12-16T04:43:23+05:30",
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common campus moment, then jump into fast‑paced, 3‑second punchlines that amplify the relatable twist. Place the call‑to‑action (tag a friend or rate the scene) on the final frame’s",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, 5‑second conflict before the payoff. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who…\") so",
       "sunday_target_hook": "daily_relatable_snap",
       "playlist_volume": 1,
       "llm_source": "script_creator",
@@ -7657,7 +7655,7 @@
       "end_card_text": "SEND THIS TO THE CULPRIT",
       "next_tease": "",
       "critic_score": 96,
-      "updated_at": "2026-12-21T11:20:45.266727+05:30",
+      "updated_at": "2026-12-21T17:49:53+05:30",
       "creator": {
         "date": "2026-12-21",
         "version": 1,
@@ -7676,8 +7674,42 @@
         "reserve_id": "2b153cb6656cbf50869f82d9aad9b8979701f57fcab3af92313f8289f1bbf397",
         "hash": "204a4455ae7d7048d5914ca6cb57bd99c98ddc085d20a3985a52b252df6f58f7",
         "reserve": 24,
-        "without_script": "d7e8be7b797b1a7d4d4175a1e765e4c0e1b338298dab590d4418840cad81ae67"
-      }
+        "without_script": "d7e8be7b797b1a7d4d4175a1e765e4c0e1b338298dab590d4418840cad81ae67",
+        "estimated_neurons": 1600
+      },
+      "v2_video_path": "zinker/output/zinker_chaos_comedy/ep_45_i_paid_extra_for_a_window_seat.mp4",
+      "duration_sec": 16.3,
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "c92af42a50114be2c2e44aa15940a0777431bdca33dd0b2aa610966483378f59",
+          "key": "zinker:short:45:youtube:8a792190a617e5f5acf29cadcc4eb8a9c8e6bbe9457e561bd0afcad86dc12fa8",
+          "attempt": "c1fc19ed2c254a5a979cea55366c7fc3",
+          "status": "confirmed",
+          "day": "2026-12-21",
+          "started": "2026-12-21T17:49:01.981193+05:30",
+          "receipt": {
+            "video_id": "IXEk2swGQu4",
+            "url": "https://www.youtube.com/shorts/IXEk2swGQu4"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "zinker:short:45:instagram:8a792190a617e5f5acf29cadcc4eb8a9c8e6bbe9457e561bd0afcad86dc12fa8",
+          "attempt": "64134d82b1f44bddbb3a715f4a76108b",
+          "status": "confirmed",
+          "day": "2026-12-21",
+          "started": "2026-12-21T17:49:13.154088+05:30",
+          "receipt": {
+            "media_id": "17949225681371303",
+            "url": "https://www.instagram.com/reel/DhNdlazBGXm/"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-21T17:49:09+05:30",
+      "last_uploaded_at": "2026-12-21T17:49:53+05:30",
+      "ig_media_id": "17949225681371303"
     },
     {
       "episode_id": 46,
@@ -7726,7 +7758,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common campus moment, then jump into fast‑paced, 3‑second punchlines that amplify the relatable twist. Place the call‑to‑action (tag a friend or rate the scene) on the final frame’s",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, 5‑second conflict before the payoff. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who…\") so",
       "slot_time_adjusted_from": "09:00",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted morning_0900 09:00 -> 11:00 IST",
@@ -7781,7 +7813,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common campus moment, then jump into fast‑paced, 3‑second punchlines that amplify the relatable twist. Place the call‑to‑action (tag a friend or rate the scene) on the final frame’s",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, 5‑second conflict before the payoff. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who…\") so",
       "sunday_target_hook": "daily_relatable_snap"
     },
     {
@@ -7836,7 +7868,7 @@
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 16:30 IST",
       "updated_at": "2026-12-21T00:59:08+05:30",
-      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common campus moment, then jump into fast‑paced, 3‑second punchlines that amplify the relatable twist. Place the call‑to‑action (tag a friend or rate the scene) on the final frame’s",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, 5‑second conflict before the payoff. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who…\") so",
       "sunday_target_hook": "daily_relatable_snap"
     },
     {
@@ -7891,7 +7923,7 @@
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted morning_0900 09:00 -> 11:00 IST",
       "updated_at": "2026-12-21T00:59:08+05:30",
-      "dynamic_insights_note": "Open with a punchy, one‑second visual that mirrors a common campus moment, then jump to a rapid 3‑second escalation that amplifies the absurdity. End with a silent on‑screen call‑to‑action (tag a friend, rate the chaos) Viewer cue: Which on",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, 5‑second conflict before the payoff. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who…\") so",
       "sunday_target_hook": "daily_relatable_snap"
     },
     {
@@ -8160,8 +8192,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-21T17:45:05+05:30",
-  "last_uploaded_ep_id": 43,
+  "last_uploaded_at": "2026-12-21T17:49:53+05:30",
+  "last_uploaded_ep_id": 45,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"
