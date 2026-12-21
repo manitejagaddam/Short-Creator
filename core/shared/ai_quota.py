@@ -139,6 +139,9 @@ def fits(rows, provider, channel, work, field, amount, cap):
     if provider == "cloudflare":
         # Each account has its own 10k pool. Non-Short traffic only uses surplus
         # once all seven primaries have media ready (checked separately).
+        if field == "units" and os.getenv("ZINKER_MANGA_JOB") == "1":
+            # A noon manga run must leave two full ten-scene Shorts intact.
+            return used + amount + 4000 <= cap
         return True
     groq_tokens = provider == "groq" and field == "units"
     floor = (

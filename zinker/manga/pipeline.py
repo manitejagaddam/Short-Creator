@@ -1,0 +1,231 @@
+"""Independent noon serial and Sunday editions. Supabase owns all content and receipts."""
+
+import argparse
+import tempfile
+from datetime import date, timedelta
+from pathlib import Path
+
+from core.shared.llm_router import LLMClient
+from zinker.manga.season import materialize, replenish, validate, write_story
+from zinker.manga.storage import Vault
+
+STATE = "progress.json"
+
+
+def upload_once(vault, key, api, **params):
+    """Create-only intent before a remote side effect. Never blindly retry an unknown upload."""
+    receipt = key + "/receipt.json"
+    prior = vault.read(receipt)
+    if prior:
+        return prior
+    if vault.get(key + "/intent.json") is not None:
+        raise RuntimeError(
+            "Unconfirmed upload. Reconcile platform ID before retrying " + key
+        )
+    vault.put(key + "/intent.json", {"title": params.get("title") or params["caption"]})
+    result = api(**params)
+    minimal = {k: result[k] for k in ("video_id", "media_id", "url") if result.get(k)}
+    if not (minimal.get("media_id") or minimal.get("video_id")):
+        raise RuntimeError("Incomplete platform receipt")
+    vault.put(receipt, minimal)
+    return minimal
+
+
+def playlist(runner, vault, key, video, name, pos):
+    checkpoint = key + "/playlist.json"
+    if vault.get(checkpoint):
+        return True
+    if not runner.quota.can_spend(105, reserve=1200):
+        return
+    runner.quota.record(105, "playlist_insert")
+    pid = runner.yt.ensure_playlist_and_add(
+        {}, video_id=video, playlist_name=name, position=pos
+    )
+    if pid:
+        vault.put(checkpoint, dict(playlist_id=pid, video_id=video))
+        return True
+
+
+def youtube(vault, runner, key, path, title, description, long=False):
+    if not runner.quota.can_upload() or not runner.quota.can_spend(10, reserve=1200):
+        raise RuntimeError("Reserving YouTube capacity for regular releases")
+    api = runner.yt.upload_long_video if long else runner.yt.upload_short
+    result = upload_once(
+        vault,
+        key + "/youtube",
+        api,
+        video_path=path,
+        title=title[:98],
+        description=description,
+        tags=["Zinker Originals", "Motion Comic", "School Comedy"],
+        default_tags=[],
+        hashtag_suffix="" if long else "#Shorts",
+        auto_comment=False,
+    )
+    runner.quota.record(5, "upload", operation_id="originals-" + key)
+    return result["video_id"]
+
+
+def daily(runner, vault, season, state, folder, client):
+    rows = state["episodes"]
+    today = runner.now().date().isoformat()
+    if any(r["day"] == today for r in rows):
+        return
+    n = len(rows) + 1
+    if n > len(season["outline"]):
+        return
+    key = f"e{n:03}"
+    script = write_story(vault, season, n, client)
+    path = materialize(vault, runner, season, n, script, folder)
+    title = f"{script['title']} | {season['title']} Ep {n:02}"
+    vid = youtube(
+        vault,
+        runner,
+        key,
+        path,
+        title,
+        "Zinker Originals • " + season["title"] + " • Episode " + str(n),
+    )
+    row = dict(
+        number=n,
+        key=key,
+        day=runner.now().date().isoformat(),
+        video=vid,
+        title=script["title"],
+    )
+    rows.append(row)
+    vault.put(STATE, state, replace=True)
+
+
+def follow_up(runner, vault, season, state):
+    # A failed Instagram relay or playlist never repeats or holds up the next Short.
+    failed = False
+    for i, row in enumerate(state["episodes"]):
+        key = row["key"]
+        if not row.get("instagram") and runner.cfg.has_target("ig"):
+            try:
+                media = upload_once(
+                    vault,
+                    key + "/instagram",
+                    runner.meta.upload_ig_reel,
+                    video_path=None,
+                    video_url=vault.sign(key + "/short.mp4"),
+                    caption=f"{season['title']} • {i + 1} | {row['title']} #ZinkerOriginals #Manga",
+                )
+                row["instagram"] = media["media_id"]
+                vault.put(STATE, state, replace=True)
+            except Exception as exc:
+                print("Instagram needs reconciliation", key, type(exc).__name__)
+                failed = True
+        if not row.get("playlist"):
+            try:
+                if playlist(
+                    runner,
+                    vault,
+                    key,
+                    row["video"],
+                    season["title"] + " — Daily Episodes",
+                    i,
+                ):
+                    row["playlist"] = True
+                    vault.put(STATE, state, replace=True)
+            except Exception as exc:
+                print("Playlist pending", key, type(exc).__name__)
+                failed = True
+    if failed:
+        raise RuntimeError("Some platform receipts need attention")
+
+
+def weeks(rows, today):
+    groups = {}
+    for i, row in enumerate(rows, 1):
+        if row["number"] != i or not row["video"]:
+            raise ValueError("Missing manga publication")
+        day = date.fromisoformat(row["day"])
+        end = day + timedelta(days=6 - day.weekday())
+        if end <= today:
+            groups.setdefault(end, []).append(row)
+    return list(groups.values())
+
+
+def editions(runner, vault, season, state, folder):
+    from zinker.manga.movies import assemble
+
+    rows = state["episodes"]
+    closed = weeks(rows, runner.now().date())
+    plans = [(f"part{i:02}", part, f"Part {i}") for i, part in enumerate(closed, 1)]
+    if len(rows) == len(season["outline"]) and sum(map(len, closed)) == len(rows):
+        plans.append(("complete", rows, "Complete Season"))
+    for i, (key, part, label) in enumerate(plans):
+        if key in state["editions"]:
+            continue
+        if not runner.quota.can_upload() or not runner.quota.can_spend(
+            120, reserve=1200
+        ):
+            return
+        path, description = assemble(vault, folder, part)
+        vid = youtube(
+            vault, runner, key, path, season["title"] + " | " + label, description, True
+        )
+        playlist(
+            runner,
+            vault,
+            key,
+            vid,
+            season["title"] + " — Weekly Episodes"
+            if key != "complete"
+            else "Zinker Manga Movies",
+            i,
+        )
+        if not vault.get(key + "/playlist.json"):
+            return
+        # A manifest references immutable source videos without duplicating season-sized MP4s.
+        state["editions"][key] = dict(
+            video=vid, sources=[r["key"] + "/landscape.mp4" for r in part]
+        )
+        vault.put(STATE, state, replace=True)
+        if key != "complete" and i < len(closed) - 1:
+            break
+
+
+def main():
+    from zinker.runner import _build_zinker_runner
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("mode", choices=["check", "daily", "weekly"])
+    parser.add_argument("--live", action="store_true")
+    args = parser.parse_args()
+    cfg, _, runner = _build_zinker_runner()
+    try:
+        vault = Vault(runner.store)
+        season = vault.read("season.json")
+        state = vault.read(STATE, dict(episodes=[], editions={}))
+        if not season or len(season["outline"]) != 90:
+            raise ValueError("Missing season")
+        if args.mode == "check":
+            scripts = vault.read("opening.json")
+            if len(scripts) != 14 or not vault.get("e001/short.mp4"):
+                raise ValueError("Pilot inventory incomplete")
+            for s in scripts:
+                validate(s)
+            print("Verified private pilot, 14 scripts and 90 story beats.")
+            return
+        if not args.live:
+            parser.error("Publication requires --live")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            if args.mode == "daily":
+                client = LLMClient(cfg.get_llm_config())
+                daily(runner, vault, season, state, folder, client)
+                try:
+                    follow_up(runner, vault, season, state)
+                finally:
+                    replenish(vault, season, len(state["episodes"]), client)
+            else:
+                editions(runner, vault, season, state, folder)
+    finally:
+        runner.close()
+
+
+if __name__ == "__main__":
+    main()

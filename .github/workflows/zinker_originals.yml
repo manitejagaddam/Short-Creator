@@ -1,0 +1,83 @@
+name: Zinker Originals
+
+on:
+  schedule:
+    - cron: '30 6 * * *'
+    - cron: '40 17 * * 0'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Private inventory check or approved publication
+        type: choice
+        default: check
+        options:
+          - check
+          - daily
+          - weekly
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zinker-pipeline
+  cancel-in-progress: false
+
+jobs:
+  originals:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (inputs.mode == 'check' || vars.ZINKER_ORIGINALS_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PYTHONUTF8: '1'
+      AI_CHANNEL: zinker
+      AI_QUOTA_STORE: github
+      AI_GROQ_LIMITS: ${{ vars.AI_GROQ_LIMITS }}
+      AI_GEMINI_LIMITS: ${{ vars.AI_GEMINI_LIMITS }}
+      ZINKER_MANGA_JOB: '1'
+      MODE: ${{ inputs.mode || (github.event.schedule == '40 17 * * 0' && 'weekly' || 'daily') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install without an Actions cache
+        run: |
+          python -m pip install --no-cache-dir -r requirements-base.txt 'edge-tts>=7.2.0'
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg fonts-dejavu-core
+          fi
+      - uses: ./.github/actions/prepare-channel
+        env:
+          CFG_CHANNEL: zinker
+          CFG_ENV_PREFIX: ZINKER_
+          CFG_ENV_FILE: zinker/.env
+          CFG_CREDS_DIR: zinker/credentials
+          CFG_YT_SECRETS_NAME: youtube_client_secrets_zinker.json
+          CFG_YT_TOKEN_NAME: youtube_token_zinker.json
+          CFG_CHANNEL_NAME: Zinker
+          CFG_LAUNCH_DATE: '2026-12-08'
+          SUPABASE_URL: ${{ secrets.ZINKER_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.ZINKER_SUPABASE_SECRET_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.ZINKER_SUPABASE_PUBLISHABLE_KEY }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.ZINKER_YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.ZINKER_YOUTUBE_CLIENT_SECRETS_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.ZINKER_YOUTUBE_TOKEN_JSON }}
+          YOUTUBE_DEFAULT_PRIVACY: ${{ secrets.ZINKER_YOUTUBE_DEFAULT_PRIVACY }}
+          IG_USER_ID: ${{ secrets.ZINKER_IG_USER_ID }}
+          META_ACCESS_TOKEN: ${{ secrets.ZINKER_META_ACCESS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.ZINKER_CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ZINKER_CLOUDFLARE_API_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.ZINKER_GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.ZINKER_GEMINI_API_KEY }}
+      - name: Run Supabase-backed serial
+        run: |
+          if [ "$MODE" = check ]; then
+            python -m zinker.manga.pipeline check
+          else
+            python -m zinker.manga.pipeline "$MODE" --live
+          fi
