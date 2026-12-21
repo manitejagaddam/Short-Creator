@@ -429,7 +429,10 @@ class ExecutionMixin:
                     )
                     return False
 
-                playlist_ok = _optional_ok("playlist", COST_TABLE["playlist_insert"] + COST_TABLE["list"])
+                playlist_cost = COST_TABLE["playlist_insert"] + COST_TABLE["list"]
+                if ep.get("dedicated_playlist"):
+                    playlist_cost += COST_TABLE["playlist_create"] + COST_TABLE["list"]
+                playlist_ok = _optional_ok("playlist", playlist_cost)
                 thumb_ok = bool(use_yt_cover and cover_path) and _optional_ok("thumbnail", COST_TABLE["thumbnail"])
                 starter_comment = (
                     _sanitize_yt_starter_comment(
@@ -476,10 +479,15 @@ class ExecutionMixin:
                     vid = yt_res.get("video_id") or _extract_video_id(yt_res.get("url"))
                     if vid and playlist_ok:
                         try:
+                            if ep.get("dedicated_playlist"):
+                                ep.pop("youtube_playlist_id", None)
+                                ep["playlist_name"] = ep["dedicated_playlist"]
+                            self.quota.record(playlist_cost, "playlist_insert")
                             pl_id = self.yt.ensure_playlist_and_add(ep, video_id=vid)
-                            self.quota.record(COST_TABLE["playlist_insert"] + COST_TABLE["list"], "playlist_insert")
                             if pl_id:
                                 ep["youtube_playlist_id"] = pl_id
+                                if ep.get("dedicated_playlist"):
+                                    ep["dedicated_playlist_synced"] = ep["youtube_url"]
                         except Exception as pl_exc:
                             logger.warning("Playlist assignment skipped for Ep %s: %s", ep_id, pl_exc)
                     elif vid:

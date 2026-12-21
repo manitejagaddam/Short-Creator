@@ -5,7 +5,6 @@ from unittest.mock import Mock, patch
 from core import topics
 from core.runner import ChannelRegistry
 
-
 DAY = dt.date(2026, 12, 21)
 
 
@@ -91,7 +90,9 @@ class DailyTopics(unittest.TestCase):
             client.generate_json.return_value = (draft(tiny), "mock")
             topic = dict(
                 title="Light",
-                category=topics.SLOTS[channel][0],
+                category="inventions"
+                if channel == topics.TINY
+                else topics.SLOTS[channel][0],
                 angle="Where did the light go?",
             )
             ep = topics.write_story(
@@ -118,19 +119,27 @@ class DailyTopics(unittest.TestCase):
                 ep, title=topic["category"], script_override=[{}], topic_reference=topic
             )
 
-        with patch("core.topics.write_story", side_effect=story) as writer:
+        with (
+            patch("tinygenius.series_scripts.remember"),
+            patch("core.topics.write_story", side_effect=story) as writer,
+        ):
             self.assertEqual(topics.prepare(runner, state, live=True), [])
             self.assertEqual(topics.prepare(runner, state, live=True), [])
-            self.assertEqual(writer.call_count, 2)
-            self.assertEqual(runner.save_episodes.call_count, 3)
+            self.assertEqual(writer.call_count, 4)
+            self.assertEqual(runner.save_episodes.call_count, 4)
             self.assertEqual(
                 [e["title"] for e in state["episodes"]],
-                ["inventions", "Krishna 01 | Mathuralo Aa Raathri", "science"],
+                [
+                    "Sri Krishna 01 | devotional",
+                    "inventions",
+                    "Rama 01 | devotional",
+                    "science",
+                ],
             )
             state["episodes"][0].pop("script_override")
             state["episodes"][0]["creator_locked"] = True
             topics.prepare(runner, state, live=True)
-            self.assertEqual(writer.call_count, 2)
+            self.assertEqual(writer.call_count, 4)
 
     @patch("core.topics.LLMClient")
     def test_failed_slot_does_not_block_others(self, client):
@@ -174,6 +183,7 @@ class DailyTopics(unittest.TestCase):
     def test_gate_retries_missing_slot_after_publish_time(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory
+
         from core.scripts import due_check
 
         cfg = dict(
@@ -213,7 +223,9 @@ class DailyTopics(unittest.TestCase):
             good = draft(tiny)
             topic = dict(
                 title="Light",
-                category=topics.SLOTS[channel][0],
+                category="inventions"
+                if channel == topics.TINY
+                else topics.SLOTS[channel][0],
                 angle="Where did the light go?",
             )
             client = Mock()
@@ -262,7 +274,9 @@ class DailyTopics(unittest.TestCase):
 
     def test_longer_comedy_keeps_pauses_and_last_line(self):
         import tempfile
+
         import numpy as np
+
         from zinker import audio_engine as audio
 
         story = draft(False)

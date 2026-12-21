@@ -138,7 +138,7 @@ def fits(rows, provider, channel, work, field, amount, cap):
     }
     if provider == "cloudflare":
         # Each account has its own 10k pool. Non-Short traffic only uses surplus
-        # once all six primaries have media ready (checked separately).
+        # once all seven primaries have media ready (checked separately).
         return True
     groq_tokens = provider == "groq" and field == "units"
     floor = (
@@ -221,7 +221,7 @@ def _shorts_ready_on(day):
     for name, slots in (
         (
             "tinygenius/data/episodes_status.json",
-            {"slot_1_0730", "slot_4_1630", "slot_5_1900"},
+            {"slot_1_0730", "slot_2_1230", "slot_4_1630", "slot_5_1900"},
         ),
         (
             "zinker/data/stickman_episodes.json",
@@ -296,7 +296,7 @@ def reserve(provider, model, units, account=""):
         if (
             work == "long" or (provider == "cloudflare" and work != "short")
         ) and not shorts_ready(time.time()):
-            explain(provider, work, "waiting for six daily Shorts")
+            explain(provider, work, "waiting for seven daily Shorts")
             return None
         quota = limits(provider, model)
         stop = time.monotonic() + 65

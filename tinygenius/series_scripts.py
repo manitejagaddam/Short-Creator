@@ -57,46 +57,46 @@ def attach(cfg, original, script):
 
 @workload("series")
 def prepare_ahead(cfg, episodes, day, client):
-    """Fill this arc and the next using spare quota. Resume after the last saved chapter."""
+    from itertools import islice
+
     from core.topics import write_story
+    from tinygenius.devotional_series import KRISHNA
+    from tinygenius.story_library import saved_script, upcoming
 
     bank = load(cfg)
     for ep in episodes:
         if chapter(ep) and ep.get("script_override"):
             remember(cfg, bank, ep)
-    index = next_index(episodes)
-    history = list(bank.values()) + [ep for ep in episodes if not chapter(ep)]
-    for _ in range(2):
-        current = bank.get(str(index))
-        topic = current["topic_reference"] if current else topic_at(index, history, day)
-        arc = topic["chapter"]
-        end = index + arc["length"] - arc["position"]
-        for n in range(index, end + 1):
-            if str(n) in bank:
-                continue
-            if n != index:
-                topic = topic_at(n, history, day)
-            try:
-                ep = write_story(cfg, {}, topic, client)
-            except ValueError as exc:
-                if str(exc) != "Writer returned no JSON":
-                    raise
-                print(
-                    f"::warning::Series preparation paused at chapter {n}. Saved chapters will be reused."
-                )
-                return bank
-            remember(cfg, bank, ep)
-            history.append(ep)
-            print("Saved", arc["deity"], chapter(ep)["position"], "of", arc["length"])
-        index = end + 1
-    return bank
+    # Alternate missing chapters so neither series monopolises spare quota.
+    regular = next_index(episodes, len(KRISHNA) + 1)
+    library = list(islice(upcoming(episodes), 14))
+    for offset in range(14):
+        i = regular + offset
+        candidates = []
+        if offset < len(library):
+            candidates.append(library[offset])
+        if str(i) not in bank:
+            candidates.append(topic_at(i, list(bank.values()) + episodes, day))
+        for topic in candidates:
+            if not saved_script(bank, topic):
+                try:
+                    ep = write_story(cfg, {}, topic, client)
+                except ValueError as exc:
+                    if str(exc) != "Writer returned no JSON":
+                        raise
+                    print(
+                        "::warning::Paused script preparation. Saved chapters will be reused."
+                    )
+                    return
+                remember(cfg, bank, ep)
 
 
 def main():
-    from core.runner import ChannelRegistry
-    from core.shared.llm_router import LLMClient
     import datetime as dt
     from zoneinfo import ZoneInfo
+
+    from core.runner import ChannelRegistry
+    from core.shared.llm_router import LLMClient
 
     cfg = ChannelRegistry.load("tiny_genius")
     episodes = json.loads(cfg.paths.episodes_file.read_text(encoding="utf8"))[

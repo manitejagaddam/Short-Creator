@@ -440,6 +440,10 @@ def resolve_series_continuity(ep: dict[str, Any]) -> dict[str, Any]:
     ep_series = str(ep.get("series") or "").strip()
     ep_pl_name = str(ep.get("playlist_name") or "").strip()
 
+    if ep.get("dedicated_playlist"):
+        # The legacy series key still controls visual style, never playlist membership.
+        playlists = []
+        ep_pl_name = ep["dedicated_playlist"]
     matched_pl: dict[str, Any] | None = None
     for pl in playlists:
         if not isinstance(pl, dict):
@@ -1241,6 +1245,11 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
         continuity=continuity,
     )
 
+    reference = ep.get("topic_reference") or {}
+    chapter = reference.get("chapter") or {}
+    if chapter.get("library") and reference["url"] not in youtube_description:
+        credit = f"Bhagavata Purana · {chapter['canto']}.{chapter['source_chapter']} · {reference['url']}"
+        youtube_description = f"{credit}\n\n{youtube_description}"[:5000]
     youtube_comment_cta = build_youtube_comment_quiz(ep)
 
     return {

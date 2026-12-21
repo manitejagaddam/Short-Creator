@@ -4,7 +4,7 @@ Both channel workflows select the same Git-backed ledger. Each request reserves 
 
 ## Shorts first
 
-The scheduler waits for all three primary slots in **each** channel to be generated, scheduled or uploaded for the current IST date before starting a live long step or preparation. Duplicate slots and backlog slots cannot fill a missing primary. A deferred Short can therefore delay both channels' long preparation for that day. Explicit publishing of an already rendered long video remains available. Long AI requests also check readiness at the provider boundary.
+The scheduler waits for four Tiny Genius and three Zinker primary slots to be generated, scheduled or uploaded for the current IST date before starting a live long step or preparation. Duplicate slots do not count. Distinct same-day YouTube receipts can satisfy the target during backlog recovery. A deferred Short can therefore delay both channels' long preparation for that day. Explicit publishing of an already rendered long video remains available. Long AI requests also check readiness at the provider boundary.
 
 | Resource | Default policy |
 |---|---|

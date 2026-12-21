@@ -1,10 +1,10 @@
 import datetime as dt
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from tinygenius import compilations as films
@@ -33,8 +33,8 @@ def catalog(count):
 class Series(unittest.TestCase):
     def test_narrated_opening_and_resolution_do_not_require_questions(self):
         from tinygenius.content_brain import (
-            _eval_zero_sec_hook,
             _eval_open_curiosity_loop,
+            _eval_zero_sec_hook,
         )
 
         scenes = [
@@ -99,23 +99,31 @@ class Series(unittest.TestCase):
 
     def test_krishna_bank_and_daily_reuse(self):
         from core.runner import ChannelRegistry
-        from core.uploaders import MetaChannelUploader
         from core.topics import prepare
+        from core.uploaders import MetaChannelUploader
         from tinygenius import series_scripts as bank
 
         cfg = ChannelRegistry.load("tiny_genius")
         saved = bank.load(cfg)
         history = []
         runner = Mock(cfg=cfg)
-        for n in range(1, 15):
-            day = DAY + dt.timedelta(days=n - 1)
+        from tinygenius.story_library import catalog, saved_script
+
+        for topic in catalog():
+            item = topic["chapter"]
+            n = item["legacy"]
+            if not n:
+                continue
+            day = DAY + dt.timedelta(days=item["position"] - 1)
             runner.now.return_value = dt.datetime.combine(day, dt.time(6))
-            with patch(
-                "core.topics.LLMClient", side_effect=AssertionError("rewritten")
+            with (
+                patch("core.topics.LLMClient", side_effect=AssertionError("rewritten")),
+                patch("tinygenius.story_library.daily", return_value=topic),
             ):
+                self.assertIsNotNone(saved_script(saved, topic))
                 self.assertEqual(
                     prepare(
-                        runner, {"episodes": history}, live=True, slot="slot_4_1630"
+                        runner, {"episodes": history}, live=True, slot="slot_1_0730"
                     ),
                     [],
                 )
@@ -128,16 +136,16 @@ class Series(unittest.TestCase):
                     for s in ep["script_override"]
                 )
             )
-            self.assertEqual(films.chapter(ep)["index"], n)
+            self.assertEqual(films.chapter(ep)["index"], item["index"])
             self.assertFalse(ep["use_mascot"])
             self.assertIn(
-                f"chapter_{n:04d}",
+                f"chapter_{item['index']:04d}",
                 MetaChannelUploader._cloudinary_public_id(
                     runner, ep, Path("video.mp4")
                 ),
             )
             ep.update(status="uploaded", youtube_url=f"video-{n}")
-        self.assertEqual(len(list(films.editions(history))), 3)
+        self.assertEqual(len(list(films.editions(history))), 0)
 
     def test_prefill_resumes_once(self):
         from tinygenius import series_scripts as bank
@@ -149,7 +157,7 @@ class Series(unittest.TestCase):
 
             def write(cfg, ep, topic, client):
                 i = topic["chapter"]["index"]
-                if i == 6 and len(calls) == 5 and not client:
+                if len(calls) == 5 and not client:
                     raise ValueError("Writer returned no JSON")
                 calls.append(i)
                 return dict(
@@ -161,7 +169,9 @@ class Series(unittest.TestCase):
                 self.assertEqual(len(bank.load(cfg)), 5)
                 bank.prepare_ahead(cfg, [], DAY, Mock())
                 bank.prepare_ahead(cfg, [], DAY, Mock())
-            self.assertEqual(calls, list(range(1, 36)))
+            self.assertEqual(calls[:6], [10001, 15, 10002, 16, 10003, 17])
+            self.assertEqual(len(calls), 28)
+            self.assertEqual(len(set(calls)), 28)
 
     def test_resume_and_skip_without_budget(self):
         with tempfile.TemporaryDirectory() as d:

@@ -13,6 +13,7 @@ from core.pipeline.upload_guard import guarded
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.util import atomic_write_json
 from tinygenius.devotional_series import chapter
+from tinygenius.story_library import morning, playlist
 
 COST = COST_TABLE["upload"] + READ_MARGIN_UNITS + COST_TABLE["list"]
 
@@ -21,7 +22,7 @@ def editions(episodes):
     groups = {}
     for ep in episodes:
         item = chapter(ep)
-        if not item or not ep.get("youtube_url"):
+        if not item or morning(ep) or not ep.get("youtube_url"):
             continue
         group = groups.setdefault(item["arc"], {})
         pos = item["position"]
@@ -87,7 +88,7 @@ def fetch_clip(ep, path, store):
                 out.write(chunk)
 
 
-def normalize(src, dest):
+def normalize(src, dest, backdrop=None):
     # Preserve the complete vertical frame and its burned-in subtitles.
     layout = (
         "[0:v]split=2[background][foreground];"
@@ -96,6 +97,16 @@ def normalize(src, dest):
         "[foreground]scale=-2:1080[fg];"
         "[bg][fg]overlay=(W-w)/2:0,setsar=1,fps=30,format=yuv420p[out]"
     )
+    inputs = []
+    if backdrop:
+        inputs = ["-i", str(backdrop)]
+        layout = (
+            "[1:v]scale=1920:1080,eq=brightness=-0.15[bg];"
+            "[0:v]split=2[base][front];[base]scale=1920:1080,setsar=1[canvas];"
+            "[canvas][bg]overlay=0:0[wide];"
+            "[front]scale=-2:1080[fg];"
+            "[wide][fg]overlay=(W-w)/2:0,setsar=1,fps=30,format=yuv420p[out]"
+        )
     subprocess.run(
         [
             "ffmpeg",
@@ -105,6 +116,7 @@ def normalize(src, dest):
             "-y",
             "-i",
             str(src),
+            *inputs,
             "-filter_complex",
             layout,
             "-map",
@@ -117,6 +129,10 @@ def normalize(src, dest):
             "veryfast",
             "-crf",
             "20",
+            "-maxrate",
+            "3500k",
+            "-bufsize",
+            "4000k",
             "-c:a",
             "aac",
             "-ar",
@@ -221,7 +237,9 @@ def publish_ready(runner, folder):
         if not ok:
             raise ValueError(reason)
         entry.update(
-            source_ids=[e["episode_id"] for e in sources], duration_sec=duration
+            source_ids=[e["episode_id"] for e in sources],
+            duration_sec=duration,
+            dedicated_playlist=playlist(chapter(sources[0]), compiled=True),
         )
         receipt = guarded(
             runner, entry, "youtube", save, runner.yt.upload_long_video, long=True
@@ -249,7 +267,15 @@ def main():
     runner = get_tg_runner()
     try:
         with tempfile.TemporaryDirectory() as folder:
-            publish_ready(runner, Path(folder))
+            from tinygenius.weekly import run_library, sync_playlists
+
+            try:
+                run_library(runner, Path(folder))
+            finally:
+                try:
+                    publish_ready(runner, Path(folder))
+                finally:
+                    sync_playlists(runner)
     finally:
         runner.close()
 

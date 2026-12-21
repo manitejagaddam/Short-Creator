@@ -10,9 +10,9 @@ from xml.etree import ElementTree
 
 import requests
 
+from core.scripts_store import has_prepared_script
 from core.shared.llm_router import LLMClient
 from core.shared.web_search import is_unsafe_headline, is_unsafe_visual_prompt
-from core.scripts_store import has_prepared_script
 
 TINY = "tiny_genius"
 CATEGORIES = {
@@ -131,7 +131,7 @@ def prepare_episode(cfg, original, topic, playlists):
 
 
 SLOTS = {
-    TINY: ("inventions", "devotional", "daily"),
+    TINY: ("library", "inventions", "devotional", "daily"),
     "zinker": ("school", "friends", "everyday"),
 }
 QUERIES = {
@@ -372,6 +372,17 @@ def write_story(cfg, original, topic, client):
         COMMON + "\n" + NARRATOR + "\n" + (TENGLISH + "\n" + KIDS if tiny else COMEDY)
     )
     request = {"topic": topic}
+    item = topic.get("chapter") or {}
+    if item.get("library"):
+        from tinygenius.story_library import context
+
+        request["reference_only"] = context(item)
+        prompt += (
+            " Retell ONLY the event in angle in original child-friendly Tenglish. "
+            "The reference is background from the wider chapter. Never copy or translate its sentences. "
+            "Keep prior events implicit, honour the source, avoid invented dialogue, gore or adult imagery. "
+            "End this beat without spoiling the next event. No modern props or repeated series intro."
+        )
     for attempt in range(2):
         draft, source = client.generate_json(
             json.dumps(request, ensure_ascii=False),
@@ -457,7 +468,6 @@ def _assemble_story(cfg, ep, topic, draft, source):
             raise ValueError("Unsafe visual prompt")
     if tiny:
         from tinygenius.content_brain import score_micro_critics
-
         from tinygenius.devotional_series import art_direction
 
         look = art_direction(topic)
@@ -580,13 +590,19 @@ def prepare(runner, state, *, live, slot="all", due=None):
         ):
             continue
         try:
-            if category == "devotional":
-                from tinygenius.devotional_series import next_topic
-
-                from tinygenius import series_scripts
+            is_serial = category in ("library", "devotional")
+            if is_serial:
+                from tinygenius import series_scripts, story_library
+                from tinygenius.devotional_series import KRISHNA, next_topic
 
                 bank = series_scripts.load(cfg)
-                serial = next_topic(episodes, runner.now().date(), bank)
+                serial = (
+                    story_library.daily(episodes, runner.now().date())
+                    if category == "library"
+                    else next_topic(
+                        episodes, runner.now().date(), bank, start=len(KRISHNA) + 1
+                    )
+                )
                 if serial is None:
                     continue
                 options = [serial]
@@ -602,22 +618,43 @@ def prepare(runner, state, *, live, slot="all", due=None):
                 raise ValueError("No usable source")
             if not live:
                 continue
-            saved = (
-                bank.get(str(serial["chapter"]["index"]))
-                if category == "devotional"
-                else None
-            )
+            saved = story_library.saved_script(bank, serial) if is_serial else None
             if saved:
                 ep = series_scripts.attach(cfg, original, saved)
             else:
                 if client is None:
                     client = LLMClient(cfg.get_llm_config())
                 ep = write_story(cfg, original, options[0], client)
-                if category == "devotional":
+                if is_serial:
                     series_scripts.remember(cfg, bank, ep)
             if options[0].get("chapter"):
                 ch = options[0]["chapter"]
                 ep["title"] = f"{ch['deity']} {ch['position']:02d} | {ep['title']}"[:95]
+            if cfg.slug == TINY:
+                from tinygenius.story_library import playlist
+
+                ep.pop("youtube_playlist_id", None)
+                ep["playlist_name"] = (
+                    playlist(ch)
+                    if is_serial
+                    else "Technology & Science"
+                    if category == "inventions"
+                    else "Educational Stories"
+                )
+                ep["playlist_order"] = ch["position"] if is_serial else eid
+                ep["dedicated_playlist"] = ep["playlist_name"]
+                ep.pop("youtube_playlist_url", None)
+                ep.pop("dedicated_playlist_synced", None)
+                if is_serial:
+                    ep["series_total"] = ch["length"]
+                for prior in reversed(episodes):
+                    if (
+                        prior.get("dedicated_playlist") == ep["playlist_name"]
+                        and prior.get("dedicated_playlist_synced")
+                        and prior.get("youtube_playlist_id")
+                    ):
+                        ep["youtube_playlist_id"] = prior["youtube_playlist_id"]
+                        break
             if key(ep["title"]) in used - {key(original.get("title", ""))}:
                 raise ValueError("Duplicate title")
         except Exception as exc:

@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: '15 0 * * *'
     - cron: '0 2 * * *'
+    - cron: '0 7 * * *'
     - cron: '0 11 * * *'
     - cron: '30 13 * * *'
     - cron: '50 16 * * *'
@@ -70,6 +71,7 @@ on:
           - morning
           - afternoon
           - slot_1_0730
+          - slot_2_1230
           - slot_2_1030
           - slot_3_1330
           - slot_4_1630
@@ -156,6 +158,7 @@ jobs:
         tinygenius/data/episodes_status.json
         tinygenius/data/long_episodes.json
         tinygenius/data/compilations.json
+        tinygenius/data/library_archive.json
         tinygenius/data/series_scripts.json
         tinygenius/data/scripts.json
         tinygenius/data/quota_ledger.json

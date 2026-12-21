@@ -218,6 +218,7 @@ def _slot_publish_datetime_ist(
         "morning": (7, 30),
         "afternoon": (16, 30),
         "slot_1_0730": (7, 30),
+        "slot_2_1230": (12, 30),
         "slot_2_1030": (10, 30),
         "slot_3_1330": (13, 30),
         "slot_4_1630": (16, 30),
@@ -279,7 +280,7 @@ def print_week_status_table(state: dict[str, Any], target_date: dt.date, target_
         bucket["total"] += 1
 
     print(
-        f"Catalog Summary: {len(episodes)} episodes | daily_quota={state.get('daily_quota', 3)} | "
+        f"Catalog Summary: {len(episodes)} episodes | daily_quota={state.get('daily_quota', 4)} | "
         f"launch_start={launch_start.isoformat()} | {counts}"
     )
     print(
@@ -344,6 +345,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
             "morning",
             "afternoon",
             "slot_1_0730",
+            "slot_2_1230",
             "slot_2_1030",
             "slot_3_1330",
             "slot_6_2100",

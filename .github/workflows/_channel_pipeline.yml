@@ -250,7 +250,7 @@ on:
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.channel == 'tiny_genius' && inputs.action == 'long_step' && 55 || 40 }}
+    timeout-minutes: ${{ inputs.channel == 'tiny_genius' && inputs.action == 'long_step' && 85 || 40 }}
     env:
       PYTHONUTF8: '1'
       AI_CHANNEL: ${{ inputs.channel }}
@@ -432,7 +432,7 @@ jobs:
           !cancelled() && inputs.channel == 'tiny_genius' && inputs.action == 'long_step'
           && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 40
         run: python -m tinygenius.compilations
 
       - name: Report actual Short and long video delivery

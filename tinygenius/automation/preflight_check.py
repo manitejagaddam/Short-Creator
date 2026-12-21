@@ -90,6 +90,7 @@ def check_catalog_and_metadata(results: list[tuple[str, str, str]]) -> None:
         "morning",
         "afternoon",
         "slot_1_0730",
+        "slot_2_1230",
         "slot_2_1030",
         "slot_3_1330",
         "slot_4_1630",

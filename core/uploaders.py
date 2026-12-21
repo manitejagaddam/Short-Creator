@@ -471,6 +471,8 @@ class YouTubeChannelUploader:
                 ]
 
             for ep in target_eps:
+                if ep.get("dedicated_playlist") and ep["dedicated_playlist"] != pname:
+                    continue
                 ep["youtube_playlist_id"] = pl_id
                 vid = extract_video_id(ep.get("youtube_url"))
                 if vid and vid not in existing_items:

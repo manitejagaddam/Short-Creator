@@ -8,7 +8,7 @@ const { default: worker, needsRetry, utcKeyFromTimestamp, resolveSchedulesForUtc
 );
 
 for (const [channel, slots] of Object.entries({
-  tiny_genius: ["02:00", "11:00", "13:30"],
+  tiny_genius: ["02:00", "07:00", "11:00", "13:30"],
   zinker: ["03:30", "09:00", "14:30"],
 })) {
   for (const [i, time] of slots.entries()) {

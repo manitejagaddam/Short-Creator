@@ -3,7 +3,7 @@ display_name: "Tiny Genius"
 creative_plugin: tiny_genius
 timezone: Asia/Kolkata
 launch_start_date: "2026-12-07"
-daily_quota: 3
+daily_quota: 4
 min_gap_minutes: 100
 upload_targets:
   - yt
@@ -20,17 +20,22 @@ env_prefix: ""
 slots:
   slot_1_0730:
     time_ist: "07:30"
-    cron_utc: "4 2 * * *"
+    cron_utc: "0 2 * * *"
     prior_weight: 0.85
     audience_window: "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)"
+  slot_2_1230:
+    time_ist: "12:30"
+    cron_utc: "0 7 * * *"
+    prior_weight: 0.85
+    audience_window: "India lunch break"
   slot_4_1630:
     time_ist: "16:30"
-    cron_utc: "4 11 * * *"
+    cron_utc: "0 11 * * *"
     prior_weight: 0.88
     audience_window: "India after-school snack/screen peak + US East early morning (06:00 EST)"
   slot_5_1900:
     time_ist: "19:00"
-    cron_utc: "34 13 * * *"
+    cron_utc: "30 13 * * *"
     prior_weight: 0.96
     audience_window: "India prime family evening + US East morning wakeup (08:30 EST / 05:30 PST)"
 
@@ -91,12 +96,13 @@ extra:
   backlog_extra_per_day: 0
   long_max_images_per_day: 12
   long_subtitle_style: "tenglish"
-  script_batch_size: 3
+  script_batch_size: 4
   batch_cadence_days: 1
-  # Daily topic mix: exactly 1 tech + 1 god-info + 1 additional topic per day.
+  # Daily topic mix: 1 library serial + 1 tech + 1 rotating deity + 1 additional topic per day.
   queue_horizon_days: 6
   queue_fresh_free_per_day: 1
   queue_daily_mix:
+    library: 1
     tech: 1
     god: 1
     free: 1

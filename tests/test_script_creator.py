@@ -159,6 +159,10 @@ class Scripts(unittest.TestCase):
     def runner(self, channel):
         with patch("core.config._load_channel_env", return_value={}):
             cfg = ChannelRegistry.load(channel)
+        # These legacy journal fixtures predate the independent library serial.
+        if channel == TINY:
+            cfg.slots.pop("slot_2_1230")
+            object.__setattr__(cfg,"daily_quota",3)
         object.__setattr__(cfg.paths, "data_dir", self.root / channel)
         cfg.paths.data_dir.mkdir()
         state = {"episodes": []}

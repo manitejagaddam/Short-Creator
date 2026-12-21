@@ -115,7 +115,8 @@ def publish(runner, ep, folder, episodes, save):
     url = ("https://www.youtube.com/watch?v=" + found["video_id"]) if found.get("video_id") else found.get("url")
     if not url:
         raise ValueError("YouTube upload returned no video ID")
-    ep.update(meta, youtube_url=url, status="uploaded", last_uploaded_at=runner.now().isoformat())
+    ep.update(meta, youtube_url=url, status="uploaded", last_uploaded_at=runner.now().isoformat(),
+              dedicated_playlist="Long Videos")
     save()
     if found.get("thumbnail_attempted"):
         runner.quota.record(COST_TABLE["thumbnail"], "thumbnail")

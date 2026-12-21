@@ -144,7 +144,7 @@ def defer_long_prep(call):
 
     if shorts_ready(time.time()):
         return False
-    explain("long episode preparation", "long", "waiting for six daily Shorts")
+    explain("long episode preparation", "long", "waiting for seven daily Shorts")
     return True
 
 

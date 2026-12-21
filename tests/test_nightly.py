@@ -34,7 +34,7 @@ class NightlyTests(unittest.TestCase):
                 path.parent.mkdir(parents=True)
                 rows = [
                     dict(youtube_url=str(k), youtube_uploaded_at="2026-12-18T12:00:00Z")
-                    for k in range(3)
+                    for k in range(4 if i==0 else 3)
                 ]
                 path.write_text(json.dumps(dict(episodes=rows)))
             day = dt.date(2026, 12, 18)

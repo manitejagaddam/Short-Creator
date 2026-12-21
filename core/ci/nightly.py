@@ -26,7 +26,7 @@ def read(path):
 def delivered(day, root=ROOT):
     for name in TRACKERS:
         rows = read(root / name)["episodes"]
-        if receipts_today([e for e in rows if e.get("slot") != SLOT], day) < 3:
+        if receipts_today([e for e in rows if e.get("slot") != SLOT], day) < (4 if name.startswith("tinygenius/") else 3):
             return False
     return True
 

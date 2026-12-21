@@ -2,8 +2,9 @@
 // The Worker token needs Contents read and Actions write permissions.
 const TINY_GENIUS_UTC_SLOTS = {
   "03:00": { due: 1, ist: "08:30" },
-  "12:00": { due: 2, ist: "17:30" },
-  "14:30": { due: 3, ist: "20:00" },
+  "08:00": { due: 2, ist: "13:30" },
+  "12:00": { due: 3, ist: "17:30" },
+  "14:30": { due: 4, ist: "20:00" },
 };
 const ZINKER_UTC_SLOTS = {
   "04:30": { due: 1, ist: "10:00" },
@@ -43,6 +44,7 @@ const ALLOWED_SLOTS = new Set([
   "morning",
   "afternoon",
   "slot_1_0730",
+  "slot_2_1230",
   "slot_2_1030",
   "slot_3_1330",
   "slot_4_1630",

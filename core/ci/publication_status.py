@@ -57,7 +57,7 @@ def report(channel, day, root=Path(".")):
     ]
     entries = [
         f"### {channel} delivery for {today} IST",
-        f"- YouTube Shorts receipts today {receipts_today(regular, day)}/3",
+        f"- YouTube Shorts receipts today {receipts_today(regular, day)}/{4 if tiny else 3}",
         f"- Uploads needing reconciliation {', '.join(unresolved) or 'none'}",
         f"- Today's generated Shorts awaiting YouTube {sum(e.get('status') == 'generated' for e in pending)}",
         f"- Missing prepared story {', '.join(blocked) or 'none'}",

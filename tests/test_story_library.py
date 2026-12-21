@@ -1,0 +1,256 @@
+import copy
+import datetime as dt
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+from tinygenius import story_library as library
+from tinygenius import weekly as w
+from tinygenius.devotional_series import next_topic
+
+MONDAY = dt.date(2026, 12, 21)
+
+
+def rows(total):
+    episodes = []
+    for i, topic in enumerate(copy.deepcopy(library.catalog()[:total])):
+        item = topic["chapter"]
+        item["length"] = total
+        pid = f"tiny_genius/series/chapter_{item['index']:04d}/ep_{i + 1}"
+        episodes.append(
+            dict(
+                episode_id=i + 1,
+                title=topic["title"],
+                status="uploaded",
+                topic_reference=topic,
+                youtube_url=f"watch/{i}",
+                scheduled_date=str(MONDAY + dt.timedelta(days=i)),
+                cloudinary_public_id=pid,
+                series_cloudinary_url=url(pid),
+            )
+        )
+    return episodes
+
+
+def url(pid):
+    return f"https://res.cloudinary.com/demo/video/upload/v1/{pid}.mp4"
+
+
+class LibraryTests(unittest.TestCase):
+    def test_story_order(self):
+        stories = library.catalog()
+        first = [s["chapter"] for s in stories if s["chapter"]["arc"] == "sb10"]
+        self.assertEqual(len(first), 124)
+        self.assertEqual(
+            sorted(set(c["source_chapter"] for c in first)), list(range(1, 91))
+        )
+        self.assertEqual(
+            [c["legacy"] for c in first if c["legacy"]], list(range(1, 15))
+        )
+        self.assertEqual(stories[124]["chapter"]["deity"], "Dhruva")
+        episodes = rows(2)
+        self.assertIsNone(library.daily(episodes, MONDAY))
+        self.assertEqual(
+            next_topic(episodes, MONDAY, start=15)["chapter"]["deity"], "Rama"
+        )
+        self.assertEqual(
+            library.daily(episodes, MONDAY + dt.timedelta(days=2))["chapter"][
+                "segment"
+            ],
+            3,
+        )
+        episodes[1].pop("youtube_url")
+        self.assertIsNone(library.daily(episodes, MONDAY + dt.timedelta(days=2)))
+
+    def test_source_and_playlist_in_metadata(self):
+        from tinygenius.metadata_builder import build_upload_metadata
+
+        ep = rows(1)[0]
+        ep.update(
+            series_key="devotional_stories",
+            dedicated_playlist="Sri Krishna — Daily Stories",
+            series_total=124,
+            playlist_order=1,
+        )
+        meta = build_upload_metadata(ep)
+        self.assertIn(ep["topic_reference"]["url"], meta["youtube_description"])
+        self.assertFalse(meta["playlist_url"])
+
+    def test_segmentation_preserves_order(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(w, "LIMIT", 8),
+            patch.object(w, "verify"),
+            patch.object(w, "download"),
+        ):
+            folder = Path(tmp)
+            clips = []
+            for i in range(5):
+                path = folder / f"clip{i}"
+                path.write_bytes(bytes([i]) * 4)
+                clips.append((path, 1))
+
+            def join(paths, out):
+                out.write_bytes(b"".join(p.read_bytes() for p in paths))
+
+            def upload(path, cloud, public_id):
+                return url(public_id), public_id
+
+            with (
+                patch.object(w.films, "assemble", side_effect=join),
+                patch.object(w, "upload_to_cloudinary", side_effect=upload),
+            ):
+                result = w.extend({}, "sb10", clips, {}, folder)
+            self.assertEqual([a["seconds"] for a in result["assets"]], [2, 2, 1])
+            self.assertEqual(
+                b"".join((folder / f"section{i}.mp4").read_bytes() for i in range(3)),
+                b"".join(p.read_bytes() for p, _ in clips),
+            )
+
+    def test_sundays_and_missing_receipts(self):
+        episodes = rows(15)
+        self.assertFalse(list(w.groups(episodes, MONDAY + dt.timedelta(days=5))))
+        self.assertEqual(
+            [
+                len(p)
+                for p in next(w.groups(episodes, MONDAY + dt.timedelta(days=20)))[1]
+            ],
+            [7, 7, 1],
+        )
+        episodes[3].pop("youtube_url")
+        self.assertEqual(
+            [
+                len(p)
+                for p in next(w.groups(episodes, MONDAY + dt.timedelta(days=20)))[1]
+            ],
+            [3],
+        )
+
+    def test_bad_archive_blocks_cleanup(self):
+        ep = rows(1)[0]
+        asset = dict(url=url("new"), id="new", sha256="invalid", seconds=2)
+        book = dict(
+            parts=[dict(youtube_url="published", source_ids=[1])],
+            cleanup=[1],
+            assets=[asset],
+            verify_ids=["new"],
+            retired=[],
+        )
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(
+                w.films,
+                "fetch_clip",
+                side_effect=lambda ep, p, s: p.write_bytes(b"corrupt"),
+            ),
+            patch.object(w, "delete_from_cloudinary") as delete,
+        ):
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                w.cleanup(book, "sb10", {1: ep}, {"cloud_name": "demo"}, Path(tmp))
+            delete.assert_not_called()
+
+    @unittest.skipUnless(
+        shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg needed"
+    )
+    def test_two_week_archive_and_playlists(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            src = folder / "source.mp4"
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "testsrc2=s=180x320:r=30:d=0.4",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "sine=frequency=500:duration=0.4",
+                    "-c:v",
+                    "libx264",
+                    "-c:a",
+                    "aac",
+                    str(src),
+                ],
+                check=True,
+            )
+            bg = folder / "wide.png"
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=green:s=480x270",
+                    "-frames:v",
+                    "1",
+                    str(bg),
+                ],
+                check=True,
+            )
+            episodes = rows(14)
+            runner = Mock()
+            runner.cfg.paths.data_dir = folder
+            runner.cfg.setting.return_value = "cloudinary://a:b@demo"
+            runner.load_episodes.return_value = {"episodes": episodes}
+            runner.yt.ensure_playlist_and_add.return_value = "list"
+            cloud = {ep["series_cloudinary_url"]: src.read_bytes() for ep in episodes}
+
+            def fetch(ep, p, store):
+                p.write_bytes(cloud[ep["series_cloudinary_url"]])
+
+            def upload(path, cfg, public_id):
+                cloud[url(public_id)] = path.read_bytes()
+                return url(public_id), public_id
+
+            def delete(pid, cfg):
+                cloud.pop(url(pid))
+                return True
+
+            def book():
+                return json.loads(
+                    (folder / "library_archive.json").read_text(encoding="utf8")
+                )["sb10"]
+
+            with (
+                patch.object(w.films.lh, "regular_shorts_complete", return_value=True),
+                patch.object(w.films, "fetch_clip", side_effect=fetch),
+                patch.object(w, "upload_to_cloudinary", side_effect=upload),
+                patch.object(w, "delete_from_cloudinary", side_effect=delete) as remove,
+                patch.object(w, "backdrop", return_value=bg),
+                patch.object(w.films, "guarded") as guard,
+            ):
+                guard.return_value.side_effect = [
+                    {"video_id": str(i)} for i in range(3)
+                ]
+                runner.now.return_value = dt.datetime(2026, 12, 27, 22)
+                w.run_library(runner, folder)
+                self.assertEqual(len(book()["parts"]), 1)
+                remove.assert_not_called()
+                w.run_library(runner, folder)
+                self.assertEqual(remove.call_count, 7)
+                runner.now.return_value = dt.datetime(2027, 1, 3, 22)
+                w.run_library(runner, folder)
+                self.assertEqual(book()["complete"]["source_ids"], list(range(1, 15)))
+                self.assertEqual(len(book()["assets"]), 1)
+                w.run_library(runner, folder)
+                w.run_library(runner, folder)
+                self.assertEqual(remove.call_count, 15)
+                self.assertEqual(len(cloud), 1)
+                self.assertEqual(guard.call_count, 3)
+                w.sync_playlists(runner)
+                w.sync_playlists(runner)
+                self.assertEqual(runner.yt.ensure_playlist_and_add.call_count, 3)
+                self.assertEqual(
+                    runner.yt.ensure_playlist_and_add.call_args.kwargs["playlist_name"],
+                    "Sri Krishna — Weekly Compilations",
+                )

@@ -219,8 +219,8 @@ def chapter(ep):
     return (ep.get("topic_reference") or {}).get("chapter") or {}
 
 
-def next_topic(episodes, day, bank=None):
-    if any(
+def already_today(episodes, day):
+    return any(
         chapter(e)
         and e.get("youtube_url")
         and str(
@@ -230,9 +230,14 @@ def next_topic(episodes, day, bank=None):
         )[:10]
         == day.isoformat()
         for e in episodes
-    ):
+    )
+
+
+def next_topic(episodes, day, bank=None, *, start=1):
+    episodes = [ep for ep in episodes if not chapter(ep).get("library")]
+    if already_today(episodes, day):
         return None
-    index = next_index(episodes)
+    index = next_index(episodes, start)
     if any(chapter(e).get("index") == index for e in episodes):
         return None
     if bank and str(index) in bank:
@@ -240,11 +245,11 @@ def next_topic(episodes, day, bank=None):
     return topic_at(index, episodes, day)
 
 
-def next_index(episodes):
+def next_index(episodes, start=1):
     published = {
         chapter(e)["index"] for e in episodes if chapter(e) and e.get("youtube_url")
     }
-    index = 1
+    index = start
     while index in published:
         index += 1
     return index
