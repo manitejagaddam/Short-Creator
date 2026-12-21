@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "channel_name": "Zinker",
-  "updated_at": "2026-12-21T15:31:41+05:30",
+  "updated_at": "2026-12-21T16:28:38+05:30",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "daily_relatable_snap": {
@@ -41,7 +41,7 @@
         "comments": 1,
         "shares": 0,
         "like_view_ratio": 0.015,
-        "avg_score": 22.27
+        "avg_score": 22.02
       }
     },
     "friend_roast_snap": {
@@ -80,7 +80,7 @@
         "comments": 16,
         "shares": 0,
         "like_view_ratio": 0.0072,
-        "avg_score": 103.48
+        "avg_score": 103.45
       }
     },
     "wonder_flip": {
@@ -161,7 +161,7 @@
         "comments": 8,
         "shares": 0,
         "like_view_ratio": 0.0029,
-        "avg_score": 67.95
+        "avg_score": 66.53
       }
     },
     "number_hook": {
@@ -201,7 +201,7 @@
         "comments": 3,
         "shares": 0,
         "like_view_ratio": 0.0037,
-        "avg_score": 53.78
+        "avg_score": 52.93
       }
     },
     "statement_snap": {
@@ -377,7 +377,7 @@
     "Morning 09:00, Afternoon 14:30, and Evening 20:00 all target 16–24s across 8–10 rapid stickman beats (1.8–2.6s per cut, ~40–62 spoken words)—never break English grammar.",
     "Use short, everyday English words (no essay vocabulary), keep all scripts strictly nameless, and open Scene 1 mid-action in a varied style (statement, confession, POV:, number, dialogue, cliffhanger); a question mark is optional.",
     "Show physical comedy in the drawing and act 1st-person dialogue in the voice—never read 3rd-person picture descriptions aloud, and mix 2-5 word punch lines with 8-13 word setups.",
-    "[Insights] Top hook 'daily_relatable_snap' (views=4128, like_ratio=0.6%, avg_score=186.22): Start each short with a punchy, relatable hook that mirrors a common campus moment and keep the pacing snappy—cut to the payoff within 3‑5 seconds. Place a clear call‑to‑action on the final frame (e.g., \"Tag your friend who…\") and avoid spoken asks, letting the on‑screen text drive shares."
+    "[Insights] Top hook 'daily_relatable_snap' (views=4128, like_ratio=0.6%, avg_score=186.22): Lead with a punchy visual hook that mirrors a common campus dilemma within the first 3 seconds, then jump into fast‑paced, exaggerated slapstick that resolves the problem in under 15 seconds. Place a clear on‑screen call‑to‑action (e.g., “Tag the friend who always grabs the last samosa”) on the end card, not in the spoken dialogue."
   ],
   "critic_rubric": {
     "min_pass_score": 84,
@@ -411,7 +411,7 @@
     }
   },
   "insights_summary": {
-    "last_synced_at": "2026-12-21T15:31:41+05:30",
+    "last_synced_at": "2026-12-21T16:28:38+05:30",
     "total_remote_videos": 77,
     "total_comments_collected": 39,
     "top_performing_track": "daily_short",
@@ -424,8 +424,8 @@
         "comments": 25,
         "shares": 0,
         "like_view_ratio": 0.0051,
-        "score": 2667.8600152152694,
-        "avg_score": 95.28
+        "score": 2655.082113642892,
+        "avg_score": 94.82
       },
       "cringe_tease": {
         "videos": 24,
@@ -434,8 +434,8 @@
         "comments": 19,
         "shares": 0,
         "like_view_ratio": 0.006,
-        "score": 1942.1123184117316,
-        "avg_score": 80.92
+        "score": 1938.7383262941194,
+        "avg_score": 80.78
       },
       "comedy_long": {
         "videos": 25,
@@ -444,8 +444,8 @@
         "comments": 20,
         "shares": 0,
         "like_view_ratio": 0.0074,
-        "score": 2013.743622554079,
-        "avg_score": 80.55
+        "score": 2012.1611429396694,
+        "avg_score": 80.49
       }
     },
     "hook_performance": {
@@ -466,8 +466,8 @@
         "comments": 1,
         "shares": 0,
         "like_view_ratio": 0.015,
-        "score": 89.08458387434536,
-        "avg_score": 22.27
+        "score": 88.09167027197554,
+        "avg_score": 22.02
       },
       "friend_roast_snap": {
         "videos": 17,
@@ -486,8 +486,8 @@
         "comments": 16,
         "shares": 0,
         "like_view_ratio": 0.0072,
-        "score": 1862.6590386797336,
-        "avg_score": 103.48
+        "score": 1862.0694726676938,
+        "avg_score": 103.45
       },
       "wonder_flip": {
         "videos": 0,
@@ -526,8 +526,8 @@
         "comments": 8,
         "shares": 0,
         "like_view_ratio": 0.0029,
-        "score": 611.526681881936,
-        "avg_score": 67.95
+        "score": 598.7487803095593,
+        "avg_score": 66.53
       },
       "number_hook": {
         "videos": 0,
@@ -546,8 +546,8 @@
         "comments": 3,
         "shares": 0,
         "like_view_ratio": 0.0037,
-        "score": 215.11231841173154,
-        "avg_score": 53.78
+        "score": 211.73832629411916,
+        "avg_score": 52.93
       },
       "statement_snap": {
         "videos": 8,
@@ -579,8 +579,8 @@
         "comments": 25,
         "shares": 0,
         "like_view_ratio": 0.0051,
-        "score": 2667.8600152152694,
-        "avg_score": 95.28,
+        "score": 2655.082113642892,
+        "avg_score": 94.82,
         "qualified": true
       },
       {
@@ -591,8 +591,8 @@
         "comments": 19,
         "shares": 0,
         "like_view_ratio": 0.006,
-        "score": 1942.1123184117316,
-        "avg_score": 80.92,
+        "score": 1938.7383262941194,
+        "avg_score": 80.78,
         "qualified": true
       },
       {
@@ -603,8 +603,8 @@
         "comments": 20,
         "shares": 0,
         "like_view_ratio": 0.0074,
-        "score": 2013.743622554079,
-        "avg_score": 80.55,
+        "score": 2012.1611429396694,
+        "avg_score": 80.49,
         "qualified": true
       }
     ],
@@ -629,8 +629,8 @@
         "comments": 16,
         "shares": 0,
         "like_view_ratio": 0.0072,
-        "score": 1862.6590386797336,
-        "avg_score": 103.48,
+        "score": 1862.0694726676938,
+        "avg_score": 103.45,
         "qualified": true
       },
       {
@@ -653,8 +653,8 @@
         "comments": 8,
         "shares": 0,
         "like_view_ratio": 0.0029,
-        "score": 611.526681881936,
-        "avg_score": 67.95,
+        "score": 598.7487803095593,
+        "avg_score": 66.53,
         "qualified": true
       },
       {
@@ -677,8 +677,8 @@
         "comments": 3,
         "shares": 0,
         "like_view_ratio": 0.0037,
-        "score": 215.11231841173154,
-        "avg_score": 53.78,
+        "score": 211.73832629411916,
+        "avg_score": 52.93,
         "qualified": false
       },
       {
@@ -701,8 +701,8 @@
         "comments": 1,
         "shares": 0,
         "like_view_ratio": 0.015,
-        "score": 89.08458387434536,
-        "avg_score": 22.27,
+        "score": 88.09167027197554,
+        "avg_score": 22.02,
         "qualified": false
       },
       {
@@ -755,14 +755,15 @@
       }
     ],
     "comment_themes": [
-      "Tag‑friend challenges (e.g., who eats the last snack, who’s always late)",
-      "Everyday college scenarios (canteen queues, quiz panic, UPI fails)",
-      "Rate‑or‑score prompts that invite quick numeric responses"
+      "Friends tagging themselves in relatable school/college scenarios",
+      "Quick rating or challenge prompts (rate snack skill, chaos level, excuse)",
+      "Calls to share with the ‘always‑late’ or ‘UPI wizard’ friend",
+      "Everyday campus moments like last snack, queue woes, battery death"
     ],
-    "dynamic_guidance": "Start each short with a punchy, relatable hook that mirrors a common campus moment and keep the pacing snappy—cut to the payoff within 3‑5 seconds. Place a clear call‑to‑action on the final frame (e.g., \"Tag your friend who…\") and avoid spoken asks, letting the on‑screen text drive shares.",
+    "dynamic_guidance": "Lead with a punchy visual hook that mirrors a common campus dilemma within the first 3 seconds, then jump into fast‑paced, exaggerated slapstick that resolves the problem in under 15 seconds. Place a clear on‑screen call‑to‑action (e.g., “Tag the friend who always grabs the last samosa”) on the end card, not in the spoken dialogue.",
     "suggested_future_hooks": [
-      "\"Who’s the friend that always grabs the last samosa?\"",
-      "\"Ever tried paying for lunch and the app froze?\""
+      "“Ever seen a canteen line turn into a marathon? Watch what happens when the bell rings!”",
+      "“Who’s the friend that always ‘forgets’ the charger? See the chaos when the power goes out!”"
     ]
   }
 }
