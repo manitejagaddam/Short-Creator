@@ -3386,7 +3386,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-22T01:40:33+05:30",
+      "updated_at": "2026-12-21T20:10:36.746092+00:00",
       "last_uploaded_at": "2026-12-16T10:31:54+05:30",
       "postponed_reason": "Could not generate real AI/fetched image for scene(s) [7]/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry.",
       "script_override": [
@@ -5740,10 +5740,10 @@
       "episode_id": 103,
       "sequence_no": 65,
       "playlist_key": "devotional_stories_v1",
-      "day": 13,
-      "week": 2,
+      "day": 17,
+      "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-19",
+      "scheduled_date": "2026-12-23",
       "slot": "slot_4_1630",
       "publish_time_ist": "16:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -5783,8 +5783,8 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-14T05:57:59.455873+00:00",
-      "updated_at": "2026-12-17T18:37:45.166371+00:00",
-      "postponed_reason": "Could not generate real AI/fetched image for scene 1/10 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted).",
+      "updated_at": "2026-12-22T03:20:17+05:30",
+      "postponed_reason": "Could not generate real AI/fetched image for scene 1/10 (Cloudflare FLUX and Gemini Image unavailable or exhausted).",
       "script_override": [
         {
           "id": 1,
