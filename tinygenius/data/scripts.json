@@ -5115,22 +5115,6 @@
   },
   {
     "story": {
-      "episode_id": 165,
-      "title": null,
-      "series": null,
-      "series_key": null,
-      "hook": "Why do Telugu kids shout \"Maa\" before bedtime?",
-      "takeaway": null,
-      "visual_idea": null,
-      "full_story": null
-    },
-    "transcript": null,
-    "script": null,
-    "video_generated": false,
-    "video_title": null
-  },
-  {
-    "story": {
       "episode_id": 167,
       "title": "Which Toy Train Reaches Twenty First?",
       "series": "Series 6: Magical Mathematics & Brain Tricks",
@@ -5236,6 +5220,22 @@
         "deity": ""
       }
     ],
+    "video_generated": false,
+    "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 165,
+      "title": null,
+      "series": null,
+      "series_key": null,
+      "hook": "Why do Telugu kids shout \"Maa\" before bedtime?",
+      "takeaway": null,
+      "visual_idea": null,
+      "full_story": null
+    },
+    "transcript": null,
+    "script": null,
     "video_generated": false,
     "video_title": null
   }

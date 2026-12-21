@@ -4054,6 +4054,7 @@
       "status": "pending",
       "video_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_09_panchatantra_the_monkey_who_left_his_heart_on_a_tree.mp4",
       "poster_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_09_panchatantra_the_monkey_who_left_his_heart_on_a_tree_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLHv3-74K5IjM",
@@ -4066,7 +4067,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-21T08:32:23+05:30",
+      "updated_at": "2026-12-21T03:02:26.559362+00:00",
       "last_uploaded_at": "2026-12-16T15:31:57+05:30",
       "postponed_reason": "Could not generate real AI/fetched image for scene(s) [2]/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry.",
       "script_override": [
@@ -4167,12 +4168,11 @@
         "devotional shorts"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_70_parvati_maa_the_secret_of_the_mountain_s_patient_love.mp4",
       "poster_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_70_parvati_maa_the_secret_of_the_mountain_s_patient_love_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797392652/tiny_genius/episodes/ep_70.mp4",
       "storage_poster_url": null,
-      "youtube_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/l91CE_WGvgU",
       "youtube_playlist_id": "PLdIYYZopqE2g",
       "youtube_scheduled_at": null,
       "instagram_url": "https://www.instagram.com/reel/Dg_6glDBYXZ/",
@@ -4183,9 +4183,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-17T06:48:40.009399+00:00",
-      "last_uploaded_at": "2026-12-16T11:33:34+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
+      "updated_at": "2026-12-21T14:08:20+05:30",
+      "last_uploaded_at": "2026-12-21T14:08:19+05:30",
       "script_override": [
         {
           "id": 1,
@@ -4259,9 +4258,24 @@
         }
       ],
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_70",
       "tts_lang": "te-IN",
-      "hook_framework": "story_reversal"
+      "hook_framework": "story_reversal",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "4f8286093ee1dd6d001226da6b161f6b8964da00bc8bfe8f960b18d08350d1d6",
+          "key": "tiny_genius:short:70:youtube:54694204d085bcd74b8321cb6bc28ba0f8cf1de697f12ee9cbfbe1a2e2815f79",
+          "attempt": "a4c3a98400dd4e7bb4d8a4598b9b30fd",
+          "status": "confirmed",
+          "day": "2026-12-21",
+          "started": "2026-12-21T14:08:11.700952+05:30",
+          "receipt": {
+            "video_id": "l91CE_WGvgU",
+            "url": "https://www.youtube.com/shorts/l91CE_WGvgU"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-21T14:08:18+05:30"
     },
     {
       "episode_id": 88,
@@ -10381,50 +10395,52 @@
       "quiz_question": "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?"
     },
     {
-      "episode_id": 165,
-      "scheduled_date": "2026-12-20",
-      "slot": "slot_1_0730",
-      "publish_time_ist": "07:30",
-      "day": 14,
-      "week": 2,
-      "status": "pending",
-      "topic_source": "script_creator",
-      "sequence_no": 165,
-      "creator_pending": "2026-12-20",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
-      "sunday_target_hook": "curiosity_gap",
-      "hook": "Why do Telugu kids shout \"Maa\" before bedtime?"
-    },
-    {
       "episode_id": 167,
+      "sequence_no": 167,
+      "playlist_key": "magical_math_v1",
+      "day": 15,
+      "week": 3,
+      "week_label": "",
       "scheduled_date": "2026-12-21",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
-      "day": 15,
-      "week": 3,
-      "status": "pending",
-      "topic_source": "script_creator",
-      "sequence_no": 167,
-      "title": "Which Toy Train Reaches Twenty First?",
-      "playlist_key": "magical_math_v1",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
       "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
       "playlist_volume": 1,
-      "llm_source": "script_creator",
-      "hook": "రెండు బొమ్మ రైళ్లకి ఇవాళ పోటీ!",
-      "youtube_playlist_id": "PLPeR6DI-yjlA",
-      "series_key": "magical_math",
-      "series": "Series 6: Magical Mathematics & Brain Tricks",
-      "use_mascot": true,
+      "playlist_order": 34,
       "visual_mode": "explainer_mascot",
-      "tts_lang": "te-IN",
+      "use_mascot": true,
+      "title": "Which Toy Train Reaches Twenty First?",
+      "hook": "రెండు బొమ్మ రైళ్లకి ఇవాళ పోటీ!",
       "takeaway": "Four jumps of five and five jumps of four both total twenty.",
-      "topic_category": "free",
+      "visual_idea": "Close view of red and blue toy trains on parallel tracks. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+      "youtube_title": "",
+      "youtube_description": "",
       "youtube_tags": [
         "Telugu",
         "Tiny Genius",
         "Kids Education",
         "math"
       ],
+      "instagram_caption": "",
+      "status": "pending",
+      "video_path": null,
+      "poster_path": null,
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": null,
+      "youtube_playlist_id": "PLPeR6DI-yjlA",
+      "youtube_scheduled_at": null,
+      "instagram_url": null,
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": 91.0,
+      "llm_source": "script_creator",
+      "visual_source": null,
+      "created_at": "2026-12-21T05:45:14.057243+00:00",
+      "updated_at": "2026-12-21T05:45:14.057243+00:00",
       "script_override": [
         {
           "id": 1,
@@ -10518,8 +10534,8 @@
           "deity": ""
         }
       ],
+      "tts_lang": "te-IN",
       "guess_prompt": "ఐదు పది పదిహేను ఇరవై లెక్కపెట్టు.",
-      "quiz_question": "ఐదు పది పదిహేను ఇరవై లెక్కపెట్టు.",
       "cheat_sheet": {
         "title": "Which Toy Train Reaches Twenty First?",
         "bullets": [
@@ -10528,30 +10544,24 @@
           "Five jumps of four"
         ]
       },
-      "visual_idea": "Close view of red and blue toy trains on parallel tracks. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
-      "critic_score": 91.0,
-      "updated_at": "2026-12-21T11:15:11.944093+05:30",
-      "creator": {
-        "date": "2026-12-21",
-        "version": 1,
-        "source": null,
-        "category": "math",
-        "score": 91.0,
-        "selected": true,
-        "manual_reserve": true,
-        "facts": [
-          {
-            "claim": "Four jumps of five and five jumps of four both total twenty.",
-            "sources": []
-          }
-        ],
-        "prepared_on": "2026-12-18",
-        "reserve_id": "915bea2ee29902902e38c72e6cb00a445861e3dde6d9e469e22b263d33605873",
-        "hash": "e3b2edd279a1fbc895d28ef49057d58a8886e71b824624ac90f6760cabe46d26",
-        "reserve": 24,
-        "without_script": "c47d90ac09bc8942a3c89a32696f13b28dfbc373aa3aaa4667b0b36c9d1648be"
-      },
-      "playlist_order": 34
+      "topic_category": "free",
+      "topic_source": "script_creator",
+      "quiz_question": "ఐదు పది పదిహేను ఇరవై లెక్కపెట్టు."
+    },
+    {
+      "episode_id": 165,
+      "scheduled_date": "2026-12-20",
+      "slot": "slot_1_0730",
+      "publish_time_ist": "07:30",
+      "day": 14,
+      "week": 2,
+      "status": "pending",
+      "topic_source": "script_creator",
+      "sequence_no": 165,
+      "creator_pending": "2026-12-20",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
+      "sunday_target_hook": "curiosity_gap",
+      "hook": "Why do Telugu kids shout \"Maa\" before bedtime?"
     }
   ],
   "brand_name": "Tiny Genius",
@@ -10606,8 +10616,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-20T23:29:13+05:30",
-  "last_uploaded_ep_id": 166,
+  "last_uploaded_at": "2026-12-21T14:08:19+05:30",
+  "last_uploaded_ep_id": 70,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",
