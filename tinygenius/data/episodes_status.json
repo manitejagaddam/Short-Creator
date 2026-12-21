@@ -4296,6 +4296,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_88_how_ai_toys_learn_to_play_like_friends.mp4",
       "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_88_how_ai_toys_learn_to_play_like_friends_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/S3x7dwwQbvQ",
       "youtube_playlist_id": "PLGqQNHQLV-T0",
@@ -4308,7 +4309,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-21T17:31:09+05:30",
+      "updated_at": "2026-12-21T12:01:10.688375+00:00",
       "last_uploaded_at": "2026-12-21T17:31:09+05:30",
       "script_override": [
         {
@@ -4376,23 +4377,7 @@
         }
       ],
       "visual_verified": true,
-      "hook_framework": "curiosity_gap",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "upload_operations": {
-        "youtube": {
-          "title_hash": "7a998db7bed62575965a7f934f558c63b700741e3b0829b0d4be7f66c32c44c7",
-          "key": "tiny_genius:short:88:youtube:68bfb3637ac3f8f2d53f1e0fe6fd0a0dc7a22681199a7e31420cb443da2344d0",
-          "attempt": "2e475ce65cdf422d8b91f6de54ff9615",
-          "status": "confirmed",
-          "day": "2026-12-21",
-          "started": "2026-12-21T17:30:54.975990+05:30",
-          "receipt": {
-            "video_id": "S3x7dwwQbvQ",
-            "url": "https://www.youtube.com/shorts/S3x7dwwQbvQ"
-          }
-        }
-      },
-      "youtube_uploaded_at": "2026-12-21T17:31:04+05:30"
+      "hook_framework": "curiosity_gap"
     },
     {
       "episode_id": 96,
@@ -4425,15 +4410,14 @@
         "astronomy short"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_96_when_galaxies_collide_cosmic_fireworks_unveiled.mp4",
-      "poster_path": null,
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797350731/tiny_genius/episodes/ep_96.mp4",
+      "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_96_when_galaxies_collide_cosmic_fireworks_unveiled_poster.png",
       "storage_poster_url": null,
-      "youtube_url": null,
-      "youtube_playlist_id": null,
+      "youtube_url": "https://www.youtube.com/shorts/eJqMtMdjaVM",
+      "youtube_playlist_id": "PLcoX6XRadycc",
       "youtube_scheduled_at": null,
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DhNbueTQYk7/",
       "instagram_schedule_note": null,
       "facebook_url": null,
       "facebook_scheduled_at": null,
@@ -4441,8 +4425,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-13T23:44:06.354157+00:00",
-      "updated_at": "2026-12-17T06:48:40.009399+00:00",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
+      "updated_at": "2026-12-21T17:34:27+05:30",
       "script_override": [
         {
           "id": 1,
@@ -4509,10 +4492,39 @@
         }
       ],
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_96",
       "hook_framework": "curiosity_gap",
       "bgm_preset": "play_kalimba_skip",
-      "quiz_question": "🌟 Star or 🌌 Galaxy – which would win the glow‑off? Comment A or B!"
+      "quiz_question": "🌟 Star or 🌌 Galaxy – which would win the glow‑off? Comment A or B!",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "a01127d111a325051cf12501cb2d1d8f7094434bbd0e694ca70ba4d16b1007b1",
+          "key": "tiny_genius:short:96:youtube:3a039b8197355befdc5629233630bae5df14a74ffbfc5526ced09420a41b9fe1",
+          "attempt": "14f8cbec7da441739c22cf85442b8c2e",
+          "status": "confirmed",
+          "day": "2026-12-21",
+          "started": "2026-12-21T17:32:48.061894+05:30",
+          "receipt": {
+            "video_id": "eJqMtMdjaVM",
+            "url": "https://www.youtube.com/shorts/eJqMtMdjaVM"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "tiny_genius:short:96:instagram:3a039b8197355befdc5629233630bae5df14a74ffbfc5526ced09420a41b9fe1",
+          "attempt": "0003f213ae8b4cb1ad598b6259e5946d",
+          "status": "confirmed",
+          "day": "2026-12-21",
+          "started": "2026-12-21T17:33:00.653019+05:30",
+          "receipt": {
+            "media_id": "18119131543876247",
+            "url": "https://www.instagram.com/reel/DhNbueTQYk7/"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-21T17:32:57+05:30",
+      "last_uploaded_at": "2026-12-21T17:34:26+05:30",
+      "ig_media_id": "18119131543876247"
     },
     {
       "episode_id": 98,
@@ -10614,8 +10626,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-21T17:31:09+05:30",
-  "last_uploaded_ep_id": 88,
+  "last_uploaded_at": "2026-12-21T17:34:26+05:30",
+  "last_uploaded_ep_id": 96,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",
