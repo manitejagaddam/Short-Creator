@@ -251,12 +251,12 @@
       }
     },
     "2026-12-21": {
-      "used": 156,
+      "used": 312,
       "calls": {
-        "upload": 1,
-        "thumbnail": 1,
-        "comment": 1,
-        "playlist_insert": 1
+        "upload": 2,
+        "thumbnail": 2,
+        "comment": 2,
+        "playlist_insert": 2
       },
       "operations": {
         "a4c3a98400dd4e7bb4d8a4598b9b30fd": [
@@ -278,6 +278,30 @@
           0
         ],
         "9904ac94eced4607bc263f91a6a38fa0": [
+          51,
+          "playlist_insert",
+          1,
+          0
+        ],
+        "2e475ce65cdf422d8b91f6de54ff9615": [
+          5,
+          "upload",
+          1,
+          0
+        ],
+        "52bb8e56675a4801863387182fddf477": [
+          50,
+          "thumbnail",
+          1,
+          0
+        ],
+        "daf4718e844542259640a1611f9f4848": [
+          50,
+          "comment",
+          1,
+          0
+        ],
+        "a3aa3498bc994af1b2512c20a0ab8227": [
           51,
           "playlist_insert",
           1,

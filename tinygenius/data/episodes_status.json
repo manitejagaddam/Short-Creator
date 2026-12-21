@@ -4171,6 +4171,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_70_parvati_maa_the_secret_of_the_mountain_s_patient_love.mp4",
       "poster_path": "tinygenius/output/01_sacred_devi_maa_and_indian_god_stories/ep_70_parvati_maa_the_secret_of_the_mountain_s_patient_love_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/l91CE_WGvgU",
       "youtube_playlist_id": "PLdIYYZopqE2g",
@@ -4183,7 +4184,7 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-21T14:08:20+05:30",
+      "updated_at": "2026-12-21T08:38:21.127182+00:00",
       "last_uploaded_at": "2026-12-21T14:08:19+05:30",
       "script_override": [
         {
@@ -4259,23 +4260,7 @@
       ],
       "visual_verified": true,
       "tts_lang": "te-IN",
-      "hook_framework": "story_reversal",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "upload_operations": {
-        "youtube": {
-          "title_hash": "4f8286093ee1dd6d001226da6b161f6b8964da00bc8bfe8f960b18d08350d1d6",
-          "key": "tiny_genius:short:70:youtube:54694204d085bcd74b8321cb6bc28ba0f8cf1de697f12ee9cbfbe1a2e2815f79",
-          "attempt": "a4c3a98400dd4e7bb4d8a4598b9b30fd",
-          "status": "confirmed",
-          "day": "2026-12-21",
-          "started": "2026-12-21T14:08:11.700952+05:30",
-          "receipt": {
-            "video_id": "l91CE_WGvgU",
-            "url": "https://www.youtube.com/shorts/l91CE_WGvgU"
-          }
-        }
-      },
-      "youtube_uploaded_at": "2026-12-21T14:08:18+05:30"
+      "hook_framework": "story_reversal"
     },
     {
       "episode_id": 88,
@@ -4308,13 +4293,12 @@
         "smart toys safety"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "uploaded",
       "video_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_88_how_ai_toys_learn_to_play_like_friends.mp4",
       "poster_path": "tinygenius/output/04_science_and_everyday_mysteries/ep_88_how_ai_toys_learn_to_play_like_friends_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797343448/tiny_genius/episodes/ep_88.mp4",
       "storage_poster_url": null,
-      "youtube_url": null,
-      "youtube_playlist_id": null,
+      "youtube_url": "https://www.youtube.com/shorts/S3x7dwwQbvQ",
+      "youtube_playlist_id": "PLGqQNHQLV-T0",
       "youtube_scheduled_at": null,
       "instagram_url": "https://www.instagram.com/reel/Dg-M4ZXhylr/",
       "instagram_schedule_note": null,
@@ -4324,9 +4308,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-13T19:49:12.465055+00:00",
-      "updated_at": "2026-12-17T06:48:40.009399+00:00",
-      "last_uploaded_at": "2026-12-15T19:35:57+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
+      "updated_at": "2026-12-21T17:31:09+05:30",
+      "last_uploaded_at": "2026-12-21T17:31:09+05:30",
       "script_override": [
         {
           "id": 1,
@@ -4393,8 +4376,23 @@
         }
       ],
       "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_88",
-      "hook_framework": "curiosity_gap"
+      "hook_framework": "curiosity_gap",
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "7a998db7bed62575965a7f934f558c63b700741e3b0829b0d4be7f66c32c44c7",
+          "key": "tiny_genius:short:88:youtube:68bfb3637ac3f8f2d53f1e0fe6fd0a0dc7a22681199a7e31420cb443da2344d0",
+          "attempt": "2e475ce65cdf422d8b91f6de54ff9615",
+          "status": "confirmed",
+          "day": "2026-12-21",
+          "started": "2026-12-21T17:30:54.975990+05:30",
+          "receipt": {
+            "video_id": "S3x7dwwQbvQ",
+            "url": "https://www.youtube.com/shorts/S3x7dwwQbvQ"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-21T17:31:04+05:30"
     },
     {
       "episode_id": 96,
@@ -10616,8 +10614,8 @@
       "use_mascot": true
     }
   ],
-  "last_uploaded_at": "2026-12-21T14:08:19+05:30",
-  "last_uploaded_ep_id": 70,
+  "last_uploaded_at": "2026-12-21T17:31:09+05:30",
+  "last_uploaded_ep_id": 88,
   "slots": [
     "slot_1_0730",
     "slot_4_1630",
