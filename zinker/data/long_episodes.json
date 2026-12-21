@@ -10,18 +10,33 @@
       "is_long_episode": true,
       "runtime_mode": "long_special",
       "aspect": "16:9",
-      "scheduled_date": "2026-12-20",
+      "scheduled_date": "2026-12-22",
       "publish_time_ist": "22:20",
       "playlist_key": "zinker_comedy_specials",
       "playlist_name": "Zinker Comedy Specials",
-      "status": "rendering_day_1",
+      "status": "rendering_day_2",
       "max_images_per_day": 15,
-      "prep_day_index": 1,
-      "scenes_done": 3,
+      "prep_day_index": 2,
+      "scenes_done": 18,
       "rendered_scene_ids": [
         1,
         2,
-        3
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
       ],
       "batches": [
         {
@@ -34,14 +49,52 @@
           ],
           "count": 3,
           "neurons_est": 600
+        },
+        {
+          "day_index": 2,
+          "utc_date": "2026-12-21",
+          "scene_ids": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "count": 15,
+          "neurons_est": 3000
         }
       ],
       "staged_scenes_urls": {
         "s01_four_wildly_applauding_s_ai_99e9998d0ba2f09faa37560b.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s01_four_wildly_applauding_s_ai_99e9998d0ba2f09faa37560b.png",
         "s02_purse_beside_a_lectern_ai_995b2f7316140036561abada.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s02_purse_beside_a_lectern_ai_995b2f7316140036561abada.png",
-        "s03_ceiling_fan_in_flashback_ai_20b86a141b22865012cd77d2.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s03_ceiling_fan_in_flashback_ai_20b86a141b22865012cd77d2.png"
+        "s03_ceiling_fan_in_flashback_ai_20b86a141b22865012cd77d2.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s03_ceiling_fan_in_flashback_ai_20b86a141b22865012cd77d2.png",
+        "s04_in_the_front_row_ai_5a0da019c4eb0d73de33470c.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s04_in_the_front_row_ai_5a0da019c4eb0d73de33470c.png",
+        "s05_pencil_like_a_baton_ai_256074158c6af47da14514c5.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s05_pencil_like_a_baton_ai_256074158c6af47da14514c5.png",
+        "s06_to_the_front_row_ai_70fa7007d0da13e2c6dc0f6e.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s06_to_the_front_row_ai_70fa7007d0da13e2c6dc0f6e.png",
+        "s07_with_an_alarmed_expressi_ai_d7b93b12266b19eb98f28a33.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s07_with_an_alarmed_expressi_ai_d7b93b12266b19eb98f28a33.png",
+        "s08_headphones_onto_both_ear_ai_730e0eded11789e5504b9e65.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s08_headphones_onto_both_ear_ai_730e0eded11789e5504b9e65.png",
+        "s09_hands_as_students_clap_ai_fbf59571f5be3e1c4b179f27.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s09_hands_as_students_clap_ai_fbf59571f5be3e1c4b179f27.png",
+        "s10_a_tiny_amber_lamp_ai_e9a39928b87bce9d967995d6.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s10_a_tiny_amber_lamp_ai_e9a39928b87bce9d967995d6.png",
+        "s11_clipped_to_the_chair_ai_c01d7ccb823beef3c80ddac8.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s11_clipped_to_the_chair_ai_c01d7ccb823beef3c80ddac8.png",
+        "s12_as_amber_bulb_glows_ai_7fe71d74d039f803a1cfb1aa.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s12_as_amber_bulb_glows_ai_7fe71d74d039f803a1cfb1aa.png",
+        "s13_buddy_scratching_one_ear_ai_f3692868aeab34175840e96f.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s13_buddy_scratching_one_ear_ai_f3692868aeab34175840e96f.png",
+        "s14_gently_across_polished_f_ai_c8807cb066cf9bc0d9dec92b.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s14_gently_across_polished_f_ai_c8807cb066cf9bc0d9dec92b.png",
+        "s15_wheels_behind_the_audien_ai_090746f3c3ef5cc1cbb926d3.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s15_wheels_behind_the_audien_ai_090746f3c3ef5cc1cbb926d3.png",
+        "s16_a_lecture_hall_aisle_ai_b620877ca350f1885aab81dd.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s16_a_lecture_hall_aisle_ai_b620877ca350f1885aab81dd.png",
+        "s17_door_overlooking_the_can_ai_ceb98d508f171bcb2b20bd76.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s17_door_overlooking_the_can_ai_ceb98d508f171bcb2b20bd76.png",
+        "s18_on_the_chair_arm_ai_110d3d0c67df1b06935c8b7d.png": "https://hnxgcuxmwjsxjfidyvby.supabase.co/storage/v1/object/public/zinker-media/long_staging/long_ep_01/s18_on_the_chair_arm_ai_110d3d0c67df1b06935c8b7d.png"
       },
-      "last_prep_utc_date": "2026-12-18",
+      "last_prep_utc_date": "2026-12-21",
       "title": "I Paid People to Clap and My Chair Left the Room",
       "hook": "I rented a professional audience for our college presentation. They just gave our empty stage a standing ovation.",
       "topic_source": "college_life",
@@ -705,9 +758,8 @@
       "prep_days_needed": 3,
       "critic_score": 100,
       "llm_source": "editorial",
-      "updated_at": "2026-12-20T01:29:14+05:30",
-      "visual_source": "@cf/black-forest-labs/flux-2-klein-4b",
-      "postponed_reason": "Cloudflare neuron reserve active for Shorts (reserve_images=30, Cloudflare AI 5000/10000 neurons (25 imgs, UTC 2026-12-19, ~25 imgs left))"
+      "updated_at": "2026-12-21T17:53:23+05:30",
+      "visual_source": "@cf/black-forest-labs/flux-2-klein-4b"
     }
   ]
 }
