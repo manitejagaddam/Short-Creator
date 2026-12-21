@@ -350,10 +350,22 @@
     },
     "2026-12-21": {
       "calls": {
-        "flux_scene": 39
+        "flux_scene": 49
       },
-      "images": 39,
+      "images": 49,
       "operations": {
+        "0136bd2e002643acbd3023f466a2b024": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "01fb81e35ffb476e9bcb894cf39537e7": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "052fdad3e4b04cff8e231a08fadec8cb": [
           200,
           "flux_scene",
@@ -385,6 +397,12 @@
           1
         ],
         "12671dc7c93c452eaeca9069787f175a": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "1539a6f04e594305b174f669c136bd9b": [
           200,
           "flux_scene",
           1,
@@ -456,6 +474,12 @@
           1,
           1
         ],
+        "5e87051f0b82458382ce5240f831c7c5": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "66b197440b354f41ba04c53b91fcf925": [
           200,
           "flux_scene",
@@ -480,7 +504,19 @@
           1,
           1
         ],
+        "8a2a7157f7104d9fb71f9851c2366f07": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "95cc00dc39d447f28bdad4efc3411569": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "96a2614f3257453e801ef4e6d6406523": [
           200,
           "flux_scene",
           1,
@@ -516,6 +552,12 @@
           1,
           1
         ],
+        "bb71dba1d13c4b5887b77307197e7d57": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "bd2b2b1e73044be8a8031667c022ca13": [
           200,
           "flux_scene",
@@ -540,13 +582,31 @@
           1,
           1
         ],
+        "c98c16268b2742479ac128eb965f16c6": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "cb6fae4758804a658578ff2bac5cc0f7": [
           200,
           "flux_scene",
           1,
           1
         ],
+        "d348ff53bb394d4bbd13bd6716457f18": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "d962b2ae8dc9468f949c3770ceae76c9": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "dbb8a35864de4700a17fabc9cfed1fe3": [
           200,
           "flux_scene",
           1,
@@ -589,7 +649,7 @@
           1
         ]
       },
-      "used": 7800
+      "used": 9800
     }
   },
   "version": 1
