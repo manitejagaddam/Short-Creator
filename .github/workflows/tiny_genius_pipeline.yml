@@ -33,6 +33,7 @@ on:
           - trend_daily
           - token_health
           - long_step
+          - finish_long
           - long_prep
           - long_publish
           - long_status

@@ -96,7 +96,7 @@ def publish(runner, ep, folder, episodes, save):
     ok, reason = lh.verify_16x9_video(master, duration_range=(180, 360), allowed_resolutions=((1920,1080),))
     if not ok:
         raise ValueError(reason)
-    gap, reason = lh.check_cross_channel_gap(runner, episodes)
+    gap, reason = lh.check_cross_channel_gap(runner, episodes, min_gap_minutes=0 if lh.manual_finish(ep) else None)
     if not gap:
         return reason
     if not runner.cfg.has_target("yt") or ep.get("youtube_url"):
@@ -205,9 +205,9 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
         if mode == "prep":
             return {"status": ep["status"]}
         if not render_only:
-            if ep["scheduled_date"] > today.isoformat() or not limits["yt_ok"]:
+            if (ep["scheduled_date"] > today.isoformat() and not lh.manual_finish(ep)) or not limits["yt_ok"]:
                 return {"deferred": "Waiting for scheduled date or YouTube reserve"}
-            gap, reason = lh.check_cross_channel_gap(runner, episodes)
+            gap, reason = lh.check_cross_channel_gap(runner, episodes, min_gap_minutes=0 if lh.manual_finish(ep) else None)
             if not gap:
                 return {"deferred": reason}
         if (ep["status"] != "video_ready" or not (folder/"deep_dive.mp4").exists()

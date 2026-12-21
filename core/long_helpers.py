@@ -300,6 +300,14 @@ def next_scenes_batch(
     return pending[:limit]
 
 
+def manual_finish(ep: dict[str, Any]) -> bool:
+    """Only the explicitly selected, unfinished episode may use remaining daily credit."""
+    return (os.getenv("INPUT_ACTION") == "finish_long"
+            and os.getenv("INPUT_EP") == str(ep.get("episode_id"))
+            and not ep.get("quarantined") and not ep.get("youtube_url")
+            and normalize_long_status(ep.get("status")) != STATUS_UPLOADED)
+
+
 def can_prep_today(
     ep: dict[str, Any],
     utc_date_key: str,
@@ -314,7 +322,7 @@ def can_prep_today(
         if norm_status in {STATUS_VIDEO_READY, STATUS_UPLOADED}:
             return False, f"Episode status '{norm_status}' does not require image prep"
         last_prep = str(ep.get("last_prep_utc_date") or "").strip()
-        if last_prep and last_prep == str(utc_date_key or "").strip():
+        if last_prep and last_prep == str(utc_date_key or "").strip() and not manual_finish(ep):
             return False, f"Already prepped a batch on UTC {last_prep}; waiting for next UTC reset"
     elif norm_status == STATUS_UPLOADED:
         return False, "Episode is already uploaded"

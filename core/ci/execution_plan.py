@@ -42,6 +42,7 @@ def plan(env):
         "generate_all_posters",
         "regenerate_ep",
         "long_step",
+        "finish_long",
         "long_prep",
         "long_publish",
         "preflight",

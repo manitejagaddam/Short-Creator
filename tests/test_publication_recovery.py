@@ -52,3 +52,16 @@ class Recovery(unittest.TestCase):
         self.assertFalse(is_unsafe_visual_prompt("Wide shot of a row of desks, book held in hand"))
         self.assertTrue(is_unsafe_visual_prompt("Wide shot of a gun"))
         self.assertTrue(is_unsafe_visual_prompt("Someone was shot"))
+
+    def test_finish_long_is_targeted_and_never_forces_republication(self):
+        from unittest.mock import patch
+        ep = dict(episode_id=1, status="rendering_day_1", last_prep_utc_date="2026-12-21")
+        env = dict(INPUT_CHANNEL="tiny_genius", INPUT_ACTION="finish_long", INPUT_EP="1", INPUT_FORCE="true")
+        self.assertNotIn("--force", commands(env)[0])
+        with self.assertRaises(ValueError):
+            commands(dict(env, INPUT_EP=""))
+        with patch.dict("os.environ", env):
+            self.assertTrue(lh.can_prep_today(ep, "2026-12-21")[0])
+            for changes in (dict(episode_id=2), dict(quarantined=True), dict(status="uploaded"), dict(youtube_url="saved")):
+                self.assertFalse(lh.can_prep_today(dict(ep, **changes), "2026-12-21")[0])
+        self.assertFalse(lh.can_prep_today(ep, "2026-12-21")[0])

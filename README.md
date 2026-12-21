@@ -83,6 +83,8 @@ New long videos use the same local selection before multi-act writing. Preview t
 
 Weekly and channel jobs share each channel's concurrency group. GitHub may replace an older pending run. Check for a replaced weekly report before rerunning it.
 
+To finish an existing long episode early, manually choose `finish_long` and enter its episode ID after confirming enough spare quota. This permits an additional batch and immediate release of that episode. It keeps the Shorts readiness check, account limits and duplicate upload protection.
+
 ### Recover an unpublished video
 
 The manual `publish_next` action can publish one Short immediately, including a later slot today. It skips normal spacing, keeps the three-per-day limit and checks existing upload receipts. Choose a specific slot for targeted recovery. Scheduled jobs keep their usual timing.

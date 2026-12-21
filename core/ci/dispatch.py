@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 SHARED = {"sunday_analytics", "prepare_script_batch", "trend_daily"}
-LONG = {"long_step", "long_prep", "long_publish", "long_status"}
+LONG = {"finish_long", "long_step", "long_prep", "long_publish", "long_status"}
 CHANNEL_ONLY = {
     "tiny_genius": {"schedule_days", "generate_poster", "generate_all_posters", "replenish_playlists"},
     "zinker": {"auth_check", "render_only", "sync_insights"},
@@ -75,6 +75,11 @@ def commands(env):
             else []
         )
         return [core + [flag] + options + (["--dry-run"] if dry else [])]
+    if action == "finish_long":
+        episode = env.get("INPUT_EP")
+        if not episode or not episode.isdecimal() or int(episode) <= 0:
+            raise ValueError("finish_long requires an existing episode ID")
+        return [(core if tiny else runner) + ["--long-step", mode, "--ep", episode, "--min-gap-minutes", "0"]]
     if action in LONG:
         base = core if tiny else runner
         return [base + [flag] + ([] if action == "long_status" else [mode] + args)]
