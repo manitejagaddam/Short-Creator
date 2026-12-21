@@ -94,32 +94,88 @@ WEEKLY_STORIES = {
         "https://carlos.emory.edu/htdocs/ODYSSEY/SOUTHASIA/ramayana.html",
         (
             (
-                "The prince of Ayodhya",
-                "Introduce Rama as the prince of Ayodhya. At Mithila he lifts Shiva's bow and wins Sita's hand.",
+                "Four princes",
+                "In Ayodhya Dasharatha welcomes four sons. Follow Rama and Lakshmana as their bond grows.",
             ),
             (
-                "The promise",
-                "Rama leaves the palace to honour his father's promise. Sita and Lakshmana join him for fourteen years in the forest.",
+                "A sage at the palace",
+                "Vishwamitra asks Rama to protect his sacred rites. Rama and Lakshmana leave home under his guidance.",
+            ),
+            (
+                "The forest vigil",
+                "While Vishwamitra performs the rites the brothers stand guard and keep the ceremony safe.",
+            ),
+            (
+                "The bow of Mithila",
+                "At King Janaka's court Rama lifts Shiva's great bow. It breaks as he strings it. Rama and Sita marry.",
+            ),
+            (
+                "An interrupted coronation",
+                "Ayodhya prepares for Rama's coronation. Kaikeyi asks Dasharatha to honour two promises. Bharata will be king and Rama must leave for fourteen years.",
+            ),
+            (
+                "The forest road",
+                "Rama honours the promise. Sita and Lakshmana choose to accompany him. They leave the palace for the forest.",
+            ),
+            (
+                "The sandals",
+                "Bharata seeks Rama at Chitrakuta. Rama keeps his promise. Bharata takes Rama's sandals to represent him until his return.",
+            ),
+            (
+                "The forest cottage",
+                "The three reach Panchavati by the Godavari. Lakshmana builds a cottage and the family makes a home there.",
             ),
             (
                 "The golden deer",
-                "A golden deer draws Rama away. Ravana takes Sita to Lanka. Rama returns to an empty hut and begins searching.",
+                "Maricha appears as a golden deer. Rama follows it away from the cottage. A cry leads Lakshmana away too.",
             ),
             (
-                "A ring for Sita",
-                "Hanuman joins the search. Rama trusts him with a ring so Sita will recognise her rescuer's messenger.",
+                "An empty cottage",
+                "Ravana takes Sita to Lanka. Jatayu tries to defend her. Rama and Lakshmana return to an empty home. Avoid graphic details.",
             ),
             (
-                "Across the ocean",
-                "Hanuman reaches Lanka and finds Sita in the Ashoka grove. She recognises the ring and hope returns.",
+                "A bird's last message",
+                "Jatayu tells Rama what happened and points him south. Honour his courage without depicting injury.",
             ),
             (
-                "The bridge",
-                "Rama and his allies face the ocean separating them from Lanka. Working together, they build a bridge and cross it.",
+                "Shabari's welcome",
+                "Shabari welcomes the brothers with forest fruits and directs them towards Sugriva at Rishyamukha.",
             ),
             (
-                "Home to Ayodhya",
-                "Rama defeats Ravana without graphic detail. Rama, Sita and Lakshmana return home and the long wait in Ayodhya ends.",
+                "An unexpected ally",
+                "Hanuman meets the brothers and introduces them to Sugriva. A friendship forms and a search for Sita begins.",
+            ),
+            (
+                "The ring",
+                "Rama entrusts Hanuman with a ring that Sita will recognise. The search party reaches the ocean.",
+            ),
+            (
+                "The leap",
+                "Jambavan reminds Hanuman of his strength. Hanuman leaps across the ocean to Lanka on Rama's mission.",
+            ),
+            (
+                "The Ashoka grove",
+                "Hanuman finds Sita in the Ashoka grove. Rama's ring restores hope. Sita sends a jewel back with Hanuman.",
+            ),
+            (
+                "News at last",
+                "Hanuman returns with Sita's jewel. Rama recognises it and prepares to bring her home.",
+            ),
+            (
+                "Building a bridge",
+                "With Nala's guidance Rama's allies build a crossing to Lanka. Many small contributions make the crossing possible.",
+            ),
+            (
+                "The mountain of herbs",
+                "Lakshmana needs a healing herb. Hanuman cannot identify it and brings the mountaintop so the healer can choose. No medical instructions.",
+            ),
+            (
+                "The end of Ravana's rule",
+                "Rama overcomes Ravana. Vibhishana becomes king of Lanka. Focus on peace and Sita's freedom without violence.",
+            ),
+            (
+                "The return to Ayodhya",
+                "The fourteen years end. Rama, Sita and Lakshmana return. Bharata returns the sandals. End with the coronation and the reunited family.",
             ),
         ),
     ),
@@ -163,9 +219,7 @@ def chapter(ep):
     return (ep.get("topic_reference") or {}).get("chapter") or {}
 
 
-def next_topic(episodes, day):
-    from core.topics import fetch, key
-
+def next_topic(episodes, day, bank=None):
     if any(
         chapter(e)
         and e.get("youtube_url")
@@ -178,14 +232,29 @@ def next_topic(episodes, day):
         for e in episodes
     ):
         return None
+    index = next_index(episodes)
+    if any(chapter(e).get("index") == index for e in episodes):
+        return None
+    if bank and str(index) in bank:
+        return bank[str(index)]["topic_reference"]
+    return topic_at(index, episodes, day)
+
+
+def next_index(episodes):
     published = {
         chapter(e)["index"] for e in episodes if chapter(e) and e.get("youtube_url")
     }
     index = 1
     while index in published:
         index += 1
-    if any(chapter(e).get("index") == index for e in episodes):
-        return None  # An earlier slot owns this chapter, including a failed render.
+    return index
+
+
+def topic_at(index, episodes, day):
+    from core.topics import fetch, key
+
+    if index < 1:
+        raise ValueError("Chapter indexes start at one")
     if index <= len(KRISHNA):
         number, title, angle = KRISHNA[index - 1]
         age = (
@@ -209,12 +278,28 @@ def next_topic(episodes, day):
             published=None,
             url=f"https://vedabase.io/en/library/sb/10/{number}/",
         )
-        arc, position, length = "krishna-leela", index, 14
+        arc, position, length = "krishna-leela", index, len(KRISHNA)
     else:
-        week, offset = divmod(index - 15, 7)
+        offset = index - len(KRISHNA) - 1
+        for week, (deity, (_, stories)) in enumerate(WEEKLY_STORIES.items()):
+            length = len(stories)
+            if length not in (7, 14, 21):
+                raise ValueError("An arc must contain one, two or three complete weeks")
+            if offset < length:
+                break
+            offset -= length
+        else:
+            cycle, offset = divmod(offset, 7)
+            week, length = cycle + len(WEEKLY_STORIES), 7
         deity, look = WEEKLY[week % len(WEEKLY)]
-        arc, position, length = f"{deity.lower()}-{week + 1}", offset + 1, 7
-        if week < len(WEEKLY_STORIES) and deity in WEEKLY_STORIES:
+        arc, position = f"{deity.lower()}-{week + 1}", offset + 1
+        if deity == "Rama" and length == 21:
+            look = "divine blue-skinned prince with a bow, " + (
+                "royal silk attire"
+                if position <= 5 or position == 21
+                else "simple forest robes"
+            )
+        if week < len(WEEKLY_STORIES):
             url, arc_stories = WEEKLY_STORIES[deity]
             title, angle = arc_stories[offset]
             topic = dict(

@@ -583,7 +583,10 @@ def prepare(runner, state, *, live, slot="all", due=None):
             if category == "devotional":
                 from tinygenius.devotional_series import next_topic
 
-                serial = next_topic(episodes, runner.now().date())
+                from tinygenius import series_scripts
+
+                bank = series_scripts.load(cfg)
+                serial = next_topic(episodes, runner.now().date(), bank)
                 if serial is None:
                     continue
                 options = [serial]
@@ -599,9 +602,19 @@ def prepare(runner, state, *, live, slot="all", due=None):
                 raise ValueError("No usable source")
             if not live:
                 continue
-            if client is None:
-                client = LLMClient(cfg.get_llm_config())
-            ep = write_story(cfg, original, options[0], client)
+            saved = (
+                bank.get(str(serial["chapter"]["index"]))
+                if category == "devotional"
+                else None
+            )
+            if saved:
+                ep = series_scripts.attach(cfg, original, saved)
+            else:
+                if client is None:
+                    client = LLMClient(cfg.get_llm_config())
+                ep = write_story(cfg, original, options[0], client)
+                if category == "devotional":
+                    series_scripts.remember(cfg, bank, ep)
             if options[0].get("chapter"):
                 ch = options[0]["chapter"]
                 ep["title"] = f"{ch['deity']} {ch['position']:02d} | {ep['title']}"[:95]

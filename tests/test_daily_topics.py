@@ -121,16 +121,16 @@ class DailyTopics(unittest.TestCase):
         with patch("core.topics.write_story", side_effect=story) as writer:
             self.assertEqual(topics.prepare(runner, state, live=True), [])
             self.assertEqual(topics.prepare(runner, state, live=True), [])
-            self.assertEqual(writer.call_count, 3)
+            self.assertEqual(writer.call_count, 2)
             self.assertEqual(runner.save_episodes.call_count, 3)
             self.assertEqual(
                 [e["title"] for e in state["episodes"]],
-                ["inventions", "Krishna 01 | devotional", "science"],
+                ["inventions", "Krishna 01 | Mathuralo Aa Raathri", "science"],
             )
             state["episodes"][0].pop("script_override")
             state["episodes"][0]["creator_locked"] = True
             topics.prepare(runner, state, live=True)
-            self.assertEqual(writer.call_count, 3)
+            self.assertEqual(writer.call_count, 2)
 
     @patch("core.topics.LLMClient")
     def test_failed_slot_does_not_block_others(self, client):

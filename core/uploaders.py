@@ -604,6 +604,9 @@ class MetaChannelUploader:
 
     def _cloudinary_public_id(self, ep: dict[str, Any], vpath: Path) -> str:
         ep_id = int(ep.get("episode_id", 0) or 0)
+        chapter = (ep.get("topic_reference") or {}).get("chapter")
+        if self.cfg.slug == "tiny_genius" and chapter and ep_id > 0:
+            return f"tiny_genius/series/chapter_{int(chapter['index']):04d}/ep_{ep_id}"
         if ep_id > 0:
             fmt = f"ep_{ep_id:02d}" if self.cfg.slug != "tiny_genius" else f"ep_{ep_id}"
             return f"{self.cfg.slug}/episodes/{fmt}"

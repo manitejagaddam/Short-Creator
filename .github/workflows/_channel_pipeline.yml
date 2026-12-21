@@ -401,6 +401,12 @@ jobs:
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
         run: python -m core.ci.dispatch
 
+      - name: Prepare devotional scripts ahead within spare quota
+        if: inputs.channel == 'tiny_genius' && inputs.action == 'create_scripts' && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: python -m tinygenius.series_scripts
+
       - name: Stage unfinished scenes
         id: scenes
         if: always() && steps.artwork.outcome == 'success'

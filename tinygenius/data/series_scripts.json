@@ -1,0 +1,1962 @@
+{
+  "1": {
+    "title": "Mathuralo Aa Raathri",
+    "hook": "మథుర నగరం అంతా నిద్రలో ఉంది. కానీ ఆ జైలులో ఇద్దరికి నిద్ర పట్టలేదు.",
+    "takeaway": "బిడ్డని గుండెలకి హత్తుకుని బయటికి వచ్చారు. ఎదురుగా యమునా నది పొంగిపొర్లుతోంది.",
+    "guess_prompt": "Aa thalupu ela therichindi?",
+    "quiz_question": "Aa thalupu ela therichindi?",
+    "cheat_sheet": {
+      "title": "Mathuralo Aa Raathri",
+      "bullets": [
+        "Mathura nagaram anthaa nidralo undi. kaanee aa jailulo iddariki nidra pattaledu.",
+        "Biddani gundelaki hatthukuni bayatiki vachchaaru. edurugaa Yamunaa nadi pongiporluthondi."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. A sleeping walled city in monsoon rain with a single lit prison window. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 97.0,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "A sleeping walled city in monsoon rain",
+        "narration": "మథుర నగరం అంతా నిద్రలో ఉంది. కానీ ఆ జైలులో ఇద్దరికి నిద్ర పట్టలేదు.",
+        "subtitle_tenglish": "Mathura nagaram anthaa nidralo undi. kaanee aa jailulo iddariki nidra pattaledu.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. A sleeping walled city in monsoon rain with a single lit prison window. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A light in Mathura",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. A sleeping walled city in monsoon rain with a single lit prison window. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Devaki in maroon silk and Vasudeva in",
+        "narration": "దేవకీ వసుదేవులకి ఆ రాత్రి ఒక బిడ్డ పుట్టబోతున్నాడు.",
+        "subtitle_tenglish": "Devakee Vasudevulaki aa raathri oka bidda puttabothunnaadu.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. Devaki in maroon silk and Vasudeva in cream robes sit close by a clay lamp. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A light in Mathura",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Medium portrait. Devaki in maroon silk and Vasudeva in cream robes sit close by a clay lamp. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A heavy brass padlock on the wooden",
+        "narration": "బయట కాపలావాళ్లు. తలుపుకి పెద్ద lock. బిడ్డని ఎలా కాపాడాలో వాళ్లకి తోచలేదు.",
+        "subtitle_tenglish": "Bayata kaapalaavaallu. thalupuki pedda lock. biddani elaa kaapaadaalo vaallaki thochaledu.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. A heavy brass padlock on the wooden prison door, guards beyond it. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A light in Mathura",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Close detail. A heavy brass padlock on the wooden prison door, guards beyond it. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Golden radiance pours between the stone pillars",
+        "narration": "భాగవత కథ ప్రకారం, సరిగ్గా అర్ధరాత్రి ఆ గది వెలుగుతో నిండిపోయింది.",
+        "subtitle_tenglish": "Bhaagavatha katha prakaaram, sariggaa ardharaathri aa gadi velugutho nindipoyindi.",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. Golden radiance pours between the stone pillars of the prison chamber. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A light in Mathura",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. Golden radiance pours between the stone pillars of the prison chamber. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Devaki cradles the swaddled newborn as Vasudeva",
+        "narration": "దేవకి ఒడిలో చిన్నికృష్ణుడు! ఆ చిన్నారి మొహం చూడగానే వసుదేవుడి భయం కాస్త తగ్గింది.",
+        "subtitle_tenglish": "Devaki odilo chinniKrishnudu! aa chinnaari moham choodagaane Vasudevudi bhayam kaastha thaggindi.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. Devaki cradles the swaddled newborn as Vasudeva visibly relaxes. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A light in Mathura",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Low angle view. Devaki cradles the swaddled newborn as Vasudeva visibly relaxes. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Vasudeva holding the baby turns towards the",
+        "narration": "కానీ గోకులానికి వెళ్లాలంటే ముందు ఆ పెద్ద తలుపు దాటాలి.",
+        "subtitle_tenglish": "Kaanee Gokulaaniki vellaalante mundu aa pedda thalupu daataali.",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. Vasudeva holding the baby turns towards the enormous closed wooden door. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A light in Mathura",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. Vasudeva holding the baby turns towards the enormous closed wooden door. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "The brass padlock opens by itself and",
+        "narration": "ఆయన ఒక్క అడుగు వేశారు. ఎవరి దగ్గరా key లేదు. అయినా తలుపు తెరుచుకుంది!",
+        "subtitle_tenglish": "Aayana okka adugu veshaaru. evari daggaraa key ledu. ayinaa thalupu theruchukundi!",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. The brass padlock opens by itself and the heavy door swings outwards. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A light in Mathura",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Expressive medium view. The brass padlock opens by itself and the heavy door swings outwards. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Vasudeva sheltered beneath an arch with the",
+        "narration": "బిడ్డని గుండెలకి హత్తుకుని బయటికి వచ్చారు. ఎదురుగా యమునా నది పొంగిపొర్లుతోంది.",
+        "subtitle_tenglish": "Biddani gundelaki hatthukuni bayatiki vachchaaru. edurugaa Yamunaa nadi pongiporluthondi.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Vasudeva sheltered beneath an arch with the newborn gazes at a swollen river. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A light in Mathura",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Vasudeva sheltered beneath an arch with the newborn gazes at a swollen river. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "A light in Mathura",
+      "angle": "In a locked room Devaki and Vasudeva welcome Krishna. The doors open and a father sets out to protect his newborn.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/3/",
+      "chapter": {
+        "index": 1,
+        "arc": "krishna-leela",
+        "position": 1,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo",
+        "previous": ""
+      }
+    }
+  },
+  "2": {
+    "title": "Yamuna Daarichchina Vela",
+    "hook": "యమున ఒడ్డున వసుదేవుడు ఆగిపోయారు. అవతలి ఒడ్డున గోకులం కనిపిస్తోంది.",
+    "takeaway": "వసుదేవుడు కృష్ణుణ్ణి యశోద పక్కన పడుకోబెట్టారు. చిన్నారి నిద్ర కూడా చెదరలేదు.",
+    "guess_prompt": "Varshamlo evaru godugu ayyaru?",
+    "quiz_question": "Varshamlo evaru godugu ayyaru?",
+    "cheat_sheet": {
+      "title": "Yamuna Daarichchina Vela",
+      "bullets": [
+        "Yamuna odduna Vasudevudu aagipoyaaru. avathali odduna Gokulam kanipisthondi.",
+        "Vasudevudu Krishnunni Yashoda pakkana padukobettaaru. chinnaari nidra koodaa chedaraledu."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Vasudeva in cream robes with the infant, distant village lamps across the Yamuna. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 96.8,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "Vasudeva in cream robes with the infant,",
+        "narration": "యమున ఒడ్డున వసుదేవుడు ఆగిపోయారు. అవతలి ఒడ్డున గోకులం కనిపిస్తోంది.",
+        "subtitle_tenglish": "Yamuna odduna Vasudevudu aagipoyaaru. avathali odduna Gokulam kanipisthondi.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. Vasudeva in cream robes with the infant, distant village lamps across the Yamuna. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A path through the Yamuna",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Vasudeva in cream robes with the infant, distant village lamps across the Yamuna. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Rolling silver waves beyond the sleeping baby",
+        "narration": "మధ్యలో మాత్రం పెద్ద పెద్ద అలలు. చేతుల్లో అప్పుడే పుట్టిన చిన్నికృష్ణుడు.",
+        "subtitle_tenglish": "Madhyalo maathram pedda pedda alalu. chethullo appude puttina chinniKrishnudu.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. Rolling silver waves beyond the sleeping baby in his father's arms. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A path through the Yamuna",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Medium portrait. Rolling silver waves beyond the sleeping baby in his father's arms. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Vasudeva bends protectively around the infant as",
+        "narration": "ఇంతలో వాన పెరిగింది. బిడ్డ మీద ఒక్క చుక్క కూడా పడకూడదని ఆయన వంగారు.",
+        "subtitle_tenglish": "Inthalo vaana perigindi. bidda meeda okka chukka koodaa padakoodadani aayana vangaaru.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Vasudeva bends protectively around the infant as rain gathers on his shoulders. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A path through the Yamuna",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Close detail. Vasudeva bends protectively around the infant as rain gathers on his shoulders. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A great curved shadow covers father and",
+        "narration": "కానీ ఆయన మీద కూడా వాన పడటం ఆగిపోయింది. పైన ఏదో పెద్ద umbrella!",
+        "subtitle_tenglish": "Kaanee aayana meeda koodaa vaana padatam aagipoyindi. paina edo pedda umbrella!",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. A great curved shadow covers father and child while rain falls on either side. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A path through the Yamuna",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. A great curved shadow covers father and child while rain falls on either side. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Majestic divine Shesha spreads a gentle canopy",
+        "narration": "అది గొడుగు కాదు. ఆదిశేషుడు తన పడగలని చాపి వాళ్లకి నీడ పట్టాడు.",
+        "subtitle_tenglish": "Adi godugu kaadu. aadiSheshudu thana padagalani chaapi vaallaki needa pattaadu.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. Majestic divine Shesha spreads a gentle canopy of cobra hoods above the father. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A path through the Yamuna",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Low angle view. Majestic divine Shesha spreads a gentle canopy of cobra hoods above the father. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "An illuminated shallow path opens between the",
+        "narration": "భాగవతంలో చెప్పినట్టు యమున కూడా ఆ తండ్రీకొడుకులకి దారిచ్చింది.",
+        "subtitle_tenglish": "Bhaagavathamlo cheppinattu Yamuna koodaa aa thandreekodukulaki daarichchindi.",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. An illuminated shallow path opens between the waves beneath Shesha. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A path through the Yamuna",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. An illuminated shallow path opens between the waves beneath Shesha. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "The father enters a quiet cowherd village",
+        "narration": "అవతలికి చేరేసరికి గోకులం అంతా deep sleep లో ఉంది.",
+        "subtitle_tenglish": "Avathaliki cheresariki Gokulam anthaa deep sleep lo undi.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. The father enters a quiet cowherd village under the last of the rain. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A path through the Yamuna",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Expressive medium view. The father enters a quiet cowherd village under the last of the rain. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Vasudeva gently settles the sleeping newborn beside",
+        "narration": "వసుదేవుడు కృష్ణుణ్ణి యశోద పక్కన పడుకోబెట్టారు. చిన్నారి నిద్ర కూడా చెదరలేదు.",
+        "subtitle_tenglish": "Vasudevudu Krishnunni Yashoda pakkana padukobettaaru. chinnaari nidra koodaa chedaraledu.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Vasudeva gently settles the sleeping newborn beside Yashoda in indigo silk. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A path through the Yamuna",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Vasudeva gently settles the sleeping newborn beside Yashoda in indigo silk. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "A path through the Yamuna",
+      "angle": "Vasudeva carries the baby through rain. Shesha shelters them and the Yamuna opens a path to Gokula. He leaves Krishna with Yashoda.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/3/",
+      "chapter": {
+        "index": 2,
+        "arc": "krishna-leela",
+        "position": 2,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo",
+        "previous": "In a locked room Devaki and Vasudeva welcome Krishna. The doors open and a father sets out to protect his newborn."
+      }
+    }
+  },
+  "3": {
+    "title": "Gokulamlo Modati Pandaga",
+    "hook": "తెల్లారేసరికి గోకులంలో ఒక ఇంటి ముందు పెద్ద సందడి మొదలైంది.",
+    "takeaway": "బయట డప్పుల మోత. లోపల ఆ బుల్లి పాదాలు మెల్లగా కదులుతున్నాయి.",
+    "guess_prompt": "Oka chinna intiki oorantha endukochchindi?",
+    "quiz_question": "Oka chinna intiki oorantha endukochchindi?",
+    "cheat_sheet": {
+      "title": "Gokulamlo Modati Pandaga",
+      "bullets": [
+        "Thellaaresariki Gokulamlo oka inti mundu pedda sandadi modalaindi.",
+        "Bayata dappula motha. lopala aa bulli paadaalu mellagaa kaduluthunnaayi."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Fresh sunrise over Nanda's courtyard as smiling neighbours approach. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 95.0,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "Fresh sunrise over Nanda's courtyard as smiling",
+        "narration": "తెల్లారేసరికి గోకులంలో ఒక ఇంటి ముందు పెద్ద సందడి మొదలైంది.",
+        "subtitle_tenglish": "Thellaaresariki Gokulamlo oka inti mundu pedda sandadi modalaindi.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. Fresh sunrise over Nanda's courtyard as smiling neighbours approach. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A village wakes up",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Fresh sunrise over Nanda's courtyard as smiling neighbours approach. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A cowherd girl runs excitedly past village",
+        "narration": "నందుడి ఇంట్లో బాబు పుట్టాడన్న news వీధి చివరిదాకా వెళ్లిపోయింది.",
+        "subtitle_tenglish": "Nandudi intlo baabu puttaadanna news veedhi chivaridaakaa vellipoyindi.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. A cowherd girl runs excitedly past village houses with flower garlands. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A village wakes up",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Medium portrait. A cowherd girl runs excitedly past village houses with flower garlands. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Women carry jasmine flowers and folded soft",
+        "narration": "ఒకరు పూలు తెచ్చారు. ఇంకొకరు చిన్నారి కోసం మెత్తని బట్టలు తెచ్చారు.",
+        "subtitle_tenglish": "Okaru poolu thechchaaru. inkokaru chinnaari kosam metthani battalu thechchaaru.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Women carry jasmine flowers and folded soft cloth towards a doorway. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A village wakes up",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Close detail. Women carry jasmine flowers and folded soft cloth towards a doorway. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Decorated gentle cows wear flower collars and",
+        "narration": "ఆవుల కొమ్ములకి రంగులు, మెడలకి గంటలు. వాటికీ పండగే!",
+        "subtitle_tenglish": "Aavula kommulaki rangulu, medalaki gantalu. vaatikee pandage!",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. Decorated gentle cows wear flower collars and little brass bells. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A village wakes up",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. Decorated gentle cows wear flower collars and little brass bells. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Nanda in a saffron turban presents cloth",
+        "narration": "నందుడు తన ఆనందాన్ని ఊరితో పంచుకున్నారు. అవసరమైన వాళ్లకి కానుకలిచ్చారు.",
+        "subtitle_tenglish": "Nandudu thana aanandaanni ooritho panchukunnaaru. avasaramaina vaallaki kaanukalichchaaru.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. Nanda in a saffron turban presents cloth and grain to neighbours. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A village wakes up",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Low angle view. Nanda in a saffron turban presents cloth and grain to neighbours. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Neighbours lower their hands and lean quietly",
+        "narration": "ఇంట్లోకి వచ్చినవాళ్లంతా మాత్రం ఒక్కసారిగా silent అయిపోయారు.",
+        "subtitle_tenglish": "Intloki vachchinavaallanthaa maathram okkasaarigaa silent ayipoyaaru.",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. Neighbours lower their hands and lean quietly towards a cradle. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A village wakes up",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. Neighbours lower their hands and lean quietly towards a cradle. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Newborn Krishna sleeps peacefully in a wooden",
+        "narration": "అంత సందడికీ కారణమైన చిన్ని కృష్ణుడు హాయిగా నిద్రపోతున్నాడు.",
+        "subtitle_tenglish": "Antha sandadikee kaaranamaina chinni Krishnudu haayigaa nidrapothunnaadu.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. Newborn Krishna sleeps peacefully in a wooden cradle next to Yashoda. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A village wakes up",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Expressive medium view. Newborn Krishna sleeps peacefully in a wooden cradle next to Yashoda. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Tiny toes curl above a golden blanket",
+        "narration": "బయట డప్పుల మోత. లోపల ఆ బుల్లి పాదాలు మెల్లగా కదులుతున్నాయి.",
+        "subtitle_tenglish": "Bayata dappula motha. lopala aa bulli paadaalu mellagaa kaduluthunnaayi.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Tiny toes curl above a golden blanket with distant drummers in soft focus. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A village wakes up",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Tiny toes curl above a golden blanket with distant drummers in soft focus. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "A village wakes up",
+      "angle": "In Gokula Nanda celebrates the child. Neighbours bring gifts. Contrast the stormy night with a courtyard full of joy.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/5/",
+      "chapter": {
+        "index": 3,
+        "arc": "krishna-leela",
+        "position": 3,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine newborn wrapped in golden cloth, deep blue skin, dark curls, soft golden halo",
+        "previous": "Vasudeva carries the baby through rain. Shesha shelters them and the Yamuna opens a path to Gokula. He leaves Krishna with Yashoda."
+      }
+    }
+  },
+  "4": {
+    "title": "Chinni Paadam Pedda Bandi",
+    "hook": "గోకులంలో పండగ రోజు యశోదకి ఒక్క నిమిషం కూడా తీరిక లేదు.",
+    "takeaway": "ఎలా జరిగిందో పెద్దలకి అర్థం కాలేదు. పక్కనే ఆడుతున్న పిల్లలు మాత్రం ఆ పాదాన్ని చూపించారు.",
+    "guess_prompt": "Bandini kadipindi evaru?",
+    "quiz_question": "Bandini kadipindi evaru?",
+    "cheat_sheet": {
+      "title": "Chinni Paadam Pedda Bandi",
+      "bullets": [
+        "Gokulamlo pandaga roju Yashodaki okka nimisham koodaa theerika ledu.",
+        "Elaa jarigindo peddalaki artham kaaledu. pakkane aaduthunna pillalu maathram aa paadaanni choopinchaaru."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Yashoda in indigo silk arranges brass vessels beside a busy courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 97.4,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "Yashoda in indigo silk arranges brass vessels",
+        "narration": "గోకులంలో పండగ రోజు యశోదకి ఒక్క నిమిషం కూడా తీరిక లేదు.",
+        "subtitle_tenglish": "Gokulamlo pandaga roju Yashodaki okka nimisham koodaa theerika ledu.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. Yashoda in indigo silk arranges brass vessels beside a busy courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The cart that tipped",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Yashoda in indigo silk arranges brass vessels beside a busy courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Baby Krishna rests in a low cradle",
+        "narration": "నిద్రపోతున్న కృష్ణుణ్ణి పాత బండి నీడలో చిన్న ఊయలలో పడుకోబెట్టింది.",
+        "subtitle_tenglish": "Nidrapothunna Krishnunni paatha bandi needalo chinna ooyalalo padukobettindi.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. Baby Krishna rests in a low cradle beneath a shaded wooden cart. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The cart that tipped",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Medium portrait. Baby Krishna rests in a low cradle beneath a shaded wooden cart. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Large wooden cart wheels and neatly stacked",
+        "narration": "బండి పైన కుండలూ గిన్నెలూ ఉన్నాయి. దాని పెద్ద wheels కదలనే కదలవు.",
+        "subtitle_tenglish": "Bandi paina kundaloo ginneloo unnaayi. daani pedda wheels kadalane kadalavu.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Large wooden cart wheels and neatly stacked clay pots. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The cart that tipped",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Close detail. Large wooden cart wheels and neatly stacked clay pots. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Baby Krishna wakes and reaches towards Yashoda",
+        "narration": "కాసేపటికి కృష్ణుడికి మెలకువ వచ్చింది. ఆకలేసి అమ్మ కోసం ఏడ్చాడు.",
+        "subtitle_tenglish": "Kaasepatiki Krishnudiki melakuva vachchindi. aakalesi amma kosam edchaadu.",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. Baby Krishna wakes and reaches towards Yashoda across the courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The cart that tipped",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. Baby Krishna wakes and reaches towards Yashoda across the courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Musicians and guests fill the yard while",
+        "narration": "చుట్టూ అంత noise ఉంటే ఆ చిన్న గొంతు అమ్మకి ఎలా వినిపిస్తుంది!",
+        "subtitle_tenglish": "Chuttoo antha noise unte aa chinna gonthu ammaki elaa vinipisthundi!",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. Musicians and guests fill the yard while Yashoda carries a tray. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The cart that tipped",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Low angle view. Musicians and guests fill the yard while Yashoda carries a tray. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A tiny foot touches the wooden edge",
+        "narration": "బుడ్డోడు కాళ్లు ఆడించాడు. ఒక్క బుల్లి పాదం బండికి తగిలింది.",
+        "subtitle_tenglish": "Buddodu kaallu aadinchaadu. okka bulli paadam bandiki thagilindi.",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. A tiny foot touches the wooden edge of the cart. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The cart that tipped",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. A tiny foot touches the wooden edge of the cart. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Overturned cart safely to one side, Yashoda",
+        "narration": "భాగవత కథలో ఆ దెబ్బకే బండి తిరగబడింది. కృష్ణుడు మాత్రం క్షేమంగా ఉన్నాడు.",
+        "subtitle_tenglish": "Bhaagavatha kathalo aa debbake bandi thiragabadindi. Krishnudu maathram kshemangaa unnaadu.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. Overturned cart safely to one side, Yashoda hugs the unharmed baby. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The cart that tipped",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Expressive medium view. Overturned cart safely to one side, Yashoda hugs the unharmed baby. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Amazed children point at the tiny foot",
+        "narration": "ఎలా జరిగిందో పెద్దలకి అర్థం కాలేదు. పక్కనే ఆడుతున్న పిల్లలు మాత్రం ఆ పాదాన్ని చూపించారు.",
+        "subtitle_tenglish": "Elaa jarigindo peddalaki artham kaaledu. pakkane aaduthunna pillalu maathram aa paadaanni choopinchaaru.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Amazed children point at the tiny foot peeking from Yashoda's arms. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The cart that tipped",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Amazed children point at the tiny foot peeking from Yashoda's arms. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "The cart that tipped",
+      "angle": "At a celebration baby Krishna kicks his feet. A heavy cart overturns. Only the children saw how it moved. Everyone finds him safe.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/7/",
+      "chapter": {
+        "index": 4,
+        "arc": "krishna-leela",
+        "position": 4,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo",
+        "previous": "In Gokula Nanda celebrates the child. Neighbours bring gifts. Contrast the stormy night with a courtyard full of joy."
+      }
+    }
+  },
+  "5": {
+    "title": "Gaali Etthukellina Baaludu",
+    "hook": "ఒక రోజు యశోద ఒడిలోని కృష్ణుడు ఉన్నట్టుండి చాలా బరువైపోయాడు.",
+    "takeaway": "ఇందాక ఎత్తుకోలేనంత బరువుగా ఉన్న బిడ్డని ఇప్పుడు యశోద గట్టిగా హత్తుకుంది.",
+    "guess_prompt": "Gaali kante baruvaina bidda evaru?",
+    "quiz_question": "Gaali kante baruvaina bidda evaru?",
+    "cheat_sheet": {
+      "title": "Gaali Etthukellina Baaludu",
+      "bullets": [
+        "Oka roju Yashoda odiloni Krishnudu unnattundi chaalaa baruvaipoyaadu.",
+        "Indaaka etthukolenantha baruvugaa unna biddani ippudu Yashoda gattigaa hatthukundi."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Yashoda looks puzzled as her little son's weight settles into her lap. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 92.8,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "Yashoda looks puzzled as her little son's",
+        "narration": "ఒక రోజు యశోద ఒడిలోని కృష్ణుడు ఉన్నట్టుండి చాలా బరువైపోయాడు.",
+        "subtitle_tenglish": "Oka roju Yashoda odiloni Krishnudu unnattundi chaalaa baruvaipoyaadu.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. Yashoda looks puzzled as her little son's weight settles into her lap. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The day the sky turned brown",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Yashoda looks puzzled as her little son's weight settles into her lap. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna sits on a soft mat as",
+        "narration": "ఎత్తుకోలేక మెల్లగా కింద కూర్చోబెట్టింది. అప్పుడే పెద్ద గాలి మొదలైంది.",
+        "subtitle_tenglish": "Etthukoleka mellagaa kinda koorchobettindi. appude pedda gaali modalaindi.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. Krishna sits on a soft mat as leaves swirl across the courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The day the sky turned brown",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Medium portrait. Krishna sits on a soft mat as leaves swirl across the courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Golden dust veils the village lane and",
+        "narration": "ఒక్క క్షణంలో గోకులం అంతా dust తో నిండిపోయింది. పక్కవాళ్లు కూడా కనిపించలేదు.",
+        "subtitle_tenglish": "Okka kshanamlo Gokulam anthaa dust tho nindipoyindi. pakkavaallu koodaa kanipinchaledu.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Golden dust veils the village lane and fluttering clothes. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The day the sky turned brown",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Close detail. Golden dust veils the village lane and fluttering clothes. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Yashoda reaches towards the empty mat in",
+        "narration": "యశోద తడుముకుంటూ ముందుకెళ్లింది. కృష్ణుడు కూర్చున్న చోటు ఖాళీగా ఉంది.",
+        "subtitle_tenglish": "Yashoda thadumukuntoo mundukellindi. Krishnudu koorchunna chotu khaaleegaa undi.",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. Yashoda reaches towards the empty mat in the dusty courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The day the sky turned brown",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. Yashoda reaches towards the empty mat in the dusty courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A magical spiral of cloud surrounds a",
+        "narration": "కథ ప్రకారం తృణావర్తుడు సుడిగాలి రూపంలో కృష్ణుణ్ణి పైకి తీసుకెళ్లాడు.",
+        "subtitle_tenglish": "Katha prakaaram thrunaavarthudu sudigaali roopamlo Krishnunni paiki theesukellaadu.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. A magical spiral of cloud surrounds a calm luminous Krishna high above the village. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The day the sky turned brown",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Low angle view. A magical spiral of cloud surrounds a calm luminous Krishna high above the village. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "The swirling cloud slows around the radiant",
+        "narration": "అక్కడ కూడా కృష్ణుడు ఇంకా ఇంకా బరువయ్యాడు. ఆ గాలి speed తగ్గిపోయింది.",
+        "subtitle_tenglish": "Akkada koodaa Krishnudu inkaa inkaa baruvayyaadu. aa gaali speed thaggipoyindi.",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. The swirling cloud slows around the radiant child as leaves drift down. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The day the sky turned brown",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. The swirling cloud slows around the radiant child as leaves drift down. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Cowherd women carry a smiling unharmed Krishna",
+        "narration": "దుమ్ము తగ్గాక ఊరివాళ్లకి కృష్ణుడు కనిపించాడు. వాళ్లు బాబుని అమ్మకి అందించారు.",
+        "subtitle_tenglish": "Dummu thaggaaka oorivaallaki Krishnudu kanipinchaadu. vaallu baabuni ammaki andinchaaru.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. Cowherd women carry a smiling unharmed Krishna back to his mother. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The day the sky turned brown",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Expressive medium view. Cowherd women carry a smiling unharmed Krishna back to his mother. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Yashoda holds her little son close under",
+        "narration": "ఇందాక ఎత్తుకోలేనంత బరువుగా ఉన్న బిడ్డని ఇప్పుడు యశోద గట్టిగా హత్తుకుంది.",
+        "subtitle_tenglish": "Indaaka etthukolenantha baruvugaa unna biddani ippudu Yashoda gattigaa hatthukundi.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Yashoda holds her little son close under a clear peaceful sky. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The day the sky turned brown",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Yashoda holds her little son close under a clear peaceful sky. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "The day the sky turned brown",
+      "angle": "A whirlwind called Trinavarta carries Krishna away. He becomes too heavy to carry and the villagers find him safe. Show reunion, no injury.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/7/",
+      "chapter": {
+        "index": 5,
+        "arc": "krishna-leela",
+        "position": 5,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo",
+        "previous": "At a celebration baby Krishna kicks his feet. A heavy cart overturns. Only the children saw how it moved. Everyone finds him safe."
+      }
+    }
+  },
+  "6": {
+    "title": "Rendu Perla Rahasyam",
+    "hook": "నందుడి ఇంట్లో ఇద్దరు చిన్నారులకి పేర్లు పెట్టే రోజు వచ్చింది.",
+    "takeaway": "ఆ రోజు కొద్దిమందే విన్న ఆ రెండు పేర్లనీ తరతరాలుగా మనం చెప్పుకుంటున్నాం.",
+    "guess_prompt": "Perlu pette veduka ekkada jarigindi?",
+    "quiz_question": "Perlu pette veduka ekkada jarigindi?",
+    "cheat_sheet": {
+      "title": "Rendu Perla Rahasyam",
+      "bullets": [
+        "Nandudi intlo iddaru chinnaarulaki perlu pette roju vachchindi.",
+        "Aa roju koddimande vinna aa rendu perlanee tharatharaalugaa manam cheppukuntunnaam."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Nanda and two mothers sit near two little boys in a village courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 96.4,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "Nanda and two mothers sit near two",
+        "narration": "నందుడి ఇంట్లో ఇద్దరు చిన్నారులకి పేర్లు పెట్టే రోజు వచ్చింది.",
+        "subtitle_tenglish": "Nandudi intlo iddaru chinnaarulaki perlu pette roju vachchindi.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. Nanda and two mothers sit near two little boys in a village courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two little names",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Nanda and two mothers sit near two little boys in a village courtyard. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "An unusually quiet lane outside a decorated",
+        "narration": "మామూలుగా అయితే ఊరంతటికీ invitation వెళ్లేది. ఈసారి మాత్రం ఎవరికీ తెలియదు.",
+        "subtitle_tenglish": "Maamoolugaa ayithe ooranthatikee invitation velledi. eesaari maathram evarikee theliyadu.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. An unusually quiet lane outside a decorated cowherd home. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two little names",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Medium portrait. An unusually quiet lane outside a decorated cowherd home. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Nanda in saffron turban glances towards distant",
+        "narration": "కంసుడికి ఆ చిన్నారుల గురించి తెలిస్తే ప్రమాదమని నందుడికి భయం.",
+        "subtitle_tenglish": "Kamsudiki aa chinnaarula gurinchi thelisthe pramaadamani nandudiki bhayam.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Nanda in saffron turban glances towards distant Mathura. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two little names",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Close detail. Nanda in saffron turban glances towards distant Mathura. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A white bearded sage in simple robes",
+        "narration": "అప్పుడే గర్గ మహర్షి వచ్చారు. పెద్ద వేడుకకి బదులు చిన్న చోటు వెతికారు.",
+        "subtitle_tenglish": "Appude garga maharshi vachchaaru. pedda vedukaki badulu chinna chotu vethikaaru.",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. A white bearded sage in simple robes greets Nanda at a gate. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two little names",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. A white bearded sage in simple robes greets Nanda at a gate. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Sunlight filters into a modest cowshed with",
+        "narration": "చివరికి పక్కనే ఆవులు మేస్తున్న గోశాలే ఆ వేడుకకి special place అయింది.",
+        "subtitle_tenglish": "Chivariki pakkane aavulu mesthunna goshaale aa vedukaki special place ayindi.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. Sunlight filters into a modest cowshed with gentle calves nearby. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two little names",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Low angle view. Sunlight filters into a modest cowshed with gentle calves nearby. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Rohini in green cradles fair little Balarama",
+        "narration": "రోహిణి కొడుకుకి బలరాముడని పేరు పెట్టారు. తన బలంతో అందరికీ అండగా ఉంటాడట.",
+        "subtitle_tenglish": "Rohini kodukuki Balaraamudani peru pettaaru. thana balantho andarikee andagaa untaadata.",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. Rohini in green cradles fair little Balarama in blue silk beside the sage. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two little names",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. Rohini in green cradles fair little Balarama in blue silk beside the sage. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Yashoda in indigo presents little blue Krishna",
+        "narration": "యశోద ఒడిలోని నల్లనయ్యకి కృష్ణుడని పేరు పెట్టారు.",
+        "subtitle_tenglish": "Yashoda odiloni nallanayyaki Krishnudani peru pettaaru.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. Yashoda in indigo presents little blue Krishna in yellow silk to the sage. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two little names",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Expressive medium view. Yashoda in indigo presents little blue Krishna in yellow silk to the sage. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "The two brothers reach for each other",
+        "narration": "ఆ రోజు కొద్దిమందే విన్న ఆ రెండు పేర్లనీ తరతరాలుగా మనం చెప్పుకుంటున్నాం.",
+        "subtitle_tenglish": "Aa roju koddimande vinna aa rendu perlanee tharatharaalugaa manam cheppukuntunnaam.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. The two brothers reach for each other while both mothers smile. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two little names",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. The two brothers reach for each other while both mothers smile. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "Two little names",
+      "angle": "Garga visits the cow shelter in secret to name the brothers. The children receive the names Krishna and Balarama. Their parents glimpse an extraordinary future.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/8/",
+      "chapter": {
+        "index": 6,
+        "arc": "krishna-leela",
+        "position": 6,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo",
+        "previous": "A whirlwind called Trinavarta carries Krishna away. He becomes too heavy to carry and the villagers find him safe. Show reunion, no injury."
+      }
+    }
+  },
+  "7": {
+    "title": "Venna Emaindi",
+    "hook": "గోకులంలో రోజూ వెన్న మాయమవుతోంది. ఒక ఇంట్లో అయితే కుండ పైకప్పుకి వేలాడుతోంది!",
+    "takeaway": "మొహం మాత్రం ఏమీ తెలియనట్టు పెట్టాడు. బుగ్గ మీద వెన్న చూసి యశోద నవ్వాపుకుంది.",
+    "guess_prompt": "Antha etthulo unna venna ela andindi?",
+    "quiz_question": "Antha etthulo unna venna ela andindi?",
+    "cheat_sheet": {
+      "title": "Venna Emaindi",
+      "bullets": [
+        "Gokulamlo rojoo venna maayamavuthondi. oka intlo ayithe kunda paikappuki velaaduthondi!",
+        "Moham maathram emee theliyanattu pettaadu. bugga meeda venna choosi Yashoda navvaapukundi."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. A butter pot hangs from a lofty wooden beam in a cowherd kitchen. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 99.3,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "A butter pot hangs from a lofty",
+        "narration": "గోకులంలో రోజూ వెన్న మాయమవుతోంది. ఒక ఇంట్లో అయితే కుండ పైకప్పుకి వేలాడుతోంది!",
+        "subtitle_tenglish": "Gokulamlo rojoo venna maayamavuthondi. oka intlo ayithe kunda paikappuki velaaduthondi!",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. A butter pot hangs from a lofty wooden beam in a cowherd kitchen. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The butter that went missing",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. A butter pot hangs from a lofty wooden beam in a cowherd kitchen. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A village woman measures little Krishna against",
+        "narration": "అంత ఎత్తుకి చిన్నికృష్ణుడు ఎలా అందుతాడని ఆ ఇంటి అమ్మ అనుకుంది.",
+        "subtitle_tenglish": "Antha etthuki chinniKrishnudu elaa anduthaadani aa inti amma anukundi.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. A village woman measures little Krishna against the height of the pot. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The butter that went missing",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Medium portrait. A village woman measures little Krishna against the height of the pot. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Several small cowherd children peek through the",
+        "narration": "ఆమె బయటికి వెళ్లగానే కృష్ణుడి friends లోపలికి వచ్చారు.",
+        "subtitle_tenglish": "Aame bayatiki vellagaane Krishnudi friends lopaliki vachchaaru.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Several small cowherd children peek through the kitchen doorway. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The butter that went missing",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Close detail. Several small cowherd children peek through the kitchen doorway. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A whimsical tower of low wooden stools",
+        "narration": "కింద పీట, దాని మీద ఇంకో పీట. ఆ బుల్లి team కి వెన్న అందేసింది.",
+        "subtitle_tenglish": "Kinda peeta, daani meeda inko peeta. aa bulli team ki venna andesindi.",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. A whimsical tower of low wooden stools beside the pot with butter already in Krishna's hands. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The butter that went missing",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. A whimsical tower of low wooden stools beside the pot with butter already in Krishna's hands. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna notices eager little faces framed by",
+        "narration": "తనకి దొరికిన వెన్నంతా తానే తినలేదు. కిటికీ దగ్గర ఇంకొందరు ఎదురుచూస్తున్నారు.",
+        "subtitle_tenglish": "Thanaki dorikina vennanthaa thaane thinaledu. kitikee daggara inkondaru eduruchoosthunnaaru.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. Krishna notices eager little faces framed by a wooden window. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The butter that went missing",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Low angle view. Krishna notices eager little faces framed by a wooden window. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna shares small pats of white butter",
+        "narration": "వాళ్లెవరో తెలుసా? ఊరిలో కోతులు! ఒక్కొక్కదానికీ వెన్న పంచాడు.",
+        "subtitle_tenglish": "Vaallevaro thelusaa? oorilo kothulu! okkokkadaanikee venna panchaadu.",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. Krishna shares small pats of white butter with friendly monkeys. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The butter that went missing",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. Krishna shares small pats of white butter with friendly monkeys. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A cowherd woman gestures to Yashoda while",
+        "narration": "ఆ అమ్మ యశోద దగ్గరికి ఫిర్యాదు చెప్పడానికి వెళ్లింది. కృష్ణుడు అక్కడే ఉన్నాడు.",
+        "subtitle_tenglish": "Aa amma Yashoda daggariki phiryaadu cheppadaaniki vellindi. Krishnudu akkade unnaadu.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. A cowherd woman gestures to Yashoda while Krishna sits beside her. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The butter that went missing",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Expressive medium view. A cowherd woman gestures to Yashoda while Krishna sits beside her. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Yashoda hides a smile as a tiny",
+        "narration": "మొహం మాత్రం ఏమీ తెలియనట్టు పెట్టాడు. బుగ్గ మీద వెన్న చూసి యశోద నవ్వాపుకుంది.",
+        "subtitle_tenglish": "Moham maathram emee theliyanattu pettaadu. bugga meeda venna choosi Yashoda navvaapukundi.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Yashoda hides a smile as a tiny streak of butter glistens on Krishna's cheek. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The butter that went missing",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Yashoda hides a smile as a tiny streak of butter glistens on Krishna's cheek. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "The butter that went missing",
+      "angle": "The neighbours complain to Yashoda about missing butter. Pots hung high cannot stop Krishna. He shares it with monkeys. End with Yashoda trying not to smile.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/8/",
+      "chapter": {
+        "index": 7,
+        "arc": "krishna-leela",
+        "position": 7,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather",
+        "previous": "Garga visits the cow shelter in secret to name the brothers. The children receive the names Krishna and Balarama. Their parents glimpse an extraordinary future."
+      }
+    }
+  },
+  "8": {
+    "title": "Chinni Notlo Antha Prapancham",
+    "hook": "ఒక మధ్యాహ్నం బలరాముడూ మిగతా పిల్లలూ యశోద దగ్గరికి పరుగెత్తుకొచ్చారు.",
+    "takeaway": "అంత పెద్ద ప్రపంచాన్ని చూసిన అమ్మకి మళ్లీ తన చిన్న బిడ్డే కనిపించాడు. ఒడిలోకి తీసుకుంది.",
+    "guess_prompt": "Yashodaki em kanipinchindi?",
+    "quiz_question": "Yashodaki em kanipinchindi?",
+    "cheat_sheet": {
+      "title": "Chinni Notlo Antha Prapancham",
+      "bullets": [
+        "Oka madhyaahnam Balaraamudoo migathaa pillaloo Yashoda daggariki parugetthukochchaaru.",
+        "Antha pedda prapanchaanni choosina ammaki mallee thana chinna bidde kanipinchaadu. odiloki theesukundi."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Little Balarama in blue silk leads excited children towards Yashoda in indigo. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 95.8,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "Little Balarama in blue silk leads excited",
+        "narration": "ఒక మధ్యాహ్నం బలరాముడూ మిగతా పిల్లలూ యశోద దగ్గరికి పరుగెత్తుకొచ్చారు.",
+        "subtitle_tenglish": "Oka madhyaahnam Balaraamudoo migathaa pillaloo Yashoda daggariki parugetthukochchaaru.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. Little Balarama in blue silk leads excited children towards Yashoda in indigo. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A universe in a tiny mouth",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Little Balarama in blue silk leads excited children towards Yashoda in indigo. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Yashoda puts down a brass pot and",
+        "narration": "కృష్ణుడు మట్టి తిన్నాడని అందరూ ఒకేసారి చెప్పడంతో అమ్మ కంగారుపడింది.",
+        "subtitle_tenglish": "Krishnudu matti thinnaadani andaroo okesaari cheppadantho amma kangaarupadindi.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. Yashoda puts down a brass pot and looks towards Krishna in the garden. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A universe in a tiny mouth",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Medium portrait. Yashoda puts down a brass pot and looks towards Krishna in the garden. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Yashoda kneels at eye level with her",
+        "narration": "నిజమో కాదో check చేయాలని యశోద కృష్ణుణ్ణి దగ్గరికి పిలిచింది.",
+        "subtitle_tenglish": "Nijamo kaado check cheyaalani Yashoda Krishnunni daggariki pilichindi.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Yashoda kneels at eye level with her little son beside a tree. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A universe in a tiny mouth",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Close detail. Yashoda kneels at eye level with her little son beside a tree. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A soft light fills Yashoda's astonished face",
+        "narration": "బుడ్డోడు నోరు తెరిచాడు. అమ్మకి కనిపించింది చిన్న మట్టి ముద్ద కాదు!",
+        "subtitle_tenglish": "Buddodu noru therichaadu. ammaki kanipinchindi chinna matti mudda kaadu!",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. A soft light fills Yashoda's astonished face as Krishna opens his mouth. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A universe in a tiny mouth",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. A soft light fills Yashoda's astonished face as Krishna opens his mouth. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A luminous circular vision of mountains and",
+        "narration": "భాగవతంలో చెప్పినట్టు ఆ చిన్న నోట్లో కొండలూ నదులూ ఆకాశమూ కనిపించాయి.",
+        "subtitle_tenglish": "Bhaagavathamlo cheppinattu aa chinna notlo kondaloo naduloo aakaashamoo kanipinchaayi.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. A luminous circular vision of mountains and rivers floats before Yashoda. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A universe in a tiny mouth",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Low angle view. A luminous circular vision of mountains and rivers floats before Yashoda. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A vision of countless stars swirling around",
+        "narration": "ఇంకా లోపల చూస్తే ఎన్నెన్నో stars. వాటి మధ్య మన భూమి కూడా!",
+        "subtitle_tenglish": "Inkaa lopala choosthe ennenno stars. vaati madhya mana bhoomi koodaa!",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. A vision of countless stars swirling around a tiny blue Earth. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A universe in a tiny mouth",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. A vision of countless stars swirling around a tiny blue Earth. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Within the glowing vision the same courtyard",
+        "narration": "అందులో గోకులం, తమ ఇల్లు, కృష్ణుడి నోట్లోకి చూస్తున్న తనే కనిపించింది.",
+        "subtitle_tenglish": "Andulo Gokulam, thama illu, Krishnudi notloki choosthunna thane kanipinchindi.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. Within the glowing vision the same courtyard and mother appear in miniature. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A universe in a tiny mouth",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Expressive medium view. Within the glowing vision the same courtyard and mother appear in miniature. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Yashoda draws Krishna into her lap as",
+        "narration": "అంత పెద్ద ప్రపంచాన్ని చూసిన అమ్మకి మళ్లీ తన చిన్న బిడ్డే కనిపించాడు. ఒడిలోకి తీసుకుంది.",
+        "subtitle_tenglish": "Antha pedda prapanchaanni choosina ammaki mallee thana chinna bidde kanipinchaadu. odiloki theesukundi.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Yashoda draws Krishna into her lap as the vision softly dissolves. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A universe in a tiny mouth",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Yashoda draws Krishna into her lap as the vision softly dissolves. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "A universe in a tiny mouth",
+      "angle": "The children report Krishna ate earth. Yashoda looks inside his mouth and sees worlds, Gokula and herself. Wonder gives way to a mother's love.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/8/",
+      "chapter": {
+        "index": 8,
+        "arc": "krishna-leela",
+        "position": 8,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather",
+        "previous": "The neighbours complain to Yashoda about missing butter. Pots hung high cannot stop Krishna. He shares it with monkeys. End with Yashoda trying not to smile."
+      }
+    }
+  },
+  "9": {
+    "title": "Rendu Vella Dooram",
+    "hook": "యశోద ఒక చేత్తో పెరుగు చిలుకుతోంది. ఇంకో చేత్తో కృష్ణుణ్ణి దగ్గరికి తీసుకుంది.",
+    "takeaway": "ఊరంతా తెచ్చిన తాళ్లకి లొంగని కృష్ణుడు అమ్మ ప్రేమకి లొంగిపోయాడు.",
+    "guess_prompt": "Thaadu enduku saripoledhu?",
+    "quiz_question": "Thaadu enduku saripoledhu?",
+    "cheat_sheet": {
+      "title": "Rendu Vella Dooram",
+      "bullets": [
+        "Yashoda oka chettho perugu chilukuthondi. inko chettho Krishnunni daggariki theesukundi.",
+        "Ooranthaa thechchina thaallaki longani Krishnudu amma premaki longipoyaadu."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Yashoda in indigo silk sits beside a churning pot with little Krishna. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 93.9,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "Yashoda in indigo silk sits beside a",
+        "narration": "యశోద ఒక చేత్తో పెరుగు చిలుకుతోంది. ఇంకో చేత్తో కృష్ణుణ్ణి దగ్గరికి తీసుకుంది.",
+        "subtitle_tenglish": "Yashoda oka chettho perugu chilukuthondi. inko chettho Krishnunni daggariki theesukundi.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. Yashoda in indigo silk sits beside a churning pot with little Krishna. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two fingers short",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Yashoda in indigo silk sits beside a churning pot with little Krishna. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A brass pot of milk foams up",
+        "narration": "పొయ్యి మీద పాలు పొంగబోతున్నాయి. అమ్మ వెంటనే వంటింట్లోకి వెళ్లింది.",
+        "subtitle_tenglish": "Poyyi meeda paalu pongabothunnaayi. amma ventane vantintloki vellindi.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. A brass pot of milk foams up as Yashoda turns towards the kitchen. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two fingers short",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Medium portrait. A brass pot of milk foams up as Yashoda turns towards the kitchen. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna pouts beside a cracked clay pot",
+        "narration": "అమ్మ ఆట మధ్యలో వెళ్లిపోయిందని కృష్ణుడికి కోపమొచ్చింది. వెన్న కుండ పగిలింది.",
+        "subtitle_tenglish": "Amma aata madhyalo vellipoyindani Krishnudiki kopamochchindi. venna kunda pagilindi.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Krishna pouts beside a cracked clay pot and a small puddle of butter. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two fingers short",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Close detail. Krishna pouts beside a cracked clay pot and a small puddle of butter. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Small buttery footprints lead Yashoda to a",
+        "narration": "నేల మీద వెన్నలో చిన్న footprints. వాటి వెంట వెళ్లిన యశోదకి దొరికాడు దొంగ!",
+        "subtitle_tenglish": "Nela meeda vennalo chinna footprints. vaati venta vellina Yashodaki dorikaadu donga!",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. Small buttery footprints lead Yashoda to a smiling Krishna behind a mortar. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two fingers short",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. Small buttery footprints lead Yashoda to a smiling Krishna behind a mortar. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Yashoda compares two ends of a loose",
+        "narration": "మళ్లీ అల్లరి చేయకుండా రోటికి కట్టాలనుకుంది. తాడు రెండు వేళ్లంత తక్కువైంది.",
+        "subtitle_tenglish": "Mallee allari cheyakundaa rotiki kattaalanukundi. thaadu rendu vellantha thakkuvaindi.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. Yashoda compares two ends of a loose cotton cord beside a wooden mortar. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two fingers short",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Low angle view. Yashoda compares two ends of a loose cotton cord beside a wooden mortar. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "An amazed mother holds two cord ends",
+        "narration": "ఇంకో తాడు కలిపింది. ఎంత length పెంచినా అదే రెండు వేళ్ల దూరం!",
+        "subtitle_tenglish": "Inko thaadu kalipindi. entha length penchinaa ade rendu vella dooram!",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. An amazed mother holds two cord ends with a tiny gap and many loops on the floor. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two fingers short",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. An amazed mother holds two cord ends with a tiny gap and many loops on the floor. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna tenderly touches tired Yashoda's cheek beside",
+        "narration": "చివరికి అలసిపోయిన అమ్మని చూసి కృష్ణుడు తనంతట తానే కట్టించుకున్నాడని కథ.",
+        "subtitle_tenglish": "Chivariki alasipoyina ammani choosi Krishnudu thananthata thaane kattinchukunnaadani katha.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. Krishna tenderly touches tired Yashoda's cheek beside the wooden mortar. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two fingers short",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Expressive medium view. Krishna tenderly touches tired Yashoda's cheek beside the wooden mortar. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A wide loop of cotton rests loosely",
+        "narration": "ఊరంతా తెచ్చిన తాళ్లకి లొంగని కృష్ణుడు అమ్మ ప్రేమకి లొంగిపోయాడు.",
+        "subtitle_tenglish": "Ooranthaa thechchina thaallaki longani Krishnudu amma premaki longipoyaadu.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. A wide loop of cotton rests loosely over yellow silk as mother and son exchange smiles. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Two fingers short",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. A wide loop of cotton rests loosely over yellow silk as mother and son exchange smiles. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "Two fingers short",
+      "angle": "Yashoda leaves her churning to save boiling milk. After Krishna breaks the pot, she tries to tie him to a mortar. Each rope falls two fingers short until he yields to her love.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/9/",
+      "chapter": {
+        "index": 9,
+        "arc": "krishna-leela",
+        "position": 9,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather",
+        "previous": "The children report Krishna ate earth. Yashoda looks inside his mouth and sees worlds, Gokula and herself. Wonder gives way to a mother's love."
+      }
+    }
+  },
+  "10": {
+    "title": "Rendu Chetla Madhya",
+    "hook": "నందుడి ఇంటి వెనక రెండు పెద్ద మద్ది చెట్లు పక్కపక్కనే ఉండేవి.",
+    "takeaway": "పరుగెత్తుకొచ్చిన నందుడు ముందుగా చేసిన పని తన బిడ్డకి కట్టిన తాడు విప్పడమే!",
+    "guess_prompt": "Aa chetla madhya evaru kanipinchaaru?",
+    "quiz_question": "Aa chetla madhya evaru kanipinchaaru?",
+    "cheat_sheet": {
+      "title": "Rendu Chetla Madhya",
+      "bullets": [
+        "Nandudi inti venaka rendu pedda maddi chetlu pakkapakkane undevi.",
+        "Parugetthukochchina nandudu mundugaa chesina pani thana biddaki kattina thaadu vippadame!"
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Two enormous twin arjuna trees rise from a sunlit courtyard behind Nanda's house. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 94.6,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "Two enormous twin arjuna trees rise from",
+        "narration": "నందుడి ఇంటి వెనక రెండు పెద్ద మద్ది చెట్లు పక్కపక్కనే ఉండేవి.",
+        "subtitle_tenglish": "Nandudi inti venaka rendu pedda maddi chetlu pakkapakkane undevi.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. Two enormous twin arjuna trees rise from a sunlit courtyard behind Nanda's house. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The two trees",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Two enormous twin arjuna trees rise from a sunlit courtyard behind Nanda's house. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Low view through a narrow opening between",
+        "narration": "వాటి మధ్య చిన్న gap. చిన్నికృష్ణుడికి మాత్రం అదే దారిలా కనిపించింది.",
+        "subtitle_tenglish": "Vaati madhya chinna gap. chinniKrishnudiki maathram ade daarilaa kanipinchindi.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. Low view through a narrow opening between the trunks towards Krishna. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The two trees",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Medium portrait. Low view through a narrow opening between the trunks towards Krishna. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Little Krishna crawls towards the trees with",
+        "narration": "కృష్ణుడు పాకుతూ ముందుకెళ్లాడు. తన వెనక చెక్క రోలు కూడా కదిలింది.",
+        "subtitle_tenglish": "Krishnudu paakuthoo mundukellaadu. thana venaka chekka rolu koodaa kadilindi.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Little Krishna crawls towards the trees with a wooden mortar trailing behind him. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The two trees",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Close detail. Little Krishna crawls towards the trees with a wooden mortar trailing behind him. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "The wooden mortar turns sideways between the",
+        "narration": "బుడ్డోడు దాటేశాడు కానీ ఆ రోలు రెండు చెట్ల మధ్య ఇరుక్కుపోయింది.",
+        "subtitle_tenglish": "Buddodu daateshaadu kaanee aa rolu rendu chetla madhya irukkupoyindi.",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. The wooden mortar turns sideways between the tree trunks as Krishna emerges. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The two trees",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. The wooden mortar turns sideways between the tree trunks as Krishna emerges. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A swirl of golden leaves silhouettes two",
+        "narration": "కృష్ణుడు కొంచెం లాగాడు. పెద్ద sound తో రెండు చెట్లూ చెరో వైపు వాలిపోయాయి.",
+        "subtitle_tenglish": "Krishnudu konchem laagaadu. pedda sound tho rendu chetloo chero vaipu vaalipoyaayi.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. A swirl of golden leaves silhouettes two trees leaning away from the unharmed child. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The two trees",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Low angle view. A swirl of golden leaves silhouettes two trees leaning away from the unharmed child. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Two luminous celestial figures emerge from the",
+        "narration": "ఆ చెట్లలోంచి ఇద్దరు వెలుగులా బయటకొచ్చారని భాగవత కథ చెబుతుంది.",
+        "subtitle_tenglish": "Aa chetlalonchi iddaru velugulaa bayatakochchaarani bhaagavatha katha chebuthundi.",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. Two luminous celestial figures emerge from the twin trees in a shower of leaves. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The two trees",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. Two luminous celestial figures emerge from the twin trees in a shower of leaves. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Two radiant figures bow gratefully to the",
+        "narration": "ఎన్నో ఏళ్లుగా చెట్ల రూపంలో ఉన్న వాళ్లకి విముక్తి దొరికింది. కృష్ణుడికి నమస్కరించారు.",
+        "subtitle_tenglish": "Enno ellugaa chetla roopamlo unna vaallaki vimukthi dorikindi. Krishnudiki namaskarinchaaru.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. Two radiant figures bow gratefully to the small child in golden sunlight. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The two trees",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Expressive medium view. Two radiant figures bow gratefully to the small child in golden sunlight. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Nanda in a saffron turban smiles with",
+        "narration": "పరుగెత్తుకొచ్చిన నందుడు ముందుగా చేసిన పని తన బిడ్డకి కట్టిన తాడు విప్పడమే!",
+        "subtitle_tenglish": "Parugetthukochchina nandudu mundugaa chesina pani thana biddaki kattina thaadu vippadame!",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Nanda in a saffron turban smiles with relief as he removes the loose cord. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The two trees",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Nanda in a saffron turban smiles with relief as he removes the loose cord. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "The two trees",
+      "angle": "Krishna crawls between twin arjuna trees. The mortar catches, the trees fall and two celestial beings are freed. End with his father untying him.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/10/",
+      "chapter": {
+        "index": 10,
+        "arc": "krishna-leela",
+        "position": 10,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather",
+        "previous": "Yashoda leaves her churning to save boiling milk. After Krishna breaks the pot, she tries to tie him to a mortar. Each rope falls two fingers short until he yields to her love."
+      }
+    }
+  },
+  "11": {
+    "title": "Pandla Buttalo Merupulu",
+    "hook": "గోకులంలో ఒక పండ్లమ్మ వీధిలోంచి వెళ్తోంది. ఆమె పిలుపు విని కృష్ణుడు లేచాడు.",
+    "takeaway": "కృష్ణుడి చేతులు పండ్లతో నిండాయి. ఏమీ ఆశించని పండ్లమ్మ బుట్ట వెలుగుతో నిండింది.",
+    "guess_prompt": "Chinni chethullo enni ginjalu migilaayi?",
+    "quiz_question": "Chinni chethullo enni ginjalu migilaayi?",
+    "cheat_sheet": {
+      "title": "Pandla Buttalo Merupulu",
+      "bullets": [
+        "Gokulamlo oka pandlamma veedhilonchi velthondi. aame pilupu vini Krishnudu lechaadu.",
+        "Krishnudi chethulu pandlatho nindaayi. emee aashinchani pandlamma butta velugutho nindindi."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. A fruit seller in a russet sari carries a wicker basket down a sunny village lane. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 93.6,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "A fruit seller in a russet sari",
+        "narration": "గోకులంలో ఒక పండ్లమ్మ వీధిలోంచి వెళ్తోంది. ఆమె పిలుపు విని కృష్ణుడు లేచాడు.",
+        "subtitle_tenglish": "Gokulamlo oka pandlamma veedhilonchi velthondi. aame pilupu vini Krishnudu lechaadu.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. A fruit seller in a russet sari carries a wicker basket down a sunny village lane. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The fruit seller's basket",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. A fruit seller in a russet sari carries a wicker basket down a sunny village lane. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna watches a neighbour exchange a scoop",
+        "narration": "పెద్దవాళ్లు ధాన్యం ఇచ్చి పండ్లు తీసుకోవడం ఆ బుడ్డోడు ఎన్నోసార్లు చూశాడు.",
+        "subtitle_tenglish": "Peddavaallu dhaanyam ichchi pandlu theesukovadam aa buddodu ennosaarlu chooshaadu.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. Krishna watches a neighbour exchange a scoop of grain for a mango. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The fruit seller's basket",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Medium portrait. Krishna watches a neighbour exchange a scoop of grain for a mango. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna hurries across the courtyard with grain",
+        "narration": "తను కూడా రెండు చిన్న చేతుల నిండా గింజలు పట్టుకుని పరుగెత్తాడు.",
+        "subtitle_tenglish": "Thanu koodaa rendu chinna chethula nindaa ginjalu pattukuni parugetthaadu.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Krishna hurries across the courtyard with grain cupped in both hands. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The fruit seller's basket",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Close detail. Krishna hurries across the courtyard with grain cupped in both hands. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A sparkling trail of grains trickles between",
+        "narration": "కానీ వేళ్ల మధ్య చిన్న gaps ఉన్నాయి కదా! దారంతా గింజలు జారిపోయాయి.",
+        "subtitle_tenglish": "Kaanee vella madhya chinna gaps unnaayi kadaa! daaranthaa ginjalu jaaripoyaayi.",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. A sparkling trail of grains trickles between little fingers onto the path. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The fruit seller's basket",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. A sparkling trail of grains trickles between little fingers onto the path. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "The fruit seller kneels and looks at",
+        "narration": "పండ్లమ్మ దగ్గరికి చేరేసరికి మిగిలింది కొన్ని గింజలే. కృష్ణుడు చేతులు చాచాడు.",
+        "subtitle_tenglish": "Pandlamma daggariki cheresariki migilindi konni ginjale. Krishnudu chethulu chaachaadu.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. The fruit seller kneels and looks at the few grains in Krishna's palms. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The fruit seller's basket",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Low angle view. The fruit seller kneels and looks at the few grains in Krishna's palms. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Smiling fruit seller offers ripe guavas and",
+        "narration": "ఆమె లెక్కపెట్టలేదు. నవ్వుతూ ఆ చిన్ని చేతుల్లో పట్టినన్ని fruits పెట్టింది.",
+        "subtitle_tenglish": "Aame lekkapettaledu. navvuthoo aa chinni chethullo pattinanni fruits pettindi.",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. Smiling fruit seller offers ripe guavas and mangoes to Krishna. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The fruit seller's basket",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. Smiling fruit seller offers ripe guavas and mangoes to Krishna. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "The woven basket now glitters with rubies",
+        "narration": "ఆమె తిరిగి తన బుట్టలోకి చూసేసరికి పండ్ల స్థానంలో రత్నాలు మెరుస్తున్నాయట!",
+        "subtitle_tenglish": "Aame thirigi thana buttaloki choosesariki pandla sthaanamlo rathnaalu merusthunnaayata!",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. The woven basket now glitters with rubies and emeralds in morning light. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The fruit seller's basket",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Expressive medium view. The woven basket now glitters with rubies and emeralds in morning light. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna hugs his fruit as the amazed",
+        "narration": "కృష్ణుడి చేతులు పండ్లతో నిండాయి. ఏమీ ఆశించని పండ్లమ్మ బుట్ట వెలుగుతో నిండింది.",
+        "subtitle_tenglish": "Krishnudi chethulu pandlatho nindaayi. emee aashinchani pandlamma butta velugutho nindindi.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Krishna hugs his fruit as the amazed seller looks into the glowing basket. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The fruit seller's basket",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Krishna hugs his fruit as the amazed seller looks into the glowing basket. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "The fruit seller's basket",
+      "angle": "Krishna runs to a fruit seller. Grain slips through his little hands. She gives him fruit anyway. Her basket fills with jewels.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/11/",
+      "chapter": {
+        "index": 11,
+        "arc": "krishna-leela",
+        "position": 11,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine crawling toddler in yellow silk, deep blue skin, dark curls, soft golden halo, single peacock feather",
+        "previous": "Krishna crawls between twin arjuna trees. The mortar catches, the trees fall and two celestial beings are freed. End with his father untying him."
+      }
+    }
+  },
+  "12": {
+    "title": "Kotha Ooru Vrindavanam",
+    "hook": "ఒక రోజు గోకులంలో ప్రతి ఇంటి ముందూ ఎడ్లబండి ఆగింది.",
+    "takeaway": "కొత్త ఊర్లో వాళ్ల తొలి స్నేహితుల మెడల్లో చిన్న చిన్న గంటలు మోగుతున్నాయి.",
+    "guess_prompt": "Bandlu ekkadiki bayaluderaayi?",
+    "quiz_question": "Bandlu ekkadiki bayaluderaayi?",
+    "cheat_sheet": {
+      "title": "Kotha Ooru Vrindavanam",
+      "bullets": [
+        "Oka roju Gokulamlo prathi inti mundoo edlabandi aagindi.",
+        "Kottha oorlo vaalla tholi snehithula medallo chinna chinna gantalu moguthunnaayi."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. A line of decorated bullock carts waits outside the houses at dawn. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 93.3,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "A line of decorated bullock carts waits",
+        "narration": "ఒక రోజు గోకులంలో ప్రతి ఇంటి ముందూ ఎడ్లబండి ఆగింది.",
+        "subtitle_tenglish": "Oka roju Gokulamlo prathi inti mundoo edlabandi aagindi.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. A line of decorated bullock carts waits outside the houses at dawn. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A new home in Vrindavan",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. A line of decorated bullock carts waits outside the houses at dawn. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Village elders gather around Nanda under a",
+        "narration": "ఎన్నో ప్రమాదాలు ఎదురయ్యాయని పెద్దలు పిల్లల కోసం safe గా ఉండే చోటు వెతికారు.",
+        "subtitle_tenglish": "Enno pramaadaalu edurayyaayani peddalu pillala kosam safe gaa unde chotu vethikaaru.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. Village elders gather around Nanda under a banyan tree as children play nearby. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A new home in Vrindavan",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Medium portrait. Village elders gather around Nanda under a banyan tree as children play nearby. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Panorama of green meadows along the Yamuna",
+        "narration": "యమున పక్కన పచ్చని గడ్డి, దగ్గర్లో గోవర్ధన కొండ. ఆ చోటే బృందావనం.",
+        "subtitle_tenglish": "Yamuna pakkana pachchani gaddi, daggarlo Govardhana konda. aa chote brundaavanam.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Panorama of green meadows along the Yamuna and distant Govardhan hill. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A new home in Vrindavan",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Close detail. Panorama of green meadows along the Yamuna and distant Govardhan hill. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna and fair Balarama in blue sit",
+        "narration": "కుండలూ బట్టలూ బండ్లకెక్కాయి. కృష్ణుడూ బలరాముడూ అమ్మల పక్కన కూర్చున్నారు.",
+        "subtitle_tenglish": "Kundaloo battaloo bandlakekkaayi. Krishnudoo Balaraamudoo ammala pakkana koorchunnaaru.",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. Krishna and fair Balarama in blue sit beside their mothers in a cart. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A new home in Vrindavan",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. Krishna and fair Balarama in blue sit beside their mothers in a cart. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "View from the cart with Gokula receding",
+        "narration": "బండి కదలగానే పాత ఇల్లు చిన్నదైపోయింది. కొత్త కొండ పెద్దదవుతోంది.",
+        "subtitle_tenglish": "Bandi kadalagaane paatha illu chinnadaipoyindi. kottha konda peddadavuthondi.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. View from the cart with Gokula receding and a green hill rising ahead. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A new home in Vrindavan",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Low angle view. View from the cart with Gokula receding and a green hill rising ahead. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Aerial view of bullock carts arranged in",
+        "narration": "అక్కడ బండ్లని అర్ధచంద్రుడి ఆకారంలో నిలిపారు. మధ్యలో పిల్లలకి పెద్ద playground!",
+        "subtitle_tenglish": "Akkada bandlani ardhachandrudi aakaaramlo nilipaaru. madhyalo pillalaki pedda playground!",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. Aerial view of bullock carts arranged in a crescent around a meadow. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A new home in Vrindavan",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. Aerial view of bullock carts arranged in a crescent around a meadow. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "The brothers proudly stand beside two small",
+        "narration": "కొన్నాళ్లకి అన్నదమ్ములకి ఒక బాధ్యత వచ్చింది. చిన్న దూడల్ని మేపడానికి తీసుకెళ్లాలి.",
+        "subtitle_tenglish": "Konnaallaki annadammulaki oka baadhyatha vachchindi. chinna doodalni mepadaaniki theesukellaali.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. The brothers proudly stand beside two small calves with bright bell collars. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A new home in Vrindavan",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Expressive medium view. The brothers proudly stand beside two small calves with bright bell collars. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Two calves nuzzle the brothers as their",
+        "narration": "కొత్త ఊర్లో వాళ్ల తొలి స్నేహితుల మెడల్లో చిన్న చిన్న గంటలు మోగుతున్నాయి.",
+        "subtitle_tenglish": "Kottha oorlo vaalla tholi snehithula medallo chinna chinna gantalu moguthunnaayi.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Two calves nuzzle the brothers as their brass bells glint in the afternoon sun. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna A new home in Vrindavan",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Two calves nuzzle the brothers as their brass bells glint in the afternoon sun. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "A new home in Vrindavan",
+      "angle": "The elders seek a safer home for the children. The families travel in carts to Vrindavan. Krishna and Balarama start tending calves.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/11/",
+      "chapter": {
+        "index": 12,
+        "arc": "krishna-leela",
+        "position": 12,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather",
+        "previous": "Krishna runs to a fruit seller. Grain slips through his little hands. She gives him fruit anyway. Her basket fills with jewels."
+      }
+    }
+  },
+  "13": {
+    "title": "Kaaliyudi Padagala Meeda",
+    "hook": "బృందావనంలో యమున ఒడ్డున ఒక చోటికి మాత్రం ఆవుల్ని ఎవరూ తీసుకెళ్లేవారు కాదు.",
+    "takeaway": "కొన్నాళ్లకి అదే ఒడ్డున మళ్లీ దూడలు కనిపించాయి. నీళ్లు తాగుతూ వాటి గంటలు మోగించాయి.",
+    "guess_prompt": "Yamuna malli ela maarindi?",
+    "quiz_question": "Yamuna malli ela maarindi?",
+    "cheat_sheet": {
+      "title": "Kaaliyudi Padagala Meeda",
+      "bullets": [
+        "Brundaavanamlo Yamuna odduna oka chotiki maathram aavulni evaroo theesukellevaaru kaadu.",
+        "Konnaallaki ade odduna mallee doodalu kanipinchaayi. neellu thaaguthoo vaati gantalu moginchaayi."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Young cowherds gently steer their cattle away from a still dark pool. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 93.8,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "Young cowherds gently steer their cattle away",
+        "narration": "బృందావనంలో యమున ఒడ్డున ఒక చోటికి మాత్రం ఆవుల్ని ఎవరూ తీసుకెళ్లేవారు కాదు.",
+        "subtitle_tenglish": "Brundaavanamlo Yamuna odduna oka chotiki maathram aavulni evaroo theesukellevaaru kaadu.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. Young cowherds gently steer their cattle away from a still dark pool. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The river and Kaliya",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Young cowherds gently steer their cattle away from a still dark pool. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A great many hooded serpent curves beneath",
+        "narration": "అక్కడ కాళీయుడనే పెద్ద పాము ఉండేది. దాని విషంతో నీళ్లు మారిపోయాయి.",
+        "subtitle_tenglish": "Akkada Kaaleeyudane pedda paamu undedi. daani vishantho neellu maaripoyaayi.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. A great many hooded serpent curves beneath the surface of a shadowy pool. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The river and Kaliya",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Medium portrait. A great many hooded serpent curves beneath the surface of a shadowy pool. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Divine Krishna arcs from a flowering kadamba",
+        "narration": "ఒక రోజు కృష్ణుడు ఒడ్డున ఉన్న కదంబ చెట్టు ఎక్కాడు. అందరూ చూస్తుండగానే నీళ్లలోకి దూకాడు.",
+        "subtitle_tenglish": "Oka roju Krishnudu odduna unna kadamba chettu ekkaadu. andaroo choosthundagaane neellaloki dookaadu.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Divine Krishna arcs from a flowering kadamba branch above the enchanted river. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The river and Kaliya",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Close detail. Divine Krishna arcs from a flowering kadamba branch above the enchanted river. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Yashoda and villagers watch tall waves from",
+        "narration": "నీళ్లలో పెద్ద అలలు లేచాయి. గోకులం నుంచి యశోద కూడా పరుగెత్తుకొచ్చింది.",
+        "subtitle_tenglish": "Neellalo pedda alalu lechaayi. Gokulam nunchi Yashoda koodaa parugetthukochchindi.",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. Yashoda and villagers watch tall waves from the safety of the bank. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The river and Kaliya",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. Yashoda and villagers watch tall waves from the safety of the bank. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "A peacock feather and Krishna's serene face",
+        "narration": "ఇంతలో ఆ అలల పైన నెమలి పింఛం కనిపించింది. కృష్ణుడు safe గానే ఉన్నాడు!",
+        "subtitle_tenglish": "Inthalo aa alala paina nemali pincham kanipinchindi. Krishnudu safe gaane unnaadu!",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. A peacock feather and Krishna's serene face emerge above the shimmering waves. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The river and Kaliya",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Low angle view. A peacock feather and Krishna's serene face emerge above the shimmering waves. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Divine Krishna balances gracefully in dance on",
+        "narration": "కాళీయుడి పడగల మీద కృష్ణుడి పాదాలు ఒక్కో step వేస్తున్నాయి. అదొక అద్భుతమైన dance!",
+        "subtitle_tenglish": "Kaaleeyudi padagala meeda Krishnudi paadaalu okko step vesthunnaayi. adoka adbhuthamaina dance!",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. Divine Krishna balances gracefully in dance on the broad serpent hoods. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The river and Kaliya",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. Divine Krishna balances gracefully in dance on the broad serpent hoods. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "The humbled serpent bows its hoods and",
+        "narration": "కాళీయుడు తన తప్పు తెలుసుకున్నాడు. కృష్ణుడు ప్రాణదానం చేసి అక్కడి నుంచి పంపించాడని కథ.",
+        "subtitle_tenglish": "Kaaleeyudu thana thappu thelusukunnaadu. Krishnudu praanadaanam chesi akkadi nunchi pampinchaadani katha.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. The humbled serpent bows its hoods and glides peacefully away. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The river and Kaliya",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Expressive medium view. The humbled serpent bows its hoods and glides peacefully away. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Clear blue water reflects the same bell",
+        "narration": "కొన్నాళ్లకి అదే ఒడ్డున మళ్లీ దూడలు కనిపించాయి. నీళ్లు తాగుతూ వాటి గంటలు మోగించాయి.",
+        "subtitle_tenglish": "Konnaallaki ade odduna mallee doodalu kanipinchaayi. neellu thaaguthoo vaati gantalu moginchaayi.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Clear blue water reflects the same bell wearing calves drinking beside the trees. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna The river and Kaliya",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Clear blue water reflects the same bell wearing calves drinking beside the trees. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "The river and Kaliya",
+      "angle": "Kaliya has poisoned the river. Krishna dances on the serpent's hoods. The serpent leaves and the river is safe again. Focus on mercy.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/16/",
+      "chapter": {
+        "index": 13,
+        "arc": "krishna-leela",
+        "position": 13,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather",
+        "previous": "The elders seek a safer home for the children. The families travel in carts to Vrindavan. Krishna and Balarama start tending calves."
+      }
+    }
+  },
+  "14": {
+    "title": "Oka Chitikena Velu Ooranthaa",
+    "hook": "బృందావనంలో వాన మొదలైనప్పుడు పిల్లలంతా సరదాగా బయటికి వచ్చారు. కానీ వాన ఆగనే లేదు.",
+    "takeaway": "ఆ రోజు వానలో శేషుడు ఒక్క బిడ్డకి గొడుగు పట్టాడు. ఇప్పుడు అదే బిడ్డ ఊరంతటికీ గొడుగు పట్టాడు.",
+    "guess_prompt": "Ooranthaa oke godugu kindaki ela vachchindi?",
+    "quiz_question": "Ooranthaa oke godugu kindaki ela vachchindi?",
+    "cheat_sheet": {
+      "title": "Oka Chitikena Velu Ooranthaa",
+      "bullets": [
+        "Brundaavanamlo vaana modalainappudu pillalanthaa saradaagaa bayatiki vachchaaru. kaanee vaana aagane ledu.",
+        "Aa roju vaanalo Sheshudu okka biddaki godugu pattaadu. ippudu ade bidda ooranthatikee godugu pattaadu."
+      ]
+    },
+    "visual_idea": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Village children smile at the first drops of rain as storm clouds gather. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+    "critic_score": 96.2,
+    "llm_source": "authored",
+    "script_override": [
+      {
+        "title": "Village children smile at the first drops",
+        "narration": "బృందావనంలో వాన మొదలైనప్పుడు పిల్లలంతా సరదాగా బయటికి వచ్చారు. కానీ వాన ఆగనే లేదు.",
+        "subtitle_tenglish": "Brundaavanamlo vaana modalainappudu pillalanthaa saradaagaa bayatiki vachchaaru. kaanee vaana aagane ledu.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Wide establishing view. Village children smile at the first drops of rain as storm clouds gather. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Shelter under Govardhan",
+        "id": 1,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Wide establishing view. Village children smile at the first drops of rain as storm clouds gather. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Cowherd families wrap calves in cloth and",
+        "narration": "వీధుల్లో నీళ్లు పెరిగాయి. ఆవులూ దూడలూ చలికి వణుకుతున్నాయి. ఊరంతా కృష్ణుడి దగ్గరికి చేరింది.",
+        "subtitle_tenglish": "Veedhullo neellu perigaayi. aavuloo doodaloo chaliki vanukuthunnaayi. ooranthaa Krishnudi daggariki cherindi.",
+        "speaker": "Narrator",
+        "delivery": "curious",
+        "pause_after_sec": 0.18,
+        "image_prompt": "Medium portrait. Cowherd families wrap calves in cloth and gather around Krishna near a hill. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Shelter under Govardhan",
+        "id": 2,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Medium portrait. Cowherd families wrap calves in cloth and gather around Krishna near a hill. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna walks towards the broad green base",
+        "narration": "అందరికీ సరిపోయేంత పెద్ద shelter ఎక్కడుంది? కృష్ణుడు గోవర్ధన కొండ దగ్గరికి నడిచాడు.",
+        "subtitle_tenglish": "Andarikee saripoyentha pedda shelter ekkadundi? Krishnudu Govardhana konda daggariki nadichaadu.",
+        "speaker": "Narrator",
+        "delivery": "soft",
+        "pause_after_sec": 0.25,
+        "image_prompt": "Close detail. Krishna walks towards the broad green base of Govardhan as families watch. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Shelter under Govardhan",
+        "id": 3,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Close detail. Krishna walks towards the broad green base of Govardhan as families watch. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna lifts one majestic green mountain on",
+        "narration": "భాగవత కథ ప్రకారం ఆ కొండని తన చిటికెన వేలితో పైకి లేపాడు!",
+        "subtitle_tenglish": "Bhaagavatha katha prakaaram aa kondani thana chitikena velitho paiki lepaadu!",
+        "speaker": "Narrator",
+        "delivery": "suspense",
+        "pause_after_sec": 0.4,
+        "image_prompt": "Over-the-shoulder perspective. Krishna lifts one majestic green mountain on his raised left little finger. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Shelter under Govardhan",
+        "id": 4,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Over-the-shoulder perspective. Krishna lifts one majestic green mountain on his raised left little finger. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "The last small calf joins families and",
+        "narration": "కొండ కిందకి ఒక్కొక్క కుటుంబం వచ్చింది. చివరి దూడ కూడా లోపలికి చేరింది.",
+        "subtitle_tenglish": "Konda kindaki okkokka kutumbam vachchindi. chivari dooda koodaa lopaliki cherindi.",
+        "speaker": "Narrator",
+        "delivery": "surprised",
+        "pause_after_sec": 0.3,
+        "image_prompt": "Low angle view. The last small calf joins families and cattle beneath the mountain canopy. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Shelter under Govardhan",
+        "id": 5,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Low angle view. The last small calf joins families and cattle beneath the mountain canopy. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna smiles steadily beneath the vast shelter",
+        "narration": "ఒక రోజు కాదు, ఒక week అంతా కృష్ణుడు ఆ కొండని అలాగే పట్టుకున్నాడు.",
+        "subtitle_tenglish": "Oka roju kaadu, oka week anthaa Krishnudu aa kondani alaage pattukunnaadu.",
+        "speaker": "Narrator",
+        "delivery": "excited",
+        "pause_after_sec": 0.22,
+        "image_prompt": "Dynamic wide view. Krishna smiles steadily beneath the vast shelter as the villagers rest around him. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Shelter under Govardhan",
+        "id": 6,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Dynamic wide view. Krishna smiles steadily beneath the vast shelter as the villagers rest around him. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Sunlight returns as the families emerge and",
+        "narration": "చివరికి వాన ఆగింది. అందరూ బయటికి వెళ్లాకే కొండని మెల్లగా దించాడు.",
+        "subtitle_tenglish": "Chivariki vaana aagindi. andaroo bayatiki vellaake kondani mellagaa dinchaadu.",
+        "speaker": "Narrator",
+        "delivery": "warm",
+        "pause_after_sec": 0.28,
+        "image_prompt": "Expressive medium view. Sunlight returns as the families emerge and Govardhan settles into its place. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Shelter under Govardhan",
+        "id": 7,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Expressive medium view. Sunlight returns as the families emerge and Govardhan settles into its place. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      },
+      {
+        "title": "Krishna stands among grateful families with a",
+        "narration": "ఆ రోజు వానలో శేషుడు ఒక్క బిడ్డకి గొడుగు పట్టాడు. ఇప్పుడు అదే బిడ్డ ఊరంతటికీ గొడుగు పట్టాడు.",
+        "subtitle_tenglish": "Aa roju vaanalo Sheshudu okka biddaki godugu pattaadu. ippudu ade bidda ooranthatikee godugu pattaadu.",
+        "speaker": "Narrator",
+        "delivery": "gentle",
+        "pause_after_sec": 0.5,
+        "image_prompt": "Intimate final portrait. Krishna stands among grateful families with a soft cloud shaped like Shesha above Govardhan. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos.",
+        "image_query": "Krishna Shelter under Govardhan",
+        "id": 8,
+        "speaker_badge": "STORY",
+        "visual_prompt": "When visible, Krishna is depicted as divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather. Respectful Indian devotional painting, one continuous character design. Intimate final portrait. Krishna stands among grateful families with a soft cloud shaped like Shesha above Govardhan. Hand-painted Indian storybook, textured luminous gouache, cinematic vertical framing, no lettering or logos."
+      }
+    ],
+    "topic_reference": {
+      "title": "Shelter under Govardhan",
+      "angle": "When heavy rain threatens the village Krishna lifts Govardhan hill on one hand. Families and cattle shelter for seven days. Echo the infant once sheltered from rain now sheltering everyone.",
+      "category": "devotional",
+      "score": 100,
+      "published": null,
+      "url": "https://vedabase.io/en/library/sb/10/25/",
+      "chapter": {
+        "index": 14,
+        "arc": "krishna-leela",
+        "position": 14,
+        "length": 14,
+        "deity": "Krishna",
+        "appearance": "divine young cowherd in yellow dhoti with flute, deep blue skin, dark curls, soft golden halo, single peacock feather",
+        "previous": "Kaliya has poisoned the river. Krishna dances on the serpent's hoods. The serpent leaves and the river is safe again. Focus on mercy."
+      }
+    }
+  }
+}

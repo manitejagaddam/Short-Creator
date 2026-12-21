@@ -56,6 +56,10 @@ def reconcile(path, base, ours, remote, work):
             raise RuntimeError("Quota ledger needs reconciliation") from exc
     if remote is None or remote == base or remote == ours:
         return ours
+    if Path(path).name == "series_scripts.json":
+        # Concurrent runs may add different chapters. A committed script wins ties.
+        combined = {**json.loads(ours), **json.loads(remote)}
+        return (json.dumps(combined, indent=2, ensure_ascii=False) + "\n").encode()
     if Path(path).name == "creator_daily.json":
         # Checkpoints, draft heaps and FIFO claims are a single transaction.
         # Never line-merge a stale journal over a concurrent commit.

@@ -31,21 +31,26 @@ def editions(episodes):
     for arc, group in groups.items():
         if len(group) < 7:
             continue
-        if arc == "krishna-leela":
-            plans = [
-                ("part1", 1, 7, "Krishna Leela Part 1 | From Mathura to Gokula"),
-                ("part2", 8, 14, "Krishna Leela Part 2 | The Wonders of Vrindavan"),
-                ("complete", 1, 14, "Krishna Leela | The Complete Childhood Story"),
-            ]
-        else:
-            plans = [
-                (
-                    "complete",
-                    1,
-                    7,
-                    f"{chapter(group[1])['deity']} | Seven Stories | {arc.split('-')[-1]}",
+        info = chapter(next(iter(group.values())))
+        length = info["length"]
+        if length not in (7, 14, 21) or any(
+            chapter(e)["length"] != length for e in group.values()
+        ):
+            raise ValueError("Inconsistent devotional arc length")
+        label = {"krishna-leela": "Krishna Leela", "rama-1": "Ramayana"}.get(
+            arc, f"{info['deity']} Stories {arc.split('-')[-1]}"
+        )
+        plans = []
+        if length > 7:
+            for n in range(1, length // 7 + 1):
+                first = (n - 1) * 7 + 1
+                if first not in group:
+                    break
+                opening = group[first]["topic_reference"]["title"]
+                plans.append(
+                    (f"part{n}", first, n * 7, f"{label} Part {n} | {opening}"[:95])
                 )
-            ]
+        plans.append(("complete", 1, length, f"{label} | Complete Story in Telugu"))
         for name, start, end, title in plans:
             if not all(i in group for i in range(start, end + 1)):
                 break
@@ -56,7 +61,7 @@ def editions(episodes):
 
 
 def fetch_clip(ep, path, store):
-    url = ep.get("storage_video_url") or ""
+    url = ep.get("series_cloudinary_url") or ep.get("storage_video_url") or ""
     parsed = urlsplit(url)
     headers = {}
     if parsed.scheme != "https":

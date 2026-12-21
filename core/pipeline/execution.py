@@ -59,6 +59,7 @@ class ExecutionMixin:
                 "facebook_scheduled_at",
                 "postponed_reason",
                 "storage_video_url",
+                "series_cloudinary_url",
                 "cloudinary_public_id",
                 "visual_verified",
                 "quota_blocked_until",
@@ -283,6 +284,10 @@ class ExecutionMixin:
                         modified = True
                 except Exception as exc:
                     logger.warning("Supabase media sync skipped for Ep %s: %s", ep_id, exc)
+
+        if (ep.get("topic_reference") or {}).get("chapter") and "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
+            ep["series_cloudinary_url"] = ep["storage_video_url"]
+            modified = True
 
         if render_only:
             if modified:
@@ -681,7 +686,10 @@ class ExecutionMixin:
 
         # A duplicate-title match or a pre-existing URL alone cannot confirm
         # that a platform received the file produced by this job.
-        if just_rendered and uploaded_any_now and not missing_platforms and (has_yt or has_ig or has_fb):
+        archive_missing = (ep.get("topic_reference") or {}).get("chapter") and not ep.get("series_cloudinary_url")
+        if archive_missing and video_path.is_file():
+            print("::warning::Series video needs Cloudinary recovery. Retaining the CI recovery copy.")
+        if just_rendered and uploaded_any_now and not missing_platforms and not archive_missing and (has_yt or has_ig or has_fb):
             try:
                 record_published_video(video_path)
             except OSError as exc:
