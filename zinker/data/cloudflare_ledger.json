@@ -350,10 +350,28 @@
     },
     "2026-12-21": {
       "calls": {
-        "flux_scene": 8
+        "flux_scene": 16
       },
-      "images": 8,
+      "images": 16,
       "operations": {
+        "052fdad3e4b04cff8e231a08fadec8cb": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "0a3e25c98772409f8238135a3ff32b37": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "109ae702570a44ceb8a43f9217ab59b8": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "12671dc7c93c452eaeca9069787f175a": [
           200,
           "flux_scene",
@@ -378,6 +396,12 @@
           1,
           1
         ],
+        "7308eaff077747da9fc57a93c66b673c": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "81e41dc7b9d146a2acf2b01c6ad03135": [
           200,
           "flux_scene",
@@ -396,14 +420,38 @@
           1,
           1
         ],
+        "b3291ce8291e4dc5b9bdb0b97705b9ae": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "b7a3b57023a745c49903109e9ff296c0": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
         "c0d0b7d1bedd4cadbed8401be36075a3": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "f37332933180463d820e33279e0044ea": [
+          200,
+          "flux_scene",
+          1,
+          1
+        ],
+        "fb59f93629044f8daffedfc137a1c95e": [
           200,
           "flux_scene",
           1,
           1
         ]
       },
-      "used": 1600
+      "used": 3200
     }
   },
   "version": 1

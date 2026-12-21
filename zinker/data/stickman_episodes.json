@@ -6884,7 +6884,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-20T20:31:56+05:30",
-      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common college scenario within the first 2‑3 seconds, then build rapid, high‑energy beats leading to a visual gag; place the call‑to‑action on a bold end‑card rather than in the",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common campus moment, then jump into fast‑paced, 3‑second punchlines that amplify the relatable twist. Place the call‑to‑action (tag a friend or rate the scene) on the final frame’s",
       "postponed_reason": "Waiting for pre-generated script in scripts.json (run --prepare-script-batch first)",
       "sunday_target_hook": "daily_relatable_snap"
     },
@@ -6901,47 +6901,250 @@
       "playlist_name": "Zinker: School & College Life",
       "genre": "Daily Life Relatable",
       "runtime_mode": "daily_short",
-      "setting_hint": "College canteen, metal trays, chai tapri, morning sunlight through fan.",
-      "title": "The 8‑AM Canteen Queue That Never Ends",
-      "hook_line": "Teacher announced surprise quiz and the canteen line stretched to the gate.",
-      "problem": "You reach the canteen at 8:00 am for a quick tea, but the queue is already a mile long.",
-      "escalation": [
-        "You squeeze past two students, spill your chai on the floor, and the line stalls.",
-        "The canteen lady announces the last samosa is gone, and the queue erupts."
-      ],
-      "twist": "The ‘last samosa’ was actually a veggie roll you already ate while waiting.",
-      "lesson": "Patience beats panic, especially when you’re already full.",
-      "comment_cta": "Which queue have you survived today?",
-      "next_tease": "",
+      "setting_hint": "An examination (exam or evaluation), or test, is an educational assessment intended to measure a test-taker's knowledge, skill, aptitude, physical fitness, or classification in many other topics (e.g., beliefs or personal opinion). A test may be administered verbally, on paper, on a computer, or in a predetermined area that requires a test taker to demonstrate or perform a set of skills.\nTests vary in style, rigor and requirements. There is no general consensus or invariable standard for test formats and difficulty. Often, the format and difficulty of the test is dependent upon the educational philosophy of the instructor, subject matter, cla",
+      "title": "Inspiration Mishap",
+      "problem": "An examination (exam or evaluation), or test, is an educational assessment intended to measure a test-taker's knowledge, skill, aptitude, physical fitness, or classification in many other topics (e.g., beliefs or personal opinion). A test may be administered verbally, on paper, on a computer, or in a predetermined area that requires a test taker to demonstrate or perform a set of skills.\nTests vary in style, rigor and requirements. There is no general consensus or invariable standard for test formats and difficulty. Often, the format and difficulty of the test is dependent upon the educational philosophy of the instructor, subject matter, cla",
+      "escalation": [],
+      "twist": "my friend jokes, ‘So the note was missing because we were already inspired!’",
+      "lesson": "Even tiny mix‑ups can lead to big inspiration.",
+      "comment_cta": "Share your own funny inspiration stories!",
       "characters": [
         "MainDoodle",
-        "CalmFriend"
+        "CalmFriend",
+        "HyperFriend"
       ],
-      "props_used": [
-        "chai_cup",
-        "tray"
-      ],
-      "status": "pending",
-      "video_path": null,
-      "youtube_url": null,
-      "instagram_url": null,
+      "props_used": [],
+      "status": "uploaded",
+      "video_path": "zinker/output/zinker_school_life/ep_43_inspiration_mishap.mp4",
+      "youtube_url": "https://www.youtube.com/shorts/pBSH7Kiy-Zw",
+      "instagram_url": "https://www.instagram.com/reel/DhNdBozMd_p/",
       "facebook_url": null,
       "engine": "zinker_v2",
-      "premise_source": "queue_extender",
+      "premise_source": "daily_topics",
       "created_at": "2026-12-16T04:43:23+05:30",
-      "hook_framework": "statement_snap",
-      "context_sources": [
-        "calendar",
-        "duckduckgo_search",
-        "core.trends"
-      ],
-      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common college scenario within the first 2‑3 seconds, then build rapid, high‑energy beats leading to a visual gag; place the call‑to‑action on a bold end‑card rather than in the",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common campus moment, then jump into fast‑paced, 3‑second punchlines that amplify the relatable twist. Place the call‑to‑action (tag a friend or rate the scene) on the final frame’s",
       "slot_time_adjusted_from": "09:00",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted morning_0900 09:00 -> 11:00 IST",
-      "updated_at": "2026-12-21T00:59:08+05:30",
+      "updated_at": "2026-12-21T17:45:05+05:30",
       "sunday_target_hook": "daily_relatable_snap",
-      "creator_pending": "2026-12-21"
+      "playlist_volume": 1,
+      "llm_source": "groq:openai/gpt-oss-120b",
+      "hook": "Can a forgotten note spark a campus chaos?",
+      "topic_source": "daily_topics",
+      "youtube_playlist_id": "PLeIDVk2dIMk0",
+      "hook_line": "Can a forgotten note spark a campus chaos?",
+      "topic_reference": {
+        "title": "Exam",
+        "angle": "An examination (exam or evaluation), or test, is an educational assessment intended to measure a test-taker's knowledge, skill, aptitude, physical fitness, or classification in many other topics (e.g., beliefs or personal opinion). A test may be administered verbally, on paper, on a computer, or in a predetermined area that requires a test taker to demonstrate or perform a set of skills.\nTests vary in style, rigor and requirements. There is no general consensus or invariable standard for test formats and difficulty. Often, the format and difficulty of the test is dependent upon the educational philosophy of the instructor, subject matter, cla",
+        "url": "https://en.wikipedia.org/?curid=33660916",
+        "score": 25,
+        "published": null,
+        "category": "school"
+      },
+      "story_override": {
+        "title": "Inspiration Mishap",
+        "hook": "Can a forgotten note spark a campus chaos?",
+        "lesson": "Even tiny mix‑ups can lead to big inspiration.",
+        "comment_cta": "Share your own funny inspiration stories!",
+        "end_card_text": "STAY INSPIRED, STAY QUIRKY!",
+        "next_tease": "",
+        "critic_score": 70,
+        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
+        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
+        "runtime_mode": "daily_short",
+        "scenes": [
+          {
+            "id": 1,
+            "name": "The Missing Note",
+            "duration_hint": 2.0,
+            "pause_after_sec": 0.1,
+            "narration": "my friend frantically searches for the motivational note before the group presentation.",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "whip_pan",
+            "on_screen_text": "WHERE’S THE NOTE?",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "tense",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "tight framing, watercolor stickman doodle stickman rummaging through a cluttered dorm desk, bright morning light, chaotic posters, missing note prop, vertical orientation, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "Urgent"
+          },
+          {
+            "id": 2,
+            "name": "The Wrong Slip",
+            "duration_hint": 2.1,
+            "pause_after_sec": 0.1,
+            "narration": "my friend hands a grocery list, thinking it’s the note.",
+            "speaker": "CalmFriend",
+            "camera_motion": "dramatic_tilt",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "HERE!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "light",
+            "characters": [
+              "CalmFriend"
+            ],
+            "image_prompt": "wide view, watercolor stickman doodle stickman offering a crumpled grocery list, soft afternoon light, dorm hallway, doodle stickman confused, vertical framing, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "Calm"
+          },
+          {
+            "id": 3,
+            "name": "First Escalation",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.1,
+            "narration": "my friend reads the list aloud, shouting ‘Buy inspiration!’ causing panic.",
+            "speaker": "HyperFriend",
+            "camera_motion": "pan_right",
+            "transition": "slide_left",
+            "on_screen_text": "BUY INSPIRATION!",
+            "speaker_badge": "BUDDY",
+            "sfx": "ding",
+            "music_mood": "comedic",
+            "characters": [
+              "HyperFriend"
+            ],
+            "image_prompt": "tight framing, watercolor stickman doodle stickman gesturing wildly, bright kitchen lighting, grocery list prop, doodle stickman and doodle stickman startled, vertical orientation, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "Excited"
+          },
+          {
+            "id": 4,
+            "name": "The Search Continues",
+            "duration_hint": 2.0,
+            "pause_after_sec": 0.1,
+            "narration": "my friend dashes to the pantry, mistaking spices for ideas.",
+            "speaker": "MainDoodle",
+            "camera_motion": "ken_burns_out",
+            "transition": "cut_flash",
+            "on_screen_text": "GOT IT!",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "upbeat",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "wide view, watercolor stickman doodle stickman sprinting through a pantry aisle, fluorescent light, spice jars labeled ‘Idea’, vertical framing, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "Rapid"
+          },
+          {
+            "id": 5,
+            "name": "Second Escalation",
+            "duration_hint": 2.3,
+            "pause_after_sec": 0.1,
+            "narration": "my friend accidentally spills the spice, creating a cloud of ‘inspiration’ dust.",
+            "speaker": "CalmFriend",
+            "camera_motion": "pan_left",
+            "transition": "whip_pan",
+            "on_screen_text": "OOPS!",
+            "speaker_badge": "FRIEND",
+            "sfx": "ding",
+            "music_mood": "silly",
+            "characters": [
+              "CalmFriend"
+            ],
+            "image_prompt": "tight framing, watercolor stickman doodle stickman slipping, spice cloud swirling, dramatic side lighting, doodle stickman coughing, vertical orientation, Featuring tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "Surprised"
+          },
+          {
+            "id": 6,
+            "name": "Discovery",
+            "duration_hint": 2.1,
+            "pause_after_sec": 0.1,
+            "narration": "my friend finds the real note stuck under the fridge, covered in flour.",
+            "speaker": "HyperFriend",
+            "camera_motion": "ken_burns_in",
+            "transition": "zoom_dissolve",
+            "on_screen_text": "FOUND IT!",
+            "speaker_badge": "BUDDY",
+            "sfx": "ding",
+            "music_mood": "victorious",
+            "characters": [
+              "HyperFriend"
+            ],
+            "image_prompt": "wide view, watercolor stickman doodle stickman pulling a flour‑dusted note from fridge, kitchen light, doodle stickman and doodle stickman cheering, vertical framing, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "Triumphant"
+          },
+          {
+            "id": 7,
+            "name": "Presentation",
+            "duration_hint": 2.4,
+            "pause_after_sec": 0.1,
+            "narration": "They read the note: ‘Inspiration is everywhere, even in messes.’",
+            "speaker": "MainDoodle",
+            "camera_motion": "zoom_punch_in",
+            "transition": "slide_left",
+            "on_screen_text": "INSPIRATION",
+            "speaker_badge": "ME",
+            "sfx": "ding",
+            "music_mood": "inspiring",
+            "characters": [
+              "MainDoodle"
+            ],
+            "image_prompt": "tight framing, watercolor stickman trio on stage, spotlight, note prop illuminated, audience blurred, vertical orientation, Featuring round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "Confident"
+          },
+          {
+            "id": 8,
+            "name": "Punchline Reversal",
+            "duration_hint": 2.2,
+            "pause_after_sec": 0.1,
+            "narration": "my friend jokes, ‘So the note was missing because we were already inspired!’",
+            "speaker": "HyperFriend",
+            "camera_motion": "dramatic_tilt",
+            "transition": "cut_flash",
+            "on_screen_text": "WE WERE ALREADY",
+            "speaker_badge": "BUDDY",
+            "sfx": "ding",
+            "music_mood": "cheerful",
+            "characters": [
+              "HyperFriend"
+            ],
+            "image_prompt": "wide view, watercolor stickman doodle stickman laughing, bright stage lights, note fluttering away, vertical framing, Featuring short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human), no realistic humans, no human skin, no text, no letters, no speech bubbles, no watermarks",
+            "delivery": "Playful"
+          }
+        ],
+        "hook_framework": "daily_relatable_snap"
+      },
+      "critic_score": 70,
+      "end_card_text": "STAY INSPIRED, STAY QUIRKY!",
+      "v2_video_path": "zinker/output/zinker_school_life/ep_43_inspiration_mishap.mp4",
+      "duration_sec": 29.1,
+      "hook_framework": "daily_relatable_snap",
+      "visual_verified": true,
+      "facebook_crosspost_mode": "ig_crosspost",
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "3e49608b47852ecc3ed0b162e92f3fa6748daedba0c8f23ab273751e54ad2df0",
+          "key": "zinker:short:43:youtube:7d4e3e622dc41266587e4b7a9578c6a595c8fc876a8fef309959e398c9bd7a69",
+          "attempt": "c46215e2b961406195babb0ffe16a0f3",
+          "status": "confirmed",
+          "day": "2026-12-21",
+          "started": "2026-12-21T17:44:11.513530+05:30",
+          "receipt": {
+            "video_id": "pBSH7Kiy-Zw",
+            "url": "https://www.youtube.com/shorts/pBSH7Kiy-Zw"
+          }
+        },
+        "instagram": {
+          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "key": "zinker:short:43:instagram:7d4e3e622dc41266587e4b7a9578c6a595c8fc876a8fef309959e398c9bd7a69",
+          "attempt": "d35d25656f4c4cdeb551de0a8886ce16",
+          "status": "confirmed",
+          "day": "2026-12-21",
+          "started": "2026-12-21T17:44:21.901990+05:30",
+          "receipt": {
+            "media_id": "18124179347047516",
+            "url": "https://www.instagram.com/reel/DhNdBozMd_p/"
+          }
+        }
+      },
+      "youtube_uploaded_at": "2026-12-21T17:44:19+05:30",
+      "last_uploaded_at": "2026-12-21T17:45:05+05:30",
+      "ig_media_id": "18124179347047516"
     },
     {
       "episode_id": 44,
@@ -7269,7 +7472,7 @@
       "engine": "zinker_v2",
       "premise_source": "script_creator",
       "created_at": "2026-12-16T04:43:23+05:30",
-      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common college scenario within the first 2‑3 seconds, then build rapid, high‑energy beats leading to a visual gag; place the call‑to‑action on a bold end‑card rather than in the",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common campus moment, then jump into fast‑paced, 3‑second punchlines that amplify the relatable twist. Place the call‑to‑action (tag a friend or rate the scene) on the final frame’s",
       "sunday_target_hook": "daily_relatable_snap",
       "playlist_volume": 1,
       "llm_source": "script_creator",
@@ -7523,7 +7726,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common college scenario within the first 2‑3 seconds, then build rapid, high‑energy beats leading to a visual gag; place the call‑to‑action on a bold end‑card rather than in the",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common campus moment, then jump into fast‑paced, 3‑second punchlines that amplify the relatable twist. Place the call‑to‑action (tag a friend or rate the scene) on the final frame’s",
       "slot_time_adjusted_from": "09:00",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted morning_0900 09:00 -> 11:00 IST",
@@ -7578,7 +7781,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common college scenario within the first 2‑3 seconds, then build rapid, high‑energy beats leading to a visual gag; place the call‑to‑action on a bold end‑card rather than in the",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common campus moment, then jump into fast‑paced, 3‑second punchlines that amplify the relatable twist. Place the call‑to‑action (tag a friend or rate the scene) on the final frame’s",
       "sunday_target_hook": "daily_relatable_snap"
     },
     {
@@ -7633,7 +7836,7 @@
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 16:30 IST",
       "updated_at": "2026-12-21T00:59:08+05:30",
-      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common college scenario within the first 2‑3 seconds, then build rapid, high‑energy beats leading to a visual gag; place the call‑to‑action on a bold end‑card rather than in the",
+      "dynamic_insights_note": "Lead with a punchy, one‑second visual hook that mirrors a common campus moment, then jump into fast‑paced, 3‑second punchlines that amplify the relatable twist. Place the call‑to‑action (tag a friend or rate the scene) on the final frame’s",
       "sunday_target_hook": "daily_relatable_snap"
     },
     {
@@ -7957,8 +8160,8 @@
       "updated_at": null
     }
   ],
-  "last_uploaded_at": "2026-12-21T16:32:05+05:30",
-  "last_uploaded_ep_id": 44,
+  "last_uploaded_at": "2026-12-21T17:45:05+05:30",
+  "last_uploaded_ep_id": 43,
   "story_defaults": {
     "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
     "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)"
