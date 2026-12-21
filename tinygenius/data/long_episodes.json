@@ -17,12 +17,11 @@
       "youtube_tags": [
         "TeluguEducation",
         "TeluguScience",
-        "TinyGeniusTelugu",
-        "magical_math"
+        "TinyGeniusTelugu"
       ],
       "tts_provider": "auto",
       "subtitle_style": "telugu",
-      "status": "rendering_day_1",
+      "status": "uploaded",
       "llm_source": "editorial",
       "word_count": 420,
       "story_override": {
@@ -294,28 +293,27 @@
         9,
         10,
         11,
-        12
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
       ],
-      "scenes_done": 12,
+      "scenes_done": 24,
       "max_images_per_day": 12,
       "prep_days_needed": 2,
-      "prep_day_index": 1,
+      "prep_day_index": 2,
       "scheduled_date": "2026-12-22",
-      "updated_at": "2026-12-21T17:53:08.450655+05:30",
-      "staged_scenes_urls": {
-        "scene_001.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_001.png",
-        "scene_002.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_002.png",
-        "scene_003.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_003.png",
-        "scene_004.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_004.png",
-        "scene_005.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_005.png",
-        "scene_006.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_006.png",
-        "scene_007.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_007.png",
-        "scene_008.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_008.png",
-        "scene_009.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_009.png",
-        "scene_010.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_010.png",
-        "scene_011.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_011.png",
-        "scene_012.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_012.png"
-      },
+      "updated_at": "2026-12-21T18:33:52.731507+05:30",
+      "staged_scenes_urls": {},
       "last_prep_utc_date": "2026-12-21",
       "batches": [
         {
@@ -337,8 +335,218 @@
           ],
           "count": 12,
           "neurons_est": 2400
+        },
+        {
+          "day_index": 2,
+          "utc_date": "2026-12-21",
+          "scene_ids": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "count": 12,
+          "neurons_est": 2400
         }
-      ]
+      ],
+      "media_attributions": [],
+      "scenes_timing": [
+        {
+          "id": 1,
+          "act": 1,
+          "start": 0.0,
+          "speech_end": 2.8329931972789115,
+          "end": 2.8329931972789115
+        },
+        {
+          "id": 2,
+          "act": 1,
+          "start": 2.8329931972789115,
+          "speech_end": 11.06,
+          "end": 11.06
+        },
+        {
+          "id": 3,
+          "act": 1,
+          "start": 11.06,
+          "speech_end": 20.32299319727891,
+          "end": 20.32299319727891
+        },
+        {
+          "id": 4,
+          "act": 1,
+          "start": 20.32299319727891,
+          "speech_end": 29.129002267573696,
+          "end": 29.129002267573696
+        },
+        {
+          "id": 5,
+          "act": 1,
+          "start": 29.129002267573696,
+          "speech_end": 39.79,
+          "end": 39.79
+        },
+        {
+          "id": 6,
+          "act": 1,
+          "start": 39.79,
+          "speech_end": 50.35501133786848,
+          "end": 50.35501133786848
+        },
+        {
+          "id": 7,
+          "act": 1,
+          "start": 50.35501133786848,
+          "speech_end": 59.632993197278914,
+          "end": 59.632993197278914
+        },
+        {
+          "id": 8,
+          "act": 1,
+          "start": 59.632993197278914,
+          "speech_end": 72.08947845804988,
+          "end": 72.08947845804988
+        },
+        {
+          "id": 9,
+          "act": 2,
+          "start": 72.08947845804988,
+          "speech_end": 80.91648526077097,
+          "end": 80.91648526077097
+        },
+        {
+          "id": 10,
+          "act": 2,
+          "start": 80.91648526077097,
+          "speech_end": 90.69047619047619,
+          "end": 90.69047619047619
+        },
+        {
+          "id": 11,
+          "act": 2,
+          "start": 90.69047619047619,
+          "speech_end": 100.72947845804988,
+          "end": 100.72947845804988
+        },
+        {
+          "id": 12,
+          "act": 2,
+          "start": 100.72947845804988,
+          "speech_end": 109.6834693877551,
+          "end": 112.6834693877551
+        },
+        {
+          "id": 13,
+          "act": 2,
+          "start": 112.6834693877551,
+          "speech_end": 124.09947845804989,
+          "end": 124.09947845804989
+        },
+        {
+          "id": 14,
+          "act": 2,
+          "start": 124.09947845804989,
+          "speech_end": 134.96748299319728,
+          "end": 134.96748299319728
+        },
+        {
+          "id": 15,
+          "act": 2,
+          "start": 134.96748299319728,
+          "speech_end": 145.84748299319727,
+          "end": 145.84748299319727
+        },
+        {
+          "id": 16,
+          "act": 2,
+          "start": 145.84748299319727,
+          "speech_end": 156.60362811791384,
+          "end": 156.60362811791384
+        },
+        {
+          "id": 17,
+          "act": 3,
+          "start": 156.60362811791384,
+          "speech_end": 164.89963718820863,
+          "end": 164.89963718820863
+        },
+        {
+          "id": 18,
+          "act": 3,
+          "start": 164.89963718820863,
+          "speech_end": 175.61662131519273,
+          "end": 175.61662131519273
+        },
+        {
+          "id": 19,
+          "act": 3,
+          "start": 175.61662131519273,
+          "speech_end": 185.53462585034015,
+          "end": 185.53462585034015
+        },
+        {
+          "id": 20,
+          "act": 3,
+          "start": 185.53462585034015,
+          "speech_end": 197.10063492063492,
+          "end": 197.10063492063492
+        },
+        {
+          "id": 21,
+          "act": 3,
+          "start": 197.10063492063492,
+          "speech_end": 208.56063492063493,
+          "end": 208.56063492063493
+        },
+        {
+          "id": 22,
+          "act": 3,
+          "start": 208.56063492063493,
+          "speech_end": 219.93063492063493,
+          "end": 219.93063492063493
+        },
+        {
+          "id": 23,
+          "act": 3,
+          "start": 219.93063492063493,
+          "speech_end": 232.63662131519274,
+          "end": 232.63662131519274
+        },
+        {
+          "id": 24,
+          "act": 3,
+          "start": 232.63662131519274,
+          "speech_end": 243.5440589569161,
+          "end": 243.5440589569161
+        }
+      ],
+      "duration_sec": 243.5440589569161,
+      "upload_operations": {
+        "youtube": {
+          "title_hash": "5a75e5d3a787a45047b4c8defa42799042f2c3e81aaec7dd42485d8561f635ad",
+          "key": "tiny_genius:long:1:youtube:3a4f21c11bcafaac731eb1bcf2ec56789cee14c2d8e63bb2fb330a1c4406bdd3",
+          "attempt": "b46b31975b8c4a6ca133348a36686322",
+          "status": "confirmed",
+          "day": "2026-12-21",
+          "started": "2026-12-21T18:33:30.033261+05:30",
+          "receipt": {
+            "video_id": "1-uWIWY9DpU",
+            "url": "https://www.youtube.com/watch?v=1-uWIWY9DpU"
+          }
+        }
+      },
+      "youtube_title": "50 Poolatho 10 Varusala Muggu Veyagalava?",
+      "youtube_description": "యాభై పూలతో పది వరుసల ముగ్గు వేయగలవా?\n\n00:00 Poola puzzle\n01:12 Rangu chukkala trick\n02:36 Muggu mystery solved\n\n#TeluguEducation #TeluguScience #TinyGeniusTelugu\n\nSources\nhttps://mathworld.wolfram.com/TriangularNumber.html\nhttps://www.mathsisfun.com/algebra/triangular-numbers.html",
+      "youtube_url": "https://www.youtube.com/watch?v=1-uWIWY9DpU",
+      "last_uploaded_at": "2026-12-21T18:33:39.309513+05:30"
     }
   ]
 }
