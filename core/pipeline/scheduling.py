@@ -19,9 +19,13 @@ class SchedulingMixin:
         slot = ep.get("slot") or ""
         rendered = ep.get("status") in ("generated", "scheduled")
         ready = rendered or self._has_curated_script(ep)
+        # An unfinished serial chapter owns the devotional slot even after midnight.
+        serial_due = (bool((ep.get("topic_reference") or {}).get("chapter"))
+                      and date < cutoff and slot in self.cfg.slots
+                      and self._slot_publish_datetime(cutoff, slot) <= self.now() + dt.timedelta(minutes=20))
         return (
             not ready,
-            not (date == cutoff and slot in self.cfg.slots),
+            not (serial_due or (date == cutoff and slot in self.cfg.slots)),
             not rendered,
             self._slot_publish_datetime(date, slot, ep),
             -float((ep.get("creator") or {}).get("score") or 0),

@@ -155,6 +155,7 @@ jobs:
       commit_paths: >-
         tinygenius/data/episodes_status.json
         tinygenius/data/long_episodes.json
+        tinygenius/data/compilations.json
         tinygenius/data/scripts.json
         tinygenius/data/quota_ledger.json
         tinygenius/data/cloudflare_ledger.json

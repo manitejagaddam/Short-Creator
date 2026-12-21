@@ -1,35 +1,33 @@
-# Two sample Shorts
+# Narrated Shorts
 
-These examples are for editorial review. They are outside the publishing queue. The time estimates include reaction pauses.
+One storyteller carries each short. These examples are for editorial review and are outside the publishing queue.
 
-## Zinker · I Borrowed His Lunch Box for Five Minutes
+## Tiny Genius · Krishna Leela 01 · Mathuralo Aa Raathri
 
-Two friends at the college canteen, about 40 seconds. The owner is hungry. The friend who borrowed the box is very proud of a terrible idea.
+A gentle retelling based on [Bhagavata Purana, Canto 10, Chapter 3](https://vedabase.io/en/library/sb/10/3/). The camera moves from a quiet city into the prison, then follows Vasudeva outside. Keep Krishna a newborn throughout.
 
-| Voice | Spoken dialogue | Picture |
-| --- | --- | --- |
-| Owner | I lent you my lunch box for five minutes. Why does it have a padlock? | A tiny brass lock hangs from the latch. |
-| Friend | Yesterday somebody stole two of your parathas. Today I took precautions. | The friend snaps the lock shut. A red thread sticks out under the lid. |
-| Owner | Yesterday you stole two of my parathas. | The owner points to a familiar steel plate. |
-| Friend | Exactly. I know how the thief thinks. | The friend slides the box back with a little bow. |
-| Owner | Fine. Key? | An open palm waits. |
-| Friend | Safe. You know that little steel cup you keep the pickle in? | The friend makes a little circle with two fingers. |
-| Owner | The one with the red thread tied around it? | The owner slowly lifts the loose thread. |
-| Friend | Yeah, I put the key right under… | Both look down. Hold for half a second. |
-| Owner | So what’s the thief having for lunch? | The owner gently pulls the friend’s full plate across the table. Hold on the empty hands. |
+| Spoken Tenglish | Picture |
+| --- | --- |
+| మథుర నగరం అంతా నిద్రలో ఉంది. కానీ ఆ జైలులో ఇద్దరికి మాత్రం నిద్ర పట్టలేదు. | A distant walled city in rain. One small window glows. |
+| దేవకీ వసుదేవులకి ఆ రాత్రి ఒక బిడ్డ పుట్టబోతున్నాడు. | The parents sit close together by a clay lamp. |
+| బయట కాపలావాళ్ళు. తలుపుకి పెద్ద lock. బిడ్డని ఎలా కాపాడాలో వాళ్ళకి తోచలేదు. | The heavy lock fills the foreground. |
+| భాగవత కథ ప్రకారం, సరిగ్గా అర్ధరాత్రి ఆ గది వెలుగుతో నిండిపోయింది. | A golden glow washes over the stone walls. |
+| దేవకి ఒడిలో చిన్నికృష్ణుడు! ఆ చిన్నారి మొహం చూడగానే వసుదేవుడి భయం కాస్త తగ్గింది. | Newborn Krishna, deep blue skin and dark curls, wrapped in gold cloth. |
+| కానీ గోకులానికి వెళ్ళాలంటే, ముందు ఆ పెద్ద తలుపు దాటాలి. | Vasudeva looks toward the door with the newborn in his arms. |
+| ఆయన ఒక్క అడుగు ముందుకేశారు. ఎవరి దగ్గరా key లేదు. అయినా ఆ తలుపు దానంతట అదే తెరుచుకుంది! | The same lock swings free. The door slowly opens. |
+| బిడ్డని గుండెలకి హత్తుకుని బయటికి వచ్చారు. ఎదురుగా చీకట్లో యమునా నది పొంగిపొర్లుతోంది. | Pull back to reveal the river, ready for the next chapter. |
 
-## Tiny Genius · Naa Chitti Kundaelu Intha Peddaga Ela Ayyindi?
+## Zinker · The Boy Who Solved His Family’s Biggest Problem
 
-A child and Amma play with a paper rabbit, a small torch and a wall, about 45 seconds. One storyteller can perform both parts. Keep the torch pointed at the wall.
+Use a single amused narrator. Repeat the brass bell, the red wire and the same crowded living room as the family’s expectations grow.
 
-| Voice | Spoken Tenglish | Picture |
-| --- | --- | --- |
-| Child | అమ్మా! నా చిన్న paper కుందేలు చెవులు చూడు! గోడ మీద fan దాకా వెళ్లిపోయాయి! | Two enormous ears stretch up the wall. |
-| Amma | అవునా? మరి నీ చేతిలో ఉన్న కుందేలు కూడా పెరిగిందా? | Pull back to reveal a palm-sized rabbit. |
-| Child | లేదే! ఒక్క నిమిషం… నేను దీన్ని torch దగ్గరికి తెచ్చాను కదా! | The child notices the small gap between rabbit and torch. |
-| Amma | అయితే torch అక్కడే ఉంచి, కుందేలుని గోడ దగ్గరికి తీసుకెళ్దాం. | Hold the light still. |
-| Child | నువ్వు guess చెయ్యి. ఇప్పుడు నీడ పెద్దదవుతుందా, చిన్నదవుతుందా? | Pause before moving the rabbit. |
-| Child | అరే! చెవులు చిన్నవైపోయాయి! | The shadow shrinks as the rabbit approaches the wall. |
-| Amma | చూడు, torch నుంచి వచ్చే light మెల్లగా వెడల్పుగా వ్యాపిస్తుంది. | Show the widening cone from the side. |
-| Amma | కుందేలు torch దగ్గరుంటే ఎక్కువ light ని అడ్డుకుంటుంది. అందుకే గోడ మీద పెద్ద నీడ పడుతుంది. | Slide the rabbit back toward the light. The ears grow again. |
-| Child | అమ్మా, కుందేలు ఇక్కడే ఉండనీ. ఆ పెద్ద చెవుల మధ్య నా బొమ్మకి ఊయల వేస్తా! | The child holds a tiny paper swing between the two shadow ears. |
+| Narration | Picture |
+| --- | --- |
+| In one house, the whole family had already picked a career for its cleverest kid. | A wall of school prizes behind a small boy. |
+| His mother saw a doctor. His father saw an engineer. | The parents hold up a toy stethoscope and a hard hat. |
+| His uncle had even measured the balcony for a clinic. | A tape measure stretches across two flowerpots. |
+| Then the boy spent a whole Sunday building something under the sofa. | A red wire snakes out from under the cushions. |
+| By evening, every relative had squeezed into the living room. | The uncle arrives carrying a tiny model clinic. |
+| His uncle leaned forward and asked what he wanted to be when he grew up. | The red wire runs to a brass bell. Hold for half a second. |
+| The bell rang so loudly that everyone forgot the question. | The uncle jumps, still gripping the model. |
+| It took the family three more career discussions to realise that was exactly what the machine did. | The boy quietly finishes his comic under the sofa. |

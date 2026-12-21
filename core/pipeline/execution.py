@@ -655,7 +655,10 @@ class ExecutionMixin:
             ep.pop("postponed_reason", None)
             self._clear_failure_state(ep)
             ep.pop("quota_blocked_until", None)
-            if ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
+            if (ep.get("topic_reference") or {}).get("chapter"):
+                if not ep.get("storage_video_url"):
+                    logger.warning("Devotional source MP4 unavailable for compilation: %s", ep_id)
+            elif ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
                 try:
                     if self.meta.delete_cloudinary_cache(ep):
                         print(f"  [cloudinary] Deleted Ep {ep_id} cache after all configured targets succeeded.")

@@ -250,7 +250,7 @@ on:
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: ${{ inputs.channel == 'tiny_genius' && inputs.action == 'long_step' && 55 || 40 }}
     env:
       PYTHONUTF8: '1'
       AI_CHANNEL: ${{ inputs.channel }}
@@ -420,6 +420,14 @@ jobs:
         env:
           INPUT_CHANNEL: ${{ inputs.channel }}
         run: python -m core.ci.scheduled long_step
+
+      - name: Assemble published devotional chapters after the regular long step
+        if: >-
+          !cancelled() && inputs.channel == 'tiny_genius' && inputs.action == 'long_step'
+          && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python -m tinygenius.compilations
 
       - name: Report actual Short and long video delivery
         if: always() && steps.gate.outcome == 'success' && inputs.dry_run != 'true'

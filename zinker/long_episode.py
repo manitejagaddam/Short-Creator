@@ -719,12 +719,7 @@ def score_long_script(
     )
     if caption_reads:
         craft_score -= min(35.0, caption_reads * 12.0)
-        findings.append("Use 1st-person acted dialogue on character turns, not 3rd-person picture narration.")
-    speakers_used = {str(s.get("speaker") or "") for s in scenes}
-    if len(speakers_used) < 3:
-        craft_score -= 18.0
-        findings.append("Use at least 3 distinct cast voices across the 3 acts.")
-
+        findings.append("Use a single third-person narrator across all acts.")
     word_counts = [len(re.findall(r"[A-Za-z0-9']+", _clean(s.get("narration")))) for s in scenes]
     short_punch_beats = sum(
         1
@@ -887,11 +882,11 @@ def _expand_act_scenes(
         f"- Produce {scene_count_range} scenes (aim {target_count}) with `act` set cleanly (for Act 2, split into 'Act 2a: Escalation' and 'Act 2b: Rock Bottom').\n"
         f"- Target {word_budget} spoken words and {duration_budget} total duration for this act.\n"
         "- Include 1-2 ultra-short or silent reaction punch beats (`duration_hint` 1.5-3.0s, `narration: \"\"` or <= 4 words) with `music_mood` `'record_stop'` or `'awkward_silence'` and expressive `sfx` (`'gasp'`, `'cricket'`, `'slam'`, `'sad_trombone'`).\n"
-        "- Normal dialogue/narration scenes: `duration_hint` 6.5-12.5s, 16-28 spoken words, 1st-person acted lines.\n"
+        "- Normal narrated scenes: `duration_hint` 6.5-12.5s, 16-28 spoken words, third-person storytelling.\n"
         f"- Enums: `camera_motion` from {list(VALID_CAMERA_MOTIONS)}, `transition` from {list(VALID_TRANSITIONS)}, "
         f"`sfx` from {list(LONG_VALID_SFX)}, `music_mood` from {list(VALID_MUSIC_MOODS)}, "
-        "`speaker` from ['Narrator','MainDoodle','CalmFriend','HyperFriend','ChillFriend','InventorFriend'], "
-        "`speaker_badge` from ['STORY','ME','FRIEND','BUDDY','CHILL','GENIUS'], `on_screen_text` <= 18 chars.\n"
+        "`speaker` must be Narrator, "
+        "`speaker_badge` must be STORY, `on_screen_text` <= 18 chars.\n"
         "- Every `image_prompt` (>= 20 words) describes a WIDESCREEN 16:9 watercolour stickman frame with zero text/speech bubbles.\n\n"
         "Return ONLY JSON:\n"
         "{\n"
@@ -900,7 +895,7 @@ def _expand_act_scenes(
         "    {\n"
         f'      "id": 1, "act": "{act_label}", "chapter_title": "...", "name": "...",\n'
         '      "duration_hint": 9.0, "pause_after_sec": 0.25, "narration": "...", "delivery": "panicked fast",\n'
-        '      "speaker": "MainDoodle", "speaker_badge": "ME", "camera_motion": "zoom_punch_in",\n'
+        '      "speaker": "Narrator", "speaker_badge": "STORY", "camera_motion": "zoom_punch_in",\n'
         '      "transition": "whip_pan", "on_screen_text": "NO WAY!", "sfx": "slam",\n'
         '      "music_mood": "playful", "image_prompt": "..."\n'
         "    }\n"
@@ -1077,13 +1072,12 @@ def generate_long_story(
         "You are the head comedy writer for Zinker: hand-drawn watercolour stickman comedy for Indian teens and "
         "college students (15-25). Write a cohesive, high-retention 24-40 scene 3-Act comedy special (3-6 min runtime). "
         "CRITICAL RULES:\n"
-        "1) 1st-person acted dialogue on character turns ('Bro, my battery is at 1%!' / 'Relax, I brought a potato.'); "
-        "NEVER read 3rd-person picture descriptions aloud.\n"
+        "1) One third-person narrator throughout. No conversations. Establish ordinary people, raise expectations, then overturn them with a surprising but earned joke.\n"
         "2) ZERO character proper names anywhere (use 'you', 'my friend', 'the topper', 'Mom').\n"
         "3) Every scene `image_prompt` (>= 20 words) describes a WIDESCREEN 16:9 watercolour stickman frame with "
         "consistent signature accessories and NO text/speech bubbles.\n"
         "4) Target 450-850 spoken words across 24-40 scenes (180-360s), mixing snappy 1.5-3.0s silent/reaction punch beats "
-        "(`narration: \"\"` or <=4 words, `music_mood: 'record_stop'`/`'awkward_silence'`) with acted comic dialogue.\n"
+        "(`narration: \"\"` or <=4 words, `music_mood: 'record_stop'`/`'awkward_silence'`) with comic narration.\n"
         "5) Last spoken line = callback punchline. Put engagement ask ONLY in `end_card_text` and `comment_cta`.\n"
         "Return ONLY valid JSON."
     )

@@ -21,25 +21,25 @@ def rows(category, day):
 def draft(tiny):
     lines = (
         [
-            "అమ్మా, ఈ box లో light ఎందుకు లేదు?",
-            "ఒక్కసారి మూత తీసి చూడు.",
-            "అరే, నా toy ఇక్కడే ఉంది!",
-            "మూత పెడితే మళ్ళీ కనిపిస్తుందా?",
-            "ఊహించు, చిన్న hole పెడితే ఏమవుతుంది?",
-            "అదిగో, కొంచెం light లోపలికి వచ్చింది.",
-            "ఆ వెలుగు toy మీద పడి మన కంటికి చేరింది.",
-            "అంటే నా toy దాక్కోలేదు, వెలుగే లేదు!",
+            "ఒక చిన్న ఊరిలో ఓ పాపకి paper బొమ్మలంటే చాలా ఇష్టం.",
+            "ఒక రోజు కుందేలు బొమ్మని తయారు చేసింది.",
+            "ఆ రాత్రి ఇంట్లో light పోయింది.",
+            "అమ్మ చిన్న torch వెలిగించింది.",
+            "గోడ మీద పెద్ద చెవులు కనిపించాయి.",
+            "భయంతో పాప బొమ్మని గోడ దగ్గరికి జరిపింది.",
+            "వెంటనే చెవులు చిన్నవయ్యాయి.",
+            "ఆ పెద్ద కుందేలు తన బొమ్మ నీడే అని అర్థమైంది.",
         ]
         if tiny
         else [
-            "Why is my lunch box locked?",
-            "You told me to guard your sandwich.",
-            "I meant keep it away from the others!",
-            "Relax, I hid the key somewhere safe.",
-            "Then give it to me. The bell just rang.",
-            "Remember that little pocket under the lid?",
-            "Please tell me you didn't.",
-            "Your sandwich is guarding the key.",
+            "In one house, even the neighbours waited for the boy's next invention.",
+            "He had once fixed a fan with a spoon.",
+            "Now he needed three bells and a whole Sunday.",
+            "By noon the family had planned his engineering career.",
+            "By four the neighbours were saving seats.",
+            "At five he finally opened the door.",
+            "The first uncle asked about his future.",
+            "All three bells rang until the uncle changed the subject.",
         ]
     )
     return dict(
@@ -55,7 +55,7 @@ def draft(tiny):
             dict(
                 title="Lunch",
                 narration=line,
-                speaker="CalmFriend" if i % 2 else "MainDoodle",
+                speaker="Narrator",
                 duration_hint=5.0,
                 pause_after_sec=0.60,
                 subtitle_tenglish="Ee light ela pani chesthundo telusa?",
@@ -125,7 +125,7 @@ class DailyTopics(unittest.TestCase):
             self.assertEqual(runner.save_episodes.call_count, 3)
             self.assertEqual(
                 [e["title"] for e in state["episodes"]],
-                ["inventions", "devotional", "science"],
+                ["inventions", "Krishna 01 | devotional", "science"],
             )
             state["episodes"][0].pop("script_override")
             state["episodes"][0]["creator_locked"] = True
@@ -238,7 +238,7 @@ class DailyTopics(unittest.TestCase):
     def test_revision_limit(self):
         bad = draft(False)
         for sc in bad["scenes"]:
-            sc["speaker"] = "Narrator"
+            sc["speaker"] = "CalmFriend"
         client = Mock()
         client.generate_json.return_value = (bad, "mock")
         with self.assertRaises(topics.StoryRevision):

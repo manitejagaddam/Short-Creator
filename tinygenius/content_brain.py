@@ -854,11 +854,12 @@ def _eval_zero_sec_hook(
         score -= 10.0
         findings.append("Add contrast, a number, or '?' / '!' tension in Scene 1")
     has_q = ("?" in hook_text) or ("?" in sub_hook)
-    if not has_q:
+    narrated = bool(scenes and scenes[0].get("speaker") == "Narrator")
+    if not has_q and not narrated:
         score -= 35.0
         findings.append("Scene 1 MUST open by asking a direct curiosity question ending with '?'")
     if not findings:
-        findings.append(f"Punchy 0.0s question hook ({len(words)}/{max_words} words, cliche-free)")
+        findings.append(f"Punchy 0.0s hook ({len(words)}/{max_words} words, cliche-free)")
     return max(0.0, round(score, 1)), findings, {"hook_words": len(words), "max_words": max_words, "has_question": has_q}
 
 
@@ -1165,14 +1166,14 @@ def _eval_open_curiosity_loop(
     findings: list[str] = []
     if not closing:
         return 0.0, [f"Missing Scene {last_sid} closing / takeaway"], {"has_question": False}
-    if not has_q:
+    if not has_q and not (scenes and scenes[-1].get("speaker") == "Narrator"):
         score -= 28.0
         findings.append("Closing line lacks an open '?' curiosity question")
     if dead_end:
         score -= 30.0
         findings.append("Replace dead-end signoff with a curiosity prompt")
     if not findings:
-        findings.append(f"Scene {last_sid} closes with an engaging '?' curiosity loop")
+        findings.append(f"Scene {last_sid} closes without a signoff")
     return max(0.0, round(score, 1)), findings, {"has_question": has_q}
 
 
