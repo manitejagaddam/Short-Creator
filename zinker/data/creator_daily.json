@@ -18,7 +18,7 @@
   "errors": {
     "43": "Invalid editorial output ValueError"
   },
-  "calls": 10,
+  "calls": 11,
   "rejected": [
     "43:0",
     "44:0",

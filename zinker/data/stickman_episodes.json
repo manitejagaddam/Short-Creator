@@ -6884,7 +6884,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-20T20:31:56+05:30",
-      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
+      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common campus moment and keep the pacing snappy—cut to the payoff within 3‑5 seconds. Place a clear call‑to‑action on the final frame (e.g., \"Tag your friend who…\") and avoid spo",
       "postponed_reason": "Waiting for pre-generated script in scripts.json (run --prepare-script-batch first)",
       "sunday_target_hook": "daily_relatable_snap"
     },
@@ -6935,7 +6935,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
+      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common campus moment and keep the pacing snappy—cut to the payoff within 3‑5 seconds. Place a clear call‑to‑action on the final frame (e.g., \"Tag your friend who…\") and avoid spo",
       "slot_time_adjusted_from": "09:00",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted morning_0900 09:00 -> 11:00 IST",
@@ -6984,7 +6984,7 @@
       "engine": "zinker_v2",
       "premise_source": "script_creator",
       "created_at": "2026-12-16T04:43:23+05:30",
-      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
+      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common campus moment and keep the pacing snappy—cut to the payoff within 3‑5 seconds. Place a clear call‑to‑action on the final frame (e.g., \"Tag your friend who…\") and avoid spo",
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 16:30 IST",
@@ -7235,7 +7235,7 @@
       "engine": "zinker_v2",
       "premise_source": "script_creator",
       "created_at": "2026-12-16T04:43:23+05:30",
-      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
+      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common campus moment and keep the pacing snappy—cut to the payoff within 3‑5 seconds. Place a clear call‑to‑action on the final frame (e.g., \"Tag your friend who…\") and avoid spo",
       "sunday_target_hook": "daily_relatable_snap",
       "playlist_volume": 1,
       "llm_source": "script_creator",
@@ -7489,7 +7489,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
+      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common campus moment and keep the pacing snappy—cut to the payoff within 3‑5 seconds. Place a clear call‑to‑action on the final frame (e.g., \"Tag your friend who…\") and avoid spo",
       "slot_time_adjusted_from": "09:00",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted morning_0900 09:00 -> 11:00 IST",
@@ -7544,7 +7544,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
+      "dynamic_insights_note": "Start each short with a punchy, relatable hook that mirrors a common campus moment and keep the pacing snappy—cut to the payoff within 3‑5 seconds. Place a clear call‑to‑action on the final frame (e.g., \"Tag your friend who…\") and avoid spo",
       "sunday_target_hook": "daily_relatable_snap"
     },
     {
