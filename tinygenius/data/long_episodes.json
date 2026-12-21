@@ -22,7 +22,7 @@
       ],
       "tts_provider": "auto",
       "subtitle_style": "telugu",
-      "status": "script_ready",
+      "status": "rendering_day_1",
       "llm_source": "editorial",
       "word_count": 420,
       "story_override": {
@@ -282,13 +282,63 @@
       "critic_score": 99.1,
       "scenes_total": 24,
       "broll_scenes": [],
-      "rendered_scene_ids": [],
-      "scenes_done": 0,
+      "rendered_scene_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "scenes_done": 12,
       "max_images_per_day": 12,
       "prep_days_needed": 2,
-      "prep_day_index": 0,
-      "scheduled_date": "2026-12-20",
-      "updated_at": "2026-12-21T01:52:07.461115+05:30"
+      "prep_day_index": 1,
+      "scheduled_date": "2026-12-22",
+      "updated_at": "2026-12-21T17:53:08.450655+05:30",
+      "staged_scenes_urls": {
+        "scene_001.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_001.png",
+        "scene_002.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_002.png",
+        "scene_003.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_003.png",
+        "scene_004.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_004.png",
+        "scene_005.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_005.png",
+        "scene_006.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_006.png",
+        "scene_007.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_007.png",
+        "scene_008.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_008.png",
+        "scene_009.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_009.png",
+        "scene_010.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_010.png",
+        "scene_011.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_011.png",
+        "scene_012.png": "https://hpjicwtndgxrcqeytjnn.supabase.co/storage/v1/object/public/studio-media/long_staging/long_ep_01/scene_012.png"
+      },
+      "last_prep_utc_date": "2026-12-21",
+      "batches": [
+        {
+          "day_index": 1,
+          "utc_date": "2026-12-21",
+          "scene_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "count": 12,
+          "neurons_est": 2400
+        }
+      ]
     }
   ]
 }
