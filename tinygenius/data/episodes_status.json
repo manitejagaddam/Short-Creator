@@ -2214,7 +2214,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:12.376966+00:00",
-      "updated_at": "2026-12-21T00:57:45+05:30",
+      "updated_at": "2026-12-20T19:27:47.445046+00:00",
       "last_uploaded_at": "2026-12-13T23:34:10+05:30",
       "visual_verified": true,
       "hook_framework": "impossible_number",
@@ -3454,9 +3454,9 @@
           "pause_after_sec": 0.12
         }
       ],
-      "hook_framework": "impossible_number",
       "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
-      "sunday_target_hook": "curiosity_gap"
+      "sunday_target_hook": "curiosity_gap",
+      "hook_framework": "impossible_number"
     },
     {
       "episode_id": 83,
@@ -4014,10 +4014,10 @@
       "episode_id": 9,
       "sequence_no": 52,
       "playlist_key": "indian_history_wonders_v1",
-      "day": 14,
-      "week": 2,
+      "day": 16,
+      "week": 3,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-20",
+      "scheduled_date": "2026-12-22",
       "slot": "slot_2_1030",
       "publish_time_ist": "10:30",
       "series": "Series 2: Indian History, Legends & World Wonders",
@@ -4051,10 +4051,9 @@
         "curious kids"
       ],
       "instagram_caption": "",
-      "status": "generated",
+      "status": "pending",
       "video_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_09_panchatantra_the_monkey_who_left_his_heart_on_a_tree.mp4",
       "poster_path": "tinygenius/output/02_indian_history_legends_and_world_wonders/ep_09_panchatantra_the_monkey_who_left_his_heart_on_a_tree_poster.png",
-      "storage_video_url": "https://res.cloudinary.com/vlxrnf2m/video/upload/v1797310836/tiny_genius/episodes/ep_9.mp4",
       "storage_poster_url": null,
       "youtube_url": null,
       "youtube_playlist_id": "PLHv3-74K5IjM",
@@ -4067,9 +4066,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-17T06:48:40.009399+00:00",
+      "updated_at": "2026-12-21T08:32:23+05:30",
       "last_uploaded_at": "2026-12-16T15:31:57+05:30",
-      "postponed_reason": "Upload pacing active: wait ~26m (min_gap_minutes=60)",
+      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [2]/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry.",
       "script_override": [
         {
           "id": 1,
@@ -4135,8 +4134,6 @@
           "pause_after_sec": 0.1
         }
       ],
-      "visual_verified": true,
-      "cloudinary_public_id": "tiny_genius/episodes/ep_9",
       "hook_framework": "curiosity_gap"
     },
     {
@@ -6184,9 +6181,14 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-14T17:11:45.000317+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:47.782592+00:00",
       "tts_lang": "te-IN",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
+      "sunday_target_hook": "myth_buster",
       "hook_framework": "curiosity_gap",
+      "slot_time_adjusted_from": "07:30",
+      "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
       "topic_category": "free",
       "topic_source": "llm_queue",
       "queue_llm_source": "groq:openai/gpt-oss-120b",
@@ -6198,12 +6200,7 @@
         "school quiz tricks",
         "indian legends short",
         "telugu kids facts"
-      ],
-      "slot_time_adjusted_from": "07:30",
-      "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
-      "sunday_target_hook": "myth_buster"
+      ]
     },
     {
       "episode_id": 107,
@@ -6377,9 +6374,12 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:48.105503+00:00",
       "tts_lang": "te-IN",
       "hook_framework": "impossible_number",
+      "slot_time_adjusted_from": "07:30",
+      "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
       "topic_category": "free",
       "topic_source": "llm_queue",
       "queue_llm_source": "groq:openai/gpt-oss-120b",
@@ -6390,10 +6390,7 @@
         "telugu math shorts",
         "finger math trick",
         "school brain hacks"
-      ],
-      "slot_time_adjusted_from": "07:30",
-      "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      ]
     },
     {
       "episode_id": 109,
@@ -6793,9 +6790,12 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:48.411162+00:00",
       "tts_lang": "te-IN",
       "hook_framework": "impossible_number",
+      "slot_time_adjusted_from": "07:30",
+      "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
       "topic_category": "free",
       "topic_source": "llm_queue",
       "queue_llm_source": "groq:openai/gpt-oss-120b",
@@ -6807,10 +6807,7 @@
         "space launch",
         "telugu kids",
         "isro"
-      ],
-      "slot_time_adjusted_from": "07:30",
-      "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      ]
     },
     {
       "episode_id": 157,
@@ -6954,6 +6951,8 @@
         }
       ],
       "tts_lang": "te-IN",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
+      "sunday_target_hook": "impossible_number",
       "guess_prompt": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?",
       "cheat_sheet": {
         "title": "A Paper Pizza With Two Straight Cuts",
@@ -6965,9 +6964,7 @@
       },
       "topic_category": "free",
       "topic_source": "script_creator",
-      "quiz_question": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
-      "sunday_target_hook": "impossible_number"
+      "quiz_question": "ఇప్పుడు రెండో గీత ఎటు గీయాలి?"
     },
     {
       "episode_id": 158,
@@ -7069,9 +7066,12 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:48.737608+00:00",
       "tts_lang": "te-IN",
       "hook_framework": "curiosity_gap",
+      "slot_time_adjusted_from": "07:30",
+      "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
       "topic_category": "free",
       "topic_source": "llm_queue",
       "queue_llm_source": "groq:openai/gpt-oss-120b",
@@ -7082,10 +7082,7 @@
         "telugu space facts kids",
         "chandrayaan fun facts",
         "cosmic adventures telugu"
-      ],
-      "slot_time_adjusted_from": "07:30",
-      "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      ]
     },
     {
       "episode_id": 110,
@@ -7243,14 +7240,14 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:49.122165+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b"
     },
     {
       "episode_id": 114,
@@ -7527,14 +7524,14 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:49.453404+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "groq:openai/gpt-oss-120b",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "groq:openai/gpt-oss-120b"
     },
     {
       "episode_id": 118,
@@ -7583,7 +7580,7 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-17T06:48:43.385766+00:00",
+      "updated_at": "2026-12-20T19:27:49.807148+00:00",
       "tts_lang": "te-IN",
       "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
       "sunday_target_hook": "curiosity_gap",
@@ -7692,14 +7689,14 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:50.176524+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "gemini:gemini-3.5-flash-lite",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "gemini:gemini-3.5-flash-lite"
     },
     {
       "episode_id": 122,
@@ -7803,12 +7800,12 @@
       "created_at": "2026-12-15T17:44:37.016105+00:00",
       "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
+      "sunday_target_hook": "curiosity_gap",
       "topic_category": "tech",
       "topic_source": "llm_queue",
       "queue_llm_source": "groq:openai/gpt-oss-120b",
-      "daily_context": "Inspires kids with real ISRO Aditya-L1 and NASA solar space imagery.",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
-      "sunday_target_hook": "curiosity_gap"
+      "daily_context": "Inspires kids with real ISRO Aditya-L1 and NASA solar space imagery."
     },
     {
       "episode_id": 121,
@@ -7857,14 +7854,14 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:50.487367+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
-      "topic_source": "llm_queue",
-      "queue_llm_source": "gemini:gemini-3.5-flash-lite",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free",
+      "topic_source": "llm_queue",
+      "queue_llm_source": "gemini:gemini-3.5-flash-lite"
     },
     {
       "episode_id": 126,
@@ -8017,12 +8014,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:50.78035+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free"
     },
     {
       "episode_id": 128,
@@ -8071,14 +8068,14 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:51.086884+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "god",
+      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
+      "sunday_target_hook": "curiosity_gap",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
-      "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
-      "sunday_target_hook": "curiosity_gap"
+      "topic_category": "god"
     },
     {
       "episode_id": 127,
@@ -8178,12 +8175,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:51.406174+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free"
     },
     {
       "episode_id": 130,
@@ -8234,9 +8231,9 @@
       "created_at": "2026-12-15T21:31:31.854495+00:00",
       "updated_at": "2026-12-17T06:48:43.385766+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "god",
       "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
-      "sunday_target_hook": "curiosity_gap"
+      "sunday_target_hook": "curiosity_gap",
+      "topic_category": "god"
     },
     {
       "episode_id": 132,
@@ -8336,12 +8333,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-15T21:31:31.854495+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:51.713566+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free"
     },
     {
       "episode_id": 134,
@@ -8492,12 +8489,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T00:59:29.656403+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:52.039651+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free"
     },
     {
       "episode_id": 138,
@@ -8648,12 +8645,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T03:41:24.682054+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:52.407899+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "tech",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "tech"
     },
     {
       "episode_id": 140,
@@ -8804,12 +8801,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T03:41:24.682054+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:52.731951+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free"
     },
     {
       "episode_id": 143,
@@ -8960,12 +8957,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T05:01:28.672649+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:53.032856+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free"
     },
     {
       "episode_id": 146,
@@ -9116,12 +9113,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T05:01:28.672649+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:53.328066+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "tech",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "tech"
     },
     {
       "episode_id": 149,
@@ -9272,12 +9269,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T06:47:07.960278+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:53.613039+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free"
     },
     {
       "episode_id": 152,
@@ -9428,12 +9425,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T06:47:07.960278+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:53.904815+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free"
     },
     {
       "episode_id": 155,
@@ -9584,12 +9581,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T07:29:33.617094+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:54.222324+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free"
     },
     {
       "episode_id": 160,
@@ -9740,12 +9737,12 @@
       "llm_source": null,
       "visual_source": null,
       "created_at": "2026-12-16T13:24:44.516515+00:00",
-      "updated_at": "2026-12-21T00:57:30+05:30",
+      "updated_at": "2026-12-20T19:27:54.629182+00:00",
       "tts_lang": "te-IN",
-      "topic_category": "free",
       "slot_time_adjusted_from": "07:30",
       "slot_time_adjusted_at": "2026-12-21T00:57:30+05:30",
-      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST"
+      "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted slot_1_0730 07:30 -> 09:30 IST",
+      "topic_category": "free"
     },
     {
       "episode_id": 162,
@@ -10226,34 +10223,52 @@
     },
     {
       "episode_id": 166,
+      "sequence_no": 166,
+      "playlist_key": "animals_inventions_v1",
+      "day": 14,
+      "week": 2,
+      "week_label": "",
       "scheduled_date": "2026-12-20",
       "slot": "slot_5_1900",
       "publish_time_ist": "19:00",
-      "day": 14,
-      "week": 2,
-      "status": "uploaded",
-      "topic_source": "script_creator",
-      "sequence_no": 166,
-      "title": "How a Stubborn Burr Invented the Velcro on Your Shoes",
-      "playlist_key": "animals_inventions_v1",
+      "series": "Series 3: Amazing Animals & Cool Inventions",
+      "series_key": "animals_inventions",
       "playlist_name": "Tiny Genius: Amazing Animals & Cool Inventions",
       "playlist_volume": 1,
-      "llm_source": "script_override",
-      "hook": "బొబ్బలు మీ షూకు ఎందుకు అంటిస్తాయి?",
-      "youtube_playlist_id": "PLQWGD97tWyDk",
-      "series_key": "animals_inventions",
-      "series": "Series 3: Amazing Animals & Cool Inventions",
-      "use_mascot": false,
+      "playlist_order": 18,
       "visual_mode": "hybrid_story_explainer",
-      "tts_lang": "te-IN",
+      "use_mascot": false,
+      "title": "How a Stubborn Burr Invented the Velcro on Your Shoes",
+      "hook": "బొబ్బలు మీ షూకు ఎందుకు అంటిస్తాయి?",
       "takeaway": "ప్రకృతిని గమనించడం ఆవిష్కారాన్ని సృష్టిస్తుంది",
-      "topic_category": "tech",
+      "visual_idea": "View from waist up shows the child's right hand pulling the red Velcro strap on his shoe, fingers curled around tiny hooks; his wide eyes sparkle with curiosity; a single burr lies beside the shoe; streaming warm light from left highlights the strap against a soft pastel background, leaving the lower quarter empty. Child in bright yellow shirt, denim shorts, brown shoes with red Velcro straps; coat navy blue; burr brown; George de Mestral in white lab coat, silver. Vertical 9:16, clear lower quarter, no lettering.",
+      "youtube_title": "",
+      "youtube_description": "",
       "youtube_tags": [
         "Telugu",
         "Tiny Genius",
         "Kids Education",
         "inventions"
       ],
+      "instagram_caption": "",
+      "status": "uploaded",
+      "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_166_how_a_stubborn_burr_invented_the_velcro_on_your_shoes.mp4",
+      "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_166_how_a_stubborn_burr_invented_the_velcro_on_your_shoes_poster.png",
+      "storage_video_url": null,
+      "storage_poster_url": null,
+      "youtube_url": "https://www.youtube.com/shorts/yCzBJAEWy2k",
+      "youtube_playlist_id": "PLQWGD97tWyDk",
+      "youtube_scheduled_at": null,
+      "instagram_url": "https://www.instagram.com/reel/DhLfhs6gBJA/",
+      "instagram_schedule_note": null,
+      "facebook_url": null,
+      "facebook_scheduled_at": null,
+      "critic_score": 97.1,
+      "llm_source": "script_override",
+      "visual_source": "cloudflare_flux",
+      "created_at": "2026-12-20T16:03:00.594075+00:00",
+      "updated_at": "2026-12-20T17:59:14.968795+00:00",
+      "last_uploaded_at": "2026-12-20T23:29:13+05:30",
       "script_override": [
         {
           "id": 1,
@@ -10347,8 +10362,10 @@
           "deity": ""
         }
       ],
+      "visual_verified": true,
+      "tts_lang": "te-IN",
+      "hook_framework": "curiosity_gap",
       "guess_prompt": "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
-      "quiz_question": "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
       "cheat_sheet": {
         "title": "How a Stubborn Burr Invented the Velcro on",
         "bullets": [
@@ -10357,78 +10374,11 @@
           "నిర్మాణం ప్రకృతిలోని పద్ధతి"
         ]
       },
-      "visual_idea": "View from waist up shows the child's right hand pulling the red Velcro strap on his shoe, fingers curled around tiny hooks; his wide eyes sparkle with curiosity; a single burr lies beside the shoe; streaming warm light from left highlights the strap against a soft pastel background, leaving the lower quarter empty. Child in bright yellow shirt, denim shorts, brown shoes with red Velcro straps; coat navy blue; burr brown; George de Mestral in white lab coat, silver. Vertical 9:16, clear lower quarter, no lettering.",
-      "critic_score": 97.1,
-      "updated_at": "2026-12-20T23:29:14+05:30",
-      "creator": {
-        "date": "2026-12-20",
-        "version": 1,
-        "hash": "7ba2ed21e6f19e15817d466ab644a549cc6897bae9221d10eb23c9675651de5d",
-        "category": "inventions",
-        "source": null,
-        "card": "inventions",
-        "facts": [
-          {
-            "claim": "George de Mestral invented hook‑and‑loop fasteners (Velcro) after observing burrs clinging to clothing.",
-            "sources": [
-              {
-                "url": "https://www.invent.org/inductees/george-de-mestral",
-                "quote": "The idea came to him after observing the way a burr's barbed hooks clung to clothing."
-              }
-            ]
-          }
-        ],
-        "score": 97.1,
-        "revisions": 0,
-        "prompt_repairs": 0,
-        "topic_score": 88.19,
-        "topic_fallback": false,
-        "selected": true,
-        "script_fallback": false,
-        "prompt_score": null,
-        "reserve": 24,
-        "without_script": "91c0aa60cf5005fdce36cdb9c9891b96081f943491cd4bf24f33fa61a93b4d10"
-      },
-      "playlist_order": 18,
-      "visual_source": "cloudflare_flux",
-      "hook_framework": "curiosity_gap",
       "bgm_preset": "tech_chip_pulse",
       "subtitle_style": "tenglish",
-      "video_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_166_how_a_stubborn_burr_invented_the_velcro_on_your_shoes.mp4",
-      "visual_verified": true,
-      "poster_path": "tinygenius/output/03_amazing_animals_and_cool_inventions/ep_166_how_a_stubborn_burr_invented_the_velcro_on_your_shoes_poster.png",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "upload_operations": {
-        "youtube": {
-          "title_hash": "17c64a2a827f697030d271a27a9158058afaeb4b31a60c4c0dc3460020ff7ab2",
-          "key": "tiny_genius:short:166:youtube:41d43bbc0f3bc6adb4a4a2bcde0cd906844459c40873c2293f2cb943a508b3d2",
-          "attempt": "611c24640abb494182d70065c2c0730b",
-          "status": "confirmed",
-          "day": "2026-12-20",
-          "started": "2026-12-20T23:26:37.644626+05:30",
-          "receipt": {
-            "video_id": "yCzBJAEWy2k",
-            "url": "https://www.youtube.com/shorts/yCzBJAEWy2k"
-          }
-        },
-        "instagram": {
-          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "key": "tiny_genius:short:166:instagram:41d43bbc0f3bc6adb4a4a2bcde0cd906844459c40873c2293f2cb943a508b3d2",
-          "attempt": "ea5b03e1119b4b3b9333c74de05c67ad",
-          "status": "confirmed",
-          "day": "2026-12-20",
-          "started": "2026-12-20T23:26:46.833668+05:30",
-          "receipt": {
-            "media_id": "18118454075152686",
-            "url": "https://www.instagram.com/reel/DhLfhs6gBJA/"
-          }
-        }
-      },
-      "youtube_url": "https://www.youtube.com/shorts/yCzBJAEWy2k",
-      "youtube_uploaded_at": "2026-12-20T23:26:43+05:30",
-      "last_uploaded_at": "2026-12-20T23:29:13+05:30",
-      "ig_media_id": "18118454075152686",
-      "instagram_url": "https://www.instagram.com/reel/DhLfhs6gBJA/"
+      "topic_category": "tech",
+      "topic_source": "script_creator",
+      "quiz_question": "బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?"
     },
     {
       "episode_id": 165,

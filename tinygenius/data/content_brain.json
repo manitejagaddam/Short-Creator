@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-12-21T00:57:40+05:30",
+  "updated_at": "2026-12-20T19:27:41.199695+00:00",
   "active_strategy": "groq:openai/gpt-oss-120b",
   "hook_frameworks": {
     "curiosity_gap": {
@@ -14,15 +14,15 @@
       ],
       "enabled": true,
       "performance": {
-        "episode_count": 21,
-        "views": 3420,
-        "views_per_day": 77.88,
         "likes": 24,
-        "comments": 37,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.007,
         "score": 61.98,
-        "insufficient_data": false
+        "views": 3420,
+        "comments": 37,
+        "episode_count": 21,
+        "views_per_day": 77.88,
+        "like_view_ratio": 0.007,
+        "insufficient_data": false,
+        "avg_view_percentage": null
       },
       "analytics_rank": 1
     },
@@ -38,15 +38,15 @@
       ],
       "enabled": true,
       "performance": {
-        "episode_count": 2,
-        "views": 19,
-        "views_per_day": 1.88,
         "likes": 0,
-        "comments": 4,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.0,
         "score": 53.63,
-        "insufficient_data": true
+        "views": 19,
+        "comments": 4,
+        "episode_count": 2,
+        "views_per_day": 1.88,
+        "like_view_ratio": 0.0,
+        "insufficient_data": true,
+        "avg_view_percentage": null
       },
       "analytics_rank": 3
     },
@@ -61,15 +61,15 @@
       ],
       "enabled": true,
       "performance": {
-        "episode_count": 4,
-        "views": 606,
-        "views_per_day": 53.0,
         "likes": 5,
-        "comments": 7,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.0083,
         "score": 58.69,
-        "insufficient_data": true
+        "views": 606,
+        "comments": 7,
+        "episode_count": 4,
+        "views_per_day": 53.0,
+        "like_view_ratio": 0.0083,
+        "insufficient_data": true,
+        "avg_view_percentage": null
       },
       "analytics_rank": 2
     },
@@ -84,15 +84,15 @@
       ],
       "enabled": true,
       "performance": {
-        "episode_count": 4,
-        "views": 21,
-        "views_per_day": 1.91,
         "likes": 0,
-        "comments": 9,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.0,
         "score": 50.79,
-        "insufficient_data": true
+        "views": 21,
+        "comments": 9,
+        "episode_count": 4,
+        "views_per_day": 1.91,
+        "like_view_ratio": 0.0,
+        "insufficient_data": true,
+        "avg_view_percentage": null
       },
       "analytics_rank": 4
     }
@@ -162,15 +162,15 @@
       "visual_focus": "Full-bleed 2D Indian/Telugu storybook art with temple gopurams, brass deepams, marigold garlands, golden-hour lighting, and NO mascot or embedded text.",
       "narrative_arc": "0.0s vivid moment -> challenge or wonder -> divine wisdom/courage -> heartwarming moral -> gentle reflection question",
       "performance": {
-        "episode_count": 7,
-        "views": 418,
-        "views_per_day": 11.6,
         "likes": 8,
-        "comments": 12,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.0191,
         "score": 51.15,
-        "insufficient_data": false
+        "views": 418,
+        "comments": 12,
+        "episode_count": 7,
+        "views_per_day": 11.6,
+        "like_view_ratio": 0.0191,
+        "insufficient_data": false,
+        "avg_view_percentage": null
       },
       "analytics_rank": 3
     },
@@ -187,15 +187,15 @@
       "visual_focus": "Rich 2D storybook scenes of Vijayanagara courts, Lepakshi hanging pillar, ancient Telugu architecture, and heroes with NO mascot or embedded text.",
       "narrative_arc": "0.0s astonishing feat -> historical puzzle -> ingenious craft/bravery -> enduring legacy -> wonder question",
       "performance": {
-        "episode_count": 5,
-        "views": 87,
-        "views_per_day": 3.37,
         "likes": 0,
-        "comments": 10,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.0,
         "score": 48.81,
-        "insufficient_data": false
+        "views": 87,
+        "comments": 10,
+        "episode_count": 5,
+        "views_per_day": 3.37,
+        "like_view_ratio": 0.0,
+        "insufficient_data": false,
+        "avg_view_percentage": null
       },
       "analytics_rank": 4
     },
@@ -211,15 +211,15 @@
       "visual_focus": "Dynamic 2D wildlife or Indian/Telugu inventor scenes showing clear action, close-up adaptations, or eureka moments with NO mascot or text.",
       "narrative_arc": "0.0s surprising superpower -> everyday obstacle -> clever twist or mechanism -> real-world impact -> curiosity prompt",
       "performance": {
-        "episode_count": 4,
-        "views": 146,
-        "views_per_day": 67.49,
         "likes": 1,
-        "comments": 8,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.0068,
         "score": 60.83,
-        "insufficient_data": true
+        "views": 146,
+        "comments": 8,
+        "episode_count": 4,
+        "views_per_day": 67.49,
+        "like_view_ratio": 0.0068,
+        "insufficient_data": true,
+        "avg_view_percentage": null
       },
       "analytics_rank": 5
     },
@@ -236,15 +236,15 @@
       "visual_focus": "Animated HTML5/SVG cross-section diagrams (arrows, thermal/pressure cues, bold callouts inside x=120..1176, y=280..1140) with Mascot ON.",
       "narrative_arc": "0.0s everyday Telugu home/school paradox -> intuitive wrong guess -> zoomed-in diagram mechanism -> aha reveal -> look-around challenge",
       "performance": {
-        "episode_count": 6,
-        "views": 445,
-        "views_per_day": 37.71,
         "likes": 3,
-        "comments": 12,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.0067,
         "score": 56.72,
-        "insufficient_data": false
+        "views": 445,
+        "comments": 12,
+        "episode_count": 6,
+        "views_per_day": 37.71,
+        "like_view_ratio": 0.0067,
+        "insufficient_data": false,
+        "avg_view_percentage": null
       },
       "analytics_rank": 2
     },
@@ -261,15 +261,15 @@
       "visual_focus": "Animated HTML5/SVG orbital diagrams, ISRO rocket cutaways, and kid-scale comparisons inside x=120..1176, y=280..1140 with Mascot ON.",
       "narrative_arc": "0.0s cosmic contrast -> zoom into Sriharikota/space -> physical law in action -> Telugu kid-scale comparison -> stargazing question",
       "performance": {
-        "episode_count": 3,
-        "views": 577,
-        "views_per_day": 61.42,
         "likes": 4,
-        "comments": 6,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.0069,
         "score": 60.1,
-        "insufficient_data": true
+        "views": 577,
+        "comments": 6,
+        "episode_count": 3,
+        "views_per_day": 61.42,
+        "like_view_ratio": 0.0069,
+        "insufficient_data": true,
+        "avg_view_percentage": null
       },
       "analytics_rank": 6
     },
@@ -286,15 +286,15 @@
       "visual_focus": "Animated HTML5/SVG chunky number blocks, Telugu daily-life props (mangoes, cricket balls), and bold callouts inside x=120..1176, y=280..1140 with Mascot ON.",
       "narrative_arc": "0.0s seemingly impossible Telugu kid math puzzle -> clever pattern reveal -> step-by-step visual proof -> instant trick -> try-it challenge",
       "performance": {
-        "episode_count": 6,
-        "views": 2393,
-        "views_per_day": 180.03,
         "likes": 13,
-        "comments": 9,
-        "avg_view_percentage": null,
-        "like_view_ratio": 0.0054,
         "score": 68.27,
-        "insufficient_data": false
+        "views": 2393,
+        "comments": 9,
+        "episode_count": 6,
+        "views_per_day": 180.03,
+        "like_view_ratio": 0.0054,
+        "insufficient_data": false,
+        "avg_view_percentage": null
       },
       "analytics_rank": 1,
       "exploration_hook": "impossible_number"
