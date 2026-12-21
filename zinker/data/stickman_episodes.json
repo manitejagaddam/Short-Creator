@@ -6884,7 +6884,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-20T20:31:56+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook that mirrors a common campus dilemma within the first 3 seconds, then jump into fast‑paced, exaggerated slapstick that resolves the problem in under 15 seconds. Place a clear on‑screen call‑to‑action (e.g., “T",
+      "dynamic_insights_note": "Open each short with a punchy, relatable hook that mirrors a typical campus moment within the first 2‑3 seconds, then keep the pacing snappy and finish with a clear on‑screen call‑to‑action like “Tag the friend who…”. Avoid spoken asks; let",
       "postponed_reason": "Waiting for pre-generated script in scripts.json (run --prepare-script-batch first)",
       "sunday_target_hook": "daily_relatable_snap"
     },
@@ -6935,7 +6935,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy visual hook that mirrors a common campus dilemma within the first 3 seconds, then jump into fast‑paced, exaggerated slapstick that resolves the problem in under 15 seconds. Place a clear on‑screen call‑to‑action (e.g., “T",
+      "dynamic_insights_note": "Open each short with a punchy, relatable hook that mirrors a typical campus moment within the first 2‑3 seconds, then keep the pacing snappy and finish with a clear on‑screen call‑to‑action like “Tag the friend who…”. Avoid spoken asks; let",
       "slot_time_adjusted_from": "09:00",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted morning_0900 09:00 -> 11:00 IST",
@@ -7269,7 +7269,7 @@
       "engine": "zinker_v2",
       "premise_source": "script_creator",
       "created_at": "2026-12-16T04:43:23+05:30",
-      "dynamic_insights_note": "Lead with a punchy visual hook that mirrors a common campus dilemma within the first 3 seconds, then jump into fast‑paced, exaggerated slapstick that resolves the problem in under 15 seconds. Place a clear on‑screen call‑to‑action (e.g., “T",
+      "dynamic_insights_note": "Open each short with a punchy, relatable hook that mirrors a typical campus moment within the first 2‑3 seconds, then keep the pacing snappy and finish with a clear on‑screen call‑to‑action like “Tag the friend who…”. Avoid spoken asks; let",
       "sunday_target_hook": "daily_relatable_snap",
       "playlist_volume": 1,
       "llm_source": "script_creator",
@@ -7523,7 +7523,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy visual hook that mirrors a common campus dilemma within the first 3 seconds, then jump into fast‑paced, exaggerated slapstick that resolves the problem in under 15 seconds. Place a clear on‑screen call‑to‑action (e.g., “T",
+      "dynamic_insights_note": "Open each short with a punchy, relatable hook that mirrors a typical campus moment within the first 2‑3 seconds, then keep the pacing snappy and finish with a clear on‑screen call‑to‑action like “Tag the friend who…”. Avoid spoken asks; let",
       "slot_time_adjusted_from": "09:00",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted morning_0900 09:00 -> 11:00 IST",
@@ -7578,7 +7578,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy visual hook that mirrors a common campus dilemma within the first 3 seconds, then jump into fast‑paced, exaggerated slapstick that resolves the problem in under 15 seconds. Place a clear on‑screen call‑to‑action (e.g., “T",
+      "dynamic_insights_note": "Open each short with a punchy, relatable hook that mirrors a typical campus moment within the first 2‑3 seconds, then keep the pacing snappy and finish with a clear on‑screen call‑to‑action like “Tag the friend who…”. Avoid spoken asks; let",
       "sunday_target_hook": "daily_relatable_snap"
     },
     {
@@ -7633,7 +7633,7 @@
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 16:30 IST",
       "updated_at": "2026-12-21T00:59:08+05:30",
-      "dynamic_insights_note": "Open with a punchy, one‑second visual that mirrors a common campus moment, then jump to a rapid 3‑second escalation that amplifies the absurdity. End with a silent on‑screen call‑to‑action (tag a friend, rate the chaos) Viewer cue: Which on",
+      "dynamic_insights_note": "Open each short with a punchy, relatable hook that mirrors a typical campus moment within the first 2‑3 seconds, then keep the pacing snappy and finish with a clear on‑screen call‑to‑action like “Tag the friend who…”. Avoid spoken asks; let",
       "sunday_target_hook": "daily_relatable_snap"
     },
     {

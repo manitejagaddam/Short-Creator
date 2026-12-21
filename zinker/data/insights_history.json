@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T16:28:38+05:30",
+  "updated_at": "2026-12-21T17:27:17+05:30",
   "youtube": {
     "ok": true,
     "channel": {
@@ -7,10 +7,22 @@
       "title": "Zinker",
       "views": 11445,
       "subscribers": 6,
-      "videos": 42
+      "videos": 43
     },
-    "videos_count": 42,
+    "videos_count": 43,
     "videos": [
+      {
+        "platform": "youtube",
+        "video_id": "-KMyTeYVBxc",
+        "url": "https://www.youtube.com/shorts/-KMyTeYVBxc",
+        "title": "The Doorbell Delivery Detective #shorts",
+        "published_at": "2026-12-21T11:01:37Z",
+        "views": 0,
+        "likes": 0,
+        "comments": 1,
+        "avg_view_percentage": null,
+        "episode_id": 44
+      },
       {
         "platform": "youtube",
         "video_id": "48tth4vJc9s",
@@ -527,6 +539,23 @@
     "media": [
       {
         "platform": "instagram",
+        "media_id": "18125965586063975",
+        "permalink": "https://www.instagram.com/reel/DhNUqzNtvAR/",
+        "caption": "I can hear my food delivery downstairs.\n\nWhich one are you? Be honest.\n\nDon't tag them—just send this silently 👀\n\n#IndianComedy #RelatableComedy #StickmanComedy #shorts #comedy #re",
+        "timestamp": "2026-12-21T11:01:53+0000",
+        "reach": 43,
+        "views": 116,
+        "plays": 116,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "saved": 0,
+        "total_interactions": 0,
+        "avg_watch_ms": 6950,
+        "episode_id": 44
+      },
+      {
+        "platform": "instagram",
         "media_id": "18055782104819827",
         "permalink": "https://www.instagram.com/reel/DhKiiF8Pb1a/",
         "caption": "I brought my lucky pen for finals.\n\nWhich one are you? Be honest.\n\nDon't tag them—just send this silently 👀\n\n#IndianComedy #RelatableComedy #StickmanComedy #shorts #comedy #reel #s",
@@ -847,23 +876,6 @@
         "total_interactions": 1,
         "avg_watch_ms": 9931,
         "episode_id": 20
-      },
-      {
-        "platform": "instagram",
-        "media_id": "17992772984879249",
-        "permalink": "https://www.instagram.com/reel/Dg7FcTvPHzL/",
-        "caption": "Ever feel like your gadget just gave up on you?\n\nTag someone whose phone battery dies instantly.\n\nSave this 28-sec doodle story and send it to the friend who needs to see it.\n\n#Sho",
-        "timestamp": "2026-12-14T09:02:27+0000",
-        "reach": 116,
-        "views": 137,
-        "plays": 137,
-        "likes": 1,
-        "comments": 1,
-        "shares": 0,
-        "saved": 0,
-        "total_interactions": 2,
-        "avg_watch_ms": 11248,
-        "episode_id": 19
       }
     ]
   },
@@ -1045,7 +1057,7 @@
       "likes": 3,
       "comments": 0,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 2,
@@ -1054,7 +1066,7 @@
       "likes": 2,
       "comments": 0,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 3,
@@ -1063,7 +1075,7 @@
       "likes": 1,
       "comments": 0,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 4,
@@ -1072,7 +1084,7 @@
       "likes": 8,
       "comments": 2,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 5,
@@ -1081,7 +1093,7 @@
       "likes": 0,
       "comments": 0,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 6,
@@ -1090,7 +1102,7 @@
       "likes": 8,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 7,
@@ -1099,7 +1111,7 @@
       "likes": 7,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 8,
@@ -1108,7 +1120,7 @@
       "likes": 7,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 9,
@@ -1117,7 +1129,7 @@
       "likes": 1,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 10,
@@ -1126,7 +1138,7 @@
       "likes": 4,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 11,
@@ -1135,7 +1147,7 @@
       "likes": 11,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 12,
@@ -1144,7 +1156,7 @@
       "likes": 9,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 13,
@@ -1153,7 +1165,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 13,
@@ -1162,7 +1174,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 14,
@@ -1171,7 +1183,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 14,
@@ -1180,7 +1192,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 15,
@@ -1189,7 +1201,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 15,
@@ -1198,7 +1210,7 @@
       "likes": 4,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 16,
@@ -1207,7 +1219,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 16,
@@ -1216,7 +1228,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 17,
@@ -1225,7 +1237,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 17,
@@ -1234,7 +1246,7 @@
       "likes": 3,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 18,
@@ -1243,7 +1255,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 18,
@@ -1252,7 +1264,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 19,
@@ -1261,16 +1273,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
-    },
-    {
-      "episode_id": 19,
-      "platform": "instagram",
-      "views": 137,
-      "likes": 1,
-      "comments": 1,
-      "avg_view_percentage": 40.32,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 19,
@@ -1279,7 +1282,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 20,
@@ -1288,7 +1291,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 20,
@@ -1297,7 +1300,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": 46.41,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 20,
@@ -1306,7 +1309,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 21,
@@ -1315,7 +1318,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 21,
@@ -1324,7 +1327,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": 18.58,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 21,
@@ -1333,7 +1336,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 22,
@@ -1342,7 +1345,7 @@
       "likes": 1,
       "comments": 0,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 23,
@@ -1351,7 +1354,7 @@
       "likes": 1,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 24,
@@ -1360,7 +1363,7 @@
       "likes": 7,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 25,
@@ -1369,7 +1372,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 25,
@@ -1378,7 +1381,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": 21.48,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 25,
@@ -1387,7 +1390,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 26,
@@ -1396,7 +1399,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 26,
@@ -1405,7 +1408,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": 34.24,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 26,
@@ -1414,7 +1417,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 27,
@@ -1423,7 +1426,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 27,
@@ -1432,7 +1435,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": 10.95,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 27,
@@ -1441,7 +1444,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 28,
@@ -1450,7 +1453,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 28,
@@ -1459,7 +1462,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": 39.47,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 28,
@@ -1468,7 +1471,7 @@
       "likes": 1,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 29,
@@ -1477,7 +1480,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 29,
@@ -1486,7 +1489,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": 23.24,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 29,
@@ -1495,7 +1498,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 30,
@@ -1504,7 +1507,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 30,
@@ -1513,7 +1516,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": 15.99,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 30,
@@ -1522,7 +1525,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 31,
@@ -1531,7 +1534,7 @@
       "likes": 0,
       "comments": 0,
       "avg_view_percentage": 39.39,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 31,
@@ -1540,7 +1543,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 32,
@@ -1549,7 +1552,7 @@
       "likes": 1,
       "comments": 0,
       "avg_view_percentage": 43.83,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 32,
@@ -1558,7 +1561,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 33,
@@ -1567,7 +1570,7 @@
       "likes": 0,
       "comments": 0,
       "avg_view_percentage": 19.42,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 33,
@@ -1576,7 +1579,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 34,
@@ -1585,7 +1588,7 @@
       "likes": 1,
       "comments": 0,
       "avg_view_percentage": 37.81,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 34,
@@ -1594,7 +1597,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 35,
@@ -1603,7 +1606,7 @@
       "likes": 0,
       "comments": 0,
       "avg_view_percentage": 34.84,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 35,
@@ -1612,7 +1615,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 36,
@@ -1621,7 +1624,7 @@
       "likes": 0,
       "comments": 0,
       "avg_view_percentage": 30.67,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 36,
@@ -1630,7 +1633,7 @@
       "likes": 1,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 37,
@@ -1639,7 +1642,7 @@
       "likes": 0,
       "comments": 0,
       "avg_view_percentage": 34.21,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 37,
@@ -1648,7 +1651,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 38,
@@ -1657,7 +1660,7 @@
       "likes": 0,
       "comments": 0,
       "avg_view_percentage": 35.08,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 38,
@@ -1666,7 +1669,7 @@
       "likes": 0,
       "comments": 1,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 39,
@@ -1675,7 +1678,7 @@
       "likes": 0,
       "comments": 0,
       "avg_view_percentage": 41.55,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 39,
@@ -1684,7 +1687,7 @@
       "likes": 0,
       "comments": 2,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 40,
@@ -1693,7 +1696,7 @@
       "likes": 1,
       "comments": 0,
       "avg_view_percentage": 34.38,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 40,
@@ -1702,7 +1705,7 @@
       "likes": 0,
       "comments": 2,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 41,
@@ -1711,7 +1714,7 @@
       "likes": 2,
       "comments": 0,
       "avg_view_percentage": 40.39,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     },
     {
       "episode_id": 41,
@@ -1720,10 +1723,35 @@
       "likes": 0,
       "comments": 2,
       "avg_view_percentage": null,
-      "fetched_at": "2026-12-21T16:28:38+05:30"
+      "fetched_at": "2026-12-21T17:27:17+05:30"
+    },
+    {
+      "episode_id": 44,
+      "platform": "instagram",
+      "views": 116,
+      "likes": 0,
+      "comments": 0,
+      "avg_view_percentage": 44.55,
+      "fetched_at": "2026-12-21T17:27:17+05:30"
+    },
+    {
+      "episode_id": 44,
+      "platform": "youtube",
+      "views": 0,
+      "likes": 0,
+      "comments": 1,
+      "avg_view_percentage": null,
+      "fetched_at": "2026-12-21T17:27:17+05:30"
     }
   ],
   "recent_comments": [
+    {
+      "platform": "youtube",
+      "video_id": "-KMyTeYVBxc",
+      "title": "The Doorbell Delivery Detective #shorts",
+      "text": "Which one are you? Be honest.",
+      "likes": 0
+    },
     {
       "platform": "youtube",
       "video_id": "48tth4vJc9s",
@@ -1928,13 +1956,6 @@
       "likes": 0
     },
     {
-      "platform": "youtube",
-      "video_id": "CGdi0OLMjiw",
-      "title": "Snoozing Seven Alarms—Then Running on Sunday! #shorts",
-      "text": "Mention a friend who would actually get dressed and run to class on a Sunday morning!",
-      "likes": 0
-    },
-    {
       "platform": "instagram",
       "media_id": "17925877245463381",
       "permalink": "https://www.instagram.com/reel/DhA0pmDhYW0/",
@@ -1989,35 +2010,28 @@
       "permalink": "https://www.instagram.com/reel/Dg7aAUohmwP/",
       "text": "Tag THAT friend who borrows a brand-new pen and returns it chewed up without the cap!",
       "likes": 0
-    },
-    {
-      "platform": "instagram",
-      "media_id": "17992772984879249",
-      "permalink": "https://www.instagram.com/reel/Dg7FcTvPHzL/",
-      "text": "Tag someone whose phone battery dies instantly.",
-      "likes": 0
     }
   ],
   "track_performance": {
     "daily_short": {
-      "videos": 28,
-      "reach_views": 5463,
-      "likes": 28,
-      "comments": 25,
+      "videos": 27,
+      "reach_views": 5326,
+      "likes": 27,
+      "comments": 24,
       "shares": 0,
       "like_view_ratio": 0.0051,
-      "score": 2655.082113642892,
-      "avg_score": 94.82
+      "score": 2573.043024790164,
+      "avg_score": 95.3
     },
     "cringe_tease": {
-      "videos": 24,
-      "reach_views": 4158,
+      "videos": 26,
+      "reach_views": 4274,
       "likes": 25,
-      "comments": 19,
+      "comments": 20,
       "shares": 0,
-      "like_view_ratio": 0.006,
-      "score": 1938.7383262941194,
-      "avg_score": 80.78
+      "like_view_ratio": 0.0058,
+      "score": 2417.459059035898,
+      "avg_score": 92.98
     },
     "comedy_long": {
       "videos": 25,
@@ -2026,8 +2040,8 @@
       "comments": 20,
       "shares": 0,
       "like_view_ratio": 0.0074,
-      "score": 2012.1611429396694,
-      "avg_score": 80.49
+      "score": 2010.5753803026828,
+      "avg_score": 80.42
     }
   },
   "hook_performance": {
@@ -2048,8 +2062,8 @@
       "comments": 1,
       "shares": 0,
       "like_view_ratio": 0.015,
-      "score": 88.09167027197554,
-      "avg_score": 22.02
+      "score": 87.0993122952434,
+      "avg_score": 21.77
     },
     "friend_roast_snap": {
       "videos": 17,
@@ -2068,8 +2082,8 @@
       "comments": 16,
       "shares": 0,
       "like_view_ratio": 0.0072,
-      "score": 1862.0694726676938,
-      "avg_score": 103.45
+      "score": 1861.4760680074392,
+      "avg_score": 103.42
     },
     "wonder_flip": {
       "videos": 0,
@@ -2108,8 +2122,8 @@
       "comments": 8,
       "shares": 0,
       "like_view_ratio": 0.0029,
-      "score": 598.7487803095593,
-      "avg_score": 66.53
+      "score": 586.3763581234974,
+      "avg_score": 65.15
     },
     "number_hook": {
       "videos": 0,
@@ -2122,24 +2136,24 @@
       "avg_score": 0.0
     },
     "cliffhanger_open": {
-      "videos": 4,
-      "reach_views": 273,
+      "videos": 6,
+      "reach_views": 389,
       "likes": 1,
-      "comments": 3,
+      "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0037,
-      "score": 211.73832629411916,
-      "avg_score": 52.93
+      "like_view_ratio": 0.0026,
+      "score": 690.4590590358987,
+      "avg_score": 115.08
     },
     "statement_snap": {
-      "videos": 8,
-      "reach_views": 426,
-      "likes": 1,
-      "comments": 7,
+      "videos": 7,
+      "reach_views": 289,
+      "likes": 0,
+      "comments": 6,
       "shares": 0,
-      "like_view_ratio": 0.0023,
-      "score": 274.0,
-      "avg_score": 34.25
+      "like_view_ratio": 0.0,
+      "score": 204.33333333333334,
+      "avg_score": 29.19
     },
     "dialogue_open": {
       "videos": 3,
@@ -2155,26 +2169,26 @@
   "ranked_tracks": [
     {
       "key": "daily_short",
-      "videos": 28,
-      "reach_views": 5463,
-      "likes": 28,
-      "comments": 25,
+      "videos": 27,
+      "reach_views": 5326,
+      "likes": 27,
+      "comments": 24,
       "shares": 0,
       "like_view_ratio": 0.0051,
-      "score": 2655.082113642892,
-      "avg_score": 94.82,
+      "score": 2573.043024790164,
+      "avg_score": 95.3,
       "qualified": true
     },
     {
       "key": "cringe_tease",
-      "videos": 24,
-      "reach_views": 4158,
+      "videos": 26,
+      "reach_views": 4274,
       "likes": 25,
-      "comments": 19,
+      "comments": 20,
       "shares": 0,
-      "like_view_ratio": 0.006,
-      "score": 1938.7383262941194,
-      "avg_score": 80.78,
+      "like_view_ratio": 0.0058,
+      "score": 2417.459059035898,
+      "avg_score": 92.98,
       "qualified": true
     },
     {
@@ -2185,8 +2199,8 @@
       "comments": 20,
       "shares": 0,
       "like_view_ratio": 0.0074,
-      "score": 2012.1611429396694,
-      "avg_score": 80.49,
+      "score": 2010.5753803026828,
+      "avg_score": 80.42,
       "qualified": true
     }
   ],
@@ -2211,8 +2225,8 @@
       "comments": 16,
       "shares": 0,
       "like_view_ratio": 0.0072,
-      "score": 1862.0694726676938,
-      "avg_score": 103.45,
+      "score": 1861.4760680074392,
+      "avg_score": 103.42,
       "qualified": true
     },
     {
@@ -2235,32 +2249,20 @@
       "comments": 8,
       "shares": 0,
       "like_view_ratio": 0.0029,
-      "score": 598.7487803095593,
-      "avg_score": 66.53,
-      "qualified": true
-    },
-    {
-      "key": "statement_snap",
-      "videos": 8,
-      "reach_views": 426,
-      "likes": 1,
-      "comments": 7,
-      "shares": 0,
-      "like_view_ratio": 0.0023,
-      "score": 274.0,
-      "avg_score": 34.25,
+      "score": 586.3763581234974,
+      "avg_score": 65.15,
       "qualified": true
     },
     {
       "key": "cliffhanger_open",
-      "videos": 4,
-      "reach_views": 273,
+      "videos": 6,
+      "reach_views": 389,
       "likes": 1,
-      "comments": 3,
+      "comments": 4,
       "shares": 0,
-      "like_view_ratio": 0.0037,
-      "score": 211.73832629411916,
-      "avg_score": 52.93,
+      "like_view_ratio": 0.0026,
+      "score": 690.4590590358987,
+      "avg_score": 115.08,
       "qualified": false
     },
     {
@@ -2276,6 +2278,18 @@
       "qualified": false
     },
     {
+      "key": "statement_snap",
+      "videos": 7,
+      "reach_views": 289,
+      "likes": 0,
+      "comments": 6,
+      "shares": 0,
+      "like_view_ratio": 0.0,
+      "score": 204.33333333333334,
+      "avg_score": 29.19,
+      "qualified": false
+    },
+    {
       "key": "contrast_gag",
       "videos": 4,
       "reach_views": 133,
@@ -2283,8 +2297,8 @@
       "comments": 1,
       "shares": 0,
       "like_view_ratio": 0.015,
-      "score": 88.09167027197554,
-      "avg_score": 22.02,
+      "score": 87.0993122952434,
+      "avg_score": 21.77,
       "qualified": false
     },
     {
@@ -2339,15 +2353,15 @@
   "top_performing_track": "daily_short",
   "top_performing_hook": "daily_relatable_snap",
   "comment_themes": [
-    "Friends tagging themselves in relatable school/college scenarios",
-    "Quick rating or challenge prompts (rate snack skill, chaos level, excuse)",
-    "Calls to share with the ‘always‑late’ or ‘UPI wizard’ friend",
-    "Everyday campus moments like last snack, queue woes, battery death"
+    "Tag‑friend challenges (e.g., who eats the last snack, who’s always late)",
+    "Rate‑or‑score prompts (e.g., rate the excuse, chaos, snack‑survival skill)",
+    "Everyday college scenarios (canteen queues, quiz panic, power‑out midnight snack)",
+    "Playful teasing of common habits (UPI wizard, battery dies, fake‑jog at doors)"
   ],
-  "dynamic_guidance": "Lead with a punchy visual hook that mirrors a common campus dilemma within the first 3 seconds, then jump into fast‑paced, exaggerated slapstick that resolves the problem in under 15 seconds. Place a clear on‑screen call‑to‑action (e.g., “Tag the friend who always grabs the last samosa”) on the end card, not in the spoken dialogue.",
+  "dynamic_guidance": "Open each short with a punchy, relatable hook that mirrors a typical campus moment within the first 2‑3 seconds, then keep the pacing snappy and finish with a clear on‑screen call‑to‑action like “Tag the friend who…”. Avoid spoken asks; let the end‑card drive shares and tags.",
   "suggested_future_hooks": [
-    "“Ever seen a canteen line turn into a marathon? Watch what happens when the bell rings!”",
-    "“Who’s the friend that always ‘forgets’ the charger? See the chaos when the power goes out!”"
+    "“Ever seen a canteen line turn into a marathon? Watch what happens at 8 AM!”",
+    "“Who’s the friend that always ‘forgets’ the bill? This one’s for you!”"
   ],
   "meta_errors": []
 }
