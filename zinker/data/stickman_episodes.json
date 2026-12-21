@@ -6884,7 +6884,7 @@
       "slot_time_adjusted_at": "2026-12-14T11:26:17+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted evening_2000 20:00 -> 18:00 IST",
       "updated_at": "2026-12-20T20:31:56+05:30",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a common campus or hostel moment, then jump quickly into fast‑paced, exaggerated slapstick before the 15‑second mark. End with a bold on‑screen call‑to‑action (e.g., \"Tag your friend who",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
       "postponed_reason": "Waiting for pre-generated script in scripts.json (run --prepare-script-batch first)",
       "sunday_target_hook": "daily_relatable_snap"
     },
@@ -6935,7 +6935,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a common campus or hostel moment, then jump quickly into fast‑paced, exaggerated slapstick before the 15‑second mark. End with a bold on‑screen call‑to‑action (e.g., \"Tag your friend who",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
       "slot_time_adjusted_from": "09:00",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted morning_0900 09:00 -> 11:00 IST",
@@ -6984,7 +6984,7 @@
       "engine": "zinker_v2",
       "premise_source": "script_creator",
       "created_at": "2026-12-16T04:43:23+05:30",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a common campus or hostel moment, then jump quickly into fast‑paced, exaggerated slapstick before the 15‑second mark. End with a bold on‑screen call‑to‑action (e.g., \"Tag your friend who",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
       "slot_time_adjusted_from": "14:30",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted afternoon_1430 14:30 -> 16:30 IST",
@@ -7004,8 +7004,6 @@
         "end_card_text": "SEND THIS TO THE CULPRIT",
         "next_tease": "",
         "critic_score": 95,
-        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
-        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
         "runtime_mode": "cringe_tease",
         "scenes": [
           {
@@ -7237,7 +7235,7 @@
       "engine": "zinker_v2",
       "premise_source": "script_creator",
       "created_at": "2026-12-16T04:43:23+05:30",
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a common campus or hostel moment, then jump quickly into fast‑paced, exaggerated slapstick before the 15‑second mark. End with a bold on‑screen call‑to‑action (e.g., \"Tag your friend who",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
       "sunday_target_hook": "daily_relatable_snap",
       "playlist_volume": 1,
       "llm_source": "script_creator",
@@ -7253,8 +7251,6 @@
         "end_card_text": "SEND THIS TO THE CULPRIT",
         "next_tease": "",
         "critic_score": 96,
-        "world_style": "2D hand-drawn stickman and doodle-man animation still inside a vibrant pastel watercolor storybook background, bold black ink outlines, minimalist white circular stick-figure heads, big expressive cartoon eyes and stretchy black stick limbs, Rico Animations and Alan Becker doodle comedy style, zero realistic humans, no human skin, no 3D human faces, vertical 9:16 portrait composition, clean uncluttered lower frame, no text, no watermarks",
-        "character_bible_prompt": "round white-headed stickman doodle character drawn with bold black ink lines, stretchy stick arms and legs, huge expressive cartoon eyes, wearing a fluttering bright tangerine neck scarf (pure stickman, NOT a human) | tall slim white oval-headed stickman doodle character drawn with bold black ink lines, wearing tiny round glasses and carrying a small sky-blue notebook (pure stickman, NOT a human) | short bouncy white round-headed stickman doodle character drawn with bold black ink lines, wearing a crooked green origami paper crown and wide excited eyes (pure stickman, NOT a human) | chubby round white-headed stickman doodle character drawn with bold black ink lines, sleepy half-lidded deadpan cartoon eyes and holding a sunny-yellow umbrella (pure stickman, NOT a human) | energetic white stickman doodle character drawn with bold black ink lines, wearing a bright purple headband and round cartoon goggles (pure stickman, NOT a human)",
         "runtime_mode": "comedy_long",
         "scenes": [
           {
@@ -7493,7 +7489,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a common campus or hostel moment, then jump quickly into fast‑paced, exaggerated slapstick before the 15‑second mark. End with a bold on‑screen call‑to‑action (e.g., \"Tag your friend who",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
       "slot_time_adjusted_from": "09:00",
       "slot_time_adjusted_at": "2026-12-21T00:59:08+05:30",
       "slot_time_adjusted_reason": "Sunday SlotOptimizer shifted morning_0900 09:00 -> 11:00 IST",
@@ -7548,7 +7544,7 @@
         "duckduckgo_search",
         "core.trends"
       ],
-      "dynamic_insights_note": "Lead with a punchy, 3‑second visual hook that mirrors a common campus or hostel moment, then jump quickly into fast‑paced, exaggerated slapstick before the 15‑second mark. End with a bold on‑screen call‑to‑action (e.g., \"Tag your friend who",
+      "dynamic_insights_note": "Lead each short with a punchy, one‑second visual hook that mirrors a common campus moment, then jump quickly into a fast‑paced, exaggerated reaction. End with a silent on‑screen call‑to‑action (e.g., \"Tag the friend who always…\") while the",
       "sunday_target_hook": "daily_relatable_snap"
     },
     {
