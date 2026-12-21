@@ -85,10 +85,13 @@ def replenish(vault, season, done, client):
 
 
 def illustrate(cfg, season, story, i, reference):
+    line = story["lines"][i]
     who = ", ".join(
         f"{k}: {v}"
         for k, v in season["cast"].items()
-        if k in ("boy", "robot") or k in story["lines"][i].lower()
+        if k == "boy"
+        or k in line.lower()
+        or (k == "robot" and "machine" in line.lower())
     )
     shot = [
         "wide establishing shot",
@@ -101,9 +104,13 @@ def illustrate(cfg, season, story, i, reference):
         "punchline detail",
     ][i]
     prompt = (
-        f"{season['look']}. {shot}. Illustrate: {story['lines'][i]} "
-        f"Context: {story['title']}. {who}. One portrait image, no letters, captions, logos or panel borders. "
-        "Use the reference for identity and palette only. Show only the characters in this action."
+        f"One full-colour portrait manga panel. {season['look']}. {shot}. Illustrate: {line} "
+        f"Cast guide: {who}. Show only people and props required by this beat. "
+        "Crisp navy linework, cel shading, expressive faces, teal shadows, golden rim light. "
+        "Match the reference character design, wardrobe and palette. Centre the action, "
+        "keep faces and important clues inside the middle 75 percent, with quiet lower space for video subtitles. "
+        "Full bleed single scene. No dialogue balloons, printed captions, logos, grids or borders."
+        + (f" Prior context only: {story['lines'][i - 1]}" if i else "")
     )
     data = call_cloudflare_flux_image(
         account_id=cfg.setting("CLOUDFLARE_ACCOUNT_ID"),

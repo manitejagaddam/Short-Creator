@@ -14,3 +14,9 @@ Use the Zinker server credentials and the private Supabase Storage bucket `zinke
 ## Rollout
 
 Run `python -m zinker.manga.pipeline check` or dispatch the Zinker Originals workflow in check mode to verify the private inventory. The workflow requires the Zinker secrets already configured in the channel. Publishing stays disabled until pilot review. The repository variable `ZINKER_ORIGINALS_ENABLED=true` enables both scheduled and manual publication on main. Remove the variable to pause. Manual daily mode is idempotent for the current IST day. Manual weekly mode catches up closed weeks. No additional timer polls for missing uploads.
+
+## Comic pages
+
+After publication the daily run builds an eight-panel colour spread and an English reading page from the same illustrations as the Short. The pilot preserves its original `storyboard.png`. Future episodes use `eNNN/grid.jpg`. Each episode stores `page.jpg` and a `comic.json` receipt with checksums. Page assembly runs after video work and retries missing receipts on the next run without invoking a writer or image provider.
+
+`published/comic.json` orders the season and `partNN/comic.json` orders each closed week. Both point at the same private files. Export all published pages locally with `python -m zinker.manga.pages --export zinker/output/manga/last-bench.cbz`. Add `--clean` for the artwork-only edition. This creates a private preview without posting to a social platform.

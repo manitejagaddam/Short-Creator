@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from core.shared.llm_router import LLMClient
+from zinker.manga.pages import sync as sync_pages
 from zinker.manga.season import materialize, replenish, validate, write_story
 from zinker.manga.storage import Vault
 
@@ -214,15 +215,25 @@ def main():
             parser.error("Publication requires --live")
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            if args.mode == "daily":
-                client = LLMClient(cfg.get_llm_config())
-                daily(runner, vault, season, state, folder, client)
-                try:
-                    follow_up(runner, vault, season, state)
-                finally:
-                    replenish(vault, season, len(state["episodes"]), client)
-            else:
-                editions(runner, vault, season, state, folder)
+            try:
+                if args.mode == "daily":
+                    client = LLMClient(cfg.get_llm_config())
+                    daily(runner, vault, season, state, folder, client)
+                    try:
+                        follow_up(runner, vault, season, state)
+                    finally:
+                        replenish(vault, season, len(state["episodes"]), client)
+                else:
+                    editions(runner, vault, season, state, folder)
+            finally:
+                # Do not make a confirmed video depend on page layout or storage.
+                rows = state["episodes"]
+                sync_pages(
+                    vault,
+                    season,
+                    rows,
+                    weeks(rows, runner.now().date()) if args.mode == "weekly" else (),
+                )
     finally:
         runner.close()
 

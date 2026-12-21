@@ -79,6 +79,52 @@ class Originals(unittest.TestCase):
         self.assertEqual(len(state["editions"]["complete"]["sources"]), 14)
         client.generate_json.assert_not_called()
 
+    def test_comic_pages_are_ordered_and_reusable(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+
+        from PIL import Image
+
+        from zinker.manga import pages
+
+        v = Memory()
+        season = {"title": "Pilot"}
+        v.put("opening.json", [script(), script()])
+        v.put("storyboard.png", b"original sheet")
+        rows = []
+        for n in (1, 2):
+            key = f"e{n:03}"
+            rows.append(dict(key=key, number=n, video=f"watch-{n}"))
+            for i, path in enumerate(pages.panel_paths(n)):
+                buf = BytesIO()
+                Image.new("RGB", (90, 160), (20 + i * 30, 60, 30)).save(buf, "PNG")
+                v.put(path, buf.getvalue())
+        with patch.object(s, "illustrate") as artist:
+            result = pages.sync(v, season, rows, [rows])
+            artist.assert_not_called()
+        self.assertEqual(v.read("part01/comic.json"), result)
+        self.assertEqual(result[0]["grid"], "storyboard.png")
+        with Image.open(BytesIO(v.get("e002/grid.jpg"))) as grid:
+            for i in range(8):
+                self.assertAlmostEqual(
+                    grid.getpixel((256 + i % 4 * 512, 450 + i // 4 * 910))[0],
+                    20 + i * 30,
+                    delta=3,
+                )
+        with patch.object(pages, "compose", side_effect=AssertionError("rebuilt")):
+            self.assertEqual(pages.sync(v, season, rows), result)
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / "season.cbz"
+            pages.export(v, result, output)
+            with ZipFile(output) as z:
+                self.assertEqual(z.namelist(), ["001.jpg", "002.jpg"])
+                self.assertEqual(z.read("002.jpg"), v.get("e002/page.jpg"))
+            v.put("e002/page.jpg", b"corrupt", replace=True)
+            with self.assertRaises(ValueError):
+                pages.export(v, result, output)
+        with self.assertRaises(ValueError):
+            pages.sync(v, season, rows[::-1])
+
     def test_unknown_upload_never_reposts(self):
         v = Memory()
         api = Mock(side_effect=TimeoutError)
