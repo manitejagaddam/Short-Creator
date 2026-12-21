@@ -247,13 +247,13 @@
       }
     },
     "2026-12-21": {
-      "used": 1027,
+      "used": 1137,
       "calls": {
         "list": 3,
-        "upload": 4,
+        "upload": 5,
         "thumbnail": 4,
         "comment": 4,
-        "playlist_insert": 4,
+        "playlist_insert": 5,
         "caption": 1
       },
       "operations": {
@@ -373,6 +373,18 @@
         ],
         "a7e708d049c64545bf3aae2b8481332e": [
           51,
+          "playlist_insert",
+          1,
+          0
+        ],
+        "originals-e001": [
+          5,
+          "upload",
+          1,
+          0
+        ],
+        "fefbbb025adb4fa5b14b70042c60c9e8": [
+          105,
           "playlist_insert",
           1,
           0
