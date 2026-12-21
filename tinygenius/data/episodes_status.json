@@ -3343,10 +3343,10 @@
       "episode_id": 69,
       "sequence_no": 47,
       "playlist_key": "devotional_stories_v1",
-      "day": 12,
-      "week": 2,
+      "day": 17,
+      "week": 3,
       "week_label": "Week 2 (2026-12-14 to 2026-12-20)",
-      "scheduled_date": "2026-12-18",
+      "scheduled_date": "2026-12-23",
       "slot": "slot_3_1330",
       "publish_time_ist": "13:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -3386,9 +3386,9 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux",
       "created_at": "2026-12-07T17:20:13.374441+00:00",
-      "updated_at": "2026-12-17T15:07:18.128297+00:00",
+      "updated_at": "2026-12-22T01:40:33+05:30",
       "last_uploaded_at": "2026-12-16T10:31:54+05:30",
-      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [7]/7 (Cloudflare FLUX, Gemini Image, and media search unavailable or exhausted); finished scenes are cached and will be reused on retry.",
+      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [7]/7 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry.",
       "script_override": [
         {
           "id": 1,
@@ -4413,6 +4413,7 @@
       "status": "uploaded",
       "video_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_96_when_galaxies_collide_cosmic_fireworks_unveiled.mp4",
       "poster_path": "tinygenius/output/05_space_and_cosmic_adventures/ep_96_when_galaxies_collide_cosmic_fireworks_unveiled_poster.png",
+      "storage_video_url": null,
       "storage_poster_url": null,
       "youtube_url": "https://www.youtube.com/shorts/eJqMtMdjaVM",
       "youtube_playlist_id": "PLcoX6XRadycc",
@@ -4425,7 +4426,8 @@
       "llm_source": "script_override",
       "visual_source": "cloudflare_flux+cloudflare_flux+nasa_video",
       "created_at": "2026-12-13T23:44:06.354157+00:00",
-      "updated_at": "2026-12-21T17:34:27+05:30",
+      "updated_at": "2026-12-21T12:04:28.572434+00:00",
+      "last_uploaded_at": "2026-12-21T17:34:26+05:30",
       "script_override": [
         {
           "id": 1,
@@ -4494,37 +4496,7 @@
       "visual_verified": true,
       "hook_framework": "curiosity_gap",
       "bgm_preset": "play_kalimba_skip",
-      "quiz_question": "🌟 Star or 🌌 Galaxy – which would win the glow‑off? Comment A or B!",
-      "facebook_crosspost_mode": "ig_crosspost",
-      "upload_operations": {
-        "youtube": {
-          "title_hash": "a01127d111a325051cf12501cb2d1d8f7094434bbd0e694ca70ba4d16b1007b1",
-          "key": "tiny_genius:short:96:youtube:3a039b8197355befdc5629233630bae5df14a74ffbfc5526ced09420a41b9fe1",
-          "attempt": "14f8cbec7da441739c22cf85442b8c2e",
-          "status": "confirmed",
-          "day": "2026-12-21",
-          "started": "2026-12-21T17:32:48.061894+05:30",
-          "receipt": {
-            "video_id": "eJqMtMdjaVM",
-            "url": "https://www.youtube.com/shorts/eJqMtMdjaVM"
-          }
-        },
-        "instagram": {
-          "title_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "key": "tiny_genius:short:96:instagram:3a039b8197355befdc5629233630bae5df14a74ffbfc5526ced09420a41b9fe1",
-          "attempt": "0003f213ae8b4cb1ad598b6259e5946d",
-          "status": "confirmed",
-          "day": "2026-12-21",
-          "started": "2026-12-21T17:33:00.653019+05:30",
-          "receipt": {
-            "media_id": "18119131543876247",
-            "url": "https://www.instagram.com/reel/DhNbueTQYk7/"
-          }
-        }
-      },
-      "youtube_uploaded_at": "2026-12-21T17:32:57+05:30",
-      "last_uploaded_at": "2026-12-21T17:34:26+05:30",
-      "ig_media_id": "18119131543876247"
+      "quiz_question": "🌟 Star or 🌌 Galaxy – which would win the glow‑off? Comment A or B!"
     },
     {
       "episode_id": 98,
