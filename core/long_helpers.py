@@ -675,6 +675,19 @@ def _short_has_yt_target(ep: dict[str, Any], runner: Any) -> bool:
     return True
 
 
+def regular_shorts_complete(runner: Any, episodes: list[dict[str, Any]]) -> bool:
+    """Release today's leftover capacity only after distinct confirmed YouTube uploads."""
+    from core.ci.publication_status import receipts_today
+
+    cfg = getattr(runner, "cfg", None)
+    quota = int(getattr(cfg, "daily_quota", 0) or 0)
+    if quota <= 0 or not getattr(cfg, "extra", {}).get("enforce_daily_quota", True):
+        return False
+    regular = (ep for ep in episodes if isinstance(ep, dict)
+               and ep.get("status") == "uploaded" and ep.get("slot") != "bonus_2300")
+    return receipts_today(regular, runner.now().date()) >= quota
+
+
 def estimate_unrendered_shorts_images(
     runner: Any,
     *,
@@ -683,6 +696,8 @@ def estimate_unrendered_shorts_images(
     """Estimate Cloudflare images still needed for today's unrendered Shorts."""
     try:
         shorts_state = runner.load_episodes(allow_missing=True)
+        if regular_shorts_complete(runner, shorts_state.get("episodes") or []):
+            return 0
         today_iso = runner.now().date().isoformat()
         total = 0
         for e in shorts_state.get("episodes") or []:
@@ -696,7 +711,7 @@ def estimate_unrendered_shorts_images(
             if sched and sched > today_iso:
                 continue
             override = e.get("story_override") or e.get("script_override")
-            scenes = override.get("scenes") if isinstance(override, dict) else None
+            scenes = override.get("scenes") if isinstance(override, dict) else override
             if isinstance(scenes, list) and scenes:
                 total += max(1, len(scenes))
             else:
@@ -717,6 +732,8 @@ def estimate_due_shorts_yt_units(
         if cfg is not None and hasattr(cfg, "has_target") and not cfg.has_target("yt"):
             return 0
         shorts_state = runner.load_episodes(allow_missing=True)
+        if regular_shorts_complete(runner, shorts_state.get("episodes") or []):
+            return 0
         now = runner.now()
         now_utc = dt.datetime.now(dt.timezone.utc)
         today_iso = now.date().isoformat()

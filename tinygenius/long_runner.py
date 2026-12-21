@@ -24,7 +24,8 @@ def budget(runner, shorts, ledger):
                     and not e.get("quarantined") and lh._short_scheduled_date(e, runner) <= today.isoformat()
                     for e in shorts)
     drain = (dt.date(2026, 12, 17) <= today <= dt.date(2026, 12, 25)
-             and runner._uploads_done_today(shorts) + generated > 3)
+             and runner._uploads_done_today(shorts) + generated > 3
+             and not lh.regular_shorts_complete(runner, shorts))
     reserve = lh.estimate_unrendered_shorts_images(runner, default_scenes_per_ep=12)
     yt = lh.estimate_due_shorts_yt_units(runner)
     if drain:

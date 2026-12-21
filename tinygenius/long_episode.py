@@ -3,7 +3,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
-from core.shared.web_search import ddg_text, is_unsafe_headline
+from core.shared.web_search import ddg_text, is_unsafe_headline, is_unsafe_visual_prompt
 from tinygenius.content_brain import load_brain, score_micro_critics
 from tinygenius.queue_planner import TitleIndex
 
@@ -71,7 +71,7 @@ def validate_story(ep, story):
         if (len(sc["narration"].split()) < 3 or len(sc["subtitle_tenglish"].split()) < 3
                 or not re.search(r"[\u0c00-\u0c7f]", sc["narration"])
                 or not all(str(sc.get(k) or "").strip() for k in ("subtitle_tenglish", "visual_prompt", "image_query"))
-                or is_unsafe_headline(sc["visual_prompt"] + " " + sc["image_query"])):
+                or is_unsafe_visual_prompt(sc["visual_prompt"] + " " + sc["image_query"])):
             raise ValueError(f"Invalid scene {sc['id']}")
     if (not story["quiz"].strip() or not isinstance(story["cheat_sheet"], list)
             or not 2 <= len(story["cheat_sheet"]) <= 4

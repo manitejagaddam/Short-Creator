@@ -180,4 +180,18 @@ def is_unsafe_headline(text: str) -> bool:
     return bool(_UNSAFE_HEADLINE_RE.search(str(text or "")))
 
 
-__all__ = ["ddg_text", "ddg_multi", "is_generic_title", "is_unsafe_headline"]
+def is_unsafe_visual_prompt(text: str) -> bool:
+    """Check scene descriptions without treating camera directions as news incidents."""
+    normalized = re.sub(
+        r"\b(?:wide|medium|close[ -]?up|long|establishing|tracking|overhead|portrait|"
+        r"low[ -]angle|high[ -]angle|over[ -]the[ -]shoulder|camera|aerial|reaction|"
+        r"full[ -]body|two|macro|cinematic|angle|detail|pov)[ -]shot\b",
+        "camera view", str(text or ""), flags=re.I,
+    )
+    normalized = re.sub(r"\brow of (desks|chairs|students|books|seats)\b", r"line of \1", normalized, flags=re.I)
+    normalized = re.sub(r"\bheld (in|by)\b", r"carried \1", normalized, flags=re.I)
+    return is_unsafe_headline(normalized) or bool(re.search(
+        r"\b(guns?|firearms?|weapons?|bullets?|gunshots?|hostages?|violence|gore)\b", normalized, re.I))
+
+
+__all__ = ["is_unsafe_visual_prompt", "ddg_text", "ddg_multi", "is_generic_title", "is_unsafe_headline"]
