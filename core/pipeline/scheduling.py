@@ -110,7 +110,7 @@ class SchedulingMixin:
     def _short_gap_minutes(self, ep, now):
         gap = self._effective_min_gap_minutes()
         # Compress spacing only for late recovery of overdue primary Shorts.
-        if (self._min_gap_override is None and self.cfg.extra.get("script_creator")
+        if (self._min_gap_override is None and (self.cfg.extra.get("daily_topics") or self.cfg.extra.get("script_creator"))
                 and ep.get("scheduled_date") == now.date().isoformat()
                 and ep.get("slot") in self.cfg.slots and now.hour >= 21
                 and self._slot_publish_datetime(ep["scheduled_date"], ep["slot"], ep) <= now):
@@ -297,27 +297,11 @@ class SchedulingMixin:
                 "skipped_reason": "daily_quota_reached",
             }
 
-        if (not dry_run and not force and not render_only
-                and self.cfg.extra.get("script_creator") and target_date in (None, self.now().date().isoformat())):
-            # Never spend the upload window writing tomorrow's reserve if a
-            # selected primary Short is already due and ready for the renderer.
-            ready_now = any(
-                ep.get("scheduled_date") == cutoff and ep.get("slot") in self.cfg.slots
-                and (slot == "all" or ep["slot"] == slot)
-                and not ep.get("quarantined") and not self._is_quota_blocked(ep)
-                and (ep.get("status") == "generated" or (
-                    ep.get("status") == "pending" and not ep.get("creator_pending")
-                    and (ep.get("creator") or {}).get("selected") and self._has_curated_script(ep)))
-                and self._slot_publish_datetime(cutoff, ep["slot"], ep) <= horizon
-                for ep in episodes
-            )
-            if not ready_now:
-                from script_creator.runner import run as prepare_today
-                report = prepare_today(self, live=True, state=state, catchup_slot=slot,
-                                       include_future_today=include_future_today)
-                for episode_id, reason in report["deferred"].items():
-                    self._warn("Short %s deferred by script review (%s)", episode_id, reason)
-                episodes = state.get("episodes") or []
+        if (not dry_run and not force and not render_only and self.cfg.extra.get("daily_topics")
+                and cutoff == self.now().date().isoformat()):
+            from core.topics import prepare
+            prepare(self, state, live=True, slot=slot, due=None if include_future_today else horizon)
+            episodes = state["episodes"]
 
         selected: list[dict[str, Any]] = []
         for ep in episodes:
@@ -331,16 +315,9 @@ class SchedulingMixin:
                 continue
             if not force and (ep.get("quarantined") or self._is_quota_blocked(ep)):
                 continue
-            if ep.get("status") == "pending" and ep.get("creator_pending") and not ep.get("creator_locked"):
+            if (self.cfg.extra.get("daily_topics") and ep.get("status") == "pending"
+                    and not self._has_curated_script(ep)):
                 continue
-            if (not dry_run and not force and not render_only and self.cfg.extra.get("script_creator")
-                    and ep.get("scheduled_date") == self.now().date().isoformat()
-                    and ep.get("slot") in self.cfg.slots and ep.get("status") == "pending"):
-                # A short-circuited catch-up may leave a different automatic
-                # slot untouched. Its legacy draft has not passed review yet.
-                from script_creator.runner import eligible
-                if eligible(ep, self.cfg.slug, ep["scheduled_date"]):
-                    continue
             ep_slot = str(ep.get("slot") or "")
             pub_dt = self._slot_publish_datetime(self._episode_scheduled_date(ep, launch_start), ep_slot, ep)
             if slot != "all" and ep_slot != slot:
@@ -447,6 +424,12 @@ class SchedulingMixin:
             ]
         else:
             t_iso = target_date.isoformat()
+            direct_topics = (not dry_run and not force and not render_only and self.cfg.extra.get("daily_topics")
+                             and target_date == self.now().date())
+            if direct_topics:
+                from core.topics import prepare
+                prepare(self, state, live=True, slot=slot)
+                episodes = state["episodes"]
             selected = [
                 ep
                 for ep in episodes
@@ -455,16 +438,8 @@ class SchedulingMixin:
                     or (day is not None and int(ep.get("day") or 0) == target_day)
                 )
                 and (slot == "all" or ep.get("slot") == slot)
+                and (not direct_topics or ep.get("status") != "pending" or self._has_curated_script(ep))
             ]
-
-        if not dry_run and not force and self.cfg.extra.get("script_creator"):
-            from script_creator.runner import run as recover_scripts
-            for ep in selected:
-                if (ep.get("status") == "pending"
-                        and ep.get("scheduled_date") == self.now().date().isoformat()
-                        and (ep.get("creator_pending") or not self._has_curated_script(ep))):
-                    recover_scripts(self, live=True, state=state, ep_id=ep["episode_id"],
-                                    recovery_only=True)
 
         if selected:
             self._seed_last_upload_from_episodes(

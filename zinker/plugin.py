@@ -143,7 +143,7 @@ class ZinkerPlugin(CreativePlugin):
 
         ep_id = int(ep.get("episode_id") or ep.get("id") or 1)
         bible = self._load_bible()
-        if ep.get("creator") and ep.get("story_override"):
+        if (ep.get("topic_reference") or ep.get("creator")) and ep.get("story_override"):
             from zinker.story_engine import _assert_story_nameless
             story = ep["story_override"]
             _assert_story_nameless(story)

@@ -65,7 +65,7 @@ paths:
   scripts_file: tinygenius/data/scripts.json
 
 extra:
-  script_creator: true
+  daily_topics: true
   default_youtube_secrets_file: ./tinygenius/credentials/youtube_client_secrets.json
   default_youtube_token_file: ./tinygenius/credentials/youtube_token.json
   default_tags:
@@ -90,8 +90,8 @@ extra:
   enforce_daily_quota: true
   backlog_extra_per_day: 0
   long_max_images_per_day: 12
-  long_subtitle_style: "telugu"
-  script_batch_size: 4
+  long_subtitle_style: "tenglish"
+  script_batch_size: 3
   batch_cadence_days: 1
   # Daily topic mix: exactly 1 tech + 1 god-info + 1 additional topic per day.
   queue_horizon_days: 6

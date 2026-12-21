@@ -1,4 +1,6 @@
 -r requirements-ci.txt
+# Only the archived creator graph tests use this.
+langgraph==1.1.6
 actionlint-py==1.7.12.25
 ruff==0.17.7
 yamllint==1.38.0

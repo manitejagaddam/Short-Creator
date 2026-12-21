@@ -327,6 +327,11 @@ def check(channel: str, repo_root: Path, now_override: str | None = None) -> tup
             "due_count": 0,
         }
 
+    if not ids and _bool_val(extra.get("daily_topics"), False) and (not launch_start or now.date() >= launch_start):
+        booked = {ep.get("slot") for ep in state["episodes"] if ep.get("scheduled_date") == now.date().isoformat()}
+        missing = [slot for slot in cfg["slots"] if slot not in booked and slot_times[slot] <= now.strftime("%H:%M")]
+        if missing:
+            return True, {"due": True, "reason": "missing_daily_topics", "slots": missing, "due_count": len(missing)}
     if not ids and _has_due_supabase_reschedule(cfg, today_iso=now.date().isoformat()):
         return True, {
             "due": True,

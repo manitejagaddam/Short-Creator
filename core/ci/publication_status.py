@@ -40,18 +40,14 @@ def report(channel, day, root=Path(".")):
 
     shorts = read("episodes_status" if tiny else "stickman_episodes")["episodes"]
     longs = read("long_episodes").get("episodes", [])
-    journal = read("creator_daily")
     today = day.isoformat()
     pending = [
         e
         for e in shorts
         if e.get("scheduled_date") == today and not e.get("youtube_url")
     ]
-    blocked = [str(int(e["episode_id"])) for e in pending if e.get("creator_pending")]
+    blocked = [str(int(e["episode_id"])) for e in pending if e.get("status") == "pending" and not (e.get("script_override") or e.get("story_override"))]
     regular = [e for e in shorts if e.get("slot") != "bonus_2300"]
-    bonus = [e for e in shorts if e.get("slot") == "bonus_2300"]
-    scores = sorted((r.get("data", {}).get("meta", {}).get("score", 0)
-                     for r in journal.get("fifo", [])), reverse=True)
     unresolved = [
         f"{kind} #{int(ep['episode_id'])} {platform}"
         for kind, rows in (("Short", shorts), ("Long", longs)) for ep in rows
@@ -63,11 +59,8 @@ def report(channel, day, root=Path(".")):
         f"### {channel} delivery for {today} IST",
         f"- YouTube Shorts receipts today {receipts_today(regular, day)}/3",
         f"- Uploads needing reconciliation {', '.join(unresolved) or 'none'}",
-        f"- Bonus YouTube receipts {receipts_today(bonus, day)}",
-        f"- Ranked backup scores {scores}",
         f"- Today's generated Shorts awaiting YouTube {sum(e.get('status') == 'generated' for e in pending)}",
-        f"- Awaiting script or artwork review {', '.join(blocked) or 'none'}",
-        f"- Stored backup scripts {len(journal.get('fifo', []))}/6",
+        f"- Missing prepared story {', '.join(blocked) or 'none'}",
         f"- Long video receipts today {receipts_today(longs, day)}",
         f"- Active long videos {sum(e.get('status') != 'uploaded' and not e.get('quarantined') for e in longs)}",
     ]

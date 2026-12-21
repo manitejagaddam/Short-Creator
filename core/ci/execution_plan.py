@@ -34,7 +34,6 @@ def plan(env):
             print("::warning::Due check failed. Continuing with full catch-up.")
     if action in {
         "run_catchup",
-        "nightly",
         "run_slot",
         "schedule_days",
         "render_only",

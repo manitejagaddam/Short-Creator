@@ -65,7 +65,7 @@ paths:
   scripts_file: zinker/data/scripts.json
 
 extra:
-  script_creator: true
+  daily_topics: true
   default_youtube_secrets_file: ./zinker/credentials/youtube_client_secrets_zinker.json
   default_youtube_token_file: ./zinker/credentials/youtube_token_zinker.json
   default_tags:
@@ -84,6 +84,6 @@ extra:
   auto_reply_comments: true
   max_catchup_per_run: 1
   enforce_daily_quota: true
-  script_batch_size: 6
+  script_batch_size: 3
   batch_cadence_days: 2
   sunday_analytics_cron_utc: "30 15 * * 0"

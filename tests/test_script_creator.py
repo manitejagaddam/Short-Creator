@@ -320,7 +320,9 @@ class Scripts(unittest.TestCase):
             self.assertEqual(len({x["id"] for x in current}), 6)
             self.assertFalse(any(x in current for x in initial[:2]))
             self.assertEqual(len(reconcile(r.cfg, journal, claimed, [])), 6)
-            self.assertIn("--stock-only", commands({"INPUT_ACTION": "refill_reserve", "INPUT_CHANNEL": channel})[0])
+            with self.assertRaises(ValueError):
+                commands({"INPUT_ACTION": "refill_reserve", "INPUT_CHANNEL": channel})
+            self.assertIn("core.topics", commands({"INPUT_ACTION": "create_scripts", "INPUT_CHANNEL": channel})[0])
 
     def test_topic_fallback_rank_and_invalid_scores(self):
         from script_creator.agents.topic_critic import select

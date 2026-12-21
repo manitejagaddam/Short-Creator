@@ -13,7 +13,7 @@ CHANNEL_ONLY = {
 COMMON = (
     SHARED
     | LONG
-    | {"create_scripts", "refill_reserve", "nightly"}
+    | {"create_scripts"}
     | {
         "run_catchup",
         "run_slot",
@@ -59,12 +59,8 @@ def commands(env):
         "render_only",
     }:
         return [["--preview", channel, action]]
-    if action == "nightly":
-        return [["-m", "core.ci.nightly", "--channel", channel, mode]]
-    if action == "refill_reserve":
-        return [["-m", "script_creator.runner", "--channel", channel, "--stock-only", mode]]
     if action == "create_scripts":
-        return [["-m", "script_creator.runner", "--channel", channel, "--today", mode]]
+        return [["-m", "core.topics", "--channel", channel, mode]]
     if action in SHARED:
         batch = env.get("INPUT_BATCH_SIZE")
         options = (

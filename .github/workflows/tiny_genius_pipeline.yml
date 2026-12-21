@@ -7,7 +7,6 @@ on:
     - cron: '0 11 * * *'
     - cron: '30 13 * * *'
     - cron: '50 16 * * *'
-    - cron: '30 17 * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -29,7 +28,6 @@ on:
           - collect_analytics
           - sunday_analytics
           - create_scripts
-          - refill_reserve
           - prepare_script_batch
           - trend_daily
           - token_health
@@ -121,7 +119,7 @@ jobs:
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: tiny_genius
-      action: ${{ github.event.schedule == '15 0 * * *' && 'create_scripts' || github.event.schedule == '30 17 * * *' && 'nightly' || github.event.schedule == '50 16 * * *' && 'long_step' || inputs.action || 'run_catchup' }}
+      action: ${{ github.event.schedule == '15 0 * * *' && 'create_scripts' || github.event.schedule == '50 16 * * *' && 'long_step' || inputs.action || 'run_catchup' }}
       ep: ${{ inputs.ep || '' }}
       force: ${{ inputs.force || 'false' }}
       day: ${{ inputs.day || '' }}

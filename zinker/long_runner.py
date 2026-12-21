@@ -71,7 +71,6 @@ from zinker.long_episode import (
     generate_long_story,
     load_long_episodes_doc,
     save_long_episodes_doc,
-    select_best_long_topic,
 )
 from zinker.long_renderer import render_long_dual_aspect
 from zinker.metadata_builder import build_long_episode_metadata
@@ -308,8 +307,16 @@ def _create_long_episode_entry(
     next_id = max([int(e.get("episode_id") or 0) for e in episodes if isinstance(e, dict)], default=0) + 1
     max_per_day = _max_images_per_day(runner)
 
-    ctx = gather_long_episode_context(runner.cfg, long_episodes=episodes, allow_network=allow_network)
-    topic = select_best_long_topic(ctx, channel_cfg=runner.cfg)
+    from core.topics import long_topic, SLOTS
+    from zinker.long_episode import load_episodes_doc
+
+    ctx = gather_long_episode_context(runner.cfg, long_episodes=episodes, allow_network=False)
+    history = load_episodes_doc(runner.cfg).get("episodes", []) + episodes
+    category = SLOTS["zinker"][(next_id - 1) % 3]
+    selected = long_topic(category, history, now.date())
+    topic = dict(title=selected["title"], hook=f"A {category} mix-up involving {selected['title']}",
+                 trend_angle="Turn this into a fictional misunderstanding, escalate twice and end on a callback. No names or brands.",
+                 setting_hint=category, topic_source="daily_topics", topic_score=selected["score"])
     target_ep: dict[str, Any] = {
         "episode_id": next_id,
         "episode_code": f"SP{next_id:02d}",
@@ -329,6 +336,7 @@ def _create_long_episode_entry(
         "batches": [],
         "staged_scenes_urls": {},
         "last_prep_utc_date": None,
+        "topic_reference": selected,
         "title": topic["title"],
         "hook": topic["hook"],
         "trend_angle": topic.get("trend_angle") or "",

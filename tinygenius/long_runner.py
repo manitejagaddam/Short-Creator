@@ -161,7 +161,7 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
         if mode != "script" and not limits["available"]:
             return {"deferred": "No spare neurons"}
         eid = max((e["episode_id"] for e in episodes), default=0) + 1
-        ep = generate_long_episode(LLMClient(runner.cfg.get_llm_config()), eid, shorts, episodes)
+        ep = generate_long_episode(LLMClient(runner.cfg.get_llm_config()), eid, shorts, episodes, day=runner.now().date())
         initialize(ep, today, cap)
         ep["scheduled_date"] = lh.long_publish_date(episodes, today, ep["prep_days_needed"])
         ep["tts_provider"] = runner.cfg.extra.get("tts_provider", "auto")

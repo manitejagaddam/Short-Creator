@@ -68,7 +68,6 @@ The numbered workflow names organize the Actions menu. Cloudflare and the Studio
 | 01 Tiny Genius, regular Shorts | 02:00, 11:00, 13:30 | 07:30, 16:30, 19:00 |
 | 02 Zinker, regular Shorts | 03:30, 09:00, 14:30 | 09:00, 14:30, 20:00 |
 | Both channels, long video step | 16:50 | 22:20 |
-| Both channels, refill and optional bonus | 17:30 | 23:00 |
 | 03 Weekly analytics | Sunday 15:30 | Sunday 21:00 |
 | 04 Studio deployment | Selected main changes or manual | Same trigger |
 | 05 Quality checks | Pull request or manual | Same trigger |
@@ -78,7 +77,9 @@ These are workflow start times. The runners check actual publishing eligibility 
 
 The long step starts 140 minutes after Zinker's final regular slot so its 120-minute upload gap can elapse. A delayed evening job may count the previous IST day's six regular Shorts until 05:30 IST, when Cloudflare's UTC allocation resets. Image and YouTube reserves still use current demand. When regular media is incomplete, an untargeted long step can prepare text only within the shared script budget. The daily image ceilings of 12 for Tiny Genius and 15 for Zinker allow up to 36 and 44 scenes respectively in three batches if enough free quota remains.
 
-At 23:00 each channel refills six reviewed backups. After both channels have three regular YouTube receipts each, a channel with a seventh script and sufficient estimated free quota can use the highest-scoring affordable story. Ties favor the oldest story. No bonus starts after 23:39 IST. A failed bonus stays available for manual recovery by episode ID and cannot take the next regular slot.
+At 05:45 IST, `core.topics` selects up to two distinct candidates per slot from encyclopedia extracts or the past week of ScienceDaily stories. It ranks them locally and makes one story request per open slot. Tiny Genius runs technology, devotional storytelling and a current science story in spoken Tenglish. Zinker runs school, friends and everyday comedy. Prepared scripts and existing media stay in the queue. Each successful story saves independently. A due slot without a draft can retry during catch-up. No scheduled graph, reserve refill or bonus run remains.
+
+New long videos use the same local selection before multi-act writing. Preview topics without generating scripts with `python -m core.topics --channel tiny_genius --dry-run` or `--channel zinker`.
 
 Weekly and channel jobs share each channel's concurrency group. GitHub may replace an older pending run. Check for a replaced weekly report before rerunning it.
 
