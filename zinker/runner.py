@@ -117,8 +117,8 @@ def _log_event(
 
 
 def verify_video_specs(video_path: Path) -> tuple[bool, str]:
-    """Run ffprobe to verify 1080x1920 H.264+AAC and Shorts duration (10-60s)."""
-    return _core_verify_video_specs(video_path, duration_range=(10.0, 60.0))
+    """Run ffprobe to verify 1080x1920 H.264+AAC and Shorts duration (10-90s)."""
+    return _core_verify_video_specs(video_path, duration_range=(10.0, 90.0))
 
 
 def render_v2_episode(

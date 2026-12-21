@@ -266,7 +266,7 @@ def check_demo_video(results: list[tuple[str, str, str]]) -> None:
         _record(results, "Rendered Sample MP4", False, "No local MP4 on ephemeral runner" if is_ci else "Missing sample MP4", warn_only=is_ci)
         return
 
-    ok, detail = core_verify_video_specs(mp4, duration_range=(24.0, 60.0))
+    ok, detail = core_verify_video_specs(mp4, duration_range=(24.0, 90.0))
     rel_detail = detail.replace(mp4.name, mp4.relative_to(ROOT_DIR).as_posix(), 1)
     _record(results, "Rendered Sample MP4", ok, rel_detail)
 

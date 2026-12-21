@@ -655,7 +655,10 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any], *, ctx: dict[st
     if len(raw_scenes) < 4:
         raise ValueError(f"{mode} requires 7-10 scenes (minimum 4 for legacy drafts), got {len(raw_scenes)}")
     selected_raw = raw_scenes[:10]
-    if len(selected_raw) >= 7:
+    if ep.get("topic_reference"):
+        default_dur, lo_dur, hi_dur = 4.0, 1.5, 9.0
+        default_pause, lo_pause, hi_pause = 0.28, 0.10, 0.80
+    elif len(selected_raw) >= 7:
         default_dur, lo_dur, hi_dur = 2.2, 1.8, 2.6
         default_pause, lo_pause, hi_pause = 0.10, 0.06, 0.45
     elif mode == "daily_short":
@@ -718,7 +721,8 @@ def _normalize_v2_story(raw: dict[str, Any], ep: dict[str, Any], *, ctx: dict[st
             sc_obj["delivery"] = delivery
         scenes.append(sc_obj)
 
-    _rescale_scene_durations(scenes, mode)
+    if not ep.get("topic_reference"):
+        _rescale_scene_durations(scenes, mode)
 
     comment_cta = _strip_character_names(
         raw.get("comment_cta") or ep.get("comment_cta") or "Which one are you? Be honest.",

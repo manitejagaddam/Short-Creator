@@ -1857,6 +1857,16 @@ def loudnorm_two_pass(in_wav: Path, out_wav: Path) -> dict[str, Any]:
     return {"input_lufs": stats.get("input_i"), "input_tp": stats.get("input_tp"), "two_pass": bool(stats)}
 
 
+def _short_speech_tempo(speech_dur: float) -> float:
+    """Keep natural delivery and leave room for the intro, tail and frame rounding."""
+    ceiling = 88.0 - VOICE_OFFSET_SEC - TAIL_SEC
+    if speech_dur > ceiling:
+        return min(1.12, speech_dur / ceiling)
+    if VOICE_OFFSET_SEC + speech_dur + TAIL_SEC < MIN_VIDEO_SEC:
+        return max(0.93, speech_dur / (MIN_VIDEO_SEC - VOICE_OFFSET_SEC - TAIL_SEC))
+    return 1.0
+
+
 def _atempo(speech: np.ndarray, tempo: float, audio_dir: Path) -> np.ndarray:
     tag = uuid.uuid4().hex[:10]
     wav_in = audio_dir / f"tmp_speed_in_{tag}.wav"
@@ -1967,13 +1977,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             speech = _apply_voice_clarity_eq(speech)
             speech_dur = len(speech) / SAMPLE_RATE
 
-            # Keep duration inside the high-retention window: speed up very long reads (>38s) a little...
-            tempo = 1.0
-            if speech_dur > 38.0:
-                tempo = min(1.35, speech_dur / 34.0)
-            # ...and, when a read is too short for the 24s channel floor, slow it slightly (<= 7%) before padding.
-            elif VOICE_OFFSET_SEC + speech_dur + TAIL_SEC < MIN_VIDEO_SEC:
-                tempo = max(0.93, speech_dur / (MIN_VIDEO_SEC - VOICE_OFFSET_SEC - TAIL_SEC))
+            tempo = _short_speech_tempo(speech_dur)
             if abs(tempo - 1.0) > 1e-3:
                 speech = _atempo(speech, tempo, audio_dir)
                 if exact_words:

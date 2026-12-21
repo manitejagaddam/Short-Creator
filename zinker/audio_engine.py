@@ -1725,27 +1725,14 @@ def synthesize_v2_audio(
         else:
             min_target_dur = 0.0
         min_pause, max_pause = 0.12, 1.05
-    elif is_daily_short:
-        lead_in = 0.10
-        default_pause = 0.20
-        end_pad = 0.40
-        min_target_dur = 15.0
-        max_target_dur = 22.0
-        min_pause, max_pause = 0.06, 0.55
-    elif is_cringe_tease:
-        lead_in = 0.12
-        default_pause = 0.22
-        end_pad = 0.42
-        min_target_dur = 15.5
-        max_target_dur = 22.5
-        min_pause, max_pause = 0.07, 0.60
     else:
-        lead_in = 0.12
-        default_pause = 0.24
-        end_pad = 0.44
-        min_target_dur = 16.0
-        max_target_dur = 24.0
-        min_pause, max_pause = 0.08, 0.65
+        # Let the conversation set the runtime. Keep the pause before a reveal.
+        lead_in = 0.10
+        default_pause = 0.28
+        end_pad = 0.72
+        min_target_dur = 15.0
+        max_target_dur = 88.0
+        min_pause, max_pause = 0.10, 0.80
 
     pads: list[float] = []
     for i, (sc, _, speech_arr) in enumerate(raw_clips):
@@ -1787,7 +1774,7 @@ def synthesize_v2_audio(
         if total_dur > max_target_dur and speech_total > 0.0:
             speech_floor = 120.0 if is_long_special else (10.0 if is_daily_short else (11.0 if is_cringe_tease else 12.0))
             target_speech = max(speech_floor, (max_target_dur - 0.10) - lead_in - sum(pads))
-            tempo = min(1.30, max(1.01, speech_total / target_speech))
+            tempo = min(1.30 if is_long_special else 1.12, max(1.01, speech_total / target_speech))
             sped_clips: list[tuple[dict[str, Any], Path, np.ndarray]] = []
             for sc, mp3_p, s_arr in raw_clips:
                 if len(s_arr) == 0:

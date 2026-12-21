@@ -19,6 +19,29 @@ def rows(category, day):
 
 
 def draft(tiny):
+    lines = (
+        [
+            "అమ్మా, ఈ box లో light ఎందుకు లేదు?",
+            "ఒక్కసారి మూత తీసి చూడు.",
+            "అరే, నా toy ఇక్కడే ఉంది!",
+            "మూత పెడితే మళ్ళీ కనిపిస్తుందా?",
+            "ఊహించు, చిన్న hole పెడితే ఏమవుతుంది?",
+            "అదిగో, కొంచెం light లోపలికి వచ్చింది.",
+            "ఆ వెలుగు toy మీద పడి మన కంటికి చేరింది.",
+            "అంటే నా toy దాక్కోలేదు, వెలుగే లేదు!",
+        ]
+        if tiny
+        else [
+            "Why is my lunch box locked?",
+            "You told me to guard your sandwich.",
+            "I meant keep it away from the others!",
+            "Relax, I hid the key somewhere safe.",
+            "Then give it to me. The bell just rang.",
+            "Remember that little pocket under the lid?",
+            "Please tell me you didn't.",
+            "Your sandwich is guarding the key.",
+        ]
+    )
     return dict(
         title="Light ela vastundi?" if tiny else "The lunch swap",
         hook="Wait!",
@@ -31,15 +54,15 @@ def draft(tiny):
         scenes=[
             dict(
                 title="Lunch",
-                narration="ఈ light ఎలా పని చేస్తుందో తెలుసా?"
-                if tiny
-                else "I packed the wrong lunch again!",
-                speaker="MainDoodle",
+                narration=line,
+                speaker="CalmFriend" if i % 2 else "MainDoodle",
+                duration_hint=5.0,
+                pause_after_sec=0.60,
                 subtitle_tenglish="Ee light ela pani chesthundo telusa?",
                 image_query="light",
                 image_prompt="Close up of a surprised stickman opening a lunch box near a bright classroom window",
             )
-            for _ in range(8)
+            for i, line in enumerate(lines)
         ],
     )
 
@@ -174,3 +197,104 @@ class DailyTopics(unittest.TestCase):
                 ],
                 "missing_daily_topics",
             )
+
+    def test_revision_stays_on_topic_and_preserves_dialogue(self):
+        import json
+
+        for channel in topics.SLOTS:
+            tiny = channel == topics.TINY
+            bad = draft(tiny)
+            for i, sc in enumerate(bad["scenes"]):
+                sc["narration"] = (
+                    "నాకు ఈ విషయం తెలుసు "
+                    if tiny
+                    else "My friend frantically searches for bag "
+                ) + str(i)
+            good = draft(tiny)
+            topic = dict(
+                title="Light",
+                category=topics.SLOTS[channel][0],
+                angle="Where did the light go?",
+            )
+            client = Mock()
+            client.generate_json.side_effect = [(bad, "mock"), (good, "mock")]
+            result = topics.write_story(
+                ChannelRegistry.load(channel), dict(episode_id=1), topic, client
+            )
+            self.assertEqual(client.generate_json.call_count, 2)
+            repair = json.loads(client.generate_json.call_args.args[0])
+            self.assertEqual(repair["topic"], topic)
+            self.assertIn("revision", repair)
+            scenes = (
+                result["script_override"]
+                if tiny
+                else result["story_override"]["scenes"]
+            )
+            self.assertEqual(scenes[-1]["narration"], good["scenes"][-1]["narration"])
+            if not tiny:
+                self.assertEqual(scenes[-2]["pause_after_sec"], 0.6)
+                self.assertEqual(scenes[-2]["duration_hint"], 5.0)
+
+    def test_revision_limit(self):
+        bad = draft(False)
+        for sc in bad["scenes"]:
+            sc["speaker"] = "Narrator"
+        client = Mock()
+        client.generate_json.return_value = (bad, "mock")
+        with self.assertRaises(topics.StoryRevision):
+            topics.write_story(
+                ChannelRegistry.load("zinker"),
+                dict(episode_id=1),
+                dict(title="Exam", category="school", angle="Test"),
+                client,
+            )
+        self.assertEqual(client.generate_json.call_count, 2)
+
+    def test_natural_pacing(self):
+        from tinygenius.episode_generator import _short_speech_tempo
+
+        for seconds in (39, 55, 75):
+            self.assertEqual(_short_speech_tempo(seconds), 1.0)
+        for channel in topics.SLOTS:
+            self.assertEqual(
+                ChannelRegistry.load(channel).video_duration_range[1], 90.0
+            )
+
+    def test_longer_comedy_keeps_pauses_and_last_line(self):
+        import tempfile
+        import numpy as np
+        from zinker import audio_engine as audio
+
+        story = draft(False)
+        for i, sc in enumerate(story["scenes"], 1):
+            sc["id"] = i
+        clip = (
+            0.12
+            * np.sin(
+                2 * np.pi * 220 * np.arange(8 * audio.SAMPLE_RATE) / audio.SAMPLE_RATE
+            )
+        ).astype(np.float32)
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(audio, "_synthesize_scene_voice", return_value="mock"),
+            patch.object(audio, "_decode_to_mono_f32", return_value=clip),
+            patch.object(audio, "_run_faster_whisper_on_voice", return_value=[]),
+            patch.object(
+                audio,
+                "_apply_atempo",
+                side_effect=AssertionError("Unexpected speed-up"),
+            ),
+        ):
+            mix = audio.synthesize_v2_audio(
+                dict(episode_id=1, runtime_mode="daily_short"),
+                story,
+                folder,
+                channel_cfg=ChannelRegistry.load("zinker"),
+            )
+            self.assertTrue(65 < mix["duration_sec"] < 70)
+            scenes = mix["scenes_timing"]
+            self.assertAlmostEqual(
+                scenes[-1]["start"] - scenes[-2]["speech_end"], 0.6, places=2
+            )
+            self.assertEqual(scenes[-1]["text"], story["scenes"][-1]["narration"])
+            self.assertGreater(mix["duration_sec"], scenes[-1]["speech_end"])

@@ -77,13 +77,15 @@ These are workflow start times. The runners check actual publishing eligibility 
 
 The long step starts 140 minutes after Zinker's final regular slot so its 120-minute upload gap can elapse. A delayed evening job may count the previous IST day's six regular Shorts until 05:30 IST, when Cloudflare's UTC allocation resets. Image and YouTube reserves still use current demand. When regular media is incomplete, an untargeted long step can prepare text only within the shared script budget. The daily image ceilings of 12 for Tiny Genius and 15 for Zinker allow up to 36 and 44 scenes respectively in three batches if enough free quota remains.
 
-At 05:45 IST, `core.topics` selects up to two distinct candidates per slot from encyclopedia extracts or the past week of ScienceDaily stories. It ranks them locally and makes one story request per open slot. Tiny Genius runs technology, devotional storytelling and a current science story in spoken Tenglish. Zinker runs school, friends and everyday comedy. Prepared scripts and existing media stay in the queue. Each successful story saves independently. A due slot without a draft can retry during catch-up. No scheduled graph, reserve refill or bonus run remains.
+At 05:45 IST, `core.topics` selects up to two distinct candidates per slot from encyclopedia extracts or the past week of ScienceDaily stories. It ranks them locally and asks for a story per open slot. Repeated lines, stage directions in dialogue or missing Tenglish can trigger one focused revision. The audio follows the conversation, with a 90-second video limit. Tiny Genius runs technology, devotional storytelling and a current science story in spoken Tenglish. Zinker runs school, friends and everyday comedy. Prepared scripts and existing media stay in the queue. Each successful story saves independently. A due slot without a draft can retry during catch-up. No scheduled graph, reserve refill or bonus run remains.
 
 New long videos use the same local selection before multi-act writing. Preview topics without generating scripts with `python -m core.topics --channel tiny_genius --dry-run` or `--channel zinker`.
 
 Weekly and channel jobs share each channel's concurrency group. GitHub may replace an older pending run. Check for a replaced weekly report before rerunning it.
 
 To finish an existing long episode early, manually choose `finish_long` and enter its episode ID after confirming enough spare quota. This permits an additional batch and immediate release of that episode. It keeps the Shorts readiness check, account limits and duplicate upload protection.
+
+See the [sample Shorts](docs/short_story_examples.md) for dialogue and visual timing in both channels.
 
 ### Recover an unpublished video
 

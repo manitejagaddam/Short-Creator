@@ -197,8 +197,8 @@ def check_facebook_credentials() -> tuple[bool, str]:
 
 
 def verify_video_specs(video_path: Path) -> tuple[bool, str]:
-    """Verify 1080x1920 H.264+AAC and 24-60s Tiny Genius Shorts window via `core.runner`."""
-    return _core_verify_video_specs(video_path, duration_range=(24.0, 60.0))
+    """Verify 1080x1920 H.264+AAC and 24-90s Tiny Genius Shorts window via `core.runner`."""
+    return _core_verify_video_specs(video_path, duration_range=(24.0, 90.0))
 
 
 def _slot_publish_datetime_ist(

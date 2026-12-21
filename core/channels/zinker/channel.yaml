@@ -10,7 +10,7 @@ upload_targets:
   - ig
 video_duration_range:
   - 10.0
-  - 60.0
+  - 90.0
 youtube_channel_id: ""
 youtube_category_id: "24"
 made_for_kids: false
