@@ -5128,5 +5128,115 @@
     "script": null,
     "video_generated": false,
     "video_title": null
+  },
+  {
+    "story": {
+      "episode_id": 167,
+      "title": "Which Toy Train Reaches Twenty First?",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "series_key": "magical_math",
+      "topic_category": "free",
+      "hook": "రెండు బొమ్మ రైళ్లకి ఇవాళ పోటీ!",
+      "takeaway": "Four jumps of five and five jumps of four both total twenty.",
+      "visual_idea": "Close view of red and blue toy trains on parallel tracks. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+      "quiz_question": "ఐదు పది పదిహేను ఇరవై లెక్కపెట్టు.",
+      "full_story": "రెండు బొమ్మ రైళ్లకి ఇవాళ పోటీ! ఎర్ర రైలు ఒక్కసారి ఐదు గడులు కదులుతుంది. నీలం రైలు నాలుగు గడులే కదులుతుంది. ఇరవై గడులకి ఏది ముందు చేరుతుంది? ఐదు పది పదిహేను ఇరవై లెక్కపెట్టు. ఎర్ర రైలు నాలుగు దూకుల్లో చేరింది! నీలం రైలుకి ఇంకొక్క దూకు కావాలి కదూ?"
+    },
+    "transcript": "రెండు బొమ్మ రైళ్లకి ఇవాళ పోటీ!\nఎర్ర రైలు ఒక్కసారి ఐదు గడులు కదులుతుంది.\nనీలం రైలు నాలుగు గడులే కదులుతుంది.\nఇరవై గడులకి ఏది ముందు చేరుతుంది?\nఐదు పది పదిహేను ఇరవై లెక్కపెట్టు.\nఎర్ర రైలు నాలుగు దూకుల్లో చేరింది!\nనీలం రైలుకి ఇంకొక్క దూకు కావాలి కదూ?",
+    "script": [
+      {
+        "id": 1,
+        "narration": "రెండు బొమ్మ రైళ్లకి ఇవాళ పోటీ!",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "red and blue toy trains on parallel tracks",
+        "subtitle_tenglish": "Rendu bomma raillaki ivaala potee!",
+        "visual_prompt": "Close view of red and blue toy trains on parallel tracks. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "Which Toy Train",
+        "deity": ""
+      },
+      {
+        "id": 2,
+        "narration": "ఎర్ర రైలు ఒక్కసారి ఐదు గడులు కదులుతుంది.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "red engine crossing five wooden squares",
+        "subtitle_tenglish": "Erra railu okkasaari aidu gadulu kaduluthundi.",
+        "visual_prompt": "Wide establishing view of red engine crossing five wooden squares. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Which Toy Train",
+        "deity": ""
+      },
+      {
+        "id": 3,
+        "narration": "నీలం రైలు నాలుగు గడులే కదులుతుంది.",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "blue engine crossing four wooden squares",
+        "subtitle_tenglish": "Neelam railu naalugu gadule kaduluthundi.",
+        "visual_prompt": "Overhead view of blue engine crossing four wooden squares. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Which Toy Train",
+        "deity": ""
+      },
+      {
+        "id": 4,
+        "narration": "ఇరవై గడులకి ఏది ముందు చేరుతుంది?",
+        "pause_after_sec": 0.13,
+        "delivery": "curious",
+        "title": "two tracks ending together at a checkered flag",
+        "subtitle_tenglish": "Iravai gadulaki edhi mundu cheruthundi?",
+        "visual_prompt": "Low angle view of two tracks ending together at a checkered flag. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Which Toy Train",
+        "deity": ""
+      },
+      {
+        "id": 5,
+        "narration": "ఐదు పది పదిహేను ఇరవై లెక్కపెట్టు.",
+        "pause_after_sec": 0.45,
+        "delivery": "curious",
+        "title": "four groups of five red track squares",
+        "subtitle_tenglish": "Aidu padhi padhihenu iravai lekkapettu.",
+        "visual_prompt": "Over shoulder view of four groups of five red track squares. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": false,
+        "image_query": "Which Toy Train",
+        "deity": ""
+      },
+      {
+        "id": 6,
+        "narration": "ఎర్ర రైలు నాలుగు దూకుల్లో చేరింది!",
+        "pause_after_sec": 0.13,
+        "delivery": "delighted",
+        "title": "red engine at the flag with blue train behind",
+        "subtitle_tenglish": "Erra railu naalugu dookullo cherindhi!",
+        "visual_prompt": "Side view of red engine at the flag with blue train behind. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "Which Toy Train",
+        "deity": ""
+      },
+      {
+        "id": 7,
+        "narration": "నీలం రైలుకి ఇంకొక్క దూకు కావాలి కదూ?",
+        "pause_after_sec": 0.13,
+        "delivery": "delighted",
+        "title": "blue engine crossing the last four squares",
+        "subtitle_tenglish": "Neelam railuki inkokka dooku kaavaali kadoo?",
+        "visual_prompt": "Front reaction view of blue engine crossing the last four squares. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+        "visual_version": "ace060b0ff0d",
+        "review_image": true,
+        "image_query": "Which Toy Train",
+        "deity": ""
+      }
+    ],
+    "video_generated": false,
+    "video_title": null
   }
 ]

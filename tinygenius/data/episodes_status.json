@@ -10394,6 +10394,164 @@
       "dynamic_insights_note": "Sunday Brain: lead with 'curiosity_gap' hook (0.0s sensory/number '?'), winning series 'magical_math', Grade-5/6 words, <=0.22s pauses. Audience comment cue: బొబ్బల హుక్‌లు ఎలా పనిచేస్తాయి?",
       "sunday_target_hook": "curiosity_gap",
       "hook": "Why do Telugu kids shout \"Maa\" before bedtime?"
+    },
+    {
+      "episode_id": 167,
+      "scheduled_date": "2026-12-21",
+      "slot": "slot_5_1900",
+      "publish_time_ist": "19:00",
+      "day": 15,
+      "week": 3,
+      "status": "pending",
+      "topic_source": "script_creator",
+      "sequence_no": 167,
+      "title": "Which Toy Train Reaches Twenty First?",
+      "playlist_key": "magical_math_v1",
+      "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
+      "playlist_volume": 1,
+      "llm_source": "script_creator",
+      "hook": "రెండు బొమ్మ రైళ్లకి ఇవాళ పోటీ!",
+      "youtube_playlist_id": "PLPeR6DI-yjlA",
+      "series_key": "magical_math",
+      "series": "Series 6: Magical Mathematics & Brain Tricks",
+      "use_mascot": true,
+      "visual_mode": "explainer_mascot",
+      "tts_lang": "te-IN",
+      "takeaway": "Four jumps of five and five jumps of four both total twenty.",
+      "topic_category": "free",
+      "youtube_tags": [
+        "Telugu",
+        "Tiny Genius",
+        "Kids Education",
+        "math"
+      ],
+      "script_override": [
+        {
+          "id": 1,
+          "narration": "రెండు బొమ్మ రైళ్లకి ఇవాళ పోటీ!",
+          "pause_after_sec": 0.13,
+          "delivery": "curious",
+          "title": "red and blue toy trains on parallel tracks",
+          "subtitle_tenglish": "Rendu bomma raillaki ivaala potee!",
+          "visual_prompt": "Close view of red and blue toy trains on parallel tracks. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": true,
+          "image_query": "Which Toy Train",
+          "deity": ""
+        },
+        {
+          "id": 2,
+          "narration": "ఎర్ర రైలు ఒక్కసారి ఐదు గడులు కదులుతుంది.",
+          "pause_after_sec": 0.13,
+          "delivery": "curious",
+          "title": "red engine crossing five wooden squares",
+          "subtitle_tenglish": "Erra railu okkasaari aidu gadulu kaduluthundi.",
+          "visual_prompt": "Wide establishing view of red engine crossing five wooden squares. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": false,
+          "image_query": "Which Toy Train",
+          "deity": ""
+        },
+        {
+          "id": 3,
+          "narration": "నీలం రైలు నాలుగు గడులే కదులుతుంది.",
+          "pause_after_sec": 0.13,
+          "delivery": "curious",
+          "title": "blue engine crossing four wooden squares",
+          "subtitle_tenglish": "Neelam railu naalugu gadule kaduluthundi.",
+          "visual_prompt": "Overhead view of blue engine crossing four wooden squares. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": false,
+          "image_query": "Which Toy Train",
+          "deity": ""
+        },
+        {
+          "id": 4,
+          "narration": "ఇరవై గడులకి ఏది ముందు చేరుతుంది?",
+          "pause_after_sec": 0.13,
+          "delivery": "curious",
+          "title": "two tracks ending together at a checkered flag",
+          "subtitle_tenglish": "Iravai gadulaki edhi mundu cheruthundi?",
+          "visual_prompt": "Low angle view of two tracks ending together at a checkered flag. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": false,
+          "image_query": "Which Toy Train",
+          "deity": ""
+        },
+        {
+          "id": 5,
+          "narration": "ఐదు పది పదిహేను ఇరవై లెక్కపెట్టు.",
+          "pause_after_sec": 0.45,
+          "delivery": "curious",
+          "title": "four groups of five red track squares",
+          "subtitle_tenglish": "Aidu padhi padhihenu iravai lekkapettu.",
+          "visual_prompt": "Over shoulder view of four groups of five red track squares. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": false,
+          "image_query": "Which Toy Train",
+          "deity": ""
+        },
+        {
+          "id": 6,
+          "narration": "ఎర్ర రైలు నాలుగు దూకుల్లో చేరింది!",
+          "pause_after_sec": 0.13,
+          "delivery": "delighted",
+          "title": "red engine at the flag with blue train behind",
+          "subtitle_tenglish": "Erra railu naalugu dookullo cherindhi!",
+          "visual_prompt": "Side view of red engine at the flag with blue train behind. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": true,
+          "image_query": "Which Toy Train",
+          "deity": ""
+        },
+        {
+          "id": 7,
+          "narration": "నీలం రైలుకి ఇంకొక్క దూకు కావాలి కదూ?",
+          "pause_after_sec": 0.13,
+          "delivery": "delighted",
+          "title": "blue engine crossing the last four squares",
+          "subtitle_tenglish": "Neelam railuki inkokka dooku kaavaali kadoo?",
+          "visual_prompt": "Front reaction view of blue engine crossing the last four squares. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+          "visual_version": "ace060b0ff0d",
+          "review_image": true,
+          "image_query": "Which Toy Train",
+          "deity": ""
+        }
+      ],
+      "guess_prompt": "ఐదు పది పదిహేను ఇరవై లెక్కపెట్టు.",
+      "quiz_question": "ఐదు పది పదిహేను ఇరవై లెక్కపెట్టు.",
+      "cheat_sheet": {
+        "title": "Which Toy Train Reaches Twenty First?",
+        "bullets": [
+          "Twenty squares",
+          "Four jumps of five",
+          "Five jumps of four"
+        ]
+      },
+      "visual_idea": "Close view of red and blue toy trains on parallel tracks. Hand painted Telugu picture book scene, warm daylight, bold shapes and precise object counts, uncluttered composition.. Same child in a teal kurta, saffron accents, warm cream background.. Vertical 9:16, clear lower quarter, no lettering.",
+      "critic_score": 91.0,
+      "updated_at": "2026-12-21T11:15:11.944093+05:30",
+      "creator": {
+        "date": "2026-12-21",
+        "version": 1,
+        "source": null,
+        "category": "math",
+        "score": 91.0,
+        "selected": true,
+        "manual_reserve": true,
+        "facts": [
+          {
+            "claim": "Four jumps of five and five jumps of four both total twenty.",
+            "sources": []
+          }
+        ],
+        "prepared_on": "2026-12-18",
+        "reserve_id": "915bea2ee29902902e38c72e6cb00a445861e3dde6d9e469e22b263d33605873",
+        "hash": "e3b2edd279a1fbc895d28ef49057d58a8886e71b824624ac90f6760cabe46d26",
+        "reserve": 24,
+        "without_script": "c47d90ac09bc8942a3c89a32696f13b28dfbc373aa3aaa4667b0b36c9d1648be"
+      },
+      "playlist_order": 34
     }
   ],
   "brand_name": "Tiny Genius",
