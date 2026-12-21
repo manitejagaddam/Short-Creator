@@ -62,6 +62,19 @@ class Pipeline(unittest.TestCase):
                 self.assertEqual(len(self.ep["staged_scenes_urls"]),24)
                 self.assertFalse(set(self.ep["broll_scenes"]) & set(self.ep["rendered_scene_ids"]))
 
+    def test_empty_attempt_can_retry_same_day(self):
+        self.batch(lambda *args, **kwargs: False)
+        self.assertFalse(self.ep.get("last_prep_utc_date"))
+        self.batch(self.draw)
+        self.assertEqual(self.ep["scenes_done"], 8)
+
+    def test_failed_storage_does_not_advance(self):
+        self.stage = lambda *args: {}
+        with self.assertRaisesRegex(RuntimeError, "persistent storage"):
+            self.batch(self.draw)
+        self.assertEqual(self.ep["scenes_done"], 0)
+        self.assertFalse(self.ep.get("last_prep_utc_date"))
+
     def test_partial(self):
         def draw(ep, sc, path, **kwargs):
             if sc["id"] == 4:

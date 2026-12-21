@@ -1,7 +1,6 @@
 """Resume Tiny Genius deep dives from Git checkpoints and isolated Supabase assets."""
 import datetime as dt
 import json
-import math
 
 from core import long_helpers as lh
 from core.shared.llm_router import LLMClient
@@ -72,14 +71,12 @@ def prep_batch(ep, folder, ledger, store, limits, save):
     finally:
         # Never lose successful scenes to an exception or the next ephemeral CI runner.
         urls = lh.upload_staged_pngs_to_supabase(store, ep["episode_id"], done)
-        durable = [sid for sid, path in done.items() if path.name in urls or not store.can_write()]
+        durable = lh.durable_scene_ids(store, done, urls)
         lh.record_prep_batch(ep, day, durable, len(done)*ledger.neurons_per_image, urls)
-        ep["last_prep_utc_date"] = day
-        remaining = ep["scenes_total"] - len(ep["broll_scenes"]) - len(ep["rendered_scene_ids"])
-        ready = dt.date.fromisoformat(day) + dt.timedelta(days=math.ceil(remaining/ep["max_images_per_day"]))
-        ep["scheduled_date"] = max(ep["scheduled_date"], ready.isoformat())
         save()
-    return "Batch checkpointed" if done else "Image generation deferred"
+    if done and not durable:
+        raise RuntimeError("Long artwork did not reach persistent storage")
+    return "Batch checkpointed" if durable else "Image generation deferred"
 
 
 def collect_assets(ep, folder):

@@ -22,7 +22,6 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import inspect
-import json
 import logging
 import re
 import shutil
@@ -40,7 +39,7 @@ from core.long_helpers import (
     compute_prep_plan,
     estimate_due_shorts_yt_units,
     estimate_unrendered_shorts_images,
-    is_rendering_status,
+    durable_scene_ids,
     long_publish_date,
     next_long_job,
     next_scenes_batch,
@@ -538,7 +537,10 @@ def _prep_one_batch(
             if new_png_paths:
                 uploaded_urls = upload_staged_pngs_to_supabase(runner.store, ep_id, new_png_paths) or {}
 
-            newly_done_ids = sorted(sid for sid in disk_scene_map if sid not in prev_ids)
+            new_files = {sid: path for sid, path in disk_scene_map.items() if sid not in prev_ids}
+            newly_done_ids = durable_scene_ids(runner.store, new_files, {**existing_urls, **uploaded_urls})
+            if new_files and not newly_done_ids and prep_error is None:
+                prep_error = RuntimeError("Long artwork did not reach persistent storage")
             if newly_done_ids or uploaded_urls:
                 neurons_per_img = int(getattr(cf_ledger, "neurons_per_image", 200) or 200)
                 record_prep_batch(
@@ -669,7 +671,8 @@ def _render_long_episode(
                 and not str(existing_urls.get(p.name) or "").startswith("http")
             ]
             uploaded_urls = upload_staged_pngs_to_supabase(runner.store, eid, new_png_paths) if new_png_paths else {}
-            newly_done_ids = sorted(sid for sid in disk_scene_map if sid not in prev_ids)
+            new_files = {sid: path for sid, path in disk_scene_map.items() if sid not in prev_ids}
+            newly_done_ids = durable_scene_ids(runner.store, new_files, {**existing_urls, **uploaded_urls})
             if newly_done_ids or uploaded_urls:
                 neurons_per_img = int(getattr(cf_ledger, "neurons_per_image", 200) or 200)
                 record_prep_batch(

@@ -12,6 +12,7 @@ import heapq
 import json
 import logging
 import math
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -522,6 +523,12 @@ def _iter_scene_png_paths(
         return sorted((p for p in paths if p.is_file()), key=lambda x: x.name)
     paths = [Path(v) for v in scene_files if v]
     return [p for p in paths if p.is_file()]
+
+
+def durable_scene_ids(store: Any, files: dict[int, Path], urls: dict[str, str]) -> list[int]:
+    """A local file alone cannot survive a hosted runner restart."""
+    local_only = not os.getenv("GITHUB_ACTIONS") and not store.can_write()
+    return sorted(sid for sid, path in files.items() if local_only or urls.get(path.name))
 
 
 def upload_staged_pngs_to_supabase(
