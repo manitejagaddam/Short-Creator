@@ -297,10 +297,11 @@ class SchedulingMixin:
                 "skipped_reason": "daily_quota_reached",
             }
 
+        failed_slots = []
         if (not dry_run and not force and not render_only and self.cfg.extra.get("daily_topics")
                 and cutoff == self.now().date().isoformat()):
             from core.topics import prepare
-            prepare(self, state, live=True, slot=slot, due=None if include_future_today else horizon)
+            failed_slots = prepare(self, state, live=True, slot=slot, due=None if include_future_today else horizon)
             episodes = state["episodes"]
 
         selected: list[dict[str, Any]] = []
@@ -326,6 +327,8 @@ class SchedulingMixin:
                 continue
             selected.append(ep)
 
+        if failed_slots and not selected:
+            raise RuntimeError("No ready Short for unfilled slots: " + ", ".join(failed_slots))
         total_due = len(selected)
         if not force and selected:
             raw_cap = self.cfg.extra.get("max_catchup_per_run", 1)

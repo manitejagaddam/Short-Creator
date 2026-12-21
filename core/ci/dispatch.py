@@ -16,6 +16,7 @@ COMMON = (
     | {"create_scripts"}
     | {
         "run_catchup",
+        "publish_next",
         "run_slot",
         "regenerate_ep",
         "dry_run",
@@ -59,6 +60,11 @@ def commands(env):
         "render_only",
     }:
         return [["--preview", channel, action]]
+    if action == "publish_next":
+        # Explicit manual recovery. Keep today's daily cap, receipts and per-run limit.
+        target = env.get("INPUT_SLOT") or "all"
+        return [runner + ["--catch-up", mode, "--slot", target, "--include-future-today",
+                          "--min-gap-minutes", "0"]]
     if action == "create_scripts":
         return [["-m", "core.topics", "--channel", channel, mode]]
     if action in SHARED:

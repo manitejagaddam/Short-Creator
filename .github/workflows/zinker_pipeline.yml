@@ -16,6 +16,7 @@ on:
         type: choice
         options:
           - run_catchup
+          - publish_next
           - run_slot
           - render_only
           - preflight

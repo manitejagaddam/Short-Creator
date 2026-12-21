@@ -370,7 +370,7 @@ jobs:
 
       - name: Restore unfinished Short artwork
         id: artwork
-        if: steps.gate.outputs.mode == 'media' && (inputs.action == 'run_catchup' || inputs.action == 'run_slot')
+        if: steps.gate.outputs.mode == 'media' && (inputs.action == 'run_catchup' || inputs.action == 'publish_next' || inputs.action == 'run_slot')
         continue-on-error: true
         uses: actions/cache/restore@v6
         with:

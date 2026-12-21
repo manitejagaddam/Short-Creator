@@ -85,6 +85,8 @@ Weekly and channel jobs share each channel's concurrency group. GitHub may repla
 
 ### Recover an unpublished video
 
+The manual `publish_next` action can publish one Short immediately, including a later slot today. It skips normal spacing, keeps the three-per-day limit and checks existing upload receipts. Choose a specific slot for targeted recovery. Scheduled jobs keep their usual timing.
+
 Check the **Verify private copies of unpublished renders** step. Each verified manifest line lists the relative path, SHA-256 and authenticated Cloudinary public ID. In the corresponding channel account, locate `shorts_recovery/<channel>/<sha256>` and download the original privately. Check its SHA-256 before reusing it. Confirm the platform has no upload receipt before retrying.
 
 If credit checks, upload or download verification failed, retrieve the run's `-fallback-` artifact within two days. A failed fallback upload needs immediate attention. Ordinary successful runs keep their Actions log and summary without a separate diagnostic archive. See [legacy archive recovery](docs/legacy-artifact-recovery.md) for older ZIPs.
