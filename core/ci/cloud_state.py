@@ -1,0 +1,318 @@
+"""Private channel snapshots and compare-and-swap quota accounting on Supabase."""
+
+import argparse
+import base64
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import random
+import re
+import time
+import uuid
+
+import requests
+
+CHANNELS = {
+    "tiny_genius": ("tinygenius", "studio_config", "episodes_status.json"),
+    "zinker": ("zinker", "zinker_config", "stickman_episodes.json"),
+}
+BUCKET = "pipeline-private"
+STATE = "pipeline-runtime-v1"
+QUOTA = "shared-accounting-v1"
+
+
+def pack(value):
+    return gzip.compress(
+        json.dumps(
+            value, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+        ).encode(),
+        mtime=0,
+    )
+
+
+def unpack(data):
+    return json.loads(gzip.decompress(data))
+
+
+class Cloud:
+    def __init__(self, channel, url, key):
+        if not url or not url.startswith("https://") or not key:
+            raise RuntimeError("Private Supabase endpoint and server key required")
+        self.channel = channel
+        self.folder, self.table, self.tracker = CHANNELS[channel]
+        self.url = url.rstrip("/")
+        self.http = requests.Session()
+        self.http.headers.update({"apikey": key})
+        if key.startswith("eyJ"):
+            self.http.headers.update({"Authorization": "Bearer " + key})
+
+    def request(self, method, path, **kwargs):
+        for attempt in range(3):
+            try:
+                r = self.http.request(
+                    method,
+                    self.url + path,
+                    timeout=(10, 100),
+                    allow_redirects=False,
+                    **kwargs,
+                )
+                if 200 <= r.status_code < 300:
+                    return r
+                if r.status_code not in (429, 500, 502, 503, 504) or method != "GET":
+                    raise RuntimeError(
+                        f"Cloud state {method} failed: HTTP {r.status_code}"
+                    )
+            except requests.RequestException:
+                if method != "GET":
+                    raise RuntimeError("Cloud write unconfirmed") from None
+            time.sleep(1 + attempt)
+        raise RuntimeError("Cloud read unavailable")
+
+    def read(self, name, optional=False):
+        rows = self.request(
+            "GET",
+            "/rest/v1/" + self.table,
+            params={"select": "config", "id": "eq." + name},
+        ).json()
+        if not rows and optional:
+            return None
+        if len(rows) != 1:
+            raise RuntimeError("Missing cloud state: " + name)
+        return rows[0]["config"]
+
+    def set(self, name, value, revision=None):
+        payload = dict(value, rev=uuid.uuid4().hex)
+        endpoint = "/rest/v1/" + self.table
+        if revision is None:
+            self.request("POST", endpoint, json={"id": name, "config": payload})
+        else:
+            rows = self.request(
+                "PATCH",
+                endpoint,
+                params={
+                    "id": "eq." + name,
+                    "config->>rev": "eq." + revision,
+                    "select": "id",
+                },
+                headers={"Prefer": "return=representation"},
+                json={"config": payload},
+            ).json()
+            if not rows:
+                return None
+        return payload["rev"]
+
+    def object(self, key, data=None):
+        if not re.fullmatch(r"[a-zA-Z0-9_./-]+", key) or ".." in key:
+            raise ValueError("Unsafe storage key")
+        if data is None:
+            return self.request(
+                "GET",
+                f"/storage/v1/object/authenticated/{BUCKET}/{key}",
+                params={"v": uuid.uuid4().hex},
+            ).content
+        if len(data) > 49000000:
+            raise ValueError("Use chunked cloud storage")
+        self.request(
+            "POST",
+            f"/storage/v1/object/{BUCKET}/{key}",
+            headers={
+                "Content-Type": "application/octet-stream",
+                "x-upsert": "true",
+                "cache-control": "no-store",
+            },
+            data=data,
+        )
+        if self.object(key) != data:
+            raise RuntimeError("Supabase readback mismatch")
+
+    def put_blob(self, base, data):
+        chunks = []
+        for i in range(0, len(data), 40000000):
+            block = data[i : i + 40000000]
+            key = base + f"/{len(chunks):04}.bin"
+            self.object(key, block)
+            chunks.append(key)
+        return {"keys": chunks, "sha256": hashlib.sha256(data).hexdigest()}
+
+    def blob(self, info):
+        data = b"".join(self.object(key) for key in info["keys"])
+        if hashlib.sha256(data).hexdigest() != info["sha256"]:
+            raise RuntimeError("Corrupt cloud snapshot")
+        return data
+
+    def sign_counter(self):
+        r = self.request(
+            "POST",
+            f"/storage/v1/object/sign/{BUCKET}/delivery.json",
+            json={"expiresIn": 31536000},
+        ).json()
+        return self.url + "/storage/v1" + r["signedURL"]
+
+
+def connection(channel, shared=False):
+    prefix = "QUOTA_" if shared else "STATE_"
+    url = os.getenv(prefix + "SUPABASE_URL")
+    key = os.getenv(prefix + "SUPABASE_SECRET_KEY")
+    if not url and not os.getenv("GITHUB_ACTIONS"):
+        from core.config import ChannelRegistry
+
+        cfg = ChannelRegistry.load(channel)
+        url, key = cfg.setting("SUPABASE_URL"), cfg.setting("SUPABASE_SECRET_KEY")
+    return Cloud(channel, url, key)
+
+
+def transact(change, cloud=None):
+    db = cloud or connection("tiny_genius", True)
+    for attempt in range(12):
+        record = db.read(QUOTA)
+        state = record["state"]
+        result, dirty = change(state)
+        if not dirty or db.set(QUOTA, {"state": state}, record["rev"]):
+            return result
+        time.sleep(random.uniform(0.1, 0.4) * (attempt + 1))
+    raise RuntimeError("Concurrent accounting updates, reservation deferred")
+
+
+def files(root, channel):
+    base = root / CHANNELS[channel][0] / "data"
+    result = {}
+    for path in sorted(base.glob("*")):
+        if (
+            path.is_symlink()
+            or path.suffix not in (".json", ".md")
+            or not path.is_file()
+        ):
+            continue
+        if not re.fullmatch(r"[a-z0-9_]+[.](json|md)", path.name):
+            continue
+        raw = path.read_bytes()
+        if path.suffix == ".json":
+            json.loads(raw)
+        result[path.name] = base64.b64encode(raw).decode()
+    if channel == "tiny_genius":
+        path = root / "docs/krishna_leela.md"
+        if path.exists():
+            result["krishna_leela.md"] = base64.b64encode(path.read_bytes()).decode()
+    for name in (
+        CHANNELS[channel][2],
+        "scripts.json",
+        "long_episodes.json",
+        "playlists.json",
+        "content_brain.json",
+    ):
+        if name not in result:
+            raise RuntimeError("Incomplete snapshot: " + name)
+    return result
+
+
+def restore(db, root, temp):
+    record = db.read(STATE)
+    values = unpack(db.blob(record["current"]))
+    for name, encoded in values.items():
+        if not re.fullmatch(r"[a-z0-9_]+[.](json|md)", name):
+            raise ValueError("Invalid cloud filename")
+        path = root / db.folder / "data" / name
+        if name == "krishna_leela.md":
+            path = root / "docs" / name
+        raw = base64.b64decode(encoded, validate=True)
+        if name.endswith(".json"):
+            json.loads(raw)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    if files(root, db.channel) != values:
+        raise RuntimeError("Runtime directory differs from cloud snapshot")
+    (temp / "cloud-state.json").write_text(json.dumps(record))
+    print(f"Verified {len(values)} private runtime files for {db.channel}")
+
+
+def publish_counter(db, root):
+    from core.ci.publication_status import receipts_today, IST
+    from datetime import datetime, timedelta
+
+    today = datetime.now(IST).date()
+    rows = json.loads(
+        (root / db.folder / "data" / db.tracker).read_text(encoding="utf8")
+    )["episodes"]
+    days = [today, today - timedelta(days=1)]
+    regular = [e for e in rows if e.get("slot") != "bonus_2300"]
+    counter = {str(day): receipts_today(regular, day) for day in days}
+    db.object("delivery.json", json.dumps(counter).encode())
+    from core.shared.ai_quota import _shorts_ready_on
+
+    ledger = connection("tiny_genius", True)
+    key = "ready-v1-" + db.channel
+    ready = {str(day): _shorts_ready_on(str(day), db.channel) for day in days}
+    prior = ledger.read(key, True) or {}
+    if not ledger.set(key, {"days": ready}, prior.get("rev")):
+        raise RuntimeError("Concurrent readiness update")
+
+
+def save(db, root, previous):
+    values = files(root, db.channel)
+    data = pack(values)
+    current = previous.get("current", {})
+    if hashlib.sha256(data).hexdigest() != current.get("sha256"):
+        info = db.put_blob("state/" + uuid.uuid4().hex, data)
+        rev = db.set(STATE, dict(current=info, previous=current), previous.get("rev"))
+        if not rev:
+            raise RuntimeError(
+                "Snapshot conflict. Preserved candidate " + info["keys"][0]
+            )
+        if db.read(STATE)["current"] != info:
+            raise RuntimeError("Head verification failed")
+        # Remove only the superseded generation created by this code.
+        stale = previous.get("previous", {}).get("keys", [])
+        if stale and all(
+            re.fullmatch(r"state/[0-9a-f]{32}/[0-9]{4}.bin", k)
+            and k not in current.get("keys", [])
+            and k not in info["keys"]
+            for k in stale
+        ):
+            db.request(
+                "DELETE", "/storage/v1/object/" + BUCKET, json={"prefixes": stale}
+            )
+    publish_counter(db, root)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "mode",
+        choices=[
+            "restore",
+            "save",
+            "seed",
+            "scenes-save",
+            "scenes-restore",
+            "recover",
+            "sign",
+        ],
+    )
+    parser.add_argument("channel", choices=CHANNELS)
+    opts = parser.parse_args()
+    root = Path.cwd()
+    temp = Path(os.getenv("RUNNER_TEMP", ".venv"))
+    db = connection(opts.channel)
+    if opts.mode == "seed":
+        if db.read(STATE, True):
+            raise RuntimeError("Already initialized")
+        save(db, root, {})
+    elif opts.mode == "restore":
+        restore(db, root, temp)
+    elif opts.mode == "save":
+        save(db, root, json.loads((temp / "cloud-state.json").read_text()))
+    elif opts.mode == "sign":
+        url = db.sign_counter()
+        print("::add-mask::" + url)
+        with open(os.environ["GITHUB_ENV"], "a") as out:
+            print(opts.channel.upper() + "_COUNTER=" + url, file=out)
+    else:
+        from core.ci.cloud_media import media
+
+        media(opts.mode, db, root, temp)
+
+
+if __name__ == "__main__":
+    main()

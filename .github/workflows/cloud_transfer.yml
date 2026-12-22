@@ -1,0 +1,47 @@
+name: Verify private legacy transfer
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  artwork:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cache_id: ['50499150288-1', '50290886771-1']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v6
+        with:
+          key: scenes-v1-tiny_genius-${{ matrix.cache_id }}
+          path: ${{ runner.temp }}/short-scenes
+          fail-on-cache-miss: true
+      - run: python -m pip install --no-cache-dir requests
+      - run: python -m core.ci.transfer_legacy
+        env:
+          ART: ${{ matrix.cache_id }}
+          STATE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          STATE_SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+  archive:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [tiny_genius, zinker]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python -m pip install --no-cache-dir requests 'cloudinary>=1.44,<2'
+      - run: python -m core.ci.transfer_legacy
+        env:
+          AI_CHANNEL: ${{ matrix.channel }}
+          GH_TOKEN: ${{ github.token }}
+          STATE_SUPABASE_URL: ${{ matrix.channel == 'zinker' && secrets.ZINKER_SUPABASE_URL || secrets.SUPABASE_URL }}
+          STATE_SUPABASE_SECRET_KEY: ${{ matrix.channel == 'zinker' && secrets.ZINKER_SUPABASE_SECRET_KEY || secrets.SUPABASE_SECRET_KEY }}
+          CLOUDINARY_URL: ${{ matrix.channel == 'zinker' && secrets.ZINKER_CLOUDINARY_URL || secrets.CLOUDINARY_URL }}
