@@ -459,6 +459,10 @@ jobs:
           INPUT_EP: ${{ inputs.ep }}
         run: python -m core.ci.cloud_state verify-delivery "$AI_CHANNEL"
 
+      - name: Confirm long video priority after saving the channel
+        if: success() && inputs.action == 'long_step' && inputs.save_runtime && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
+        run: python -m core.ci.long_priority
+
       - name: Report run result
         if: always()
         env:

@@ -585,6 +585,7 @@ def _prep_one_batch(
         "title": ep.get("title"),
         "scheduled_date": ep.get("scheduled_date"),
         "staged_images": len(newly_done_ids),
+        "planned_images": len(batch_ids),
         "scenes_done": int(ep.get("scenes_done") or 0),
         "scenes_total": len(all_scene_ids),
         "prep_day_index": int(ep.get("prep_day_index") or 0),

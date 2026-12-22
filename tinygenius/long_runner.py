@@ -76,7 +76,7 @@ def prep_batch(ep, folder, ledger, store, limits, save):
         save()
     if done and not durable:
         raise RuntimeError("Long artwork did not reach persistent storage")
-    return "Batch checkpointed" if durable else "Image generation deferred"
+    return "Batch checkpointed" if set(durable) == set(batch) else "Image generation deferred"
 
 
 def collect_assets(ep, folder):

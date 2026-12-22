@@ -64,7 +64,7 @@ The numbered workflow names organize the Actions menu. Keep those filenames and 
 
 GitHub Actions schedules both channel workflows independently. A second trigger one hour after each regular slot checks saved YouTube and Instagram receipts before installing rendering tools. GitHub queue delays and platform processing can shift delivery times.
 
-At 23:00 IST each channel may add one Short if all seven regular slots have both receipts. The job checks image and upload budgets before writing and again before rendering, preserves backup stories and rejects duplicate allocations. The start window closes at 23:40 IST. Cloudflare remains the AI image provider.
+At 23:00 IST each channel may add one Short only after all seven regular slots have both receipts and that channel’s 22:20 long step has saved a complete batch or finished publishing. Zinker also allows a fully prepared video awaiting its release date. A missing, failed or incomplete checkpoint blocks the bonus. The job checks image and upload budgets before writing and again before rendering, preserves backup stories and rejects duplicate allocations. The start window closes at 23:40 IST. Cloudflare remains the AI image provider.
 
 Ordinary Shorts use Cloudinary while awaiting delivery. After both platform receipts are confirmed the relay can be removed and the video is excluded from recovery uploads. Series chapters and compilation inputs stay available for assembly. Long originals have their own recovery path. Only an exact file match with verified platform receipts qualifies an older ordinary video for cleanup.
 

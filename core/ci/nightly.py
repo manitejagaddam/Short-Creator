@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 
+from core.ci.long_priority import ready
 from core.ci.publication_status import fully_delivered
 from core.pipeline.bonus import publish
 from core.shared.quota_store import ROOT
@@ -41,6 +42,8 @@ def nightly(runner):
         return "Outside 23:00 IST window"
     if not delivered(now.date()):
         return "Waiting for regular uploads"
+    if not ready(runner.cfg.slug, now.date()):
+        return "Waiting for today's long video checkpoint"
     return publish(runner, runner.load_episodes(), now)
 
 

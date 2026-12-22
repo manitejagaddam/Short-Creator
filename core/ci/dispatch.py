@@ -201,6 +201,9 @@ def main():
 
 
 def long_result(result):
+    from core.ci.long_priority import checkpoint
+
+    checkpoint(result)
     if result.get("deferred") or result.get("postponed") or result.get("action") in {"waiting_schedule", "postponed"}:
         report("Long video", "deferred", "see scheduling and quota details in run log")
     elif result.get("ok") is False or result.get("error"):
