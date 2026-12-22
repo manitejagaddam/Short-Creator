@@ -29,7 +29,7 @@ def receipt_file() -> Path | None:
 
 
 def record_published_video(video: Path) -> None:
-    """Give CI proof for the exact bytes of a fully uploaded render."""
+    """Exclude exact bytes already delivered or retained on Cloudinary from redundant recovery."""
     receipt = receipt_file()
     if receipt is None or not video.is_file():
         return

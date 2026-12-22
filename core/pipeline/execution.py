@@ -290,6 +290,8 @@ class ExecutionMixin:
             modified = True
 
         if render_only:
+            if ep.get("cloudinary_public_id") and "res.cloudinary.com" in str(ep.get("storage_video_url") or "") and video_path.is_file():
+                record_published_video(video_path)
             if modified:
                 self._sync_episode_to_store(ep)
             print("  [render-only] Skipping uploads.")
@@ -671,17 +673,12 @@ class ExecutionMixin:
             if (ep.get("topic_reference") or {}).get("chapter"):
                 if not ep.get("storage_video_url"):
                     logger.warning("Devotional source MP4 unavailable for compilation: %s", ep_id)
-            elif video_path.is_file() and (ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or "")):
-                # A platform upload does not preserve the original. Keep the relay
-                # if the private copy or its byte-for-byte verification fails.
+            elif has_yt and has_ig and not is_future_publish and ep.get("cloudinary_public_id"):
+                # Ordinary Shorts need a relay only until both platform receipts exist.
                 try:
-                    from core.shared.private_media import archive
-                    ep["cloudinary_original"] = archive(
-                        self.cfg.slug, video_path, self.cfg.setting("CLOUDINARY_URL")
-                    )
                     self.meta.delete_cloudinary_cache(ep)
                 except Exception as exc:
-                    logger.warning("Cloudinary archival or relay cleanup pending for Ep %s (%s)",ep_id,type(exc).__name__)
+                    logger.warning("Relay cleanup pending for Ep %s (%s)",ep_id,type(exc).__name__)
             ep["updated_at"] = self.now().isoformat(timespec="seconds")
             modified = True
         elif has_yt or has_ig or has_fb or ep.get("storage_video_url"):
@@ -697,11 +694,12 @@ class ExecutionMixin:
         if modified:
             self._sync_episode_to_store(ep)
 
-        # Skip duplicate recovery uploads only for retained originals.
-        retained = (
-            (ep.get("topic_reference") or {}).get("chapter") and ep.get("series_cloudinary_url")
-        ) or ep.get("cloudinary_original")
-        if just_rendered and retained and uploaded_any_now and not missing_platforms and (has_yt or has_ig or has_fb):
+        # Skip the recovery archive for a delivered Short or a durable series
+        # source. Never treat a duplicate-title match as proof of a fresh render.
+        series = bool((ep.get("topic_reference") or {}).get("chapter"))
+        delivered = has_yt and has_ig and not is_future_publish and not missing_platforms
+        retained = ep.get("series_cloudinary_url") if series else delivered
+        if retained and video_path.is_file() and (not just_rendered or uploaded_any_now or series):
             try:
                 record_published_video(video_path)
             except OSError as exc:
