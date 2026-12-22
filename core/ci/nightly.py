@@ -5,8 +5,9 @@ import json
 import os
 
 from core.ci.publication_status import fully_delivered
-from core.pipeline.bonus import SLOT, publish
+from core.pipeline.bonus import publish
 from core.shared.quota_store import ROOT
+from core.shared.publication_slots import REGULAR_SLOTS
 
 
 TRACKERS = (
@@ -26,12 +27,10 @@ def delivered(day, root=ROOT):
             from core.ci.cloud_state import connection
             record = connection("tiny_genius", True).read("ready-v1-" + channel)
             published = record.get("published_slots", {}).get(str(day))
-            count = len(set(published or []) - {SLOT})
-            if count < (4 if channel == "tiny_genius" else 3):
-                return False
-            continue
-        rows = read(root / name)["episodes"]
-        if len({e.get("slot") for e in rows if e.get("slot") and e["slot"] != SLOT and fully_delivered(e, day)}) < (4 if name.startswith("tinygenius/") else 3):
+        else:
+            rows = read(root / name)["episodes"]
+            published = {e.get("slot") for e in rows if fully_delivered(e, day)}
+        if not set(REGULAR_SLOTS[channel]).issubset(published or []):
             return False
     return True
 

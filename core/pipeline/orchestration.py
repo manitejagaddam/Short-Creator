@@ -13,7 +13,7 @@ from core.pipeline.episode_sync import readback_episode_edits
 
 class OrchestrationMixin:
     def _sync_episode_edits(self, state: dict[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
-        """Merge Studio (Supabase) edits for not-yet-uploaded episodes into `state` (best-effort)."""
+        """Merge Supabase edits for not-yet-uploaded episodes into `state` (best-effort)."""
         if dry_run:
             return {"ok": True, "skipped": True, "reason": "dry_run", "merged": {}}
         try:

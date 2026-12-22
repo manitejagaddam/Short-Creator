@@ -399,7 +399,7 @@ class BasePipelineRunner(
                 try:
                     snap = self._episode_snapshot(item)
                 except (TypeError, ValueError, KeyError):
-                    # Preserve upload receipts even if a Studio field is malformed.
+                    # Preserve upload receipts even if an episode field is malformed.
                     atomic_write_json(ep_file, state, indent=2, ensure_ascii=False)
                     raise
                 current_snaps[eid] = snap

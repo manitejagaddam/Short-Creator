@@ -48,7 +48,7 @@ class CreativePlugin(ABC):
         return {"ok": True, "skipped": True, "reason": "not_implemented"}
 
     def extra_editable_fields(self) -> set[str]:
-        """Return additional episode JSON fields editable through Studio API."""
+        """Return additional episode JSON fields editable in Supabase."""
         return set()
 
     def classify_episode_analytics(self, ep: dict[str, Any]) -> tuple[str, str]:

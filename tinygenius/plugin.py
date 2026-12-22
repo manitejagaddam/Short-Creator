@@ -535,7 +535,7 @@ class TinyGeniusPlugin(CreativePlugin):
         return summary
 
     def extra_editable_fields(self) -> set[str]:
-        """Return additional Tiny Genius episode fields editable through Studio API."""
+        """Return additional Tiny Genius episode fields editable in Supabase."""
         return {"series", "series_key", "visual_mode", "use_mascot", "playlist_name", "playlist_key", "topic_category"}
 
     def classify_episode_analytics(self, ep: dict[str, Any]) -> tuple[str, str]:

@@ -33,13 +33,13 @@ class NightlyTests(unittest.TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True)
                 rows = [
-                    dict(status="uploaded", instagram_url="ig", slot=str(k), youtube_url=str(k), youtube_uploaded_at="2026-12-18T12:00:00Z")
+                    dict(status="uploaded", instagram_url="ig", slot=n.REGULAR_SLOTS["tiny_genius" if i == 0 else "zinker"][k], youtube_url=str(k), youtube_uploaded_at="2026-12-18T12:00:00Z")
                     for k in range(4 if i==0 else 3)
                 ]
                 path.write_text(json.dumps(dict(episodes=rows)))
             day = dt.date(2026, 12, 18)
             self.assertTrue(n.delivered(day, root))
-            rows[-1]["slot"] = n.SLOT
+            rows[-1]["slot"] = bonus.SLOT
             path.write_text(json.dumps(dict(episodes=rows)))
             self.assertFalse(n.delivered(day, root))
 
@@ -48,7 +48,7 @@ class NightlyTests(unittest.TestCase):
         runner.now.return_value = dt.datetime(2026, 12, 18, 23, 1)
         runner._last_upload_at = None
         runner.load_episodes.return_value = dict(episodes=[])
-        ep = dict(slot=n.SLOT, episode_id=1, scheduled_date="2026-12-18",
+        ep = dict(slot=bonus.SLOT, episode_id=1, scheduled_date="2026-12-18",
                   script_override=[{}] * 8)
         runner._process_episodes_safely.side_effect = (
             lambda state, selected, **kw: selected[0].update(

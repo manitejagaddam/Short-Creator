@@ -221,17 +221,11 @@ def shorts_ready(now):
 def _shorts_ready_on(day, only=None):
     from core.shared.quota_store import ROOT
 
-    for name, slots in (
-        (
-            "tinygenius/data/episodes_status.json",
-            {"slot_1_0730", "slot_2_1230", "slot_4_1630", "slot_5_1900"},
-        ),
-        (
-            "zinker/data/stickman_episodes.json",
-            {"morning_0900", "afternoon_1430", "evening_2000"},
-        ),
-    ):
-        channel = "zinker" if name.startswith("zinker") else "tiny_genius"
+    from core.shared.publication_slots import REGULAR_SLOTS
+
+    for channel, regular in REGULAR_SLOTS.items():
+        name = "zinker/data/stickman_episodes.json" if channel == "zinker" else "tinygenius/data/episodes_status.json"
+        slots = set(regular)
         if only and channel != only:
             continue
         if not only and os.getenv("AI_QUOTA_STORE") == "supabase" and os.getenv("AI_CHANNEL") != channel:

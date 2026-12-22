@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import yaml
 
+from core.shared.publication_slots import REGULAR_SLOTS
 from core.ci.dispatch import commands
 from core.ci.execution_plan import plan
 from core.ci.merge_state import merge
@@ -12,6 +13,36 @@ from core.ci.scheduled import scheduled_calls
 
 
 class WorkflowContracts(unittest.TestCase):
+    def test_regular_and_bonus_schedules(self):
+        for channel, count in (("tiny_genius", 4), ("zinker", 3)):
+            path = Path(f".github/workflows/{channel}_pipeline.yml")
+            workflow = yaml.load(path.read_text(encoding="utf8"), Loader=yaml.BaseLoader)
+            cron = {entry["cron"] for entry in workflow["on"]["schedule"]}
+            route = next(iter(workflow["jobs"].values()))["with"]
+            self.assertEqual(len(cron), count + 3)
+            for when, action in (("15 0", "create_scripts"), ("50 16", "long_step"),
+                                 ("30 17", "nightly")):
+                schedule = when + " * * *"
+                self.assertIn(schedule, cron)
+                self.assertIn(f"'{schedule}' && '{action}'", route["action"])
+            slots = workflow["on"]["workflow_dispatch"]["inputs"]["slot"]["options"]
+            for slot in REGULAR_SLOTS[channel]:
+                self.assertIn(slot, slots)
+                hh, mm = int(slot[-4:-2]), int(slot[-2:])
+                hour, minute = divmod(hh * 60 + mm - 330, 60)
+                schedule = f"{minute} {hour},{hour+1} * * *"
+                self.assertIn(schedule, cron)
+                self.assertIn(f"'{schedule}' && '{slot}'", route["slot"])
+
+    @patch("core.ci.execution_plan.already_delivered")
+    def test_scheduled_retry_stops_before_media_setup(self, delivered):
+        env = dict(EVENT_NAME="schedule", INPUT_CHANNEL="zinker",
+                   INPUT_ACTION="run_catchup", INPUT_SLOT="morning_0900")
+        delivered.return_value = True
+        self.assertEqual(plan(env), "skip")
+        delivered.return_value = False
+        self.assertEqual(plan(env), "media")
+
     def test_every_dispatch_choice(self):
         for channel in ("tiny_genius", "zinker"):
             path = Path(f".github/workflows/{channel}_pipeline.yml")

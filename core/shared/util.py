@@ -1,6 +1,6 @@
 """Small dependency-free helpers shared across `core` (time, slugs, redaction, plugin lookup).
 
-These used to be copy-pasted in `core.runner`, `core.telemetry`, `core.dashboard`, and
+These used to be copy-pasted in `core.runner`, `core.telemetry`, and
 `core.storage`; those modules re-export the old private names for backward compatibility.
 """
 
