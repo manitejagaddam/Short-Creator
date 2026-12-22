@@ -17,6 +17,12 @@ def media(mode, db, root, temp):
         manifest = temp / "shorts-recovery.jsonl"
         if manifest.exists():
             store(db, "receipts", manifest.read_bytes())
+        from core.ci.short_retention import reconcile
+
+        try:
+            reconcile(db, manifest)
+        except Exception as exc:
+            print(f"::warning::Recovery cleanup deferred ({type(exc).__name__})")
         output = root / db.folder / "output"
         unverified = next(unpublished_videos(output, receipt_file()), None) is not None
         # Keep generated posters, thumbnails and finished scene art, including on

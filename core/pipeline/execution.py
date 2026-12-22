@@ -13,11 +13,29 @@ from core.pipeline.publishing import (
     _sanitize_yt_starter_comment,
 )
 from core.shared.quota_ledger import COST_TABLE
-from core.ci.artifact_retention import record_published_video
+from core.ci.artifact_retention import fingerprint, record_published_video
 from core.shared.youtube_core import clip_title as _clip_yt_title
 
 
 class ExecutionMixin:
+    def _retire_relay(self, ep):
+        """A failed cleanup can be retried without republishing the episode."""
+        if self.cfg.slug == "tiny_genius":
+            from core.ci.short_retention import ordinary_relay
+
+            if not ordinary_relay(ep):
+                return False
+        try:
+            if self.meta.delete_cloudinary_cache(ep):
+                ep.pop("relay_cleanup_pending", None)
+                ep.pop("relay_sha256", None)
+                return True
+        except Exception as exc:
+            self._get_logger().warning("Relay cleanup pending for Ep %s (%s)", ep["episode_id"], type(exc).__name__)
+        if self.cfg.slug == "tiny_genius":
+            ep["relay_cleanup_pending"] = ep.get("storage_video_url")
+        return False
+
     def process_episode(
         self,
         ep: dict[str, Any],
@@ -60,6 +78,8 @@ class ExecutionMixin:
                 "postponed_reason",
                 "storage_video_url",
                 "series_cloudinary_url",
+                "relay_cleanup_pending",
+                "relay_sha256",
                 "cloudinary_public_id",
                 "visual_verified",
                 "quota_blocked_until",
@@ -157,6 +177,15 @@ class ExecutionMixin:
                 if dl.ok and len(dl.content) > 100_000:
                     video_path.parent.mkdir(parents=True, exist_ok=True)
                     video_path.write_bytes(dl.content)
+                    # A downloaded relay is already durable. If a later step
+                    # changes the file, the fingerprint no longer exempts it.
+                    if self.cfg.slug == "tiny_genius" and ep.get("cloudinary_public_id"):
+                        from urllib.parse import urlsplit
+
+                        source = urlsplit(ep["storage_video_url"])
+                        if (source.hostname == "res.cloudinary.com"
+                                and source.path.endswith("/" + ep["cloudinary_public_id"] + ".mp4")):
+                            record_published_video(video_path)
                     print(f"  [cloud-cache] Downloaded MP4 -> {video_path.name}")
                 elif dl.status_code in (404, 410):
                     # Preserve existing platform receipts. Force would erase them
@@ -278,6 +307,8 @@ class ExecutionMixin:
                     cld_url = self.meta.upload_cloudinary_cache(ep, video_path, overwrite=True)
                     if cld_url:
                         ep["storage_video_url"] = cld_url
+                        if self.cfg.slug == "tiny_genius":
+                            ep["relay_sha256"] = fingerprint(video_path)
                         modified = True
                         # A fresh relay already holds these exact bytes if publication
                         # is paced or a platform times out before final delivery.
@@ -288,7 +319,16 @@ class ExecutionMixin:
                     logger.warning("Cloudinary cache upload skipped for Ep %s: %s", ep_id, exc)
             if not ep.get("storage_video_url") and self.store is not None:
                 try:
-                    if self.store.sync_media(ep, video_path=video_path):
+                    if self.cfg.slug == "tiny_genius":
+                        # Retry the same relay ID. A separate studio/<hash>
+                        # upload would survive the episode's relay cleanup.
+                        url = self.meta.upload_cloudinary_cache(ep, video_path, overwrite=True)
+                        if url and ep.get("cloudinary_public_id"):
+                            ep["storage_video_url"] = url
+                            ep["relay_sha256"] = fingerprint(video_path)
+                            modified = True
+                            record_published_video(video_path)
+                    elif self.store.sync_media(ep, video_path=video_path):
                         modified = True
                 except Exception as exc:
                     logger.warning("Cloudinary media sync skipped for Ep %s: %s", ep_id, exc)
@@ -393,10 +433,12 @@ class ExecutionMixin:
         from core.pipeline.upload_guard import guarded
         uploaded_any_now = False
 
+        duplicate_title = False
         # Duplicate-upload guard: a previous run may have uploaded this video but lost state.
         if need_yt and not force and not yt_quota_block and not ep.get("upload_operations", {}).get("youtube"):
             dup = self._find_existing_youtube_upload(ep, _clip_yt_title(yt_title))
             if dup:
+                duplicate_title = True
                 ep["youtube_url"] = f"https://www.youtube.com/shorts/{dup['video_id']}"
                 ep["updated_at"] = self.now().isoformat(timespec="seconds")
                 modified = True
@@ -681,12 +723,10 @@ class ExecutionMixin:
             if series:
                 if not ep.get("storage_video_url"):
                     logger.warning("Devotional source MP4 unavailable for compilation: %s", ep_id)
-            elif has_yt and has_ig and not is_future_publish and ep.get("cloudinary_public_id"):
+            elif (has_yt and has_ig and not is_future_publish and not duplicate_title
+                  and ep.get("cloudinary_public_id")):
                 # Ordinary Shorts need a relay only until both platform receipts exist.
-                try:
-                    self.meta.delete_cloudinary_cache(ep)
-                except Exception as exc:
-                    logger.warning("Relay cleanup pending for Ep %s (%s)",ep_id,type(exc).__name__)
+                self._retire_relay(ep)
             ep["updated_at"] = self.now().isoformat(timespec="seconds")
             modified = True
         elif has_yt or has_ig or has_fb or ep.get("storage_video_url"):
@@ -704,7 +744,7 @@ class ExecutionMixin:
 
         # Skip the recovery archive for a delivered Short or a durable series
         # source. Never treat a duplicate-title match as proof of a fresh render.
-        delivered = has_yt and has_ig and not is_future_publish and not missing_platforms
+        delivered = has_yt and has_ig and not is_future_publish and not missing_platforms and not duplicate_title
         retained = ep.get("series_cloudinary_url") if series else delivered
         if retained and video_path.is_file() and (not just_rendered or uploaded_any_now or series):
             try:
@@ -739,6 +779,14 @@ class ExecutionMixin:
         processed = 0
         modified = False
         try:
+            if not dry_run and not render_only and not force and self.cfg.slug == "tiny_genius":
+                for previous in episodes:
+                    pending_url = previous.get("relay_cleanup_pending")
+                    if pending_url and pending_url == previous.get("storage_video_url"):
+                        if self._retire_relay(previous):
+                            modified = True
+                            self.save_episodes(state)
+                        break
             for ep in selected:
                 processed += 1
                 try:
