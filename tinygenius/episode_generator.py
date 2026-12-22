@@ -31,6 +31,7 @@ import cv2
 import numpy as np
 
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
+from core.shared.util import atomic_write_json
 from core.shared.whisper_align import build_srt_chunks
 from tinygenius.content_brain import (
     SCRIPT_SPEC,
@@ -714,13 +715,24 @@ def _dedupe_media_attributions(raw_attrs: list[dict[str, str]]) -> list[dict[str
     return out
 
 
-def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]], scenes_dir: Path) -> str:
-    """Generate/fetch real per-scene images for all 7-12 scenes (no static templates or blank gradients).
+def _readable_short_image(path: Path) -> bool:
+    """Check file integrity without scoring an illustration's texture or style."""
+    if not path.is_file():
+        return False
+    frame = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    if frame is None or min(frame.shape[:2]) < 2:
+        return False
+    # A solid fill with only a lower-third scrim is still empty. Look in the
+    # artwork area, away from the soft framing applied to square source images.
+    h = frame.shape[0]
+    center = frame[h // 4 : 2 * h // 3]
+    return bool(np.any(center != center[0, 0]))
 
-    Scene 1 is produced first (it is the continuity reference); scenes 2..N run on `VISUAL_WORKERS` threads.
-    Only generated illustrations are used. Cloudflare FLUX and Gemini Image provide scene art.
-    to save neurons and capture `ep["media_attributions"]`; Cloudflare FLUX uses atomic `reserve_image()` /
-    `refund_image()` on `CloudflareNeuronLedger`. Finished scenes are cached (prompt-hash manifest).
+
+def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]], scenes_dir: Path) -> str:
+    """Render the reference first, then generate missing images in parallel.
+
+    Each completed scene is saved immediately for a later retry.
     """
     scenes_dir.mkdir(parents=True, exist_ok=True)
     for old_kf in scenes_dir.glob("scene_*_f*.jpg"):
@@ -742,20 +754,14 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
     manifest_lock = threading.Lock()
     ledger = _get_cloudflare_ledger()
     sources: dict[int, str] = {}
-    scene_attrs: dict[int, dict[str, str]] = {}
-
-    def _save_manifest() -> None:
-        with manifest_lock:
-            manifest_path.write_text(json.dumps(manifest, indent=1), encoding="utf-8")
-
-    reuse_cached_local = os.getenv("TINYGENIUS_REUSE_CACHED_SCENES", "0").strip().lower() in {"1", "true", "yes"}
+    failures: dict[int, str] = {}
 
     def _cached(scene: dict[str, Any]) -> bool:
         sid = int(scene["id"])
         dst = scenes_dir / f"scene_{sid}.png"
         entry = manifest.get(str(sid)) or {}
         if (entry.get("source") in ("cloudflare_flux", "gemini_image")
-                and entry.get("hash") == _scene_prompt_hash(ep, scene) and has_scene_visual_detail(dst)):
+                and entry.get("hash") == _scene_prompt_hash(ep, scene) and _readable_short_image(dst)):
             sources[sid] = entry["source"]
             return True
         return False
@@ -766,46 +772,51 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
         broll_dst = scenes_dir / f"scene_{sid}_broll.mp4"
         dst.unlink(missing_ok=True)
         broll_dst.unlink(missing_ok=True)
-        src_name: str | None = None
-        scene_attr: dict[str, str] | None = None
+        src_name = None
+        reason = "Cloudflare reservation denied"
+        if ledger.reserve_image(1, label=f"ep_{ep_id}_s{sid}"):
+            try:
+                returned = generate_cloudflare_scene_image(ep, scene, dst, ref_image_path=ref)
+            except Exception as exc:
+                returned = False
+                reason = f"Cloudflare error {type(exc).__name__}"
+            else:
+                reason = "Cloudflare returned no frame"
+            if not returned:
+                ledger.refund_image(1, label=f"ep_{ep_id}_s{sid}")
+            elif _readable_short_image(dst):
+                src_name = "cloudflare_flux"
+            else:
+                reason = "Cloudflare frame blank or unreadable"
 
-        # 2. Style-locked Cloudflare FLUX (thread-safe atomic neuron reservation + refund on failure).
         if not src_name:
-            if ledger.reserve_image(1, label=f"ep_{ep_id}_s{sid}"):
-                cf_ok = False
-                try:
-                    cf_ok = generate_cloudflare_scene_image(ep, scene, dst, ref_image_path=ref) and has_scene_visual_detail(dst)
-                except Exception:
-                    cf_ok = False
-                if cf_ok:
-                    src_name = "cloudflare_flux"
+            try:
+                if generate_gemini_scene_image(ep, scene, dst):
+                    if _readable_short_image(dst):
+                        src_name = "gemini_image"
+                    else:
+                        reason += ", Gemini frame blank or unreadable"
                 else:
-                    ledger.refund_image(1, label=f"ep_{ep_id}_s{sid}")
-
-        # 3. Google Gemini Image fallback.
-        if not src_name and generate_gemini_scene_image(ep, scene, dst) and has_scene_visual_detail(dst):
-            src_name = "gemini_image"
-
+                    reason += ", no Gemini frame"
+            except Exception as exc:
+                reason += f", Gemini error {type(exc).__name__}"
         if not src_name:
+            failures[sid] = reason
             dst.unlink(missing_ok=True)
             return False
 
-        sources[sid] = src_name
-        if scene_attr:
-            scene_attrs[sid] = scene_attr
-        entry_payload: dict[str, Any] = {"hash": _scene_prompt_hash(ep, scene), "source": src_name}
-        if scene_attr:
-            entry_payload["attribution"] = scene_attr
+        entry = {"hash": _scene_prompt_hash(ep, scene), "source": src_name}
         with manifest_lock:
-            manifest[str(sid)] = entry_payload
-        _save_manifest()
+            manifest[str(sid)] = entry
+            atomic_write_json(manifest_path, manifest, indent=1)
+        sources[sid] = src_name
         return True
 
     first, rest = scenes[0], scenes[1:]
     if not _cached(first) and not _generate(first, None):
         raise EpisodePostponeError(
             f"Could not generate real AI/fetched image for scene {first['id']}/{len(scenes)} "
-            "(Cloudflare FLUX and Gemini Image unavailable or exhausted)."
+            f"({failures[int(first['id'])]})."
         )
     first_ref = scenes_dir / f"scene_{int(first['id'])}.png"
 
@@ -818,22 +829,17 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
                 try:
                     if not fut.result():
                         failed.append(sid)
-                except Exception:
+                except Exception as exc:
+                    failures[sid] = f"scene error {type(exc).__name__}"
                     failed.append(sid)
     if failed:
+        details = "; ".join(f"{sid}: {failures[sid]}" for sid in sorted(failed))
         raise EpisodePostponeError(
             f"Could not generate real AI/fetched image for scene(s) {sorted(failed)}/{len(scenes)} "
-            "(Cloudflare FLUX and Gemini Image unavailable or exhausted); "
-            "finished scenes are cached and will be reused on retry."
+            f"({details}). Finished scenes are cached for retry."
         )
 
-    ordered_attrs = [scene_attrs[int(s["id"])] for s in scenes if int(s["id"]) in scene_attrs]
-    deduped_attrs = _dedupe_media_attributions(ordered_attrs)
-    if deduped_attrs:
-        ep["media_attributions"] = deduped_attrs
-    else:
-        ep.pop("media_attributions", None)
-
+    ep.pop("media_attributions", None)
     return "+".join(sorted(set(sources.values())))
 
 
