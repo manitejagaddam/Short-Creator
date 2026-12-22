@@ -65,6 +65,25 @@ class SceneRecovery(unittest.TestCase):
             self.assertEqual(cloud.call_count, 1)
             self.assertEqual(cloud.call_args.args[1]["id"], 3)
 
+    def test_retry_uses_only_matching_detail_shots(self):
+        from tinygenius.rendering.scene_recovery import recover_details
+
+        scenes = [dict(id=i, image_prompt="") for i in range(1, 9)]
+        scenes[0]["image_prompt"] = "Meena studies an Antarctic ozone map"
+        scenes[2]["image_prompt"] = "Meena notices Antarctica on an Antarctic polar map"
+        scenes[5]["image_prompt"] = "violet rays in the atmospheric band"
+        scenes[6]["image_prompt"] = "atmospheric band lets violet rays reach the ice"
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            for i in (1, 7):
+                pixels = np.random.default_rng(i).integers(0, 255, (400, 225, 3), np.uint8)
+                cv2.imwrite(str(root / f"scene_{i}.png"), pixels)
+            def recover():
+                return recover_details(scenes, [3, 6], {1, 7}, root, renderer._readable_short_image)
+            self.assertEqual(recover(), {3: 1, 6: 7})
+            scenes[2]["image_prompt"] = "unrelated shot"
+            self.assertEqual(recover(), {6: 7})
+
     def test_blank_image_never_reaches_render(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "scene.png"

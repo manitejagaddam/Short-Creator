@@ -832,6 +832,15 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
                 except Exception as exc:
                     failures[sid] = f"scene error {type(exc).__name__}"
                     failed.append(sid)
+    if failed and len(todo) < len(rest):
+        from tinygenius.rendering.scene_recovery import recover_details
+
+        # Keep the original prompt manifest unchanged. A crop is never a fresh generation.
+        recovered = recover_details(scenes, failed, sources, scenes_dir, _readable_short_image)
+        if recovered:
+            ep["detail_shots"] = {str(k): v for k, v in recovered.items()}
+            failed = [sid for sid in failed if sid not in recovered]
+            sources.update(dict.fromkeys(recovered, "ai_detail_shot"))
     if failed:
         details = "; ".join(f"{sid}: {failures[sid]}" for sid in sorted(failed))
         raise EpisodePostponeError(
