@@ -79,6 +79,20 @@ class LibraryTests(unittest.TestCase):
             else:
                 self.assertEqual(a["source_chapter"] + 1, b["source_chapter"])
 
+    def test_revoice_requires_all_original_stills(self):
+        from PIL import Image
+        from tinygenius.episode_generator import _reuse_scene_images
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            Image.new("RGB", (16, 16)).save(folder / "scene_1.png")
+            _reuse_scene_images(folder, 1)
+            with self.assertRaises(FileNotFoundError):
+                _reuse_scene_images(folder, 2)
+            (folder / "scene_1.mp4").touch()
+            with self.assertRaises(ValueError):
+                _reuse_scene_images(folder, 1)
+
     def test_scene_sources_must_belong_to_part_in_order(self):
         from core.topics import StoryRevision, check_verse_order
 

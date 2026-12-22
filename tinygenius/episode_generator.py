@@ -1894,17 +1894,28 @@ def _set_final_hook(ep: dict[str, Any], scenes: list[dict[str, Any]], logger: An
     return hook_line
 
 
-def generate_episode(ep: dict[str, Any]) -> Path:
+def _reuse_scene_images(scenes_dir: Path, count: int) -> None:
+    """Validate supplied stills without invoking any visual generation backend."""
+    from PIL import Image
+
+    for n in range(1, count + 1):
+        if (scenes_dir / f"scene_{n}.mp4").exists():
+            raise ValueError("Unexpected video in still-image revoice")
+        with Image.open(scenes_dir / f"scene_{n}.png") as image:
+            image.verify()
+
+
+def generate_episode(ep: dict[str, Any], *, revoice_dir: Path | None = None) -> Path:
     """Generate a full 1080x1920 MP4 for `ep` and return the output MP4 path."""
     ep_id = int(ep["episode_id"])
     slot = ep["slot"]
     logger = get_logger("episode_generator", episode_id=ep_id, slot=slot)
-    work_dir = EPISODES_WORK_DIR / f"ep_{ep_id}"
+    work_dir = revoice_dir or EPISODES_WORK_DIR / f"ep_{ep_id}"
     audio_dir = work_dir / "audio"
     scenes_dir = work_dir / "scenes"
     audio_dir.mkdir(parents=True, exist_ok=True)
 
-    out_mp4 = REPO_ROOT / episode_media_rel(ep, "video")
+    out_mp4 = revoice_dir / "revoiced.mp4" if revoice_dir else REPO_ROOT / episode_media_rel(ep, "video")
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     logger.info("Generating Ep %s (%s): %s", ep_id, slot, ep.get("title"))
 
@@ -1917,6 +1928,10 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             max_sc = int(SCRIPT_SPEC.get("max_scenes", 12))
             if isinstance(override, list) and min_sc <= len(override) <= max_sc:
                 llm_scenes, llm_src = override, "script_override"
+                if revoice_dir:
+                    _reuse_scene_images(scenes_dir, len(override))
+            elif revoice_dir:
+                raise ValueError("Revoice requires the approved script")
             else:
                 llm_scenes, llm_src = _llm_generate_script(ep)
             if not llm_scenes:
@@ -1933,7 +1948,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                         "upgraded": False,
                         "source": "deterministic_pre_script",
                     }
-                elif ep.get("creator"):
+                elif revoice_dir or ep.get("creator"):
                     raise EpisodePostponeError("Approved script no longer passes Content Brain")
                 else:
                     scenes, brain_meta = critique_and_upgrade_script(ep, llm_scenes)
@@ -1967,7 +1982,10 @@ def generate_episode(ep: dict[str, Any]) -> Path:
             meta["hook_framework"] = ep.get("hook_framework")
 
         # 2. Start scene visuals in the background (independent of audio) so they overlap TTS + alignment.
-        visual_future = visual_pool.submit(_render_scenes_for_episode, ep, scenes, scenes_dir)
+        if revoice_dir:
+            visual_future = None
+        else:
+            visual_future = visual_pool.submit(_render_scenes_for_episode, ep, scenes, scenes_dir)
 
         # 3. TTS voiceover (Gemini 3.8 expressive turns or per-scene Edge-TTS prosody) -> clarity-EQ'd dry speech
         with stage_timer("episode.tts", logger, ep_id, slot) as meta:
@@ -2114,7 +2132,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
 
         # 6. Real per-scene images (generated concurrently in the background since step 2)
         with stage_timer("episode.visuals", logger, ep_id, slot) as meta:
-            visual_used = visual_future.result()
+            visual_used = visual_future.result() if visual_future is not None else "archived_stills"
             meta["visual_provider"] = visual_used
             meta["scene_count"] = len(scenes)
             ep["visual_source"] = visual_used
@@ -2131,7 +2149,7 @@ def generate_episode(ep: dict[str, Any]) -> Path:
                 sub_cards=sub_cards, total_dur=total_dur, work_dir=work_dir,
                 norm_wav=norm_wav, out_mp4=out_mp4,
             )
-            meta["output"] = str(out_mp4.relative_to(REPO_ROOT))
+            meta["output"] = out_mp4.name if revoice_dir else str(out_mp4.relative_to(REPO_ROOT))
             meta["size_bytes"] = int(p_info["format"]["size"])
             meta["duration_sec"] = round(float(p_info["format"]["duration"]), 2)
         return out_mp4
