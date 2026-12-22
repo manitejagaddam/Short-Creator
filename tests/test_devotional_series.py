@@ -119,7 +119,11 @@ class Series(unittest.TestCase):
             with (
                 patch("core.topics.LLMClient", side_effect=AssertionError("rewritten")),
                 patch("tinygenius.story_library.daily", return_value=topic),
+                patch.object(bank, "load", return_value=saved),
             ):
+                # An old episode number alone is insufficient evidence of a match.
+                self.assertIsNone(saved_script({str(n): saved[str(n)]}, topic))
+                saved[str(item["index"])] = dict(saved[str(n)], topic_reference=topic)
                 self.assertIsNotNone(saved_script(saved, topic))
                 self.assertEqual(
                     prepare(

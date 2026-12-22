@@ -37,7 +37,10 @@ def remember(cfg, bank, ep):
     item = chapter(ep)
     k = str(item["index"])
     if k in bank:
-        return
+        from tinygenius.story_library import saved_script
+
+        if not item.get("library") or saved_script(bank, ep["topic_reference"]):
+            return
     if not ep.get("script_override"):
         raise ValueError("Cannot save an empty chapter")
     bank[k] = {name: copy.deepcopy(ep[name]) for name in FIELDS if name in ep}

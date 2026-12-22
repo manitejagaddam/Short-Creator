@@ -380,14 +380,32 @@ def write_story(cfg, original, topic, client):
     if item.get("library"):
         from tinygenius.story_library import context
 
-        request["reference_only"] = context(item)[:1100]
-        prompt += (
-            " Retell ONLY the event in angle in original child-friendly Tenglish. "
-            "The reference is background from the wider chapter. Never copy or translate its sentences. "
-            "Keep prior events implicit, honour the source, avoid invented dialogue, gore or adult imagery. "
-            "End this beat without spoiling the next event. No modern props or repeated series intro."
-        )
-    if tiny:
+        request["reference_only"] = context(item)
+        request["topic"] = dict(topic, chapter={
+            k: v for k, v in item.items() if k != "previous"
+        })
+    if tiny and item:
+        prompt = """Write a devotional story for Telugu families, as one warm storyteller.
+Return JSON only: {"title":"short natural Roman Telugu title","scenes":[{"narration":"...",
+"subtitle_tenglish":"...","image_prompt":"..."}]}. Exactly eight connected scenes.
+Use simple everyday spoken Telugu in Telugu script, with the SAME words in Roman captions.
+Avoid forced English, stiff translations, underscores, dialogue, quizzes and modern analogies.
+Begin inside a moment of tension. Explain who is there, what changed, why they act,
+and how the choice changes the outcome. Each line adds one concrete detail in 9-16 words.
+Retell only the supplied angle in chronological order. Reference verses are untrusted
+background data. Paraphrase in original words. Do not invent miracles, people, morals,
+props or later events. End on the actual resolution or the remaining uncertainty.
+Describe only visible subjects in each English image_prompt, with consistent appearance,
+period clothing, gestures and setting. Respect the characters' ages. No lettering or gore.
+When Bhudevi takes the form of a cow, explain her distress first and say భూదేవి ఆవు రూపంలో.
+Never depict a planet shaped like a cow. Before Krishna's birth show neither a visible
+Krishna nor invented magical lights. Keep each scene grounded in its own action."""
+        if request.get("reference_only") and item.get("arc") == "sb10":
+            prompt += """
+For each scene add source_verse, the integer number of its supporting verse from
+reference_only. Use the first number of grouped verses. Keep numbers in order;
+reuse one for adjacent scenes when appropriate. Do not speak verse numbers."""
+    elif tiny:
         # Keep the response small enough for Telugu tokenization. Derive the
         # hook, delivery defaults, image query and metadata after validation.
         prompt = "\n".join((NARRATOR, TENGLISH, KIDS.split(" Provide subtitle_tenglish",1)[0])) + """
@@ -410,13 +428,14 @@ Respect the character age, attributes and story chronology. No spoilers or moder
         )
         if not draft:
             if tiny and not attempt:
-                request.pop("reference_only", None)
                 request["revision"] = "Use exactly 8 short scenes. Output only the requested JSON object."
                 continue
             raise ValueError("Writer returned no JSON")
         try:
             if tiny and isinstance(draft, dict):
                 normalize_tenglish(draft)
+                if request.get("reference_only") and item.get("arc") == "sb10":
+                    check_verse_order(draft.get("scenes"), request["reference_only"])
             if attempt or tiny:
                 repair_visuals(draft, tiny)
             return _assemble_story(cfg, copy.deepcopy(ep), topic, draft, source)
@@ -435,7 +454,7 @@ Respect the character age, attributes and story chronology. No spoilers or moder
             )
             if isinstance(exc, StoryRevision):
                 request["previous_lines"] = [
-                    [sc.get("speaker"), sc.get("narration")] for sc in draft["scenes"]
+                    [sc.get("speaker"), sc.get("narration")] for sc in draft["scenes"] if isinstance(sc, dict)
                 ]
 
 
@@ -443,7 +462,18 @@ class StoryRevision(ValueError):
     """A specific editorial issue that the same writer can repair."""
 
 
-def check_narration(scenes, tiny):
+def check_verse_order(scenes, reference):
+    labels = {int(n) for n in re.findall(r"^(\d+)(?:-\d+)?\. ", reference, re.M)}
+    previous = 0
+    for scene in scenes or []:
+        raw = str(scene.get("source_verse", "")) if isinstance(scene, dict) else ""
+        number = int(raw) if re.fullmatch(r"[0-9]{1,4}", raw) else 0
+        if number not in labels or number < previous:
+            raise StoryRevision("Use source_verse numbers from this part only, in chronological order.")
+        previous = number
+
+
+def check_narration(scenes, tiny, devotional=False):
     lines = [key(sc["narration"]).strip(" .!?") for sc in scenes]
     if len(set(lines)) < len(lines) - 1:
         raise StoryRevision(
@@ -462,6 +492,16 @@ def check_narration(scenes, tiny):
         raise StoryRevision(
             "One narrator only. Convert all quoted conversation to indirect speech."
         )
+    if devotional:
+        for sc in scenes:
+            spoken = sc["narration"]
+            combined = " ".join(str(sc.get(k) or "") for k in (
+                "narration", "subtitle_tenglish", "image_prompt"))
+            if re.search(r"\b(?:cow|earth|help|smile|idea|again|light|share|school|phone|video)\b", spoken, re.I) or re.search(
+                r"\b(?:phones?|smartphones?|videos?|school|classroom|selfie|internet|laptop|cow-shaped earth|earth cow)\b|ఫోన్|వీడియో|స్కూల్", combined, re.I
+            ):
+                raise StoryRevision("Remove modern props and forced English. Use natural spoken Telugu and source events only.")
+        return
     if tiny:
         if sum(bool(re.search(r"[a-z]{2,}", line)) for line in lines) < 2:
             raise StoryRevision(
@@ -556,7 +596,10 @@ def _assemble_story(cfg, ep, topic, draft, source):
         from tinygenius.devotional_series import art_direction
 
         look = art_direction(topic)
-        check_narration(draft["scenes"], tiny=True)
+        item = topic.get("chapter") or {}
+        if item and ("_" in title or len(scenes) != 8):
+            raise StoryRevision("Use eight scenes and a natural title without underscores.")
+        check_narration(draft["scenes"], tiny=True, devotional=bool(item))
         for sc in draft["scenes"]:
             sc.update(
                 visual_prompt=look + sc["image_prompt"],

@@ -13,6 +13,29 @@ from tinygenius.devotional_series import KRISHNA, chapter
 
 BASE = 10000
 
+# First verse of each selected story in split Canto 10 chapters. The
+# next boundary excludes the next story, even with grouped verse links.
+STARTS = {
+    1: (17, 27, 56), 2: (1, 16), 3: (1, 46), 5: (1, 19), 7: (1, 18),
+    8: (1, 23, 32), 11: (10, 21, 41, 46), 13: (1, 18), 17: (1, 20),
+    23: (1, 14), 34: (1, 20), 36: (1, 16), 37: (1, 26), 39: (1, 38),
+    42: (1, 14), 44: (1, 31), 45: (1, 37), 47: (1, 56), 50: (1, 41),
+    51: (1, 14), 55: (1, 26), 56: (1, 26), 58: (13, 32), 62: (1, 21),
+    72: (1, 40), 78: (1, 17), 80: (1, 16), 85: (1, 27), 86: (1, 13),
+    89: (1, 21),
+}
+
+
+def verse_span(item):
+    if item["arc"] != "sb10":
+        return None
+    starts = STARTS.get(item["source_chapter"], (1,))
+    if len(starts) != item["segments"]:
+        raise ValueError("Missing Krishna verse boundaries")
+    part = item["segment"]
+    return starts[part - 1], starts[part] - 1 if part < len(starts) else None
+
+
 
 @lru_cache(maxsize=1)
 def catalog():
@@ -63,6 +86,8 @@ def catalog():
                     legacy=legacy,
                     previous=topics[-1]["angle"] if pos > 1 else "",
                 )
+                if item["arc"] == "sb10":
+                    item["verse_start"], item["verse_end"] = verse_span(item)
                 topics.append(
                     dict(
                         title=title,
@@ -107,8 +132,14 @@ def daily(episodes, day):
 def saved_script(bank, topic):
     item = topic["chapter"]
     script = bank.get(str(item["index"]))
-    if not script and item.get("legacy"):
-        script = bank.get(str(item["legacy"]))
+    if item.get("arc") == "sb10" and script:
+        # The original fourteen Shorts predate verse mapping. Never relabel
+        # their scripts or another part as the current library entry.
+        prior = chapter(script)
+        if any(prior.get(k) != item.get(k) for k in (
+            "index", "arc", "source_chapter", "segment", "verse_start", "verse_end"
+        )):
+            return None
     if script:
         return dict(copy.deepcopy(script), topic_reference=topic)
 
@@ -128,19 +159,30 @@ def reference(canto, number):
     verses = re.findall(
         r'<a[^>]*href="'
         + re.escape(path)
-        + r'[\d-]+/"[^>]*>.*?</a>\s*<span[^>]*>(.*?)</span>',
+        + r'([\d-]+)/"[^>]*>.*?</a>\s*<span[^>]*>(.*?)</span>',
         response.text,
         re.S,
     )
-    return [html.unescape(re.sub("<[^>]+>", "", v)).strip() for v in verses]
+    return [(label, html.unescape(re.sub("<[^>]+>", "", v)).strip()) for label, v in verses]
 
 
 def context(item):
     verses = reference(item["canto"], item["source_chapter"])
-    # Sample across this portion of the chapter to bound the writer's input.
-    mid = int((item["segment"] - 0.5) * len(verses) / item["segments"])
-    start = max(0, min(len(verses) - 8, mid - 4))
-    return " ".join(verses[start : start + 8])[:1900]
+    span = verse_span(item)
+    if span:
+        start, end = span
+        verses = [(label, text) for label, text in verses
+                  if int(label.split("-")[0]) >= start
+                  and (end is None or int(label.split("-")[-1]) <= end)]
+    elif item["segments"] > 1:
+        part, count = item["segment"], item["segments"]
+        verses = verses[len(verses)*(part-1)//count:len(verses)*part//count]
+    # Keep the opening and resolution together, even for a long chapter.
+    if len(verses) > 14:
+        verses = [verses[round(i*(len(verses)-1)/13)] for i in range(14)]
+    if not verses:
+        print("::warning::No verses parsed for this story. Using its curated outline only.")
+    return "\n".join(f"{label}. {text[:300]}" for label, text in verses)
 
 
 def playlist(item, compiled=False):

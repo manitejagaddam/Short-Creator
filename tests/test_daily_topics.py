@@ -120,6 +120,7 @@ class DailyTopics(unittest.TestCase):
             )
 
         with (
+            patch("tinygenius.series_scripts.load", return_value={}),
             patch("tinygenius.series_scripts.remember"),
             patch("core.topics.write_story", side_effect=story) as writer,
         ):

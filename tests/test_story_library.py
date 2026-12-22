@@ -61,6 +61,43 @@ class LibraryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 w.films.fetch_clip(ep, path, None)
 
+    def test_chapter_boundaries_and_script_identity(self):
+        topics = library.catalog()
+        verses = [(str(n), f"event{n}") for n in range(1, 70)]
+        with patch.object(library, "reference", return_value=verses):
+            for topic, lo, hi in zip(topics, (17, 27, 56), (26, 55, 69)):
+                excerpt = library.context(topic["chapter"]).splitlines()
+                self.assertTrue(excerpt[0].startswith(f"{lo}."))
+                self.assertTrue(excerpt[-1].startswith(f"{hi}."))
+                self.assertTrue(all(lo <= int(v.split(".")[0]) <= hi for v in excerpt))
+        wrong = {"10002": {"topic_reference": topics[0]}}
+        self.assertIsNone(library.saved_script(wrong, topics[1]))
+        for first, second in zip(topics, topics[1:124]):
+            a, b = first["chapter"], second["chapter"]
+            if a["source_chapter"] == b["source_chapter"]:
+                self.assertEqual(a["verse_end"] + 1, b["verse_start"])
+            else:
+                self.assertEqual(a["source_chapter"] + 1, b["source_chapter"])
+
+    def test_scene_sources_must_belong_to_part_in_order(self):
+        from core.topics import StoryRevision, check_verse_order
+
+        excerpt = "17. burden\n18-19. appeal\n26. reassurance"
+        check_verse_order([{"source_verse": i} for i in (17, 18, 18, 26)], excerpt)
+        for seq in [(17, 27), (26, 17), (19,), (None,)]:
+            with self.assertRaises(StoryRevision):
+                check_verse_order([{"source_verse": i} for i in seq], excerpt)
+
+    def test_devotional_language_and_art(self):
+        from core.topics import StoryRevision, check_narration
+
+        line = dict(narration="భూదేవి ఆవు రూపంలో బ్రహ్మదేవుడి దగ్గరికి వెళ్లింది.")
+        check_narration([line], tiny=True, devotional=True)
+        for bad in [dict(narration="భూమి cow రూపంలో వెళ్ళింది."),
+                    dict(line, image_prompt="A child watching a smartphone video")]:
+            with self.assertRaises(StoryRevision):
+                check_narration([bad], tiny=True, devotional=True)
+
     def test_story_order(self):
         stories = library.catalog()
         first = [s["chapter"] for s in stories if s["chapter"]["arc"] == "sb10"]

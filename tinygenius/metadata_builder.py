@@ -1248,7 +1248,8 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
     reference = ep.get("topic_reference") or {}
     chapter = reference.get("chapter") or {}
     if chapter.get("library") and reference["url"] not in youtube_description:
-        credit = f"Bhagavata Purana · {chapter['canto']}.{chapter['source_chapter']} · {reference['url']}"
+        part = f" · Part {chapter['segment']}/{chapter['segments']}" if chapter.get("segments", 1) > 1 else ""
+        credit = f"Bhagavata Purana · {chapter['canto']}.{chapter['source_chapter']}{part} · {reference['url']}"
         youtube_description = f"{credit}\n\n{youtube_description}"[:5000]
     youtube_comment_cta = build_youtube_comment_quiz(ep)
 
