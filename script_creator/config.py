@@ -1,5 +1,7 @@
 from pathlib import Path
 import json
+import os
+from functools import lru_cache
 
 ROOT = Path(__file__).parent
 VERSION = 1
@@ -72,7 +74,16 @@ RUBRIC = {
 }
 
 
+@lru_cache(maxsize=1)
+def _legacy_fingerprints():
+    from core.ci.cloud_state import connection
+    return connection("tiny_genius", True).read("legacy-script-fingerprints-v1")["channels"]
+
+
 def knowledge(name):
+    if name == "legacy_auto":
+        # Without private state, never infer that an unmarked edit is replaceable.
+        return _legacy_fingerprints() if os.getenv("AI_QUOTA_STORE") == "supabase" else {}
     return json.loads(
         (ROOT / "knowledge" / (name + ".json")).read_text(encoding="utf8")
     )
