@@ -342,20 +342,20 @@ jobs:
         env:
           INPUT_CHANNEL: ${{ inputs.channel }}
           TREND_DAYS_IST: ${{ inputs.auto_trend_days_ist }}
-        run: python -m core.ci.scheduled trend_daily > /dev/null 2>&1
+        run: python -m core.ci.private_run core.ci.scheduled trend_daily
 
       - name: Daily insights & slot recommendations sync (cron)
         if: ${{ github.event_name == 'schedule' && inputs.auto_collect_analytics && steps.credentials.outcome == 'success' }}
         env:
           INPUT_CHANNEL: ${{ inputs.channel }}
-        run: python -m core.ci.scheduled insights > /dev/null 2>&1
+        run: python -m core.ci.private_run core.ci.scheduled insights
 
       - name: Alternate-day script batch prep (cron day_of_year % 2 == 0)
         if: ${{ github.event_name == 'schedule' && inputs.auto_prepare_script_batch && steps.credentials.outcome == 'success' }}
         env:
           INPUT_CHANNEL: ${{ inputs.channel }}
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
-        run: python -m core.ci.scheduled prepare_script_batch > /dev/null 2>&1
+        run: python -m core.ci.private_run core.ci.scheduled prepare_script_batch
 
       - name: Restore unfinished Short artwork
         id: artwork
@@ -379,14 +379,14 @@ jobs:
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
         run: |
-          GITHUB_STEP_SUMMARY=/dev/null python -m core.ci.dispatch > /dev/null 2>&1
+          python -m core.ci.private_run core.ci.dispatch
 
 
       - name: Prepare devotional scripts ahead within spare quota
         if: inputs.channel == 'tiny_genius' && inputs.action == 'create_scripts' && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 12
-        run: python -m tinygenius.series_scripts > /dev/null 2>&1
+        run: python -m core.ci.private_run tinygenius.series_scripts
 
       - name: Preserve unfinished artwork in private storage
         if: always() && steps.artwork.outcome == 'success' && inputs.save_runtime
@@ -396,7 +396,7 @@ jobs:
         if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && steps.credentials.outcome == 'success' }}
         env:
           INPUT_CHANNEL: ${{ inputs.channel }}
-        run: python -m core.ci.scheduled long_step > /dev/null 2>&1
+        run: python -m core.ci.private_run core.ci.scheduled long_step
 
       - name: Assemble published devotional chapters after the regular long step
         if: >-
@@ -404,7 +404,7 @@ jobs:
           && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 40
-        run: python -m tinygenius.compilations > /dev/null 2>&1
+        run: python -m core.ci.private_run tinygenius.compilations
 
       - name: Scrub temporary secrets before private recovery
         if: always() && (steps.credentials.outcome == 'success' || steps.credentials.outcome == 'failure')

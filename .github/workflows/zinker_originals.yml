@@ -85,7 +85,7 @@ jobs:
           if [ "$MODE" = check ]; then
             python -m zinker.manga.pipeline check
           else
-            python -m zinker.manga.pipeline "$MODE" --live > /dev/null 2>&1
+            python -m core.ci.private_run zinker.manga.pipeline "$MODE" --live
           fi
       - name: Save private runtime
         if: always() && steps.runtime.outcome == 'success' && env.MODE != 'check'
