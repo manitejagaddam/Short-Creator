@@ -17,7 +17,7 @@ def snapshot(channel, root, temp, restore):
         cache.rename(previous)
     changed = False
     for ep in json.loads(state.read_text(encoding="utf8"))["episodes"]:
-        if ep.get("status") != "pending" or not ep.get("creator"):
+        if ep.get("status") != "pending":
             continue
         eid = int(ep["episode_id"])
         work = (base / "episodes" / f"ep_{eid}" / "scenes" if tiny

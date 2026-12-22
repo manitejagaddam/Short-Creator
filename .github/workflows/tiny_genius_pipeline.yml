@@ -109,7 +109,7 @@ on:
           - 'true'
 
 permissions:
-  contents: write
+  contents: read
 
 # One writer at a time for this channel's state JSON. weekly_sunday_analytics.yml uses the SAME group
 # (job-level) for its Tiny Genius job. GitHub keeps only ONE pending run per group (a newer pending run
@@ -151,32 +151,10 @@ jobs:
       default_supabase_url: 'https://hpjicwtndgxrcqeytjnn.supabase.co'
       default_supabase_publishable_key: 'sb_publishable_r-bTULb4hV28JZEtUDv87Q_f41YFcIa'
       default_supabase_admin_email: 'tiny.genius.tiny@gmail.com'
-      artifact_name_prefix: tiny-genius
-      artifact_log_paths: tinygenius/logs/
-      artifact_video_paths: 'tinygenius/output/**/*.mp4'
-      commit_paths: >-
-        tinygenius/data/episodes_status.json
-        tinygenius/data/long_episodes.json
-        tinygenius/data/compilations.json
-        tinygenius/data/library_archive.json
-        tinygenius/data/series_scripts.json
-        tinygenius/data/scripts.json
-        tinygenius/data/quota_ledger.json
-        tinygenius/data/cloudflare_ledger.json
-        tinygenius/data/daily_context.json
-        tinygenius/data/creator_daily.json
-        tinygenius/data/creator_metrics.json
-        tinygenius/data/playlists.json
-        tinygenius/data/insights_history.json
-        tinygenius/data/content_brain.json
-        tinygenius/data/token_health.json
-        tinygenius/data/slot_recommendations.json
-        tinygenius/data/engagement_inbox.json
-        tinygenius/data/weekly_report.json
-        tinygenius/data/weekly_report.md
-      commit_message: 'chore: update episodes_status.json and playlists [skip ci]'
-      should_commit: ${{ github.event_name != 'workflow_dispatch' || (inputs.dry_run != 'true' && inputs.action != 'dry_run') }}
+      save_runtime: ${{ github.event_name != 'workflow_dispatch' || (inputs.dry_run != 'true' && inputs.action != 'dry_run') }}
     secrets:
+      ACCOUNTING_URL: ${{ secrets.SUPABASE_URL }}
+      ACCOUNTING_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

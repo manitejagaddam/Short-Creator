@@ -147,14 +147,14 @@ export function needsRetry(episodes, ms, due) {
 }
 
 async function missing(env, job, ms) {
-  const path = job.channel === "tiny_genius" ? "tinygenius/data/episodes_status.json" : "zinker/data/stickman_episodes.json";
-  const url = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}?ref=${env.GITHUB_REF || "main"}`;
-  const response = await fetch(url, { headers: {
-    Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github.raw+json",
-    "User-Agent": "shorts-recovery",
-  } });
-  if (!response.ok) throw new Error(`Receipt check failed: ${response.status}`);
-  return needsRetry((await response.json()).episodes, ms, job.due);
+  const url = job.channel === "tiny_genius" ? env.TINY_GENIUS_COUNTER : env.ZINKER_COUNTER;
+  if (!url) throw new Error("Missing private receipt counter");
+  const response = await fetch(url, {cache: "no-store", redirect: "error"}).catch(() => null);
+  if (!response?.ok) throw new Error("Receipt check unavailable");
+  const day = new Date(ms + 19800000).toISOString().slice(0, 10);
+  const count = (await response.json())[day] ?? 0;
+  if (!Number.isInteger(count) || count < 0) throw new Error("Invalid receipt count");
+  return count < job.due;
 }
 
 export function resolveSchedulesForUtcKey(utcKey, channelMode = "both") {

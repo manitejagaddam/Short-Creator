@@ -244,6 +244,9 @@ async function localFetch(cfg, apiPath, options = {}) {
 }
 
 async function ghFetch(cfg, apiPath, options = {}) {
+  if (apiPath.includes('/contents/') && apiPath.includes('/data/')) {
+    throw new Error('Channel data is private. Select the Supabase connection in Studio.');
+  }
   const token = String(cfg.pat || '').trim();
   if (!token) throw new Error('GitHub PAT is required for GitHub Cloud API mode.');
   const resp = await fetch(`https://api.github.com${apiPath}`, {

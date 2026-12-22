@@ -214,15 +214,12 @@ def main() -> None:
             if sum(video.stat().st_size for video in pending) > cloud_budget(raw, session):
                 raise Hold("Insufficient private recovery headroom")
     except (Hold, ValueError, TypeError, AttributeError, requests.RequestException):
-        print("::warning::Private storage quota unavailable or insufficient. Using GitHub fallback.")
+        print("::warning::Private storage quota unavailable or insufficient. Using Supabase recovery.")
         raise SystemExit(1) from None
     saved, failed = archive_pending(root, receipts, manifest, channel, raw, pending=pending)
     print(f"Private Cloudinary recovery: {saved} confirmed, {failed} failed.")
-    if manifest.exists():
-        for line in manifest.read_text(encoding="utf8").splitlines():
-            print("Recovery manifest", line)
     if failed:
-        print("::warning::Routing unverified files to GitHub fallback.")
+        print("::warning::Routing unverified files to Supabase recovery.")
         raise SystemExit(1)
 
 

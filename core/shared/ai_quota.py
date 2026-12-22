@@ -218,7 +218,7 @@ def shorts_ready(now):
     return utc != local and _shorts_ready_on(utc.isoformat())
 
 
-def _shorts_ready_on(day):
+def _shorts_ready_on(day, only=None):
     from core.shared.quota_store import ROOT
 
     for name, slots in (
@@ -231,6 +231,15 @@ def _shorts_ready_on(day):
             {"morning_0900", "afternoon_1430", "evening_2000"},
         ),
     ):
+        channel = "zinker" if name.startswith("zinker") else "tiny_genius"
+        if only and channel != only:
+            continue
+        if not only and os.getenv("AI_QUOTA_STORE") == "supabase" and os.getenv("AI_CHANNEL") != channel:
+            from core.ci.cloud_state import connection
+            info = connection("tiny_genius", True).read("ready-v1-" + channel, True)
+            if not info or not info["days"].get(day):
+                return False
+            continue
         episodes = json.loads((ROOT / name).read_text(encoding="utf8"))["episodes"]
         ready = {
             e.get("slot")
@@ -269,7 +278,7 @@ def explain(provider, work, reason):
     message = f"AI quota deferred {provider} for {work} ({reason})"
     log.warning(message)
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary_path and os.getenv("AI_QUOTA_STORE") == "github":
+    if summary_path and os.getenv("AI_QUOTA_STORE") in ("github", "supabase"):
         try:
             with Path(summary_path).open("a", encoding="utf8") as handle:
                 print("- " + message, file=handle)

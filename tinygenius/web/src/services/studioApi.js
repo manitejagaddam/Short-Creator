@@ -90,6 +90,9 @@ export function persistConfig(cfg) {
 }
 
 export async function ghFetch(cfg, apiPath, options = {}) {
+  if (apiPath.includes('/contents/') && apiPath.includes('/data/')) {
+    throw new Error('Channel data is private. Select the Supabase connection in Studio.');
+  }
   const token = String(cfg.pat || '').trim();
   if (!token) {
     throw new Error('GitHub Fine-Grained PAT is required for GitHub Cloud API mode.');

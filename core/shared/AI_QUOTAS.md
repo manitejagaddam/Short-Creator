@@ -1,6 +1,6 @@
 # Shared AI quotas
 
-Both channel workflows select the same Git-backed ledger. Each request reserves its maximum estimated cost before contacting a provider. Each text or speech response with complete usage data replaces the reservation with reported usage. A missing response keeps the reservation. Failed calls count toward request limits. An unavailable ledger blocks the request.
+Both channel workflows select the same private Supabase ledger. Each request reserves its maximum estimated cost before contacting a provider. Each text or speech response with complete usage data replaces the reservation with reported usage. A missing response keeps the reservation. Failed calls count toward request limits. An unavailable ledger blocks the request.
 
 ## Shorts first
 
@@ -13,18 +13,18 @@ The scheduler waits for four Tiny Genius and three Zinker primary slots to be ge
 | Gemini | Pool keys across channels by model. Reset daily at Pacific midnight. Default per model is 20 requests per day, 5 per minute, 200,000 tokens per day and 10,000 per minute. Speech defaults to 10 requests per day and 3 per minute. Protect 40% of each daily cap per channel for Shorts. |
 | Cloudflare Workers AI | Pool by hashed account ID. Reserve at least 200 neurons per image attempt, including retries and references. Stop at 10,000 per account per UTC day. The channel-specific ledgers still apply as additional limits. |
 
-The first Git-backed reservation imports the current UTC day's previously committed Cloudflare estimates. Old ledgers lack account IDs, so each account conservatively reserves the combined opening balance until midnight UTC. No historical Groq or Gemini token measurements are available. External usage and other applications are outside the ledger.
+The existing usage ledger was migrated from the previous accounting branch before enabling cloud reservations.
 
 ## Reading the report
 
-Open a channel run's GitHub Actions summary for remaining allowances, provider and workload totals, estimated calls and deferral reasons. Token totals include estimated requests. Input and output columns cover reconciled usage, including thinking tokens when included in the provider total. Cloudflare units are estimated neurons. Remaining allowances exclude priority checks and minute limits, so a request can still be deferred.
+Run the read-only quota report below for remaining allowances, provider and workload totals, estimated calls and deferral reasons. Token totals include estimated requests. Input and output columns cover reconciled usage, including thinking tokens when included in the provider total. Cloudflare units are estimated neurons. Remaining allowances exclude priority checks and minute limits, so a request can still be deferred.
 
-The first live job creates the separate `ai-quota-state` branch with `usage.json`. It needs contents write access. This branch receives frequent accounting commits. Each update is a fast-forward from the snapshot it read. A concurrent writer must retry against the latest snapshot. The current file retains active windows. Branch history retains prior snapshots. The ledger stores counts, timestamps, model and workload identifiers, and hashed account IDs. It contains no prompts, API keys or generated media. Do not merge it into main.
+The shared-accounting-v1 record in the Tiny Genius Supabase project is authoritative. Each write checks the revision and retries on concurrent updates. Configure QUOTA_SUPABASE_URL and QUOTA_SUPABASE_SECRET_KEY for both jobs. Restore an existing ledger before running a new installation. No workflow needs Git write access.
 
-Local runs share an ignored SQLite file per checkout. To include local live calls in the GitHub allowance, select the same store before launching either channel from a checkout with Git push access. The following PowerShell example only reads the remote report.
+Local runs share an ignored SQLite file per checkout. To include local live calls in the shared allowance, select the same store before launching either channel from a checkout with private Supabase access. The following PowerShell example only reads the remote report.
 
 ```powershell
-$env:AI_QUOTA_STORE = "github"
+$env:AI_QUOTA_STORE = "supabase"
 python -m core.shared.ai_quota
 ```
 

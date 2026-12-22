@@ -31,8 +31,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: 'tinygenius/web/package-lock.json'
+          package-manager-cache: false
 
       - name: Install dependencies
         working-directory: tinygenius/web
@@ -68,9 +67,25 @@ jobs:
             fi
           done
 
+      - name: Install private counter client
+        run: python -m pip install --no-cache-dir requests
+      - name: Sign Tiny Genius delivery counts
+        env:
+          STATE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          STATE_SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python -m core.ci.cloud_state sign tiny_genius
+      - name: Sign Zinker delivery counts
+        env:
+          STATE_SUPABASE_URL: ${{ secrets.ZINKER_SUPABASE_URL }}
+          STATE_SUPABASE_SECRET_KEY: ${{ secrets.ZINKER_SUPABASE_SECRET_KEY }}
+        run: python -m core.ci.cloud_state sign zinker
+
       - name: Deploy Tiny Genius Studio to Cloudflare Workers
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          secrets: |
+            TINY_GENIUS_COUNTER
+            ZINKER_COUNTER
           command: deploy --config tinygenius/wrangler.jsonc

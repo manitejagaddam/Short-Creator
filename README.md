@@ -103,9 +103,15 @@ See the [sample Shorts](docs/short_story_examples.md) for narration and visual t
 
 The manual `publish_next` action can publish one Short immediately, including a later slot today. It skips normal spacing, keeps the three-per-day limit and checks existing upload receipts. Choose a specific slot for targeted recovery. Scheduled jobs keep their usual timing.
 
-Check the **Verify private copies of unpublished renders** step. Each verified manifest line lists the relative path, SHA-256 and authenticated Cloudinary public ID. In the corresponding channel account, locate `shorts_recovery/<channel>/<sha256>` and download the original privately. Check its SHA-256 before reusing it. Confirm the platform has no upload receipt before retrying.
+Check the **Verify private copies of unpublished renders** step. The private Supabase bucket `pipeline-private` holds Cloudinary recovery receipts under `receipts/` and remaining videos under `renders/<sha256>/`. Download chunks in manifest order, verify SHA-256 and reconcile platform receipts before retrying.
 
-If credit checks, upload or download verification failed, retrieve the run's `-fallback-` artifact within two days. A failed fallback upload needs immediate attention. Ordinary successful runs keep their Actions log and summary without a separate diagnostic archive. See [legacy archive recovery](docs/legacy-artifact-recovery.md) for older ZIPs.
+### Private runtime storage
+
+Both channels restore their own scripts, queues, reports and receipts from private Supabase Storage. The corresponding config row `pipeline-runtime-v1` references the current and previous snapshots. A failed restore stops execution. Concurrent saves require matching revisions. The shared quota ledger lives in the Tiny Genius project. Channel jobs reuse unfinished artwork under `scenes/`. GitHub holds code, static assets and synthetic test fixtures. Actions runners use ephemeral working files.
+
+For a fresh local checkout with the channel credentials configured, create a private temporary directory, set `RUNNER_TEMP` to it and run `python -m core.ci.cloud_state restore tiny_genius` or `python -m core.ci.cloud_state restore zinker`. Use a separate empty workspace and temp directory for each restore. Never seed over an existing deployment. The catch-up Worker receives a signed read-only URL for each channel's daily receipt counts. Redeploy Studio before the one-year signatures expire to renew them.
+
+For offline tests in a disposable clean checkout, run `PYTHONPATH=. python tests/offline_catalog.py` before unittest discovery. This command creates synthetic catalogs and refuses to replace existing files. Never run live jobs against test fixtures.
 
 ### Manual operation
 
@@ -130,7 +136,7 @@ The explicit secret mappings in each caller are authoritative. Zinker normally u
 
 ### Recovery and extension
 
-1. Review the failing step, summary, and redacted artifacts. Check both remote state and platform upload IDs before retrying a publishing job. Persistent upload URLs protect against duplicate work.
+1. Review the failing step, summary and private recovery receipts. Check both remote state and platform upload IDs before retrying a publishing job. Persistent upload URLs protect against duplicate work.
 2. For incomplete long episodes, inspect staged URLs, rendered scene IDs, status, UTC prep date and quotas. Restore missing assets before forcing new generation. Never reset a published episode solely because a runner timed out.
 3. The state writer uses a temporary Git index and up to five attempts against the latest remote head. It merges episode progress and preserves known upload links. Conflicting generated reports and ledgers favor the current run. If retries fail, reconcile the recorded platform IDs and remote catalog before another live run.
 4. To add a channel, copy the channel template, implement the plugin, and give it separate data, credential bindings, locks, dispatch options and a concurrency group. Register the slug in configuration, CI dispatch, state path validation, credential cleanup and Worker routing. Add offline tests for its CLI, schedule, metadata and state recovery before enabling publishing.

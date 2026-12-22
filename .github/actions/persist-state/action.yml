@@ -1,17 +1,7 @@
 name: persist-state
-description: Shared persist-state steps for channel pipelines
+description: Save a previously restored private runtime snapshot
 runs:
   using: composite
   steps:
-    - name: Reconcile and push state
-      shell: bash
-      run: python -m core.ci.persist_state
-
-    - name: Preserve redacted quota conflict fingerprints
-      if: failure()
-      uses: actions/upload-artifact@v7
-      with:
-        name: quota-conflict-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
-        path: ${{ runner.temp }}/quota-conflict.json
-        if-no-files-found: ignore
-        retention-days: 3
+    - shell: bash
+      run: python -m core.ci.cloud_state save "$AI_CHANNEL"

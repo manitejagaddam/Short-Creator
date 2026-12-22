@@ -16,7 +16,7 @@ on:
           - weekly
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: zinker-pipeline
@@ -32,7 +32,11 @@ jobs:
     env:
       PYTHONUTF8: '1'
       AI_CHANNEL: zinker
-      AI_QUOTA_STORE: github
+      AI_QUOTA_STORE: supabase
+      QUOTA_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      QUOTA_SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      STATE_SUPABASE_URL: ${{ secrets.ZINKER_SUPABASE_URL }}
+      STATE_SUPABASE_SECRET_KEY: ${{ secrets.ZINKER_SUPABASE_SECRET_KEY }}
       AI_GROQ_LIMITS: ${{ vars.AI_GROQ_LIMITS }}
       AI_GEMINI_LIMITS: ${{ vars.AI_GEMINI_LIMITS }}
       ZINKER_MANGA_JOB: '1'
@@ -51,6 +55,8 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y ffmpeg fonts-dejavu-core
           fi
+      - id: runtime
+        run: python -m core.ci.cloud_state restore zinker
       - uses: ./.github/actions/prepare-channel
         env:
           CFG_CHANNEL: zinker
@@ -79,5 +85,8 @@ jobs:
           if [ "$MODE" = check ]; then
             python -m zinker.manga.pipeline check
           else
-            python -m zinker.manga.pipeline "$MODE" --live
+            python -m zinker.manga.pipeline "$MODE" --live > /dev/null 2>&1
           fi
+      - name: Save private runtime
+        if: always() && steps.runtime.outcome == 'success' && env.MODE != 'check'
+        run: python -m core.ci.cloud_state save zinker

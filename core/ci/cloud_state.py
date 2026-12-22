@@ -245,7 +245,7 @@ def publish_counter(db, root):
     key = "ready-v1-" + db.channel
     ready = {str(day): _shorts_ready_on(str(day), db.channel) for day in days}
     prior = ledger.read(key, True) or {}
-    if not ledger.set(key, {"days": ready}, prior.get("rev")):
+    if not ledger.set(key, {"days": ready, "counts": counter}, prior.get("rev")):
         raise RuntimeError("Concurrent readiness update")
 
 

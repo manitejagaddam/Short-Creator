@@ -30,14 +30,14 @@ const ms = Date.parse("2026-12-18T04:30:00Z");
 const dispatched = [];
 let episodes = [{ youtube_url: "abc", youtube_uploaded_at: new Date(ms).toISOString() }];
 globalThis.fetch = async (url, opts) => {
-  if (url.includes("/contents/")) return Response.json({episodes});
+  if (url === "https://example.invalid/count") return Response.json({[new Date(ms+19800000).toISOString().slice(0,10)]: episodes.length});
   if (url.includes("/runs?")) return Response.json({workflow_runs: []});
   dispatched.push(url);
   return new Response(null, {status: 204});
 };
 async function tick() {
   let work;
-  await worker.scheduled({scheduledTime: ms}, {...env, GITHUB_TOKEN: "mock"}, {waitUntil: p => {work = p;}});
+  await worker.scheduled({scheduledTime: ms}, {...env, GITHUB_TOKEN: "mock", ZINKER_COUNTER: "https://example.invalid/count"}, {waitUntil: p => {work = p;}});
   await work;
 }
 await tick();

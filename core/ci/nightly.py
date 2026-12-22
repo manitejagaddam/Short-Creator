@@ -4,6 +4,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import time
 
 from core.ci.publication_status import receipts_today
@@ -25,6 +26,13 @@ def read(path):
 
 def delivered(day, root=ROOT):
     for name in TRACKERS:
+        channel = "tiny_genius" if name.startswith("tinygenius/") else "zinker"
+        if os.getenv("AI_QUOTA_STORE") == "supabase" and channel != os.getenv("AI_CHANNEL"):
+            from core.ci.cloud_state import connection
+            record = connection("tiny_genius", True).read("ready-v1-" + channel)
+            if record.get("counts", {}).get(str(day), 0) < (4 if channel == "tiny_genius" else 3):
+                return False
+            continue
         rows = read(root / name)["episodes"]
         if receipts_today([e for e in rows if e.get("slot") != SLOT], day) < (4 if name.startswith("tinygenius/") else 3):
             return False

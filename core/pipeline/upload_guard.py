@@ -45,7 +45,7 @@ def guarded(
             day=str(runner.quota.date_key()),
             started=str(runner.now().isoformat()),
         )
-        shared = os.getenv("AI_QUOTA_STORE") == "github"
+        shared = os.getenv("AI_QUOTA_STORE") in ("github", "supabase")
 
         def claim(state):
             records = state.setdefault("publications", {})

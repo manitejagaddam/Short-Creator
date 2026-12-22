@@ -102,6 +102,9 @@ def _remote(root, change):
 
 def transaction(change):
     with _lock:
+        if os.getenv("AI_QUOTA_STORE") == "supabase":
+            from core.ci.cloud_state import transact
+            return transact(change)
         if os.getenv("AI_QUOTA_STORE") == "github":
             return _remote(ROOT, change)
         path = Path(os.environ.get("AI_QUOTA_DB") or ROOT / ".ai-quota.sqlite3")

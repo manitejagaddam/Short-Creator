@@ -7,22 +7,10 @@ inputs:
   version:
     description: Exact Python version
     required: true
-outputs:
-  cache-hit:
-    description: Whether the exact virtual environment was restored
-    value: ${{ steps.venv-cache.outputs.cache-hit || 'false' }}
 runs:
   using: composite
   steps:
-    - name: Cache Python virtualenv
-      id: venv-cache
-      uses: actions/cache@v6
-      with:
-        path: .venv
-        key: ${{ runner.os }}-${{ runner.arch }}-venv-${{ inputs.version }}-${{ inputs.requirements }}-${{ hashFiles('constraints-linux-py312.txt', 'requirements-base.txt', inputs.requirements) }}
-
-    - name: Build Python virtualenv (on cache miss)
-      if: steps.venv-cache.outputs.cache-hit != 'true'
+    - name: Build ephemeral virtualenv
       env:
         REQUIREMENTS: ${{ inputs.requirements }}
       shell: bash
@@ -31,10 +19,10 @@ runs:
         .venv/bin/python -m pip install --upgrade pip
         .venv/bin/pip install -c constraints-linux-py312.txt -r "$REQUIREMENTS"
 
-    - name: Verify installed or restored environment
+    - name: Verify installed environment
       shell: bash
       run: .venv/bin/python -m pip check
 
-    - name: Activate cached virtualenv
+    - name: Activate virtualenv
       shell: bash
       run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"

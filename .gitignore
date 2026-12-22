@@ -48,3 +48,8 @@ pyrefly.toml
 /zinker/web/dist/
 .ruff_cache/
 /.ai-quota.sqlite3*
+
+# Private runtime snapshots are restored from Supabase.
+/tinygenius/data/
+/zinker/data/
+/docs/krishna_leela.md

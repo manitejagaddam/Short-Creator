@@ -25,7 +25,7 @@ on:
           - 'true'
 
 permissions:
-  contents: write
+  contents: read
 
 # Concurrency is applied PER JOB (below) using the SAME group names as the channel pipeline workflows,
 # because these jobs write the same state JSON (episodes, insights, brain, ...) as the pipeline ticks.
@@ -58,25 +58,10 @@ jobs:
       default_supabase_url: 'https://hpjicwtndgxrcqeytjnn.supabase.co'
       default_supabase_publishable_key: 'sb_publishable_r-bTULb4hV28JZEtUDv87Q_f41YFcIa'
       default_supabase_admin_email: 'tiny.genius.tiny@gmail.com'
-      artifact_name_prefix: tiny-genius-sunday-analytics
-      artifact_video_paths: 'tinygenius/output/**/*.mp4'
-      artifact_log_paths: |
-        tinygenius/data/weekly_report.md
-        tinygenius/data/weekly_report.json
-        tinygenius/logs/
-      commit_paths: >-
-        tinygenius/data/episodes_status.json
-        tinygenius/data/scripts.json
-        tinygenius/data/quota_ledger.json
-        tinygenius/data/insights_history.json
-        tinygenius/data/content_brain.json
-        tinygenius/data/slot_recommendations.json
-        tinygenius/data/engagement_inbox.json
-        tinygenius/data/weekly_report.json
-        tinygenius/data/weekly_report.md
-      commit_message: 'chore(analytics): update Tiny Genius weekly Sunday report [skip ci]'
-      should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
+      save_runtime: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:
+      ACCOUNTING_URL: ${{ secrets.SUPABASE_URL }}
+      ACCOUNTING_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -112,25 +97,10 @@ jobs:
       default_tts_provider: edge_tts
       default_edge_tts_voice: en-US-ChristopherNeural
       default_launch_start_date: '2026-12-08'
-      artifact_name_prefix: zinker-sunday-analytics
-      artifact_video_paths: 'zinker/output/**/*.mp4'
-      artifact_log_paths: |
-        zinker/data/weekly_report.md
-        zinker/data/weekly_report.json
-        zinker/logs/
-      commit_paths: >-
-        zinker/data/stickman_episodes.json
-        zinker/data/scripts.json
-        zinker/data/quota_ledger.json
-        zinker/data/insights_history.json
-        zinker/data/content_brain.json
-        zinker/data/slot_recommendations.json
-        zinker/data/engagement_inbox.json
-        zinker/data/weekly_report.json
-        zinker/data/weekly_report.md
-      commit_message: 'chore(zinker): update Zinker weekly Sunday report [skip ci]'
-      should_commit: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
+      save_runtime: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:
+      ACCOUNTING_URL: ${{ secrets.SUPABASE_URL }}
+      ACCOUNTING_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       GROQ_API_KEY: ${{ secrets.ZINKER_GROQ_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.ZINKER_GEMINI_API_KEY }}
       YOUTUBE_CHANNEL_ID: ${{ secrets.ZINKER_YOUTUBE_CHANNEL_ID }}

@@ -77,7 +77,7 @@ on:
           - 'true'
 
 permissions:
-  contents: write
+  contents: read
 
 # One writer at a time for this channel's state JSON. weekly_sunday_analytics.yml uses the SAME group
 # (job-level) for its Zinker job. GitHub keeps only ONE pending run per group (a newer pending run
@@ -110,29 +110,10 @@ jobs:
       default_tts_provider: auto
       default_edge_tts_voice: en-US-ChristopherNeural
       default_launch_start_date: '2026-12-08'
-      artifact_name_prefix: zinker
-      artifact_log_paths: zinker/logs/
-      artifact_video_paths: 'zinker/output/**/*.mp4'
-      commit_paths: >-
-        zinker/data/stickman_episodes.json
-        zinker/data/scripts.json
-        zinker/data/long_episodes.json
-        zinker/data/quota_ledger.json
-        zinker/data/cloudflare_ledger.json
-        zinker/data/daily_context.json
-        zinker/data/creator_daily.json
-        zinker/data/creator_metrics.json
-        zinker/data/playlists.json
-        zinker/data/content_brain.json
-        zinker/data/insights_history.json
-        zinker/data/token_health.json
-        zinker/data/slot_recommendations.json
-        zinker/data/engagement_inbox.json
-        zinker/data/weekly_report.json
-        zinker/data/weekly_report.md
-      commit_message: 'chore(zinker): update episodes, insights, and Content Brain [skip ci]'
-      should_commit: ${{ github.event_name != 'workflow_dispatch' || (inputs.dry_run != 'true' && inputs.action != 'dry_run') }}
+      save_runtime: ${{ github.event_name != 'workflow_dispatch' || (inputs.dry_run != 'true' && inputs.action != 'dry_run') }}
     secrets:
+      ACCOUNTING_URL: ${{ secrets.SUPABASE_URL }}
+      ACCOUNTING_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       GROQ_API_KEY: ${{ secrets.ZINKER_GROQ_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.ZINKER_GEMINI_API_KEY }}
       YOUTUBE_CHANNEL_ID: ${{ secrets.ZINKER_YOUTUBE_CHANNEL_ID }}

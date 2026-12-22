@@ -9,8 +9,7 @@ name: Shared · Channel Execution
 #    idempotent catch-up (`run_catchup` always re-selects everything still due), so a replaced tick is
 #    simply picked up by the next one. Do not put one-shot, non-repeatable actions in that group without
 #    a retry story (weekly analytics reruns cleanly via workflow_dispatch).
-#  * State is saved after EACH episode inside the runner and the commit step below runs `if: always()`,
-#    so failed / timed-out runs still persist uploaded URLs.
+#  * State is saved after EACH episode inside the runner and the cloud save below runs `if: always()`,
 
 on:
   workflow_call:
@@ -164,33 +163,8 @@ on:
         required: false
         default: ''
         type: string
-      artifact_name_prefix:
-        description: 'Prefix for uploaded workflow artifact name'
-        required: false
-        default: 'channel'
-        type: string
-      artifact_log_paths:
-        description: 'Diagnostic log paths'
-        required: false
-        default: tinygenius/logs/
-        type: string
-      artifact_video_paths:
-        description: 'MP4 paths to preserve if selective staging fails'
-        required: false
-        default: 'tinygenius/output/**/*.mp4'
-        type: string
-      commit_paths:
-        description: 'Space-separated state files to commit back to git'
-        required: false
-        default: ''
-        type: string
-      commit_message:
-        description: 'Git commit message for updated state files'
-        required: false
-        default: 'chore: update channel state [skip ci]'
-        type: string
-      should_commit:
-        description: 'Whether to commit updated state files after run'
+      save_runtime:
+        description: Persist private cloud state after execution
         required: false
         default: true
         type: boolean
@@ -200,6 +174,10 @@ on:
         default: 'false'
         type: string
     secrets:
+      ACCOUNTING_URL:
+        required: true
+      ACCOUNTING_KEY:
+        required: true
       GEMINI_API_KEY:
         required: false
       GROQ_API_KEY:
@@ -250,11 +228,15 @@ on:
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.channel == 'tiny_genius' && inputs.action == 'long_step' && 85 || 40 }}
+    timeout-minutes: ${{ inputs.channel == 'tiny_genius' && inputs.action == 'long_step' && 105 || 60 }}
     env:
       PYTHONUTF8: '1'
       AI_CHANNEL: ${{ inputs.channel }}
-      AI_QUOTA_STORE: github
+      AI_QUOTA_STORE: supabase
+      QUOTA_SUPABASE_URL: ${{ secrets.ACCOUNTING_URL }}
+      QUOTA_SUPABASE_SECRET_KEY: ${{ secrets.ACCOUNTING_KEY }}
+      STATE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      STATE_SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       AI_GROQ_LIMITS: ${{ vars.AI_GROQ_LIMITS }}
       AI_GEMINI_LIMITS: ${{ vars.AI_GEMINI_LIMITS }}
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -264,14 +246,21 @@ jobs:
         uses: actions/checkout@v7
         with:
           # Serialized runs can wait behind another writer after the event SHA is fixed.
-          # Resolve the caller's branch at job start so its latest journal and receipts win.
-          ref: ${{ github.ref }}
+          # Use trusted main code and fetch live data separately.
+          persist-credentials: false
+          ref: main
 
       - name: Set up Python 3.12
         id: setup-python
         uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+
+      - name: Verify private runtime snapshot
+        id: runtime
+        run: |
+          python -m pip install --no-cache-dir requests
+          python -m core.ci.cloud_state restore "$AI_CHANNEL"
 
       - name: Select execution mode and check due episodes
         id: gate
@@ -292,7 +281,7 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ inputs.dry_run != 'true' && inputs.action != 'dry_run' && secrets.SUPABASE_SECRET_KEY || '' }}
         run: python core/ci/execution_plan.py
 
-      - name: Restore or install Python dependencies
+      - name: Install Python dependencies
         if: steps.gate.outputs.mode != 'skip'
         id: dependencies
         uses: ./.github/actions/setup-python
@@ -353,35 +342,25 @@ jobs:
         env:
           INPUT_CHANNEL: ${{ inputs.channel }}
           TREND_DAYS_IST: ${{ inputs.auto_trend_days_ist }}
-        run: python -m core.ci.scheduled trend_daily
+        run: python -m core.ci.scheduled trend_daily > /dev/null 2>&1
 
       - name: Daily insights & slot recommendations sync (cron)
         if: ${{ github.event_name == 'schedule' && inputs.auto_collect_analytics && steps.credentials.outcome == 'success' }}
         env:
           INPUT_CHANNEL: ${{ inputs.channel }}
-        run: python -m core.ci.scheduled insights
+        run: python -m core.ci.scheduled insights > /dev/null 2>&1
 
       - name: Alternate-day script batch prep (cron day_of_year % 2 == 0)
         if: ${{ github.event_name == 'schedule' && inputs.auto_prepare_script_batch && steps.credentials.outcome == 'success' }}
         env:
           INPUT_CHANNEL: ${{ inputs.channel }}
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
-        run: python -m core.ci.scheduled prepare_script_batch
+        run: python -m core.ci.scheduled prepare_script_batch > /dev/null 2>&1
 
       - name: Restore unfinished Short artwork
         id: artwork
         if: steps.gate.outputs.mode == 'media' && (inputs.action == 'run_catchup' || inputs.action == 'publish_next' || inputs.action == 'run_slot')
-        continue-on-error: true
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ runner.temp }}/short-scenes
-          key: scenes-v1-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: scenes-v1-${{ inputs.channel }}-
-
-      - name: Load pending scenes
-        if: steps.artwork.outcome == 'success'
-        continue-on-error: true
-        run: python -m core.ci.scene_recovery restore
+        run: python -m core.ci.cloud_state scenes-restore "$AI_CHANNEL"
 
       - name: Execute channel pipeline action
         if: steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'python'
@@ -399,33 +378,25 @@ jobs:
           INPUT_IG_MODE: ${{ inputs.ig_schedule_mode }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
-        run: python -m core.ci.dispatch
+        run: |
+          GITHUB_STEP_SUMMARY=/dev/null python -m core.ci.dispatch > /dev/null 2>&1
+
 
       - name: Prepare devotional scripts ahead within spare quota
         if: inputs.channel == 'tiny_genius' && inputs.action == 'create_scripts' && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 12
-        run: python -m tinygenius.series_scripts
+        run: python -m tinygenius.series_scripts > /dev/null 2>&1
 
-      - name: Stage unfinished scenes
-        id: scenes
-        if: always() && steps.artwork.outcome == 'success'
-        continue-on-error: true
-        run: python -m core.ci.scene_recovery save
-
-      - name: Cache changed unfinished artwork
-        if: always() && steps.scenes.outputs.changed == 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v6
-        with:
-          path: ${{ runner.temp }}/short-scenes
-          key: scenes-v1-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Preserve unfinished artwork in private storage
+        if: always() && steps.artwork.outcome == 'success' && inputs.save_runtime
+        run: python -m core.ci.cloud_state scenes-save "$AI_CHANNEL"
 
       - name: Late-cycle long-episode step (cron)
         if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && steps.credentials.outcome == 'success' }}
         env:
           INPUT_CHANNEL: ${{ inputs.channel }}
-        run: python -m core.ci.scheduled long_step
+        run: python -m core.ci.scheduled long_step > /dev/null 2>&1
 
       - name: Assemble published devotional chapters after the regular long step
         if: >-
@@ -433,21 +404,9 @@ jobs:
           && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 40
-        run: python -m tinygenius.compilations
+        run: python -m tinygenius.compilations > /dev/null 2>&1
 
-      - name: Report actual Short and long video delivery
-        if: always() && steps.gate.outcome == 'success' && inputs.dry_run != 'true'
-        continue-on-error: true
-        env:
-          INPUT_CHANNEL: ${{ inputs.channel }}
-        run: python -m core.ci.publication_status
-
-      - name: Summarize shared AI quota
-        if: ${{ always() && steps.credentials.outcome == 'success' }}
-        continue-on-error: true
-        run: python -m core.shared.ai_quota >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Scrub temporary secrets before artifacts or commit
+      - name: Scrub temporary secrets before private recovery
         if: always() && (steps.credentials.outcome == 'success' || steps.credentials.outcome == 'failure')
         env:
           CFG_ENV_FILE: ${{ inputs.env_file }}
@@ -469,68 +428,22 @@ jobs:
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
         run: python -m core.ci.cloudinary_recovery "$CHANNEL"
 
-      - name: Stage videos without a confirmed publish receipt
-        id: fallback_videos
-        if: always() && steps.private_copy.outcome != 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
-        continue-on-error: true
-        env:
-          CHANNEL: ${{ inputs.channel }}
-        run: python -m core.ci.artifact_retention "$CHANNEL"
+      - name: Save private runtime even after partial execution
+        if: always() && steps.runtime.outcome == 'success' && steps.credentials.outcome == 'success' && inputs.save_runtime && inputs.dry_run != 'true' && inputs.action != 'dry_run'
+        run: python -m core.ci.cloud_state save "$AI_CHANNEL"
 
-      - name: Upload unconfirmed video fallback
-        if: always() && steps.fallback_videos.outcome == 'success' && steps.fallback_videos.outputs.count != '0'
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ inputs.artifact_name_prefix }}-fallback-${{ github.run_number }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/shorts-fallback-video/
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: 2
-
-      - name: Preserve videos if fallback staging failed
-        if: always() && steps.fallback_videos.outcome == 'failure'
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ inputs.artifact_name_prefix }}-fallback-${{ github.run_number }}-${{ github.run_attempt }}
-          path: ${{ inputs.artifact_video_paths }}
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: 2
-
-      # Preserve media first. Successful catch-ups already have the job log
-      # and delivery summary, and Zinker logs can contain large PNG frames.
-      - name: Upload diagnostic logs
-        if: always() && steps.gate.outputs.mode != 'skip' && (failure() || inputs.action == 'sunday_analytics')
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ inputs.artifact_name_prefix }}-logs-${{ github.run_number }}-${{ github.run_attempt }}
-          path: |
-            ${{ inputs.artifact_log_paths }}
-            !**/*_keyframes/**
-          if-no-files-found: ignore
-          retention-days: 3
-
-      - name: Commit updated channel state files
-        # always(): failed / timed-out runs must still persist whatever the runner saved per episode.
-        if: ${{ always() && steps.credentials.outcome == 'success' && inputs.should_commit && inputs.dry_run != 'true' && inputs.action != 'dry_run' && inputs.commit_paths != '' }}
-        uses: ./.github/actions/persist-state
-        env:
-          INPUT_CHANNEL: ${{ inputs.channel }}
-          COMMIT_PATHS: ${{ inputs.commit_paths }}
-          COMMIT_MSG: ${{ inputs.commit_message }}
-          BRANCH_NAME: ${{ github.ref_name }}
+      - name: Preserve recovery receipts and remaining videos in Supabase
+        if: always() && steps.runtime.outcome == 'success' && (steps.private_copy.outcome == 'success' || steps.private_copy.outcome == 'failure')
+        run: python -m core.ci.cloud_state recover "$AI_CHANNEL"
 
       - name: Report run result
         if: always()
         env:
           RESULT: ${{ job.status }}
-          CACHE: ${{ steps.dependencies.outputs.cache-hit }}
           START: ${{ steps.gate.outputs.start }}
         run: |
           {
             echo "Job result — $RESULT"
-            echo "Python cache hit — ${CACHE:-not requested}"
             if [[ "$START" =~ ^[0-9]+$ ]]; then
               echo "Seconds since due check — $(( $(date +%s) - START ))"
             fi
