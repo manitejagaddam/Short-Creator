@@ -1080,14 +1080,20 @@ class ChannelSupabaseStore(BaseSupabaseStore):
                 headers=headers,
                 timeout=DEFAULT_TIMEOUT,
             )
-            if r_get.ok and r_get.json():
-                raw_cfg = r_get.json()[0].get("config")
-                if isinstance(raw_cfg, dict):
-                    existing_cfg = dict(raw_cfg)
-            elif not r_get.ok:
+            if not r_get.ok:
                 log_http_failure("Supabase config fetch", r_get)
+                return False
+            records = r_get.json()
+            if not isinstance(records, list) or len(records) > 1:
+                return False
+            if records:
+                raw_cfg = records[0].get("config")
+                if not isinstance(raw_cfg, dict):
+                    return False
+                existing_cfg = dict(raw_cfg)
         except Exception as exc:
-            logger.warning("Supabase config fetch error: %s", exc)
+            logger.warning("Supabase config read failed (%s), preserving existing settings", type(exc).__name__)
+            return False
 
         merged_cfg: dict[str, Any] = {
             **existing_cfg,
@@ -1131,13 +1137,18 @@ class ChannelSupabaseStore(BaseSupabaseStore):
         resp = requests.post(
             f"{self.supabase_config.url}/rest/v1/{table}",
             params={"on_conflict": "id"},
-            headers=headers,
+            # An empty read may also mean the current role cannot see the row.
+            # Only the creator of a new row may initialize its config.
+            headers=headers if records else {
+                **headers, "Prefer": "resolution=ignore-duplicates,return=representation"
+            },
             json=[payload],
             timeout=DEFAULT_TIMEOUT,
         )
         if not resp.ok:
             log_http_failure("Supabase config upsert", resp)
-        return bool(resp.ok)
+            return False
+        return bool(records or resp.json())
 
     def prune_stale_pending_episodes(self, valid_ids: set[int]) -> int:
         """Delete orphaned `pending` Supabase rows whose `episode_id` is absent from `valid_ids`."""

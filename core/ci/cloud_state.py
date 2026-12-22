@@ -175,6 +175,19 @@ def transact(change, cloud=None):
     raise RuntimeError("Concurrent accounting updates, reservation deferred")
 
 
+def validate_tracker(parsed, name):
+    rows = parsed.get("episodes") if isinstance(parsed, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError(f"Missing episode list in {name}")
+    seen = set()
+    for row in rows:
+        eid = row.get("episode_id") if isinstance(row, dict) else None
+        if (not isinstance(eid, (str, int)) or not str(eid).isascii()
+                or not str(eid).isdecimal() or int(eid) <= 0 or int(eid) in seen):
+            raise ValueError(f"Invalid or duplicate episode ID in {name}")
+        seen.add(int(eid))
+
+
 def files(root, channel):
     base = root / CHANNELS[channel][0] / "data"
     result = {}
@@ -189,12 +202,19 @@ def files(root, channel):
             continue
         raw = path.read_bytes()
         if path.suffix == ".json":
-            json.loads(raw)
+            parsed = json.loads(raw)
+            if path.name in (CHANNELS[channel][2], "long_episodes.json"):
+                validate_tracker(parsed, path.name)
         result[path.name] = base64.b64encode(raw).decode()
     if channel == "tiny_genius":
         path = root / "docs/krishna_leela.md"
         if path.exists():
             result["krishna_leela.md"] = base64.b64encode(path.read_bytes()).decode()
+    require_files(result, channel)
+    return result
+
+
+def require_files(result, channel):
     for name in (
         CHANNELS[channel][2],
         "scripts.json",
@@ -204,12 +224,12 @@ def files(root, channel):
     ):
         if name not in result:
             raise RuntimeError("Incomplete snapshot: " + name)
-    return result
 
 
 def restore(db, root, temp):
     record = db.read(STATE)
     values = unpack(db.blob(record["current"]))
+    staged = {}
     for name, encoded in values.items():
         if not re.fullmatch(r"[a-z0-9_]+[.](json|md)", name):
             raise ValueError("Invalid cloud filename")
@@ -218,7 +238,12 @@ def restore(db, root, temp):
             path = root / "docs" / name
         raw = base64.b64decode(encoded, validate=True)
         if name.endswith(".json"):
-            json.loads(raw)
+            parsed = json.loads(raw)
+            if name in (db.tracker, "long_episodes.json"):
+                validate_tracker(parsed, name)
+        staged[path] = raw
+    require_files(values, db.channel)
+    for path, raw in staged.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(raw)
     if files(root, db.channel) != values:

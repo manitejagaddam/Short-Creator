@@ -387,25 +387,35 @@ class BasePipelineRunner(
                 state["last_uploaded_ep_id"] = int(best_id)
 
         with self._state_lock:
-            atomic_write_json(ep_file, state, indent=2, ensure_ascii=False)
-            sync_scripts_file(self.cfg, state)
-
+            # Keep pending IDs in the private tracker across ephemeral runners.
+            # Rebuild rows from the latest state so Studio edits survive retries.
+            pending = set(state.get("_pending_episode_sync", []))
             current_snaps: dict[int, str] = {}
             changed_episodes: list[dict[str, Any]] = []
             for item in episodes:
                 if not isinstance(item, dict) or item.get("episode_id") is None:
                     continue
                 eid = int(item["episode_id"])
-                snap = self._episode_snapshot(item)
+                try:
+                    snap = self._episode_snapshot(item)
+                except (TypeError, ValueError, KeyError):
+                    # Preserve upload receipts even if a Studio field is malformed.
+                    atomic_write_json(ep_file, state, indent=2, ensure_ascii=False)
+                    raise
                 current_snaps[eid] = snap
-                if not self._loaded_episode_snapshots or self._loaded_episode_snapshots.get(eid) != snap:
+                if eid in pending or self._loaded_episode_snapshots.get(eid) != snap:
                     changed_episodes.append(item)
+            if self.store is not None and changed_episodes:
+                state["_pending_episode_sync"] = sorted({int(ep["episode_id"]) for ep in changed_episodes})
+            atomic_write_json(ep_file, state, indent=2, ensure_ascii=False)
+            self._last_tracker_write = write_token = object()
+            sync_scripts_file(self.cfg, state)
 
         if sync_supabase and self.store is not None:
             try:
                 if self.store.can_write():
                     cfg_sig = json.dumps(
-                        {k: v for k, v in state.items() if k != "episodes"},
+                        {k: v for k, v in state.items() if k not in ("episodes", "_pending_episode_sync")},
                         sort_keys=True,
                         default=str,
                     )
@@ -416,7 +426,11 @@ class BasePipelineRunner(
                     if changed_episodes:
                         ep_ok = self.store.upsert_episodes(changed_episodes)
                     if ep_ok:
-                        self._loaded_episode_snapshots = current_snaps
+                        with self._state_lock:
+                            if self._last_tracker_write is write_token:
+                                self._loaded_episode_snapshots = current_snaps
+                                if state.pop("_pending_episode_sync", None):
+                                    atomic_write_json(ep_file, state, indent=2, ensure_ascii=False)
                     else:
                         self._warn(
                             "Supabase episode sync incomplete for %d changed episode(s); will retry on next save.",
