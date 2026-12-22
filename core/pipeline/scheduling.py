@@ -113,14 +113,27 @@ class SchedulingMixin:
 
     def _short_gap_minutes(self, ep, now):
         gap = self._effective_min_gap_minutes()
-        # Do not let an unusually late morning upload consume the next primary
-        # slot and its one-hour retry. Preserve normal spacing on the first try.
+        # A delayed morning receipt must not consume the next scheduled slot.
         if (self._min_gap_override is None and self.cfg.extra.get("daily_topics")
                 and ep.get("scheduled_date") == now.date().isoformat()
-                and ep.get("slot") in self.cfg.slots
-                and self._slot_publish_datetime(ep["scheduled_date"], ep["slot"], ep)
-                <= now - dt.timedelta(minutes=55)):
-            return min(gap, 15)
+                and ep.get("slot") in self.cfg.slots):
+            due = self._slot_publish_datetime(ep["scheduled_date"], ep["slot"], ep)
+            late = dt.timedelta(minutes=55)
+            if due <= now - late:
+                return min(gap, 15)
+            state = getattr(self, "_state_ref", None)
+            last = getattr(self, "_last_upload_at", None)
+            if due <= now and isinstance(state, dict) and isinstance(last, dt.datetime):
+                for prev in state.get("episodes", []):
+                    if (prev.get("episode_id") != self._last_upload_ep_id
+                            or not prev.get("youtube_url")
+                            or prev.get("scheduled_date") != ep["scheduled_date"]
+                            or prev.get("slot") not in self.cfg.slots
+                            or prev["slot"] == ep["slot"]):
+                        continue
+                    prior = self._slot_publish_datetime(prev["scheduled_date"], prev["slot"], prev)
+                    if prior + dt.timedelta(minutes=gap) <= due and prior + late <= last <= now:
+                        return min(gap, 15)
         if (self._min_gap_override is None and (self.cfg.extra.get("daily_topics") or self.cfg.extra.get("script_creator"))
                 and ep.get("scheduled_date") == now.date().isoformat()
                 and ep.get("slot") in self.cfg.slots and now.hour >= 21

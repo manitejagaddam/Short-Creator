@@ -266,6 +266,10 @@ class ExecutionMixin:
         if just_rendered:
             ep["visual_verified"] = True
 
+        # Keep devotional sources even if an older relational row lost chapter metadata.
+        series = bool((ep.get("topic_reference") or {}).get("chapter")
+                      or ep.get("series_cloudinary_url")
+                      or ep.get("series_key") == "devotional_stories")
         # Upload MP4 to Cloudinary cache before platform publishing
         if video_path.is_file():
             need_cld = force or "res.cloudinary.com" not in str(ep.get("storage_video_url") or "")
@@ -275,7 +279,11 @@ class ExecutionMixin:
                     if cld_url:
                         ep["storage_video_url"] = cld_url
                         modified = True
-                        print(f"  [cloudinary] Cached MP4: {cld_url}")
+                        # A fresh relay already holds these exact bytes if publication
+                        # is paced or a platform times out before final delivery.
+                        if ep.get("cloudinary_public_id") and "res.cloudinary.com" in cld_url:
+                            record_published_video(video_path)
+                        print("  [cloudinary] Cached MP4")
                 except Exception as exc:
                     logger.warning("Cloudinary cache upload skipped for Ep %s: %s", ep_id, exc)
             if not ep.get("storage_video_url") and self.store is not None:
@@ -285,7 +293,7 @@ class ExecutionMixin:
                 except Exception as exc:
                     logger.warning("Cloudinary media sync skipped for Ep %s: %s", ep_id, exc)
 
-        if (ep.get("topic_reference") or {}).get("chapter") and "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
+        if series and "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
             ep["series_cloudinary_url"] = ep["storage_video_url"]
             modified = True
 
@@ -670,7 +678,7 @@ class ExecutionMixin:
             ep.pop("postponed_reason", None)
             self._clear_failure_state(ep)
             ep.pop("quota_blocked_until", None)
-            if (ep.get("topic_reference") or {}).get("chapter"):
+            if series:
                 if not ep.get("storage_video_url"):
                     logger.warning("Devotional source MP4 unavailable for compilation: %s", ep_id)
             elif has_yt and has_ig and not is_future_publish and ep.get("cloudinary_public_id"):
@@ -696,7 +704,6 @@ class ExecutionMixin:
 
         # Skip the recovery archive for a delivered Short or a durable series
         # source. Never treat a duplicate-title match as proof of a fresh render.
-        series = bool((ep.get("topic_reference") or {}).get("chapter"))
         delivered = has_yt and has_ig and not is_future_publish and not missing_platforms
         retained = ep.get("series_cloudinary_url") if series else delivered
         if retained and video_path.is_file() and (not just_rendered or uploaded_any_now or series):

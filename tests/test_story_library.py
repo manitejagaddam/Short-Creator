@@ -41,6 +41,26 @@ def url(pid):
 
 
 class LibraryTests(unittest.TestCase):
+    def test_private_original_compilation_after_cloud_refresh(self):
+        from tinygenius.uploaders.supabase_store import _LOCAL_ONLY_EPISODE_FIELDS
+
+        ep = rows(1)[0]
+        ep.pop("series_cloudinary_url")
+        ep["cloudinary_original"] = {"resource_type": "video", "format": "mp4"}
+        for field in ("topic_reference", "series_cloudinary_url", "cloudinary_original",
+                      "dedicated_playlist", "ig_media_id", "upload_operations"):
+            self.assertIn(field, _LOCAL_ONLY_EPISODE_FIELDS)
+        with tempfile.TemporaryDirectory() as folder, patch(
+            "core.shared.private_media.download", return_value=b"verified"
+        ) as download:
+            path = Path(folder) / "source.mp4"
+            w.films.fetch_clip(ep, path, None)
+            download.assert_called_once_with("tiny_genius", ep["cloudinary_original"])
+            self.assertEqual(path.read_bytes(), b"verified")
+            ep["cloudinary_original"]["resource_type"] = "image"
+            with self.assertRaises(ValueError):
+                w.films.fetch_clip(ep, path, None)
+
     def test_story_order(self):
         stories = library.catalog()
         first = [s["chapter"] for s in stories if s["chapter"]["arc"] == "sb10"]

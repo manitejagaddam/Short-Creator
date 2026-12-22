@@ -26,6 +26,22 @@ class PublicationQueue(unittest.TestCase):
         self.assertEqual(gap(runner, dict(ep, slot="other"), now), 120)
         self.assertEqual(gap(runner, ep, now.replace(hour=20)), 120)
 
+    def test_late_morning_receipt_does_not_displace_lunch(self):
+        now = dt.datetime.fromisoformat("2026-12-22T12:30:00+05:30")
+        prev = dict(slot="morning", scheduled_date="2026-12-22", episode_id=168, youtube_url="receipt")
+        ep = dict(slot="lunch", scheduled_date=prev["scheduled_date"])
+        runner = Mock(_min_gap_override=None, _state_ref={"episodes": [prev]},
+                      _last_upload_ep_id=168, _last_upload_at=now - dt.timedelta(minutes=24))
+        runner.cfg.slots = {"morning": {}, "lunch": {}}
+        runner.cfg.extra = {"daily_topics": True}
+        runner._effective_min_gap_minutes.return_value = 100
+        runner._slot_publish_datetime.side_effect = lambda day, slot, row: now if slot == "lunch" else now.replace(hour=7)
+        gap = SchedulingMixin._short_gap_minutes
+        self.assertEqual(gap(runner, ep, now), 15)
+        self.assertEqual(gap(runner, ep, now - dt.timedelta(minutes=1)), 100)
+        runner._last_upload_at = now.replace(hour=7)
+        self.assertEqual(gap(runner, ep, now), 100)
+
     def test_saved_backup_requires_exact_content_and_complete_art(self):
         from unittest.mock import patch
         from script_creator.reserve import saved_score

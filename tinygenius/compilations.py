@@ -63,6 +63,15 @@ def editions(episodes):
 
 def fetch_clip(ep, path, store):
     url = ep.get("series_cloudinary_url") or ep.get("storage_video_url") or ""
+    # Older episodes can have an authenticated original without a public relay.
+    if not url and chapter(ep) and ep.get("cloudinary_original"):
+        from core.shared.private_media import download
+
+        ref = ep["cloudinary_original"]
+        if ref.get("resource_type") != "video" or ref.get("format") != "mp4":
+            raise ValueError("Invalid chapter original")
+        path.write_bytes(download("tiny_genius", ref))
+        return
     parsed = urlsplit(url)
     headers = {}
     if parsed.scheme != "https":
