@@ -147,11 +147,16 @@ QUERIES = {
     "space": "space astronomy mysteries explained for children",
     "math": "fun math puzzles patterns for children",
 }
-TENGLISH = """Use natural spoken Tenglish for Telugu-speaking children. Telugu grammar in Telugu
-script with familiar English words like phone, light, sound, school, idea and trick in Latin script
-where natural. Example: నీ phone లో ఈ చిన్న trick ఎలా పని చేస్తుందో చూద్దామా?
-Avoid textbook Telugu, hard vocabulary and English-only sentences. Explain unfamiliar terms through
-a familiar example. Romanize the same spoken words in subtitle_tenglish."""
+TENGLISH = """Tell the story as a parent chatting with a child at home in everyday Telugu.
+Think and write directly in Telugu. Use the natural word order and short verbs people say aloud.
+Prefer 'అప్పుడే', 'ఎందుకంటే', 'అంతలో', 'కానీ' only when the story calls for them.
+Use simple words: 'తినలేదు' instead of 'భోజనం చేయలేదు', 'చూశాడు' instead of 'వీక్షించాడు'.
+Avoid literal translations, formal announcements, stacked adjectives and sentences glued with మరియు.
+Use Telugu script for speech, including names. English is optional. A familiar borrowed word
+is fine when it fits the story and its time period. Never insert an English phrase to sound modern.
+Roman Tenglish captions must spell the SAME spoken words, never a separate English translation.
+Read the lines together in your head. Would a child know who did what, why and what happened next?
+Rewrite anything that sounds like a translated article before returning the story."""
 COMMON = """Write a complete, original, family-safe story for a vertical Short. Think through the
 ending first, then plant one visible clue in the opening. Use 8-10 scenes. Keep a single goal, a
 specific obstacle and an emotional change. Each turn must be caused by the previous one. Let a
@@ -170,8 +175,7 @@ resolves the original problem. End on the change in their lives. Vary sentence l
 scenes naturally. Avoid reading a list of actions. The narration must work even with eyes closed.
 Return speaker Narrator in every scene. Plan a consistent appearance for every recurring character.
 Match the exact story moment to a different composition in each image. No captions in artwork."""
-KIDS = """Tell the tale in 85-110 spoken Tenglish words with Telugu script in every line.
-Mix familiar English words naturally throughout. Give a child an emotional reason to follow
+KIDS = """Tell the tale in 85-110 words of spoken Telugu. Give a child an emotional reason to follow
 the story. For science or tech, build the story around a problem, a failed guess and a discovery.
 Make the solution visible, then explain the mechanism simply. No invented facts or numerical claims.
 For devotional stories introduce the traditional account gently. Show the community before trouble,
@@ -385,7 +389,7 @@ def write_story(cfg, original, topic, client):
             k: v for k, v in item.items() if k != "previous"
         })
     if tiny and item:
-        prompt = """Write a devotional story for Telugu families, as one warm storyteller.
+        prompt = TENGLISH + "\n" + """Write a devotional story for Telugu families, as one warm storyteller.
 Return JSON only: {"title":"short natural Roman Telugu title","scenes":[{"narration":"...",
 "subtitle_tenglish":"...","image_prompt":"..."}]}. Exactly eight connected scenes.
 Use simple everyday spoken Telugu in Telugu script, with the SAME words in Roman captions.
@@ -410,8 +414,11 @@ reuse one for adjacent scenes when appropriate. Do not speak verse numbers."""
         # hook, delivery defaults, image query and metadata after validation.
         prompt = "\n".join((NARRATOR, TENGLISH, KIDS.split(" Provide subtitle_tenglish",1)[0])) + """
 Return one JSON object, exactly this structure, with exactly 8 scenes:
-{"title":"Roman Tenglish title","scenes":[{"narration":"అప్పుడు చిన్న idea వచ్చింది.","subtitle_tenglish":"Appudu chinna idea vachchindi.","image_prompt":"A curious child points toward a glowing lamp on the kitchen table."}]}
-Use at least one familiar English word written in Latin letters in scenes 1, 3, 5 and 7.
+{"title":"Roman Tenglish title","scenes":[{"narration":"కానీ ఆ పాప కదిలినప్పుడల్లా గోడ మీద నీడ కూడా కదిలింది.","subtitle_tenglish":"Kaani aa paapa kadilinappudallaa goda meeda needa koodaa kadilindi.","image_prompt":"A little girl lifts her hand and watches its shadow rise on the wall beside her."}]}
+This example shows the tone only. Choose a new situation specific to the topic.
+Start with something that happens to one person. Let us follow their reaction, what they try,
+what surprises them and what finally makes sense. Explain a new term only after showing why it matters.
+Keep the science real. A character can discover how something works, never magically fix it.
 Each narration MUST contain Telugu letters. Use the same spoken words in the Roman caption.
 No speech labels, quotations, markdown, extra keys or dialogue. Write an original story.
 Use a different specific 15-22 word English picture description per beat with consistent appearance,
@@ -475,6 +482,9 @@ def check_verse_order(scenes, reference):
 
 def check_narration(scenes, tiny, devotional=False):
     lines = [key(sc["narration"]).strip(" .!?") for sc in scenes]
+    if tiny:
+        # Numbered copies of the same sentence do not advance a story.
+        lines = [re.sub(r"\s+\d+$", "", line) for line in lines]
     if len(set(lines)) < len(lines) - 1:
         raise StoryRevision(
             "Replace repeated lines with new choices, reactions and a payoff."
@@ -492,6 +502,20 @@ def check_narration(scenes, tiny, devotional=False):
         raise StoryRevision(
             "One narrator only. Convert all quoted conversation to indirect speech."
         )
+    if tiny:
+        # Reject translated fragments in the writer's existing revision pass.
+        # A familiar loanword is fine. No minimum English word count.
+        for sc in scenes:
+            voice = sc["narration"]
+            english = re.findall(r"[A-Za-z]+", voice)
+            if (not re.search(r"[అ-హ]", voice)
+                    or re.search(r"[\u0900-\u097f]|[A-Za-z][\u0c00-\u0c7f]|[\u0c00-\u0c7f][A-Za-z]", voice)
+                    or len(english) > 2 or len(english) * 3 > len(voice.split())
+                    or re.search(r"\b(?:they|tried|together|clever|briefly|deeper|stronger|explain|again|without)\b", voice, re.I)):
+                raise StoryRevision(
+                    "Retell the whole thought in simple spoken Telugu. Write names in Telugu script. "
+                    "Remove English clauses and word-for-word substitutions. Match the Roman caption."
+                )
     if devotional:
         for sc in scenes:
             spoken = sc["narration"]
@@ -503,10 +527,6 @@ def check_narration(scenes, tiny, devotional=False):
                 raise StoryRevision("Remove modern props and forced English. Use natural spoken Telugu and source events only.")
         return
     if tiny:
-        if sum(bool(re.search(r"[a-z]{2,}", line)) for line in lines) < 2:
-            raise StoryRevision(
-                "Use familiar English words naturally throughout the Telugu story."
-            )
         return
     if sum(line.startswith("my friend ") for line in lines) >= 3:
         raise StoryRevision(
@@ -527,7 +547,7 @@ def normalize_tenglish(draft):
             scene["subtitle_tenglish"]=scene.get("tenglish") or scene.get("romanized") or ""
     closing=scenes[-1].get("narration")
     draft.setdefault("takeaway",closing)
-    draft.setdefault("guess_prompt","Next ఏం జరుగుతుందో guess చేయగలవా?")
+    draft.setdefault("guess_prompt","Tarvaata em jarigindo telusaa?")
     draft.setdefault("cheat_sheet",[s.get("subtitle_tenglish") for s in scenes[-2:]])
 
 

@@ -67,6 +67,16 @@ def draft(tiny):
 
 
 class DailyTopics(unittest.TestCase):
+    def test_spoken_telugu_does_not_need_english_fillers(self):
+        lines = ["ఒక రోజు చిన్నూకి ఓ సందేహం వచ్చింది.", "నీడ కూడా తన వెంటే ఎందుకు వస్తోంది?"]
+        topics.check_narration([dict(narration=s) for s in lines], tiny=True)
+        topics.check_narration([dict(narration="అమ్మ తన phone తీసి చూపించింది.")], tiny=True)
+        for line in ["పిల్లలు staff tried, కానీ చూపు వంకరైంది.",
+                     "వారు four princesను కలిశారు.", "ఆకాశం धीरे धीरे మారింది.",
+                     "అప్పుడు they measured exact horizontal line without error."]:
+            with self.assertRaises(topics.StoryRevision):
+                topics.check_narration([dict(narration=line)], tiny=True)
+
     @patch("core.topics.source_rows", rows)
     def test_local_ranking_and_history(self):
         self.assertEqual(
@@ -105,6 +115,9 @@ class DailyTopics(unittest.TestCase):
                 self.assertIn(
                     "Tenglish", client.generate_json.call_args.kwargs["system_prompt"]
                 )
+                prompt = client.generate_json.call_args.kwargs["system_prompt"]
+                self.assertIn("English is optional", prompt)
+                self.assertNotIn("Use at least one familiar English word", prompt)
                 self.assertEqual(ep["topic_category"], "tech")
 
     @patch("core.topics.LLMClient")

@@ -130,7 +130,7 @@ def generate_long_episode(client, episode_id, shorts, longs, *, day=None):
     scenes = []
     for act in range(1, 4):
         part = ask(TENGLISH + " One narrator, no dialogue. Maintain the same characters and visual details across all three acts. For a deity specify sacred attributes in each relevant scene. Write act %d of 3. Return scenes: exactly 8 objects with title, narration (19–24 "
-                   "words of spoken Tenglish with simple vivid language), subtitle_tenglish "
+                   "words of everyday spoken Telugu, split into short natural sentences), subtitle_tenglish "
                    "(matching romanization), image_query (2–4 English words), visual_prompt (cinematic "
                    "wide 16:9, no text or presenter). Only grounded claims. Frame legends as stories. "
                    "Act 1 scene 1 opens on a vivid problem in 8-12 words. Act 2 scene 4 asks a quiz aloud, scene 5 answers. "
