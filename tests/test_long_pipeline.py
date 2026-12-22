@@ -197,6 +197,10 @@ class Pipeline(unittest.TestCase):
             thumb.touch()
             return master,thumb
         with patch.object(lr, "generate_long_episode",return_value=ep), \
+             patch.object(lh, "restore_staged_pngs_from_supabase"), \
+             patch.object(lh, "upload_staged_pngs_to_supabase", side_effect=lambda store, eid, files: {
+                 path.name: f"https://storage.invalid/{eid}/{path.name}" for path in files.values()
+             }), \
              patch.object(lr, "LLMClient"), \
              patch.object(lr.media, "generate_cloudflare_scene_image", side_effect=self.draw) as flux, \
              patch.object(lr.media, "has_scene_visual_detail", side_effect=lambda p:p.exists()), \

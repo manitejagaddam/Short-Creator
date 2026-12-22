@@ -120,7 +120,7 @@ The channel workflows default to live catch-up. **Select dry_run=true for simula
 - Use `run_catchup` for due work and `run_slot` with the channel's filters for a specific slot. Use `regenerate_ep` only with an explicit episode. Force can clear quarantine and regenerate content.
 - For long videos use `long_status`, `long_prep`, `long_step` or `long_publish`. Check the target ID and recorded upload URL before retrying. Preparation stages artwork across days within the channel budget. A deferred step can indicate a quota reserve, missing art or a story awaiting review.
 - Use `collect_analytics` for current insights and `sunday_analytics` for the full report. Additional operations and supported filters are declared in the two channel workflows.
-- The due check uses only standard Python before dependency installation. Exit 10 means nothing is due. A check error falls back to catch-up. The summary shows the selected mode, cache result and elapsed time.
+- The due check uses only standard Python before dependency installation. Exit 10 means nothing is due. A check error falls back to catch-up. The summary shows the selected mode and elapsed time.
 
 ### Credential ownership
 
