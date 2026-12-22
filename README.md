@@ -57,7 +57,7 @@ The numbered workflow names organize the Actions menu. Keep those filenames and 
 | 01 Tiny Genius, regular Shorts | 02:00, 07:00, 11:00, 13:30 | 07:30, 12:30, 16:30, 19:00 |
 | 02 Zinker, regular Shorts | 03:30, 09:00, 14:30 | 09:00, 14:30, 20:00 |
 | Both channels, long video step | 16:50 | 22:20 |
-| 03 Weekly analytics | Sunday 15:30 | Sunday 21:00 |
+| 03 Weekly analytics | Sunday 15:55 | Sunday 21:25 |
 | Optional bonus | 17:30 | 23:00 |
 | 05 Quality checks | Pull request or manual | Same trigger |
 | 06 Render diagnostics | Manual, both channels | Same trigger |

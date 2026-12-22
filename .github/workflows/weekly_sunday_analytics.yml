@@ -2,8 +2,8 @@ name: 03 · Analytics · Weekly Report
 
 on:
   schedule:
-    # Every Sunday 21:00 IST (15:30 UTC)
-    - cron: '30 15 * * 0'
+    # Every Sunday 21:25 IST (15:55 UTC), after the evening retry
+    - cron: '55 15 * * 0'
   workflow_dispatch:
     inputs:
       channel:
@@ -81,8 +81,7 @@ jobs:
     concurrency:
       group: zinker-pipeline
       cancel-in-progress: false
-    needs: [tiny-genius-sunday-analytics]
-    if: ${{ always() && (github.event_name == 'schedule' || inputs.channel == 'all' || inputs.channel == 'zinker') }}
+    if: ${{ github.event_name == 'schedule' || inputs.channel == 'all' || inputs.channel == 'zinker' }}
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: zinker

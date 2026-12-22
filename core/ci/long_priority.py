@@ -5,8 +5,12 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-from core.ci.cloud_state import connection
-from core.ci.publication_status import IST
+if __package__:
+    from core.ci.cloud_state import connection
+    from core.ci.publication_status import IST
+else:  # execution_plan.py runs before the application dependencies are installed.
+    from cloud_state import connection
+    from publication_status import IST
 
 KEY = "long-priority-v1"
 
@@ -49,6 +53,10 @@ def confirm():
     if not db.set(KEY, marker, previous.get("rev")):
         raise RuntimeError("Concurrent long checkpoint")
     print("Long step saved. Bonus may check remaining quota.")
+
+
+def in_bonus_window(now):
+    return now.hour == 23 and now.minute < 40
 
 
 def ready(channel, day):

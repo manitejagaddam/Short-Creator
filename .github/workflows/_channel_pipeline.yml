@@ -1,15 +1,7 @@
 name: Shared · Channel Execution
 
-# Concurrency / state notes (see the caller workflows):
-#  * Every job that writes a channel's state JSON (pipeline ticks AND weekly analytics) must use the SAME
-#    concurrency group as that channel's pipeline workflow (`tiny-genius-pipeline` / `zinker-pipeline`),
-#    with cancel-in-progress: false, so state-file writers are serialized.
-#  * GitHub keeps only ONE *pending* run per group: a newer pending run REPLACES an older pending one
-#    (the older is cancelled before it starts). That is safe here because scheduled/dispatched runs are
-#    idempotent catch-up (`run_catchup` always re-selects everything still due), so a replaced tick is
-#    simply picked up by the next one. Do not put one-shot, non-repeatable actions in that group without
-#    a retry story (weekly analytics reruns cleanly via workflow_dispatch).
-#  * State is saved after EACH episode inside the runner and the cloud save below runs `if: always()`,
+# Callers serialize writers by channel. Scheduled retries verify receipts before rendering.
+# Supabase receives checkpoints even after a partially completed publishing step.
 
 on:
   workflow_call:
@@ -379,7 +371,7 @@ jobs:
 
       - name: Checkpoint Shorts before optional long and devotional preparation
         if: always() && inputs.action == 'create_scripts' && steps.credentials.outcome == 'success' && inputs.save_runtime
-        run: python -m core.ci.cloud_state save "$AI_CHANNEL"
+        uses: ./.github/actions/persist-state
 
       - name: Prepare long script within remaining quota
         if: inputs.action == 'create_scripts' && inputs.save_runtime && steps.credentials.outcome == 'success'
@@ -446,7 +438,7 @@ jobs:
 
       - name: Save private runtime even after partial execution
         if: always() && steps.runtime.outcome == 'success' && steps.credentials.outcome == 'success' && inputs.save_runtime && inputs.dry_run != 'true' && inputs.action != 'dry_run'
-        run: python -m core.ci.cloud_state save "$AI_CHANNEL"
+        uses: ./.github/actions/persist-state
 
       - name: Archive images on Cloudinary and preserve private Supabase receipts
         if: always() && steps.runtime.outcome == 'success' && (steps.private_copy.outcome == 'success' || steps.private_copy.outcome == 'failure')

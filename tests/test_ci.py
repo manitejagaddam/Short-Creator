@@ -43,6 +43,63 @@ class WorkflowContracts(unittest.TestCase):
         delivered.return_value = False
         self.assertEqual(plan(env), "media")
 
+    @patch("core.ci.execution_plan.bonus_blocker")
+    def test_bonus_checks_before_render_dependencies(self, blocker):
+        env = dict(INPUT_CHANNEL="tiny_genius", INPUT_ACTION="nightly")
+        blocker.return_value = "no long checkpoint"
+        self.assertEqual(plan(env), "skip")
+        blocker.assert_called_once_with("tiny_genius")
+        blocker.return_value = ""
+        self.assertEqual(plan(env), "media")
+        blocker.reset_mock()
+        self.assertEqual(plan(dict(env, INPUT_DRY_RUN="true")), "python")
+        blocker.assert_not_called()
+
+    def test_weekly_writers_do_not_overlap_retry_targets(self):
+        folder = Path(".github/workflows")
+        def workflow(name):
+            return yaml.load((folder / f"{name}.yml").read_text(encoding="utf8"),
+                             Loader=yaml.BaseLoader)
+
+        originals = workflow("zinker_originals")
+        self.assertNotIn("concurrency", originals)
+        self.assertEqual(originals["jobs"]["originals"]["concurrency"]["group"],
+                         workflow("zinker_pipeline")["concurrency"]["group"])
+        weekly = workflow("weekly_sunday_analytics")
+        minute, hour, *_ = weekly["on"]["schedule"][0]["cron"].split()
+        for job in weekly["jobs"].values():
+            self.assertNotIn("needs", job)
+            channel = job["with"]["channel"]
+            pipeline = workflow(channel + "_pipeline")
+            self.assertEqual(job["concurrency"]["group"], pipeline["concurrency"]["group"])
+            for schedule in pipeline["on"]["schedule"]:
+                mm, hours, *_ = schedule["cron"].split()
+                self.assertFalse(minute == mm and hour in hours.split(","))
+
+    def test_local_action_contracts(self):
+        folder = Path(".github")
+        called = set()
+        for path in (folder / "workflows").glob("*.yml"):
+            text = path.read_text(encoding="utf8")
+            config = yaml.load(text, Loader=yaml.BaseLoader)
+            self.assertNotIn("actions/upload-artifact@", text)
+            self.assertNotIn("actions/cache@", text)
+            for job in config["jobs"].values():
+                for step in job.get("steps", []):
+                    target = step.get("uses", "")
+                    if target.startswith("actions/checkout@"):
+                        self.assertEqual(step["with"]["persist-credentials"], "false", path)
+                    if not target.startswith("./.github/actions/"):
+                        continue
+                    action = Path(target) / "action.yml"
+                    called.add(action)
+                    spec = yaml.load(action.read_text(encoding="utf8"), Loader=yaml.BaseLoader)
+                    self.assertEqual(spec["runs"]["using"], "composite")
+                    for name, rule in spec.get("inputs", {}).items():
+                        if rule.get("required") == "true":
+                            self.assertIn(name, step.get("with", {}), path)
+        self.assertEqual(called, set((folder / "actions").glob("*/action.yml")))
+
     def test_every_dispatch_choice(self):
         for channel in ("tiny_genius", "zinker"):
             path = Path(f".github/workflows/{channel}_pipeline.yml")

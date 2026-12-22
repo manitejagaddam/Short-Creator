@@ -3,6 +3,7 @@
 import datetime as dt
 
 from core import topics
+from core.ci.long_priority import in_bonus_window
 from core.shared import ai_quota as quota
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 
@@ -75,7 +76,7 @@ def publish(runner, state, now):
         return "No unique bonus topic"
     scenes = ep.get("script_override") or (ep.get("story_override") or {}).get("scenes")
     stamp = runner.now()
-    if (stamp.date() != now.date() or stamp.hour != 23 or stamp.minute >= 40
+    if (stamp.date() != now.date() or not in_bonus_window(stamp)
             or not scenes or not budget(runner, len(scenes))):
         return "Insufficient remaining time or neurons"
     rows.append(ep)

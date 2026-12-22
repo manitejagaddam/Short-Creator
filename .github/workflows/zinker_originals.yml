@@ -18,12 +18,11 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: zinker-pipeline
-  cancel-in-progress: false
-
 jobs:
   originals:
+    concurrency:
+      group: zinker-pipeline
+      cancel-in-progress: false
     if: >-
       github.ref == 'refs/heads/main' &&
       (inputs.mode == 'check' || vars.ZINKER_ORIGINALS_ENABLED == 'true')
@@ -45,6 +44,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -87,6 +87,9 @@ jobs:
           else
             python -m core.ci.private_run zinker.manga.pipeline "$MODE" --live
           fi
+      - name: Scrub temporary channel credentials
+        if: always()
+        run: rm -rf -- zinker/.env zinker/credentials
       - name: Save private runtime
         if: always() && steps.runtime.outcome == 'success' && env.MODE != 'check'
         run: python -m core.ci.cloud_state save zinker

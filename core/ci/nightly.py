@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-from core.ci.long_priority import ready
+from core.ci.long_priority import in_bonus_window, ready
 from core.ci.publication_status import fully_delivered
 from core.pipeline.bonus import publish
 from core.shared.quota_store import ROOT
@@ -38,7 +38,7 @@ def delivered(day, root=ROOT):
 
 def nightly(runner):
     now = runner.now()
-    if now.hour != 23 or now.minute >= 40:
+    if not in_bonus_window(now):
         return "Outside 23:00 IST window"
     if not delivered(now.date()):
         return "Waiting for regular uploads"

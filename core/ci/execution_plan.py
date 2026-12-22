@@ -31,10 +31,34 @@ def already_delivered(channel, slot):
                for row in json.loads(path.read_text(encoding="utf8"))["episodes"])
 
 
+def bonus_blocker(channel):
+    from datetime import datetime
+    if __package__:
+        from core.ci.long_priority import IST, in_bonus_window, ready
+    else:
+        from long_priority import IST, in_bonus_window, ready
+
+    now = datetime.now(IST)
+    if not in_bonus_window(now):
+        return "outside the 23:00–23:40 IST start window"
+    if not ready(channel, now.date()):
+        return "no completed long-video checkpoint for this channel today"
+    return ""
+
+
 def plan(env):
     action = env.get("INPUT_ACTION") or "run_catchup"
     if env.get("INPUT_DRY_RUN") == "true" or action == "dry_run":
         return "python"
+    if action == "nightly":
+        reason = bonus_blocker(env["INPUT_CHANNEL"])
+        if reason:
+            message = f"Bonus skipped — {reason}."
+            print(message)
+            if env.get("GITHUB_STEP_SUMMARY"):
+                with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as summary:
+                    print(message, file=summary)
+            return "skip"
     scheduled = (
         env.get("EVENT_NAME") == "schedule" or env.get("INPUT_DUE_GATE") == "true"
     )
