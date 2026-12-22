@@ -1,8 +1,6 @@
 """One optional non-serial Short per channel, after regular publishing."""
 
 import datetime as dt
-import hashlib
-import time
 
 from core import topics
 from core.shared import ai_quota as quota
@@ -25,26 +23,8 @@ def budget(runner, scenes):
         cfg.quotas.cloudflare_neurons_day,
         neurons_per_image=cfg.quotas.cloudflare_neurons_per_image,
     )
-    if local.remaining_images() < scenes:
-        return False
-    row = dict(
-        provider="cloudflare",
-        channel=cfg.slug,
-        work="short",
-        pool="cloudflare:" + hashlib.sha256(account.encode()).hexdigest()[:20],
-        units=scenes * max(240, cfg.quotas.cloudflare_neurons_per_image),
-        calls=scenes,
-    )
-
-    def check(state):
-        # admit appends on success. This is only a forecast, each real request reserves separately.
-        result, _ = quota.admit(
-            dict(state), row, quota.limits("cloudflare", ""), time.time()
-        )
-        return result[0] == "ok", False
-
     try:
-        return quota.transaction(check)
+        return quota.image_capacity(cfg, local, work="short", minimum_cost=240) >= scenes
     except Exception as exc:
         print("::warning::Bonus quota unavailable", type(exc).__name__)
         return False

@@ -207,6 +207,36 @@ def admit(state, row, quota, now):
     return ("ok", 0), True
 
 
+def image_capacity(cfg, ledger, reserve_images=0, *, work="long", minimum_cost=200):
+    """Forecast against both ledgers without reserving or refunding any requests."""
+    local = ledger.remaining_images(reserve_images=reserve_images)
+    if not local or (work == "long" and os.getenv("AI_QUOTA_STORE") != "supabase"):
+        return local
+    account = cfg.setting("CLOUDFLARE_ACCOUNT_ID")
+    if not account:
+        return 0
+    pool = "cloudflare:" + hashlib.sha256(account.encode()).hexdigest()[:20]
+    cost = max(minimum_cost, cfg.quotas.cloudflare_neurons_per_image)
+    cap = limits("cloudflare", "")
+
+    def forecast(state):
+        now = time.time()
+        low, high = 0, local
+        while low < high:
+            mid = (low + high + 1) // 2
+            calls = mid + reserve_images
+            row = dict(provider="cloudflare", pool=pool, channel=cfg.slug,
+                       work=work, units=calls * cost, calls=calls)
+            result, _ = admit(dict(state), row, cap, now)
+            if result[0] == "ok":
+                low = mid
+            else:
+                high = mid - 1
+        return low, False
+
+    return transaction(forecast)
+
+
 def shorts_ready(now):
     """An evening batch may finish after IST midnight, but never borrow a new UTC allocation."""
     local = datetime.fromtimestamp(now, ZoneInfo("Asia/Kolkata")).date()

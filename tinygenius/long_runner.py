@@ -4,7 +4,7 @@ import json
 
 from core import long_helpers as lh
 from core.shared.llm_router import LLMClient
-from core.shared.ai_quota import workload
+from core.shared.ai_quota import image_capacity, workload
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.util import atomic_write_json
 from tinygenius import visual_fetcher as media
@@ -29,7 +29,7 @@ def budget(runner, shorts, ledger):
     yt = lh.estimate_due_shorts_yt_units(runner)
     if drain:
         yt = max(yt, generated * runner._yt_upload_need_units())
-    return dict(drain=drain, reserve=reserve, available=ledger.remaining_images(reserve_images=reserve),
+    return dict(drain=drain, reserve=reserve, available=image_capacity(runner.cfg, ledger, reserve),
                 yt_reserve=yt, yt_ok=runner.quota.can_upload() and runner.quota.can_spend(YT_COST, reserve=yt))
 
 

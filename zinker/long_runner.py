@@ -52,7 +52,7 @@ from core.long_helpers import (
 )
 from core.runner import BasePipelineRunner, verify_video_specs
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, resolve_flux_model
-from core.shared.ai_quota import workload
+from core.shared.ai_quota import image_capacity, workload
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.whisper_align import build_srt_chunks
@@ -464,7 +464,7 @@ def _prep_one_batch(
         }
 
     reserve_imgs = estimate_unrendered_shorts_images(runner)
-    avail_imgs = cf_ledger.remaining_images(reserve_images=reserve_imgs)
+    avail_imgs = image_capacity(runner.cfg, cf_ledger, reserve_imgs)
     batch_ids = next_scenes_batch(ep, avail_imgs, force=force)
 
     if not batch_ids:
@@ -631,7 +631,7 @@ def _render_long_episode(
     cf_ledger = _cloudflare_ledger(runner)
     utc_date_key = cf_ledger.date_key()
     reserve_imgs = estimate_unrendered_shorts_images(runner)
-    avail_imgs = cf_ledger.remaining_images(reserve_images=reserve_imgs)
+    avail_imgs = image_capacity(runner.cfg, cf_ledger, reserve_imgs)
     prev_ids = {int(x) for x in (ep.get("rendered_scene_ids") or []) if str(x).isdigit()}
     existing_urls = dict(ep.get("staged_scenes_urls") or {})
     snapshot_dir = V2_LOGS_DIR / f"long_ep_{eid:02d}_keyframes"
@@ -1128,13 +1128,13 @@ def run_long_prep(
                 "recommended_hook_framework": ctx["recommended_hook_framework"],
                 "daily_context_loaded": bool(ctx.get("daily_context_block")),
                 "shorts_image_reserve": reserve_imgs,
-                "available_images": cf_ledger.remaining_images(reserve_images=reserve_imgs),
+                "available_images": image_capacity(runner.cfg, cf_ledger, reserve_imgs),
             }
         target_ep = _create_long_episode_entry(runner, state, state_path, allow_network=allow_network)
     elif dry_run:
         cf_ledger = _cloudflare_ledger(runner)
         reserve_imgs = estimate_unrendered_shorts_images(runner)
-        avail_imgs = cf_ledger.remaining_images(reserve_images=reserve_imgs)
+        avail_imgs = image_capacity(runner.cfg, cf_ledger, reserve_imgs)
         return {
             "channel": runner.cfg.slug,
             "mode": "long_prep",
@@ -1338,7 +1338,7 @@ def run_long_step(
     if dry_run:
         cf_ledger = _cloudflare_ledger(runner)
         reserve_imgs = estimate_unrendered_shorts_images(runner)
-        avail_imgs = cf_ledger.remaining_images(reserve_images=reserve_imgs)
+        avail_imgs = image_capacity(runner.cfg, cf_ledger, reserve_imgs)
         can_today, can_reason = can_prep_today(target_ep, cf_ledger.date_key(), force=force)
         done_now = _all_ai_scenes_done(target_ep)
         return {

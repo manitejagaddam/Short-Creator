@@ -11,6 +11,30 @@ from core.runner import ChannelRegistry
 
 
 class NightlyTests(unittest.TestCase):
+    def test_long_capacity_uses_lower_balance_and_preserves_reserves(self):
+        import hashlib
+        import time
+
+        quota = bonus.quota
+        cfg = Mock(slug="tiny_genius")
+        cfg.setting.return_value = "tiny"
+        cfg.quotas.cloudflare_neurons_per_image = 200
+        pool = "cloudflare:" + hashlib.sha256(b"tiny").hexdigest()[:20]
+        event = dict(pool=pool, provider="cloudflare", channel=cfg.slug,
+                     work="short", at=time.time(), units=9600, calls=48)
+        state = {"events": [event]}
+        ledger = Mock()
+        ledger.remaining_images.return_value = 11
+        with patch.dict("os.environ", AI_QUOTA_STORE="supabase"), patch.object(
+            quota, "transaction", side_effect=lambda fn: fn(state)[0]
+        ):
+            self.assertEqual(quota.image_capacity(cfg, ledger), 2)
+            self.assertEqual(quota.image_capacity(cfg, ledger, 1), 1)
+            self.assertEqual(quota.image_capacity(cfg, ledger, 2), 0)
+            ledger.remaining_images.return_value = 1
+            self.assertEqual(quota.image_capacity(cfg, ledger), 1)
+            self.assertEqual(state, {"events": [event]})
+
     def test_forecast_never_reserves_or_exceeds_free_limit(self):
         with TemporaryDirectory() as tmp:
             runner = Mock()
