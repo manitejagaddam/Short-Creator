@@ -43,11 +43,13 @@ def verify_facts(outline, ask):
                 "a list of {source: zero-based index, quote: exact English substring of body, "
                 "claim: supported fact}. At least 4 facts across multiple sources. "
                 "Label mythology and legends as traditions, never established events.",
-                [outline, sources])
+                [outline, sources[:6]])
     facts = []
-    for item in sheet["facts"]:
-        idx, quote = item["source"], item["quote"].strip()
-        if isinstance(idx, int) and 0 <= idx < len(sources) and len(quote) >= 18 and quote in sources[idx]["body"]:
+    for item in sheet.get("facts") or []:
+        if not isinstance(item,dict) or not isinstance(item.get("quote"),str) or not isinstance(item.get("claim"),str) or not item["claim"].strip():
+            continue
+        idx, quote = item.get("source"), item["quote"].strip()
+        if type(idx) is int and 0 <= idx < min(len(sources),6) and len(quote) >= 18 and quote in sources[idx]["body"]:
             facts.append(dict(quote=quote, claim=item["claim"], url=sources[idx]["url"]))
     if len({f["url"] for f in facts}) < 2 or len({f["quote"] for f in facts}) < 4:
         raise ValueError("Insufficient grounded facts")
@@ -95,9 +97,11 @@ def next_regular_series(longs):
 
 def generate_long_episode(client, episode_id, shorts, longs, *, day=None):
     def ask(prompt, data):
-        result, _ = client.generate_json(prompt + "\n" + json.dumps(data, ensure_ascii=False),
+        # Keep evidence and outline requests small enough for the shared minute budget.
+        tokens = 4800 if "Write act " in prompt else 1250
+        result, _ = client.generate_json(prompt + "\n" + json.dumps(data, ensure_ascii=False, separators=(",",":")),
             system_prompt="Tiny Genius educational producer for ages 4–11. Kid-safe JSON object only.",
-            expect_type=dict, max_tokens=4800, timeout=150)
+            expect_type=dict, max_tokens=tokens, timeout=150)
         if not result:
             raise ValueError("Deep dive generation deferred: missing JSON")
         return result
@@ -132,7 +136,7 @@ def generate_long_episode(client, episode_id, shorts, longs, *, day=None):
                    "Act 1 scene 1 opens on a vivid problem in 8-12 words. Act 2 scene 4 asks a quiz aloud, scene 5 answers. "
                    "Act 2 also returns quiz (short question). Act 3 resolves the opening problem, shows what changed and returns "
                    "cheat_sheet (3 short Tenglish strings). Avoid banned phrases." % act,
-                   [ep, outline, facts, brain.get("banned_cliches", []), [s["narration"] for s in scenes]])
+                   [ep, outline, facts, brain.get("banned_cliches", [])[:12], [s["narration"] for s in scenes[-3:]]])
         if not 7 <= len(part["scenes"]) <= 12:
             raise ValueError("Malformed act")
         for sc in part["scenes"]:

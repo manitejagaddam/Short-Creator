@@ -18,6 +18,16 @@ def diagnostic(line):
     )
     if frame:
         return {"file": frame[1], "line": int(frame[2]), "function": frame[3]}
+    for reason in (
+        "Deep dive generation deferred: missing JSON",
+        "Not enough independent sources for deep dive",
+        "Insufficient grounded facts",
+        "No unique outline",
+        "Fact review failed",
+        "Malformed act",
+    ):
+        if line.startswith("ValueError: " + reason):
+            return {"reason": reason}
     error = re.match(r"^([A-Za-z_0-9.]+(?:Error|Exception|Exit)):", line)
     if error:
         return {"exception": error[1]}

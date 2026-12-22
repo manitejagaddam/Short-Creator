@@ -382,9 +382,20 @@ jobs:
         run: |
           python -m core.ci.private_run core.ci.dispatch
 
-      - name: Checkpoint daily scripts before optional devotional preparation
-        if: always() && inputs.channel == 'tiny_genius' && inputs.action == 'create_scripts' && steps.credentials.outcome == 'success' && inputs.save_runtime
+      - name: Checkpoint Shorts before optional long and devotional preparation
+        if: always() && inputs.action == 'create_scripts' && steps.credentials.outcome == 'success' && inputs.save_runtime
         run: python -m core.ci.cloud_state save "$AI_CHANNEL"
+
+      - name: Prepare long script within remaining quota
+        if: inputs.action == 'create_scripts' && inputs.save_runtime && steps.credentials.outcome == 'success'
+        id: long_script
+        timeout-minutes: 15
+        continue-on-error: true
+        run: python -m core.ci.private_run core.ci.long_script
+
+      - name: Report deferred long preparation
+        if: always() && steps.long_script.outcome == 'failure'
+        run: echo "::warning::Long script deferred. Check private Supabase diagnostics. Regular long cycle will retry."
 
       - name: Prepare devotional scripts ahead within spare quota
         if: inputs.channel == 'tiny_genius' && inputs.action == 'create_scripts' && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'

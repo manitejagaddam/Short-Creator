@@ -1,6 +1,7 @@
 """Two topic candidates per slot. Local selection and one story request."""
 
 import argparse
+import os
 import copy
 import datetime as dt
 import json
@@ -796,7 +797,7 @@ def main():
         failures = prepare(runner, state, live=args.live)
         if failures:
             raise SystemExit("Unfilled slots: " + ", ".join(failures))
-        if args.live:
+        if args.live and not os.environ.get("GITHUB_ACTIONS"):
             from core.ci.dispatch import prepare_long_script
 
             prepare_long_script(args.channel)
