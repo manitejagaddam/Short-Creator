@@ -31,6 +31,7 @@ from typing import Any
 import numpy as np
 import requests
 from core.shared import ai_quota
+from core.shared.scene_prompt import compact, scene_prompt
 from PIL import Image, ImageFilter
 
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flux_image
@@ -82,10 +83,8 @@ DEFAULT_CHARACTER_BIBLE = (
 
 
 STYLE_COMPACT = (
-    "hand-drawn stickman doodle, watercolor storybook background with paper grain, "
-    "bold uniform black ink outlines, white round heads with big glossy eyes, noodle limbs, "
-    "warm palette of tangerine, sky blue, leaf green, sunny yellow, plum, "
-    "one clear focal subject, soft storybook light, blank props, vertical portrait"
+    "Watercolor stickman comedy, bold black ink, white heads, expressive eyes, thin stick limbs. "
+    "Single scene with soft directional light and blank props"
 )
 CAST = {
     "doodle": "lead stickman with a white round head and a fluttering tangerine scarf",
@@ -136,11 +135,6 @@ def _scene_cast_keys(scene: dict[str, Any], ep: dict[str, Any] | None = None) ->
     return keys[:3] or ["doodle"]
 
 
-def _cast_text(scene: dict[str, Any], ep: dict[str, Any] | None = None) -> str:
-    return "; ".join(CAST[k] for k in _scene_cast_keys(scene, ep))
-
-
-
 def _episode_seed(ep: dict[str, Any], story: dict[str, Any]) -> int:
     """Return deterministic positive 31-bit seed for an episode."""
     raw = ep.get("seed") or story.get("seed")
@@ -162,40 +156,60 @@ def _clean_flux_prompt(text: str) -> str:
     return re.sub(r"\s{2,}", " ", cleaned).strip()
 
 
-def _scene_prompt_text(ep: dict[str, Any], story: dict[str, Any], scene: dict[str, Any]) -> tuple[str, str]:
-    """Build coherent stickman/doodle character + world-locked prompt and style metadata."""
-    char_bible = _clean_flux_prompt(
-        str(story.get("character_bible_prompt") or "").strip() or DEFAULT_CHARACTER_BIBLE
-    )
-    world_style = _clean_flux_prompt(
-        str(story.get("world_style") or "").strip()
-        or "colorful sunlit schoolyard and cozy classroom watercolor world, warm light, soft depth"
-    )
-    scene_desc = _clean_flux_prompt(
-        str(
-            scene.get("image_prompt")
-            or scene.get("visual_prompt")
-            or scene.get("narration")
-            or ep.get("title")
-            or "cheerful stickman doodle comedy moment"
-        ).strip()
-    )
-    # Keep prompt concise enough for Flux CLIP/T5 context while retaining full stickman anchors
-    style_lock = f"{char_bible} | World: {world_style} | {DEFAULT_STYLE_SUFFIX}"
-    # full_prompt = (
-    #     f"Stickman doodle animation frame: {scene_desc}. "
-    #     f"Doodle stickman cast (NO human skin or realistic faces): {char_bible}. "
-    #     f"Background: {world_style}. "
-    #     f"Render style: {DEFAULT_STYLE_SUFFIX}."
-    # )
+def _scene_prompt_text(ep, story, scene, *, landscape=False):
+    """Render the action once. Older stories already contain expanded cast and style prose."""
+    from zinker.story_engine import WORLD_STYLE, WORLD_STYLE_SPACE
 
-    # Character anchors + style lock go into the ACTUAL image prompt (the cast sits right after the scene action
-    # so truncation to the T5 context never drops it); `style_lock` also feeds the cache key.
-    full_prompt = f"{scene_desc}. Cast: {_cast_text(scene, ep)}. Background: {world_style}. {STYLE_COMPACT}"
+    action = _clean_flux_prompt(str(
+        scene.get("image_prompt") or scene.get("visual_prompt") or scene.get("narration")
+        or ep.get("title") or "expressive stickman comedy moment"
+    ))
+    # Strip only boilerplate appended by older versions of _sanitize_image_prompt.
+    action = re.split(
+        r", Featuring (?:round white-headed|tall slim white|short bouncy white|chubby round|energetic white)"
+        r"|, no realistic humans, no human skin|, no text, no letters, no speech bubbles",
+        action, maxsplit=1, flags=re.I,
+    )[0]
+    action = action.removeprefix(
+        "2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads, "
+    )
+    world = str(story.get("world_style") or "").strip()
+    if world == WORLD_STYLE_SPACE:
+        world = "Space setting, matching bubble helmets"
+    elif world.startswith(WORLD_STYLE.split("vertical 9:16")[0]):
+        world = ""
 
-    if len(full_prompt) > 1200:
-        full_prompt = full_prompt[:1196].rsplit(" ", 1)[0] + "."
-    return full_prompt, style_lock
+    keys = _scene_cast_keys(scene, ep)
+    prop_only = re.search(r"\b(?:prop only|object only|no people|no characters|still life|empty room)\b", action, re.I)
+    if re.search(r"\b(?:overhead view|close[- ]up) of (?:a single|the lone)\b", action, re.I):
+        prop_only = not re.search(
+            r"\b(?:stickman|stick figure|person|student|boy|girl|friend|face|hand|eye|child|man|woman|teacher)\b",
+            action, re.I,
+        )
+    if prop_only:
+        if story.get("world_style") == WORLD_STYLE_SPACE:
+            world = "Space setting"
+        style = "Watercolor still life, bold black ink, soft directional light. Objects only"
+    else:
+        # Only supplement missing design details. Older drafts often defaulted
+        # to every member of the cast even on a single-character close-up.
+        cues = {"doodle": "scarf", "prof": "glasses", "zip": "crown",
+                "deadpan": "umbrella", "sneak": "goggles|headband"}
+        visible = {k for k, word in cues.items() if re.search(rf"\b(?:{word})\b", action, re.I)}
+        multiple = re.search(
+            r"\b(?:two|both|friends|crowd|group|classmates|family|together|beside him|beside her)\b",
+            action, re.I,
+        )
+        if visible:
+            keys = []  # The visible accessories already identify the cast.
+        elif len(keys) > 1:
+            keys = keys[:2] if multiple else keys[:1]
+        cast = "; ".join(CAST[k] for k in keys)
+        style = STYLE_COMPACT + (". " + cast if cast else "")
+    if world:
+        style += ". " + compact(_clean_flux_prompt(world), 90)
+    prompt = scene_prompt(action, style, landscape=landscape)
+    return prompt, "zinker-scene-v2"
 
 
 def _prompt_cache_key(
@@ -400,13 +414,12 @@ def _generate_gemini_image(
     if not api_key:
         return False
 
-    aspect_label = "16:9 horizontal landscape" if target_w > target_h else "9:16 vertical"
     env_model = get_zinker_setting("ZINKER_GEMINI_IMAGE_MODEL")
     candidates = [env_model] if env_model else ["gemini-2.5-flash-image", "gemini-3.1-flash-lite-image"]
     for model in candidates:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         payload = {
-            "contents": [{"parts": [{"text": f"Generate a {aspect_label} 2D stickman animation frame: {prompt}"}]}],
+            "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]},
         }
         try:
@@ -682,7 +695,7 @@ def generate_scene_images(
     for idx, scene in enumerate(scenes, start=1):
         sid = int(scene.get("id") or idx)
         scene_seed = (base_seed + sid * 1009) & 0x7FFFFFFF
-        prompt, style_lock = _scene_prompt_text(ep, story, scene)
+        prompt, style_lock = _scene_prompt_text(ep, story, scene, landscape=target_w > target_h)
         if scene.get("visual_version"):
             style_lock += " | " + scene["visual_version"]
         cache_key = "ai_" + _prompt_cache_key(prompt, style_lock, resolved_model, scene_seed, target_w=target_w, target_h=target_h)

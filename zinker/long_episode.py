@@ -596,10 +596,6 @@ def _normalize_long_story(raw: dict[str, Any], ep: dict[str, Any]) -> dict[str, 
             setting_hint,
             ep_chars,
         )
-        img_prompt = img_prompt.replace(
-            "vertical 9:16 portrait framing, clean uncluttered lower third",
-            "widescreen 16:9 landscape framing, clean uncluttered lower edge",
-        )
         sc_chars = _detect_scene_characters(img_prompt, narration or name, speaker, ep_chars)
         mood = _normalize_music_mood(sc.get("music_mood"), is_silent=is_silent)
         delivery_default = "silent reaction" if is_silent else "conversational"
@@ -889,7 +885,7 @@ def _expand_act_scenes(
         f"`sfx` from {list(LONG_VALID_SFX)}, `music_mood` from {list(VALID_MUSIC_MOODS)}, "
         "`speaker` must be Narrator, "
         "`speaker_badge` must be STORY, `on_screen_text` <= 18 chars.\n"
-        "- Every `image_prompt` (>= 20 words) describes a WIDESCREEN 16:9 watercolour stickman frame with zero text/speech bubbles.\n\n"
+        "- Every `image_prompt` (>= 20 words) describes one WIDESCREEN 16:9 watercolour stickman moment. Keep recurring accessories consistent, show only present characters, keep the lower edge clear, no text or speech bubbles.\n\n"
         "Return ONLY JSON:\n"
         "{\n"
         f"{closing_schema}"

@@ -343,7 +343,7 @@ def art_direction(topic):
     if not item:
         return ""
     if item.get("arc") == "sb10" and item["source_chapter"] < 3:
-        return ("Respectful Indian devotional painting of this scene before Krishna's birth. "
+        return ("Ancient India, before the divine birth. "
                 "Depict only the named participants in ancient attire. ")
     return (
         f"When visible, {item['deity']} is depicted as {item['appearance']}. "

@@ -106,13 +106,13 @@ def illustrate(cfg, season, story, i, reference):
         "punchline detail",
     ][i]
     prompt = (
-        f"One full-colour portrait manga panel. {season['look']}. {shot}. Illustrate: {line} "
+        f"One full-colour portrait manga panel. {shot}. Draw this moment only: {line} {season['look']}. "
         f"Cast guide: {who}. Show only people and props required by this beat. "
         "Crisp navy linework, cel shading, expressive faces, teal shadows, golden rim light. "
         "Match the reference character design, wardrobe and palette. Centre the action, "
         "keep faces and important clues inside the middle 75 percent, with quiet lower space for video subtitles. "
         "Full bleed single scene. No dialogue balloons, printed captions, logos, grids or borders."
-        + (f" Prior context only: {story['lines'][i - 1]}" if i else "")
+        + (f" For pronouns only, previous event (do not draw): {story['lines'][i - 1]}" if i else "")
     )
     data = call_cloudflare_flux_image(
         account_id=cfg.setting("CLOUDFLARE_ACCOUNT_ID"),

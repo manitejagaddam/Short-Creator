@@ -27,6 +27,7 @@ import cv2
 import numpy as np
 import requests
 from core.shared import ai_quota
+from core.shared.scene_prompt import scene_prompt
 
 from core.config import parse_dotenv
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flux_image
@@ -142,43 +143,33 @@ def _series_bgr(series: str) -> tuple[tuple[int, int, int], tuple[int, int, int]
 
 
 def series_style_lock(ep: dict[str, Any]) -> str:
-    """Return a consistent expressive visual art-style lock so every scene in an episode pops."""
-    ser = str(ep.get("series", "")).lower()
+    """Specify the medium without inventing props, characters or a second setting."""
+    series = str(ep.get("series", "")).lower()
     key = str(ep.get("series_key", "")).lower()
-    if "devotional" in ser or "devotional" in key or "god" in ser or "devi" in ser:
-        return (
-            "Reverent vibrant Indian devotional 2D storybook painting style, warm golden divine aura, "
-            "expressive cinematic emotion, lotus and temple atmosphere, crisp bold ink outlines, no text, no watermark"
-        )
-    if "math" in ser or "math" in key:
-        return (
-            "Expressive viral 2D cartoon educational comic frame, bold dark ink outlines, cute personified number "
-            "or geometry characters with big expressive eyes and reactions, comic speed lines, crisp colors, no garbled text"
-        )
-    if "space" in ser or "space" in key:
-        return (
-            "Expressive 2D cartoon cosmos storybook frame, deep starry indigo sky, glowing planets with charismatic faces "
-            "or dynamic spacecraft action, bold comic outlines, dramatic scale lighting, no text, no watermark"
-        )
-    if "science" in ser or "science" in key:
-        return (
-            "Viral 2D animated science comic frame, bold ink outlines, expressive cartoon characters or personified objects "
-            "having funny shocked reactions, dramatic action speed lines, vivid colors, zero baked-in text"
-        )
-    if "animal" in ser or "animal" in key:
-        return (
-            "Expressive 2D animated wildlife cartoon story frame, bold dark outlines, hilarious/curious animal facial "
-            "expressions and big eyes in sunlit habitat, dynamic comic action, crisp focal subject, no text"
-        )
-    if "invention" in ser or "invention" in key:
-        return (
-            "Expressive 2D painted historical comic storybook frame, bold outlines, vivid character emotion and eureka spark, "
-            "warm glowing workshop atmosphere, dynamic close-up framing, no text"
-        )
-    return (
-        "Rich 2D cartoon storybook animated short film frame, bold ink outlines, expressive character faces and emotion, "
-        "dramatic action framing, crisp focal subject in center, no text, no watermark"
-    )
+    category = ep.get("topic_category")
+    if "devotional" in key or any(k in series for k in ("devotional", "god", "devi", "mythology")):
+        return ("Reverent Indian devotional painting, rich pigments, warm light. "
+                "Keep period clothing and sacred attributes consistent. Only the stated participants.")
+    if category == "tech" or ep.get("long_series") == 5 or ("invention" in series and "animal" not in series):
+        return "Detailed 2D invention illustration. Show how the actual parts fit and move, with clear silhouettes."
+    if "history" in key or "history" in series:
+        return "Hand-painted Indian history illustration. Keep architecture, tools and clothing true to the period."
+    if "space" in key or "space" in series:
+        return "Cinematic 2D science illustration. Preserve the stated setting, relative scale and direction of light."
+    if "math" in key or "math" in series:
+        return "Clear 2D educational illustration. Show the exact count and shapes using separate, easy-to-see objects."
+    if "animal" in key or "animal" in series:
+        return "Warm 2D wildlife illustration with accurate anatomy and natural behavior."
+    return ("Vivid 2D children's storybook art, clean outlines, expressive reactions. "
+            "Show the actual physical effect and keep objects recognizable.")
+
+
+def build_scene_prompt(ep, scene, aspect="9:16"):
+    action = next((str(v).strip() for v in (
+        scene.get("visual_prompt"), scene.get("image_prompt"), scene.get("image_query"),
+        ep.get("visual_idea"), scene.get("title"), ep.get("title")
+    ) if v and str(v).strip()), "")
+    return scene_prompt(action, series_style_lock(ep), landscape=aspect == "16:9")
 
 
 def _download_bytes(url: str, timeout: int = 20) -> bytes | None:
@@ -564,9 +555,7 @@ def generate_cloudflare_scene_image(
         return False
     model = _get_setting("CLOUDFLARE_IMAGE_MODEL") or DEFAULT_FLUX2_MODEL
 
-    style = series_style_lock(ep)
-    scene_visual = str(scene.get("visual_prompt") or scene.get("image_query") or ep.get("visual_idea") or ep.get("title") or "").strip()
-    prompt = f"{scene_visual}. Scene focus: {scene.get('title', '')}. Style: {style}"[:950]
+    prompt = build_scene_prompt(ep, scene, aspect)
 
     raw_bytes = call_cloudflare_flux_image(
         account_id=acc_id,
@@ -605,9 +594,7 @@ def generate_gemini_scene_image(
     env_model = _get_setting("GEMINI_IMAGE_MODEL")
     candidates = [env_model] if env_model else ["gemini-2.5-flash-image", "gemini-3.1-flash-lite-image"]
 
-    style = series_style_lock(ep)
-    scene_visual = str(scene.get("visual_prompt") or scene.get("image_query") or ep.get("visual_idea") or ep.get("title") or "").strip()
-    prompt = f"Generate a 9:16 vertical 2D children's storybook illustration: {scene_visual}. Scene focus: {scene.get('title', '')}. Style: {style}"[:950]
+    prompt = build_scene_prompt(ep, scene)
 
     for model in candidates:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"

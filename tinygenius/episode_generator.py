@@ -74,7 +74,7 @@ from tinygenius.visual_fetcher import (
     generate_gemini_scene_image,
     has_scene_visual_detail,
     is_nasa_space_episode,
-    series_style_lock,
+    build_scene_prompt,
     WIDTH,
     HEIGHT,
 )
@@ -407,8 +407,6 @@ def _parse_script_payload(parsed: Any) -> tuple[list[Any] | None, dict[str, Any]
 
 def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | None, str]:
     """Generate the 10-scene rapid-beat script (accepts 7-12 scenes). Side effect: stores `quiz_question` / `script_keywords` on `ep`."""
-    visual_mode = str(ep.get("visual_mode") or "storybook_ai")
-    is_explainer = visual_mode == "explainer_mascot"
     script_brain_ctx = build_script_brain_context(ep)
     visual_brain_ctx = build_visual_brain_context(ep)
     skey = str(ep.get("series_key") or ep.get("series") or "").lower()
@@ -438,20 +436,16 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
         )
 
     story_technique = (
-        f"- Frame it as a reverent, emotionally vivid {target_sc}-beat hero drama: drop immediately into the sharpest moment of challenge, "
-        "courage, or tender divine wit so kids feel awe and warmth with fast 2-3s visual cuts."
+        "- One warm third-person narrator. No dialogue. Stay within the traditional event, "
+        "its place and period. Show sacred attributes only when the deity appears."
         if is_devotional
-        else "- Turn the subject into a playful CHARACTER STORY or MINI-RIVALRY with emotion/dialogue! "
-        "(Example style: instead of listing nutrition facts about onions, two crying onions argue underground: "
-        "'Wait—why do I make everyone cry way more than you?!'). Give objects, animals, numbers, or inventors vivid feelings, surprises, or friendly conflict!"
+        else "- One narrator, no dialogue. Connect the problem, a choice, the surprise and the "
+        "outcome. Explain the cause in everyday words without inventing a magical solution."
     )
-
     visual_instruction = (
-        "- Each scene's `visual_prompt` (in English) must describe ONE distinct, vivid 2D cartoon confrontation, character reaction, or animated diagram "
-        "(big expressive eyes, dramatic speed lines, side-by-side VS comparison, zoomed cross-section, ZERO embedded text inside art)."
-        if is_explainer
-        else "- Each scene's `visual_prompt` (in English) must describe ONE distinct, vivid 2D cartoon/storybook storytelling moment with clear character emotion, "
-        "expressive faces, dynamic camera close-ups vs wide shots, and dramatic action (ZERO embedded text inside art)."
+        "- For each English visual_prompt show one clear action, framing, place and expression. "
+        "Repeat each returning subject's identifying features. Keep the lower edge clear of clues. "
+        "Use a physically accurate diagram when useful. No lettering, labels or collages."
     )
 
     ctx_parts = [
@@ -470,15 +464,6 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
     setting_block = f"REQUIRED SETTING / WORLD: {setting_hint}\n" if setting_hint else ""
     insights_block = f"AUDIENCE ADAPTATION NOTE: {dyn_note}\n" if dyn_note else ""
     rules_extra = _CATEGORY_RULES.get(category, "")
-    nasa_rule = (
-        "- NASA VIDEO B-ROLL RULE (MANDATORY for Space/Rocket/Cosmos episodes): Mid-video space beats (e.g., Scenes 3, 5, 7) automatically fetch and blend real NASA video/photo footage! "
-        "Keep those mid-video beats anchored in real outer-space, rocket, orbital, lunar, or planetary wonder, and make their `image_query` "
-        "clean 2-4 word English NASA-archive search terms (e.g., 'rocket launch liftoff', 'spacecraft earth orbit', 'moon craters surface', "
-        "'galaxy nebula hubble', 'astronaut floating space', 'solar flare sun') — NEVER abstract/off-topic props.\n"
-        if is_nasa_space_episode(ep)
-        else ""
-    )
-
     if is_telugu:
         prompt = (
             f"Write a high-retention {script_spec_line()} Telugu YouTube Short script for curious kids & families.\n"
@@ -502,9 +487,8 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
             "- Scenes 5-8 (Interactive Curiosity Climax & Reveal): Build curiosity (invite a quick kid guess before the twist) and deliver a jaw-dropping reveal kids repeat at school, with a dramatic pause (`pause_after_sec: 0.40-0.50`) right before the big reveal (vary natural Telugu surprise lines—do NOT force literal 'నిజమా?!' into every script, and NEVER use 'అరెరే'/'Arere'/'Areare').\n"
             "- Per-scene `delivery` (2-4 words English acting note, e.g. 'curious, leaning in', 'suspenseful whisper', 'warm wonder') and `pause_after_sec` (0.10-0.16s fast cut, 0.40-0.50s right before the reveal).\n"
             f"{visual_instruction}\n"
-            f"{nasa_rule}"
             f"- Each of the {target_sc} scenes MUST have a UNIQUE 2-4 word English `image_query` and distinct `visual_prompt` matching that exact beat's setting, with ZERO text in art.\n"
-            f"- Scene {target_sc} (Saveable Payoff & Rewatch/Comment Loop): End with ONE topic-specific parent/kid guess, vote, or rewatch mystery ending in '?' (vary the phrasing naturally; avoid robotic 'కామెంట్ చేయండి!' on every video).\n"
+            "- End by resolving the opening mystery. Keep audience questions in metadata only.\n"
             + (f"{rules_extra}\n" if rules_extra else "")
             + "Also write `quiz_question` in natural **Tenglish**: ONE topic-specific A-or-B comment prompt for this exact topic "
             "(<=170 chars, start with an emoji, name the two options A and B, end with 'Comment A or B!'), `keywords`: 4-6 lowercase "
@@ -534,9 +518,8 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
             "- Scenes 5-8 (Interactive Curiosity Climax & Reveal): Build curiosity and deliver a jaw-dropping twist kids repeat at school, with a dramatic pause right before the reveal.\n"
             "- Per-scene `delivery` (2-4 words acting note for voiceover, e.g. 'curious, leaning in', 'suspenseful whisper', 'excited gasp', 'warm wonder') and `pause_after_sec` (0.10-0.16s fast cut, 0.40-0.50s right before the reveal).\n"
             f"{visual_instruction}\n"
-            f"{nasa_rule}"
             f"- Each of the {target_sc} scenes MUST have a UNIQUE 2-4 word `image_query` and distinct `visual_prompt`.\n"
-            f"- Scene {target_sc} (Saveable Payoff & Rewatch/Comment Loop): End with one vivid parent/kid A-vs-B challenge or visual-clue rewatch question ending in '?' (never generic 'like and subscribe').\n"
+            "- End by resolving the opening mystery. Keep audience questions in metadata only.\n"
             + (f"{rules_extra}\n" if rules_extra else "")
             + "Also write `quiz_question`: ONE topic-specific A-or-B comment prompt for this exact topic (<=170 chars, "
             "start with an emoji, name the two options, end with 'Comment A or B!'), `keywords`: 4-6 lowercase search keywords "
@@ -620,12 +603,8 @@ def _prepare_custom_png(src_png: Path, dst_png: Path) -> None:
 def _scene_prompt_hash(ep: dict[str, Any], scene: dict[str, Any]) -> str:
     blob = "|".join(
         [
-            series_style_lock(ep),
+            build_scene_prompt(ep, scene),
             *(str(scene[key]) for key in ("visual_version", "deity") if scene.get(key)),
-            str(ep.get("series", "")),
-            str(scene.get("title", "")),
-            str(scene.get("visual_prompt") or scene.get("image_query") or ep.get("visual_idea") or ep.get("title") or ""),
-            str(scene.get("image_query", "")),
         ]
     )
     return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:16]

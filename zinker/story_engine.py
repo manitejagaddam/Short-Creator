@@ -493,52 +493,14 @@ def _sanitize_image_prompt(
     prompt = re.sub(r"\b(?:3d\s+)?pixar[-\s]*(?:style|inspired)?\b", "2D stickman doodle", prompt, flags=re.IGNORECASE)
     prompt = _clean_text(prompt).strip(" ,;.")
 
-    if len(prompt.split()) < 10:
-        default_world = (
-            "comic watercolor zero-gravity spaceship cabin with starry Earth view through round porthole"
-            if _SPACE_COMEDY_RE.search(f"{setting_hint} {narration} {scene_name}")
-            else "sunny colorful schoolroom and storybook courtyard"
-        )
-        setting = setting_hint or default_world
-        prompt = (
-            f"Expressive stickman doodle animation medium shot in {setting} for '{scene_name}': "
-            f"{_strip_character_names(narration, 'doodle stickman')}"
-        )
+    if not prompt:
+        setting = ("inside a spaceship cabin" if _SPACE_COMEDY_RE.search(setting_hint)
+                   else "in the established setting")
+        prompt = f"Expressive stickman medium shot {setting}. {_strip_character_names(narration, 'doodle stickman')}"
 
-    chars_in_scene = _detect_scene_characters(prompt, narration, speaker, ep_chars)
-    missing_anchors: list[str] = []
-    low = prompt.lower()
-    anchor_markers = {
-        "MainDoodle": ("tangerine", "orange neck scarf", "orange scarf"),
-        "CalmFriend": ("round glasses", "sky-blue notebook", "oval-headed"),
-        "HyperFriend": ("origami paper crown", "paper crown", "green origami"),
-        "ChillFriend": ("yellow umbrella", "sunny-yellow umbrella"),
-        "InventorFriend": ("inventor goggles", "purple headband"),
-    }
-    for ch in chars_in_scene:
-        markers = anchor_markers.get(ch, ())
-        if not any(m in low for m in markers):
-            missing_anchors.append(_DOODLE_ARCHETYPES[ch])
-
-    parts: list[str] = []
-    if "stickman" not in low and "doodle" not in low and "stick figure" not in low:
-        parts.append("2D hand-drawn stickman doodle animation still, bold black ink outlines on white circular stick heads")
-    parts.append(prompt)
-    if missing_anchors:
-        parts.append("Featuring " + "; ".join(missing_anchors[:2]))
-    if "not human" not in low and "no human" not in low:
-        parts.append("no realistic humans, no human skin")
-    if "9:16" not in low and "vertical" not in low:
-        parts.append("vertical 9:16 portrait framing, clean uncluttered lower third")
-    if "no text" not in low or "no watermark" not in low:
-        parts.append("no text, no letters, no speech bubbles, no watermarks")
-
-    combined = ", ".join(p.strip(" ,.") for p in parts if p.strip(" ,."))
-    if len(combined) > 760:
-        combined = combined[:757].rsplit(",", 1)[0].strip()
-        if "no text" not in combined.lower():
-            combined = f"{combined}, no text, no watermarks"
-    return combined
+    # Cast, framing and final style belong to the image provider. Appending
+    # them here duplicated the cast and forced portrait text into long videos.
+    return prompt
 
 
 def _rescale_scene_durations(scenes: list[dict[str, Any]], mode: str) -> None:

@@ -15,9 +15,7 @@ Read it aloud once in your head. A listener with eyes closed should follow it th
 SHORT = VOICE + """
 Aim for 80-115 words across eight connected scenes. Most sentences take one breath.
 Give each scene one new event. Keep the same people and problem all the way through.
-Example of timing only: Every morning a boy ran after the school bus. One morning the
-driver waited for him. The boy ran right past it. He was on the school running team.
-Make up a different situation. Never copy this example. Use Narrator and STORY on every beat."""
+Use Narrator and STORY on every beat."""
 
 
 def review(lines):
