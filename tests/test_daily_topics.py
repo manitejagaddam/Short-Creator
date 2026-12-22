@@ -274,6 +274,19 @@ class DailyTopics(unittest.TestCase):
         topics.repair_visuals(data,False)
         self.assertTrue(topics.is_unsafe_visual_prompt(data["scenes"][0]["image_prompt"]))
 
+    def test_compact_tenglish_writer(self):
+        good=draft(True)
+        minimal={"title":good["title"],"scenes":[
+            {k:s[k] for k in ("narration","subtitle_tenglish","image_prompt")} for s in good["scenes"]
+        ]}
+        client=Mock()
+        client.generate_json.side_effect=[(None,"none"),(minimal,"mock")]
+        result=topics.write_story(ChannelRegistry.load("tiny_genius"),dict(episode_id=1),
+            dict(title="Light",category="inventions",angle="Where did the light go?"),client)
+        self.assertEqual(result["takeaway"],good["scenes"][-1]["narration"])
+        self.assertEqual(len(result["cheat_sheet"]["bullets"]),2)
+        self.assertEqual(client.generate_json.call_count,2)
+
     def test_revision_limit(self):
         bad = draft(False)
         for sc in bad["scenes"]:

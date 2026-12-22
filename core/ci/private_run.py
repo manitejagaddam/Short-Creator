@@ -24,6 +24,16 @@ def diagnostic(line):
     slot = re.search(r"::warning::([a-z_0-9]+) story unavailable [(]([^)]*)[)]", line)
     if slot:
         reason = slot[2]
+        for prefix, code in (
+            ("Every line needs", "caption or Telugu missing"),
+            ("Use familiar English", "missing English mix"),
+            ("Replace repeated", "repetition"),
+            ("One narrator", "dialogue"),
+            ("Use Narrator", "speaker"),
+            ("Tell one connected", "repetitive opening"),
+        ):
+            if reason.startswith(prefix):
+                reason = code
         return {
             "slot": slot[1],
             "reason": reason
