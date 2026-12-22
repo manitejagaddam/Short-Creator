@@ -364,7 +364,10 @@ class SchedulingMixin:
         failed_slots = []
         if (not dry_run and not force and not render_only and self.cfg.extra.get("daily_topics")
                 and cutoff == self.now().date().isoformat()):
+            from core.pipeline.recovery import restore_visual_retry
             from core.topics import prepare
+            if restore_visual_retry(self.cfg, episodes, slot, resolved_date, launch_start):
+                self.save_episodes(state)
             failed_slots = prepare(self, state, live=True, slot=slot, due=None if include_future_today else horizon)
             episodes = state["episodes"]
 

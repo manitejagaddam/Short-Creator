@@ -26,6 +26,30 @@ _TRANSIENT_ERROR_RE = re.compile(
 )
 
 
+def restore_visual_retry(cfg, episodes, slot, today, launch_start):
+    """Recover a prepared Short moved to tomorrow by the old image failure path."""
+    if cfg.slug != "tiny_genius" or slot not in cfg.slots:
+        return False
+    same_slot = [ep for ep in episodes if ep.get("slot") == slot]
+    if any(ep.get("scheduled_date") == today.isoformat() for ep in same_slot):
+        return False
+    tomorrow = (today + dt.timedelta(days=1)).isoformat()
+    matches = [
+        ep for ep in same_slot
+        if ep.get("scheduled_date") == tomorrow and ep.get("status") == "pending"
+        and (ep.get("updated_at") or "")[:10] == today.isoformat()
+        and (ep.get("postponed_reason") or "").startswith("Could not generate real AI/fetched image")
+        and ep.get("script_override") and ep.get("publish_time_ist") == cfg.slots[slot].time_ist
+        and not any(ep.get(k) for k in ("youtube_url", "instagram_url", "ig_media_id",
+                                        "facebook_url", "upload_operations", "quarantined"))
+    ]
+    if len(matches) != 1:
+        return False
+    day = (today - launch_start).days + 1
+    matches[0].update(scheduled_date=today.isoformat(), day=day, week=(day - 1) // 7 + 1)
+    return True
+
+
 class RecoveryMixin:
     def _postpone_episode(
         self,
@@ -40,6 +64,9 @@ class RecoveryMixin:
         # A selected Short stays due for the next catch-up. Moving it to a
         # different date would also consume tomorrow's primary slot.
         selected = (ep.get("creator") or {}).get("selected") and not ep.get("creator_locked")
+        if not selected and sched_date == self.now().date().isoformat():
+            selected = (self.cfg.extra.get("daily_topics") and ep.get("slot") in self.cfg.slots
+                        and self._has_curated_script(ep))
         next_d = dt.date.fromisoformat(sched_date) if selected else base_d + dt.timedelta(days=1)
         ep["scheduled_date"] = next_d.isoformat()
         ep["day"] = (next_d - launch_start).days + 1

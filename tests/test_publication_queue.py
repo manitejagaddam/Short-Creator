@@ -13,6 +13,34 @@ from zinker.long_runner import DEFAULT_MAX_IMAGES_PER_DAY
 
 
 class PublicationQueue(unittest.TestCase):
+    def test_image_failure_stays_due_and_reuses_script_on_targeted_retry(self):
+        from core.config import ChannelRegistry
+        from core.pipeline.recovery import RecoveryMixin, restore_visual_retry
+
+        today = dt.date(2026, 12, 22)
+        cfg = ChannelRegistry.load("tiny_genius")
+        launch = dt.date.fromisoformat(cfg.launch_start_date)
+        slot = "slot_5_1900"
+        reason = "Could not generate real AI/fetched image for scene(s) [3, 6]/8"
+        scenes = [{"id": i} for i in range(1, 9)]
+        row = dict(episode_id=170, status="pending", slot=slot, publish_time_ist="19:00",
+                   scheduled_date="2026-12-23", postponed_reason=reason, script_override=scenes,
+                   updated_at="2026-12-22T19:03:24+05:30")
+        self.assertFalse(restore_visual_retry(cfg, [row], "all", today, launch))
+        occupied = dict(row, scheduled_date=today.isoformat(), episode_id=171)
+        self.assertFalse(restore_visual_retry(cfg, [row, occupied], slot, today, launch))
+        self.assertFalse(restore_visual_retry(cfg, [dict(row, youtube_url="sent")], slot, today, launch))
+        self.assertTrue(restore_visual_retry(cfg, [row], slot, today, launch))
+        self.assertEqual(row["scheduled_date"], today.isoformat())
+        self.assertIs(row["script_override"], scenes)
+        runner = Mock(cfg=cfg)
+        runner.now.return_value = dt.datetime.fromisoformat("2026-12-22T20:04:00+05:30")
+        runner._episode_scheduled_date.return_value = today.isoformat()
+        runner._has_curated_script.return_value = True
+        RecoveryMixin._postpone_episode(runner, row, reason, launch)
+        self.assertEqual(row["scheduled_date"], today.isoformat())
+        self.assertFalse(restore_visual_retry(cfg, [row], slot, today, launch))
+
     def test_fixed_daily_schedule_preserves_manual_edits(self):
         from core.config import ChannelRegistry
         from core.analytics.slot_optimizer import SlotOptimizer
