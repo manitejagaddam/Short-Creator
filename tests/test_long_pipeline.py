@@ -101,13 +101,13 @@ class Pipeline(unittest.TestCase):
         runner = SimpleNamespace(now=lambda:self.now, load_episodes=lambda **kw:dict(episodes=shorts),
             _uploads_done_today=lambda _:3, _yt_upload_need_units=lambda:1605,
             quota=YouTubeQuotaLedger(self.folder/"yt.json", now_fn=lambda:self.now))
+        runner.cfg = SimpleNamespace(extra={}, paths=SimpleNamespace(data_dir=self.folder))
         runner.quota.record(7000,"other")
         limits = lr.budget(runner, shorts, self.ledger)
         self.assertTrue(limits["drain"])
         self.assertEqual(limits["reserve"],12)
         self.assertEqual(limits["yt_reserve"],3210)
         self.assertFalse(limits["yt_ok"])
-        runner.cfg = SimpleNamespace(extra={}, paths=SimpleNamespace(data_dir=self.folder))
         runner.plugin = SimpleNamespace(get_cloudflare_ledger=lambda:self.ledger)
         path = self.folder/"long_episodes.json"
         path.write_text('{"episodes":[]}')
