@@ -73,12 +73,12 @@ jobs:
         env:
           STATE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           STATE_SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: python -m core.ci.cloud_state sign tiny_genius
+        run: python core/ci/cloud_state.py sign tiny_genius
       - name: Sign Zinker delivery counts
         env:
           STATE_SUPABASE_URL: ${{ secrets.ZINKER_SUPABASE_URL }}
           STATE_SUPABASE_SECRET_KEY: ${{ secrets.ZINKER_SUPABASE_SECRET_KEY }}
-        run: python -m core.ci.cloud_state sign zinker
+        run: python core/ci/cloud_state.py sign zinker
 
       - name: Deploy Tiny Genius Studio to Cloudflare Workers
         uses: cloudflare/wrangler-action@v4
@@ -88,4 +88,5 @@ jobs:
           secrets: |
             TINY_GENIUS_COUNTER
             ZINKER_COUNTER
-          command: deploy --config tinygenius/wrangler.jsonc
+          workingDirectory: tinygenius
+          command: deploy --config wrangler.jsonc

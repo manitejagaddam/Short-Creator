@@ -260,7 +260,7 @@ jobs:
         id: runtime
         run: |
           python -m pip install --no-cache-dir requests
-          python -m core.ci.cloud_state restore "$AI_CHANNEL"
+          python core/ci/cloud_state.py restore "$AI_CHANNEL"
 
       - name: Select execution mode and check due episodes
         id: gate
