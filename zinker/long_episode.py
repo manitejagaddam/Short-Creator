@@ -24,6 +24,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from zinker.story_voice import VOICE
 from core.config import ChannelConfig
 from core.shared.llm_router import LLMClient
 from zinker.brain import (
@@ -297,11 +298,12 @@ def select_best_long_topic(
     fw_info = dict(ctx["ranked_frameworks"]).get(fw_key, {})
 
     system_prompt = (
+        f"{VOICE}\n"
         "You are the showrunner of Zinker, a hand-drawn watercolour stickman comedy channel for Indian teens and "
         "college students (15-25). You design 3-to-6-minute 3-Act comedy specials (24-40 scenes) that feel painfully "
         "relatable, visually chaotic, and get shared in college group chats. "
         "STRICT: ZERO character proper names (never use Zink, Plum, Boing, Pebble, Spark, Rohan, Priya, etc.; "
-        "use roles like 'you', 'my friend', 'the topper', 'Mom', 'the hostel warden'). "
+        "use roles like 'the student', 'his sister', 'the topper', 'Mom', 'the hostel warden'). "
         "Nothing about politics, religion, caste, war, or tragedies. Return ONLY valid JSON."
     )
     user_prompt = (
@@ -1069,11 +1071,12 @@ def generate_long_story(
 ) -> dict[str, Any]:
     """Generate, critic-verify (`>=85` & `100` hygiene), and cutdown-tag a 24-40 scene Zinker special."""
     system_prompt = (
+        f"{VOICE}\n"
         "You are the head comedy writer for Zinker: hand-drawn watercolour stickman comedy for Indian teens and "
         "college students (15-25). Write a cohesive, high-retention 24-40 scene 3-Act comedy special (3-6 min runtime). "
         "CRITICAL RULES:\n"
         "1) One third-person narrator throughout. No conversations. Establish ordinary people, raise expectations, then overturn them with a surprising but earned joke.\n"
-        "2) ZERO character proper names anywhere (use 'you', 'my friend', 'the topper', 'Mom').\n"
+        "2) ZERO character proper names anywhere (use 'the student', 'his sister', 'the topper', 'Mom').\n"
         "3) Every scene `image_prompt` (>= 20 words) describes a WIDESCREEN 16:9 watercolour stickman frame with "
         "consistent signature accessories and NO text/speech bubbles.\n"
         "4) Target 450-850 spoken words across 24-40 scenes (180-360s), mixing snappy 1.5-3.0s silent/reaction punch beats "

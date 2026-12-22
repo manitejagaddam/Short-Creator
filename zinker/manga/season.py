@@ -5,6 +5,7 @@ from io import BytesIO
 
 from PIL import Image
 
+from zinker.story_voice import VOICE
 from core.shared.ai_quota import workload
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flux_image
 from core.shared.web_search import is_unsafe_visual_prompt
@@ -54,6 +55,7 @@ def write_story(vault, season, n, client):
     story, _ = client.generate_json(
         json.dumps(request),
         system_prompt=(
+            f"{VOICE}\n"
             "Write original English school comedy for The Last Bench Genius. Return JSON with title and lines only. "
             "lines is an array of exactly eight short strings, one visible event per illustrated panel, "
             "85-110 words total. One third-person storyteller. No dialogue, quotes, names, brands, violence, "

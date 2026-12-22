@@ -186,13 +186,9 @@ Include the deity's correct sacred attributes and setting in the art. Never repl
 generic person. Keep the hook a narrated sentence. Provide subtitle_tenglish (Roman transliteration)
 and image_query per scene. Also return a short Roman Tenglish title, takeaway, guess_prompt and
 cheat_sheet (two short strings) as metadata only."""
-COMEDY = """Write 80-115 words of funny, easy English for Indian students and families. Use the topic
-as inspiration for fiction. Open with an ordinary place and one unusual habit or reputation.
-For example, a family expects its cleverest child to invent something extraordinary. After a week
-of mysterious deliveries the child unveils a gadget whose only job is to hide the TV remote from
-the relatives. Invent a different story, with believable details, rising expectations and ONE
-unexpected comic payoff that makes the opening funnier. No real names or brands. Use pronouns
-and family roles naturally. Avoid repeated 'my friend' sentences. Each scene needs on_screen_text,
+COMEDY = """Write relatable comedy for Indian students and families. Treat the topic as inspiration
+for original fiction. Use family roles and ordinary school, hostel or neighborhood details.
+Each scene needs on_screen_text,
 music_mood, duration_hint (2-9 seconds) and pause_after_sec (0.15-0.65). Use expressive watercolor
 stickmen. Return lesson, comment_cta and end_card_text as metadata only."""
 
@@ -373,12 +369,12 @@ def write_story(cfg, original, topic, client):
     ]
     ep = prepare_episode(cfg, original, topic, playlists)
     tiny = cfg.slug == TINY
-    prompt = (
-        COMMON + "\n" + NARRATOR + "\n" + (TENGLISH + "\n" + KIDS if tiny else COMEDY)
-    )
-    prompt += (" Return exactly eight complete scenes. Use only positive, family-safe visual descriptions. "
-               "Describe framing as a camera view. Omit negative prompt lists. "
-               "Each scene needs narration and image_prompt. End with a resolved payoff.")
+    if not tiny:
+        from zinker.story_voice import SHORT
+
+        prompt = COMMON + "\n" + SHORT + "\n" + COMEDY + """
+Return exactly eight complete scenes. Each image_prompt describes that scene's visible
+action in positive, family-safe language. Put camera directions only in image_prompt."""
     request = {"topic": topic}
     item = topic.get("chapter") or {}
     if item.get("library"):
@@ -528,6 +524,11 @@ def check_narration(scenes, tiny, devotional=False):
         return
     if tiny:
         return
+    from zinker.story_voice import review
+
+    edit = review([sc["narration"] for sc in scenes])
+    if edit:
+        raise StoryRevision(edit)
     if sum(line.startswith("my friend ") for line in lines) >= 3:
         raise StoryRevision(
             "Tell one connected third-person story without repetitive my friend sentences."

@@ -67,6 +67,25 @@ def draft(tiny):
 
 
 class DailyTopics(unittest.TestCase):
+    def test_zinker_uses_one_storyteller_without_penalizing_natural_pacing(self):
+        from zinker.story_engine import _normalize_v2_story, score_v2_script
+        from zinker.story_voice import review
+
+        ep = dict(episode_id=1, runtime_mode="daily_short")
+        raw = draft(False)
+        story = _normalize_v2_story(raw, ep, ctx={})
+        report = score_v2_script(story, ep, ctx={})
+        self.assertIsNone(report["voice_edit"])
+        self.assertFalse(any("rapid" in f or "distinct voices" in f for f in report["findings"]))
+        self.assertTrue(all(s["duration_hint"] == 5.0 for s in story["scenes"]))
+        story["scenes"][2]["speaker"] = "MainDoodle"
+        self.assertIn("single narrator", score_v2_script(story, ep)["voice_edit"])
+        self.assertIsNone(review(["He couldn't find the keys.", "They were in his hand."]))
+        for line in ['She called out, “Where are the keys?”', "He learned that patience matters.",
+                     "The key " * 14, "And everyone burst into laughter."]:
+            with self.assertRaises(topics.StoryRevision):
+                topics.check_narration([dict(narration=line)], tiny=False)
+
     def test_spoken_telugu_does_not_need_english_fillers(self):
         lines = ["ఒక రోజు చిన్నూకి ఓ సందేహం వచ్చింది.", "నీడ కూడా తన వెంటే ఎందుకు వస్తోంది?"]
         topics.check_narration([dict(narration=s) for s in lines], tiny=True)
@@ -119,6 +138,10 @@ class DailyTopics(unittest.TestCase):
                 self.assertIn("English is optional", prompt)
                 self.assertNotIn("Use at least one familiar English word", prompt)
                 self.assertEqual(ep["topic_category"], "tech")
+            else:
+                prompt = client.generate_json.call_args.kwargs["system_prompt"]
+                self.assertIn("plain spoken English", prompt)
+                self.assertIn("one warm third-person narrator", prompt)
 
     @patch("core.topics.LLMClient")
     @patch("core.topics.source_rows", rows)
