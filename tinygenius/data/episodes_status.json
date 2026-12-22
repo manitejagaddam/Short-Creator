@@ -5783,7 +5783,7 @@
       "llm_source": "groq:openai/gpt-oss-120b",
       "visual_source": null,
       "created_at": "2026-12-14T05:57:59.455873+00:00",
-      "updated_at": "2026-12-22T03:20:17+05:30",
+      "updated_at": "2026-12-21T21:50:19.307887+00:00",
       "postponed_reason": "Could not generate real AI/fetched image for scene 1/10 (Cloudflare FLUX and Gemini Image unavailable or exhausted).",
       "script_override": [
         {
@@ -6392,10 +6392,10 @@
       "episode_id": 109,
       "sequence_no": 71,
       "playlist_key": "devotional_stories_v1",
-      "day": 13,
-      "week": 2,
+      "day": 17,
+      "week": 3,
       "week_label": "Week 3 (2026-12-21 to 2026-12-27)",
-      "scheduled_date": "2026-12-19",
+      "scheduled_date": "2026-12-23",
       "slot": "slot_4_1630",
       "publish_time_ist": "16:30",
       "series": "Series 1: Sacred Devi Maa & Indian God Stories",
@@ -6435,7 +6435,7 @@
       "llm_source": "gemini:gemini-3.5-flash-lite",
       "visual_source": null,
       "created_at": "2026-12-15T17:44:35.768921+00:00",
-      "updated_at": "2026-12-17T06:51:58.494761+00:00",
+      "updated_at": "2026-12-22T08:34:06+05:30",
       "script_override": [
         {
           "id": 1,
@@ -6561,7 +6561,8 @@
         "tirumala srivaru",
         "telugu stories",
         "devotional facts"
-      ]
+      ],
+      "postponed_reason": "Could not generate real AI/fetched image for scene(s) [4, 7, 9]/10 (Cloudflare FLUX and Gemini Image unavailable or exhausted); finished scenes are cached and will be reused on retry."
     },
     {
       "episode_id": 113,
