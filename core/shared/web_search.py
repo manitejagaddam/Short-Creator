@@ -190,6 +190,10 @@ def is_unsafe_visual_prompt(text: str) -> bool:
     )
     normalized = re.sub(r"\brow of (desks|chairs|students|books|seats)\b", r"line of \1", normalized, flags=re.I)
     normalized = re.sub(r"\bheld (in|by)\b", r"carried \1", normalized, flags=re.I)
+    # Resolve photographic and classroom vocabulary without masking an incident.
+    normalized = re.sub(r"\b(?:insert|opening|final|reverse|profile|group|hero|master|interior|exterior|panoramic|macro|medium close|medium wide|mid|long distance|top down|bird.s eye|dutch angle|point of view|waist up|eye level|overhead|full|tight|cutaway|tracking|split screen)[ -]shot\b", "camera view", normalized, flags=re.I)
+    normalized = re.sub(r"\b(?:front|back|second|first|last) row\b", "seating area", normalized, flags=re.I)
+    normalized = re.sub(r"\b(?:royal|palace|basketball|tennis) court\b", "courtyard", normalized, flags=re.I)
     return is_unsafe_headline(normalized) or bool(re.search(
         r"\b(guns?|firearms?|weapons?|bullets?|gunshots?|hostages?|violence|gore)\b", normalized, re.I))
 

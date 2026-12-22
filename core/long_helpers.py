@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from core.shared.supabase_rest import auth_headers, upload_media_file
+from core.shared.supabase_rest import auth_headers
 from core.shared.util import parse_iso_dt
 
 logger = logging.getLogger("core.long_helpers")
@@ -545,23 +545,15 @@ def upload_staged_pngs_to_supabase(
     scene_files: Path | str | dict[Any, Path | str] | Iterable[Path | str],
     prefix: str = "long_staging",
 ) -> dict[str, str]:
-    """Upload staged scene PNGs to this channel's Supabase Storage bucket."""
-    if store is None or not store.can_write():
-        return {}
-    obj_prefix = _stage_object_prefix(int(ep_id), prefix=prefix)
-    urls: dict[str, str] = {}
+    """Keep the compatibility entry point for both long runners and old manifests."""
+    from core.shared.private_media import archive
+    urls = {}
     for png in _iter_scene_png_paths(scene_files):
         try:
-            url = upload_media_file(
-                store.supabase_config,
-                png,
-                f"{obj_prefix}/{png.name}",
-                "image/png",
-            )
-            if url:
-                urls[png.name] = url
+            ref = archive(store.cfg.slug, png, store.cfg.setting("CLOUDINARY_URL"))
+            urls[png.name] = "cloudinary://" + ref["public_id"]
         except Exception as exc:
-            logger.warning("Failed uploading staged PNG %s: %s", png.name, exc)
+            logger.warning("Cloudinary staging failed for %s (%s)", png.name, type(exc).__name__)
     return urls
 
 
@@ -594,6 +586,13 @@ def restore_staged_pngs_from_supabase(
         if dst.is_file() and dst.stat().st_size > 4096:
             continue
         try:
+            if str(url).startswith("cloudinary://"):
+                from core.shared.private_media import download
+                pid = str(url).removeprefix("cloudinary://")
+                ref = dict(public_id=pid, resource_type="image", format="png", sha256=pid.split("/")[-1])
+                dst.write_bytes(download(store.cfg.slug, ref, store.cfg.setting("CLOUDINARY_URL")))
+                restored += 1
+                continue
             parsed_u = urlparse(str(url))
             same_origin = (
                 sup_origin is not None
@@ -631,6 +630,9 @@ def cleanup_supabase_staging(
 
     for fname, url in list(urls.items()):
         raw_url = str(url or "")
+        if raw_url.startswith("cloudinary://"):
+            # Content-addressed originals may be shared by multiple episodes.
+            continue
         if marker_public in raw_url:
             obj = raw_url.split(marker_public, 1)[1].lstrip("/")
         elif marker_obj in raw_url:

@@ -77,12 +77,37 @@ class PrivateStorageTests(unittest.TestCase):
             out.mkdir(parents=True)
             (out / "clip.mp4").write_bytes(b"movie")
             db = Mock(folder="zinker")
-            db.put_blob.return_value = {"keys": ["part"], "sha256": "digest"}
-            media("recover", db, root, root)
-            self.assertEqual(db.put_blob.call_args.args[1], b"movie")
+            with self.assertRaisesRegex(RuntimeError, "Unverified Cloudinary"):
+                media("recover", db, root, root)
+            db.put_blob.assert_not_called()
+
+    def test_artwork_keeps_only_references_in_supabase(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "zinker/output"
+            out.mkdir(parents=True)
+            (out / "poster.png").write_bytes(b"private-image")
+            (out / "manga").mkdir()
+            (out / "manga/panel.png").write_bytes(b"panel")
+            db = Mock(folder="zinker", channel="zinker")
+            with patch(
+                "core.ci.cloud_media.archive", return_value={"public_id": "test"}
+            ) as upload:
+                media("recover", db, root, root)
+            upload.assert_called_once_with("zinker", out / "poster.png")
             self.assertEqual(
-                json.loads(db.object.call_args.args[1])["name"], "clip.mp4"
+                json.loads(db.object.call_args.args[1]),
+                {"output/poster.png": {"public_id": "test"}},
             )
+            db.put_blob.assert_not_called()
+
+    def test_diagnostics_omit_untrusted_output(self):
+        from core.ci.private_run import diagnostic
+
+        self.assertIsNone(diagnostic("script: secret text"))
+        self.assertEqual(
+            diagnostic("ValueError: sensitive info"), {"exception": "ValueError"}
+        )
 
     def test_no_persistence_in_github(self):
         for path in Path(".github").rglob("*.yml"):

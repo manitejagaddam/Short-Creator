@@ -264,6 +264,16 @@ class DailyTopics(unittest.TestCase):
             self.assertNotIn("gunshots", client.generate_json.call_args.args[0])
             self.assertEqual(client.generate_json.call_count, 2)
 
+    def test_rejected_visual_never_reused(self):
+        data = draft(False)
+        data["scenes"][0].update(image_prompt="gunshots",visual_prompt="gunshots")
+        topics.repair_visuals(data,False)
+        self.assertNotIn("gunshots",str(data))
+        self.assertIn("watercolor",data["scenes"][0]["image_prompt"])
+        data["scenes"][0].update(image_prompt="gunshots",narration="Someone was shot")
+        topics.repair_visuals(data,False)
+        self.assertTrue(topics.is_unsafe_visual_prompt(data["scenes"][0]["image_prompt"]))
+
     def test_revision_limit(self):
         bad = draft(False)
         for sc in bad["scenes"]:

@@ -283,7 +283,7 @@ class ExecutionMixin:
                     if self.store.sync_media(ep, video_path=video_path):
                         modified = True
                 except Exception as exc:
-                    logger.warning("Supabase media sync skipped for Ep %s: %s", ep_id, exc)
+                    logger.warning("Cloudinary media sync skipped for Ep %s: %s", ep_id, exc)
 
         if (ep.get("topic_reference") or {}).get("chapter") and "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
             ep["series_cloudinary_url"] = ep["storage_video_url"]

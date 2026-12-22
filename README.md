@@ -103,11 +103,11 @@ See the [sample Shorts](docs/short_story_examples.md) for narration and visual t
 
 The manual `publish_next` action can publish one Short immediately, including a later slot today. It skips normal spacing, keeps the three-per-day limit and checks existing upload receipts. Choose a specific slot for targeted recovery. Scheduled jobs keep their usual timing.
 
-Check the **Verify private copies of unpublished renders** step. The private Supabase bucket `pipeline-private` holds Cloudinary recovery receipts under `receipts/` and remaining videos under `renders/<sha256>/`. Download chunks in manifest order, verify SHA-256 and reconcile platform receipts before retrying.
+Check the **Verify private copies of unpublished renders** step. The private Supabase bucket `pipeline-private` holds Cloudinary recovery receipts under `receipts/` and artwork references under `artwork/`. Download authenticated originals from Cloudinary using the stored public IDs, verify SHA-256 and reconcile platform receipts before retrying.
 
 ### Private runtime storage
 
-Both channels restore their own scripts, queues, reports and receipts from private Supabase Storage. The corresponding config row `pipeline-runtime-v1` references the current and previous snapshots. A failed restore stops execution. Concurrent saves require matching revisions. The shared quota ledger lives in the Tiny Genius project. Channel jobs reuse unfinished artwork under `scenes/`. GitHub holds code, static assets and synthetic test fixtures. Actions runners use ephemeral working files.
+Both channels restore their own scripts, queues, reports and receipts from private Supabase Storage. The corresponding config row `pipeline-runtime-v1` references the current and previous snapshots. A failed restore stops execution. Concurrent saves require matching revisions. The shared quota ledger lives in the Tiny Genius project. The `scenes-v1` row points to authenticated Cloudinary originals and Supabase JSON manifests. The private `diagnostics/` folder contains structured failures by run and attempt. Zinker manga panels and chapters remain in the private `zinker-originals` bucket. GitHub holds code, static assets and synthetic test fixtures. Actions runners use ephemeral working files.
 
 For a fresh local checkout with the channel credentials configured, create a private temporary directory, set `RUNNER_TEMP` to it and run `python -m core.ci.cloud_state restore tiny_genius` or `python -m core.ci.cloud_state restore zinker`. Use a separate empty workspace and temp directory for each restore. Never seed over an existing deployment. The catch-up Worker receives a signed read-only URL for each channel's daily receipt counts. Redeploy Studio before the one-year signatures expire to renew them.
 

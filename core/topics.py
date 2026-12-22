@@ -397,6 +397,8 @@ def write_story(cfg, original, topic, client):
         if not draft:
             raise ValueError("Writer returned no JSON")
         try:
+            if attempt:
+                repair_visuals(draft, tiny)
             return _assemble_story(cfg, copy.deepcopy(ep), topic, draft, source)
         except (ValueError, KeyError, TypeError) as exc:
             if attempt:
@@ -452,6 +454,34 @@ def check_narration(scenes, tiny):
         )
 
 
+def repair_visuals(draft, tiny):
+    """Discard rejected art directions. Rebuild only from a safe, complete story beat."""
+    if not isinstance(draft, dict) or not isinstance(draft.get("scenes"), list):
+        return
+    framing = ("wide establishing view", "eye-level portrait", "close view of the key prop",
+               "side view", "over-the-shoulder view", "low camera view",
+               "expressive reaction portrait", "wide final composition")
+    for i, scene in enumerate(draft["scenes"]):
+        if not isinstance(scene, dict):
+            continue
+        original = scene.get("image_prompt") or scene.get("visual_prompt")
+        if original and not is_unsafe_visual_prompt(original):
+            continue
+        voice = scene.get("narration")
+        if not isinstance(voice, str) or not voice.strip() or is_unsafe_visual_prompt(voice):
+            continue
+        beat = scene.get("subtitle_tenglish") if tiny else voice
+        if not isinstance(beat, str) or not beat.strip() or is_unsafe_visual_prompt(beat):
+            continue
+        style = "warm detailed Indian storybook illustration" if tiny else "expressive watercolor stick figures with bold ink outlines"
+        prompt = (f"Vertical {framing[i % len(framing)]}, {style}. Illustrate this story moment: {beat[:260]}. "
+                  "Maintain character appearance and location, visible gestures, soft directional light, no lettering.")
+        if not is_unsafe_visual_prompt(prompt):
+            scene["image_prompt"] = prompt
+            scene["visual_prompt"] = prompt
+            scene["image_query"] = beat[:90]
+
+
 def _assemble_story(cfg, ep, topic, draft, source):
     tiny = cfg.slug == TINY
     scenes = draft.get("scenes") if isinstance(draft, dict) else None
@@ -470,6 +500,8 @@ def _assemble_story(cfg, ep, topic, draft, source):
     )
     for i, sc in enumerate(draft["scenes"], 1):
         sc["id"] = i
+        if isinstance(sc.get("narration"),str):
+            sc["narration"]=re.sub(r"^\s*narrator\s*:\s*", "", sc["narration"], flags=re.I)
         if str(sc.get("speaker") or "Narrator").strip().lower() != "narrator":
             raise StoryRevision(
                 "Use Narrator throughout. Retell the exchange in third person."
@@ -481,6 +513,7 @@ def _assemble_story(cfg, ep, topic, draft, source):
             raise ValueError("Missing voice or image prompt")
         if is_unsafe_visual_prompt(sc["image_prompt"]):
             raise ValueError("Unsafe visual prompt")
+    ep["hook"] = scenes[0]["narration"]
     if tiny:
         from tinygenius.content_brain import score_micro_critics
         from tinygenius.devotional_series import art_direction

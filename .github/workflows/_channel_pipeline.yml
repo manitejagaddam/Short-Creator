@@ -233,6 +233,7 @@ jobs:
       PYTHONUTF8: '1'
       AI_CHANNEL: ${{ inputs.channel }}
       AI_QUOTA_STORE: supabase
+      MEDIA_CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
       QUOTA_SUPABASE_URL: ${{ secrets.ACCOUNTING_URL }}
       QUOTA_SUPABASE_SECRET_KEY: ${{ secrets.ACCOUNTING_KEY }}
       STATE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -421,8 +422,7 @@ jobs:
       - name: Verify private copies of unpublished renders
         id: private_copy
         if: always() && steps.gate.outcome == 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
-        timeout-minutes: 5
-        continue-on-error: true
+        timeout-minutes: 12
         env:
           CHANNEL: ${{ inputs.channel }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
@@ -432,7 +432,7 @@ jobs:
         if: always() && steps.runtime.outcome == 'success' && steps.credentials.outcome == 'success' && inputs.save_runtime && inputs.dry_run != 'true' && inputs.action != 'dry_run'
         run: python -m core.ci.cloud_state save "$AI_CHANNEL"
 
-      - name: Preserve recovery receipts and remaining videos in Supabase
+      - name: Archive images on Cloudinary and preserve private Supabase receipts
         if: always() && steps.runtime.outcome == 'success' && (steps.private_copy.outcome == 'success' || steps.private_copy.outcome == 'failure')
         run: python -m core.ci.cloud_state recover "$AI_CHANNEL"
 

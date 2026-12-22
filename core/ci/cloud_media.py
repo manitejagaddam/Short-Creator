@@ -1,11 +1,13 @@
 """Private media manifests for restart and unpublished-video recovery."""
 
 import hashlib
+import os
 import json
 import re
 from core.ci.artifact_retention import receipt_file, unpublished_videos
 from core.ci.scene_recovery import snapshot
 from core.ci.cloud_state import BUCKET
+from core.shared.private_media import archive, download
 
 SCENES = "scenes-v1"
 
@@ -15,12 +17,58 @@ def media(mode, db, root, temp):
         manifest = temp / "shorts-recovery.jsonl"
         if manifest.exists():
             store(db, "receipts", manifest.read_bytes())
-        for path in unpublished_videos(root / db.folder / "output", receipt_file()):
-            info = store(db, "renders", path.read_bytes())
-            db.object(
-                "renders/" + info["sha256"] + "/manifest.json",
-                json.dumps(dict(info, name=path.name)).encode(),
+        output = root / db.folder / "output"
+        unverified = next(unpublished_videos(output, receipt_file()), None) is not None
+        # Keep generated posters, thumbnails and finished scene art, including on
+        # successful uploads. Manga originals have their own private bucket.
+        base = root / db.folder
+        frames = list(output.rglob("*"))
+        frames.extend(
+            (base / "episodes").glob("ep_*/scenes/*")
+            if db.channel == "tiny_genius"
+            else (base / "cache").glob("ep_*/*")
+        )
+        head = temp / "artwork-head.json"
+        existing = (
+            json.loads(head.read_text()).get("files", {}) if head.exists() else {}
+        )
+        known = {
+            info["sha256"]: info for info in existing.values() if info.get("public_id")
+        }
+        entries = {}
+        failed = 0
+        for path in frames:
+            if (
+                path.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp")
+                or path.is_symlink()
+                or not path.is_file()
+            ):
+                continue
+            if (
+                not path.resolve().is_relative_to(base.resolve())
+                or "manga" in path.relative_to(base).parts
+            ):
+                continue
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            try:
+                if digest not in known:
+                    known[digest] = archive(db.channel, path)
+                entries[path.relative_to(base).as_posix()] = known[digest]
+            except Exception:
+                failed += 1
+        if entries:
+            key = (
+                "artwork/"
+                + os.getenv("GITHUB_RUN_ID", "local")
+                + "/"
+                + os.getenv("GITHUB_RUN_ATTEMPT", "1")
+                + ".json"
             )
+            db.object(key, json.dumps(entries).encode())
+        if unverified:
+            raise RuntimeError("Unverified Cloudinary render. Check the private recovery receipts.")
+        if failed:
+            raise RuntimeError(f"Cloudinary did not verify {failed} image(s)")
         return
 
     cache = temp / "short-scenes"
@@ -34,7 +82,9 @@ def media(mode, db, root, temp):
                 raise ValueError("Invalid scene name")
             path = cache / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(db.blob(info))
+            path.write_bytes(
+                download(db.channel, info) if info.get("public_id") else db.blob(info)
+            )
         snapshot(db.channel, root, temp, True)
         marker.write_text(json.dumps(head))
         return
@@ -51,14 +101,20 @@ def media(mode, db, root, temp):
             prior
             if prior.get("sha256") == hashlib.sha256(data).hexdigest()
             else store(db, "scenes", data)
+            if path.suffix == ".json"
+            else archive(db.channel, path)
         )
     if current == old:
         return
     if not db.set(SCENES, {"files": current}, head.get("rev")):
         raise RuntimeError("Concurrent artwork update")
-    kept = {k for info in current.values() for k in info["keys"]}
+    marker.write_text(json.dumps({"files": current}))
+    kept = {k for info in current.values() for k in info.get("keys", [])}
     stale = {
-        k for info in old.values() for k in info["keys"] if k.startswith("scenes/")
+        k
+        for info in old.values()
+        for k in info.get("keys", [])
+        if k.startswith("scenes/")
     } - kept
     if stale:
         db.request(

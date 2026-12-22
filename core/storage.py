@@ -23,7 +23,6 @@ from core.shared.supabase_rest import (
     auth_headers,
     check_supabase_rest_health,
     uniform_chunk,
-    upload_media_file,
 )
 
 logger = logging.getLogger("core.storage")
@@ -731,30 +730,18 @@ class BaseSupabaseStore(ABC):
         video_path: Path | None = None,
         poster_path: Path | None = None,
     ) -> bool:
-        """Upload local MP4/poster to this channel's Storage bucket and update URL fields."""
-        if not self.can_write():
-            return False
-        changed = False
-        if video_path and Path(video_path).is_file():
-            v_url = upload_media_file(
-                self.supabase_config,
-                video_path,
-                self.storage_object_key(ep, "video"),
-                "video/mp4",
-            )
-            if v_url and ep.get("storage_video_url") != v_url:
-                ep["storage_video_url"] = v_url
-                changed = True
-        if poster_path and Path(poster_path).is_file():
-            p_url = upload_media_file(
-                self.supabase_config,
-                poster_path,
-                self.storage_object_key(ep, "poster"),
-                "image/png",
-            )
-            if p_url and ep.get("storage_poster_url") != p_url:
-                ep["storage_poster_url"] = p_url
-                changed = True
+        """Keep Studio playback links in Supabase and the actual media in Cloudinary."""
+        from core.shared.cloudinary_client import parse_cloudinary_url, upload_to_cloudinary
+        from core.ci.artifact_retention import fingerprint
+        changed=False
+        for path,kind,field in ((video_path,"video","storage_video_url"),(poster_path,"image","storage_poster_url")):
+            if path and Path(path).is_file():
+                cfg=parse_cloudinary_url(self.cfg.setting("CLOUDINARY_URL"))
+                url,_=upload_to_cloudinary(path,cfg,resource_type=kind,
+                    public_id=f"studio/{self.cfg.slug}/{fingerprint(Path(path))}")
+                if ep.get(field)!=url:
+                    ep[field]=url
+                    changed=True
         return changed
 
     def upsert_analytics(self, rows: list[dict[str, Any]]) -> dict[str, Any]:
