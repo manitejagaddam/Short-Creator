@@ -13,9 +13,13 @@ for (const [channel, slots] of Object.entries({
 })) {
   for (const [i, time] of slots.entries()) {
     const ms = Date.parse(`2026-12-17T${time}:00Z`);
-    assert.equal(resolveSchedulesForUtcKey(utcKeyFromTimestamp(ms), channel).length, 0);
+    const [primary] = resolveSchedulesForUtcKey(utcKeyFromTimestamp(ms), channel);
+    assert.equal(primary.retry,false);
+    assert.equal(primary.due,i+1);
     const [job] = resolveSchedulesForUtcKey(utcKeyFromTimestamp(ms + 3600000), channel);
     assert.equal(job.due, i + 1);
+    assert.equal(job.slot,primary.slot);
+    assert.equal(job.retry,true);
     const rows = Array.from({length: i+1}, (_, k) => ({
       youtube_url: String(k), youtube_uploaded_at: "2026-12-16T19:30:00Z",
     }));
@@ -25,6 +29,8 @@ for (const [channel, slots] of Object.entries({
   }
 }
 
+assert.deepEqual(resolveSchedulesForUtcKey("00:15").map(j=>j.action),["create_scripts","create_scripts"]);
+assert.equal(resolveSchedulesForUtcKey("14:30").length,2);
 const env = JSON.parse(readFileSync(new URL("../tinygenius/wrangler.jsonc", import.meta.url))).vars;
 const ms = Date.parse("2026-12-18T04:30:00Z");
 const dispatched = [];
@@ -47,6 +53,18 @@ await tick();
 assert.equal(dispatched.length, 1);
 assert.ok(dispatched[0].includes("zinker_pipeline.yml/dispatches"));
 
+// A different slot's receipt cannot suppress this slot. An unrelated
+// completed manual run cannot suppress the single catch-up either.
+let inputs;
+globalThis.fetch = async (url, opts) => {
+  if (url === "https://example.invalid/count") return Response.json({"2026-12-18":1,slots:{"2026-12-18":["evening_2000"]}});
+  if (url.includes("/runs?")) return Response.json({workflow_runs:[{status:"completed",conclusion:"success",event:"workflow_dispatch"}]});
+  inputs=JSON.parse(opts.body).inputs;
+  return new Response(null,{status:204});
+};
+await tick();
+assert.equal(inputs.slot,"morning_0900");
+assert.equal(inputs.due_gate,"true");
 const { episodeIndex } = await import('../core/studio/analytics.mjs');
 const { match } = episodeIndex([
   {episode_id: 1, title: 'కల', youtube_url: 'https://youtu.be/abcdefg'},

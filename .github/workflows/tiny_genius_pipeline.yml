@@ -2,11 +2,6 @@ name: 01 · Tiny Genius · Pipeline
 
 on:
   schedule:
-    - cron: '15 0 * * *'
-    - cron: '0 2 * * *'
-    - cron: '0 7 * * *'
-    - cron: '0 11 * * *'
-    - cron: '30 13 * * *'
     - cron: '50 16 * * *'
   workflow_dispatch:
     inputs:
@@ -123,7 +118,7 @@ jobs:
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: tiny_genius
-      action: ${{ github.event.schedule == '15 0 * * *' && 'create_scripts' || github.event.schedule == '50 16 * * *' && 'long_step' || inputs.action || 'run_catchup' }}
+      action: ${{ github.event.schedule == '50 16 * * *' && 'long_step' || inputs.action || 'run_catchup' }}
       ep: ${{ inputs.ep || '' }}
       force: ${{ inputs.force || 'false' }}
       day: ${{ inputs.day || '' }}
@@ -136,7 +131,7 @@ jobs:
       auto_prepare_script_batch: false
       auto_trend_daily: false
       auto_trend_days_ist: '1,4'
-      auto_collect_analytics: ${{ github.event.schedule == '30 13 * * *' }}
+      auto_collect_analytics: ${{ inputs.action == 'run_catchup' && inputs.slot == 'slot_5_1900' && inputs.due_gate == 'true' }}
       auto_long_cycle: false
       env_file: tinygenius/.env
       env_prefix: ''

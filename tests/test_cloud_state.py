@@ -154,6 +154,26 @@ class PrivateStorageTests(unittest.TestCase):
                 (root / "restored" / png.name).read_bytes(), png.read_bytes()
             )
 
+    def test_delivery_is_for_this_slot_and_both_platforms(self):
+        import datetime
+        from core.ci.publication_status import require_delivery
+
+        day = datetime.date(2026, 12, 22)
+        row = dict(
+            slot="morning",
+            episode_id=2,
+            status="uploaded",
+            youtube_url="watch/1",
+            youtube_uploaded_at="2026-12-22T03:10:00Z",
+        )
+        with self.assertRaises(RuntimeError):
+            require_delivery([row], day, "morning")
+        row["ig_media_id"] = "ig1"
+        require_delivery([row], day, "morning", "2")
+        for slot, ep in (("evening", ""), ("morning", "1")):
+            with self.assertRaises(RuntimeError):
+                require_delivery([row], day, slot, ep)
+
     def test_no_persistence_in_github(self):
         for path in Path(".github").rglob("*.yml"):
             data = path.read_text(encoding="utf8")

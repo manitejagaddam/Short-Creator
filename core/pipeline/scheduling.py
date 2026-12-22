@@ -113,7 +113,14 @@ class SchedulingMixin:
 
     def _short_gap_minutes(self, ep, now):
         gap = self._effective_min_gap_minutes()
-        # Compress spacing only for late recovery of overdue primary Shorts.
+        # Do not let an unusually late morning upload consume the next primary
+        # slot and its one-hour retry. Preserve normal spacing on the first try.
+        if (self._min_gap_override is None and self.cfg.extra.get("daily_topics")
+                and ep.get("scheduled_date") == now.date().isoformat()
+                and ep.get("slot") in self.cfg.slots
+                and self._slot_publish_datetime(ep["scheduled_date"], ep["slot"], ep)
+                <= now - dt.timedelta(minutes=55)):
+            return min(gap, 15)
         if (self._min_gap_override is None and (self.cfg.extra.get("daily_topics") or self.cfg.extra.get("script_creator"))
                 and ep.get("scheduled_date") == now.date().isoformat()
                 and ep.get("slot") in self.cfg.slots and now.hour >= 21
@@ -300,6 +307,12 @@ class SchedulingMixin:
                 "daily_quota": daily_quota,
                 "skipped_reason": "daily_quota_reached",
             }
+
+        if (slot in self.cfg.slots and not force and not render_only and cutoff == self.now().date().isoformat()):
+            from core.ci.publication_status import fully_delivered
+            if any(row.get("slot") == slot and fully_delivered(row, self.now().date()) for row in episodes):
+                return {"mode": "catch_up", "target_date":cutoff, "matched":0, "processed":0,
+                        "modified":False, "skipped_reason":"slot_already_delivered"}
 
         failed_slots = []
         if (not dry_run and not force and not render_only and self.cfg.extra.get("daily_topics")

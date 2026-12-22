@@ -73,7 +73,9 @@ The numbered workflow names organize the Actions menu. Cloudflare and the Studio
 | 05 Quality checks | Pull request or manual | Same trigger |
 | 06 Render diagnostics | Manual, both channels | Same trigger |
 
-These are workflow start times. The runners check actual publishing eligibility separately. Each channel has its own concurrency group. One hour after each regular slot, the Tiny Genius Worker checks unique YouTube receipts in the private repository for the relevant channel. Its GitHub token needs Contents read and Actions write. A shortfall can trigger one gated catch-up. The Zinker Studio has no separate timer.
+Cloudflare dispatches both script jobs at 05:45 IST and each Short at its scheduled time. GitHub runs the jobs with separate channel concurrency groups. An hour after each slot, the Worker checks its private Supabase receipt summary. It requests one targeted catch-up when the slot still lacks YouTube or Instagram confirmation, unless the channel already has an active run. The runner checks durable receipts again before processing. These are dispatch targets. Rendering and platform processing take additional time. GitHub cron handles the regular long step and weekly analytics.
+
+Ordinary Shorts use Cloudinary while awaiting delivery. After both platform receipts are confirmed the relay can be removed and the video is excluded from recovery uploads. Series chapters and compilation inputs stay available for assembly. Long originals have their own recovery path. Only an exact file match with verified platform receipts qualifies an older ordinary video for cleanup.
 
 The long step starts 140 minutes after Zinker's final regular slot so its 120-minute upload gap can elapse. A delayed evening job may count the previous IST day's seven regular Shorts until 05:30 IST, when Cloudflare's UTC allocation resets. Image and YouTube reserves still use current demand. When regular media is incomplete, an untargeted long step can prepare text only within the shared script budget. The daily image ceilings of 12 for Tiny Genius and 15 for Zinker allow up to 36 and 44 scenes respectively in three batches if enough free quota remains.
 

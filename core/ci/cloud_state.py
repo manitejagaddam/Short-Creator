@@ -228,7 +228,7 @@ def restore(db, root, temp):
 
 
 def publish_counter(db, root):
-    from core.ci.publication_status import receipts_today, IST
+    from core.ci.publication_status import receipts_today, IST, fully_delivered
     from datetime import datetime, timedelta
 
     today = datetime.now(IST).date()
@@ -238,7 +238,17 @@ def publish_counter(db, root):
     days = [today, today - timedelta(days=1)]
     regular = [e for e in rows if e.get("slot") != "bonus_2300"]
     counter = {str(day): receipts_today(regular, day) for day in days}
-    db.object("delivery.json", json.dumps(counter).encode())
+    delivered = {
+        str(day): sorted(
+            {
+                row["slot"]
+                for row in regular
+                if row.get("slot") and fully_delivered(row, day)
+            }
+        )
+        for day in days
+    }
+    db.object("delivery.json", json.dumps(dict(counter, slots=delivered)).encode())
     from core.shared.ai_quota import _shorts_ready_on
 
     ledger = connection("tiny_genius", True)
@@ -285,6 +295,7 @@ def main():
         "mode",
         choices=[
             "restore",
+            "verify-delivery",
             "save",
             "seed",
             "scenes-save",
@@ -298,7 +309,20 @@ def main():
     root = Path.cwd()
     temp = Path(os.getenv("RUNNER_TEMP", ".venv"))
     db = connection(opts.channel)
-    if opts.mode == "seed":
+    if opts.mode == "verify-delivery":
+        from core.ci.publication_status import require_delivery, IST
+        from datetime import datetime
+
+        values = unpack(db.blob(db.read(STATE)["current"]))
+        rows = json.loads(base64.b64decode(values[db.tracker]))["episodes"]
+        require_delivery(
+            rows,
+            datetime.now(IST).date(),
+            os.environ["INPUT_SLOT"],
+            os.getenv("INPUT_EP", ""),
+        )
+        print("Both platform receipts verified in private storage.")
+    elif opts.mode == "seed":
         if db.read(STATE, True):
             raise RuntimeError("Already initialized")
         save(db, root, {})

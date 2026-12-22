@@ -30,6 +30,25 @@ def receipts_today(episodes, day):
     return len(urls)
 
 
+def fully_delivered(ep, day):
+    return bool(
+        ep.get("status") in ("uploaded", "scheduled")
+        and (ep.get("instagram_url") or ep.get("ig_media_id"))
+        and receipts_today([ep], day)
+    )
+
+
+def require_delivery(rows, day, slot, episode_id=""):
+    for row in rows:
+        if episode_id and str(row.get("episode_id")) != episode_id:
+            continue
+        if slot != "all" and row.get("slot") != slot:
+            continue
+        if fully_delivered(row, day):
+            return
+    raise RuntimeError("Missing YouTube or Instagram receipt for the requested Short. Check private channel diagnostics.")
+
+
 def report(channel, day, root=Path(".")):
     tiny = channel == "tiny_genius"
     folder = root / ("tinygenius" if tiny else "zinker") / "data"

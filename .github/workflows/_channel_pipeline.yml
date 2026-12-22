@@ -345,12 +345,6 @@ jobs:
           TREND_DAYS_IST: ${{ inputs.auto_trend_days_ist }}
         run: python -m core.ci.private_run core.ci.scheduled trend_daily
 
-      - name: Daily insights & slot recommendations sync (cron)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_collect_analytics && steps.credentials.outcome == 'success' }}
-        env:
-          INPUT_CHANNEL: ${{ inputs.channel }}
-        run: python -m core.ci.private_run core.ci.scheduled insights
-
       - name: Alternate-day script batch prep (cron day_of_year % 2 == 0)
         if: ${{ github.event_name == 'schedule' && inputs.auto_prepare_script_batch && steps.credentials.outcome == 'success' }}
         env:
@@ -421,6 +415,13 @@ jobs:
         timeout-minutes: 40
         run: python -m core.ci.private_run tinygenius.compilations
 
+      - name: Evening analytics after the publishing step
+        if: ${{ inputs.auto_collect_analytics && steps.credentials.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          INPUT_CHANNEL: ${{ inputs.channel }}
+        run: python -m core.ci.private_run core.ci.scheduled insights
+
       - name: Scrub temporary secrets before private recovery
         if: always() && (steps.credentials.outcome == 'success' || steps.credentials.outcome == 'failure')
         env:
@@ -449,6 +450,13 @@ jobs:
       - name: Archive images on Cloudinary and preserve private Supabase receipts
         if: always() && steps.runtime.outcome == 'success' && (steps.private_copy.outcome == 'success' || steps.private_copy.outcome == 'failure')
         run: python -m core.ci.cloud_state recover "$AI_CHANNEL"
+
+      - name: Verify both platform receipts for the requested Short
+        if: always() && steps.credentials.outcome == 'success' && inputs.save_runtime && ((inputs.action == 'run_catchup' && inputs.due_gate == 'true' && inputs.slot != 'all') || (inputs.action == 'run_slot' && inputs.ep != ''))
+        env:
+          INPUT_SLOT: ${{ inputs.slot }}
+          INPUT_EP: ${{ inputs.ep }}
+        run: python -m core.ci.cloud_state verify-delivery "$AI_CHANNEL"
 
       - name: Report run result
         if: always()

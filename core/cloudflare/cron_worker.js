@@ -1,16 +1,27 @@
-// GitHub runs primary slots. Check committed YouTube receipts once, one hour later.
-// The Worker token needs Contents read and Actions write permissions.
-const TINY_GENIUS_UTC_SLOTS = {
-  "03:00": { due: 1, ist: "08:30" },
-  "08:00": { due: 2, ist: "13:30" },
-  "12:00": { due: 3, ist: "17:30" },
-  "14:30": { due: 4, ist: "20:00" },
-};
-const ZINKER_UTC_SLOTS = {
-  "04:30": { due: 1, ist: "10:00" },
-  "10:00": { due: 2, ist: "15:30" },
-  "15:30": { due: 3, ist: "21:00" },
-};
+// One Cloudflare timer owns primary dispatch and one receipt-gated retry.
+// UTC times, paired with the individual slot instead of a channel-wide count.
+function dailySlots(entries) {
+  const slots = {"00:15": {action: "create_scripts", ist: "05:45"}};
+  for (const [index, [start, retry, slot]] of entries.entries()) {
+    for (const time of [start, retry]) {
+      const ms = Date.parse("2000-01-01T" + time + ":00Z") + 19800000;
+      slots[time] = {slot, due: index + 1, retry: time === retry,
+        ist: new Date(ms).toISOString().slice(11,16)};
+    }
+  }
+  return slots;
+}
+const TINY_GENIUS_UTC_SLOTS = dailySlots([
+  ["02:00","03:00","slot_1_0730"],
+  ["07:00","08:00","slot_2_1230"],
+  ["11:00","12:00","slot_4_1630"],
+  ["13:30","14:30","slot_5_1900"],
+]);
+const ZINKER_UTC_SLOTS = dailySlots([
+  ["03:30","04:30","morning_0900"],
+  ["09:00","10:00","afternoon_1430"],
+  ["14:30","15:30","evening_2000"],
+]);
 
 const DEDUPE_WINDOW_MIN = 25;
 const TRIGGER_COOLDOWN_MS = 10_000;
@@ -53,14 +64,6 @@ const ALLOWED_SLOTS = new Set([
   "morning_0900",
   "afternoon_1430",
   "evening_2000",
-]);
-
-const IGNORED_RUN_CONCLUSIONS = new Set([
-  "failure",
-  "cancelled",
-  "timed_out",
-  "startup_failure",
-  "skipped",
 ]);
 
 const IGNORED_RUN_TITLE_RE = /\b(dry[-_ ]?run|preflight|auth[-_ ]?check|token[-_ ]?health)\b/i;
@@ -117,7 +120,7 @@ export async function hasRecentRun(env, workflowFile, windowMin = DEDUPE_WINDOW_
     return runs.some((run) => {
       if (!run) return false;
       if (run.event !== "schedule" && run.event !== "workflow_dispatch") return false;
-      if (run.conclusion && IGNORED_RUN_CONCLUSIONS.has(String(run.conclusion).toLowerCase())) {
+      if (run.status === "completed" || run.conclusion) {
         return false;
       }
       if (IGNORED_RUN_TITLE_RE.test(String(run.display_title || run.name || ""))) {
@@ -152,7 +155,10 @@ async function missing(env, job, ms) {
   const response = await fetch(url, {cache: "no-store", redirect: "error"}).catch(() => null);
   if (!response?.ok) throw new Error("Receipt check unavailable");
   const day = new Date(ms + 19800000).toISOString().slice(0, 10);
-  const count = (await response.json())[day] ?? 0;
+  const receipts = await response.json();
+  const slots = receipts.slots?.[day];
+  if (Array.isArray(slots)) return !slots.includes(job.slot);
+  const count = receipts[day] ?? 0;
   if (!Number.isInteger(count) || count < 0) throw new Error("Invalid receipt count");
   return count < job.due;
 }
@@ -233,15 +239,20 @@ export default {
     const work = Promise.allSettled(
       jobs.map(async (job) => {
         const wf = env[job.workflowEnvKey] || job.defaultWorkflow;
-        if (!(await missing(env, job, event.scheduledTime))) return;
-        if (await hasRecentRun(env, wf, DEDUPE_WINDOW_MIN, event.scheduledTime || Date.now())) {
-          console.log(`[cron] ${utcKey} UTC (${job.ist}): ${job.channel} already ran in the last ${DEDUPE_WINDOW_MIN}m -> skipping duplicate dispatch.`);
+        if (job.action === "create_scripts") {
+          return dispatchWorkflow(env, wf, {action:job.action, slot:"all", dry_run:"false"});
+        }
+        // The runner also checks current receipts. A counter outage must not
+        // prevent the primary job from starting.
+        if (!(await missing(env, job, event.scheduledTime).catch(() => true))) return;
+        if (job.retry && await hasRecentRun(env, wf, 60, event.scheduledTime || Date.now())) {
+          console.log(`[cron] ${utcKey} UTC (${job.ist}): ${job.channel} has an active run -> skipping duplicate dispatch.`);
           return { workflowFile: wf, skipped: "recent_run" };
         }
         console.log(`[cron] ${utcKey} UTC (${job.ist}): triggering ${job.channel} -> ${wf} (due=${job.due})`);
         return dispatchWorkflow(env, wf, {
           action: job.action || "run_catchup",
-          slot: "all",
+          slot: job.slot,
           dry_run: "false",
           due_gate: "true",
         });
