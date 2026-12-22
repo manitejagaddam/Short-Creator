@@ -35,17 +35,11 @@ core/channels/*/credentials/
 core/channels/*/output/
 core/channels/*/logs/
 node_modules/
-zinker/web/node_modules/
-tinygenius/web/node_modules/
 tmp/
-.wrangler/
 pyrefly.toml
 .vscode/
 
 
-# Rebuilt from dashboard lockfiles
-/tinygenius/web/dist/
-/zinker/web/dist/
 .ruff_cache/
 /.ai-quota.sqlite3*
 

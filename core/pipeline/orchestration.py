@@ -8,16 +8,16 @@ from core.scripts_store import (
     has_prepared_script,
     sync_scripts_file,
 )
-from core.studio_readback import readback_studio_edits
+from core.pipeline.episode_sync import readback_episode_edits
 
 
 class OrchestrationMixin:
-    def _apply_studio_readback(self, state: dict[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
+    def _sync_episode_edits(self, state: dict[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
         """Merge Studio (Supabase) edits for not-yet-uploaded episodes into `state` (best-effort)."""
         if dry_run:
             return {"ok": True, "skipped": True, "reason": "dry_run", "merged": {}}
         try:
-            res = readback_studio_edits(
+            res = readback_episode_edits(
                 self.store,
                 self.plugin,
                 state,
@@ -35,7 +35,7 @@ class OrchestrationMixin:
                 )
             return res
         except Exception as exc:
-            self._warn("Studio read-back failed (continuing with local state): %s", exc)
+            self._warn("Episode sync failed (continuing with local state): %s", exc)
             return {"ok": False, "skipped": True, "reason": str(exc), "merged": {}}
 
     def _run_replenish(self, state: dict[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
@@ -206,7 +206,7 @@ class OrchestrationMixin:
         # Plugin hook FIRST: let the channel append new pending episodes (topics/scripts chosen by
         # the LLM from daily web context) before we decide how many scripts still need preparing.
         replenish_res = self._run_replenish(state, dry_run=dry_run)
-        self._apply_studio_readback(state, dry_run=dry_run)
+        self._sync_episode_edits(state, dry_run=dry_run)
         if not callable(prepare_fn):
             return {
                 "channel": self.cfg.slug,

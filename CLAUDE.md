@@ -14,8 +14,7 @@ Two fully automated short-video channels (YouTube Shorts + Instagram Reels + Fac
 
 Shared engine: `core/` (`core/runner.py` `BasePipelineRunner`, `core/storage.py`, `core/config.py`, `core/telemetry.py`,
 `core/shared/*`, `core/plugins/base.py`). Channels are thin plugins over it; channel config lives in
-`core/channels/<slug>/channel.yaml`. Studio dashboards: `tinygenius/web/`, `zinker/web/` (React/Vite, Supabase, deployed to
-Cloudflare Workers). Pipelines run on GitHub Actions (`.github/workflows/`), state is committed back to git.
+`core/channels/<slug>/channel.yaml`. Pipelines run on GitHub Actions. Runtime state lives in Supabase.
 
 ## Hard constraints (never break)
 - **$0 / free-tier only** (`FREE_TIER_ONLY=true`). No paid APIs, no paid hosting. Flag anything that could cost money
@@ -39,7 +38,7 @@ Cloudflare Workers). Pipelines run on GitHub Actions (`.github/workflows/`), sta
   state schemas (`tinygenius/data/episodes_status.json`, `zinker/data/stickman_episodes.json`) — read old formats.
 - Working tree uses LF in places but git warns about CRLF; SQL/yaml files may be CRLF — preserve line endings when scripting edits.
 - Prefer one shared helper over per-channel copies; recent shared modules: `core/shared/util.py`, `core/shared/quota_ledger.py`,
-  `core/shared/web_search.py`, `core/studio_readback.py`.
+  `core/shared/web_search.py`, `core/pipeline/episode_sync.py`.
 
 ## Architecture notes you will need
 - **Plugin contract** (`core/plugins/base.py`): `generate_episode_media`, `build_metadata`, `prepare_episode_script`,
@@ -64,7 +63,7 @@ Cloudflare Workers). Pipelines run on GitHub Actions (`.github/workflows/`), sta
 - **YouTube quota ledger:** `core/shared/quota_ledger.py` → `<data_dir>/quota_ledger.json` (Pacific-date keys). ~2,150 units/episode with
   captions; captions are now OFF (`upload_yt_captions: false`) and optional calls are skipped when budget is tight; uploads that
   don't fit are postponed cleanly. Ledger is advisory (can't see other tools on the same Google project).
-- **Studio edits read-back:** `core/studio_readback.py` merges Supabase edits into pending/generated episodes at run start
+- **Episode edits read-back:** `core/pipeline/episode_sync.py` merges Supabase edits into pending/generated episodes at run start
   (never uploaded ones); best-effort, skipped on dry-run.
 - **CI efficiency:** `core/scripts/due_check.py` (exit 10 = nothing due) gates the expensive install/render steps for plain scheduled
   `run_catchup` only; manual dispatches always run. GitHub keeps only ONE pending run per concurrency group — all jobs that write a
@@ -115,18 +114,15 @@ many times a day — expect rebase conflicts when pushing local changes to these
   any website can POST `/api/actions/run` to `127.0.0.1:8787` (live uploads, settings). Fix: same-origin only, Host check, per-start token.
 - **Zinker cover thumbnail never attaches:** `zinker/cinema_renderer.py` writes `keyframe_<n>.png`, `zinker/plugin.py` `prepare_cover_media`
   looks for `keyframe_01/02/00.png`; `verify_cinema_frame_qa` has no caller. A baked-in-caption keyframe is also not a good cover.
-- Studio: GitHub PAT in `localStorage`, raw `youtube_url`/`instagram_url`/`facebook_url` used in `href` (use an https-only `safeUrl()`),
-  public `studio-media` bucket listing, `dispatch-github` edge function doesn't pin `ref`/enum-validate inputs, both web apps are near-duplicates.
 - Slot re-timing (`apply_slot_adjustments`) only edits `publish_time_ist`; real publish time is whenever the cron fires.
 - Analytics/learning is statistically weak: only the last 30 videos are collected; add 24h/48h/7d snapshots + age-normalised scoring.
 - `telemetry.py` is ~3,200 lines; legacy `tinygenius/uploaders` and `zinker/uploaders` duplicate ~4.4k lines of core.
 - New code is untested live: LLM-written Zinker/Tiny Genius scripts and hook styles, BGM/stinger/loudness by ear, DuckDuckGo from GitHub IPs,
-  job-level `concurrency:` on reusable-workflow jobs, the `due_gate`, Studio read-back against real data, `cron_worker.js` dedupe
-  (deploy the worker only after the workflow changes are on `main`).
+  job-level `concurrency:` on reusable-workflow jobs, the `due_gate`, episode sync and scheduled retry deduplication.
 
 ## Backlog of ideas (not yet built)
 Retention-curve scene autopsy (`audienceRetention`), performance ledger + Thompson-sampling bandit for slot/hook/track, title A/B swap
-(`videos.update` after ~6 h), render-ahead + exact-minute publish via Cloudflare cron worker, first-hour comment-reply sweeper on all
+(`videos.update` after ~6 h), render-ahead + exact-minute publish via scheduled jobs, first-hour comment-reply sweeper on all
 platforms, comment-to-episode loop, winner sequels/evergreen remix, weekly best-of/volume compilations, Threads/Telegram/Pinterest
-cross-posting, quality-gated cadence governor (hold weak episodes; 6/day on a new channel may cannibalise itself), Studio hook leaderboard,
+cross-posting, quality-gated cadence governor (hold weak episodes; 6/day on a new channel may cannibalise itself), hook leaderboard,
 posting-time heatmap, drag-reschedule calendar, weekly-clean-up of `addons.md` (gitignored backlog file at repo root).

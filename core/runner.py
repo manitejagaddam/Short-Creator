@@ -138,7 +138,7 @@ class BasePipelineRunner(
             print(text.encode("ascii", "replace").decode("ascii"))
 
     def _log_msg(self, level: str, msg: str) -> None:
-        """Adapter for helpers (e.g. Studio read-back) that take a `(level, message)` logger."""
+        """Adapter for helpers (e.g. Episode sync) that take a `(level, message)` logger."""
         if level in {"warning", "error"}:
             self._warn(msg)
         else:
@@ -388,7 +388,7 @@ class BasePipelineRunner(
 
         with self._state_lock:
             # Keep pending IDs in the private tracker across ephemeral runners.
-            # Rebuild rows from the latest state so Studio edits survive retries.
+            # Rebuild rows from the latest state so episode edits survive retries.
             pending = set(state.get("_pending_episode_sync", []))
             current_snaps: dict[int, str] = {}
             changed_episodes: list[dict[str, Any]] = []

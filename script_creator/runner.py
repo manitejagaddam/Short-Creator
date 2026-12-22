@@ -445,7 +445,7 @@ def run(
     if state is None:
         state = runner.load_episodes()
         if live:
-            runner._apply_studio_readback(state, dry_run=False)
+            runner._sync_episode_edits(state, dry_run=False)
     episodes = state["episodes"]
     long_file = cfg.paths.data_dir / "long_episodes.json"
     longs = (

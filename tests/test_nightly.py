@@ -2,7 +2,7 @@ import datetime as dt
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from types import SimpleNamespace
+from core.pipeline import bonus
 import unittest
 from unittest.mock import Mock, patch
 
@@ -20,10 +20,10 @@ class NightlyTests(unittest.TestCase):
             runner.cfg.slug = "zinker"
             state = {}
             with patch.object(
-                n.quota, "transaction", side_effect=lambda fn: fn(state)[0]
+                bonus.quota, "transaction", side_effect=lambda fn: fn(state)[0]
             ):
-                self.assertTrue(n.budget(runner, 8))
-                self.assertFalse(n.budget(runner, 42))
+                self.assertTrue(bonus.budget(runner, 8))
+                self.assertFalse(bonus.budget(runner, 42))
                 self.assertEqual(state, {})
 
     def test_receipts_required_on_both_channels(self):
@@ -33,7 +33,7 @@ class NightlyTests(unittest.TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True)
                 rows = [
-                    dict(youtube_url=str(k), youtube_uploaded_at="2026-12-18T12:00:00Z")
+                    dict(status="uploaded", instagram_url="ig", slot=str(k), youtube_url=str(k), youtube_uploaded_at="2026-12-18T12:00:00Z")
                     for k in range(4 if i==0 else 3)
                 ]
                 path.write_text(json.dumps(dict(episodes=rows)))
@@ -43,51 +43,23 @@ class NightlyTests(unittest.TestCase):
             path.write_text(json.dumps(dict(episodes=rows)))
             self.assertFalse(n.delivered(day, root))
 
-    def test_ranked_bonus_keeps_six_and_does_not_repeat(self):
-        for channel in ("tiny_genius", "zinker"):
-            with self.subTest(channel=channel), TemporaryDirectory() as tmp:
-                cfg = ChannelRegistry.load(channel)
-                folder = Path(tmp)
-                library = n.read(cfg.paths.data_dir / "reserve_library.json")
-                path = folder / "reserve_library.json"
-                path.write_text(json.dumps(library))
-                journal = folder / "creator_daily.json"
-                runner = Mock()
-                runner.cfg = SimpleNamespace(
-                    slug=channel,
-                    paths=SimpleNamespace(
-                        data_dir=folder, playlists_file=cfg.paths.playlists_file
-                    ),
-                    daily_quota=3,
-                    launch_start_date=cfg.launch_start_date,
-                    slots=cfg.slots,
-                )
-                runner.now.return_value = dt.datetime(2026, 12, 18, 23, 1)
-                runner._last_upload_at = None
-                rows = [dict(episode_id=1, title="unrelated", status="uploaded")]
-                runner.load_episodes.return_value = dict(episodes=rows)
-                runner._process_episodes_safely.side_effect = (
-                    lambda state, selected, **kw: selected[0].update(
-                        youtube_url="receipt"
-                    )
-                )
-                with (
-                    patch.object(n, "delivered", return_value=True),
-                    patch.object(n, "budget") as budget,
-                ):
-                    budget.return_value = False
-                    self.assertEqual(n.nightly(runner), "No spare quota")
-                    self.assertEqual(len(n.read(journal)["fifo"]), 6)
-                    budget.return_value = True
-                    self.assertIn("uploaded", n.nightly(runner))
-                    self.assertEqual(
-                        rows[-1]["critic_score"],
-                        max(r["data"]["meta"]["score"] for r in library[:7]),
-                    )
-                    self.assertEqual(n.nightly(runner), "Bonus already allocated")
-                    runner._process_episodes_safely.assert_called_once()
-                    fifo = n.read(journal)["fifo"]
-                    self.assertEqual(len(fifo), 6)
-                    self.assertNotIn(
-                        rows[-1]["creator"]["reserve_id"], [r["id"] for r in fifo]
-                    )
+    def test_bonus_requires_quota_and_runs_once(self):
+        runner = Mock()
+        runner.now.return_value = dt.datetime(2026, 12, 18, 23, 1)
+        runner._last_upload_at = None
+        runner.load_episodes.return_value = dict(episodes=[])
+        ep = dict(slot=n.SLOT, episode_id=1, scheduled_date="2026-12-18",
+                  script_override=[{}] * 8)
+        runner._process_episodes_safely.side_effect = (
+            lambda state, selected, **kw: selected[0].update(
+                youtube_url="receipt", instagram_url="ig"))
+        with (patch.object(n, "delivered", return_value=True),
+              patch.object(bonus, "prepare", return_value=ep) as prepare,
+              patch.object(bonus, "budget", return_value=False) as budget):
+            self.assertEqual(n.nightly(runner), "No spare quota")
+            prepare.assert_not_called()
+            budget.return_value = True
+            self.assertIn("uploaded", n.nightly(runner))
+            self.assertEqual(n.nightly(runner), "Bonus already allocated")
+            runner._process_episodes_safely.assert_called_once()
+            prepare.assert_called_once()

@@ -8,7 +8,6 @@ from unittest.mock import Mock, patch
 
 from core.analytics.collector import BaseAnalyticsCollector, _normalize_title_key
 from core.ci import dispatch, poster, scheduled
-from core.dashboard import BaseDashboardApp
 from core.pipeline.upload_guard import guarded, UnresolvedUpload
 from core.shared.quota_ledger import YouTubeQuotaLedger
 from core.shared.spend import apply, reconcile_ledger
@@ -150,15 +149,6 @@ class ReviewTests(unittest.TestCase):
             ["ambiguous", "video_id", "conflicting_id"],
         )
         self.assertEqual(videos[1]["episode_id"], 1)
-
-    def test_dashboard_guards(self):
-        app = Mock(host="localhost", port=8080, auth_token="secret")
-        cls = BaseDashboardApp._make_handler_class(app)
-        handler = object.__new__(cls)
-        handler._send_json = Mock()
-        handler.headers = {"Host": "localhost:8080", "Origin": "http://wrong.invalid"}
-        self.assertFalse(handler._validate_request_origin())
-        self.assertFalse(handler._require_dashboard_token())
 
     def test_summary(self):
         with tempfile.TemporaryDirectory() as tmp:

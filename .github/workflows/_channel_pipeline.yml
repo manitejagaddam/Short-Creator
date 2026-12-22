@@ -169,7 +169,7 @@ on:
         default: true
         type: boolean
       due_gate:
-        description: "Apply the early 'anything due?' gate to a plain run_catchup even when not a native cron (used by the Cloudflare cron worker)"
+        description: "Apply the early 'anything due?' gate to a plain run_catchup for manually dispatched runs too"
         required: false
         default: 'false'
         type: string
@@ -292,6 +292,7 @@ jobs:
 
       - name: Prepare rendering tools
         if: steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only'
+        timeout-minutes: 10
         uses: ./.github/actions/setup-media
 
       - name: Reconstruct isolated channel .env and YouTube credentials from secrets
@@ -354,7 +355,7 @@ jobs:
 
       - name: Restore unfinished Short artwork
         id: artwork
-        if: steps.gate.outputs.mode == 'media' && (inputs.action == 'run_catchup' || inputs.action == 'publish_next' || inputs.action == 'run_slot' || inputs.action == 'render_only' || inputs.action == 'regenerate_ep')
+        if: steps.gate.outputs.mode == 'media' && (inputs.action == 'nightly' || inputs.action == 'run_catchup' || inputs.action == 'publish_next' || inputs.action == 'run_slot' || inputs.action == 'render_only' || inputs.action == 'regenerate_ep')
         run: python -m core.ci.cloud_state scenes-restore "$AI_CHANNEL"
 
       - name: Execute channel pipeline action

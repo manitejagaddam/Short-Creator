@@ -297,7 +297,7 @@ class SchedulingMixin:
     ) -> dict[str, Any]:
         """Process incomplete episodes scheduled on or before `target_date`."""
         state = self.load_episodes()
-        self._apply_studio_readback(state, dry_run=dry_run)
+        self._sync_episode_edits(state, dry_run=dry_run)
         episodes = state.get("episodes") or []
         if not dry_run and not render_only:
             sync_dispatch_times(self, state)
@@ -461,7 +461,7 @@ class SchedulingMixin:
     ) -> dict[str, Any]:
         """Process episodes matching `--ep`, `--day`, `--date`, `--week`, `--schedule-days`, or `--slot`."""
         state = self.load_episodes()
-        self._apply_studio_readback(state, dry_run=dry_run)
+        self._sync_episode_edits(state, dry_run=dry_run)
         episodes = state.get("episodes") or []
         if not dry_run and not render_only:
             sync_dispatch_times(self, state)

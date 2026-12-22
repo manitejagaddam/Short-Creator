@@ -1,19 +1,4 @@
-"""Best-effort read-back of Studio (web) episode edits from Supabase into local pipeline state.
-
-Studio saves edits to Supabase only, while the pipeline loads episodes from the git JSON and
-upserts them over Supabase -- so, without this module, web edits to pending episodes were
-silently overwritten. At the start of a run the runner calls `readback_studio_edits(...)`:
-
-* only episodes whose local status is `pending` / `generated` (never `uploaded`/`scheduled`)
-  are considered, and only fields that are (a) Studio-editable (`BASE_READBACK_FIELDS` plus
-  `plugin.extra_editable_fields()`), and (b) actual columns of this channel's Supabase table
-  (so local-only fields such as `script_override`, `comment_cta`, ... are never touched);
-* status, platform URLs/ids, media paths and scheduling state are never overwritten;
-* a field is merged only when the Supabase value differs from what the pipeline would push for the
-  local episode (`store.sanitize_episode`) AND the Supabase row is not older than the local
-  record (`updated_at`; a DB trigger bumps it on every write, so equal values never conflict);
-* any problem (no config, HTTP error, bad row) is logged and skipped -- never raised.
-"""
+"""Merge newer Supabase edits while protecting published episodes."""
 
 from __future__ import annotations
 
@@ -26,7 +11,7 @@ from core.shared.util import parse_iso_dt
 
 READBACK_STATUSES: tuple[str, ...] = ("pending", "generated")
 
-# Studio-editable episode fields (superset across channels; filtered by table columns at runtime).
+# User-editable episode fields (superset across channels; filtered by table columns at runtime).
 BASE_READBACK_FIELDS: frozenset[str] = frozenset(
     {
         "title",
@@ -96,7 +81,7 @@ def editable_readback_fields(plugin: Any, columns: set[str]) -> list[str]:
     return sorted(allowed & set(columns))
 
 
-def readback_studio_edits(
+def readback_episode_edits(
     store: Any,
     plugin: Any,
     state: dict[str, Any],
@@ -106,7 +91,7 @@ def readback_studio_edits(
     slots: dict[str, Any] | None = None,
     log: LogFn | None = None,
 ) -> dict[str, Any]:
-    """Merge newer Studio edits from Supabase into `state['episodes']` in place.
+    """Merge newer episode edits from Supabase into `state['episodes']` in place.
 
     Returns a summary: `{"ok", "skipped", "reason", "merged": {episode_id: [fields]}}`.
     Never raises.
@@ -123,11 +108,11 @@ def readback_studio_edits(
     try:
         if store is None or not getattr(store, "configured", False):
             summary.update(skipped=True, reason="supabase_not_configured")
-            _log("info", "Studio read-back skipped: Supabase not configured for this channel.")
+            _log("info", "Episode sync skipped: Supabase not configured for this channel.")
             return summary
         if not store.can_write():
             summary.update(skipped=True, reason="supabase_no_auth")
-            _log("info", "Studio read-back skipped: no usable Supabase credentials.")
+            _log("info", "Episode sync skipped: no usable Supabase credentials.")
             return summary
 
         episodes = [ep for ep in (state.get("episodes") or []) if isinstance(ep, dict)]
@@ -151,7 +136,7 @@ def readback_studio_edits(
         rows = store.fetch_episode_rows(fields, statuses=READBACK_STATUSES)
         if rows is None:
             summary.update(ok=False, reason="fetch_failed")
-            _log("warning", "Studio read-back: could not fetch Supabase episodes; continuing with local state.")
+            _log("warning", "Episode sync: could not fetch Supabase episodes; continuing with local state.")
             return summary
         by_id: dict[int, dict[str, Any]] = {}
         for row in rows:
@@ -168,7 +153,7 @@ def readback_studio_edits(
                 if row is None:
                     continue
                 if str(row.get("status") or "").strip().lower() == "uploaded":
-                    _log("warning", f"Studio read-back: Ep {eid} is 'uploaded' in Supabase but local is not; skipped.")
+                    _log("warning", f"Episode sync: Ep {eid} is 'uploaded' in Supabase but local is not; skipped.")
                     continue
                 expected = store.sanitize_episode(ep)
                 accepted = [expected]
@@ -223,13 +208,13 @@ def readback_studio_edits(
                     ep["creator_locked"] = True
                 ep["updated_at"] = stamp
                 summary["merged"][eid] = sorted(diffs)
-                _log("info", f"Studio read-back: merged Ep {eid} fields {sorted(diffs)} from Supabase.")
+                _log("info", f"Episode sync: merged Ep {eid} fields {sorted(diffs)} from Supabase.")
             except Exception as exc:  # one bad row never blocks the rest
-                _log("warning", f"Studio read-back: Ep {ep.get('episode_id')} skipped: {exc}")
+                _log("warning", f"Episode sync: Ep {ep.get('episode_id')} skipped: {exc}")
         return summary
     except Exception as exc:
         summary.update(ok=False, reason=f"error: {exc}")
-        _log("warning", f"Studio read-back failed (continuing with local state): {exc}")
+        _log("warning", f"Episode sync failed (continuing with local state): {exc}")
         return summary
 
 
@@ -238,5 +223,5 @@ __all__ = [
     "NEVER_MERGE_FIELDS",
     "READBACK_STATUSES",
     "editable_readback_fields",
-    "readback_studio_edits",
+    "readback_episode_edits",
 ]

@@ -12,6 +12,25 @@ def due_status(channel):
     ).returncode
 
 
+def already_delivered(channel, slot):
+    """Skip the media toolchain when a primary or retry already has both receipts."""
+    import json
+    from datetime import datetime
+    from pathlib import Path
+    if __package__:
+        from core.ci.cloud_state import CHANNELS
+        from core.ci.publication_status import IST, fully_delivered
+    else:  # CI bootstrap runs before PyYAML and media dependencies are installed.
+        from cloud_state import CHANNELS
+        from publication_status import IST, fully_delivered
+
+    folder, _, tracker = CHANNELS[channel]
+    path = Path(folder) / "data" / tracker
+    today = datetime.now(IST).date()
+    return any(row.get("slot") == slot and fully_delivered(row, today)
+               for row in json.loads(path.read_text(encoding="utf8"))["episodes"])
+
+
 def plan(env):
     action = env.get("INPUT_ACTION") or "run_catchup"
     if env.get("INPUT_DRY_RUN") == "true" or action == "dry_run":
@@ -20,6 +39,11 @@ def plan(env):
         env.get("EVENT_NAME") == "schedule" or env.get("INPUT_DUE_GATE") == "true"
     )
     targeted = any(env.get("INPUT_" + key) for key in ("EP", "DAY", "DATE"))
+    if (action == "run_catchup" and env.get("EVENT_NAME") == "schedule"
+            and not targeted and env.get("INPUT_FORCE") != "true"
+            and env.get("INPUT_SLOT") not in (None, "", "all")
+            and already_delivered(env["INPUT_CHANNEL"], env["INPUT_SLOT"])):
+        return "skip"
     targeted = targeted or env.get("INPUT_SLOT") not in (None, "", "all")
     if (
         action == "run_catchup"
@@ -34,6 +58,7 @@ def plan(env):
             print("::warning::Due check failed. Continuing with full catch-up.")
     if action in {
         "run_catchup",
+        "nightly",
         "publish_next",
         "run_slot",
         "schedule_days",

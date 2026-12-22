@@ -170,7 +170,7 @@ class Scripts(unittest.TestCase):
             cfg=cfg,
             now=lambda: NOW,
             load_episodes=lambda: state,
-            _apply_studio_readback=Mock(),
+            _sync_episode_edits=Mock(),
             save_episodes=Mock(),
         )
 

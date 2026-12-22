@@ -13,7 +13,7 @@ CHANNEL_ONLY = {
 COMMON = (
     SHARED
     | LONG
-    | {"create_scripts"}
+    | {"create_scripts", "nightly"}
     | {
         "run_catchup",
         "publish_next",
@@ -65,6 +65,8 @@ def commands(env):
         target = env.get("INPUT_SLOT") or "all"
         return [runner + ["--catch-up", mode, "--slot", target, "--include-future-today",
                           "--min-gap-minutes", "0"]]
+    if action == "nightly":
+        return [["-m", "core.ci.nightly", "--channel", channel, mode]]
     if action == "create_scripts":
         return [["-m", "core.topics", "--channel", channel, mode]]
     if action in SHARED:

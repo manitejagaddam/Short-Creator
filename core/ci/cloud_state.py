@@ -142,15 +142,6 @@ class Cloud:
             raise RuntimeError("Corrupt cloud snapshot")
         return data
 
-    def sign_counter(self):
-        r = self.request(
-            "POST",
-            f"/storage/v1/object/sign/{BUCKET}/delivery.json",
-            json={"expiresIn": 31536000},
-        ).json()
-        return self.url + "/storage/v1" + r["signedURL"]
-
-
 def connection(channel, shared=False):
     prefix = "QUOTA_" if shared else "STATE_"
     url = os.getenv(prefix + "SUPABASE_URL")
@@ -280,7 +271,7 @@ def publish_counter(db, root):
     key = "ready-v1-" + db.channel
     ready = {str(day): _shorts_ready_on(str(day), db.channel) for day in days}
     prior = ledger.read(key, True) or {}
-    if not ledger.set(key, {"days": ready, "counts": counter}, prior.get("rev")):
+    if not ledger.set(key, {"days": ready, "counts": counter, "published_slots": delivered}, prior.get("rev")):
         raise RuntimeError("Concurrent readiness update")
 
 
@@ -326,7 +317,6 @@ def main():
             "scenes-save",
             "scenes-restore",
             "recover",
-            "sign",
         ],
     )
     parser.add_argument("channel", choices=CHANNELS)
@@ -357,11 +347,6 @@ def main():
         marker = temp / "cloud-state.json"
         updated = save(db, root, json.loads(marker.read_text()))
         marker.write_text(json.dumps(updated))
-    elif opts.mode == "sign":
-        url = db.sign_counter()
-        print("::add-mask::" + url)
-        with open(os.environ["GITHUB_ENV"], "a") as out:
-            print(opts.channel.upper() + "_COUNTER=" + url, file=out)
     else:
         from core.ci.cloud_media import media
 
