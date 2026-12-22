@@ -371,6 +371,9 @@ def write_story(cfg, original, topic, client):
     prompt = (
         COMMON + "\n" + NARRATOR + "\n" + (TENGLISH + "\n" + KIDS if tiny else COMEDY)
     )
+    prompt += (" Return exactly eight complete scenes. Use only positive, family-safe visual descriptions. "
+               "Describe framing as a camera view. Omit negative prompt lists. "
+               "Each scene needs narration and image_prompt. End with a resolved payoff.")
     request = {"topic": topic}
     item = topic.get("chapter") or {}
     if item.get("library"):
@@ -395,14 +398,23 @@ def write_story(cfg, original, topic, client):
             raise ValueError("Writer returned no JSON")
         try:
             return _assemble_story(cfg, copy.deepcopy(ep), topic, draft, source)
-        except StoryRevision as exc:
+        except (ValueError, KeyError, TypeError) as exc:
             if attempt:
                 raise
-            # Keep the second request small. No new topic search or critic agent.
-            request["revision"] = str(exc)
-            request["previous_lines"] = [
-                [sc.get("speaker"), sc.get("narration")] for sc in draft["scenes"]
-            ]
+            # Use the existing single revision budget for malformed output too.
+            # Never echo a rejected visual prompt into the next request.
+            corrections = {
+                "Unsafe visual prompt": "Rewrite every visual as a safe everyday action with props and expressions. Only describe what is visible.",
+                "Incomplete story": "Return exactly 8 complete scene objects in the scenes array, with a beginning, escalation and ending.",
+                "Missing voice or image prompt": "Fill in narration and image_prompt for all eight scenes.",
+            }
+            request["revision"] = str(exc) if isinstance(exc, StoryRevision) else corrections.get(
+                str(exc), "Rebuild the full family-safe story with every required field and a specific original title."
+            )
+            if isinstance(exc, StoryRevision):
+                request["previous_lines"] = [
+                    [sc.get("speaker"), sc.get("narration")] for sc in draft["scenes"]
+                ]
 
 
 class StoryRevision(ValueError):
@@ -442,8 +454,11 @@ def check_narration(scenes, tiny):
 
 def _assemble_story(cfg, ep, topic, draft, source):
     tiny = cfg.slug == TINY
-    if not 7 <= len(draft.get("scenes", [])) <= 10:
+    scenes = draft.get("scenes") if isinstance(draft, dict) else None
+    if not isinstance(scenes, list) or not 7 <= len(scenes) <= 10 or not all(isinstance(sc, dict) for sc in scenes):
         raise ValueError("Incomplete story")
+    if not isinstance(draft.get("title"), str):
+        raise ValueError("Invalid title")
     title = draft["title"].strip()[:95]
     if not title or is_unsafe_headline(title):
         raise ValueError("Invalid title")
@@ -462,7 +477,7 @@ def _assemble_story(cfg, ep, topic, draft, source):
         sc["speaker"] = "Narrator"
         sc["speaker_badge"] = "STORY"
         sc["image_prompt"] = sc.get("image_prompt") or sc.get("visual_prompt")
-        if not sc["narration"].strip() or not sc["image_prompt"]:
+        if not all(isinstance(sc.get(k), str) and sc[k].strip() for k in ("narration", "image_prompt")):
             raise ValueError("Missing voice or image prompt")
         if is_unsafe_visual_prompt(sc["image_prompt"]):
             raise ValueError("Unsafe visual prompt")
@@ -477,7 +492,7 @@ def _assemble_story(cfg, ep, topic, draft, source):
                 visual_prompt=look + sc["image_prompt"],
                 image_query=sc.get("image_query") or title,
             )
-            if not re.search("[A-Za-z]", sc["subtitle_tenglish"]) or not re.search(
+            if not re.search("[A-Za-z]", sc.get("subtitle_tenglish") or "") or not re.search(
                 r"[ఀ-౿]", sc["narration"]
             ):
                 raise StoryRevision(

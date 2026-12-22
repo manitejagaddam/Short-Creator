@@ -247,6 +247,23 @@ class DailyTopics(unittest.TestCase):
                 self.assertEqual(scenes[-2]["pause_after_sec"], 0.6)
                 self.assertEqual(scenes[-2]["duration_hint"], 5.0)
 
+    def test_repair_incomplete_and_rejected_visual(self):
+        for invalid in ("short", "visual"):
+            bad = draft(False)
+            if invalid == "short":
+                bad["scenes"] = bad["scenes"][:3]
+            else:
+                bad["scenes"][0]["image_prompt"] = "gunshots"
+            client = Mock()
+            client.generate_json.side_effect = [(bad, "mock"), (draft(False), "mock")]
+            result = topics.write_story(
+                ChannelRegistry.load("zinker"), dict(episode_id=1),
+                dict(title="Exam", category="school", angle="Test"), client
+            )
+            self.assertGreaterEqual(len(result["story_override"]["scenes"]), 7)
+            self.assertNotIn("gunshots", client.generate_json.call_args.args[0])
+            self.assertEqual(client.generate_json.call_count, 2)
+
     def test_revision_limit(self):
         bad = draft(False)
         for sc in bad["scenes"]:
