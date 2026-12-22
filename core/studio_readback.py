@@ -202,6 +202,9 @@ def readback_studio_edits(
                         ep[field] = "" if field not in ("youtube_tags",) else []
                     else:
                         ep[field] = value
+                if "slot" in diffs or "publish_time_ist" in diffs:
+                    for key in ("slot_time_adjusted_from", "slot_time_adjusted_at", "slot_time_adjusted_reason"):
+                        ep.pop(key, None)
                 if "slot" in diffs and "publish_time_ist" not in diffs and slots:
                     slot_def = slots.get(str(diffs["slot"] or "").strip())
                     slot_time = getattr(slot_def, "time_ist", None) if slot_def is not None else None

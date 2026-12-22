@@ -13,6 +13,30 @@ from zinker.long_runner import DEFAULT_MAX_IMAGES_PER_DAY
 
 
 class PublicationQueue(unittest.TestCase):
+    def test_fixed_daily_schedule_preserves_manual_edits(self):
+        from core.config import ChannelRegistry
+        from core.analytics.slot_optimizer import SlotOptimizer
+        from core.pipeline.scheduling import restore_dispatch_times
+
+        for channel, slot, start, shifted in (
+            ("tiny_genius", "slot_1_0730", "07:30", "09:30"),
+            ("zinker", "afternoon_1430", "14:30", "16:30"),
+        ):
+            cfg = ChannelRegistry.load(channel)
+            row = dict(episode_id=48, status="pending", slot=slot, scheduled_date="2026-12-22",
+                       publish_time_ist=shifted, slot_time_adjusted_from=start,
+                       slot_time_adjusted_reason=f"Sunday SlotOptimizer shifted {slot} {start} -> {shifted} IST")
+            others = [dict(row, **changes) for changes in (
+                dict(publish_time_ist="17:12"), dict(status="uploaded"), dict(youtube_url="receipt"),
+                dict(slot_time_adjusted_reason="manual"), dict(scheduled_date="2026-12-21"))]
+            self.assertEqual(restore_dispatch_times(cfg, [row, *others], "2026-12-22"), [48])
+            self.assertEqual(row["publish_time_ist"], start)
+            self.assertEqual(others[0]["publish_time_ist"], "17:12")
+            self.assertEqual(restore_dispatch_times(cfg, [row], "2026-12-22"), [])
+            report = SlotOptimizer([cfg]).apply_slot_adjustments(cfg, {"sample_count": 30}, episodes=[row])
+            self.assertEqual(report["skipped_reason"], "fixed_dispatch_schedule")
+            self.assertEqual(row["publish_time_ist"], start)
+
     def test_late_spacing_only_for_due_primary_slots(self):
         runner = Mock(_min_gap_override=None)
         runner.cfg.slots = {"primary": {}}

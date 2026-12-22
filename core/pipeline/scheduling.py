@@ -12,6 +12,38 @@ from core.shared.util import (
 )
 
 
+def restore_dispatch_times(cfg, episodes, today):
+    """Undo only identifiable optimizer edits for fixed daily slots."""
+    if not cfg.extra.get("daily_topics"):
+        return []
+    restored = []
+    for ep in episodes:
+        slot = ep.get("slot")
+        if (slot not in cfg.slots or ep.get("status") not in ("pending", "generated")
+                or (ep.get("scheduled_date") or "") < today
+                or any(ep.get(k) for k in ("youtube_url", "instagram_url", "ig_media_id",
+                                           "facebook_url", "upload_operations"))):
+            continue
+        target = cfg.slots[slot].time_ist
+        current = ep.get("publish_time_ist")
+        reason = ep.get("slot_time_adjusted_reason") or ""
+        if (current and current != target and ep.get("slot_time_adjusted_from") == target
+                and reason.startswith(f"Sunday SlotOptimizer shifted {slot} ")
+                and reason.endswith(f" -> {current} IST")):
+            ep["publish_time_ist"] = target
+            for field in ("slot_time_adjusted_from", "slot_time_adjusted_at", "slot_time_adjusted_reason"):
+                ep.pop(field, None)
+            restored.append(ep["episode_id"])
+    return restored
+
+
+def sync_dispatch_times(runner, state):
+    restored = restore_dispatch_times(runner.cfg, state.get("episodes", []), runner.now().date().isoformat())
+    if restored:
+        runner.save_episodes(state)
+        print(f"Aligned {len(restored)} optimizer-shifted episodes with their daily timers.")
+
+
 class SchedulingMixin:
     def _short_priority(self, ep, launch_start, cutoff):
         """Finish today's playable primary slots first, then other ready work."""
@@ -267,6 +299,8 @@ class SchedulingMixin:
         state = self.load_episodes()
         self._apply_studio_readback(state, dry_run=dry_run)
         episodes = state.get("episodes") or []
+        if not dry_run and not render_only:
+            sync_dispatch_times(self, state)
         launch_start = self._launch_start_date(state)
         resolved_date, _ = self._resolve_target_date(state, explicit_date=target_date)
         cutoff = resolved_date.isoformat()
@@ -426,6 +460,8 @@ class SchedulingMixin:
         state = self.load_episodes()
         self._apply_studio_readback(state, dry_run=dry_run)
         episodes = state.get("episodes") or []
+        if not dry_run and not render_only:
+            sync_dispatch_times(self, state)
         launch_start = self._launch_start_date(state)
         target_date, target_day = self._resolve_target_date(state, explicit_date=date, explicit_day=day)
         schedule_mode = schedule_days is not None and schedule_days > 0

@@ -442,6 +442,14 @@ class SlotOptimizer:
         max_shift_hours: int = 2,
     ) -> dict[str, Any]:
         """Apply bounded SlotOptimizer upload-time shifts to upcoming pending episodes only."""
+        # Cloudflare schedules one primary and one retry for each fixed slot.
+        # Keep the recommendations, but changing only the row would miss both.
+        if cfg.extra.get("daily_topics"):
+            return {
+                "channel": cfg.slug, "applied": False, "dry_run": dry_run,
+                "skipped_reason": "fixed_dispatch_schedule",
+                "shifted_slots": [], "updated_episode_ids": [],
+            }
         sample_count = int(slot_channel.get("sample_count") or 0)
         if sample_count < min_samples:
             return {
