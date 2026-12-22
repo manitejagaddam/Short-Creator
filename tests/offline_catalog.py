@@ -76,13 +76,11 @@ def create():
             chapters = [[] for _ in range(90)]
             for i, (number, *_) in enumerate(KRISHNA, 1):
                 chapters[number - 1].append("@" + str(i))
-            while len(chapters[0]) < 3:
-                chapters[0].append("Test")
-            for chapter in chapters:
-                if not chapter:
-                    chapter.append("Test")
-            for i in range(124 - sum(map(len, chapters))):
-                chapters[-i - 1].append("Test")
+            from tinygenius.story_library import STARTS
+
+            for number, chapter in enumerate(chapters, 1):
+                count = len(STARTS.get(number, (1,)))
+                chapter.extend(["Test"] * (count - len(chapter)))
             write(
                 "story_library",
                 [
