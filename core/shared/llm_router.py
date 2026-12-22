@@ -453,7 +453,6 @@ class LLMClient:
         cascade = self.gemini_model_cascade()
         if not cascade:
             return None, ""
-        full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
         req_timeout = self.config.gemini_timeout if timeout is None else timeout
 
         use_json_mode = json_mode
@@ -461,7 +460,9 @@ class LLMClient:
             url = f"{GEMINI_API_BASE}/{model}:generateContent"
             for attempt in range(2):
                 try:
-                    body: dict[str, Any] = {"contents": [{"parts": [{"text": full_prompt}]}]}
+                    body: dict[str, Any] = {"contents": [{"role": "user", "parts": [{"text": prompt}]}]}
+                    if system_prompt:
+                        body["systemInstruction"] = {"parts": [{"text": system_prompt}]}
                     if use_json_mode:
                         body["generationConfig"] = {"responseMimeType": "application/json"}
                     if max_tokens is not None and max_tokens > 0:

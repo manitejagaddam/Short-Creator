@@ -20,7 +20,7 @@ import json
 import re
 from typing import TYPE_CHECKING, Any
 
-from zinker.story_voice import SHORT, review
+from zinker.story_voice import MODE_DIRECTION, SHORT, review
 from core.shared.llm_router import LLMClient, LLMConfig
 from zinker.brain import (
     banned_cliches,
@@ -1150,11 +1150,7 @@ def build_generation_context(
 
 
 def _beat_rule(mode: str) -> str:
-    return {
-        "daily_short": "An everyday plan works in an unexpected way.",
-        "cringe_tease": "Someone tries to impress a friend and accidentally gives themselves away.",
-        "comedy_long": "Each attempt to fix a small problem makes the final reveal funnier.",
-    }[mode]
+    return MODE_DIRECTION[mode]
 
 
 def _build_generation_prompts(
@@ -1238,7 +1234,8 @@ def _build_generation_prompts(
 
     system_prompt = (
         "You are the head writer of Zinker: hand-drawn watercolour stickman comedy for Indian teens and college students (15-25). "
-        f"{SHORT}\n"
+        f"{SHORT}\n{_beat_rule(mode)}\n"
+        "Adapt any hook, example or edit to third-person storytelling. Never copy dialogue or first-person openings.\n"
         "3) Every character is a hand-drawn STICKMAN (white round head, black ink, big eyes, stretchy limbs), never a realistic or 3D human. "
         "4) NEVER use any character proper names (Zink, Plum, Boing, Pebble, Spark, Zen, or human names like Rohan/Priya/Tim/Sarah) in title, narration, captions or badges; use roles like 'the student', 'his sister' or 'the shopkeeper'. "
         "5) Ground comedy in relatable Indian teen/friend-group chemistry (chai tapri, canteen, hostel, metro, UPI splits, exams, group chats)—or bring that exact desi-friend chaos into comic outer-space/astronaut/zero-gravity scenarios whenever `setting_hint` or premise is Space Comedy!\n"
@@ -1263,7 +1260,7 @@ def _build_generation_prompts(
         "ACTIVE STICKMEN (describe visually in `image_prompt` only):\n"
         f"{archetype_lines}\n\n"
         "RULES:\n"
-        f"1. {_beat_rule(mode)}\n"
+        "1. Open on the action that sets up the payoff.\n"
         "2. Use 8 connected scenes. Let the narrator finish each thought.\n"
         "3. Use duration_hint of 2-9 seconds matched to speech with a brief pause before the reveal.\n"
         "4. Keep character names, acting and stage directions out of narration.\n"
@@ -1308,7 +1305,8 @@ def _rewrite_with_critic(
     min_pass = int((report or {}).get("min_pass_score") or 84)
     system_prompt = (
         "You are the Zinker comedy script doctor (Indian teen stickman comedy). Fix every critic finding in ONE pass: "
-        f"{SHORT}\n"
+        f"{SHORT}\n{_beat_rule(mode)}\n"
+        "Adapt any hook, example or edit to third-person storytelling. Never copy dialogue or first-person openings.\n"
         "last spoken line = punchline with a callback and NO call-to-action (the ask lives in `end_card_text`), "
         "distinct beat-by-beat visuals, stickman art only, and ZERO character names. Return ONLY JSON."
     )

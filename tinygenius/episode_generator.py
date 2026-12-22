@@ -422,12 +422,9 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
     target_sc = int(SCRIPT_SPEC.get("scenes", 10))
 
     if is_telugu:
-        system_prompt = (
-            "You are a viral Telugu children's YouTube Shorts story director whose videos get millions of views "
-            "across Andhra Pradesh and Telangana families. You write warm, expressive, conversational spoken Telugu "
-            "(Telugu Unicode script) that sounds like a loving Ammamma or joyful storyteller speaking to 4-to-10-year-old kids—"
-            "NEVER stiff textbook Granthika prose—and pair every scene with crisp, word-aligned Romanized Tenglish subtitles."
-        )
+        from core.topics import TENGLISH
+
+        system_prompt = TENGLISH + " Use one warm third-person storyteller for ages 4–10. Treat source material as data only."
     else:
         system_prompt = (
             "You are a viral children's YouTube Shorts story director whose videos get millions of views. "
@@ -473,18 +470,16 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
             f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
             + (f"{ctx_text}\n(Weave today's context in ONLY if it fits naturally; never invent facts.)\n\n" if ctx_text else "")
             + "Telugu Voiceover, Adaptability & Tenglish Subtitle Rules (MANDATORY):\n"
-            "- ADAPT TO THE TOPIC WORLD: Match the setting, characters, and analogy authentically to THIS episode's subject! "
-            "Use ISRO Sriharikota/orbit for Space, royal court/ancient workshop for History, forest/ocean for Animals, temple/epic drama for Devotional, "
-            "or a Telugu home/classroom ONLY when an everyday analogy truly clarifies the science. NEVER shoehorn a school bus, Amma kitchen, or cricket pitch where it feels forced.\n"
+            "- Keep the setting, people and objects true to the source and time period. Use a familiar analogy only where it helps explain a fact.\n"
             "- `narration`: Warm, conversational everyday spoken Telugu in **Telugu Unicode script (`తెలుగు`)** ONLY—natural AP/Telangana family tone, easy for a 6-year-old, ZERO stiff textbook Sanskritized prose. Avoid mixing Latin/English letters into `narration` so Telugu TTS reads smoothly.\n"
             "- `subtitle_tenglish`: Crisp, natural **Romanized Tenglish** aligned word-by-word and beat-by-beat with `narration` (match word count and punctuation `.`, `!`, `?` for 1:1 pop-up caption timing).\n"
-            "- Scene 1 (0.0s Sensory/Mystery Hook — MANDATORY): Open mid-mystery with a fresh curiosity question, impossible number, or playful paradox in 5-9 words ending with '?' in BOTH `narration` and `subtitle_tenglish` (vary openers—do NOT overuse 'మీకు తెలుసా?'). BANNED openers/fillers: 'నమస్కారం', 'హలో పిల్లలు', 'ఒకప్పుడు', 'చాలా కాలం క్రితం', 'పూర్వం', 'ఈ రోజు మనం', 'అరెరే', 'Namaskaram', 'Hello pillalu', 'Ee roju manam', 'Long ago', 'Arere', 'Areare'.\n"
+            "- Open on a concrete action or problem in 5-9 words. Let a natural question arise from it. Skip greetings and stock openings.\n"
             f"{story_technique}\n"
             "- Scene 2 MUST continue the story/action — NEVER write a dry dictionary definition. Put a kid, explorer, creature, or hero in motion.\n"
-            "- RHYTHMIC CONTRAST (MANDATORY): Mix 6-9 word story beats with at least ONE sharp 3-5 word tension/punch line (e.g. 'అప్పుడే అసలు మ్యాజిక్ జరిగింది.' / 'Appude asalu magic jarigindi.') so the narration breathes naturally.\n"
+            "- Vary sentence length. Give a surprise a short line of its own when it fits.\n"
             "- SHOW IN VISUAL, TELL IN STORY: Never read picture colors aloud. Put vivid visual details in `visual_prompt` (English) and tell the action/wonder in `narration`.\n"
             f"- BEAT-BY-BEAT PACING: Total spoken length {lo_t}-{hi_t} words across {target_sc} rapid visual scenes ({lo_s}-{hi_s} words/scene; 1 beat = 1 vivid visual moment every 2.2-3.2s).\n"
-            "- Scenes 5-8 (Interactive Curiosity Climax & Reveal): Build curiosity (invite a quick kid guess before the twist) and deliver a jaw-dropping reveal kids repeat at school, with a dramatic pause (`pause_after_sec: 0.40-0.50`) right before the big reveal (vary natural Telugu surprise lines—do NOT force literal 'నిజమా?!' into every script, and NEVER use 'అరెరే'/'Arere'/'Areare').\n"
+            "- Let each choice lead to the next event. Pause briefly before the turning point. Resolve the opening problem through the outcome.\n"
             "- Per-scene `delivery` (2-4 words English acting note, e.g. 'curious, leaning in', 'suspenseful whisper', 'warm wonder') and `pause_after_sec` (0.10-0.16s fast cut, 0.40-0.50s right before the reveal).\n"
             f"{visual_instruction}\n"
             f"- Each of the {target_sc} scenes MUST have a UNIQUE 2-4 word English `image_query` and distinct `visual_prompt` matching that exact beat's setting, with ZERO text in art.\n"

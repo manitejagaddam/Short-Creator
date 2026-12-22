@@ -174,6 +174,17 @@ friend by a green paper crown. Only mention those present. Start prop-only shots
 Never speak these cues."""
 
 
+TINY_DIRECTION = {
+    "devotional": "Tell the traditional story with warmth and respect. Explain an unfamiliar name through the person's role or action. Keep the original order and setting. No invented events or modern comparisons.",
+    "history": "Build curiosity around a real decision and its consequences in that period.",
+    "space": "Start with a puzzling sight in the sky. Use one familiar comparison to explain it accurately.",
+    "science": "Follow a surprising observation back to its cause. Show what changes when one condition changes.",
+    "animals": "Follow one animal's behaviour. Show how it helps the animal without inventing human motives.",
+    "inventions": "Begin with an everyday problem. Show how one part of the device solves it in action.",
+    "math": "Make the puzzle tangible with objects a child can count. Let the listener guess before showing why the answer works.",
+}
+
+
 def key(text):
     return " ".join(str(text).casefold().split())
 
@@ -350,27 +361,31 @@ def write_story(cfg, original, topic, client):
     ]
     ep = prepare_episode(cfg, original, topic, playlists)
     tiny = cfg.slug == TINY
+    category = topic["category"]
     if not tiny:
-        from zinker.story_voice import SHORT
+        from zinker.story_voice import MODE_DIRECTION, SHORT
 
-        prompt = "\n".join((SHORT_FORMAT, SHORT, COMEDY, SCENE_ART))
-    request = {"topic": topic}
+        prompt = "\n".join((SHORT_FORMAT, SHORT, MODE_DIRECTION[ep["runtime_mode"]], COMEDY, SCENE_ART))
+    request = {
+        "format": "short",
+        "mode": category if tiny else ep["runtime_mode"],
+        "topic": {k: topic[k] for k in ("category", "title", "angle")},
+    }
     item = topic.get("chapter") or {}
     if item.get("library"):
         from tinygenius.story_library import context
 
         request["reference_only"] = context(item)
-        request["topic"] = dict(topic, chapter={
-            k: v for k, v in item.items() if k != "previous"
-        })
+    if item:
+        request["topic"]["chapter"] = {k: v for k, v in item.items() if k != "previous"}
     if tiny:
-        prompt = "\n".join((TENGLISH, SHORT_FORMAT, SCENE_ART, """
+        prompt = "\n".join((TENGLISH, SHORT_FORMAT, TINY_DIRECTION[category], SCENE_ART, """
 Use a short Roman Telugu title. Each scene has only narration (Telugu script),
 subtitle_tenglish (matching Roman spelling) and image_prompt, plus source_verse if requested.
 Tell one continuous story in 85-110 spoken words. Open inside a small mystery or problem.
 Follow one person's reaction and choices. Each scene changes something because of the last.
 End with an answer or a consequence the listener can picture. Vary sentence length."""))
-        if item:
+        if item or category == "devotional":
             prompt += """
 Retell only this episode in order. No invented miracles, modern props, spoilers or gore.
 Show each deity's age and sacred attributes only when present."""
@@ -378,7 +393,7 @@ Show each deity's age and sacred attributes only when present."""
                 if item["source_chapter"] < 3:
                     prompt += "\nThis precedes Krishna's birth. Keep him off screen."
                 if item["source_chapter"] == 1 and item["segment"] == 1:
-                    prompt += "\nExplain Bhudevi's distress before she takes the form of a real cow."
+                    prompt += "\nIntroduce Bhudevi (భూదేవి) as the goddess of the Earth. Explain her distress before she takes a cow’s form (ఆవు రూపంలో)."
                 if request.get("reference_only"):
                     prompt += """
 Each scene needs source_verse, the integer number of a supporting verse in reference_only.
@@ -420,7 +435,7 @@ or unsupported numbers. Preserve the actual objects and their physical behavior.
             # Use the existing single revision budget for malformed output too.
             # Never echo a rejected visual prompt into the next request.
             corrections = {
-                "Unsafe visual prompt": "Rewrite every visual as a safe everyday action with props and expressions. Only describe what is visible.",
+                "Unsafe visual prompt": "Keep the original time, setting and cast. Show a safe action with relevant props and expressions. Only describe what is visible.",
                 "Incomplete story": "Return exactly 8 complete scene objects in the scenes array, with a beginning, escalation and ending.",
                 "Missing voice or image prompt": "Fill in narration and image_prompt for all eight scenes.",
             }

@@ -1,5 +1,6 @@
 """Offline checks of the actual writer and image-provider requests."""
 
+import json
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -20,6 +21,48 @@ class PromptTests(unittest.TestCase):
         with patch("tinygenius.story_library.context", return_value="17. sample"), self.assertRaises(ValueError):
             topics.write_story(ChannelRegistry.load(channel), {}, topic, client)
         return client.generate_json.call_args.kwargs["system_prompt"]
+
+    def test_category_direction(self):
+        from zinker.story_voice import MODE_DIRECTION, review
+
+        for channel, categories in topics.CATEGORIES.items():
+            for category, mode in categories.items():
+                with self.subTest(category=category):
+                    prompt = self.writer(channel, dict(category=category, title="Test", angle="Test"))
+                    if channel == "zinker":
+                        self.assertIn(MODE_DIRECTION[mode], prompt)
+                    else:
+                        self.assertIn(topics.TINY_DIRECTION[category], prompt)
+                        if category == "devotional":
+                            self.assertNotIn("Let a child", prompt)
+        self.assertIn("third person", review(["I hid the keys."]))
+        self.assertIsNone(review(["His shortcut worked."]))
+
+    @patch("core.shared.llm_router.ai_quota.post")
+    def test_writer_provider_and_revision_consistency(self, post):
+        from core.shared.llm_router import LLMClient, LLMConfig
+
+        client = LLMClient(LLMConfig(groq_api_key="offline-test", gemini_api_key="offline-test",
+                                     groq_min_interval_sec=0))
+        groq = Mock(ok=True)
+        groq.json.return_value = {"choices": [{"message": {"content": "invalid"}, "finish_reason": "stop"}]}
+        gemini = Mock(ok=True)
+        gemini.json.return_value = {"candidates": [{"content": {"parts": [{"text": '{"scenes": []}'}]}}]}
+        post.side_effect = [groq, gemini, groq, gemini]
+        topic = dict(category="friends", title="Lost keys", angle="A borrowed key", score=42, url="unused")
+        with self.assertRaises(ValueError):
+            topics.write_story(ChannelRegistry.load("zinker"), {}, topic, client)
+        bodies = [call.kwargs["json"] for call in post.call_args_list]
+        self.assertEqual(len(bodies), 4)
+        for writer, fallback in (bodies[:2], bodies[2:]):
+            system, user = writer["messages"]
+            self.assertEqual(system, bodies[0]["messages"][0])
+            self.assertEqual(system["content"], fallback["systemInstruction"]["parts"][0]["text"])
+            self.assertEqual(user["content"], fallback["contents"][0]["parts"][0]["text"])
+            request = json.loads(user["content"])
+            self.assertEqual(request["mode"], "cringe_tease")
+            self.assertEqual(set(request["topic"]), {"category", "title", "angle"})
+            self.assertEqual("revision" in request, writer is bodies[2])
 
     def test_no_story_leakage(self):
         for channel, category in (("zinker", "friends"), ("tiny_genius", "science"),

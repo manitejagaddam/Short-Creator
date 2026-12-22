@@ -173,6 +173,11 @@ class Pipeline(unittest.TestCase):
         self.assertFalse(ep["use_mascot"])
         self.assertGreaterEqual(ep["critic_score"],85)
         self.assertEqual(ep["word_count"],470)
+        for call in client.generate_json.call_args_list:
+            system = call.kwargs["system_prompt"]
+            writing = "Write act " in call.args[0]
+            self.assertEqual("everyday Telugu" in system, writing)
+            self.assertEqual("traditional story" in system, writing)
         self.run_three_days(ep)
 
     def run_three_days(self, ep):

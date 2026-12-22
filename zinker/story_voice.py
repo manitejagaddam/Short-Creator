@@ -18,9 +18,18 @@ Give each scene one new event. Keep the same people and problem all the way thro
 Use Narrator and STORY on every beat."""
 
 
+MODE_DIRECTION = {
+    "daily_short": "Use dry, affectionate humour. An ordinary shortcut works for a reason the student never expected.",
+    "cringe_tease": "Someone tries to look impressive and gives themselves away. Let the audience smile in recognition. No bullying or public humiliation.",
+    "comedy_long": "Use playful physical comedy. Each attempt to fix one small mishap changes the same object until the final reveal. Keep this a Short.",
+}
+
+
 def review(lines):
     """Return one concrete edit for the existing writer retry."""
     for line in lines:
+        if re.search(r"\b(?:I|we|my|our|myself|ourselves)\b", line, re.I):
+            return "Keep the narrator outside the story. Retell first-person thoughts in third person."
         if re.search(r'["“”]|(?:^|\s)[‘\'][^\n]+?[’\'](?:\s|$)|^\w+\s*:', line):
             return "Retell the exchange indirectly in the narrator's voice. Remove quoted lines and labels."
         if any(len(sentence.split()) > 23 for sentence in re.split(r"[.!?]+", line)):
