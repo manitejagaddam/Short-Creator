@@ -103,7 +103,7 @@ See the [sample Shorts](docs/short_story_examples.md) for narration and visual t
 
 The manual `publish_next` action can publish one Short immediately, including a later slot today. It skips normal spacing, keeps the three-per-day limit and checks existing upload receipts. Choose a specific slot for targeted recovery. Scheduled jobs keep their usual timing.
 
-Check the **Verify private copies of unpublished renders** step. The private Supabase bucket `pipeline-private` holds Cloudinary recovery receipts under `receipts/` and artwork references under `artwork/`. Download authenticated originals from Cloudinary using the stored public IDs, verify SHA-256 and reconcile platform receipts before retrying.
+Check the **Verify private Cloudinary originals** step. The private Supabase bucket `pipeline-private` holds Cloudinary recovery receipts under `receipts/` and artwork references under `artwork/`. Download authenticated originals from Cloudinary using the stored public IDs, verify SHA-256 and reconcile platform receipts before retrying.
 
 ### Private runtime storage
 

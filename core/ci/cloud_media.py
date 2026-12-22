@@ -66,7 +66,9 @@ def media(mode, db, root, temp):
             )
             db.object(key, json.dumps(entries).encode())
         if unverified:
-            raise RuntimeError("Unverified Cloudinary render. Check the private recovery receipts.")
+            raise RuntimeError(
+                "Unverified Cloudinary render. Check the private recovery receipts."
+            )
         if failed:
             raise RuntimeError(f"Cloudinary did not verify {failed} image(s)")
         return
@@ -75,11 +77,21 @@ def media(mode, db, root, temp):
     marker = temp / "artwork-head.json"
     if mode == "scenes-restore":
         head = db.read(SCENES, True) or {}
+        rows = json.loads(
+            (root / db.folder / "data" / db.tracker).read_text(encoding="utf8")
+        )["episodes"]
+        pending = {
+            str(int(row["episode_id"]))
+            for row in rows
+            if row.get("status") == "pending"
+        }
         for name, info in head.get("files", {}).items():
             if not re.fullmatch(
                 r"[0-9]+/(?:manifest[.]json|[a-zA-Z0-9_-]+[.](?:png|mp4))", name
             ):
                 raise ValueError("Invalid scene name")
+            if name.split("/", 1)[0] not in pending:
+                continue
             path = cache / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(

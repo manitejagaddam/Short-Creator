@@ -109,6 +109,51 @@ class PrivateStorageTests(unittest.TestCase):
             diagnostic("ValueError: sensitive info"), {"exception": "ValueError"}
         )
 
+    def test_checkpoint_advances_only_after_verified_save(self):
+        db = Mock(channel="zinker")
+        old = {"rev": "start", "current": {"sha256": "old"}}
+        db.put_blob.return_value = {"keys": ["state/test/0000.bin"], "sha256": "next"}
+        db.set.return_value = "next"
+        db.read.return_value = {"current": db.put_blob.return_value, "rev": "next"}
+        with (
+            patch.object(state, "files", return_value={"scripts.json": "e30="}),
+            patch.object(state, "publish_counter"),
+        ):
+            saved = state.save(db, Path.cwd(), old)
+            self.assertEqual(saved["rev"], "next")
+            self.assertEqual(db.set.call_args.args[-1], "start")
+            db.set.return_value = None
+            with self.assertRaisesRegex(RuntimeError, "conflict"):
+                state.save(db, Path.cwd(), old)
+
+    def test_long_art_uses_cloudinary_references(self):
+        from core import long_helpers as helpers
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            png = root / "scene_001.png"
+            png.write_bytes(b"x" * 5000)
+            store = Mock()
+            store.cfg.slug = "zinker"
+            store.can_write.return_value = False
+            public_id = "pipeline/zinker/" + "f" * 64
+            with patch(
+                "core.shared.private_media.archive",
+                return_value={"public_id": public_id},
+            ):
+                refs = helpers.upload_staged_pngs_to_supabase(store, 1, {1: png})
+            self.assertEqual(refs, {png.name: "cloudinary://" + public_id})
+            with patch(
+                "core.shared.private_media.download", return_value=png.read_bytes()
+            ):
+                n = helpers.restore_staged_pngs_from_supabase(
+                    {"staged_scenes_urls": refs}, root / "restored", store
+                )
+            self.assertEqual(n, 1)
+            self.assertEqual(
+                (root / "restored" / png.name).read_bytes(), png.read_bytes()
+            )
+
     def test_no_persistence_in_github(self):
         for path in Path(".github").rglob("*.yml"):
             data = path.read_text(encoding="utf8")

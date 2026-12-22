@@ -246,7 +246,7 @@ class ExecutionMixin:
                     video_path.unlink(missing_ok=True)
                 except OSError as exc:
                     logger.warning("Could not delete invalid cached MP4 %s: %s", video_path, exc)
-                for stale_k in ("storage_video_url", "cloudinary_public_id", "visual_verified"):
+                for stale_k in ("storage_video_url", "cloudinary_public_id", "cloudinary_original", "visual_verified"):
                     ep.pop(stale_k, None)
                 if ep.get("status") in {"generated", "scheduled"} and not (
                     ep.get("youtube_url") or ep.get("instagram_url") or ep.get("facebook_url")
@@ -671,12 +671,17 @@ class ExecutionMixin:
             if (ep.get("topic_reference") or {}).get("chapter"):
                 if not ep.get("storage_video_url"):
                     logger.warning("Devotional source MP4 unavailable for compilation: %s", ep_id)
-            elif ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
+            elif video_path.is_file() and (ep.get("cloudinary_public_id") or "res.cloudinary.com" in str(ep.get("storage_video_url") or "")):
+                # A platform upload does not preserve the original. Keep the relay
+                # if the private copy or its byte-for-byte verification fails.
                 try:
-                    if self.meta.delete_cloudinary_cache(ep):
-                        print(f"  [cloudinary] Deleted Ep {ep_id} cache after all configured targets succeeded.")
-                except Exception as del_exc:
-                    logger.warning("Cloudinary cleanup failed for Ep %s: %s", ep_id, del_exc)
+                    from core.shared.private_media import archive
+                    ep["cloudinary_original"] = archive(
+                        self.cfg.slug, video_path, self.cfg.setting("CLOUDINARY_URL")
+                    )
+                    self.meta.delete_cloudinary_cache(ep)
+                except Exception as exc:
+                    logger.warning("Cloudinary archival or relay cleanup pending for Ep %s (%s)",ep_id,type(exc).__name__)
             ep["updated_at"] = self.now().isoformat(timespec="seconds")
             modified = True
         elif has_yt or has_ig or has_fb or ep.get("storage_video_url"):
@@ -692,12 +697,11 @@ class ExecutionMixin:
         if modified:
             self._sync_episode_to_store(ep)
 
-        # A duplicate-title match or a pre-existing URL alone cannot confirm
-        # that a platform received the file produced by this job.
-        archive_missing = (ep.get("topic_reference") or {}).get("chapter") and not ep.get("series_cloudinary_url")
-        if archive_missing and video_path.is_file():
-            print("::warning::Series video needs Cloudinary recovery. Retaining the CI recovery copy.")
-        if just_rendered and uploaded_any_now and not missing_platforms and not archive_missing and (has_yt or has_ig or has_fb):
+        # Skip duplicate recovery uploads only for retained originals.
+        retained = (
+            (ep.get("topic_reference") or {}).get("chapter") and ep.get("series_cloudinary_url")
+        ) or ep.get("cloudinary_original")
+        if just_rendered and retained and uploaded_any_now and not missing_platforms and (has_yt or has_ig or has_fb):
             try:
                 record_published_video(video_path)
             except OSError as exc:

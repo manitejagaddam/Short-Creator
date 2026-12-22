@@ -360,7 +360,7 @@ jobs:
 
       - name: Restore unfinished Short artwork
         id: artwork
-        if: steps.gate.outputs.mode == 'media' && (inputs.action == 'run_catchup' || inputs.action == 'publish_next' || inputs.action == 'run_slot')
+        if: steps.gate.outputs.mode == 'media' && (inputs.action == 'run_catchup' || inputs.action == 'publish_next' || inputs.action == 'run_slot' || inputs.action == 'render_only' || inputs.action == 'regenerate_ep')
         run: python -m core.ci.cloud_state scenes-restore "$AI_CHANNEL"
 
       - name: Execute channel pipeline action
@@ -382,6 +382,9 @@ jobs:
         run: |
           python -m core.ci.private_run core.ci.dispatch
 
+      - name: Checkpoint daily scripts before optional devotional preparation
+        if: always() && inputs.channel == 'tiny_genius' && inputs.action == 'create_scripts' && steps.credentials.outcome == 'success' && inputs.save_runtime
+        run: python -m core.ci.cloud_state save "$AI_CHANNEL"
 
       - name: Prepare devotional scripts ahead within spare quota
         if: inputs.channel == 'tiny_genius' && inputs.action == 'create_scripts' && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
@@ -419,7 +422,7 @@ jobs:
             *) echo "::error::Unexpected credential paths"; exit 1 ;;
           esac
 
-      - name: Verify private copies of unpublished renders
+      - name: Verify private Cloudinary originals
         id: private_copy
         if: always() && steps.gate.outcome == 'success' && (steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only')
         timeout-minutes: 12

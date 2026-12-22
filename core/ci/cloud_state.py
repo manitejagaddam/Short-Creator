@@ -253,6 +253,7 @@ def save(db, root, previous):
     values = files(root, db.channel)
     data = pack(values)
     current = previous.get("current", {})
+    committed = previous
     if hashlib.sha256(data).hexdigest() != current.get("sha256"):
         info = db.put_blob("state/" + uuid.uuid4().hex, data)
         rev = db.set(STATE, dict(current=info, previous=current), previous.get("rev"))
@@ -260,7 +261,8 @@ def save(db, root, previous):
             raise RuntimeError(
                 "Snapshot conflict. Preserved candidate " + info["keys"][0]
             )
-        if db.read(STATE)["current"] != info:
+        committed = db.read(STATE)
+        if committed["current"] != info:
             raise RuntimeError("Head verification failed")
         # Remove only the superseded generation created by this code.
         stale = previous.get("previous", {}).get("keys", [])
@@ -274,6 +276,7 @@ def save(db, root, previous):
                 "DELETE", "/storage/v1/object/" + BUCKET, json={"prefixes": stale}
             )
     publish_counter(db, root)
+    return committed
 
 
 def main():
@@ -302,7 +305,9 @@ def main():
     elif opts.mode == "restore":
         restore(db, root, temp)
     elif opts.mode == "save":
-        save(db, root, json.loads((temp / "cloud-state.json").read_text()))
+        marker = temp / "cloud-state.json"
+        updated = save(db, root, json.loads(marker.read_text()))
+        marker.write_text(json.dumps(updated))
     elif opts.mode == "sign":
         url = db.sign_counter()
         print("::add-mask::" + url)
