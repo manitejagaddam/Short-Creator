@@ -1,27 +1,20 @@
-"""Shared voice direction for Zinker's writers and script review."""
+"""Shared bedtime voice direction for Zinker Shorts and Manga (Sections B & C)."""
 import re
 
-VOICE = """Tell one funny story in plain spoken English, the way you would tell a friend
-what happened yesterday. Use one warm third-person narrator. No character voices, quoted
-speech, names, role labels, forced slang or written notes the listener must read.
-Start with a person doing something odd in a familiar place. Make their reason clear.
-Follow one small problem, a choice, its consequence and one surprising but believable payoff.
-Let the listener guess wrong for a good reason. Bring back an ordinary detail from the opening
-so the last line changes what it meant. Stop there. Never explain the joke or add a moral.
-Use short everyday verbs and contractions. Keep pronouns clear when two people act.
-Vary the rhythm. Tell us why each thing happens, not a list of poses or camera directions.
-Read it aloud once in your head. A listener with eyes closed should follow it the first time."""
+VOICE = """Tell a cosy bedtime story in plain spoken English for Indian students and families. Use one warm third-person narrator. Picture a child beside you, already tucked in. Tell the events in third person, with room for one quiet invitation to the listener. No character dialogue. Keep the humour small, affectionate and easy to hear.
+Start with one familiar thing that is just a little unusual. Let the listener in on it with an opening such as Do you know why ...? or Have you ever wondered ...? Complete that question with a detail specific to this story. If the first picture already feels inviting, open with a gentle observation instead. Use at most one question and let the events answer it.
+Read the story as a whole before dividing it into scenes. Let the next sentence pick up an object, a sound or a wish from the last. Alternate a flowing sentence with a shorter, quieter one. Put the detail worth remembering near the end of the sentence. A pencil can roll all the way to the last bench. A spoon can land without a sound. Invent details for this episode.
+Give each line its own soft landing. Finish the action or thought before the pause. Avoid fragments, trailing dots, repeated Then he openings and strings of action reports. Create curiosity through what just happened. Never cut a sentence in half to make the listener wait.
+Use everyday verbs, clear pronouns and at most 23 words per sentence. No first-person narration, proper names, quoted speech, role labels, forced slang or instructions to the listener. A listener with eyes closed should understand the whole story.
+Let one ordinary detail return with a new meaning. End on the smallest visible or audible sign of the surprise. Let the last sentence settle with a full stop, as if closing the book with a smile. No shouted punchline, moral, recap, explanation of the joke, generic goodnight or promise of another episode."""
 
-SHORT = VOICE + """
-Aim for 80-115 words across eight connected scenes. Most sentences take one breath.
-Give each scene one new event. Keep the same people and problem all the way through.
-Use Narrator and STORY on every beat."""
+SHORT = VOICE
 
 
 MODE_DIRECTION = {
-    "daily_short": "Use dry, affectionate humour. An ordinary shortcut works for a reason the student never expected.",
-    "cringe_tease": "Someone tries to look impressive and gives themselves away. Let the audience smile in recognition. No bullying or public humiliation.",
-    "comedy_long": "Use playful physical comedy. Each attempt to fix one small mishap changes the same object until the final reveal. Keep this a Short.",
+    "daily_short": "daily_short — An ordinary shortcut works for a reason the student never expected. Tell the discovery with a smile in the voice.",
+    "cringe_tease": "cringe_tease — A small attempt to look impressive gives the student away. Let the student keep their dignity. No bullying or public humiliation.",
+    "comedy_long": "comedy_long — Keep it a Short. Each attempted fix physically changes the same object. Track its condition carefully so the last change pays off the first.",
 }
 
 

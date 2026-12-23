@@ -143,25 +143,14 @@ def _series_bgr(series: str) -> tuple[tuple[int, int, int], tuple[int, int, int]
 
 
 def series_style_lock(ep: dict[str, Any]) -> str:
-    """Specify the medium without inventing props, characters or a second setting."""
+    """Specify the picture-book medium without inventing props, characters or a second setting."""
+    from core.story_prompts import FLUX_STYLE_TINY_DEVOTIONAL, FLUX_STYLE_TINY_GENERAL
+
     series = str(ep.get("series", "")).lower()
     key = str(ep.get("series_key", "")).lower()
-    category = ep.get("topic_category")
     if "devotional" in key or any(k in series for k in ("devotional", "god", "devi", "mythology")):
-        return ("Reverent Indian devotional painting, rich pigments, warm light. "
-                "Keep period clothing and sacred attributes consistent. Only the stated participants.")
-    if category == "tech" or ep.get("long_series") == 5 or ("invention" in series and "animal" not in series):
-        return "Detailed 2D invention illustration. Show how the actual parts fit and move, with clear silhouettes."
-    if "history" in key or "history" in series:
-        return "Hand-painted Indian history illustration. Keep architecture, tools and clothing true to the period."
-    if "space" in key or "space" in series:
-        return "Cinematic 2D science illustration. Preserve the stated setting, relative scale and direction of light."
-    if "math" in key or "math" in series:
-        return "Clear 2D educational illustration. Show the exact count and shapes using separate, easy-to-see objects."
-    if "animal" in key or "animal" in series:
-        return "Warm 2D wildlife illustration with accurate anatomy and natural behavior."
-    return ("Vivid 2D children's storybook art, clean outlines, expressive reactions. "
-            "Show the actual physical effect and keep objects recognizable.")
+        return FLUX_STYLE_TINY_DEVOTIONAL
+    return FLUX_STYLE_TINY_GENERAL
 
 
 def build_scene_prompt(ep, scene, aspect="9:16"):

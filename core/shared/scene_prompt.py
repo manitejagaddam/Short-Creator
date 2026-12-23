@@ -21,9 +21,28 @@ def compact(text, limit):
 def scene_prompt(action, style, *, landscape, limit=950):
     """Keep the scene first and never truncate the framing or lettering constraint."""
     frame = "16:9 widescreen" if landscape else "9:16 vertical"
-    suffix = (
-        f"{compact(_FRAMING.sub(' ', style), 420)}. {frame}. "
+    tail = (
+        f". {frame}. "
         "Keep the lower edge clear. No text, logos, watermarks or speech bubbles."
     )
-    subject = compact(_FRAMING.sub(" ", action), limit - len(suffix) - 2)
+    clean_action = " ".join(_FRAMING.sub(" ", str(action or "")).split()).strip(" ,;.")
+    clean_style = " ".join(
+        re.sub(r"\.\s*\.+", ".", _FRAMING.sub(" ", str(style or ""))).split()
+    ).strip(" ,;.")
+    budget = max(0, limit - len(tail))
+    # Never slice off Zinker CAST accessories or Space cues when action fits inside limit;
+    # when action is oversized, allow up to 560 chars of style while reserving room for action.
+    action_len = len(clean_action) + 2 if clean_action else 0
+    if action_len + len(clean_style) <= budget:
+        style_limit = budget
+    else:
+        subject_reserve = min(len(clean_action), 260) + 2 if clean_action else 0
+        if budget > subject_reserve:
+            style_limit = min(budget - subject_reserve, 560)
+        else:
+            style_limit = min(budget, 420)
+    compact_style = compact(clean_style, style_limit)
+    suffix = f"{compact_style}{tail}" if compact_style else tail.lstrip(". ")
+    subject_limit = max(0, limit - len(suffix) - 2)
+    subject = compact(clean_action, subject_limit) if subject_limit else ""
     return f"{subject}. {suffix}" if subject else suffix

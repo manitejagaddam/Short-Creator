@@ -494,9 +494,9 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
             "- Scene 2 MUST continue the story/action — NEVER write a dry dictionary definition. Put a kid, explorer, creature, or hero in motion.\n"
             "- Vary sentence length. Give a surprise a short line of its own when it fits.\n"
             "- SHOW IN VISUAL, TELL IN STORY: Never read picture colors aloud. Put vivid visual details in `visual_prompt` (English) and tell the action/wonder in `narration`.\n"
-            f"- BEAT-BY-BEAT PACING: Total spoken length {lo_t}-{hi_t} words across {target_sc} rapid visual scenes ({lo_s}-{hi_s} words/scene; 1 beat = 1 vivid visual moment every 2.2-3.2s).\n"
+            f"- WARM BEDTIME PACING: Total spoken length {lo_t}-{hi_t} words across {target_sc} unhurried, vivid storytelling scenes ({lo_s}-{hi_s} words/scene; 1 complete thought and visual moment per scene).\n"
             "- Let each choice lead to the next event. Pause briefly before the turning point. Resolve the opening problem through the outcome.\n"
-            "- Per-scene `delivery` (2-4 words English acting note, e.g. 'curious, leaning in', 'suspenseful whisper', 'warm wonder') and `pause_after_sec` (0.10-0.16s fast cut, 0.40-0.50s right before the reveal).\n"
+            "- Per-scene `delivery` (2-4 words English acting note, e.g. 'curious, leaning in', 'soft hushed wonder', 'warm gentle smile') and `pause_after_sec` (0.30-0.55s between sentences, 0.45-0.55s right before the reveal).\n"
             f"{visual_instruction}\n"
             f"- Each of the {target_sc} scenes MUST have a UNIQUE 2-4 word English `image_query` and distinct `visual_prompt` matching that exact beat's setting, with ZERO text in art.\n"
             "- End by resolving the opening mystery. Keep audience questions in metadata only.\n"
@@ -525,9 +525,9 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
             "- Scene 2 MUST continue the story/action — NEVER write a dry dictionary definition like 'A black hole is a giant star...'. Put a character, creature, or object in trouble or motion.\n"
             "- RHYTHMIC CONTRAST (MANDATORY): Mix 6-9 word story beats with at least ONE sharp 3-5 word tension/punch line (e.g., 'Nobody touched it.', 'Then everything stopped.', 'Except one tiny catch.') so the narration breathes like a real storyteller.\n"
             "- SHOW IN VISUAL, TELL IN STORY: NEVER read picture colors or background details out loud (never 'purple-gold whirlwinds swirl'). Put visual details in `visual_prompt`, and tell the meaning/emotion/action in `narration`.\n"
-            f"- BEAT-BY-BEAT PACING: Total spoken length {lo_t}-{hi_t} words across {target_sc} rapid visual scenes ({lo_s}-{hi_s} words/scene; 1 beat = 1 vivid visual moment every 2.2-3.2s), Grade-5/6 everyday words (zero >=12-letter textbook jargon).\n"
+            f"- WARM BEDTIME PACING: Total spoken length {lo_t}-{hi_t} words across {target_sc} unhurried, vivid storytelling scenes ({lo_s}-{hi_s} words/scene; 1 complete thought and visual moment per scene), Grade-5/6 everyday words (zero >=12-letter textbook jargon).\n"
             "- Scenes 5-8 (Interactive Curiosity Climax & Reveal): Build curiosity and deliver a jaw-dropping twist kids repeat at school, with a dramatic pause right before the reveal.\n"
-            "- Per-scene `delivery` (2-4 words acting note for voiceover, e.g. 'curious, leaning in', 'suspenseful whisper', 'excited gasp', 'warm wonder') and `pause_after_sec` (0.10-0.16s fast cut, 0.40-0.50s right before the reveal).\n"
+            "- Per-scene `delivery` (2-4 words acting note for voiceover, e.g. 'curious, leaning in', 'soft hushed wonder', 'gentle surprise', 'warm gentle smile') and `pause_after_sec` (0.30-0.55s between sentences, 0.45-0.55s right before the reveal).\n"
             f"{visual_instruction}\n"
             f"- Each of the {target_sc} scenes MUST have a UNIQUE 2-4 word `image_query` and distinct `visual_prompt`.\n"
             "- End by resolving the opening mystery. Keep audience questions in metadata only.\n"
@@ -993,21 +993,23 @@ _SCENE_EDGE_RATES = ("+4%", "+1%", "+2%", "+1%", "-3%", "+0%", "+4%", "+2%", "+1
 
 
 def _scene_pause_after(sc: dict[str, Any], idx: int, total_scenes: int) -> float:
-    raw = sc.get("pause_after_sec")
-    if raw is not None:
-        try:
-            return max(0.08, min(0.65, float(raw)))
-        except (TypeError, ValueError):
-            pass
     if idx == total_scenes:
         return 0.0
     reveal_pause_idx = max(4, (total_scenes // 2) + 1)
+    raw = sc.get("pause_after_sec")
+    if raw is not None:
+        try:
+            # Keep at least 0.22s between spoken scenes so narration feels like
+            # a warm bedtime storybook instead of rushed 0.12s jump-cuts.
+            return max(0.22, min(0.65, float(raw)))
+        except (TypeError, ValueError):
+            pass
     if idx == reveal_pause_idx:
-        return 0.42  # intentional breath right before the mid-story twist/reveal
+        return 0.48  # intentional breath right before the mid-story twist/reveal
     n_words = len(str(sc.get("narration") or "").split())
     if n_words <= 6:
-        return 0.22  # let short punch lines land
-    return 0.12
+        return 0.34  # let short punch lines land naturally
+    return 0.30
 
 
 def _synthesize_edge_scenes(

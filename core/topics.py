@@ -15,7 +15,17 @@ from core.story_prompts import (
     SCENE_ART as SCENE_ART,
     SHORT_FORMAT as SHORT_FORMAT,
     COMEDY as COMEDY,
+    SHORTS_RETRY as SHORTS_RETRY,
     TINY_DIRECTION as TINY_DIRECTION,
+    TINY_DISCOVERY_RULES as TINY_DISCOVERY_RULES,
+    TINY_FRUIT_SELLER_CADENCE as TINY_FRUIT_SELLER_CADENCE,
+    TINY_OUTPUT_CHECK as TINY_OUTPUT_CHECK,
+    TINY_OUTPUT_CHECK_WITH_VERSE as TINY_OUTPUT_CHECK_WITH_VERSE,
+    TINY_SB10_BHUDEVI as TINY_SB10_BHUDEVI,
+    TINY_SB10_PRE_BIRTH as TINY_SB10_PRE_BIRTH,
+    TINY_SOURCE_VERSE_RULE as TINY_SOURCE_VERSE_RULE,
+    ZINKER_OUTPUT_AND_CAST as ZINKER_OUTPUT_AND_CAST,
+    ZINKER_SELF_CHECK as ZINKER_SELF_CHECK,
 )
 import argparse
 import os
@@ -383,7 +393,17 @@ def write_story(cfg, original, topic, client):
     if not tiny:
         from zinker.story_voice import MODE_DIRECTION, SHORT
 
-        prompt = "\n".join((SHORT_FORMAT, SHORT, MODE_DIRECTION[ep["runtime_mode"]], COMEDY, SCENE_ART))
+        prompt = "\n\n".join(
+            (
+                SHORT_FORMAT,
+                SHORT,
+                COMEDY,
+                MODE_DIRECTION[ep["runtime_mode"]],
+                ZINKER_OUTPUT_AND_CAST,
+                SCENE_ART,
+                ZINKER_SELF_CHECK,
+            )
+        )
     request = {
         "format": "short",
         "mode": category if tiny else ep["runtime_mode"],
@@ -397,35 +417,34 @@ def write_story(cfg, original, topic, client):
     if item:
         request["topic"]["chapter"] = {k: v for k, v in item.items() if k != "previous"}
     if tiny:
-        prompt = "\n".join((TENGLISH, SHORT_FORMAT, TINY_DIRECTION[category], SCENE_ART, """
-Use a short Roman Telugu title. Each scene has only narration (Telugu script),
-subtitle_tenglish (matching Roman spelling) and image_prompt, plus source_verse if requested.
-Tell one continuous story in 85-110 spoken words. Open inside a small mystery or problem.
-Follow one person's reaction and choices. Each scene changes something because of the last.
-End with an answer or a consequence the listener can picture. Vary sentence length."""))
+        sections = [TENGLISH, SHORT_FORMAT]
+        include_source_verse = False
         if item or category == "devotional":
-            prompt += """
-Retell only this episode in order. No invented miracles, modern props, spoilers or gore.
-Show each deity's age and sacred attributes only when present."""
+            sections.append(TINY_DIRECTION["devotional"])
+            chapter_blob = f"{topic.get('title', '')} {item.get('title', '')} {item.get('beat', '')}".lower()
+            if "fruit seller" in chapter_blob or "pandlu" in chapter_blob or "పండ్లు" in chapter_blob:
+                sections.append(TINY_FRUIT_SELLER_CADENCE)
             if item.get("arc") == "sb10":
-                if item["source_chapter"] < 3:
-                    prompt += "\nThis precedes Krishna's birth. Keep him off screen."
-                if item["source_chapter"] == 1 and item["segment"] == 1:
-                    prompt += "\nIntroduce Bhudevi (భూదేవి) as the goddess of the Earth. Explain her distress before she takes a cow’s form (ఆవు రూపంలో)."
+                if item.get("source_chapter", 99) < 3:
+                    sections.append(TINY_SB10_PRE_BIRTH)
+                if item.get("source_chapter") == 1 and item.get("segment") == 1:
+                    bhudevi = TINY_SB10_BHUDEVI
+                    if TINY_SB10_PRE_BIRTH in sections:
+                        bhudevi = bhudevi.replace(" Depict one form at a time.", "")
+                    sections.append(bhudevi)
                 if request.get("reference_only"):
-                    prompt += """
-Each scene needs source_verse, the integer number of a supporting verse in reference_only.
-Use the first number of grouped verses. Keep numbers in order. Adjacent scenes may share
-a verse. Do not speak the numbers."""
-        elif topic.get("category") == "history":
-            prompt += """
-Stay with the historical people, time and place. Distinguish legend from documented events.
-Do not invent dates, dialogue, modern objects or a present-day visitor."""
+                    sections.append(TINY_SOURCE_VERSE_RULE)
+                    include_source_verse = True
+        elif category == "history":
+            sections.append(TINY_DIRECTION["history"])
         else:
-            prompt += """
-Let a child make a plausible guess, then discover why it worked or failed.
-Show the effect first. Explain the cause in simple words. No invented facts, magic fixes
-or unsupported numbers. Preserve the actual objects and their physical behavior."""
+            sections.append(TINY_DISCOVERY_RULES)
+            sections.append(TINY_DIRECTION[category])
+        sections.extend((
+            SCENE_ART,
+            TINY_OUTPUT_CHECK_WITH_VERSE if include_source_verse else TINY_OUTPUT_CHECK,
+        ))
+        prompt = "\n\n".join(sections)
     max_attempts = 3
     for attempt in range(max_attempts):
         draft, source = client.generate_json(
@@ -437,11 +456,7 @@ or unsupported numbers. Preserve the actual objects and their physical behavior.
         )
         if not draft:
             if attempt < max_attempts - 1:
-                request["revision"] = (
-                    "Use exactly 8 short scenes. Output only the requested JSON object."
-                    if tiny
-                    else "Return one valid complete JSON story object with 7-10 scenes."
-                )
+                request["revision"] = SHORTS_RETRY
                 continue
             raise ValueError("Writer returned no JSON")
         try:
@@ -474,7 +489,7 @@ or unsupported numbers. Preserve the actual objects and their physical behavior.
 def _assemble_story(cfg, ep, topic, draft, source):
     tiny = cfg.slug == TINY
     scenes = draft.get("scenes") if isinstance(draft, dict) else None
-    if not isinstance(scenes, list) or not 7 <= len(scenes) <= 10 or not all(isinstance(sc, dict) for sc in scenes):
+    if not isinstance(scenes, list) or len(scenes) != 8 or not all(isinstance(sc, dict) for sc in scenes):
         raise ValueError("Incomplete story")
     if not isinstance(draft.get("title"), str):
         raise ValueError("Invalid title")

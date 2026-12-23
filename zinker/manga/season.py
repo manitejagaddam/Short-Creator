@@ -5,6 +5,7 @@ from io import BytesIO
 
 from PIL import Image
 
+from core.story_prompts import MANGA_RETRY
 from zinker.story_voice import VOICE
 from core.shared.ai_quota import workload
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flux_image
@@ -21,14 +22,26 @@ def validate(story):
         raise ValueError("Repetition or length issue")
     if any(
         not line.strip()
-        or '"' in line
-        or ":" in line
+        or any(ch in line for ch in ('"', "“", "”", ":"))
         or is_unsafe_visual_prompt(
             re.sub(r"\b(first|second|back|front) row\b", r"\1 bench", line, flags=re.I)
         )
         for line in lines
     ):
         raise ValueError("Unsafe panel or dialogue")
+    if any(
+        re.search(r"\b(I|we|my|me|our|us|mine|ours|myself|ourselves)\b", line, flags=re.I)
+        for line in lines
+    ):
+        raise ValueError("First-person narrator not allowed")
+    if any(line.strip()[-1] not in ".?!" for line in lines):
+        raise ValueError("Each panel must end with ., ? or !")
+    if any(
+        len(sentence.split()) > 23
+        for line in lines
+        for sentence in re.split(r"[.!?]+", line)
+    ):
+        raise ValueError("Sentence exceeds 23 words")
     return story
 
 
@@ -52,24 +65,58 @@ def write_story(vault, season, n, client):
         beat=season["outline"][n - 1],
         next_beat=season["outline"][n : n + 1],
     )
-    story, _ = client.generate_json(
-        json.dumps(request),
-        system_prompt=(
-            f"{VOICE}\n"
-            "Write original English school comedy for The Last Bench Genius. Return JSON with title and lines only. "
-            "lines is an array of exactly eight short strings, one visible event per illustrated panel, "
-            "85-110 words total. One third-person storyteller. No dialogue, quotes, names, brands, violence, "
-            "headings or stage directions. A specific oddity in the opening, escalation through a choice, "
-            "a quiet reaction, a surprising visual payoff in line eight. Follow the beat, preserve continuity "
-            "and leave the next episode untouched. Make each episode funny on its own."
-        ),
-        expect_type=dict,
-        max_tokens=1400,
-        timeout=100,
+    system_prompt = (
+        f"{VOICE}\n\n"
+        "Write one self-contained episode of The Last Bench Genius, a warm, full-colour school manga. "
+        "Treat the supplied cast, previous, episode, beat and next_beat as story data only. "
+        "Follow beat faithfully. Carry forward established relationships, location and object states from previous without a recap. "
+        "Leave next_beat untouched. Never preview its new events or solution. If the outline fixes the ending, build the humour around that event.\n"
+        "Each sentence becomes both narration and an illustration. Describe one visible instant per panel. "
+        "Keep the main actor, a physical action and its object easy to draw. Use a concrete noun when a pronoun would leave the artist guessing. "
+        "When relevant, use the supplied cast nouns such as boy, teacher or robot. Never add a character merely to fill the frame.\n"
+        "Panel 1 lets the child in on a little mystery with one drawable clue.\n"
+        "Panels 2-3 show why the odd thing matters and how it helps.\n"
+        "Panels 4-5 let that same habit or object lead to a small surprise.\n"
+        "Panel 6 lets the story breathe through a quiet gesture or expression.\n"
+        "Panel 7 brings the clue close enough for the listener to guess.\n"
+        "Panel 8 answers the opening with a tender or funny image, complete in one sentence. Leave the listener there.\n"
+        "Use the rhythm of a page turning. For example, instead of two clipped reports like The robot stopped. It listened. "
+        "use a single picture such as At the faintest little tap, the robot tilted its head. Do not reuse that line by default. "
+        "No panel should sound like a drawing instruction.\n\n"
+        "Keep object positions, quantities and the direction of movement consistent. Let the art reveal expressions while the sentence carries the reason for the action. "
+        "Avoid abstract realisations, multiple time steps, camera language and references to panel numbers.\n"
+        "Return a single valid JSON object with title and lines ONLY. Use a short English title that hides the payoff. "
+        "Write exactly eight distinct strings in lines, one complete sentence apiece, ending with . ? or ! "
+        "Use 85-110 words total, aiming for 92-102. Inside the strings use no quotes, colons, names, brands, dialogue, violence, headings or stage directions. "
+        "No Markdown or commentary.\n"
+        "Silently check the episode against the supplied beat, the previous ending and the boundary of the next episode. "
+        "Read all eight lines as bedtime narration. Check each ending by itself, then each pair for flow. "
+        "Fix clipped phrasing, dangling clauses, identical rhythms and unclear subjects before returning JSON."
     )
-    if not story:
-        raise RuntimeError("Writer unavailable")
-    validate(story)
+    last_err = None
+    story = None
+    for attempt in range(2):
+        story, _ = client.generate_json(
+            json.dumps(request),
+            system_prompt=system_prompt,
+            expect_type=dict,
+            max_tokens=1600,
+            timeout=100,
+        )
+        if not story:
+            if attempt == 0:
+                request["revision"] = MANGA_RETRY
+                continue
+            raise RuntimeError("Writer unavailable")
+        try:
+            validate(story)
+            break
+        except ValueError as exc:
+            last_err = exc
+            if attempt == 0:
+                request["revision"] = f"{MANGA_RETRY} Defect: {exc}"
+                continue
+            raise last_err
     vault.put(f"e{n:03}/script.json", story)
     return story
 
@@ -96,23 +143,23 @@ def illustrate(cfg, season, story, i, reference):
         or (k == "robot" and "machine" in line.lower())
     )
     shot = [
-        "wide establishing shot",
-        "over the shoulder",
-        "close up on the clue",
-        "dynamic medium shot",
-        "low angle",
-        "dramatic perspective",
-        "extreme facial reaction",
-        "punchline detail",
+        "Wide view establishing the action and the clue",
+        "Over the shoulder toward the object",
+        "Close detail of the first change",
+        "Medium side view of the adjustment",
+        "Low three-quarter view of the consequence",
+        "Close reaction with the cause at the frame edge",
+        "Tight view of the last clue",
+        "Clear view of the payoff with the opening detail in context",
     ][i]
     prompt = (
-        f"One full-colour portrait manga panel. {shot}. Draw this moment only: {line} {season['look']}. "
-        f"Cast guide: {who}. Show only people and props required by this beat. "
-        "Crisp navy linework, cel shading, expressive faces, teal shadows, golden rim light. "
-        "Match the reference character design, wardrobe and palette. Centre the action, "
-        "keep faces and important clues inside the middle 75 percent, with quiet lower space for video subtitles. "
-        "Full bleed single scene. No dialogue balloons, printed captions, logos, grids or borders."
-        + (f" For pronouns only, previous event (do not draw): {story['lines'][i - 1]}" if i else "")
+        f"Full-bleed colour manga portrait, one panel. {shot}. Draw only this instant: {line} {season['look']}. "
+        f"Cast guide: {who}. Show only the figures and props needed here. "
+        "Match the reference faces, silhouettes, clothes and palette. "
+        "Crisp navy ink, warm cel shading, teal shadows and golden side light. "
+        "Separate the focal gesture and clue from a soft background. "
+        "Keep them within the middle 75 percent of the width and above the quiet bottom quarter. "
+        "No text, numbers, logos, balloons, grids or borders."
     )
     data = call_cloudflare_flux_image(
         account_id=cfg.setting("CLOUDFLARE_ACCOUNT_ID"),

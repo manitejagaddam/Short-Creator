@@ -290,7 +290,7 @@ jobs:
 
       - name: Prepare rendering tools
         if: steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only'
-        timeout-minutes: 6
+        timeout-minutes: 9
         uses: ./.github/actions/setup-media
 
       - name: Reconstruct isolated channel .env and YouTube credentials from secrets

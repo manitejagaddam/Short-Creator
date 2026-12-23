@@ -82,14 +82,11 @@ DEFAULT_CHARACTER_BIBLE = (
 )
 
 
-STYLE_COMPACT = (
-    "Watercolor stickman comedy, bold black ink, white heads, expressive eyes, thin stick limbs. "
-    "Single scene with soft directional light and blank props"
-)
+from core.story_prompts import FLUX_STYLE_ZINKER as STYLE_COMPACT
 CAST = {
-    "doodle": "lead stickman with a white round head and a fluttering tangerine scarf",
+    "doodle": "lead stickman with a white round head and a fluttering orange scarf",
     "prof": "tall stickman with an oval head, tiny round glasses and a blue notebook",
-    "zip": "small bouncy stickman with a green origami paper crown",
+    "zip": "small bouncy stickman with a green paper crown",
     "deadpan": "calm round stickman holding a sunny-yellow umbrella",
     "sneak": "smirking stickman with a purple headband and round goggles",
 }
@@ -189,7 +186,10 @@ def _scene_prompt_text(ep, story, scene, *, landscape=False):
     if prop_only:
         if story.get("world_style") == WORLD_STYLE_SPACE:
             world = "Space setting"
-        style = "Watercolor still life, bold black ink, soft directional light. Objects only"
+        style = (
+            "Watercolor still life on warm ivory paper, bold black ink, muted washes, "
+            "soft directional light. Keep the focal object above the quiet lower quarter. Objects only"
+        )
     else:
         # Only supplement missing design details. Older drafts often defaulted
         # to every member of the cast even on a single-character close-up.
@@ -205,9 +205,10 @@ def _scene_prompt_text(ep, story, scene, *, landscape=False):
         elif len(keys) > 1:
             keys = keys[:2] if multiple else keys[:1]
         cast = "; ".join(CAST[k] for k in keys)
-        style = STYLE_COMPACT + (". " + cast if cast else "")
+        base = STYLE_COMPACT.rstrip(" .")
+        style = base + (". " + cast if cast else "")
     if world:
-        style += ". " + compact(_clean_flux_prompt(world), 90)
+        style = style.rstrip(" .") + ". " + compact(_clean_flux_prompt(world), 90)
     prompt = scene_prompt(action, style, landscape=landscape)
     return prompt, "zinker-scene-v2"
 

@@ -2,6 +2,7 @@
 
 import re
 
+from core.shared.scene_prompt import compact
 from core.shared.web_search import is_unsafe_visual_prompt
 from core.story_text import key
 
@@ -57,6 +58,10 @@ def check_narration(scenes, tiny, devotional=False):
                     "Retell the whole thought in simple spoken Telugu. Write names in Telugu script. "
                     "Remove English clauses and word-for-word substitutions. Match the Roman caption."
                 )
+            if re.search(r"(?:చూసి|అనుకుని|వెళ్లి|కానీ)[.…\s]*$", voice.strip()):
+                raise StoryRevision(
+                    "Finish the sentence with a living verb or softly told result instead of stopping on చూసి, అనుకుని, వెళ్లి or కానీ."
+                )
     if devotional:
         for sc in scenes:
             spoken = sc["narration"]
@@ -80,21 +85,61 @@ def check_narration(scenes, tiny, devotional=False):
         )
 
 
+_TENGLISH_DIACRITICS = str.maketrans({
+    "ā": "a", "ī": "i", "ū": "u", "ē": "e", "ō": "o",
+    "Ā": "a", "Ī": "i", "Ū": "u", "Ē": "e", "Ō": "o",
+    "ṭ": "t", "ḍ": "d", "ṇ": "n", "ṅ": "n", "ñ": "n",
+    "ṣ": "sh", "ś": "sh", "ṛ": "r", "ḷ": "l", "ḥ": "h",
+    "Ṭ": "t", "Ḍ": "d", "Ṇ": "n", "Ṅ": "n", "Ñ": "n",
+    "Ṣ": "sh", "Ś": "sh", "Ṛ": "r", "Ḷ": "l", "Ḥ": "h",
+})
+
+
+def _clean_tenglish_line(text):
+    cleaned = " ".join(str(text or "").translate(_TENGLISH_DIACRITICS).split())
+    if not cleaned:
+        return ""
+    # Natural lowercase Roman Telugu per TinyGenius-Zinker-Prompts.md
+    # (preserves true uppercase acronyms like ISRO, NASA, TV).
+    words = []
+    for word in cleaned.split():
+        alpha = re.sub(r"[^A-Za-z]", "", word)
+        if len(alpha) >= 2 and alpha.isupper():
+            words.append(word)
+        else:
+            words.append(word.lower())
+    return " ".join(words)
+
+
+def _ensure_end_punctuation(text):
+    cleaned = " ".join(str(text or "").split())
+    if cleaned and cleaned[-1] not in ".?!…":
+        cleaned += "."
+    return cleaned
+
+
 def normalize_tenglish(draft):
     """Expand the compact writer contract without changing the spoken story."""
     scenes = draft.get("scenes")
-    if not isinstance(scenes, list) or not scenes or not all(isinstance(s,dict) for s in scenes):
+    if not isinstance(scenes, list) or not scenes or not all(isinstance(s, dict) for s in scenes):
         return
     for i, scene in enumerate(scenes):
-        scene.setdefault("title",str(draft.get("title") or "")[:60])
-        scene.setdefault("delivery","warm and curious" if i==0 else "gentle storytelling")
-        scene.setdefault("pause_after_sec",0.35)
-        if not scene.get("subtitle_tenglish"):
-            scene["subtitle_tenglish"]=scene.get("tenglish") or scene.get("romanized") or ""
-    closing=scenes[-1].get("narration")
-    draft.setdefault("takeaway",closing)
-    draft.setdefault("guess_prompt","Tarvaata em jarigindo telusaa?")
-    draft.setdefault("cheat_sheet",[s.get("subtitle_tenglish") for s in scenes[-2:]])
+        scene.setdefault("title", str(draft.get("title") or "")[:60])
+        scene.setdefault("delivery", "warm and curious" if i == 0 else "gentle storytelling")
+        raw_pause = scene.get("pause_after_sec")
+        try:
+            pause_val = float(raw_pause) if raw_pause is not None else 0.35
+        except (TypeError, ValueError):
+            pause_val = 0.35
+        scene["pause_after_sec"] = round(max(0.30, min(0.65, pause_val)), 2)
+        if isinstance(scene.get("narration"), str) and scene["narration"].strip():
+            scene["narration"] = _ensure_end_punctuation(scene["narration"])
+        sub = scene.get("subtitle_tenglish") or scene.get("tenglish") or scene.get("romanized") or ""
+        scene["subtitle_tenglish"] = _ensure_end_punctuation(_clean_tenglish_line(sub)) if sub else ""
+    closing = scenes[-1].get("narration")
+    draft.setdefault("takeaway", closing)
+    draft.setdefault("guess_prompt", "Tarvaata em jarigindo telusaa?")
+    draft.setdefault("cheat_sheet", [s.get("subtitle_tenglish") for s in scenes[-2:]])
 
 
 def repair_visuals(draft, tiny):
@@ -116,9 +161,13 @@ def repair_visuals(draft, tiny):
         beat = scene.get("subtitle_tenglish") if tiny else voice
         if not isinstance(beat, str) or not beat.strip() or is_unsafe_visual_prompt(beat):
             continue
-        style = "warm detailed Indian storybook illustration" if tiny else "expressive watercolor stick figures with bold ink outlines"
-        prompt = (f"Vertical {framing[i % len(framing)]}, {style}. Illustrate this story moment: {beat[:260]}. "
-                  "Maintain character appearance and location, visible gestures, soft directional light, no lettering.")
+        style = "warm Indian picture book art" if tiny else "watercolor stick figures, bold ink"
+        head = f"{framing[i % len(framing)].capitalize()}, {style}: "
+        tail = ". Visible gestures, soft directional light."
+        short_beat = compact(beat, max(0, 260 - len(head) - len(tail)))
+        if not short_beat:
+            continue
+        prompt = f"{head}{short_beat}{tail}"
         if not is_unsafe_visual_prompt(prompt):
             scene["image_prompt"] = prompt
             scene["visual_prompt"] = prompt
