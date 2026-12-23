@@ -236,39 +236,47 @@ def source_rows(category, day, subject=None):
                 )
         return
     terms = SEARCH[category]
-    term = (
-        f"Hindu mythology {subject}" if subject else terms[day.toordinal() % len(terms)]
-    )
-    # Only request a later page when earlier results were used or unsuitable.
-    for offset in (0, 10, 20):
-        response = requests.get(
-            "https://en.wikipedia.org/w/api.php",
-            headers=headers,
-            timeout=12,
-            params=dict(
-                action="query",
-                generator="search",
-                gsrsearch=term,
-                gsrnamespace=0,
-                gsrlimit=10,
-                gsroffset=offset,
-                prop="extracts",
-                exintro=1,
-                explaintext=1,
-                exlimit=10,
-                format="json",
-            ),
+    ordered_terms = (
+        (f"Hindu mythology {subject}",)
+        if subject
+        else tuple(
+            terms[(day.toordinal() + i) % len(terms)] for i in range(len(terms))
         )
-        response.raise_for_status()
-        pages = response.json().get("query", {}).get("pages", {})
-        for page in sorted(pages.values(), key=lambda p: p["index"]):
-            yield dict(
-                title=page["title"],
-                body=page.get("extract", ""),
-                href=f"https://en.wikipedia.org/?curid={page['pageid']}",
-            )
-        if len(pages) < 10:
-            break
+    )
+    # Try the rotated term first, only checking backup terms/pages when needed.
+    for term in ordered_terms:
+        for offset in (0, 10, 20):
+            try:
+                response = requests.get(
+                    "https://en.wikipedia.org/w/api.php",
+                    headers=headers,
+                    timeout=12,
+                    params=dict(
+                        action="query",
+                        generator="search",
+                        gsrsearch=term,
+                        gsrnamespace=0,
+                        gsrlimit=10,
+                        gsroffset=offset,
+                        prop="extracts",
+                        exintro=1,
+                        explaintext=1,
+                        exlimit=10,
+                        format="json",
+                    ),
+                )
+                response.raise_for_status()
+                pages = response.json().get("query", {}).get("pages", {})
+            except (requests.RequestException, ValueError, TypeError):
+                break
+            for page in sorted(pages.values(), key=lambda p: p["index"]):
+                yield dict(
+                    title=page["title"],
+                    body=page.get("extract", ""),
+                    href=f"https://en.wikipedia.org/?curid={page['pageid']}",
+                )
+            if len(pages) < 10:
+                break
 
 
 def long_topic(category, episodes, day):
@@ -327,6 +335,41 @@ def fetch(category, used, day, *, subject=None):
         )
         if len(candidates) == 2:
             break
+    if not candidates and not subject and category != "daily":
+        try:
+            from script_creator.config import knowledge
+
+            for card_id, card in knowledge("evergreen").items():
+                if not isinstance(card, dict):
+                    continue
+                cats = card.get("categories") or []
+                if category not in cats and not (category == "daily" and "science" in cats):
+                    continue
+                title = str(card.get("subject") or card_id).strip()[:180]
+                body = str(card.get("excerpt") or "").strip()
+                url = str(card.get("url") or "").strip()
+                if (
+                    not title
+                    or len(body) < 35
+                    or not url.startswith("https://")
+                    or key(title) in used
+                    or is_unsafe_headline(title + " " + body)
+                ):
+                    continue
+                candidates.append(
+                    dict(
+                        title=title,
+                        angle=body[:650],
+                        url=url,
+                        score=10,
+                        published=None,
+                        category="science" if category == "daily" else category,
+                    )
+                )
+                if len(candidates) == 2:
+                    break
+        except Exception:
+            pass
     return sorted(candidates, key=lambda c: -c["score"])
 
 

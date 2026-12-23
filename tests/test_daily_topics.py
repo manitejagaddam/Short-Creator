@@ -81,8 +81,9 @@ class DailyTopics(unittest.TestCase):
         story["scenes"][2]["speaker"] = "MainDoodle"
         self.assertIn("single narrator", score_v2_script(story, ep)["voice_edit"])
         self.assertIsNone(review(["He couldn't find the keys.", "They were in his hand."]))
+        self.assertIsNone(review(['He called it a "shortcut" until the bag split.', "Everyone admired the 'VIP' seat."]))
         for line in ['She called out, “Where are the keys?”', "He learned that patience matters.",
-                     "The key " * 14, "And everyone burst into laughter."]:
+                     "The key " * 14, "And everyone burst into laughter.", 'He yelled, "Stop!"', "Boy: oops."]:
             with self.assertRaises(topics.StoryRevision):
                 topics.check_narration([dict(narration=line)], tiny=False)
 

@@ -48,13 +48,15 @@ class PromptTests(unittest.TestCase):
         groq.json.return_value = {"choices": [{"message": {"content": "invalid"}, "finish_reason": "stop"}]}
         gemini = Mock(ok=True)
         gemini.json.return_value = {"candidates": [{"content": {"parts": [{"text": '{"scenes": []}'}]}}]}
-        post.side_effect = [groq, gemini, groq, gemini]
+        post.side_effect = [groq, gemini] * 3
         topic = dict(category="friends", title="Lost keys", angle="A borrowed key", score=42, url="unused")
         with self.assertRaises(ValueError):
             topics.write_story(ChannelRegistry.load("zinker"), {}, topic, client)
         bodies = [call.kwargs["json"] for call in post.call_args_list]
-        self.assertEqual(len(bodies), 4)
-        for writer, fallback in (bodies[:2], bodies[2:]):
+        self.assertEqual(len(bodies), 6)
+        for idx, (writer, fallback) in enumerate(
+            (bodies[i : i + 2] for i in range(0, len(bodies), 2))
+        ):
             system, user = writer["messages"]
             self.assertEqual(system, bodies[0]["messages"][0])
             self.assertEqual(system["content"], fallback["systemInstruction"]["parts"][0]["text"])
@@ -62,7 +64,7 @@ class PromptTests(unittest.TestCase):
             request = json.loads(user["content"])
             self.assertEqual(request["mode"], "cringe_tease")
             self.assertEqual(set(request["topic"]), {"category", "title", "angle"})
-            self.assertEqual("revision" in request, writer is bodies[2])
+            self.assertEqual("revision" in request, idx > 0)
 
     def test_no_story_leakage(self):
         for channel, category in (("zinker", "friends"), ("tiny_genius", "science"),

@@ -30,7 +30,15 @@ def review(lines):
     for line in lines:
         if re.search(r"\b(?:I|we|my|our|myself|ourselves)\b", line, re.I):
             return "Keep the narrator outside the story. Retell first-person thoughts in third person."
-        if re.search(r'["“”]|(?:^|\s)[‘\'][^\n]+?[’\'](?:\s|$)|^\w+\s*:', line):
+        # Catch quoted spoken dialogue (3+ words or ending with sentence punctuation)
+        # and explicit role labels ("Speaker:"), while allowing harmless 1-2 word
+        # air-quoted terms (e.g. a "shortcut" or 'VIP') in third-person narration.
+        if re.search(
+            r'["“][^"”\n]*(?:[.!?]|(?:\S+\s+){2,}\S+)["”]'
+            r'|(?:^|\s)[‘\'][^\'’\n]*(?:[.!?]|(?:\S+\s+){2,}\S+)[’\'](?=\s|$|[.,!?])'
+            r'|^\w+\s*:',
+            line,
+        ):
             return "Retell the exchange indirectly in the narrator's voice. Remove quoted lines and labels."
         if any(len(sentence.split()) > 23 for sentence in re.split(r"[.!?]+", line)):
             return "Break long sentences into short spoken thoughts. Keep the cause and result clear."
