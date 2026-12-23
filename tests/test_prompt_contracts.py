@@ -136,6 +136,103 @@ class PromptTests(unittest.TestCase):
         first = catalog()[0]
         self.assertIsNone(topics._select_voice_example(True, "devotional", first["chapter"], first["title"]))
 
+        # Out-of-order Call 2 IDs (8..1) map each prompt back to its true scene (1..8).
+        rev_art = {"scenes": list(reversed(good_art["scenes"]))}
+        client_rev = Mock()
+        client_rev.generate_json.side_effect = [(json.loads(json.dumps(good_story)), "mock1"), (rev_art, "mock2")]
+        ep_rev = topics.write_story(
+            ChannelRegistry.load("tiny_genius"),
+            {"episode_id": 3},
+            {"category": "science", "title": "Cold glass 3", "angle": "Drops"},
+            client_rev,
+        )
+        self.assertIn("Wide view 1", ep_rev["script_override"][0]["image_prompt"])
+        self.assertIn("Wide view 8", ep_rev["script_override"][7]["image_prompt"])
+
+        # Duplicate Call 2 IDs trigger retry rather than silently misaligning prompts.
+        dup_art = {"scenes": [dict(r, id=1 if idx == 1 else r["id"]) for idx, r in enumerate(good_art["scenes"])]}
+        client_dup = Mock()
+        client_dup.generate_json.side_effect = [
+            (json.loads(json.dumps(good_story)), "mock1"),
+            (dup_art, "mock2"),
+            (good_art, "mock2"),
+        ]
+        ep_dup = topics.write_story(
+            ChannelRegistry.load("tiny_genius"),
+            {"episode_id": 4},
+            {"category": "science", "title": "Cold glass 4", "angle": "Drops"},
+            client_dup,
+        )
+        self.assertEqual(client_dup.generate_json.call_count, 3)
+        self.assertIn("duplicate_scene_id_1", client_dup.generate_json.call_args_list[2].args[0])
+        self.assertIn("Wide view 8", ep_dup["script_override"][7]["image_prompt"])
+
+        # Devotional Call 2 containing "school" retries cleanly instead of crashing _assemble_story().
+        bad_dev_art = {
+            "scenes": [
+                dict(r, image_prompt="A quiet school courtyard with warm morning lamps.")
+                if r["id"] == 3 else r
+                for r in good_art["scenes"]
+            ]
+        }
+        client_dev = Mock()
+        client_dev.generate_json.side_effect = [
+            (json.loads(json.dumps(good_story)), "mock1"),
+            (bad_dev_art, "mock2"),
+            (good_art, "mock2"),
+        ]
+        dev_topic = {
+            "category": "devotional",
+            "title": "Deepam Katha",
+            "angle": "Warm evening lamp",
+            "chapter": {"deity": "Rama", "appearance": "a calm prince in yellow silk", "position": 1, "length": 10, "arc": "rama", "title": "Deepam", "beat": "Evening prayer"},
+        }
+        ep_dev = topics.write_story(
+            ChannelRegistry.load("tiny_genius"),
+            {"episode_id": 5},
+            dev_topic,
+            client_dev,
+        )
+        self.assertEqual(client_dev.generate_json.call_count, 3)
+        self.assertIn("forbidden_devotional_prop_scene_3", client_dev.generate_json.call_args_list[2].args[0])
+        self.assertNotIn("school", ep_dev["script_override"][2]["image_prompt"].lower())
+
+        # Call 2 double-failure on benign "He held his breath." yields safe <= 260-char fallback.
+        benign_story = {
+            "title": "Quiet Pause",
+            "scenes": [
+                {"narration": line}
+                for line in [
+                    "He checked the loose shelf before opening the latch.",
+                    "He held his breath.",
+                    "The door creaked half an inch wider than before.",
+                    "His shoe tapped the top step with a sharp squeak.",
+                    "A tin lid rolled softly across the quiet floor.",
+                    "He froze by the broom until the hum faded out.",
+                    "The hallway lamp flickered warm gold over the wall.",
+                    "He burst out laughing when the cat blinked back.",
+                ]
+            ],
+        }
+        client_zk_fb = Mock()
+        client_zk_fb.generate_json.side_effect = [(benign_story, "mock1"), (None, "down"), (None, "down")]
+        ep_zk_fb = topics.write_story(
+            ChannelRegistry.load("zinker"),
+            {"episode_id": 6},
+            {"category": "everyday", "title": "Quiet Pause", "angle": "Late-night snack"},
+            client_zk_fb,
+        )
+        self.assertEqual(client_zk_fb.generate_json.call_count, 3)
+        held_prompt = ep_zk_fb["story_override"]["scenes"][1]["image_prompt"]
+        self.assertTrue(held_prompt.strip())
+        self.assertLessEqual(len(held_prompt), 260)
+        self.assertFalse(topics.is_unsafe_visual_prompt(held_prompt))
+
+        # Word merely ending in "-కానీ" is not falsely rejected; standalone "కానీ." still is.
+        topics.check_narration([{"narration": "ఆమె పేరు మస్కానీ."}], tiny=True)
+        with self.assertRaises(topics.StoryRevision):
+            topics.check_narration([{"narration": "ఆమె అలా ఆగింది కానీ."}], tiny=True)
+
     def test_no_story_leakage(self):
         for channel, category in (("zinker", "friends"), ("tiny_genius", "science"),
                                   ("tiny_genius", "history")):

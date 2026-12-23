@@ -1,6 +1,7 @@
 """Two topic candidates per slot. Local selection and one story request."""
 
 from core.story_review import (
+    DEVOTIONAL_FORBIDDEN_VISUAL_RE as DEVOTIONAL_FORBIDDEN_VISUAL_RE,
     StoryRevision as StoryRevision,
     check_verse_order as check_verse_order,
     check_narration as check_narration,
@@ -491,9 +492,30 @@ def _illustrate_scenes(client, cfg, topic, draft, item):
             last_reason = "incomplete_scene_count"
             payload["revision"] = f"{ILLUSTRATOR_RETRY} Defect: {last_reason}."
             continue
+        is_devotional = bool(tiny and (item or category == "devotional"))
+        has_any_id = any("id" in r for r in rows)
+        if has_any_id:
+            by_id = {}
+            id_defect = None
+            for idx, row in enumerate(rows, 1):
+                rid = row.get("id")
+                if isinstance(rid, bool) or not isinstance(rid, int) or not (1 <= rid <= 8):
+                    id_defect = f"invalid_scene_id_{idx}"
+                    break
+                if rid in by_id:
+                    id_defect = f"duplicate_scene_id_{rid}"
+                    break
+                by_id[rid] = row
+            if id_defect is not None or len(by_id) != 8:
+                last_reason = id_defect or "incomplete_scene_ids"
+                payload["revision"] = f"{ILLUSTRATOR_RETRY} Defect: {last_reason}."
+                continue
+            ordered_rows = [by_id[i] for i in range(1, 9)]
+        else:
+            ordered_rows = rows
         prompts = []
         ok = True
-        for i, row in enumerate(rows, 1):
+        for i, row in enumerate(ordered_rows, 1):
             p = row.get("image_prompt") or row.get("visual_prompt")
             if not isinstance(p, str) or not p.strip():
                 last_reason = f"missing_prompt_scene_{i}"
@@ -502,6 +524,10 @@ def _illustrate_scenes(client, cfg, topic, draft, item):
             p_clean = " ".join(p.split())
             if is_unsafe_visual_prompt(p_clean):
                 last_reason = f"unsafe_prompt_scene_{i}"
+                ok = False
+                break
+            if is_devotional and DEVOTIONAL_FORBIDDEN_VISUAL_RE.search(p_clean):
+                last_reason = f"forbidden_devotional_prop_scene_{i}"
                 ok = False
                 break
             if len(p_clean) > 320:

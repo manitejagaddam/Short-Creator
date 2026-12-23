@@ -17,22 +17,22 @@ const SCHEDULE = [
   { h: 2, m: 17, wf: "zinker_pipeline.yml", inputs: { action: "create_scripts", slot: "all" } },
 
   // Tiny Genius regular Shorts slots (+1h retry pair)
-  { h: 2, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_1_0730" } },
-  { h: 3, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_1_0730" } },
-  { h: 7, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_2_1230" } },
-  { h: 8, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_2_1230" } },
-  { h: 11, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_4_1630" } },
-  { h: 12, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_4_1630" } },
-  { h: 13, m: 30, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_5_1900" } },
-  { h: 14, m: 30, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_5_1900" } },
+  { h: 2, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_1_0730", due_gate: "true" } },
+  { h: 3, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_1_0730", due_gate: "true" } },
+  { h: 7, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_2_1230", due_gate: "true" } },
+  { h: 8, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_2_1230", due_gate: "true" } },
+  { h: 11, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_4_1630", due_gate: "true" } },
+  { h: 12, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_4_1630", due_gate: "true" } },
+  { h: 13, m: 30, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_5_1900", due_gate: "true" } },
+  { h: 14, m: 30, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_5_1900", due_gate: "true" } },
 
   // Zinker regular Shorts slots (+1h retry pair)
-  { h: 3, m: 30, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "morning_0900" } },
-  { h: 4, m: 30, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "morning_0900" } },
-  { h: 9, m: 0, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "afternoon_1430" } },
-  { h: 10, m: 0, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "afternoon_1430" } },
-  { h: 14, m: 30, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "evening_2000" } },
-  { h: 15, m: 30, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "evening_2000" } },
+  { h: 3, m: 30, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "morning_0900", due_gate: "true" } },
+  { h: 4, m: 30, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "morning_0900", due_gate: "true" } },
+  { h: 9, m: 0, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "afternoon_1430", due_gate: "true" } },
+  { h: 10, m: 0, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "afternoon_1430", due_gate: "true" } },
+  { h: 14, m: 30, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "evening_2000", due_gate: "true" } },
+  { h: 15, m: 30, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "evening_2000", due_gate: "true" } },
 
   // Daily long video step (22:20 IST = 16:50 UTC) & nightly bonus (23:00 IST = 17:30 UTC)
   { h: 16, m: 50, wf: "tiny_genius_pipeline.yml", inputs: { action: "long_step", slot: "all" } },

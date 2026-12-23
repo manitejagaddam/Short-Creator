@@ -37,6 +37,7 @@ _REASON_PREFIXES = (
     ("Remove modern props and forced English", "devotional_modern_prop"),
     ("Use source_verse numbers", "verse_order_invalid"),
     ("Use eight scenes and a natural title", "serial_title_or_scene_count"),
+    ("Finish the sentence with a living verb", "abrupt_telugu_ending"),
 )
 
 _LONG_VALUE_REASONS = (
@@ -102,6 +103,16 @@ def diagnostic(line):
             "selected": int(dup[4]),
             "reason": "duplicate_slot_rows",
         }
+    illustrator = re.search(
+        r"::warning::illustrator_fallback\s+category=([A-Za-z0-9_-]{1,40})\s+reason=([^\s]+)",
+        line,
+    )
+    if illustrator:
+        return {
+            "category": _sanitize_annotation_value(illustrator[1], 40),
+            "detail": _sanitize_reason(illustrator[2], 60),
+            "reason": "illustrator_fallback",
+        }
     slot = re.search(r"::warning::([a-z0-9_]+) story unavailable [(]([^)]*)[)]", line)
     if slot:
         return {
@@ -133,7 +144,12 @@ def _primary_failure(events):
         slots = ",".join(unfilled.get("slots") or ()) or "none"
         return _sanitize_annotation_value(slots, 60), "unfilled slots"
     reason = next(
-        (e["reason"] for e in events if e.get("reason") and e.get("reason") not in ("quota deferred", "duplicate_slot_rows")),
+        (
+            e["reason"]
+            for e in events
+            if e.get("reason")
+            and e.get("reason") not in ("quota deferred", "duplicate_slot_rows", "illustrator_fallback")
+        ),
         None,
     )
     if reason:
@@ -168,6 +184,18 @@ def _emit_annotations(module, returncode, events):
                 f"date={_sanitize_annotation_value(event.get('date'), 20)} "
                 f"ids={_sanitize_annotation_value(event.get('ids'), 60)} "
                 f"selected={event.get('selected')} reason=duplicate_slot_rows"
+            )
+            emitted += 1
+        elif reason == "illustrator_fallback":
+            key = ("illustrator", event.get("category"), event.get("detail"))
+            if key in seen:
+                continue
+            seen.add(key)
+            print(
+                f"::warning::module={safe_mod} "
+                f"category={_sanitize_annotation_value(event.get('category'), 40)} "
+                f"detail={_sanitize_annotation_value(event.get('detail'), 60)} "
+                f"reason=illustrator_fallback"
             )
             emitted += 1
         elif event.get("slot") and reason:
@@ -208,6 +236,12 @@ def _write_step_summary(module, returncode, events):
                 f"date=`{_sanitize_annotation_value(event.get('date'), 20)}` "
                 f"ids=`{_sanitize_annotation_value(event.get('ids'), 60)}` "
                 f"selected=`{event.get('selected')}`"
+            )
+        elif event.get("reason") == "illustrator_fallback":
+            lines.append(
+                f"- Warning: `illustrator_fallback` "
+                f"category=`{_sanitize_annotation_value(event.get('category'), 40)}` "
+                f"detail=`{_sanitize_annotation_value(event.get('detail'), 60)}`"
             )
         elif event.get("slot") and event.get("reason"):
             lines.append(

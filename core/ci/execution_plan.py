@@ -135,7 +135,7 @@ def plan(env):
         env.get("EVENT_NAME") == "schedule" or env.get("INPUT_DUE_GATE") == "true"
     )
     targeted = any(env.get("INPUT_" + key) for key in ("EP", "DAY", "DATE"))
-    if (action == "run_catchup" and env.get("EVENT_NAME") == "schedule"
+    if (action == "run_catchup" and scheduled
             and not targeted and env.get("INPUT_FORCE") != "true"
             and slot not in ("", "all")):
         delivered = (

@@ -212,7 +212,7 @@ class WorkflowContracts(unittest.TestCase):
         workflow = yaml.load(text, Loader=yaml.BaseLoader)
         self.assertEqual(
             workflow["permissions"],
-            {"contents": "read", "issues": "write"},
+            {"contents": "read", "actions": "read", "issues": "write"},
         )
         self.assertNotIn("actions/cache@", text)
         self.assertNotIn("upload-artifact@", text)

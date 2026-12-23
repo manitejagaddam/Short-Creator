@@ -22,6 +22,12 @@ def check_verse_order(scenes, reference):
         previous = number
 
 
+DEVOTIONAL_FORBIDDEN_VISUAL_RE = re.compile(
+    r"\b(?:phones?|smartphones?|videos?|school|classroom|selfie|internet|laptop|cow-shaped earth|earth cow)\b|ఫోన్|వీడియో|స్కూల్",
+    re.I,
+)
+
+
 def check_narration(scenes, tiny, devotional=False):
     lines = [key(sc["narration"]).strip(" .!?") for sc in scenes]
     if tiny:
@@ -58,7 +64,7 @@ def check_narration(scenes, tiny, devotional=False):
                     "Retell the whole thought in simple spoken Telugu. Write names in Telugu script. "
                     "Remove English clauses and word-for-word substitutions. Match the Roman caption."
                 )
-            if re.search(r"(?:చూసి|అనుకుని|వెళ్లి|కానీ)[.…\s]*$", voice.strip()):
+            if re.search(r"(?:^|\s)(?:చూసి|అనుకుని|వెళ్లి|కానీ)[.…\s]*$", voice.strip()):
                 raise StoryRevision(
                     "Finish the sentence with a living verb or softly told result instead of stopping on చూసి, అనుకుని, వెళ్లి or కానీ."
                 )
@@ -67,9 +73,7 @@ def check_narration(scenes, tiny, devotional=False):
             spoken = sc["narration"]
             combined = " ".join(str(sc.get(k) or "") for k in (
                 "narration", "subtitle_tenglish", "image_prompt"))
-            if re.search(r"\b(?:cow|earth|help|smile|idea|again|light|share|school|phone|video)\b", spoken, re.I) or re.search(
-                r"\b(?:phones?|smartphones?|videos?|school|classroom|selfie|internet|laptop|cow-shaped earth|earth cow)\b|ఫోన్|వీడియో|స్కూల్", combined, re.I
-            ):
+            if re.search(r"\b(?:cow|earth|help|smile|idea|again|light|share|school|phone|video)\b", spoken, re.I) or DEVOTIONAL_FORBIDDEN_VISUAL_RE.search(combined):
                 raise StoryRevision("Remove modern props and forced English. Use natural spoken Telugu and source events only.")
         return
     if tiny:
@@ -153,22 +157,36 @@ def repair_visuals(draft, tiny):
         if not isinstance(scene, dict):
             continue
         original = scene.get("image_prompt") or scene.get("visual_prompt")
-        if original and not is_unsafe_visual_prompt(original):
+        has_original = isinstance(original, str) and bool(original.strip())
+        if has_original and not is_unsafe_visual_prompt(original):
             continue
         voice = scene.get("narration")
-        if not isinstance(voice, str) or not voice.strip() or is_unsafe_visual_prompt(voice):
-            continue
         beat = scene.get("subtitle_tenglish") if tiny else voice
-        if not isinstance(beat, str) or not beat.strip() or is_unsafe_visual_prompt(beat):
-            continue
         style = "warm Indian picture book art" if tiny else "watercolor stick figures, bold ink"
         head = f"{framing[i % len(framing)].capitalize()}, {style}: "
         tail = ". Visible gestures, soft directional light."
-        short_beat = compact(beat, max(0, 260 - len(head) - len(tail)))
-        if not short_beat:
-            continue
-        prompt = f"{head}{short_beat}{tail}"
-        if not is_unsafe_visual_prompt(prompt):
+        safe_beat = (
+            beat
+            if isinstance(voice, str) and voice.strip() and not is_unsafe_visual_prompt(voice)
+            and isinstance(beat, str) and beat.strip() and not is_unsafe_visual_prompt(beat)
+            else ""
+        )
+        fallback_beat = (
+            "quiet storybook moment with expressive characters and calm background"
+            if tiny
+            else "expressive character pause in an everyday setting"
+        )
+        prompt = ""
+        if safe_beat:
+            short_beat = compact(safe_beat, max(0, 260 - len(head) - len(tail)))
+            if short_beat:
+                candidate = f"{head}{short_beat}{tail}"
+                if not is_unsafe_visual_prompt(candidate):
+                    prompt = candidate
+        if not prompt and not has_original:
+            short_fallback = compact(fallback_beat, max(0, 260 - len(head) - len(tail)))
+            prompt = f"{head}{short_fallback}{tail}"
+        if prompt and not is_unsafe_visual_prompt(prompt):
             scene["image_prompt"] = prompt
             scene["visual_prompt"] = prompt
-            scene["image_query"] = beat[:90]
+            scene["image_query"] = (safe_beat or str(draft.get("title") or fallback_beat))[:90]
