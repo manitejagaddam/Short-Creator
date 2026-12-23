@@ -19,7 +19,6 @@ tinygenius/assets/audio/*.wav
 __pycache__/
 *.pyc
 .pytest_cache/
-addons.md
 tinygenius/supabase/.temp/
 .venv/
 zinker/.env
@@ -46,5 +45,4 @@ pyrefly.toml
 # Private runtime snapshots are restored from Supabase.
 /tinygenius/data/
 /zinker/data/
-/docs/krishna_leela.md
 /script_creator/knowledge/legacy_auto.json

@@ -42,8 +42,16 @@ def commands(env):
     mode = "--dry-run" if dry else "--live"
     flag = "--" + action.replace("_", "-")
     args = []
+    explicit_date = (env.get("TARGET_DATE") or env.get("INPUT_DATE") or "").strip()
+    if explicit_date:
+        from core.ci.publication_status import resolve_target_date
+
+        explicit_date = resolve_target_date(explicit_date).isoformat()
     for key in ("ep", "day", "date", "slot"):
-        value = env.get("INPUT_" + key.upper())
+        if key == "date":
+            value = explicit_date
+        else:
+            value = env.get("INPUT_" + key.upper())
         if value and not (key == "slot" and value == "all"):
             if key in ("ep", "day") and not value.isdecimal():
                 raise ValueError(f"Invalid {key}")
@@ -169,8 +177,25 @@ def prepare_long_script(channel):
         runner.close()
 
 
-def report(action, outcome, detail=""):
-    message = f"- {action} — {outcome} {detail}".strip()
+def _effective_target_date(env):
+    from core.ci.publication_status import resolve_target_date
+
+    raw = (env.get("TARGET_DATE") or env.get("INPUT_DATE") or "").strip()
+    return resolve_target_date(raw if raw else None).isoformat()
+
+
+def report(action, outcome, detail="", *, channel="", slot="", target_date=""):
+    tags = []
+    if channel:
+        tags.append(f"channel={channel}")
+    if slot:
+        tags.append(f"slot={slot}")
+    if target_date:
+        tags.append(f"target_date={target_date}")
+    if detail:
+        tags.append(detail)
+    suffix = " ".join(tags)
+    message = f"- {action} — {outcome} {suffix}".strip()
     print(message)
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as out:
@@ -179,37 +204,96 @@ def report(action, outcome, detail=""):
 
 def main():
     action = os.environ.get("INPUT_ACTION") or "run_catchup"
+    channel = os.environ.get("INPUT_CHANNEL", "")
+    slot = os.environ.get("INPUT_SLOT", "")
+    target_date = _effective_target_date(os.environ)
     for call in commands(os.environ):
         try:
             if defer_long_prep(call):
-                report(action, "deferred", "Shorts reserve")
+                report(
+                    action,
+                    "deferred_to_next_slot",
+                    "reason=shorts_reserve",
+                    channel=channel,
+                    slot=slot,
+                    target_date=target_date,
+                )
                 if "--long-step" in call and not os.getenv("INPUT_EP") and "--force" not in call:
-                    prepare_long_script(os.environ["INPUT_CHANNEL"])
-                    report("Long script checkpoint", "completed")
+                    prepare_long_script(channel)
+                    report(
+                        "Long script checkpoint",
+                        "executed",
+                        channel=channel,
+                        slot=slot,
+                        target_date=target_date,
+                    )
                 continue
             if call[0] == "--preview":
-                report(action, "preview-only", "0 operations executed")
+                report(
+                    action,
+                    "preview-only",
+                    "0 operations executed",
+                    channel=channel,
+                    slot=slot,
+                    target_date=target_date,
+                )
                 continue
             subprocess.run([sys.executable, *call], check=True)
             if "--dry-run" in call or os.getenv("INPUT_DRY_RUN") == "true":
-                report(action, "preview-only", "0 live operations executed")
+                report(
+                    action,
+                    "preview-only",
+                    "0 live operations executed",
+                    channel=channel,
+                    slot=slot,
+                    target_date=target_date,
+                )
             elif action not in LONG or action == "long_status":
-                report(action, "completed")
+                report(
+                    action,
+                    "executed",
+                    channel=channel,
+                    slot=slot,
+                    target_date=target_date,
+                )
         except Exception as exc:
-            report(action, "failed", type(exc).__name__)
+            report(
+                action,
+                "failed",
+                type(exc).__name__,
+                channel=channel,
+                slot=slot,
+                target_date=target_date,
+            )
             raise
 
 
 def long_result(result):
     from core.ci.long_priority import checkpoint
 
+    channel = os.environ.get("INPUT_CHANNEL", "")
+    slot = os.environ.get("INPUT_SLOT", "")
+    target_date = _effective_target_date(os.environ)
     checkpoint(result)
     if result.get("deferred") or result.get("postponed") or result.get("action") in {"waiting_schedule", "postponed"}:
-        report("Long video", "deferred", "see scheduling and quota details in run log")
+        report(
+            "Long video",
+            "deferred_to_next_slot",
+            "reason=long_deferred_or_waiting_schedule",
+            channel=channel,
+            slot=slot,
+            target_date=target_date,
+        )
     elif result.get("ok") is False or result.get("error"):
         raise RuntimeError("Long pipeline returned failure")
     else:
-        report("Long video step", "completed")
+        report(
+            "Long video step",
+            "executed",
+            channel=channel,
+            slot=slot,
+            target_date=target_date,
+        )
 
 
 if __name__ == "__main__":

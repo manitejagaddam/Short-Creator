@@ -5,9 +5,75 @@ import os
 import re
 import subprocess
 import sys
-from collections import deque
+from collections import Counter, deque
 
 from core.ci.cloud_state import connection
+
+_ALLOWED_MODULE_RE = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
+_SAFE_REASON_RE = re.compile(r"^[A-Za-z0-9 .,_:'/-]{1,80}$")
+_URL_RE = re.compile(r"https?://\S+|www\.\S+", re.I)
+_SECRET_TOKEN_RE = re.compile(
+    r"(?i)(?:bearer\s+\S+|sk-[A-Za-z0-9_-]+|gsk_[A-Za-z0-9_-]+|AIza[A-Za-z0-9_-]+|"
+    r"(?:api[_-]?key|token|secret|password|authorization)\s*[:=]\s*\S+|"
+    r"[A-Za-z0-9_+/=-]{28,})"
+)
+
+_REASON_PREFIXES = (
+    # Existing contracts
+    ("Every line needs", "caption or Telugu missing"),
+    ("Use familiar English", "missing English mix"),
+    ("Replace repeated", "repetition"),
+    ("One narrator", "dialogue"),
+    ("Use Narrator", "speaker"),
+    ("Tell one connected", "repetitive opening"),
+    # Zinker story_voice.review() messages
+    ("Keep the narrator outside", "first_person_narrator"),
+    ("Retell the exchange indirectly", "quoted_dialogue"),
+    ("Break long sentences", "sentence_too_long"),
+    ("Trim to one connected", "word_count_over_limit"),
+    ("End on the funny discovery", "moral_or_cta_ending"),
+    # Tiny Genius / story_review.py messages
+    ("Retell the whole thought in simple spoken Telugu", "telugu_language_mix"),
+    ("Remove modern props and forced English", "devotional_modern_prop"),
+    ("Use source_verse numbers", "verse_order_invalid"),
+    ("Use eight scenes and a natural title", "serial_title_or_scene_count"),
+)
+
+_LONG_VALUE_REASONS = (
+    "Deep dive generation deferred: missing JSON",
+    "Not enough independent sources for deep dive",
+    "Insufficient grounded facts",
+    "No unique outline",
+    "Fact review failed",
+    "Malformed act",
+)
+
+
+def _sanitize_module(name):
+    return name if isinstance(name, str) and _ALLOWED_MODULE_RE.fullmatch(name) else "unknown"
+
+
+def _sanitize_reason(raw, limit=80):
+    text = str(raw or "").strip()
+    if not text:
+        return "validation"
+    for prefix, code in _REASON_PREFIXES:
+        if text.startswith(prefix):
+            return code
+    # Reject raw payloads containing URLs, secret-like tokens, or env assignments.
+    if _URL_RE.search(text) or _SECRET_TOKEN_RE.search(text) or "=" in text:
+        return "validation"
+    cleaned = re.sub(r"\s+", " ", text).replace("::", " ").strip()
+    cleaned = cleaned[:limit].strip(" .,-:")
+    if cleaned and _SAFE_REASON_RE.fullmatch(cleaned):
+        return cleaned
+    return "validation"
+
+
+def _sanitize_annotation_value(value, limit=80):
+    text = re.sub(r"[\r\n%]+", " ", str(value or "")).strip()
+    text = text.replace("::", " ")
+    return text[:limit]
 
 
 def diagnostic(line):
@@ -18,42 +84,157 @@ def diagnostic(line):
     )
     if frame:
         return {"file": frame[1], "line": int(frame[2]), "function": frame[3]}
-    for reason in (
-        "Deep dive generation deferred: missing JSON",
-        "Not enough independent sources for deep dive",
-        "Insufficient grounded facts",
-        "No unique outline",
-        "Fact review failed",
-        "Malformed act",
-    ):
+    for reason in _LONG_VALUE_REASONS:
         if line.startswith("ValueError: " + reason):
             return {"reason": reason}
     error = re.match(r"^([A-Za-z_0-9.]+(?:Error|Exception|Exit)):", line)
     if error:
         return {"exception": error[1]}
-    slot = re.search(r"::warning::([a-z_0-9]+) story unavailable [(]([^)]*)[)]", line)
+    dup = re.search(
+        r"::warning::duplicate_slot_rows slot=([a-z0-9_]+) date=([0-9-]+) ids=([0-9,]{1,80}) selected=([0-9]+)",
+        line,
+    )
+    if dup:
+        return {
+            "slot": dup[1],
+            "date": dup[2],
+            "ids": dup[3],
+            "selected": int(dup[4]),
+            "reason": "duplicate_slot_rows",
+        }
+    slot = re.search(r"::warning::([a-z0-9_]+) story unavailable [(]([^)]*)[)]", line)
     if slot:
-        reason = slot[2]
-        for prefix, code in (
-            ("Every line needs", "caption or Telugu missing"),
-            ("Use familiar English", "missing English mix"),
-            ("Replace repeated", "repetition"),
-            ("One narrator", "dialogue"),
-            ("Use Narrator", "speaker"),
-            ("Tell one connected", "repetitive opening"),
-        ):
-            if reason.startswith(prefix):
-                reason = code
         return {
             "slot": slot[1],
-            "reason": reason
-            if re.fullmatch(r"[A-Za-z .0-9_-]{1,60}", reason)
-            else "validation",
+            "reason": _sanitize_reason(slot[2]),
         }
     if "AI quota deferred" in line:
         return {"reason": "quota deferred"}
-    if "Unfilled slots:" in line:
-        return {"reason": "unfilled slots"}
+    unfilled = re.search(r"Unfilled slots:\s*([a-z0-9_,\s-]+)", line, re.I)
+    if unfilled:
+        slots = [s for s in re.findall(r"[a-z0-9_]+", unfilled[1].lower()) if s]
+        event = {"reason": "unfilled slots"}
+        if slots:
+            event["slots"] = slots[:12]
+        return event
+
+
+def _primary_failure(events):
+    slot_reasons = [
+        f"{e['slot']}:{e['reason']}"
+        for e in events
+        if e.get("slot") and e.get("reason") and e.get("reason") != "duplicate_slot_rows"
+    ]
+    if slot_reasons:
+        slots = ",".join(dict.fromkeys(e["slot"] for e in events if e.get("slot") and e.get("reason") != "duplicate_slot_rows"))
+        return _sanitize_annotation_value(slots or "none", 60), _sanitize_annotation_value("; ".join(dict.fromkeys(slot_reasons)), 120)
+    unfilled = next((e for e in events if e.get("reason") == "unfilled slots"), None)
+    if unfilled:
+        slots = ",".join(unfilled.get("slots") or ()) or "none"
+        return _sanitize_annotation_value(slots, 60), "unfilled slots"
+    reason = next(
+        (e["reason"] for e in events if e.get("reason") and e.get("reason") not in ("quota deferred", "duplicate_slot_rows")),
+        None,
+    )
+    if reason:
+        return "none", _sanitize_annotation_value(reason, 80)
+    exc = next(
+        (e["exception"] for e in events if e.get("exception") and e["exception"] != "subprocess.CalledProcessError"),
+        None,
+    )
+    if exc:
+        return "none", _sanitize_annotation_value(exc, 80)
+    fallback = next((e["exception"] for e in events if e.get("exception")), None)
+    if fallback:
+        return "none", _sanitize_annotation_value(fallback, 80)
+    return "none", "nonzero_exit"
+
+
+def _emit_annotations(module, returncode, events):
+    safe_mod = _sanitize_module(module)
+    seen = set()
+    emitted = 0
+    for event in events:
+        if emitted >= 10:
+            break
+        reason = event.get("reason")
+        if reason == "duplicate_slot_rows":
+            key = ("dup", event.get("slot"), event.get("date"), event.get("ids"))
+            if key in seen:
+                continue
+            seen.add(key)
+            print(
+                f"::warning::module={safe_mod} slot={_sanitize_annotation_value(event.get('slot'), 40)} "
+                f"date={_sanitize_annotation_value(event.get('date'), 20)} "
+                f"ids={_sanitize_annotation_value(event.get('ids'), 60)} "
+                f"selected={event.get('selected')} reason=duplicate_slot_rows"
+            )
+            emitted += 1
+        elif event.get("slot") and reason:
+            key = ("slot", event.get("slot"), reason)
+            if key in seen:
+                continue
+            seen.add(key)
+            level = "error" if returncode else "warning"
+            print(
+                f"::{level}::module={safe_mod} slot={_sanitize_annotation_value(event.get('slot'), 40)} "
+                f"reason={_sanitize_annotation_value(reason, 80)} exit={returncode}"
+            )
+            emitted += 1
+    if returncode:
+        slot_label, primary_reason = _primary_failure(events)
+        print(
+            f"::error::module={safe_mod} exit={returncode} "
+            f"slot={slot_label} reason={primary_reason}"
+        )
+
+
+def _write_step_summary(module, returncode, events):
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_path or summary_path == os.devnull:
+        return
+    if not returncode and not events:
+        return
+    safe_mod = _sanitize_module(module)
+    lines = [f"### Run diagnostics: `{safe_mod}` (exit `{returncode}`)"]
+    if returncode:
+        slot_label, primary_reason = _primary_failure(events)
+        lines.append(f"- Primary failure: slot=`{slot_label}`, reason=`{primary_reason}`")
+    reason_counts = Counter()
+    for event in events:
+        if event.get("reason") == "duplicate_slot_rows":
+            lines.append(
+                f"- Warning: `duplicate_slot_rows` slot=`{_sanitize_annotation_value(event.get('slot'), 40)}` "
+                f"date=`{_sanitize_annotation_value(event.get('date'), 20)}` "
+                f"ids=`{_sanitize_annotation_value(event.get('ids'), 60)}` "
+                f"selected=`{event.get('selected')}`"
+            )
+        elif event.get("slot") and event.get("reason"):
+            lines.append(
+                f"- Slot `{_sanitize_annotation_value(event.get('slot'), 40)}`: "
+                f"`{_sanitize_annotation_value(event.get('reason'), 80)}`"
+            )
+        elif event.get("reason") == "unfilled slots":
+            slots = ", ".join(event.get("slots") or ()) or "unknown"
+            lines.append(f"- Unfilled slots: `{_sanitize_annotation_value(slots, 120)}`")
+        elif event.get("reason") == "quota deferred":
+            reason_counts["quota deferred"] += 1
+        elif event.get("reason"):
+            lines.append(f"- Reason: `{_sanitize_annotation_value(event.get('reason'), 80)}`")
+        elif event.get("exception"):
+            lines.append(f"- Exception: `{_sanitize_annotation_value(event.get('exception'), 80)}`")
+        elif event.get("file"):
+            lines.append(
+                f"- Frame: `{_sanitize_annotation_value(event.get('file'), 60)}:{event.get('line')}` "
+                f"in `{_sanitize_annotation_value(event.get('function'), 60)}`"
+            )
+    for label, count in reason_counts.items():
+        lines.append(f"- `{label}` x{count}")
+    try:
+        with open(summary_path, "a", encoding="utf8") as out:
+            out.write("\n".join(lines) + "\n\n")
+    except OSError:
+        pass
 
 
 def main():
@@ -71,21 +252,24 @@ def main():
             event = diagnostic(line)
             if event:
                 events.append(event)
-    if child.returncode or events:
-        channel = os.environ["AI_CHANNEL"]
-        key = (
-            "diagnostics/"
-            + os.environ["GITHUB_RUN_ID"]
-            + "/"
-            + os.environ["GITHUB_RUN_ATTEMPT"]
-            + "/"
-            + module
-            + ".json"
-        )
+    event_list = list(events)
+    if child.returncode or event_list:
+        _emit_annotations(module, child.returncode, event_list)
+        _write_step_summary(module, child.returncode, event_list)
         try:
+            channel = os.environ["AI_CHANNEL"]
+            key = (
+                "diagnostics/"
+                + os.environ["GITHUB_RUN_ID"]
+                + "/"
+                + os.environ["GITHUB_RUN_ATTEMPT"]
+                + "/"
+                + module
+                + ".json"
+            )
             connection(channel).object(
                 key,
-                json.dumps({"exit": child.returncode, "events": list(events)}).encode(),
+                json.dumps({"exit": child.returncode, "events": event_list}).encode(),
             )
             print("Private diagnostics saved in Supabase", key)
         except Exception as exc:

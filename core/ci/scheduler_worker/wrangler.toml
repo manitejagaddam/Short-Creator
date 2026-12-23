@@ -1,0 +1,13 @@
+name = "shorts-punctual-scheduler"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GH_OWNER = "manitejagaddam"
+GH_REPO = "tiny-genius-shorts"
+GH_REF = "main"
+
+# Single minute-aligned cron covering all IST slots (free tier: well under limits).
+# Matches exact UTC (hour, minute) rows inside worker.js.
+[triggers]
+crons = ["0,13,17,30,50 * * * *"]

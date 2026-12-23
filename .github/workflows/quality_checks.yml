@@ -1,4 +1,4 @@
-name: 05 · CI · Quality Checks
+name: 05 · CI · Lint & Unit Tests
 
 on:
   pull_request:

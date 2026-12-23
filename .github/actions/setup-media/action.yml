@@ -1,10 +1,74 @@
 name: setup-media
-description: Install ephemeral media tools
+description: Install ephemeral media tools with bounded retries and timeouts
 runs:
   using: composite
   steps:
     - shell: bash
       run: |
-        python -m playwright install --with-deps chromium
-        sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update
-        sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core
+        set -euo pipefail
+        export DEBIAN_FRONTEND=noninteractive
+
+        apt_conf="$(mktemp)"
+        trap 'rm -f "$apt_conf"' EXIT
+        cat >"$apt_conf" <<'EOF'
+        Acquire::Retries "3";
+        Acquire::http::Timeout "20";
+        Acquire::https::Timeout "20";
+        Dpkg::Use-Pty "0";
+        EOF
+        export APT_CONFIG="$apt_conf"
+
+        apt_opts=(
+          -o Acquire::Retries=3
+          -o Acquire::http::Timeout=20
+          -o Acquire::https::Timeout=20
+          -o Dpkg::Use-Pty=0
+        )
+
+        # Install only missing CLI tools and fonts (skip when already present on the runner).
+        missing_pkgs=()
+        if ! command -v ffmpeg >/dev/null 2>&1; then
+          missing_pkgs+=(ffmpeg)
+        fi
+        if command -v fc-list >/dev/null 2>&1; then
+          fc-list : family | grep -qi "DejaVu" || missing_pkgs+=(fonts-dejavu-core)
+          fc-list : family | grep -qi "Noto" || missing_pkgs+=(fonts-noto-core)
+        else
+          missing_pkgs+=(fontconfig fonts-dejavu-core fonts-noto-core)
+        fi
+
+        if [ "${#missing_pkgs[@]}" -gt 0 ]; then
+          echo "Installing missing media packages: ${missing_pkgs[*]}"
+          if ! timeout 90 sudo -E apt-get "${apt_opts[@]}" update; then
+            echo "::error::apt-get update timed out or failed against Ubuntu mirror (90s budget)."
+            exit 1
+          fi
+          if ! timeout 120 sudo -E apt-get "${apt_opts[@]}" install -y --no-install-recommends "${missing_pkgs[@]}"; then
+            echo "::error::apt-get install failed or timed out for: ${missing_pkgs[*]} (120s budget)."
+            exit 1
+          fi
+        else
+          echo "ffmpeg and required DejaVu/Noto fonts are already installed; skipping apt-get."
+        fi
+
+        # Install Playwright Chromium only if not already cached locally on the runner.
+        has_chromium="$(python - <<'PY'
+        import os
+        try:
+            from playwright.sync_api import sync_playwright
+            with sync_playwright() as p:
+                path = p.chromium.executable_path
+            print("yes" if path and os.path.isfile(path) else "no")
+        except Exception:
+            print("no")
+        PY
+        )"
+        if [ "$has_chromium" = "yes" ]; then
+          echo "Playwright Chromium is already installed; skipping browser install."
+        else
+          echo "Installing Playwright Chromium with bounded apt-get retries..."
+          if ! timeout 120 python -m playwright install --with-deps chromium; then
+            echo "::error::Playwright Chromium install timed out or failed (120s budget)."
+            exit 1
+          fi
+        fi

@@ -383,7 +383,8 @@ Do not invent dates, dialogue, modern objects or a present-day visitor."""
 Let a child make a plausible guess, then discover why it worked or failed.
 Show the effect first. Explain the cause in simple words. No invented facts, magic fixes
 or unsupported numbers. Preserve the actual objects and their physical behavior."""
-    for attempt in range(2):
+    max_attempts = 3
+    for attempt in range(max_attempts):
         draft, source = client.generate_json(
             json.dumps(request, ensure_ascii=False),
             system_prompt=prompt,
@@ -392,8 +393,12 @@ or unsupported numbers. Preserve the actual objects and their physical behavior.
             timeout=120,
         )
         if not draft:
-            if tiny and not attempt:
-                request["revision"] = "Use exactly 8 short scenes. Output only the requested JSON object."
+            if attempt < max_attempts - 1:
+                request["revision"] = (
+                    "Use exactly 8 short scenes. Output only the requested JSON object."
+                    if tiny
+                    else "Return one valid complete JSON story object with 7-10 scenes."
+                )
                 continue
             raise ValueError("Writer returned no JSON")
         try:
@@ -405,9 +410,9 @@ or unsupported numbers. Preserve the actual objects and their physical behavior.
                 repair_visuals(draft, tiny)
             return _assemble_story(cfg, copy.deepcopy(ep), topic, draft, source)
         except (ValueError, KeyError, TypeError) as exc:
-            if attempt:
+            if attempt >= max_attempts - 1:
                 raise
-            # Use the existing single revision budget for malformed output too.
+            # Bounded retry budget (up to 2 revisions) with exact safe feedback.
             # Never echo a rejected visual prompt into the next request.
             corrections = {
                 "Unsafe visual prompt": "Keep the original time, setting and cast. Show a safe action with relevant props and expressions. Only describe what is visible.",
@@ -513,6 +518,90 @@ def _assemble_story(cfg, ep, topic, draft, source):
     return ep
 
 
+_SAFE_VALUE_ERRORS = frozenset({
+    "Writer returned no JSON",
+    "Incomplete story",
+    "Invalid title",
+    "Missing voice or image prompt",
+    "Unsafe visual prompt",
+    "Critical content check failed",
+    "Unsafe comedy",
+    "Duplicate title",
+    "No usable source",
+    "Story payload missing scenes list",
+})
+
+
+def _safe_error_detail(exc):
+    if isinstance(exc, StoryRevision):
+        return str(exc)
+    if type(exc) is ValueError:
+        msg = str(exc)
+        if msg in _SAFE_VALUE_ERRORS:
+            return msg
+        if "requires 7-10 scenes" in msg:
+            return "incomplete_scene_count"
+        if "missing narration" in msg:
+            return "missing_narration"
+        if "is not an object" in msg:
+            return "malformed_scene"
+    return type(exc).__name__
+
+
+def _episode_id_int(ep):
+    try:
+        return int(ep.get("episode_id", 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _duplicate_slot_rank(ep, channel_slug):
+    status = str(ep.get("status") or "").strip().lower()
+    has_delivery = bool(
+        status in ("uploaded", "published")
+        or ep.get("youtube_url")
+        or ep.get("instagram_url")
+        or ep.get("facebook_url")
+        or ep.get("upload_operations")
+    )
+    is_generated = status == "generated"
+    has_script = bool(
+        has_prepared_script(ep, channel_slug)
+        or (
+            isinstance(ep.get("script_override"), list)
+            and bool(ep.get("script_override"))
+        )
+        or (
+            isinstance(ep.get("story_override"), dict)
+            and bool(ep.get("story_override").get("scenes"))
+        )
+    )
+    is_protected = any(
+        ep.get(k)
+        for k in (
+            "creator_locked",
+            "manual_script",
+            "user_storyline",
+            "custom_storyline",
+        )
+    )
+    is_quarantined = bool(ep.get("quarantined"))
+    is_pending = status == "pending"
+    return (
+        1 if has_delivery else 0,
+        1 if is_generated else 0,
+        1 if is_protected else 0,
+        1 if (has_script and not is_quarantined) else 0,
+        1 if (is_pending and not is_quarantined) else 0,
+        1 if has_script else 0,
+        _episode_id_int(ep),
+    )
+
+
+def _sanitize_slot_label(value):
+    return re.sub(r"[^A-Za-z0-9_-]", "", str(value or ""))[:40] or "unknown"
+
+
 def prepare(runner, state, *, live, slot="all", due=None):
     cfg = runner.cfg
     today = runner.now().date().isoformat()
@@ -536,13 +625,21 @@ def prepare(runner, state, *, live, slot="all", due=None):
             for e in episodes
             if e.get("slot") == name and e.get("scheduled_date") == today
         ]
+        selected = None
         if len(matches) > 1:
-            failures.append(name)
-            continue
-        eid = max((int(e["episode_id"]) for e in episodes), default=0) + 1
+            selected = max(matches, key=lambda e: _duplicate_slot_rank(e, cfg.slug))
+            dup_ids = ",".join(str(i) for i in sorted(_episode_id_int(e) for e in matches))
+            print(
+                f"::warning::duplicate_slot_rows slot={_sanitize_slot_label(name)} "
+                f"date={_sanitize_slot_label(today)} ids={dup_ids} "
+                f"selected={_episode_id_int(selected)}"
+            )
+        elif matches:
+            selected = matches[0]
+        eid = max((_episode_id_int(e) for e in episodes), default=0) + 1
         original = (
-            matches[0]
-            if matches
+            selected
+            if selected is not None
             else dict(
                 episode_id=eid,
                 slot=name,
@@ -611,16 +708,33 @@ def prepare(runner, state, *, live, slot="all", due=None):
             if not live:
                 continue
             saved = story_library.saved_script(bank, serial) if is_serial else None
+            chosen_topic = options[0]
             if saved:
                 ep = series_scripts.attach(cfg, original, saved)
             else:
                 if client is None:
                     client = LLMClient(cfg.get_llm_config())
-                ep = write_story(cfg, original, options[0], client)
+                candidates = [options[0]] if is_serial else options[:3]
+                last_exc = None
+                ep = None
+                for idx, candidate in enumerate(candidates):
+                    try:
+                        ep = write_story(cfg, original, candidate, client)
+                        chosen_topic = candidate
+                        break
+                    except Exception as cand_exc:
+                        last_exc = cand_exc
+                        if idx < len(candidates) - 1:
+                            print(
+                                f"::warning::{name} candidate {idx + 1} unavailable "
+                                f"({_safe_error_detail(cand_exc)}), trying fallback topic"
+                            )
+                if ep is None:
+                    raise last_exc
                 if is_serial:
                     series_scripts.remember(cfg, bank, ep)
-            if options[0].get("chapter"):
-                ch = options[0]["chapter"]
+            if chosen_topic.get("chapter"):
+                ch = chosen_topic["chapter"]
                 ep["title"] = f"{ch['deity']} {ch['position']:02d} | {ep['title']}"[:95]
             if cfg.slug == TINY:
                 from tinygenius.story_library import playlist
@@ -650,24 +764,7 @@ def prepare(runner, state, *, live, slot="all", due=None):
             if key(ep["title"]) in used - {key(original.get("title", ""))}:
                 raise ValueError("Duplicate title")
         except Exception as exc:
-            detail = (
-                str(exc)
-                if isinstance(exc, StoryRevision)
-                or type(exc) is ValueError
-                and str(exc)
-                in {
-                    "Writer returned no JSON",
-                    "Incomplete story",
-                    "Invalid title",
-                    "Missing voice or image prompt",
-                    "Unsafe visual prompt",
-                    "Critical content check failed",
-                    "Unsafe comedy",
-                    "Duplicate title",
-                    "No usable source",
-                }
-                else type(exc).__name__
-            )
+            detail = _safe_error_detail(exc)
             print(f"::warning::{name} story unavailable ({detail})")
             failures.append(name)
             continue
@@ -677,7 +774,7 @@ def prepare(runner, state, *, live, slot="all", due=None):
             original.update(ep)
         else:
             episodes.append(ep)
-        used.update((key(ep["title"]), key(options[0]["title"])))
+        used.update((key(ep["title"]), key(chosen_topic["title"])))
         runner.save_episodes(state)
     return failures
 
@@ -703,7 +800,8 @@ def main():
             runner._sync_episode_edits(state, dry_run=False)
         failures = prepare(runner, state, live=args.live)
         if failures:
-            raise SystemExit("Unfilled slots: " + ", ".join(failures))
+            safe_slots = ", ".join(_sanitize_slot_label(s) for s in failures)
+            raise SystemExit("Unfilled slots: " + safe_slots)
         if args.live and not os.environ.get("GITHUB_ACTIONS"):
             from core.ci.dispatch import prepare_long_script
 

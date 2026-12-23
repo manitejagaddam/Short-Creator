@@ -339,3 +339,58 @@ class Quotas(unittest.TestCase):
                     )
                 )
             send.assert_called_once()
+
+    def test_separate_groq_and_gemini_keys_do_not_share_pools(self):
+        response = Mock(status_code=200, ok=True)
+        response.json.return_value = {
+            "choices": [{"message": {"content": "{}"}}],
+            "usage": {"total_tokens": 500, "prompt_tokens": 300, "completion_tokens": 200},
+        }
+        with (
+            patch.object(q, "tokens", return_value=500),
+            patch.object(q.requests, "post", return_value=response),
+            patch.dict(os.environ, AI_GROQ_LIMITS='{"rpd":1,"tpd":200000}', AI_CHANNEL="tiny_genius"),
+        ):
+            self.assertTrue(
+                q.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": "Bearer tg-groq-key"},
+                    json={"model": MODEL, "max_tokens": 600, "messages": []},
+                ).ok
+            )
+            # Same key hits rpd=1 immediately.
+            self.assertFalse(
+                q.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": "Bearer tg-groq-key"},
+                    json={"model": MODEL, "max_tokens": 600, "messages": []},
+                ).ok
+            )
+            # Separate Zinker key gets its own independent hashed pool.
+            with patch.dict(os.environ, AI_CHANNEL="zinker"):
+                self.assertTrue(
+                    q.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers={"Authorization": "Bearer zk-groq-key"},
+                        json={"model": MODEL, "max_tokens": 600, "messages": []},
+                    ).ok
+                )
+        pools = {r["pool"] for r in self.rows()}
+        self.assertEqual(len(pools), 2)
+        self.assertNotIn("tg-groq-key", json.dumps(self.rows()))
+        self.assertNotIn("zk-groq-key", json.dumps(self.rows()))
+
+        # Separate Gemini keys also isolate pools per model + key hash.
+        with (
+            patch.dict(os.environ, AI_GEMINI_LIMITS=json.dumps({FLASH: dict(rpd=1, tpm=40000)}), AI_CHANNEL="tiny_genius"),
+            patch.object(q, "tokens", return_value=200),
+        ):
+            self.assertTrue(q.gemini_ticket(URL, {}, account="tg-gem-key"))
+            self.assertFalse(q.gemini_ticket(URL, {}, account="tg-gem-key"))
+            with patch.dict(os.environ, AI_CHANNEL="zinker"):
+                self.assertTrue(q.gemini_ticket(URL, {}, account="zk-gem-key"))
+
+        # Dedicated single-channel keyed pool lets Shorts spend 100% (no 40% holdback for other channel).
+        now = time.time()
+        dedicated_row = dict(provider="groq", pool="groq:onlytg", work="short", channel="tiny_genius", units=190000, calls=1)
+        self.assertTrue(q.admit({}, dedicated_row, q.Limits(200000, 100, 200000, 100), now)[0][0] == "ok")

@@ -20,7 +20,7 @@ class WorkflowContracts(unittest.TestCase):
             cron = {entry["cron"] for entry in workflow["on"]["schedule"]}
             route = next(iter(workflow["jobs"].values()))["with"]
             self.assertEqual(len(cron), count + 3)
-            for when, action in (("15 0", "create_scripts"), ("50 16", "long_step"),
+            for when, action in (("17 0,2", "create_scripts"), ("50 16", "long_step"),
                                  ("30 17", "nightly")):
                 schedule = when + " * * *"
                 self.assertIn(schedule, cron)
@@ -205,3 +205,182 @@ class WorkflowContracts(unittest.TestCase):
         self.assertEqual(episode["youtube_url"], "saved")
         self.assertEqual(episode["status"], "uploaded")
         self.assertEqual(set(episode["rendered_scene_ids"]), {1, 2})
+
+    def test_daily_watchdog_workflow_contract(self):
+        path = Path(".github/workflows/daily_watchdog.yml")
+        text = path.read_text(encoding="utf8")
+        workflow = yaml.load(text, Loader=yaml.BaseLoader)
+        self.assertEqual(
+            workflow["permissions"],
+            {"contents": "read", "issues": "write"},
+        )
+        self.assertNotIn("actions/cache@", text)
+        self.assertNotIn("upload-artifact@", text)
+        checkouts = [
+            step
+            for job in workflow["jobs"].values()
+            for step in job.get("steps", [])
+            if step.get("uses", "").startswith("actions/checkout@")
+        ]
+        self.assertTrue(checkouts)
+        for step in checkouts:
+            self.assertEqual(step["with"]["persist-credentials"], "false")
+
+    def test_setup_media_action_bounded_retries_and_skip_checks(self):
+        path = Path(".github/actions/setup-media/action.yml")
+        text = path.read_text(encoding="utf8")
+        spec = yaml.load(text, Loader=yaml.BaseLoader)
+        self.assertEqual(spec["runs"]["using"], "composite")
+        self.assertIn("Acquire::Retries=3", text)
+        self.assertIn("timeout 90", text)
+        self.assertIn("timeout 120", text)
+        self.assertIn("command -v ffmpeg", text)
+        self.assertIn("fc-list", text)
+        self.assertIn("executable_path", text)
+
+    @patch("core.ci.execution_plan.due_status", return_value=10)
+    @patch("core.ci.execution_plan.bonus_blocker")
+    @patch("core.ci.execution_plan.already_delivered")
+    def test_execution_plan_target_date_and_outcome_labels(
+        self, delivered, blocker, due
+    ):
+        from tempfile import TemporaryDirectory
+        from zoneinfo import ZoneInfo
+
+        today_ist = dt.datetime.now(ZoneInfo("Asia/Kolkata")).date()
+        yesterday = (today_ist - dt.timedelta(days=1)).isoformat()
+
+        with TemporaryDirectory() as tmp:
+            summary = Path(tmp) / "summary.md"
+
+            # Late already delivered on explicit TARGET_DATE (not treated as targeted override)
+            delivered.return_value = True
+            env = dict(
+                EVENT_NAME="schedule",
+                INPUT_CHANNEL="zinker",
+                INPUT_ACTION="run_catchup",
+                INPUT_SLOT="morning_0900",
+                TARGET_DATE=yesterday,
+                GITHUB_STEP_SUMMARY=str(summary),
+            )
+            self.assertEqual(plan(env), "skip")
+            delivered.assert_called_once_with(
+                "zinker", "morning_0900", target_date=dt.date.fromisoformat(yesterday)
+            )
+            content = summary.read_text(encoding="utf8")
+            self.assertIn("outcome=late_already_delivered", content)
+            self.assertIn(f"target_date={yesterday}", content)
+
+            # Bonus missed window
+            blocker.return_value = "outside the 23:00–23:40 IST start window"
+            env_bonus = dict(
+                INPUT_CHANNEL="tiny_genius",
+                INPUT_ACTION="nightly",
+                TARGET_DATE=yesterday,
+                GITHUB_STEP_SUMMARY=str(summary),
+            )
+            self.assertEqual(plan(env_bonus), "skip")
+            self.assertIn("outcome=late_missed_window", summary.read_text(encoding="utf8"))
+
+            # Bonus blocked by long checkpoint
+            blocker.return_value = "no completed long-video checkpoint for this channel today"
+            self.assertEqual(plan(env_bonus), "skip")
+            self.assertIn("outcome=bonus_blocked_by_long", summary.read_text(encoding="utf8"))
+
+            # Deferred to next slot (due_check rc == 10)
+            env_due = dict(
+                EVENT_NAME="schedule",
+                INPUT_CHANNEL="zinker",
+                INPUT_ACTION="run_catchup",
+                TARGET_DATE=yesterday,
+                GITHUB_STEP_SUMMARY=str(summary),
+            )
+            self.assertEqual(plan(env_due), "skip")
+            due.assert_called_once_with(
+                "zinker", target_date=dt.date.fromisoformat(yesterday)
+            )
+            self.assertIn("outcome=deferred_to_next_slot", summary.read_text(encoding="utf8"))
+
+    def test_private_run_preserves_review_codes_redacts_secrets_and_writes_summary(self):
+        import io
+        from contextlib import redirect_stdout
+        from tempfile import TemporaryDirectory
+        from core.ci import private_run
+
+        cases = [
+            (
+                "Keep the narrator outside the story. Retell first-person thoughts in third person.",
+                "first_person_narrator",
+            ),
+            (
+                "Retell the exchange indirectly in the narrator's voice. Remove quoted lines and labels.",
+                "quoted_dialogue",
+            ),
+            (
+                "Break long sentences into short spoken thoughts. Keep the cause and result clear.",
+                "sentence_too_long",
+            ),
+            (
+                "Trim to one connected 80-115 word story. Remove side plots and repeated reactions.",
+                "word_count_over_limit",
+            ),
+            (
+                "End on the funny discovery itself. Remove the lesson, audience reaction or request.",
+                "moral_or_cta_ending",
+            ),
+        ]
+        for msg, expected in cases:
+            event = private_run.diagnostic(
+                f"::warning::afternoon_1430 story unavailable ({msg})"
+            )
+            self.assertEqual(
+                event, {"slot": "afternoon_1430", "reason": expected}
+            )
+
+        # Secret-like strings, URLs, and key=value payloads collapse safely to "validation".
+        for secret in (
+            "api_key=supersecretvalue1234567890",
+            "Bearer sk-proj-abc123def456ghi789",
+            "https://example.invalid/private?token=abc",
+            "gsk_" + "a" * 28,
+            "token=abcd1234",
+        ):
+            event = private_run.diagnostic(
+                f"::warning::evening_2000 story unavailable ({secret})"
+            )
+            self.assertEqual(
+                event, {"slot": "evening_2000", "reason": "validation"}
+            )
+            self.assertNotIn(secret, str(event))
+
+        # Summary and annotations include rule code and omit raw secrets.
+        events = [
+            {
+                "slot": "slot_2_1230",
+                "date": "2026-12-23",
+                "ids": "103,109,118",
+                "selected": 109,
+                "reason": "duplicate_slot_rows",
+            },
+            {"slot": "afternoon_1430", "reason": "first_person_narrator"},
+            {"reason": "quota deferred"},
+            {"reason": "quota deferred"},
+            {"reason": "unfilled slots", "slots": ["afternoon_1430", "evening_2000"]},
+        ]
+        with TemporaryDirectory() as tmp:
+            summary = Path(tmp) / "summary.md"
+            buf = io.StringIO()
+            with (
+                patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary)}),
+                redirect_stdout(buf),
+            ):
+                private_run._emit_annotations("core.topics", 1, events)
+                private_run._write_step_summary("core.topics", 1, events)
+            out = buf.getvalue()
+            md = summary.read_text(encoding="utf8")
+            self.assertIn("reason=duplicate_slot_rows", out)
+            self.assertIn("first_person_narrator", out)
+            self.assertIn("`quota deferred` x2", md)
+            self.assertIn("afternoon_1430, evening_2000", md)
+            self.assertIn("duplicate_slot_rows", md)
+            self.assertIn("first_person_narrator", md)

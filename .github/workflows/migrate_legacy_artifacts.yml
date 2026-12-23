@@ -1,4 +1,4 @@
-name: Migrate legacy video artifacts
+name: 08 · Maintenance · Legacy Artifact Migration
 on:
   workflow_dispatch:
     inputs:

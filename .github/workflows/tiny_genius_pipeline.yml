@@ -1,9 +1,9 @@
-name: 01 · Tiny Genius · Pipeline
+name: 01 · Tiny Genius · Daily Shorts & Long
 
 on:
   schedule:
-    # UTC. Each paired hour is a primary slot followed by a receipt-gated retry.
-    - cron: '15 0 * * *'  # 05:45 IST script preparation
+    # UTC. Paired hours are a primary trigger followed by a receipt-gated retry.
+    - cron: '17 0,2 * * *'  # 05:47 & 07:47 IST script preparation (paired retry)
     - cron: '0 2,3 * * *'  # slot_1_0730
     - cron: '0 7,8 * * *'  # slot_2_1230
     - cron: '0 11,12 * * *'  # slot_4_1630
@@ -61,6 +61,11 @@ on:
         type: string
       date:
         description: 'Optional scheduled date (YYYY-MM-DD)'
+        required: false
+        default: ''
+        type: string
+      target_date:
+        description: 'Optional immutable logical IST target date (YYYY-MM-DD; empty = current IST date)'
         required: false
         default: ''
         type: string
@@ -127,7 +132,7 @@ jobs:
     with:
       channel: tiny_genius
       action: >-
-        ${{ github.event.schedule == '15 0 * * *' && 'create_scripts'
+        ${{ github.event.schedule == '17 0,2 * * *' && 'create_scripts'
             || github.event.schedule == '50 16 * * *' && 'long_step'
             || github.event.schedule == '30 17 * * *' && 'nightly'
             || inputs.action || 'run_catchup' }}
@@ -135,6 +140,7 @@ jobs:
       force: ${{ inputs.force || 'false' }}
       day: ${{ inputs.day || '' }}
       date: ${{ inputs.date || '' }}
+      target_date: ${{ inputs.target_date || inputs.date || '' }}
       slot: >-
         ${{ github.event.schedule == '0 2,3 * * *' && 'slot_1_0730'
             || github.event.schedule == '0 7,8 * * *' && 'slot_2_1230'

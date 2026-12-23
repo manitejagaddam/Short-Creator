@@ -305,6 +305,64 @@ def save(db, root, previous):
     return committed
 
 
+def _required_platforms_from_env(env=None):
+    source = env if env is not None else os.environ
+    explicit = (source.get("REQUIRED_PLATFORMS") or "").strip()
+    if explicit:
+        return explicit
+    if (source.get("REQUIRE_FACEBOOK") or "").strip().lower() == "true":
+        return ("youtube", "instagram", "facebook")
+    return None
+
+
+def _write_summary(line):
+    summary_path = os.getenv("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        with open(summary_path, "a", encoding="utf8") as out:
+            print(line, file=out)
+
+
+def verify_delivery(db, slot, episode_id="", target_date=None, required_platforms=None):
+    from core.ci.publication_status import (
+        find_delivered_row,
+        normalize_required_platforms,
+        require_delivery,
+        resolve_target_date,
+    )
+
+    logical_date = resolve_target_date(target_date)
+    required = normalize_required_platforms(
+        required_platforms if required_platforms is not None else _required_platforms_from_env()
+    )
+    values = unpack(db.blob(db.read(STATE)["current"]))
+    rows = json.loads(base64.b64decode(values[db.tracker]))["episodes"]
+    try:
+        require_delivery(
+            rows,
+            logical_date,
+            slot,
+            episode_id,
+            required_platforms=required,
+        )
+    except RuntimeError as exc:
+        line = f"- verify-delivery — receipt_missing channel={db.channel} {exc}"
+        print(line)
+        _write_summary(line)
+        raise
+    row, status = find_delivered_row(
+        rows, logical_date, slot, episode_id, required_platforms=required
+    )
+    ep_label = str(row.get("episode_id")) if row and row.get("episode_id") is not None else (episode_id or "none")
+    flags = ", ".join(f"{name}={status[name]}" for name in required)
+    message = (
+        "Platform receipts verified in private storage "
+        f"(outcome=executed, channel={db.channel}, slot={slot}, "
+        f"episode_id={ep_label}, target_date={logical_date.isoformat()}, {flags})."
+    )
+    print(message)
+    _write_summary(f"- verify-delivery — executed {message}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -320,23 +378,22 @@ def main():
         ],
     )
     parser.add_argument("channel", choices=CHANNELS)
+    parser.add_argument(
+        "--target-date",
+        default=None,
+        help="Optional logical IST date (YYYY-MM-DD); defaults to TARGET_DATE, INPUT_DATE, or IST today",
+    )
     opts = parser.parse_args()
     root = Path.cwd()
     temp = Path(os.getenv("RUNNER_TEMP", ".venv"))
     db = connection(opts.channel)
     if opts.mode == "verify-delivery":
-        from core.ci.publication_status import require_delivery, IST
-        from datetime import datetime
-
-        values = unpack(db.blob(db.read(STATE)["current"]))
-        rows = json.loads(base64.b64decode(values[db.tracker]))["episodes"]
-        require_delivery(
-            rows,
-            datetime.now(IST).date(),
+        verify_delivery(
+            db,
             os.environ["INPUT_SLOT"],
             os.getenv("INPUT_EP", ""),
+            target_date=opts.target_date,
         )
-        print("Both platform receipts verified in private storage.")
     elif opts.mode == "seed":
         if db.read(STATE, True):
             raise RuntimeError("Already initialized")

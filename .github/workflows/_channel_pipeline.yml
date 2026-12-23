@@ -1,4 +1,4 @@
-name: Shared · Channel Execution
+name: Shared · Channel Pipeline Runner
 
 # Callers serialize writers by channel. Scheduled retries verify receipts before rendering.
 # Supabase receives checkpoints even after a partially completed publishing step.
@@ -32,6 +32,11 @@ on:
         type: string
       date:
         description: 'Optional scheduled date (YYYY-MM-DD)'
+        required: false
+        default: ''
+        type: string
+      target_date:
+        description: 'Optional immutable logical IST target date (YYYY-MM-DD; empty = current IST date)'
         required: false
         default: ''
         type: string
@@ -266,6 +271,7 @@ jobs:
           INPUT_EP: ${{ inputs.ep }}
           INPUT_DAY: ${{ inputs.day }}
           INPUT_DATE: ${{ inputs.date }}
+          TARGET_DATE: ${{ inputs.target_date || inputs.date || '' }}
           INPUT_DUE_GATE: ${{ inputs.due_gate }}
           INPUT_SLOT: ${{ inputs.slot }}
           INPUT_AUTO_LONG: ${{ inputs.auto_long_cycle }}
@@ -284,7 +290,7 @@ jobs:
 
       - name: Prepare rendering tools
         if: steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only'
-        timeout-minutes: 10
+        timeout-minutes: 6
         uses: ./.github/actions/setup-media
 
       - name: Reconstruct isolated channel .env and YouTube credentials from secrets
@@ -361,6 +367,7 @@ jobs:
           INPUT_FORCE: ${{ inputs.force }}
           INPUT_DAY: ${{ inputs.day }}
           INPUT_DATE: ${{ inputs.date }}
+          TARGET_DATE: ${{ inputs.target_date || inputs.date || '' }}
           INPUT_SLOT: ${{ inputs.slot }}
           INPUT_SCHEDULE_DAYS: ${{ inputs.schedule_days }}
           INPUT_IG_MODE: ${{ inputs.ig_schedule_mode }}
@@ -449,6 +456,7 @@ jobs:
         env:
           INPUT_SLOT: ${{ inputs.slot }}
           INPUT_EP: ${{ inputs.ep }}
+          TARGET_DATE: ${{ inputs.target_date || inputs.date || '' }}
         run: python -m core.ci.cloud_state verify-delivery "$AI_CHANNEL"
 
       - name: Confirm long video priority after saving the channel
@@ -460,10 +468,30 @@ jobs:
         env:
           RESULT: ${{ job.status }}
           START: ${{ steps.gate.outputs.start }}
+          SUMMARY_CHANNEL: ${{ inputs.channel }}
+          SUMMARY_ACTION: ${{ inputs.action }}
+          SUMMARY_SLOT: ${{ inputs.slot }}
+          SUMMARY_TARGET_DATE: ${{ inputs.target_date || inputs.date || '' }}
+          SUMMARY_MODE: ${{ steps.gate.outputs.mode }}
         run: |
           {
-            echo "Job result — $RESULT"
+            echo "### Run Summary"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| channel | \`$SUMMARY_CHANNEL\` |"
+            echo "| action | \`$SUMMARY_ACTION\` |"
+            echo "| slot | \`$SUMMARY_SLOT\` |"
+            echo "| target_date | \`${SUMMARY_TARGET_DATE:-today (IST)}\` |"
+            echo "| mode | \`${SUMMARY_MODE:-unknown}\` |"
+            echo "| outcome | **$RESULT** |"
             if [[ "$START" =~ ^[0-9]+$ ]]; then
-              echo "Seconds since due check — $(( $(date +%s) - START ))"
+              echo "| seconds_since_due_check | $(( $(date +%s) - START )) |"
+            fi
+            echo ""
+            if [ "$RESULT" != "success" ]; then
+              echo "> **Note:** Job finished with **$RESULT**. Check step annotations above for sanitized error details."
+            elif [ "${SUMMARY_MODE:-}" = "skip" ]; then
+              echo "> **Note:** Execution skipped by gate (already delivered, outside window, or nothing due)."
             fi
           } >> "$GITHUB_STEP_SUMMARY"

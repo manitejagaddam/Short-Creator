@@ -185,3 +185,116 @@ class PrivateStorageTests(unittest.TestCase):
                 "contents: write",
             ):
                 self.assertNotIn(forbidden, data, str(path))
+
+    def test_resolve_target_date_precedence_and_midnight_crossing(self):
+        import datetime as dt
+        from core.ci.publication_status import IST, require_delivery, resolve_target_date
+
+        fixed_now = dt.datetime(2026, 12, 23, 0, 15, tzinfo=IST)
+        with patch.dict(
+            "os.environ",
+            {"TARGET_DATE": "2026-12-21", "INPUT_DATE": "2026-12-20"},
+            clear=False,
+        ):
+            self.assertEqual(
+                resolve_target_date("2026-12-22", now=fixed_now),
+                dt.date(2026, 12, 22),
+            )
+            self.assertEqual(
+                resolve_target_date(now=fixed_now),
+                dt.date(2026, 12, 21),
+            )
+        with patch.dict(
+            "os.environ",
+            {"TARGET_DATE": "", "INPUT_DATE": "2026-12-20"},
+            clear=False,
+        ):
+            self.assertEqual(
+                resolve_target_date(now=fixed_now),
+                dt.date(2026, 12, 20),
+            )
+        with patch.dict(
+            "os.environ",
+            {"TARGET_DATE": "", "INPUT_DATE": ""},
+            clear=False,
+        ):
+            self.assertEqual(
+                resolve_target_date(now=fixed_now),
+                dt.date(2026, 12, 23),
+            )
+        with self.assertRaises(ValueError):
+            resolve_target_date("2026/12/22")
+
+        # Midnight-crossing check: Dec 22 slot uploaded at 2026-12-22T18:20:00Z (23:50 IST Dec 22)
+        row = dict(
+            slot="evening_2000",
+            episode_id=42,
+            scheduled_date="2026-12-22",
+            status="uploaded",
+            youtube_url="https://youtu.be/secret-id-42",
+            youtube_uploaded_at="2026-12-22T18:20:00Z",
+            ig_media_id="ig-secret-42",
+        )
+        require_delivery([row], dt.date(2026, 12, 22), "evening_2000", "42")
+        with self.assertRaisesRegex(RuntimeError, r"youtube"):
+            require_delivery([row], dt.date(2026, 12, 23), "evening_2000", "42")
+
+    def test_require_delivery_reports_missing_platforms_without_leaking_secrets(self):
+        import datetime as dt
+        from core.ci.publication_status import require_delivery
+
+        day = dt.date(2026, 12, 22)
+        secret_yt = "https://youtu.be/LEAK_YT_TOKEN_999"
+        secret_ig = "https://instagram.com/reel/LEAK_IG_TOKEN_888"
+        secret_fb = "https://facebook.com/reel/LEAK_FB_TOKEN_777"
+
+        cases = [
+            (
+                dict(
+                    slot="morning",
+                    episode_id=7,
+                    scheduled_date="2026-12-22",
+                    status="uploaded",
+                    instagram_url=secret_ig,
+                    facebook_url=secret_fb,
+                ),
+                ("youtube", "instagram", "facebook"),
+                "Missing platform receipt(s): youtube ",
+            ),
+            (
+                dict(
+                    slot="morning",
+                    episode_id=7,
+                    scheduled_date="2026-12-22",
+                    status="uploaded",
+                    youtube_url=secret_yt,
+                    youtube_uploaded_at="2026-12-22T03:10:00Z",
+                    facebook_url=secret_fb,
+                ),
+                ("youtube", "instagram", "facebook"),
+                "Missing platform receipt(s): instagram ",
+            ),
+            (
+                dict(
+                    slot="morning",
+                    episode_id=7,
+                    scheduled_date="2026-12-22",
+                    status="uploaded",
+                    youtube_url=secret_yt,
+                    youtube_uploaded_at="2026-12-22T03:10:00Z",
+                    instagram_url=secret_ig,
+                ),
+                ("youtube", "instagram", "facebook"),
+                "Missing platform receipt(s): facebook ",
+            ),
+        ]
+        for row, req, expected_prefix in cases:
+            with self.assertRaises(RuntimeError) as ctx:
+                require_delivery(
+                    [row], day, "morning", "7", required_platforms=req
+                )
+            msg = str(ctx.exception)
+            self.assertIn(expected_prefix, msg)
+            self.assertIn("outcome=receipt_missing", msg)
+            for secret in (secret_yt, secret_ig, secret_fb):
+                self.assertNotIn(secret, msg)

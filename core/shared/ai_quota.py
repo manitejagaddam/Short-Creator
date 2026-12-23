@@ -128,7 +128,47 @@ def active(row, now):
     )
 
 
-def fits(rows, provider, channel, work, field, amount, cap):
+def _account_hash(secret):
+    return hashlib.sha256(str(secret).encode()).hexdigest()[:20]
+
+
+def _extract_api_key(provider, url="", headers=None):
+    header_map = {str(k).lower(): str(v).strip() for k, v in (headers or {}).items()}
+    if provider == "groq":
+        auth = header_map.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            return auth[7:].strip()
+        return ""
+    if provider == "gemini":
+        key = header_map.get("x-goog-api-key", "")
+        if key:
+            return key
+        if url and "key=" in str(url):
+            from urllib.parse import parse_qs, urlsplit
+
+            vals = parse_qs(urlsplit(str(url)).query).get("key", [])
+            return vals[0].strip() if vals else ""
+    return ""
+
+
+def _is_dedicated_pool(provider, pool, rows, channel):
+    """Separate API keys never share token/request budgets across channels.
+
+    Legacy unhashed pools (e.g. 'groq' or 'gemini:<model>') and any hashed pool
+    actively used by more than one channel retain the cross-channel floor.
+    """
+    if provider == "groq":
+        keyed = pool.startswith("groq:")
+    elif provider == "gemini":
+        keyed = pool.count(":") >= 2
+    else:
+        return True
+    if not keyed:
+        return False
+    return not any(r.get("channel") != channel for r in rows)
+
+
+def fits(rows, provider, channel, work, field, amount, cap, *, pool=""):
     used = sum(r[field] for r in rows)
     if used + amount > cap:
         return False
@@ -143,6 +183,7 @@ def fits(rows, provider, channel, work, field, amount, cap):
             # A noon manga run must leave two full ten-scene Shorts intact.
             return used + amount + 4000 <= cap
         return True
+    dedicated = _is_dedicated_pool(provider, pool, rows, channel)
     groq_tokens = provider == "groq" and field == "units"
     floor = (
         min(65000, int(cap * 0.4))
@@ -150,6 +191,9 @@ def fits(rows, provider, channel, work, field, amount, cap):
         else (min(32, int(cap * 0.4)) if provider == "groq" else int(cap * 0.4))
     )
     if work == "short":
+        if dedicated:
+            # Separate per-channel API key: let Shorts use 100% of this key's cap.
+            return True
         return (
             used
             + amount
@@ -158,9 +202,20 @@ def fits(rows, provider, channel, work, field, amount, cap):
         )
     if groq_tokens:
         ceiling = 35000 if work in ("long", "long_script") else 10000
-        if sum(r[field] for r in rows if r["work"].removesuffix("_script") == work.removesuffix("_script")) + amount > ceiling:
+        if (
+            sum(
+                r[field]
+                for r in rows
+                if r["work"].removesuffix("_script") == work.removesuffix("_script")
+            )
+            + amount
+            > ceiling
+        ):
             return False
-    reserve = sum(max(0, floor - v) for v in shorts.values())
+    if dedicated:
+        reserve = max(0, floor - shorts.get(channel, 0))
+    else:
+        reserve = sum(max(0, floor - v) for v in shorts.values())
     if groq_tokens:
         reserve += min(25000, int(cap * 0.125))
     return used + amount + reserve <= cap
@@ -191,7 +246,14 @@ def admit(state, row, quota, now):
     opening = opening_neurons(state, now) if row["provider"] == "cloudflare" else 0
     for field, cap in (("units", quota.daily - opening), ("calls", quota.requests)):
         if not fits(
-            daily, row["provider"], row["channel"], row["work"], field, row[field], cap
+            daily,
+            row["provider"],
+            row["channel"],
+            row["work"],
+            field,
+            row[field],
+            cap,
+            pool=row.get("pool", ""),
         ):
             return ("daily " + field, 0), False
     if row["provider"] != "cloudflare":
@@ -314,9 +376,13 @@ def reserve(provider, model, units, account=""):
     channel, work = context()
     pool = provider
     if provider == "cloudflare":
-        pool += ":" + hashlib.sha256(account.encode()).hexdigest()[:20]
-    if provider == "gemini":
+        pool += ":" + _account_hash(account)
+    elif provider == "groq" and account:
+        pool += ":" + _account_hash(account)
+    elif provider == "gemini":
         pool += ":" + model
+        if account:
+            pool += ":" + _account_hash(account)
     row = dict(
         id=uuid.uuid4().hex,
         channel=channel,
@@ -416,7 +482,7 @@ def tokens(value):
     return (len(enc.encode_ordinary(text)) if enc else len(text.encode())) + 80
 
 
-def gemini_ticket(url, body):
+def gemini_ticket(url, body, account=""):
     from core.shared.llm_router import is_free_tier_model
 
     model = body.get("model") or url.rsplit("/", 1)[-1].split(":")[0]
@@ -450,11 +516,13 @@ def gemini_ticket(url, body):
     else:
         maximum = int(config.setdefault("maxOutputTokens", 4096))
         body["generationConfig"] = config
-    return reserve("gemini", model, size + maximum)
+    return reserve("gemini", model, size + maximum, account=account)
 
 
 def gemini_audio(req, body):
-    ticket = gemini_ticket(req.full_url, body)
+    req_headers = dict(req.header_items()) if hasattr(req, "header_items") else {}
+    api_key = _extract_api_key("gemini", req.full_url, req_headers)
+    ticket = gemini_ticket(req.full_url, body, account=api_key)
     if not ticket:
         raise RuntimeError("Gemini TTS deferred by AI quota")
     try:
@@ -511,9 +579,11 @@ def post(url, **kwargs):
             explain("groq", context()[1], "input leaves too few tokens for completion")
             return denied()
         body["max_tokens"] = budget
-        ticket = reserve("groq", model, size + budget)
+        groq_key = _extract_api_key("groq", url, kwargs.get("headers"))
+        ticket = reserve("groq", model, size + budget, account=groq_key)
     else:
-        ticket = gemini_ticket(url, body)
+        gemini_key = _extract_api_key("gemini", url, kwargs.get("headers"))
+        ticket = gemini_ticket(url, body, account=gemini_key)
     if not ticket:
         return denied()
     resp = requests.post(url, **kwargs)

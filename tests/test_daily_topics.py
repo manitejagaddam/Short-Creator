@@ -337,7 +337,7 @@ class DailyTopics(unittest.TestCase):
                 dict(title="Exam", category="school", angle="Test"),
                 client,
             )
-        self.assertEqual(client.generate_json.call_count, 2)
+        self.assertEqual(client.generate_json.call_count, 3)
 
     def test_natural_pacing(self):
         from tinygenius.episode_generator import _short_speech_tempo
@@ -389,3 +389,130 @@ class DailyTopics(unittest.TestCase):
             )
             self.assertEqual(scenes[-1]["text"], story["scenes"][-1]["narration"])
             self.assertGreater(mix["duration_sec"], scenes[-1]["speech_end"])
+
+    @patch("core.topics.LLMClient")
+    @patch("core.topics.source_rows", rows)
+    def test_duplicate_slot_rows_warn_and_select_deterministically(self, client):
+        import io
+        from contextlib import redirect_stdout
+
+        runner = Mock(cfg=ChannelRegistry.load("tiny_genius"))
+        runner.now.return_value = dt.datetime.combine(DAY, dt.time(10))
+        today = DAY.isoformat()
+        slots = list(runner.cfg.slots.keys())
+        target_slot = slots[1]  # inventions (non-serial)
+        other_slot = slots[3]   # daily (non-serial)
+        state = dict(
+            episodes=[
+                dict(
+                    episode_id=103,
+                    slot=target_slot,
+                    scheduled_date=today,
+                    status="pending",
+                    title="Older unscripted",
+                ),
+                dict(
+                    episode_id=109,
+                    slot=target_slot,
+                    scheduled_date=today,
+                    status="generated",
+                    title="Already generated winner",
+                    script_override=[{"narration": "ok"}],
+                ),
+                dict(
+                    episode_id=118,
+                    slot=target_slot,
+                    scheduled_date=today,
+                    status="pending",
+                    title="Newer unscripted",
+                ),
+            ]
+        )
+
+        def story(cfg, ep, topic, client):
+            return dict(
+                ep,
+                title=topic["category"],
+                script_override=[{"narration": "ok"}],
+                topic_reference=topic,
+            )
+
+        buf = io.StringIO()
+        with (
+            patch("tinygenius.series_scripts.load", return_value={}),
+            patch("tinygenius.series_scripts.remember"),
+            patch("core.topics.write_story", side_effect=story),
+            redirect_stdout(buf),
+        ):
+            failures = topics.prepare(runner, state, live=True)
+
+        self.assertEqual(failures, [])
+        self.assertIn(
+            f"::warning::duplicate_slot_rows slot={target_slot} date={today} "
+            "ids=103,109,118 selected=109",
+            buf.getvalue(),
+        )
+        # All 3 duplicate rows preserved; generated winner stayed intact; other slots still filled.
+        self.assertEqual(
+            [e["episode_id"] for e in state["episodes"] if e["slot"] == target_slot],
+            [103, 109, 118],
+        )
+        winner = next(e for e in state["episodes"] if e["episode_id"] == 109)
+        self.assertEqual(winner["title"], "Already generated winner")
+        self.assertTrue(any(e["slot"] == other_slot for e in state["episodes"]))
+
+    def test_main_reports_exact_unfilled_slot_names(self):
+        runner = Mock(cfg=ChannelRegistry.load("zinker"))
+        runner.load_episodes.return_value = dict(episodes=[])
+        missing = ["afternoon_1430", "evening_2000"]
+        with (
+            patch("core.runner.ChannelRegistry.load", return_value=runner.cfg),
+            patch("core.runner.ChannelRegistry.load_all", return_value={}),
+            patch("core.runner._resolve_plugin_class", return_value=Mock()),
+            patch("core.runner.BasePipelineRunner", return_value=runner),
+            patch("core.topics.prepare", return_value=missing),
+            patch("sys.argv", ["core.topics", "--channel", "zinker", "--live"]),
+        ):
+            with self.assertRaises(SystemExit) as ctx:
+                topics.main()
+        self.assertEqual(str(ctx.exception), "Unfilled slots: afternoon_1430, evening_2000")
+
+    def test_prepare_falls_back_to_next_ranked_topic_when_top_fails(self):
+        import io
+        from contextlib import redirect_stdout
+
+        runner = Mock(cfg=ChannelRegistry.load("zinker"))
+        runner.now.return_value = dt.datetime.combine(DAY, dt.time(10))
+        state = dict(episodes=[])
+        attempts = []
+
+        def fake_fetch(category, used, today):
+            return [
+                dict(score=95, title=f"{category} top", published="2026-12-23", summary="top"),
+                dict(score=88, title=f"{category} backup", published="2026-12-23", summary="backup"),
+            ]
+
+        def fake_story(cfg, ep, topic, client):
+            attempts.append(topic["title"])
+            if topic["title"].endswith("top"):
+                raise topics.StoryRevision("Keep story under 120 words.")
+            return dict(
+                ep,
+                title=topic["title"],
+                story_override=dict(title=topic["title"], scenes=[{"narration": "ok"}]),
+                topic_reference=topic,
+            )
+
+        buf = io.StringIO()
+        with (
+            patch("core.topics.fetch", side_effect=fake_fetch),
+            patch("core.topics.LLMClient", return_value=Mock()),
+            patch("core.topics.write_story", side_effect=fake_story),
+            redirect_stdout(buf),
+        ):
+            failures = topics.prepare(runner, state, live=True)
+
+        self.assertEqual(failures, [])
+        self.assertTrue(any(t.endswith("backup") for t in attempts))
+        self.assertIn("trying fallback topic", buf.getvalue())
+        self.assertEqual(len(state["episodes"]), len(runner.cfg.slots))
