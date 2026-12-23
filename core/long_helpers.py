@@ -692,6 +692,18 @@ def _short_has_yt_target(ep: dict[str, Any], runner: Any) -> bool:
     return True
 
 
+def is_active_slot(ep: dict[str, Any], runner: Any) -> bool:
+    """Return False for episodes on retired slots absent from `runner.cfg.slots`."""
+    cfg = getattr(runner, "cfg", None)
+    slots = getattr(cfg, "slots", None)
+    if not slots:
+        return True
+    slot = str(ep.get("slot") or "").strip()
+    if not slot:
+        return True
+    return slot in slots
+
+
 def regular_shorts_complete(runner: Any, episodes: list[dict[str, Any]]) -> bool:
     """Release today's leftover capacity only after distinct confirmed YouTube uploads."""
     from core.ci.publication_status import receipts_today
@@ -723,6 +735,8 @@ def estimate_unrendered_shorts_images(
             if str(e.get("status") or "pending").lower() != "pending":
                 continue
             if e.get("quarantined"):
+                continue
+            if not is_active_slot(e, runner):
                 continue
             sched = _short_scheduled_date(e, runner)
             if sched and sched > today_iso:
@@ -765,6 +779,8 @@ def estimate_due_shorts_yt_units(
             if str(e.get("status") or "pending").lower() == "uploaded" or e.get("youtube_url"):
                 continue
             if e.get("quarantined"):
+                continue
+            if not is_active_slot(e, runner):
                 continue
             blocked_until = parse_iso_dt(e.get("quota_blocked_until"))
             if blocked_until is not None and now_utc < blocked_until.astimezone(dt.timezone.utc):
@@ -907,6 +923,7 @@ __all__ = [
     "compute_prep_plan",
     "estimate_due_shorts_yt_units",
     "estimate_unrendered_shorts_images",
+    "is_active_slot",
     "is_rendering_status",
     "is_valid_long_status",
     "merge_long_episode_fields",

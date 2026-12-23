@@ -20,7 +20,9 @@ def budget(runner, shorts, ledger):
     """Preserve due Shorts, including generated backlog awaiting a YouTube slot."""
     today = runner.now().date()
     generated = sum(e.get("status") == "generated" and not e.get("youtube_url")
-                    and not e.get("quarantined") and lh._short_scheduled_date(e, runner) <= today.isoformat()
+                    and not e.get("quarantined")
+                    and lh.is_active_slot(e, runner)
+                    and lh._short_scheduled_date(e, runner) <= today.isoformat()
                     for e in shorts)
     drain = (dt.date(2026, 12, 17) <= today <= dt.date(2026, 12, 25)
              and runner._uploads_done_today(shorts) + generated > 3

@@ -116,6 +116,44 @@ class Pipeline(unittest.TestCase):
         self.now += dt.timedelta(days=9)
         self.assertFalse(lr.budget(runner, shorts, self.ledger)["drain"])
 
+    def test_retired_slots_excluded_from_long_backlog_reserve(self):
+        active_slots = {
+            "slot_1_0730": object(),
+            "slot_2_1230": object(),
+            "slot_4_1630": object(),
+            "slot_5_1900": object(),
+        }
+        retired = [
+            dict(status="pending", slot="slot_2_1030", scheduled_date="2026-12-16"),
+            dict(status="pending", slot="slot_3_1330", scheduled_date="2026-12-17"),
+            dict(status="generated", slot="slot_2_1030", scheduled_date="2026-12-16"),
+            dict(status="generated", slot="slot_3_1330", scheduled_date="2026-12-17"),
+            dict(status="generated", slot="bonus_2300", scheduled_date="2026-12-17"),
+        ]
+        runner = SimpleNamespace(
+            now=lambda: self.now,
+            load_episodes=lambda **kw: dict(episodes=retired),
+            _uploads_done_today=lambda _: 3,
+            _yt_upload_need_units=lambda: 1605,
+            quota=YouTubeQuotaLedger(self.folder/"yt_retired.json", now_fn=lambda: self.now),
+            cfg=SimpleNamespace(extra={}, slots=active_slots, daily_quota=4, paths=SimpleNamespace(data_dir=self.folder)),
+        )
+        limits = lr.budget(runner, retired, self.ledger)
+        self.assertFalse(limits["drain"])
+        self.assertEqual(limits["reserve"], 0)
+        self.assertEqual(limits["yt_reserve"], 0)
+        self.assertTrue(limits["yt_ok"])
+
+        mixed = retired + [
+            dict(status="generated", slot="slot_5_1900", scheduled_date="2026-12-17"),
+            dict(status="pending", slot="slot_4_1630", scheduled_date="2026-12-17"),
+        ]
+        runner.load_episodes = lambda **kw: dict(episodes=mixed)
+        limits_mixed = lr.budget(runner, mixed, self.ledger)
+        self.assertTrue(limits_mixed["drain"])
+        self.assertEqual(limits_mixed["reserve"], 12)
+        self.assertEqual(limits_mixed["yt_reserve"], 3210)
+
     def test_catalog(self):
         for name in ("zinker","tinygenius"):
             self.assertTrue(lh.validate_long_catalog(Path(name)/"data/long_episodes.json")[0])
