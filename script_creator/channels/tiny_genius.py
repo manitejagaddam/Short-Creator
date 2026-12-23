@@ -1,456 +1,156 @@
-from tinygenius.content_brain import (
-    build_script_brain_context,
-    score_micro_critics,
-)
+import math
+import re
+
+from tinygenius.content_brain import score_micro_critics
 
 
-SCENE_COUNT = 7
-MIN_WORDS = 42
-MAX_WORDS = 60
+SCENE_COUNT = 8
+MIN_WORDS = 85
+MAX_WORDS = 110
+
+MIN_PAUSE_SEC = 0.30
+MAX_PAUSE_SEC = 0.55
+
+MIN_IMAGE_PROMPT_WORDS = 22
+MAX_IMAGE_PROMPT_WORDS = 36
+MAX_IMAGE_PROMPT_CHARS = 260
+
+_TELUGU_RE = re.compile(r"[\u0c00-\u0c7f]")
+_DIACRITIC_LATIN_RE = re.compile(r"[\u00c0-\u024f]")
+
+_CATEGORY_DIRECTION = {
+    "space_cosmos": (
+        "space — Begin with one sight in the sky. Separate what seems to move "
+        "from what actually moves. Make comparisons clearly."
+    ),
+    "science_mysteries": (
+        "science — Contrast two conditions. Explain the mechanism linking the "
+        "change to the result. Never turn a coincidence into the cause."
+    ),
+    "animals_inventions": (
+        "animals/inventions — For an animal, follow it in its habitat and show "
+        "what its behaviour helps it do (no human speech or invented motives). "
+        "For an invention, start with a hard task and trace one working part."
+    ),
+    "magical_math": (
+        "math — Use a small fixed collection a child can count. Track every "
+        "group, move and remainder. Invite a guess, then verify visibly."
+    ),
+    "indian_history_wonders": (
+        "history — Anchor the opening in a real person, place or object. Follow "
+        "a supported decision and consequence. Separate legend from fact; no "
+        "invented dates, quotes, motives or modern props."
+    ),
+    "devotional_stories": (
+        "devotional — Retell only the supported passage in order with the "
+        "affection of a grandparent. Use చిన్నికృష్ణుడు or కన్నయ్య naturally "
+        "when Krishna is depicted as a child. Let warmth come from a supported "
+        "gesture, sound or small detail; slow down at a moment of kindness. "
+        "No invented thoughts, dialogue, miracles, modern props, gore or spoilers."
+    ),
+}
+
+_DISCOVERY_SERIES = {
+    "space_cosmos",
+    "science_mysteries",
+    "animals_inventions",
+    "magical_math",
+}
+
+
+def _category_hint(ep):
+    series = str(ep.get("series_key") or "").strip()
+    if series in _CATEGORY_DIRECTION:
+        block = _CATEGORY_DIRECTION[series]
+        if series in _DISCOVERY_SERIES:
+            block = (
+                "DISCOVERY RULE: Let the listener make a plausible guess before "
+                "the answer, then check it with one accurate observation. "
+                "Preserve real physics, counts and scale.\n" + block
+            )
+        return block
+    return (
+        "Match the topic's facts strictly. For discovery, check a plausible "
+        "guess with real physics or observation; for history or devotional "
+        "tales, follow only supported events in order."
+    )
 
 
 def instructions(ep, cfg):
+    ep = ep if isinstance(ep, dict) else {}
+    series = str(ep.get("series_key") or "").strip()
+    devotional = series == "devotional_stories"
+    opening_note = (
+        "Begin with a sound, gesture or small detail from the source; you may "
+        "save one gentle తెలుసా మీకు? question for a turn in the story."
+        if devotional
+        else (
+            "Draw the child into one specific sight, then ask one affectionate "
+            "question ending in వచ్చాయో తెలుసా మీకు?, జరిగిందో తెలుసా మీకు? or "
+            "the matching form. Let the story itself answer."
+        )
+    )
+    meta = {
+        "title": ep.get("title", ""),
+        "series_key": series,
+        "topic_category": ep.get("topic_category", ""),
+        "visual_mode": ep.get("visual_mode", ""),
+        "use_mascot": bool(ep.get("use_mascot", False)),
+    }
     return (
-        """
-ROLE:
-You are an exceptional Telugu storyteller, educator, and
-short-form video scriptwriter.
-
-Your goal is to transform educational concepts, historical events,
-scientific discoveries, devotional stories, and interesting facts
-into engaging stories that children and families can easily understand.
-
-
-PRIMARY OBJECTIVE — AUDIO-FIRST STORYTELLING:
-
-The narration must be a complete, self-contained story.
-
-Imagine the audience is listening to a radio, podcast, or audiobook
-without access to any images, animations, subtitles, or visual effects.
-
-The listener must still understand:
-
-- What the story is about.
-- What is happening.
-- Why it is happening.
-- What happens as a result.
-- What they should learn from it.
-
-Never depend on images to communicate essential information.
-
-Visuals should enhance the storytelling, not replace the storytelling.
-
-Avoid unclear expressions such as "look at this", "this happens",
-or "see here" unless the referenced object or event has already been
-clearly identified in the spoken narration.
-
-
-STORY STRUCTURE:
-
-Create exactly seven interconnected scenes.
-
-The seven scenes must collectively form one continuous story,
-not seven disconnected statements or random educational facts.
-
-Every scene must naturally lead into the next scene.
-
-Use the following narrative progression:
-
-SCENE 1 — CURIOSITY HOOK:
-Begin with a short, direct, interesting question that immediately
-makes the listener curious.
-
-SCENE 2 — RELATABLE SETUP:
-Introduce a familiar situation, character, object, observation,
-or everyday experience connected to the question.
-
-SCENE 3 — EVENT OR PROBLEM:
-Introduce an interesting event, unexpected observation,
-challenge, or situation that develops the story.
-
-SCENE 4 — PREDICTION:
-Encourage the audience to think about what might happen
-or why something happens before revealing the answer.
-
-SCENE 5 — EXPLANATION:
-Reveal the actual cause, underlying mechanism, historical reason,
-or important discovery using simple language.
-
-SCENE 6 — CONNECTION:
-Connect the explanation to the original question.
-Make the cause-and-effect relationship unmistakably clear.
-
-SCENE 7 — MEMORABLE CONCLUSION:
-Deliver a satisfying conclusion, memorable analogy,
-surprising fact, or meaningful final revelation.
-
-The final narration must resolve the opening question.
-
-Adapt this structure naturally according to the topic.
-Do not force unnecessary fictional characters or conversations
-into topics that do not benefit from them.
-
-
-TELUGU LANGUAGE QUALITY:
-
-Write all spoken narration in natural Telugu script.
-
-The narration must sound like a warm, intelligent Telugu family
-storyteller speaking directly to children and their families.
-
-Use:
-
-- Natural conversational Telugu.
-- Simple and familiar vocabulary.
-- Grammatically complete sentences.
-- Smooth transitions between thoughts.
-- Expressive but controlled storytelling.
-- Pronunciation-friendly words.
-- Age-appropriate explanations.
-- Natural conversational rhythm.
-
-Avoid:
-
-- Literal English-to-Telugu translations.
-- Unnatural sentence constructions.
-- Excessively formal or literary Telugu.
-- Complicated technical terminology without explanation.
-- Unnecessary English words.
-- Repeated introductory phrases.
-- Artificial emotional expressions.
-- Robotic textbook-style explanations.
-- Incomplete sentences used only to reduce word count.
-
-Technical English terms may be written phonetically in Telugu
-when they are commonly used and necessary for understanding.
-
-Every narration line must sound natural when spoken by a
-Telugu text-to-speech narrator.
-
-
-NARRATIVE CONTINUITY:
-
-Treat all seven scenes as parts of a single uninterrupted story.
-
-Maintain continuity in:
-
-- Characters.
-- Objects.
-- Locations.
-- Events.
-- Descriptions.
-- Cause-and-effect relationships.
-- Emotional progression.
-- Terminology.
-
-Do not suddenly introduce unrelated objects, characters,
-questions, or explanations.
-
-Do not repeat information unnecessarily.
-
-Each scene must contribute meaningful new information,
-develop the story, or move the listener toward the answer.
-
-If the narration is combined into one paragraph, it must read
-like a coherent and engaging Telugu short story.
-
-
-EDUCATIONAL ACCURACY:
-
-Every factual claim must be accurate and understandable.
-
-Explain why something happens instead of merely describing
-what happens.
-
-Clearly establish the relationship between the cause
-and its resulting effect.
-
-Use relatable examples and analogies without introducing
-scientific or mathematical misconceptions.
-
-Never fabricate:
-
-- Scientific explanations.
-- Historical events.
-- Historical dates.
-- Mathematical rules.
-- Animal behaviour.
-- Astronomical facts.
-- Cultural traditions.
-- Religious beliefs.
-
-When discussing devotional stories, mythology, or traditional
-beliefs, present them respectfully as stories, beliefs,
-or traditions rather than verified scientific or historical facts.
-
-When information is uncertain, avoid presenting speculation
-as established truth.
-
-
-AUDIENCE ENGAGEMENT:
-
-Maintain genuine curiosity throughout the story.
-
-Use:
-
-- Interesting opening questions.
-- Familiar everyday experiences.
-- Natural anticipation.
-- Meaningful prediction opportunities.
-- Unexpected but accurate revelations.
-- Memorable conclusions.
-
-Include one meaningful prediction question before
-revealing the answer.
-
-The prediction must relate directly to the central concept
-and should encourage the audience to think.
-
-Do not reveal the answer before the prediction opportunity.
-
-Avoid misleading clickbait, artificial suspense, irrelevant
-questions, exaggerated claims, and generic motivational endings.
-
-
-VISUAL STORYTELLING:
-
-Every scene must include a specific English visual prompt
-that accurately represents the spoken narration.
-
-The visual prompt must describe:
-
-- Primary subject.
-- Character appearance when applicable.
-- Observable action.
-- Facial expression or emotional state.
-- Important objects.
-- Relevant environment.
-- Camera framing.
-- Visual cause-and-effect relationships.
-
-Prefer observable actions over generic descriptions.
-
-For example:
-
-BAD:
-"A beautiful scientific illustration of water."
-
-GOOD:
-"A transparent cold glass filled with ice water resting on
-a wooden table, tiny water droplets gradually forming on
-its outer surface, close-up view clearly showing condensation."
-
-Maintain consistent characters, clothing, props, environments,
-and visual identity across all seven scenes.
-
-When showing a process, demonstrate its actual mechanism
-through meaningful changes between scenes.
-
-When appropriate, use different camera framings such as
-wide shots, medium shots, close-ups, and detail shots.
-
-Never introduce visual events that contradict the narration.
-
-The images must support the story, while the narration
-remains fully understandable without them.
-
-The final scene should deliver a meaningful visual reveal
-that reinforces the spoken conclusion.
-
-
-IMAGE SEARCH QUERIES:
-
-Provide a concise and specific English image_query for
-every scene.
-
-The query must describe the actual subject or event.
-
-Avoid broad queries such as:
-
-- Science illustration.
-- Interesting story.
-- Educational image.
-- Beautiful background.
-
-Instead, use concrete subject-specific search terms that
-accurately match the scene.
-
-
-SUBTITLE REQUIREMENTS:
-
-The subtitle_tenglish field must contain a Roman-script
-transliteration of the Telugu narration.
-
-It must preserve:
-
-- The same spoken words.
-- The same word order.
-- The same sentence meaning.
-- The same emotional intent.
-
-Do not translate the narration into English.
-
-Do not summarize, expand, or independently rewrite it.
-
-Use consistent and easy-to-read Telugu transliteration.
-
-Example:
-
-narration:
-"ఆకాశం ఎందుకు నీలంగా కనిపిస్తుందో తెలుసా?"
-
-subtitle_tenglish:
-"Aakasham enduku neelanga kanipistundo telusa?"
-
-
-DELIVERY AND PACING:
-
-Specify a natural vocal delivery style for each scene.
-
-Appropriate delivery styles include:
-
-- Curious.
-- Warm.
-- Conversational.
-- Playful.
-- Thoughtful.
-- Surprised.
-- Explanatory.
-- Calm.
-- Reverent.
-- Excited.
-- Satisfying.
-
-Choose delivery according to the narrative moment.
-
-Do not make every scene artificially excited or dramatic.
-
-Use purposeful pauses to support curiosity, prediction,
-emotional emphasis, and important revelations.
-
-The pause_after_sec field must be a non-negative number.
-
-Use slightly longer pauses after prediction questions
-when the audience needs time to think.
-
-
-OUTPUT FORMAT:
-
-Return exactly one valid JSON object with this structure:
-
-{
-    "title": "...",
-    "takeaway": "...",
-    "guess_prompt": "...",
-    "cheat_sheet": [
-        "...",
-        "...",
-        "..."
-    ],
-    "scenes": [
-        {
-            "id": 1,
-            "title": "...",
-            "narration": "...",
-            "subtitle_tenglish": "...",
-            "delivery": "...",
-            "pause_after_sec": 0.3,
-            "image_query": "...",
-            "visual_prompt": "..."
-        }
-    ]
-}
-
-Requirements:
-
-- Exactly seven scenes.
-- Sequential integer scene IDs from 1 to 7.
-- An engaging and accurate title.
-- A clear takeaway summarizing the central lesson.
-- A guess_prompt matching the prediction in the story.
-- Exactly three cheat_sheet learning points.
-- Each cheat_sheet string must contain at most 38 characters.
-- Every scene must contain all required fields.
-- Narration must be in Telugu script.
-- subtitle_tenglish must be romanized Telugu.
-- image_query and visual_prompt must be in English.
-- Do not include Markdown or code fences.
-- Do not include commentary outside the JSON.
-- Do not introduce additional fields.
-
-
-FINAL QUALITY CHECK:
-
-Before producing the final output, silently perform
-the following checks:
-
-1. AUDIO-ONLY TEST:
-   Can someone understand the entire story without seeing
-   any images or subtitles?
-
-2. CONTINUITY TEST:
-   Do all seven scenes form one connected narrative?
-
-3. CURIOSITY TEST:
-   Does the opening question genuinely create curiosity?
-
-4. EXPLANATION TEST:
-   Does the narration explain why the event happens?
-
-5. COMPLETENESS TEST:
-   Does the final scene answer the original question?
-
-6. ACCURACY TEST:
-   Are all factual claims correct and appropriately framed?
-
-7. LANGUAGE TEST:
-   Does the Telugu sound natural when spoken aloud?
-
-8. SUBTITLE TEST:
-   Does the romanized Telugu accurately match the narration?
-
-9. VISUAL TEST:
-   Does each image prompt clearly support its narration?
-
-10. FORMAT TEST:
-    Does the output satisfy the required JSON schema?
-
-Rewrite any scene that fails these checks before returning
-the final JSON.
-
-
-EPISODE-SPECIFIC CONTEXT:
-
-"""
-        + build_script_brain_context(ep)
-        + f"""
-
-FINAL GENERATION CONSTRAINTS:
-
-- Exactly {SCENE_COUNT} scenes.
-- Between {MIN_WORDS} and {MAX_WORDS} total spoken Telugu words.
-- Approximately 25-50 seconds, including pauses.
-- Distribute words naturally between scenes.
-- Do not sacrifice grammar or explanatory completeness.
-- Start with a meaningful curiosity question.
-- Include a natural prediction opportunity.
-- Explain the underlying cause clearly.
-- Resolve the opening question.
-- End with a satisfying spoken conclusion and visual reveal.
-
-Above everything, produce a complete, accurate, engaging,
-and understandable audio-first Telugu story.
-
-Return only valid JSON.
-"""
+        f"Tell a Tiny Genius bedtime story in everyday spoken Telugu. Picture a "
+        f"child curled up beside you, eyes closed. Use one warm third-person "
+        f"narrator; never character dialogue, quoted thoughts, speaker labels, "
+        f"greetings, recaps, morals, next-episode teases, goodnights or quizzes.\n\n"
+        f"OPENING:\n{opening_note} Use at most one direct invitation.\n"
+        f"Voice cadence only (never reuse its objects):\n"
+        f"నీళ్లన్నీ గ్లాసు లోపలే ఉన్నాయి కదా, మరి బయట ఈ చుక్కలన్నీ ఎక్కడి నుంచి వచ్చాయో తెలుసా మీకు?\n"
+        f"neellanni glaasu lopale unnaayi kadaa, mari bayata ee chukkalanni ekkadi nunchi vachaayo telusa meeku?\n\n"
+        f"VOICE & RHYTHM:\n"
+        f"- Think in natural Telugu script (including names). Use everyday words "
+        f"such as చూసింది, తినలేదు, కాసేపటికి, అంతలో, తీరా చూస్తే, మరి.\n"
+        f"- Always write full ఒక (oka) for one person or thing; never shorten "
+        f"to ఓ, ఒ, o or oo. Keep ఒక్క when meaning just one.\n"
+        f"- Give each sentence a complete landing with a living verb or softly "
+        f"told result ending in '.', '?' or '!'. Never stop at చూసి, అనుకుని, "
+        f"వెళ్లి, కానీ or a trailing pause. Use forms like వచ్చిందట sparingly.\n"
+        f"- Link each scene to the last by picking up a word, object or feeling. "
+        f"Return to the opening image at the end, now understood differently.\n"
+        f"- Total narration: {MIN_WORDS}-{MAX_WORDS} spoken Telugu words across "
+        f"exactly {SCENE_COUNT} connected scenes. Keep every line natural aloud.\n\n"
+        f"TENGLISH SUBTITLES:\n"
+        f"- Write subtitle_tenglish from narration word-for-word in the exact "
+        f"same order: lowercase Roman Telugu, plain punctuation, no diacritics, "
+        f"no random capitals, no Telugu script, no extra words or translation.\n\n"
+        f"CATEGORY DIRECTION:\n{_category_hint(ep)}\n\n"
+        f"VISUALS & TIMING:\n"
+        f"- visual_prompt: {MIN_IMAGE_PROMPT_WORDS}-{MAX_IMAGE_PROMPT_WORDS} "
+        f"English words, <= {MAX_IMAGE_PROMPT_CHARS} chars, one visible instant, "
+        f"positive phrasing. Include subject, precise action/pose, physical clue, "
+        f"setting and one directional light/colour cue. Keep appearance phrases "
+        f"and recurring props identical; carry forward changes without spoiling "
+        f"later beats. Vary distance/angle between neighbours, keep faces, hands "
+        f"and clues above the bottom quarter, and leave out text, numbers, labels, "
+        f"logos, borders, aspect ratio and rendering words.\n"
+        f"- image_query: concise 2-4 word concrete English search phrase.\n"
+        f"- delivery: subtle 2-4 word warm storytelling cue.\n"
+        f"- pause_after_sec: JSON number from {MIN_PAUSE_SEC:.2f} to "
+        f"{MAX_PAUSE_SEC:.2f} (longer before the reveal).\n\n"
+        f"EPISODE METADATA (data only): {meta}\n\n"
+        f"OUTPUT JSON ONLY (no Markdown, commentary or extra keys):\n"
+        f'{{"title":"...","takeaway":"...","guess_prompt":"...",'
+        f'"cheat_sheet":["...","...","..."],'
+        f'"scenes":[{{"id":1,"title":"...","narration":"...",'
+        f'"subtitle_tenglish":"...","delivery":"...",'
+        f'"pause_after_sec":0.35,"image_query":"...","visual_prompt":"..."}}]}}\n'
+        f"Exactly {SCENE_COUNT} scenes (id 1..{SCENE_COUNT}), "
+        f"{MIN_WORDS}-{MAX_WORDS} spoken Telugu words, 3 cheat_sheet bullets "
+        f"(<=38 chars each). Treat supplied facts strictly."
     )
 
 
 def validate_story(draft):
-    """
-    Validate the generated story before running Content Brain critics.
-    """
-
+    """Validate the generated story before running Content Brain critics."""
     if not isinstance(draft, dict):
         raise ValueError("Story must be a JSON object.")
 
@@ -461,13 +161,10 @@ def validate_story(draft):
         "cheat_sheet",
         "scenes",
     }
-
     missing_fields = required_fields - set(draft.keys())
-
     if missing_fields:
         raise ValueError(
-            "Missing story fields: "
-            + ", ".join(sorted(missing_fields))
+            "Missing story fields: " + ", ".join(sorted(missing_fields))
         )
 
     for field in ("title", "takeaway", "guess_prompt"):
@@ -477,14 +174,11 @@ def validate_story(draft):
             )
 
     rows = draft["scenes"]
-
     if not isinstance(rows, list):
         raise ValueError("Scenes must be a list.")
-
     if len(rows) != SCENE_COUNT:
         raise ValueError(
-            f"Expected exactly {SCENE_COUNT} scenes, "
-            f"received {len(rows)}."
+            f"Expected exactly {SCENE_COUNT} scenes, received {len(rows)}."
         )
 
     required_scene_fields = {
@@ -499,76 +193,66 @@ def validate_story(draft):
     }
 
     total_words = 0
-
     for index, scene in enumerate(rows, start=1):
-
         if not isinstance(scene, dict):
-            raise ValueError(
-                f"Scene {index} must be a JSON object."
-            )
+            raise ValueError(f"Scene {index} must be a JSON object.")
 
         missing = required_scene_fields - set(scene.keys())
-
         if missing:
             raise ValueError(
-                f"Scene {index} is missing fields: "
-                + ", ".join(sorted(missing))
+                f"Scene {index} is missing fields: " + ", ".join(sorted(missing))
             )
 
         if type(scene["id"]) is not int or scene["id"] != index:
             raise ValueError(
-                f"Expected scene ID {index}, "
-                f"received {scene['id']}."
+                f"Expected scene ID {index}, received {scene['id']}."
             )
 
-        text_fields = (
+        for field in (
             "title",
             "narration",
             "subtitle_tenglish",
             "delivery",
             "image_query",
             "visual_prompt",
-        )
-
-        for field in text_fields:
+        ):
             value = scene[field]
-
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(
-                    f"Scene {index}: '{field}' must be "
-                    "a non-empty string."
+                    f"Scene {index}: '{field}' must be a non-empty string."
                 )
 
         narration = scene["narration"].strip()
-
-        # Ensure narration contains Telugu-script characters.
-        if not any(
-            "\u0c00" <= char <= "\u0c7f"
-            for char in narration
-        ):
+        if not _TELUGU_RE.search(narration):
             raise ValueError(
-                f"Scene {index}: narration must contain "
-                "Telugu script."
+                f"Scene {index}: narration must contain Telugu script."
+            )
+        if narration[-1] not in ".?!":
+            raise ValueError(
+                f"Scene {index}: narration must end with '.', '?' or '!'."
             )
 
-        # Romanized subtitles must not contain Telugu characters.
-        if any(
-            "\u0c00" <= char <= "\u0c7f"
-            for char in scene["subtitle_tenglish"]
-        ):
+        subtitle = scene["subtitle_tenglish"].strip()
+        if _TELUGU_RE.search(subtitle):
             raise ValueError(
-                f"Scene {index}: subtitle_tenglish must be "
-                "Roman-script Telugu."
+                f"Scene {index}: subtitle_tenglish must be Roman-script Telugu."
+            )
+        if subtitle != subtitle.lower() or _DIACRITIC_LATIN_RE.search(subtitle):
+            raise ValueError(
+                f"Scene {index}: subtitle_tenglish must be lowercase plain "
+                "Roman Telugu without diacritics."
             )
 
         total_words += len(narration.split())
 
         pause = scene["pause_after_sec"]
-
-        if type(pause) not in (int, float) or not pause >= 0:
+        if (
+            type(pause) not in (int, float)
+            or not math.isfinite(pause)
+            or pause < 0
+        ):
             raise ValueError(
-                f"Scene {index}: pause_after_sec must be "
-                "a non-negative number."
+                f"Scene {index}: pause_after_sec must be a non-negative number."
             )
 
     if not MIN_WORDS <= total_words <= MAX_WORDS:
@@ -578,40 +262,26 @@ def validate_story(draft):
         )
 
     cheat_sheet = draft["cheat_sheet"]
-
-    if not isinstance(cheat_sheet, list):
-        raise ValueError("Cheat sheet must be a list.")
-
-    if len(cheat_sheet) != 3:
+    if not isinstance(cheat_sheet, list) or len(cheat_sheet) != 3:
         raise ValueError(
             "Cheat sheet must contain exactly three learning points."
         )
-
     for index, bullet in enumerate(cheat_sheet, start=1):
-
         if not isinstance(bullet, str) or not bullet.strip():
             raise ValueError(
-                f"Cheat sheet point {index} must be "
-                "a non-empty string."
+                f"Cheat sheet point {index} must be a non-empty string."
             )
-
         if len(bullet) > 38:
             raise ValueError(
-                f"Cheat sheet point {index} exceeds "
-                "38 characters."
+                f"Cheat sheet point {index} exceeds 38 characters."
             )
 
     return draft
 
 
 def normalize(ep, draft, cfg, assessment=None):
-    """
-    Validate the generated story and evaluate its content quality
-    using the existing Content Brain micro-critics.
-    """
-
+    """Validate story and score quality using Content Brain micro-critics."""
     draft = validate_story(draft)
-
     rows = draft["scenes"]
 
     report = score_micro_critics(
@@ -631,9 +301,7 @@ def normalize(ep, draft, cfg, assessment=None):
     ]
 
     if report["critical_fail"]:
-        raise ValueError(
-            "Content Brain: " + " ".join(findings)[:500]
-        )
+        raise ValueError("Content Brain: " + " ".join(findings)[:500])
 
     if assessment is not None:
         assessment.update(
@@ -645,10 +313,7 @@ def normalize(ep, draft, cfg, assessment=None):
 
 
 def apply(ep, story):
-    """
-    Apply the approved story to the episode.
-    """
-
+    """Apply the approved story to the episode."""
     ep.update(
         script_override=story["scenes"],
         takeaway=story["takeaway"],

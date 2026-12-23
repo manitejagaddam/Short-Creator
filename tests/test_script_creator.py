@@ -42,91 +42,152 @@ def draft(tiny):
     if tiny:
         pairs = [
             (
-                "ఏనుగు చెవులు అంత పెద్దగా ఎందుకు ఉంటాయో తెలుసా?",
-                "enugu chevulu antha peddaga enduku untayo thelusa?",
+                "నీళ్లన్నీ గ్లాసు లోపలే ఉన్నాయి కదా, మరి బయట ఈ చుక్కలన్నీ ఎక్కడి నుంచి వచ్చాయో తెలుసా మీకు?",
+                "neellanni glaasu lopale unnaayi kadaa, mari bayata ee chukkalanni ekkadi nunchi vachaayo telusa meeku?",
+                "Eye-level close view of a girl with twin braids and a yellow dress studying tiny droplets on a steel tumbler, warm kitchen window light catching each bead.",
             ),
             (
-                "ఎండలో అది చెవులు మెల్లగా ఇలా ఊపుతుంది.",
-                "endalo adi chevulu mellaga ila ooputhundi.",
+                "ఒక చిన్నారి కూడా ఇలాగే ఆశ్చర్యపోయి, తన చల్లటి నీళ్ల గ్లాసుని ఇటూ అటూ తిప్పి చూసింది.",
+                "oka chinnaari koodaa ilaage aascharyapoyi, tana challati neella glaasuni itoo atoo tippi choosindi.",
+                "Side view of a girl with twin braids and a yellow dress tilting a steel tumbler between her palms, curious eyes following the wet metal in morning light.",
             ),
             (
-                "ఆ చెవుల్లో చిన్న రక్త నాళాలు చాలా ఉంటాయి.",
-                "aa chevullo chinna raktha naalaalu chaala untayi.",
+                "గ్లాసుకి ఎక్కడైనా చిన్న రంధ్రం ఉందేమో అనుకుంది. ఒక గుడ్డతో గ్లాసు బయటంతా తుడిచింది.",
+                "glaasuki ekkadainaa chinna randhram undemo anukundi. oka guddatho glaasu bayatantaa tudichindi.",
+                "Overhead view of small hands pressing a blue cotton cloth against a steel tumbler, a dry streak catching amber light on the wooden kitchen table.",
             ),
             (
-                "వాటిలో వెచ్చని రక్తం ఎప్పుడూ మెల్లగా కదులుతుంది.",
-                "vaatilo vecchani raktham eppudu mellaga kaduluthundi.",
+                "తుడిచిన కాసేపటికే, గ్లాసు చుట్టూ మళ్లీ చిన్న చిన్న చుక్కలు మెరిశాయి.",
+                "tudichina kaasepatike, glaasu chuttoo malli chinna chinna chukkalu merisaayi.",
+                "Macro side view of fresh droplets scattered across the curved steel tumbler, blue cloth resting on the wooden table behind it, bright window reflection on each bead.",
             ),
             (
-                "ఇప్పుడు ఒక్కసారి గాలి తగిలితే ఏం అవుతుంది?",
-                "ippudu okkasaari gaali thagilithe em avuthundi?",
+                "ఈసారి ఆ చిన్నారి ఇంకొక గ్లాసులో మామూలు నీళ్లు పోసి, పక్కనే పెట్టింది.",
+                "eesaari aa chinnaari inkoka glaasulo maamoolu neellu posi, pakkane pettindi.",
+                "Medium view of a girl with twin braids and a yellow dress pouring water into a second steel tumbler beside the beaded first one on the sunlit table.",
             ),
             (
-                "కొంత వేడి మెల్లగా గాలిలోకి బయటకు పోతుంది.",
-                "kontha vedi mellaga gaaliloki bayataku pothundi.",
+                "కాసేపయ్యాక రెండింటినీ తాకి చూస్తే, చల్లటి గ్లాసు ఒక్కటే తడిగా ఉంది.",
+                "kaasepayyaaka rendintinee taaki chooste, challati glaasu okkate tadigaa undi.",
+                "Tabletop close view of small fingertips touching two steel tumblers, left covered in bright beads and right smooth and dry, warm light tracing both rims.",
             ),
             (
-                "అదే ఏనుగుకు సహజమైన చిన్న ఫ్యాన్ లాంటిది.",
-                "ade enuguku sahajamaina chinna fan laantidi.",
+                "మన చుట్టూ ఉన్న గాలిలో నీటి ఆవిరి ఉంటుంది కదా. అది మన కంటికి కనిపించదు.",
+                "mana chuttoo unna gaalilo neeti aaviri untundi kadaa. adi mana kantiki kanipinchadu.",
+                "Three-quarter view of a girl with twin braids and a yellow dress holding an open palm near the wet steel tumbler, dry tumbler beyond, warm window light.",
+            ),
+            (
+                "ఆ ఆవిరి చల్లటి గ్లాసుకి తగిలి నీటి చుక్కలుగా మారింది. ఆ చుక్కలే గ్లాసు బయట ముత్యాల్లా మెరిశాయి.",
+                "aa aaviri challati glaasuki tagili neeti chukkalugaa maarindi. aa chukkale glaasu bayata mutyaallaa merisaayi.",
+                "Extreme close view of two water beads touching on the cold steel tumbler, curved surfaces reflecting the golden kitchen window, dry tumbler softly blurred behind.",
             ),
         ]
         return dict(
-            title="Fan puzzle",
-            takeaway="Elephant ears release heat",
-            guess_prompt="Guess how elephants cool down?",
-            cheat_sheet=["Large ears help", "Warm blood flows", "Wind cools fast"],
+            title="Glaasu Bayata Chukkalu",
+            takeaway="Air moisture condenses on a cold glass",
+            guess_prompt="Guess where the outer droplets came from?",
+            cheat_sheet=["Cold glass cools air", "Hidden vapor turns wet", "Outer beads appear"],
             scenes=[
                 dict(
                     id=i,
                     title=f"Beat {i}",
                     narration=line,
                     subtitle_tenglish=sub,
-                    delivery="curious",
-                    pause_after_sec=0.12,
-                    image_query="elephant cooling ears",
-                    visual_prompt=(
-                        f"Warm sunlit courtyard view {i} where an elephant gently flaps "
-                        "its enormous curved ears beside dusty green trees under clear morning sky"
-                    ),
+                    delivery="softly curious",
+                    pause_after_sec=0.35 if i < 7 else 0.50,
+                    image_query="cold steel glass droplets",
+                    visual_prompt=visual_prompt,
                 )
-                for i, (line, sub) in enumerate(pairs, 1)
+                for i, (line, sub, visual_prompt) in enumerate(pairs, 1)
             ],
         )
-    lines = [
-        "Bro, where are you right now?",
-        "Two minutes away.",
-        "I can hear your ceiling fan.",
-        "That is the wind outside.",
-        "Then why is your pillow moving?",
-        "Wait, is my camera on?",
-        "Yes, wake up before lecture starts.",
-        "Two minutes away from getting up.",
+    beats = [
+        (
+            "Do you know why one little boy wrapped his tiffin in a towel?",
+            "Silent reading",
+            "softly curious",
+            6.2,
+            0.35,
+            "Medium view of a watercolor stickman in an orange scarf wrapping a steel tiffin in a blue towel under a wooden classroom desk, brows raised in slanting morning light.",
+        ),
+        (
+            "He wanted a quiet snack, and even a tiny clink could reach the last bench.",
+            "One tiny clink",
+            "sharing a secret",
+            7.0,
+            0.34,
+            "Wide classroom view past a watercolor stickman in an orange scarf guarding a towel-wrapped steel tiffin, a watercolor stickman with round glasses reading at the sunlit last bench.",
+        ),
+        (
+            "So he eased the lid along, just a little at a time.",
+            "Easy does it",
+            "slow and careful",
+            5.6,
+            0.38,
+            "Tight overhead view of the watercolor stickman in an orange scarf sliding a steel tiffin lid sideways across a folded blue towel, morning light along the desk edge.",
+        ),
+        (
+            "All was going beautifully until the spoon began to slip.",
+            "The spoon",
+            "slight lift",
+            4.8,
+            0.32,
+            "Still life, low view beneath the classroom desk, a steel spoon balanced halfway over the tilted tiffin rim, blue towel gathered below, pale floor tiles in angled sunlight.",
+        ),
+        (
+            "Luckily, it landed in a soft fold of the towel without a sound.",
+            "Safe landing",
+            "soft relief",
+            6.2,
+            0.40,
+            "Close side view of a steel spoon nestled in a raised fold of blue towel, the watercolor stickman in an orange scarf exhaling gently behind it under the desk.",
+        ),
+        (
+            "Now, tucked inside that tiffin was one perfectly crisp piece of papad.",
+            "Just one piece",
+            "quiet delight",
+            5.8,
+            0.36,
+            "Still life, close view of one thin golden papad inside the open steel tiffin, spoon tucked in a blue towel beside it, soft light beneath the wooden desk.",
+        ),
+        (
+            "The boy took the tiniest bite from the tiniest corner.",
+            "Tiny bite",
+            "almost a whisper",
+            5.1,
+            0.55,
+            "Eye-level close view of the watercolor stickman in an orange scarf biting the corner of a golden papad, shoulders tucked behind a classroom desk in warm window light.",
+        ),
+        (
+            "And all the way at the last bench, a little head popped up.",
+            "Perfect silence",
+            "warm amusement",
+            6.3,
+            0.42,
+            "Deep classroom view past a watercolor stickman in an orange scarf holding cracked papad, a watercolor stickman with round glasses peeking over a book in golden window light.",
+        ),
     ]
     return dict(
-        title="Fan puzzle",
-        hook=lines[0],
-        hook_framework="cold_open",
-        comment_cta="Have you ever lied about distance?",
-        end_card_text="Wait for the next excuse",
+        title="The Quietest Snack",
+        hook=beats[0][0],
+        hook_framework="wonder_flip",
+        comment_cta="Which snack would you risk during silent reading?",
+        end_card_text="So much for silence",
         scenes=[
             dict(
                 id=i,
                 name=f"Beat {i}",
-                speaker="MainDoodle" if i % 2 else "CalmFriend",
+                speaker="Narrator",
                 narration=line,
-                on_screen_text="WAIT",
-                delivery="deadpan",
-                camera_motion="slow_push",
-                transition="cut",
-                duration_hint=2.1,
-                pause_after_sec=0.12,
-                image_prompt=(
-                    f"Watercolor doodle stickman with wide expressive eyes leans at angle {i} "
-                    "under a spinning ceiling fan beside a rumpled hostel pillow in warm soft "
-                    "morning window light with messy blanket folds"
-                ),
+                on_screen_text=caption,
+                delivery=delivery,
+                camera_motion="zoom_punch_in" if i == 1 else ("pan_right" if i % 2 else "ken_burns_in"),
+                transition="whip_pan" if i % 2 else "zoom_dissolve",
+                duration_hint=dur,
+                pause_after_sec=pause,
+                image_prompt=img,
             )
-            for i, line in enumerate(lines, 1)
+            for i, (line, caption, delivery, dur, pause, img) in enumerate(beats, 1)
         ],
     )
 
@@ -887,9 +948,9 @@ class Scripts(unittest.TestCase):
 
     def test_tiny_genius_strict_validation(self):
         validate_script(TINY, draft(True))
-        # Reject wrong scene count.
+        # Reject wrong scene count (7 instead of 8).
         bad = draft(True)
-        bad["scenes"] = bad["scenes"][:6]
+        bad["scenes"] = bad["scenes"][:7]
         with self.assertRaises(ValueError):
             validate_script(TINY, bad)
         # Reject Telugu script in subtitle_tenglish.
@@ -897,53 +958,110 @@ class Scripts(unittest.TestCase):
         bad["scenes"][0]["subtitle_tenglish"] = "ఏనుగు చెవులు"
         with self.assertRaises(ValueError):
             validate_script(TINY, bad)
-        # Reject out-of-range word count (< 42).
+        # Reject uppercase or diacritics in subtitle_tenglish.
+        bad = draft(True)
+        bad["scenes"][0]["subtitle_tenglish"] = bad["scenes"][0]["subtitle_tenglish"].capitalize()
+        with self.assertRaises(ValueError):
+            validate_script(TINY, bad)
+        bad = draft(True)
+        bad["scenes"][0]["subtitle_tenglish"] = bad["scenes"][0]["subtitle_tenglish"].replace("a", "ā", 1)
+        with self.assertRaises(ValueError):
+            validate_script(TINY, bad)
+        # Reject narration missing terminal punctuation.
+        bad = draft(True)
+        bad["scenes"][0]["narration"] = bad["scenes"][0]["narration"].rstrip(".?!")
+        with self.assertRaises(ValueError):
+            validate_script(TINY, bad)
+        # Reject out-of-range word count (< 85).
         bad = draft(True)
         for sc in bad["scenes"]:
-            sc["narration"] = "ఏనుగు చెవులు"
-            sc["subtitle_tenglish"] = "enugu chevulu"
+            sc["narration"] = "ఏనుగు చెవులు."
+            sc["subtitle_tenglish"] = "enugu chevulu."
         with self.assertRaises(ValueError):
             validate_script(TINY, bad)
         # Reject subtitle/narration word-count delta > 2.
         bad = draft(True)
-        bad["scenes"][0]["subtitle_tenglish"] = "ok"
+        bad["scenes"][0]["subtitle_tenglish"] = "ok."
         with self.assertRaises(ValueError):
             validate_script(TINY, bad)
-        # Clamp oversized non-negative pause_after_sec.
+        # Reject visual_prompt over 260 characters.
+        bad = draft(True)
+        bad["scenes"][0]["visual_prompt"] = " ".join(["sunlit"] * 30) + " " + ("lantern" * 15)
+        with self.assertRaises(ValueError):
+            validate_script(TINY, bad)
+        # Clamp pause_after_sec cleanly into [0.30, 0.55].
         clamped = draft(True)
         clamped["scenes"][0]["pause_after_sec"] = 2.0
+        clamped["scenes"][1]["pause_after_sec"] = 0.05
         validate_script(TINY, clamped)
-        self.assertEqual(clamped["scenes"][0]["pause_after_sec"], 0.65)
+        self.assertEqual(clamped["scenes"][0]["pause_after_sec"], 0.55)
+        self.assertEqual(clamped["scenes"][1]["pause_after_sec"], 0.30)
 
     def test_zinker_v2_schema_and_prompt_minimum(self):
         validate_script("zinker", draft(False))
+        # Allow omitted speaker and default it to Narrator.
+        omitted = draft(False)
+        del omitted["scenes"][0]["speaker"]
+        validate_script("zinker", omitted)
+        self.assertEqual(omitted["scenes"][0]["speaker"], "Narrator")
         # Reject missing v2 top-level field.
         for field in ("hook", "hook_framework", "comment_cta", "end_card_text"):
             bad = draft(False)
             del bad[field]
             with self.assertRaises(ValueError):
                 validate_script("zinker", bad)
-        # Reject image_prompt shorter than 22 words.
+        # Reject wrong scene count (7 instead of 8).
+        bad = draft(False)
+        bad["scenes"] = bad["scenes"][:7]
+        with self.assertRaises(ValueError):
+            validate_script("zinker", bad)
+        # Reject image_prompt shorter than 22 words or longer than 260 chars.
         bad = draft(False)
         bad["scenes"][0]["image_prompt"] = " ".join(["stickman"] * 21)
         with self.assertRaises(ValueError):
             validate_script("zinker", bad)
-        # Reject out-of-range duration_hint.
         bad = draft(False)
-        bad["scenes"][0]["duration_hint"] = 3.0
+        bad["scenes"][0]["image_prompt"] = " ".join(["watercolor"] * 25) + " " + ("notebook" * 5)
         with self.assertRaises(ValueError):
             validate_script("zinker", bad)
-        # Reject caption exceeding 3 words.
+        # Reject out-of-range duration_hint (must be 3.0-8.0).
+        for bad_dur in (2.5, 8.5):
+            bad = draft(False)
+            bad["scenes"][0]["duration_hint"] = bad_dur
+            with self.assertRaises(ValueError):
+                validate_script("zinker", bad)
+        # Reject caption exceeding 3 words or 18 chars.
         bad = draft(False)
         bad["scenes"][0]["on_screen_text"] = "one two three four"
         with self.assertRaises(ValueError):
             validate_script("zinker", bad)
-        # Reject single speaker.
         bad = draft(False)
-        for sc in bad["scenes"]:
-            sc["speaker"] = "MainDoodle"
+        bad["scenes"][0]["on_screen_text"] = "extraordinarilylong"
         with self.assertRaises(ValueError):
             validate_script("zinker", bad)
+        # Reject legacy non-Narrator speaker.
+        bad = draft(False)
+        bad["scenes"][0]["speaker"] = "MainDoodle"
+        with self.assertRaises(ValueError):
+            validate_script("zinker", bad)
+        # Reject sentence longer than 23 words.
+        bad = draft(False)
+        bad["scenes"][0]["narration"] = " ".join(["word"] * 24) + "."
+        with self.assertRaises(ValueError):
+            validate_script("zinker", bad)
+        # Reject word count below 80.
+        bad = draft(False)
+        for sc in bad["scenes"]:
+            sc["narration"] = "The small spoon slipped quietly."
+        with self.assertRaises(ValueError):
+            validate_script("zinker", bad)
+        # Clamp pause_after_sec cleanly into [0.30, 0.55].
+        clamped = draft(False)
+        clamped["scenes"][0]["pause_after_sec"] = 1.2
+        clamped["scenes"][1]["pause_after_sec"] = 0.05
+        validate_script("zinker", clamped)
+        self.assertEqual(clamped["scenes"][0]["pause_after_sec"], 0.55)
+        self.assertEqual(clamped["scenes"][1]["pause_after_sec"], 0.30)
 
     def test_channel_isolation_and_no_secret_leakage(self):
         tiny_runner = self.runner(TINY)

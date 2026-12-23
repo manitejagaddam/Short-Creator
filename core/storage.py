@@ -27,6 +27,7 @@ from core.shared.supabase_rest import (
     SupabaseConfig,
     auth_headers,
     check_supabase_rest_health,
+    paginated_get,
     uniform_chunk,
 )
 
@@ -757,6 +758,173 @@ class ChannelSupabaseStore(BaseSupabaseStore):
             log_http_failure("Supabase config upsert", resp)
             return False
         return bool(records or resp.json())
+
+    def reconcile_episodes(
+        self,
+        valid_ids: set[int] | frozenset[int] | list[int] | tuple[int, ...],
+        *,
+        dry_run: bool = True,
+        allow_bulk: bool = False,
+    ) -> dict[str, Any]:
+        """Compare relational episode rows against `valid_ids` and optionally prune safe orphans.
+
+        Never called on the hot path. When `dry_run=False`, deletes ONLY rows that are
+        `status == "pending"` AND have zero YouTube/Instagram/Facebook URLs. Refuses
+        if `valid_ids` is empty or if deletions would exceed 50% of the table without
+        explicit `allow_bulk=True`.
+        """
+        valid_set: set[int] = set()
+        for raw_id in valid_ids or ():
+            if isinstance(raw_id, bool) or raw_id is None:
+                continue
+            try:
+                eid = int(raw_id)
+            except (TypeError, ValueError):
+                continue
+            if eid > 0:
+                valid_set.add(eid)
+
+        result: dict[str, Any] = {
+            "ok": False,
+            "refused": False,
+            "reason": "",
+            "dry_run": bool(dry_run),
+            "total_rows": 0,
+            "orphan_ids": [],
+            "deletable_ids": [],
+            "protected_ids": [],
+            "deleted_ids": [],
+            "deleted": 0,
+            "would_exceed_bulk_limit": False,
+        }
+        if not valid_set:
+            result["refused"] = True
+            result["reason"] = "empty_valid_ids"
+            return result
+
+        table = self.cfg.supabase.episodes_table
+        headers, mode = self.auth_headers()
+        if headers is None or not table:
+            result["refused"] = True
+            result["reason"] = mode if headers is None else "episodes_table_not_configured"
+            return result
+
+        try:
+            rows = paginated_get(
+                f"{self.supabase_config.url}/rest/v1/{table}",
+                headers=headers,
+                params={
+                    "select": "episode_id,status,youtube_url,instagram_url,facebook_url",
+                    "order": "episode_id.asc",
+                },
+                timeout=DEFAULT_TIMEOUT,
+            )
+        except Exception as exc:
+            logger.warning("Supabase episodes reconcile fetch error: %s", type(exc).__name__)
+            result["reason"] = f"fetch_failed:{type(exc).__name__}"
+            return result
+
+        orphan_ids: list[int] = []
+        deletable_ids: list[int] = []
+        protected_ids: list[int] = []
+        for row in rows:
+            raw_eid = row.get("episode_id")
+            if raw_eid is None or isinstance(raw_eid, bool):
+                continue
+            eid = int(raw_eid)
+            if eid in valid_set:
+                continue
+            orphan_ids.append(eid)
+            status = str(row.get("status") or "").strip().lower()
+            has_urls = any(
+                str(row.get(col) or "").strip()
+                for col in ("youtube_url", "instagram_url", "facebook_url")
+            )
+            if status == "pending" and not has_urls:
+                deletable_ids.append(eid)
+            else:
+                protected_ids.append(eid)
+
+        orphan_ids.sort()
+        deletable_ids.sort()
+        protected_ids.sort()
+        total_rows = len(rows)
+        exceeds_bulk = total_rows > 0 and (len(deletable_ids) * 2) > total_rows
+
+        result.update(
+            {
+                "total_rows": total_rows,
+                "orphan_ids": orphan_ids,
+                "deletable_ids": deletable_ids,
+                "protected_ids": protected_ids,
+                "would_exceed_bulk_limit": exceeds_bulk,
+            }
+        )
+        if dry_run or not deletable_ids:
+            result["ok"] = True
+            return result
+
+        if exceeds_bulk and not allow_bulk:
+            result["refused"] = True
+            result["reason"] = "bulk_delete_refused"
+            return result
+
+        del_headers, del_mode = self.auth_headers({"Prefer": "return=representation"})
+        if del_headers is None:
+            result["refused"] = True
+            result["reason"] = del_mode
+            return result
+
+        ok = True
+        deleted_ids: list[int] = []
+        empty_url_filter = (
+            "(or(youtube_url.is.null,youtube_url.eq.),"
+            "or(instagram_url.is.null,instagram_url.eq.),"
+            "or(facebook_url.is.null,facebook_url.eq.))"
+        )
+        for i in range(0, len(deletable_ids), 25):
+            chunk = deletable_ids[i : i + 25]
+            id_list = ",".join(str(x) for x in chunk)
+            try:
+                resp = requests.delete(
+                    f"{self.supabase_config.url}/rest/v1/{table}",
+                    params={
+                        "episode_id": f"in.({id_list})",
+                        "status": "eq.pending",
+                        "and": empty_url_filter,
+                        "select": "episode_id",
+                    },
+                    headers=del_headers,
+                    timeout=DEFAULT_TIMEOUT,
+                )
+            except Exception as exc:
+                ok = False
+                logger.warning("Supabase episodes reconcile delete error: %s", type(exc).__name__)
+                continue
+            if not resp.ok:
+                ok = False
+                log_http_failure("Supabase episodes reconcile delete", resp)
+                continue
+            try:
+                body = resp.json()
+            except ValueError:
+                body = None
+            if isinstance(body, list):
+                for item in body:
+                    if isinstance(item, dict) and item.get("episode_id") is not None:
+                        deleted_ids.append(int(item["episode_id"]))
+            else:
+                deleted_ids.extend(chunk)
+
+        deleted_ids.sort()
+        result.update(
+            {
+                "ok": ok,
+                "deleted_ids": deleted_ids,
+                "deleted": len(deleted_ids),
+            }
+        )
+        return result
 
     def prune_stale_pending_episodes(self, valid_ids: set[int]) -> int:
         """Delete orphaned `pending` Supabase rows whose `episode_id` is absent from `valid_ids`."""

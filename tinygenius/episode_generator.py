@@ -29,15 +29,14 @@ from tinygenius.rendering.subtitle_timing import (
     _build_kinetic_subtitles_from_words as _build_kinetic_subtitles_from_words,
 )
 import asyncio
-import difflib
 import hashlib
 import json
 import logging
+import math
 import os
 import re
 import subprocess
 import threading
-import unicodedata
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -71,9 +70,6 @@ from tinygenius.generate_audio import (
 from tinygenius.llm_router import generate_json_best
 from tinygenius.output_paths import episode_media_rel
 from tinygenius.pipeline_logger import get_logger, log_event, stage_timer
-from tinygenius.render_video import (
-    render_subtitle_cards_batch,
-)
 from tinygenius.tts_providers import (
     GEMINI_TELUGU_ROLE_POOL,
     GEMINI_TELUGU_VOICE_CATALOG,
@@ -562,10 +558,14 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
         if not narr:
             return None, src
         raw_pause = item.get("pause_after_sec")
-        try:
-            pause_val = max(0.08, min(0.65, float(raw_pause))) if raw_pause is not None else None
-        except (TypeError, ValueError):
-            pause_val = None
+        pause_val: float | None = None
+        if raw_pause is not None and not isinstance(raw_pause, bool):
+            try:
+                parsed_pause = float(raw_pause)
+                if math.isfinite(parsed_pause):
+                    pause_val = max(0.22, min(0.65, parsed_pause))
+            except (TypeError, ValueError):
+                pause_val = None
         sc_obj: dict[str, Any] = {
             "id": idx,
             "title": str(item.get("title", f"Scene {idx}")).strip(),
@@ -997,11 +997,13 @@ def _scene_pause_after(sc: dict[str, Any], idx: int, total_scenes: int) -> float
         return 0.0
     reveal_pause_idx = max(4, (total_scenes // 2) + 1)
     raw = sc.get("pause_after_sec")
-    if raw is not None:
+    if raw is not None and not isinstance(raw, bool):
         try:
-            # Keep at least 0.22s between spoken scenes so narration feels like
-            # a warm bedtime storybook instead of rushed 0.12s jump-cuts.
-            return max(0.22, min(0.65, float(raw)))
+            val = float(raw)
+            if math.isfinite(val):
+                # Keep at least 0.22s between spoken scenes so narration feels like
+                # a warm bedtime storybook instead of rushed 0.12s jump-cuts.
+                return max(0.22, min(0.65, val))
         except (TypeError, ValueError):
             pass
     if idx == reveal_pause_idx:
@@ -1458,7 +1460,7 @@ def _run_ffmpeg_quiet(args: list[str]) -> subprocess.CompletedProcess[str]:
 
 
 def loudnorm_two_pass(in_wav: Path, out_wav: Path) -> dict[str, Any]:
-    """EBU R128 normalise to -14 LUFS / -1.5 dBTP / LRA 11 (measured pass + linear apply pass)."""
+    """EBU R128 normalise to -14 LUFS / -1.5 dBTP / LRA 7 (measured pass + linear apply pass)."""
     t = LOUDNESS_TARGET
     base = f"loudnorm=I={t['I']}:TP={t['TP']}:LRA={t['LRA']}"
     meas = _run_ffmpeg_quiet(["-i", str(in_wav), "-af", f"{base}:print_format=json", "-f", "null", "-"])

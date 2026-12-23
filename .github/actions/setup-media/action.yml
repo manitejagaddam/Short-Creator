@@ -9,7 +9,8 @@ runs:
         export DEBIAN_FRONTEND=noninteractive
 
         apt_conf="$(mktemp)"
-        trap 'rm -f "$apt_conf"' EXIT
+        ffmpeg_tmp=""
+        trap 'rm -f "$apt_conf"; if [ -n "$ffmpeg_tmp" ]; then rm -rf "$ffmpeg_tmp"; fi' EXIT
         cat >"$apt_conf" <<'EOF'
         Acquire::Retries "3";
         Acquire::http::Timeout "20";
@@ -31,13 +32,53 @@ runs:
         missing_pkgs=()
         if ! command -v ffmpeg >/dev/null 2>&1; then
           need_ffmpeg=1
-          missing_pkgs+=(ffmpeg)
         fi
         if command -v fc-list >/dev/null 2>&1; then
           fc-list : family | grep -qi "DejaVu" || missing_fonts+=(fonts-dejavu-core)
           fc-list : family | grep -qi "Noto" || missing_fonts+=(fonts-noto-core)
         else
           missing_fonts+=(fontconfig fonts-dejavu-core fonts-noto-core)
+        fi
+
+        # Fast primary path: pinned, SHA-256-verified static ffmpeg/ffprobe (Linux x86_64).
+        # Source: FFmpeg-Builds/FFmpeg-Builds (formerly BtbN/FFmpeg-Builds) retained month-end tag.
+        if [ "$need_ffmpeg" -eq 1 ] && [ "$(uname -s)" = "Linux" ] && [ "$(uname -m)" = "x86_64" ]; then
+          ffmpeg_url="https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n8.1.3-1018-g945159fc5b-linux64-gpl-8.1.tar.xz"
+          ffmpeg_sha256="3bd3f0fbc19de29dc1ab395ca8539cd4f202d6a95be6a7ff7a8e2ddb966f92da"
+          ffmpeg_tmp="$(mktemp -d)"
+          echo "Downloading pinned static ffmpeg (autobuild-2026-11-30-12-45, 60s budget)..."
+          if command -v curl >/dev/null 2>&1 && command -v sha256sum >/dev/null 2>&1 && command -v tar >/dev/null 2>&1 && \
+             timeout 60 curl -fsSL --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 55 -o "$ffmpeg_tmp/ffmpeg.tar.xz" "$ffmpeg_url"; then
+            if printf '%s  %s\n' "$ffmpeg_sha256" "$ffmpeg_tmp/ffmpeg.tar.xz" | sha256sum -c -; then
+              if tar -xJf "$ffmpeg_tmp/ffmpeg.tar.xz" -C "$ffmpeg_tmp" && \
+                 ffmpeg_bin="$(find "$ffmpeg_tmp" -type f -path '*/bin/ffmpeg' | head -n 1)" && \
+                 ffprobe_bin="$(find "$ffmpeg_tmp" -type f -path '*/bin/ffprobe' | head -n 1)" && \
+                 [ -n "$ffmpeg_bin" ] && [ -n "$ffprobe_bin" ]; then
+                if sudo install -m 0755 "$ffmpeg_bin" /usr/local/bin/ffmpeg && \
+                   sudo install -m 0755 "$ffprobe_bin" /usr/local/bin/ffprobe && \
+                   /usr/local/bin/ffmpeg -version >/dev/null 2>&1 && \
+                   /usr/local/bin/ffprobe -version >/dev/null 2>&1; then
+                  echo "Installed verified static ffmpeg/ffprobe into /usr/local/bin."
+                  need_ffmpeg=0
+                else
+                  echo "::warning::Static ffmpeg/ffprobe install or smoke test failed; falling back to apt-get."
+                  sudo rm -f /usr/local/bin/ffmpeg /usr/local/bin/ffprobe || true
+                fi
+              else
+                echo "::warning::Static ffmpeg archive extraction failed; falling back to apt-get."
+              fi
+            else
+              echo "::warning::Static ffmpeg SHA-256 verification failed; falling back to apt-get."
+            fi
+          else
+            echo "::warning::Static ffmpeg download skipped or failed; falling back to apt-get."
+          fi
+          rm -rf "$ffmpeg_tmp"
+          ffmpeg_tmp=""
+        fi
+
+        if [ "$need_ffmpeg" -eq 1 ]; then
+          missing_pkgs+=(ffmpeg)
         fi
         if [ "${#missing_fonts[@]}" -gt 0 ]; then
           missing_pkgs+=("${missing_fonts[@]}")

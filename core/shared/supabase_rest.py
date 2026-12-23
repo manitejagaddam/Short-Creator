@@ -16,9 +16,107 @@ from typing import Any
 import requests
 
 DEFAULT_TIMEOUT = 15
+RETRYABLE_STATUS_CODES: frozenset[int] = frozenset({429, 500, 502, 503, 504})
+IDEMPOTENT_METHODS: frozenset[str] = frozenset({"GET", "HEAD", "OPTIONS"})
 
 _TOKEN_CACHE_LOCK = threading.Lock()
 _TOKEN_CACHE: dict[tuple[str, str], dict[str, Any]] = {}
+
+
+def request_with_retry(
+    method: str,
+    url: str,
+    *,
+    session: requests.Session | None = None,
+    retries: int = 3,
+    backoff: float = 0.5,
+    timeout: int | float | tuple[float, float] = 20,
+    idempotent: bool = False,
+    **kwargs: Any,
+) -> requests.Response:
+    """Execute an HTTP request, retrying idempotent calls on transient failures.
+
+    Retries only when `method` is in `GET`/`HEAD`/`OPTIONS` or `idempotent=True`
+    (e.g., an upsert with `on_conflict` or a read-only Storage list POST).
+    """
+    norm_method = str(method or "").upper()
+    can_retry = bool(idempotent) or norm_method in IDEMPOTENT_METHODS
+    max_attempts = (max(0, int(retries)) + 1) if can_retry else 1
+    requester = session.request if session is not None else requests.request
+    base_backoff = max(0.0, float(backoff))
+
+    last_exc: requests.RequestException | None = None
+    for attempt in range(max_attempts):
+        try:
+            resp = requester(norm_method, url, timeout=timeout, **kwargs)
+        except requests.RequestException as exc:
+            last_exc = exc
+            if attempt + 1 >= max_attempts:
+                raise
+            if base_backoff > 0:
+                time.sleep(base_backoff * (2**attempt))
+            continue
+
+        if resp.status_code not in RETRYABLE_STATUS_CODES or attempt + 1 >= max_attempts:
+            return resp
+        if base_backoff > 0:
+            time.sleep(base_backoff * (2**attempt))
+
+    assert last_exc is not None  # pragma: no cover
+    raise last_exc
+
+
+def paginated_get(
+    url: str,
+    *,
+    headers: dict[str, str],
+    params: dict[str, Any] | None = None,
+    page_size: int = 1000,
+    timeout: int | float | tuple[float, float] = 20,
+    session: requests.Session | None = None,
+    retries: int = 3,
+    backoff: float = 0.5,
+) -> list[dict[str, Any]]:
+    """Fetch all rows from a PostgREST endpoint using `Range` pagination."""
+    step = max(1, int(page_size))
+    offset = 0
+    rows: list[dict[str, Any]] = []
+    base_params = dict(params or {})
+
+    while True:
+        req_headers = dict(headers)
+        req_headers["Range-Unit"] = "items"
+        req_headers["Range"] = f"{offset}-{offset + step - 1}"
+        resp = request_with_retry(
+            "GET",
+            url,
+            session=session,
+            retries=retries,
+            backoff=backoff,
+            timeout=timeout,
+            headers=req_headers,
+            params=base_params,
+        )
+        content_range = str(getattr(resp, "headers", {}).get("Content-Range", "") or "")
+        if resp.status_code == 416:
+            if offset > 0 or content_range.endswith("/0"):
+                break
+            raise RuntimeError("Supabase paginated GET failed: HTTP 416")
+        if not resp.ok:
+            raise RuntimeError(f"Supabase paginated GET failed: HTTP {resp.status_code}")
+        batch = resp.json()
+        if not isinstance(batch, list):
+            raise RuntimeError("Supabase paginated GET returned non-list JSON")
+        rows.extend(batch)
+        if not batch or len(batch) < step:
+            break
+        if "/" in content_range:
+            total_str = content_range.split("/", 1)[1].strip()
+            if total_str.isdigit() and offset + len(batch) >= int(total_str):
+                break
+        offset += len(batch)
+
+    return rows
 
 
 @dataclass(frozen=True)

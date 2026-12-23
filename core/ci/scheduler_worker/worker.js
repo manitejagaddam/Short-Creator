@@ -34,6 +34,9 @@ const SCHEDULE = [
   { h: 14, m: 30, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "evening_2000", due_gate: "true" } },
   { h: 15, m: 30, wf: "zinker_pipeline.yml", inputs: { action: "run_catchup", slot: "evening_2000", due_gate: "true" } },
 
+  // Zinker Originals manga inventory/daily slot (11:30 IST = 06:00 UTC, between morning & afternoon Shorts)
+  { h: 6, m: 0, wf: "zinker_originals.yml", inputs: { mode: "daily" }, sendTargetDate: false },
+
   // Daily long video step (22:20 IST = 16:50 UTC) & nightly bonus (23:00 IST = 17:30 UTC)
   { h: 16, m: 50, wf: "tiny_genius_pipeline.yml", inputs: { action: "long_step", slot: "all" } },
   { h: 16, m: 50, wf: "zinker_pipeline.yml", inputs: { action: "long_step", slot: "all" } },
@@ -53,7 +56,10 @@ function istDateString(date) {
 
 async function dispatch(env, job, targetDate) {
   const url = `https://api.github.com/repos/${env.GH_OWNER}/${env.GH_REPO}/actions/workflows/${job.wf}/dispatches`;
-  const inputs = { ...job.inputs, target_date: targetDate };
+  const inputs =
+    job.sendTargetDate === false
+      ? { ...job.inputs }
+      : { ...job.inputs, target_date: targetDate };
   const resp = await fetch(url, {
     method: "POST",
     headers: {
@@ -68,9 +74,9 @@ async function dispatch(env, job, targetDate) {
   console.log(
     JSON.stringify({
       workflow: job.wf,
-      action: job.inputs.action || "watchdog",
+      action: job.inputs.action || job.inputs.mode || "watchdog",
       slot: job.inputs.slot || "",
-      target_date: targetDate,
+      target_date: job.sendTargetDate === false ? "" : targetDate,
       status: resp.status,
       ok: resp.ok,
     })

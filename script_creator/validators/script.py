@@ -1,10 +1,13 @@
 import math
 import re
+
 from script_creator.agents.web_researcher import safe
 from script_creator.channels import tiny_genius, zinker
 from script_creator.config import TINY
 
 TELUGU_RE = re.compile(r"[\u0c00-\u0c7f]")
+DIACRITIC_LATIN_RE = re.compile(r"[\u00c0-\u024f]")
+
 ZINKER_TEXT_FIELDS = (
     "name",
     "narration",
@@ -16,7 +19,6 @@ ZINKER_TEXT_FIELDS = (
 ZINKER_SCENE_REQUIRED = {
     "id",
     "name",
-    "speaker",
     "narration",
     "on_screen_text",
     "delivery",
@@ -26,6 +28,18 @@ ZINKER_SCENE_REQUIRED = {
     "pause_after_sec",
     "image_prompt",
 }
+
+
+def _clamp_pause(raw_pause, lo, hi):
+    if raw_pause is None:
+        pause = lo
+    elif type(raw_pause) in (int, float):
+        pause = float(raw_pause)
+    else:
+        raise ValueError("pause_after_sec must be a non-negative number")
+    if not math.isfinite(pause) or pause < 0:
+        raise ValueError("pause_after_sec must be a non-negative number")
+    return round(max(lo, min(hi, pause)), 2)
 
 
 def validate(channel, draft):
@@ -50,8 +64,6 @@ def validate(channel, draft):
             if not isinstance(draft.get(field), str):
                 raise ValueError(f"Story field '{field}' must be a string")
 
-    speakers = set()
-    short_lines = 0
     total_words = 0
 
     for i, sc in enumerate(rows, 1):
@@ -61,7 +73,7 @@ def validate(channel, draft):
         if not safe(sc["narration"]):
             raise ValueError("Unsafe or missing narration")
         if tiny:
-            narration = sc["narration"]
+            narration = sc["narration"].strip()
             subtitle = sc["subtitle_tenglish"]
             if (
                 not TELUGU_RE.search(narration)
@@ -69,18 +81,41 @@ def validate(channel, draft):
                 or not subtitle.strip()
             ):
                 raise ValueError("Missing Telugu or romanized subtitles")
+            if narration[-1] not in ".?!":
+                raise ValueError(f"Scene {i}: narration must end with '.', '?' or '!'")
+            subtitle = subtitle.strip()
             if TELUGU_RE.search(subtitle):
                 raise ValueError(
                     "Romanized subtitles must not contain Telugu characters"
                 )
+            if subtitle != subtitle.lower() or DIACRITIC_LATIN_RE.search(subtitle):
+                raise ValueError(
+                    "Romanized subtitles must be lowercase plain Roman Telugu without diacritics"
+                )
             if abs(len(subtitle.split()) - len(narration.split())) > 2:
                 raise ValueError("Match Tenglish subtitles to the spoken words")
-            raw_pause = sc.get("pause_after_sec")
-            pause = float(0.1 if raw_pause is None else raw_pause)
-            if not math.isfinite(pause) or pause < 0:
-                raise ValueError("pause_after_sec must be a non-negative number")
-            # Keep shorts pacing tight while staying non-negative for tiny_genius.validate_story.
-            sc["pause_after_sec"] = min(0.65, pause)
+            vp = sc.get("visual_prompt")
+            if not isinstance(vp, str) or not vp.strip():
+                raise ValueError(f"Scene {i}: 'visual_prompt' must be a non-empty string")
+            vp_words = len(vp.split())
+            if not (
+                tiny_genius.MIN_IMAGE_PROMPT_WORDS
+                <= vp_words
+                <= tiny_genius.MAX_IMAGE_PROMPT_WORDS
+            ):
+                raise ValueError(
+                    f"Scene {i}: visual_prompt must contain "
+                    f"{tiny_genius.MIN_IMAGE_PROMPT_WORDS}-{tiny_genius.MAX_IMAGE_PROMPT_WORDS} words"
+                )
+            if len(vp.strip()) > tiny_genius.MAX_IMAGE_PROMPT_CHARS:
+                raise ValueError(
+                    f"Scene {i}: visual_prompt exceeds {tiny_genius.MAX_IMAGE_PROMPT_CHARS} characters"
+                )
+            sc["pause_after_sec"] = _clamp_pause(
+                sc.get("pause_after_sec"),
+                tiny_genius.MIN_PAUSE_SEC,
+                tiny_genius.MAX_PAUSE_SEC,
+            )
             total_words += len(narration.split())
         else:
             missing = ZINKER_SCENE_REQUIRED - set(sc.keys())
@@ -88,41 +123,65 @@ def validate(channel, draft):
                 raise ValueError(
                     f"Scene {i} missing fields: {', '.join(sorted(missing))}"
                 )
-            speaker = sc["speaker"]
+            speaker = sc.setdefault("speaker", "Narrator")
             if not isinstance(speaker, str) or speaker not in zinker.VALID_SPEAKERS:
                 raise ValueError(f"Scene {i}: invalid speaker ID '{speaker}'")
-            speakers.add(speaker)
             for field in ZINKER_TEXT_FIELDS:
                 val = sc[field]
                 if not isinstance(val, str) or not val.strip():
                     raise ValueError(f"Scene {i}: '{field}' must be a non-empty string")
-            if zinker.count_words(sc["image_prompt"]) < zinker.MIN_IMAGE_PROMPT_WORDS:
+            narration = sc["narration"].strip()
+            if narration[-1] not in ".?!":
+                raise ValueError(f"Scene {i}: narration must end with '.', '?' or '!'")
+            for sentence in re.split(r"[.!?]+", narration):
+                if (
+                    sentence.strip()
+                    and zinker.count_words(sentence) > zinker.MAX_SENTENCE_WORDS
+                ):
+                    raise ValueError(
+                        f"Scene {i}: sentence exceeds {zinker.MAX_SENTENCE_WORDS} words"
+                    )
+            ip = sc["image_prompt"].strip()
+            ip_words = zinker.count_words(ip)
+            if not (
+                zinker.MIN_IMAGE_PROMPT_WORDS
+                <= ip_words
+                <= zinker.MAX_IMAGE_PROMPT_WORDS
+            ):
                 raise ValueError(
-                    f"Scene {i}: image_prompt must contain at least "
-                    f"{zinker.MIN_IMAGE_PROMPT_WORDS} words"
+                    f"Scene {i}: image_prompt must contain "
+                    f"{zinker.MIN_IMAGE_PROMPT_WORDS}-{zinker.MAX_IMAGE_PROMPT_WORDS} words"
+                )
+            if len(ip) > zinker.MAX_IMAGE_PROMPT_CHARS:
+                raise ValueError(
+                    f"Scene {i}: image_prompt exceeds {zinker.MAX_IMAGE_PROMPT_CHARS} characters"
                 )
             caption = sc["on_screen_text"]
             if (
                 not isinstance(caption, str)
                 or zinker.count_words(caption) > zinker.MAX_CAPTION_WORDS
+                or len(caption.strip()) > zinker.MAX_CAPTION_CHARS
             ):
                 raise ValueError(
-                    f"Scene {i}: caption exceeds {zinker.MAX_CAPTION_WORDS} words"
+                    f"Scene {i}: caption exceeds {zinker.MAX_CAPTION_WORDS} words "
+                    f"or {zinker.MAX_CAPTION_CHARS} characters"
                 )
             dur = sc["duration_hint"]
-            if type(dur) not in (int, float) or not math.isfinite(dur) or not 1.8 <= dur <= 2.6:
+            if (
+                type(dur) not in (int, float)
+                or not math.isfinite(dur)
+                or not zinker.MIN_DURATION_HINT <= dur <= zinker.MAX_DURATION_HINT
+            ):
                 raise ValueError(
-                    f"Scene {i}: duration_hint must be between 1.8 and 2.6 seconds"
+                    f"Scene {i}: duration_hint must be between "
+                    f"{zinker.MIN_DURATION_HINT:.1f} and {zinker.MAX_DURATION_HINT:.1f} seconds"
                 )
-            pause = sc["pause_after_sec"]
-            if type(pause) not in (int, float) or not math.isfinite(pause) or pause < 0:
-                raise ValueError(
-                    f"Scene {i}: pause_after_sec must be a non-negative number"
-                )
-            spoken = zinker.count_words(sc["narration"].strip())
-            total_words += spoken
-            if 2 <= spoken <= 5:
-                short_lines += 1
+            sc["pause_after_sec"] = _clamp_pause(
+                sc.get("pause_after_sec"),
+                zinker.MIN_PAUSE_SEC,
+                zinker.MAX_PAUSE_SEC,
+            )
+            total_words += zinker.count_words(narration)
 
     if tiny:
         if not tiny_genius.MIN_WORDS <= total_words <= tiny_genius.MAX_WORDS:
@@ -141,11 +200,5 @@ def validate(channel, draft):
                 "Need a prediction question and three concise summary bullets"
             )
     else:
-        if len(speakers) < 2:
-            raise ValueError("Story must contain at least two distinct speakers")
         if not zinker.MIN_WORDS <= total_words <= zinker.MAX_WORDS:
             raise ValueError(f"Wrong word count: {total_words}")
-        if short_lines < 2:
-            raise ValueError(
-                "Story must contain at least two short spoken lines of 2-5 words"
-            )

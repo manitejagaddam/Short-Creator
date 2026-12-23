@@ -2,8 +2,8 @@ from script_creator.channels import tiny_genius, zinker
 from script_creator.config import TINY
 
 # Sized to keep total (input + max_tokens) safely inside both
-# Groq 8,000 TPM and Gemini 10,000 TPM ceilings while giving ~2.5x
-# headroom above a realistic 7-10 scene JSON response.
+# Groq 8,000 TPM and Gemini 10,000 TPM ceilings while giving generous
+# headroom above an 8-scene JSON bedtime story response.
 WRITER_TOKEN_BUDGET = 3500
 
 TINY_STORY_FIELDS = (
@@ -31,34 +31,40 @@ def adapter(channel):
 
 
 def _writer_craft_instructions(cfg, ep, topic):
-    """High-density storytelling + image-prompt craft layered cleanly over channel.instructions."""
+    """Concise bedtime storytelling craft layered over channel.instructions."""
     tiny = cfg.slug == TINY
     if tiny:
         channel_block = (
-            f"TINY GENIUS SINGLE-PASS CRAFT ({tiny_genius.SCENE_COUNT} scenes exact, "
-            f"{tiny_genius.MIN_WORDS}-{tiny_genius.MAX_WORDS} spoken Telugu words total):\n"
-            "- Hook (Scene 1): start straight inside a mute-readable visual puzzle, contrast, or surprise; zero greeting/setup filler.\n"
-            "- Spine: link beats by cause-and-effect ('therefore / but', never 'and then'); include one mid-video aha turn, clear payoff at the reveal, and a crisp closing echo/question.\n"
-            "- Voice: warm, curious, everyday spoken Telugu (avoid stiff textbook/Sanskritized prose); mirror every spoken line in clean Roman-script Tenglish (zero Telugu chars) with matching rhythm.\n"
-            "- Image prompts (`visual_prompt`): write each like ONE cinematic 9:16 film still — concrete subject + single frozen action + clear facial emotion + authentic Indian setting/prop + physical proof of the beat + camera view (vary distance/angle across consecutive scenes: wide/medium/close-up/low/overhead) + directional light & color mood + uncluttered lower quarter. Lock cast clothes, props, and time of day across scenes. Never write vague labels ('shows gravity') or baked text/numbers/signage/UI."
+            f"TINY GENIUS BEDTIME CRAFT ({tiny_genius.SCENE_COUNT} scenes exact, "
+            f"{tiny_genius.MIN_WORDS}-{tiny_genius.MAX_WORDS} spoken Telugu words):\n"
+            f"- One warm third-person Telugu storyteller; full ఒక (oka), complete endings ('.', '?', '!'), "
+            f"lowercase diacritic-free subtitle_tenglish matching narration word-for-word.\n"
+            f"- Pause {tiny_genius.MIN_PAUSE_SEC:.2f}-{tiny_genius.MAX_PAUSE_SEC:.2f}s; "
+            f"visual_prompt {tiny_genius.MIN_IMAGE_PROMPT_WORDS}-{tiny_genius.MAX_IMAGE_PROMPT_WORDS} "
+            f"English words (<= {tiny_genius.MAX_IMAGE_PROMPT_CHARS} chars), positive phrasing, "
+            f"varied framing, clues above the bottom quarter, zero baked text."
         )
     else:
         channel_block = (
-            f"ZINKER SINGLE-PASS CRAFT ({zinker.MIN_SCENES}-{zinker.MAX_SCENES} rapid scenes, "
-            f"{zinker.MIN_WORDS}-{zinker.MAX_WORDS} spoken English words total):\n"
-            "- Hook (Scene 1): open mid-problem on a visual gag or deadpan contradiction readable even on mute; zero preamble.\n"
-            "- Comedy spine: escalate one relatable premise beat-by-beat with 'therefore / but' momentum, flip expectations on the payoff beat, and end on a sharp tag/loop-back laugh (no moral, lecture, explanation, or tag request).\n"
-            "- Dialogue: snappy spoken banter across 2+ distinct roles, short punchy reactions (2-5 words), tight <=3-word on-screen captions.\n"
-            f"- Image prompts (`image_prompt`, >={zinker.MIN_IMAGE_PROMPT_WORDS} words each): stage ONE readable 2D doodle freeze-frame per scene — consistent nameless stickman silhouettes/props/room/light, bold exaggerated pose & brows/expression, clear hero-prop scale/physics, distinct foreground-background depth, and varied framing across consecutive beats so every panel feels freshly cut. Zero text bubbles, labels, logos, realistic humans, or proper names."
+            f"ZINKER BEDTIME CRAFT ({zinker.MIN_SCENES} scenes exact, "
+            f"{zinker.MIN_WORDS}-{zinker.MAX_WORDS} spoken English words):\n"
+            f"- One warm third-person narrator ('Narrator', nameless roles, zero proper names/dialogue/first-person), "
+            f"<= {zinker.MAX_SENTENCE_WORDS} words per sentence, complete endings ('.', '?', '!').\n"
+            f"- duration_hint {zinker.MIN_DURATION_HINT:.1f}-{zinker.MAX_DURATION_HINT:.1f}s, "
+            f"pause_after_sec {zinker.MIN_PAUSE_SEC:.2f}-{zinker.MAX_PAUSE_SEC:.2f}s, "
+            f"on_screen_text <= {zinker.MAX_CAPTION_WORDS} words / {zinker.MAX_CAPTION_CHARS} chars.\n"
+            f"- Watercolor stickmen (orange scarf / round glasses / green paper crown; 'Still life' for prop-only); "
+            f"image_prompt {zinker.MIN_IMAGE_PROMPT_WORDS}-{zinker.MAX_IMAGE_PROMPT_WORDS} words "
+            f"(<= {zinker.MAX_IMAGE_PROMPT_CHARS} chars), positive phrasing, zero baked text."
         )
 
     parts = [
         channel_block,
         (
-            "ACCURACY & SELF-CHECK (silent, single-pass):\n"
-            "- Keep the chosen topic/title premise and treat supplied `facts` as the strict boundary for real-world claims, numbers, dates, and mechanisms; paraphrase naturally without inventing stats or quotes.\n"
-            "- Make every beat understandable both audio-only and on mute. Count ONLY spoken narration/dialogue words.\n"
-            "- Silently verify scene count, spoken word count, subtitle/caption rules, distinct non-repeating visual framing, and exact JSON schema; return exactly one valid JSON object."
+            "ACCURACY & SELF-CHECK:\n"
+            "- Treat supplied `facts` as the strict boundary for real-world claims, numbers and dates.\n"
+            "- Count only spoken narration words. Verify scene count, endings, captions, visual continuity "
+            "and JSON schema silently; return one valid JSON object only."
         ),
     ]
     if topic.get("evergreen_reserve"):

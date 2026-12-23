@@ -232,6 +232,14 @@ def opening_neurons(state, now):
 
 
 def admit(state, row, quota, now):
+    today_utc = datetime.fromtimestamp(now, timezone.utc).date().isoformat()
+    dropped_opening = False
+    raw_opening = state.get("opening")
+    if raw_opening is not None and (
+        not isinstance(raw_opening, dict) or raw_opening.get("utc_day") != today_utc
+    ):
+        state.pop("opening", None)
+        dropped_opening = True
     # Keep the trailing minute even when a provider day resets.
     recent = [
         r for r in state.get("events", []) if r["at"] > now - 60 or active(r, now)
@@ -239,10 +247,10 @@ def admit(state, row, quota, now):
     group = [r for r in recent if r["pool"] == row["pool"]]
     if any(r["id"] == row.get("id") for r in group if "id" in r):
         # A push can succeed even if the acknowledgement is lost.
-        return ("ok", 0), False
+        return ("ok", 0), dropped_opening
     daily = [r for r in group if active(r, now)]
     if any(r.get("blocked_until", 0) > now for r in group):
-        return ("cooldown", 0), False
+        return ("cooldown", 0), dropped_opening
     opening = opening_neurons(state, now) if row["provider"] == "cloudflare" else 0
     for field, cap in (("units", quota.daily - opening), ("calls", quota.requests)):
         if not fits(
@@ -255,16 +263,19 @@ def admit(state, row, quota, now):
             cap,
             pool=row.get("pool", ""),
         ):
-            return ("daily " + field, 0), False
+            return ("daily " + field, 0), dropped_opening
     if row["provider"] != "cloudflare":
         if row["units"] > quota.tpm or not quota.rpm:
-            return ("request too large", 0), False
+            return ("request too large", 0), dropped_opening
         minute = [r for r in group if r["at"] > now - 60]
         if (
             len(minute) >= quota.rpm
             or sum(r["units"] for r in minute) + row["units"] > quota.tpm
         ):
-            return ("minute", max(0.2, 61 + min(r["at"] for r in minute) - now)), False
+            return (
+                "minute",
+                max(0.2, 61 + min(r["at"] for r in minute) - now),
+            ), dropped_opening
     state["events"] = recent + [dict(row, at=now)]
     return ("ok", 0), True
 

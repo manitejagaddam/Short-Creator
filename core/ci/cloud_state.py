@@ -270,9 +270,18 @@ def publish_counter(db, root):
     ledger = connection("tiny_genius", True)
     key = "ready-v1-" + db.channel
     ready = {str(day): _shorts_ready_on(str(day), db.channel) for day in days}
-    prior = ledger.read(key, True) or {}
-    if not ledger.set(key, {"days": ready, "counts": counter, "published_slots": delivered}, prior.get("rev")):
-        raise RuntimeError("Concurrent readiness update")
+    payload = {"days": ready, "counts": counter, "published_slots": delivered}
+    for attempt in range(5):
+        prior = ledger.read(key, True) or {}
+        try:
+            if ledger.set(key, payload, prior.get("rev")):
+                return
+        except RuntimeError as exc:
+            if "HTTP 409" not in str(exc):
+                raise
+        if attempt < 4:
+            time.sleep(random.uniform(0.05, 0.25) * (attempt + 1))
+    raise RuntimeError("Concurrent readiness update")
 
 
 def save(db, root, previous):
