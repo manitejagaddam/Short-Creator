@@ -15,6 +15,9 @@ from core.story_prompts import (
     SCENE_ART as SCENE_ART,
     SHORT_FORMAT as SHORT_FORMAT,
     COMEDY as COMEDY,
+    ILLUSTRATOR_OUTPUT as ILLUSTRATOR_OUTPUT,
+    ILLUSTRATOR_RETRY as ILLUSTRATOR_RETRY,
+    SHOT_PROGRESSION_GUIDE as SHOT_PROGRESSION_GUIDE,
     SHORTS_RETRY as SHORTS_RETRY,
     TINY_DIRECTION as TINY_DIRECTION,
     TINY_DISCOVERY_RULES as TINY_DISCOVERY_RULES,
@@ -24,6 +27,10 @@ from core.story_prompts import (
     TINY_SB10_BHUDEVI as TINY_SB10_BHUDEVI,
     TINY_SB10_PRE_BIRTH as TINY_SB10_PRE_BIRTH,
     TINY_SOURCE_VERSE_RULE as TINY_SOURCE_VERSE_RULE,
+    VOICE_EXAMPLE_TINY_DEVOTIONAL as VOICE_EXAMPLE_TINY_DEVOTIONAL,
+    VOICE_EXAMPLE_TINY_DISCOVERY as VOICE_EXAMPLE_TINY_DISCOVERY,
+    VOICE_EXAMPLE_ZINKER as VOICE_EXAMPLE_ZINKER,
+    ZINKER_CAST_RULE as ZINKER_CAST_RULE,
     ZINKER_OUTPUT_AND_CAST as ZINKER_OUTPUT_AND_CAST,
     ZINKER_SELF_CHECK as ZINKER_SELF_CHECK,
 )
@@ -383,6 +390,138 @@ def fetch(category, used, day, *, subject=None):
     return sorted(candidates, key=lambda c: -c["score"])
 
 
+def _select_voice_example(tiny, category, item, title):
+    if not tiny:
+        return VOICE_EXAMPLE_ZINKER
+    if item or category == "devotional":
+        blob = f"{title} {item.get('title', '')} {item.get('beat', '')}".lower()
+        if item.get("arc") == "sb10" and item.get("source_chapter", 99) < 3:
+            return None
+        if "fruit seller" in blob or "pandlu" in blob or "పండ్లు" in blob:
+            return None
+        return VOICE_EXAMPLE_TINY_DEVOTIONAL
+    return VOICE_EXAMPLE_TINY_DISCOVERY
+
+
+def _validate_story_call(draft, cfg, topic, item, request):
+    tiny = cfg.slug == TINY
+    scenes = draft.get("scenes") if isinstance(draft, dict) else None
+    if not isinstance(scenes, list) or len(scenes) != 8 or not all(isinstance(sc, dict) for sc in scenes):
+        raise ValueError("Incomplete story")
+    if not isinstance(draft.get("title"), str):
+        raise ValueError("Invalid title")
+    title = draft["title"].strip()[:95]
+    if not title or is_unsafe_headline(title):
+        raise ValueError("Invalid title")
+    if item and ("_" in title):
+        raise StoryRevision("Use eight scenes and a natural title without underscores.")
+    for sc in scenes:
+        if isinstance(sc.get("narration"), str):
+            sc["narration"] = re.sub(r"^\s*narrator\s*:\s*", "", sc["narration"], flags=re.I)
+        if str(sc.get("speaker") or "Narrator").strip().lower() != "narrator":
+            raise StoryRevision(
+                "Use Narrator throughout. Retell the exchange in third person."
+            )
+        if not isinstance(sc.get("narration"), str) or not sc["narration"].strip():
+            raise ValueError("Missing voice or image prompt")
+    if tiny:
+        normalize_tenglish(draft)
+        if request.get("reference_only") and item.get("arc") == "sb10":
+            check_verse_order(draft.get("scenes"), request["reference_only"])
+        check_narration(scenes, tiny=True, devotional=bool(item))
+        for sc in scenes:
+            if (
+                not isinstance(sc.get("subtitle_tenglish"), str)
+                or not re.search("[A-Za-z]", sc["subtitle_tenglish"])
+                or not re.search(r"[ఀ-౿]", sc["narration"])
+            ):
+                raise StoryRevision(
+                    "Every line needs Telugu script narration and a matching Roman Tenglish caption."
+                )
+    else:
+        check_narration(scenes, tiny=False)
+
+
+def _illustrate_scenes(client, cfg, topic, draft, item):
+    """Call 2 of Option 2: generate all 8 cohesive FLUX image_prompts from a locked story."""
+    tiny = cfg.slug == TINY
+    category = topic["category"]
+    sections = [
+        "ROLE: Bedtime picture-book storyboard illustrator for vertical 9:16 Shorts.",
+        SCENE_ART,
+        SHOT_PROGRESSION_GUIDE,
+    ]
+    if tiny and (item or category == "devotional"):
+        sections.append(
+            "Preserve only the sacred forms, ages, attire, and attributes supported by the locked narration. "
+            "No invented miracles, modern props, gore, spoilers, or later characters."
+        )
+    elif not tiny:
+        sections.append(ZINKER_CAST_RULE)
+    sections.append(ILLUSTRATOR_OUTPUT)
+    system_prompt = "\n\n".join(sections)
+
+    payload = {
+        "channel": cfg.slug,
+        "category": category,
+        "title": draft.get("title"),
+        "scenes": [
+            {"id": i, "narration": sc["narration"]}
+            for i, sc in enumerate(draft["scenes"], 1)
+        ],
+    }
+    if tiny and item:
+        from tinygenius.devotional_series import art_direction
+
+        look = art_direction(topic).strip()
+        if look:
+            payload["visual_reference"] = look
+
+    last_reason = "empty_response"
+    for attempt in range(2):
+        res, _src = client.generate_json(
+            json.dumps(payload, ensure_ascii=False),
+            system_prompt=system_prompt,
+            expect_type=dict,
+            max_tokens=1800,
+            timeout=90,
+        )
+        rows = res.get("scenes") if isinstance(res, dict) else None
+        if not isinstance(rows, list) or len(rows) != 8 or not all(isinstance(r, dict) for r in rows):
+            last_reason = "incomplete_scene_count"
+            payload["revision"] = f"{ILLUSTRATOR_RETRY} Defect: {last_reason}."
+            continue
+        prompts = []
+        ok = True
+        for i, row in enumerate(rows, 1):
+            p = row.get("image_prompt") or row.get("visual_prompt")
+            if not isinstance(p, str) or not p.strip():
+                last_reason = f"missing_prompt_scene_{i}"
+                ok = False
+                break
+            p_clean = " ".join(p.split())
+            if is_unsafe_visual_prompt(p_clean):
+                last_reason = f"unsafe_prompt_scene_{i}"
+                ok = False
+                break
+            if len(p_clean) > 320:
+                last_reason = f"prompt_too_long_scene_{i}"
+                ok = False
+                break
+            prompts.append(p_clean)
+        if ok:
+            for sc, p_clean in zip(draft["scenes"], prompts):
+                sc["image_prompt"] = p_clean
+                if tiny:
+                    sc["visual_prompt"] = p_clean
+            return True
+        payload["revision"] = f"{ILLUSTRATOR_RETRY} Defect: {last_reason}."
+
+    print(f"::warning::illustrator_fallback category={_sanitize_slot_label(category)} reason={last_reason}")
+    repair_visuals(draft, tiny)
+    return False
+
+
 def write_story(cfg, original, topic, client):
     playlists = json.loads(cfg.paths.playlists_file.read_text(encoding="utf8"))[
         "playlists"
@@ -400,7 +539,6 @@ def write_story(cfg, original, topic, client):
                 COMEDY,
                 MODE_DIRECTION[ep["runtime_mode"]],
                 ZINKER_OUTPUT_AND_CAST,
-                SCENE_ART,
                 ZINKER_SELF_CHECK,
             )
         )
@@ -416,6 +554,9 @@ def write_story(cfg, original, topic, client):
         request["reference_only"] = context(item)
     if item:
         request["topic"]["chapter"] = {k: v for k, v in item.items() if k != "previous"}
+    example = _select_voice_example(tiny, category, item, topic.get("title", ""))
+    if example is not None:
+        request["voice_example_do_not_copy_plot"] = example
     if tiny:
         sections = [TENGLISH, SHORT_FORMAT]
         include_source_verse = False
@@ -440,18 +581,21 @@ def write_story(cfg, original, topic, client):
         else:
             sections.append(TINY_DISCOVERY_RULES)
             sections.append(TINY_DIRECTION[category])
-        sections.extend((
-            SCENE_ART,
-            TINY_OUTPUT_CHECK_WITH_VERSE if include_source_verse else TINY_OUTPUT_CHECK,
-        ))
+        sections.append(
+            TINY_OUTPUT_CHECK_WITH_VERSE if include_source_verse else TINY_OUTPUT_CHECK
+        )
         prompt = "\n\n".join(sections)
+
+    # Call 1: Bedtime Storyteller (narration-only, focused with 1 voice example).
     max_attempts = 3
+    validated_draft = None
+    validated_source = None
     for attempt in range(max_attempts):
         draft, source = client.generate_json(
             json.dumps(request, ensure_ascii=False),
             system_prompt=prompt,
             expect_type=dict,
-            max_tokens=3300 if tiny else 4200,
+            max_tokens=2400 if tiny else 2600,
             timeout=120,
         )
         if not draft:
@@ -460,22 +604,16 @@ def write_story(cfg, original, topic, client):
                 continue
             raise ValueError("Writer returned no JSON")
         try:
-            if tiny and isinstance(draft, dict):
-                normalize_tenglish(draft)
-                if request.get("reference_only") and item.get("arc") == "sb10":
-                    check_verse_order(draft.get("scenes"), request["reference_only"])
-            if attempt or tiny:
-                repair_visuals(draft, tiny)
-            return _assemble_story(cfg, copy.deepcopy(ep), topic, draft, source)
+            _validate_story_call(draft, cfg, topic, item, request)
+            validated_draft = draft
+            validated_source = source
+            break
         except (ValueError, KeyError, TypeError) as exc:
             if attempt >= max_attempts - 1:
                 raise
-            # Bounded retry budget (up to 2 revisions) with exact safe feedback.
-            # Never echo a rejected visual prompt into the next request.
             corrections = {
-                "Unsafe visual prompt": "Keep the original time, setting and cast. Show a safe action with relevant props and expressions. Only describe what is visible.",
                 "Incomplete story": "Return exactly 8 complete scene objects in the scenes array, with a beginning, escalation and ending.",
-                "Missing voice or image prompt": "Fill in narration and image_prompt for all eight scenes.",
+                "Missing voice or image prompt": "Fill in complete narration for all eight scenes.",
             }
             request["revision"] = str(exc) if isinstance(exc, StoryRevision) else corrections.get(
                 str(exc), "Rebuild the full family-safe story with every required field and a specific original title."
@@ -484,6 +622,11 @@ def write_story(cfg, original, topic, client):
                 request["previous_lines"] = [
                     [sc.get("speaker"), sc.get("narration")] for sc in draft["scenes"] if isinstance(sc, dict)
                 ]
+
+    # Call 2: Storyboard & FLUX Illustrator (image prompts only, locked story).
+    _illustrate_scenes(client, cfg, topic, validated_draft, item)
+    repair_visuals(validated_draft, tiny)
+    return _assemble_story(cfg, copy.deepcopy(ep), topic, validated_draft, validated_source)
 
 
 def _assemble_story(cfg, ep, topic, draft, source):

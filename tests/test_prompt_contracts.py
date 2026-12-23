@@ -66,6 +66,76 @@ class PromptTests(unittest.TestCase):
             self.assertEqual(set(request["topic"]), {"category", "title", "angle"})
             self.assertEqual("revision" in request, idx > 0)
 
+    def test_two_stage_story_and_illustrator_chain(self):
+        from core.story_prompts import VOICE_EXAMPLE_TINY_DEVOTIONAL
+
+        good_story = {
+            "title": "Glaasu Chukkalu",
+            "scenes": [
+                {
+                    "narration": line,
+                    "subtitle_tenglish": sub,
+                }
+                for line, sub in [
+                    ("నీళ్లన్నీ గ్లాసు లోపలే ఉన్నాయి కదా, మరి బయట ఈ చుక్కలు ఎక్కడి నుంచి వచ్చాయో తెలుసా మీకు?", "neellanni glaasu lopale unnaayi kadaa, mari bayata ee chukkalu ekkadi nunchi vachaayo telusa meeku?"),
+                    ("ఒక చిన్నారి తన చల్లటి నీళ్ల గ్లాసుని తిప్పి చూసింది.", "oka chinnaari tana challati neella glaasuni tippi choosindi."),
+                    ("గ్లాసుకి రంధ్రం ఉందేమోనని ఒక గుడ్డతో బయటంతా తుడిచింది.", "glaasuki randhram undemonani oka guddatho bayatantaa tudichindi."),
+                    ("కాసేపటికే మళ్లీ చిన్న చుక్కలు బయట మెరిశాయి.", "kaasepatike malli chinna chukkalu bayata merisaayi."),
+                    ("ఇంకొక గ్లాసులో మామూలు నీళ్లు పోసి పక్కన పెట్టింది.", "inkoka glaasulo maamoolu neellu posi pakkana pettindi."),
+                    ("రెండింటినీ తాకి చూస్తే చల్లటి గ్లాసు ఒక్కటే తడిగా ఉంది.", "rendintinee taaki chooste challati glaasu okkate tadigaa undi."),
+                    ("మన చుట్టూ ఉన్న గాలిలో నీటి ఆవిరి దాగి ఉంటుంది.", "mana chuttoo unna gaalilo neeti aaviri daagi untundi."),
+                    ("ఆ ఆవిరి చల్లటి గ్లాసుకి తగిలి ముత్యాల్లా మెరిసింది.", "aa aaviri challati glaasuki tagili mutyaallaa merisindi."),
+                ]
+            ],
+        }
+        good_art = {
+            "scenes": [
+                {
+                    "id": i,
+                    "image_prompt": f"Wide view {i} of a girl in a yellow dress examining a steel tumbler on a wooden table in warm morning kitchen light.",
+                }
+                for i in range(1, 9)
+            ]
+        }
+        client = Mock()
+        client.generate_json.side_effect = [(good_story, "mock1"), (good_art, "mock2")]
+        ep = topics.write_story(
+            ChannelRegistry.load("tiny_genius"),
+            {"episode_id": 1},
+            {"category": "science", "title": "Cold glass", "angle": "Drops outside"},
+            client,
+        )
+        self.assertEqual(client.generate_json.call_count, 2)
+        c1_req = json.loads(client.generate_json.call_args_list[0].args[0])
+        c2_req = json.loads(client.generate_json.call_args_list[1].args[0])
+        c2_sys = client.generate_json.call_args_list[1].kwargs["system_prompt"]
+        # Call 1 example carries narration only (zero image_prompt, zero Krishna leakage).
+        self.assertIn("voice_example_do_not_copy_plot", c1_req)
+        self.assertNotEqual(c1_req["voice_example_do_not_copy_plot"], VOICE_EXAMPLE_TINY_DEVOTIONAL)
+        self.assertTrue(all("image_prompt" not in ex for ex in c1_req["voice_example_do_not_copy_plot"]))
+        # Call 2 receives all 8 locked lines and merges image prompts without altering narration.
+        self.assertEqual(len(c2_req["scenes"]), 8)
+        self.assertIn("one visible instant", c2_sys)
+        self.assertEqual(ep["script_override"][0]["narration"], good_story["scenes"][0]["narration"])
+        self.assertIn("Wide view 8", ep["script_override"][7]["visual_prompt"])
+
+        # Call 2 failure falls back gracefully to deterministic repair_visuals without losing story.
+        client_fb = Mock()
+        client_fb.generate_json.side_effect = [(json.loads(json.dumps(good_story)), "mock1"), (None, "down"), (None, "down")]
+        ep_fb = topics.write_story(
+            ChannelRegistry.load("tiny_genius"),
+            {"episode_id": 2},
+            {"category": "science", "title": "Cold glass 2", "angle": "Drops"},
+            client_fb,
+        )
+        self.assertEqual(client_fb.generate_json.call_count, 3)
+        self.assertEqual(len(ep_fb["script_override"]), 8)
+        self.assertTrue(all(len(s["image_prompt"]) <= 260 for s in ep_fb["script_override"]))
+
+        # Pre-birth Krishna sb10 ch1 seg1 must NOT include the devotional Krishna example.
+        first = catalog()[0]
+        self.assertIsNone(topics._select_voice_example(True, "devotional", first["chapter"], first["title"]))
+
     def test_no_story_leakage(self):
         for channel, category in (("zinker", "friends"), ("tiny_genius", "science"),
                                   ("tiny_genius", "history")):

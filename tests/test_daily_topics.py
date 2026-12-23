@@ -66,6 +66,21 @@ def draft(tiny):
     )
 
 
+def art_draft():
+    return dict(
+        scenes=[
+            dict(
+                id=i,
+                image_prompt=(
+                    f"Medium view {i} of a surprised figure holding a small brass box near a bright "
+                    "wooden window table in soft morning light, clean background behind the clue."
+                ),
+            )
+            for i in range(1, 9)
+        ]
+    )
+
+
 class DailyTopics(unittest.TestCase):
     def test_zinker_uses_one_storyteller_without_penalizing_natural_pacing(self):
         from zinker.story_engine import _normalize_v2_story, score_v2_script
@@ -117,7 +132,8 @@ class DailyTopics(unittest.TestCase):
             tiny = channel == topics.TINY
             cfg = ChannelRegistry.load(channel)
             client = Mock()
-            client.generate_json.return_value = (draft(tiny), "mock")
+            art = art_draft()
+            client.generate_json.side_effect = [(draft(tiny), "mock"), (art, "mock")]
             topic = dict(
                 title="Light",
                 category="inventions"
@@ -130,19 +146,20 @@ class DailyTopics(unittest.TestCase):
             )
             self.assertNotIn("creator_pending", ep)
             self.assertTrue(topics.has_prepared_script(ep, cfg.creative_plugin))
-            client.generate_json.assert_called_once()
+            self.assertEqual(client.generate_json.call_count, 2)
+            story_prompt = client.generate_json.call_args_list[0].kwargs["system_prompt"]
+            art_prompt = client.generate_json.call_args_list[1].kwargs["system_prompt"]
+            self.assertIn("one visible instant", art_prompt)
+            scenes = ep["script_override"] if tiny else ep["story_override"]["scenes"]
+            self.assertIn("Medium view 8", scenes[7]["image_prompt"])
             if tiny:
-                self.assertIn(
-                    "Tenglish", client.generate_json.call_args.kwargs["system_prompt"]
-                )
-                prompt = client.generate_json.call_args.kwargs["system_prompt"]
-                self.assertIn("English is optional", prompt)
-                self.assertNotIn("Use at least one familiar English word", prompt)
+                self.assertIn("Tenglish", story_prompt)
+                self.assertIn("English is optional", story_prompt)
+                self.assertNotIn("Use at least one familiar English word", story_prompt)
                 self.assertEqual(ep["topic_category"], "tech")
             else:
-                prompt = client.generate_json.call_args.kwargs["system_prompt"]
-                self.assertIn("plain spoken English", prompt)
-                self.assertIn("one warm third-person narrator", prompt)
+                self.assertIn("plain spoken English", story_prompt)
+                self.assertIn("one warm third-person narrator", story_prompt)
 
     @patch("core.topics.LLMClient")
     @patch("core.topics.source_rows", rows)
@@ -267,14 +284,24 @@ class DailyTopics(unittest.TestCase):
                 angle="Where did the light go?",
             )
             client = Mock()
-            client.generate_json.side_effect = [(bad, "mock"), (good, "mock")]
+            client.generate_json.side_effect = [
+                (bad, "mock"),
+                (good, "mock"),
+                (art_draft(), "mock"),
+            ]
             result = topics.write_story(
                 ChannelRegistry.load(channel), dict(episode_id=1), topic, client
             )
-            self.assertEqual(client.generate_json.call_count, 2)
-            repair = json.loads(client.generate_json.call_args.args[0])
+            self.assertEqual(client.generate_json.call_count, 3)
+            repair = json.loads(client.generate_json.call_args_list[1].args[0])
             self.assertEqual(repair["topic"], topic)
             self.assertIn("revision", repair)
+            call2 = json.loads(client.generate_json.call_args_list[2].args[0])
+            self.assertEqual(len(call2["scenes"]), 8)
+            self.assertIn(
+                "one visible instant",
+                client.generate_json.call_args_list[2].kwargs["system_prompt"],
+            )
             scenes = (
                 result["script_override"]
                 if tiny
@@ -290,17 +317,22 @@ class DailyTopics(unittest.TestCase):
             bad = draft(False)
             if invalid == "short":
                 bad["scenes"] = bad["scenes"][:3]
+                responses = [(bad, "mock"), (draft(False), "mock"), (art_draft(), "mock")]
+                expected_calls = 3
             else:
                 bad["scenes"][0]["image_prompt"] = "gunshots"
+                responses = [(bad, "mock"), (art_draft(), "mock")]
+                expected_calls = 2
             client = Mock()
-            client.generate_json.side_effect = [(bad, "mock"), (draft(False), "mock")]
+            client.generate_json.side_effect = responses
             result = topics.write_story(
                 ChannelRegistry.load("zinker"), dict(episode_id=1),
                 dict(title="Exam", category="school", angle="Test"), client
             )
-            self.assertGreaterEqual(len(result["story_override"]["scenes"]), 7)
-            self.assertNotIn("gunshots", client.generate_json.call_args.args[0])
-            self.assertEqual(client.generate_json.call_count, 2)
+            self.assertEqual(len(result["story_override"]["scenes"]), 8)
+            self.assertNotIn("gunshots", client.generate_json.call_args_list[-1].args[0])
+            self.assertNotIn("gunshots", str(result))
+            self.assertEqual(client.generate_json.call_count, expected_calls)
 
     def test_rejected_visual_never_reused(self):
         data = draft(False)
@@ -318,12 +350,13 @@ class DailyTopics(unittest.TestCase):
             {k:s[k] for k in ("narration","subtitle_tenglish","image_prompt")} for s in good["scenes"]
         ]}
         client=Mock()
-        client.generate_json.side_effect=[(None,"none"),(minimal,"mock")]
+        client.generate_json.side_effect=[(None,"none"),(minimal,"mock"),(art_draft(),"mock")]
         result=topics.write_story(ChannelRegistry.load("tiny_genius"),dict(episode_id=1),
             dict(title="Light",category="inventions",angle="Where did the light go?"),client)
         self.assertEqual(result["takeaway"],good["scenes"][-1]["narration"])
         self.assertEqual(len(result["cheat_sheet"]["bullets"]),2)
-        self.assertEqual(client.generate_json.call_count,2)
+        self.assertIn("Medium view 1",result["script_override"][0]["image_prompt"])
+        self.assertEqual(client.generate_json.call_count,3)
 
     def test_revision_limit(self):
         bad = draft(False)
