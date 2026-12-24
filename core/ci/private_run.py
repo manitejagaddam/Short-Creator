@@ -85,9 +85,25 @@ def diagnostic(line):
     )
     if frame:
         return {"file": frame[1], "line": int(frame[2]), "function": frame[3]}
+    stage_miss = re.match(
+        r"^ValueError: (Deep dive generation deferred: missing JSON \([a-z0-9_]+\))$",
+        line,
+    )
+    if stage_miss:
+        return {"reason": stage_miss[1]}
     for reason in _LONG_VALUE_REASONS:
         if line.startswith("ValueError: " + reason):
             return {"reason": reason}
+    long_fb = re.search(
+        r"::warning::long_illustrator_fallback act=([0-9]+) reason=([a-z0-9_]+)",
+        line,
+    )
+    if long_fb:
+        return {
+            "warning": "long_illustrator_fallback",
+            "act": int(long_fb[1]),
+            "reason": long_fb[2],
+        }
     error = re.match(r"^([A-Za-z_0-9.]+(?:Error|Exception|Exit)):", line)
     if error:
         return {"exception": error[1]}

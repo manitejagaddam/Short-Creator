@@ -195,28 +195,120 @@ class Pipeline(unittest.TestCase):
         rows = [dict(title="Moon", body=q, href=f"https://source{i}.example/moon")
                 for i,q in enumerate(quotes)]
         facts = dict(facts=[dict(source=i, claim=q, quote=q) for i,q in enumerate(quotes)])
-        def act(n):
+        def act_story(n):
             scenes = []
             for j in range(8):
                 count = 2 if n == 1 and j == 0 else 4
                 scenes.append(dict(title="Moon", narration=("మన చందమామ ఎలా వెలుగు ఇస్తుంది " * count).strip()+"?",
-                    subtitle_tenglish=("mana moon ela velugu istundi " * count).strip()+"?",
-                    visual_prompt="Wide view of the moon above Earth", image_query="moon from earth"))
+                    subtitle_tenglish=("mana moon ela velugu istundi " * count).strip()+"?"))
             return dict(scenes=scenes, quiz="How does it glow?", cheat_sheet=["Sunlight","Moonlight"])
-        client.generate_json.side_effect = [(r,"offline") for r in
-            [dict(outline, title="Sunlight and earth"), outline, facts, act(1), act(2), act(3), {"verified":True}]]
+        def act_visuals(n):
+            return dict(scenes=[
+                dict(id=j+1, image_query="moon from earth",
+                     visual_prompt=f"Wide view of the moon above Earth during act {n} beat {j+1}")
+                for j in range(8)
+            ])
+        client.generate_json.side_effect = [(r,"offline") for r in [
+            dict(outline, title="Sunlight and earth"), outline, facts,
+            act_story(1), act_visuals(1),
+            act_story(2), act_visuals(2),
+            act_story(3), act_visuals(3),
+            {"verified":True},
+        ]]
         with patch("tinygenius.long_episode.ddg_text",return_value=rows):
             ep = lr.generate_long_episode(client, 3, [dict(title="Sunlight and earth")], [])
         self.assertEqual(ep["title"], title)
         self.assertFalse(ep["use_mascot"])
         self.assertGreaterEqual(ep["critic_score"],85)
         self.assertEqual(ep["word_count"],470)
+        self.assertEqual(len(client.generate_json.call_args_list), 10)
         for call in client.generate_json.call_args_list:
+            prompt = call.args[0]
             system = call.kwargs["system_prompt"]
-            writing = "Write act " in call.args[0]
+            writing = "Write act " in prompt
+            illustrating = "Illustrate act " in prompt
             self.assertEqual("everyday Telugu" in system, writing)
             self.assertEqual("traditional story" in system, writing)
+            if writing or illustrating:
+                self.assertEqual(call.kwargs["max_tokens"], 1800)
+            if illustrating:
+                self.assertIn("storyboard illustrator", system)
+                self.assertNotIn("everyday Telugu", system)
+        scenes = ep["story_override"]["scenes"]
+        self.assertEqual(len(scenes), 24)
+        self.assertIn("act 1 beat 1", scenes[0]["visual_prompt"])
+        self.assertIn("act 2 beat 4", scenes[11]["visual_prompt"])
+        self.assertIn("act 3 beat 8", scenes[23]["visual_prompt"])
         self.run_three_days(ep)
+
+    def test_long_illustrator_maps_explicit_ids_and_retries_forbidden_prop(self):
+        from tinygenius.long_episode import _illustrate_long_act
+        client = Mock()
+        bad = dict(scenes=[
+            dict(id=9-i, image_query="sacred lamp", visual_prompt="Warm lamp beside a modern smartphone screen")
+            for i in range(1, 9)
+        ])
+        good = dict(scenes=[
+            dict(id=9-i, image_query=f"lamp beat {9-i}", visual_prompt=f"Gentle golden oil lamp scene {9-i}")
+            for i in range(1, 9)
+        ])
+        client.generate_json.side_effect = [(bad, "offline"), (good, "offline")]
+        act_scenes = [dict(title=f"Beat {i}", narration="చిన్ని దీపం మెల్లగా వెలిగింది.") for i in range(1, 9)]
+        visuals = _illustrate_long_act(
+            client,
+            ep=dict(title="Deepam katha"),
+            category="devotional",
+            act=1,
+            act_scenes=act_scenes,
+            previous_visuals=[],
+        )
+        self.assertEqual(len(client.generate_json.call_args_list), 2)
+        self.assertIn("forbidden_devotional_prop_scene_1", client.generate_json.call_args_list[1].args[0])
+        self.assertEqual(visuals[0], ("lamp beat 1", "Gentle golden oil lamp scene 1"))
+        self.assertEqual(visuals[7], ("lamp beat 8", "Gentle golden oil lamp scene 8"))
+
+    def test_long_illustrator_fallback_preserves_locked_story(self):
+        import io
+        from contextlib import redirect_stdout
+        from tinygenius.long_episode import _illustrate_long_act
+        client = Mock()
+        client.generate_json.side_effect = [(None, "offline"), ({}, "offline")]
+        act_scenes = [dict(title=f"Moon clue {i}", narration="చందమామ మెల్లగా వెలిగింది.") for i in range(1, 9)]
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            visuals = _illustrate_long_act(
+                client,
+                ep=dict(title="Chandamama"),
+                category="space",
+                act=2,
+                act_scenes=act_scenes,
+                previous_visuals=["Wide starry sky"],
+            )
+        self.assertEqual(len(visuals), 8)
+        self.assertTrue(all(q and p for q, p in visuals))
+        self.assertIn("::warning::long_illustrator_fallback act=2 reason=incomplete_scene_count", buf.getvalue())
+
+    def test_missing_json_reports_stage_and_retries_once(self):
+        from core.ci.private_run import diagnostic
+        client = Mock()
+        outline = dict(title="Chandamama enduku merustundi?", chapters=["A", "B", "C"], queries=["Moon"])
+        client.generate_json.side_effect = [(None, "offline"), (None, "offline")]
+        with self.assertRaises(ValueError) as ctx:
+            lr.generate_long_episode(client, 3, [], [])
+        self.assertEqual(str(ctx.exception), "Deep dive generation deferred: missing JSON (outline)")
+        self.assertEqual(diagnostic("ValueError: " + str(ctx.exception)),
+                         {"reason": "Deep dive generation deferred: missing JSON (outline)"})
+        self.assertEqual(
+            diagnostic("::warning::long_illustrator_fallback act=1 reason=incomplete_scene_count"),
+            {"warning": "long_illustrator_fallback", "act": 1, "reason": "incomplete_scene_count"},
+        )
+        # Retry recovers on second call when first returns empty JSON
+        client.generate_json.reset_mock()
+        client.generate_json.side_effect = [(None, "offline"), (outline, "offline")]
+        with patch("tinygenius.long_episode.verify_facts", side_effect=ValueError("stop")):
+            with self.assertRaisesRegex(ValueError, "stop"):
+                lr.generate_long_episode(client, 3, [], [])
+        self.assertEqual(len(client.generate_json.call_args_list), 2)
 
     def run_three_days(self, ep):
         path = self.folder/"long_episodes.json"
