@@ -165,11 +165,26 @@ def require_delivery(
         )
 
     target_iso = target.isoformat()
+    has_on_date = any(
+        str(row.get("scheduled_date") or "")[:10] == target_iso
+        for row, _ in candidates
+    )
+    has_today_yt = any(status["youtube"] for _, status in candidates)
+    if not episode_id and slot != "all" and not has_on_date and not has_today_yt:
+        missing_str = ", ".join(required)
+        flags = ", ".join(f"{name}=False" for name in required)
+        raise RuntimeError(
+            f"Missing platform receipt(s): {missing_str} "
+            f"(outcome=receipt_missing, episode_id=none, slot={safe_slot}, "
+            f"target_date={target_iso}, {flags}, matched=False). "
+            "Check private channel diagnostics."
+        )
+
     def _rank(item):
         row, status = item
         on_date = str(row.get("scheduled_date") or "")[:10] == target_iso
         any_receipt = any(status[name] for name in required)
-        return (on_date, any_receipt, status["status_ok"])
+        return (on_date, status["youtube"], any_receipt, status["status_ok"])
 
     best_row, best_status = max(candidates, key=_rank)
     safe_ep = _safe_episode_id(best_row.get("episode_id") if episode_id == "" else episode_id)

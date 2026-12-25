@@ -298,3 +298,38 @@ class PrivateStorageTests(unittest.TestCase):
             self.assertIn("outcome=receipt_missing", msg)
             for secret in (secret_yt, secret_ig, secret_fb):
                 self.assertNotIn(secret, msg)
+
+    def test_require_delivery_ignores_stale_historical_row_when_none_on_target_date(self):
+        import datetime as dt
+        from core.ci.publication_status import require_delivery
+
+        stale_ep = dict(
+            episode_id=2,
+            slot="evening_2000",
+            scheduled_date="2026-12-08",
+            status="uploaded",
+            youtube_url="https://youtu.be/old",
+            instagram_url="https://instagram.com/reel/old",
+            youtube_uploaded_at=None,
+        )
+        with self.assertRaises(RuntimeError) as ctx:
+            require_delivery([stale_ep], dt.date(2026, 12, 25), "evening_2000")
+        msg = str(ctx.exception)
+        self.assertIn("episode_id=none", msg)
+        self.assertIn("matched=False", msg)
+        self.assertNotIn("episode_id=2", msg)
+
+        # Overdue episode that DID upload YouTube today without IG is still reported.
+        overdue_partial = dict(
+            episode_id=54,
+            slot="evening_2000",
+            scheduled_date="2026-12-24",
+            status="uploaded",
+            youtube_url="https://youtu.be/today",
+            youtube_uploaded_at="2026-12-25T01:40:00+05:30",
+        )
+        with self.assertRaises(RuntimeError) as ctx2:
+            require_delivery([stale_ep, overdue_partial], dt.date(2026, 12, 25), "evening_2000")
+        msg2 = str(ctx2.exception)
+        self.assertIn("episode_id=54", msg2)
+        self.assertIn("Missing platform receipt(s): instagram ", msg2)

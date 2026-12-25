@@ -164,6 +164,14 @@ REASONING_HEADROOM_TOKENS = 600
 MAX_TOKENS_CEILING = 12000
 
 
+def _expected_type_names(expect_type: type | tuple[type, ...] | None) -> str:
+    if expect_type is None:
+        return "any"
+    if isinstance(expect_type, tuple):
+        return "|".join(t.__name__ for t in expect_type)
+    return expect_type.__name__
+
+
 class _CircuitBreaker:
     """Per-process provider circuit breaker (shared by all `LLMClient`s using the same API key)."""
 
@@ -481,6 +489,13 @@ class LLMClient:
                     if resp.ok:
                         cands = resp.json().get("candidates") or []
                         if cands:
+                            finish_reason = str(cands[0].get("finishReason") or "")
+                            if finish_reason == "MAX_TOKENS":
+                                logger.warning(
+                                    "Gemini %s finishReason=MAX_TOKENS (max_output_tokens=%s)",
+                                    model,
+                                    body.get("generationConfig", {}).get("maxOutputTokens"),
+                                )
                             parts = cands[0].get("content", {}).get("parts") or []
                             text = "".join(str(pt.get("text") or "") for pt in parts if isinstance(pt, dict)).strip()
                             if text:
@@ -598,10 +613,31 @@ class LLMClient:
             temperature=temperature,
             reasoning_effort=reasoning_effort,
         )
+        expected_names = _expected_type_names(expect_type)
         truncated = bool(raw_groq) and self.last_groq_truncated()
         parsed = None if truncated else extract_json_payload(raw_groq)
         if parsed is not None and (expect_type is None or isinstance(parsed, expect_type)):
             return parsed, f"groq:{self.config.groq_model}"
+        if truncated:
+            logger.warning(
+                "Groq JSON response truncated (chars=%d, expected=%s)",
+                len(raw_groq),
+                expected_names,
+            )
+        elif raw_groq:
+            if parsed is None:
+                logger.warning(
+                    "Groq JSON parse failed (chars=%d, expected=%s)",
+                    len(raw_groq),
+                    expected_names,
+                )
+            else:
+                logger.warning(
+                    "Groq JSON type mismatch (got=%s, expected=%s, chars=%d)",
+                    type(parsed).__name__,
+                    expected_names,
+                    len(raw_groq),
+                )
 
         raw_gem, gem_model = self._call_gemini_with_model(
             prompt,
@@ -613,6 +649,23 @@ class LLMClient:
         parsed_gem = extract_json_payload(raw_gem)
         if parsed_gem is not None and (expect_type is None or isinstance(parsed_gem, expect_type)):
             return parsed_gem, f"gemini:{gem_model or self.config.gemini_model}"
+        if raw_gem:
+            active_gem = gem_model or self.config.gemini_model
+            if parsed_gem is None:
+                logger.warning(
+                    "Gemini %s JSON parse failed (chars=%d, expected=%s)",
+                    active_gem,
+                    len(raw_gem),
+                    expected_names,
+                )
+            else:
+                logger.warning(
+                    "Gemini %s JSON type mismatch (got=%s, expected=%s, chars=%d)",
+                    active_gem,
+                    type(parsed_gem).__name__,
+                    expected_names,
+                    len(raw_gem),
+                )
         return None, "none"
 
 

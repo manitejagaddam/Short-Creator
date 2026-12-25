@@ -14,12 +14,63 @@ from zinker.manga.render import render
 from zinker.manga.voice import voice
 
 
+def _normalize_line(line):
+    return re.sub(r"[^\w]+$", "", " ".join(line.split()).casefold())
+
+
+def _safe_draft(story):
+    if not isinstance(story, dict):
+        return {"raw": str(story)[:500]}
+    draft = {}
+    title = story.get("title")
+    if title is not None:
+        draft["title"] = str(title)[:160]
+    lines = story.get("lines")
+    if isinstance(lines, list):
+        draft["lines"] = [str(line)[:320] for line in lines[:12]]
+    elif lines is not None:
+        draft["lines"] = str(lines)[:500]
+    return draft
+
+
 def validate(story):
-    lines = story["lines"]
-    if not story["title"].strip() or not isinstance(lines, list) or len(lines) != 8:
+    if not isinstance(story, dict):
+        raise ValueError("Malformed manga script")
+    title = story.get("title")
+    lines = story.get("lines")
+    if (
+        not isinstance(title, str)
+        or not title.strip()
+        or not isinstance(lines, list)
+        or len(lines) != 8
+        or not all(isinstance(line, str) for line in lines)
+    ):
         raise ValueError("Expected a title and eight panels")
-    if len(set(lines)) != 8 or not 68 <= len(" ".join(lines).split()) <= 130:
-        raise ValueError("Repetition or length issue")
+    groups = {}
+    for idx, line in enumerate(lines, 1):
+        norm = _normalize_line(line)
+        if norm:
+            groups.setdefault(norm, []).append(idx)
+    dups = [indices for indices in groups.values() if len(indices) > 1]
+    if dups:
+        if len(dups) == 1:
+            indices = dups[0]
+            if len(indices) == 2:
+                label = f"lines {indices[0]} and {indices[1]}"
+            else:
+                label = f"lines {', '.join(map(str, indices[:-1]))} and {indices[-1]}"
+        else:
+            count = sum(len(indices) - 1 for indices in dups)
+            groups_str = ", ".join(
+                " and ".join(map(str, indices)) for indices in dups
+            )
+            label = f"{count} duplicates at lines {groups_str}"
+        raise ValueError(f"Duplicate manga line ({label})")
+    word_count = len(" ".join(lines).split())
+    if not 68 <= word_count <= 130:
+        raise ValueError(
+            f"Manga word count {word_count} outside 68-130 (target 85-110)"
+        )
     if any(
         not line.strip()
         or any(ch in line for ch in ('"', "“", "”", ":"))
@@ -114,6 +165,7 @@ def write_story(vault, season, n, client):
         except ValueError as exc:
             last_err = exc
             if attempt == 0:
+                request["previous_draft"] = _safe_draft(story)
                 request["revision"] = f"{MANGA_RETRY} Defect: {exc}"
                 continue
             raise last_err

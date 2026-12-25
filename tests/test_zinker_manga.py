@@ -1,7 +1,11 @@
 import datetime as dt
+import io
+import json
 import os
+import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -192,3 +196,174 @@ class Originals(unittest.TestCase):
             api.return_value.json.return_value = {"public": True}
             with self.assertRaises(RuntimeError):
                 Vault(store)
+
+    def test_validate_normalized_duplicate_lines(self):
+        story = script()
+        story["lines"][1] = "The boy tapped the tin desk slowly."
+        story["lines"][5] = "  the   BOY tapped the tin desk slowly!! "
+        with self.assertRaises(ValueError) as ctx:
+            s.validate(story)
+        self.assertEqual(str(ctx.exception), "Duplicate manga line (lines 2 and 6)")
+
+        multi = script()
+        multi["lines"][0] = "A paper bird drifted past the window."
+        multi["lines"][1] = "a  paper bird drifted past the window?"
+        multi["lines"][4] = "The teacher set a chalk stick down."
+        multi["lines"][7] = "the teacher set a chalk stick down!"
+        with self.assertRaises(ValueError) as ctx:
+            s.validate(multi)
+        self.assertEqual(
+            str(ctx.exception),
+            "Duplicate manga line (2 duplicates at lines 1 and 2, 5 and 8)",
+        )
+
+    def test_validate_word_count_bounds(self):
+        short = {
+            "title": "Short",
+            "lines": [f"Panel {i} held one neat chalk mark." for i in range(8)],
+        }
+        # 8 * 7 = 56 words
+        with self.assertRaises(ValueError) as ctx:
+            s.validate(short)
+        self.assertEqual(
+            str(ctx.exception), "Manga word count 56 outside 68-130 (target 85-110)"
+        )
+
+        too_long = {
+            "title": "Long",
+            "lines": [
+                f"During period {i} the quiet robot carefully carried three heavy blue notebooks across the sunny classroom floor beside the window."
+                for i in range(8)
+            ],
+        }
+        # 8 * 20 = 160 words
+        with self.assertRaises(ValueError) as ctx:
+            s.validate(too_long)
+        self.assertEqual(
+            str(ctx.exception), "Manga word count 160 outside 68-130 (target 85-110)"
+        )
+
+    def test_validate_malformed_json_guards(self):
+        for bad in (
+            ["not", "a", "dict"],
+            "raw text",
+            {},
+            {"title": "Only title"},
+            {"lines": script()["lines"]},
+            {"title": 123, "lines": script()["lines"]},
+            {"title": "   ", "lines": script()["lines"]},
+            {"title": "Bad lines", "lines": "not a list"},
+            {"title": "Short list", "lines": script()["lines"][:7]},
+            {"title": "Mixed lines", "lines": [*script()["lines"][:7], 42]},
+        ):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    s.validate(bad)
+
+    def test_write_story_retry_includes_previous_draft_and_defect(self):
+        v = Memory()
+        v.put("opening.json", [script()] * 14)
+        season = {"outline": ["beat"] * 90, "cast": {"boy": "student"}}
+        bad = script()
+        bad["lines"][1] = "The boy tapped the tin desk slowly."
+        bad["lines"][5] = "the  boy tapped the tin desk slowly!"
+        bad["extra"] = "drop me"
+        good = script()
+        client = Mock()
+        client.generate_json.side_effect = [(bad, "m1"), (good, "m2")]
+
+        result = s.write_story(v, season, 15, client)
+        self.assertEqual(result, good)
+        self.assertEqual(v.read("e015/script.json"), good)
+        self.assertEqual(client.generate_json.call_count, 2)
+
+        first_req = json.loads(client.generate_json.call_args_list[0].args[0])
+        second_req = json.loads(client.generate_json.call_args_list[1].args[0])
+        self.assertNotIn("previous_draft", first_req)
+        self.assertNotIn("revision", first_req)
+        self.assertEqual(
+            second_req["previous_draft"],
+            {"title": bad["title"], "lines": bad["lines"]},
+        )
+        self.assertIn(
+            "Defect: Duplicate manga line (lines 2 and 6)", second_req["revision"]
+        )
+
+    def test_write_story_retry_truncates_malformed_draft(self):
+        v = Memory()
+        v.put("opening.json", [script()] * 14)
+        season = {"outline": ["beat"] * 90, "cast": {}}
+        bad = {"title": "x" * 300, "lines": ["y" * 500 for _ in range(20)]}
+        good = script()
+        client = Mock()
+        client.generate_json.side_effect = [(bad, "m1"), (good, "m2")]
+
+        s.write_story(v, season, 15, client)
+        second_req = json.loads(client.generate_json.call_args_list[1].args[0])
+        self.assertEqual(len(second_req["previous_draft"]["title"]), 160)
+        self.assertEqual(len(second_req["previous_draft"]["lines"]), 12)
+        self.assertEqual(len(second_req["previous_draft"]["lines"][0]), 320)
+
+    def test_main_daily_defers_replenish_validation_failure_with_warning(self):
+        v = Memory()
+        season = {"title": "Pilot", "outline": ["beat"] * 90, "cast": {}}
+        state = {"episodes": [{"number": 1, "key": "e001", "day": "2026-12-24", "video": "v1", "title": "Ep1"}], "editions": {}}
+        v.put("season.json", season)
+        v.put(p.STATE, state)
+        cfg = Mock()
+        cfg.get_llm_config.return_value = {}
+        runner = Mock()
+        runner.now.return_value = dt.datetime(2026, 12, 24, 12)
+        buf = io.StringIO()
+        with (
+            patch("zinker.runner._build_zinker_runner", return_value=(cfg, None, runner)),
+            patch.object(p, "Vault", return_value=v),
+            patch.object(p, "LLMClient", return_value=Mock()),
+            patch.object(p, "daily"),
+            patch.object(p, "follow_up"),
+            patch.object(
+                p,
+                "replenish",
+                side_effect=ValueError("Duplicate manga line (lines 2 and 6)"),
+            ),
+            patch.object(p, "sync_pages") as sync_pages,
+            patch.object(sys, "argv", ["pipeline.py", "daily", "--live"]),
+            redirect_stdout(buf),
+        ):
+            p.main()
+        self.assertIn(
+            "::warning::manga_replenish_deferred reason=duplicate_line", buf.getvalue()
+        )
+        sync_pages.assert_called_once()
+        runner.close.assert_called_once()
+
+    def test_main_daily_still_fails_when_daily_publish_fails(self):
+        v = Memory()
+        v.put("season.json", {"title": "Pilot", "outline": ["beat"] * 90, "cast": {}})
+        v.put(p.STATE, {"episodes": [], "editions": {}})
+        cfg = Mock()
+        cfg.get_llm_config.return_value = {}
+        runner = Mock()
+        runner.now.return_value = dt.datetime(2026, 12, 24, 12)
+        with (
+            patch("zinker.runner._build_zinker_runner", return_value=(cfg, None, runner)),
+            patch.object(p, "Vault", return_value=v),
+            patch.object(p, "LLMClient", return_value=Mock()),
+            patch.object(p, "daily", side_effect=ValueError("Today failed")),
+            patch.object(p, "replenish") as repl,
+            patch.object(p, "sync_pages"),
+            patch.object(sys, "argv", ["pipeline.py", "daily", "--live"]),
+        ):
+            with self.assertRaisesRegex(ValueError, "Today failed"):
+                p.main()
+        repl.assert_not_called()
+
+    def test_replenish_standalone_still_raises(self):
+        v = Memory()
+        v.put("opening.json", [script()] * 14)
+        season = {"outline": ["beat"] * 90, "cast": {}}
+        bad = {"title": "Short", "lines": [f"Panel {i} is tiny." for i in range(8)]}
+        client = Mock()
+        client.generate_json.return_value = (bad, "mock")
+        with self.assertRaisesRegex(ValueError, "Manga word count 32 outside 68-130"):
+            s.replenish(v, season, 2, client)

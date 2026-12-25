@@ -384,3 +384,147 @@ class WorkflowContracts(unittest.TestCase):
             self.assertIn("afternoon_1430, evening_2000", md)
             self.assertIn("duplicate_slot_rows", md)
             self.assertIn("first_person_narrator", md)
+
+    def test_private_run_warning_exclusions_and_manga_diagnostics(self):
+        from tempfile import TemporaryDirectory
+        from core.ci import private_run
+
+        long_fb = private_run.diagnostic(
+            "::warning::long_illustrator_fallback act=2 reason=missing_json\n"
+        )
+        self.assertEqual(
+            long_fb,
+            {
+                "warning": "long_illustrator_fallback",
+                "act": 2,
+                "reason": "missing_json",
+            },
+        )
+        manga_defer = private_run.diagnostic(
+            "::warning::manga_replenish_deferred reason=validation_failed\n"
+        )
+        self.assertEqual(
+            manga_defer,
+            {"warning": "manga_replenish_deferred", "reason": "validation_failed"},
+        )
+        # Reject malformed/secret-bearing manga_replenish_deferred reasons.
+        self.assertIsNone(
+            private_run.diagnostic(
+                "::warning::manga_replenish_deferred reason=api_key=supersecret"
+            )
+        )
+        self.assertIsNone(
+            private_run.diagnostic(
+                "::warning::manga_replenish_deferred reason=https://example.invalid/x"
+            )
+        )
+
+        # Warnings never become primary failure; real reason/exception wins.
+        self.assertEqual(
+            private_run._primary_failure([long_fb, manga_defer, {"exception": "ValueError"}]),
+            ("none", "ValueError"),
+        )
+        self.assertEqual(
+            private_run._primary_failure(
+                [long_fb, manga_defer, {"reason": "Insufficient grounded facts"}]
+            ),
+            ("none", "Insufficient grounded facts"),
+        )
+        self.assertEqual(
+            private_run._primary_failure([long_fb, manga_defer]),
+            ("none", "nonzero_exit"),
+        )
+
+        # Safe Manga ValueError matchers capture structural details only.
+        for line, expected in (
+            ("ValueError: Repetition or length issue\n", "Repetition or length issue"),
+            ("ValueError: Malformed manga script\n", "Malformed manga script"),
+            ("ValueError: Duplicate manga line\n", "Duplicate manga line"),
+            (
+                "ValueError: Duplicate manga line (panel 2 and 5)\n",
+                "Duplicate manga line (panel 2 and 5)",
+            ),
+            (
+                "ValueError: Duplicate manga line: 7 unique lines\n",
+                "Duplicate manga line: 7 unique lines",
+            ),
+            (
+                "ValueError: Manga word count 56 outside 68-130 (target 85-110)\n",
+                "Manga word count 56 outside 68-130 (target 85-110)",
+            ),
+            (
+                "ValueError: Manga word count 160 outside 68-130 (target 85-110)\n",
+                "Manga word count 160 outside 68-130 (target 85-110)",
+            ),
+            (
+                "ValueError: Manga word count 62 outside 68..130\n",
+                "Manga word count 62 outside 68..130",
+            ),
+            (
+                "ValueError: Manga word count 145 too high (max 130)\n",
+                "Manga word count 145 too high (max 130)",
+            ),
+        ):
+            self.assertEqual(private_run.diagnostic(line), {"reason": expected})
+
+        # Raw script text, URLs, and secrets are never captured from Manga ValueErrors.
+        for line, expected in (
+            (
+                'ValueError: Duplicate manga line: "The boy hid the chalk."',
+                "Duplicate manga line",
+            ),
+            (
+                "ValueError: Duplicate manga line https://example.invalid/private?token=abc",
+                "Duplicate manga line",
+            ),
+            (
+                "ValueError: Manga word count 62 api_key=supersecretvalue123",
+                "Manga word count",
+            ),
+            (
+                "ValueError: Manga word count 62 (the secret robot laughed)",
+                "Manga word count",
+            ),
+        ):
+            event = private_run.diagnostic(line)
+            self.assertEqual(event, {"reason": expected})
+            for leaked in ("chalk", "example.invalid", "supersecret", "laughed"):
+                self.assertNotIn(leaked, str(event))
+
+        # Malformed manga script with extra trailing payload falls through safely.
+        self.assertEqual(
+            private_run.diagnostic(
+                "ValueError: Malformed manga script: https://example.invalid/raw"
+            ),
+            {"exception": "ValueError"},
+        )
+        self.assertEqual(
+            private_run.diagnostic(
+                "ValueError: Repetition or length issue api_key=supersecret"
+            ),
+            {"exception": "ValueError"},
+        )
+
+        # Step summary renders both warnings cleanly as `- Warning:` lines.
+        with TemporaryDirectory() as tmp:
+            summary = Path(tmp) / "summary.md"
+            with patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary)}):
+                private_run._write_step_summary(
+                    "zinker.manga.pipeline",
+                    1,
+                    [long_fb, manga_defer, {"reason": "Repetition or length issue"}],
+                )
+            md = summary.read_text(encoding="utf8")
+            self.assertIn(
+                "- Primary failure: slot=`none`, reason=`Repetition or length issue`",
+                md,
+            )
+            self.assertIn(
+                "- Warning: `long_illustrator_fallback` act=`2` reason=`missing_json`",
+                md,
+            )
+            self.assertIn(
+                "- Warning: `manga_replenish_deferred` reason=`validation_failed`",
+                md,
+            )
+            self.assertIn("- Reason: `Repetition or length issue`", md)

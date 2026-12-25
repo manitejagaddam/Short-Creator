@@ -49,6 +49,56 @@ _LONG_VALUE_REASONS = (
     "Malformed act",
 )
 
+_MANGA_EXACT_REASONS = (
+    "Repetition or length issue",
+    "Malformed manga script",
+)
+
+_MANGA_DUP_WORD = (
+    r"(?:\d{1,3}|unique|duplicates?|lines?|panels?|at|in|of|and|count|"
+    r"expected|got|found|repeats?|repeated)"
+)
+_MANGA_WC_WORD = (
+    r"(?:\d{1,4}|words?|outside|out|of|range|expected|target|between|and|to|"
+    r"min|max|too|low|high|short|long|limit|got|found)"
+)
+
+
+def _manga_pattern(prefix, word, sep):
+    phrase = rf"{word}(?:{sep}+{word})*"
+    return re.compile(
+        rf"^{re.escape(prefix)}(?:(?::|\s)+{phrase})?(?:\s*\({phrase}\))?$",
+        re.I,
+    )
+
+
+_MANGA_STRUCTURED_RES = (
+    (
+        "Duplicate manga line",
+        _manga_pattern("Duplicate manga line", _MANGA_DUP_WORD, r"[\s,:;/–-]"),
+    ),
+    (
+        "Manga word count",
+        _manga_pattern("Manga word count", _MANGA_WC_WORD, r"[\s,:;./–-]"),
+    ),
+)
+
+_NON_FAILURE_WARNINGS = ("long_illustrator_fallback", "manga_replenish_deferred")
+
+
+def _manga_value_reason(line):
+    if not line.startswith("ValueError: "):
+        return None
+    msg = line[len("ValueError: ") :].strip()
+    if msg in _MANGA_EXACT_REASONS:
+        return msg
+    for prefix, pattern in _MANGA_STRUCTURED_RES:
+        if msg == prefix or re.match(rf"^{re.escape(prefix)}(?:$|[\s:,(])", msg):
+            if len(msg) <= 80 and pattern.fullmatch(msg):
+                return msg
+            return prefix
+    return None
+
 
 def _sanitize_module(name):
     return name if isinstance(name, str) and _ALLOWED_MODULE_RE.fullmatch(name) else "unknown"
@@ -94,6 +144,9 @@ def diagnostic(line):
     for reason in _LONG_VALUE_REASONS:
         if line.startswith("ValueError: " + reason):
             return {"reason": reason}
+    manga_reason = _manga_value_reason(line)
+    if manga_reason:
+        return {"reason": manga_reason}
     long_fb = re.search(
         r"::warning::long_illustrator_fallback act=([0-9]+) reason=([a-z0-9_]+)",
         line,
@@ -103,6 +156,15 @@ def diagnostic(line):
             "warning": "long_illustrator_fallback",
             "act": int(long_fb[1]),
             "reason": long_fb[2],
+        }
+    manga_defer = re.search(
+        r"::warning::manga_replenish_deferred reason=([a-z0-9_]+)(?:\s|$)",
+        line,
+    )
+    if manga_defer:
+        return {
+            "warning": "manga_replenish_deferred",
+            "reason": manga_defer[1],
         }
     error = re.match(r"^([A-Za-z_0-9.]+(?:Error|Exception|Exit)):", line)
     if error:
@@ -165,6 +227,7 @@ def _primary_failure(events):
             for e in events
             if e.get("reason")
             and e.get("reason") not in ("quota deferred", "duplicate_slot_rows", "illustrator_fallback")
+            and e.get("warning") not in _NON_FAILURE_WARNINGS
         ),
         None,
     )
@@ -258,6 +321,17 @@ def _write_step_summary(module, returncode, events):
                 f"- Warning: `illustrator_fallback` "
                 f"category=`{_sanitize_annotation_value(event.get('category'), 40)}` "
                 f"detail=`{_sanitize_annotation_value(event.get('detail'), 60)}`"
+            )
+        elif event.get("warning") == "long_illustrator_fallback":
+            lines.append(
+                f"- Warning: `long_illustrator_fallback` "
+                f"act=`{event.get('act')}` "
+                f"reason=`{_sanitize_annotation_value(event.get('reason'), 60)}`"
+            )
+        elif event.get("warning") == "manga_replenish_deferred":
+            lines.append(
+                f"- Warning: `manga_replenish_deferred` "
+                f"reason=`{_sanitize_annotation_value(event.get('reason'), 60)}`"
             )
         elif event.get("slot") and event.get("reason"):
             lines.append(

@@ -231,6 +231,11 @@ class Pipeline(unittest.TestCase):
             self.assertEqual("traditional story" in system, writing)
             if writing or illustrating:
                 self.assertEqual(call.kwargs["max_tokens"], 1800)
+            else:
+                self.assertEqual(call.kwargs["max_tokens"], 1250)
+            if "Use only evidence below." in prompt:
+                self.assertEqual(call.kwargs["expect_type"], (dict, list))
+                self.assertIn('{"facts": [{"source": 0', prompt)
             if illustrating:
                 self.assertIn("storyboard illustrator", system)
                 self.assertNotIn("everyday Telugu", system)
@@ -287,6 +292,159 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(len(visuals), 8)
         self.assertTrue(all(q and p for q, p in visuals))
         self.assertIn("::warning::long_illustrator_fallback act=2 reason=incomplete_scene_count", buf.getvalue())
+
+    def test_verify_facts_wrapper_bare_array_normalization_and_retry(self):
+        rows = [
+            dict(
+                title="Moon 1",
+                body="The Moon\u2019s surface reflects sunlight toward Earth\nacross space.",
+                href="https://source0.example/moon",
+            ),
+            dict(
+                title="Moon 2",
+                body='NASA calls it "Earth\u2019s natural satellite" in lunar guides.',
+                href="https://source1.example/moon",
+            ),
+            dict(
+                title="Moon 3",
+                body="The Moon orbits Earth roughly once every twenty seven days.",
+                href="https://source2.example/moon",
+            ),
+            dict(
+                title="Moon 4",
+                body="Lunar craters were formed by ancient asteroid impacts long ago.",
+                href="https://source3.example/moon",
+            ),
+        ]
+        bare_list = [
+            dict(source="0", claim="Reflects sunlight", quote="Moon's surface reflects  sunlight toward Earth across space."),
+            dict(source="1", claim="Natural satellite", quote="\u201cEarth's natural satellite\u201d in lunar guides."),
+            dict(source=2, claim="Orbits Earth", quote="Moon orbits Earth roughly once every twenty seven days."),
+            dict(source=3, claim="Impact craters", quote="Lunar craters were formed by ancient asteroid impacts"),
+        ]
+        with patch("tinygenius.long_episode.ddg_text", return_value=rows):
+            ask_bare = Mock(return_value=bare_list)
+            facts = verify_facts({"queries": ["moon facts"]}, ask_bare)
+            self.assertEqual(len(facts), 4)
+            self.assertEqual(len({f["url"] for f in facts}), 4)
+            self.assertIn('{"facts": [{"source": 0', ask_bare.call_args.args[0])
+
+            # Reject booleans, negative strings, floats, and non-ASCII digits while accepting wrapped dicts
+            bad_indices = [
+                dict(source=True, claim="bool idx", quote=rows[0]["body"]),
+                dict(source="0.0", claim="float str", quote=rows[1]["body"]),
+                dict(source="-1", claim="neg str", quote=rows[2]["body"]),
+                dict(source="\u0660", claim="arabic digit", quote=rows[0]["body"]),
+                # Duplicate of quote 0 differing only in curly quote / whitespace -> only 1 unique
+                dict(source=0, claim="dup", quote="Moon's   surface reflects sunlight toward Earth across space."),
+            ]
+            ask_retry = Mock(side_effect=[{"facts": 42}, {"facts": bare_list}])
+            facts_after_nonlist = verify_facts({"queries": ["moon facts"]}, ask_retry)
+            self.assertEqual(len(facts_after_nonlist), 4)
+            self.assertEqual(ask_retry.call_count, 2)
+            self.assertIn("Previous output defect:", ask_retry.call_args_list[1].args[0])
+
+            ask_too_few = Mock(side_effect=[{"facts": bad_indices}, {"facts": bare_list}])
+            facts_after_retry = verify_facts({"queries": ["moon facts"]}, ask_too_few)
+            self.assertEqual(len(facts_after_retry), 4)
+            self.assertEqual(ask_too_few.call_count, 2)
+            self.assertIn("only 1 unique verified quotes", ask_too_few.call_args_list[1].args[0])
+
+            # Two consecutive non-list responses raise ValueError (not TypeError)
+            with self.assertRaisesRegex(ValueError, "Insufficient grounded facts"):
+                verify_facts({"queries": ["moon facts"]}, Mock(return_value={"facts": 42}))
+
+    def test_generate_long_episode_outline_guards_and_bare_array_facts(self):
+        client = Mock()
+        title = "Chandamama enduku merustundi?"
+        good_outline = dict(title=title, chapters=["Moon", "Light", "Quiz"], queries=["Moon"])
+        quotes = [
+            "The moon reflects light from the sun.",
+            "Moonlight is reflected sunlight.",
+            "The Moon goes around Earth.",
+            "The Moon is Earth's natural satellite.",
+        ]
+        rows = [dict(title="Moon", body=q, href=f"https://source{i}.example/moon") for i, q in enumerate(quotes)]
+        bare_facts = [dict(source=str(i), claim=q, quote=q) for i, q in enumerate(quotes)]
+        bad_outlines = [
+            {"title": 123, "chapters": ["A", "B", "C"], "queries": ["Moon"]},
+            {"title": title, "chapters": "not-a-list", "queries": ["Moon"]},
+            {"title": title, "chapters": ["A", "B", "C"], "queries": ["Moon", 99]},
+        ]
+        client.generate_json.side_effect = [(r, "offline") for r in bad_outlines]
+        with self.assertRaisesRegex(ValueError, "No unique outline"):
+            lr.generate_long_episode(client, 3, [], [])
+
+        client.generate_json.reset_mock()
+        def act_story(n):
+            scenes = []
+            for j in range(8):
+                count = 2 if n == 1 and j == 0 else 4
+                scenes.append(dict(
+                    title="Moon",
+                    narration=("మన చందమామ ఎలా వెలుగు ఇస్తుంది " * count).strip() + "?",
+                    subtitle_tenglish=("mana moon ela velugu istundi " * count).strip() + "?",
+                ))
+            return dict(scenes=scenes, quiz="How does it glow?", cheat_sheet=["Sunlight", "Moonlight"])
+        def act_visuals(n):
+            return dict(scenes=[
+                dict(id=j + 1, image_query="moon from earth",
+                     visual_prompt=f"Wide view of the moon above Earth during act {n} beat {j+1}")
+                for j in range(8)
+            ])
+        client.generate_json.side_effect = [(r, "offline") for r in [
+            {"title": title, "chapters": ["A", "B", "C"], "queries": "bad"},
+            good_outline,
+            bare_facts,
+            act_story(1), act_visuals(1),
+            act_story(2), act_visuals(2),
+            act_story(3), act_visuals(3),
+            {"verified": True},
+        ]]
+        with patch("tinygenius.long_episode.ddg_text", return_value=rows):
+            ep = lr.generate_long_episode(client, 3, [], [])
+        self.assertEqual(ep["title"], title)
+        verify_call = client.generate_json.call_args_list[2]
+        self.assertEqual(verify_call.kwargs["expect_type"], (dict, list))
+        self.assertEqual(verify_call.kwargs["max_tokens"], 1250)
+
+    def test_llm_router_structural_warnings_and_tuple_expect_type(self):
+        from core.shared import ai_quota as q
+        from core.shared.llm_router import LLMClient, LLMConfig
+
+        secret = "SUPER_SECRET_RAW_PAYLOAD_https://example.invalid/token=xyz"
+        client = LLMClient(LLMConfig(groq_api_key="groq-test-key", gemini_api_key="gem-test-key"))
+
+        # Tuple expect_type=(dict, list) accepts bare JSON array from Groq
+        groq_list = Mock(status_code=200, ok=True)
+        groq_list.json.return_value = {"choices": [{"message": {"content": '[{"a": 1}]'}, "finish_reason": "stop"}]}
+        with patch.object(q, "post", return_value=groq_list):
+            parsed, origin = client.generate_json("hi", expect_type=(dict, list))
+        self.assertEqual(parsed, [{"a": 1}])
+        self.assertTrue(origin.startswith("groq:"))
+
+        # Wrong-type on Groq + unparseable on Gemini emit structural-only warnings (no raw text)
+        groq_wrong = Mock(status_code=200, ok=True)
+        groq_wrong.json.return_value = {"choices": [{"message": {"content": f'["{secret}"]'}, "finish_reason": "stop"}]}
+        gem_bad = Mock(status_code=200, ok=True)
+        gem_bad.json.return_value = {
+            "candidates": [{
+                "finishReason": "MAX_TOKENS",
+                "content": {"parts": [{"text": f"unparseable {secret}"}]},
+            }]
+        }
+        with patch.object(q, "post", side_effect=[groq_wrong, gem_bad]), \
+             self.assertLogs("core.llm_router", level="WARNING") as logs:
+            parsed, origin = client.generate_json("hi", expect_type=dict, max_tokens=1250)
+        self.assertIsNone(parsed)
+        self.assertEqual(origin, "none")
+        joined = "\n".join(logs.output)
+        self.assertIn("got=list", joined)
+        self.assertIn("expected=dict", joined)
+        self.assertIn("finishReason=MAX_TOKENS", joined)
+        self.assertIn("JSON parse failed", joined)
+        self.assertNotIn(secret, joined)
+        self.assertNotIn("https://", joined)
 
     def test_missing_json_reports_stage_and_retries_once(self):
         from core.ci.private_run import diagnostic

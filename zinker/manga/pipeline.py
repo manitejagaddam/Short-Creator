@@ -189,6 +189,37 @@ def editions(runner, vault, season, state, folder):
             break
 
 
+def _replenish_reason_code(exc):
+    msg = str(exc)
+    if msg.startswith("Duplicate manga line"):
+        return "duplicate_line"
+    if msg.startswith("Manga word count"):
+        return "word_count"
+    if msg.startswith("Malformed manga script"):
+        return "malformed_json"
+    if msg.startswith("Expected a title and eight panels"):
+        return "invalid_shape"
+    if msg.startswith("Unsafe panel or dialogue"):
+        return "unsafe_panel"
+    if msg.startswith("First-person narrator"):
+        return "first_person"
+    if msg.startswith("Each panel must end"):
+        return "ending_punctuation"
+    if msg.startswith("Sentence exceeds"):
+        return "sentence_too_long"
+    return "validation_error"
+
+
+def _replenish_after_daily(vault, season, done, client):
+    try:
+        replenish(vault, season, done, client)
+    except ValueError as exc:
+        print(
+            f"::warning::manga_replenish_deferred reason={_replenish_reason_code(exc)}",
+            flush=True,
+        )
+
+
 def main():
     from zinker.runner import _build_zinker_runner
 
@@ -222,7 +253,9 @@ def main():
                     try:
                         follow_up(runner, vault, season, state)
                     finally:
-                        replenish(vault, season, len(state["episodes"]), client)
+                        _replenish_after_daily(
+                            vault, season, len(state["episodes"]), client
+                        )
                 else:
                     editions(runner, vault, season, state, folder)
             finally:

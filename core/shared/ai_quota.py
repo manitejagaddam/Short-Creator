@@ -201,7 +201,8 @@ def fits(rows, provider, channel, work, field, amount, cap, *, pool=""):
             <= cap
         )
     if groq_tokens:
-        ceiling = 35000 if work in ("long", "long_script") else 10000
+        # Allow a 10-call long episode + retry; keeps 2*65k Shorts floor + 25k buffer intact.
+        ceiling = 45000 if work in ("long", "long_script") else 10000
         if (
             sum(
                 r[field]

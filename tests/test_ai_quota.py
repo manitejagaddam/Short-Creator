@@ -64,15 +64,20 @@ class Quotas(unittest.TestCase):
                 state["events"][-1]["at"] = now - 120
             return result[0] == "ok"
 
-        self.assertTrue(spend(35000, "long"))
+        self.assertTrue(spend(45000, "long"))
         self.assertFalse(spend(1, "long"))
-        self.assertTrue(spend(10000, "other"))
         self.assertFalse(spend(1, "other"))
         self.assertTrue(spend(65000))
         self.assertTrue(spend(25000))
         self.assertFalse(spend(1))
         self.assertTrue(spend(65000, channel="zinker"))
         self.assertFalse(spend(1, channel="zinker"))
+
+        state = {}
+        self.assertTrue(spend(10000, "other"))
+        self.assertFalse(spend(1, "other"))
+        self.assertTrue(spend(35000, "long"))
+        self.assertFalse(spend(1, "long"))
 
     def test_minute_and_rolling_day(self):
         now = time.time()
