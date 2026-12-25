@@ -367,3 +367,26 @@ class Originals(unittest.TestCase):
         client.generate_json.return_value = (bad, "mock")
         with self.assertRaisesRegex(ValueError, "Manga word count 32 outside 68-130"):
             s.replenish(v, season, 2, client)
+
+    def test_manga_descriptions_and_hashtags_match_option_a(self):
+        short_desc = p._manga_short_description(
+            {"title": "The Last Bench Genius"},
+            3,
+            {"title": "The Sandwich Test", "lines": ["Everyone stared at the lunchbox."]},
+        )
+        short_tags = [w for w in short_desc.split() if w.startswith("#")]
+        self.assertEqual(len(short_tags), 5)
+        self.assertIn("Everyone stared at the lunchbox.", short_desc)
+        self.assertIn("#Shorts", short_tags)
+
+        ig_cap = p._manga_ig_caption({"title": "The Last Bench Genius"}, 3, "The Sandwich Test")
+        ig_tags = [w for w in ig_cap.split() if w.startswith("#")]
+        self.assertEqual(len(ig_tags), 5)
+        self.assertNotIn("#shorts", [t.lower() for t in ig_tags])
+        self.assertIn("#ReelsIndia", ig_tags)
+
+        long_tags = [w for w in p._MANGA_LONG_YT_HASHTAGS.split() if w.startswith("#")]
+        self.assertEqual(len(long_tags), 5)
+        self.assertNotIn("#shorts", [t.lower() for t in long_tags])
+        self.assertGreaterEqual(len(p._MANGA_SHORT_YT_TAGS), 8)
+        self.assertNotIn("shorts", " ".join(p._MANGA_LONG_YT_TAGS).lower())

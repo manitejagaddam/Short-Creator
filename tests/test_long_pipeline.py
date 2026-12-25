@@ -173,6 +173,57 @@ class Pipeline(unittest.TestCase):
                      "#WikimediaCommons", "#Pexels", "#Pixabay", "#TinyGeniusTelugu"]:
             self.assertIn(word, result["youtube_description"])
 
+    def test_option_a_hashtag_caps_and_series_matching(self):
+        from tinygenius.metadata_builder import build_upload_metadata
+        from zinker.metadata_builder import build_long_episode_metadata, build_v2_metadata
+
+        def _tags(text):
+            return [w for w in str(text).split() if w.startswith("#")]
+
+        tg_s = build_upload_metadata(
+            dict(
+                episode_id=1,
+                title="Rama 02 | Vishwamitra Palukuta",
+                series_key="devotional_stories",
+                hook="Rama story hook?",
+                takeaway="Kindness wins.",
+            )
+        )
+        self.assertEqual(len(_tags(tg_s["youtube_description"])), 5)
+        self.assertEqual(len(_tags(tg_s["instagram_caption"])), 5)
+        self.assertNotIn("#shorts", [t.lower() for t in _tags(tg_s["instagram_caption"])])
+        self.assertLessEqual(len(_tags(tg_s["facebook_caption"])), 6)
+        self.assertNotIn("#shorts", [t.lower() for t in _tags(tg_s["facebook_caption"])])
+
+        tg_l = build_long_upload_metadata(
+            dict(title="Krishna Katha", series_key="devotional_stories", hook="Hook?", media_attributions=[]),
+            story=dict(scenes=[dict(act=1), dict(act=2), dict(act=3)], chapters=["A", "B", "C"], facts=[]),
+            scenes_timing=[dict(start=0), dict(start=60), dict(start=120)],
+        )
+        self.assertEqual(len(_tags(tg_l["youtube_description"])), 5)
+        self.assertIn("#TeluguDevotional", _tags(tg_l["youtube_description"]))
+        self.assertNotIn("#TeluguScience", _tags(tg_l["youtube_description"]))
+
+        zk_s = build_v2_metadata(
+            dict(episode_id=1, slot="afternoon_1430", title="The Quiet Dice", hook="A quiet roll."),
+            dict(scenes=[]),
+        )
+        self.assertEqual(len(_tags(zk_s["youtube_description"])), 5)
+        self.assertEqual(len(_tags(zk_s["instagram_caption"])), 5)
+        self.assertNotIn("#ViralShorts", zk_s["youtube_description"])
+        self.assertNotIn("#TrendingReels", zk_s["instagram_caption"])
+        self.assertNotIn("#shorts", [t.lower() for t in _tags(zk_s["instagram_caption"])])
+        self.assertLessEqual(len(_tags(zk_s["facebook_caption"])), 6)
+
+        zk_l = build_long_episode_metadata(
+            dict(episode_id=2, title="The Great Roommate Mix-up", hook="Wrong bag."),
+            dict(scenes=[]),
+        )
+        self.assertEqual(len(_tags(zk_l["youtube_description"])), 5)
+        self.assertEqual(len(_tags(zk_l["instagram_caption"])), 5)
+        self.assertNotIn("#shorts", zk_l["youtube_description"].lower())
+        self.assertNotIn("#shorts", zk_l["instagram_caption"].lower())
+
     def test_subtitles(self):
         for n in range(3,40):
             text = " ".join(str(i) for i in range(n))

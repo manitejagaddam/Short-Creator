@@ -25,9 +25,9 @@ MAX_YT_TITLE_LEN = 66  # visible length including ` #shorts`
 MAX_LONG_YT_TITLE_LEN = 100  # YouTube standard long-form title cap (zero #Shorts)
 MAX_YT_TAGS_JOINED_LEN = 460
 MAX_REELS_CAPTION_LEN = 2200
-MAX_YT_DESC_HASHTAGS = 14  # YouTube ignores all hashtags if >15; first 3 show above title
-MAX_IG_HASHTAGS = 18
-MAX_FB_HASHTAGS = 10
+MAX_YT_DESC_HASHTAGS = 5  # YouTube shows first 3 above title; 3-5 targeted tags recommended (ignores all if >60)
+MAX_IG_HASHTAGS = 5  # Instagram enforces max 5 hashtags per Reel/post
+MAX_FB_HASHTAGS = 6
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _ZINKER_PLAYLISTS_FILE = _REPO_ROOT / "zinker" / "data" / "playlists.json"
@@ -50,40 +50,29 @@ _YT_DISCOVERY_HASHTAGS = [
     "#IndianComedy",
     "#AnimatedShorts",
     "#DoodleAnimation",
-    "#YouTubeShorts",
     "#ComedyShorts",
     "#StickFigure",
-    "#FunnyVideo",
     "#DesiHumor",
-    "#ViralShorts",
 ]
 _IG_DISCOVERY_HASHTAGS = [
+    "#ReelsIndia",
+    "#DesiHumor",
+    "#IndianComedy",
     "#AnimatedShorts",
     "#DoodleAnimation",
-    "#ReelsIndia",
-    "#TrendingReels",
-    "#RelatableReels",
-    "#IndianComedy",
-    "#DesiHumor",
     "#CollegeLife",
     "#SchoolComedy",
-    "#TagYourFriend",
-    "#SaveThisReel",
-    "#ReelsInstagram",
-    "#FunnyReels",
+    "#RelatableReels",
     "#ComedyShorts",
-    "#Shorts",
 ]
 _FB_DISCOVERY_HASHTAGS = [
     "#ComedyReels",
     "#RelatableComedy",
     "#IndianComedy",
     "#DesiHumor",
-    "#FunnyReels",
     "#CollegeLife",
     "#SchoolLife",
     "#DoodleAnimation",
-    "#TagYourFriend",
 ]
 
 _TOPIC_STOPWORDS = {
@@ -253,23 +242,20 @@ def _build_hashtags(
     *,
     platform: str = "youtube",
 ) -> list[str]:
-    """Build targeted + high-reach hashtags starting with `#IndianComedy #RelatableComedy #StickmanComedy`."""
+    """Build platform-capped targeted hashtags starting with `#IndianComedy #RelatableComedy #StickmanComedy`."""
     track = _track_of(ep)
-    topic_tags = [f"#{kw.capitalize()}" for kw in _extract_topic_keywords(ep, story, max_kw=5)]
-    track_tags = _TRACK_HASHTAGS.get(track, [])
-    lead_tags = ["#IndianComedy", "#RelatableComedy", "#StickmanComedy"]
-    common_tags = [*lead_tags, "#shorts", "#comedy", "#reel", "#stickman"]
+    topic_tags = [f"#{kw.capitalize()}" for kw in _extract_topic_keywords(ep, story, max_kw=4)]
+    track_tags = [t for t in _TRACK_HASHTAGS.get(track, []) if t.lower() not in {"#shorts", "#funnyshorts"}]
+    lead_tags = list(_LEAD_HASHTAGS)
 
     if platform == "instagram":
-        candidates = [*common_tags, "#Zinker", *track_tags, *topic_tags, *_IG_DISCOVERY_HASHTAGS]
-        return _dedupe_hashtags(candidates, MAX_IG_HASHTAGS)
+        candidates = [*lead_tags, *track_tags[:1], "#ReelsIndia", *topic_tags, *_IG_DISCOVERY_HASHTAGS]
+        return _dedupe_hashtags([t for t in candidates if t.lower() != "#shorts"], MAX_IG_HASHTAGS)
     if platform == "facebook":
-        fb_common = [t for t in common_tags if t.lower() != "#shorts"]
-        fb_track = [t for t in track_tags if t.lower() != "#shorts"]
-        candidates = [*fb_common, "#Zinker", *fb_track, *topic_tags, *_FB_DISCOVERY_HASHTAGS]
-        return _dedupe_hashtags(candidates, MAX_FB_HASHTAGS)
-    # YouTube description: lead 3 niche tags first (shown above title), capped at 14 (< 15 YouTube ignore threshold)
-    candidates = [*common_tags, "#Zinker", *track_tags, *topic_tags[:4], *_YT_DISCOVERY_HASHTAGS]
+        candidates = [*lead_tags, "#ComedyReels", "#DesiHumor", *track_tags[:1], *topic_tags, *_FB_DISCOVERY_HASHTAGS]
+        return _dedupe_hashtags([t for t in candidates if t.lower() != "#shorts"], MAX_FB_HASHTAGS)
+    # YouTube Shorts description: top 3 niche tags (shown above title) + track/topic + #shorts (5 total)
+    candidates = [*lead_tags, *track_tags[:1], "#shorts", *topic_tags, *_YT_DISCOVERY_HASHTAGS]
     return _dedupe_hashtags(candidates, MAX_YT_DESC_HASHTAGS)
 
 
@@ -758,25 +744,20 @@ def build_long_episode_metadata(
 
     secs = _estimate_duration_sec(story, ep, duration_sec)
     topic_tags = [f"#{kw.capitalize()}" for kw in _extract_topic_keywords(ep, story, max_kw=5)]
+    yt_base = _dedupe_hashtags(
+        [
+            *_LEAD_HASHTAGS,
+            "#ComedySpecial",
+            "#AnimatedStory",
+            "#CollegeLife",
+            "#DesiHumor",
+            *topic_tags[:2],
+        ],
+        MAX_YT_DESC_HASHTAGS,
+    )
     yt_hashtags = [
         t
-        for t in _dedupe_hashtags(
-            [
-                *_LEAD_HASHTAGS,
-                *attr_tags,
-                "#ComedySpecial",
-                "#StickmanAnimation",
-                "#Zinker",
-                "#CollegeLife",
-                "#AnimatedStory",
-                "#DesiHumor",
-                "#SchoolLife",
-                "#DoodleAnimation",
-                "#StickFigure",
-                *topic_tags[:4],
-            ],
-            MAX_YT_DESC_HASHTAGS,
-        )
+        for t in _dedupe_hashtags([*yt_base, *attr_tags], MAX_YT_DESC_HASHTAGS + len(attr_tags))
         if t.lower() not in {"#shorts", "#short"}
     ]
     ig_hashtags = [
@@ -784,21 +765,11 @@ def build_long_episode_metadata(
         for t in _dedupe_hashtags(
             [
                 *_LEAD_HASHTAGS,
-                *attr_tags,
-                "#comedy",
-                "#reel",
-                "#stickman",
-                "#Zinker",
-                "#CollegeLife",
-                "#ReelsIndia",
                 "#AnimatedStory",
+                "#ReelsIndia",
+                *attr_tags,
+                "#CollegeLife",
                 "#DesiHumor",
-                "#SchoolComedy",
-                "#DoodleAnimation",
-                "#TrendingReels",
-                "#RelatableReels",
-                "#SaveThisReel",
-                *topic_tags,
             ],
             MAX_IG_HASHTAGS,
         )
@@ -809,15 +780,10 @@ def build_long_episode_metadata(
         for t in _dedupe_hashtags(
             [
                 *_LEAD_HASHTAGS,
-                *attr_tags,
-                "#comedy",
-                "#stickman",
-                "#Zinker",
-                "#CollegeLife",
-                "#DesiHumor",
                 "#AnimatedStory",
-                "#SchoolLife",
-                *topic_tags[:3],
+                "#DesiHumor",
+                "#CollegeLife",
+                *attr_tags,
             ],
             MAX_FB_HASHTAGS,
         )

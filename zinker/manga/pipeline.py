@@ -47,10 +47,64 @@ def playlist(runner, vault, key, video, name, pos):
         return True
 
 
+_MANGA_SHORT_YT_TAGS = [
+    "Zinker Originals",
+    "Motion Comic",
+    "School Comedy",
+    "Indian Comedy",
+    "Stickman Comedy",
+    "Animated Shorts",
+    "Manga Shorts",
+    "Relatable Comedy",
+    "College Life",
+    "Comic Story",
+]
+_MANGA_LONG_YT_TAGS = [
+    "Zinker Originals",
+    "Motion Comic",
+    "School Comedy",
+    "Indian Comedy",
+    "Stickman Comedy",
+    "Animated Story",
+    "Manga Series",
+    "Relatable Comedy",
+    "College Life",
+    "Comic Compilation",
+    "Full Episode",
+]
+_MANGA_SHORT_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #Shorts"
+_MANGA_LONG_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #ComedySeries"
+_MANGA_IG_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #ReelsIndia"
+
+
+def _manga_short_description(season, n, script):
+    lines = [
+        f"Zinker Originals • {season['title']} • Episode {n}: {script['title']}",
+    ]
+    first_line = ""
+    raw_lines = script.get("lines") if isinstance(script, dict) else None
+    if isinstance(raw_lines, list) and raw_lines:
+        first_line = str(raw_lines[0] or "").strip()
+    if first_line:
+        lines.append(first_line)
+    lines.append("Who sits on the last bench in your class? Comment below!")
+    lines.append(_MANGA_SHORT_YT_HASHTAGS)
+    return "\n\n".join(lines)[:4900]
+
+
+def _manga_ig_caption(season, episode_num, title):
+    return (
+        f"{season['title']} • Ep {episode_num}: {title}\n\n"
+        "Send this to the last-bench legend in your class!\n\n"
+        f"{_MANGA_IG_HASHTAGS}"
+    )[:2200]
+
+
 def youtube(vault, runner, key, path, title, description, long=False):
     if not runner.quota.can_upload() or not runner.quota.can_spend(10, reserve=1200):
         raise RuntimeError("Reserving YouTube capacity for regular releases")
     api = runner.yt.upload_long_video if long else runner.yt.upload_short
+    tags = _MANGA_LONG_YT_TAGS if long else _MANGA_SHORT_YT_TAGS
     result = upload_once(
         vault,
         key + "/youtube",
@@ -58,9 +112,9 @@ def youtube(vault, runner, key, path, title, description, long=False):
         video_path=path,
         title=title[:98],
         description=description,
-        tags=["Zinker Originals", "Motion Comic", "School Comedy"],
+        tags=tags,
         default_tags=[],
-        hashtag_suffix="" if long else "#Shorts",
+        hashtag_suffix="",
         auto_comment=False,
     )
     runner.quota.record(5, "upload", operation_id="originals-" + key)
@@ -85,7 +139,7 @@ def daily(runner, vault, season, state, folder, client):
         key,
         path,
         title,
-        "Zinker Originals • " + season["title"] + " • Episode " + str(n),
+        _manga_short_description(season, n, script),
     )
     row = dict(
         number=n,
@@ -111,7 +165,7 @@ def follow_up(runner, vault, season, state):
                     runner.meta.upload_ig_reel,
                     video_path=None,
                     video_url=vault.sign(key + "/short.mp4"),
-                    caption=f"{season['title']} • {i + 1} | {row['title']} #ZinkerOriginals #Manga",
+                    caption=_manga_ig_caption(season, i + 1, row["title"]),
                 )
                 row["instagram"] = media["media_id"]
                 vault.put(STATE, state, replace=True)
@@ -165,8 +219,9 @@ def editions(runner, vault, season, state, folder):
         ):
             return
         path, description = assemble(vault, folder, part)
+        full_description = f"{description}\n\n{_MANGA_LONG_YT_HASHTAGS}"[:4900]
         vid = youtube(
-            vault, runner, key, path, season["title"] + " | " + label, description, True
+            vault, runner, key, path, season["title"] + " | " + label, full_description, True
         )
         playlist(
             runner,

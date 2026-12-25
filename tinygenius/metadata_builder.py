@@ -18,7 +18,7 @@ INSTAGRAM_HANDLE = "@tiny_genius_001"
 MAX_YT_TITLE_LEN = 75  # visible chars including ` #shorts`
 MAX_YT_TAGS_JOINED_LEN = 460
 MAX_REELS_CAPTION_LEN = 2200
-MAX_YT_DESC_HASHTAGS = 14  # YouTube ignores all hashtags if >15; first 3 show above title
+MAX_YT_DESC_HASHTAGS = 5  # YouTube shows first 3 above title; 3-5 targeted tags recommended (ignores all if >60)
 
 _TELUGU_CHAR_RE = re.compile(r"[\u0C00-\u0C7F]")
 _WORD_TOKEN_RE = re.compile(r"[a-z][a-z0-9'-]{2,}|[\u0C00-\u0C7F]{2,}")
@@ -225,9 +225,9 @@ _COMMON_IG_HASHTAGS = [
     "#SmartScreenTime",
 ]
 
-_MAX_IG_HASHTAGS = 18
-_MIN_IG_HASHTAGS = 12
-_MAX_FB_HASHTAGS = 10
+_MAX_IG_HASHTAGS = 5  # Instagram enforces max 5 hashtags per Reel/post
+_MIN_IG_HASHTAGS = 5
+_MAX_FB_HASHTAGS = 6
 
 # Per-series emoji pool (rotated by episode id; an empty entry means "no emoji" so the feed is not a wall of the same icon)
 _SERIES_EMOJI_POOL: dict[str, list[str]] = {
@@ -916,6 +916,16 @@ def _common_tg_hashtags(ep: dict[str, Any], prof: dict[str, Any]) -> list[str]:
     return ["#TeluguShorts", "#TeluguKids", "#Tenglish", _topic_hashtag(ep, prof)]
 
 
+_LONG_SERIES_HASHTAGS: dict[str, tuple[str, str]] = {
+    "devotional_stories": ("#TeluguDevotional", "#BhaktiStories"),
+    "indian_history_wonders": ("#IndianHistory", "#TeluguStories"),
+    "space_cosmos": ("#TeluguSpace", "#SpaceForKids"),
+    "animals_inventions": ("#TeluguFacts", "#InventionsForKids"),
+    "magical_math": ("#TeluguMath", "#MathTricks"),
+    "science_mysteries": ("#TeluguScience", "#ScienceForKids"),
+}
+
+
 def _description_hashtags(
     ep: dict[str, Any],
     prof: dict[str, Any],
@@ -924,16 +934,13 @@ def _description_hashtags(
     existing_tags: list[str] | None = None,
     attribution_tags: list[str] | None = None,
 ) -> str:
-    """Return <=14 targeted + discovery hashtags starting with `#TeluguShorts #TeluguKids #Tenglish`."""
-    topic_tags = [_format_topic_hashtag(k) for k in keywords[:4]]
+    """Return 5 targeted hashtags starting with `#TeluguShorts #TeluguKids #Tenglish` (top 3 shown above title)."""
+    del keywords, existing_tags
     candidates = [
         *_common_tg_hashtags(ep, prof),
-        *(attribution_tags or []),
         "#TinyGeniusTelugu",
-        "#shorts",
-        *(existing_tags or []),
+        *(attribution_tags or []),
         *prof["base_hashtags"],
-        *topic_tags,
         *_YT_DISCOVERY_HASHTAGS,
     ]
     return " ".join(_dedupe_hashtags(candidates, MAX_YT_DESC_HASHTAGS))
@@ -1023,24 +1030,31 @@ def _build_fb_hashtags(
     ep: dict[str, Any] | None = None,
     attribution_tags: list[str] | None = None,
 ) -> list[str]:
-    """Return 8-10 Facebook Reels hashtags starting with `#TeluguShorts #TeluguKids #Tenglish`."""
+    """Return up to 6 clean Facebook Reels hashtags (no `#shorts`)."""
+    del keywords
     broad_defaults = [
         "#TinyGeniusTelugu",
-        "#TinyGenius",
         "#TeluguStories",
         "#TeluguFacts",
-        "#TeluguReels",
         "#TeluguParents",
         "#LearningIsFun",
     ]
     series_tags = [
         t for t in prof.get("base_hashtags", [])
-        if "instagram" not in t.lower() and "ig" not in t.lower()
+        if "instagram" not in t.lower() and "ig" not in t.lower() and t.lower() not in {"#shorts", "#telugushorts"}
     ]
-    topic_tags = [_format_topic_hashtag(k) for k in (keywords or [])[:3]]
-    common = _common_tg_hashtags(ep or {}, prof)
-    candidates = [*common, *(attribution_tags or []), "#TinyGeniusTelugu", *series_tags, *topic_tags, *broad_defaults]
-    return _dedupe_hashtags(candidates, max(6, min(_MAX_FB_HASHTAGS, max_tags)))
+    topic_tag = _topic_hashtag(ep or {}, prof)
+    candidates = [
+        "#TeluguReels",
+        "#TeluguKids",
+        "#Tenglish",
+        topic_tag,
+        "#TinyGeniusTelugu",
+        *(attribution_tags or []),
+        *series_tags,
+        *broad_defaults,
+    ]
+    return _dedupe_hashtags(candidates, max(5, min(_MAX_FB_HASHTAGS, max_tags)))
 
 
 def format_facebook_reel_caption(
@@ -1113,18 +1127,21 @@ def _targeted_ig_hashtags(
     *,
     attribution_tags: list[str] | None = None,
 ) -> str:
-    """12-18 targeted + discovery IG hashtags starting with `#TeluguShorts #TeluguKids #Tenglish`."""
-    topic_tags = [_format_topic_hashtag(kw) for kw in _extract_topic_keywords(ep, max_kw=4)]
+    """Exactly 5 targeted Instagram Reels hashtags (strictly inside IG's 5-tag cap; zero `#shorts`)."""
     candidates = [
-        *_common_tg_hashtags(ep, prof),
-        *(attribution_tags or []),
         "#TinyGeniusTelugu",
         "#TeluguReels",
+        "#TeluguKids",
+        _topic_hashtag(ep, prof),
+        "#Tenglish",
+        *(attribution_tags or []),
         *prof["base_hashtags"],
-        *topic_tags,
         *_COMMON_IG_HASHTAGS,
     ]
-    out = _dedupe_hashtags(candidates, _MAX_IG_HASHTAGS)
+    out = _dedupe_hashtags(
+        [t for t in candidates if t.lower() not in {"#shorts", "#telugushorts"}],
+        _MAX_IG_HASHTAGS,
+    )
     return " ".join(out)
 
 
@@ -1279,7 +1296,13 @@ def build_long_upload_metadata(ep: dict, story: dict | None = None, *, scenes_ti
         seconds = int(tm["start"]) if chapters else 0
         chapters.append(f"{seconds//60:02d}:{seconds%60:02d} {story['chapters'][last-1]}")
     credits, sources = _parse_media_attributions(ep)
-    tags = ["#TeluguEducation", "#TeluguScience", "#TinyGeniusTelugu", *sources]
+    series_key = str(ep.get("series_key") or "").strip().lower()
+    series_pair = _LONG_SERIES_HASHTAGS.get(series_key, ("#TeluguEducation", "#TeluguScience"))
+    base_tags = _dedupe_hashtags(
+        [series_pair[0], series_pair[1], "#TinyGeniusTelugu", "#TeluguEducation", "#TeluguKids"],
+        MAX_YT_DESC_HASHTAGS,
+    )
+    tags = _dedupe_hashtags([*base_tags, *sources], MAX_YT_DESC_HASHTAGS + len(sources))
     refs = list(dict.fromkeys(f["url"] for f in story.get("facts", [])))
     blocks = [ep.get("hook"), "\n".join(chapters), credits, " ".join(tags)]
     if refs:
