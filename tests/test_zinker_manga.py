@@ -416,7 +416,7 @@ class Originals(unittest.TestCase):
         self.assertEqual(seen["cover_bytes"], b"jpeg-cover-bytes")
 
         runner.quota.can_upload.return_value = True
-        runner.yt.upload_short.return_value = {"video_id": "vid3"}
+        runner.yt.upload_short.return_value = {"video_id": "vid3", "comment_id": "cmt3"}
         with tempfile.TemporaryDirectory() as td:
             mp4 = Path(td) / "s.mp4"
             mp4.write_bytes(b"mp4")
@@ -425,6 +425,139 @@ class Originals(unittest.TestCase):
         self.assertTrue(yt_kwargs["auto_comment"])
         self.assertEqual(yt_kwargs["comment_text"], p._MANGA_STARTER_COMMENT)
         runner.quota.record.assert_any_call(50, "comment", operation_id="originals-comment-e003")
+        self.assertEqual(v.read("e003/youtube/receipt.json"), {"video_id": "vid3"})
+
+    def test_youtube_missing_comment_id_does_not_charge_comment_quota(self):
+        cases = (
+            ("e010", {"video_id": "vid10"}),
+            ("e011", {"video_id": "vid11", "comment_id": None}),
+            ("e012", {"video_id": "vid12", "comment_id": ""}),
+        )
+        for key, payload in cases:
+            with self.subTest(key=key, payload=payload):
+                v = Memory()
+                runner = Mock()
+                runner.quota.can_upload.return_value = True
+                runner.quota.can_spend.return_value = True
+                runner.yt.upload_short.return_value = payload
+                with tempfile.TemporaryDirectory() as td:
+                    mp4 = Path(td) / "s.mp4"
+                    mp4.write_bytes(b"mp4")
+                    vid = p.youtube(v, runner, key, mp4, "Title", "Desc", long=False)
+                self.assertEqual(vid, payload["video_id"])
+                runner.quota.record.assert_called_once_with(
+                    5, "upload", operation_id="originals-" + key
+                )
+
+        v = Memory()
+        v.put("e013/youtube/receipt.json", {"video_id": "vid13"})
+        runner = Mock()
+        runner.quota.can_upload.return_value = True
+        runner.quota.can_spend.return_value = True
+        runner.yt.upload_short.return_value = {"video_id": "vid13", "comment_id": "cmt13"}
+        with tempfile.TemporaryDirectory() as td:
+            mp4 = Path(td) / "s.mp4"
+            mp4.write_bytes(b"mp4")
+            vid = p.youtube(v, runner, "e013", mp4, "Title", "Desc", long=False)
+        self.assertEqual(vid, "vid13")
+        runner.yt.upload_short.assert_not_called()
+        runner.quota.record.assert_called_once_with(
+            5, "upload", operation_id="originals-e013"
+        )
+
+    def test_upload_instagram_reel_cover_cloudinary_error_falls_back_to_thumb_offset(self):
+        from core.shared import cloudinary_client as cc
+
+        def _resp(payload, ok=True, status_code=200, text=""):
+            r = Mock()
+            r.ok = ok
+            r.status_code = status_code
+            r.text = text
+            r.json.return_value = payload
+            return r
+
+        cases = (
+            ("invalid_cloudinary_url", "not-a-cloudinary-url", None),
+            (
+                "cover_upload_failure",
+                "cloudinary://key:secret@demo",
+                RuntimeError("Cloudinary 401"),
+            ),
+        )
+        for name, cld_url, upload_err in cases:
+            with self.subTest(case=name):
+                posted = []
+
+                def fake_post(url, data=None, **kwargs):
+                    posted.append((url, dict(data or {})))
+                    if url.endswith("/media"):
+                        return _resp({"id": "c1"})
+                    if url.endswith("/media_publish"):
+                        return _resp({"id": "ig-ok"})
+                    raise AssertionError(f"Unexpected POST {url}")
+
+                def fake_get(url, params=None, **kwargs):
+                    if url.endswith("/c1"):
+                        return _resp({"status_code": "FINISHED"})
+                    if url.endswith("/ig-ok"):
+                        return _resp({"permalink": "https://www.instagram.com/reel/ig-ok/"})
+                    raise AssertionError(f"Unexpected GET {url}")
+
+                v = Memory()
+                v.put("e002/p0.jpg", b"jpg-bytes")
+                season = {"title": "The Last Bench Genius", "outline": ["b"] * 90, "cast": {}}
+                state = {
+                    "episodes": [
+                        {
+                            "number": 2,
+                            "key": "e002",
+                            "day": "2026-12-25",
+                            "video": "vid2",
+                            "title": "Test Ep",
+                        }
+                    ]
+                }
+                runner = Mock()
+                runner.cfg.has_target.return_value = True
+                runner.yt.ensure_playlist_and_add.return_value = "PL1"
+                runner.quota.can_spend.return_value = True
+                runner.meta.upload_ig_reel.side_effect = lambda **kw: cc.upload_instagram_reel(
+                    ig_user_id="12345",
+                    access_token="tok",
+                    cloudinary_url=cld_url,
+                    poll_interval=0,
+                    **kw,
+                )
+
+                with (
+                    patch.object(cc.requests, "post", side_effect=fake_post),
+                    patch.object(cc.requests, "get", side_effect=fake_get),
+                    patch.object(cc, "upload_to_cloudinary", side_effect=upload_err) as mock_up,
+                    patch.object(cc, "delete_from_cloudinary") as mock_del,
+                    self.assertLogs("core.shared.cloudinary_client", level="WARNING") as logs,
+                ):
+                    p.follow_up(runner, v, season, state)
+
+                if upload_err is None:
+                    mock_up.assert_not_called()
+                else:
+                    mock_up.assert_called_once()
+                mock_del.assert_not_called()
+                self.assertTrue(
+                    any("thumb_offset=0" in msg for msg in logs.output),
+                    logs.output,
+                )
+                self.assertEqual(state["episodes"][0]["instagram"], "ig-ok")
+                self.assertEqual(
+                    v.read("e002/instagram/receipt.json"),
+                    {
+                        "media_id": "ig-ok",
+                        "url": "https://www.instagram.com/reel/ig-ok/",
+                    },
+                )
+                media_payload = posted[0][1]
+                self.assertNotIn("cover_url", media_payload)
+                self.assertEqual(media_payload["thumb_offset"], 0)
 
     def test_editions_preserves_long_hashtags_on_90_episode_chapter_list(self):
         v = Memory()

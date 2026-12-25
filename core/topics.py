@@ -48,7 +48,11 @@ import requests
 
 from core.scripts_store import has_prepared_script
 from core.shared.llm_router import LLMClient
-from core.shared.web_search import is_unsafe_headline, is_unsafe_visual_prompt
+from core.shared.web_search import (
+    is_unsafe_educational_text,
+    is_unsafe_headline,
+    is_unsafe_visual_prompt,
+)
 
 TINY = "tiny_genius"
 CATEGORIES = {
@@ -300,13 +304,13 @@ def source_rows(category, day, subject=None):
 def long_topic(category, episodes, day):
     used = {key(e.get("title")) for e in episodes}
     used.update(key((e.get("topic_reference") or {}).get("title")) for e in episodes)
-    options = fetch(category, used, day)
+    options = fetch(category, used, day, educational=True)
     if not options:
         raise ValueError("No unique long topic available")
     return options[0]
 
 
-def fetch(category, used, day, *, subject=None):
+def fetch(category, used, day, *, subject=None, educational=False):
     query = QUERIES[category]
     rows = (
         source_rows(category, day, subject) if subject else source_rows(category, day)
@@ -316,6 +320,13 @@ def fetch(category, used, day, *, subject=None):
         title, body = (row.get("title") or "").strip(), (row.get("body") or "").strip()
         url = row.get("href") or ""
         host = urlsplit(url).hostname
+        unsafe = (
+            is_unsafe_educational_text(
+                title + " " + body, devotional=(category == "devotional")
+            )
+            if educational
+            else is_unsafe_headline(title + " " + body)
+        )
         if (
             not host
             or not url.startswith("https://")
@@ -331,7 +342,7 @@ def fetch(category, used, day, *, subject=None):
                 r"(?i)\b(semen|penis|sexual|pornography|erotic|suicide|murder|rape|cancer|drug|deadly)\b",
                 title + " " + body,
             )
-            or is_unsafe_headline(title + " " + body)
+            or unsafe
         ):
             continue
         if any(r["url"] == url or key(r["title"]) == key(title) for r in candidates):

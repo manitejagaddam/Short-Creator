@@ -432,6 +432,27 @@ class WorkflowContracts(unittest.TestCase):
             ),
             ("none", "Insufficient grounded facts"),
         )
+        grounded_msg = (
+            "Insufficient grounded facts "
+            "(sources=6, raw=5, bad_idx=1, mismatch=2, short=1, quotes=1, urls=1)"
+        )
+        self.assertEqual(
+            private_run.diagnostic(f"ValueError: {grounded_msg}\n"),
+            {"reason": grounded_msg},
+        )
+        self.assertEqual(
+            private_run.diagnostic("ValueError: Insufficient grounded facts\n"),
+            {"reason": "Insufficient grounded facts"},
+        )
+        for bad_grounded in (
+            f"ValueError: {grounded_msg} https://example.invalid/leak",
+            "ValueError: Insufficient grounded facts (sources=6, raw=5, bad_idx=1, mismatch=2, short=1, quotes=1, urls=1 api_key=secret)",
+            "ValueError: Insufficient grounded facts (sources=abc, raw=5, bad_idx=1, mismatch=2, short=1, quotes=1, urls=1)",
+        ):
+            event = private_run.diagnostic(bad_grounded)
+            self.assertEqual(event, {"reason": "Insufficient grounded facts"})
+            for leaked in ("example.invalid", "secret", "abc"):
+                self.assertNotIn(leaked, str(event))
         self.assertEqual(
             private_run._primary_failure([long_fb, manga_defer]),
             ("none", "nonzero_exit"),

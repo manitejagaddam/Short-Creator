@@ -8,6 +8,7 @@ environment files or `os.environ`.
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 import time
 import urllib.parse
@@ -17,6 +18,8 @@ from typing import Any
 import requests
 
 from core.shared.util import GRAPH_API_BASE  # single Graph API version constant
+
+logger = logging.getLogger(__name__)
 
 
 def parse_cloudinary_url(raw_url: str, var_name: str = "CLOUDINARY_URL") -> dict[str, str]:
@@ -265,13 +268,22 @@ def upload_instagram_reel(
     if preset_url.startswith(("http://", "https://")):
         resolved_video_url = preset_url
         if cloudinary_raw and cover_path and Path(cover_path).exists():
-            cloudinary_cfg = parse_cloudinary_url(cloudinary_raw, var_name=cloudinary_var_name)
-            cover_url, tmp_cover_public_id = upload_to_cloudinary(
-                Path(cover_path),
-                cloudinary_cfg,
-                resource_type="image",
-                default_prefix=tmp_prefix,
-            )
+            try:
+                cloudinary_cfg = parse_cloudinary_url(cloudinary_raw, var_name=cloudinary_var_name)
+                cover_url, tmp_cover_public_id = upload_to_cloudinary(
+                    Path(cover_path),
+                    cloudinary_cfg,
+                    resource_type="image",
+                    default_prefix=tmp_prefix,
+                )
+            except Exception as exc:
+                logger.warning(
+                    "IG cover upload to Cloudinary failed (%s); falling back to thumb_offset=0",
+                    type(exc).__name__,
+                )
+                cloudinary_cfg = None
+                cover_url = None
+                tmp_cover_public_id = None
     elif cloudinary_raw and vpath is not None:
         cloudinary_cfg = parse_cloudinary_url(cloudinary_raw, var_name=cloudinary_var_name)
         resolved_video_url, tmp_public_id = upload_to_cloudinary(

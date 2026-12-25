@@ -500,8 +500,218 @@ class Pipeline(unittest.TestCase):
             self.assertIn("only 1 unique verified quotes", ask_too_few.call_args_list[1].args[0])
 
             # Two consecutive non-list responses raise ValueError (not TypeError)
-            with self.assertRaisesRegex(ValueError, "Insufficient grounded facts"):
+            with self.assertRaisesRegex(
+                ValueError,
+                r"^Insufficient grounded facts \(sources=4, raw=0, bad_idx=0, mismatch=0, short=0, quotes=0, urls=0\)$",
+            ):
                 verify_facts({"queries": ["moon facts"]}, Mock(return_value={"facts": 42}))
+
+    def test_is_unsafe_educational_text_preserves_safety(self):
+        from core import topics
+        from core.shared.web_search import is_unsafe_educational_text, is_unsafe_headline
+
+        safe_encyclopedic = (
+            "The Kurukshetra War is described in the Mahabharata War epic.",
+            "The temple has held religious significance across world religions.",
+            "Legends describe liberation from the cycle of birth and death.",
+            "Stories recall offerings before a sacred fire, yajna fire, and altar fire.",
+        )
+        for sample in safe_encyclopedic:
+            with self.subTest(sample=sample):
+                self.assertTrue(is_unsafe_headline(sample))
+                self.assertFalse(is_unsafe_educational_text(sample, devotional=False))
+                self.assertFalse(is_unsafe_educational_text(sample, devotional=True))
+
+        # Standalone religion/religious allowed only when devotional=True and free of danger terms
+        self.assertTrue(is_unsafe_headline("Hinduism is an ancient religion of India."))
+        self.assertTrue(is_unsafe_educational_text("Hinduism is an ancient religion of India.", devotional=False))
+        self.assertFalse(is_unsafe_educational_text("Hinduism is an ancient religion of India.", devotional=True))
+        self.assertFalse(is_unsafe_educational_text("The tradition has religious festivals.", devotional=True))
+
+        still_blocked = (
+            "A city war erupts tonight.",
+            "Suspect held by police.",
+            "Forest fire damages homes.",
+            "His sudden death shocked fans.",
+            "Communal clash over religion breaks out.",
+            "Riot linked to religion reported.",
+            "Protest over religion turns loud.",
+            "Political row about religion intensifies.",
+            "Terror attack near religion center.",
+            "Murder and violence linked to religion.",
+        )
+        for sample in still_blocked:
+            with self.subTest(blocked=sample):
+                self.assertTrue(is_unsafe_educational_text(sample, devotional=True))
+                self.assertTrue(is_unsafe_educational_text(sample, devotional=False))
+
+        wiki_rows = [
+            dict(
+                title="Krishna",
+                body="Krishna is a major deity in Hindu mythology whose story includes the Kurukshetra War and has held religious significance.",
+                href="https://en.wikipedia.org/?curid=16523",
+            ),
+            dict(
+                title="Hindu mythology",
+                body="Hindu mythology encompasses traditional narratives across ancient Sanskrit epics and Puranas.",
+                href="https://en.wikipedia.org/?curid=99552",
+            ),
+        ]
+        with patch("core.topics.source_rows", return_value=wiki_rows):
+            # Strict Shorts/news fetch skips Krishna due to Kurukshetra War / held / religious
+            self.assertEqual(
+                [r["title"] for r in topics.fetch("devotional", set(), dt.date(2026, 12, 25))],
+                ["Hindu mythology"],
+            )
+            # long_topic enables educational mode and includes/selects Krishna
+            self.assertEqual(
+                [r["title"] for r in topics.fetch("devotional", set(), dt.date(2026, 12, 25), educational=True)],
+                ["Krishna", "Hindu mythology"],
+            )
+            picked = topics.long_topic("devotional", [], dt.date(2026, 12, 25))
+            self.assertEqual(picked["title"], "Krishna")
+
+    def test_verify_facts_casefold_source_index_topic_ref_and_counts(self):
+        topic_ref = dict(
+            title="Krishna",
+            url="https://en.wikipedia.org/?curid=16523",
+            angle=(
+                "Krishna is described in the Kurukshetra War tradition. "
+                "The shrine has held religious significance across world religions."
+            ),
+        )
+        ddg_rows = [
+            dict(
+                title="Krishna Traditions",
+                body="Worship centers on devotion and a sacred fire ritual. Tales speak of the cycle of birth and death.",
+                href="https://www.britannica.com/topic/Krishna-Hindu-deity",
+            ),
+            # Duplicate host of topic_ref should be ignored
+            dict(
+                title="Duplicate Wiki",
+                body="This wikipedia page should not duplicate the seeded host.",
+                href="https://en.wikipedia.org/wiki/Krishna",
+            ),
+        ]
+        ask = Mock(
+            return_value={
+                "facts": [
+                    dict(
+                        source=0,
+                        claim="Epic tradition",
+                        quote="krishna is described in the kurukshetra war tradition.",
+                    ),
+                    dict(
+                        source=0,
+                        claim="Historic significance",
+                        quote="The Shrine Has Held Religious Significance Across World Religions.",
+                    ),
+                    dict(
+                        source=1,
+                        claim="Sacred fire ritual",
+                        quote="WORSHIP CENTERS ON DEVOTION AND A SACRED FIRE RITUAL.",
+                    ),
+                    dict(
+                        source=1,
+                        claim="Cycle narrative",
+                        quote="tales speak of the cycle of birth and death.",
+                    ),
+                ]
+            }
+        )
+        with patch("tinygenius.long_episode.ddg_text", return_value=ddg_rows):
+            facts = verify_facts(
+                {"queries": ["Krishna mythology"]},
+                ask,
+                category="devotional",
+                topic_reference=topic_ref,
+            )
+        self.assertEqual(len(facts), 4)
+        self.assertEqual(len({f["url"] for f in facts}), 2)
+        sent_sources = ask.call_args.args[1][1]
+        self.assertEqual([s["source"] for s in sent_sources], [0, 1])
+        self.assertEqual(sent_sources[0]["url"], topic_ref["url"])
+        self.assertEqual(sent_sources[1]["url"], ddg_rows[0]["href"])
+
+        # Non-devotional verify_facts still blocks standalone "religion"
+        with patch(
+            "tinygenius.long_episode.ddg_text",
+            return_value=[
+                dict(
+                    title="Religion News",
+                    body="A debate about religion in public schools today.",
+                    href="https://a.example/1",
+                ),
+                dict(
+                    title="Safe Science",
+                    body="Sunlight travels through space and warms Earth every day.",
+                    href="https://b.example/2",
+                ),
+            ],
+        ):
+            with self.assertRaisesRegex(ValueError, "Not enough independent sources"):
+                verify_facts({"queries": ["sunlight"]}, Mock(), category="science")
+
+        # Invalid topic_reference (http://, short, unsafe) is not seeded -> single host fails
+        for bad_ref in (
+            dict(title="Bad", url="http://en.wikipedia.org/?curid=1", angle="x" * 50),
+            dict(title="Short", url="https://en.wikipedia.org/?curid=2", angle="Too short"),
+            dict(
+                title="Unsafe",
+                url="https://en.wikipedia.org/?curid=3",
+                angle="A communal riot and murder broke out near the station today.",
+            ),
+        ):
+            with patch("tinygenius.long_episode.ddg_text", return_value=ddg_rows[:1]):
+                with self.assertRaisesRegex(ValueError, "Not enough independent sources"):
+                    verify_facts(
+                        {"queries": ["Krishna mythology"]},
+                        Mock(),
+                        category="devotional",
+                        topic_reference=bad_ref,
+                    )
+
+        # Numeric counts tracked in retry hint and raised ValueError without leaking raw text/URLs
+        secret_quote = "PRIVATE_QUOTE_TEXT_NOT_TO_LEAK https://secret.example/x"
+        attempt_1 = {
+            "facts": [
+                dict(source=0, claim="ok", quote="krishna is described in the kurukshetra war tradition."),
+                dict(source=0, claim="dup", quote="Krishna is described in the Kurukshetra War tradition."),
+                dict(source=9, claim="bad idx", quote="krishna is described in the kurukshetra war tradition."),
+                dict(source=1, claim="mismatch", quote=secret_quote),
+                dict(source=1, claim="short", quote="sacred fire"),
+            ]
+        }
+        ask_fail = Mock(side_effect=[attempt_1, attempt_1])
+        with patch("tinygenius.long_episode.ddg_text", return_value=ddg_rows[:1]):
+            with self.assertRaises(ValueError) as ctx:
+                verify_facts(
+                    {"queries": ["Krishna mythology"]},
+                    ask_fail,
+                    category="devotional",
+                    topic_reference=topic_ref,
+                )
+        retry_prompt = ask_fail.call_args_list[1].args[0]
+        self.assertIn("sources=2, raw=5, bad_idx=1, mismatch=1, short=1, dup=1, quotes=1, urls=1", retry_prompt)
+        msg = str(ctx.exception)
+        self.assertEqual(
+            msg,
+            "Insufficient grounded facts (sources=2, raw=5, bad_idx=1, mismatch=1, short=1, quotes=1, urls=1)",
+        )
+        self.assertNotIn("PRIVATE_QUOTE_TEXT_NOT_TO_LEAK", msg)
+        self.assertNotIn("https://", msg)
+        self.assertNotIn("britannica", msg)
+
+        # generate_long_episode forwards category and topic_reference to verify_facts
+        client = Mock()
+        outline = dict(title="Krishna enduku prasiddhudu?", chapters=["A", "B", "C"], queries=["Krishna"])
+        client.generate_json.side_effect = [(outline, "offline")]
+        with patch("core.topics.long_topic", return_value=topic_ref), \
+             patch("tinygenius.long_episode.verify_facts", side_effect=ValueError("stop")) as vf:
+            with self.assertRaisesRegex(ValueError, "stop"):
+                lr.generate_long_episode(client, 9, [], [], day=dt.date(2026, 12, 25))
+        self.assertEqual(vf.call_args.kwargs["category"], "devotional")
+        self.assertEqual(vf.call_args.kwargs["topic_reference"], topic_ref)
 
     def test_generate_long_episode_outline_guards_and_bare_array_facts(self):
         client = Mock()

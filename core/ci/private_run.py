@@ -49,6 +49,12 @@ _LONG_VALUE_REASONS = (
     "Malformed act",
 )
 
+_LONG_GROUNDED_FACTS_RE = re.compile(
+    r"^ValueError: (Insufficient grounded facts "
+    r"\(sources=\d{1,5}, raw=\d{1,5}, bad_idx=\d{1,5}, mismatch=\d{1,5}, "
+    r"short=\d{1,5}, quotes=\d{1,5}, urls=\d{1,5}\))$"
+)
+
 _MANGA_EXACT_REASONS = (
     "Repetition or length issue",
     "Malformed manga script",
@@ -141,6 +147,9 @@ def diagnostic(line):
     )
     if stage_miss:
         return {"reason": stage_miss[1]}
+    grounded_miss = _LONG_GROUNDED_FACTS_RE.match(line)
+    if grounded_miss:
+        return {"reason": grounded_miss[1]}
     for reason in _LONG_VALUE_REASONS:
         if line.startswith("ValueError: " + reason):
             return {"reason": reason}
@@ -232,7 +241,7 @@ def _primary_failure(events):
         None,
     )
     if reason:
-        return "none", _sanitize_annotation_value(reason, 80)
+        return "none", _sanitize_annotation_value(reason, 128)
     exc = next(
         (e["exception"] for e in events if e.get("exception") and e["exception"] != "subprocess.CalledProcessError"),
         None,
@@ -344,7 +353,7 @@ def _write_step_summary(module, returncode, events):
         elif event.get("reason") == "quota deferred":
             reason_counts["quota deferred"] += 1
         elif event.get("reason"):
-            lines.append(f"- Reason: `{_sanitize_annotation_value(event.get('reason'), 80)}`")
+            lines.append(f"- Reason: `{_sanitize_annotation_value(event.get('reason'), 128)}`")
         elif event.get("exception"):
             lines.append(f"- Exception: `{_sanitize_annotation_value(event.get('exception'), 80)}`")
         elif event.get("file"):

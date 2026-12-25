@@ -138,10 +138,18 @@ def youtube(vault, runner, key, path, title, description, long=False):
     tags = _MANGA_LONG_YT_TAGS if long else _MANGA_SHORT_YT_TAGS
     had_receipt = vault.read(key + "/youtube/receipt.json") is not None
     comment_ok = (not long) and runner.quota.can_spend(60, reserve=1200)
+    comment_id = None
+
+    def _call_api(**kwargs):
+        nonlocal comment_id
+        raw = api(**kwargs)
+        comment_id = raw.get("comment_id") if isinstance(raw, dict) else None
+        return raw
+
     result = upload_once(
         vault,
         key + "/youtube",
-        api,
+        _call_api,
         video_path=path,
         title=title[:98],
         description=description,
@@ -152,7 +160,7 @@ def youtube(vault, runner, key, path, title, description, long=False):
         auto_comment=comment_ok,
     )
     runner.quota.record(5, "upload", operation_id="originals-" + key)
-    if comment_ok and not had_receipt:
+    if comment_ok and not had_receipt and comment_id:
         runner.quota.record(50, "comment", operation_id="originals-comment-" + key)
     return result["video_id"]
 

@@ -180,6 +180,32 @@ def is_unsafe_headline(text: str) -> bool:
     return bool(_UNSAFE_HEADLINE_RE.search(str(text or "")))
 
 
+_EDUCATIONAL_SAFE_PHRASES = (
+    (re.compile(r"\b(?:kurukshetra|mahabharata)\s+war\b", re.IGNORECASE), "epic conflict"),
+    (re.compile(r"\bhas\s+held\b", re.IGNORECASE), "has kept"),
+    (re.compile(r"\bheld\s+religious\b", re.IGNORECASE), "kept spiritual"),
+    (re.compile(r"\breligious\s+significance\b", re.IGNORECASE), "spiritual significance"),
+    (re.compile(r"\bworld\s+religions?\b", re.IGNORECASE), "world traditions"),
+    (re.compile(r"\bcycle\s+of\s+birth\s+and\s+death\b", re.IGNORECASE), "cycle of rebirth"),
+    (re.compile(r"\b(?:sacred|yajna|altar)\s+fire\b", re.IGNORECASE), "ceremonial flame"),
+)
+_DEVOTIONAL_RELIGION_BLOCK_RE = re.compile(
+    r"\b(?:communal|riot\w*|protest\w*|clash\w*|row|politic\w*|terror\w*|attack\w*|kill\w*|murder\w*|violence)\b",
+    re.IGNORECASE,
+)
+
+
+def is_unsafe_educational_text(text: str, *, devotional: bool = False) -> bool:
+    """Check encyclopedic/educational copy without rejecting benign devotional phrases."""
+    normalized = str(text or "")
+    for pattern, replacement in _EDUCATIONAL_SAFE_PHRASES:
+        normalized = pattern.sub(replacement, normalized)
+    if devotional and not _DEVOTIONAL_RELIGION_BLOCK_RE.search(normalized):
+        normalized = re.sub(r"\breligion\b", "tradition", normalized, flags=re.IGNORECASE)
+        normalized = re.sub(r"\breligious\b", "spiritual", normalized, flags=re.IGNORECASE)
+    return is_unsafe_headline(normalized)
+
+
 def is_unsafe_visual_prompt(text: str) -> bool:
     """Check scene descriptions without treating camera directions as news incidents."""
     normalized = re.sub(
@@ -198,4 +224,11 @@ def is_unsafe_visual_prompt(text: str) -> bool:
         r"\b(guns?|firearms?|weapons?|bullets?|gunshots?|hostages?|violence|gore)\b", normalized, re.I))
 
 
-__all__ = ["is_unsafe_visual_prompt", "ddg_text", "ddg_multi", "is_generic_title", "is_unsafe_headline"]
+__all__ = [
+    "is_unsafe_visual_prompt",
+    "is_unsafe_educational_text",
+    "ddg_text",
+    "ddg_multi",
+    "is_generic_title",
+    "is_unsafe_headline",
+]
