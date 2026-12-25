@@ -1807,12 +1807,12 @@ def main() -> None:
         directives = brain["series_directives"]
         micro = get_micro_critics(brain)
         active_micro = sum(1 for mc in micro.values() if mc.get("enabled", True))
-        story_m = [k for k in STORYTELLING_SERIES_KEYS if not directives[k]["use_mascot"]]
-        exp_m = [k for k in EXPLAINER_SERIES_KEYS if directives[k]["use_mascot"]]
+        story_m = [k for k in STORYTELLING_SERIES_KEYS if directives[k].get("use_mascot") is False]
+        exp_m = [k for k in EXPLAINER_SERIES_KEYS if directives[k].get("use_mascot") is True]
         print(
             f"[PASS] Content Brain v{brain['version']} ({brain['active_strategy']}): "
-            f"{len(directives)} series directives | Mascot OFF={len(story_m)}/3 storytelling, "
-            f"ON={len(exp_m)}/3 explainers | {active_micro}/{len(micro)} micro-critics active | "
+            f"{len(directives)} series directives | Mascot OFF={len(story_m)}/{len(ALL_SERIES_KEYS)} | "
+            f"ON={len(exp_m)}/{len(ALL_SERIES_KEYS)} | {active_micro}/{len(micro)} micro-critics active | "
             f"rubric min_score={brain['critic_rubric']['min_score']}"
         )
 

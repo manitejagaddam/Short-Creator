@@ -333,3 +333,200 @@ class PrivateStorageTests(unittest.TestCase):
         msg2 = str(ctx2.exception)
         self.assertIn("episode_id=54", msg2)
         self.assertIn("Missing platform receipt(s): instagram ", msg2)
+
+    def test_receipt_status_accepts_cross_day_and_dup_guard_youtube_receipts(self):
+        import datetime as dt
+        from core.ci.publication_status import receipt_status, receipts_today, require_delivery
+
+        day = dt.date(2026, 12, 25)
+        dup_guard_ep = dict(
+            episode_id=61,
+            slot="morning_0900",
+            scheduled_date="2026-12-25",
+            status="uploaded",
+            youtube_url="https://www.youtube.com/shorts/dupGuard001",
+            instagram_url="https://www.instagram.com/reel/dupGuardIg1/",
+        )
+        self.assertEqual(receipts_today([dup_guard_ep], day), 0)
+        self.assertTrue(receipt_status(dup_guard_ep, day)["delivered"])
+        require_delivery([dup_guard_ep], day, "morning_0900", "61")
+
+        cross_day_on_date = dict(
+            episode_id=62,
+            slot="afternoon_1430",
+            scheduled_date="2026-12-25",
+            status="uploaded",
+            youtube_url="https://www.youtube.com/shorts/crossDay001",
+            youtube_uploaded_at="2026-12-24T22:00:00+05:30",
+            ig_media_id="ig-cross-1",
+        )
+        self.assertEqual(receipts_today([cross_day_on_date], day), 0)
+        self.assertTrue(receipt_status(cross_day_on_date, day)["youtube"])
+        self.assertTrue(receipt_status(cross_day_on_date, day)["delivered"])
+
+        overdue_ig_retry = dict(
+            episode_id=63,
+            slot="evening_2000",
+            scheduled_date="2026-12-24",
+            status="uploaded",
+            youtube_url="https://www.youtube.com/shorts/crossDay002",
+            youtube_uploaded_at="2026-12-24T21:00:00+05:30",
+            last_uploaded_at="2026-12-25T00:30:00+05:30",
+            ig_media_id="ig-cross-2",
+        )
+        self.assertEqual(receipts_today([overdue_ig_retry], day), 0)
+        self.assertTrue(receipt_status(overdue_ig_retry, day)["delivered"])
+        require_delivery([overdue_ig_retry], day, "evening_2000", "63")
+
+    def test_short_retention_reconcile_handles_ig_media_id_only_row(self):
+        from core.ci import short_retention
+
+        digest = "a" * 64
+        yt_url = "https://www.youtube.com/shorts/AbCdEfGhIjK"
+        ep = {
+            "episode_id": 7,
+            "status": "uploaded",
+            "series_key": "science_mysteries",
+            "youtube_url": yt_url,
+            "ig_media_id": "17890000123",
+            "upload_operations": {
+                "youtube": {
+                    "status": "confirmed",
+                    "key": f"tiny_genius:short:7:youtube:{digest}",
+                    "receipt": {"url": yt_url},
+                },
+                "instagram": {
+                    "status": "confirmed",
+                    "key": f"tiny_genius:short:7:instagram:{digest}",
+                    "receipt": {"media_id": "17890000123"},
+                },
+            },
+        }
+        other = {
+            "episode_id": 8,
+            "status": "uploaded",
+            "series_key": "science_mysteries",
+            "youtube_url": "https://www.youtube.com/shorts/ZzYyXxWwVvU",
+            "ig_media_id": "17890000999",
+        }
+        packed = state.pack(
+            {
+                "episodes_status.json": base64.b64encode(
+                    json.dumps({"episodes": [ep, other]}).encode()
+                ).decode()
+            }
+        )
+        db = Mock(channel="tiny_genius", tracker="episodes_status.json")
+        db.read.side_effect = [
+            {"rev": "r1", "pending": {digest: "tinygenius/output/ep_07_test.mp4"}},
+            {"current": {"keys": ["k1"]}},
+        ]
+        db.blob.return_value = packed
+        db.set.return_value = "r2"
+        with (
+            TemporaryDirectory() as tmp,
+            patch.object(short_retention, "destroy_recovery", return_value=True) as destroy,
+        ):
+            short_retention.reconcile(db, Path(tmp) / "missing.jsonl")
+        destroy.assert_called_once_with(digest)
+        db.set.assert_called_once_with(short_retention.INDEX, {"pending": {}}, "r1")
+
+    def test_cloud_media_scenes_save_preserves_rev(self):
+        with TemporaryDirectory() as tmp:
+            temp = Path(tmp)
+            scene = temp / "short-scenes" / "10" / "scene_01.png"
+            scene.parent.mkdir(parents=True)
+            scene.write_bytes(b"img-1")
+            marker = temp / "artwork-head.json"
+            marker.write_text(json.dumps({"rev": "rev-1", "files": {}}), encoding="utf8")
+
+            db = Mock(channel="zinker")
+            db.set.side_effect = ["rev-2", "rev-3"]
+            with (
+                patch("core.ci.cloud_media.snapshot"),
+                patch(
+                    "core.ci.cloud_media.archive",
+                    side_effect=[
+                        {"sha256": hashlib.sha256(b"img-1").hexdigest(), "public_id": "p1"},
+                        {"sha256": hashlib.sha256(b"img-2").hexdigest(), "public_id": "p2"},
+                    ],
+                ),
+            ):
+                media("scenes-save", db, temp, temp)
+                saved_head = json.loads(marker.read_text(encoding="utf8"))
+                self.assertEqual(saved_head["rev"], "rev-2")
+                scene.write_bytes(b"img-2")
+                media("scenes-save", db, temp, temp)
+            self.assertEqual(db.set.call_args_list[0].args[2], "rev-1")
+            self.assertEqual(db.set.call_args_list[1].args[2], "rev-2")
+            self.assertEqual(json.loads(marker.read_text(encoding="utf8"))["rev"], "rev-3")
+
+    def test_cloud_gc_check_sync_flags_missing_db_ids(self):
+        from core.ci import cloud_gc
+
+        tracker = {
+            "episodes": [
+                {"episode_id": 1, "status": "uploaded"},
+                {"episode_id": 2, "status": "pending"},
+            ]
+        }
+        packed = state.pack(
+            {"episodes_status.json": base64.b64encode(json.dumps(tracker).encode()).decode()}
+        )
+        db = Mock(
+            channel="tiny_genius",
+            tracker="episodes_status.json",
+            url="https://example.invalid",
+        )
+        db.http = Mock(headers={})
+        db.blob.return_value = packed
+        with patch(
+            "core.ci.cloud_gc.paginated_get",
+            return_value=[{"episode_id": 1, "status": "uploaded"}],
+        ):
+            result = cloud_gc.check_sync(db, {"current": {"keys": ["k1"]}})
+        self.assertEqual(result["missing_db_ids"], [2])
+        self.assertEqual(result["missing_db_count"], 1)
+        self.assertFalse(result["in_sync"])
+
+    def test_episode_sync_unions_columns_across_all_candidates(self):
+        from core.pipeline.episode_sync import readback_episode_edits
+
+        ep1 = {
+            "episode_id": 1,
+            "status": "pending",
+            "title": "Ep 1",
+            "updated_at": "2026-12-25T08:00:00+00:00",
+        }
+        ep2 = {
+            "episode_id": 2,
+            "status": "pending",
+            "title": "Ep 2",
+            "takeaway": "Old takeaway",
+            "updated_at": "2026-12-25T08:00:00+00:00",
+        }
+        store = Mock(configured=True)
+        store.can_write.return_value = True
+        store.sanitize_episode.side_effect = lambda ep: (
+            {"episode_id": ep["episode_id"], "title": ep["title"], "takeaway": ep["takeaway"]}
+            if "takeaway" in ep
+            else {"episode_id": ep["episode_id"], "title": ep["title"]}
+        )
+        store.fetch_episode_rows.return_value = [
+            {
+                "episode_id": 2,
+                "status": "pending",
+                "title": "Ep 2",
+                "takeaway": "New takeaway",
+                "updated_at": "2026-12-25T09:00:00+00:00",
+            }
+        ]
+        plugin = Mock()
+        plugin.extra_editable_fields.return_value = set()
+
+        summary = readback_episode_edits(store, plugin, {"episodes": [ep1, ep2]})
+        self.assertTrue(summary["ok"])
+        fetched_fields = store.fetch_episode_rows.call_args.args[0]
+        self.assertIn("takeaway", fetched_fields)
+        self.assertEqual(ep2["takeaway"], "New takeaway")
+        self.assertEqual(summary["merged"], {2: ["takeaway"]})

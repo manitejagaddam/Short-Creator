@@ -160,7 +160,10 @@ class TinyGeniusPlugin(CreativePlugin):
         llm_cfg = self.cfg.get_llm_config()
         try:
             with using_llm_config(llm_cfg):
-                video_path = generate_episode(work_ep)
+                video_path = generate_episode(
+                    work_ep,
+                    gemini_api_key=self.cfg.setting("GEMINI_API_KEY") or None,
+                )
         except EpisodePostponeError:
             raise
 
@@ -724,6 +727,9 @@ class TinyGeniusPlugin(CreativePlugin):
                 )
                 new_hook = str((parsed or {}).get("hook") or "").strip()
                 if new_hook and "?" in new_hook and 5 <= len(new_hook.split()) <= 18 and not self._is_weak_tg_hook(new_hook):
+                    if new_hook != cur_hook:
+                        for stale_meta in ("youtube_description", "instagram_caption", "facebook_caption"):
+                            ep.pop(stale_meta, None)
                     ep["hook"] = new_hook
                     rewritten_ids.append(eid)
 

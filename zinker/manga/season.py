@@ -12,6 +12,7 @@ from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flu
 from core.shared.web_search import is_unsafe_visual_prompt
 from zinker.manga.render import render
 from zinker.manga.voice import voice
+from zinker.name_scrub import has_name
 
 
 def _normalize_line(line):
@@ -93,6 +94,8 @@ def validate(story):
         for sentence in re.split(r"[.!?]+", line)
     ):
         raise ValueError("Sentence exceeds 23 words")
+    if has_name(title) or any(has_name(line) for line in lines):
+        raise ValueError("Character proper name not allowed")
     return story
 
 
@@ -108,7 +111,14 @@ def write_story(vault, season, n, client):
     old = read_story(vault, n)
     if old:
         return validate(old)
-    prev = read_story(vault, n - 1)
+    try:
+        prev = read_story(vault, n - 1)
+    except (ValueError, UnicodeDecodeError) as exc:
+        print(
+            f"::warning::manga_corrupt_previous_script episode={n - 1} type={type(exc).__name__}",
+            flush=True,
+        )
+        prev = None
     request = dict(
         cast=season["cast"],
         previous=prev,
@@ -178,11 +188,27 @@ def replenish(vault, season, done, client):
     # Fill at most two missing future stories per invocation within spare text quota.
     filled = 0
     for n in range(max(15, done + 1), min(len(season["outline"]), done + 14) + 1):
-        if not read_story(vault, n):
-            write_story(vault, season, n, client)
-            filled += 1
-            if filled == 2:
-                break
+        try:
+            existing = read_story(vault, n)
+        except (ValueError, UnicodeDecodeError) as exc:
+            print(
+                f"::warning::manga_corrupt_script episode={n} type={type(exc).__name__}",
+                flush=True,
+            )
+            continue
+        if existing:
+            try:
+                validate(existing)
+            except ValueError as exc:
+                print(
+                    f"::warning::manga_invalid_existing_script episode={n} reason={exc}",
+                    flush=True,
+                )
+            continue
+        write_story(vault, season, n, client)
+        filled += 1
+        if filled == 2:
+            break
 
 
 def illustrate(cfg, season, story, i, reference):
@@ -217,6 +243,7 @@ def illustrate(cfg, season, story, i, reference):
         account_id=cfg.setting("CLOUDFLARE_ACCOUNT_ID"),
         api_token=cfg.setting("CLOUDFLARE_API_TOKEN"),
         model=DEFAULT_FLUX2_MODEL,
+        fallback_model="",
         prompt=prompt,
         width=768,
         height=1344,

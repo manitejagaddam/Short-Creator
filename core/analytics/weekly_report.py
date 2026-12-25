@@ -328,10 +328,10 @@ class SundayAnalyticsReporter:
             readability_level = "Snappy spoken Indian teen/college comedy (everyday English)"
         else:
             simplicity_note = (
-                "Simplicity rule: Grade-5/6 everyday conversational words only — "
-                "replace multi-syllable jargon with short, spoken words kids and parents grasp on first listen."
+                "Simplicity rule: warm, everyday spoken Telugu kids ages 4-11 and parents grasp on first listen "
+                "(natural Tenglish captions, minimal loanwords, zero stiff bookish jargon)."
             )
-            readability_level = "Grade 5-6 everyday conversational English"
+            readability_level = "Ages 4-11 everyday spoken Telugu (natural Tenglish captions)"
 
         notes = [
             watch_diag,
@@ -382,7 +382,7 @@ class SundayAnalyticsReporter:
                 )
             else:
                 priorities.append(
-                    f"Fix underperformers: rewrite weak track '{wt}' / hook '{wh}' openings with an immediate '?' hook, Grade-5/6 simple words, and <= 0.22s pauses."
+                    f"Fix underperformers: rewrite weak track '{wt}' / hook '{wh}' openings with an immediate '?' hook, simple spoken Telugu words, and <= 0.22s pauses."
                 )
 
         ig_watch = platforms["instagram"].get("ig_reels_avg_watch_time_sec_7d") or platforms["instagram"].get("ig_reels_avg_watch_time_sec")

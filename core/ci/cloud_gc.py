@@ -304,7 +304,7 @@ def check_sync(db: Any, head: dict[str, Any]) -> dict[str, Any]:
         for eid in sorted(set(snap_by_id) & set(db_by_id))
         if snap_by_id[eid] != db_by_id[eid]
     ]
-    in_sync = not orphan_db_ids and not status_mismatches
+    in_sync = not orphan_db_ids and not missing_db_ids and not status_mismatches
     return {
         "table": table,
         "snapshot_count": len(snap_by_id),

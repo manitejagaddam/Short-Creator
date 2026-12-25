@@ -17,6 +17,7 @@ import cv2
 import numpy as np
 from playwright.sync_api import sync_playwright
 
+from tinygenius.editorial_defaults import MASCOT_DIR, resolve_mascot_path
 from tinygenius.output_paths import episode_media_rel, resolve_episode_media_rel
 from core.shared.media_qa import (
     check_shorts_safe_zone as _shared_check_shorts_safe_zone,
@@ -28,7 +29,6 @@ TG_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TG_DIR.parent
 ROOT_DIR = REPO_ROOT
 BRAND_DIR = TG_DIR / "assets" / "brand"
-MASCOT_DIR = TG_DIR / "web" / "public" / "mascot"
 OUTPUT_DIR = TG_DIR / "output"
 
 _STORYTELLING_SERIES_KEYS = frozenset(
@@ -147,18 +147,12 @@ def _resolve_poster_mascot_enabled(ep: dict[str, Any] | None) -> bool:
     return bool(ep.get("use_mascot", False))
 
 
-def _find_mascot_asset(ep: dict[str, Any]) -> Path | None:
-    skey = str(ep.get("series_key") or ep.get("series") or "").lower()
-    preferred = (
-        ["eureka.png", "explaining.png", "waving.png"]
-        if ("math" in skey or "science" in skey)
-        else ["explaining.png", "waving.png", "eureka.png"]
-    )
-    for name in preferred:
-        cand = MASCOT_DIR / name
-        if cand.exists():
-            return cand
-    return None
+def _find_mascot_asset(ep: dict[str, Any] | None) -> Path | None:
+    """Resolve the transparent mascot PNG for explainer episodes (Series 4-6), else None."""
+    if not _resolve_poster_mascot_enabled(ep):
+        return None
+    hint = (ep or {}).get("mascot_mood") or (ep or {}).get("series_key") or (ep or {}).get("series")
+    return resolve_mascot_path(str(hint) if hint else None, mascot_dir=MASCOT_DIR)
 
 
 def _img_data_uri(path: Path | None) -> str:

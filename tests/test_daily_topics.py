@@ -254,7 +254,13 @@ class DailyTopics(unittest.TestCase):
             root = Path(folder)
             (root / "episodes.json").write_text('{"episodes":[]}', encoding="utf8")
             self.assertFalse(
-                due_check.check("tiny_genius", root, "2026-12-21T07:29:00+05:30")[0]
+                due_check.check("tiny_genius", root, "2026-12-21T07:09:00+05:30")[0]
+            )
+            self.assertEqual(
+                due_check.check("tiny_genius", root, "2026-12-21T07:10:00+05:30")[1][
+                    "reason"
+                ],
+                "missing_daily_topics",
             )
             self.assertEqual(
                 due_check.check("tiny_genius", root, "2026-12-21T07:30:00+05:30")[1][
@@ -550,3 +556,65 @@ class DailyTopics(unittest.TestCase):
         self.assertTrue(any(t.endswith("backup") for t in attempts))
         self.assertIn("trying fallback topic", buf.getvalue())
         self.assertEqual(len(state["episodes"]), len(runner.cfg.slots))
+
+    def test_validate_story_call_rejects_malformed_tiny_fields_before_call_2(self):
+        cfg = ChannelRegistry.load("tiny_genius")
+        for field, bad_val in (
+            ("takeaway", ""),
+            ("takeaway", None),
+            ("guess_prompt", "   "),
+            ("cheat_sheet", []),
+            ("cheat_sheet", "not-a-list"),
+            ("cheat_sheet", ["ok", ""]),
+        ):
+            bad = draft(True)
+            bad[field] = bad_val
+            client = Mock()
+            client.generate_json.side_effect = [
+                (bad, "mock"),
+                (draft(True), "mock"),
+                (art_draft(), "mock"),
+            ]
+            result = topics.write_story(
+                cfg,
+                dict(episode_id=1),
+                dict(title="Light", category="inventions", angle="Where did the light go?"),
+                client,
+            )
+            self.assertEqual(client.generate_json.call_count, 3)
+            self.assertTrue(result["takeaway"])
+            self.assertTrue(result["guess_prompt"])
+            self.assertTrue(result["cheat_sheet"]["bullets"])
+
+    def test_daily_source_rows_handles_request_and_xml_errors(self):
+        import requests
+        from xml.etree import ElementTree
+
+        with patch("core.topics.requests.get", side_effect=requests.RequestException("down")):
+            self.assertEqual(list(topics.source_rows("daily", DAY)), [])
+        bad_resp = Mock(content=b"<rss><broken")
+        bad_resp.raise_for_status.return_value = None
+        with patch("core.topics.requests.get", return_value=bad_resp):
+            self.assertEqual(list(topics.source_rows("daily", DAY)), [])
+
+    def test_resolve_launch_start_date_honors_env_and_state_override(self):
+        from dataclasses import replace
+
+        base_cfg = ChannelRegistry.load("tiny_genius")
+        cfg_env = replace(base_cfg, env={**base_cfg.env, "LAUNCH_START_DATE": "2026-12-15"})
+        self.assertEqual(
+            topics.resolve_launch_start_date(cfg_env, {"launch_start_date": "2026-12-10"}),
+            dt.date(2026, 12, 15),
+        )
+        cfg_no_env = replace(
+            base_cfg,
+            env={k: v for k, v in base_cfg.env.items() if k != "LAUNCH_START_DATE"},
+        )
+        self.assertEqual(
+            topics.resolve_launch_start_date(cfg_no_env, {"launch_start_date": "2026-12-10"}),
+            dt.date(2026, 12, 10),
+        )
+        self.assertEqual(
+            topics.resolve_launch_start_date(cfg_no_env, {}),
+            dt.date.fromisoformat(cfg_no_env.launch_start_date),
+        )

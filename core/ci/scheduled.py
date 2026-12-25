@@ -17,7 +17,7 @@ def scheduled_calls(action, env, today):
             item.strip() for item in allowed.split(",")
         }:
             return []
-    if action == "prepare_script_batch" and today.timetuple().tm_yday % 2:
+    if action == "prepare_script_batch" and today.toordinal() % 2:
         return []
     if action == "insights":
         return [

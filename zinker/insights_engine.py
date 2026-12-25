@@ -691,8 +691,14 @@ def sync_zinker_insights(
     if not dry_run:
         _save_json_atomic(INSIGHTS_FILE, insights_payload)
         if channel_cfg is not None:
-            from script_creator.metrics import observe
-            observe(channel_cfg, episodes, insights_payload)
+            try:
+                from script_creator.metrics import observe
+                observe(channel_cfg, episodes, insights_payload)
+            except Exception as exc:
+                print(
+                    f"::warning::zinker_metrics_observe_failed type={type(exc).__name__}",
+                    flush=True,
+                )
 
         brain = _load_json_safe(BRAIN_FILE, {})
         brain["updated_at"] = now_iso

@@ -30,16 +30,18 @@ from tinygenius.content_brain import (
 )
 from tinygenius.pipeline_logger import get_ist_now, get_logger, log_event
 
+CAT_LIBRARY = "library"
 CAT_TECH = "tech"
 CAT_GOD = "god"
 CAT_FREE = "free"
-CATEGORIES = (CAT_TECH, CAT_GOD, CAT_FREE)
-DEFAULT_DAILY_MIX = {CAT_TECH: 1, CAT_GOD: 1, CAT_FREE: 1}
+CATEGORIES = (CAT_LIBRARY, CAT_TECH, CAT_GOD, CAT_FREE)
+DEFAULT_DAILY_MIX = {CAT_LIBRARY: 1, CAT_TECH: 1, CAT_GOD: 1, CAT_FREE: 1}
 
 GOD_SERIES_KEY = "devotional_stories"  # Series 1, Mascot OFF
 TECH_SERIES_KEY = "science_mysteries"  # Series 4, Mascot ON
-GOD_PREFERRED_SLOT = "slot_1_0730"
-TECH_PREFERRED_SLOT = "slot_4_1630"
+LIBRARY_PREFERRED_SLOT = "slot_1_0730"
+TECH_PREFERRED_SLOT = "slot_2_1230"
+GOD_PREFERRED_SLOT = "slot_4_1630"
 
 LLM_SOURCE_TAG = "llm_queue"
 VALID_STATUSES = ("pending", "generated", "scheduled", "uploaded")
@@ -176,10 +178,13 @@ class TitleIndex:
 
 
 def classify_topic(ep: dict[str, Any]) -> str:
-    """Return `tech` | `god` | `free` for an episode (explicit `topic_category` wins)."""
+    """Return `library` | `tech` | `god` | `free` for an episode (explicit `topic_category` wins)."""
     explicit = str(ep.get("topic_category") or "").strip().lower()
     if explicit in CATEGORIES:
         return explicit
+    chapter = ((ep.get("topic_reference") or {}).get("chapter") or {}) if isinstance(ep.get("topic_reference"), dict) else {}
+    if isinstance(chapter, dict) and chapter.get("library"):
+        return CAT_LIBRARY
     skey = str(ep.get("series_key") or "").strip()
     title_blob = f"{ep.get('title', '')} {ep.get('hook', '')}"
     if skey == GOD_SERIES_KEY or "devotional" in skey:
@@ -497,7 +502,8 @@ def _slot_table(cfg: Any) -> list[tuple[str, str, float]]:
         out = []
     if not out:
         out = [
-            ("slot_1_0730", "07:30", 0.85),
+            ("slot_1_0730", "09:30", 0.85),
+            ("slot_2_1230", "12:30", 0.85),
             ("slot_4_1630", "16:30", 0.88),
             ("slot_5_1900", "19:00", 0.96),
         ]
@@ -756,7 +762,9 @@ def _assign_slot(
     if keep_current and cur in slot_ids and cur not in taken:
         return cur, times[cur]
     prefs: list[str] = []
-    if cat == CAT_GOD:
+    if cat == CAT_LIBRARY:
+        prefs.append(LIBRARY_PREFERRED_SLOT)
+    elif cat == CAT_GOD:
         prefs.append(GOD_PREFERRED_SLOT)
     elif cat == CAT_TECH:
         prefs.append(TECH_PREFERRED_SLOT)
@@ -875,7 +883,7 @@ def replenish_daily_queue(
     for d in horizon_dates:
         kept = keep[d]
         day_series = [str(e.get("series_key")) for cat_l in kept.values() for e in cat_l]
-        for c in (CAT_GOD, CAT_TECH):
+        for c in (CAT_LIBRARY, CAT_GOD, CAT_TECH):
             while len(kept[c]) < mix[c]:
                 cand = _pick_from_pool(c, day_series)
                 if cand is None:
@@ -893,13 +901,14 @@ def replenish_daily_queue(
         needs_by_date[d] = {c: max(0, mix[c] - len(kept[c])) for c in CATEGORIES}
 
     # 4. LLM generation for what is still missing (never in dry-run; failures are skipped, not faked).
+    # Serial `library` chapters are supplied by core.topics / story_library, never improvised by the planner LLM.
     ctx = context
     brain = load_brain(cfg.paths.content_brain_file) if hasattr(cfg, "paths") else load_brain()
     generated: list[dict[str, Any]] = []
     llm_errors: list[str] = []
     max_id = max((int(e.get("episode_id") or 0) for e in episodes), default=0)
     max_seq = max((int(e.get("sequence_no") or 0) for e in episodes), default=0)
-    total_needed = sum(sum(v.values()) for v in needs_by_date.values())
+    total_needed = sum(v for need in needs_by_date.values() for c, v in need.items() if c != CAT_LIBRARY)
 
     if total_needed and not dry_run:
         if ctx is None:
@@ -916,14 +925,15 @@ def replenish_daily_queue(
         recent_first = list(reversed(all_titles))
         for d in horizon_dates:
             need = needs_by_date[d]
-            if not any(need.values()) or gen is None:
+            llm_need = {c: v for c, v in need.items() if c != CAT_LIBRARY and v > 0}
+            if not llm_need or gen is None:
                 continue
             kept = keep[d]
             day_series = [str(e.get("series_key")) for cat_l in kept.values() for e in cat_l]
-            hints = _god_focus_hints(all_titles, need.get(CAT_GOD, 0), (ctx or {}).get("web") or []) if need.get(CAT_GOD) else []
+            hints = _god_focus_hints(all_titles, llm_need.get(CAT_GOD, 0), (ctx or {}).get("web") or []) if llm_need.get(CAT_GOD) else []
             prompt, system_prompt = _build_idea_prompt(
                 date=d,
-                needs=need,
+                needs=llm_need,
                 ctx_block=ctx_block,
                 brain=brain,
                 avoid_titles=recent_first,
@@ -942,7 +952,7 @@ def replenish_daily_queue(
             remaining = dict(need)
             for item in items:
                 want = str((item or {}).get("category") or "").strip().lower() if isinstance(item, dict) else ""
-                if want not in CATEGORIES or remaining.get(want, 0) <= 0:
+                if want == CAT_LIBRARY or want not in CATEGORIES or remaining.get(want, 0) <= 0:
                     continue
                 valid = _validate_idea(item, want_cat=want, index=index)
                 if valid is None:
@@ -1014,7 +1024,7 @@ def replenish_daily_queue(
     valid_slots = set(slot_time)
     for d in horizon_dates:
         kept = keep[d]
-        order = [(c, e) for c in (CAT_GOD, CAT_TECH, CAT_FREE) for e in kept[c]]
+        order = [(c, e) for c in (CAT_LIBRARY, CAT_TECH, CAT_GOD, CAT_FREE) for e in kept[c]]
         locked = [e for _c, e in order if _status(e) != "pending"]
         taken: set[str] = {str(e.get("slot")) for e in locked}
         placed: set[int] = set()
@@ -1054,7 +1064,7 @@ def replenish_daily_queue(
         while any(by_cat.values()) and guard < 400:
             guard += 1
             day_eps: list[tuple[str, dict[str, Any]]] = []
-            for c, cap in ((CAT_GOD, mix[CAT_GOD]), (CAT_TECH, mix[CAT_TECH]), (CAT_FREE, tail_free_cap)):
+            for c, cap in ((CAT_LIBRARY, mix[CAT_LIBRARY]), (CAT_TECH, mix[CAT_TECH]), (CAT_GOD, mix[CAT_GOD]), (CAT_FREE, tail_free_cap)):
                 existing_locked = sum(
                     1
                     for e in episodes
@@ -1119,9 +1129,13 @@ __all__ = [
     "CATEGORIES",
     "CAT_FREE",
     "CAT_GOD",
+    "CAT_LIBRARY",
     "CAT_TECH",
     "DEFAULT_DAILY_MIX",
+    "GOD_PREFERRED_SLOT",
     "GOD_SERIES_KEY",
+    "LIBRARY_PREFERRED_SLOT",
+    "TECH_PREFERRED_SLOT",
     "TECH_SERIES_KEY",
     "TitleIndex",
     "classify_topic",

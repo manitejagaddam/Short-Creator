@@ -88,4 +88,4 @@ extra:
   enforce_daily_quota: true
   script_batch_size: 3
   batch_cadence_days: 2
-  sunday_analytics_cron_utc: "30 15 * * 0"
+  sunday_analytics_cron_utc: "55 15 * * 0"

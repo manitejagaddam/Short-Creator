@@ -37,11 +37,17 @@ const SCHEDULE = [
   // Zinker Originals manga inventory/daily slot (11:30 IST = 06:00 UTC, between morning & afternoon Shorts)
   { h: 6, m: 0, wf: "zinker_originals.yml", inputs: { mode: "daily" }, sendTargetDate: false },
 
+  // Weekly Sunday analytics (Sun 21:25 IST = 15:55 UTC)
+  { h: 15, m: 55, dow: 0, wf: "weekly_sunday_analytics.yml", inputs: { channel: "all", dry_run: "false" }, sendTargetDate: false },
+
   // Daily long video step (22:20 IST = 16:50 UTC) & nightly bonus (23:00 IST = 17:30 UTC)
   { h: 16, m: 50, wf: "tiny_genius_pipeline.yml", inputs: { action: "long_step", slot: "all" } },
   { h: 16, m: 50, wf: "zinker_pipeline.yml", inputs: { action: "long_step", slot: "all" } },
   { h: 17, m: 30, wf: "tiny_genius_pipeline.yml", inputs: { action: "nightly", slot: "all" } },
   { h: 17, m: 30, wf: "zinker_pipeline.yml", inputs: { action: "nightly", slot: "all" } },
+
+  // Zinker Originals weekly compilation (Sun 23:10 IST = 17:40 UTC; queues after nightly on zinker-pipeline)
+  { h: 17, m: 40, dow: 0, wf: "zinker_originals.yml", inputs: { mode: "weekly" }, sendTargetDate: false },
 
   // Read-only health watchdog (08:43, 15:43, 21:43 IST)
   { h: 3, m: 13, wf: "daily_watchdog.yml", inputs: {} },
@@ -74,7 +80,7 @@ async function dispatch(env, job, targetDate) {
   console.log(
     JSON.stringify({
       workflow: job.wf,
-      action: job.inputs.action || job.inputs.mode || "watchdog",
+      action: job.inputs.action || job.inputs.mode || (job.inputs.channel ? "sunday_analytics" : "watchdog"),
       slot: job.inputs.slot || "",
       target_date: job.sendTargetDate === false ? "" : targetDate,
       status: resp.status,
@@ -92,8 +98,11 @@ export default {
     const now = new Date(controller.scheduledTime);
     const h = now.getUTCHours();
     const m = now.getUTCMinutes();
+    const dow = now.getUTCDay();
     const targetDate = istDateString(now);
-    const due = SCHEDULE.filter((j) => j.h === h && j.m === m);
+    const due = SCHEDULE.filter(
+      (j) => j.h === h && j.m === m && (j.dow === undefined || j.dow === dow)
+    );
     if (!due.length) return;
     const results = await Promise.all(due.map((j) => dispatch(env, j, targetDate)));
     if (results.some((ok) => !ok)) {

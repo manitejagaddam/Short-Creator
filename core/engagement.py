@@ -19,7 +19,7 @@ from core.uploaders import MetaChannelUploader, YouTubeChannelUploader
 from core.plugins.base import CreativePlugin
 from core.shared.llm_router import LLMClient
 from core.shared.util import redact_obj
-from core.shared.youtube_core import extract_video_id
+from core.shared.youtube_core import clip_title, extract_video_id
 
 logger = logging.getLogger("core.engagement")
 
@@ -85,9 +85,11 @@ class ChannelEngagementManager:
         """Collect YouTube channel comments, Meta tags/tagged feeds, IG DM counts, and FB page insights."""
         now_iso = _channel_now(self.cfg.timezone).isoformat(timespec="seconds")
         yt_comments: list[dict[str, Any]] = []
+        yt_list_calls = 0
         if not dry_run:
             try:
                 yt_comments = self.yt.list_channel_comments(max_results=max_items)
+                yt_list_calls = 1
             except Exception as exc:
                 logger.warning("YouTube comment sync failed: %s", redact_secrets(str(exc))[:300])
                 yt_comments = []
@@ -115,6 +117,7 @@ class ChannelEngagementManager:
             "dry_run": dry_run,
             "youtube_comments_count": len(yt_comments),
             "youtube_comments": yt_comments[:max_items],
+            "yt_list_calls": yt_list_calls,
             "replied_comment_ids": replied_ids[-500:],
             "instagram_tags": {
                 "ok": bool((tags_rep.get("instagram") or {}).get("ok")),
@@ -204,6 +207,7 @@ class ChannelEngagementManager:
 
         planned: list[dict[str, Any]] = []
         sent: list[dict[str, Any]] = []
+        attempted_count = 0
         skipped_reason_counts: dict[str, int] = {}
 
         for item in source_comments:
@@ -234,6 +238,7 @@ class ChannelEngagementManager:
             }
             planned.append(entry)
             if not dry_run:
+                attempted_count += 1
                 res = self.yt.reply_to_comment(cid, reply_text)
                 reply_id = str((res or {}).get("comment_id") or (res or {}).get("id") or "").strip()
                 if res and reply_id:
@@ -251,6 +256,7 @@ class ChannelEngagementManager:
             "channel": self.cfg.slug,
             "dry_run": dry_run,
             "planned_count": len(planned),
+            "attempted_count": attempted_count,
             "replied_count": len(sent),
             "planned": planned,
             "sent": sent,
@@ -301,7 +307,7 @@ class ChannelEngagementManager:
                     logger.warning("Ep %s: unparseable upload timestamp %r (%s); not age-gating.", ep.get("episode_id"), stamp_raw, exc)
 
             fresh_meta = self.plugin.build_metadata(ep, {"refresh_reason": "low_views"})
-            new_title = str(fresh_meta.get("youtube_title") or "").strip()[:100]
+            new_title = clip_title(str(fresh_meta.get("youtube_title") or "").strip())
             new_desc = str(fresh_meta.get("youtube_description") or "").strip()
             new_tags = list(fresh_meta.get("youtube_tags") or [])
             if not new_title:

@@ -21,7 +21,7 @@ MODE_DIRECTION = {
 def review(lines):
     """Return one concrete edit for the existing writer retry."""
     for line in lines:
-        if re.search(r"\b(?:I|we|my|our|myself|ourselves)\b", line, re.I):
+        if re.search(r"\b(?:I|me|we|us|my|mine|our|ours|myself|ourselves)\b", line, re.I):
             return "Keep the narrator outside the story. Retell first-person thoughts in third person."
         # Catch quoted spoken dialogue (3+ words or ending with sentence punctuation)
         # and explicit role labels ("Speaker:"), while allowing harmless 1-2 word

@@ -9,7 +9,7 @@ Two fully automated short-video channels (YouTube Shorts + Instagram Reels + Fac
 
 | Channel | Package | Content | Cadence |
 |---|---|---|---|
-| **Tiny Genius** (`@tiny_genius_001`) | `tinygenius/` | Kids education, 24–32 s vertical videos | 6 posts/day (`slot_1_0730` … `slot_6_2100`, IST) |
+| **Tiny Genius** (`@tiny_genius_001`) | `tinygenius/` | Kids education, 24–90 s vertical videos | 4 posts/day (`slot_1_0730` 09:30, `slot_2_1230` 12:30, `slot_4_1630` 16:30, `slot_5_1900` 19:00 IST) |
 | **Zinker** | `zinker/` | Indian teen/college relatable stickman comedy | 3 posts/day (`morning_0900`, `afternoon_1430`, `evening_2000`) |
 
 Shared engine: `core/` (`core/runner.py` `BasePipelineRunner`, `core/storage.py`, `core/config.py`, `core/telemetry.py`,
@@ -45,10 +45,8 @@ Shared engine: `core/` (`core/runner.py` `BasePipelineRunner`, `core/storage.py`
   `generate_daily_trend_episode`, `apply_sunday_decisions`, `extra_editable_fields`, and **`replenish_queue(state, *, dry_run)`**
   (mutates `state["episodes"]` in place, returns `{"added": N, ...}`; return `"modified": True` if you only rescheduled).
   Core calls it first in `prepare_script_batch` and `run_trend_daily`, and saves state if `added > 0` or `modified`.
-- **Every-2-days LLM script batch:** scheduled runs call `prepare_script_batch` on even IST day-of-year (`batch_cadence_days: 2`).
-  `script_batch_size` must cover 2 days of slots (Tiny Genius 12, Zinker 6).
-- **Tiny Genius queue:** `tinygenius/queue_planner.py` builds each day as exactly **1 tech + 1 god-information + 4 LLM-chosen free
-  topics**, reusing catalog episodes first (50 pending run to 2027-01-05), dedupes against ALL titles, and skips (never inserts
+- **Scheduled LLM script batch:** per `channel.yaml`, Tiny Genius uses `batch_cadence_days: 1`, `script_batch_size: 4`; Zinker uses `batch_cadence_days: 2`, `script_batch_size: 3`.
+- **Tiny Genius queue:** `tinygenius/queue_planner.py` builds each day per `queue_daily_mix` (**1 library + 1 tech + 1 god + 1 free**), reusing catalog episodes first, deduping against ALL titles, and skipping (never inserting
   "Mystery #N" placeholders) when the LLM fails. Episodes carry `topic_category` = `tech|god|free`.
 - **Zinker queue:** `zinker/queue_extender.py` appends 6–9 LLM premises when pending < 8 (cap 24); `zinker/daily_context.py` supplies
   context; `zinker/story_engine.py` writes scripts (brain + bible + last-40 titles + rotating hook styles; CTA is an on-screen
@@ -61,7 +59,8 @@ Shared engine: `core/` (`core/runner.py` `BasePipelineRunner`, `core/storage.py`
 - **Retry cap:** after 3 failed attempts an episode gets `quarantined: true` (stays `pending`, skipped by catch-up);
   `--ep N --force` clears `attempts/last_error/quarantined`. Quota/“not due yet” postponements do not count.
 - **YouTube quota ledger:** `core/shared/quota_ledger.py` → `<data_dir>/quota_ledger.json` (Pacific-date keys). ~2,150 units/episode with
-  captions; captions are now OFF (`upload_yt_captions: false`) and optional calls are skipped when budget is tight; uploads that
+  captions; captions are ON (`upload_yt_captions: true` on both channels, quota-guarded in `core/pipeline/execution.py` at 400 units/ep
+  within 10k/day) and optional calls are skipped when budget is tight; uploads that
   don't fit are postponed cleanly. Ledger is advisory (can't see other tools on the same Google project).
 - **Episode edits read-back:** `core/pipeline/episode_sync.py` merges Supabase edits into pending/generated episodes at run start
   (never uploaded ones); best-effort, skipped on dry-run.

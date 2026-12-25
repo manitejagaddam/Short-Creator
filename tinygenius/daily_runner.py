@@ -214,10 +214,15 @@ def _slot_publish_datetime_ist(
             return dt.datetime(d.year, d.month, d.day, int(hh), int(mm), 0, tzinfo=ist)
         except Exception:
             pass
+    try:
+        cfg = ChannelRegistry.load("tiny_genius", repo_root=REPO_ROOT)
+        slot_1_hm = tuple(int(x) for x in str(cfg.slots["slot_1_0730"].time_ist).split(":"))
+    except Exception:
+        slot_1_hm = (9, 30)
     slot_map = {
-        "morning": (7, 30),
+        "morning": slot_1_hm,
         "afternoon": (16, 30),
-        "slot_1_0730": (9, 30),
+        "slot_1_0730": slot_1_hm,
         "slot_2_1230": (12, 30),
         "slot_2_1030": (10, 30),
         "slot_3_1330": (13, 30),
@@ -225,7 +230,7 @@ def _slot_publish_datetime_ist(
         "slot_5_1900": (19, 0),
         "slot_6_2100": (21, 0),
     }
-    hour, minute = slot_map.get(slot, (7, 30))
+    hour, minute = slot_map.get(slot, slot_1_hm)
     return dt.datetime(d.year, d.month, d.day, hour, minute, 0, tzinfo=ist)
 
 

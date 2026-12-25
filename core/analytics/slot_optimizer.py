@@ -3,8 +3,6 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any
 
-import requests
-
 from core.analytics.collector import (
     _clamp_avg_view_pct,
     _extract_yt_id,
@@ -16,6 +14,7 @@ from core.analytics.common import (
     _save_json_atomic,
 )
 from core.config import ChannelConfig
+from core.shared.supabase_rest import paginated_get
 from core.shared.util import IST_TZ
 from core.shared.util import channel_now as _channel_now
 from core.shared.util import parse_iso_dt as _parse_iso_dt
@@ -136,14 +135,13 @@ class SlotOptimizer:
                 if not key:
                     return []
                 headers = {"apikey": key, "Authorization": f"Bearer {key}"}
-            resp = requests.get(
+            rows = paginated_get(
                 f"{store.supabase_config.url}/rest/v1/{table}",
-                params={"select": "episode_id,platform,views,likes,comments,avg_view_percentage,fetched_at"},
                 headers=headers,
+                params={"select": "episode_id,platform,views,likes,comments,avg_view_percentage,fetched_at"},
                 timeout=12,
             )
-            if resp.ok and isinstance(resp.json(), list):
-                return resp.json()
+            return rows
         except Exception:
             pass
         return []
@@ -293,7 +291,11 @@ class SlotOptimizer:
             mid = str(m.get("media_id") or "")
             ep_id = m.get("episode_id")
             ep = ep_by_id.get(int(ep_id)) if ep_id is not None else None
-            reach_or_plays = max(int(m.get("reach") or 0), int(m.get("plays") or 0))
+            reach_or_plays = max(
+                int(m.get("views") or 0),
+                int(m.get("plays") or 0),
+                int(m.get("reach") or 0),
+            )
             _record(
                 _canon_seen_key("instagram", ep, ep_id, mid),
                 ep,

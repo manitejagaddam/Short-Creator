@@ -124,9 +124,10 @@ def media(mode, db, root, temp):
         )
     if current == old:
         return
-    if not db.set(SCENES, {"files": current}, head.get("rev")):
+    rev = db.set(SCENES, {"files": current}, head.get("rev"))
+    if not rev:
         raise RuntimeError("Concurrent artwork update")
-    marker.write_text(json.dumps({"files": current}))
+    marker.write_text(json.dumps({"rev": rev, "files": current}))
     kept = {k for info in current.values() for k in info.get("keys", [])}
     stale = {
         k

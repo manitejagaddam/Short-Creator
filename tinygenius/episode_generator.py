@@ -744,7 +744,13 @@ def _readable_short_image(path: Path) -> bool:
     return bool(np.any(center != center[0, 0]))
 
 
-def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]], scenes_dir: Path) -> str:
+def _render_scenes_for_episode(
+    ep: dict[str, Any],
+    scenes: list[dict[str, Any]],
+    scenes_dir: Path,
+    *,
+    stop_event: threading.Event | None = None,
+) -> str:
     """Render the reference first, then generate missing images in parallel.
 
     Each completed scene is saved immediately for a later retry.
@@ -782,6 +788,9 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
         return False
 
     def _generate(scene: dict[str, Any], ref: Path | None) -> bool:
+        if stop_event is not None and stop_event.is_set():
+            failures[int(scene["id"])] = "cancelled"
+            return False
         sid = int(scene["id"])
         dst = scenes_dir / f"scene_{sid}.png"
         broll_dst = scenes_dir / f"scene_{sid}_broll.mp4"
@@ -791,7 +800,13 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
         reason = "Cloudflare reservation denied"
         if ledger.reserve_image(1, label=f"ep_{ep_id}_s{sid}"):
             try:
-                returned = generate_cloudflare_scene_image(ep, scene, dst, ref_image_path=ref)
+                returned = generate_cloudflare_scene_image(
+                    ep,
+                    scene,
+                    dst,
+                    ref_image_path=ref,
+                    on_quota_exhausted=ledger.mark_exhausted,
+                )
             except Exception as exc:
                 returned = False
                 reason = f"Cloudflare error {type(exc).__name__}"
@@ -804,7 +819,7 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
             else:
                 reason = "Cloudflare frame blank or unreadable"
 
-        if not src_name:
+        if not src_name and not (stop_event is not None and stop_event.is_set()):
             try:
                 if generate_gemini_scene_image(ep, scene, dst):
                     if _readable_short_image(dst):
@@ -847,7 +862,7 @@ def _render_scenes_for_episode(ep: dict[str, Any], scenes: list[dict[str, Any]],
                 except Exception as exc:
                     failures[sid] = f"scene error {type(exc).__name__}"
                     failed.append(sid)
-    if failed and len(todo) < len(rest):
+    if failed and len(todo) < len(rest) and not (stop_event is not None and stop_event.is_set()):
         from tinygenius.rendering.scene_recovery import recover_details
 
         # Keep the original prompt manifest unchanged. A crop is never a fresh generation.
@@ -1532,7 +1547,38 @@ def _reuse_scene_images(scenes_dir: Path, count: int) -> None:
             image.verify()
 
 
-def generate_episode(ep: dict[str, Any], *, revoice_dir: Path | None = None) -> Path:
+def _write_word_timings(
+    audio_dir: Path,
+    words: list[dict[str, Any]],
+    scenes: list[dict[str, Any]],
+    total_dur: float,
+    scene_bounds: list[float] | None,
+    sub_style: str,
+    backend_label: str,
+) -> None:
+    words_for_export = words
+    if sub_style == "telugu" and any(bool(w.get("tenglish_mapped")) for w in words):
+        pre_timeline = _compute_scene_timeline(words, scenes, total_dur, scene_bounds=scene_bounds)
+        te_words = _remap_tenglish_words_to_telugu(words, scenes, pre_timeline)
+        if te_words:
+            words_for_export = te_words
+    serializable_words = [
+        {k: v for k, v in w.items() if k != "tenglish_mapped"}
+        for w in words_for_export
+    ]
+    (audio_dir / "whisper_words.json").write_text(
+        json.dumps({"backend": backend_label, "words": serializable_words}, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    (audio_dir / "whisper_words.srt").write_text(build_srt_chunks(serializable_words), encoding="utf-8")
+
+
+def generate_episode(
+    ep: dict[str, Any],
+    *,
+    revoice_dir: Path | None = None,
+    gemini_api_key: str | None = None,
+) -> Path:
     """Generate a full 1080x1920 MP4 for `ep` and return the output MP4 path."""
     ep_id = int(ep["episode_id"])
     slot = ep["slot"]
@@ -1546,6 +1592,7 @@ def generate_episode(ep: dict[str, Any], *, revoice_dir: Path | None = None) -> 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     logger.info("Generating Ep %s (%s): %s", ep_id, slot, ep.get("title"))
 
+    visual_stop = threading.Event()
     visual_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="visuals")
     try:
         # 1. Script via curated `script_override` (7-12 scenes) or LLM JSON + deterministic Content Brain critic
@@ -1612,12 +1659,14 @@ def generate_episode(ep: dict[str, Any], *, revoice_dir: Path | None = None) -> 
         if revoice_dir:
             visual_future = None
         else:
-            visual_future = visual_pool.submit(_render_scenes_for_episode, ep, scenes, scenes_dir)
+            visual_future = visual_pool.submit(
+                _render_scenes_for_episode, ep, scenes, scenes_dir, stop_event=visual_stop
+            )
 
         # 3. TTS voiceover (Gemini 3.8 expressive turns or per-scene Edge-TTS prosody) -> clarity-EQ'd dry speech
         with stage_timer("episode.tts", logger, ep_id, slot) as meta:
             speech, exact_words, active_tts_name, active_voice_summary, scene_bounds = _apply_voice_and_edge_tts(
-                ep, scenes, audio_dir, logger=logger
+                ep, scenes, audio_dir, logger=logger, gemini_api_key=gemini_api_key
             )
             speech = _apply_voice_clarity_eq(speech)
             speech_dur = len(speech) / SAMPLE_RATE
@@ -1661,22 +1710,8 @@ def generate_episode(ep: dict[str, Any], *, revoice_dir: Path | None = None) -> 
             sub_style = _resolve_subtitle_style(ep)
             if exact_words:
                 words = exact_words
-                words_for_export = words
-                if sub_style == "telugu" and any(bool(w.get("tenglish_mapped")) for w in words):
-                    pre_timeline = _compute_scene_timeline(words, scenes, total_dur, scene_bounds=scene_bounds)
-                    te_words = _remap_tenglish_words_to_telugu(words, scenes, pre_timeline)
-                    if te_words:
-                        words_for_export = te_words
-                serializable_words = [
-                    {k: v for k, v in w.items() if k != "tenglish_mapped"}
-                    for w in words_for_export
-                ]
                 backend_label = "gemini-turn-aligned" if active_tts_name == "gemini" else "edge-tts-wordboundary"
-                (audio_dir / "whisper_words.json").write_text(
-                    json.dumps({"backend": backend_label, "words": serializable_words}, indent=2, ensure_ascii=False),
-                    encoding="utf-8",
-                )
-                (audio_dir / "whisper_words.srt").write_text(build_srt_chunks(serializable_words), encoding="utf-8")
+                _write_word_timings(audio_dir, words, scenes, total_dur, scene_bounds, sub_style, backend_label)
                 meta["backend"] = backend_label
             else:
                 eff_lang = _infer_episode_tts_lang(ep, scenes)
@@ -1703,6 +1738,9 @@ def generate_episode(ep: dict[str, Any], *, revoice_dir: Path | None = None) -> 
                         for w in dp_words
                     ]
                     scene_bounds = [0.0] + [round(b + VOICE_OFFSET_SEC, 3) for b in dp_bounds[1:-1]] + [round(total_dur, 3)]
+                    _write_word_timings(
+                        audio_dir, words, scenes, total_dur, scene_bounds, sub_style, "pause-dp-fallback"
+                    )
                     meta["backend"] = "pause-dp-fallback"
                 else:
                     meta["backend"] = w_res.get("backend")
@@ -1785,4 +1823,5 @@ def generate_episode(ep: dict[str, Any], *, revoice_dir: Path | None = None) -> 
         log_event("episode.generate", episode_id=ep_id, slot=slot, status="error", details={"error": str(exc)})
         raise
     finally:
-        visual_pool.shutdown(wait=False)
+        visual_stop.set()
+        visual_pool.shutdown(wait=True, cancel_futures=True)

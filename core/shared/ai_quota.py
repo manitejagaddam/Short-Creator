@@ -478,6 +478,26 @@ def settle(ticket, data, status=200):
         log.warning("Retaining AI quota reservation (%s)", type(exc).__name__)
 
 
+def refund(ticket):
+    """Release a reservation for a request deterministically rejected before execution (e.g. HTTP 400)."""
+    if not ticket or not isinstance(ticket, str):
+        return False
+    try:
+
+        def remove(state):
+            events = state.get("events", [])
+            kept = [r for r in events if r.get("id") != ticket]
+            if len(kept) == len(events):
+                return False, False
+            state["events"] = kept
+            return True, True
+
+        return bool(transaction(remove))
+    except Exception as exc:
+        log.warning("Retaining AI quota reservation (%s)", type(exc).__name__)
+        return False
+
+
 @lru_cache(maxsize=1)
 def tokenizer():
     try:
@@ -561,8 +581,9 @@ def image(account, model, width, height, reference=None):
     elif model == "@cf/black-forest-labs/flux-1-schnell":
         count = 4.8 * max(4, tiles(width, height)) + 9.6 * 8
     else:
-        log.warning("No free quota estimate configured for Cloudflare model")
-        return None
+        raise ValueError(
+            f"No verified free quota estimate configured for Cloudflare model: {model!r}"
+        )
     return reserve("cloudflare", model, max(200, math.ceil(count)), account)
 
 
@@ -576,6 +597,8 @@ def denied():
 
 def post(url, **kwargs):
     body = kwargs["json"]
+    max_tokens_clamped = False
+    effective_max_tokens = None
     if "api.groq.com/" in url:
         body = body.copy()
         kwargs["json"] = body
@@ -583,13 +606,16 @@ def post(url, **kwargs):
         if model != "openai/gpt-oss-120b":
             return denied()
         size = tokens(body["messages"])
+        requested_max_tokens = body["max_tokens"]
         try:
-            budget = min(body["max_tokens"], limits("groq", model).tpm - size)
+            budget = min(requested_max_tokens, limits("groq", model).tpm - size)
         except (ValueError, TypeError, AttributeError):
             return denied()
-        if budget < min(512, body["max_tokens"]):
+        if budget < min(512, requested_max_tokens):
             explain("groq", context()[1], "input leaves too few tokens for completion")
             return denied()
+        max_tokens_clamped = budget < requested_max_tokens
+        effective_max_tokens = budget
         body["max_tokens"] = budget
         groq_key = _extract_api_key("groq", url, kwargs.get("headers"))
         ticket = reserve("groq", model, size + budget, account=groq_key)
@@ -604,6 +630,12 @@ def post(url, **kwargs):
     except ValueError:
         data = {}
     settle(ticket, data, resp.status_code)
+    if max_tokens_clamped:
+        try:
+            resp.quota_max_tokens_clamped = True
+            resp.quota_effective_max_tokens = effective_max_tokens
+        except Exception:
+            pass
     return resp
 
 

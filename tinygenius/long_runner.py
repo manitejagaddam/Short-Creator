@@ -194,11 +194,51 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
             raise ValueError("Content Brain gate failed")
         lh.restore_staged_pngs_from_supabase(ep, folder, runner.store)
         missing = [sid for sid in ep["rendered_scene_ids"] if not media.has_scene_visual_detail(png(folder, sid))]
+        staged_urls = ep.get("staged_scenes_urls")
+        if not isinstance(staged_urls, dict):
+            staged_urls = {}
+        restore_failures = ep.get("restore_failures")
+        if not isinstance(restore_failures, dict):
+            restore_failures = {}
+        missing_names = {png(folder, sid).name for sid in missing}
+        for name in list(restore_failures):
+            if name not in missing_names or name not in staged_urls:
+                restore_failures.pop(name, None)
         if missing:
-            if any(png(folder, sid).name in ep.get("staged_scenes_urls", {}) for sid in missing):
-                return {"deferred": "Staged art restore incomplete"}
-            ep["rendered_scene_ids"] = sorted(set(ep["rendered_scene_ids"]) - set(missing))
-            ep.update(scenes_done=len(ep["rendered_scene_ids"]), status="script_ready")
+            staged_missing = [sid for sid in missing if png(folder, sid).name in staged_urls]
+            if staged_missing:
+                dropped_sids = []
+                still_waiting = False
+                for sid in staged_missing:
+                    fname = png(folder, sid).name
+                    count = int(restore_failures.get(fname, 0)) + 1
+                    if count >= 3:
+                        staged_urls.pop(fname, None)
+                        restore_failures.pop(fname, None)
+                        dropped_sids.append(sid)
+                    else:
+                        restore_failures[fname] = count
+                        still_waiting = True
+                if dropped_sids:
+                    print(
+                        f"::warning::long_staged_art_dropped episode_id={ep['episode_id']} scenes={sorted(dropped_sids)}"
+                    )
+                    ep["staged_scenes_urls"] = staged_urls
+                    ep["rendered_scene_ids"] = sorted(set(ep["rendered_scene_ids"]) - set(dropped_sids))
+                    ep.update(scenes_done=len(ep["rendered_scene_ids"]), status="script_ready")
+                if restore_failures:
+                    ep["restore_failures"] = restore_failures
+                else:
+                    ep.pop("restore_failures", None)
+                save()
+                if still_waiting:
+                    return {"deferred": "Staged art restore incomplete"}
+                missing = [sid for sid in ep["rendered_scene_ids"] if not media.has_scene_visual_detail(png(folder, sid))]
+            if missing:
+                ep["rendered_scene_ids"] = sorted(set(ep["rendered_scene_ids"]) - set(missing))
+                ep.update(scenes_done=len(ep["rendered_scene_ids"]), status="script_ready")
+        elif "restore_failures" in ep:
+            ep.pop("restore_failures", None)
         if lh.next_scenes_batch(ep, 1):
             if mode == "publish":
                 return {"deferred": "Missing staged art"}
@@ -214,7 +254,7 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
             if not gap:
                 return {"deferred": reason}
         if (ep["status"] != "video_ready" or not (folder/"deep_dive.mp4").exists()
-                or not (folder/"thumbnail.png").exists() or render_only):
+                or not (folder/"thumbnail.png").exists() or render_only or force):
             assets = collect_assets(ep, folder)
             audio = synthesize_long_audio(ep, folder/"audio", gemini_api_key=runner.cfg.setting("GEMINI_API_KEY"))
             master, _ = render_long_episode(ep, assets, audio, folder, teaser=teaser)

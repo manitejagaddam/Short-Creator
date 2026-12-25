@@ -149,7 +149,10 @@ def reconcile(db, manifest):
             continue
         if any(
             digest in json.dumps(other)
-            or any(other.get(k) == ep[k] for k in ("youtube_url", "instagram_url"))
+            or any(
+                ep.get(k) and other.get(k) == ep.get(k)
+                for k in ("youtube_url", "instagram_url")
+            )
             for other in episodes
             if other is not ep
         ):

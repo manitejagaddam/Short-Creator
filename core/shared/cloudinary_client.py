@@ -141,10 +141,10 @@ def probe_meta_ig(
                 err_msg = resp.json().get("error", {}).get("message", resp.text[:160])
             except Exception:
                 err_msg = resp.text[:160]
-            return {}, f"Instagram Graph API HTTP {resp.status_code}: {err_msg}"
+            return {}, f"Instagram Graph API HTTP {resp.status_code}: {_redact_meta_error(err_msg, access_token)}"
         return resp.json(), None
     except Exception as exc:
-        return {}, f"Instagram live check error: {exc}"
+        return {}, f"Instagram live check error: {_redact_meta_error(exc, access_token)}"
 
 
 def fetch_fb_page_info(
@@ -164,10 +164,10 @@ def fetch_fb_page_info(
                 err = resp.json().get("error", {}).get("message", resp.text[:200])
             except Exception:
                 err = resp.text[:200]
-            return {}, f"Page lookup HTTP {resp.status_code}: {err}"
+            return {}, f"Page lookup HTTP {resp.status_code}: {_redact_meta_error(err, access_token)}"
         return resp.json(), None
     except Exception as exc:
-        return {}, f"Page lookup error: {exc}"
+        return {}, f"Page lookup error: {_redact_meta_error(exc, access_token)}"
 
 
 def check_fb_permissions(
@@ -186,14 +186,14 @@ def check_fb_permissions(
                 err = resp.json().get("error", {}).get("message", resp.text[:200])
             except Exception:
                 err = resp.text[:200]
-            return {}, f"Permissions lookup HTTP {resp.status_code}: {err}"
+            return {}, f"Permissions lookup HTTP {resp.status_code}: {_redact_meta_error(err, access_token)}"
         perms: dict[str, str] = {}
         for item in resp.json().get("data", []):
             if isinstance(item, dict) and item.get("permission"):
                 perms[str(item["permission"])] = str(item.get("status", ""))
         return perms, None
     except Exception as exc:
-        return {}, f"Permissions lookup error: {exc}"
+        return {}, f"Permissions lookup error: {_redact_meta_error(exc, access_token)}"
 
 
 def probe_meta_fb(
@@ -335,11 +335,16 @@ def upload_instagram_reel(
 
         deadline = time.monotonic() + poll_timeout
         while True:
-            status_resp = requests.get(
-                f"{GRAPH_API_BASE}/{creation_id}",
-                params={"fields": "status_code,status", "access_token": access_token},
-                timeout=30,
-            )
+            try:
+                status_resp = requests.get(
+                    f"{GRAPH_API_BASE}/{creation_id}",
+                    params={"fields": "status_code,status", "access_token": access_token},
+                    timeout=30,
+                )
+            except requests.RequestException as exc:
+                raise RuntimeError(
+                    f"IG status poll error: {_redact_meta_error(exc, access_token)}"
+                ) from None
             if not status_resp.ok:
                 raise RuntimeError(
                     f"IG status poll failed ({status_resp.status_code}): "
@@ -350,7 +355,10 @@ def upload_instagram_reel(
             if code == "FINISHED":
                 break
             if code in {"ERROR", "EXPIRED"}:
-                raise RuntimeError(f"IG media processing failed ({code}): {sdata.get('status')}")
+                raise RuntimeError(
+                    f"IG media processing failed ({code}): "
+                    f"{_redact_meta_error(sdata.get('status'), access_token)}"
+                )
             if time.monotonic() >= deadline:
                 raise TimeoutError(f"Timed out waiting for IG container {creation_id} (last status={code})")
             time.sleep(poll_interval)
@@ -367,11 +375,16 @@ def upload_instagram_reel(
             )
         media_id = str(pub_resp.json()["id"])
 
-        link_resp = requests.get(
-            f"{GRAPH_API_BASE}/{media_id}",
-            params={"fields": "permalink", "access_token": access_token},
-            timeout=30,
-        )
+        try:
+            link_resp = requests.get(
+                f"{GRAPH_API_BASE}/{media_id}",
+                params={"fields": "permalink", "access_token": access_token},
+                timeout=30,
+            )
+        except requests.RequestException as exc:
+            raise RuntimeError(
+                f"IG permalink lookup error: {_redact_meta_error(exc, access_token)}"
+            ) from None
         permalink = str(link_resp.json().get("permalink", "")) if link_resp.ok else ""
         if not permalink and media_id:
             permalink = f"https://www.instagram.com/reel/{media_id}/"
@@ -410,7 +423,7 @@ def upload_facebook_reel(
 
     start_resp = requests.post(
         f"{GRAPH_API_BASE}/{fb_page_id}/video_reels",
-        params={"upload_phase": "start", "access_token": page_token},
+        data={"upload_phase": "start", "access_token": page_token},
         timeout=30,
     )
     if not start_resp.ok:
@@ -456,7 +469,7 @@ def upload_facebook_reel(
 
     fin_resp = requests.post(
         f"{GRAPH_API_BASE}/{fb_page_id}/video_reels",
-        params=fin_params,
+        data=fin_params,
         timeout=60,
     )
     if not fin_resp.ok:
@@ -482,8 +495,12 @@ DEFAULT_FB_PAGE_INSIGHT_METRICS: tuple[str, ...] = (
 def _redact_meta_error(raw: Any, token: str = "") -> str:
     """Redact Meta access tokens and credentials from HTTP/network exception messages."""
     text = str(raw or "")
-    if token and len(token.strip()) >= 6:
-        text = text.replace(token.strip(), "[REDACTED]")
+    tok = token.strip()
+    if tok and len(tok) >= 6:
+        text = text.replace(tok, "[REDACTED]")
+        quoted_tok = urllib.parse.quote(tok, safe="")
+        if quoted_tok != tok:
+            text = text.replace(quoted_tok, "[REDACTED]")
     text = re.sub(r"access_token=[^&\s\"']+", "access_token=[REDACTED]", text)
     text = re.sub(r"EAA[0-9A-Za-z]{12,}", "[REDACTED_META_TOKEN]", text)
     return text[:240]
@@ -504,7 +521,7 @@ def _safe_meta_comment_post(
 ) -> dict[str, Any]:
     """Post a Meta IG/FB comment cleanly, returning structured status even if unpermitted."""
     try:
-        resp = requests.post(endpoint, params=params, timeout=timeout)
+        resp = requests.post(endpoint, data=params, timeout=timeout)
     except Exception as exc:
         return {"ok": False, "error": _redact_meta_error(exc, str(params.get("access_token") or "")), "permission_missing": False}
     if resp.ok:
@@ -762,17 +779,25 @@ def _poll_ig_container(
     """Wait until an Instagram Graph API media container reaches FINISHED."""
     deadline = time.monotonic() + poll_timeout
     while time.monotonic() < deadline:
-        st_resp = requests.get(
-            f"{GRAPH_API_BASE}/{creation_id}",
-            params={"fields": "status_code,status", "access_token": access_token},
-            timeout=20,
-        )
+        try:
+            st_resp = requests.get(
+                f"{GRAPH_API_BASE}/{creation_id}",
+                params={"fields": "status_code,status", "access_token": access_token},
+                timeout=20,
+            )
+        except requests.RequestException as exc:
+            raise RuntimeError(
+                f"Instagram media container poll error: {_redact_meta_error(exc, access_token)}"
+            ) from None
         if st_resp.ok:
             status_code = str(st_resp.json().get("status_code") or "").upper()
             if status_code == "FINISHED":
                 return
             if status_code in {"ERROR", "EXPIRED"}:
-                raise RuntimeError(f"Instagram media container failed ({status_code}): {st_resp.text[:300]}")
+                raise RuntimeError(
+                    f"Instagram media container failed ({status_code}): "
+                    f"{_redact_meta_error(st_resp.text, access_token)}"
+                )
         time.sleep(poll_interval)
     raise RuntimeError(f"Instagram container {creation_id} timed out after {poll_timeout:.0f}s")
 
@@ -799,18 +824,24 @@ def publish_ig_story(
     try:
         payload: dict[str, Any] = {"media_type": "STORIES", "access_token": access_token}
         payload["video_url" if is_video else "image_url"] = pub_url
-        c_resp = requests.post(f"{GRAPH_API_BASE}/{ig_user_id}/media", params=payload, timeout=60)
+        c_resp = requests.post(f"{GRAPH_API_BASE}/{ig_user_id}/media", data=payload, timeout=60)
         if not c_resp.ok:
-            raise RuntimeError(f"IG Story container failed ({c_resp.status_code}): {c_resp.text[:300]}")
+            raise RuntimeError(
+                f"IG Story container failed ({c_resp.status_code}): "
+                f"{_redact_meta_error(c_resp.text, access_token)}"
+            )
         cid = str(c_resp.json()["id"])
         _poll_ig_container(cid, access_token)
         p_resp = requests.post(
             f"{GRAPH_API_BASE}/{ig_user_id}/media_publish",
-            params={"creation_id": cid, "access_token": access_token},
+            data={"creation_id": cid, "access_token": access_token},
             timeout=60,
         )
         if not p_resp.ok:
-            raise RuntimeError(f"IG Story publish failed ({p_resp.status_code}): {p_resp.text[:300]}")
+            raise RuntimeError(
+                f"IG Story publish failed ({p_resp.status_code}): "
+                f"{_redact_meta_error(p_resp.text, access_token)}"
+            )
         mid = str(p_resp.json()["id"])
         return {"media_id": mid}
     finally:
@@ -847,7 +878,7 @@ def publish_ig_carousel(
                 tmp_ids.append(pid)
             r_child = requests.post(
                 f"{GRAPH_API_BASE}/{ig_user_id}/media",
-                params={"image_url": url, "is_carousel_item": "true", "access_token": access_token},
+                data={"image_url": url, "is_carousel_item": "true", "access_token": access_token},
                 timeout=60,
             )
             if not r_child.ok:
@@ -859,7 +890,7 @@ def publish_ig_carousel(
 
         r_parent = requests.post(
             f"{GRAPH_API_BASE}/{ig_user_id}/media",
-            params={
+            data={
                 "media_type": "CAROUSEL",
                 "children": ",".join(child_ids),
                 "caption": (caption or "")[:2200],
@@ -876,7 +907,7 @@ def publish_ig_carousel(
         _poll_ig_container(parent_id, access_token)
         r_pub = requests.post(
             f"{GRAPH_API_BASE}/{ig_user_id}/media_publish",
-            params={"creation_id": parent_id, "access_token": access_token},
+            data={"creation_id": parent_id, "access_token": access_token},
             timeout=60,
         )
         if not r_pub.ok:
@@ -885,11 +916,16 @@ def publish_ig_carousel(
                 f"{_redact_meta_error(r_pub.text, access_token)}"
             )
         media_id = str(r_pub.json()["id"])
-        l_resp = requests.get(
-            f"{GRAPH_API_BASE}/{media_id}",
-            params={"fields": "permalink", "access_token": access_token},
-            timeout=20,
-        )
+        try:
+            l_resp = requests.get(
+                f"{GRAPH_API_BASE}/{media_id}",
+                params={"fields": "permalink", "access_token": access_token},
+                timeout=20,
+            )
+        except requests.RequestException as exc:
+            raise RuntimeError(
+                f"IG Carousel permalink lookup error: {_redact_meta_error(exc, access_token)}"
+            ) from None
         permalink = str(l_resp.json().get("permalink", "")) if l_resp.ok else ""
         if not permalink and media_id:
             permalink = f"https://www.instagram.com/p/{media_id}/"

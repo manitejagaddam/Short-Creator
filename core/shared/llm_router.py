@@ -151,7 +151,14 @@ def extract_json_payload(raw_text: str | None) -> Any | None:
 
 
 _DAILY_LIMIT_RE = re.compile(r"per day|\(TPD\)|\(RPD\)|tokens per day|requests per day", re.I)
-_GEMINI_QUOTA_RE = re.compile(r"quota|resource_exhausted|per day|daily|billing|exceeded", re.I)
+_GEMINI_TRANSIENT_429_RE = re.compile(
+    r"per[\s_]?minute|\(rpm\)|\(tpm\)|requests per minute|tokens per minute",
+    re.I,
+)
+_GEMINI_DAILY_QUOTA_RE = re.compile(
+    r"per[\s_]?day|daily|\(rpd\)|\(tpd\)|requests per day|tokens per day|billing",
+    re.I,
+)
 _RETRY_IN_RE = re.compile(r"try again in\s*(?:(\d+)h)?\s*(?:(\d+)m(?!s))?\s*(?:([\d.]+)s)?", re.I)
 GROQ_CONSECUTIVE_FAILURE_LIMIT = 4
 GROQ_FAILURE_COOLDOWN_SEC = 900.0
@@ -391,7 +398,15 @@ class LLMClient:
                         content = str(msg.get("content") or "").strip()
                         finish = str(choices[0].get("finish_reason") or "")
                         if finish == "length":
-                            if not grew and payload["max_tokens"] < MAX_TOKENS_CEILING:
+                            max_tokens_clamped = getattr(resp, "quota_max_tokens_clamped", False) is True
+                            if max_tokens_clamped:
+                                logger.info(
+                                    "Groq finish_reason=length after quota max_tokens clamp "
+                                    "(effective=%s, content %s); skipping retry",
+                                    getattr(resp, "quota_effective_max_tokens", None),
+                                    "empty" if not content else "partial",
+                                )
+                            elif not grew and payload["max_tokens"] < MAX_TOKENS_CEILING:
                                 grew = True
                                 payload["max_tokens"] = min(MAX_TOKENS_CEILING, int(payload["max_tokens"]) * 2)
                                 logger.info("Groq finish_reason=length (content %s); retrying with max_tokens=%s",
@@ -515,8 +530,9 @@ class LLMClient:
                         continue
                     if resp.status_code == 429:
                         err_body = (resp.text or "")[:400]
-                        if _GEMINI_QUOTA_RE.search(err_body):
-                            breaker.trip(GEMINI_FAILURE_COOLDOWN_SEC, "Gemini quota/rate-limit exhausted (HTTP 429)")
+                        is_transient_rpm = bool(_GEMINI_TRANSIENT_429_RE.search(err_body))
+                        if not is_transient_rpm and _GEMINI_DAILY_QUOTA_RE.search(err_body):
+                            breaker.trip(GEMINI_FAILURE_COOLDOWN_SEC, "Gemini daily/billing quota exhausted (HTTP 429)")
                             return None, ""
                         if attempt == 0:
                             time.sleep(1.5)
@@ -585,6 +601,7 @@ class LLMClient:
             prompt,
             system_prompt=system_prompt,
             timeout=timeout,
+            max_tokens=max_tokens,
         )
         if gem_txt:
             return gem_txt, f"gemini:{gem_model or self.config.gemini_model}"

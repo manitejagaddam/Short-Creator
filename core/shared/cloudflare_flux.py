@@ -1,7 +1,8 @@
 """Shared Cloudflare Workers AI FLUX image generation client.
 
 Supports:
-  - FLUX.2 Klein / Dev (`@cf/black-forest-labs/flux-2-klein-4b`, `flux-2-klein-9b`)
+  - FLUX.2 Klein (`@cf/black-forest-labs/flux-2-klein-4b`, the only FLUX.2 model with verified
+    neuron pricing in `core.shared.ai_quota`)
     via `multipart/form-data` with native 9:16 (`768x1344`) dimensions and optional
     `input_image_0` reference image for multi-scene character/style continuity.
   - Legacy FLUX.1 (`@cf/black-forest-labs/flux-1-schnell`) via JSON fallback when a
@@ -157,7 +158,8 @@ def _run_flux2_multipart(
 
             if deadline is not None and time.monotonic() >= deadline:
                 return None, False
-            if not ai_quota.image(account_id, model, width, height, ref_image_path if include_ref else None):
+            ticket = ai_quota.image(account_id, model, width, height, ref_image_path if include_ref else None)
+            if not ticket:
                 return None, False
             try:
                 resp = requests.post(
@@ -174,6 +176,7 @@ def _run_flux2_multipart(
             if _is_quota_exhausted(resp):
                 return None, True
             if resp.status_code == 400:
+                ai_quota.refund(ticket)
                 schema_rejected = True
                 break
             if resp.status_code in (429, 500, 502, 503, 504):
@@ -237,7 +240,8 @@ def _run_flux_json(
         for attempt in range(max(1, max_retries)):
             if deadline is not None and time.monotonic() >= deadline:
                 return None, False
-            if not ai_quota.image(account_id, model, width, height):
+            ticket = ai_quota.image(account_id, model, width, height)
+            if not ticket:
                 return None, False
             try:
                 resp = requests.post(
@@ -254,6 +258,7 @@ def _run_flux_json(
             if _is_quota_exhausted(resp):
                 return None, True
             if resp.status_code == 400:
+                ai_quota.refund(ticket)
                 schema_rejected = True
                 break
             if resp.status_code in (429, 500, 502, 503, 504):
@@ -355,74 +360,78 @@ def call_cloudflare_flux_image(
             except Exception:
                 pass
 
-    if is_flux2_model(chosen_model):
-        raw, quota_hit = _run_flux2_multipart(
+    try:
+        if is_flux2_model(chosen_model):
+            raw, quota_hit = _run_flux2_multipart(
+                account_id=acc,
+                api_token=tok,
+                model=chosen_model,
+                prompt=clean_prompt,
+                width=width,
+                height=height,
+                ref_image_path=ref_image_path,
+                timeout=timeout,
+                max_retries=max_retries,
+                deadline=deadline,
+            )
+            if raw:
+                return raw
+            if quota_hit:
+                _notify_quota()
+                return None
+            fb = str(fallback_model or "").strip()
+            if is_landscape and is_flux1_schnell(fb):
+                logger.info(
+                    "Skipping '%s' square JSON fallback for landscape request (%dx%d)",
+                    fb,
+                    int(width),
+                    int(height),
+                )
+                fb = ""
+            if free_tier_only and fb and not fb.startswith("@cf/"):
+                fb = ""
+            if fb and fb != chosen_model and not is_flux2_model(fb):
+                raw_fb, fb_quota = _run_flux_json(
+                    account_id=acc,
+                    api_token=tok,
+                    model=fb,
+                    prompt=clean_prompt,
+                    width=width,
+                    height=height,
+                    steps=steps,
+                    seed=seed,
+                    timeout=timeout,
+                    max_retries=max_retries,
+                    deadline=deadline,
+                )
+                if fb_quota:
+                    _notify_quota()
+                    return None
+                if raw_fb:
+                    return raw_fb
+            _refund_if_needed()
+            return None
+
+        raw_json, json_quota = _run_flux_json(
             account_id=acc,
             api_token=tok,
             model=chosen_model,
             prompt=clean_prompt,
             width=width,
             height=height,
-            ref_image_path=ref_image_path,
+            steps=steps,
+            seed=seed,
             timeout=timeout,
             max_retries=max_retries,
             deadline=deadline,
         )
-        if raw:
-            return raw
-        if quota_hit:
+        if json_quota:
             _notify_quota()
             return None
-        fb = str(fallback_model or "").strip()
-        if is_landscape and is_flux1_schnell(fb):
-            logger.info(
-                "Skipping '%s' square JSON fallback for landscape request (%dx%d)",
-                fb,
-                int(width),
-                int(height),
-            )
-            fb = ""
-        if free_tier_only and fb and not fb.startswith("@cf/"):
-            fb = ""
-        if fb and fb != chosen_model and not is_flux2_model(fb):
-            raw_fb, fb_quota = _run_flux_json(
-                account_id=acc,
-                api_token=tok,
-                model=fb,
-                prompt=clean_prompt,
-                width=width,
-                height=height,
-                steps=steps,
-                seed=seed,
-                timeout=timeout,
-                max_retries=max_retries,
-                deadline=deadline,
-            )
-            if fb_quota:
-                _notify_quota()
-                return None
-            if raw_fb:
-                return raw_fb
+        if raw_json:
+            return raw_json
         _refund_if_needed()
         return None
-
-    raw_json, json_quota = _run_flux_json(
-        account_id=acc,
-        api_token=tok,
-        model=chosen_model,
-        prompt=clean_prompt,
-        width=width,
-        height=height,
-        steps=steps,
-        seed=seed,
-        timeout=timeout,
-        max_retries=max_retries,
-        deadline=deadline,
-    )
-    if json_quota:
-        _notify_quota()
-        return None
-    if raw_json:
-        return raw_json
-    _refund_if_needed()
-    return None
+    except ValueError:
+        _refund_if_needed()
+        raise

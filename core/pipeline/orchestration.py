@@ -74,6 +74,7 @@ class OrchestrationMixin:
     def run_sunday_analytics(self, dry_run: bool = False) -> dict[str, Any]:
         """Collect insights, engagement, SlotOptimizer recs, apply Sunday decisions, and write weekly_report."""
         from core.engagement import ChannelEngagementManager
+        from core.shared.quota_ledger import COST_TABLE
         from core.telemetry import SlotOptimizer, SundayAnalyticsReporter
 
         try:
@@ -93,6 +94,18 @@ class OrchestrationMixin:
             engagement_summary = eng.sync_engagement(dry_run=dry_run)
         except Exception as exc:
             engagement_summary = {"ok": False, "error": self.redact(str(exc))}
+        if not dry_run and engagement_summary.get("ok") is not False:
+            list_units = int(engagement_summary.get("yt_list_calls") or 0) * COST_TABLE["list"]
+            if list_units > 0:
+                self.quota.record(list_units, "list")
+            comment_replies = engagement_summary.get("comment_replies") or {}
+            reply_calls = int(
+                comment_replies["attempted_count"]
+                if comment_replies.get("attempted_count") is not None
+                else (comment_replies.get("replied_count") or 0)
+            )
+            if reply_calls > 0:
+                self.quota.record(reply_calls * COST_TABLE["comment"], "comment")
 
         opt_configs = list(self.lock.registry) if self.lock and self.lock.registry else [self.cfg]
         if all(c.slug != self.cfg.slug for c in opt_configs):
@@ -129,6 +142,10 @@ class OrchestrationMixin:
             low_view_refreshes = eng.refresh_low_view_titles(episodes, dry_run=dry_run)
         except Exception as exc:
             low_view_refreshes = {"ok": False, "updated_count": 0, "error": self.redact(str(exc))}
+        if not dry_run:
+            updated_count = int(low_view_refreshes.get("updated_count") or 0)
+            if updated_count > 0:
+                self.quota.record(updated_count * COST_TABLE["video_update"], "video_update")
 
         episodes_changed = bool(
             not dry_run

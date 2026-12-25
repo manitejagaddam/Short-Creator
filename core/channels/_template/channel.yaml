@@ -78,4 +78,4 @@ extra:
   seed_meta_comments: false
   script_batch_size: 2
   batch_cadence_days: 2
-  sunday_analytics_cron_utc: "30 15 * * 0"
+  sunday_analytics_cron_utc: "55 15 * * 0"

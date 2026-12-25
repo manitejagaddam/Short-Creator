@@ -56,6 +56,16 @@ def smoke(root, tiny):
         ok, sample = cap.read()
         cap.release()
         assert ok and np.count_nonzero(sample[880:990].min(axis=2) > 230) > 100
+        # Verify long_series >= 4 renders cleanly WITH the real transparent mascot overlay.
+        ep4 = dict(ep)
+        ep4.update(series_fields(4), story_override=story, media_attributions=[dict(source="NASA")])
+        assert ep4["use_mascot"] is True
+        master4, _ = render_long_episode(ep4, paths, audio, root / "series4", teaser=False)
+        check(master4, (1920, 1080), 11)
+        cap4 = cv2.VideoCapture(str(master4))
+        ok4, sample4 = cap4.read()
+        cap4.release()
+        assert ok4 and np.mean(np.abs(sample4[630:870, 1460:1700].astype(np.float32) - sample[630:870, 1460:1700].astype(np.float32))) > 1.0
         if len(sys.argv) > 2:
             cv2.imwrite(sys.argv[2], cv2.resize(sample, (960,540)))
     else:

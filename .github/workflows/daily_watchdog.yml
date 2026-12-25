@@ -106,7 +106,7 @@ jobs:
           }
           try:
               runs = gh_json(
-                  f"repos/{os.environ['GH_REPO']}/actions/workflows/{workflow}/runs?per_page=20"
+                  f"repos/{os.environ['GH_REPO']}/actions/workflows/{workflow}/runs?per_page=30"
               ).get("workflow_runs") or []
               if runs:
                   latest = runs[0]
@@ -122,7 +122,7 @@ jobs:
                       if c_dt.date() < target_date:
                           break
                       continue
-                  if checked_jobs >= 8:
+                  if checked_jobs >= 30:
                       break
                   checked_jobs += 1
                   try:
@@ -297,7 +297,7 @@ jobs:
           }
           try:
               runs = gh_json(
-                  f"repos/{os.environ['GH_REPO']}/actions/workflows/{workflow}/runs?per_page=20"
+                  f"repos/{os.environ['GH_REPO']}/actions/workflows/{workflow}/runs?per_page=30"
               ).get("workflow_runs") or []
               if runs:
                   latest = runs[0]
@@ -313,7 +313,7 @@ jobs:
                       if c_dt.date() < target_date:
                           break
                       continue
-                  if checked_jobs >= 8:
+                  if checked_jobs >= 30:
                       break
                   checked_jobs += 1
                   try:

@@ -78,8 +78,13 @@ def already_delivered(channel, slot, target_date=None):
     folder, _, tracker = CHANNELS[channel]
     path = Path(folder) / "data" / tracker
     logical_date = resolve_target_date(target_date)
-    return any(row.get("slot") == slot and fully_delivered(row, logical_date)
-               for row in json.loads(path.read_text(encoding="utf8"))["episodes"])
+    target_iso = logical_date.isoformat()
+    return any(
+        row.get("slot") == slot
+        and (not row.get("scheduled_date") or str(row.get("scheduled_date"))[:10] == target_iso)
+        and fully_delivered(row, logical_date)
+        for row in json.loads(path.read_text(encoding="utf8"))["episodes"]
+    )
 
 
 def bonus_blocker(channel, target_date=None):
@@ -114,7 +119,11 @@ def plan(env):
     if env.get("INPUT_DRY_RUN") == "true" or action == "dry_run":
         return "python"
     if action == "nightly":
-        reason = bonus_blocker(channel)
+        reason = (
+            bonus_blocker(channel, target_date=logical_date)
+            if has_explicit_date
+            else bonus_blocker(channel)
+        )
         if reason:
             outcome = (
                 "late_missed_window"

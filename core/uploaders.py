@@ -7,11 +7,13 @@ Wraps `core.shared.youtube_core` and `core.shared.cloudinary_client` using expli
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig
+from core.shared.quota_ledger import COST_TABLE
 from core.shared.cloudinary_client import (
     check_ig_publishing_limit,
     delete_from_cloudinary,
@@ -384,6 +386,7 @@ class YouTubeChannelUploader:
         privacy: str | None = None,
         position: int | None = None,
         existing_playlists: dict[str, str] | None = None,
+        on_quota: Callable[[int, str], Any] | None = None,
     ) -> str | None:
         """Ensure target YouTube playlist exists and insert the episode's video ID."""
         access_token = self._assert_lock_and_token(
@@ -397,23 +400,69 @@ class YouTubeChannelUploader:
             or self.cfg.display_name
         ).strip()
         pl_id = str(ep.get("youtube_playlist_id") or "").strip()
+        used_cached_pl_id = bool(pl_id)
+
+        def _charge(units: int, label: str) -> None:
+            if on_quota is not None and units > 0:
+                on_quota(units, label)
+
+        def _is_playlist_not_found(exc: Exception) -> bool:
+            return bool(re.search(r"failed \(404\)|playlistNotFound", str(exc), re.IGNORECASE))
+
+        def _resolve_or_create_playlist(
+            *,
+            skip_id: str = "",
+            ignore_existing_cache: bool = False,
+        ) -> tuple[str, bool]:
+            if existing_playlists is not None and not ignore_existing_cache:
+                known = existing_playlists
+            else:
+                try:
+                    known = list_my_playlists(access_token)
+                finally:
+                    _charge(COST_TABLE["list"], "list")
+            candidate = str(known.get(pname) or "").strip()
+            if candidate and candidate != skip_id:
+                return candidate, False
+            try:
+                created_id = create_playlist(
+                    access_token,
+                    pname,
+                    playlist_description,
+                    privacy=privacy or self.cfg.default_privacy or "public",
+                )
+            finally:
+                _charge(COST_TABLE["playlist_create"], "playlist_create")
+            return created_id, True
 
         freshly_created = False
         if not pl_id:
-            known = existing_playlists if existing_playlists is not None else list_my_playlists(access_token)
-            pl_id = known.get(pname, "")
-        if not pl_id:
-            pl_id = create_playlist(
-                access_token,
-                pname,
-                playlist_description,
-                privacy=privacy or self.cfg.default_privacy or "public",
-            )
-            freshly_created = True
+            pl_id, freshly_created = _resolve_or_create_playlist()
         ep["youtube_playlist_id"] = pl_id
 
         if vid:
-            items: dict[str, Any] = {} if freshly_created else list_playlist_videos(access_token, pl_id)
+            items: dict[str, Any] = {}
+            if not freshly_created:
+                try:
+                    try:
+                        items = list_playlist_videos(access_token, pl_id)
+                    finally:
+                        _charge(COST_TABLE["list"], "list")
+                except RuntimeError as exc:
+                    if not (used_cached_pl_id and _is_playlist_not_found(exc)):
+                        raise
+                    stale_id = pl_id
+                    ep.pop("youtube_playlist_id", None)
+                    pl_id, freshly_created = _resolve_or_create_playlist(
+                        skip_id=stale_id,
+                        ignore_existing_cache=True,
+                    )
+                    ep["youtube_playlist_id"] = pl_id
+                    if not freshly_created:
+                        try:
+                            items = list_playlist_videos(access_token, pl_id)
+                        finally:
+                            _charge(COST_TABLE["list"], "list")
             if vid not in items:
                 if freshly_created:
                     import time as _time
@@ -421,7 +470,10 @@ class YouTubeChannelUploader:
                     _time.sleep(2.5)
                 raw_pos = position if position is not None else (int(ep.get("playlist_order") or 1) - 1)
                 pos = min(len(items), max(0, int(raw_pos)))
-                add_video_to_playlist(access_token, pl_id, vid, position=pos)
+                try:
+                    add_video_to_playlist(access_token, pl_id, vid, position=pos)
+                finally:
+                    _charge(COST_TABLE["playlist_insert"], "playlist_insert")
         return pl_id
 
     def sync_playlists(
@@ -537,11 +589,14 @@ class YouTubeChannelUploader:
         logger: Any = None,
     ) -> dict[str, str] | None:
         """Upload a .srt/.vtt caption track to a published YouTube Short (`youtube.force-ssl`)."""
+        cpath = Path(caption_path)
+        if not video_id or not cpath.is_file():
+            return None
         access_token = self._assert_lock_and_token(verify_live=False, require_playlist_scope=True)
         return upload_video_caption(
             access_token,
             video_id,
-            caption_path,
+            cpath,
             language=language,
             name=name,
             logger=logger,
@@ -712,8 +767,12 @@ class MetaChannelUploader:
             raise FileNotFoundError(f"Video file not found: {video_path}")
 
         ig_rep = self.check_instagram_config(verify_live=False)
-        if ig_rep["collision_blocked"] or (
-            not ig_rep["ready_to_upload"] and not preset_url.startswith(("http://", "https://"))
+        has_preset_url = preset_url.startswith(("http://", "https://"))
+        if (
+            ig_rep["collision_blocked"]
+            or not ig_rep["has_ig_user_id"]
+            or not ig_rep["has_meta_access_token"]
+            or (not ig_rep["ready_to_upload"] and not has_preset_url)
         ):
             raise RuntimeError(
                 f"Instagram upload blocked/not ready for '{self.cfg.slug}': "

@@ -15,6 +15,7 @@ import base64
 import json
 import logging
 import os
+import re
 import subprocess
 import threading
 import time
@@ -452,7 +453,7 @@ class GeminiTTSProvider(TTSProvider):
                 return self._call_interactions(content_items, self.fallback_model, voice_name)
             raise
 
-    def _synthesize_generate_content_25(self, text: str, style_prompt: str) -> tuple[bytes, str]:
+    def _synthesize_generate_content_25(self, text: str, style_prompt: str, voice_name: str | None = None) -> tuple[bytes, str]:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
         prompt_text = f"{style_prompt}\n\nRead aloud clearly for kids:\n{text}" if style_prompt else text
         payload = {
@@ -461,7 +462,7 @@ class GeminiTTSProvider(TTSProvider):
                 "responseModalities": ["AUDIO"],
                 "speechConfig": {
                     "voiceConfig": {
-                        "prebuiltVoiceConfig": {"voiceName": self.voice},
+                        "prebuiltVoiceConfig": {"voiceName": (voice_name or self.voice).strip() or self.voice},
                     }
                 },
             },
@@ -490,8 +491,17 @@ class GeminiTTSProvider(TTSProvider):
         active_voice = (voice or self.voice).strip() or self.voice
 
         if "2.5" in self.model:
-            joined = " ".join(str(t.get("text") or "").strip() for t in turns if str(t.get("text") or "").strip())
-            audio_bytes, mime_type = self._synthesize_generate_content_25(joined, default_style)
+            cleaned_parts: list[str] = []
+            for t in turns:
+                txt = str(t.get("text") or "").strip()
+                txt = re.sub(r"<\s*short\s+pause\s*>", " ", txt, flags=re.IGNORECASE)
+                txt = " ".join(txt.split())
+                if txt:
+                    cleaned_parts.append(txt)
+            joined = " ".join(cleaned_parts)
+            if not joined:
+                raise ValueError("synthesize_turns requires at least one non-empty text turn.")
+            audio_bytes, mime_type = self._synthesize_generate_content_25(joined, default_style, active_voice)
         else:
             content_items: list[dict[str, Any]] = []
             for item in turns:

@@ -229,18 +229,33 @@ SEARCH = {
 }
 
 
+def resolve_launch_start_date(cfg, state=None):
+    override = cfg.setting("LAUNCH_START_DATE", "")
+    state_raw = (state or {}).get("launch_start_date") or ""
+    raw = (
+        override.strip()
+        if isinstance(override, str) and override.strip()
+        else (str(state_raw).strip() if state_raw else cfg.launch_start_date)
+    )
+    return dt.date.fromisoformat(str(raw).strip()[:10])
+
+
 def source_rows(category, day, subject=None):
     headers = {"User-Agent": "TinyGeniusTopics/1.0 (educational topic research)"}
     if category == "daily":
-        response = requests.get(
-            "https://www.sciencedaily.com/rss/top/science.xml",
-            headers=headers,
-            timeout=12,
-        )
-        response.raise_for_status()
+        try:
+            response = requests.get(
+                "https://www.sciencedaily.com/rss/top/science.xml",
+                headers=headers,
+                timeout=12,
+            )
+            response.raise_for_status()
+            root = ElementTree.fromstring(response.content)
+        except (requests.RequestException, ElementTree.ParseError):
+            return
         from email.utils import parsedate_to_datetime
 
-        for item in ElementTree.fromstring(response.content).findall("./channel/item"):
+        for item in root.findall("./channel/item"):
             try:
                 published = (
                     parsedate_to_datetime(item.findtext("pubDate"))
@@ -450,6 +465,17 @@ def _validate_story_call(draft, cfg, topic, item, request):
                 raise StoryRevision(
                     "Every line needs Telugu script narration and a matching Roman Tenglish caption."
                 )
+        if not isinstance(draft.get("takeaway"), str) or not draft["takeaway"].strip():
+            raise StoryRevision("Provide a non-empty takeaway string summarizing the story.")
+        if not isinstance(draft.get("guess_prompt"), str) or not draft["guess_prompt"].strip():
+            raise StoryRevision("Provide a non-empty guess_prompt question string.")
+        cheat_sheet = draft.get("cheat_sheet")
+        if (
+            not isinstance(cheat_sheet, list)
+            or not cheat_sheet
+            or not all(isinstance(item_txt, str) and item_txt.strip() for item_txt in cheat_sheet)
+        ):
+            raise StoryRevision("Provide cheat_sheet as a non-empty list of short strings.")
     else:
         check_narration(scenes, tiny=False)
 
@@ -844,7 +870,7 @@ def prepare(runner, state, *, live, slot="all", due=None):
     cfg = runner.cfg
     today = runner.now().date().isoformat()
     episodes = state["episodes"]
-    day = (runner.now().date() - dt.date.fromisoformat(cfg.launch_start_date)).days + 1
+    day = (runner.now().date() - resolve_launch_start_date(cfg, state)).days + 1
     history = list(episodes)
     longs = cfg.paths.data_dir / "long_episodes.json"
     if longs.exists():

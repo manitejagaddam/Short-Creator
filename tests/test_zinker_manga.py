@@ -675,3 +675,580 @@ class Originals(unittest.TestCase):
             [w for w in long_ig.split() if w.startswith("#")],
             p._MANGA_IG_HASHTAGS.split(),
         )
+
+    def test_validate_rejects_proper_names_and_titles_are_scrubbed(self):
+        bad_title = script()
+        bad_title["title"] = "Zink's Trick"
+        with self.assertRaisesRegex(ValueError, "Character proper name not allowed"):
+            s.validate(bad_title)
+
+        bad_line = script()
+        bad_line["lines"][2] = "On day 2 Rohan moved the chalk box quietly."
+        with self.assertRaisesRegex(ValueError, "Character proper name not allowed"):
+            s.validate(bad_line)
+
+        v = Memory()
+        season = {"title": "Zink's Last Bench", "outline": ["beat"] * 14, "cast": {}}
+        state = {"episodes": [], "editions": {}}
+        ep_script = script()
+        ep_script["title"] = "Priya's Lunchbox"
+        runner = Mock()
+        runner.now.return_value = dt.datetime(2026, 12, 25, 12)
+        runner.quota.can_upload.return_value = True
+        runner.quota.can_spend.return_value = True
+        runner.yt.upload_short.return_value = {"video_id": "v-scrub"}
+        with (
+            patch.object(p, "write_story", return_value=ep_script),
+            patch.object(p, "materialize", return_value=Path("short.mp4")),
+        ):
+            p.daily(runner, v, season, state, Path("."), Mock())
+        yt_title = runner.yt.upload_short.call_args.kwargs["title"]
+        self.assertEqual(find_names(yt_title), [])
+
+        rows = [
+            {
+                "number": 1,
+                "key": "e001",
+                "day": "2026-12-14",
+                "video": "v1",
+                "title": "Ep1",
+            }
+        ]
+        ed_state = {"episodes": rows, "editions": {}}
+        runner.yt.upload_long_video.return_value = {"video_id": "w-scrub"}
+        runner.yt.ensure_playlist_and_add.return_value = "PL1"
+        with patch(
+            "zinker.manga.movies.assemble",
+            return_value=(Path("movie.mp4"), "desc"),
+        ):
+            p.editions(runner, Memory(), season, ed_state, Path("."))
+        long_title = runner.yt.upload_long_video.call_args.kwargs["title"]
+        self.assertEqual(find_names(long_title), [])
+
+    def test_replenish_skips_corrupt_existing_and_catches_runtime_error(self):
+        v = Memory()
+        v.put("opening.json", [script()] * 14)
+        v.put("e015/script.json", {"title": "Broken"})
+        season = {"outline": ["beat"] * 90, "cast": {}}
+        client = Mock()
+        client.generate_json.return_value = (script(), "mock")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            s.replenish(v, season, 3, client)
+        self.assertIn("manga_invalid_existing_script episode=15", buf.getvalue())
+        self.assertTrue(v.get("e016/script.json"))
+        self.assertTrue(v.get("e017/script.json"))
+        self.assertEqual(client.generate_json.call_count, 2)
+
+        def read_corrupt(vault, n):
+            if n == 15:
+                raise json.JSONDecodeError("bad", "{", 1)
+            return vault.read(f"e{n:03}/script.json")
+
+        v2 = Memory()
+        v2.put("opening.json", [script()] * 14)
+        buf2 = io.StringIO()
+        with (
+            patch.object(s, "read_story", side_effect=read_corrupt),
+            redirect_stdout(buf2),
+        ):
+            s.replenish(v2, season, 2, Mock(generate_json=Mock(return_value=(script(), "m"))))
+        self.assertIn("manga_corrupt_script episode=15", buf2.getvalue())
+        self.assertTrue(v2.get("e016/script.json"))
+
+        buf3 = io.StringIO()
+        with (
+            patch.object(p, "replenish", side_effect=RuntimeError("Writer unavailable")),
+            redirect_stdout(buf3),
+        ):
+            p._replenish_after_daily(v2, season, 2, Mock())
+        self.assertIn(
+            "::warning::manga_replenish_deferred reason=writer_unavailable",
+            buf3.getvalue(),
+        )
+
+    def test_main_sync_pages_does_not_mask_active_exception(self):
+        v = Memory()
+        v.put("season.json", {"title": "Pilot", "outline": ["beat"] * 90, "cast": {}})
+        v.put(p.STATE, {"episodes": [], "editions": {}})
+        cfg = Mock()
+        cfg.get_llm_config.return_value = {}
+        runner = Mock()
+        runner.now.return_value = dt.datetime(2026, 12, 24, 12)
+        buf = io.StringIO()
+        with (
+            patch("zinker.runner._build_zinker_runner", return_value=(cfg, None, runner)),
+            patch.object(p, "Vault", return_value=v),
+            patch.object(p, "LLMClient", return_value=Mock()),
+            patch.object(p, "daily", side_effect=RuntimeError("primary failure")),
+            patch.object(p, "sync_pages", side_effect=RuntimeError("sync boom")),
+            patch.object(sys, "argv", ["pipeline.py", "daily", "--live"]),
+            redirect_stdout(buf),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "primary failure"):
+                p.main()
+        self.assertIn(
+            "::warning::manga_sync_pages_failed_after_error type=RuntimeError",
+            buf.getvalue(),
+        )
+
+    def test_illustrate_disables_flux1_square_fallback(self):
+        from io import BytesIO
+        from PIL import Image
+
+        img_buf = BytesIO()
+        Image.new("RGB", (768, 1344), (10, 20, 30)).save(img_buf, "PNG")
+        cfg = Mock()
+        cfg.setting.return_value = "tok"
+        season = {"cast": {"boy": "student"}, "look": "manga"}
+        with patch.object(
+            s, "call_cloudflare_flux_image", return_value=img_buf.getvalue()
+        ) as flux:
+            out = s.illustrate(cfg, season, script(), 0, Path("ref.png"))
+        self.assertTrue(out)
+        self.assertEqual(flux.call_args.kwargs["fallback_model"], "")
+
+    def test_playlist_charges_after_success_and_editions_retries_with_receipt(self):
+        v = Memory()
+        runner = Mock()
+        runner.quota.can_spend.return_value = True
+        runner.yt.ensure_playlist_and_add.return_value = None
+        self.assertIsNone(p.playlist(runner, v, "e001", "vid1", "PL", 0))
+        runner.quota.record.assert_not_called()
+
+        runner.yt.ensure_playlist_and_add.return_value = "PL-OK"
+        self.assertTrue(p.playlist(runner, v, "e001", "vid1", "PL", 0))
+        runner.quota.record.assert_called_once_with(
+            105, "playlist_insert", operation_id="originals-playlist-e001"
+        )
+
+        v2 = Memory()
+        v2.put("part01/youtube/receipt.json", {"video_id": "w1"})
+        state = {
+            "episodes": [
+                {"number": 1, "key": "e001", "day": "2026-12-14", "video": "v1", "title": "Ep1"}
+            ],
+            "editions": {},
+        }
+        season = {"title": "Pilot", "outline": ["beat"] * 14}
+        runner2 = Mock()
+        runner2.now.return_value = dt.datetime(2026, 12, 25, 12)
+        runner2.quota.can_upload.return_value = False
+        runner2.quota.can_spend.side_effect = lambda units, reserve=0: units == 105
+        runner2.yt.ensure_playlist_and_add.return_value = "PL-W1"
+        with patch("zinker.manga.movies.assemble") as asm:
+            p.editions(runner2, v2, season, state, Path("."))
+        asm.assert_not_called()
+        runner2.yt.upload_long_video.assert_not_called()
+        self.assertEqual(state["editions"]["part01"]["video"], "w1")
+
+    def test_movies_assemble_missing_blob_raises_runtime_error(self):
+        from zinker.manga import movies
+
+        v = Memory()
+        with tempfile.TemporaryDirectory() as td:
+            with self.assertRaisesRegex(RuntimeError, "Missing short video"):
+                movies.assemble(v, Path(td), [{"key": "e002", "number": 2, "title": "T"}])
+
+            v.put("e002/short.mp4", b"mp4")
+            with self.assertRaisesRegex(RuntimeError, "Missing panel artwork"):
+                movies.assemble(v, Path(td), [{"key": "e002", "number": 2, "title": "T"}])
+
+    def test_story_voice_and_brain_confession_third_person(self):
+        from zinker.brain import BRAIN_FILE, DEFAULT_HOOK_FRAMEWORKS
+        from zinker.story_voice import review
+
+        for pronoun in ("me", "us", "mine", "ours"):
+            with self.subTest(pronoun=pronoun):
+                self.assertIn(
+                    "third person",
+                    review([f"The bell saved {pronoun} right before class."]),
+                )
+        confession = DEFAULT_HOOK_FRAMEWORKS["confession"]
+        self.assertIsNone(review([confession["example"]]))
+        self.assertNotIn("First-person", confession["formula"])
+
+        brain_data = json.loads(BRAIN_FILE.read_text(encoding="utf-8"))
+        brain_confession = brain_data["hook_frameworks"]["confession"]
+        self.assertEqual(brain_confession["formula"], confession["formula"])
+        self.assertEqual(brain_confession["example"], confession["example"])
+        self.assertNotIn("First-person", brain_confession["formula"])
+        self.assertIsNone(review([brain_confession["example"]]))
+
+    def test_insights_observe_exception_is_guarded(self):
+        from zinker import insights_engine as ie
+
+        buf = io.StringIO()
+        with (
+            tempfile.TemporaryDirectory() as td,
+            patch.object(ie, "load_zinker_env"),
+            patch.object(
+                ie,
+                "_collect_youtube_insights",
+                return_value={"ok": False, "videos": [], "comments": [], "errors": []},
+            ),
+            patch.object(
+                ie,
+                "_collect_meta_insights",
+                return_value={"ok": False, "ig_media": [], "fb_videos": [], "comments": [], "errors": []},
+            ),
+            patch.object(ie, "_llm_synthesize_insights", return_value=None),
+            patch.object(ie, "INSIGHTS_FILE", Path(td) / "insights.json"),
+            patch.object(ie, "BRAIN_FILE", Path(td) / "brain.json"),
+            patch.object(ie, "EPISODES_FILE", Path(td) / "missing.json"),
+            patch("script_creator.metrics.observe", side_effect=RuntimeError("db down")),
+            redirect_stdout(buf),
+        ):
+            payload = ie.sync_zinker_insights(apply_to_queue=False, channel_cfg=Mock())
+        self.assertIn("updated_at", payload)
+        self.assertIn("::warning::zinker_metrics_observe_failed type=RuntimeError", buf.getvalue())
+
+    def test_upload_guard_meta_and_long_runner_quota_and_cloudinary_filter(self):
+        from core.pipeline.upload_guard import guarded
+        from core.shared.quota_ledger import COST_TABLE, YouTubeQuotaLedger
+        from zinker import flux_visuals as zf
+        from zinker import long_runner as lr
+
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ, AI_QUOTA_STORE="local"
+        ):
+            ep = {"episode_id": 2}
+            runner = Mock()
+            runner.cfg.slug = "zinker"
+            runner.now.return_value.isoformat.return_value = "2026-12-25T16:50:00+05:30"
+            runner.quota = YouTubeQuotaLedger(Path(td) / "yt.json")
+            upload = Mock(
+                return_value={
+                    "video_id": "yt123",
+                    "url": "https://www.youtube.com/watch?v=yt123",
+                    "thumbnail_attempted": "1",
+                    "captions_attempted": "1",
+                    "caption_id": "cap9",
+                    "comment_id": "cmt9",
+                }
+            )
+            wrap = guarded(runner, ep, "youtube", Mock(), upload, long=True)
+            res1 = wrap(title="Long Ep", video_url="render")
+            res2 = wrap(title="Long Ep", video_url="render")
+            upload.assert_called_once()
+            self.assertEqual(
+                set(ep["upload_operations"]["youtube"]["receipt"]),
+                {"video_id", "url"},
+            )
+            for res in (res1, res2):
+                self.assertEqual(res["thumbnail_attempted"], "1")
+                self.assertEqual(res["captions_attempted"], "1")
+                self.assertEqual(res["caption_id"], "cap9")
+                self.assertEqual(res["comment_id"], "cmt9")
+                self.assertTrue(res["operation_id"])
+                self.assertTrue(res["quota_day"])
+
+            # Verify _publish_long_episode records thumbnail + caption + comment idempotently,
+            # and skips comment 50u when comment_id is absent.
+            state_path = Path(td) / "long.json"
+            pub_ep = {
+                "episode_id": 2,
+                "title": "Long Ep",
+                "status": "video_ready",
+                "story_override": {"scenes": []},
+            }
+            out_dir = Path(td) / "out"
+            out_dir.mkdir()
+            mp4_16 = out_dir / "v16.mp4"
+            mp4_9 = out_dir / "v9.mp4"
+            thumb = out_dir / "thumb.png"
+            srt = out_dir / "v16.srt"
+            for f in (mp4_16, mp4_9, thumb, srt):
+                f.write_bytes(b"data")
+            pub_runner = Mock()
+            pub_runner.cfg.slug = "zinker"
+            pub_runner.cfg.extra = {"fb_upload_mode": "off"}
+            pub_runner.cfg.made_for_kids = False
+            pub_runner.cfg.has_target.side_effect = lambda t: t == "yt"
+            pub_runner.now.return_value = dt.datetime(2026, 12, 25, 17, 0, tzinfo=dt.timezone.utc)
+            pub_runner.quota = YouTubeQuotaLedger(Path(td) / "yt_pub.json")
+            pub_runner.yt.check_youtube_config.return_value = {"ready_to_upload": True}
+            pub_runner.yt.upload_long_video.return_value = {
+                "video_id": "pub2",
+                "url": "https://www.youtube.com/watch?v=pub2",
+                "thumbnail_attempted": "1",
+                "captions_attempted": "1",
+                "caption_id": "cap2",
+            }
+            pub_runner.yt.ensure_playlist_and_add.return_value = None
+            with (
+                patch.object(lr, "_resolve_long_outputs", return_value=(mp4_16, mp4_9, thumb)),
+                patch.object(
+                    lr,
+                    "build_long_episode_metadata",
+                    return_value={
+                        "youtube_title": "Long Ep",
+                        "youtube_description": "Desc",
+                        "youtube_tags": ["comedy"],
+                        "youtube_comment_cta": "Comment!",
+                    },
+                ),
+                patch.object(lr, "save_long_episodes_doc"),
+                patch.object(lr, "_sync_long_episodes"),
+            ):
+                lr._publish_long_episode(
+                    pub_runner, {"episodes": [pub_ep]}, state_path, pub_ep, force=True
+                )
+            calls = pub_runner.quota._today()["calls"]
+            self.assertEqual(calls.get("upload"), 1)
+            self.assertEqual(calls.get("thumbnail"), 1)
+            self.assertEqual(calls.get("caption"), 1)
+            self.assertNotIn("comment", calls)
+            self.assertNotIn("playlist_insert", calls)
+            self.assertEqual(
+                pub_runner.yt.ensure_playlist_and_add.call_args.kwargs.get("on_quota"),
+                pub_runner.quota.record,
+            )
+            self.assertEqual(
+                pub_runner.quota.used(),
+                COST_TABLE["upload"]
+                + lr.READ_MARGIN_UNITS
+                + COST_TABLE["thumbnail"]
+                + COST_TABLE["caption"],
+            )
+
+            # Verify 404 delete-recovery inside ensure_playlist_and_add is billed strictly via
+            # on_quota against live today (while a replayed prior-day upload stays on its day).
+            pl_ep = {
+                "episode_id": 3,
+                "title": "Long Ep 3",
+                "status": "video_ready",
+                "story_override": {"scenes": []},
+                "upload_operations": {
+                    "youtube": {
+                        "attempt": "yt-op-old",
+                        "status": "confirmed",
+                        "day": "2026-12-20",
+                        "receipt": {
+                            "video_id": "pub3",
+                            "url": "https://www.youtube.com/watch?v=pub3",
+                        },
+                    }
+                },
+            }
+            pl_runner = Mock()
+            pl_runner.cfg.slug = "zinker"
+            pl_runner.cfg.extra = {"fb_upload_mode": "off"}
+            pl_runner.cfg.made_for_kids = False
+            pl_runner.cfg.has_target.side_effect = lambda t: t == "yt"
+            pl_runner.now.return_value = dt.datetime(2026, 12, 25, 17, 0, tzinfo=dt.timezone.utc)
+            pl_runner.quota = YouTubeQuotaLedger(Path(td) / "yt_pl.json")
+            pl_runner.yt.check_youtube_config.return_value = {"ready_to_upload": True}
+
+            def _simulate_404_recovery(_ep, *, video_id, playlist_name, on_quota):
+                on_quota(COST_TABLE["list"], "list")
+                on_quota(COST_TABLE["list"], "list")
+                on_quota(COST_TABLE["playlist_create"], "playlist_create")
+                on_quota(COST_TABLE["playlist_insert"], "playlist_insert")
+                return "PL-RECOVERED"
+
+            pl_runner.yt.ensure_playlist_and_add.side_effect = _simulate_404_recovery
+            with (
+                patch.object(lr, "check_cross_channel_gap", return_value=(True, "")),
+                patch.object(lr, "estimate_due_shorts_yt_units", return_value=0),
+                patch.object(lr, "_resolve_long_outputs", return_value=(mp4_16, mp4_9, thumb)),
+                patch.object(
+                    lr,
+                    "build_long_episode_metadata",
+                    return_value={
+                        "youtube_title": "Long Ep 3",
+                        "youtube_description": "Desc",
+                        "youtube_tags": ["comedy"],
+                        "youtube_comment_cta": "Comment!",
+                    },
+                ),
+                patch.object(lr, "save_long_episodes_doc"),
+                patch.object(lr, "_sync_long_episodes"),
+            ):
+                lr._publish_long_episode(
+                    pl_runner, {"episodes": [pl_ep]}, state_path, pl_ep, force=False
+                )
+            pl_today = pl_runner.quota._today()
+            pl_runner.yt.upload_long_video.assert_not_called()
+            self.assertEqual(pl_ep["youtube_playlist_id"], "PL-RECOVERED")
+            self.assertEqual(pl_today["calls"].get("list"), 2)
+            self.assertEqual(pl_today["calls"].get("playlist_create"), 1)
+            self.assertEqual(pl_today["calls"].get("playlist_insert"), 1)
+            self.assertNotIn("upload", pl_today["calls"])
+            self.assertEqual(
+                pl_runner.quota._data["days"]["2026-12-20"]["used"],
+                COST_TABLE["upload"] + lr.READ_MARGIN_UNITS,
+            )
+            self.assertEqual(
+                pl_runner.quota.used(),
+                2 * COST_TABLE["list"]
+                + COST_TABLE["playlist_create"]
+                + COST_TABLE["playlist_insert"],
+            )
+
+            # Verify failure after list charges only the executed list (1u), not 51u.
+            pl_fail_ep = {
+                "episode_id": 4,
+                "title": "Long Ep 4",
+                "status": "video_ready",
+                "story_override": {"scenes": []},
+                "upload_operations": {
+                    "youtube": {
+                        "attempt": "yt-op-4",
+                        "status": "confirmed",
+                        "day": "2026-12-20",
+                        "receipt": {
+                            "video_id": "pub4",
+                            "url": "https://www.youtube.com/watch?v=pub4",
+                        },
+                    }
+                },
+            }
+            pl_fail_runner = Mock()
+            pl_fail_runner.cfg.slug = "zinker"
+            pl_fail_runner.cfg.extra = {"fb_upload_mode": "off"}
+            pl_fail_runner.cfg.made_for_kids = False
+            pl_fail_runner.cfg.has_target.side_effect = lambda t: t == "yt"
+            pl_fail_runner.now.return_value = dt.datetime(2026, 12, 25, 17, 0, tzinfo=dt.timezone.utc)
+            pl_fail_runner.quota = YouTubeQuotaLedger(Path(td) / "yt_pl_fail.json")
+            pl_fail_runner.yt.check_youtube_config.return_value = {"ready_to_upload": True}
+
+            def _simulate_list_fail(_ep, *, video_id, playlist_name, on_quota):
+                on_quota(COST_TABLE["list"], "list")
+                raise RuntimeError("playlist lookup failed")
+
+            pl_fail_runner.yt.ensure_playlist_and_add.side_effect = _simulate_list_fail
+            with (
+                patch.object(lr, "check_cross_channel_gap", return_value=(True, "")),
+                patch.object(lr, "estimate_due_shorts_yt_units", return_value=0),
+                patch.object(lr, "_resolve_long_outputs", return_value=(mp4_16, mp4_9, thumb)),
+                patch.object(
+                    lr,
+                    "build_long_episode_metadata",
+                    return_value={
+                        "youtube_title": "Long Ep 4",
+                        "youtube_description": "Desc",
+                        "youtube_tags": ["comedy"],
+                        "youtube_comment_cta": "Comment!",
+                    },
+                ),
+                patch.object(lr, "save_long_episodes_doc"),
+                patch.object(lr, "_sync_long_episodes"),
+            ):
+                lr._publish_long_episode(
+                    pl_fail_runner, {"episodes": [pl_fail_ep]}, state_path, pl_fail_ep, force=False
+                )
+            self.assertNotIn("youtube_playlist_id", pl_fail_ep)
+            self.assertEqual(pl_fail_runner.quota.used(), COST_TABLE["list"])
+            self.assertNotIn("playlist_insert", pl_fail_runner.quota._today()["calls"])
+
+            # Verify flux_visuals accepts staged s{sid:02d}_*.png for rendered_scene_ids
+            # and targets only batch_ids when max_new_images=1 (SP02 29/30 scenario).
+            import numpy as np
+            from PIL import Image
+
+            cache_root = Path(td) / "cache"
+            ep_cache = cache_root / "long_ep_02"
+            ep_cache.mkdir(parents=True)
+            arr = np.zeros((768, 1344, 3), dtype=np.uint8)
+            arr[::4, :, :] = 255
+            arr[:, ::4, :] = 180
+            old_s1 = ep_cache / "s01_old_ai_oldhash.png"
+            Image.fromarray(arr).save(old_s1)
+            story = {
+                "scenes": [
+                    {"id": 1, "name": "open", "image_prompt": "Stickman enters room"},
+                    {"id": 2, "name": "end", "image_prompt": "Stickman laughs loudly"},
+                ]
+            }
+            generated_sids = []
+
+            def fake_gen(task, ref_path, abort, **kw):
+                generated_sids.append((task["sid"], ref_path is not None and ref_path.is_file()))
+                Image.fromarray(arr).save(task["cached_png"])
+                return "cloudflare_flux"
+
+            with (
+                patch.object(zf, "V2_CACHE_DIR", cache_root),
+                patch.object(zf, "load_zinker_env"),
+                patch.object(zf, "ensure_v2_dirs"),
+                patch.object(zf, "_generate_one_scene", side_effect=fake_gen),
+            ):
+                imgs = zf.generate_scene_images(
+                    {"episode_id": 2},
+                    story,
+                    Path(td) / "work",
+                    target_w=1344,
+                    target_h=768,
+                    cache_subdir="long_ep_02",
+                    max_new_images=1,
+                    rendered_scene_ids={1},
+                    target_scene_ids=[2],
+                )
+            self.assertEqual(len(imgs), 2)
+            self.assertEqual(generated_sids, [(2, True)])
+
+            # Even without scene 1 on disk, target_scene_ids=[2] generates scene 2 instead of scene 1.
+            old_s1.unlink()
+            generated_sids.clear()
+            with (
+                patch.object(zf, "V2_CACHE_DIR", cache_root),
+                patch.object(zf, "load_zinker_env"),
+                patch.object(zf, "ensure_v2_dirs"),
+                patch.object(zf, "_generate_one_scene", side_effect=fake_gen),
+            ):
+                imgs2 = zf.generate_scene_images(
+                    {"episode_id": 2},
+                    {"scenes": [*story["scenes"], {"id": 3, "name": "third", "image_prompt": "Stickman waves"}]},
+                    Path(td) / "work2",
+                    target_w=1344,
+                    target_h=768,
+                    cache_subdir="long_ep_02",
+                    max_new_images=1,
+                    rendered_scene_ids={1},
+                    target_scene_ids=[3],
+                )
+            self.assertEqual(generated_sids, [(3, False)])
+            self.assertEqual([p.name for p in imgs2], ["scene_02.png", "scene_03.png"])
+
+            # Verify _prep_one_batch does not re-upload cloudinary:// URLs and passes target/rendered ids.
+            stage = Path(td) / "stage"
+            stage.mkdir()
+            (stage / "s01_open_ai_old.png").write_bytes(b"png1")
+            (stage / "s02_end_ai_new.png").write_bytes(b"png2")
+            prep_ep = {
+                "episode_id": 2,
+                "title": "SP02",
+                "status": "rendering_day_2",
+                "scenes_done": 1,
+                "rendered_scene_ids": [1],
+                "staged_scenes_urls": {"s01_open_ai_old.png": "cloudinary://zk/s01"},
+                "max_images_per_day": 10,
+                "story_override": {"scenes": [{"id": i} for i in range(1, 13)]},
+            }
+            prep_runner = Mock()
+            prep_runner.cfg.slug = "zinker"
+            prep_runner.cfg.extra = {}
+            prep_runner.cfg.quotas.cloudflare_neurons_day = 10000
+            prep_runner.cfg.quotas.cloudflare_neurons_per_image = 200
+            prep_runner.cfg.paths.data_dir = Path(td)
+            prep_runner.now.return_value = dt.datetime(2026, 12, 25, 17, 0, tzinfo=dt.timezone.utc)
+            prep_runner.store.can_write.return_value = True
+            with (
+                patch.object(lr, "_stage_dir_for", return_value=stage),
+                patch.object(lr, "restore_staged_pngs_from_supabase", return_value=0),
+                patch.object(lr, "estimate_unrendered_shorts_images", return_value=0),
+                patch.object(lr, "image_capacity", return_value=1),
+                patch.object(lr, "can_prep_today", return_value=(True, "")),
+                patch.object(lr, "_call_generate_scene_images", return_value=[]) as call_gen,
+                patch.object(lr, "upload_staged_pngs_to_supabase", return_value={"s02_end_ai_new.png": "cloudinary://zk/s02"}) as up_mock,
+                patch.object(lr, "save_long_episodes_doc"),
+                patch.object(lr, "_sync_long_episodes"),
+            ):
+                lr._prep_one_batch(prep_runner, {"episodes": [prep_ep]}, state_path, prep_ep)
+            self.assertEqual(call_gen.call_args.kwargs["rendered_scene_ids"], {1})
+            self.assertEqual(call_gen.call_args.kwargs["target_scene_ids"], [2])
+            self.assertEqual(
+                [x.name for x in up_mock.call_args.args[2]],
+                ["s02_end_ai_new.png"],
+            )

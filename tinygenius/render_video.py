@@ -18,6 +18,7 @@ from core.shared.media_qa import (
     ease_in_out,
     resolve_font_path,
 )
+from tinygenius.editorial_defaults import MASCOT_DIR, resolve_mascot_path
 
 BASE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BASE_DIR
@@ -320,25 +321,23 @@ def overlay_subtitle(frame_bgr: np.ndarray, card_rgba: np.ndarray, age: float) -
     frame_bgr[y0:y1, x0:x1] = blended.astype(np.uint8)
 
 
-def load_mascot(ep: dict[str, Any] | None = None) -> np.ndarray | None:
+def load_mascot(ep: dict[str, Any] | None = None, mood: str | None = None) -> np.ndarray | None:
     """Load BGRA Lady Mascot sprite for Series 4-6 explainer videos (never Series 1-3)."""
     if not ep:
         return None
     skey = str(ep.get("series_key") or "").strip().lower()
+    series_low = str(ep.get("series") or "").strip().lower()
     if skey in {"devotional_stories", "indian_history_wonders", "animals_inventions"}:
         return None
-    mascot_dir = ROOT_DIR / "web" / "public" / "mascot"
-    preferred = (
-        ("eureka.png", "explaining.png", "waving.png")
-        if ("math" in skey or "science" in skey)
-        else ("explaining.png", "waving.png", "eureka.png")
-    )
-    for name in preferred:
-        cand = mascot_dir / name
-        if cand.is_file():
-            img = cv2.imread(str(cand), cv2.IMREAD_UNCHANGED)
-            if img is not None and img.ndim == 3 and img.shape[2] == 4:
-                return img
+    if not skey and any(k in series_low for k in ("devotional", "bhakti", "history", "legend", "wonder", "animal", "invention")):
+        return None
+    hint = mood or ep.get("mascot_mood") or skey or series_low
+    cand = resolve_mascot_path(str(hint) if hint else None, mascot_dir=MASCOT_DIR)
+    if cand is None:
+        return None
+    img = cv2.imread(str(cand), cv2.IMREAD_UNCHANGED)
+    if img is not None and img.ndim == 3 and img.shape[2] == 4 and img.shape[0] > 0 and img.shape[1] > 0:
+        return img
     return None
 
 
@@ -351,7 +350,7 @@ def overlay_mascot(
     size: int = 340,
 ) -> None:
     """Overlay animated Tiny Genius lady mascot cleanly in lower-right (explainer series ONLY)."""
-    if mascot_bgra is None:
+    if mascot_bgra is None or mascot_bgra.ndim != 3 or mascot_bgra.shape[2] != 4:
         return
     mh, mw = mascot_bgra.shape[:2]
     if mw <= 0 or mh <= 0:

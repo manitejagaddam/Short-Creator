@@ -1,5 +1,20 @@
 import json
 
+from core.shared.util import parse_iso_dt
+
+
+def _compare_ts(our_ts, th_ts):
+    """Compare timestamps as aware datetimes when parseable; return (equal, our_ge)."""
+    our_dt = parse_iso_dt(our_ts)
+    th_dt = parse_iso_dt(th_ts)
+    if our_dt is not None and th_dt is not None:
+        return our_dt == th_dt, our_dt >= th_dt
+    if our_dt is not None:
+        return False, True
+    if th_dt is not None:
+        return False, False
+    return our_ts == th_ts, our_ts >= th_ts
+
 
 def _long_status_rank(raw_status):
     s = str(raw_status or "").strip().lower()
@@ -35,7 +50,8 @@ def merge(ours, theirs, is_long):
             continue
         our_ts = str(e.get("updated_at") or "")
         th_ts = str(cur.get("updated_at") or "")
-        if is_long and our_ts == th_ts:
+        ts_equal, ts_our_ge = _compare_ts(our_ts, th_ts)
+        if is_long and ts_equal:
             our_key = (
                 _long_status_rank(e.get("status")),
                 int(e.get("prep_day_index") or 0),
@@ -48,7 +64,7 @@ def merge(ours, theirs, is_long):
             )
             our_wins = our_key >= th_key
         else:
-            our_wins = our_ts >= th_ts
+            our_wins = ts_our_ge
         winner = dict(e) if our_wins else dict(cur)
         loser = cur if our_wins else e
         for platform, operation in loser.get("upload_operations", {}).items():
@@ -140,7 +156,7 @@ def merge(ours, theirs, is_long):
                             bkey = json.dumps(b, sort_keys=True)
                         batch_map[bkey] = dict(b)
                 winner["batches"] = list(batch_map.values())
-            max_ts = max(our_ts, th_ts)
+            max_ts = our_ts if ts_our_ge else th_ts
             if max_ts:
                 winner["updated_at"] = max_ts
         by_id[eid] = winner

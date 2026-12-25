@@ -108,4 +108,4 @@ extra:
     tech: 1
     god: 1
     free: 1
-  sunday_analytics_cron_utc: "30 15 * * 0"
+  sunday_analytics_cron_utc: "55 15 * * 0"

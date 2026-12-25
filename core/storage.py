@@ -732,6 +732,10 @@ class ChannelSupabaseStore(BaseSupabaseStore):
             merged_cfg["notes"] = state.get("notes", existing_cfg.get("notes", ""))
         if "token_health" in state:
             merged_cfg["token_health"] = state["token_health"]
+        if "slot_recommendations" in state:
+            merged_cfg["slot_recommendations"] = state["slot_recommendations"]
+        if "weekly_report" in state:
+            merged_cfg["weekly_report"] = state["weekly_report"]
         if state.get("last_uploaded_at"):
             merged_cfg["last_uploaded_at"] = str(state["last_uploaded_at"])
         if state.get("last_uploaded_ep_id") is not None:

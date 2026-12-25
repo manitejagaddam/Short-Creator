@@ -6,7 +6,7 @@ Preserves 100% of Zinker's creative rules:
   - Synthesized Karplus-Strong acoustic ukulele BGM & action-synced SFX
   - `voice_only.wav` Whisper word alignment (zero BGM/SFX hallucinations)
   - OpenCV/Pillow/FFmpeg 9:16 cinema renderer (`dramatic_tilt`, speaker pills, tilted SFX stamps)
-  - Visual quality gates (`verify_episode_visuals` + `ZinkerVisualPostponeError`)
+  - Visual postpone guard (`ZinkerVisualPostponeError`)
   - Strictly zero character proper names (`zinker.name_scrub`, the single source of truth)
   - `replenish_queue`: keeps the pending queue stocked with fresh, daily-context-aware premises
 """
@@ -44,7 +44,6 @@ from zinker.config import (
 from zinker.flux_visuals import (
     ZinkerVisualPostponeError,
     generate_scene_images,
-    verify_episode_visuals,
 )
 from zinker.insights_engine import (
     classify_zinker_hook,

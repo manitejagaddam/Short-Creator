@@ -8,7 +8,7 @@ Quota-safe variable N-day cadence (2-4 days for 24-40+ scenes):
     neurons for Zinker's daily Shorts. Wrapped in `try/finally` so even partial batches upload
     newly generated PNGs to Supabase Storage and checkpoint to `long_episodes.json` +
     `zinker_long_episodes`.
-  - Final Render (`video_ready`): verifies visual provenance (`verify_long_visuals`), synthesizes
+  - Final Render (`video_ready`): synthesizes
     multi-voice audio, renders 1920x1080 YouTube master + `.srt` captions + <175s 9:16 IG Reels
     cutdown + 1280x720 thumbnail, and verifies both MP4s with `ffprobe`.
   - Publish (`uploaded`): enforces Shorts YouTube quota reserve (`estimate_due_shorts_yt_units`)
@@ -57,7 +57,6 @@ from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.whisper_align import build_srt_chunks
 from core.shared.youtube_core import extract_video_id
-from zinker import flux_visuals as _flux_visuals
 from zinker import long_renderer as _long_renderer
 from zinker.audio_engine import synthesize_v2_audio
 from zinker.config import V2_CACHE_DIR, V2_LOGS_DIR, ensure_v2_dirs, slugify
@@ -236,6 +235,8 @@ def _call_generate_scene_images(
     ep_id: int,
     max_new_images: int | None,
     cf_ledger: CloudflareNeuronLedger,
+    rendered_scene_ids: set[int] | list[int] | None = None,
+    target_scene_ids: set[int] | list[int] | None = None,
 ) -> list[Path]:
     """Invoke `generate_scene_images` with 1344x768 landscape FLUX.2 and optional kwargs."""
     flux_model = _landscape_flux_model()
@@ -248,49 +249,20 @@ def _call_generate_scene_images(
         "max_new_images": max_new_images,
         "cf_ledger": cf_ledger,
     }
+    optional: dict[str, Any] = {"model": flux_model}
+    if rendered_scene_ids is not None:
+        optional["rendered_scene_ids"] = rendered_scene_ids
+    if target_scene_ids is not None:
+        optional["target_scene_ids"] = target_scene_ids
     try:
         params = inspect.signature(generate_scene_images).parameters
         accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
-        if accepts_var_kw or "model" in params:
-            kwargs["model"] = flux_model
+        for k, v in optional.items():
+            if accepts_var_kw or k in params:
+                kwargs[k] = v
     except (TypeError, ValueError):
         pass
     return generate_scene_images(ep, story, work_dir, **kwargs)
-
-
-def _run_verify_long_visuals(
-    ep: dict[str, Any],
-    story: dict[str, Any],
-    scene_imgs: list[Path],
-    stage_dir: Path,
-) -> tuple[bool, str]:
-    """Call `zinker.flux_visuals.verify_long_visuals` if available, supporting tuple/dict/raise conventions."""
-    verify_fn = getattr(_flux_visuals, "verify_long_visuals", None)
-    if not callable(verify_fn):
-        return True, "verify_long_visuals not present; skipped"
-    prov_path = stage_dir / "visual_provenance.json"
-    kwargs: dict[str, Any] = {}
-    try:
-        params = inspect.signature(verify_fn).parameters
-        if "provenance_path" in params:
-            kwargs["provenance_path"] = prov_path
-        elif "ep_cache_dir" in params:
-            kwargs["ep_cache_dir"] = stage_dir
-        if "ep" in params:
-            kwargs["ep"] = ep
-        if "ep_id" in params:
-            kwargs["ep_id"] = ep.get("episode_id")
-    except (TypeError, ValueError):
-        kwargs = {"provenance_path": prov_path}
-    res = verify_fn(story, scene_imgs, **kwargs)
-    if isinstance(res, tuple) and len(res) >= 2:
-        return bool(res[0]), str(res[1])
-    if isinstance(res, dict):
-        ok = bool(res.get("ok", True))
-        return ok, str(res.get("error") or res.get("reason") or res.get("message") or ("ok" if ok else "failed"))
-    if isinstance(res, bool):
-        return res, "ok" if res else "verify_long_visuals returned False"
-    return True, "ok"
 
 
 def _create_long_episode_entry(
@@ -514,6 +486,8 @@ def _prep_one_batch(
                 ep_id=ep_id,
                 max_new_images=len(batch_ids),
                 cf_ledger=cf_ledger,
+                rendered_scene_ids=prev_ids,
+                target_scene_ids=batch_ids,
             )
         except ZinkerVisualPostponeError as exc:
             prep_error = exc
@@ -531,7 +505,7 @@ def _prep_one_batch(
                 for p in sorted(stage_dir.glob("*.png"))
                 if p.is_file()
                 and p.stat().st_size > 0
-                and not str(existing_urls.get(p.name) or "").startswith("http")
+                and not str(existing_urls.get(p.name) or "").startswith(("http", "cloudinary://"))
             ]
             uploaded_urls: dict[str, str] = {}
             if new_png_paths:
@@ -657,6 +631,7 @@ def _render_long_episode(
                 ep_id=eid,
                 max_new_images=avail_imgs,
                 cf_ledger=cf_ledger,
+                rendered_scene_ids=prev_ids,
             )
         except ZinkerVisualPostponeError as exc:
             postpone_err = exc
@@ -669,7 +644,7 @@ def _render_long_episode(
                 for p in sorted(stage_dir.glob("*.png"))
                 if p.is_file()
                 and p.stat().st_size > 0
-                and not str(existing_urls.get(p.name) or "").startswith("http")
+                and not str(existing_urls.get(p.name) or "").startswith(("http", "cloudinary://"))
             ]
             uploaded_urls = upload_staged_pngs_to_supabase(runner.store, eid, new_png_paths) if new_png_paths else {}
             new_files = {sid: path for sid, path in disk_scene_map.items() if sid not in prev_ids}
@@ -906,12 +881,29 @@ def _publish_long_episode(
                             comment_text=meta["youtube_comment_cta"] if comment_ok else None,
                             is_short=False,
                         )
+                    op_id = yt_res.get("operation_id")
+                    op_day = yt_res.get("quota_day")
                     if yt_res.get("thumbnail_attempted"):
-                        runner.quota.record(COST_TABLE["thumbnail"], "thumbnail")
+                        runner.quota.record(
+                            COST_TABLE["thumbnail"],
+                            "thumbnail",
+                            operation_id=f"{op_id}:thumbnail" if op_id else None,
+                            day=op_day,
+                        )
                     if yt_res.get("captions_attempted") or yt_res.get("caption_id"):
-                        runner.quota.record(COST_TABLE["caption"], "caption")
-                    if comment_ok:
-                        runner.quota.record(COST_TABLE["comment"], "comment")
+                        runner.quota.record(
+                            COST_TABLE["caption"],
+                            "caption",
+                            operation_id=f"{op_id}:caption" if op_id else None,
+                            day=op_day,
+                        )
+                    if yt_res.get("comment_id"):
+                        runner.quota.record(
+                            COST_TABLE["comment"],
+                            "comment",
+                            operation_id=f"{op_id}:comment" if op_id else None,
+                            day=op_day,
+                        )
 
                     vid = yt_res.get("video_id") or extract_video_id(yt_res.get("url"))
                     ep["youtube_url"] = f"https://www.youtube.com/watch?v={vid}" if vid else yt_res["url"]
@@ -928,9 +920,11 @@ def _publish_long_episode(
                     ):
                         try:
                             pl_id = runner.yt.ensure_playlist_and_add(
-                                ep, video_id=vid, playlist_name=LONG_PLAYLIST_NAME
+                                ep,
+                                video_id=vid,
+                                playlist_name=LONG_PLAYLIST_NAME,
+                                on_quota=runner.quota.record,
                             )
-                            runner.quota.record(COST_TABLE["playlist_insert"] + COST_TABLE["list"], "playlist_insert")
                             if pl_id:
                                 ep["youtube_playlist_id"] = pl_id
                         except Exception as exc:

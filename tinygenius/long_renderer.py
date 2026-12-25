@@ -8,8 +8,9 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 
 from core.shared.video_effects import draw_living_motion_overlays
+from tinygenius.editorial_defaults import resolve_mascot_path
 from tinygenius.long_video.captions import _card, phrases as phrases
-from tinygenius.poster_generator import _find_mascot_asset, generate_long_thumbnail
+from tinygenius.poster_generator import generate_long_thumbnail
 
 FPS = 24
 
@@ -67,12 +68,18 @@ def render_long_episode(ep: dict, assets: dict[int, Path], audio: dict, output: 
     art = next(p for p in assets.values() if p.suffix == ".png")
     generate_long_thumbnail(ep, art, thumb)
     mascot = None
-    if ep["long_series"] >= 4:
-        raw = cv2.imread(str(_find_mascot_asset(ep)), cv2.IMREAD_UNCHANGED)
-        if raw is None or raw.shape[-1] != 4:
-            raise ValueError("Missing transparent mascot")
-        mascot = cv2.resize(raw, (round(240*raw.shape[1]/raw.shape[0]), 240), interpolation=cv2.INTER_AREA)
-        mascot = _prepare_overlay(mascot)
+    if int(ep.get("long_series") or 0) >= 4 and ep.get("use_mascot", True) is not False:
+        mascot_hint = ep.get("mascot_mood") or ep.get("series_key") or ep.get("series")
+        mascot_path = resolve_mascot_path(str(mascot_hint) if mascot_hint else None)
+        if mascot_path is None:
+            print(f"::warning::long_mascot_missing series={ep.get('long_series')} key={ep.get('series_key')}")
+        else:
+            raw = cv2.imread(str(mascot_path), cv2.IMREAD_UNCHANGED)
+            if raw is None or raw.ndim != 3 or raw.shape[2] != 4 or raw.shape[0] <= 0 or raw.shape[1] <= 0:
+                print(f"::warning::long_mascot_unreadable path={mascot_path.name}")
+            else:
+                mascot = cv2.resize(raw, (round(240 * raw.shape[1] / raw.shape[0]), 240), interpolation=cv2.INTER_AREA)
+                mascot = _prepare_overlay(mascot)
     cmd = ["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt",
            "bgr24", "-s", "1920x1080", "-r", str(FPS), "-i", "-", "-i", audio["mixed_wav_path"],
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",

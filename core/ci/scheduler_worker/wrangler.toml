@@ -11,4 +11,4 @@ GH_REF = "main"
 # Single minute-aligned cron covering all IST slots (free tier: well under limits).
 # Matches exact UTC (hour, minute) rows inside worker.js.
 [triggers]
-crons = ["0,13,17,30,50 * * * *"]
+crons = ["0,13,17,30,40,50,55 * * * *"]

@@ -1,7 +1,140 @@
 """Default story categories, critic presets and editorial rules."""
 
 import copy
+from pathlib import Path
 from typing import Any
+
+# --- Single source of truth for Tiny Genius transparent mascot assets (Series 4-6 ONLY) ---
+MASCOT_DIR = Path(__file__).resolve().parent / "assets" / "mascot"
+MASCOT_FILES: tuple[str, ...] = (
+    "content_creator.png",
+    "eureka.png",
+    "explaining.png",
+    "magnifying.png",
+    "shocked.png",
+    "thinking.png",
+    "thumbs_up.png",
+    "waving.png",
+)
+MASCOT_MOOD_ALIASES: dict[str, str] = {
+    "content_creator": "content_creator.png",
+    "creator": "content_creator.png",
+    "filming": "content_creator.png",
+    "waving": "waving.png",
+    "wave": "waving.png",
+    "intro": "waving.png",
+    "hello": "waving.png",
+    "explaining": "explaining.png",
+    "explain": "explaining.png",
+    "default": "explaining.png",
+    "space": "explaining.png",
+    "space_cosmos": "explaining.png",
+    "eureka": "eureka.png",
+    "aha": "eureka.png",
+    "discovery": "eureka.png",
+    "science": "eureka.png",
+    "science_mysteries": "eureka.png",
+    "math": "eureka.png",
+    "magical_math": "eureka.png",
+    "ganitam": "eureka.png",
+    "magnifying": "magnifying.png",
+    "investigate": "magnifying.png",
+    "curious": "magnifying.png",
+    "clue": "magnifying.png",
+    "shocked": "shocked.png",
+    "surprised": "shocked.png",
+    "wow": "shocked.png",
+    "thinking": "thinking.png",
+    "quiz": "thinking.png",
+    "guess": "thinking.png",
+    "question": "thinking.png",
+    "thumbs_up": "thumbs_up.png",
+    "success": "thumbs_up.png",
+    "done": "thumbs_up.png",
+    "outro": "thumbs_up.png",
+    "summary": "thumbs_up.png",
+}
+_DEFAULT_MASCOT_FALLBACKS: tuple[str, ...] = (
+    "explaining.png",
+    "eureka.png",
+    "waving.png",
+)
+
+
+def resolve_mascot_path(
+    mood_or_name: str | None = None,
+    *,
+    mascot_dir: Path | None = None,
+) -> Path | None:
+    """Resolve a mood, series key, or filename safely inside `MASCOT_DIR` (or None if missing)."""
+    base_dir = (Path(mascot_dir) if mascot_dir is not None else MASCOT_DIR).resolve()
+    if not base_dir.is_dir():
+        return None
+    raw = str(mood_or_name or "").strip().lower()
+    candidates: list[str] = []
+    if raw:
+        normalized = raw.replace("\\", "/")
+        if "/" not in normalized and ".." not in normalized:
+            stem = normalized[:-4] if normalized.endswith(".png") else normalized
+            if normalized in MASCOT_FILES:
+                candidates.append(normalized)
+            elif stem in MASCOT_MOOD_ALIASES:
+                candidates.append(MASCOT_MOOD_ALIASES[stem])
+        if not candidates:
+            if any(tok in raw for tok in ("math", "science", "ganitam", "eureka")):
+                candidates.extend(("eureka.png", "explaining.png", "waving.png"))
+            elif any(tok in raw for tok in ("space", "cosmos", "rocket", "isro")):
+                candidates.extend(("explaining.png", "waving.png", "eureka.png"))
+            elif any(tok in raw for tok in ("quiz", "guess", "think")):
+                candidates.append("thinking.png")
+            elif any(tok in raw for tok in ("shock", "wow", "surpris")):
+                candidates.append("shocked.png")
+            elif any(tok in raw for tok in ("clue", "search", "magnif", "curio")):
+                candidates.append("magnifying.png")
+            elif any(tok in raw for tok in ("thumb", "outro", "summary", "done")):
+                candidates.append("thumbs_up.png")
+            elif any(tok in raw for tok in ("creat", "film", "camera")):
+                candidates.append("content_creator.png")
+    for fname in _DEFAULT_MASCOT_FALLBACKS:
+        if fname not in candidates:
+            candidates.append(fname)
+    for fname in candidates:
+        cand = (base_dir / fname).resolve()
+        if cand.parent == base_dir and cand.is_file():
+            return cand
+    return None
+
+
+def validate_mascot_assets(
+    mascot_dir: Path | None = None,
+) -> tuple[list[str], list[str]]:
+    """Verify all 8 canonical mascot PNGs exist, decode as RGBA, and contain transparent pixels."""
+    from PIL import Image
+
+    base_dir = (Path(mascot_dir) if mascot_dir is not None else MASCOT_DIR).resolve()
+    ok: list[str] = []
+    errors: list[str] = []
+    for fname in MASCOT_FILES:
+        cand = (base_dir / fname).resolve()
+        if cand.parent != base_dir or not cand.is_file():
+            errors.append(f"missing {fname}")
+            continue
+        try:
+            with Image.open(cand) as im:
+                if im.mode != "RGBA":
+                    errors.append(f"{fname} mode={im.mode} (expected RGBA)")
+                    continue
+                if im.width <= 0 or im.height <= 0:
+                    errors.append(f"{fname} empty size={im.size}")
+                    continue
+                alpha_extrema = im.getchannel("A").getextrema()
+                if not alpha_extrema or alpha_extrema[0] >= 255:
+                    errors.append(f"{fname} has no transparent pixels (alpha min={alpha_extrema})")
+                    continue
+            ok.append(fname)
+        except Exception as exc:
+            errors.append(f"{fname} unreadable ({type(exc).__name__}: {exc})")
+    return ok, errors
 
 # --- Single source of truth for script pacing (generator prompt, critic prompt, micro-critic targets) ---
 SCRIPT_SPEC: dict[str, Any] = {

@@ -160,7 +160,7 @@ def _map_scene_words_to_tenglish(
         span_start = float(fallback_start)
         span_end = max(span_start + 0.05, float(fallback_end))
 
-    weights = [max(1, len(re.sub(r"[^a-zA-Z0-9]", "", tok))) for tok in t_toks]
+    weights = [max(1, len(re.sub(r"[^a-zA-Z0-9\u0C00-\u0C7F]", "", tok))) for tok in t_toks]
     total_w = max(1, sum(weights))
     span_dur = max(0.05, span_end - span_start)
     cur_t = span_start

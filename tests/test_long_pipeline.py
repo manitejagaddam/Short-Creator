@@ -380,6 +380,8 @@ class Pipeline(unittest.TestCase):
             self.assertEqual("traditional story" in system, writing)
             if writing or illustrating:
                 self.assertEqual(call.kwargs["max_tokens"], 1800)
+            elif "Use only evidence below." in prompt:
+                self.assertEqual(call.kwargs["max_tokens"], 2600)
             else:
                 self.assertEqual(call.kwargs["max_tokens"], 1250)
             if "Use only evidence below." in prompt:
@@ -765,7 +767,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(ep["title"], title)
         verify_call = client.generate_json.call_args_list[2]
         self.assertEqual(verify_call.kwargs["expect_type"], (dict, list))
-        self.assertEqual(verify_call.kwargs["max_tokens"], 1250)
+        self.assertEqual(verify_call.kwargs["max_tokens"], 2600)
 
     def test_llm_router_structural_warnings_and_tuple_expect_type(self):
         from core.shared import ai_quota as q
@@ -897,6 +899,393 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(result["total_duration"],195)
         self.assertEqual(result["scenes_timing"][12]["start"],99)
         self.assertTrue(Path(result["mixed_wav_path"]).exists())
+
+    def test_verify_facts_normalizes_www_and_mobile_hosts(self):
+        from tinygenius.long_episode import _normalize_host
+        self.assertEqual(_normalize_host("https://www.example.com/a"), "example.com")
+        self.assertEqual(_normalize_host("https://m.example.com/b"), "example.com")
+        self.assertEqual(_normalize_host("https://en.m.wikipedia.org/wiki/Moon"), "en.wikipedia.org")
+        self.assertEqual(_normalize_host("https://en.wikipedia.org/?curid=1"), "en.wikipedia.org")
+        rows = [
+            dict(title="A", body="The Moon reflects sunlight toward Earth every night.", href="https://www.example.com/1"),
+            dict(title="B", body="Lunar orbits repeat roughly every twenty seven days.", href="https://example.com/2"),
+        ]
+        with patch("tinygenius.long_episode.ddg_text", return_value=rows):
+            with self.assertRaisesRegex(ValueError, "Not enough independent sources"):
+                verify_facts({"queries": ["moon"]}, Mock())
+
+    def test_generate_long_episode_retries_malformed_act_before_illustrating(self):
+        client = Mock()
+        title = "Chandamama enduku merustundi?"
+        outline = dict(title=title, chapters=["Moon", "Light", "Quiz"], queries=["Moon"])
+        quotes = [
+            "The moon reflects light from the sun.",
+            "Moonlight is reflected sunlight.",
+            "The Moon goes around Earth.",
+            "The Moon is Earth's natural satellite.",
+        ]
+        rows = [dict(title="Moon", body=q, href=f"https://source{i}.example/moon") for i, q in enumerate(quotes)]
+        facts = dict(facts=[dict(source=i, claim=q, quote=q) for i, q in enumerate(quotes)])
+        def act_story(n, *, drop_sub=False, drop_quiz=False):
+            scenes = []
+            for j in range(8):
+                count = 2 if n == 1 and j == 0 else 4
+                sc = dict(
+                    title="Moon",
+                    narration=("మన చందమామ ఎలా వెలుగు ఇస్తుంది " * count).strip() + "?",
+                    subtitle_tenglish=("mana moon ela velugu istundi " * count).strip() + "?",
+                )
+                if drop_sub and j == 0:
+                    sc.pop("subtitle_tenglish")
+                scenes.append(sc)
+            out = dict(scenes=scenes, cheat_sheet=["Sunlight", "Moonlight"])
+            if not drop_quiz:
+                out["quiz"] = "How does it glow?"
+            return out
+        def act_visuals(n):
+            return dict(scenes=[
+                dict(id=j + 1, image_query="moon from earth",
+                     visual_prompt=f"Wide view of the moon above Earth during act {n} beat {j+1}")
+                for j in range(8)
+            ])
+        client.generate_json.side_effect = [(r, "offline") for r in [
+            outline, facts,
+            act_story(1, drop_sub=True), act_story(1), act_visuals(1),
+            act_story(2, drop_quiz=True), act_story(2), act_visuals(2),
+            act_story(3), act_visuals(3),
+            {"verified": True},
+        ]]
+        with patch("tinygenius.long_episode.ddg_text", return_value=rows):
+            ep = lr.generate_long_episode(client, 3, [], [])
+        self.assertEqual(ep["title"], title)
+        self.assertIn("scene_1_missing_subtitle_tenglish", client.generate_json.call_args_list[3].args[0])
+        self.assertIn("missing_quiz", client.generate_json.call_args_list[6].args[0])
+
+    def test_long_metadata_utf8_clips_preserving_hashtags(self):
+        long_hook = "చందమామ రహస్యం " * 200  # > 5000 UTF-8 bytes
+        result = build_long_upload_metadata(
+            dict(title="Moon", series_key="science_mysteries", hook=long_hook, media_attributions=[]),
+            story=dict(scenes=[dict(act=1), dict(act=2), dict(act=3)], chapters=["A", "B", "C"], facts=[]),
+            scenes_timing=[dict(start=0), dict(start=60), dict(start=120)],
+        )
+        desc = result["youtube_description"]
+        self.assertLessEqual(len(desc.encode("utf-8")), 4950)
+        self.assertTrue(desc.endswith("#TinyGeniusTelugu #TeluguEducation #TeluguKids"))
+
+    def test_long_runner_drops_dead_staged_art_and_force_rerenders(self):
+        ep = dict(
+            self.ep,
+            title="Moon",
+            critic_score=95,
+            **series_fields(4),
+            rendered_scene_ids=[1, 2],
+            scenes_done=2,
+            staged_scenes_urls={"scene_001.png": "https://bad.invalid/1", "scene_002.png": "https://bad.invalid/2"},
+        )
+        path = self.folder / "long_episodes.json"
+        path.write_text(__import__("json").dumps({"episodes": [ep]}), encoding="utf8")
+        runner = Mock()
+        runner.cfg.extra = {}
+        runner.cfg.paths.data_dir = runner.cfg.paths.output_dir = self.folder
+        runner.cfg.min_gap_minutes = 150
+        runner.cfg.setting.return_value = None
+        runner.plugin.get_cloudflare_ledger.return_value = self.ledger
+        runner.now.side_effect = lambda: self.now
+        runner.load_episodes.return_value = dict(episodes=[])
+        runner._uploads_done_today.return_value = 3
+        runner._yt_upload_need_units.return_value = 1605
+        runner.store.can_write.return_value = False
+        with (
+            patch.object(lr, "validate_story"),
+            patch.object(lh, "restore_staged_pngs_from_supabase", return_value=0),
+            patch.object(lr, "prep_batch", return_value="Batch checkpointed") as prep,
+        ):
+            r1 = lr.run_long_step(runner, ep_id=1, dry_run=False, mode="prep")
+            r2 = lr.run_long_step(runner, ep_id=1, dry_run=False, mode="prep")
+            r3 = lr.run_long_step(runner, ep_id=1, dry_run=False, mode="prep")
+        self.assertEqual(r1, {"deferred": "Staged art restore incomplete"})
+        self.assertEqual(r2, {"deferred": "Staged art restore incomplete"})
+        self.assertEqual(r3["detail"], "Batch checkpointed")
+        prep.assert_called_once()
+        saved = __import__("json").loads(path.read_text(encoding="utf8"))["episodes"][0]
+        self.assertEqual(saved["staged_scenes_urls"], {})
+        self.assertEqual(saved["rendered_scene_ids"], [])
+
+        # force=True re-renders even when status is video_ready and files exist
+        folder = self.folder / "long" / "1"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "deep_dive.mp4").touch()
+        (folder / "thumbnail.png").touch()
+        ready_ep = dict(
+            self.ep,
+            title="Moon",
+            critic_score=95,
+            status="video_ready",
+            scheduled_date=self.now.date().isoformat(),
+            **series_fields(4),
+            rendered_scene_ids=list(range(1, 25)),
+            scenes_done=24,
+            staged_scenes_urls={},
+        )
+        path.write_text(__import__("json").dumps({"episodes": [ready_ep]}), encoding="utf8")
+        with (
+            patch.object(lr, "validate_story"),
+            patch.object(lr.media, "has_scene_visual_detail", return_value=True),
+            patch.object(lh, "restore_staged_pngs_from_supabase", return_value=0),
+            patch.object(lh, "check_cross_channel_gap", return_value=(True, "")),
+            patch.object(lr, "collect_assets", return_value={}),
+            patch.object(lr, "synthesize_long_audio", return_value=dict(scenes_timing=[dict(start=0, end=10)] * 24, total_duration=240)),
+            patch.object(lr, "render_long_episode", return_value=(folder / "deep_dive.mp4", folder / "thumbnail.png")) as render_fn,
+            patch.object(lh, "verify_16x9_video", return_value=(True, "ok")),
+            patch.object(lr, "publish", return_value="Uploaded"),
+        ):
+            lr.run_long_step(runner, ep_id=1, dry_run=False, force=True)
+        render_fn.assert_called_once()
+
+    def test_tiny_genius_targeted_bug_regressions(self):
+        from tinygenius.rendering.subtitle_timing import _map_scene_words_to_tenglish
+        from tinygenius.tts_providers import GeminiTTSProvider
+        from tinygenius.episode_generator import _write_word_timings, _render_scenes_for_episode
+        from tinygenius import queue_planner as qp
+        from tinygenius.uploaders import playlist_replenisher as pr
+        from tinygenius.plugin import TinyGeniusPlugin
+        from core.config import ChannelRegistry
+
+        # P1 #5: Telugu word weight proportional to Telugu codepoint length
+        mapped = _map_scene_words_to_tenglish([], "అ అంతరిక్షనౌక", fallback_start=0.0, fallback_end=10.0)
+        d0 = mapped[0]["end"] - mapped[0]["start"]
+        d1 = mapped[1]["end"] - mapped[1]["start"]
+        self.assertGreater(d1, d0 * 4)
+
+        # P1 #6: Gemini 2.5 strips <short pause> and passes active_voice
+        prov = GeminiTTSProvider()
+        prov.api_key = "test-key"
+        prov.model = "gemini-2.5-flash-tts"
+        prov.voice = "Callirrhoe"
+        captured = {}
+        def fake_post(url, payload, headers, timeout=60):
+            captured["payload"] = payload
+            return __import__("json").dumps({"candidates": [{"content": {"parts": [{"inlineData": {"data": "AAAA", "mimeType": "audio/pcm"}}]}}]}).encode(), "application/json"
+        with patch("tinygenius.tts_providers._http_post_json", side_effect=fake_post), \
+             patch("tinygenius.tts_providers._write_audio_bytes"):
+            prov.synthesize_turns([{"text": "<short pause> Hello kids"}], self.folder / "out.wav", voice="Fenrir")
+        self.assertNotIn("<short pause>", captured["payload"]["contents"][0]["parts"][0]["text"])
+        self.assertEqual(
+            captured["payload"]["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"],
+            "Fenrir",
+        )
+
+        # P1 #4: _write_word_timings rewrites Telugu-remapped whisper_words.json/srt
+        sc = [dict(id=1, title="S1", narration="చందమామ వెలుగు", subtitle_tenglish="chandamama velugu")]
+        _write_word_timings(
+            self.folder,
+            [dict(word="chandamama", start=0.0, end=1.0, tenglish_mapped=True, scene_id=1)],
+            sc,
+            2.0,
+            [0.0, 2.0],
+            "telugu",
+            "pause-dp-fallback",
+        )
+        wdoc = __import__("json").loads((self.folder / "whisper_words.json").read_text(encoding="utf-8"))
+        self.assertEqual(wdoc["backend"], "pause-dp-fallback")
+        self.assertIn("చందమామ", wdoc["words"][0]["word"])
+        self.assertIn("చందమామ", (self.folder / "whisper_words.srt").read_text(encoding="utf-8"))
+
+        # P2 #16: _render_scenes_for_episode forwards on_quota_exhausted=ledger.mark_exhausted
+        cf_ledger = Mock()
+        cf_ledger.reserve_image.return_value = True
+        with patch("tinygenius.episode_generator.CUSTOM_SCENES_DIR", self.folder / "missing_custom"), \
+             patch("tinygenius.episode_generator._get_cloudflare_ledger", return_value=cf_ledger), \
+             patch("tinygenius.episode_generator.generate_cloudflare_scene_image", return_value=True) as cf_gen, \
+             patch("tinygenius.episode_generator._readable_short_image", return_value=True):
+            _render_scenes_for_episode({"episode_id": 999}, [dict(id=1, visual_prompt="sky")], self.folder / "sc_q")
+        self.assertIs(cf_gen.call_args.kwargs["on_quota_exhausted"], cf_ledger.mark_exhausted)
+
+        # P1 #10: queue_planner includes library and aligns slots with core/topics.py
+        self.assertIn("library", qp.CATEGORIES)
+        self.assertEqual(qp.LIBRARY_PREFERRED_SLOT, "slot_1_0730")
+        self.assertEqual(qp.TECH_PREFERRED_SLOT, "slot_2_1230")
+        self.assertEqual(qp.GOD_PREFERRED_SLOT, "slot_4_1630")
+
+        # P1 #11 & P2 #18: SERIES_TRACKS has no retired slots; _recompute_dates_and_orders handles day=None
+        retired = {"slot_2_1030", "slot_3_1330", "slot_6_2100"}
+        self.assertFalse(any(t["slot"] in retired for t in pr.SERIES_TRACKS))
+        self.assertIn("slot_1_0730", pr.SLOT_TIME_MAP)
+        st = {
+            "launch_start_date": "2026-12-07",
+            "episodes": [
+                {"episode_id": 1, "day": None, "scheduled_date": "2026-12-20", "series": "S"},
+                {"episode_id": 2, "day": 2, "scheduled_date": "2026-12-01", "series": "S"},
+            ],
+        }
+        pr._recompute_dates_and_orders(st)
+        self.assertEqual(st["episodes"][1]["scheduled_date"], "2026-12-20")
+        self.assertEqual(st["episodes"][0]["scheduled_date"], "2026-12-08")
+
+        # P2 #22: apply_sunday_decisions clears stale prefilled captions when rewriting hook
+        cfg = ChannelRegistry.load("tiny_genius")
+        plugin = TinyGeniusPlugin(cfg)
+        ep_hook = {
+            "episode_id": 500,
+            "status": "pending",
+            "series_key": "space_cosmos",
+            "title": "Mars Red",
+            "takeaway": "Iron dust.",
+            "hook": "Did you know Mars is red?",
+            "youtube_description": "Old desc",
+            "instagram_caption": "Old ig",
+            "facebook_caption": "Old fb",
+        }
+        fake_llm = Mock()
+        fake_llm.config = Mock(groq_api_key="k", gemini_api_key="")
+        fake_llm.generate_json.return_value = ({"hook": "Why did Mars rust completely bright red?"}, "groq")
+        with patch("tinygenius.plugin.LLMClient", return_value=fake_llm), \
+             patch("tinygenius.plugin.save_brain"):
+            plugin.apply_sunday_decisions([ep_hook], dry_run=False, max_pending=1, max_hook_rewrites=1)
+        self.assertEqual(ep_hook["hook"], "Why did Mars rust completely bright red?")
+        for k in ("youtube_description", "instagram_caption", "facebook_caption"):
+            self.assertNotIn(k, ep_hook)
+
+    def test_mascot_policy_and_assets_restored_across_tiny_genius(self):
+        import copy
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import MagicMock
+        from tinygenius import content_brain as cb
+        from tinygenius import editorial_defaults as ed
+        from tinygenius import long_renderer as lr_mod
+        from tinygenius import poster_generator as pg
+        from tinygenius import render_video as rv
+        from tinygenius.editorial_defaults import DEFAULT_BRAIN
+
+        # Single source of truth: all 8 canonical mascot PNGs exist and are transparent RGBA.
+        self.assertEqual(ed.MASCOT_DIR.parts[-3:], ("tinygenius", "assets", "mascot"))
+        self.assertEqual(len(ed.MASCOT_FILES), 8)
+        ok_names, asset_errors = ed.validate_mascot_assets()
+        self.assertEqual(asset_errors, [])
+        self.assertEqual(set(ok_names), set(ed.MASCOT_FILES))
+        self.assertEqual(ed.resolve_mascot_path("eureka").name, "eureka.png")
+        self.assertEqual(ed.resolve_mascot_path("quiz").name, "thinking.png")
+        self.assertEqual(ed.resolve_mascot_path("space_cosmos").name, "explaining.png")
+        self.assertEqual(ed.resolve_mascot_path("../secret").parent, ed.MASCOT_DIR.resolve())
+        self.assertEqual(pg.MASCOT_DIR, ed.MASCOT_DIR)
+        self.assertEqual(rv.MASCOT_DIR, ed.MASCOT_DIR)
+
+        # Series 1-3 strictly False; Series 4-6 strictly True + explainer_mascot.
+        self.assertEqual(cb.validate_brain(DEFAULT_BRAIN), [])
+        for sk in cb.STORYTELLING_SERIES_KEYS:
+            bad = copy.deepcopy(DEFAULT_BRAIN)
+            bad["series_directives"][sk]["use_mascot"] = True
+            self.assertTrue(any(sk in e and "use_mascot=false" in e for e in cb.validate_brain(bad)))
+        for sk in cb.EXPLAINER_SERIES_KEYS:
+            bad = copy.deepcopy(DEFAULT_BRAIN)
+            bad["series_directives"][sk]["use_mascot"] = False
+            self.assertTrue(any(sk in e and "use_mascot=true" in e for e in cb.validate_brain(bad)))
+            bad_vm = copy.deepcopy(DEFAULT_BRAIN)
+            bad_vm["series_directives"][sk]["visual_mode"] = "explainer_diagram"
+            self.assertTrue(any(sk in e and "explainer_mascot" in e for e in cb.validate_brain(bad_vm)))
+
+        # Helpers enforce OFF for Series 1-3 and ON with real RGBA sprite for Series 4-6.
+        story_ep = {"series_key": "devotional_stories", "series": "Series 1: Devotional", "use_mascot": False}
+        exp_ep = {"series_key": "science_mysteries", "series": "Series 4: Science", "use_mascot": True}
+        self.assertFalse(pg._resolve_poster_mascot_enabled(story_ep))
+        self.assertIsNone(pg._find_mascot_asset(story_ep))
+        self.assertIsNone(rv.load_mascot(story_ep))
+        self.assertTrue(pg._resolve_poster_mascot_enabled(exp_ep))
+        self.assertEqual(pg._find_mascot_asset(exp_ep), ed.MASCOT_DIR / "eureka.png")
+        sprite = rv.load_mascot(exp_ep)
+        self.assertIsNotNone(sprite)
+        self.assertEqual(sprite.shape[2], 4)
+
+        # Visual framing critic enforces OFF on Series 1-3 and ON on Series 4-6.
+        s_score, _, s_meta = cb._eval_visual_mascot_framing(story_ep, [], DEFAULT_BRAIN)
+        self.assertFalse(s_meta["expected_mascot"])
+        self.assertLess(s_score, 100.0)  # empty visual_idea penalty only
+        e_score, e_findings, e_meta = cb._eval_visual_mascot_framing(
+            exp_ep, [{"visual_prompt": "Bright kitchen steam diagram with arrows"}], DEFAULT_BRAIN
+        )
+        self.assertTrue(e_meta["expected_mascot"])
+        self.assertEqual(e_score, 100.0, e_findings)
+        bad_exp_score, bad_exp_findings, _ = cb._eval_visual_mascot_framing(
+            {**exp_ep, "use_mascot": False}, [], DEFAULT_BRAIN
+        )
+        self.assertLess(bad_exp_score, 100.0)
+        self.assertTrue(any("expected ON" in f for f in bad_exp_findings))
+
+        # Long pipeline series_fields enforces False for 1-3 and True for 4-6.
+        for n in range(1, 7):
+            self.assertEqual(series_fields(n)["use_mascot"], n > 3)
+
+        # Plugin gate enforces Series 1-3 OFF and Series 4-6 explicitly ON.
+        from core.config import ChannelRegistry
+        from tinygenius.plugin import TinyGeniusPlugin
+
+        plugin = TinyGeniusPlugin(ChannelRegistry.load("tiny_genius"))
+        self.assertTrue(plugin.verify_creative_gates(story_ep, {})[0])
+        self.assertFalse(plugin.verify_creative_gates({**story_ep, "use_mascot": True}, {})[0])
+        self.assertTrue(plugin.verify_creative_gates(exp_ep, {})[0])
+        self.assertFalse(plugin.verify_creative_gates({**exp_ep, "use_mascot": False}, {})[0])
+
+        # Poster HTML renders .lady-mascot for Series 4-6 and omits it for Series 1-3.
+        exp_html = pg._poster_html(exp_ep, None)
+        self.assertIn("TELUGU EXPLAINER", exp_html)
+        self.assertIn('<img class="lady-mascot"', exp_html)
+        self.assertIn('class="center-card has-mascot"', exp_html)
+        story_html = pg._poster_html(story_ep, None)
+        self.assertIn("TELUGU STORY", story_html)
+        self.assertNotIn('<img class="lady-mascot"', story_html)
+        self.assertNotIn('class="center-card has-mascot"', story_html)
+
+        # Long renderer overlays real mascot for series_fields(4) and warns gracefully when missing.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            art = root / "scene.png"
+            import cv2
+            import numpy as np
+
+            cv2.imwrite(str(art), np.full((1080, 1920, 3), 20, np.uint8))
+            ep4 = {
+                **series_fields(4),
+                "title": "Test Science",
+                "story_override": {
+                    "chapters": ["Intro"],
+                    "scenes": [{"id": 1, "act": 1, "narration": "Test line", "subtitle_tenglish": "test line"}],
+                    "quiz_scene_id": 99,
+                    "quiz": "",
+                    "cheat_sheet": ["Point"],
+                },
+            }
+            audio = {"mixed_wav_path": str(root / "a.wav"), "scenes_timing": [{"start": 0.0, "end": 0.1, "speech_end": 0.1}]}
+            fake_proc = MagicMock()
+            fake_proc.__enter__.return_value = fake_proc
+            fake_proc.wait.return_value = 0
+            fake_page = MagicMock()
+            fake_pw = MagicMock()
+            fake_pw.__enter__.return_value.chromium.launch.return_value.new_page.return_value = fake_page
+            with (
+                patch.object(lr_mod, "generate_long_thumbnail"),
+                patch.object(lr_mod, "sync_playwright", return_value=fake_pw),
+                patch.object(lr_mod, "_card", return_value=np.zeros((10, 10, 4), np.uint8)),
+                patch.object(lr_mod.subprocess, "Popen", return_value=fake_proc),
+                patch.object(lr_mod, "_overlay", wraps=lr_mod._overlay) as overlay_spy,
+            ):
+                lr_mod.render_long_episode(ep4, {1: art}, audio, root / "out_ok")
+            # Mascot overlay must be drawn at (1580, 750) when real mascot exists.
+            self.assertTrue(any(call.args[2:4] == (1580, 750) for call in overlay_spy.call_args_list))
+
+            buf = io.StringIO()
+            with (
+                patch.object(lr_mod, "generate_long_thumbnail"),
+                patch.object(lr_mod, "resolve_mascot_path", return_value=None),
+                patch.object(lr_mod, "sync_playwright", return_value=fake_pw),
+                patch.object(lr_mod, "_card", return_value=np.zeros((10, 10, 4), np.uint8)),
+                patch.object(lr_mod.subprocess, "Popen", return_value=fake_proc),
+                patch.object(lr_mod, "_overlay", wraps=lr_mod._overlay) as overlay_miss_spy,
+                redirect_stdout(buf),
+            ):
+                lr_mod.render_long_episode(ep4, {1: art}, audio, root / "out_missing")
+            self.assertIn("::warning::long_mascot_missing", buf.getvalue())
+            self.assertFalse(any(call.args[2:4] == (1580, 750) for call in overlay_miss_spy.call_args_list))
 
 
 if __name__ == "__main__":

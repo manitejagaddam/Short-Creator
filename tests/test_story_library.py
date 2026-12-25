@@ -325,3 +325,67 @@ class LibraryTests(unittest.TestCase):
                     runner.yt.ensure_playlist_and_add.call_args.kwargs["playlist_name"],
                     "Sri Krishna — Weekly Compilations",
                 )
+
+    def test_cleanup_value_error_skips_book_without_blocking_next(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            ep1 = rows(1)[0]
+            ep2 = copy.deepcopy(ep1)
+            ep2["episode_id"] = 2
+            ep2["youtube_url"] = "watch/2"
+            ep2["topic_reference"]["chapter"]["arc"] = "rama"
+            ep2["topic_reference"]["chapter"]["deity"] = "Rama"
+            archive = {
+                "sb10": dict(parts=[dict(youtube_url="p1", source_ids=[1])], cleanup=[1], assets=[], verify_ids=[], retired=[]),
+                "rama": dict(parts=[dict(youtube_url="p2", source_ids=[2])], cleanup=[2], assets=[], verify_ids=[], retired=[], complete=dict(youtube_url="done")),
+            }
+            (folder / "library_archive.json").write_text(json.dumps(archive), encoding="utf8")
+            runner = Mock()
+            runner.cfg.paths.data_dir = folder
+            runner.cfg.has_target.return_value = True
+            runner.cfg.setting.return_value = "cloudinary://a:b@demo"
+            runner.load_episodes.return_value = {"episodes": [ep1, ep2]}
+            runner.now.return_value = dt.datetime(2026, 12, 28, 12)
+            with (
+                patch.object(w, "groups", return_value=[("sb10", [[ep1]]), ("rama", [[ep2]])]),
+                patch.object(w, "cleanup", side_effect=[ValueError("Retaining library clips"), False]) as cl,
+            ):
+                w.run_library(runner, folder)
+            self.assertEqual(cl.call_count, 2)
+
+    def test_sync_playlists_none_order_and_on_quota_callback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            ep = dict(
+                episode_id=1,
+                dedicated_playlist="Test Playlist",
+                youtube_url="https://youtu.be/abc",
+                playlist_order=None,
+            )
+            (folder / "episodes_status.json").write_text(json.dumps({"episodes": [ep]}), encoding="utf8")
+            runner = Mock()
+            runner.cfg.paths.data_dir = folder
+            runner.store.can_write.return_value = False
+            runner.quota.can_spend.return_value = True
+            runner.yt.ensure_playlist_and_add.side_effect = RuntimeError("transient")
+            w.sync_playlists(runner)
+            self.assertIs(runner.yt.ensure_playlist_and_add.call_args.kwargs["on_quota"], runner.quota.record)
+            runner.quota.record.assert_not_called()
+
+            # Simulate 404 delete-recovery billing via on_quota even when no manual charge exists.
+            def _simulate_recovery(*args, **kwargs):
+                cb = kwargs["on_quota"]
+                cb(1, "list")
+                cb(1, "list")
+                cb(50, "playlist_create")
+                cb(50, "playlist_insert")
+                return "PL123"
+
+            runner.yt.ensure_playlist_and_add.side_effect = _simulate_recovery
+            w.sync_playlists(runner)
+            self.assertEqual(runner.yt.ensure_playlist_and_add.call_args.kwargs["position"], 9999)
+            self.assertIs(runner.yt.ensure_playlist_and_add.call_args.kwargs["on_quota"], runner.quota.record)
+            self.assertEqual(
+                [call.args for call in runner.quota.record.call_args_list],
+                [(1, "list"), (1, "list"), (50, "playlist_create"), (50, "playlist_insert")],
+            )

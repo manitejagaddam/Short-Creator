@@ -226,7 +226,7 @@ def transcribe_words(
     model_size: str = "base",
     device: str = "cpu",
     compute_type: str = "int8",
-    language: str | None = "en",
+    language: str | None = None,
     out_json: Path | str | None = None,
     out_srt: Path | str | None = None,
 ) -> dict[str, Any]:

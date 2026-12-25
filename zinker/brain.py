@@ -33,8 +33,8 @@ DEFAULT_HOOK_FRAMEWORKS: dict[str, dict[str, Any]] = {
     },
     "confession": {
         "label": "Confession",
-        "formula": "First-person admission of something embarrassing but universal ('I have never once...', 'I told everyone I was fine...').",
-        "example": "I said 'two minutes away' while still wearing my pyjamas.",
+        "formula": "Narrator-told admission of an embarrassing but universal habit ('He swore he had never once...', 'She told everyone she was fine...').",
+        "example": "He promised he was two minutes away while still wearing his pyjamas.",
         "best_for": ["daily_life_relatable", "cringe_tease"],
         "enabled": True,
     },

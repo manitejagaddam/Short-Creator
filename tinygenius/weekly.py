@@ -288,9 +288,13 @@ def run_library(runner, folder):
         if count > len(weeks):
             raise ValueError("Missing weekly sources")
         cloud = parse_cloudinary_url(runner.cfg.setting("CLOUDINARY_URL", ""))
-        if cleanup(book, key, rows, cloud, folder):
-            runner.save_episodes(state)
-            save()
+        try:
+            if cleanup(book, key, rows, cloud, folder):
+                runner.save_episodes(state)
+                save()
+        except ValueError as exc:
+            print(f"::warning::weekly_cleanup_deferred key={key}: {exc}")
+            continue
         if book.get("complete", {}).get("youtube_url"):
             continue
         if not films.lh.regular_shorts_complete(runner, episodes) or not capacity(
@@ -391,6 +395,7 @@ def sync_playlists(runner):
             rows = list(doc.values())
         else:
             rows = doc["episodes"]
+        playlist_ids_by_name: dict[str, str] = {}
         for ep in rows:
             name = ep.get("dedicated_playlist")
             if (
@@ -399,23 +404,45 @@ def sync_playlists(runner):
                 or ep.get("dedicated_playlist_synced") == ep["youtube_url"]
             ):
                 continue
+            known_pl_id = ep.get("youtube_playlist_id") or playlist_ids_by_name.get(name)
+            call_cost = (
+                films.COST_TABLE["playlist_insert"] + films.COST_TABLE["list"]
+                if known_pl_id
+                else cost
+            )
             if not runner.quota.can_spend(
-                cost, reserve=2 * films.COST + films.COST_TABLE["thumbnail"]
+                call_cost, reserve=2 * films.COST + films.COST_TABLE["thumbnail"]
             ):
                 return
             try:
-                runner.quota.record(cost, "playlist_insert")
+                raw_order = ep.get("playlist_order")
+                position = (
+                    max(0, int(raw_order) - 1)
+                    if (raw_order is not None and not isinstance(raw_order, bool))
+                    else 9999
+                )
+                yt_ep = {"youtube_url": ep["youtube_url"]}
+                if known_pl_id:
+                    yt_ep["youtube_playlist_id"] = known_pl_id
                 pid = runner.yt.ensure_playlist_and_add(
-                    {"youtube_url": ep["youtube_url"]},
+                    yt_ep,
                     playlist_name=name,
-                    position=ep.get("playlist_order", 10000) - 1,
+                    position=position,
+                    on_quota=runner.quota.record,
                 )
                 if pid:
+                    playlist_ids_by_name[name] = pid
                     ep.update(
                         youtube_playlist_id=pid,
                         dedicated_playlist_synced=ep["youtube_url"],
                     )
                     atomic_write_json(path, doc)
+                    store = getattr(runner, "store", None)
+                    if store and store.can_write() is True:
+                        if filename == "episodes_status":
+                            store.upsert_episodes([ep])
+                        elif filename == "long_episodes":
+                            store.upsert_long_episodes([ep])
             except Exception as exc:
                 print("::warning::Playlist retry deferred", type(exc).__name__)
                 return

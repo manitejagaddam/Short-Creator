@@ -15,6 +15,15 @@ class Receipt(TypedDict, total=False):
     url: str
     video_id: str
     media_id: str
+    thumbnail_attempted: str
+    captions_attempted: str
+    caption_id: str
+    comment_id: str
+    operation_id: str
+    quota_day: str
+
+
+_META_KEYS = ("thumbnail_attempted", "captions_attempted", "caption_id", "comment_id")
 
 
 class UnresolvedUpload(RuntimeError):
@@ -101,7 +110,10 @@ def guarded(
                 raise UnresolvedUpload(
                     "Upload returned no receipt. Reconcile before retry."
                 )
+            meta = {k: result[k] for k in _META_KEYS if result.get(k)}
             op.update(status="confirmed", receipt=receipt)
+            if meta:
+                op["meta"] = meta
             if shared:
 
                 def confirm(state):
@@ -116,8 +128,9 @@ def guarded(
                 transaction(confirm)
             # The durable receipt precedes optional metadata and quota writes.
             save()
+            result = {**receipt, **meta}
         else:
-            result = dict(op["receipt"])
+            result = {**op["receipt"], **{k: v for k, v in (op.get("meta") or {}).items() if k in _META_KEYS and v}}
             if platform == "youtube" and not result.get("url"):
                 result["url"] = "https://www.youtube.com/watch?v=" + result["video_id"]
             save()
@@ -128,6 +141,8 @@ def guarded(
                 operation_id=op["attempt"],
                 day=op["day"],
             )
+        result["operation_id"] = op["attempt"]
+        result["quota_day"] = op["day"]
         return result
 
     return invoke

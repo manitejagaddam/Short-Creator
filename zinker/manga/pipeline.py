@@ -39,11 +39,13 @@ def playlist(runner, vault, key, video, name, pos):
         return True
     if not runner.quota.can_spend(105, reserve=1200):
         return
-    runner.quota.record(105, "playlist_insert")
     pid = runner.yt.ensure_playlist_and_add(
         {}, video_id=video, playlist_name=name, position=pos
     )
     if pid:
+        runner.quota.record(
+            105, "playlist_insert", operation_id="originals-playlist-" + key
+        )
         vault.put(checkpoint, dict(playlist_id=pid, video_id=video))
         return True
 
@@ -176,7 +178,7 @@ def daily(runner, vault, season, state, folder, client):
     key = f"e{n:03}"
     script = write_story(vault, season, n, client)
     path = materialize(vault, runner, season, n, script, folder)
-    title = f"{script['title']} | {season['title']} Ep {n:02}"
+    title = scrub_text(f"{script['title']} | {season['title']} Ep {n:02}")
     vid = youtube(
         vault,
         runner,
@@ -267,17 +269,27 @@ def editions(runner, vault, season, state, folder):
     for i, (key, part, label) in enumerate(plans):
         if key in state["editions"]:
             continue
-        if not runner.quota.can_upload() or not runner.quota.can_spend(
-            120, reserve=1200
-        ):
-            return
-        path, description = assemble(vault, folder, part)
-        full_description = _join_with_hashtags(
-            scrub_multiline(description), _MANGA_LONG_YT_HASHTAGS, 4900
-        )
-        vid = youtube(
-            vault, runner, key, path, season["title"] + " | " + label, full_description, True
-        )
+        yt_receipt = vault.read(key + "/youtube/receipt.json")
+        if yt_receipt and yt_receipt.get("video_id"):
+            vid = yt_receipt["video_id"]
+        else:
+            if not runner.quota.can_upload() or not runner.quota.can_spend(
+                120, reserve=1200
+            ):
+                return
+            path, description = assemble(vault, folder, part)
+            full_description = _join_with_hashtags(
+                scrub_multiline(description), _MANGA_LONG_YT_HASHTAGS, 4900
+            )
+            vid = youtube(
+                vault,
+                runner,
+                key,
+                path,
+                scrub_text(f"{season['title']} | {label}"),
+                full_description,
+                True,
+            )
         playlist(
             runner,
             vault,
@@ -300,6 +312,12 @@ def editions(runner, vault, season, state, folder):
 
 
 def _replenish_reason_code(exc):
+    if isinstance(exc, RuntimeError):
+        return (
+            "writer_unavailable"
+            if "writer unavailable" in str(exc).lower()
+            else "runtime_error"
+        )
     msg = str(exc)
     if msg.startswith("Duplicate manga line"):
         return "duplicate_line"
@@ -317,13 +335,15 @@ def _replenish_reason_code(exc):
         return "ending_punctuation"
     if msg.startswith("Sentence exceeds"):
         return "sentence_too_long"
+    if msg.startswith("Character proper name"):
+        return "proper_name"
     return "validation_error"
 
 
 def _replenish_after_daily(vault, season, done, client):
     try:
         replenish(vault, season, done, client)
-    except ValueError as exc:
+    except (ValueError, RuntimeError) as exc:
         print(
             f"::warning::manga_replenish_deferred reason={_replenish_reason_code(exc)}",
             flush=True,
@@ -356,6 +376,7 @@ def main():
             parser.error("Publication requires --live")
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
+            active_exc = False
             try:
                 if args.mode == "daily":
                     client = LLMClient(cfg.get_llm_config())
@@ -368,15 +389,27 @@ def main():
                         )
                 else:
                     editions(runner, vault, season, state, folder)
+            except BaseException:
+                active_exc = True
+                raise
             finally:
                 # Do not make a confirmed video depend on page layout or storage.
                 rows = state["episodes"]
-                sync_pages(
-                    vault,
-                    season,
-                    rows,
-                    weeks(rows, runner.now().date()) if args.mode == "weekly" else (),
-                )
+                try:
+                    sync_pages(
+                        vault,
+                        season,
+                        rows,
+                        weeks(rows, runner.now().date()) if args.mode == "weekly" else (),
+                    )
+                except Exception as exc:
+                    if active_exc:
+                        print(
+                            f"::warning::manga_sync_pages_failed_after_error type={type(exc).__name__}",
+                            flush=True,
+                        )
+                    else:
+                        raise
     finally:
         runner.close()
 

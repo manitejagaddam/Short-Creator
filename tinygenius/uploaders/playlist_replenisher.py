@@ -1,6 +1,6 @@
 """Per-playlist catalog shaper + thin wrapper over the daily-mix queue planner (`tinygenius.queue_planner`).
 
-Supports 6 daily spaced slots (07:30, 10:30, 13:30, 16:30, 19:00, 21:00 IST):
+Supports 6 daily series tracks mapped onto the 4 active daily slots (09:30, 12:30, 16:30, 19:00 IST):
   1. Devotional & Sacred Indian Stories (storybook_ai, NO mascot)
   2. Indian History, Legends & World Wonders (storybook_ai, NO mascot)
   3. Amazing Animals & Cool Inventions (hybrid_story_explainer, NO mascot)
@@ -38,13 +38,25 @@ def _tiny_genius_daily_quota() -> int:
 
     return int(ChannelRegistry.load("tiny_genius", repo_root=REPO_ROOT).daily_quota)
 
+
+def _tiny_genius_slot_time(slot_id: str, fallback: str = "09:30") -> str:
+    try:
+        from core.config import ChannelRegistry
+
+        sc = ChannelRegistry.load("tiny_genius", repo_root=REPO_ROOT).slots.get(slot_id)
+        if sc and getattr(sc, "time_ist", None):
+            return str(sc.time_ist)
+    except Exception:
+        pass
+    return fallback
+
 SERIES_TRACKS: list[dict[str, Any]] = [
     {
         "series_key": "devotional_stories",
         "series": "Series 1: Sacred Devi Maa & Indian God Stories",
         "playlist_name": "Tiny Genius: Sacred Devi Maa & Indian God Stories",
         "slot": "slot_1_0730",
-        "publish_time_ist": "07:30",
+        "publish_time_ist": _tiny_genius_slot_time("slot_1_0730", "09:30"),
         "visual_mode": "storybook_ai",
         "use_mascot": False,
         "description": (
@@ -56,8 +68,8 @@ SERIES_TRACKS: list[dict[str, Any]] = [
         "series_key": "indian_history_wonders",
         "series": "Series 2: Indian History, Legends & World Wonders",
         "playlist_name": "Tiny Genius: Indian History, Legends & World Wonders",
-        "slot": "slot_2_1030",
-        "publish_time_ist": "10:30",
+        "slot": "slot_2_1230",
+        "publish_time_ist": _tiny_genius_slot_time("slot_2_1230", "12:30"),
         "visual_mode": "storybook_ai",
         "use_mascot": False,
         "description": (
@@ -69,8 +81,8 @@ SERIES_TRACKS: list[dict[str, Any]] = [
         "series_key": "animals_inventions",
         "series": "Series 3: Amazing Animals & Cool Inventions",
         "playlist_name": "Tiny Genius: Amazing Animals & Cool Inventions",
-        "slot": "slot_3_1330",
-        "publish_time_ist": "13:30",
+        "slot": "slot_2_1230",
+        "publish_time_ist": _tiny_genius_slot_time("slot_2_1230", "12:30"),
         "visual_mode": "hybrid_story_explainer",
         "use_mascot": False,
         "description": (
@@ -83,7 +95,7 @@ SERIES_TRACKS: list[dict[str, Any]] = [
         "series": "Series 4: Science & Everyday Mysteries",
         "playlist_name": "Tiny Genius: Science & Everyday Mysteries",
         "slot": "slot_4_1630",
-        "publish_time_ist": "16:30",
+        "publish_time_ist": _tiny_genius_slot_time("slot_4_1630", "16:30"),
         "visual_mode": "explainer_mascot",
         "use_mascot": True,
         "description": (
@@ -96,7 +108,7 @@ SERIES_TRACKS: list[dict[str, Any]] = [
         "series": "Series 5: Space & Cosmic Adventures",
         "playlist_name": "Tiny Genius: Space & Cosmic Adventures",
         "slot": "slot_5_1900",
-        "publish_time_ist": "19:00",
+        "publish_time_ist": _tiny_genius_slot_time("slot_5_1900", "19:00"),
         "visual_mode": "explainer_mascot",
         "use_mascot": True,
         "description": (
@@ -108,8 +120,8 @@ SERIES_TRACKS: list[dict[str, Any]] = [
         "series_key": "magical_math",
         "series": "Series 6: Magical Mathematics & Brain Tricks",
         "playlist_name": "Tiny Genius: Magical Mathematics & Brain Tricks",
-        "slot": "slot_6_2100",
-        "publish_time_ist": "21:00",
+        "slot": "slot_5_1900",
+        "publish_time_ist": _tiny_genius_slot_time("slot_5_1900", "19:00"),
         "visual_mode": "explainer_mascot",
         "use_mascot": True,
         "description": (
@@ -122,7 +134,7 @@ SERIES_TRACKS: list[dict[str, Any]] = [
 TRACK_BY_KEY = {t["series_key"]: t for t in SERIES_TRACKS}
 TRACK_BY_SLOT = {t["slot"]: t for t in SERIES_TRACKS}
 SLOT_TIME_MAP = {t["slot"]: tuple(int(x) for x in t["publish_time_ist"].split(":")) for t in SERIES_TRACKS}
-SLOT_TIME_MAP["morning"] = (7, 30)
+SLOT_TIME_MAP["morning"] = SLOT_TIME_MAP["slot_1_0730"]
 SLOT_TIME_MAP["afternoon"] = (16, 30)
 
 DEVOTIONAL_STARTER_EPISODES: list[dict[str, Any]] = [
@@ -386,13 +398,37 @@ def _make_episode_record(
 def _recompute_dates_and_orders(state: dict[str, Any]) -> None:
     launch_start = dt.date.fromisoformat(str(state.get("launch_start_date", "2026-12-07")))
     episodes = state.get("episodes", [])
-    episodes.sort(key=lambda e: (int(e.get("day", 1)), str(e.get("publish_time_ist", e.get("slot", ""))), int(e["episode_id"])))
+
+    def _raw_day(ep: dict[str, Any]) -> int | None:
+        val = ep.get("day")
+        if val is None or isinstance(val, bool):
+            return None
+        try:
+            return int(val)
+        except (TypeError, ValueError):
+            return None
+
+    def _sort_day(ep: dict[str, Any]) -> int:
+        day = _raw_day(ep)
+        if day is not None:
+            return day
+        raw_date = str(ep.get("scheduled_date") or "").strip()[:10]
+        if raw_date:
+            try:
+                return (dt.date.fromisoformat(raw_date) - launch_start).days + 1
+            except ValueError:
+                pass
+        return 10**9
+
+    episodes.sort(key=lambda e: (_sort_day(e), str(e.get("publish_time_ist", e.get("slot", ""))), int(e["episode_id"])))
     for seq_idx, ep in enumerate(episodes, start=1):
-        day = int(ep["day"])
+        ep["sequence_no"] = seq_idx
+        day = _raw_day(ep)
+        if day is None:
+            continue
         wk = ((day - 1) // 7) + 1
         w_start = (launch_start + dt.timedelta(days=(wk - 1) * 7)).isoformat()
         w_end = (launch_start + dt.timedelta(days=wk * 7 - 1)).isoformat()
-        ep["sequence_no"] = seq_idx
         ep["week"] = wk
         ep["week_label"] = f"Week {wk} ({w_start} to {w_end})"
         ep["scheduled_date"] = (launch_start + dt.timedelta(days=day - 1)).isoformat()
@@ -448,7 +484,7 @@ def build_playlists_json_from_state(state: dict[str, Any], playlists_path: Path 
                 "playlist_name": pname,
                 "playlist_volume": int(first.get("playlist_volume", 1)),
                 "slot": tr.get("slot", first.get("slot", "slot_1_0730")),
-                "publish_time_ist": tr.get("publish_time_ist", first.get("publish_time_ist", "07:30")),
+                "publish_time_ist": tr.get("publish_time_ist", first.get("publish_time_ist", _tiny_genius_slot_time("slot_1_0730", "09:30"))),
                 "visual_mode": first.get("visual_mode", tr.get("visual_mode", "storybook_ai")),
                 "use_mascot": bool(first.get("use_mascot", tr.get("use_mascot", False))),
                 "description": old_pl.get("description") or tr.get("description", ""),
@@ -521,7 +557,7 @@ def reshape_to_6_daily_playlists(
             ep["publish_time_ist"] = tr["publish_time_ist"]
             used_day_slots.add((int(ep["day"]), tr["slot"]))
         else:
-            ep["publish_time_ist"] = "07:30" if ep.get("slot") == "morning" else "16:30"
+            ep["publish_time_ist"] = _tiny_genius_slot_time("slot_1_0730", "09:30") if ep.get("slot") == "morning" else "16:30"
         new_episodes.append(ep)
 
     def _assign_track(track: dict[str, Any], items: list[dict[str, Any]], start_day: int = 2) -> None:

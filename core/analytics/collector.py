@@ -442,8 +442,9 @@ class BaseAnalyticsCollector:
                 out["errors"].append(f"IG insights error: {redact_secrets(str(exc), secrets)[:180]}")
 
         if fb_id:
+            page_tok = token
+            fb_secrets = secrets
             try:
-                page_tok = token
                 pt_resp = requests.get(
                     f"{GRAPH_API_BASE}/{fb_id}",
                     params={"fields": "access_token", "access_token": token},
@@ -451,6 +452,8 @@ class BaseAnalyticsCollector:
                 )
                 if pt_resp.ok and pt_resp.json().get("access_token"):
                     page_tok = str(pt_resp.json()["access_token"])
+                    if page_tok not in fb_secrets:
+                        fb_secrets = [*secrets, page_tok]
 
                 fb_resp = requests.get(
                     f"{GRAPH_API_BASE}/{fb_id}/videos",
@@ -463,10 +466,43 @@ class BaseAnalyticsCollector:
                 )
                 if fb_resp.ok:
                     fb_comment_fetches = 0
+                    fb_video_insights_allowed = True
                     for v in fb_resp.json().get("data") or []:
                         vid_str = str(v.get("id") or "")
                         likes_s = ((v.get("likes") or {}).get("summary") or {}).get("total_count") or 0
                         comm_s = ((v.get("comments") or {}).get("summary") or {}).get("total_count") or 0
+                        fb_views = int(v.get("views") or 0)
+                        if vid_str and fb_video_insights_allowed:
+                            for metric_set in (
+                                "total_video_views,fb_reels_total_plays",
+                                "total_video_views",
+                            ):
+                                try:
+                                    vi_resp = requests.get(
+                                        f"{GRAPH_API_BASE}/{vid_str}/video_insights",
+                                        params={"metric": metric_set, "access_token": page_tok},
+                                        timeout=12,
+                                    )
+                                    if vi_resp.status_code in (401, 403):
+                                        fb_video_insights_allowed = False
+                                        break
+                                    if vi_resp.ok:
+                                        for row in vi_resp.json().get("data") or []:
+                                            vals = row.get("values") or []
+                                            raw_v = (vals[0] or {}).get("value") if vals and isinstance(vals[0], dict) else 0
+                                            try:
+                                                val = int(float(raw_v or 0))
+                                            except (TypeError, ValueError):
+                                                val = 0
+                                            if str(row.get("name") or "") in {
+                                                "total_video_views",
+                                                "fb_reels_total_plays",
+                                                "blue_reels_play_count",
+                                            }:
+                                                fb_views = max(fb_views, val)
+                                        break
+                                except Exception:
+                                    break
                         out["fb_videos"].append(
                             {
                                 "platform": "facebook",
@@ -474,7 +510,7 @@ class BaseAnalyticsCollector:
                                 "url": f"https://www.facebook.com/reel/{vid_str}",
                                 "description": str(v.get("description") or v.get("title") or "")[:160],
                                 "created_time": str(v.get("created_time") or ""),
-                                "views": int(v.get("views") or 0),
+                                "views": fb_views,
                                 "likes": int(likes_s),
                                 "comments": int(comm_s),
                             }
@@ -513,9 +549,9 @@ class BaseAnalyticsCollector:
                         pass
                     out["fb_ok"] = True
                 else:
-                    out["errors"].append(f"FB videos HTTP {fb_resp.status_code}: {redact_secrets(fb_resp.text[:220], secrets)}")
+                    out["errors"].append(f"FB videos HTTP {fb_resp.status_code}: {redact_secrets(fb_resp.text[:220], fb_secrets)}")
             except Exception as exc:
-                out["errors"].append(f"FB insights error: {redact_secrets(str(exc), secrets)[:180]}")
+                out["errors"].append(f"FB insights error: {redact_secrets(str(exc), fb_secrets)[:180]}")
 
         out["ok"] = bool(out["ig_ok"] or out["fb_ok"])
         return out
@@ -648,9 +684,16 @@ class BaseAnalyticsCollector:
                 avg_view_pct=_clamp_avg_view_pct(v.get("avg_view_percentage")),
             )
 
+        from core.shared.util import parse_iso_dt as _parse_iso_dt
+
+        matched_ig_entries: list[tuple[dict[str, Any], str, dt.datetime | None]] = []
         for m in meta_data.get("ig_media") or []:
             matched = by_ig.get(_norm_ig_permalink(m.get("permalink"))) or by_ig.get(str(m.get("media_id") or "").strip())
             m["episode_id"] = int(matched["episode_id"]) if matched and matched.get("episode_id") is not None else None
+            if matched is not None:
+                ig_cap_norm = _normalize_title_key(m.get("caption"))
+                if ig_cap_norm:
+                    matched_ig_entries.append((matched, ig_cap_norm, _parse_iso_dt(m.get("timestamp"))))
             views_val = max(int(m.get("views") or 0), int(m.get("plays") or 0), int(m.get("reach") or 0))
             avg_watch_ms = int(m.get("avg_watch_ms") or 0)
             est_ret = None
@@ -673,8 +716,72 @@ class BaseAnalyticsCollector:
                 avg_view_pct=est_ret,
             )
 
+        def _captions_match(fb_norm: str, ref_norm: str) -> bool:
+            if not fb_norm or not ref_norm:
+                return False
+            if fb_norm == ref_norm:
+                return True
+            if len(fb_norm) >= 24 and len(ref_norm) >= 24:
+                prefix_len = min(len(fb_norm), len(ref_norm), 100)
+                return fb_norm[:prefix_len] == ref_norm[:prefix_len]
+            return False
+
+        def _within_crosspost_window(fv_dt: dt.datetime | None, ref_dt: dt.datetime | None) -> bool:
+            if fv_dt is None or ref_dt is None:
+                return False
+            return abs((fv_dt.astimezone(dt.timezone.utc) - ref_dt.astimezone(dt.timezone.utc)).total_seconds()) <= 48 * 3600
+
         for fv in meta_data.get("fb_videos") or []:
             matched = by_fb.get(str(fv.get("video_id") or ""))
+            match_status = "facebook_id" if matched is not None else "unmatched"
+            if matched is None:
+                fv_norm = _normalize_title_key(fv.get("description") or fv.get("title"))
+                fv_dt = _parse_iso_dt(fv.get("created_time") or fv.get("updated_time"))
+                if fv_norm and fv_dt is not None:
+                    ig_hits: dict[Any, dict[str, Any]] = {}
+                    for ig_ep, ig_cap_norm, ig_dt in matched_ig_entries:
+                        if _captions_match(fv_norm, ig_cap_norm) and _within_crosspost_window(fv_dt, ig_dt):
+                            ig_hits[ig_ep.get("episode_id")] = ig_ep
+                    if len(ig_hits) == 1:
+                        matched = next(iter(ig_hits.values()))
+                        match_status = "ig_crosspost_caption"
+                    elif len(ig_hits) > 1:
+                        match_status = "ambiguous"
+                    else:
+                        ep_hits: dict[Any, dict[str, Any]] = {}
+                        raw_desc = str(fv.get("description") or fv.get("title") or "").strip()
+                        fv_first_line = _normalize_title_key(raw_desc.splitlines()[0]) if raw_desc else ""
+                        for ep in episodes:
+                            if not isinstance(ep, dict):
+                                continue
+                            ep_dt = _parse_iso_dt(
+                                ep.get("last_uploaded_at")
+                                or ep.get("youtube_uploaded_at")
+                                or ep.get("youtube_scheduled_at")
+                                or ep.get("scheduled_date")
+                            )
+                            if not _within_crosspost_window(fv_dt, ep_dt):
+                                continue
+                            cap_match = any(
+                                _captions_match(fv_norm, _normalize_title_key(ep.get(cf)))
+                                for cf in ("facebook_caption", "instagram_caption")
+                            )
+                            title_match = bool(
+                                fv_first_line
+                                and len(fv_first_line) >= 8
+                                and any(
+                                    _normalize_title_key(ep.get(tf)) == fv_first_line
+                                    for tf in ("title", "youtube_title")
+                                )
+                            )
+                            if cap_match or title_match:
+                                ep_hits[ep.get("episode_id")] = ep
+                        if len(ep_hits) == 1:
+                            matched = next(iter(ep_hits.values()))
+                            match_status = "episode_caption"
+                        elif len(ep_hits) > 1:
+                            match_status = "ambiguous"
+            fv["match_status"] = match_status
             fv["episode_id"] = int(matched["episode_id"]) if matched and matched.get("episode_id") is not None else None
             _acc(
                 matched,
@@ -781,8 +888,17 @@ class BaseAnalyticsCollector:
 
         if not dry_run:
             _save_json_atomic(self.cfg.paths.insights_history_file, insights_payload)
-            from script_creator.metrics import observe
-            observe(self.cfg, episodes, insights_payload)
+            try:
+                from script_creator.metrics import observe
+                observe(self.cfg, episodes, insights_payload)
+            except Exception as exc:
+                import logging
+
+                logging.getLogger("core.analytics").warning(
+                    "script_creator.metrics.observe failed for %s: %s",
+                    self.cfg.slug,
+                    redact_secrets(str(exc), _cfg_secret_values(self.cfg))[:180],
+                )
             if self.store is not None and self.store.can_write():
                 self.store.record_run(
                     "analytics.collect",

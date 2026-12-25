@@ -27,6 +27,56 @@ def blob(ref, path):
     return git("show", f"{ref}:{posix_path}")
 
 
+def _creator_item_key(item):
+    if isinstance(item, dict) and isinstance(item.get("id"), str):
+        return ("id", item["id"])
+    return ("json", json.dumps(item, sort_keys=True))
+
+
+def _merge_creator_dict(other, local, base_doc, key):
+    local_map = local.get(key)
+    if not isinstance(local_map, dict) or not local_map:
+        return
+    base_map = base_doc.get(key) if isinstance(base_doc.get(key), dict) else {}
+    other_map = other.get(key)
+    merged = dict(other_map) if isinstance(other_map, dict) else {}
+    changed = False
+    for k, v in local_map.items():
+        if k not in merged and k not in base_map:
+            merged[k] = v
+            changed = True
+        elif (
+            k in merged
+            and k in base_map
+            and merged[k] == base_map[k]
+            and v != base_map[k]
+        ):
+            merged[k] = v
+            changed = True
+    if changed:
+        other[key] = merged
+
+
+def _merge_creator_list(other, local, base_doc, key):
+    local_list = local.get(key)
+    if not isinstance(local_list, list) or not local_list:
+        return
+    base_list = base_doc.get(key) if isinstance(base_doc.get(key), list) else []
+    base_keys = {_creator_item_key(item) for item in base_list}
+    other_list = other.get(key)
+    merged = list(other_list) if isinstance(other_list, list) else []
+    seen = {_creator_item_key(item) for item in merged}
+    changed = False
+    for item in local_list:
+        item_key = _creator_item_key(item)
+        if item_key not in seen and item_key not in base_keys:
+            merged.append(item)
+            seen.add(item_key)
+            changed = True
+    if changed:
+        other[key] = merged
+
+
 def reconcile(path, base, ours, remote, work):
     if Path(path).name in {"quota_ledger.json", "cloudflare_ledger.json"}:
         from core.shared.spend import reconcile_ledger
@@ -61,17 +111,31 @@ def reconcile(path, base, ours, remote, work):
         combined = {**json.loads(ours), **json.loads(remote)}
         return (json.dumps(combined, indent=2, ensure_ascii=False) + "\n").encode()
     if Path(path).name == "creator_daily.json":
-        # Checkpoints, draft heaps and FIFO claims are a single transaction.
-        # Never line-merge a stale journal over a concurrent commit.
+        # Preserve committed journal state on conflicts while merging genuinely
+        # new local drafts/claims/calls added since base.
         local, other = json.loads(ours), json.loads(remote)
         if local["date"] != other["date"]:
             return ours if local["date"] > other["date"] else remote
-        if base is None or json.loads(base).get("date") != local["date"]:
-            previous_calls = 0
-        else:
-            previous_calls = json.loads(base)["calls"]
-        other["calls"] += max(0, local["calls"] - previous_calls)
-        print("::warning::Concurrent Script Creator update, retaining committed journal and counting both runs")
+        raw_base = json.loads(base) if base is not None else {}
+        base_same_day = raw_base if raw_base.get("date") == local["date"] else {}
+        previous_calls = base_same_day.get("calls", 0)
+        other["calls"] = other.get("calls", 0) + max(0, local.get("calls", 0) - previous_calls)
+        for key in (
+            "selected",
+            "approved",
+            "progress",
+            "assignments",
+            "copies",
+            "errors",
+            "slot_ids",
+            "carry",
+        ):
+            _merge_creator_dict(other, local, base_same_day, key)
+        _merge_creator_list(other, local, base_same_day, "rejected")
+        # Reserve queues carry across days, so diff against raw_base even across midnight.
+        for key in ("fifo", "alternates"):
+            _merge_creator_list(other, local, raw_base, key)
+        print("::warning::Concurrent Script Creator update, merging new local entries onto committed journal")
         return (json.dumps(other, indent=2, ensure_ascii=False) + "\n").encode()
     # Preserve non-overlapping edits, including updates to different channels' reports.
     files = [work / label for label in ("ours", "base", "remote")]

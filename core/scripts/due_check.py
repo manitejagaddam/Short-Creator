@@ -120,17 +120,74 @@ def _parse_iso(raw: Any) -> dt.datetime | None:
         return None
 
 
+_TARGET_ALIASES: dict[str, str] = {
+    "yt": "yt",
+    "youtube": "yt",
+    "ig": "ig",
+    "instagram": "ig",
+    "fb": "fb",
+    "facebook": "fb",
+}
+
+
+def _effective_targets(
+    ep: dict[str, Any],
+    configured_targets: set[str] | None = None,
+    fb_upload_mode: str = "standalone",
+) -> set[str]:
+    configured = set(configured_targets) if configured_targets else {"yt"}
+    raw_ep = ep.get("upload_targets")
+    if isinstance(raw_ep, (list, tuple, set)) and raw_ep:
+        ep_set = {
+            _TARGET_ALIASES.get(str(t).strip().lower(), str(t).strip().lower())
+            for t in raw_ep
+            if str(t).strip()
+        }
+        targets = configured & ep_set if configured else ep_set
+    elif isinstance(raw_ep, str) and raw_ep.strip():
+        ep_set = {
+            _TARGET_ALIASES.get(t.strip().lower(), t.strip().lower())
+            for t in raw_ep.split(",")
+            if t.strip()
+        }
+        targets = configured & ep_set if configured else ep_set
+    else:
+        targets = configured
+    if str(fb_upload_mode or "standalone").strip().lower() in {"off", "disabled", "ig_crosspost"}:
+        targets.discard("fb")
+    return targets
+
+
+def _slot_due_by_horizon(today: dt.date, tz: dt.tzinfo, time_str: str, horizon: dt.datetime) -> bool:
+    try:
+        hh, mm = str(time_str or "").split(":", 1)
+        pub = dt.datetime(today.year, today.month, today.day, int(hh), int(mm[:2]), tzinfo=tz)
+    except (ValueError, AttributeError):
+        return True
+    return pub <= horizon
+
+
 def uploads_done_today(
     state: dict[str, Any],
     *,
     now: dt.datetime,
     launch_start: dt.date | None,
+    upload_targets: set[str] | list[str] | tuple[str, ...] | None = None,
+    fb_upload_mode: str = "standalone",
 ) -> int:
-    """Count episodes uploaded today in the channel timezone (mirrors BasePipelineRunner)."""
+    """Count episodes uploaded today in the channel timezone (mirrors SchedulingMixin)."""
     today = now.date()
     today_iso = today.isoformat()
     tz = now.tzinfo or dt.timezone.utc
+    configured: set[str] = set()
+    if upload_targets:
+        configured = {
+            _TARGET_ALIASES.get(str(t).strip().lower(), str(t).strip().lower())
+            for t in upload_targets
+            if str(t).strip()
+        }
     count = 0
+    youtube_receipts: set[str] = set()
     for ep in state.get("episodes") or []:
         if not isinstance(ep, dict):
             continue
@@ -150,12 +207,23 @@ def uploads_done_today(
         is_uploaded = ep_status == "uploaded"
         if not (has_url or is_uploaded):
             continue
-        ts = _parse_iso(ep.get("last_uploaded_at"))
+        timestamp = ep.get("last_uploaded_at")
+        if "yt" in _effective_targets(ep, configured or None, fb_upload_mode):
+            url = str(ep.get("youtube_url") or "").strip()
+            if not url or url in youtube_receipts:
+                continue
+            timestamp = ep.get("youtube_scheduled_at") or ep.get("youtube_uploaded_at") or timestamp
+        else:
+            url = ""
+        ts = _parse_iso(timestamp)
         if ts is not None:
-            if ts.astimezone(tz).date() == today:
-                count += 1
-        elif sched is not None and sched.isoformat() == today_iso:
-            count += 1
+            if ts.astimezone(tz).date() != today:
+                continue
+        elif sched is None or sched.isoformat() != today_iso:
+            continue
+        if url:
+            youtube_receipts.add(url)
+        count += 1
     return count
 
 
@@ -313,7 +381,16 @@ def check(channel: str, repo_root: Path, now_override: str | None = None) -> tup
         if daily_quota > 0 and backlog_extra > 0
         else daily_quota
     )
-    done_today = uploads_done_today(state, now=now, launch_start=launch_start)
+    raw_targets = cfg.get("upload_targets")
+    upload_targets = raw_targets if isinstance(raw_targets, (list, tuple, set)) and raw_targets else None
+    fb_upload_mode = str(extra.get("fb_upload_mode") or "standalone")
+    done_today = uploads_done_today(
+        state,
+        now=now,
+        launch_start=launch_start,
+        upload_targets=upload_targets,
+        fb_upload_mode=fb_upload_mode,
+    )
     if enforce_quota and effective_quota > 0 and done_today >= effective_quota:
         return False, {
             "due": False,
@@ -328,8 +405,13 @@ def check(channel: str, repo_root: Path, now_override: str | None = None) -> tup
         }
 
     if not ids and _bool_val(extra.get("daily_topics"), False) and (not launch_start or now.date() >= launch_start):
+        horizon = now + dt.timedelta(minutes=HORIZON_MINUTES)
         booked = {ep.get("slot") for ep in state["episodes"] if ep.get("scheduled_date") == now.date().isoformat()}
-        missing = [slot for slot in cfg["slots"] if slot not in booked and slot_times[slot] <= now.strftime("%H:%M")]
+        missing = [
+            slot
+            for slot in cfg["slots"]
+            if slot not in booked and _slot_due_by_horizon(now.date(), tz, slot_times.get(slot, ""), horizon)
+        ]
         if missing:
             return True, {"due": True, "reason": "missing_daily_topics", "slots": missing, "due_count": len(missing)}
     if not ids and _has_due_supabase_reschedule(cfg, today_iso=now.date().isoformat()):

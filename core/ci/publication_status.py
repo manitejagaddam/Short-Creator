@@ -61,6 +61,16 @@ def _safe_slot(value):
     return text if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", text) else "unknown"
 
 
+def _stamp_on_date(stamp, target):
+    if not stamp:
+        return False
+    try:
+        value = dt.datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return bool(value.tzinfo and value.astimezone(IST).date() == target)
+
+
 def receipts_today(episodes, day):
     target = resolve_target_date(day)
     urls = set()
@@ -72,13 +82,7 @@ def receipts_today(episodes, day):
             or ep.get("youtube_uploaded_at")
             or ep.get("last_uploaded_at")
         )
-        if not stamp:
-            continue
-        try:
-            value = dt.datetime.fromisoformat(str(stamp))
-        except ValueError:
-            continue
-        if value.tzinfo and value.astimezone(IST).date() == target:
+        if _stamp_on_date(stamp, target):
             urls.add(ep["youtube_url"])
     return len(urls)
 
@@ -87,8 +91,15 @@ def receipt_status(ep, day, required_platforms=DEFAULT_REQUIRED_PLATFORMS):
     """Return strictly boolean/metadata delivery status for one episode on day."""
     target = resolve_target_date(day)
     required = normalize_required_platforms(required_platforms)
+    has_yt_url = bool(str(ep.get("youtube_url") or "").strip())
+    on_target_date = str(ep.get("scheduled_date") or "")[:10] == target.isoformat()
+    # Keep receipts_today() strictly date-scoped for daily quota reporting while
+    # accepting cross-day / duplicate-guarded YouTube receipts for this episode.
+    yt_ok = bool(receipts_today([ep], target)) or (
+        has_yt_url and (on_target_date or _stamp_on_date(ep.get("last_uploaded_at"), target))
+    )
     flags = {
-        "youtube": bool(receipts_today([ep], target)),
+        "youtube": yt_ok,
         "instagram": bool(ep.get("instagram_url") or ep.get("ig_media_id")),
         "facebook": bool(
             ep.get("facebook_url") or ep.get("fb_video_id") or ep.get("fb_post_id")

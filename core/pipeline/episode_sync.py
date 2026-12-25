@@ -126,9 +126,16 @@ def readback_episode_edits(
             summary.update(skipped=True, reason="no_editable_episodes")
             return summary
 
-        # Which columns exist in this channel's table = keys the pipeline itself pushes.
-        probe_row = store.sanitize_episode(candidates[0])
-        fields = editable_readback_fields(plugin, set(probe_row.keys()))
+        # Which columns exist in this channel's table = union of keys the pipeline itself pushes.
+        columns: set[str] = set()
+        for cand in candidates:
+            try:
+                probe_row = store.sanitize_episode(cand)
+                if isinstance(probe_row, dict):
+                    columns.update(probe_row.keys())
+            except Exception as exc:
+                _log("warning", f"Episode sync: Ep {cand.get('episode_id')} column probe skipped: {exc}")
+        fields = editable_readback_fields(plugin, columns)
         if not fields:
             summary.update(skipped=True, reason="no_editable_columns")
             return summary

@@ -440,6 +440,9 @@ class ExecutionMixin:
             if dup:
                 duplicate_title = True
                 ep["youtube_url"] = f"https://www.youtube.com/shorts/{dup['video_id']}"
+                dup_pub_at = str(dup.get("published_at") or "").strip()
+                if dup_pub_at:
+                    ep["youtube_uploaded_at"] = dup_pub_at
                 ep["updated_at"] = self.now().isoformat(timespec="seconds")
                 modified = True
                 need_yt = False
@@ -534,8 +537,11 @@ class ExecutionMixin:
                             if ep.get("dedicated_playlist"):
                                 ep.pop("youtube_playlist_id", None)
                                 ep["playlist_name"] = ep["dedicated_playlist"]
-                            self.quota.record(playlist_cost, "playlist_insert")
-                            pl_id = self.yt.ensure_playlist_and_add(ep, video_id=vid)
+                            pl_id = self.yt.ensure_playlist_and_add(
+                                ep,
+                                video_id=vid,
+                                on_quota=self.quota.record,
+                            )
                             if pl_id:
                                 ep["youtube_playlist_id"] = pl_id
                                 if ep.get("dedicated_playlist"):
@@ -548,8 +554,9 @@ class ExecutionMixin:
                         try:
                             cap_path, cap_lang, cap_name = caption_info
                             cap_res = self.yt.upload_caption(vid, cap_path, language=cap_lang, name=cap_name, logger=logger)
-                            self.quota.record(COST_TABLE["caption"], "caption")
-                            if not cap_res:
+                            if cap_res:
+                                self.quota.record(COST_TABLE["caption"], "caption")
+                            else:
                                 logger.warning("Caption upload returned no result for Ep %s", ep_id)
                         except Exception as cap_exc:
                             logger.warning("Caption upload skipped for Ep %s: %s", ep_id, cap_exc)

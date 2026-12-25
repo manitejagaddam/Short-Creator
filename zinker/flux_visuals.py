@@ -666,6 +666,8 @@ def generate_scene_images(
     model: str | None = None,
     channel_cfg: Any = None,
     on_scene_done: Any = None,
+    rendered_scene_ids: set[int] | list[int] | None = None,
+    target_scene_ids: set[int] | list[int] | None = None,
 ) -> list[Path]:
     """Generate fresh AI illustrations per beat in ``story['scenes']``.
 
@@ -701,6 +703,7 @@ def generate_scene_images(
             style_lock += " | " + scene["visual_version"]
         cache_key = "ai_" + _prompt_cache_key(prompt, style_lock, resolved_model, scene_seed, target_w=target_w, target_h=target_h)
         safe_tag = re.sub(r"[^a-z0-9]+", "_", str(scene.get("name") or f"scene_{sid}").lower()).strip("_")[:24]
+        # Intentionally disabled in f154a50d to enforce AI-only scene art (matches "ai_" cache key prefix).
         explicit_cutaway = ""
         tasks.append(
             {
@@ -724,10 +727,37 @@ def generate_scene_images(
             except Exception:
                 pass
 
-    # Pass 1: exact cache hits
+    rendered_ids: set[int] = set()
+    for raw_sid in rendered_scene_ids or ():
+        try:
+            rendered_ids.add(int(raw_sid))
+        except (TypeError, ValueError):
+            pass
+    target_ids: set[int] | None = None
+    if target_scene_ids is not None:
+        target_ids = set()
+        for raw_sid in target_scene_ids:
+            try:
+                target_ids.add(int(raw_sid))
+            except (TypeError, ValueError):
+                pass
+
+    # Pass 1: exact cache hits, then already-rendered staged scenes matching s{sid:02d}_*.png
     for task in tasks:
         if _is_valid_scene_png(task["cached_png"], target_w=target_w, target_h=target_h) and _has_illustration_detail(task["cached_png"]):
             _finish(task, "cached_exact")
+            continue
+        if task["sid"] in rendered_ids:
+            candidates = sorted(
+                ep_cache_dir.glob(f"s{task['sid']:02d}_*.png"),
+                key=lambda p: p.stat().st_mtime,
+                reverse=True,
+            )
+            for cand in candidates:
+                if _is_valid_scene_png(cand, target_w=target_w, target_h=target_h) and _has_illustration_detail(cand):
+                    task["cached_png"] = cand
+                    _finish(task, "cached_rendered")
+                    break
 
     def _fail(task: dict[str, Any]) -> ZinkerVisualPostponeError:
         return ZinkerVisualPostponeError(
@@ -741,7 +771,7 @@ def generate_scene_images(
 
     # Pass 2: scene 1 first (reference for the others), serially
     first = tasks[0]
-    if not first["source"] and budget > 0:
+    if not first["source"] and budget > 0 and (target_ids is None or first["sid"] in target_ids):
         src = _generate_one_scene(
             first,
             None,
@@ -762,7 +792,11 @@ def generate_scene_images(
 
     # Pass 3: remaining scenes with bounded concurrency (honouring `max_new_images` for staged prep)
     remaining_budget = max(0, budget - generated_now)
-    pending = [t for t in tasks[1:] if not t["source"]][:remaining_budget]
+    pending = [
+        t
+        for t in tasks[1:]
+        if not t["source"] and (target_ids is None or t["sid"] in target_ids)
+    ][:remaining_budget]
     if pending:
         workers = min(_image_concurrency(), len(pending))
         failed: dict[str, Any] | None = None

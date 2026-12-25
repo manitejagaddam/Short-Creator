@@ -5,6 +5,7 @@ from datetime import datetime
 import json
 import os
 from pathlib import Path
+import requests
 import subprocess
 import tempfile
 import time
@@ -399,3 +400,251 @@ class Quotas(unittest.TestCase):
         now = time.time()
         dedicated_row = dict(provider="groq", pool="groq:onlytg", work="short", channel="tiny_genius", units=190000, calls=1)
         self.assertTrue(q.admit({}, dedicated_row, q.Limits(200000, 100, 200000, 100), now)[0][0] == "ok")
+
+    def test_gemini_429_rpm_falls_through_while_daily_trips_breaker(self):
+        from core.shared import llm_router
+
+        llm_router.reset_circuit_breakers()
+        self.addCleanup(llm_router.reset_circuit_breakers)
+        client = LLMClient(
+            LLMConfig(
+                gemini_api_key="offline-gem-rpm",
+                gemini_model="gemini-3.5-flash-lite",
+                gemini_cascade=("gemini-3.5-flash-lite", "gemini-3.6-flash"),
+            )
+        )
+        rpm_429 = Mock(
+            ok=False,
+            status_code=429,
+            text="Quota exceeded for quota metric 'requests per minute'. Please check your plan and billing details.",
+        )
+        gem_ok = Mock(ok=True, status_code=200)
+        gem_ok.json.return_value = {"candidates": [{"content": {"parts": [{"text": "fallback ok"}]}}]}
+
+        with (
+            patch.object(llm_router.ai_quota, "post", side_effect=[rpm_429, rpm_429, gem_ok]) as post,
+            patch.object(llm_router.time, "sleep"),
+        ):
+            text, model = client._call_gemini_with_model("hello")
+        self.assertEqual((text, model), ("fallback ok", "gemini-3.6-flash"))
+        self.assertEqual(post.call_count, 3)
+        self.assertTrue(client.gemini_available)
+
+        daily_429 = Mock(
+            ok=False,
+            status_code=429,
+            text="Quota exceeded for quota metric 'GenerateContent requests per day' (RPD).",
+        )
+        with patch.object(llm_router.ai_quota, "post", return_value=daily_429) as post:
+            text, model = client._call_gemini_with_model("hello")
+        self.assertEqual((text, model), (None, ""))
+        self.assertEqual(post.call_count, 1)
+        self.assertFalse(client.gemini_available)
+
+    def test_groq_length_retry_skipped_when_quota_clamped_max_tokens(self):
+        from core.shared import llm_router
+
+        llm_router.reset_circuit_breakers()
+        self.addCleanup(llm_router.reset_circuit_breakers)
+        client = LLMClient(LLMConfig(groq_api_key="offline-groq-clamp", groq_min_interval_sec=0))
+        resp = requests.Response()
+        resp.status_code = 200
+        resp._content = json.dumps(
+            {
+                "choices": [{"message": {"content": "partial"}, "finish_reason": "length"}],
+                "usage": {"prompt_tokens": 5000, "completion_tokens": 3000, "total_tokens": 8000},
+            }
+        ).encode("utf-8")
+        with (
+            patch.object(q, "tokens", return_value=5000),
+            patch.object(q.requests, "post", return_value=resp) as send,
+        ):
+            out = client.call_groq("huge prompt", max_tokens=4000)
+        self.assertEqual(out, "partial")
+        self.assertTrue(client.last_groq_truncated())
+        self.assertEqual(send.call_count, 1)
+        self.assertEqual(send.call_args.kwargs["json"]["max_tokens"], 3000)
+
+    def test_generate_text_forwards_max_tokens_to_gemini_capped_at_4096(self):
+        from core.shared import llm_router
+
+        llm_router.reset_circuit_breakers()
+        self.addCleanup(llm_router.reset_circuit_breakers)
+        client = LLMClient(LLMConfig(gemini_api_key="offline-gem-max"))
+        gem_ok = Mock(ok=True, status_code=200)
+        gem_ok.json.return_value = {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
+        with patch.object(llm_router.ai_quota, "post", return_value=gem_ok) as post:
+            client.generate_text("short", max_tokens=350)
+            self.assertEqual(post.call_args.kwargs["json"]["generationConfig"]["maxOutputTokens"], 350)
+            client.generate_text("long", max_tokens=7200)
+            self.assertEqual(post.call_args.kwargs["json"]["generationConfig"]["maxOutputTokens"], 4096)
+
+    def test_cloudflare_400_refunds_and_unpriced_model_raises_value_error(self):
+        from core.shared import cloudflare_flux
+        from PIL import Image
+
+        with self.assertRaises(ValueError):
+            q.image("acc", "@cf/black-forest-labs/flux-2-klein-9b", 768, 1344)
+
+        ledger = Mock()
+        ledger.reserve_image.return_value = True
+        with self.assertRaises(ValueError):
+            cloudflare_flux.call_cloudflare_flux_image(
+                account_id="acc",
+                api_token="tok",
+                prompt="test",
+                model="@cf/black-forest-labs/flux-2-klein-9b",
+                ledger=ledger,
+            )
+        ledger.refund_image.assert_called_once_with(1, label="flux")
+
+        ref = self.root / "ref.png"
+        Image.new("RGB", (512, 512)).save(ref)
+        bad_400 = Mock(status_code=400, ok=False, headers={}, text="bad schema", content=b"")
+        good_200 = Mock(status_code=200, ok=True, headers={}, content=b"x" * 8192)
+        with patch.object(cloudflare_flux.requests, "post", side_effect=[bad_400, good_200]):
+            raw = cloudflare_flux.call_cloudflare_flux_image(
+                account_id="one",
+                api_token="offline",
+                prompt="test",
+                model=FLUX,
+                ref_image_path=ref,
+            )
+        self.assertEqual(raw, b"x" * 8192)
+        self.assertEqual(len(self.rows()), 1)
+        self.assertEqual(self.rows()[0]["units"], 200)
+
+        # All-400 fallback chain leaves 0 quota reservations; uncertain 503 stays charged.
+        with patch.object(cloudflare_flux.requests, "post", return_value=bad_400):
+            self.assertIsNone(
+                cloudflare_flux.call_cloudflare_flux_image(
+                    account_id="two",
+                    api_token="offline",
+                    prompt="test",
+                    model=FLUX,
+                    ref_image_path=ref,
+                    max_retries=1,
+                )
+            )
+        self.assertEqual(len(self.rows()), 1)
+        err_503 = Mock(status_code=503, ok=False, headers={}, text="boom", content=b"")
+        with (
+            patch.object(cloudflare_flux.requests, "post", return_value=err_503),
+            patch.object(cloudflare_flux, "_backoff_sleep", return_value=False),
+        ):
+            self.assertIsNone(
+                cloudflare_flux.call_cloudflare_flux_image(
+                    account_id="three",
+                    api_token="offline",
+                    prompt="test",
+                    model=FLUX,
+                    fallback_model="",
+                    max_retries=1,
+                )
+            )
+        self.assertEqual(len(self.rows()), 2)
+
+    def test_cloudinary_meta_posts_use_data_and_redact_errors(self):
+        from core.shared import cloudinary_client as cc
+
+        secret_tok = "EAASECRETTOKEN1234567890"
+        req_err = requests.RequestException(
+            f"Connection failed for https://graph.facebook.com/v21.0/123?access_token={secret_tok}"
+        )
+
+        with patch.object(cc.requests, "get", side_effect=req_err):
+            _, ig_err = cc.probe_meta_ig("123", secret_tok)
+            _, fb_err = cc.fetch_fb_page_info("123", secret_tok)
+            _, perm_err = cc.check_fb_permissions(secret_tok)
+            for msg in (ig_err, fb_err, perm_err):
+                self.assertNotIn(secret_tok, msg)
+            with self.assertRaises(RuntimeError) as ctx:
+                cc._poll_ig_container("c1", secret_tok, poll_timeout=5.0)
+            self.assertNotIn(secret_tok, str(ctx.exception))
+
+        container_err = Mock(ok=False, status_code=200, text=f"bad {secret_tok}")
+        container_err.ok = True
+        container_err.json.return_value = {"status_code": "ERROR", "debug": secret_tok}
+        with patch.object(cc.requests, "get", return_value=container_err):
+            with self.assertRaises(RuntimeError) as ctx:
+                cc._poll_ig_container("c1", secret_tok, poll_timeout=5.0)
+            self.assertNotIn(secret_tok, str(ctx.exception))
+
+        reel_create_ok = Mock(ok=True, status_code=200, json=lambda: {"id": "reel_c1"})
+        reel_status_err = Mock(
+            ok=True,
+            status_code=200,
+            json=lambda: {"status_code": "ERROR", "status": f"bad token {secret_tok}"},
+        )
+        with (
+            patch.object(cc.requests, "post", return_value=reel_create_ok),
+            patch.object(cc.requests, "get", return_value=reel_status_err),
+        ):
+            with self.assertRaises(RuntimeError) as ctx:
+                cc.upload_instagram_reel(
+                    ig_user_id="123",
+                    access_token=secret_tok,
+                    video_path=None,
+                    caption="cap",
+                    video_url="https://cdn.example/reel.mp4",
+                    poll_timeout=5.0,
+                )
+            self.assertNotIn(secret_tok, str(ctx.exception))
+            self.assertIn("[REDACTED]", str(ctx.exception))
+
+        img = self.root / "story.jpg"
+        img.write_bytes(b"img")
+        story_bad = Mock(ok=False, status_code=400, text=f"OAuth fail {secret_tok}")
+        with (
+            patch.object(cc, "upload_to_cloudinary", return_value=("https://cdn.example/s.jpg", "pid")),
+            patch.object(cc, "delete_from_cloudinary"),
+            patch.object(cc.requests, "post", return_value=story_bad) as post,
+        ):
+            with self.assertRaises(RuntimeError) as ctx:
+                cc.publish_ig_story(
+                    ig_user_id="123",
+                    access_token=secret_tok,
+                    media_path=img,
+                    cloudinary_url="cloudinary://k:s@demo",
+                )
+        self.assertNotIn(secret_tok, str(ctx.exception))
+        self.assertIsNone(post.call_args.kwargs.get("params"))
+        self.assertEqual(post.call_args.kwargs["data"]["access_token"], secret_tok)
+
+        with patch.object(cc.requests, "post", return_value=Mock(ok=True, json=lambda: {"id": "cm1"})) as post:
+            res = cc.post_ig_media_comment("m1", secret_tok, "hi")
+        self.assertTrue(res["ok"])
+        self.assertIsNone(post.call_args.kwargs.get("params"))
+        self.assertEqual(post.call_args.kwargs["data"]["access_token"], secret_tok)
+
+        video = self.root / "reel.mp4"
+        video.write_bytes(b"video")
+        start_ok = Mock(ok=True, json=lambda: {"video_id": "v1", "upload_url": "https://rupload.example/v1"})
+        bin_ok = Mock(ok=True)
+        fin_ok = Mock(ok=True)
+        with (
+            patch.object(cc, "fetch_fb_page_info", return_value=({"access_token": secret_tok}, None)),
+            patch.object(cc.requests, "post", side_effect=[start_ok, bin_ok, fin_ok]) as post,
+        ):
+            out = cc.upload_facebook_reel(
+                fb_page_id="p1",
+                access_token="parent-tok",
+                video_path=video,
+                description="desc",
+            )
+        self.assertEqual(out["video_id"], "v1")
+        for idx in (0, 2):
+            self.assertIsNone(post.call_args_list[idx].kwargs.get("params"))
+            self.assertEqual(post.call_args_list[idx].kwargs["data"]["access_token"], secret_tok)
+
+    def test_whisper_align_defaults_language_to_none(self):
+        import inspect
+        from core.shared import whisper_align
+
+        sig = inspect.signature(whisper_align.transcribe_words)
+        self.assertIsNone(sig.parameters["language"].default)
+        audio = self.root / "sample.wav"
+        audio.write_bytes(b"wav")
+        with patch.object(whisper_align, "_transcribe_faster_whisper", return_value={"words": []}) as fw:
+            whisper_align.transcribe_words(audio)
+        self.assertIsNone(fw.call_args.kwargs["language"])

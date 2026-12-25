@@ -40,6 +40,12 @@ from tinygenius.content_brain import (  # noqa: E402
     validate_brain,
 )
 from tinygenius.daily_runner import load_env  # noqa: E402
+from tinygenius.editorial_defaults import (  # noqa: E402
+    MASCOT_DIR,
+    MASCOT_FILES,
+    resolve_mascot_path,
+    validate_mascot_assets,
+)
 from tinygenius.metadata_builder import MAX_YT_TITLE_LEN  # noqa: E402
 from tinygenius.pipeline_logger import log_event  # noqa: E402
 from tinygenius.tts_providers import (  # noqa: E402
@@ -225,6 +231,20 @@ def check_brand_assets(results: list[tuple[str, str, str]]) -> None:
         "All 3 Tiny Genius PNGs verified (1024x1024 logo/icon, 340x86 RGBA watermark)"
         if not missing_or_bad
         else "; ".join(missing_or_bad),
+    )
+
+
+def check_mascot_assets(results: list[tuple[str, str, str]]) -> None:
+    ok_names, errors = validate_mascot_assets(MASCOT_DIR)
+    if not errors and resolve_mascot_path("eureka", mascot_dir=MASCOT_DIR) is None:
+        errors.append("resolve_mascot_path('eureka') returned None")
+    _record(
+        results,
+        "Mascot Assets (RGBA)",
+        not errors and len(ok_names) == len(MASCOT_FILES),
+        f"All {len(ok_names)}/{len(MASCOT_FILES)} transparent RGBA mascot PNGs verified in tinygenius/assets/mascot"
+        if not errors
+        else "; ".join(errors[:5]),
     )
 
 
@@ -539,6 +559,7 @@ def main() -> None:
     check_series_playlists(results)
     check_content_brain(results)
     check_brand_assets(results)
+    check_mascot_assets(results)
     check_demo_video(results)
     check_local_tools(results)
     check_env_and_gemini(results, cfg=cfg)

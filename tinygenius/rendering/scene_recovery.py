@@ -6,7 +6,7 @@ import cv2
 
 
 def subjects(scene):
-    words = re.findall(r"[a-z]{3,}", scene.get("image_prompt", "").lower())
+    words = re.findall(r"[a-z]{3,}", (scene.get("image_prompt") or scene.get("visual_prompt") or "").lower())
     return set(words).difference(
         "the and for from this that with above below near over into through under thin "
         "bright scene image background foreground illustration shows large small "

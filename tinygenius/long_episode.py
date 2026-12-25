@@ -215,6 +215,17 @@ def _parse_source_index(raw_idx, limit):
     return idx if 0 <= idx < limit else None
 
 
+def _normalize_host(url):
+    host = (urlsplit(url).hostname or "").strip().lower().rstrip(".")
+    if not host:
+        return ""
+    parts = host.split(".")
+    while len(parts) >= 3 and parts[0] in ("www", "m"):
+        parts.pop(0)
+    parts = [p for i, p in enumerate(parts) if not (0 < i < len(parts) - 2 and p == "m")]
+    return ".".join(parts)
+
+
 def verify_facts(outline, ask, *, category=None, topic_reference=None):
     """Require verbatim evidence in real safe-search results before accepting a claim."""
     is_devotional = category == "devotional"
@@ -224,7 +235,7 @@ def verify_facts(outline, ask, *, category=None, topic_reference=None):
         ref_url = str(topic_reference.get("url") or "").strip()
         ref_title = str(topic_reference.get("title") or "").strip()
         ref_angle = " ".join(str(topic_reference.get("angle") or "").split())
-        ref_host = urlsplit(ref_url).hostname or ""
+        ref_host = _normalize_host(ref_url)
         if (
             ref_host
             and ref_url.startswith("https://")
@@ -242,7 +253,7 @@ def verify_facts(outline, ask, *, category=None, topic_reference=None):
         if is_unsafe_headline(query):
             raise ValueError("Unsafe research query")
         for row in ddg_text(query, max_results=6, safesearch="on", timelimit=None):
-            host = urlsplit(row["href"]).hostname or ""
+            host = _normalize_host(row["href"])
             if (host and row["href"].startswith("https://") and row["body"]
                     and not is_unsafe_educational_text(
                         row["title"] + " " + row["body"], devotional=is_devotional
@@ -363,7 +374,7 @@ def validate_story(ep, story):
             or not .35 <= story["quiz_scene_id"] / len(scenes) <= .65
             or scenes[story["quiz_scene_id"]-1]["act"] != 2):
         raise ValueError("Missing quiz or summary")
-    if ep["use_mascot"] != series_fields(ep["long_series"])["use_mascot"]:
+    if ep.get("use_mascot") != series_fields(ep["long_series"])["use_mascot"]:
         raise ValueError("Invalid mascot setting")
     return words
 
@@ -375,6 +386,51 @@ def next_regular_series(longs):
     previous = next((e["series_key"] for e in reversed(longs)
                      if e.get("series_key") in ("science_mysteries", "animals_inventions")), None)
     return (5, "inventions") if previous == "science_mysteries" else (4, "science")
+
+
+def _validate_long_act_part(part, act):
+    if not isinstance(part, dict):
+        return None, "response_not_object"
+    act_scenes = part.get("scenes")
+    if (
+        not isinstance(act_scenes, list)
+        or not 7 <= len(act_scenes) <= 12
+        or not all(isinstance(s, dict) for s in act_scenes)
+    ):
+        return None, "scenes_must_be_7_to_12_objects"
+    cleaned_scenes = []
+    for idx, sc in enumerate(act_scenes, 1):
+        narr = sc.get("narration")
+        sub = sc.get("subtitle_tenglish")
+        title_raw = sc.get("title", "")
+        if not isinstance(narr, str) or not narr.strip():
+            return None, f"scene_{idx}_missing_narration"
+        if not isinstance(sub, str) or not sub.strip():
+            return None, f"scene_{idx}_missing_subtitle_tenglish"
+        if title_raw is not None and not isinstance(title_raw, str):
+            return None, f"scene_{idx}_invalid_title"
+        cleaned_scenes.append({
+            "title": (title_raw or "").strip(),
+            "narration": narr.strip(),
+            "subtitle_tenglish": sub.strip(),
+        })
+    if act == 2:
+        q = part.get("quiz")
+        if not isinstance(q, str) or not q.strip():
+            return None, "missing_quiz"
+    if act == 3:
+        cs = part.get("cheat_sheet")
+        if (
+            not isinstance(cs, list)
+            or not 2 <= len(cs) <= 4
+            or not all(isinstance(line, str) and 0 < len(line.strip()) <= 60 for line in cs)
+        ):
+            return None, "invalid_cheat_sheet"
+    return {
+        "scenes": cleaned_scenes,
+        "quiz": part["quiz"].strip() if act == 2 else "",
+        "cheat_sheet": [line.strip() for line in part["cheat_sheet"]] if act == 3 else [],
+    }, None
 
 
 def generate_long_episode(client, episode_id, shorts, longs, *, day=None):
@@ -440,7 +496,7 @@ def generate_long_episode(client, episode_id, shorts, longs, *, day=None):
     ep["title"] = title
     facts = verify_facts(
         outline,
-        lambda prompt, data: ask(prompt, data, stage="verify_facts", max_tokens=1250, expect_type=(dict, list)),
+        lambda prompt, data: ask(prompt, data, stage="verify_facts", max_tokens=2600, expect_type=(dict, list)),
         category=category,
         topic_reference=ep.get("topic_reference"),
     )
@@ -464,22 +520,36 @@ def generate_long_episode(client, episode_id, shorts, longs, *, day=None):
     quiz_id, quiz = None, ""
     cheat_sheet = []
     for act in range(1, 4):
-        part = ask(
-            "One narrator, no dialogue. Write act %d of 3. Return scenes: exactly 8 objects with ONLY "
-            "title, narration (normally 19–24 words of everyday spoken Telugu, split into short natural sentences), "
-            "and subtitle_tenglish (matching lowercase Roman Telugu). Omit visual_prompt and image_query. "
-            "Only grounded claims. Frame legends as stories. "
-            "Act 1 scene 1 opens on a vivid problem in 8-12 words. Act 2 scene 4 asks a quiz aloud, scene 5 answers. "
-            "Act 2 also returns quiz (short question). Act 3 resolves the opening problem, shows what changed and returns "
-            "cheat_sheet (3 short Tenglish strings). Avoid banned phrases." % act,
-            [ep, outline, facts, brain.get("banned_cliches", [])[:12], [s["narration"] for s in scenes[-3:]]],
-            stage=f"act_{act}_story",
-            max_tokens=1800,
-            system_prompt=story_system,
-        )
-        act_scenes = part.get("scenes")
-        if not isinstance(act_scenes, list) or not 7 <= len(act_scenes) <= 12 or not all(isinstance(s, dict) for s in act_scenes):
-            raise ValueError("Malformed act")
+        act_defect = ""
+        validated_part = None
+        for _act_attempt in range(2):
+            act_prompt = (
+                "One narrator, no dialogue. Write act %d of 3. Return scenes: exactly 8 objects with ONLY "
+                "title, narration (normally 19–24 words of everyday spoken Telugu, split into short natural sentences), "
+                "and subtitle_tenglish (matching lowercase Roman Telugu). Omit visual_prompt and image_query. "
+                "Only grounded claims. Frame legends as stories. "
+                "Act 1 scene 1 opens on a vivid problem in 8-12 words. Act 2 scene 4 asks a quiz aloud, scene 5 answers. "
+                "Act 2 also returns quiz (short question). Act 3 resolves the opening problem, shows what changed and returns "
+                "cheat_sheet (3 short Tenglish strings). Avoid banned phrases." % act
+            )
+            if act_defect:
+                act_prompt += (
+                    f" Previous output defect: {act_defect}. "
+                    "Return every required key with valid non-empty string/list types."
+                )
+            part = ask(
+                act_prompt,
+                [ep, outline, facts, brain.get("banned_cliches", [])[:12], [s["narration"] for s in scenes[-3:]]],
+                stage=f"act_{act}_story",
+                max_tokens=1800,
+                system_prompt=story_system,
+            )
+            validated_part, act_defect = _validate_long_act_part(part, act)
+            if validated_part is not None:
+                break
+        if validated_part is None:
+            raise ValueError(f"Malformed act {act}: {act_defect}")
+        act_scenes = validated_part["scenes"]
         visuals = _illustrate_long_act(
             client,
             ep=ep,
@@ -501,9 +571,9 @@ def generate_long_episode(client, episode_id, shorts, longs, *, day=None):
             })
             previous_visuals.append(visual_prompt)
         if act == 2:
-            quiz_id, quiz = len(scenes) - len(act_scenes) + 4, part["quiz"]
+            quiz_id, quiz = len(scenes) - len(act_scenes) + 4, validated_part["quiz"]
         if act == 3:
-            cheat_sheet = part["cheat_sheet"]
+            cheat_sheet = validated_part["cheat_sheet"]
     story = dict(scenes=scenes, chapters=outline["chapters"], quiz=quiz, quiz_scene_id=quiz_id,
                  cheat_sheet=cheat_sheet, facts=facts, outline=outline)
     ep.update(hook=scenes[0]["narration"], takeaway=scenes[-1]["narration"])

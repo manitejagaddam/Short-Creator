@@ -551,3 +551,281 @@ class WorkflowContracts(unittest.TestCase):
                 md,
             )
             self.assertIn("- Reason: `Repetition or length issue`", md)
+
+    def test_merge_compares_aware_datetimes_across_timezones(self):
+        # 2026-12-25T10:00:00+05:30 is 04:30Z, older than 2026-12-25T09:00:00Z.
+        ours = {
+            "episodes": [
+                {
+                    "episode_id": 1,
+                    "status": "generated",
+                    "title": "older-ist",
+                    "updated_at": "2026-12-25T10:00:00+05:30",
+                }
+            ]
+        }
+        theirs = {
+            "episodes": [
+                {
+                    "episode_id": 1,
+                    "status": "uploaded",
+                    "title": "newer-utc",
+                    "updated_at": "2026-12-25T09:00:00Z",
+                }
+            ]
+        }
+        merged_short = merge(ours, theirs, False)["episodes"][0]
+        self.assertEqual(merged_short["title"], "newer-utc")
+        self.assertEqual(merged_short["updated_at"], "2026-12-25T09:00:00Z")
+
+        merged_long = merge(ours, theirs, True)["episodes"][0]
+        self.assertEqual(merged_long["title"], "newer-utc")
+        self.assertEqual(merged_long["updated_at"], "2026-12-25T09:00:00Z")
+
+    def test_persist_state_merges_creator_daily_drafts_and_claims(self):
+        import json
+        from core.ci import persist_state
+
+        def enc(doc):
+            return json.dumps(doc).encode()
+
+        base = {
+            "date": "2026-12-25",
+            "calls": 10,
+            "selected": {"1": {"token": "1:0"}},
+            "approved": {},
+            "progress": {"2:0": {"draft": None}},
+            "rejected": ["9:0"],
+            "fifo": [{"id": "old-claimed"}],
+        }
+        local = {
+            "date": "2026-12-25",
+            "calls": 14,
+            "selected": {"1": {"token": "1:0"}, "2": {"token": "2:0"}},
+            "approved": {"2": {"ok": True}},
+            "progress": {"2:0": {"draft": "local-draft"}, "3:0": {"draft": "new-draft"}},
+            "rejected": ["9:0", "3:1"],
+            "fifo": [{"id": "old-claimed"}, {"id": "local-reserve"}],
+        }
+        remote = {
+            "date": "2026-12-25",
+            "calls": 17,
+            "selected": {"4": {"token": "4:0"}},  # removed "1" intentionally
+            "approved": {"4": {"ok": True}},
+            "progress": {"2:0": {"draft": None}, "4:0": {"draft": "remote-draft"}},
+            "rejected": ["9:0", "4:1"],
+            "fifo": [{"id": "remote-reserve"}],  # popped "old-claimed" intentionally
+        }
+        merged = json.loads(
+            persist_state.reconcile(
+                "tinygenius/data/creator_daily.json",
+                enc(base),
+                enc(local),
+                enc(remote),
+                None,
+            )
+        )
+        self.assertEqual(merged["calls"], 21)
+        self.assertNotIn("1", merged["selected"])
+        self.assertEqual(set(merged["selected"]), {"2", "4"})
+        self.assertEqual(set(merged["approved"]), {"2", "4"})
+        self.assertEqual(merged["progress"]["2:0"]["draft"], "local-draft")
+        self.assertEqual(merged["progress"]["3:0"]["draft"], "new-draft")
+        self.assertEqual(merged["progress"]["4:0"]["draft"], "remote-draft")
+        self.assertEqual(merged["rejected"], ["9:0", "4:1", "3:1"])
+        self.assertEqual(
+            [item["id"] for item in merged["fifo"]],
+            ["remote-reserve", "local-reserve"],
+        )
+
+    @patch("core.ci.execution_plan.bonus_blocker", return_value="")
+    def test_execution_plan_passes_target_date_to_bonus_blocker(self, blocker):
+        env = dict(
+            INPUT_CHANNEL="tiny_genius",
+            INPUT_ACTION="nightly",
+            INPUT_DATE="2026-12-24",
+        )
+        self.assertEqual(plan(env), "media")
+        blocker.assert_called_once_with(
+            "tiny_genius", target_date=dt.date(2026, 12, 24)
+        )
+
+    def test_already_delivered_ignores_overdue_prior_day_episode(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from core.ci import execution_plan
+
+        with TemporaryDirectory() as tmp:
+            data_dir = Path(tmp) / "tinygenius" / "data"
+            data_dir.mkdir(parents=True)
+            (data_dir / "episodes_status.json").write_text(
+                json.dumps(
+                    {
+                        "episodes": [
+                            {
+                                "episode_id": 10,
+                                "slot": "evening_2000",
+                                "scheduled_date": "2026-12-24",
+                                "status": "uploaded",
+                                "youtube_url": "https://youtu.be/yday",
+                                "youtube_uploaded_at": "2026-12-24T21:00:00+05:30",
+                                "last_uploaded_at": "2026-12-25T00:30:00+05:30",
+                                "ig_media_id": "ig-10",
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf8",
+            )
+            with patch("pathlib.Path.read_text", return_value=(data_dir / "episodes_status.json").read_text(encoding="utf8")):
+                self.assertFalse(
+                    execution_plan.already_delivered(
+                        "tiny_genius", "evening_2000", target_date=dt.date(2026, 12, 25)
+                    )
+                )
+
+    def test_scheduled_prepare_script_batch_alternates_across_new_year(self):
+        env = {"INPUT_CHANNEL": "tiny_genius"}
+        dec31 = dt.date(2026, 12, 31)
+        jan1 = dt.date(2027, 1, 1)
+        self.assertNotEqual(
+            bool(scheduled_calls("prepare_script_batch", env, dec31)),
+            bool(scheduled_calls("prepare_script_batch", env, jan1)),
+        )
+
+    def test_due_check_quota_counting_and_missing_slot_horizon(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from zoneinfo import ZoneInfo
+        from core.scripts import due_check
+
+        ist = ZoneInfo("Asia/Kolkata")
+        now = dt.datetime(2026, 12, 25, 9, 28, tzinfo=ist)
+        state = {
+            "episodes": [
+                # IG-only episode must not count toward YT daily quota
+                {
+                    "episode_id": 1,
+                    "scheduled_date": "2026-12-25",
+                    "status": "uploaded",
+                    "instagram_url": "https://instagram.com/reel/ig1/",
+                    "last_uploaded_at": "2026-12-25T08:00:00+05:30",
+                },
+                # Duplicate youtube_url counts only once; youtube_uploaded_at wins over last_uploaded_at
+                {
+                    "episode_id": 2,
+                    "scheduled_date": "2026-12-25",
+                    "status": "uploaded",
+                    "youtube_url": "https://youtu.be/same",
+                    "youtube_uploaded_at": "2026-12-25T08:30:00+05:30",
+                    "last_uploaded_at": "2026-12-25T08:40:00+05:30",
+                },
+                {
+                    "episode_id": 3,
+                    "scheduled_date": "2026-12-25",
+                    "status": "uploaded",
+                    "youtube_url": "https://youtu.be/same",
+                    "youtube_uploaded_at": "2026-12-25T08:35:00+05:30",
+                },
+                # Uploaded yesterday on YT, retried IG today -> must not count today
+                {
+                    "episode_id": 4,
+                    "scheduled_date": "2026-12-24",
+                    "status": "uploaded",
+                    "youtube_url": "https://youtu.be/old",
+                    "youtube_uploaded_at": "2026-12-24T20:00:00+05:30",
+                    "last_uploaded_at": "2026-12-25T01:00:00+05:30",
+                },
+            ]
+        }
+        self.assertEqual(
+            due_check.uploads_done_today(
+                state,
+                now=now,
+                launch_start=dt.date(2026, 12, 7),
+                upload_targets=["yt", "ig"],
+            ),
+            1,
+        )
+
+        # Missing slot within 20-minute horizon (09:28 + 20m >= 09:30) triggers due=True.
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg_dir = root / "core" / "channels" / "tiny_genius"
+            cfg_dir.mkdir(parents=True)
+            (cfg_dir / "channel.yaml").write_text(
+                yaml.safe_dump(
+                    {
+                        "timezone": "Asia/Kolkata",
+                        "daily_quota": 4,
+                        "upload_targets": ["yt", "ig"],
+                        "paths": {"episodes_file": "tinygenius/data/episodes_status.json"},
+                        "slots": {"slot_1_0730": {"time_ist": "09:30"}},
+                        "extra": {"daily_topics": True},
+                    }
+                ),
+                encoding="utf8",
+            )
+            ep_file = root / "tinygenius" / "data" / "episodes_status.json"
+            ep_file.parent.mkdir(parents=True)
+            ep_file.write_text(json.dumps({"episodes": []}), encoding="utf8")
+
+            is_due, info = due_check.check(
+                "tiny_genius", root, now_override="2026-12-25T09:28:00+05:30"
+            )
+            self.assertTrue(is_due)
+            self.assertEqual(info["reason"], "missing_daily_topics")
+            self.assertEqual(info["slots"], ["slot_1_0730"])
+
+            # Outside 20-min horizon (09:05 + 20m < 09:30) is not due yet.
+            is_due_early, _ = due_check.check(
+                "tiny_genius", root, now_override="2026-12-25T09:05:00+05:30"
+            )
+            self.assertFalse(is_due_early)
+
+            # Midnight wrap check: 23:50 + 20m covers a 23:55 slot.
+            (cfg_dir / "channel.yaml").write_text(
+                yaml.safe_dump(
+                    {
+                        "timezone": "Asia/Kolkata",
+                        "daily_quota": 4,
+                        "upload_targets": ["yt", "ig"],
+                        "paths": {"episodes_file": "tinygenius/data/episodes_status.json"},
+                        "slots": {"late_2355": {"time_ist": "23:55"}},
+                        "extra": {"daily_topics": True},
+                    }
+                ),
+                encoding="utf8",
+            )
+            is_due_midnight, info_midnight = due_check.check(
+                "tiny_genius", root, now_override="2026-12-25T23:50:00+05:30"
+            )
+            self.assertTrue(is_due_midnight)
+            self.assertEqual(info_midnight["slots"], ["late_2355"])
+
+    def test_storage_upsert_config_preserves_slot_recommendations_and_weekly_report(self):
+        from unittest.mock import Mock
+        from core.config import ChannelRegistry
+        from core.storage import ChannelSupabaseStore
+
+        store = ChannelSupabaseStore(ChannelRegistry.load("tiny_genius"))
+        get_resp = Mock(ok=True)
+        get_resp.json.return_value = [{"config": {"existing_key": "keep"}}]
+        post_resp = Mock(ok=True)
+        post_resp.json.return_value = [{"id": "default"}]
+        slot_recs = {"confidence": "high", "top_slots": []}
+        weekly = {"totals_7d": {"views": 123}}
+
+        with (
+            patch.object(store, "auth_headers", return_value=({"apikey": "dummy"}, "secret")),
+            patch("core.storage.requests.get", return_value=get_resp),
+            patch("core.storage.requests.post", return_value=post_resp) as mock_post,
+        ):
+            ok = store.upsert_config(
+                {"slot_recommendations": slot_recs, "weekly_report": weekly}
+            )
+        self.assertTrue(ok)
+        merged_cfg = mock_post.call_args.kwargs["json"][0]["config"]
+        self.assertEqual(merged_cfg["existing_key"], "keep")
+        self.assertEqual(merged_cfg["slot_recommendations"], slot_recs)
+        self.assertEqual(merged_cfg["weekly_report"], weekly)

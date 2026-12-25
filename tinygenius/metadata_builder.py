@@ -1361,11 +1361,13 @@ def build_long_upload_metadata(ep: dict, story: dict | None = None, *, scenes_ti
     )
     tags = _dedupe_hashtags([*base_tags, *sources], MAX_YT_DESC_HASHTAGS + len(sources))
     refs = list(dict.fromkeys(f["url"] for f in story.get("facts", [])))
-    blocks = [ep.get("hook"), "\n".join(chapters), credits, " ".join(tags)]
+    blocks = [ep.get("hook"), "\n".join(chapters), credits]
     if refs:
         blocks.append("Sources\n" + "\n".join(refs))
     def clean(value):
         return re.sub(r"(?i)#shorts\b", "", value).strip()
+    body = clean("\n\n".join(filter(None, blocks)))
+    tail = clean(" ".join(tags))
     return dict(youtube_title=clean(ep["title"])[:100],
-                youtube_description=clean("\n\n".join(filter(None, blocks)))[:5000],
+                youtube_description=_clip_preserving_tail(body, tail, 5000, 4950, sep="\n\n"),
                 youtube_tags=[t.lstrip("#") for t in tags])

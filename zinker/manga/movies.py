@@ -21,12 +21,19 @@ def assemble(vault, folder, rows):
             target.write_bytes(existing)
         else:
             src = folder / "source.mp4"
-            src.write_bytes(vault.get(key + "/short.mp4"))
+            short_bytes = vault.get(key + "/short.mp4")
+            if short_bytes is None:
+                raise RuntimeError(f"Missing short video in vault: {key}/short.mp4")
+            src.write_bytes(short_bytes)
             panels = []
             for i in (0, 1):
                 ext = "png" if row["number"] == 1 else "jpg"
+                panel_key = f"{key}/p{i}.{ext}"
+                panel_bytes = vault.get(panel_key)
+                if panel_bytes is None:
+                    raise RuntimeError(f"Missing panel artwork in vault: {panel_key}")
                 p = folder / f"side{i}.{ext}"
-                p.write_bytes(vault.get(f"{key}/p{i}.{ext}"))
+                p.write_bytes(panel_bytes)
                 panels.extend(["-i", str(p)])
             layout = (
                 "[0:v]scale=-2:1080,setsar=1,pad=1920:1080:(ow-iw)/2:0:color=0x131c2e[c];"

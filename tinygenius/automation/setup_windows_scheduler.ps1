@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Manage Windows Scheduled Tasks for Tiny Genius 3x/day Shorts & Reels automation.
+    Manage Windows Scheduled Tasks for Tiny Genius 4x/day Shorts & Reels automation.
 .PARAMETER Status
-    Display current status of all 3 Tiny Genius daily slot tasks.
+    Display current status of all 4 Tiny Genius daily slot tasks.
 .PARAMETER Install
-    Register all 3 daily scheduled tasks (07:30, 16:30, 19:00) with StartWhenAvailable catch-up.
+    Register all 4 daily scheduled tasks (09:30, 12:30, 16:30, 19:00) with StartWhenAvailable catch-up.
 .PARAMETER Uninstall
     Unregister all Tiny Genius scheduled tasks.
 #>
@@ -28,9 +28,10 @@ $LegacyNames = @(
     "TinyGenius_Slot6_2100"
 )
 $Tasks = @(
-    @{ Name = "TinyGenius_Slot1_0730"; Time = "07:30"; Desc = "Tiny Genius 07:30 IST - Sacred Devi Maa & Indian God Stories" },
-    @{ Name = "TinyGenius_Slot4_1630"; Time = "16:30"; Desc = "Tiny Genius 16:30 IST - Science & Everyday Mysteries" },
-    @{ Name = "TinyGenius_Slot5_1900"; Time = "19:00"; Desc = "Tiny Genius 19:00 IST - Space & Cosmic Adventures" }
+    @{ Name = "TinyGenius_Slot1_0730"; Time = "09:30"; Desc = "Tiny Genius 09:30 IST - Morning Story Library" },
+    @{ Name = "TinyGenius_Slot2_1230"; Time = "12:30"; Desc = "Tiny Genius 12:30 IST - Tech & Inventions" },
+    @{ Name = "TinyGenius_Slot4_1630"; Time = "16:30"; Desc = "Tiny Genius 16:30 IST - Sacred Devi Maa & Indian God Stories" },
+    @{ Name = "TinyGenius_Slot5_1900"; Time = "19:00"; Desc = "Tiny Genius 19:00 IST - Daily Science, Space & Curiosity" }
 )
 
 if (-not ($Status -or $Install -or $Uninstall)) {
