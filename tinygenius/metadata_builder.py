@@ -926,6 +926,76 @@ _LONG_SERIES_HASHTAGS: dict[str, tuple[str, str]] = {
 }
 
 
+_HASHTAG_TOKEN_PATTERN = r"#[A-Za-z0-9_\u0C00-\u0C7F]*[A-Za-z\u0C00-\u0C7F][A-Za-z0-9_\u0C00-\u0C7F]*"
+_HASHTAG_ONLY_LINE_RE = re.compile(rf"^\s*{_HASHTAG_TOKEN_PATTERN}(?:\s+{_HASHTAG_TOKEN_PATTERN})*\s*$")
+_TRAILING_HASHTAGS_RE = re.compile(rf"\s+{_HASHTAG_TOKEN_PATTERN}(?:\s+{_HASHTAG_TOKEN_PATTERN})*\s*$")
+
+
+def _strip_existing_desc_hashtags(text: str) -> str:
+    """Remove standalone hashtag-only lines and trailing inline hashtag runs without touching URL fragments."""
+    if not text or "#" not in text:
+        return text
+    kept: list[str] = []
+    for raw_line in text.splitlines():
+        if _HASHTAG_ONLY_LINE_RE.match(raw_line):
+            continue
+        cleaned = _TRAILING_HASHTAGS_RE.sub("", raw_line).rstrip()
+        if cleaned or (kept and kept[-1] != ""):
+            kept.append(cleaned)
+    out = "\n".join(kept).strip()
+    return re.sub(r"\n{3,}", "\n\n", out)
+
+
+def _clip_preserving_tail(
+    body: str,
+    tail: str,
+    max_chars: int,
+    max_bytes: int | None = None,
+    *,
+    sep: str = "\n\n",
+) -> str:
+    """Clip `body` so `tail` (hashtags) always fits within `max_chars` (and optional UTF-8 `max_bytes`)."""
+    clean_body = str(body or "").rstrip()
+    clean_tail = str(tail or "").strip()
+    if not clean_tail:
+        out = clean_body
+        if len(out) > max_chars:
+            out = out[:max_chars].rstrip()
+        if max_bytes is not None:
+            raw = out.encode("utf-8")
+            if len(raw) > max_bytes:
+                out = raw[:max_bytes].decode("utf-8", errors="ignore").rstrip()
+        return out
+
+    joiner = sep if clean_body else ""
+    char_budget = max(0, max_chars - len(joiner) - len(clean_tail))
+    if len(clean_body) > char_budget:
+        cut = clean_body[:char_budget]
+        boundary = max(cut.rfind("\n"), cut.rfind(" "))
+        if boundary >= len(cut) // 2:
+            cut = cut[:boundary]
+        clean_body = cut.rstrip()
+
+    if max_bytes is not None:
+        joiner = sep if clean_body else ""
+        tail_bytes = len((joiner + clean_tail).encode("utf-8"))
+        byte_budget = max(0, max_bytes - tail_bytes)
+        raw_body = clean_body.encode("utf-8")
+        if len(raw_body) > byte_budget:
+            cut = raw_body[:byte_budget].decode("utf-8", errors="ignore")
+            boundary = max(cut.rfind("\n"), cut.rfind(" "))
+            if boundary >= len(cut) // 2:
+                cut = cut[:boundary]
+            clean_body = cut.rstrip()
+
+    if not clean_body:
+        out = clean_tail[:max_chars]
+        if max_bytes is not None:
+            out = out.encode("utf-8")[:max_bytes].decode("utf-8", errors="ignore")
+        return out
+    return f"{clean_body}{sep}{clean_tail}"
+
+
 def _description_hashtags(
     ep: dict[str, Any],
     prof: dict[str, Any],
@@ -934,11 +1004,11 @@ def _description_hashtags(
     existing_tags: list[str] | None = None,
     attribution_tags: list[str] | None = None,
 ) -> str:
-    """Return 5 targeted hashtags starting with `#TeluguShorts #TeluguKids #Tenglish` (top 3 shown above title)."""
+    """Return 5 targeted hashtags starting with `#TeluguShorts #TeluguKids #Tenglish` and ending with `#shorts`."""
     del keywords, existing_tags
     candidates = [
         *_common_tg_hashtags(ep, prof),
-        "#TinyGeniusTelugu",
+        "#shorts",
         *(attribution_tags or []),
         *prof["base_hashtags"],
         *_YT_DISCOVERY_HASHTAGS,
@@ -970,8 +1040,8 @@ def _format_default_yt_description(
     parts.append("💾 SAVE cheskondi! ❤️ Nachithe LIKE & Comment cheyandi!")
     if visual_credits:
         parts.append(visual_credits)
-    parts.append(_description_hashtags(ep, prof, keywords, attribution_tags=attr_tags))
-    return _strip_part_bloat("\n".join(parts))
+    tail_tags = _description_hashtags(ep, prof, keywords, attribution_tags=attr_tags)
+    return _clip_preserving_tail(_strip_part_bloat("\n".join(parts)), tail_tags, 5000, 4950, sep="\n")
 
 
 def format_saveable_reels_caption(
@@ -1015,11 +1085,12 @@ def format_saveable_reels_caption(
 
     if additions:
         body = f"{body}\n\n" + "\n".join(additions)
-    if tail_tags:
-        out = f"{body}\n\n{tail_tags}"
-    else:
-        out = body
-    return _strip_part_bloat(out)[:MAX_REELS_CAPTION_LEN]
+    return _clip_preserving_tail(
+        _strip_part_bloat(body),
+        _strip_part_bloat(tail_tags) if tail_tags else "",
+        MAX_REELS_CAPTION_LEN,
+        sep="\n\n",
+    )
 
 
 def _build_fb_hashtags(
@@ -1096,7 +1167,7 @@ def format_facebook_reel_caption(
             body = f"{body}\n❤️ Nachithe LIKE & Comment cheyandi!"
         if visual_credits and "visual credits:" not in low:
             body = f"{body}\n{visual_credits}"
-        return _strip_part_bloat(f"{body}\n\n{fb_tags}")[:MAX_REELS_CAPTION_LEN]
+        return _clip_preserving_tail(_strip_part_bloat(body), fb_tags, MAX_REELS_CAPTION_LEN, sep="\n\n")
 
     hook = _strip_part_bloat(str(src.get("hook", "")).strip().replace("*", "")) or _clean_title_core(str(src.get("title", "")))
     takeaway = _strip_part_bloat(str(src.get("takeaway", "")).strip().replace("*", ""))
@@ -1117,8 +1188,7 @@ def format_facebook_reel_caption(
     ]
     if visual_credits:
         parts.append(visual_credits)
-    parts.extend(["", fb_tags])
-    return _strip_part_bloat("\n".join(parts))[:MAX_REELS_CAPTION_LEN]
+    return _clip_preserving_tail(_strip_part_bloat("\n".join(parts)), fb_tags, MAX_REELS_CAPTION_LEN, sep="\n\n")
 
 
 def _targeted_ig_hashtags(
@@ -1173,9 +1243,8 @@ def _format_default_ig_caption(
     ]
     if visual_credits:
         lines.append(visual_credits)
-    lines.append("")
-    lines.append(_targeted_ig_hashtags(ep, prof, attribution_tags=attr_tags))
-    return _strip_part_bloat("\n".join(lines))[:MAX_REELS_CAPTION_LEN]
+    ig_tags = _targeted_ig_hashtags(ep, prof, attribution_tags=attr_tags)
+    return _clip_preserving_tail(_strip_part_bloat("\n".join(lines)), ig_tags, MAX_REELS_CAPTION_LEN, sep="\n\n")
 
 
 def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
@@ -1203,31 +1272,18 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
 
     keywords = _extract_topic_keywords(ep, max_kw=6)
     visual_credits, attr_tags = _parse_media_attributions(ep)
-    youtube_description = str(ep.get("youtube_description") or "").strip()
-    if not youtube_description:
-        youtube_description = _format_default_yt_description(ep, prof, continuity=continuity)
+    yt_tail_tags = _description_hashtags(ep, prof, keywords, attribution_tags=attr_tags)
+    raw_yt_desc = str(ep.get("youtube_description") or "").strip()
+    yt_body = _strip_existing_desc_hashtags(raw_yt_desc) if raw_yt_desc else ""
+    if not yt_body:
+        default_desc = _format_default_yt_description(ep, prof, continuity=continuity)
+        yt_body = _strip_existing_desc_hashtags(default_desc)
     else:
-        youtube_description = _enrich_yt_description(
-            youtube_description,
+        yt_body = _enrich_yt_description(
+            yt_body,
             continuity,
             visual_credits=visual_credits,
         )
-        lines = youtube_description.splitlines()
-        if lines and lines[-1].strip().startswith("#"):
-            existing_tags = [tok for tok in lines[-1].split() if tok.startswith("#")]
-            lines[-1] = _description_hashtags(
-                ep,
-                prof,
-                keywords,
-                existing_tags=existing_tags,
-                attribution_tags=attr_tags,
-            )
-            youtube_description = "\n".join(lines)
-        else:
-            youtube_description = (
-                f"{youtube_description}\n"
-                f"{_description_hashtags(ep, prof, keywords, attribution_tags=attr_tags)}"
-            )
 
     raw_tags = ep.get("youtube_tags")
     topic_word = _topic_hashtag(ep, prof).lstrip("#")
@@ -1264,15 +1320,16 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
 
     reference = ep.get("topic_reference") or {}
     chapter = reference.get("chapter") or {}
-    if chapter.get("library") and reference["url"] not in youtube_description:
+    if chapter.get("library") and reference["url"] not in yt_body:
         part = f" · Part {chapter['segment']}/{chapter['segments']}" if chapter.get("segments", 1) > 1 else ""
         credit = f"Bhagavata Purana · {chapter['canto']}.{chapter['source_chapter']}{part} · {reference['url']}"
-        youtube_description = f"{credit}\n\n{youtube_description}"[:5000]
+        yt_body = f"{credit}\n\n{yt_body}"
+    youtube_description = _clip_preserving_tail(_strip_part_bloat(yt_body), yt_tail_tags, 5000, 4950, sep="\n")
     youtube_comment_cta = build_youtube_comment_quiz(ep)
 
     return {
         "youtube_title": youtube_title,
-        "youtube_description": _strip_part_bloat(youtube_description),
+        "youtube_description": youtube_description,
         "youtube_tags": youtube_tags,
         "instagram_caption": _strip_part_bloat(instagram_caption),
         "facebook_caption": _strip_part_bloat(facebook_caption),

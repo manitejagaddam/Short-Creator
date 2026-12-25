@@ -224,6 +224,104 @@ class Pipeline(unittest.TestCase):
         self.assertNotIn("#shorts", zk_l["youtube_description"].lower())
         self.assertNotIn("#shorts", zk_l["instagram_caption"].lower())
 
+    def test_tg_short_hashtags_no_double_append_strip_inline_and_preserve_tail(self):
+        from core.shared.youtube_core import clip_description
+        from tinygenius.metadata_builder import (
+            MAX_REELS_CAPTION_LEN,
+            build_upload_metadata,
+            format_saveable_reels_caption,
+        )
+
+        def _tags(text):
+            return [w for w in str(text).split() if w.startswith("#")]
+
+        # 1. Exact 5 tags including #shorts prevents youtube_core double-append.
+        tg_s = build_upload_metadata(
+            dict(
+                episode_id=101,
+                title="Rama 02 | Vishwamitra Palukuta",
+                series_key="devotional_stories",
+                hook="Rama story hook?",
+                takeaway="Kindness wins.",
+            )
+        )
+        desc = tg_s["youtube_description"]
+        self.assertIn("#shorts", desc.lower())
+        yt_suffix = "#TeluguShorts #TeluguKids #Tenglish #shorts"
+        uploaded_desc = (
+            clip_description(desc, suffix=yt_suffix)
+            if "#shorts" not in desc.lower()
+            else clip_description(desc)
+        )
+        tags = _tags(uploaded_desc)
+        self.assertEqual(tags, ["#TeluguShorts", "#TeluguKids", "#Tenglish", "#god", "#shorts"])
+        self.assertEqual(len(tags), len({t.lower() for t in tags}))
+
+        # 2. Pre-populated description with inline + standalone old hashtags collapses to 5 clean tags
+        #    while preserving #fragment inside Bhagavata URLs.
+        prepop = build_upload_metadata(
+            dict(
+                episode_id=2,
+                title="Invention of Zero",
+                series_key="indian_history_wonders",
+                youtube_description=(
+                    "0️⃣ Tiny Genius | Indian History\n"
+                    "Before ancient India, how could you write 100?\n"
+                    "#OldStandalone #ShouldDrop\n"
+                    "Source: https://vedabase.io/en/library/sb/10/1/#verse1\n"
+                    "Follow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)! "
+                    "#shorts #TinyGenius #KidsEducation #Aryabhata #InventionOfZero #IndianHistory"
+                ),
+            )
+        )
+        prepop_desc = prepop["youtube_description"]
+        self.assertIn("https://vedabase.io/en/library/sb/10/1/#verse1", prepop_desc)
+        self.assertIn("Follow Tiny Genius for 2 curious mini-adventures every day (ages 4–10)!", prepop_desc)
+        self.assertNotIn("#Aryabhata", prepop_desc)
+        self.assertNotIn("#OldStandalone", prepop_desc)
+        self.assertEqual(
+            _tags(prepop_desc),
+            ["#TeluguShorts", "#TeluguKids", "#Tenglish", "#history", "#shorts"],
+        )
+
+        # 3. Long Telugu body (under 5000 chars but > 5000 UTF-8 bytes) preserves all 5 hashtags.
+        long_telugu_body = "తెలుగు కథ చందమామ " * 150  # ~2550 chars, >6000 UTF-8 bytes
+        long_ep = build_upload_metadata(
+            dict(
+                episode_id=168,
+                title="Long Telugu Story",
+                series_key="devotional_stories",
+                hook=long_telugu_body,
+                takeaway=long_telugu_body,
+                youtube_description=long_telugu_body,
+                instagram_caption="తెలుగు కథ " * 300 + "\n\n#OldIg #ShouldReplace",
+                topic_reference={
+                    "url": "https://vedabase.io/en/library/sb/10/1/#main",
+                    "chapter": {"library": True, "canto": 10, "source_chapter": 1, "segment": 1, "segments": 3},
+                },
+            )
+        )
+        long_desc = long_ep["youtube_description"]
+        self.assertLessEqual(len(long_desc), 5000)
+        self.assertLessEqual(len(long_desc.encode("utf-8")), 4950)
+        self.assertEqual(clip_description(long_desc), long_desc)
+        self.assertIn("Bhagavata Purana · 10.1 · Part 1/3 · https://vedabase.io/en/library/sb/10/1/#main", long_desc)
+        self.assertEqual(
+            _tags(long_desc),
+            ["#TeluguShorts", "#TeluguKids", "#Tenglish", "#god", "#shorts"],
+        )
+        self.assertLessEqual(len(long_ep["instagram_caption"]), MAX_REELS_CAPTION_LEN)
+        self.assertEqual(len(_tags(long_ep["instagram_caption"])), 5)
+        self.assertLessEqual(len(long_ep["facebook_caption"]), MAX_REELS_CAPTION_LEN)
+        self.assertLessEqual(len(_tags(long_ep["facebook_caption"])), 6)
+        self.assertGreaterEqual(len(_tags(long_ep["facebook_caption"])), 5)
+
+        saved_cap = format_saveable_reels_caption(
+            "A" * 2500 + "\n\n#TinyGeniusTelugu #TeluguReels #TeluguKids #god #Tenglish"
+        )
+        self.assertLessEqual(len(saved_cap), MAX_REELS_CAPTION_LEN)
+        self.assertTrue(saved_cap.endswith("#TinyGeniusTelugu #TeluguReels #TeluguKids #god #Tenglish"))
+
     def test_subtitles(self):
         for n in range(3,40):
             text = " ".join(str(i) for i in range(n))

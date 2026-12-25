@@ -9,6 +9,7 @@ from core.shared.llm_router import LLMClient
 from zinker.manga.pages import sync as sync_pages
 from zinker.manga.season import materialize, replenish, validate, write_story
 from zinker.manga.storage import Vault
+from zinker.name_scrub import scrub_multiline, scrub_text
 
 STATE = "progress.json"
 
@@ -77,27 +78,53 @@ _MANGA_LONG_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolCo
 _MANGA_IG_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #ReelsIndia"
 
 
+def _join_with_hashtags(body, hashtags, limit, *, sep="\n\n"):
+    body = body.rstrip()
+    if not body:
+        return hashtags[:limit]
+    budget = limit - len(sep) - len(hashtags)
+    if budget <= 0:
+        return hashtags[:limit]
+    if len(body) > budget:
+        if body[budget : budget + 1] == "\n":
+            body = body[:budget].rstrip()
+        else:
+            clipped = body[:budget]
+            nl = clipped.rfind("\n")
+            if nl > 0:
+                body = clipped[:nl].rstrip()
+            else:
+                sp = clipped.rfind(" ")
+                body = (clipped[:sp] if sp > 0 else clipped).rstrip()
+    if not body:
+        return hashtags[:limit]
+    return f"{body}{sep}{hashtags}"
+
+
 def _manga_short_description(season, n, script):
+    season_title = scrub_text(season["title"])
+    ep_title = scrub_text(script["title"])
     lines = [
-        f"Zinker Originals • {season['title']} • Episode {n}: {script['title']}",
+        f"Zinker Originals • {season_title} • Episode {n}: {ep_title}",
     ]
     first_line = ""
     raw_lines = script.get("lines") if isinstance(script, dict) else None
     if isinstance(raw_lines, list) and raw_lines:
-        first_line = str(raw_lines[0] or "").strip()
+        first_line = scrub_multiline(raw_lines[0])
     if first_line:
         lines.append(first_line)
     lines.append("Who sits on the last bench in your class? Comment below!")
-    lines.append(_MANGA_SHORT_YT_HASHTAGS)
-    return "\n\n".join(lines)[:4900]
+    return _join_with_hashtags("\n\n".join(lines), _MANGA_SHORT_YT_HASHTAGS, 4900)
 
 
 def _manga_ig_caption(season, episode_num, title):
-    return (
-        f"{season['title']} • Ep {episode_num}: {title}\n\n"
-        "Send this to the last-bench legend in your class!\n\n"
-        f"{_MANGA_IG_HASHTAGS}"
-    )[:2200]
+    season_title = scrub_text(season["title"])
+    ep_title = scrub_text(title)
+    body = (
+        f"{season_title} • Ep {episode_num}: {ep_title}\n\n"
+        "Send this to the last-bench legend in your class!"
+    )
+    return _join_with_hashtags(body, _MANGA_IG_HASHTAGS, 2200)
 
 
 def youtube(vault, runner, key, path, title, description, long=False):
@@ -219,7 +246,9 @@ def editions(runner, vault, season, state, folder):
         ):
             return
         path, description = assemble(vault, folder, part)
-        full_description = f"{description}\n\n{_MANGA_LONG_YT_HASHTAGS}"[:4900]
+        full_description = _join_with_hashtags(
+            scrub_multiline(description), _MANGA_LONG_YT_HASHTAGS, 4900
+        )
         vid = youtube(
             vault, runner, key, path, season["title"] + " | " + label, full_description, True
         )

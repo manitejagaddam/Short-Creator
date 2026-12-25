@@ -13,6 +13,7 @@ from core.shared.ai_quota import fits
 from zinker.manga import pipeline as p
 from zinker.manga import season as s
 from zinker.manga.storage import Vault
+from zinker.name_scrub import assert_nameless, find_names
 
 
 class Memory:
@@ -390,3 +391,120 @@ class Originals(unittest.TestCase):
         self.assertNotIn("#shorts", [t.lower() for t in long_tags])
         self.assertGreaterEqual(len(p._MANGA_SHORT_YT_TAGS), 8)
         self.assertNotIn("shorts", " ".join(p._MANGA_LONG_YT_TAGS).lower())
+
+    def test_editions_preserves_long_hashtags_on_90_episode_chapter_list(self):
+        v = Memory()
+        runner = Mock()
+        runner.now.return_value = dt.datetime(2026, 12, 25, 12)
+        runner.quota.can_upload.return_value = True
+        runner.quota.can_spend.return_value = True
+        runner.yt.upload_long_video.return_value = {"video_id": "movie-90"}
+        runner.yt.ensure_playlist_and_add.return_value = "pl"
+        rows = [
+            {
+                "number": i,
+                "key": f"e{i:03}",
+                "day": "2026-12-14",
+                "video": f"v{i}",
+                "title": f"Ep {i:02} {'Notebook Mystery ' * 2}With Rohan",
+            }
+            for i in range(1, 91)
+        ]
+        chapter_lines = ["Zinker Originals • The Last Bench Genius", ""] + [
+            f"{i:02}:00 {r['title']}" for i, r in enumerate(rows)
+        ]
+        raw_chapters = "\n".join(chapter_lines)
+        self.assertGreater(len(raw_chapters), 4900)
+        # Matches movies.py assemble() pre-slicing to 4900 chars.
+        assembled_desc = raw_chapters[:4900]
+        state = {"episodes": rows, "editions": {}}
+        season = {"title": "The Last Bench Genius", "outline": ["beat"] * 91}
+        with patch(
+            "zinker.manga.movies.assemble",
+            return_value=(Path("movie.mp4"), assembled_desc),
+        ):
+            p.editions(runner, v, season, state, Path("."))
+
+        runner.yt.upload_long_video.assert_called_once()
+        desc = runner.yt.upload_long_video.call_args.kwargs["description"]
+        self.assertLessEqual(len(desc), 4900)
+        self.assertTrue(desc.endswith(f"\n\n{p._MANGA_LONG_YT_HASHTAGS}"))
+        self.assertEqual(
+            [w for w in desc.split() if w.startswith("#")],
+            p._MANGA_LONG_YT_HASHTAGS.split(),
+        )
+        self.assertEqual(find_names(desc), [])
+        assert_nameless({"description": desc})
+        body = desc[: -(len(p._MANGA_LONG_YT_HASHTAGS) + 2)]
+        last_line = body.splitlines()[-1]
+        self.assertTrue(last_line.endswith("With my friend"))
+        self.assertTrue(last_line.startswith(tuple(f"{i:02}:00 " for i in range(90))))
+
+    def test_manga_descriptions_scrub_names_and_preserve_hashtags_when_long(self):
+        short_desc = p._manga_short_description(
+            {"title": "Zink's Last Bench"},
+            3,
+            {
+                "title": "Rohan's Lunchbox",
+                "lines": ["Priya told Zink to hide the chalk box."],
+            },
+        )
+        self.assertIn("Zinker Originals", short_desc)
+        self.assertEqual(find_names(short_desc), [])
+        assert_nameless({"description": short_desc})
+        self.assertTrue(short_desc.endswith(f"\n\n{p._MANGA_SHORT_YT_HASHTAGS}"))
+        self.assertEqual(
+            [w for w in short_desc.split() if w.startswith("#")],
+            p._MANGA_SHORT_YT_HASHTAGS.split(),
+        )
+
+        long_short = p._manga_short_description(
+            {"title": "Zink's Last Bench"},
+            4,
+            {
+                "title": "Rohan's Big Plan",
+                "lines": ["Priya chased Zink across the hallway. " * 150],
+            },
+        )
+        self.assertLessEqual(len(long_short), 4900)
+        self.assertEqual(find_names(long_short), [])
+        assert_nameless({"description": long_short})
+        self.assertTrue(long_short.endswith(f"\n\n{p._MANGA_SHORT_YT_HASHTAGS}"))
+        self.assertEqual(
+            [w for w in long_short.split() if w.startswith("#")],
+            p._MANGA_SHORT_YT_HASHTAGS.split(),
+        )
+
+        long_title_short = p._manga_short_description(
+            {"title": "Zink " * 1100},
+            5,
+            {"title": "Normal Title", "lines": ["A quiet bell rang."]},
+        )
+        self.assertLessEqual(len(long_title_short), 4900)
+        self.assertEqual(find_names(long_title_short), [])
+        self.assertTrue(long_title_short.endswith(f"\n\n{p._MANGA_SHORT_YT_HASHTAGS}"))
+
+        ig_cap = p._manga_ig_caption(
+            {"title": "Zink's Last Bench"}, 3, "Rohan's Lunchbox"
+        )
+        self.assertEqual(find_names(ig_cap), [])
+        assert_nameless({"caption": ig_cap})
+        self.assertTrue(ig_cap.endswith(f"\n\n{p._MANGA_IG_HASHTAGS}"))
+        self.assertEqual(
+            [w for w in ig_cap.split() if w.startswith("#")],
+            p._MANGA_IG_HASHTAGS.split(),
+        )
+
+        long_ig = p._manga_ig_caption(
+            {"title": "Zink's Last Bench"},
+            4,
+            "Rohan and Priya planned a prank " * 100,
+        )
+        self.assertLessEqual(len(long_ig), 2200)
+        self.assertEqual(find_names(long_ig), [])
+        assert_nameless({"caption": long_ig})
+        self.assertTrue(long_ig.endswith(f"\n\n{p._MANGA_IG_HASHTAGS}"))
+        self.assertEqual(
+            [w for w in long_ig.split() if w.startswith("#")],
+            p._MANGA_IG_HASHTAGS.split(),
+        )
