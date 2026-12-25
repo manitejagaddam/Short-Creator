@@ -416,6 +416,8 @@ def upload_short_video(
     made_for_kids: bool = False,
     thumbnail_path: Path | str | None = None,
     hashtag_suffix: str | None = None,
+    default_language: str | None = None,
+    default_audio_language: str | None = None,
     is_short: bool = True,
     logger: Any = None,
 ) -> dict[str, str]:
@@ -447,13 +449,19 @@ def upload_short_video(
     if publish_at:
         status_obj["publishAt"] = publish_at
 
+    snippet: dict[str, Any] = {
+        "title": clean_title,
+        "description": description,
+        "tags": clean_tags,
+        "categoryId": category_id,
+    }
+    if default_language and str(default_language).strip():
+        snippet["defaultLanguage"] = str(default_language).strip()
+    if default_audio_language and str(default_audio_language).strip():
+        snippet["defaultAudioLanguage"] = str(default_audio_language).strip()
+
     metadata = {
-        "snippet": {
-            "title": clean_title,
-            "description": description,
-            "tags": clean_tags,
-            "categoryId": category_id,
-        },
+        "snippet": snippet,
         "status": status_obj,
     }
 
@@ -549,6 +557,8 @@ def upload_long_video(
     captions_srt_path: Path | str | None = None,
     captions_language: str = "en",
     captions_name: str = "English",
+    default_language: str | None = None,
+    default_audio_language: str | None = None,
     logger: Any = None,
 ) -> dict[str, str]:
     """Perform a YouTube Data API v3 resumable long-form upload (`watch?v=`, no `#Shorts`, optional `.srt` captions)."""
@@ -565,6 +575,8 @@ def upload_long_video(
         made_for_kids=made_for_kids,
         thumbnail_path=thumbnail_path,
         hashtag_suffix=hashtag_suffix,
+        default_language=default_language,
+        default_audio_language=default_audio_language,
         is_short=False,
         logger=logger,
     )

@@ -391,6 +391,40 @@ class Originals(unittest.TestCase):
         self.assertNotIn("#shorts", [t.lower() for t in long_tags])
         self.assertGreaterEqual(len(p._MANGA_SHORT_YT_TAGS), 8)
         self.assertNotIn("shorts", " ".join(p._MANGA_LONG_YT_TAGS).lower())
+        self.assertIn(p._MANGA_MAIN_PLAYLIST_URL, short_desc)
+        self.assertIn("Zinker: School & College Life", ig_cap)
+
+    def test_manga_follow_up_passes_cover_and_youtube_posts_starter_comment(self):
+        v = Memory()
+        v.put("e002/p0.jpg", b"jpeg-cover-bytes")
+        season = {"title": "The Last Bench Genius", "outline": ["b"] * 90, "cast": {}}
+        state = {"episodes": [{"number": 2, "key": "e002", "day": "2026-12-25", "video": "vid2", "title": "Test Ep"}]}
+        seen = {}
+
+        def fake_ig(**kwargs):
+            seen["cover_exists"] = kwargs["cover_path"] is not None and kwargs["cover_path"].exists()
+            seen["cover_bytes"] = kwargs["cover_path"].read_bytes() if kwargs["cover_path"] else None
+            return {"media_id": "ig2"}
+
+        runner = Mock()
+        runner.cfg.has_target.return_value = True
+        runner.meta.upload_ig_reel.side_effect = fake_ig
+        runner.yt.ensure_playlist_and_add.return_value = "PL1"
+        runner.quota.can_spend.return_value = True
+        p.follow_up(runner, v, season, state)
+        self.assertTrue(seen["cover_exists"])
+        self.assertEqual(seen["cover_bytes"], b"jpeg-cover-bytes")
+
+        runner.quota.can_upload.return_value = True
+        runner.yt.upload_short.return_value = {"video_id": "vid3"}
+        with tempfile.TemporaryDirectory() as td:
+            mp4 = Path(td) / "s.mp4"
+            mp4.write_bytes(b"mp4")
+            p.youtube(v, runner, "e003", mp4, "Title", "Desc", long=False)
+        yt_kwargs = runner.yt.upload_short.call_args.kwargs
+        self.assertTrue(yt_kwargs["auto_comment"])
+        self.assertEqual(yt_kwargs["comment_text"], p._MANGA_STARTER_COMMENT)
+        runner.quota.record.assert_any_call(50, "comment", operation_id="originals-comment-e003")
 
     def test_editions_preserves_long_hashtags_on_90_episode_chapter_list(self):
         v = Memory()

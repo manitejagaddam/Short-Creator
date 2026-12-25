@@ -19,10 +19,10 @@ env_prefix: ""
 
 slots:
   slot_1_0730:
-    time_ist: "07:30"
-    cron_utc: "0 2 * * *"
+    time_ist: "09:30"
+    cron_utc: "0 4 * * *"
     prior_weight: 0.85
-    audience_window: "India early-morning school prep + US evening family (21:00 EST / 18:00 PST)"
+    audience_window: "India morning school/parent window (rebalanced from 07:30 IST based on analytics)"
   slot_2_1230:
     time_ist: "12:30"
     cron_utc: "0 7 * * *"
@@ -80,6 +80,8 @@ extra:
     - Shorts
   hashtag_suffix: "#TeluguShorts #TeluguKids #Tenglish #shorts"
   tts_lang: "te-IN"
+  youtube_default_language: "te"
+  youtube_default_audio_language: "te"
   edge_tts_voice: "te-IN-ShrutiNeural"
   tts_provider: "auto"
   subtitle_style: "tenglish"
@@ -87,7 +89,7 @@ extra:
   fb_upload_mode: "ig_crosspost"
   upload_cover_thumbnails: true
   upload_ig_cover_thumbnails: false
-  upload_yt_captions: false  # captions are burned into the video; saves 400 YT quota units/episode
+  upload_yt_captions: true  # quota-guarded in execution.py (400 units/ep within 10k/day)
   seed_yt_comments: true
   seed_meta_comments: false
   auto_reply_comments: true

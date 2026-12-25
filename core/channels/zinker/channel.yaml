@@ -75,10 +75,12 @@ extra:
     - IndianComedy
     - Shorts
   hashtag_suffix: "#IndianComedy #RelatableComedy #StickmanComedy #shorts"
+  youtube_default_language: "en-IN"
+  youtube_default_audio_language: "en-IN"
   require_youtube_channel_id: true
   fb_upload_mode: "ig_crosspost"
   upload_cover_thumbnails: true
-  upload_yt_captions: false
+  upload_yt_captions: true  # quota-guarded in execution.py (400 units/ep within 10k/day)
   seed_yt_comments: true
   seed_meta_comments: false
   auto_reply_comments: true

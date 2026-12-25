@@ -16,9 +16,9 @@ const SCHEDULE = [
   { h: 0, m: 17, wf: "zinker_pipeline.yml", inputs: { action: "create_scripts", slot: "all" } },
   { h: 2, m: 17, wf: "zinker_pipeline.yml", inputs: { action: "create_scripts", slot: "all" } },
 
-  // Tiny Genius regular Shorts slots (+1h retry pair)
-  { h: 2, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_1_0730", due_gate: "true" } },
-  { h: 3, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_1_0730", due_gate: "true" } },
+  // Tiny Genius regular Shorts slots (+1h retry pair; slot_1_0730 runs at 09:30/10:30 IST)
+  { h: 4, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_1_0730", due_gate: "true" } },
+  { h: 5, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_1_0730", due_gate: "true" } },
   { h: 7, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_2_1230", due_gate: "true" } },
   { h: 8, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_2_1230", due_gate: "true" } },
   { h: 11, m: 0, wf: "tiny_genius_pipeline.yml", inputs: { action: "run_catchup", slot: "slot_4_1630", due_gate: "true" } },

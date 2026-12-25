@@ -4,7 +4,7 @@ on:
   schedule:
     # UTC. Paired hours are a primary trigger followed by a receipt-gated retry.
     - cron: '17 0,2 * * *'  # 05:47 & 07:47 IST script preparation (paired retry)
-    - cron: '0 2,3 * * *'  # slot_1_0730
+    - cron: '0 4,5 * * *'  # slot_1_0730 (09:30 IST, retry 10:30 IST)
     - cron: '0 7,8 * * *'  # slot_2_1230
     - cron: '0 11,12 * * *'  # slot_4_1630
     - cron: '30 13,14 * * *'  # slot_5_1900
@@ -142,7 +142,7 @@ jobs:
       date: ${{ inputs.date || '' }}
       target_date: ${{ inputs.target_date || inputs.date || '' }}
       slot: >-
-        ${{ github.event.schedule == '0 2,3 * * *' && 'slot_1_0730'
+        ${{ github.event.schedule == '0 4,5 * * *' && 'slot_1_0730'
             || github.event.schedule == '0 7,8 * * *' && 'slot_2_1230'
             || github.event.schedule == '0 11,12 * * *' && 'slot_4_1630'
             || github.event.schedule == '30 13,14 * * *' && 'slot_5_1900'

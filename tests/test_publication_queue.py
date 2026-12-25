@@ -47,7 +47,7 @@ class PublicationQueue(unittest.TestCase):
         from core.pipeline.scheduling import restore_dispatch_times
 
         for channel, slot, start, shifted in (
-            ("tiny_genius", "slot_1_0730", "07:30", "09:30"),
+            ("tiny_genius", "slot_1_0730", "09:30", "11:30"),
             ("zinker", "afternoon_1430", "14:30", "16:30"),
         ):
             cfg = ChannelRegistry.load(channel)
@@ -64,6 +64,50 @@ class PublicationQueue(unittest.TestCase):
             report = SlotOptimizer([cfg]).apply_slot_adjustments(cfg, {"sample_count": 30}, episodes=[row])
             self.assertEqual(report["skipped_reason"], "fixed_dispatch_schedule")
             self.assertEqual(row["publish_time_ist"], start)
+
+    def test_channel_reach_toggles_languages_captions_and_rebalanced_slot(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from core.config import ChannelRegistry
+        from core.shared import youtube_core
+
+        tg = ChannelRegistry.load("tiny_genius")
+        zk = ChannelRegistry.load("zinker")
+        self.assertEqual(tg.extra["youtube_default_language"], "te")
+        self.assertEqual(tg.extra["youtube_default_audio_language"], "te")
+        self.assertTrue(tg.extra["upload_yt_captions"])
+        self.assertEqual(tg.slots["slot_1_0730"].time_ist, "09:30")
+        self.assertEqual(tg.slots["slot_1_0730"].cron_utc, "0 4 * * *")
+
+        self.assertEqual(zk.extra["youtube_default_language"], "en-IN")
+        self.assertEqual(zk.extra["youtube_default_audio_language"], "en-IN")
+        self.assertTrue(zk.extra["upload_yt_captions"])
+
+        captured = {}
+        init_resp = Mock(ok=True, headers={"Location": "https://upload.example/1"})
+        put_resp = Mock(ok=True)
+        put_resp.json.return_value = {"id": "abc123"}
+
+        def fake_post(url, **kwargs):
+            captured["metadata"] = kwargs.get("json")
+            return init_resp
+
+        with tempfile.TemporaryDirectory() as td:
+            mp4 = Path(td) / "v.mp4"
+            mp4.write_bytes(b"mp4")
+            with patch.object(youtube_core.requests, "post", side_effect=fake_post), \
+                 patch.object(youtube_core.requests, "put", return_value=put_resp):
+                youtube_core.upload_short_video(
+                    video_path=mp4,
+                    access_token="tok",
+                    title="Test Title",
+                    description="Desc #shorts",
+                    default_language="te",
+                    default_audio_language="te",
+                )
+        self.assertEqual(captured["metadata"]["snippet"]["defaultLanguage"], "te")
+        self.assertEqual(captured["metadata"]["snippet"]["defaultAudioLanguage"], "te")
 
     def test_late_spacing_only_for_due_primary_slots(self):
         runner = Mock(_min_gap_override=None)

@@ -447,7 +447,7 @@ class ChannelSupabaseStore(BaseSupabaseStore):
         if self.cfg.slots:
             first = next(iter(self.cfg.slots.values()))
             return first.key, first.time_ist
-        return ("morning_0900", "09:00") if self._is_zinker_schema() else ("slot_1_0730", "07:30")
+        return ("morning_0900", "09:00") if self._is_zinker_schema() else ("slot_1_0730", "09:30")
 
     def sanitize_episode(self, ep: dict[str, Any]) -> dict[str, Any]:
         if self._is_zinker_schema():

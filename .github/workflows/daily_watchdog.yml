@@ -50,7 +50,7 @@ jobs:
         env:
           CHECK_CHANNEL: tiny_genius
           CHECK_WORKFLOW: tiny_genius_pipeline.yml
-          CHECK_SLOTS_JSON: '[["slot_1_0730","07:30"],["slot_2_1230","12:30"],["slot_4_1630","16:30"],["slot_5_1900","19:00"]]'
+          CHECK_SLOTS_JSON: '[["slot_1_0730","09:30"],["slot_2_1230","12:30"],["slot_4_1630","16:30"],["slot_5_1900","19:00"]]'
           ACCOUNTING_URL: ${{ secrets.SUPABASE_URL }}
           ACCOUNTING_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           CHANNEL_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

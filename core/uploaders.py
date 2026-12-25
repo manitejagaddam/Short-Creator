@@ -192,6 +192,8 @@ class YouTubeChannelUploader:
         default_tags: list[str] | None = None,
         category_id: str | None = None,
         hashtag_suffix: str | None = None,
+        default_language: str | None = None,
+        default_audio_language: str | None = None,
         is_short: bool = True,
         verify_live_lock: bool = True,
         logger: Any = None,
@@ -213,6 +215,16 @@ class YouTubeChannelUploader:
             )
         )
 
+        resolved_lang = (
+            default_language
+            if default_language is not None
+            else str(self.cfg.extra.get("youtube_default_language") or "").strip() or None
+        )
+        resolved_audio_lang = (
+            default_audio_language
+            if default_audio_language is not None
+            else str(self.cfg.extra.get("youtube_default_audio_language") or "").strip() or None
+        )
         res = upload_short_video(
             video_path=vpath,
             access_token=access_token,
@@ -226,6 +238,8 @@ class YouTubeChannelUploader:
             made_for_kids=resolved_kids,
             thumbnail_path=thumbnail_path,
             hashtag_suffix=resolved_suffix,
+            default_language=resolved_lang,
+            default_audio_language=resolved_audio_lang,
             is_short=is_short,
             logger=logger,
         )
@@ -258,6 +272,8 @@ class YouTubeChannelUploader:
         captions_srt_path: Path | str | None = None,
         captions_language: str = "en",
         captions_name: str = "English",
+        default_language: str | None = None,
+        default_audio_language: str | None = None,
         verify_live_lock: bool = True,
         logger: Any = None,
     ) -> dict[str, str]:
@@ -278,6 +294,16 @@ class YouTubeChannelUploader:
             )
         )
 
+        resolved_lang = (
+            default_language
+            if default_language is not None
+            else str(self.cfg.extra.get("youtube_default_language") or "").strip() or None
+        )
+        resolved_audio_lang = (
+            default_audio_language
+            if default_audio_language is not None
+            else str(self.cfg.extra.get("youtube_default_audio_language") or "").strip() or None
+        )
         res = _yt_upload_long_video(
             video_path=vpath,
             access_token=access_token,
@@ -294,6 +320,8 @@ class YouTubeChannelUploader:
             captions_srt_path=captions_srt_path,
             captions_language=captions_language,
             captions_name=captions_name,
+            default_language=resolved_lang,
+            default_audio_language=resolved_audio_lang,
             logger=logger,
         )
         self._maybe_post_starter_comment(

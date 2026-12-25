@@ -217,7 +217,7 @@ def _slot_publish_datetime_ist(
     slot_map = {
         "morning": (7, 30),
         "afternoon": (16, 30),
-        "slot_1_0730": (7, 30),
+        "slot_1_0730": (9, 30),
         "slot_2_1230": (12, 30),
         "slot_2_1030": (10, 30),
         "slot_3_1330": (13, 30),

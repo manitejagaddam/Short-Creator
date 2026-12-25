@@ -25,10 +25,12 @@ class WorkflowContracts(unittest.TestCase):
                 schedule = when + " * * *"
                 self.assertIn(schedule, cron)
                 self.assertIn(f"'{schedule}' && '{action}'", route["action"])
+            from core.config import ChannelRegistry
+            cfg_slots = ChannelRegistry.load(channel).slots
             slots = workflow["on"]["workflow_dispatch"]["inputs"]["slot"]["options"]
             for slot in REGULAR_SLOTS[channel]:
                 self.assertIn(slot, slots)
-                hh, mm = int(slot[-4:-2]), int(slot[-2:])
+                hh, mm = map(int, cfg_slots[slot].time_ist.split(":"))
                 hour, minute = divmod(hh * 60 + mm - 330, 60)
                 schedule = f"{minute} {hour},{hour+1} * * *"
                 self.assertIn(schedule, cron)

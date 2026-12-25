@@ -76,6 +76,8 @@ _MANGA_LONG_YT_TAGS = [
 _MANGA_SHORT_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #Shorts"
 _MANGA_LONG_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #ComedySeries"
 _MANGA_IG_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #ReelsIndia"
+_MANGA_MAIN_PLAYLIST_URL = "https://www.youtube.com/playlist?list=PLeIDVk2dIMk0"
+_MANGA_STARTER_COMMENT = "Which moment from this episode hit closest to your class? Comment below!"
 
 
 def _join_with_hashtags(body, hashtags, limit, *, sep="\n\n"):
@@ -114,6 +116,7 @@ def _manga_short_description(season, n, script):
     if first_line:
         lines.append(first_line)
     lines.append("Who sits on the last bench in your class? Comment below!")
+    lines.append(f"More Zinker school comedy: {_MANGA_MAIN_PLAYLIST_URL}")
     return _join_with_hashtags("\n\n".join(lines), _MANGA_SHORT_YT_HASHTAGS, 4900)
 
 
@@ -122,7 +125,8 @@ def _manga_ig_caption(season, episode_num, title):
     ep_title = scrub_text(title)
     body = (
         f"{season_title} • Ep {episode_num}: {ep_title}\n\n"
-        "Send this to the last-bench legend in your class!"
+        "Send this to the last-bench legend in your class!\n\n"
+        "More school comedy skits on YouTube (Zinker: School & College Life)!"
     )
     return _join_with_hashtags(body, _MANGA_IG_HASHTAGS, 2200)
 
@@ -132,6 +136,8 @@ def youtube(vault, runner, key, path, title, description, long=False):
         raise RuntimeError("Reserving YouTube capacity for regular releases")
     api = runner.yt.upload_long_video if long else runner.yt.upload_short
     tags = _MANGA_LONG_YT_TAGS if long else _MANGA_SHORT_YT_TAGS
+    had_receipt = vault.read(key + "/youtube/receipt.json") is not None
+    comment_ok = (not long) and runner.quota.can_spend(60, reserve=1200)
     result = upload_once(
         vault,
         key + "/youtube",
@@ -142,9 +148,12 @@ def youtube(vault, runner, key, path, title, description, long=False):
         tags=tags,
         default_tags=[],
         hashtag_suffix="",
-        auto_comment=False,
+        comment_text=_MANGA_STARTER_COMMENT if comment_ok else None,
+        auto_comment=comment_ok,
     )
     runner.quota.record(5, "upload", operation_id="originals-" + key)
+    if comment_ok and not had_receipt:
+        runner.quota.record(50, "comment", operation_id="originals-comment-" + key)
     return result["video_id"]
 
 
@@ -186,14 +195,23 @@ def follow_up(runner, vault, season, state):
         key = row["key"]
         if not row.get("instagram") and runner.cfg.has_target("ig"):
             try:
-                media = upload_once(
-                    vault,
-                    key + "/instagram",
-                    runner.meta.upload_ig_reel,
-                    video_path=None,
-                    video_url=vault.sign(key + "/short.mp4"),
-                    caption=_manga_ig_caption(season, i + 1, row["title"]),
-                )
+                cover_ext = "png" if row["number"] == 1 else "jpg"
+                cover_bytes = vault.get(f"{key}/p0.{cover_ext}")
+                with tempfile.TemporaryDirectory() as cover_dir:
+                    cover_path = None
+                    if cover_bytes:
+                        candidate = Path(cover_dir) / f"cover.{cover_ext}"
+                        candidate.write_bytes(cover_bytes)
+                        cover_path = candidate
+                    media = upload_once(
+                        vault,
+                        key + "/instagram",
+                        runner.meta.upload_ig_reel,
+                        video_path=None,
+                        video_url=vault.sign(key + "/short.mp4"),
+                        cover_path=cover_path,
+                        caption=_manga_ig_caption(season, i + 1, row["title"]),
+                    )
                 row["instagram"] = media["media_id"]
                 vault.put(STATE, state, replace=True)
             except Exception as exc:
