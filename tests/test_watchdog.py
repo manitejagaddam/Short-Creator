@@ -527,6 +527,173 @@ class WatchdogTests(unittest.TestCase):
             self.assertEqual(_grounded_web_search(FakeCfg(), dt.date(2026, 12, 26)), [])
             self.assertEqual(_grounded_via_rest(FakeClient(), "prompt"), "")
 
+    def test_recovered_diagnostics_do_not_stick_unhealthy_for_48h(self):
+        _, runs, jobs, _, base_http = _healthy_fixture("tiny_genius")
+        # Yesterday had a failed attempt on run 204 (05:47) followed by a clean
+        # retry run 205 (07:47) for create_scripts.
+        runs.append(_make_run(205, 2026, 12, 25, 7, 47, title="create_scripts"))
+        jobs[205] = _make_steps(
+            ("Checkpoint Shorts before optional long and devotional preparation", "success")
+        )
+
+        def gh_json(path: str):
+            if "/runs?per_page=" in path:
+                return {"workflow_runs": runs if path.endswith("&page=1") else []}
+            for rid, payload in jobs.items():
+                if f"/runs/{rid}/jobs" in path:
+                    return payload
+            return {"jobs": []}
+
+        def http_recovered(method, url, key, path, **kwargs):
+            if "/storage/v1/object/list/" in path:
+                prefix = (kwargs.get("payload") or {}).get("prefix")
+                if prefix == "diagnostics/204":
+                    return [{"name": "1", "id": None, "metadata": None}]
+                if prefix == "diagnostics/204/1":
+                    return [{"name": "core.ci.long_script.json", "id": "o1", "metadata": {}}]
+                return []
+            if path.endswith("diagnostics/204/1/core.ci.long_script.json"):
+                return {"exit": 1, "events": [{"reason": "Insufficient grounded facts"}]}
+            return base_http(method, url, key, path, **kwargs)
+
+        res = run_probe(
+            "tiny_genius",
+            env=_healthy_env("tiny_genius"),
+            now_ist=self.NOW,
+            gh_json=gh_json,
+            http_json=http_recovered,
+        )
+        self.assertEqual(res["status"], "healthy", res)
+        self.assertEqual(res["diagnostics_deferrals"], [])
+        self.assertEqual(len(res["recovered_diagnostics"]), 1)
+
+        # In-run retry (attempt 2 exit=0) clears attempt 1 exit=1 on the same run.
+        def http_in_run_retry(method, url, key, path, **kwargs):
+            if "/storage/v1/object/list/" in path:
+                prefix = (kwargs.get("payload") or {}).get("prefix")
+                if prefix == "diagnostics/104":
+                    return [
+                        {"name": "1", "id": None, "metadata": None},
+                        {"name": "2", "id": None, "metadata": None},
+                    ]
+                if prefix in ("diagnostics/104/1", "diagnostics/104/2"):
+                    return [{"name": "core.ci.long_script.json", "id": "ox", "metadata": {}}]
+                return []
+            if path.endswith("diagnostics/104/1/core.ci.long_script.json"):
+                return {"exit": 1, "events": [{"reason": "Insufficient grounded facts"}]}
+            if path.endswith("diagnostics/104/2/core.ci.long_script.json"):
+                return {"exit": 0, "events": []}
+            return base_http(method, url, key, path, **kwargs)
+
+        res2 = run_probe(
+            "tiny_genius",
+            env=_healthy_env("tiny_genius"),
+            now_ist=self.NOW,
+            gh_json=gh_json,
+            http_json=http_in_run_retry,
+        )
+        self.assertEqual(res2["status"], "healthy", res2)
+        self.assertEqual(res2["diagnostics_deferrals"], [])
+
+    def test_missing_or_blank_long_priority_flagged_past_2300(self):
+        for case_name, lp_resp, needle in (
+            ("blank_day", [{"config": {"channel": "tiny_genius", "day": "", "run": "102"}}], "latest=blank"),
+            ("missing_row", [], "long-priority-v1 missing"),
+        ):
+            with self.subTest(case=case_name):
+                _, runs, jobs, _, base_http = _healthy_fixture("tiny_genius")
+                # Remove today's long_step success so long-priority-v1 must confirm it.
+                runs = [r for r in runs if r["id"] != 102]
+
+                def gh_json(path: str, _runs=runs, _jobs=jobs):
+                    if "/runs?per_page=" in path:
+                        return {"workflow_runs": _runs if path.endswith("&page=1") else []}
+                    for rid, payload in _jobs.items():
+                        if f"/runs/{rid}/jobs" in path:
+                            return payload
+                    return {"jobs": []}
+
+                def http_json(method, url, key, path, _lp=lp_resp, _base_http=base_http, **kwargs):
+                    if "long-priority-v1" in str(kwargs.get("params")):
+                        return _lp
+                    return _base_http(method, url, key, path, **kwargs)
+
+                res = run_probe(
+                    "tiny_genius",
+                    env=_healthy_env("tiny_genius"),
+                    now_ist=self.NOW,
+                    gh_json=gh_json,
+                    http_json=http_json,
+                )
+                self.assertEqual(res["status"], "unhealthy", res)
+                self.assertTrue(any(needle in i for i in res["issues"]), res["issues"])
+
+    def test_sync_alert_issue_skips_create_when_list_fails(self):
+        bad = {"channel": "tiny_genius", "status": "unhealthy", "issues": ["boom"]}
+        cmds = []
+
+        def failing_list(cmd):
+            cmds.append(cmd)
+            if cmd[:3] == ["gh", "issue", "list"]:
+                raise RuntimeError("transient gh outage")
+            raise AssertionError(f"Must not create duplicate issue: {cmd}")
+
+        state, code = sync_alert_issue([bad], "body", repo="o/r", runner=failing_list)
+        self.assertEqual((state, code), ("unhealthy", 1))
+        self.assertEqual(len(cmds), 1)
+
+    def test_classify_run_time_window_only_for_schedule_and_yesterday_yt_gt_full(self):
+        # Manual dispatch at 22:20 IST must NOT be misclassified as long_step.
+        dispatch_run = _make_run(500, 2026, 12, 26, 22, 20, title="preflight")
+        dispatch_run["event"] = "workflow_dispatch"
+        classified_manual = watchdog._classify_run(
+            dispatch_run, [], dt.datetime(2026, 12, 26, 22, 20, tzinfo=IST)
+        )
+        self.assertEqual(classified_manual["kind"], "other")
+
+        sched_run = dict(dispatch_run, event="schedule")
+        classified_sched = watchdog._classify_run(
+            sched_run, [], dt.datetime(2026, 12, 26, 22, 20, tzinfo=IST)
+        )
+        self.assertEqual(classified_sched["kind"], "long_step")
+
+        # Yesterday with full YT+IG slots count == quota (e.g. bonus/extra YT upload)
+        # still flags yt_count > full_count!
+        spec, _, _, gh_json, base_http = _healthy_fixture("zinker")
+        slot_ids = [s for s, _ in spec.slots]
+
+        def http_yt_gt_full(method, url, key, path, **kwargs):
+            if path == "/rest/v1/studio_config":
+                return [
+                    {
+                        "config": {
+                            "days": {"2026-12-26": True, "2026-12-25": True},
+                            "counts": {"2026-12-26": 3, "2026-12-25": 4},
+                            "published_slots": {"2026-12-26": slot_ids, "2026-12-25": slot_ids},
+                        }
+                    }
+                ]
+            if path.endswith("/delivery.json"):
+                return {
+                    "2026-12-26": 3,
+                    "2026-12-25": 4,
+                    "slots": {"2026-12-26": slot_ids, "2026-12-25": slot_ids},
+                }
+            return base_http(method, url, key, path, **kwargs)
+
+        res = run_probe(
+            "zinker",
+            env=_healthy_env("zinker"),
+            now_ist=self.NOW,
+            gh_json=gh_json,
+            http_json=http_yt_gt_full,
+        )
+        self.assertEqual(res["status"], "unhealthy", res)
+        self.assertTrue(
+            any("2026-12-25" in i and "partial/YT-only" in i for i in res["issues"]),
+            res["issues"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -268,6 +268,7 @@ def _classify_run(
         if str(step.get("conclusion") or "").lower() in FAILED_CONCLUSIONS
     }
     run_id = str(run.get("id") or "")
+    event = str(run.get("event") or "").lower()
     title = f"{run.get('display_title') or ''} {run.get('name') or ''}".lower()
     hhmm = created_ist.strftime("%H:%M")
 
@@ -277,13 +278,16 @@ def _classify_run(
         active_steps & LONG_MARKERS
         or (long_priority_run_id and run_id == long_priority_run_id)
         or "long_step" in title
-        or ("22:10" <= hhmm <= "22:50")
     ):
         kind = "long_step"
-    elif "nightly" in title or ("22:55" <= hhmm <= "23:45"):
+    elif "nightly" in title:
         kind = "nightly"
     elif VERIFY_DELIVERY_STEP in active_steps or "run_catchup" in title or "run_slot" in title:
         kind = "slot"
+    elif event == "schedule" and "22:10" <= hhmm <= "22:50":
+        kind = "long_step"
+    elif event == "schedule" and "22:55" <= hhmm <= "23:45":
+        kind = "nightly"
     else:
         kind = "other"
 
@@ -294,6 +298,8 @@ def _classify_run(
         "id": run_id,
         "date": created_ist.date().isoformat(),
         "time_ist": created_ist.strftime("%H:%M IST"),
+        "ts": created_ist.isoformat(),
+        "event": event,
         "kind": kind,
         "outcome": outcome,
         "receipt_missing": receipt_missing,
@@ -476,6 +482,9 @@ def _read_diagnostics(
     errors: list[str] = []
     checked = 0
     seen_keys: set[str] = set()
+    # Keep only the latest attempt per (run_id, module) so an in-run retry that
+    # succeeded cleanly does not leave an earlier attempt stuck as unhealthy.
+    latest_by_mod: dict[tuple[str, str], tuple[int, dict[str, Any]]] = {}
     for run_id in run_ids:
         if not run_id or not run_id.isdigit():
             continue
@@ -497,6 +506,7 @@ def _read_diagnostics(
             checked += 1
             parts = key.split("/")
             attempt = parts[2] if len(parts) >= 4 else "?"
+            attempt_num = int(attempt) if attempt.isdigit() else 0
             raw_mod = parts[-1].removesuffix(".json")
             module = raw_mod if _ALLOWED_MODULE_RE.fullmatch(raw_mod) else "unknown"
             try:
@@ -530,16 +540,23 @@ def _read_diagnostics(
             has_deferral = (isinstance(exit_code, int) and exit_code != 0) or any(
                 r != "quota deferred" for r in reasons
             )
-            if has_deferral:
-                findings.append(
+            mod_key = (run_id, module)
+            prev = latest_by_mod.get(mod_key)
+            if prev is None or attempt_num >= prev[0]:
+                latest_by_mod[mod_key] = (
+                    attempt_num,
                     {
                         "run_id": run_id,
                         "attempt": attempt,
                         "module": module,
                         "exit": exit_code,
                         "reasons": list(dict.fromkeys(reasons))[:4],
-                    }
+                        "has_deferral": has_deferral,
+                    },
                 )
+    for _, entry in latest_by_mod.values():
+        if entry.pop("has_deferral"):
+            findings.append(entry)
     return "ok", findings, errors
 
 
@@ -726,13 +743,18 @@ def _evaluate_day(
         )
     elif (
         past_2300
-        and supa["long_priority_state"] == "ok"
+        and supa["channel_supa_state"] == "ok"
         and (latest_long is None or latest_long["outcome"] != "success")
     ):
-        lp_day = str((supa.get("long_priority") or {}).get("day") or "")
-        if lp_day and lp_day < day_iso:
+        lp_state = supa["long_priority_state"]
+        lp_day = str((supa.get("long_priority") or {}).get("day") or "").strip()
+        if lp_state == "missing":
             issues.append(
-                f"{day_iso}: long_step not confirmed in {LONG_PRIORITY_KEY} past 23:00 IST (latest={lp_day})"
+                f"{day_iso}: {LONG_PRIORITY_KEY} missing past 23:00 IST"
+            )
+        elif lp_state == "ok" and (not lp_day or lp_day < day_iso):
+            issues.append(
+                f"{day_iso}: long_step not confirmed in {LONG_PRIORITY_KEY} past 23:00 IST (latest={lp_day or 'blank'})"
             )
 
     if latest_nightly and latest_nightly["outcome"] in FAILED_CONCLUSIONS:
@@ -795,10 +817,20 @@ def _evaluate_day(
     missing_slots = [s for s in due_slots if s not in pub_slots and s not in deliv_slots]
 
     requires_dual = "yt" in spec.upload_targets and "ig" in spec.upload_targets
+    yt_exceeds_full = (
+        (not is_today)
+        and requires_dual
+        and isinstance(yt_count, int)
+        and yt_count > full_count
+    )
     if supa["supa_state"] == "ok" or supa["delivery_state"] == "ok":
-        if due_count > 0 and (
-            full_count < due_count or (due_count == len(due_slots) and missing_slots)
-        ):
+        if (
+            due_count > 0
+            and (
+                full_count < due_count
+                or (due_count == len(due_slots) and missing_slots)
+            )
+        ) or yt_exceeds_full:
             missing_desc = ",".join(missing_slots) or "none"
             if requires_dual and isinstance(yt_count, int) and yt_count > full_count:
                 issues.append(
@@ -881,14 +913,6 @@ def run_probe(
     issues.extend(gh_result["errors"])
     issues.extend(supa["errors"])
 
-    for finding in supa["diagnostics"]:
-        reasons_str = ", ".join(finding["reasons"]) or f"exit={finding['exit']}"
-        issues.append(
-            f"diagnostics deferral: module={finding['module']} "
-            f"run={finding['run_id']}/{finding['attempt']} "
-            f"exit={finding['exit']} ({reasons_str})"
-        )
-
     day_reports: dict[str, dict[str, Any]] = {}
     for day in check_dates:
         day_iso = day.isoformat()
@@ -896,6 +920,61 @@ def run_probe(
         day_rep, day_issues = _evaluate_day(spec, day, checked_now, day_runs, supa)
         day_reports[day_iso] = day_rep
         issues.extend(day_issues)
+
+    # Scope diagnostics/ deferral alerts to unrecovered runs: if a strictly newer
+    # run of the same (date, kind) succeeded with no deferral for that module
+    # (and for slot runs, the day has no missing YT+IG slots), record it as recovered
+    # rather than pinning the alert issue unhealthy for 48 hours.
+    run_by_id = {r["id"]: r for r in gh_result["runs"] if r.get("id")}
+
+    def _run_sort_key(run: dict[str, Any]) -> tuple[str, int]:
+        rid = str(run.get("id") or "")
+        return (str(run.get("ts") or ""), int(rid) if rid.isdigit() else 0)
+
+    diag_modules_by_run: dict[str, set[str]] = {}
+    for finding in supa["diagnostics"]:
+        diag_modules_by_run.setdefault(str(finding["run_id"]), set()).add(
+            str(finding["module"])
+        )
+
+    active_diagnostics: list[dict[str, Any]] = []
+    recovered_diagnostics: list[dict[str, Any]] = []
+    for finding in supa["diagnostics"]:
+        run = run_by_id.get(str(finding["run_id"]))
+        is_recovered = False
+        if run is not None:
+            run_key = _run_sort_key(run)
+            same_group = [
+                r
+                for r in gh_result["runs"]
+                if r.get("date") == run.get("date")
+                and r.get("kind") == run.get("kind")
+                and _run_sort_key(r) > run_key
+            ]
+            day_rep = day_reports.get(str(run.get("date") or "")) or {}
+            slot_day_ok = (
+                run.get("kind") != "slot"
+                or (
+                    not day_rep.get("missing_slots")
+                    and day_rep.get("delivered_count", 0) >= day_rep.get("expected_total", 0)
+                )
+            )
+            if slot_day_ok and any(
+                r.get("outcome") == "success"
+                and str(finding["module"]) not in diag_modules_by_run.get(str(r.get("id")), set())
+                for r in same_group
+            ):
+                is_recovered = True
+        if is_recovered:
+            recovered_diagnostics.append(finding)
+        else:
+            active_diagnostics.append(finding)
+            reasons_str = ", ".join(finding["reasons"]) or f"exit={finding['exit']}"
+            issues.append(
+                f"diagnostics deferral: module={finding['module']} "
+                f"run={finding['run_id']}/{finding['attempt']} "
+                f"exit={finding['exit']} ({reasons_str})"
+            )
 
     # Deduplicate while preserving order and redact all issues.
     clean_issues = list(dict.fromkeys(redact_secrets(i, secrets) for i in issues))
@@ -930,7 +1009,8 @@ def run_probe(
         "delivery_state": supa["delivery_state"],
         "long_priority_state": supa["long_priority_state"],
         "diagnostics_state": supa["diagnostics_state"],
-        "diagnostics_deferrals": supa["diagnostics"],
+        "diagnostics_deferrals": active_diagnostics,
+        "recovered_diagnostics": recovered_diagnostics,
         "ready": primary["ready"],
         "yt_count": primary["yt_count"],
         "delivered_count": primary["delivered_count"],
@@ -1018,6 +1098,7 @@ def sync_alert_issue(
 
     exec_cmd = runner or _run_cmd
     existing: list[dict[str, Any]] = []
+    query_ok = not repo
     if repo:
         try:
             existing_raw = exec_cmd(
@@ -1038,11 +1119,17 @@ def sync_alert_issue(
             existing = [
                 i for i in json.loads(existing_raw or "[]") if i.get("title") == ALERT_ISSUE_TITLE
             ]
+            query_ok = True
         except Exception as exc:
             print(f"::warning::Could not query alert issues: {type(exc).__name__}")
 
     if unhealthy:
         if repo:
+            if not existing and not query_ok:
+                print(
+                    "::warning::Skipping alert issue creation because existing issue query failed (avoiding duplicates)."
+                )
+                return "unhealthy", 1
             with tempfile.NamedTemporaryFile(
                 "w", encoding="utf-8", suffix=".md", delete=False
             ) as tf:
