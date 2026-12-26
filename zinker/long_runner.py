@@ -1455,18 +1455,39 @@ def run_long_prep(
     state = load_long_episodes_doc(state_path)
     episodes: list[dict[str, Any]] = state.setdefault("episodes", [])
 
-    target_ep = next(
-        (
-            e
-            for e in episodes
-            if isinstance(e, dict)
-            and (ep_id is None or int(e.get("episode_id") or 0) == int(ep_id))
-            and normalize_long_status(e.get("status")) != STATUS_UPLOADED
-            and normalize_long_status(e.get("status")) != STATUS_VIDEO_READY
-            and (force or not e.get("quarantined"))
-        ),
-        None,
-    )
+    def _pick_target_ep() -> dict[str, Any] | None:
+        return next(
+            (
+                e
+                for e in episodes
+                if isinstance(e, dict)
+                and (ep_id is None or int(e.get("episode_id") or 0) == int(ep_id))
+                and (force or str(e.get("status") or "").strip().lower() not in _PROTECTED_STATUSES)
+                and normalize_long_status(e.get("status")) != STATUS_UPLOADED
+                and normalize_long_status(e.get("status")) != STATUS_VIDEO_READY
+                and (force or not e.get("quarantined"))
+            ),
+            None,
+        )
+
+    if ep_id is not None and not force:
+        explicit_ep = next(
+            (e for e in episodes if isinstance(e, dict) and int(e.get("episode_id") or 0) == int(ep_id)),
+            None,
+        )
+        if explicit_ep is not None and str(explicit_ep.get("status") or "").strip().lower() in _PROTECTED_STATUSES:
+            return {
+                "channel": runner.cfg.slug,
+                "mode": "long_prep",
+                "ok": True,
+                "action": "already_completed",
+                "episode_id": int(ep_id),
+                "status": str(explicit_ep.get("status")),
+            }
+
+    target_ep = _pick_target_ep()
+    rotated_from_id: int | None = None
+    rotated_reason: str | None = None
 
     if target_ep is None:
         next_id = max([int(e.get("episode_id") or 0) for e in episodes if isinstance(e, dict)], default=0) + 1
@@ -1505,8 +1526,31 @@ def run_long_prep(
             "shorts_image_reserve": reserve_imgs,
             "available_images": avail_imgs,
         }
+    elif not force and ep_id is None:
+        story_obj = target_ep.get("story_override")
+        needs_story = not (
+            isinstance(story_obj, dict) and len(story_obj.get("scenes") or []) >= 12
+        )
+        if str(target_ep.get("status") or "").strip().lower() == STATUS_DRAFTING or needs_story:
+            quarantine_reason = _quarantine_expired_or_capped_draft(
+                runner, state, state_path, target_ep, force=False
+            )
+            if quarantine_reason in ("draft_ttl_expired", "draft_retry_cap"):
+                # Bounded single-retry rotation: never loop if the replacement also fails.
+                rotated_from_id = int(target_ep["episode_id"])
+                rotated_reason = quarantine_reason
+                replacement = _pick_target_ep()
+                if replacement is None:
+                    replacement = _create_long_episode_entry(
+                        runner, state, state_path, allow_network=allow_network
+                    )
+                target_ep = replacement
 
-    return _prep_one_batch(runner, state, state_path, target_ep, force=force, allow_network=allow_network)
+    res = _prep_one_batch(runner, state, state_path, target_ep, force=force, allow_network=allow_network)
+    if rotated_from_id is not None:
+        res["rotated_from_episode_id"] = rotated_from_id
+        res["rotated_reason"] = rotated_reason
+    return res
 
 
 @workload("long")
