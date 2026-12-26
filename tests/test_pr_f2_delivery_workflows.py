@@ -465,7 +465,8 @@ class TestPrF2DeliveryWorkflows(unittest.TestCase):
         orig_steps = {s.get("name", ""): s for s in orig["jobs"]["originals"]["steps"]}
         self.assertNotIn('if [ "$MODE" = check ]', orig_steps["Run Supabase-backed serial"]["run"])
         self.assertIn("TARGET_DATE", orig_steps["Save private runtime"]["env"])
-        self.assertIn("INPUT_SCHEDULE", orig_steps["Save private runtime"]["env"])
+        self.assertNotIn("INPUT_SCHEDULE", orig_steps["Save private runtime"]["env"])
+        self.assertEqual(orig["jobs"]["originals"]["env"]["MODE"], "${{ inputs.mode }}")
 
         mig = yaml.safe_load(Path(".github/workflows/migrate_legacy_artifacts.yml").read_text(encoding="utf8"))
         for job_name in ("inspect", "migrate"):
