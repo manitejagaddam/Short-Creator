@@ -14,8 +14,10 @@ from core.story_prompts import (
 )
 from core.story_review import DEVOTIONAL_FORBIDDEN_VISUAL_RE
 from core.shared.llm_router import is_valid_json_failure_reason
+from core.shared import web_search as _web_search
 from core.shared.web_search import (
     SEARCH_STATUSES,
+    SEARCH_STATUS_PRIORITY,
     ddg_text,
     get_last_search_meta,
     is_unsafe_educational_text,
@@ -37,17 +39,10 @@ _MULTI_LABEL_PUBLIC_SUFFIXES: frozenset[str] = frozenset({
     "co.za", "org.za", "gov.za", "ac.za",
     "com.br", "org.br", "gov.br",
     "edu.cn", "gov.cn", "org.cn", "com.cn",
+    "gov.sg", "com.sg", "gc.ca", "or.id", "gov.ph",
 })
 
-_SEARCH_STATUS_PRIORITY = {
-    "http_challenge": 5,
-    "timeout": 4,
-    "http_error": 3,
-    "exception": 2,
-    "ok_rows": 1,
-    "ok_empty": 0,
-    "unknown": -1,
-}
+_SEARCH_STATUS_PRIORITY = SEARCH_STATUS_PRIORITY
 
 
 class LongDraftDeferred(ValueError):
@@ -327,7 +322,7 @@ def _is_syndicated_duplicate(body, seen_norm_and_shingles):
                 continue
             union = len(shingles | other_shingles)
             min_len = min(len(shingles), len(other_shingles))
-            if (union and inter / union >= 0.55) or (min_len >= 4 and inter / min_len >= 0.70):
+            if (union and inter / union >= 0.55) or (min_len >= 8 and inter / min_len >= 0.70):
                 return True
     return False
 
@@ -496,33 +491,10 @@ def verify_facts(outline, ask, *, category=None, topic_reference=None):
     drop_unsafe = 0
     search_status = "unknown"
 
-    def _row_usable(row):
-        if not isinstance(row, dict):
-            return False
-        href = str(row.get("href") or "").strip()
-        body = str(row.get("body") or "").strip()
-        title = str(row.get("title") or "").strip()
-        return bool(
-            _normalize_host(href)
-            and href.startswith("https://")
-            and body
-            and not is_unsafe_educational_text((title + " " + body).strip(), devotional=is_devotional)
-        )
-
-    for query in queries:
-        if is_unsafe_educational_text(query, devotional=is_devotional):
-            raise ValueError("Unsafe research query")
-        reset_last_search_meta()
-        rows = ddg_text(query, max_results=6, safesearch="on", timelimit=None, accept_fn=_row_usable)
-        meta = get_last_search_meta()
-        q_status = (
-            meta["status"]
-            if isinstance(meta, dict) and meta.get("status") in SEARCH_STATUSES
-            else ("ok_rows" if rows else "ok_empty")
-        )
-        if _SEARCH_STATUS_PRIORITY.get(q_status, -1) > _SEARCH_STATUS_PRIORITY.get(search_status, -1):
-            search_status = q_status
-        for row in rows:
+    def _tally_rows(rows_to_check):
+        nonlocal raw_rows, drop_non_https, drop_no_body, drop_dup_host, drop_syndicated, drop_unsafe
+        accepted_here = 0
+        for row in rows_to_check:
             raw_rows += 1
             if not isinstance(row, dict):
                 drop_no_body += 1
@@ -552,6 +524,41 @@ def verify_facts(outline, ask, *, category=None, topic_reference=None):
             snip_norm = _normalized_alnum(snippet)
             if snip_norm:
                 seen_bodies.append((snip_norm, _body_shingles(snip_norm)))
+            accepted_here += 1
+        return accepted_here
+
+    def _merge_search_status(meta, has_rows):
+        nonlocal search_status
+        q_status = (
+            meta["status"]
+            if isinstance(meta, dict) and meta.get("status") in SEARCH_STATUSES
+            else ("ok_rows" if has_rows else "ok_empty")
+        )
+        if _SEARCH_STATUS_PRIORITY.get(q_status, -1) > _SEARCH_STATUS_PRIORITY.get(search_status, -1):
+            search_status = q_status
+
+    for query in queries:
+        if is_unsafe_educational_text(query, devotional=is_devotional):
+            raise ValueError("Unsafe research query")
+        reset_last_search_meta()
+        # Fetch unfiltered rows so every rejection reason is counted accurately before falling through.
+        rows = ddg_text(query, max_results=6, safesearch="on", timelimit=None)
+        meta = get_last_search_meta()
+        _merge_search_status(meta, bool(rows))
+        usable_here = _tally_rows(rows)
+        if (
+            usable_here < 1
+            and rows
+            and isinstance(meta, dict)
+            and meta.get("backend") in {"library", "library_news"}
+        ):
+            reset_last_search_meta()
+            html_rows = _web_search._via_html(
+                query, region="in-en", timelimit=None, max_results=6, safesearch="on"
+            )
+            html_meta = get_last_search_meta()
+            _merge_search_status(html_meta, bool(html_rows))
+            _tally_rows(html_rows)
     if len(sources) < 2:
         raise ValueError(
             "Not enough independent sources for deep dive "
@@ -1037,8 +1044,6 @@ def generate_long_episode(
         reason_code = _reason_code_from_message(str(exc))
         has_verified = _facts_meet_gate(facts)
         draft_doc = _build_draft(current_stage, reason_code) if has_verified else None
-        if draft_doc is not None and callable(on_checkpoint):
-            on_checkpoint(draft_doc)
         raise LongDraftDeferred(
             str(exc),
             draft=draft_doc,

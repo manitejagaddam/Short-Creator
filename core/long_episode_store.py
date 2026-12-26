@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
-import datetime as dt
 import logging
+import os
 from typing import Any
 
 import requests
 
-from core.long_helpers import normalize_long_status
+from core.ci.publication_status import resolve_target_date
+from core.long_helpers import STATUS_DRAFTING, STATUS_SCRIPT_READY, normalize_long_status
 from core.shared.storage_logging import log_http_failure
 from core.shared.supabase_rest import uniform_chunk
+from core.shared.util import channel_now
 
 logger = logging.getLogger("core.storage")
 
@@ -152,6 +154,16 @@ class LongEpisodeStoreMixin:
             return "zinker_long_episodes"
         return "long_episodes"
 
+    def _default_scheduled_date(self) -> str:
+        raw_target = (os.environ.get("TARGET_DATE") or os.environ.get("INPUT_DATE") or "").strip()
+        if raw_target:
+            try:
+                return resolve_target_date(raw_target).isoformat()
+            except ValueError:
+                pass
+        tz_name = str(getattr(self.cfg, "timezone", "") or "Asia/Kolkata")
+        return channel_now(tz_name).date().isoformat()
+
     def sanitize_long_episode(
         self, ep: dict[str, Any], *, table: str | None = None
     ) -> dict[str, Any]:
@@ -165,7 +177,7 @@ class LongEpisodeStoreMixin:
         ep_id = int(ep["episode_id"])
         sched_date = str(ep.get("scheduled_date") or "").strip()[:10]
         if not sched_date:
-            sched_date = dt.date.today().isoformat()
+            sched_date = self._default_scheduled_date()
 
         rendered_ids: list[int] = []
         for raw_id in ep.get("rendered_scene_ids") or []:
@@ -253,7 +265,19 @@ class LongEpisodeStoreMixin:
             elif col == "title":
                 row[col] = str(val or f"{self.cfg.display_name} Long {ep_id}")
             elif col == "status":
-                row[col] = normalize_long_status(val)
+                raw_status = str(val or "").strip().lower()
+                norm_st = normalize_long_status(val)
+                has_story = isinstance(story_obj, dict) and bool(story_obj.get("scenes"))
+                has_draft_markers = any(
+                    ep.get(k)
+                    for k in ("draft_created_at", "draft_story_bible", "draft_acts", "acts", "outline")
+                )
+                if raw_status == STATUS_DRAFTING or (
+                    norm_st == STATUS_SCRIPT_READY and not has_story and has_draft_markers
+                ):
+                    row[col] = STATUS_DRAFTING
+                else:
+                    row[col] = norm_st
             elif col == "aspect":
                 row[col] = str(val or "16:9")
             elif col == "prep_days_needed":

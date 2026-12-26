@@ -397,7 +397,13 @@ def fetch(category, used, day, *, subject=None, educational=False):
                     or len(body) < 35
                     or not url.startswith("https://")
                     or key(title) in used
-                    or is_unsafe_headline(title + " " + body)
+                    or (
+                        is_unsafe_educational_text(
+                            title + " " + body, devotional=(category == "devotional")
+                        )
+                        if educational
+                        else is_unsafe_headline(title + " " + body)
+                    )
                 ):
                     continue
                 candidates.append(
@@ -866,11 +872,30 @@ def _sanitize_slot_label(value):
     return re.sub(r"[^A-Za-z0-9_-]", "", str(value or ""))[:40] or "unknown"
 
 
-def prepare(runner, state, *, live, slot="all", due=None):
+def _resolve_logical_date(runner, explicit=None):
+    raw = (
+        explicit
+        if explicit is not None
+        else (os.environ.get("TARGET_DATE") or os.environ.get("INPUT_DATE") or "")
+    )
+    if isinstance(raw, dt.datetime):
+        return raw.date()
+    if isinstance(raw, dt.date):
+        return raw
+    text = str(raw or "").strip()
+    if text:
+        from core.ci.publication_status import resolve_target_date
+
+        return resolve_target_date(text)
+    return runner.now().date()
+
+
+def prepare(runner, state, *, live, slot="all", due=None, target_date=None):
     cfg = runner.cfg
-    today = runner.now().date().isoformat()
+    logical_date = _resolve_logical_date(runner, target_date)
+    today = logical_date.isoformat()
     episodes = state["episodes"]
-    day = (runner.now().date() - resolve_launch_start_date(cfg, state)).days + 1
+    day = (logical_date - resolve_launch_start_date(cfg, state)).days + 1
     history = list(episodes)
     longs = cfg.paths.data_dir / "long_episodes.json"
     if longs.exists():
@@ -950,17 +975,17 @@ def prepare(runner, state, *, live, slot="all", due=None):
 
                 bank = series_scripts.load(cfg)
                 serial = (
-                    story_library.daily(episodes, runner.now().date())
+                    story_library.daily(episodes, logical_date)
                     if category == "library"
                     else next_topic(
-                        episodes, runner.now().date(), bank, start=len(KRISHNA) + 1
+                        episodes, logical_date, bank, start=len(KRISHNA) + 1
                     )
                 )
                 if serial is None:
                     continue
                 options = [serial]
             else:
-                options = fetch(category, used, runner.now().date())
+                options = fetch(category, used, logical_date)
             print(
                 name,
                 category,
@@ -1048,6 +1073,7 @@ def main():
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--channel", required=True, choices=SLOTS)
+    parser.add_argument("--date", default=None, help="Logical target date YYYY-MM-DD")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--live", action="store_true")
     mode.add_argument("--dry-run", action="store_true")
@@ -1062,7 +1088,7 @@ def main():
         state = runner.load_episodes()
         if args.live:
             runner._sync_episode_edits(state, dry_run=False)
-        failures = prepare(runner, state, live=args.live)
+        failures = prepare(runner, state, live=args.live, target_date=args.date)
         if failures:
             safe_slots = ", ".join(_sanitize_slot_label(s) for s in failures)
             raise SystemExit("Unfilled slots: " + safe_slots)

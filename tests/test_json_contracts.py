@@ -112,7 +112,7 @@ class JsonContractsTests(unittest.TestCase):
         self.assertEqual(post.call_count, 2)
         self.assertEqual(client.last_json_error(), "")
         out = buf.getvalue()
-        self.assertIn("::warning::llm_json_fail provider=gemini reason=truncated", out)
+        self.assertNotIn("::warning::llm_json_fail", out)
         self.assertNotIn("cut", out)
 
         # When every cascade model hits MAX_TOKENS, return (None, 'none') with reason='truncated'
@@ -125,7 +125,9 @@ class JsonContractsTests(unittest.TestCase):
         self.assertIsNone(parsed2)
         self.assertEqual(origin2, "none")
         self.assertEqual(client.last_json_error(), "truncated")
-        self.assertIn("::warning::llm_json_fail provider=gemini reason=truncated", buf2.getvalue())
+        out2 = buf2.getvalue()
+        self.assertEqual(out2.count("::warning::llm_json_fail"), 1)
+        self.assertIn("::warning::llm_json_fail provider=gemini reason=truncated", out2)
 
     def test_t3_gemini_http_400_keeps_json_mode_for_next_model_and_refunds(self):
         client = LLMClient(

@@ -84,7 +84,7 @@ def _load_cache(path: Path, now: dt.datetime, ttl_hours: float) -> dict[str, Any
 
 def _grounded_via_rest(client: Any, prompt: str, timeout: int = 40) -> str:
     """Disabled under $0 free-tier policy; callers fall back to DuckDuckGo/trends."""
-    # core/shared/ai_quota.py:523 blocks Gemini `tools` (`google_search`) payloads
+    # core/shared/ai_quota.py:541 blocks Gemini `tools` (`google_search`) payloads
     # because grounded search uses a separate paid billing allowance.
     _ = (client, prompt, timeout)
     return ""
