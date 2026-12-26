@@ -49,14 +49,17 @@ _LONG_VALUE_REASONS = (
     "Malformed act",
 )
 
+_VALUE_ERR_PREFIX = r"(?:[A-Za-z0-9_.]+\.)?(?:ValueError|LongDraftDeferred): "
+_LONG_VALUE_PREFIX_RE = re.compile(rf"^{_VALUE_ERR_PREFIX}")
+
 _LONG_GROUNDED_FACTS_RE = re.compile(
-    r"^ValueError: (Insufficient grounded facts "
+    rf"^{_VALUE_ERR_PREFIX}(Insufficient grounded facts "
     r"\(sources=\d{1,5}, raw=\d{1,5}, bad_idx=\d{1,5}, mismatch=\d{1,5}, "
     r"short=\d{1,5}, quotes=\d{1,5}, urls=\d{1,5}\))$"
 )
 
 _LONG_SOURCES_RE = re.compile(
-    r"^ValueError: (Not enough independent sources for deep dive "
+    rf"^{_VALUE_ERR_PREFIX}(Not enough independent sources for deep dive "
     r"\(ref_ok=[01], queries_total=\d{1,3}, queries_dedup=\d{1,3}, "
     r"raw=\d{1,5}, drop_non_https=\d{1,5}, drop_no_body=\d{1,5}, "
     r"drop_dup_host=\d{1,5}, drop_syndicated=\d{1,5}, drop_unsafe=\d{1,5}, "
@@ -72,6 +75,29 @@ _LLM_JSON_FAIL_RE = re.compile(
 
 _STORY_REV_PAUSED_RE = re.compile(
     r"::warning::(Paused script preparation \(story_revision\))(?:\.|\s|$)"
+)
+
+_SCRIPT_PREP_PAUSED_RE = re.compile(
+    r"::warning::(Paused script preparation)(?:\.|\s|$)"
+)
+
+_LONG_STAGED_ART_DROPPED_RE = re.compile(
+    r"::warning::long_staged_art_dropped\s+episode_id=([0-9]{1,8})\s+"
+    r"scenes=\[([0-9,\s]{1,80})\](?:\s|$)"
+)
+
+_DUE_CHECK_FAILED_RE = re.compile(
+    r"::warning::Due check failed(?:\.|:\s*|\s+|$)(.*)$"
+)
+_SAFE_ERROR_CLASS_RE = re.compile(r"^([A-Za-z0-9.]{1,80}(?:Error|Exception))(?::|\s|$)")
+_DUP_SLOT_RE = re.compile(
+    r"::warning::(duplicate_slot_rows?)\s+slot=([A-Za-z0-9_-]{1,64})\s+"
+    r"date=([0-9-]+)\s+ids=([0-9,]{1,80})\s+selected=([0-9]+)(?:\s|$)"
+)
+_DUP_SLOT_TRACKER_RE = re.compile(
+    r"::warning::(duplicate_slot_rows?)\s+(?:tracker=([A-Za-z0-9_.-]{1,64})\s+)?"
+    r"date=([0-9-]+)\s+slot=([A-Za-z0-9_-]{1,64})\s+ids=([0-9,]{1,80})"
+    r"(?:\s+selected=([0-9]+))?(?:\s|$)"
 )
 
 _SAFE_CODE_RE = re.compile(r"^[a-z0-9_:-]{1,48}$")
@@ -117,14 +143,27 @@ _NON_FAILURE_WARNINGS = (
     "manga_replenish_deferred",
     "llm_json_fail",
     "story_revision_paused",
+    "script_prep_paused",
     "pipeline_outcome",
+)
+
+_NON_PRIMARY_REASONS = frozenset(
+    {
+        "quota deferred",
+        "duplicate_slot_row",
+        "duplicate_slot_rows",
+        "illustrator_fallback",
+        "long_staged_art_dropped",
+        "due_check_failed",
+    }
 )
 
 
 def _manga_value_reason(line):
-    if not line.startswith("ValueError: "):
+    match = _LONG_VALUE_PREFIX_RE.match(line)
+    if not match:
         return None
-    msg = line[len("ValueError: ") :].strip()
+    msg = line[match.end() :].strip()
     if msg in _MANGA_EXACT_REASONS:
         return msg
     for prefix, pattern in _MANGA_STRUCTURED_RES:
@@ -220,7 +259,7 @@ def diagnostic(line):
     if frame:
         return {"file": frame[1], "line": int(frame[2]), "function": frame[3]}
     stage_miss = re.match(
-        r"^ValueError: (Deep dive generation deferred: missing JSON \([a-z0-9_:]+\))$",
+        rf"^{_VALUE_ERR_PREFIX}(Deep dive generation deferred: missing JSON \([a-z0-9_:]+\))$",
         line,
     )
     if stage_miss:
@@ -231,9 +270,12 @@ def diagnostic(line):
     grounded_miss = _LONG_GROUNDED_FACTS_RE.match(line)
     if grounded_miss:
         return {"reason": grounded_miss[1]}
-    for reason in _LONG_VALUE_REASONS:
-        if line.startswith("ValueError: " + reason):
-            return {"reason": reason}
+    val_prefix = _LONG_VALUE_PREFIX_RE.match(line)
+    if val_prefix:
+        val_msg = line[val_prefix.end() :]
+        for reason in _LONG_VALUE_REASONS:
+            if val_msg.startswith(reason):
+                return {"reason": reason}
     manga_reason = _manga_value_reason(line)
     if manga_reason:
         return {"reason": manga_reason}
@@ -252,6 +294,36 @@ def diagnostic(line):
             "warning": "story_revision_paused",
             "reason": story_rev_paused[1],
         }
+    script_prep_paused = _SCRIPT_PREP_PAUSED_RE.search(line)
+    if script_prep_paused:
+        return {
+            "warning": "script_prep_paused",
+            "reason": script_prep_paused[1],
+        }
+    art_dropped = _LONG_STAGED_ART_DROPPED_RE.search(line)
+    if art_dropped:
+        scenes = [int(x) for x in re.findall(r"[0-9]+", art_dropped[2])][:20]
+        return {
+            "warning": "long_staged_art_dropped",
+            "episode_id": int(art_dropped[1]),
+            "scenes": scenes,
+            "reason": "long_staged_art_dropped",
+        }
+    due_failed = _DUE_CHECK_FAILED_RE.search(line)
+    if due_failed:
+        tail = due_failed[1].strip()
+        event = {"warning": "due_check_failed", "reason": "Due check failed"}
+        err_cls = _SAFE_ERROR_CLASS_RE.match(tail)
+        if err_cls:
+            event["error"] = err_cls[1]
+        for key in ("outcome", "channel"):
+            m = re.search(rf"\b{key}=([a-z0-9_-]{{1,40}})(?:\s|$)", tail)
+            if m and _SAFE_CODE_RE.fullmatch(m[1]):
+                event[key] = m[1]
+        td = re.search(r"\btarget_date=([0-9]{4}-[0-9]{2}-[0-9]{2})(?:\s|$)", tail)
+        if td and _SAFE_DATE_RE.fullmatch(td[1]):
+            event["target_date"] = td[1]
+        return event
     long_fb = re.search(
         r"::warning::long_illustrator_fallback act=([0-9]+) reason=([a-z0-9_]+)",
         line,
@@ -274,24 +346,37 @@ def diagnostic(line):
     story_rev = re.match(r"^(?:[A-Za-z_0-9.]+\.)?StoryRevision:\s*(.*)$", line)
     if story_rev:
         return {"exception": "StoryRevision", "reason": _sanitize_reason(story_rev[1])}
-    error = re.match(r"^([A-Za-z_0-9.]+(?:Error|Exception|Exit)):", line)
+    error = re.match(
+        r"^([A-Za-z_0-9.]+(?:Error|Exception|Exit)|(?:[A-Za-z0-9_.]+\.)?LongDraftDeferred):",
+        line,
+    )
     if error:
         return {"exception": error[1]}
     outcome = _parse_pipeline_outcome(line)
     if outcome:
         return outcome
-    dup = re.search(
-        r"::warning::duplicate_slot_rows slot=([a-z0-9_]+) date=([0-9-]+) ids=([0-9,]{1,80}) selected=([0-9]+)",
-        line,
-    )
+    dup = _DUP_SLOT_RE.search(line)
     if dup:
         return {
-            "slot": dup[1],
-            "date": dup[2],
-            "ids": dup[3],
-            "selected": int(dup[4]),
-            "reason": "duplicate_slot_rows",
+            "slot": dup[2],
+            "date": dup[3],
+            "ids": dup[4],
+            "selected": int(dup[5]),
+            "reason": dup[1],
         }
+    dup_tracker = _DUP_SLOT_TRACKER_RE.search(line)
+    if dup_tracker:
+        event = {
+            "slot": dup_tracker[4],
+            "date": dup_tracker[3],
+            "ids": dup_tracker[5],
+            "reason": dup_tracker[1],
+        }
+        if dup_tracker[2]:
+            event["tracker"] = dup_tracker[2]
+        if dup_tracker[6] is not None:
+            event["selected"] = int(dup_tracker[6])
+        return event
     illustrator = re.search(
         r"::warning::illustrator_fallback\s+category=([A-Za-z0-9_-]{1,40})\s+reason=([^\s]+)",
         line,
@@ -319,14 +404,55 @@ def diagnostic(line):
         return event
 
 
+def _is_primary_failure_event(event):
+    if not isinstance(event, dict):
+        return False
+    if event.get("warning") in _NON_FAILURE_WARNINGS:
+        return False
+    reason = event.get("reason")
+    if reason in _NON_PRIMARY_REASONS:
+        return False
+    return bool(reason)
+
+
+def _collect_events(lines, *, maxlen=120):
+    events = deque(maxlen=maxlen)
+    pinned_primary = None
+    pinned_exception = None
+    for line in lines:
+        event = diagnostic(line)
+        if not event:
+            continue
+        if pinned_primary is None and _is_primary_failure_event(event):
+            pinned_primary = event
+        elif (
+            pinned_exception is None
+            and event.get("exception")
+            and event.get("exception") != "subprocess.CalledProcessError"
+        ):
+            pinned_exception = event
+        events.append(event)
+    event_list = list(events)
+    pin = pinned_primary if pinned_primary is not None else pinned_exception
+    if pin is not None and not any(e is pin for e in event_list):
+        event_list.insert(0, pin)
+    return event_list
+
+
 def _primary_failure(events):
     slot_reasons = [
         f"{e['slot']}:{e['reason']}"
         for e in events
-        if e.get("slot") and e.get("reason") and e.get("reason") != "duplicate_slot_rows"
+        if e.get("slot") and e.get("reason") and e.get("reason") not in ("duplicate_slot_row", "duplicate_slot_rows")
     ]
     if slot_reasons:
-        slots = ",".join(dict.fromkeys(e["slot"] for e in events if e.get("slot") and e.get("reason") != "duplicate_slot_rows"))
+        slots = ",".join(
+            dict.fromkeys(
+                e["slot"]
+                for e in events
+                if e.get("slot") and e.get("reason") not in ("duplicate_slot_row", "duplicate_slot_rows")
+            )
+        )
         return _sanitize_annotation_value(slots or "none", 60), _sanitize_annotation_value("; ".join(dict.fromkeys(slot_reasons)), 120)
     unfilled = next((e for e in events if e.get("reason") == "unfilled slots"), None)
     if unfilled:
@@ -337,7 +463,7 @@ def _primary_failure(events):
             e["reason"]
             for e in events
             if e.get("reason")
-            and e.get("reason") not in ("quota deferred", "duplicate_slot_rows", "illustrator_fallback")
+            and e.get("reason") not in _NON_PRIMARY_REASONS
             and e.get("warning") not in _NON_FAILURE_WARNINGS
         ),
         None,
@@ -364,16 +490,34 @@ def _emit_annotations(module, returncode, events):
         if emitted >= 10:
             break
         reason = event.get("reason")
-        if reason == "duplicate_slot_rows":
+        if reason in ("duplicate_slot_row", "duplicate_slot_rows"):
             key = ("dup", event.get("slot"), event.get("date"), event.get("ids"))
             if key in seen:
                 continue
             seen.add(key)
+            bits = [
+                f"module={safe_mod}",
+                f"slot={_sanitize_annotation_value(event.get('slot'), 40)}",
+                f"date={_sanitize_annotation_value(event.get('date'), 20)}",
+                f"ids={_sanitize_annotation_value(event.get('ids'), 60)}",
+            ]
+            if "tracker" in event:
+                bits.append(f"tracker={_sanitize_annotation_value(event.get('tracker'), 40)}")
+            if "selected" in event:
+                bits.append(f"selected={event.get('selected')}")
+            bits.append(f"reason={reason}")
+            print("::warning::" + " ".join(bits))
+            emitted += 1
+        elif reason == "long_staged_art_dropped":
+            key = ("art_dropped", event.get("episode_id"), tuple(event.get("scenes") or ()))
+            if key in seen:
+                continue
+            seen.add(key)
             print(
-                f"::warning::module={safe_mod} slot={_sanitize_annotation_value(event.get('slot'), 40)} "
-                f"date={_sanitize_annotation_value(event.get('date'), 20)} "
-                f"ids={_sanitize_annotation_value(event.get('ids'), 60)} "
-                f"selected={event.get('selected')} reason=duplicate_slot_rows"
+                f"::warning::module={safe_mod} "
+                f"episode_id={event.get('episode_id')} "
+                f"scenes={event.get('scenes')} "
+                f"reason=long_staged_art_dropped"
             )
             emitted += 1
         elif reason == "illustrator_fallback":
@@ -420,12 +564,34 @@ def _write_step_summary(module, returncode, events):
         lines.append(f"- Primary failure: slot=`{slot_label}`, reason=`{primary_reason}`")
     reason_counts = Counter()
     for event in events:
-        if event.get("reason") == "duplicate_slot_rows":
+        if event.get("reason") in ("duplicate_slot_row", "duplicate_slot_rows"):
+            dup_bits = [
+                f"slot=`{_sanitize_annotation_value(event.get('slot'), 40)}`",
+                f"date=`{_sanitize_annotation_value(event.get('date'), 20)}`",
+                f"ids=`{_sanitize_annotation_value(event.get('ids'), 60)}`",
+            ]
+            if "tracker" in event:
+                dup_bits.append(f"tracker=`{_sanitize_annotation_value(event.get('tracker'), 40)}`")
+            if "selected" in event:
+                dup_bits.append(f"selected=`{event.get('selected')}`")
+            lines.append(f"- Warning: `{event.get('reason')}` " + " ".join(dup_bits))
+        elif event.get("warning") == "long_staged_art_dropped":
             lines.append(
-                f"- Warning: `duplicate_slot_rows` slot=`{_sanitize_annotation_value(event.get('slot'), 40)}` "
-                f"date=`{_sanitize_annotation_value(event.get('date'), 20)}` "
-                f"ids=`{_sanitize_annotation_value(event.get('ids'), 60)}` "
-                f"selected=`{event.get('selected')}`"
+                f"- Warning: `long_staged_art_dropped` "
+                f"episode_id=`{event.get('episode_id')}` "
+                f"scenes=`{event.get('scenes')}`"
+            )
+        elif event.get("warning") == "due_check_failed":
+            due_bits = []
+            for key in ("error", "outcome", "channel", "target_date"):
+                if key in event:
+                    due_bits.append(f"{key}=`{_sanitize_annotation_value(event[key], 48)}`")
+            suffix = (" " + " ".join(due_bits)) if due_bits else ""
+            lines.append(f"- Warning: `due_check_failed`{suffix}")
+        elif event.get("warning") == "script_prep_paused":
+            lines.append(
+                f"- Warning: `script_prep_paused` "
+                f"reason=`{_sanitize_annotation_value(event.get('reason'), 80)}`"
             )
         elif event.get("reason") == "illustrator_fallback":
             lines.append(
@@ -502,7 +668,6 @@ def _write_step_summary(module, returncode, events):
 
 def main():
     module, *args = sys.argv[1:]
-    events = deque(maxlen=45)
     with subprocess.Popen(
         [sys.executable, "-u", "-m", module, *args],
         stdout=subprocess.PIPE,
@@ -511,11 +676,7 @@ def main():
         errors="replace",
         env=dict(os.environ, GITHUB_STEP_SUMMARY=os.devnull),
     ) as child:
-        for line in child.stdout:
-            event = diagnostic(line)
-            if event:
-                events.append(event)
-    event_list = list(events)
+        event_list = _collect_events(child.stdout, maxlen=120)
     if child.returncode or event_list:
         _emit_annotations(module, child.returncode, event_list)
         _write_step_summary(module, child.returncode, event_list)

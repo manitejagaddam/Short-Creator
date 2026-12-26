@@ -29,15 +29,44 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 from zoneinfo import ZoneInfo
 
+from core.ci.private_run import _NON_FAILURE_WARNINGS as _PRIVATE_RUN_NON_FAILURE_WARNINGS
 from core.config import ChannelRegistry, REPO_ROOT
 
 IST = ZoneInfo("Asia/Kolkata")
 BUCKET = "pipeline-private"
 LONG_PRIORITY_KEY = "long-priority-v1"
-DEFAULT_WORKFLOWS: dict[str, str] = {
+_FALLBACK_WORKFLOWS: dict[str, str] = {
     "tiny_genius": "tiny_genius_pipeline.yml",
     "zinker": "zinker_pipeline.yml",
 }
+_SAFE_WORKFLOW_RE = re.compile(r"^[A-Za-z0-9_.-]+\.ya?ml$")
+COMPANION_WORKFLOWS: dict[str, tuple[str, ...]] = {
+    "zinker": ("zinker_originals.yml",),
+}
+
+
+def _discover_workflows(repo_root: Path = REPO_ROOT) -> dict[str, str]:
+    """Derive channel workflow mapping via ChannelRegistry with strict fallback."""
+    discovered: dict[str, str] = {}
+    try:
+        configs = ChannelRegistry.load_all(repo_root=repo_root)
+    except Exception:
+        return dict(_FALLBACK_WORKFLOWS)
+    for cfg in configs:
+        slug = str(cfg.slug or "").strip()
+        if not slug or slug.startswith("_"):
+            continue
+        wf = str((cfg.extra or {}).get("workflow") or "").strip()
+        if not wf:
+            wf = _FALLBACK_WORKFLOWS.get(slug, f"{slug}_pipeline.yml")
+        if not _SAFE_WORKFLOW_RE.fullmatch(wf):
+            wf = _FALLBACK_WORKFLOWS.get(slug, "")
+        if wf:
+            discovered[slug] = wf
+    return discovered or dict(_FALLBACK_WORKFLOWS)
+
+
+DEFAULT_WORKFLOWS: dict[str, str] = _discover_workflows()
 SLOT_GRACE_MINUTES = 90
 RUNS_PER_PAGE = 100
 MAX_RUN_PAGES = 10
@@ -58,6 +87,36 @@ LONG_MARKERS = frozenset(
         "Assemble published devotional chapters after the regular long step",
     }
 )
+NIGHTLY_MARKERS = frozenset(
+    {
+        "Run nightly bonus",
+        "Execute nightly bonus",
+    }
+)
+ARTWORK_MARKERS = frozenset(
+    {
+        "Restore unfinished Short artwork",
+        "Preserve unfinished artwork in private storage",
+    }
+)
+_MANUAL_OTHER_TITLE_TOKENS = (
+    "preflight",
+    "sync_playlists",
+    "replenish_playlists",
+    "dry_run",
+    "auth_check",
+    "token_health",
+    "sync_insights",
+    "collect_analytics",
+    "sunday_analytics",
+    "schedule_days",
+    "generate_poster",
+    "generate_all_posters",
+    "render_only",
+    "prepare_script_batch",
+    "trend_daily",
+    "regenerate_ep",
+)
 VERIFY_DELIVERY_STEP = "Verify both platform receipts for the requested Short"
 CONTINUE_ON_ERROR_STEPS = frozenset(
     {
@@ -73,13 +132,11 @@ FAILED_CONCLUSIONS = frozenset(
 HARD_CONCLUSIONS = frozenset(
     {"cancelled", "timed_out", "startup_failure", "action_required"}
 )
-NON_FAILURE_WARNINGS = frozenset(
-    {"long_illustrator_fallback", "manga_replenish_deferred"}
-)
+NON_FAILURE_WARNINGS = frozenset(_PRIVATE_RUN_NON_FAILURE_WARNINGS)
 ALERT_ISSUE_TITLE = "[Pipeline Alert] Daily Shorts Health"
 
 _ALLOWED_MODULE_RE = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
-_SAFE_REASON_RE = re.compile(r"^[A-Za-z0-9 .,_:'()/=-]{1,120}$")
+_SAFE_REASON_RE = re.compile(r"^[A-Za-z0-9 .,_:'()/=-]{1,260}$")
 _URL_RE = re.compile(r"(?:https?|cloudinary)://\S+|www\.\S+", re.I)
 _SECRET_RE = re.compile(
     r"(?i)(?:bearer\s+\S+|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|"
@@ -162,9 +219,12 @@ def load_channel_spec(channel: str, repo_root: Path = REPO_ROOT) -> ChannelSpec:
     targets = frozenset(
         str(t).strip().lower() for t in (cfg.upload_targets or ()) if str(t).strip()
     )
+    wf = str((cfg.extra or {}).get("workflow") or "").strip()
+    if not wf or not _SAFE_WORKFLOW_RE.fullmatch(wf):
+        wf = DEFAULT_WORKFLOWS[slug]
     return ChannelSpec(
         slug=slug,
-        workflow=DEFAULT_WORKFLOWS[slug],
+        workflow=wf,
         slots=slots,
         daily_quota=int(cfg.daily_quota or len(slots)),
         upload_targets=targets,
@@ -272,6 +332,9 @@ def _classify_run(
     title = f"{run.get('display_title') or ''} {run.get('name') or ''}".lower()
     hhmm = created_ist.strftime("%H:%M")
 
+    is_explicit_other = event != "schedule" and any(
+        tok in title for tok in _MANUAL_OTHER_TITLE_TOKENS
+    )
     if active_steps & CREATE_MARKERS or "create_scripts" in title:
         kind = "create_scripts"
     elif (
@@ -280,13 +343,25 @@ def _classify_run(
         or "long_step" in title
     ):
         kind = "long_step"
-    elif "nightly" in title:
+    elif (
+        active_steps & NIGHTLY_MARKERS
+        or "nightly" in title
+        or any("nightly" in s.lower() for s in active_steps)
+    ):
         kind = "nightly"
-    elif VERIFY_DELIVERY_STEP in active_steps or "run_catchup" in title or "run_slot" in title:
+    elif (
+        VERIFY_DELIVERY_STEP in active_steps
+        or "run_catchup" in title
+        or "run_slot" in title
+        or "publish_next" in title
+    ):
         kind = "slot"
-    elif event == "schedule" and "22:10" <= hhmm <= "22:50":
+    elif not is_explicit_other and "22:10" <= hhmm <= "22:50":
         kind = "long_step"
-    elif event == "schedule" and "22:55" <= hhmm <= "23:45":
+    elif not is_explicit_other and (
+        "22:55" <= hhmm <= "23:45"
+        or (active_steps & ARTWORK_MARKERS and "22:50" < hhmm <= "23:59")
+    ):
         kind = "nightly"
     else:
         kind = "other"
@@ -394,6 +469,114 @@ def fetch_workflow_runs(
     }
 
 
+def _is_not_found_error(exc: Exception) -> bool:
+    if isinstance(exc, ProbeHttpError) and exc.status_code == 404:
+        return True
+    parts = [str(exc)]
+    if isinstance(exc, subprocess.CalledProcessError) and exc.output:
+        parts.append(str(exc.output))
+    text = " ".join(parts).lower()
+    return "http 404" in text or "404" in text and "not found" in text or "status 404" in text
+
+
+def probe_companion_workflow(
+    repo: str,
+    workflow: str,
+    checked_now: dt.datetime,
+    *,
+    gh_json: Callable[[str], Any] | None = None,
+    secrets: Iterable[str] = (),
+) -> dict[str, Any]:
+    """Probe an optional companion workflow (e.g. zinker_originals.yml) within 48h."""
+    api = gh_json or _default_gh_json
+    try:
+        meta = api(f"repos/{repo}/actions/workflows/{workflow}")
+        wf_state = str((meta or {}).get("state") or "").lower()
+        if wf_state.startswith("disabled"):
+            return {
+                "workflow": workflow,
+                "state": "disabled",
+                "latest_outcome": "none",
+                "issues": [],
+            }
+    except Exception as exc:
+        if _is_not_found_error(exc):
+            return {
+                "workflow": workflow,
+                "state": "not_found",
+                "latest_outcome": "none",
+                "issues": [],
+            }
+        # Metadata probe is best-effort; continue to runs check unless 404.
+
+    try:
+        data = api(f"repos/{repo}/actions/workflows/{workflow}/runs?per_page=10&page=1")
+    except Exception as exc:
+        if _is_not_found_error(exc):
+            return {
+                "workflow": workflow,
+                "state": "not_found",
+                "latest_outcome": "none",
+                "issues": [],
+            }
+        return {
+            "workflow": workflow,
+            "state": "error",
+            "latest_outcome": "unknown",
+            "issues": [
+                redact_secrets(
+                    f"companion_workflow_error {workflow}: {type(exc).__name__}",
+                    secrets,
+                )
+            ],
+        }
+
+    runs = [r for r in ((data or {}).get("workflow_runs") or []) if isinstance(r, dict)]
+    parsed_runs = []
+    for run in runs:
+        c_dt = _parse_ist_dt(run.get("created_at"))
+        if c_dt is None:
+            continue
+        rid = str(run.get("id") or "")
+        parsed_runs.append((c_dt, int(rid) if rid.isdigit() else 0, run))
+    if not parsed_runs:
+        return {
+            "workflow": workflow,
+            "state": "no_runs",
+            "latest_outcome": "none",
+            "issues": [],
+        }
+
+    latest_dt, _, latest = max(parsed_runs, key=lambda item: (item[0], item[1]))
+    outcome = str(latest.get("conclusion") or latest.get("status") or "unknown").lower()
+    if checked_now - latest_dt > dt.timedelta(hours=48):
+        return {
+            "workflow": workflow,
+            "state": "stale_ok",
+            "latest_outcome": outcome,
+            "latest_ts": latest_dt.isoformat(),
+            "issues": [],
+        }
+    if outcome in FAILED_CONCLUSIONS:
+        return {
+            "workflow": workflow,
+            "state": "unhealthy",
+            "latest_outcome": outcome,
+            "latest_ts": latest_dt.isoformat(),
+            "issues": [
+                f"{latest_dt.date().isoformat()}: companion workflow {workflow} "
+                f"{outcome} ({latest_dt.strftime('%H:%M IST')})"
+            ],
+        }
+    return {
+        "workflow": workflow,
+        "state": "ok",
+        "latest_outcome": outcome,
+        "latest_ts": latest_dt.isoformat(),
+        "issues": [],
+    }
+
+
 def _sanitize_diag_event(event: dict[str, Any], secrets: Iterable[str]) -> str | None:
     if not isinstance(event, dict):
         return None
@@ -401,7 +584,7 @@ def _sanitize_diag_event(event: dict[str, Any], secrets: Iterable[str]) -> str |
     if warning in NON_FAILURE_WARNINGS:
         return None
     reason = str(event.get("reason") or "").strip()
-    if reason in ("duplicate_slot_rows", "illustrator_fallback"):
+    if reason in ("duplicate_slot_row", "duplicate_slot_rows", "illustrator_fallback"):
         return None
     slot = str(event.get("slot") or "").strip()
     exc_name = str(event.get("exception") or "").strip()
@@ -416,7 +599,7 @@ def _sanitize_diag_event(event: dict[str, Any], secrets: Iterable[str]) -> str |
         raw = exc_name
     else:
         return None
-    cleaned = redact_secrets(raw, secrets, limit=120)
+    cleaned = redact_secrets(raw, secrets, limit=260)
     if not cleaned or not _SAFE_REASON_RE.fullmatch(cleaned):
         return "diagnostic_failure"
     return cleaned
@@ -578,6 +761,8 @@ def _read_supabase_state(
         "diagnostics_state": "secrets_missing",
         "ready_days": {},
         "yt_counts": {},
+        "active_yt_counts": {},
+        "yt_slots": {},
         "published_slots": {},
         "delivery_counts": {},
         "delivery_slots": {},
@@ -604,6 +789,8 @@ def _read_supabase_state(
                 cfg = (rows[0].get("config") or {}) if isinstance(rows[0], dict) else {}
                 out["ready_days"] = dict(cfg.get("days") or {})
                 out["yt_counts"] = dict(cfg.get("counts") or {})
+                out["active_yt_counts"] = dict(cfg.get("active_yt_counts") or {})
+                out["yt_slots"] = dict(cfg.get("yt_slots") or {})
                 out["published_slots"] = dict(cfg.get("published_slots") or {})
                 out["supa_state"] = "ok"
             else:
@@ -642,9 +829,13 @@ def _read_supabase_state(
         )
         if isinstance(data, dict):
             out["delivery_counts"] = {
-                k: v for k, v in data.items() if k != "slots"
+                k: v for k, v in data.items() if k not in ("slots", "yt_slots", "active_yt_counts")
             }
             out["delivery_slots"] = dict(data.get("slots") or {})
+            if not out["yt_slots"] and isinstance(data.get("yt_slots"), dict):
+                out["yt_slots"] = dict(data.get("yt_slots") or {})
+            if not out["active_yt_counts"] and isinstance(data.get("active_yt_counts"), dict):
+                out["active_yt_counts"] = dict(data.get("active_yt_counts") or {})
             out["delivery_state"] = "ok"
         else:
             out["delivery_state"] = "missing"
@@ -721,9 +912,14 @@ def _evaluate_day(
     past_2100 = (not is_today) or (hhmm >= "21:00")
     past_2300 = (not is_today) or (hhmm >= "23:00")
 
+    def _run_ts_key(run: dict[str, Any]) -> tuple[dt.datetime, int]:
+        parsed = _parse_ist_dt(run.get("ts")) or dt.datetime.min.replace(tzinfo=IST)
+        rid = str(run.get("id") or "")
+        return (parsed, int(rid) if rid.isdigit() else 0)
+
     def latest_of(kind: str) -> dict[str, Any] | None:
         matching = [r for r in day_runs if r.get("kind") == kind]
-        return matching[0] if matching else None
+        return max(matching, key=_run_ts_key) if matching else None
 
     latest_create = latest_of("create_scripts")
     latest_long = latest_of("long_step")
@@ -767,8 +963,9 @@ def _evaluate_day(
             f"{day_iso}: slot run {latest_slot['outcome']} ({latest_slot['time_ist']})"
         )
 
-    # Flag every cancelled/timed_out/startup_failure, receipt_missing, or continue-on-error step failure.
+    # Flag every cancelled/timed_out/startup_failure, receipt_missing, or unrecovered continue-on-error step failure.
     seen_run_flags: set[tuple[str, str]] = set()
+    recovered_deferred: list[dict[str, str]] = []
     for run in day_runs:
         rid = str(run.get("id") or "")
         if run["outcome"] in HARD_CONCLUSIONS:
@@ -782,10 +979,22 @@ def _evaluate_day(
             issues.append(
                 f"{day_iso}: receipt_missing on run {rid or '?'} ({run['time_ist']})"
             )
+        run_key = _run_ts_key(run)
+        run_kind = run.get("kind")
         for step_name in run.get("deferred_steps") or ():
-            issues.append(
-                f"{day_iso}: continue-on-error step failed: {step_name} (run {rid or '?'})"
+            is_recovered = run_kind != "other" and any(
+                other.get("kind") == run_kind
+                and _run_ts_key(other) > run_key
+                and other.get("outcome") == "success"
+                and step_name not in (other.get("deferred_steps") or ())
+                for other in day_runs
             )
+            if is_recovered:
+                recovered_deferred.append({"run_id": rid, "kind": str(run_kind), "step": step_name})
+            else:
+                issues.append(
+                    f"{day_iso}: continue-on-error step failed: {step_name} (run {rid or '?'})"
+                )
 
     # Readiness check (`ready_flag is not True`, including None!).
     ready_flag = supa["ready_days"].get(day_iso)
@@ -797,12 +1006,20 @@ def _evaluate_day(
     # Dual-platform (YouTube AND Instagram) delivery check.
     # `counts` and `delivery.json[day]` are YT-only `receipts_today` values;
     # `published_slots` and `delivery.json["slots"][day]` are computed with `fully_delivered` (YT+IG).
-    yt_count = supa["yt_counts"].get(day_iso)
+    active_yt_map = supa.get("active_yt_counts") or {}
+    yt_slots_map = supa.get("yt_slots") or {}
+    yt_count = active_yt_map.get(day_iso)
+    if yt_count is None:
+        yt_count = supa["yt_counts"].get(day_iso)
     if yt_count is None:
         yt_count = supa["delivery_counts"].get(day_iso)
     pub_slots = set(str(s) for s in (supa["published_slots"].get(day_iso) or ()))
     deliv_slots = set(str(s) for s in (supa["delivery_slots"].get(day_iso) or ()))
-    fully_delivered_slots = sorted(pub_slots | deliv_slots)
+    known_delivered = pub_slots | deliv_slots
+    fully_delivered_slots = sorted(known_delivered)
+    active_slot_ids = {s for s, _ in spec.slots}
+    active_delivered = known_delivered & active_slot_ids
+    extra_delivered = known_delivered - active_slot_ids
 
     due_slots: list[str] = []
     for slot_id, slot_hhmm in spec.slots:
@@ -817,12 +1034,25 @@ def _evaluate_day(
     missing_slots = [s for s in due_slots if s not in pub_slots and s not in deliv_slots]
 
     requires_dual = "yt" in spec.upload_targets and "ig" in spec.upload_targets
-    yt_exceeds_full = (
-        (not is_today)
-        and requires_dual
-        and isinstance(yt_count, int)
-        and yt_count > full_count
-    )
+    day_yt_slots_raw = yt_slots_map.get(day_iso)
+    if isinstance(day_yt_slots_raw, list):
+        active_yt_slots = {str(s) for s in day_yt_slots_raw} & active_slot_ids
+        yt_exceeds_full = (
+            (not is_today)
+            and requires_dual
+            and bool(active_yt_slots - active_delivered)
+        )
+        effective_yt_count = len(active_yt_slots)
+    else:
+        retired_only_surplus = bool(extra_delivered) and not missing_slots and len(active_delivered) >= due_count
+        yt_exceeds_full = (
+            (not is_today)
+            and requires_dual
+            and not retired_only_surplus
+            and isinstance(yt_count, int)
+            and yt_count > full_count
+        )
+        effective_yt_count = yt_count
     if supa["supa_state"] == "ok" or supa["delivery_state"] == "ok":
         if (
             due_count > 0
@@ -832,9 +1062,14 @@ def _evaluate_day(
             )
         ) or yt_exceeds_full:
             missing_desc = ",".join(missing_slots) or "none"
-            if requires_dual and isinstance(yt_count, int) and yt_count > full_count:
+            if yt_exceeds_full or (
+                requires_dual
+                and isinstance(effective_yt_count, int)
+                and effective_yt_count > full_count
+                and not (bool(extra_delivered) and not missing_slots and len(active_delivered) >= due_count)
+            ):
                 issues.append(
-                    f"{day_iso}: partial/YT-only receipt detected (yt_count={yt_count}, "
+                    f"{day_iso}: partial/YT-only receipt detected (yt_count={effective_yt_count}, "
                     f"yt+ig_delivered={full_count}/{spec.daily_quota}, missing_slots={missing_desc})"
                 )
             else:
@@ -857,6 +1092,7 @@ def _evaluate_day(
         "latest_nightly": latest_nightly["outcome"] if latest_nightly else "missing",
         "latest_slot": latest_slot["outcome"] if latest_slot else "missing",
         "runs_count": len(day_runs),
+        "recovered_deferred_steps": recovered_deferred,
     }
     return report, issues
 
@@ -913,6 +1149,14 @@ def run_probe(
     issues.extend(gh_result["errors"])
     issues.extend(supa["errors"])
 
+    companion_reports: list[dict[str, Any]] = []
+    for comp_wf in COMPANION_WORKFLOWS.get(spec.slug, ()):
+        comp_rep = probe_companion_workflow(
+            gh_repo, comp_wf, checked_now, gh_json=gh_json, secrets=secrets
+        )
+        companion_reports.append(comp_rep)
+        issues.extend(comp_rep.get("issues") or ())
+
     day_reports: dict[str, dict[str, Any]] = {}
     for day in check_dates:
         day_iso = day.isoformat()
@@ -922,14 +1166,15 @@ def run_probe(
         issues.extend(day_issues)
 
     # Scope diagnostics/ deferral alerts to unrecovered runs: if a strictly newer
-    # run of the same (date, kind) succeeded with no deferral for that module
+    # run of the same non-"other" (date, kind) succeeded with no deferral for that module
     # (and for slot runs, the day has no missing YT+IG slots), record it as recovered
     # rather than pinning the alert issue unhealthy for 48 hours.
     run_by_id = {r["id"]: r for r in gh_result["runs"] if r.get("id")}
 
-    def _run_sort_key(run: dict[str, Any]) -> tuple[str, int]:
+    def _run_sort_key(run: dict[str, Any]) -> tuple[dt.datetime, int]:
+        parsed = _parse_ist_dt(run.get("ts")) or dt.datetime.min.replace(tzinfo=IST)
         rid = str(run.get("id") or "")
-        return (str(run.get("ts") or ""), int(rid) if rid.isdigit() else 0)
+        return (parsed, int(rid) if rid.isdigit() else 0)
 
     diag_modules_by_run: dict[str, set[str]] = {}
     for finding in supa["diagnostics"]:
@@ -942,7 +1187,7 @@ def run_probe(
     for finding in supa["diagnostics"]:
         run = run_by_id.get(str(finding["run_id"]))
         is_recovered = False
-        if run is not None:
+        if run is not None and run.get("kind") != "other":
             run_key = _run_sort_key(run)
             same_group = [
                 r
@@ -977,7 +1222,9 @@ def run_probe(
             )
 
     # Deduplicate while preserving order and redact all issues.
-    clean_issues = list(dict.fromkeys(redact_secrets(i, secrets) for i in issues))
+    clean_issues = list(
+        dict.fromkeys(redact_secrets(i, secrets, limit=360) for i in issues)
+    )
 
     degraded_reasons: list[str] = []
     if supa["supa_state"] in ("secrets_missing", "row_missing"):
@@ -1011,6 +1258,7 @@ def run_probe(
         "diagnostics_state": supa["diagnostics_state"],
         "diagnostics_deferrals": active_diagnostics,
         "recovered_diagnostics": recovered_diagnostics,
+        "companion_workflows": companion_reports,
         "ready": primary["ready"],
         "yt_count": primary["yt_count"],
         "delivered_count": primary["delivered_count"],
