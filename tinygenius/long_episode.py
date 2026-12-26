@@ -696,6 +696,23 @@ def next_regular_series(longs):
     return (5, "inventions") if previous == "science_mysteries" else (4, "science")
 
 
+def _oversized_act(part):
+    # Reserve at least 24 words for each of the eight closing scenes.
+    return sum(len(sc["narration"].split()) for sc in part["scenes"]) > 304
+
+
+def _ending_word_defect(previous, ending):
+    prior = sum(len(sc["narration"].split()) for sc in previous)
+    count = sum(len(sc["narration"].split()) for sc in ending)
+    if 350 <= prior + count <= 800:
+        return ""
+    minimum, maximum = max(24, 350 - prior), 800 - prior
+    target = min(maximum, max(160, minimum + 16))
+    return (f"Act 3 had {count} spoken words. Write {minimum} to {maximum} words "
+            f"across its 8 narrations. Aim for {target} total, about {target // 8} per scene. "
+            "Count only narration. Develop the consequences with verified details, without filler.")
+
+
 def _validate_long_act_part(part, act):
     if not isinstance(part, dict):
         return None, "response_not_object"
@@ -818,6 +835,8 @@ def generate_long_episode(
                 validated_act = _validate_resumed_act(raw_acts.get(str(act_num)), act_num)
                 if validated_act is None:
                     break
+                if act_num < 3 and _oversized_act(validated_act):
+                    break
                 completed_acts[str(act_num)] = validated_act
 
     if "topic_reference" not in ep and day is not None:
@@ -920,6 +939,11 @@ def generate_long_episode(
         cheat_sheet = []
         for act in range(1, 4):
             act_key = str(act)
+            act_defect = ""
+            if act == 3 and act_key in completed_acts:
+                act_defect = _ending_word_defect(scenes, completed_acts[act_key]["scenes"])
+                if act_defect:
+                    del completed_acts[act_key]
             if act_key in completed_acts:
                 saved_act = completed_acts[act_key]
                 act_rows = saved_act["scenes"]
@@ -938,7 +962,6 @@ def generate_long_episode(
                 continue
 
             current_stage = f"act_{act}_story"
-            act_defect = ""
             validated_part = None
             for _act_attempt in range(2):
                 wrapper_hint = (
@@ -974,6 +997,13 @@ def generate_long_episode(
                     expect_type=dict,
                 )
                 validated_part, act_defect = _validate_long_act_part(part, act)
+                if act < 3 and validated_part is not None and _oversized_act(validated_part):
+                    act_defect = "Use at most 304 total narration words for this act."
+                    validated_part = None
+                if act == 3 and validated_part is not None:
+                    act_defect = _ending_word_defect(scenes, validated_part["scenes"])
+                    if act_defect:
+                        validated_part = None
                 if validated_part is not None:
                     break
             if validated_part is None:
