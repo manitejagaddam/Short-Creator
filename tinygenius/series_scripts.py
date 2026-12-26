@@ -62,6 +62,7 @@ def attach(cfg, original, script):
 def prepare_ahead(cfg, episodes, day, client):
     from itertools import islice
 
+    from core.story_review import StoryRevision
     from core.topics import write_story
     from tinygenius.devotional_series import KRISHNA
     from tinygenius.story_library import saved_script, upcoming
@@ -84,6 +85,11 @@ def prepare_ahead(cfg, episodes, day, client):
             if not saved_script(bank, topic):
                 try:
                     ep = write_story(cfg, {}, topic, client)
+                except StoryRevision:
+                    print(
+                        "::warning::Paused script preparation (story_revision). Saved chapters will be reused."
+                    )
+                    return
                 except ValueError as exc:
                     if str(exc) != "Writer returned no JSON":
                         raise

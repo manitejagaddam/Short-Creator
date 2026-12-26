@@ -848,7 +848,7 @@ class ZinkerPlugin(CreativePlugin):
                     prompt,
                     system_prompt="You write nameless relatable comedy Shorts hooks. Never use proper character names. Return only JSON.",
                     timeout=25,
-                    max_tokens=140,
+                    max_tokens=600,
                     temperature=0.75,
                     expect_type=dict,
                 )

@@ -721,7 +721,7 @@ class TinyGeniusPlugin(CreativePlugin):
                     prompt,
                     system_prompt="You write punchy kid-friendly educational Shorts hooks. Return only valid JSON.",
                     timeout=25,
-                    max_tokens=160,
+                    max_tokens=600,
                     temperature=0.7,
                     expect_type=dict,
                 )

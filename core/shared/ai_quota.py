@@ -630,6 +630,10 @@ def post(url, **kwargs):
     except ValueError:
         data = {}
     settle(ticket, data, resp.status_code)
+    try:
+        resp.quota_ticket = ticket
+    except Exception:
+        pass
     if max_tokens_clamped:
         try:
             resp.quota_max_tokens_clamped = True

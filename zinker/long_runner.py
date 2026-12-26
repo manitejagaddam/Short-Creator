@@ -67,6 +67,7 @@ from zinker.long_episode import (
     LONG_PLAYLIST_SLUG,
     gather_long_episode_context,
     generate_long_story,
+    generate_long_story_bible,
     load_long_episodes_doc,
     save_long_episodes_doc,
 )
@@ -75,6 +76,12 @@ from zinker.metadata_builder import build_long_episode_metadata
 from zinker.name_scrub import scrub_text
 
 logger = logging.getLogger("zinker.long_runner")
+
+STATUS_DRAFTING = "drafting"
+_PROTECTED_STATUSES = frozenset({STATUS_UPLOADED, "scheduled", "generated"})
+_DRAFT_TTL_HOURS = 48
+_DRAFT_FIELDS = ("draft_story_bible", "draft_acts", "draft_created_at", "draft_last_stage", "draft_reason_code")
+_ORIG_GENERATE_LONG_STORY = generate_long_story
 
 LONG_PUBLISH_TIME_IST = "17:30"
 DEFAULT_MAX_IMAGES_PER_DAY = 15  # Up to 44 scenes in three batches, subject to Shorts reserves.
@@ -265,6 +272,187 @@ def _call_generate_scene_images(
     return generate_scene_images(ep, story, work_dir, **kwargs)
 
 
+def _draft_within_ttl(ep: dict[str, Any], now: dt.datetime, ttl_hours: int = _DRAFT_TTL_HOURS) -> bool:
+    raw = ep.get("draft_created_at")
+    if not isinstance(raw, str) or not raw.strip():
+        return False
+    try:
+        created = dt.datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=dt.timezone.utc)
+    now_utc = now.astimezone(dt.timezone.utc) if now.tzinfo else now.replace(tzinfo=dt.timezone.utc)
+    age = (now_utc - created.astimezone(dt.timezone.utc)).total_seconds()
+    return 0 <= age <= ttl_hours * 3600
+
+
+def _clear_draft_fields(ep: dict[str, Any]) -> None:
+    for key in _DRAFT_FIELDS:
+        ep.pop(key, None)
+
+
+def _generate_story_with_checkpoint(
+    runner: BasePipelineRunner,
+    state: dict[str, Any],
+    state_path: Path,
+    ep: dict[str, Any],
+    ctx: dict[str, Any],
+    *,
+    append_if_new: bool = False,
+) -> dict[str, Any]:
+    """Generate a Zinker long story with resumable `drafting` checkpoints (story_bible + acts).
+
+    Always delegates final normalization, Stage C critic, nameless gate, and Reels cutdown
+    to `generate_long_story` without weakening any rule.
+    """
+    episodes: list[dict[str, Any]] = state.setdefault("episodes", [])
+    now = runner.now()
+
+    def _persist_draft(stage: str, reason_code: str = "") -> None:
+        ep["status"] = STATUS_DRAFTING
+        ep.setdefault("draft_created_at", now.isoformat(timespec="seconds"))
+        ep["draft_last_stage"] = stage
+        if reason_code:
+            ep["draft_reason_code"] = re.sub(r"[^a-z0-9_:]", "", reason_code.lower())[:48] or "deferred"
+        else:
+            ep.pop("draft_reason_code", None)
+        ep["updated_at"] = runner.now().isoformat(timespec="seconds")
+        if append_if_new and ep not in episodes:
+            episodes.append(ep)
+        save_long_episodes_doc(state, state_path)
+        _sync_long_episodes(runner, [ep])
+
+    if generate_long_story is not _ORIG_GENERATE_LONG_STORY:
+        return generate_long_story(ep, ctx, channel_cfg=runner.cfg)
+
+    from zinker import long_episode as zle
+
+    client = zle._resolve_llm_client(runner.cfg, temperature=0.78)
+    if not zle._client_can_call_llm(client):
+        raise zle.ZinkerScriptPostponeError(
+            "long_script_failed: no live Groq/Gemini LLM credentials or mock client available."
+        )
+
+    system_prompt = (
+        f"{zle.VOICE}\n"
+        "You are the head comedy writer for Zinker: hand-drawn watercolour stickman comedy for Indian teens and "
+        "college students (15-25). Write a cohesive, high-retention 24-40 scene 3-Act comedy special (3-6 min runtime). "
+        "CRITICAL RULES:\n"
+        "1) One third-person narrator throughout. No conversations. Establish ordinary people, raise expectations, then overturn them with a surprising but earned joke.\n"
+        "2) ZERO character proper names anywhere (use 'the student', 'his sister', 'the topper', 'Mom').\n"
+        "3) Every scene `image_prompt` (>= 20 words) describes a WIDESCREEN 16:9 watercolour stickman frame with "
+        "consistent signature accessories and NO text/speech bubbles.\n"
+        "4) Target 450-850 spoken words across 24-40 scenes (180-360s), mixing snappy 1.5-3.0s silent/reaction punch beats "
+        "(`narration: \"\"` or <=4 words, `music_mood: 'record_stop'`/`'awkward_silence'`) with comic narration.\n"
+        "5) Last spoken line = callback punchline. Put engagement ask ONLY in `end_card_text` and `comment_cta`.\n"
+        "Return ONLY valid JSON."
+    )
+
+    ttl_ok = _draft_within_ttl(ep, now)
+    story_bible = copy.deepcopy(ep["draft_story_bible"]) if (ttl_ok and isinstance(ep.get("draft_story_bible"), dict) and ep["draft_story_bible"]) else None
+    draft_acts = copy.deepcopy(ep["draft_acts"]) if (ttl_ok and isinstance(ep.get("draft_acts"), dict) and story_bible is not None) else {}
+    if not ttl_ok:
+        _clear_draft_fields(ep)
+
+    if story_bible is None:
+        story_bible, src = generate_long_story_bible(ep, ctx, client=client, system_prompt=system_prompt)
+        ep["draft_story_bible"] = copy.deepcopy(story_bible)
+        ep["draft_acts"] = {}
+        ep["llm_source"] = src
+        _persist_draft("story_bible")
+
+    try:
+        if isinstance(story_bible.get("scenes"), list) and len(story_bible["scenes"]) >= zle.LONG_MIN_SCENES:
+            raw_story = {
+                **story_bible,
+                "story_bible": {k: v for k, v in story_bible.items() if k != "scenes"},
+            }
+        else:
+            act_specs = (
+                ("act1", "Act 1: Setup", "6-8", 7, "120-190", "50-85s"),
+                ("act2", "Act 2a/2b: Escalation", "10-16", 13, "210-390", "85-155s"),
+                ("act3", "Act 3: Climax & Callback", "8-14", 10, "140-270", "55-120s"),
+            )
+            act_scenes: dict[str, list[dict[str, Any]]] = {}
+            act_raws: dict[str, dict[str, Any]] = {}
+            short_circuit = False
+            for act_key, act_label, sc_range, target_n, word_b, dur_b in act_specs:
+                cached = draft_acts.get(act_key)
+                if isinstance(cached, dict) and isinstance(cached.get("scenes"), list) and cached["scenes"]:
+                    act_scenes[act_key] = list(cached["scenes"])
+                    act_raws[act_key] = dict(cached.get("raw") or {})
+                else:
+                    if act_key == "act1":
+                        prior_tail = "Cold open at 0.0s; plant the recurring prop/running gag."
+                    elif act_key == "act2":
+                        prior_tail = " | ".join(
+                            f"{s.get('name', '')}: {str(s.get('narration') or '')[:90]}"
+                            for s in act_scenes["act1"][-2:]
+                        )
+                    else:
+                        prior_tail = " | ".join(
+                            f"{s.get('name', '')}: {str(s.get('narration') or '')[:90]}"
+                            for s in act_scenes["act2"][-2:]
+                        )
+                    scenes_out, raw_out = zle._expand_act_scenes(
+                        client=client,
+                        system_prompt=system_prompt,
+                        bible=story_bible,
+                        ep=ep,
+                        act_key=act_key,
+                        act_label=act_label,
+                        scene_count_range=sc_range,
+                        target_count=target_n,
+                        word_budget=word_b,
+                        duration_budget=dur_b,
+                        prior_tail_summary=prior_tail,
+                    )
+                    act_scenes[act_key] = scenes_out
+                    act_raws[act_key] = raw_out if isinstance(raw_out, dict) else {}
+                    draft_acts[act_key] = {"scenes": copy.deepcopy(scenes_out), "raw": copy.deepcopy(act_raws[act_key])}
+                    ep["draft_acts"] = copy.deepcopy(draft_acts)
+                    _persist_draft(f"act_{act_key}")
+                if act_key == "act1" and len(act_scenes["act1"]) >= zle.LONG_MIN_SCENES:
+                    raw1 = act_raws["act1"]
+                    raw_story = {
+                        "title": raw1.get("title") or story_bible.get("title") or ep.get("title"),
+                        "hook": raw1.get("hook") or story_bible.get("hook") or ep.get("hook"),
+                        "hook_framework": raw1.get("hook_framework") or story_bible.get("hook_framework"),
+                        "comment_cta": raw1.get("comment_cta"),
+                        "end_card_text": raw1.get("end_card_text"),
+                        "reels_cutdown_scene_ids": raw1.get("reels_cutdown_scene_ids"),
+                        "story_bible": story_bible,
+                        "scenes": act_scenes["act1"],
+                    }
+                    short_circuit = True
+                    break
+            if not short_circuit:
+                raw3 = act_raws["act3"]
+                raw_story = {
+                    "title": raw3.get("title") or story_bible.get("title") or ep.get("title"),
+                    "hook": raw3.get("hook") or story_bible.get("hook") or ep.get("hook"),
+                    "hook_framework": raw3.get("hook_framework") or story_bible.get("hook_framework"),
+                    "comment_cta": raw3.get("comment_cta"),
+                    "end_card_text": raw3.get("end_card_text"),
+                    "reels_cutdown_scene_ids": raw3.get("reels_cutdown_scene_ids"),
+                    "story_bible": story_bible,
+                    "scenes": act_scenes["act1"] + act_scenes["act2"] + act_scenes["act3"],
+                }
+
+        ep_with_story = {**ep, "story_override": raw_story}
+        story = generate_long_story(ep_with_story, ctx, channel_cfg=runner.cfg, llm_client=client)
+    except Exception as exc:
+        code = type(exc).__name__.lower()
+        msg_prefix = str(exc).split(":", 1)[0]
+        if re.fullmatch(r"[a-z0-9_]{1,40}", msg_prefix):
+            code = msg_prefix
+        _persist_draft(str(ep.get("draft_last_stage") or "story_bible"), code)
+        raise
+
+    return story
+
+
 def _create_long_episode_entry(
     runner: BasePipelineRunner,
     state: dict[str, Any],
@@ -322,11 +510,13 @@ def _create_long_episode_entry(
         "created_at": now.isoformat(timespec="seconds"),
         "updated_at": now.isoformat(timespec="seconds"),
     }
-    story = generate_long_story(target_ep, ctx, channel_cfg=runner.cfg)
+    story = _generate_story_with_checkpoint(runner, state, state_path, target_ep, ctx, append_if_new=True)
     scenes = list(story.get("scenes") or [])
     broll_ids = list(target_ep.get("broll_scenes") or [])
     plan = compute_prep_plan(len(scenes), max_per_day, third_party_scenes=len(broll_ids))
 
+    _clear_draft_fields(target_ep)
+    target_ep["status"] = STATUS_SCRIPT_READY
     target_ep["story_override"] = story
     target_ep["title"] = scrub_text(story.get("title") or target_ep["title"])
     target_ep["hook"] = scrub_text(story.get("hook") or target_ep["hook"])
@@ -337,7 +527,8 @@ def _create_long_episode_entry(
     target_ep["scheduled_date"] = _next_long_schedule_date(
         state, now, prep_days_needed=max(1, int(plan["prep_days_needed"] or 1))
     )
-    episodes.append(target_ep)
+    if target_ep not in episodes:
+        episodes.append(target_ep)
     save_long_episodes_doc(state, state_path)
     _sync_long_episodes(runner, [target_ep])
     return target_ep
@@ -353,21 +544,26 @@ def _ensure_story_populated(
 ) -> dict[str, Any]:
     """Ensure `ep` has a valid multi-scene `story_override` and N-day plan fields."""
     story = ep.get("story_override")
+    raw_status = str(ep.get("status") or "").strip().lower()
+    if raw_status in _PROTECTED_STATUSES and isinstance(story, dict):
+        return story
     if isinstance(story, dict) and len(story.get("scenes") or []) >= 12:
         if not ep.get("scenes_total"):
             ep["scenes_total"] = len(story.get("scenes") or [])
         ep.setdefault("max_images_per_day", _max_images_per_day(runner))
-        ep["status"] = normalize_long_status(ep.get("status"))
+        if raw_status != STATUS_DRAFTING:
+            ep["status"] = normalize_long_status(ep.get("status"))
         return story
 
     episodes = state.get("episodes") or []
     ctx = gather_long_episode_context(runner.cfg, long_episodes=episodes, allow_network=allow_network)
-    generated = generate_long_story(ep, ctx, channel_cfg=runner.cfg)
+    generated = _generate_story_with_checkpoint(runner, state, state_path, ep, ctx, append_if_new=False)
     scenes = list(generated.get("scenes") or [])
     max_per_day = int(ep.get("max_images_per_day") or _max_images_per_day(runner))
     broll_ids = list(ep.get("broll_scenes") or [])
     plan = compute_prep_plan(len(scenes), max_per_day, third_party_scenes=len(broll_ids))
 
+    _clear_draft_fields(ep)
     ep["story_override"] = generated
     ep["title"] = scrub_text(generated.get("title") or ep.get("title") or "")
     ep["hook"] = scrub_text(generated.get("hook") or ep.get("hook") or "")
@@ -376,7 +572,7 @@ def _ensure_story_populated(
     ep["scenes_total"] = len(scenes)
     ep["max_images_per_day"] = max_per_day
     ep["prep_days_needed"] = plan["prep_days_needed"]
-    ep["status"] = normalize_long_status(ep.get("status"))
+    ep["status"] = STATUS_SCRIPT_READY
     ep["updated_at"] = runner.now().isoformat(timespec="seconds")
     save_long_episodes_doc(state, state_path)
     _sync_long_episodes(runner, [ep])
@@ -1168,6 +1364,7 @@ def run_long_publish(
         for e in episodes
         if isinstance(e, dict)
         and (ep_id is None or int(e.get("episode_id") or 0) == int(ep_id))
+        and (force or str(e.get("status") or "").strip().lower() != STATUS_DRAFTING)
         and (force or normalize_long_status(e.get("status")) != STATUS_UPLOADED)
         and (ep_id is not None or force or str(e.get("scheduled_date") or today_iso) <= today_iso)
         and (force or not e.get("quarantined"))
@@ -1257,6 +1454,15 @@ def run_long_step(
                 "matched": 0,
                 "error": f"Long episode {ep_id} not found",
             }
+        if not force and str(target_ep.get("status") or "").strip().lower() in _PROTECTED_STATUSES:
+            return {
+                "channel": runner.cfg.slug,
+                "mode": "long_step",
+                "ok": True,
+                "action": "already_completed",
+                "episode_id": int(ep_id),
+                "status": str(target_ep.get("status")),
+            }
         if not force and normalize_long_status(target_ep.get("status")) == STATUS_UPLOADED:
             return {
                 "channel": runner.cfg.slug,
@@ -1274,6 +1480,8 @@ def run_long_step(
             prep_preview = run_long_prep(runner, dry_run=True, allow_network=False, force=force)
             return {**prep_preview, "mode": "long_step", "action": "create_and_prep_day_1"}
         target_ep = _create_long_episode_entry(runner, state, state_path, allow_network=net_ok)
+    elif str(target_ep.get("status") or "").strip().lower() == STATUS_DRAFTING and not dry_run:
+        _ensure_story_populated(runner, state, state_path, target_ep, allow_network=net_ok)
 
     if script_only:
         return {"episode_id": target_ep["episode_id"], "status": target_ep["status"]}

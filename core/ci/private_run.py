@@ -55,6 +55,29 @@ _LONG_GROUNDED_FACTS_RE = re.compile(
     r"short=\d{1,5}, quotes=\d{1,5}, urls=\d{1,5}\))$"
 )
 
+_LONG_SOURCES_RE = re.compile(
+    r"^ValueError: (Not enough independent sources for deep dive "
+    r"\(ref_ok=[01], queries_total=\d{1,3}, queries_dedup=\d{1,3}, "
+    r"raw=\d{1,5}, drop_non_https=\d{1,5}, drop_no_body=\d{1,5}, "
+    r"drop_dup_host=\d{1,5}, drop_syndicated=\d{1,5}, drop_unsafe=\d{1,5}, "
+    r"accepted=\d{1,5}, hosts=\d{1,5}, "
+    r"search_status=(?:ok_rows|ok_empty|http_challenge|http_error|timeout|exception|unknown)\))$"
+)
+
+_LLM_JSON_FAIL_RE = re.compile(
+    r"::warning::llm_json_fail\s+provider=([a-z0-9_.:/-]{1,40})\s+"
+    r"reason=(quota_deferred|circuit_open|truncated|parse_failed|type_mismatch|empty|http_[1-5][0-9]{2})\s+"
+    r"expected=([A-Za-z|]{1,32})\s+chars=([0-9]{1,8})(?:\s|$)"
+)
+
+_STORY_REV_PAUSED_RE = re.compile(
+    r"::warning::(Paused script preparation \(story_revision\))(?:\.|\s|$)"
+)
+
+_SAFE_CODE_RE = re.compile(r"^[a-z0-9_:-]{1,48}$")
+_SAFE_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_OUTCOME_PLATFORM_KEYS = frozenset({"yt", "youtube", "ig", "instagram", "fb", "facebook"})
+
 _MANGA_EXACT_REASONS = (
     "Repetition or length issue",
     "Malformed manga script",
@@ -89,7 +112,13 @@ _MANGA_STRUCTURED_RES = (
     ),
 )
 
-_NON_FAILURE_WARNINGS = ("long_illustrator_fallback", "manga_replenish_deferred")
+_NON_FAILURE_WARNINGS = (
+    "long_illustrator_fallback",
+    "manga_replenish_deferred",
+    "llm_json_fail",
+    "story_revision_paused",
+    "pipeline_outcome",
+)
 
 
 def _manga_value_reason(line):
@@ -133,6 +162,55 @@ def _sanitize_annotation_value(value, limit=80):
     return text[:limit]
 
 
+def _parse_pipeline_outcome(line):
+    stripped = str(line or "").strip()
+    if "pipeline_outcome" not in stripped:
+        return None
+    if stripped.startswith("pipeline_outcome "):
+        candidate = stripped[len("pipeline_outcome "):].strip()
+    elif stripped.startswith("{"):
+        candidate = stripped
+    else:
+        return None
+    try:
+        payload = json.loads(candidate)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    if payload.get("event") != "pipeline_outcome" and payload.get("kind") != "pipeline_outcome" and "pipeline_outcome" not in payload:
+        return None
+    event = {"warning": "pipeline_outcome"}
+    for field in ("channel", "slot", "action", "outcome"):
+        val = payload.get(field)
+        if isinstance(val, str) and _SAFE_CODE_RE.fullmatch(val):
+            event[field] = val
+    target_date = payload.get("target_date")
+    if isinstance(target_date, str) and _SAFE_DATE_RE.fullmatch(target_date):
+        event["target_date"] = target_date
+    matched = payload.get("matched")
+    if type(matched) is int and 0 <= matched <= 10000:
+        event["matched"] = matched
+    selected_ids = payload.get("selected_ids")
+    if isinstance(selected_ids, list):
+        event["selected_ids"] = [
+            x for x in selected_ids[:20] if type(x) is int and 0 <= x <= 10_000_000
+        ]
+    skipped = payload.get("skipped_reason")
+    if isinstance(skipped, str) and skipped.strip():
+        event["skipped_reason"] = skipped if _SAFE_CODE_RE.fullmatch(skipped) else _sanitize_reason(skipped, 48)
+    platforms = payload.get("platforms")
+    if isinstance(platforms, dict):
+        safe_platforms = {
+            k: v
+            for k, v in platforms.items()
+            if isinstance(k, str) and k in _OUTCOME_PLATFORM_KEYS and type(v) is bool
+        }
+        if safe_platforms:
+            event["platforms"] = safe_platforms
+    return event
+
+
 def diagnostic(line):
     # Keep only structural evidence. Never persist a traceback's source or raw message.
     frame = re.search(
@@ -142,11 +220,14 @@ def diagnostic(line):
     if frame:
         return {"file": frame[1], "line": int(frame[2]), "function": frame[3]}
     stage_miss = re.match(
-        r"^ValueError: (Deep dive generation deferred: missing JSON \([a-z0-9_]+\))$",
+        r"^ValueError: (Deep dive generation deferred: missing JSON \([a-z0-9_:]+\))$",
         line,
     )
     if stage_miss:
         return {"reason": stage_miss[1]}
+    sources_miss = _LONG_SOURCES_RE.match(line)
+    if sources_miss:
+        return {"reason": sources_miss[1]}
     grounded_miss = _LONG_GROUNDED_FACTS_RE.match(line)
     if grounded_miss:
         return {"reason": grounded_miss[1]}
@@ -156,6 +237,21 @@ def diagnostic(line):
     manga_reason = _manga_value_reason(line)
     if manga_reason:
         return {"reason": manga_reason}
+    llm_fail = _LLM_JSON_FAIL_RE.search(line)
+    if llm_fail:
+        return {
+            "warning": "llm_json_fail",
+            "provider": llm_fail[1],
+            "reason": llm_fail[2],
+            "expected": llm_fail[3],
+            "chars": int(llm_fail[4]),
+        }
+    story_rev_paused = _STORY_REV_PAUSED_RE.search(line)
+    if story_rev_paused:
+        return {
+            "warning": "story_revision_paused",
+            "reason": story_rev_paused[1],
+        }
     long_fb = re.search(
         r"::warning::long_illustrator_fallback act=([0-9]+) reason=([a-z0-9_]+)",
         line,
@@ -175,9 +271,15 @@ def diagnostic(line):
             "warning": "manga_replenish_deferred",
             "reason": manga_defer[1],
         }
+    story_rev = re.match(r"^(?:[A-Za-z_0-9.]+\.)?StoryRevision:\s*(.*)$", line)
+    if story_rev:
+        return {"exception": "StoryRevision", "reason": _sanitize_reason(story_rev[1])}
     error = re.match(r"^([A-Za-z_0-9.]+(?:Error|Exception|Exit)):", line)
     if error:
         return {"exception": error[1]}
+    outcome = _parse_pipeline_outcome(line)
+    if outcome:
+        return outcome
     dup = re.search(
         r"::warning::duplicate_slot_rows slot=([a-z0-9_]+) date=([0-9-]+) ids=([0-9,]{1,80}) selected=([0-9]+)",
         line,
@@ -241,7 +343,7 @@ def _primary_failure(events):
         None,
     )
     if reason:
-        return "none", _sanitize_annotation_value(reason, 128)
+        return "none", _sanitize_annotation_value(reason, 260)
     exc = next(
         (e["exception"] for e in events if e.get("exception") and e["exception"] != "subprocess.CalledProcessError"),
         None,
@@ -337,6 +439,29 @@ def _write_step_summary(module, returncode, events):
                 f"act=`{event.get('act')}` "
                 f"reason=`{_sanitize_annotation_value(event.get('reason'), 60)}`"
             )
+        elif event.get("warning") == "llm_json_fail":
+            lines.append(
+                f"- Warning: `llm_json_fail` "
+                f"provider=`{_sanitize_annotation_value(event.get('provider'), 40)}` "
+                f"reason=`{_sanitize_annotation_value(event.get('reason'), 40)}` "
+                f"expected=`{_sanitize_annotation_value(event.get('expected'), 32)}` "
+                f"chars=`{event.get('chars')}`"
+            )
+        elif event.get("warning") == "story_revision_paused":
+            lines.append(
+                f"- Warning: `story_revision_paused` "
+                f"reason=`{_sanitize_annotation_value(event.get('reason'), 80)}`"
+            )
+        elif event.get("warning") == "pipeline_outcome":
+            summary_bits = []
+            for key in ("channel", "slot", "target_date", "action", "outcome", "matched", "skipped_reason"):
+                if key in event:
+                    summary_bits.append(f"{key}=`{_sanitize_annotation_value(event[key], 48)}`")
+            if "selected_ids" in event:
+                summary_bits.append(f"selected_ids=`{event['selected_ids']}`")
+            if "platforms" in event:
+                summary_bits.append(f"platforms=`{event['platforms']}`")
+            lines.append("- Outcome: " + " ".join(summary_bits))
         elif event.get("warning") == "manga_replenish_deferred":
             lines.append(
                 f"- Warning: `manga_replenish_deferred` "
@@ -352,8 +477,13 @@ def _write_step_summary(module, returncode, events):
             lines.append(f"- Unfilled slots: `{_sanitize_annotation_value(slots, 120)}`")
         elif event.get("reason") == "quota deferred":
             reason_counts["quota deferred"] += 1
+        elif event.get("exception") and event.get("reason"):
+            lines.append(
+                f"- Exception: `{_sanitize_annotation_value(event.get('exception'), 80)}` "
+                f"(`{_sanitize_annotation_value(event.get('reason'), 80)}`)"
+            )
         elif event.get("reason"):
-            lines.append(f"- Reason: `{_sanitize_annotation_value(event.get('reason'), 128)}`")
+            lines.append(f"- Reason: `{_sanitize_annotation_value(event.get('reason'), 260)}`")
         elif event.get("exception"):
             lines.append(f"- Exception: `{_sanitize_annotation_value(event.get('exception'), 80)}`")
         elif event.get("file"):
@@ -397,7 +527,7 @@ def main():
                 + "/"
                 + os.environ["GITHUB_RUN_ATTEMPT"]
                 + "/"
-                + module
+                + _sanitize_module(module)
                 + ".json"
             )
             connection(channel).object(

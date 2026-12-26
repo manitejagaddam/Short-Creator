@@ -465,7 +465,7 @@ class Quotas(unittest.TestCase):
         self.assertEqual(send.call_count, 1)
         self.assertEqual(send.call_args.kwargs["json"]["max_tokens"], 3000)
 
-    def test_generate_text_forwards_max_tokens_to_gemini_capped_at_4096(self):
+    def test_generate_text_forwards_max_tokens_to_gemini_tpm_bounded_8192(self):
         from core.shared import llm_router
 
         llm_router.reset_circuit_breakers()
@@ -477,7 +477,14 @@ class Quotas(unittest.TestCase):
             client.generate_text("short", max_tokens=350)
             self.assertEqual(post.call_args.kwargs["json"]["generationConfig"]["maxOutputTokens"], 350)
             client.generate_text("long", max_tokens=7200)
-            self.assertEqual(post.call_args.kwargs["json"]["generationConfig"]["maxOutputTokens"], 4096)
+            self.assertEqual(post.call_args.kwargs["json"]["generationConfig"]["maxOutputTokens"], 7200)
+            client.generate_text("huge", max_tokens=12000)
+            self.assertEqual(post.call_args.kwargs["json"]["generationConfig"]["maxOutputTokens"], 8192)
+            with patch.object(llm_router.ai_quota, "tokens", return_value=6500):
+                client.generate_text("large-input", max_tokens=8192)
+                effective = post.call_args.kwargs["json"]["generationConfig"]["maxOutputTokens"]
+                self.assertLessEqual(effective, 10000 - 6500)
+                self.assertEqual(effective, 10000 - 6500 - llm_router.GEMINI_TOKEN_ESTIMATE_CUSHION)
 
     def test_cloudflare_400_refunds_and_unpriced_model_raises_value_error(self):
         from core.shared import cloudflare_flux

@@ -133,9 +133,10 @@ def generate_json_best(
     reasoning_effort: str = "low",
     expect_type: type | tuple[type, ...] | None = None,
     retries: int = 1,
+    allow_empty: bool = False,
     llm_config: LLMConfig | None = None,
 ) -> tuple[Any | None, str]:
-    """Groq -> Gemini JSON generation (falls back on EMPTY *or* invalid JSON) with `retries` extra attempts."""
+    """Groq -> Gemini JSON generation (falls back on EMPTY, empty `{}`/`[]`, or invalid JSON) with `retries` extra attempts."""
     client = _get_client(llm_config)
     for _ in range(max(0, int(retries)) + 1):
         parsed, src = client.generate_json(
@@ -148,6 +149,8 @@ def generate_json_best(
             expect_type=expect_type,
         )
         if parsed is not None:
+            if not allow_empty and isinstance(parsed, (dict, list)) and not parsed:
+                continue
             return parsed, src
     return None, "none"
 

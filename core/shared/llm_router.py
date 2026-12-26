@@ -107,23 +107,92 @@ class LLMConfig:
 _FENCE_RE = re.compile(r"```(?:json)?\s*([\s\S]*?)```", re.I)
 _MAX_JSON_START_CANDIDATES = 60
 
+JSON_FAILURE_REASONS: frozenset[str] = frozenset({
+    "quota_deferred",
+    "circuit_open",
+    "truncated",
+    "parse_failed",
+    "type_mismatch",
+    "empty",
+})
+_HTTP_FAIL_REASON_RE = re.compile(r"^http_[1-5][0-9]{2}$")
+_SAFE_WARN_PROVIDER_RE = re.compile(r"^[a-z0-9_.:/-]{1,40}$")
+_SAFE_WARN_EXPECTED_RE = re.compile(r"^[A-Za-z|]{1,32}$")
+GEMINI_MAX_OUTPUT_TOKENS_CEILING = 8192
+GEMINI_TOKEN_ESTIMATE_CUSHION = 24
+GEMINI_MIN_COMPLETION_TOKENS = 512
 
-def extract_json_payload(raw_text: str | None) -> Any | None:
+
+def is_valid_json_failure_reason(reason: str | None) -> bool:
+    """Return True if `reason` matches the allowlisted JSON failure reason enum."""
+    return isinstance(reason, str) and (
+        reason in JSON_FAILURE_REASONS or bool(_HTTP_FAIL_REASON_RE.fullmatch(reason))
+    )
+
+
+def _http_failure_reason(status_code: Any) -> str:
+    try:
+        code = int(status_code)
+    except (TypeError, ValueError):
+        return "empty"
+    if 100 <= code <= 599:
+        return f"http_{code}"
+    return "empty"
+
+
+def _refund_quota_ticket(resp: Any) -> None:
+    ticket = getattr(resp, "quota_ticket", None)
+    if isinstance(ticket, str) and ticket:
+        ai_quota.refund(ticket)
+
+
+def _emit_json_fail_warning(
+    provider: str,
+    reason: str,
+    expected: str,
+    chars: int = 0,
+) -> None:
+    safe_prov = str(provider or "none").lower()
+    if not _SAFE_WARN_PROVIDER_RE.fullmatch(safe_prov):
+        safe_prov = "none"
+    safe_reason = reason if is_valid_json_failure_reason(reason) else "empty"
+    safe_exp = expected if _SAFE_WARN_EXPECTED_RE.fullmatch(str(expected or "")) else "any"
+    print(
+        f"::warning::llm_json_fail provider={safe_prov} reason={safe_reason} "
+        f"expected={safe_exp} chars={max(0, int(chars))}"
+    )
+
+
+def extract_json_payload(
+    raw_text: str | None,
+    *,
+    expect_type: type | tuple[type, ...] | None = None,
+) -> Any | None:
     """Extract the outermost JSON array/object that parses from raw LLM text.
 
-    Strategy: (1) whole text, (2) fenced ```json blocks, (3) `raw_decode` from each `{`/`[` in
-    order of appearance -- the earliest start that parses is the outermost structure, so an object
-    containing arrays is never mistaken for its inner array (the old regex tried `[...]` first).
+    Strategy: (1) whole text, (2) fenced ```json blocks, (3) `raw_decode` from each sibling
+    `{`/`[` in order of appearance. When `expect_type` is supplied, prefer candidates matching
+    that type instead of stopping at an unrelated earlier snippet (without diving inside an
+    already-parsed outermost structure of the wrong type). If nothing matches `expect_type`,
+    return the first parsed fallback so callers can distinguish `type_mismatch` vs `parse_failed`.
     """
     if not raw_text:
         return None
     text = str(raw_text).strip()
     if not text:
         return None
+
+    def _matches(val: Any) -> bool:
+        return expect_type is None or isinstance(val, expect_type)
+
+    fallback_obj: Any | None = None
     try:
-        return json.loads(text)
+        whole = json.loads(text)
     except Exception:
-        pass
+        whole = None
+    else:
+        return whole
+
     candidates = [text]
     candidates.extend(m.group(1).strip() for m in _FENCE_RE.finditer(text))
     stripped = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.I | re.M).strip()
@@ -133,21 +202,35 @@ def extract_json_payload(raw_text: str | None) -> Any | None:
     for cand in candidates:
         if cand is not text:
             try:
-                return json.loads(cand)
+                parsed_cand = json.loads(cand)
             except Exception:
                 pass
+            else:
+                if _matches(parsed_cand):
+                    return parsed_cand
+                if fallback_obj is None and isinstance(parsed_cand, (dict, list)):
+                    fallback_obj = parsed_cand
+                continue
         tried = 0
+        covered_end = 0
         for m in re.finditer(r"[\[{]", cand):
+            if m.start() < covered_end:
+                continue
             tried += 1
             if tried > _MAX_JSON_START_CANDIDATES:
                 break
             try:
-                obj, _end = decoder.raw_decode(cand, m.start())
+                obj, end = decoder.raw_decode(cand, m.start())
             except Exception:
                 continue
-            if isinstance(obj, (dict, list)):
+            if not isinstance(obj, (dict, list)):
+                continue
+            if _matches(obj):
                 return obj
-    return None
+            if fallback_obj is None:
+                fallback_obj = obj
+            covered_end = end
+    return fallback_obj
 
 
 _DAILY_LIMIT_RE = re.compile(r"per day|\(TPD\)|\(RPD\)|tokens per day|requests per day", re.I)
@@ -301,6 +384,10 @@ class LLMClient:
         """True if the most recent `call_groq` on this thread ended with finish_reason=length."""
         return bool(getattr(self._tls, "truncated", False))
 
+    def last_json_error(self) -> str:
+        """Return the allowlisted failure reason from the most recent `generate_json` call on this thread."""
+        return str(getattr(self._tls, "last_json_error", "") or "")
+
     def gemini_model_cascade(self) -> list[str]:
         """Return deduplicated ordered Gemini fallback model list."""
         seen: list[str] = []
@@ -324,24 +411,31 @@ class LLMClient:
         temperature: float | None = None,
         reasoning_effort: str | None = None,
         min_interval_sec: float | None = None,
+        json_mode: bool = False,
     ) -> str | None:
         """Call Groq OpenAI-compatible chat endpoint with rate-limiter lock, backoff and circuit breaker.
 
         Returns the message content, or None on failure/breaker-open. If the model hit its token
         limit (reasoning models spending the budget on thinking), the request is retried once with
-        a doubled budget; `last_groq_truncated()` reports a still-truncated answer.
+        a doubled budget; `last_groq_truncated()` reports a still-truncated answer. When
+        `json_mode=True`, sends `response_format={"type": "json_object"}` with a single fallback
+        (and quota ticket refund) on HTTP 400.
         """
         self._tls.truncated = False
+        self._tls.last_groq_error = ""
         api_key = self.config.groq_api_key
         if not api_key:
+            self._tls.last_groq_error = "quota_deferred"
             return None
         breaker = _breaker_for(api_key)
         if breaker.is_open():
+            self._tls.last_groq_error = "circuit_open"
             return None
 
         model = self.config.groq_model
         if self.config.free_tier_only and not is_free_tier_model(model):
             logger.warning("FREE_TIER_ONLY=true: blocking paid Groq model '%s'", model)
+            self._tls.last_groq_error = "quota_deferred"
             return None
         rate_lock, rate_state = _groq_rate_limiter_for(api_key)
         messages: list[dict[str, str]] = []
@@ -362,6 +456,10 @@ class LLMClient:
             payload["reasoning_effort"] = (
                 self.config.reasoning_effort if reasoning_effort is None else reasoning_effort
             )
+        use_json_mode = bool(json_mode)
+        json_mode_fallback_used = False
+        if use_json_mode:
+            payload["response_format"] = {"type": "json_object"}
 
         interval = (
             self.config.groq_min_interval_sec
@@ -386,10 +484,11 @@ class LLMClient:
                         "Authorization": f"Bearer {api_key}",
                         "Content-Type": "application/json",
                     },
-                    json=payload,
+                    json=dict(payload),
                     timeout=req_timeout,
                 )
                 if getattr(resp, "quota_deferred", False) is True:
+                    self._tls.last_groq_error = "quota_deferred"
                     return None
                 if resp.ok:
                     choices = resp.json().get("choices") or []
@@ -413,12 +512,32 @@ class LLMClient:
                                             "empty" if not content else "partial", payload["max_tokens"])
                                 continue
                             self._tls.truncated = True
+                            self._tls.last_groq_error = "truncated"
                         if content:
                             breaker.record_success()
+                            if finish != "length":
+                                self._tls.last_groq_error = ""
                             return content
+                    if not self._tls.last_groq_error:
+                        self._tls.last_groq_error = "empty"
                     breaker.record_failure()  # ok-but-empty answer
                     break
+                if resp.status_code == 400:
+                    _refund_quota_ticket(resp)
+                    self._tls.last_groq_error = "http_400"
+                    if use_json_mode and not json_mode_fallback_used:
+                        use_json_mode = False
+                        json_mode_fallback_used = True
+                        payload.pop("response_format", None)
+                        logger.warning(
+                            "Groq HTTP 400 with response_format=json_object; retrying once without response_format"
+                        )
+                        continue
+                    logger.warning("Groq HTTP %s: %s", resp.status_code, (resp.text or "")[:200])
+                    breaker.record_failure()
+                    break
                 if resp.status_code == 429:
+                    self._tls.last_groq_error = "http_429"
                     body = (resp.text or "")[:600]
                     if _DAILY_LIMIT_RE.search(body):
                         breaker.trip(None, "Groq daily token/request quota exhausted (HTTP 429)")
@@ -440,9 +559,11 @@ class LLMClient:
                     attempt += 1
                     continue
                 if resp.status_code in {500, 502, 503, 504} and attempt < 2:
+                    self._tls.last_groq_error = _http_failure_reason(resp.status_code)
                     time.sleep(2.0)
                     attempt += 1
                     continue
+                self._tls.last_groq_error = _http_failure_reason(resp.status_code)
                 logger.warning("Groq HTTP %s: %s", resp.status_code, (resp.text or "")[:200])
                 breaker.record_failure()
                 break
@@ -452,6 +573,8 @@ class LLMClient:
                     attempt += 1
                     continue
                 logger.warning("Groq request error: %s", exc)
+                if not self._tls.last_groq_error:
+                    self._tls.last_groq_error = "empty"
                 breaker.record_failure()
                 break
         else:
@@ -467,20 +590,34 @@ class LLMClient:
         json_mode: bool = False,
         max_tokens: int | None = None,
     ) -> tuple[str | None, str]:
+        self._tls.last_gemini_error = ""
         api_key = self.config.gemini_api_key
         if not api_key:
+            self._tls.last_gemini_error = "quota_deferred"
             return None, ""
         breaker = _gemini_breaker_for(api_key)
         if breaker.is_open():
+            self._tls.last_gemini_error = "circuit_open"
             return None, ""
         cascade = self.gemini_model_cascade()
         if not cascade:
+            self._tls.last_gemini_error = "quota_deferred"
             return None, ""
         req_timeout = self.config.gemini_timeout if timeout is None else timeout
+        requested = (
+            int(max_tokens) if (max_tokens is not None and int(max_tokens) > 0) else 4096
+        )
 
-        use_json_mode = json_mode
+        last_err = "empty"
         for model in cascade:
             url = f"{GEMINI_API_BASE}/{model}:generateContent"
+            # Scope JSON mode per model so an HTTP 400 on model 1 never strips JSON mode from model 2+.
+            use_json_mode = bool(json_mode)
+            json_mode_fallback_used = False
+            gem_tpm = ai_quota.limits("gemini", model).tpm
+            if gem_tpm <= 0:
+                last_err = "quota_deferred"
+                continue
             for attempt in range(2):
                 try:
                     body: dict[str, Any] = {"contents": [{"role": "user", "parts": [{"text": prompt}]}]}
@@ -488,8 +625,21 @@ class LLMClient:
                         body["systemInstruction"] = {"parts": [{"text": system_prompt}]}
                     if use_json_mode:
                         body["generationConfig"] = {"responseMimeType": "application/json"}
-                    if max_tokens is not None and max_tokens > 0:
-                        body.setdefault("generationConfig", {})["maxOutputTokens"] = min(max_tokens, 4096)
+                    input_size = ai_quota.tokens(body) + GEMINI_TOKEN_ESTIMATE_CUSHION
+                    headroom = gem_tpm - input_size
+                    if headroom < min(GEMINI_MIN_COMPLETION_TOKENS, requested):
+                        logger.warning(
+                            "Gemini %s skipped: input_size=%d leaves headroom=%d under tpm=%d",
+                            model,
+                            input_size,
+                            headroom,
+                            gem_tpm,
+                        )
+                        last_err = "quota_deferred"
+                        break
+                    # Bound maxOutputTokens dynamically inside TPM headroom (skipping unverified thinkingConfig).
+                    effective_max = min(requested, GEMINI_MAX_OUTPUT_TOKENS_CEILING, headroom)
+                    body.setdefault("generationConfig", {})["maxOutputTokens"] = effective_max
                     resp = ai_quota.post(
                         url,
                         headers={
@@ -500,38 +650,60 @@ class LLMClient:
                         timeout=req_timeout,
                     )
                     if getattr(resp, "quota_deferred", False) is True:
+                        last_err = "quota_deferred"
                         break
                     if resp.ok:
                         cands = resp.json().get("candidates") or []
                         if cands:
                             finish_reason = str(cands[0].get("finishReason") or "")
-                            if finish_reason == "MAX_TOKENS":
-                                logger.warning(
-                                    "Gemini %s finishReason=MAX_TOKENS (max_output_tokens=%s)",
-                                    model,
-                                    body.get("generationConfig", {}).get("maxOutputTokens"),
-                                )
                             parts = cands[0].get("content", {}).get("parts") or []
                             text = "".join(str(pt.get("text") or "") for pt in parts if isinstance(pt, dict)).strip()
+                            if finish_reason == "MAX_TOKENS":
+                                logger.warning(
+                                    "Gemini %s finishReason=MAX_TOKENS (max_output_tokens=%s); cascading",
+                                    model,
+                                    effective_max,
+                                )
+                                _emit_json_fail_warning("gemini", "truncated", "json" if use_json_mode else "text", len(text))
+                                last_err = "truncated"
+                                break
                             if text:
                                 breaker.record_success()
+                                self._tls.last_gemini_error = ""
                                 return text, model
+                        last_err = "empty"
                         breaker.record_failure(
                             limit=GEMINI_CONSECUTIVE_FAILURE_LIMIT,
                             cooldown_sec=GEMINI_FAILURE_COOLDOWN_SEC,
                         )
                         break
                     if resp.status_code in {401, 403}:
+                        self._tls.last_gemini_error = _http_failure_reason(resp.status_code)
                         breaker.trip(None, f"Gemini HTTP {resp.status_code} auth/permission error")
                         return None, ""
-                    if resp.status_code == 400 and use_json_mode:
-                        # Some models/versions reject responseMimeType; fall back to plain text mode.
-                        use_json_mode = False
-                        continue
+                    if resp.status_code == 400:
+                        _refund_quota_ticket(resp)
+                        last_err = "http_400"
+                        if use_json_mode and not json_mode_fallback_used:
+                            # Some models/versions reject responseMimeType; fall back for this model only.
+                            use_json_mode = False
+                            json_mode_fallback_used = True
+                            logger.warning(
+                                "Gemini %s HTTP 400 with responseMimeType; retrying once in plain text mode",
+                                model,
+                            )
+                            continue
+                        breaker.record_failure(
+                            limit=GEMINI_CONSECUTIVE_FAILURE_LIMIT,
+                            cooldown_sec=GEMINI_FAILURE_COOLDOWN_SEC,
+                        )
+                        break
                     if resp.status_code == 429:
+                        last_err = "http_429"
                         err_body = (resp.text or "")[:400]
                         is_transient_rpm = bool(_GEMINI_TRANSIENT_429_RE.search(err_body))
                         if not is_transient_rpm and _GEMINI_DAILY_QUOTA_RE.search(err_body):
+                            self._tls.last_gemini_error = "http_429"
                             breaker.trip(GEMINI_FAILURE_COOLDOWN_SEC, "Gemini daily/billing quota exhausted (HTTP 429)")
                             return None, ""
                         if attempt == 0:
@@ -543,8 +715,10 @@ class LLMClient:
                         )
                         break
                     if resp.status_code == 503 and attempt == 0:
+                        last_err = "http_503"
                         time.sleep(1.5)
                         continue
+                    last_err = _http_failure_reason(resp.status_code)
                     breaker.record_failure(
                         limit=GEMINI_CONSECUTIVE_FAILURE_LIMIT,
                         cooldown_sec=GEMINI_FAILURE_COOLDOWN_SEC,
@@ -552,11 +726,13 @@ class LLMClient:
                     break
                 except Exception as exc:
                     logger.warning("Gemini %s request error: %s", model, exc)
+                    last_err = "empty"
                     breaker.record_failure(
                         limit=GEMINI_CONSECUTIVE_FAILURE_LIMIT,
                         cooldown_sec=GEMINI_FAILURE_COOLDOWN_SEC,
                     )
                     break
+        self._tls.last_gemini_error = last_err or "empty"
         return None, ""
 
     def call_gemini(
@@ -620,8 +796,10 @@ class LLMClient:
         reasoning_effort: str | None = None,
         expect_type: type | tuple[type, ...] | None = None,
     ) -> tuple[Any | None, str]:
-        """Generate and parse JSON via Groq primary, falling back to Gemini (JSON mode) when the Groq
-        answer is empty, truncated (finish_reason=length), unparseable, or of the wrong type."""
+        """Generate and parse JSON via Groq primary (JSON mode), falling back to Gemini (JSON mode)
+        when the Groq answer is empty, truncated (finish_reason=length), unparseable, or of the
+        wrong type. Check `last_json_error()` for the structured failure reason code on `(None, 'none')`."""
+        self._tls.last_json_error = ""
         raw_groq = self.call_groq(
             prompt,
             system_prompt=system_prompt,
@@ -629,13 +807,16 @@ class LLMClient:
             max_tokens=max_tokens,
             temperature=temperature,
             reasoning_effort=reasoning_effort,
+            json_mode=True,
         )
         expected_names = _expected_type_names(expect_type)
         truncated = bool(raw_groq) and self.last_groq_truncated()
-        parsed = None if truncated else extract_json_payload(raw_groq)
+        parsed = None if truncated else extract_json_payload(raw_groq, expect_type=expect_type)
         if parsed is not None and (expect_type is None or isinstance(parsed, expect_type)):
+            self._tls.last_json_error = ""
             return parsed, f"groq:{self.config.groq_model}"
         if truncated:
+            groq_reason = "truncated"
             logger.warning(
                 "Groq JSON response truncated (chars=%d, expected=%s)",
                 len(raw_groq),
@@ -643,18 +824,25 @@ class LLMClient:
             )
         elif raw_groq:
             if parsed is None:
+                groq_reason = "parse_failed"
                 logger.warning(
                     "Groq JSON parse failed (chars=%d, expected=%s)",
                     len(raw_groq),
                     expected_names,
                 )
             else:
+                groq_reason = "type_mismatch"
                 logger.warning(
                     "Groq JSON type mismatch (got=%s, expected=%s, chars=%d)",
                     type(parsed).__name__,
                     expected_names,
                     len(raw_groq),
                 )
+        else:
+            groq_reason = str(getattr(self._tls, "last_groq_error", "") or "empty")
+            if not is_valid_json_failure_reason(groq_reason):
+                groq_reason = "empty"
+        _emit_json_fail_warning("groq", groq_reason, expected_names, len(raw_groq or ""))
 
         raw_gem, gem_model = self._call_gemini_with_model(
             prompt,
@@ -663,12 +851,14 @@ class LLMClient:
             json_mode=True,
             max_tokens=max_tokens,
         )
-        parsed_gem = extract_json_payload(raw_gem)
+        parsed_gem = extract_json_payload(raw_gem, expect_type=expect_type)
         if parsed_gem is not None and (expect_type is None or isinstance(parsed_gem, expect_type)):
+            self._tls.last_json_error = ""
             return parsed_gem, f"gemini:{gem_model or self.config.gemini_model}"
         if raw_gem:
             active_gem = gem_model or self.config.gemini_model
             if parsed_gem is None:
+                gem_reason = "parse_failed"
                 logger.warning(
                     "Gemini %s JSON parse failed (chars=%d, expected=%s)",
                     active_gem,
@@ -676,6 +866,7 @@ class LLMClient:
                     expected_names,
                 )
             else:
+                gem_reason = "type_mismatch"
                 logger.warning(
                     "Gemini %s JSON type mismatch (got=%s, expected=%s, chars=%d)",
                     active_gem,
@@ -683,6 +874,19 @@ class LLMClient:
                     expected_names,
                     len(raw_gem),
                 )
+        else:
+            gem_reason = str(getattr(self._tls, "last_gemini_error", "") or "empty")
+            if not is_valid_json_failure_reason(gem_reason):
+                gem_reason = "empty"
+        _emit_json_fail_warning("gemini", gem_reason, expected_names, len(raw_gem or ""))
+        if gem_reason in {"quota_deferred", "circuit_open", "empty"} and groq_reason not in {
+            "quota_deferred",
+            "circuit_open",
+            "empty",
+        }:
+            self._tls.last_json_error = groq_reason
+        else:
+            self._tls.last_json_error = gem_reason
         return None, "none"
 
 
@@ -691,10 +895,13 @@ __all__ = [
     "DEFAULT_GEMINI_MODEL",
     "DEFAULT_GROQ_MODEL",
     "GEMINI_API_BASE",
+    "GEMINI_MAX_OUTPUT_TOKENS_CEILING",
     "GROQ_API_URL",
+    "JSON_FAILURE_REASONS",
     "LLMClient",
     "LLMConfig",
     "extract_json_payload",
     "is_free_tier_model",
+    "is_valid_json_failure_reason",
     "reset_circuit_breakers",
 ]
