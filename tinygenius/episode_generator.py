@@ -82,7 +82,6 @@ from tinygenius.tts_providers import (
     resolve_edge_tts_voice,
 )
 from tinygenius.visual_fetcher import (
-    fetch_third_party_visual,
     generate_cloudflare_scene_image,
     generate_gemini_scene_image,
     has_scene_visual_detail,

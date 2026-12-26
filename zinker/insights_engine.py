@@ -27,7 +27,6 @@ from zinker.config import (
     get_zinker_setting,
     load_episodes_state,
     load_zinker_env,
-    save_episodes_state,
     update_episodes_state,
 )
 from zinker.name_scrub import BANNED_CHARACTER_NAMES, sanitize_prompt_data, scrub_text

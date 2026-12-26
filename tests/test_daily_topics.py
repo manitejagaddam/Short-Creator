@@ -588,7 +588,6 @@ class DailyTopics(unittest.TestCase):
 
     def test_daily_source_rows_handles_request_and_xml_errors(self):
         import requests
-        from xml.etree import ElementTree
 
         with patch("core.topics.requests.get", side_effect=requests.RequestException("down")):
             self.assertEqual(list(topics.source_rows("daily", DAY)), [])

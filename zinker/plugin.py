@@ -47,7 +47,6 @@ from zinker.flux_visuals import (
 )
 from zinker.insights_engine import (
     classify_zinker_hook,
-    strip_character_names,
     sync_zinker_insights,
 )
 from zinker.metadata_builder import _strip_names, build_v2_metadata

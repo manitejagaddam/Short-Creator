@@ -2,9 +2,10 @@
 name: kids-shorts-factory
 description: >-
   Use this skill when generating Telugu-first kids educational YouTube Shorts,
-  Instagram Reels, and Facebook Reels for Tiny Genius (daily_quota=6 in
-  core/channels/tiny_genius/channel.yaml), checking pipeline state in
-  tinygenius/data/episodes_status.json, customizing Telugu TTS voices/subtitles,
+  Instagram Reels, and Facebook Reels for Tiny Genius (daily_quota=4 in
+  core/channels/tiny_genius/channel.yaml), inspecting live pipeline state
+  restored from private Supabase pipeline-runtime-v1 (ephemerally unpacked to
+  tinygenius/data/episodes_status.json), customizing Telugu TTS voices/subtitles,
   integrating Space/NASA B-roll, running Content Brain/preflight checks, or
   coordinating isolated Zinker stickman comedy Shorts (including Space Comedies).
 ---
@@ -16,11 +17,11 @@ Use this skill to produce and publish daily vertical `9:16` educational Shorts f
 ## Workspace Map
 
 - `core/` — Multi-channel orchestration (`core/runner.py`, `core/config.py`, `core/auth.py`, `core/uploaders.py`, `core/telemetry.py`, `core/engagement.py`, `core/scripts_store.py`, `core/trends.py`, `core/channels/tiny_genius/channel.yaml`, `core/channels/zinker/channel.yaml`).
-- `tinygenius/data/episodes_status.json` & `tinygenius/data/scripts.json` — Live episode queue & synced script manifest (`launch_start_date: "2026-12-07"`, `timezone: "Asia/Kolkata"`, `daily_quota: 6` across `slot_1_0730`..`slot_6_2100`, statuses `pending` | `generated` | `scheduled` | `uploaded`).
+- Private Supabase `pipeline-runtime-v1` (`core/ci/cloud_state.py`, restored ephemerally to `tinygenius/data/episodes_status.json` & `tinygenius/data/scripts.json` — not tracked live state in git) — Live episode queue & synced script manifest (`launch_start_date: "2026-12-07"`, `timezone: "Asia/Kolkata"`, `daily_quota: 4` across `slot_1_0730` 09:30 IST, `slot_2_1230` 12:30 IST, `slot_4_1630` 16:30 IST, and `slot_5_1900` 19:00 IST; retired slots `slot_2_1030`, `slot_3_1330`, and `slot_6_2100` removed; statuses `pending` | `generated` | `scheduled` | `uploaded`).
 - `tinygenius/data/content_brain.json` & `tinygenius/content_brain.py` — Series directives (`use_mascot=false` strictly for Series 1–3; `true` for Series 4–6), 7 micro-critics, rubric validation (`python tinygenius/content_brain.py --check`), and analytics tuning.
 - `tinygenius/` — Core pipeline:
   - `daily_runner.py` (`python -m tinygenius.daily_runner`) & `plugin.py`
-  - `queue_planner.py` (daily topic mix: 1 `tech` + 1 `god` + 4 `free`, anti-repetition diversity, Telugu/Space topic planning)
+  - `queue_planner.py` (daily topic mix: 1 `library` + 1 `tech` + 1 `god` + 1 `free`, anti-repetition diversity, Telugu/Space topic planning)
   - `episode_generator.py` (adaptive Telugu script generation, `custom_storyline`/`setting_hint`/`dynamic_insights_note` injection, TTS synthesis, broadcast audio DSP/loudnorm, timing sync, render)
   - `tts_providers.py` (`tts_provider: auto`, 25 Gemini 3.8 Telugu voices in `GEMINI_TELUGU_VOICE_CATALOG`, 6 Edge-TTS Telugu personas in `TELUGU_EDGE_PERSONAS`)
   - `generate_audio.py` (multi-mood procedural BGM + speech-safe SFX stingers)
@@ -41,7 +42,7 @@ Use this skill to produce and publish daily vertical `9:16` educational Shorts f
    - Never overwrite episodes already marked `"generated"`, `"scheduled"`, or `"uploaded"` unless explicitly asked to repair/re-run them.
 
 2. **Generate Adaptive Topic-Matched Telugu Scripts (10–12 Scenes, ~24–55s)**
-   - Pull `title`, `series`, `hook`, `takeaway`, `visual_idea` (plus optional `custom_storyline`, `setting_hint`, `dynamic_insights_note`) from `tinygenius/data/episodes_status.json`.
+   - Pull `title`, `series`, `hook`, `takeaway`, `visual_idea` (plus optional `custom_storyline`, `setting_hint`, `dynamic_insights_note`) from the live queue restored from private Supabase `pipeline-runtime-v1` into `tinygenius/data/episodes_status.json`.
    - `_llm_generate_script` targets `10–12` rapid-beat scenes (`7–12` accepted), adapts setting, cast, and metaphors naturally to each episode's world instead of forcing repetitive school bus/kitchen props, avoids banned fillers (`నమస్కారం`, `ఒకప్పుడు`, `అరెరే`, `Arere`, `Areare`), pairs conversational spoken Telugu Unicode `narration` with word-aligned `subtitle_tenglish`, attaches `guess_prompt` + `cheat_sheet` (`<=38` char bullets), and scores via `critique_and_upgrade_script`.
    - For Space/ISRO/NASA/Solar/Planet episodes (`is_nasa_space_episode(ep)`), keep Scenes 3 & 5 grounded in real outer-space imagery with clean 2–4 word English NASA queries (`rocket launch liftoff`, `spacecraft earth orbit`, `moon craters surface`).
 
