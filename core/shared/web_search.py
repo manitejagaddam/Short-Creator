@@ -30,7 +30,17 @@ SEARCH_STATUSES: frozenset[str] = frozenset({
     "timeout",
     "exception",
 })
+SEARCH_STATUS_PRIORITY: dict[str, int] = {
+    "http_challenge": 5,
+    "timeout": 4,
+    "http_error": 3,
+    "exception": 2,
+    "ok_rows": 1,
+    "ok_empty": 0,
+    "unknown": -1,
+}
 _CHALLENGE_HTML_RE = re.compile(r"anomaly-modal|challenge-form|cc-captcha|verify you are human", re.IGNORECASE)
+_CHALLENGE_EXC_RE = re.compile(r"\b202\b|ratelimit|rate[\s_-]?limit|challenge|captcha|anomaly", re.IGNORECASE)
 _META_LOCAL = threading.local()
 
 
@@ -74,6 +84,14 @@ def _is_timeout_exc(exc: BaseException) -> bool:
     return "timed out" in str(exc).lower()
 
 
+def _classify_search_exc(exc: BaseException) -> str:
+    if _is_timeout_exc(exc):
+        return "timeout"
+    if _CHALLENGE_EXC_RE.search(f"{type(exc).__name__} {exc}"):
+        return "http_challenge"
+    return "exception"
+
+
 def _safe_accept(accept_fn: Callable[[dict[str, str]], bool] | None, row: dict[str, str]) -> bool:
     if accept_fn is None:
         return True
@@ -114,7 +132,7 @@ def _via_library(
             rows = list(raw or [])
     except Exception as exc:
         elapsed = int((time.monotonic() - started) * 1000)
-        status = "timeout" if _is_timeout_exc(exc) else "exception"
+        status = _classify_search_exc(exc)
         _set_last_search_meta(_make_search_meta(backend, status, 0, elapsed))
         return []
     out = [n for n in (_norm(r) for r in rows if isinstance(r, dict)) if n]
@@ -185,8 +203,9 @@ def _via_html(query: str, *, region: str, timelimit: str | None, max_results: in
 def _pick_meta(prev: dict[str, Any] | None, current: dict[str, Any]) -> dict[str, Any]:
     if prev is None:
         return current
-    # Preserve actionable challenge/timeout/http_error status over silent ok_empty fallback.
-    if prev["status"] in {"http_challenge", "timeout", "http_error"} and current["status"] == "ok_empty":
+    prev_p = SEARCH_STATUS_PRIORITY.get(str(prev.get("status") or ""), -1)
+    curr_p = SEARCH_STATUS_PRIORITY.get(str(current.get("status") or ""), -1)
+    if prev_p > curr_p:
         return prev
     return current
 
@@ -201,7 +220,12 @@ def ddg_text_with_meta(
     kind: str = "text",
     accept_fn: Callable[[dict[str, str]], bool] | None = None,
 ) -> tuple[list[dict[str, str]], dict[str, Any]]:
-    """Return ``(rows, meta)`` with sanitized ``{backend, status, raw, elapsed_ms}``. Never raises."""
+    """Return ``(rows, meta)`` with sanitized ``{backend, status, raw, elapsed_ms}``. Never raises.
+
+    When provided, ``accept_fn`` MUST be pure (no side effects or counters) because backends
+    may fall through and invoke it across multiple attempts. ``ok_rows`` is preserved over
+    ``ok_empty`` when a backend returned raw rows that were all rejected by ``accept_fn``.
+    """
     q = str(query or "").strip()
     if not q:
         meta = _make_search_meta("none", "ok_empty", 0, 0)
@@ -277,7 +301,8 @@ def ddg_text(
 
     ``kind="news"`` uses DuckDuckGo News (real dated articles, far better for "what is happening today")
     and falls back to plain text search when news is empty/unavailable.
-    ``accept_fn``, when provided, ensures a backend with 0 usable rows falls through to HTML.
+    ``accept_fn``, when provided, MUST be pure (no side effects or counters) and ensures a
+    backend with 0 usable rows falls through to HTML.
     """
     rows, _ = ddg_text_with_meta(
         query,
@@ -403,6 +428,7 @@ def is_unsafe_visual_prompt(text: str) -> bool:
 
 __all__ = [
     "SEARCH_STATUSES",
+    "SEARCH_STATUS_PRIORITY",
     "is_unsafe_visual_prompt",
     "is_unsafe_educational_text",
     "ddg_text",

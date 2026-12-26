@@ -43,7 +43,7 @@ Backup GitHub Actions `schedule:` crons leave `target_date` empty (`tiny_genius_
 
 - PR #10 CI run `51921711039` failed at `ruff check --select F401` on the pre-existing unused import `from xml.etree import ElementTree` at `tests/test_daily_topics.py:591` (introduced directly on `main` in `1fae103`), skipping `tests/offline_catalog.py` and `unittest`.
 - `.github/workflows/quality_checks.yml` lacked a `push: branches: [main]` trigger, excluded `core/`, `tinygenius/`, and `zinker/` from `F401`, and coupled lint and tests in one job. GitHub branch protection / rulesets return HTTP 403 on this private free-tier repository.
-- Five additional `F401` findings existed outside the previous CI subset (`core/engagement.py:10`, `core/telemetry.py:67` — note `_channel_now` is actively re-exported to `core/engagement.py:17`, so it is retained with `# noqa: F401`, `tinygenius/episode_generator.py:85`, `zinker/insights_engine.py:30`, `zinker/plugin.py:50`).
+- Five additional `F401` findings existed outside the previous CI subset (`core/engagement.py:10`, `core/telemetry.py:67` — note `_channel_now` is actively re-exported to `core/engagement.py:17`, so it is retained with `# noqa: F401`, `tinygenius/episode_generator.py:85` — note `fetch_third_party_visual` was restored with `# noqa: F401` for `tests/test_script_creator.py:1261`, `zinker/insights_engine.py:30`, `zinker/plugin.py:50`).
 
 ## 5. Unread / Unknown Private Evidence
 

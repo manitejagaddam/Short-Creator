@@ -31,7 +31,24 @@ def _long_status_rank(raw_status):
             return 10
     if s == "script_ready":
         return 5
+    if s == "drafting":
+        return 2
     return 1
+
+
+def _has_story_payload(ep):
+    for k in ("story_override", "script_override"):
+        obj = ep.get(k)
+        if isinstance(obj, dict) and isinstance(obj.get("scenes"), list) and obj["scenes"]:
+            return True
+    return False
+
+
+def _effective_long_rank(ep):
+    s = str(ep.get("status") or "").strip().lower()
+    if s == "script_ready" and not _has_story_payload(ep):
+        return 1
+    return _long_status_rank(s)
 
 
 def merge(ours, theirs, is_long):
@@ -53,12 +70,12 @@ def merge(ours, theirs, is_long):
         ts_equal, ts_our_ge = _compare_ts(our_ts, th_ts)
         if is_long and ts_equal:
             our_key = (
-                _long_status_rank(e.get("status")),
+                _effective_long_rank(e),
                 int(e.get("prep_day_index") or 0),
                 int(e.get("scenes_done") or 0),
             )
             th_key = (
-                _long_status_rank(cur.get("status")),
+                _effective_long_rank(cur),
                 int(cur.get("prep_day_index") or 0),
                 int(cur.get("scenes_done") or 0),
             )
@@ -95,8 +112,16 @@ def merge(ours, theirs, is_long):
             for path_k in ("video_16x9_path", "video_9x16_path"):
                 if not winner.get(path_k) and loser.get(path_k):
                     winner[path_k] = loser[path_k]
-            if _long_status_rank(loser.get("status")) > _long_status_rank(
-                winner.get("status")
+            winner_st = str(winner.get("status") or "").strip().lower()
+            loser_st = str(loser.get("status") or "").strip().lower()
+            block_stale_script_ready = (
+                winner_st == "drafting"
+                and loser_st == "script_ready"
+                and (not _has_story_payload(loser) or not ts_equal)
+            )
+            if (
+                not block_stale_script_ready
+                and _effective_long_rank(loser) > _effective_long_rank(winner)
             ):
                 winner["status"] = loser["status"]
             seen_ids = {}

@@ -89,6 +89,7 @@ class LLMConfig:
                     raw_pref = str(env.get(prefixed) or "").strip()
                     if raw_pref:
                         return raw_pref
+                    continue
                 raw = str(env.get(name) or "").strip()
                 if raw:
                     return raw
@@ -488,7 +489,8 @@ class LLMClient:
                     timeout=req_timeout,
                 )
                 if getattr(resp, "quota_deferred", False) is True:
-                    self._tls.last_groq_error = "quota_deferred"
+                    if not self._tls.truncated:
+                        self._tls.last_groq_error = "quota_deferred"
                     return None
                 if resp.ok:
                     choices = resp.json().get("choices") or []
@@ -497,6 +499,8 @@ class LLMClient:
                         content = str(msg.get("content") or "").strip()
                         finish = str(choices[0].get("finish_reason") or "")
                         if finish == "length":
+                            self._tls.truncated = True
+                            self._tls.last_groq_error = "truncated"
                             max_tokens_clamped = getattr(resp, "quota_max_tokens_clamped", False) is True
                             if max_tokens_clamped:
                                 logger.info(
@@ -511,11 +515,10 @@ class LLMClient:
                                 logger.info("Groq finish_reason=length (content %s); retrying with max_tokens=%s",
                                             "empty" if not content else "partial", payload["max_tokens"])
                                 continue
-                            self._tls.truncated = True
-                            self._tls.last_groq_error = "truncated"
                         if content:
                             breaker.record_success()
                             if finish != "length":
+                                self._tls.truncated = False
                                 self._tls.last_groq_error = ""
                             return content
                     if not self._tls.last_groq_error:
@@ -664,7 +667,6 @@ class LLMClient:
                                     model,
                                     effective_max,
                                 )
-                                _emit_json_fail_warning("gemini", "truncated", "json" if use_json_mode else "text", len(text))
                                 last_err = "truncated"
                                 break
                             if text:
@@ -842,7 +844,6 @@ class LLMClient:
             groq_reason = str(getattr(self._tls, "last_groq_error", "") or "empty")
             if not is_valid_json_failure_reason(groq_reason):
                 groq_reason = "empty"
-        _emit_json_fail_warning("groq", groq_reason, expected_names, len(raw_groq or ""))
 
         raw_gem, gem_model = self._call_gemini_with_model(
             prompt,
@@ -878,15 +879,16 @@ class LLMClient:
             gem_reason = str(getattr(self._tls, "last_gemini_error", "") or "empty")
             if not is_valid_json_failure_reason(gem_reason):
                 gem_reason = "empty"
-        _emit_json_fail_warning("gemini", gem_reason, expected_names, len(raw_gem or ""))
         if gem_reason in {"quota_deferred", "circuit_open", "empty"} and groq_reason not in {
             "quota_deferred",
             "circuit_open",
             "empty",
         }:
-            self._tls.last_json_error = groq_reason
+            final_provider, final_reason, final_chars = "groq", groq_reason, len(raw_groq or "")
         else:
-            self._tls.last_json_error = gem_reason
+            final_provider, final_reason, final_chars = "gemini", gem_reason, len(raw_gem or "")
+        _emit_json_fail_warning(final_provider, final_reason, expected_names, final_chars)
+        self._tls.last_json_error = final_reason
         return None, "none"
 
 

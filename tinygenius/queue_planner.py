@@ -313,7 +313,7 @@ def _ddg_web_search(today: dt.date, *, search_fn: Any = None) -> list[str]:
 
 def _grounded_web_search(llm_cfg: Any, today: dt.date, *, timeout: int = 25) -> list[str]:
     """Disabled under $0 free-tier policy; callers fall back to DuckDuckGo/RSS. Never raises."""
-    # core/shared/ai_quota.py:523 blocks Gemini `tools` (`google_search`) payloads
+    # core/shared/ai_quota.py:541 blocks Gemini `tools` (`google_search`) payloads
     # because grounded search uses a separate paid billing allowance.
     _ = (llm_cfg, today, timeout)
     return []

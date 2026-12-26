@@ -32,6 +32,7 @@ logger = logging.getLogger("core.long_helpers")
 
 MAX_FAILED_ATTEMPTS = 3
 
+STATUS_DRAFTING = "drafting"
 STATUS_SCRIPT_READY = "script_ready"
 STATUS_RENDERING_DAY_1 = "rendering_day_1"
 STATUS_RENDERING_DAY_2 = "rendering_day_2"
@@ -40,6 +41,7 @@ STATUS_VIDEO_READY = "video_ready"
 STATUS_UPLOADED = "uploaded"
 
 LONG_BASE_STATUSES: tuple[str, ...] = (
+    STATUS_DRAFTING,
     STATUS_SCRIPT_READY,
     STATUS_RENDERING_DAY_1,
     STATUS_RENDERING_DAY_2,
@@ -81,7 +83,7 @@ def is_rendering_status(status: Any) -> bool:
 def is_valid_long_status(status: Any) -> bool:
     """Return True if `status` is a canonical long-episode state machine value."""
     text = str(status or "").strip().lower()
-    if text in {STATUS_SCRIPT_READY, STATUS_VIDEO_READY, STATUS_UPLOADED}:
+    if text in {STATUS_DRAFTING, STATUS_SCRIPT_READY, STATUS_VIDEO_READY, STATUS_UPLOADED}:
         return True
     return parse_rendering_day(text) is not None
 
@@ -96,13 +98,15 @@ def normalize_long_status(status: Any) -> str:
     day_k = parse_rendering_day(text)
     if day_k is not None:
         return rendering_day_status(day_k)
-    if text in {STATUS_SCRIPT_READY, STATUS_VIDEO_READY, STATUS_UPLOADED}:
+    if text in {STATUS_DRAFTING, STATUS_SCRIPT_READY, STATUS_VIDEO_READY, STATUS_UPLOADED}:
         return text
     return STATUS_SCRIPT_READY
 
 
 def _status_rank(status: Any) -> int:
     norm = normalize_long_status(status)
+    if norm == STATUS_DRAFTING:
+        return -1
     if norm == STATUS_SCRIPT_READY:
         return 0
     day_k = parse_rendering_day(norm)
@@ -911,6 +915,7 @@ __all__ = [
     "LONG_BASE_STATUSES",
     "MAX_FAILED_ATTEMPTS",
     "RENDERING_DAY_RE",
+    "STATUS_DRAFTING",
     "STATUS_RENDERING_DAY_1",
     "STATUS_RENDERING_DAY_2",
     "STATUS_RENDERING_DAY_3",
@@ -955,7 +960,13 @@ def validate_long_catalog(path: Path) -> tuple[bool, str]:
             seen.add(eid)
             if not is_valid_long_status(ep["status"]) or not ep["title"].strip():
                 raise ValueError(f"Invalid status or title for long episode {eid}")
-            dt.date.fromisoformat(ep["scheduled_date"])
+            status_norm = normalize_long_status(ep["status"])
+            sched_raw = ep.get("scheduled_date")
+            if sched_raw is None or not str(sched_raw).strip():
+                if status_norm != STATUS_DRAFTING:
+                    raise ValueError(f"Missing scheduled_date for long episode {eid}")
+            else:
+                dt.date.fromisoformat(str(sched_raw).strip())
             if ep.get("last_prep_utc_date"):
                 dt.date.fromisoformat(ep["last_prep_utc_date"])
             ids = ep.get("rendered_scene_ids", [])

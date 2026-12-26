@@ -1125,7 +1125,25 @@ def generate_long_story(
             f"Draft JSON:\n{json.dumps({k: v for k, v in candidate.items() if k not in {'world_style', 'character_bible_prompt'}}, ensure_ascii=False)}\n\n"
             "Return the complete improved JSON object (same schema)."
         )
-        rewritten_raw, _ = client.generate_json(
+        rewrite_client = client
+        cfg_obj = getattr(client, "config", None)
+        from core.shared.llm_router import LLMConfig
+
+        if isinstance(cfg_obj, LLMConfig) and cfg_obj.groq_api_key and cfg_obj.groq_model:
+            from dataclasses import replace
+            from core.shared import ai_quota
+
+            msgs = [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": fix_prompt},
+            ]
+            try:
+                groq_tpm = ai_quota.limits("groq", cfg_obj.groq_model).tpm
+            except Exception:
+                groq_tpm = 0
+            if groq_tpm > 0 and ai_quota.tokens(msgs) + 2500 > groq_tpm:
+                rewrite_client = LLMClient(replace(cfg_obj, groq_api_key=""))
+        rewritten_raw, _ = rewrite_client.generate_json(
             fix_prompt,
             system_prompt=system_prompt,
             timeout=150,
