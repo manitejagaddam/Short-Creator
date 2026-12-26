@@ -5,7 +5,7 @@ Replaces best-effort GitHub Actions `schedule:` lag (4–6 hours late) with exac
 
 ## Free-tier setup (2 minutes, zero secrets in git)
 
-1. Create a fine-grained GitHub Personal Access Token scoped **only** to `tiny-genius-shorts` with permission **Actions: Read and write**.
+1. Create a fine-grained GitHub Personal Access Token scoped **only** to `Short-Creator` with permission **Actions: Read and write**.
 2. Deploy from this directory using your Cloudflare account:
    ```powershell
    cd core/ci/scheduler_worker

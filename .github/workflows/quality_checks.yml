@@ -24,7 +24,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - run: python -m pip install $(grep -E '^(ruff|yamllint|actionlint-py)==' requirements-dev.txt)
+      - run: |
+          grep -E '^(ruff|yamllint|actionlint-py)==' requirements-dev.txt > "$RUNNER_TEMP/lint.txt"
+          python -m pip install -r "$RUNNER_TEMP/lint.txt"
       - run: node --test tests/scheduler_worker.mjs
       - run: python -m pip check
       - run: actionlint
