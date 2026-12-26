@@ -35,6 +35,9 @@ def scheduled_calls(action, env, today):
             "INPUT_CHANNEL": channel,
             "INPUT_ACTION": action,
             "INPUT_BATCH_SIZE": env.get("INPUT_BATCH_SIZE"),
+            "TARGET_DATE": env.get("TARGET_DATE", ""),
+            "INPUT_DATE": env.get("INPUT_DATE", ""),
+            "INPUT_SCHEDULE": env.get("INPUT_SCHEDULE", ""),
         }
     )
 
@@ -45,6 +48,7 @@ def main(action):
     )
     if not calls:
         report(action, "skipped")
+        return
     failed = False
     for call in calls:
         if defer_long_prep(call):
@@ -53,10 +57,10 @@ def main(action):
         result = subprocess.run([sys.executable, *call], check=False)
         if result.returncode:
             failed = True
-            report(action, "failed", f"exit {result.returncode}")
+            report(action, "failed", f"exit={result.returncode}")
         elif action != "long_step":
             report(action, "completed")
-    if failed and action == "long_step":
+    if failed:
         raise SystemExit(1)
 
 

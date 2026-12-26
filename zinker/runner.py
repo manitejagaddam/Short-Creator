@@ -461,13 +461,6 @@ def main(argv: list[str] | None = None) -> None:
         else:
             dry_run = cfg.setting("DRY_RUN", "true").lower() in {"1", "true", "yes"}
 
-        # Auto-sync live analytics & comments before live batch runs so scripts adapt dynamically
-        if not dry_run and not args.render_only:
-            try:
-                plugin.sync_insights(verify_live=True)
-            except Exception as ins_exc:
-                runner._get_logger().warning("Non-fatal Zinker insights sync skipped: %s", ins_exc)
-
         has_custom = bool(args.custom_storyline.strip() or args.setting_hint.strip())
         if has_custom:
             state = runner.load_episodes()
@@ -480,6 +473,12 @@ def main(argv: list[str] | None = None) -> None:
             ][:1]
             if not selected and episodes:
                 selected = [episodes[0]]
+            # Auto-sync live analytics & comments only when episodes are selected
+            if not dry_run and not args.render_only and selected:
+                try:
+                    plugin.sync_insights(verify_live=True)
+                except Exception as ins_exc:
+                    runner._get_logger().warning("Non-fatal Zinker insights sync skipped: %s", ins_exc)
             custom_modified = False
             try:
                 for ep in selected:
@@ -531,6 +530,12 @@ def main(argv: list[str] | None = None) -> None:
                 schedule_days=args.schedule_days,
                 ig_schedule_mode=args.ig_schedule_mode,
             )
+
+        if not dry_run and not args.render_only and summary.get("matched", 0) > 0:
+            try:
+                plugin.sync_insights(verify_live=True)
+            except Exception as ins_exc:
+                runner._get_logger().warning("Non-fatal Zinker insights sync skipped: %s", ins_exc)
 
         if dry_run and summary.get("matched", 0) == 0 and args.ep is None and args.day is None:
             state = runner.load_episodes(allow_missing=True)

@@ -78,12 +78,18 @@ class SlotDef:
 
 @dataclass(frozen=True)
 class QuotaDef:
-    """Per-channel daily free-tier API/compute quota limits."""
+    """Per-channel daily free-tier API/compute quota limits.
+
+    `cloudflare_neurons_per_image` defaults to `200` to match both channels'
+    `channel.yaml` manifests and `core/shared/AI_QUOTAS.md` (`ai_quota.image_capacity`
+    `minimum_cost=200`). `core/pipeline/bonus.py` applies a stricter `minimum_cost=240`
+    buffer for optional bonus Shorts.
+    """
 
     youtube_units_day: int = 10000
     cloudflare_neurons_day: int = 10000
     ig_posts_day: int = 25
-    cloudflare_neurons_per_image: int = 260
+    cloudflare_neurons_per_image: int = 200
 
 
 @dataclass(frozen=True)
@@ -161,7 +167,6 @@ class ChannelConfig:
                 candidates.append(norm)
             else:
                 candidates.append(f"{self.env_prefix}{norm}")
-                candidates.append(norm)
         else:
             candidates.append(norm)
 
@@ -396,7 +401,7 @@ def _build_channel_config(
         cloudflare_neurons_day=int(raw_quotas.get("cloudflare_neurons_day", 10000)),
         ig_posts_day=int(raw_quotas.get("ig_posts_day", 25)),
         cloudflare_neurons_per_image=max(
-            1, int(raw_quotas.get("cloudflare_neurons_per_image", 260))
+            1, int(raw_quotas.get("cloudflare_neurons_per_image", 200))
         ),
     )
 

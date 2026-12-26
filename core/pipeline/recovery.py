@@ -59,15 +59,49 @@ class RecoveryMixin:
         *,
         keep_status_if_generated: bool = False,
     ) -> bool:
+        if (
+            ep.get("status") in {"uploaded", "scheduled"}
+            or ep.get("creator_locked")
+            or any(
+                ep.get(k)
+                for k in ("youtube_url", "instagram_url", "ig_media_id", "facebook_url")
+            )
+        ):
+            return False
         sched_date = self._episode_scheduled_date(ep, launch_start)
-        base_d = max(self.now().date(), dt.date.fromisoformat(sched_date))
+        sched_d = dt.date.fromisoformat(sched_date)
+        today_d = self.now().date()
+        base_d = max(today_d, sched_d)
+        slot = str(ep.get("slot") or "")
         # A selected Short stays due for the next catch-up. Moving it to a
         # different date would also consume tomorrow's primary slot.
         selected = (ep.get("creator") or {}).get("selected") and not ep.get("creator_locked")
-        if not selected and sched_date == self.now().date().isoformat():
-            selected = (self.cfg.extra.get("daily_topics") and ep.get("slot") in self.cfg.slots
-                        and self._has_curated_script(ep))
-        next_d = dt.date.fromisoformat(sched_date) if selected else base_d + dt.timedelta(days=1)
+        is_daily_primary = False
+        if not selected:
+            is_daily_primary = bool(self.cfg.extra.get("daily_topics")) and slot in self.cfg.slots
+            if is_daily_primary:
+                if sched_d < today_d:
+                    # Overdue daily-topics rows stay on their own date (backlog) so they
+                    # never collide onto a future date's active primary slot.
+                    selected = True
+                elif sched_date == today_d.isoformat():
+                    selected = self._has_curated_script(ep)
+        candidate_d = sched_d if selected else base_d + dt.timedelta(days=1)
+        if not selected and is_daily_primary:
+            state_ref = getattr(self, "_state_ref", None)
+            peers = state_ref.get("episodes", []) if isinstance(state_ref, dict) else []
+            cand_iso = candidate_d.isoformat()
+            ep_id_val = ep.get("episode_id")
+            if any(
+                isinstance(other, dict)
+                and other is not ep
+                and other.get("episode_id") != ep_id_val
+                and str(other.get("slot") or "") == slot
+                and str(other.get("scheduled_date") or "")[:10] == cand_iso
+                for other in peers
+            ):
+                candidate_d = sched_d
+        next_d = candidate_d
         ep["scheduled_date"] = next_d.isoformat()
         ep["day"] = (next_d - launch_start).days + 1
         ep["week"] = ((ep["day"] - 1) // 7) + 1
@@ -76,7 +110,6 @@ class RecoveryMixin:
         ep["postponed_reason"] = reason
         ep["updated_at"] = self.now().isoformat(timespec="seconds")
         ep_id = int(ep.get("episode_id") or 0)
-        slot = str(ep.get("slot") or "")
         self._get_logger().warning("Postponed Ep %s [%s] -> %s: %s", ep_id, slot, next_d.isoformat(), reason)
         self.log_event(
             "episode.postponed",

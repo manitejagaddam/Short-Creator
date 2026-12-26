@@ -2,17 +2,17 @@
 
 import json
 import os
-from datetime import datetime
 from pathlib import Path
 
 if __package__:
     from core.ci.cloud_state import connection
-    from core.ci.publication_status import IST
+    from core.ci.publication_status import IST, resolve_target_date
 else:  # execution_plan.py runs before the application dependencies are installed.
     from cloud_state import connection
-    from publication_status import IST
+    from publication_status import IST, resolve_target_date
 
 KEY = "long-priority-v1"
+__all__ = ["IST", "KEY", "checkpoint", "completed", "confirm", "in_bonus_window", "ready"]
 
 
 def completed(result):
@@ -28,12 +28,13 @@ def completed(result):
             or result.get("detail") == "Batch checkpointed")
 
 
-def checkpoint(result):
+def checkpoint(result, target_date=None):
     if os.getenv("INPUT_ACTION") != "long_step" or not os.getenv("GITHUB_ACTIONS"):
         return
     if not completed(result):
         return
-    marker = dict(channel=os.environ["AI_CHANNEL"], day=str(datetime.now(IST).date()),
+    logical_day = resolve_target_date(target_date).isoformat()
+    marker = dict(channel=os.environ["AI_CHANNEL"], day=logical_day,
                   run=os.environ["GITHUB_RUN_ID"])
     (Path(os.environ["RUNNER_TEMP"]) / "long-priority.json").write_text(json.dumps(marker))
 
