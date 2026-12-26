@@ -338,7 +338,7 @@ class Pipeline(unittest.TestCase):
     def test_staged_script(self):
         client = Mock()
         title = "Chandamama enduku merustundi?"
-        outline = dict(title=title, chapters=["Moon", "Light", "Quiz"], queries=["Moon"])
+        outline = dict(title=title, chapters=["Moon", "Light", "Quiz"], queries=["Moon sunlight reflection", "Earth natural satellite"])
         quotes = ["The moon reflects light from the sun.", "Moonlight is reflected sunlight.",
                   "The Moon goes around Earth.", "The Moon is Earth's natural satellite."]
         rows = [dict(title="Moon", body=q, href=f"https://source{i}.example/moon")
@@ -710,7 +710,7 @@ class Pipeline(unittest.TestCase):
 
         # generate_long_episode forwards category and topic_reference to verify_facts
         client = Mock()
-        outline = dict(title="Krishna enduku prasiddhudu?", chapters=["A", "B", "C"], queries=["Krishna"])
+        outline = dict(title="Krishna enduku prasiddhudu?", chapters=["A", "B", "C"], queries=["Krishna mythology tradition", "Krishna Bhagavad Gita"])
         client.generate_json.side_effect = [(outline, "offline")]
         with patch("core.topics.long_topic", return_value=topic_ref), \
              patch("tinygenius.long_episode.verify_facts", side_effect=ValueError("stop")) as vf:
@@ -722,7 +722,7 @@ class Pipeline(unittest.TestCase):
     def test_generate_long_episode_outline_guards_and_bare_array_facts(self):
         client = Mock()
         title = "Chandamama enduku merustundi?"
-        good_outline = dict(title=title, chapters=["Moon", "Light", "Quiz"], queries=["Moon"])
+        good_outline = dict(title=title, chapters=["Moon", "Light", "Quiz"], queries=["Moon sunlight reflection", "Earth natural satellite"])
         quotes = [
             "The moon reflects light from the sun.",
             "Moonlight is reflected sunlight.",
@@ -833,13 +833,13 @@ class Pipeline(unittest.TestCase):
     def test_missing_json_reports_stage_and_retries_once(self):
         from core.ci.private_run import diagnostic
         client = Mock()
-        outline = dict(title="Chandamama enduku merustundi?", chapters=["A", "B", "C"], queries=["Moon"])
+        outline = dict(title="Chandamama enduku merustundi?", chapters=["A", "B", "C"], queries=["Moon sunlight reflection", "Earth natural satellite"])
         client.generate_json.side_effect = [(None, "offline"), (None, "offline")]
         with self.assertRaises(ValueError) as ctx:
             lr.generate_long_episode(client, 3, [], [])
         self.assertEqual(str(ctx.exception), "Deep dive generation deferred: missing JSON (outline:empty)")
         self.assertEqual(diagnostic("ValueError: " + str(ctx.exception)),
-                         {"reason": "Deep dive generation deferred: missing JSON"})
+                         {"reason": "Deep dive generation deferred: missing JSON (outline:empty)"})
         self.assertEqual(
             diagnostic("::warning::long_illustrator_fallback act=1 reason=incomplete_scene_count"),
             {"warning": "long_illustrator_fallback", "act": 1, "reason": "incomplete_scene_count"},
@@ -927,8 +927,8 @@ class Pipeline(unittest.TestCase):
         from tinygenius.long_episode import _normalize_host
         self.assertEqual(_normalize_host("https://www.example.com/a"), "example.com")
         self.assertEqual(_normalize_host("https://m.example.com/b"), "example.com")
-        self.assertEqual(_normalize_host("https://en.m.wikipedia.org/wiki/Moon"), "en.wikipedia.org")
-        self.assertEqual(_normalize_host("https://en.wikipedia.org/?curid=1"), "en.wikipedia.org")
+        self.assertEqual(_normalize_host("https://en.m.wikipedia.org/wiki/Moon"), "wikipedia.org")
+        self.assertEqual(_normalize_host("https://en.wikipedia.org/?curid=1"), "wikipedia.org")
         rows = [
             dict(title="A", body="The Moon reflects sunlight toward Earth every night.", href="https://www.example.com/1"),
             dict(title="B", body="Lunar orbits repeat roughly every twenty seven days.", href="https://example.com/2"),
@@ -940,7 +940,7 @@ class Pipeline(unittest.TestCase):
     def test_generate_long_episode_retries_malformed_act_before_illustrating(self):
         client = Mock()
         title = "Chandamama enduku merustundi?"
-        outline = dict(title=title, chapters=["Moon", "Light", "Quiz"], queries=["Moon"])
+        outline = dict(title=title, chapters=["Moon", "Light", "Quiz"], queries=["Moon sunlight reflection", "Earth natural satellite"])
         quotes = [
             "The moon reflects light from the sun.",
             "Moonlight is reflected sunlight.",
