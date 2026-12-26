@@ -18,7 +18,6 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-import os
 import re
 import shutil
 import threading
@@ -554,17 +553,17 @@ def _resolve_zinker_pixabay_key(
     api_key: str | None = None,
     channel_cfg: Any = None,
 ) -> str:
-    """Read Pixabay key strictly from explicit param, channel_cfg, ZINKER_PIXABAY_API_KEY, or isolated CI env."""
+    """Read Pixabay key strictly from explicit param, prefixed channel_cfg, or ZINKER_PIXABAY_API_KEY."""
     if api_key and str(api_key).strip():
         return str(api_key).strip()
     if channel_cfg is not None and hasattr(channel_cfg, "setting"):
-        val = str(channel_cfg.setting("ZINKER_PIXABAY_API_KEY", "") or channel_cfg.setting("PIXABAY_API_KEY", "")).strip()
+        prefix = str(getattr(channel_cfg, "env_prefix", "") or "").strip()
+        val = str(channel_cfg.setting("ZINKER_PIXABAY_API_KEY", "") or "").strip()
+        if not val and prefix:
+            val = str(channel_cfg.setting("PIXABAY_API_KEY", "") or "").strip()
         if val:
             return val
-    z_val = get_zinker_setting("ZINKER_PIXABAY_API_KEY")
-    if z_val:
-        return z_val
-    return os.environ.get("PIXABAY_API_KEY", "").strip()
+    return get_zinker_setting("ZINKER_PIXABAY_API_KEY")
 
 
 def fetch_pixabay_cutaway(

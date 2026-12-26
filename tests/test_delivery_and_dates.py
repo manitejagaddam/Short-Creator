@@ -99,7 +99,15 @@ class TestDeliveryAndDates(unittest.TestCase):
 
         # Unsupported/empty cron returns None cleanly
         self.assertIsNone(parse_cron_last_fire(""))
-        self.assertIsNone(parse_cron_last_fire("40 17 * * 0"))
+        self.assertIsNone(parse_cron_last_fire("*/5 17 * * *"))
+
+        # Sunday weekly crons (dow 0 and 7 normalized to 0)
+        wed_now = dt.datetime(2026, 12, 30, 12, 0, tzinfo=dt.timezone.utc)
+        for expr, expected_hm in (("0 0 * * 0", (0, 0)), ("55 15 * * 0", (15, 55)), ("40 17 * * 0", (17, 40)), ("40 17 * * 7", (17, 40))):
+            fire, fire_date, lag = parse_cron_last_fire(expr, now=wed_now)
+            self.assertEqual(fire, dt.datetime(2026, 12, 27, expected_hm[0], expected_hm[1], tzinfo=dt.timezone.utc))
+            self.assertEqual(fire_date, fire.astimezone(IST).date())
+            self.assertGreaterEqual(lag, 0)
 
     def test_t10_execution_plan_lag_guard_and_late_outcomes(self):
         def _frozen_dt_cls(target_now):

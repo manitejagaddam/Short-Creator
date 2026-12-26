@@ -353,7 +353,56 @@ def publish_counter(db, root, target_date=None):
     raise RuntimeError("Concurrent readiness update")
 
 
-def save(db, root, previous, target_date=None):
+def _write_json_atomic(path, payload):
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_name(f".{target.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+    try:
+        tmp.write_text(json.dumps(payload), encoding="utf8")
+        os.replace(tmp, target)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
+def _default_outcome_path(env=None):
+    source = env if env is not None else os.environ
+    explicit = (source.get("DISPATCH_OUTCOME_PATH") or "").strip()
+    if explicit:
+        return Path(explicit)
+    runner_temp = (source.get("RUNNER_TEMP") or "").strip()
+    if runner_temp:
+        return Path(runner_temp) / "dispatch_outcome.json"
+    return None
+
+
+def _read_dispatch_outcome(outcome_path=None, *, channel="", target_date=None):
+    path = Path(outcome_path) if outcome_path is not None else _default_outcome_path()
+    if path is None or not path.is_file():
+        return {"selected_ids": [], "skipped_reason": ""}
+    try:
+        payload = json.loads(path.read_text(encoding="utf8"))
+    except (OSError, ValueError):
+        return {"selected_ids": [], "skipped_reason": ""}
+    if not isinstance(payload, dict):
+        return {"selected_ids": [], "skipped_reason": ""}
+    rec_channel = str(payload.get("channel") or "").strip()
+    if rec_channel and channel and rec_channel != channel:
+        return {"selected_ids": [], "skipped_reason": ""}
+    rec_date = str(payload.get("target_date") or "").strip()
+    if rec_date and target_date is not None and rec_date != target_date.isoformat():
+        return {"selected_ids": [], "skipped_reason": ""}
+    raw_ids = payload.get("selected_ids") if isinstance(payload.get("selected_ids"), list) else []
+    selected_ids = []
+    for item in raw_ids[:50]:
+        if type(item) is int and item > 0 and item not in selected_ids:
+            selected_ids.append(item)
+    raw_reason = str(payload.get("skipped_reason") or "").strip()
+    skipped_reason = raw_reason if re.fullmatch(r"[a-z0-9_:-]{1,64}", raw_reason) else ""
+    return {"selected_ids": selected_ids, "skipped_reason": skipped_reason}
+
+
+def save(db, root, previous, target_date=None, marker_path=None):
     baseline = previous.get("baseline_duplicate_slots") if isinstance(previous, dict) else None
     if baseline is not None:
         values = files(
@@ -388,6 +437,12 @@ def save(db, root, previous, target_date=None):
         committed = db.read(STATE)
         if committed["current"] != info:
             raise RuntimeError("Head verification failed")
+        if updated_baseline is not None:
+            committed = dict(committed, baseline_duplicate_slots=updated_baseline)
+        # Persist the committed rev/baseline BEFORE stale cleanup or publish_counter()
+        # so a transient HTTP 409/500 on ready-v1 never leaves cloud-state.json stale.
+        if marker_path is not None:
+            _write_json_atomic(marker_path, committed)
         # Remove only the superseded generation created by this code.
         stale = previous.get("previous", {}).get("keys", [])
         if stale and all(
@@ -399,9 +454,11 @@ def save(db, root, previous, target_date=None):
             db.request(
                 "DELETE", "/storage/v1/object/" + BUCKET, json={"prefixes": stale}
             )
-    publish_counter(db, root, target_date=target_date)
-    if updated_baseline is not None:
+    elif updated_baseline is not None:
         committed = dict(committed, baseline_duplicate_slots=updated_baseline)
+        if marker_path is not None:
+            _write_json_atomic(marker_path, committed)
+    publish_counter(db, root, target_date=target_date)
     return committed
 
 
@@ -429,6 +486,12 @@ def verify_delivery(
     target_date=None,
     required_platforms=None,
     persist_outcome=None,
+    outcome_path=None,
+    selected_ids=None,
+    skipped_reason=None,
+    action=None,
+    day=None,
+    date=None,
 ):
     from core.ci.publication_status import (
         find_delivered_row,
@@ -453,25 +516,80 @@ def verify_delivery(
     required = normalize_required_platforms(
         required_platforms if required_platforms is not None else _required_platforms_from_env()
     )
+    if selected_ids is None and skipped_reason is None:
+        sidecar = _read_dispatch_outcome(
+            outcome_path, channel=db.channel, target_date=logical_date
+        )
+        eff_selected_ids = sidecar["selected_ids"]
+        eff_skipped_reason = sidecar["skipped_reason"]
+    else:
+        eff_selected_ids = list(selected_ids or ())
+        eff_skipped_reason = str(skipped_reason or "").strip()
+
+    eff_action = (action if action is not None else os.getenv("INPUT_ACTION", "")).strip()
+    eff_day = (day if day is not None else os.getenv("INPUT_DAY", "")).strip()
+    eff_date = (date if date is not None else os.getenv("INPUT_DATE", "")).strip()
+    allow_prior_date_for_ep = bool(
+        str(episode_id or "").strip()
+        and eff_action == "run_slot"
+        and not eff_day
+        and not eff_date
+    )
+
     values = unpack(db.blob(db.read(STATE)["current"]))
     rows = json.loads(base64.b64decode(values[db.tracker]))["episodes"]
     try:
-        require_delivery(
+        result = require_delivery(
             rows,
             logical_date,
             slot,
             episode_id,
             required_platforms=required,
+            selected_ids=eff_selected_ids,
+            skipped_reason=eff_skipped_reason,
+            channel=db.channel,
+            allow_prior_date_for_ep=allow_prior_date_for_ep,
         )
     except RuntimeError as exc:
         line = f"- verify-delivery — receipt_missing channel={db.channel} {exc}"
         print(line)
         _write_summary(line)
         raise
-    row, status = find_delivered_row(
-        rows, logical_date, slot, episode_id, required_platforms=required
-    )
-    ep_label = str(row.get("episode_id")) if row and row.get("episode_id") is not None else (episode_id or "none")
+
+    if isinstance(result, dict) and result.get("outcome") == "quota_exhausted_race":
+        message = (
+            "Daily quota already fulfilled before this run "
+            f"(outcome=quota_exhausted_race, channel={db.channel}, slot={slot}, "
+            f"target_date={logical_date.isoformat()}, "
+            f"uploads_today={result['uploads_today']}/{result['daily_quota']})."
+        )
+        print(f"::warning::verify-delivery quota_exhausted_race {message}")
+        _write_summary(f"- verify-delivery — quota_exhausted_race {message}")
+        return result
+
+    if isinstance(result, dict) and result.get("outcome") == "already_delivered_prior_date":
+        ids_label = ",".join(str(i) for i in (result.get("episode_ids") or ())) or (episode_id or "none")
+        status = result.get("status") or {}
+        flags = ", ".join(f"{name}={status.get(name, False)}" for name in required)
+        message = (
+            "Episode already delivered on an earlier date "
+            f"(outcome=already_delivered_prior_date, channel={db.channel}, slot={slot}, "
+            f"episode_id={ids_label}, target_date={logical_date.isoformat()}, "
+            f"delivered_date={result.get('delivered_date')}, {flags})."
+        )
+        print(message)
+        _write_summary(f"- verify-delivery — already_delivered_prior_date {message}")
+        return result
+
+    verified_ids = (result.get("episode_ids") if isinstance(result, dict) else None) or []
+    if verified_ids:
+        ep_label = ",".join(str(i) for i in verified_ids)
+        status = result.get("status") or {}
+    else:
+        row, status = find_delivered_row(
+            rows, logical_date, slot, episode_id, required_platforms=required
+        )
+        ep_label = str(row.get("episode_id")) if row and row.get("episode_id") is not None else (episode_id or "none")
     flags = ", ".join(f"{name}={status[name]}" for name in required)
     message = (
         "Platform receipts verified in private storage "
@@ -480,6 +598,7 @@ def verify_delivery(
     )
     print(message)
     _write_summary(f"- verify-delivery — executed {message}")
+    return result
 
 
 def main():
@@ -512,6 +631,9 @@ def main():
             os.environ["INPUT_SLOT"],
             os.getenv("INPUT_EP", ""),
             target_date=opts.target_date,
+            action=os.getenv("INPUT_ACTION", ""),
+            day=os.getenv("INPUT_DAY", ""),
+            date=os.getenv("INPUT_DATE", ""),
         )
     elif opts.mode == "seed":
         if db.read(STATE, True):
@@ -521,13 +643,13 @@ def main():
         restore(db, root, temp)
     elif opts.mode == "save":
         marker = temp / "cloud-state.json"
-        updated = save(
+        save(
             db,
             root,
             json.loads(marker.read_text()),
             target_date=opts.target_date,
+            marker_path=marker,
         )
-        marker.write_text(json.dumps(updated))
     else:
         from core.ci.cloud_media import media
 

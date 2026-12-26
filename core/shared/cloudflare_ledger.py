@@ -19,7 +19,7 @@ from typing import Any, Callable
 
 logger = logging.getLogger("core.cloudflare_ledger")
 
-DEFAULT_NEURONS_PER_IMAGE = 260
+DEFAULT_NEURONS_PER_IMAGE = 200
 DEFAULT_DAILY_NEURONS = 10000
 KEEP_DAYS = 7
 

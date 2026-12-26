@@ -1,6 +1,8 @@
 """Map public workflow choices to argument vectors. No shell interpolation."""
 
 import os
+from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -34,6 +36,15 @@ COMMON = (
         "collect_analytics",
     }
 )
+
+
+def _topics_accepts_date():
+    topics_path = Path(__file__).resolve().parents[1] / "topics.py"
+    try:
+        source = topics_path.read_text(encoding="utf8")
+    except OSError:
+        return False
+    return bool(re.search(r"""add_argument\(\s*["']--date["']""", source))
 
 
 def commands(env):
@@ -91,7 +102,7 @@ def commands(env):
     if action == "nightly":
         return [["-m", "core.ci.nightly", "--channel", channel, mode] + date_flag]
     if action == "create_scripts":
-        return [["-m", "core.topics", "--channel", channel, mode]]
+        return [["-m", "core.topics", "--channel", channel, mode] + (date_flag if _topics_accepts_date() else [])]
     if action in SHARED:
         batch = env.get("INPUT_BATCH_SIZE")
         options = (
@@ -111,7 +122,7 @@ def commands(env):
     if action == "regenerate_ep":
         if not env.get("INPUT_EP"):
             raise ValueError("regenerate_ep requires ep")
-        return [runner + ["--ep", env["INPUT_EP"], "--force", mode]]
+        return [runner + ["--ep", env["INPUT_EP"], "--force", mode] + date_flag]
     if action == "schedule_days":
         return [
             runner
@@ -232,6 +243,15 @@ def main():
     slot = os.environ.get("INPUT_SLOT", "")
     target_date = _effective_target_date(os.environ)
     child_env = dict(os.environ, TARGET_DATE=target_date)
+    outcome_path_str = (child_env.get("DISPATCH_OUTCOME_PATH") or "").strip()
+    if not outcome_path_str and (child_env.get("RUNNER_TEMP") or "").strip():
+        outcome_path_str = str(Path(child_env["RUNNER_TEMP"]) / "dispatch_outcome.json")
+        child_env["DISPATCH_OUTCOME_PATH"] = outcome_path_str
+    if outcome_path_str and action in {"publish_next", "run_slot", "run_catchup"}:
+        try:
+            Path(outcome_path_str).unlink(missing_ok=True)
+        except OSError:
+            pass
     for call in commands(child_env):
         try:
             if defer_long_prep(call):

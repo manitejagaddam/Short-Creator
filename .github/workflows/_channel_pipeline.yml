@@ -380,11 +380,15 @@ jobs:
           INPUT_IG_MODE: ${{ inputs.ig_schedule_mode }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
+          DISPATCH_OUTCOME_PATH: ${{ runner.temp }}/dispatch_outcome.json
         run: |
           python -m core.ci.private_run core.ci.dispatch
 
       - name: Checkpoint Shorts before optional long and devotional preparation
         if: always() && inputs.action == 'create_scripts' && steps.credentials.outcome == 'success' && inputs.save_runtime
+        env:
+          TARGET_DATE: ${{ steps.gate.outputs.target_date || inputs.target_date || inputs.date || '' }}
+          INPUT_SCHEDULE: ${{ inputs.schedule }}
         uses: ./.github/actions/persist-state
 
       - name: Prepare long script within remaining quota
@@ -469,7 +473,7 @@ jobs:
 
       - name: Verify both platform receipts for the requested Short
         if: >-
-          always() && steps.credentials.outcome == 'success' && inputs.save_runtime
+          !cancelled() && steps.credentials.outcome == 'success' && inputs.save_runtime
           && inputs.dry_run != 'true' && inputs.action != 'dry_run'
           && (
             (inputs.action == 'run_catchup' && inputs.due_gate == 'true' && inputs.slot != 'all')
@@ -477,11 +481,15 @@ jobs:
             || (inputs.action == 'run_slot' && (inputs.day == '' || inputs.date != ''))
           )
         env:
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_DAY: ${{ inputs.day }}
+          INPUT_DATE: ${{ inputs.date }}
           INPUT_SLOT: ${{ inputs.slot }}
           INPUT_EP: ${{ inputs.ep }}
           TARGET_DATE: ${{ steps.gate.outputs.target_date || inputs.target_date || inputs.date || '' }}
           INPUT_SCHEDULE: ${{ inputs.schedule }}
           PERSIST_OUTCOME: ${{ steps.persist.outcome }}
+          DISPATCH_OUTCOME_PATH: ${{ runner.temp }}/dispatch_outcome.json
         run: python -m core.ci.cloud_state verify-delivery "$AI_CHANNEL"
 
       - name: Confirm long video priority after saving the channel

@@ -220,28 +220,12 @@ def get_ist_now() -> dt.datetime:
 
 
 def get_whisper_settings() -> dict[str, str]:
-    """Load `ZINKER_WHISPER_*` / `WHISPER_*` settings after `load_zinker_env()`."""
+    """Load strictly prefixed `ZINKER_WHISPER_*` settings after `load_zinker_env()`."""
     load_zinker_env()
-    backend = (
-        get_zinker_setting("ZINKER_WHISPER_BACKEND")
-        or os.getenv("WHISPER_BACKEND", "")
-        or "faster-whisper"
-    ).strip()
-    model_size = (
-        get_zinker_setting("ZINKER_WHISPER_MODEL_SIZE")
-        or os.getenv("WHISPER_MODEL_SIZE", "")
-        or "base"
-    ).strip()
-    device = (
-        get_zinker_setting("ZINKER_WHISPER_DEVICE")
-        or os.getenv("WHISPER_DEVICE", "")
-        or "auto"
-    ).strip()
-    compute_type = (
-        get_zinker_setting("ZINKER_WHISPER_COMPUTE_TYPE")
-        or os.getenv("WHISPER_COMPUTE_TYPE", "")
-        or "int8"
-    ).strip()
+    backend = (get_zinker_setting("ZINKER_WHISPER_BACKEND") or "faster-whisper").strip()
+    model_size = (get_zinker_setting("ZINKER_WHISPER_MODEL_SIZE") or "base").strip()
+    device = (get_zinker_setting("ZINKER_WHISPER_DEVICE") or "auto").strip()
+    compute_type = (get_zinker_setting("ZINKER_WHISPER_COMPUTE_TYPE") or "int8").strip()
     return {
         "backend": backend,
         "model_size": model_size,
