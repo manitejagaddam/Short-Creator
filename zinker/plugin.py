@@ -47,7 +47,6 @@ from zinker.flux_visuals import (
 )
 from zinker.insights_engine import (
     classify_zinker_hook,
-    strip_character_names,
     sync_zinker_insights,
 )
 from zinker.metadata_builder import _strip_names, build_v2_metadata
@@ -232,7 +231,6 @@ class ZinkerPlugin(CreativePlugin):
         creative_ctx: dict[str, Any],
     ) -> tuple[bool, str]:
         """Verify Zinker stickman illustration detail, provenance, and zero-name hygiene."""
-        ep_id = int(ep.get("episode_id") or ep.get("id") or 0)
         story = (creative_ctx or {}).get("story") or {}
         if isinstance(story, dict) and story:
             for field in ("title", "hook", "comment_cta", "youtube_comment_cta", "end_card_text", "lesson"):
@@ -849,7 +847,7 @@ class ZinkerPlugin(CreativePlugin):
                     prompt,
                     system_prompt="You write nameless relatable comedy Shorts hooks. Never use proper character names. Return only JSON.",
                     timeout=25,
-                    max_tokens=140,
+                    max_tokens=600,
                     temperature=0.75,
                     expect_type=dict,
                 )

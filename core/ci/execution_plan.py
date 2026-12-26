@@ -8,10 +8,20 @@ import time
 
 def _status_helpers():
     if __package__:
-        from core.ci.publication_status import IST, resolve_target_date
+        from core.ci.publication_status import (
+            IST,
+            MAX_SCHEDULE_LAG_MINUTES,
+            parse_cron_last_fire,
+            resolve_target_date,
+        )
     else:  # CI bootstrap runs before PyYAML and media dependencies are installed.
-        from publication_status import IST, resolve_target_date
-    return IST, resolve_target_date
+        from publication_status import (
+            IST,
+            MAX_SCHEDULE_LAG_MINUTES,
+            parse_cron_last_fire,
+            resolve_target_date,
+        )
+    return IST, MAX_SCHEDULE_LAG_MINUTES, parse_cron_last_fire, resolve_target_date
 
 
 def _append_summary(message, env=None):
@@ -46,10 +56,23 @@ def _emit_outcome(
     _append_summary(f"- execution_plan — {message}", env)
 
 
-def _env_target_date(env):
-    _, resolve_target_date = _status_helpers()
+def _env_target_context(env):
+    """Return `(logical_date, has_explicit_date, schedule_derived, lag_minutes)`."""
+    _, _, parse_cron_last_fire, resolve_target_date = _status_helpers()
     explicit = (env.get("TARGET_DATE") or env.get("INPUT_DATE") or "").strip()
-    return resolve_target_date(explicit if explicit else None), bool(explicit)
+    if explicit:
+        return resolve_target_date(explicit), True, False, 0
+    schedule = (env.get("INPUT_SCHEDULE") or "").strip()
+    if schedule:
+        derived = parse_cron_last_fire(schedule)
+        if derived is not None:
+            return derived[1], False, True, derived[2]
+    return resolve_target_date(None), False, False, 0
+
+
+def _env_target_date(env):
+    logical_date, has_explicit, _, _ = _env_target_context(env)
+    return logical_date, has_explicit
 
 
 def due_status(channel, target_date=None):
@@ -57,7 +80,7 @@ def due_status(channel, target_date=None):
 
     cmd = [sys.executable, "core/scripts/due_check.py", "--channel", channel]
     if target_date is not None:
-        IST, resolve_target_date = _status_helpers()
+        IST, _, _, resolve_target_date = _status_helpers()
         logical = resolve_target_date(target_date)
         if logical != datetime.now(IST).date():
             cmd.extend(["--now", f"{logical.isoformat()}T23:59:59+05:30"])
@@ -70,21 +93,19 @@ def already_delivered(channel, slot, target_date=None):
     from pathlib import Path
     if __package__:
         from core.ci.cloud_state import CHANNELS
-        from core.ci.publication_status import fully_delivered, resolve_target_date
+        from core.ci.publication_status import (
+            resolve_target_date,
+            slot_already_delivered,
+        )
     else:  # CI bootstrap runs before PyYAML and media dependencies are installed.
         from cloud_state import CHANNELS
-        from publication_status import fully_delivered, resolve_target_date
+        from publication_status import resolve_target_date, slot_already_delivered
 
     folder, _, tracker = CHANNELS[channel]
     path = Path(folder) / "data" / tracker
     logical_date = resolve_target_date(target_date)
-    target_iso = logical_date.isoformat()
-    return any(
-        row.get("slot") == slot
-        and (not row.get("scheduled_date") or str(row.get("scheduled_date"))[:10] == target_iso)
-        and fully_delivered(row, logical_date)
-        for row in json.loads(path.read_text(encoding="utf8"))["episodes"]
-    )
+    rows = json.loads(path.read_text(encoding="utf8"))["episodes"]
+    return slot_already_delivered(rows, logical_date, slot)
 
 
 def bonus_blocker(channel, target_date=None):
@@ -108,20 +129,37 @@ def bonus_blocker(channel, target_date=None):
 def plan(env):
     from datetime import datetime
 
-    IST, _ = _status_helpers()
+    IST, MAX_SCHEDULE_LAG_MINUTES, _, _ = _status_helpers()
     action = env.get("INPUT_ACTION") or "run_catchup"
     channel = env["INPUT_CHANNEL"]
     slot = env.get("INPUT_SLOT") or ""
-    logical_date, has_explicit_date = _env_target_date(env)
+    logical_date, has_explicit_date, schedule_derived, lag_minutes = _env_target_context(env)
     logical_iso = logical_date.isoformat()
     today_ist = datetime.now(IST).date()
+    use_target_date = has_explicit_date or schedule_derived
 
     if env.get("INPUT_DRY_RUN") == "true" or action == "dry_run":
         return "python"
     if action == "nightly":
+        if schedule_derived and (logical_date < today_ist or lag_minutes > MAX_SCHEDULE_LAG_MINUTES):
+            reason = (
+                f"schedule_lag_{lag_minutes}m_crossed_midnight"
+                if logical_date < today_ist
+                else f"schedule_lag_{lag_minutes}m"
+            )
+            _emit_outcome(
+                "late_missed_window",
+                channel,
+                mode="skip",
+                slot=slot or "bonus_2300",
+                target_date=logical_iso,
+                reason=reason,
+                env=env,
+            )
+            return "skip"
         reason = (
             bonus_blocker(channel, target_date=logical_date)
-            if has_explicit_date
+            if use_target_date
             else bonus_blocker(channel)
         )
         if reason:
@@ -144,12 +182,34 @@ def plan(env):
         env.get("EVENT_NAME") == "schedule" or env.get("INPUT_DUE_GATE") == "true"
     )
     targeted = any(env.get("INPUT_" + key) for key in ("EP", "DAY", "DATE"))
+    if (
+        schedule_derived
+        and env.get("EVENT_NAME") == "schedule"
+        and env.get("INPUT_FORCE") != "true"
+        and action in ("create_scripts", "long_step")
+        and (logical_date < today_ist or lag_minutes > MAX_SCHEDULE_LAG_MINUTES)
+    ):
+        reason = (
+            f"schedule_lag_{lag_minutes}m_crossed_midnight"
+            if logical_date < today_ist
+            else f"schedule_lag_{lag_minutes}m"
+        )
+        _emit_outcome(
+            "late_missed_window",
+            channel,
+            mode="skip",
+            slot=slot or "all",
+            target_date=logical_iso,
+            reason=reason,
+            env=env,
+        )
+        return "skip"
     if (action == "run_catchup" and scheduled
             and not targeted and env.get("INPUT_FORCE") != "true"
             and slot not in ("", "all")):
         delivered = (
             already_delivered(channel, slot, target_date=logical_date)
-            if has_explicit_date
+            if use_target_date
             else already_delivered(channel, slot)
         )
         if delivered:
@@ -163,6 +223,22 @@ def plan(env):
                 env=env,
             )
             return "skip"
+        if schedule_derived and (logical_date < today_ist or lag_minutes > MAX_SCHEDULE_LAG_MINUTES):
+            reason = (
+                f"schedule_lag_{lag_minutes}m_crossed_midnight"
+                if logical_date < today_ist
+                else f"schedule_lag_{lag_minutes}m"
+            )
+            _emit_outcome(
+                "late_missed_window",
+                channel,
+                mode="skip",
+                slot=slot,
+                target_date=logical_iso,
+                reason=reason,
+                env=env,
+            )
+            return "skip"
     targeted = targeted or slot not in ("", "all")
     if (
         action == "run_catchup"
@@ -172,7 +248,7 @@ def plan(env):
     ):
         rc = (
             due_status(channel, target_date=logical_date)
-            if has_explicit_date
+            if use_target_date
             else due_status(channel)
         )
         if rc == 10:

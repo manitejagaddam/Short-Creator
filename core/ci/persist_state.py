@@ -163,7 +163,10 @@ def reconcile(path, base, ours, remote, work):
 
 
 def publish(branch, paths, message, channel):
-    root = {"tiny_genius": "tinygenius", "zinker": "zinker"}[channel]
+    from core.config import ChannelRegistry, REPO_ROOT
+
+    cfg = ChannelRegistry.load(channel)
+    root = cfg.paths.root.relative_to(REPO_ROOT).as_posix()
     git("check-ref-format", "--branch", branch)
     changes = {}
     for raw_rel in paths:

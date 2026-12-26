@@ -51,11 +51,10 @@ Shared engine: `core/` (`core/runner.py` `BasePipelineRunner`, `core/storage.py`
 - **Zinker queue:** `zinker/queue_extender.py` appends 6–9 LLM premises when pending < 8 (cap 24); `zinker/daily_context.py` supplies
   context; `zinker/story_engine.py` writes scripts (brain + bible + last-40 titles + rotating hook styles; CTA is an on-screen
   end card, last spoken line is the punchline, video loops).
-- **Daily context order:** per-IST-day cache file `*/data/daily_context.json` (committed by CI so runs share it) → Gemini grounded
+- **Daily context order:** per-IST-day cache file `*/data/daily_context.json` (persisted in private Supabase `pipeline-runtime-v1` snapshots so runs share it) → Gemini grounded
   search → DuckDuckGo news (`core/shared/web_search.py`, needs `ddgs` in `requirements-ci.txt`; may be rate-limited from CI IPs) →
   `core/trends.py` → brain-only. Never raises.
-- **Crash safety:** state is saved and synced after EACH episode (`_process_episodes_safely`); CI commit step is `if: always()`,
-  5-attempt fetch/rebase/push loop that fails loudly; duplicate-upload guard (existing URLs + 72 h recent-uploads title match).
+- **Crash safety:** state is saved and synced after EACH episode (`_process_episodes_safely`); CI persists private runtime snapshots to Supabase `pipeline-runtime-v1` (`if: always()`) with compare-and-swap revision checks and SHA-256 readback (`core/ci/cloud_state.py`); duplicate-upload guard (existing URLs + 72 h recent-uploads title match).
 - **Retry cap:** after 3 failed attempts an episode gets `quarantined: true` (stays `pending`, skipped by catch-up);
   `--ep N --force` clears `attempts/last_error/quarantined`. Quota/“not due yet” postponements do not count.
 - **YouTube quota ledger:** `core/shared/quota_ledger.py` → `<data_dir>/quota_ledger.json` (Pacific-date keys). ~2,150 units/episode with
@@ -94,14 +93,24 @@ npm --prefix tinygenius/web run build              # also run lint
 Live/CI actions (`run_catchup`, `schedule_days`, `regenerate_ep`, `collect_analytics`, `sunday_analytics`, `prepare_script_batch`,
 `trend_daily`, `token_health`, …) are dispatched through the workflows, not run locally.
 
-## Data files (committed back by CI — avoid hand-editing while a run could be in flight)
-`tinygenius/data/{episodes_status,playlists,insights_history,content_brain,slot_recommendations,engagement_inbox,quota_ledger,daily_context}.json`,
-`zinker/data/{stickman_episodes,playlists,series_bible,content_brain,insights_history,…}.json`. `episodes_status.json` is ~300 KB and rewritten
-many times a day — expect rebase conflicts when pushing local changes to these; the CI push loop resolves in favour of the CI-written state.
+**Local pre-push checks (required because GitHub Pro branch protection/rulesets return HTTP 403 on this private free-tier repo):**
+```powershell
+ruff check --no-cache --select F821,F811 --exclude '*.ipynb' core tinygenius zinker script_creator tests
+ruff check --no-cache --select F401 --exclude '*.ipynb' core tinygenius zinker script_creator tests
+actionlint
+PYTHONPATH=. python -m unittest discover -s tests -v
+```
+
+## Data files (persisted in private Supabase `pipeline-runtime-v1`, not committed by CI)
+Live runtime files (`tinygenius/data/{episodes_status,playlists,insights_history,content_brain,slot_recommendations,engagement_inbox,quota_ledger,daily_context}.json`,
+`zinker/data/{stickman_episodes,playlists,series_bible,content_brain,insights_history,…}.json`) are stored in private Supabase Storage via
+`pipeline-runtime-v1` (`core/ci/cloud_state.py`) rather than committed back to git by CI. To inspect live state locally in a clean temp
+checkout, set `RUNNER_TEMP` and run `python -m core.ci.cloud_state restore tiny_genius` or `python -m core.ci.cloud_state restore zinker`.
 
 ## Supabase gotchas
-- Tiny Genius and Zinker use **separate Supabase projects**. Zinker schema: `zinker/supabase/init_zinker_schema.sql` (run in the Zinker
-  project only). The Zinker slot check must allow `afternoon_1430`.
+- Tiny Genius and Zinker use **separate Supabase projects**. **Skip re-running `zinker/supabase/init_zinker_schema.sql`** — it re-introduces
+  the vulnerable `user_metadata` RLS check and creates `story_override` as `text`. Follow [`docs/db-persistence-upgrade.md`](docs/db-persistence-upgrade.md)
+  and apply the idempotent `20261223223000_harden_persistence_and_rls.sql` migration in each project only. The Zinker slot check must allow `afternoon_1430` and `bonus_2300`.
 - The Supabase SQL editor runs a pasted file as **one transaction**: an error rolls back everything before it, and long scripts that take
   table locks can deadlock with the dashboard's background Advisor queries. Keep SQL idempotent **and lock-light** (conditional
   `do $$` blocks, `drop policy if exists` before `create policy`, no unconditional `alter table`); close the Advisors tab when running.

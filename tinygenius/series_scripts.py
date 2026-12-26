@@ -62,6 +62,7 @@ def attach(cfg, original, script):
 def prepare_ahead(cfg, episodes, day, client):
     from itertools import islice
 
+    from core.story_review import StoryRevision
     from core.topics import write_story
     from tinygenius.devotional_series import KRISHNA
     from tinygenius.story_library import saved_script, upcoming
@@ -84,6 +85,11 @@ def prepare_ahead(cfg, episodes, day, client):
             if not saved_script(bank, topic):
                 try:
                     ep = write_story(cfg, {}, topic, client)
+                except StoryRevision:
+                    print(
+                        "::warning::Paused script preparation (story_revision). Saved chapters will be reused."
+                    )
+                    return
                 except ValueError as exc:
                     if str(exc) != "Writer returned no JSON":
                         raise
@@ -96,8 +102,10 @@ def prepare_ahead(cfg, episodes, day, client):
 
 def main():
     import datetime as dt
+    import os
     from zoneinfo import ZoneInfo
 
+    from core.ci.publication_status import resolve_target_date
     from core.runner import ChannelRegistry
     from core.shared.llm_router import LLMClient
 
@@ -105,10 +113,16 @@ def main():
     episodes = json.loads(cfg.paths.episodes_file.read_text(encoding="utf8"))[
         "episodes"
     ]
+    raw_target = (os.environ.get("TARGET_DATE") or os.environ.get("INPUT_DATE") or "").strip()
+    logical_date = (
+        resolve_target_date(raw_target)
+        if raw_target
+        else dt.datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    )
     prepare_ahead(
         cfg,
         episodes,
-        dt.datetime.now(ZoneInfo("Asia/Kolkata")).date(),
+        logical_date,
         LLMClient(cfg.get_llm_config()),
     )
 

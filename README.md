@@ -15,8 +15,8 @@ python -m playwright install chromium
 python -m unittest discover -s tests -v
 actionlint
 yamllint .github core/channels
-ruff check --select F821,F811 --exclude '*.ipynb' core tinygenius zinker tests
-ruff check --select F401 core/ci core/pipeline core/analytics tests
+ruff check --select F821,F811 --exclude '*.ipynb' core tinygenius zinker script_creator tests
+ruff check --select F401 --exclude '*.ipynb' core tinygenius zinker script_creator tests
 ```
 
 On the prepared Codex machine, use the existing virtual environment and set `PLAYWRIGHT_BROWSERS_PATH=0` to use the configured system Chromium. The base manifest includes imports required by channel plugins, including OpenCV and the Playwright Python library. The full CI manifest adds speech and alignment dependencies. Development adds lint tools.
@@ -53,16 +53,18 @@ The numbered workflow names organize the Actions menu. Keep those filenames and 
 
 | Entry point | UTC start times | India start times |
 | --- | --- | --- |
-| Both channels, script preparation | 00:15 | 05:45 |
-| 01 Tiny Genius, regular Shorts | 02:00, 07:00, 11:00, 13:30 | 07:30, 12:30, 16:30, 19:00 |
+| Both channels, script preparation | 00:17, 02:17 | 05:47, 07:47 (paired retry) |
+| 01 Tiny Genius, regular Shorts | 04:00, 07:00, 11:00, 13:30 | 09:30 (`slot_1_0730`), 12:30, 16:30, 19:00 |
 | 02 Zinker, regular Shorts | 03:30, 09:00, 14:30 | 09:00, 14:30, 20:00 |
+| 04 · Zinker · Originals (Manga) | 06:00 (backup 06:30); Sun 17:40 | 11:30 (backup 12:00); Sun 23:10 |
 | Both channels, long video step | 16:50 | 22:20 |
 | 03 Weekly analytics | Sunday 15:55 | Sunday 21:25 |
 | Optional bonus | 17:30 | 23:00 |
-| 05 Quality checks | Pull request or manual | Same trigger |
+| 07 · Monitoring · Daily Shorts Watchdog | 03:13, 10:13, 16:13 | 08:43, 15:43, 21:43 |
+| 05 Quality checks | Push to `main`, pull request, or manual | Same trigger |
 | 06 Render diagnostics | Manual, both channels | Same trigger |
 
-GitHub Actions schedules both channel workflows independently. A second trigger one hour after each regular slot checks saved YouTube and Instagram receipts before installing rendering tools. GitHub queue delays and platform processing can shift delivery times.
+The Cloudflare Worker dispatcher (`core/ci/scheduler_worker/worker.js`) is the primary punctual trigger: it sends `workflow_dispatch` at exact UTC minutes with an immutable IST `target_date` for Shorts, script preparation, long steps, and nightly jobs. GitHub Actions `schedule:` crons remain as backup/retry triggers. A second trigger one hour after each regular slot checks saved YouTube and Instagram receipts before installing rendering tools. GitHub queue delays and platform processing can shift backup cron delivery times.
 
 At 23:00 IST each channel may add one Short only after all seven regular slots have both receipts and that channel’s 22:20 long step has saved a complete batch or finished publishing. Zinker also allows a fully prepared video awaiting its release date. A missing, failed or incomplete checkpoint blocks the bonus. The job checks image and upload budgets before writing and again before rendering, preserves backup stories and rejects duplicate allocations. The start window closes at 23:40 IST. Cloudflare remains the AI image provider.
 
@@ -70,11 +72,11 @@ Ordinary Shorts use Cloudinary while awaiting delivery. After both platform rece
 
 The long step starts 140 minutes after Zinker's final regular slot so its 120-minute upload gap can elapse. A delayed evening job may count the previous IST day's seven regular Shorts until 05:30 IST, when Cloudflare's UTC allocation resets. Image and YouTube reserves still use current demand. When regular media is incomplete, an untargeted long step can prepare text only within the shared script budget. The daily image ceilings of 12 for Tiny Genius and 15 for Zinker allow up to 36 and 44 scenes respectively in three batches if enough free quota remains.
 
-At 05:45 IST, `core.topics` selects up to two distinct candidates per slot from encyclopedia extracts or the past week of ScienceDaily stories. It ranks them locally and asks for a story per open slot. Repeated lines, character dialogue or missing Tenglish can trigger one focused revision. A single narrator tells each story, with a 90-second video limit. Tiny Genius runs the scripture library, technology, a separate devotional story and a current educational story in spoken Tenglish. Zinker runs school, friends and everyday comedy. Prepared scripts and existing media stay in the queue. Each successful story saves independently. A due slot without a draft can retry during catch-up. No scheduled graph, reserve refill or bonus run remains.
+At 05:47 IST (paired retry 07:47 IST), `core.topics` selects up to two distinct candidates per slot from encyclopedia extracts or the past week of ScienceDaily stories. It ranks them locally and asks for a story per open slot. Repeated lines, character dialogue or missing Tenglish can trigger one focused revision. A single narrator tells each story, with a 90-second video limit. Tiny Genius runs the scripture library, technology, a separate devotional story and a current educational story in spoken Tenglish. Zinker runs school, friends and everyday comedy. Prepared scripts and existing media stay in the queue. Each successful story saves independently. A due slot without a draft can retry during catch-up. No scheduled graph, reserve refill or bonus run remains.
 
 ### Tiny Genius story library
 
-The 07:30 IST serial starts with [Bhagavata Purana, Canto 10](https://vedabase.io/en/library/sb/10/). Its 90 chapters have 124 story beats. The [14 previously scripted stories](docs/krishna_leela.md) are reused at the corresponding points. A chapter can take several days. Each Short has one Tenglish narrator, original wording and an independent publication receipt. A missing receipt holds that storyline in place. A transient source outage uses the curated brief. The 16:30 slot separately starts Ramayana (21 days), followed by Durga (7 days) and the regular deity rotation. The 12:30 and 19:00 slots cover technology and general education.
+The 09:30 IST serial (`slot_1_0730`) starts with [Bhagavata Purana, Canto 10](https://vedabase.io/en/library/sb/10/). Its 90 chapters have 124 story beats. The [14 previously scripted stories](docs/krishna_leela.md) are reused at the corresponding points. A chapter can take several days. Each Short has one Tenglish narrator, original wording and an independent publication receipt. A missing receipt holds that storyline in place. A transient source outage uses the curated brief. The 16:30 slot separately starts Ramayana (21 days), followed by Durga (7 days) and the regular deity rotation. The 12:30 and 19:00 slots cover technology and general education.
 
 After daily preparation, spare script quota fills a rolling two-week window for both serials. Each script is saved immediately in `series_scripts.json`. Append new books to `tinygenius/data/story_library.json` with a unique key, name, source canto, starting chapter, appearance and an ordered list of chapters. Each inner list holds the beats for one chapter. Never reorder published entries. Dhruva and Prahlada are queued after Krishna. Add the next book before the queue runs out. Review source suitability and write original briefs for each new book.
 
@@ -94,7 +96,7 @@ See the [sample Shorts](docs/short_story_examples.md) for narration and visual t
 
 ### Recover an unpublished video
 
-The manual `publish_next` action can publish one Short immediately, including a later slot today. It skips normal spacing, keeps the three-per-day limit and checks existing upload receipts. Choose a specific slot for targeted recovery. Scheduled jobs keep their usual timing.
+The manual `publish_next` action can publish one Short immediately, including a later slot today. It skips normal spacing, keeps the channel's daily limit (4/day for Tiny Genius, 3/day for Zinker) and checks existing upload receipts. Choose a specific slot for targeted recovery. Scheduled jobs keep their usual timing.
 
 Check the **Verify private Cloudinary originals** step. The private Supabase bucket `pipeline-private` holds Cloudinary recovery receipts under `receipts/` and artwork references under `artwork/`. Download authenticated originals from Cloudinary using the stored public IDs, verify SHA-256 and reconcile platform receipts before retrying.
 
@@ -133,5 +135,5 @@ The explicit secret mappings in each caller are authoritative. Zinker normally u
 
 1. Review the failing step, summary and private recovery receipts. Check both remote state and platform upload IDs before retrying a publishing job. Persistent upload URLs protect against duplicate work.
 2. For incomplete long episodes, inspect staged URLs, rendered scene IDs, status, UTC prep date and quotas. Restore missing assets before forcing new generation. Never reset a published episode solely because a runner timed out.
-3. The state writer uses a temporary Git index and up to five attempts against the latest remote head. It merges episode progress and preserves known upload links. Conflicting generated reports and ledgers favor the current run. If retries fail, reconcile the recorded platform IDs and remote catalog before another live run.
+3. Runtime state is saved to private Supabase Storage under `pipeline-runtime-v1` (`core/ci/cloud_state.py`) with compare-and-swap revision checks and SHA-256 readback verification (replacing the legacy Git-index writer `core/ci/persist_state.py`). A concurrent write fails loudly without overwriting the newer snapshot; reconcile recorded platform IDs and the remote snapshot before retrying a live run.
 4. To add a channel, copy the channel template, implement the plugin, and give it separate data, credential bindings, locks, dispatch options and a concurrency group. Register the slug in configuration, CI dispatch, state path validation, credential cleanup and schedule routing. Add offline tests for its CLI, schedule, metadata and state recovery before enabling publishing.

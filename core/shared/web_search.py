@@ -15,11 +15,90 @@ from __future__ import annotations
 
 import html
 import re
+import threading
 import time
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 from urllib.parse import parse_qs, unquote, urlparse
 
 _UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+
+SEARCH_STATUSES: frozenset[str] = frozenset({
+    "ok_rows",
+    "ok_empty",
+    "http_challenge",
+    "http_error",
+    "timeout",
+    "exception",
+})
+SEARCH_STATUS_PRIORITY: dict[str, int] = {
+    "http_challenge": 5,
+    "timeout": 4,
+    "http_error": 3,
+    "exception": 2,
+    "ok_rows": 1,
+    "ok_empty": 0,
+    "unknown": -1,
+}
+_CHALLENGE_HTML_RE = re.compile(r"anomaly-modal|challenge-form|cc-captcha|verify you are human", re.IGNORECASE)
+_CHALLENGE_EXC_RE = re.compile(r"\b202\b|ratelimit|rate[\s_-]?limit|challenge|captcha|anomaly", re.IGNORECASE)
+_META_LOCAL = threading.local()
+
+
+def _make_search_meta(backend: str, status: str, raw: int, elapsed_ms: int) -> dict[str, Any]:
+    safe_backend = backend if backend in {"library", "library_news", "html", "none"} else "none"
+    safe_status = status if status in SEARCH_STATUSES else "exception"
+    return {
+        "backend": safe_backend,
+        "status": safe_status,
+        "raw": max(0, int(raw)),
+        "elapsed_ms": max(0, int(elapsed_ms)),
+    }
+
+
+def _set_last_search_meta(meta: dict[str, Any] | None) -> None:
+    _META_LOCAL.last = dict(meta) if isinstance(meta, dict) else None
+
+
+def get_last_search_meta() -> dict[str, Any] | None:
+    """Return a copy of the latest sanitized search metadata on this thread, or None."""
+    meta = getattr(_META_LOCAL, "last", None)
+    return dict(meta) if isinstance(meta, dict) else None
+
+
+def reset_last_search_meta() -> None:
+    """Clear thread-local search metadata before a call (useful with mocked callers)."""
+    _META_LOCAL.last = None
+
+
+def _is_timeout_exc(exc: BaseException) -> bool:
+    name = type(exc).__name__.lower()
+    if "timeout" in name:
+        return True
+    try:
+        import requests
+
+        if isinstance(exc, requests.Timeout):
+            return True
+    except Exception:
+        pass
+    return "timed out" in str(exc).lower()
+
+
+def _classify_search_exc(exc: BaseException) -> str:
+    if _is_timeout_exc(exc):
+        return "timeout"
+    if _CHALLENGE_EXC_RE.search(f"{type(exc).__name__} {exc}"):
+        return "http_challenge"
+    return "exception"
+
+
+def _safe_accept(accept_fn: Callable[[dict[str, str]], bool] | None, row: dict[str, str]) -> bool:
+    if accept_fn is None:
+        return True
+    try:
+        return bool(accept_fn(row))
+    except Exception:
+        return False
 
 
 def _norm(item: dict[str, Any]) -> dict[str, str] | None:
@@ -34,6 +113,8 @@ def _norm(item: dict[str, Any]) -> dict[str, str] | None:
 def _via_library(
     query: str, *, region: str, timelimit: str | None, max_results: int, safesearch: str, kind: str = "text"
 ) -> list[dict[str, str]]:
+    backend = "library_news" if kind == "news" else "library"
+    started = time.monotonic()
     DDGS = None
     try:
         from ddgs import DDGS  # type: ignore[no-redef]
@@ -41,15 +122,23 @@ def _via_library(
         try:
             from duckduckgo_search import DDGS  # type: ignore[no-redef]
         except Exception:
+            elapsed = int((time.monotonic() - started) * 1000)
+            _set_last_search_meta(_make_search_meta(backend, "exception", 0, elapsed))
             return []
     try:
         with DDGS(timeout=12) as ddgs:  # type: ignore[misc]
             fn = ddgs.news if kind == "news" and hasattr(ddgs, "news") else ddgs.text
             raw = fn(query, region=region, safesearch=safesearch, timelimit=timelimit, max_results=max_results)
             rows = list(raw or [])
-    except Exception:
+    except Exception as exc:
+        elapsed = int((time.monotonic() - started) * 1000)
+        status = _classify_search_exc(exc)
+        _set_last_search_meta(_make_search_meta(backend, status, 0, elapsed))
         return []
     out = [n for n in (_norm(r) for r in rows if isinstance(r, dict)) if n]
+    elapsed = int((time.monotonic() - started) * 1000)
+    status = "ok_rows" if out else "ok_empty"
+    _set_last_search_meta(_make_search_meta(backend, status, len(rows), elapsed))
     return out[:max_results]
 
 
@@ -60,6 +149,7 @@ _RESULT_RE = re.compile(
 
 
 def _via_html(query: str, *, region: str, timelimit: str | None, max_results: int, safesearch: str) -> list[dict[str, str]]:
+    started = time.monotonic()
     try:
         import requests
 
@@ -68,10 +158,18 @@ def _via_html(query: str, *, region: str, timelimit: str | None, max_results: in
             params["df"] = timelimit
         params["kp"] = "1" if safesearch == "on" else "-1"
         resp = requests.post("https://html.duckduckgo.com/html/", data=params, headers={"User-Agent": _UA}, timeout=12)
-        if not resp.ok:
+        status_code = getattr(resp, "status_code", None)
+        if status_code == 202:
+            elapsed = int((time.monotonic() - started) * 1000)
+            _set_last_search_meta(_make_search_meta("html", "http_challenge", 0, elapsed))
             return []
+        if not resp.ok:
+            elapsed = int((time.monotonic() - started) * 1000)
+            _set_last_search_meta(_make_search_meta("html", "http_error", 0, elapsed))
+            return []
+        body_text = resp.text or ""
         out: list[dict[str, str]] = []
-        matches = list(_RESULT_RE.finditer(resp.text))
+        matches = list(_RESULT_RE.finditer(body_text))
         for i, m in enumerate(matches):
             href = html.unescape(m.group("href"))
             if "uddg=" in href:
@@ -79,16 +177,114 @@ def _via_html(query: str, *, region: str, timelimit: str | None, max_results: in
             strip = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s or "")).strip()  # noqa: E731
             # Bound the snippet by its own result. An optional group following
             # a lazy wildcard otherwise succeeds immediately with no body.
-            end = matches[i+1].start() if i+1 < len(matches) else len(resp.text)
-            snippet = re.search(r'<a[^>]+class="result__snippet"[^>]*>(.*?)</a>', resp.text[m.end():end], re.S)
+            end = matches[i+1].start() if i+1 < len(matches) else len(body_text)
+            snippet = re.search(r'<a[^>]+class="result__snippet"[^>]*>(.*?)</a>', body_text[m.end():end], re.S)
             n = _norm({"title": strip(m.group("title")), "body": strip(snippet[1] if snippet else ""), "href": href})
             if n:
                 out.append(n)
             if len(out) >= max_results:
                 break
+        elapsed = int((time.monotonic() - started) * 1000)
+        if out:
+            status = "ok_rows"
+        elif _CHALLENGE_HTML_RE.search(body_text):
+            status = "http_challenge"
+        else:
+            status = "ok_empty"
+        _set_last_search_meta(_make_search_meta("html", status, len(matches), elapsed))
         return out
-    except Exception:
+    except Exception as exc:
+        elapsed = int((time.monotonic() - started) * 1000)
+        status = "timeout" if _is_timeout_exc(exc) else "exception"
+        _set_last_search_meta(_make_search_meta("html", status, 0, elapsed))
         return []
+
+
+def _pick_meta(prev: dict[str, Any] | None, current: dict[str, Any]) -> dict[str, Any]:
+    if prev is None:
+        return current
+    prev_p = SEARCH_STATUS_PRIORITY.get(str(prev.get("status") or ""), -1)
+    curr_p = SEARCH_STATUS_PRIORITY.get(str(current.get("status") or ""), -1)
+    if prev_p > curr_p:
+        return prev
+    return current
+
+
+def ddg_text_with_meta(
+    query: str,
+    *,
+    max_results: int = 6,
+    region: str = "in-en",
+    timelimit: str | None = "d",
+    safesearch: str = "on",
+    kind: str = "text",
+    accept_fn: Callable[[dict[str, str]], bool] | None = None,
+) -> tuple[list[dict[str, str]], dict[str, Any]]:
+    """Return ``(rows, meta)`` with sanitized ``{backend, status, raw, elapsed_ms}``. Never raises.
+
+    When provided, ``accept_fn`` MUST be pure (no side effects or counters) because backends
+    may fall through and invoke it across multiple attempts. ``ok_rows`` is preserved over
+    ``ok_empty`` when a backend returned raw rows that were all rejected by ``accept_fn``.
+    """
+    q = str(query or "").strip()
+    if not q:
+        meta = _make_search_meta("none", "ok_empty", 0, 0)
+        _set_last_search_meta(meta)
+        return [], meta
+
+    last_meta: dict[str, Any] | None = None
+
+    def _run(backend_name: str, fn: Callable[..., list[dict[str, str]]], **kwargs: Any) -> list[dict[str, str]]:
+        nonlocal last_meta
+        _set_last_search_meta(None)
+        started = time.monotonic()
+        try:
+            rows = list(fn(q, **kwargs) or [])
+        except Exception as exc:
+            elapsed = int((time.monotonic() - started) * 1000)
+            st = "timeout" if _is_timeout_exc(exc) else "exception"
+            meta = _make_search_meta(backend_name, st, 0, elapsed)
+            last_meta = _pick_meta(last_meta, meta)
+            _set_last_search_meta(last_meta)
+            return []
+        elapsed = int((time.monotonic() - started) * 1000)
+        meta = get_last_search_meta()
+        if meta is None:
+            meta = _make_search_meta(backend_name, "ok_rows" if rows else "ok_empty", len(rows), elapsed)
+        last_meta = _pick_meta(last_meta, meta)
+        _set_last_search_meta(last_meta)
+        return rows
+
+    if kind == "news":
+        rows = _run(
+            "library_news",
+            _via_library,
+            region=region,
+            timelimit=timelimit,
+            max_results=max_results,
+            safesearch=safesearch,
+            kind="news",
+        )
+        usable = [r for r in rows if _safe_accept(accept_fn, r)]
+        if usable:
+            return usable, dict(last_meta or _make_search_meta("library_news", "ok_rows", len(rows), 0))
+
+    for backend_name, backend in (("library", _via_library), ("html", _via_html)):
+        rows = _run(
+            backend_name,
+            backend,
+            region=region,
+            timelimit=timelimit,
+            max_results=max_results,
+            safesearch=safesearch,
+        )
+        usable = [r for r in rows if _safe_accept(accept_fn, r)]
+        if usable:
+            return usable, dict(last_meta or _make_search_meta(backend_name, "ok_rows", len(rows), 0))
+
+    final_meta = dict(last_meta or _make_search_meta("none", "ok_empty", 0, 0))
+    _set_last_search_meta(final_meta)
+    return [], final_meta
 
 
 def ddg_text(
@@ -99,24 +295,25 @@ def ddg_text(
     timelimit: str | None = "d",
     safesearch: str = "on",
     kind: str = "text",
+    accept_fn: Callable[[dict[str, str]], bool] | None = None,
 ) -> list[dict[str, str]]:
     """Return up to ``max_results`` ``{title, body, href}`` dicts for ``query``. Never raises.
 
     ``kind="news"`` uses DuckDuckGo News (real dated articles, far better for "what is happening today")
     and falls back to plain text search when news is empty/unavailable.
+    ``accept_fn``, when provided, MUST be pure (no side effects or counters) and ensures a
+    backend with 0 usable rows falls through to HTML.
     """
-    q = str(query or "").strip()
-    if not q:
-        return []
-    if kind == "news":
-        rows = _via_library(q, region=region, timelimit=timelimit, max_results=max_results, safesearch=safesearch, kind="news")
-        if rows:
-            return rows
-    for backend in (_via_library, _via_html):
-        rows = backend(q, region=region, timelimit=timelimit, max_results=max_results, safesearch=safesearch)
-        if rows:
-            return rows
-    return []
+    rows, _ = ddg_text_with_meta(
+        query,
+        max_results=max_results,
+        region=region,
+        timelimit=timelimit,
+        safesearch=safesearch,
+        kind=kind,
+        accept_fn=accept_fn,
+    )
+    return rows
 
 
 def ddg_multi(
@@ -181,13 +378,18 @@ def is_unsafe_headline(text: str) -> bool:
 
 
 _EDUCATIONAL_SAFE_PHRASES = (
-    (re.compile(r"\b(?:kurukshetra|mahabharata)\s+war\b", re.IGNORECASE), "epic conflict"),
+    (re.compile(r"\b(?:ramayana|kurukshetra|mahabharata)\s+war\b", re.IGNORECASE), "epic conflict"),
     (re.compile(r"\bhas\s+held\b", re.IGNORECASE), "has kept"),
     (re.compile(r"\bheld\s+religious\b", re.IGNORECASE), "kept spiritual"),
+    (re.compile(r"\bheld\s+(?:sacred|revered|to\s+be\s+sacred)\b", re.IGNORECASE), "considered sacred"),
+    (re.compile(r"\b(?:festival|ceremony|fair|mela|utsav|ritual|yajna|procession|celebration)\s+(?:is|are|was|were)\s+held\b", re.IGNORECASE), "ceremony is observed"),
+    (re.compile(r"\b(?:royal|palace|celestial|imperial|king['\u2019]s|ruler['\u2019]s)\s+court\b", re.IGNORECASE), "royal hall"),
+    (re.compile(r"\brow\s+of\s+(?:lamps|pillars|columns|trees|arches|bells|beads|stones|stars|numbers|seats|desks|chairs)\b", re.IGNORECASE), "line of items"),
+    (re.compile(r"\b(?:god|goddess|lord|deity)\s+of\s+(?:fire|death)\b", re.IGNORECASE), "deity of nature"),
     (re.compile(r"\breligious\s+significance\b", re.IGNORECASE), "spiritual significance"),
     (re.compile(r"\bworld\s+religions?\b", re.IGNORECASE), "world traditions"),
     (re.compile(r"\bcycle\s+of\s+birth\s+and\s+death\b", re.IGNORECASE), "cycle of rebirth"),
-    (re.compile(r"\b(?:sacred|yajna|altar)\s+fire\b", re.IGNORECASE), "ceremonial flame"),
+    (re.compile(r"\b(?:sacred|holy|eternal|ceremonial|yajna|altar|homa)\s+fire\b", re.IGNORECASE), "ceremonial flame"),
 )
 _DEVOTIONAL_RELIGION_BLOCK_RE = re.compile(
     r"\b(?:communal|riot\w*|protest\w*|clash\w*|row|politic\w*|terror\w*|attack\w*|kill\w*|murder\w*|violence)\b",
@@ -225,10 +427,15 @@ def is_unsafe_visual_prompt(text: str) -> bool:
 
 
 __all__ = [
+    "SEARCH_STATUSES",
+    "SEARCH_STATUS_PRIORITY",
     "is_unsafe_visual_prompt",
     "is_unsafe_educational_text",
     "ddg_text",
+    "ddg_text_with_meta",
     "ddg_multi",
+    "get_last_search_meta",
+    "reset_last_search_meta",
     "is_generic_title",
     "is_unsafe_headline",
 ]

@@ -64,7 +64,7 @@ from core.config import ChannelRegistry
 from core.plugins.base import CreativePlugin
 from core.shared.util import GRAPH_API_BASE as GRAPH_API_BASE
 from core.shared.util import IST_TZ as IST_TZ
-from core.shared.util import channel_now as _channel_now
+from core.shared.util import channel_now as _channel_now  # noqa: F401  # re-exported for core.engagement
 from core.shared.util import resolve_plugin_class as _util_resolve_plugin_class
 from core.shared.youtube_core import (
     YT_API_BASE as YT_API_BASE,

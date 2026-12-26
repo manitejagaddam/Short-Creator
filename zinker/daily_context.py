@@ -18,7 +18,6 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
-import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -84,39 +83,10 @@ def _load_cache(path: Path, now: dt.datetime, ttl_hours: float) -> dict[str, Any
 
 
 def _grounded_via_rest(client: Any, prompt: str, timeout: int = 40) -> str:
-    """Minimal Gemini `google_search` grounded call using the injected client's key + model cascade."""
-    from core.shared import ai_quota
-
-    cfg = getattr(client, "config", None)
-    api_key = str(getattr(cfg, "gemini_api_key", "") or "").strip()
-    if not api_key:
-        return ""
-    base = "https://generativelanguage.googleapis.com/v1beta/models"
-    models = list(client.gemini_model_cascade()) if hasattr(client, "gemini_model_cascade") else []
-    for model in models[:3]:
-        try:
-            resp = ai_quota.post(
-                f"{base}/{model}:generateContent",
-                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-                json={
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "tools": [{"google_search": {}}],
-                    "generationConfig": {"temperature": 0.4, "maxOutputTokens": 900},
-                },
-                timeout=timeout,
-            )
-            if resp.ok:
-                cands = resp.json().get("candidates") or []
-                if cands:
-                    parts = (cands[0].get("content") or {}).get("parts") or []
-                    text = "\n".join(str(p.get("text") or "") for p in parts if isinstance(p, dict)).strip()
-                    if text:
-                        return text
-            if resp.status_code in {400, 403, 404}:
-                continue
-        except Exception:
-            continue
-        time.sleep(0.5)
+    """Disabled under $0 free-tier policy; callers fall back to DuckDuckGo/trends."""
+    # core/shared/ai_quota.py:541 blocks Gemini `tools` (`google_search`) payloads
+    # because grounded search uses a separate paid billing allowance.
+    _ = (client, prompt, timeout)
     return ""
 
 

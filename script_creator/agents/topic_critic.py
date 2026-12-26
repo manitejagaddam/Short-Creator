@@ -96,7 +96,7 @@ def select(
                 continue
         else:
             row.pop("card", None)
-        if src is not None and (type(src) != int or not 0 <= src < len(candidates)):
+        if src is not None and (type(src) is not int or not 0 <= src < len(candidates)):
             continue
         omit = [] if metrics.get(row["category"]) else ["performance"]
         if src is None:

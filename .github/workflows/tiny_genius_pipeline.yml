@@ -138,6 +138,7 @@ jobs:
       day: ${{ inputs.day || '' }}
       date: ${{ inputs.date || '' }}
       target_date: ${{ inputs.target_date || inputs.date || '' }}
+      schedule: ${{ github.event.schedule || '' }}
       slot: >-
         ${{ github.event.schedule == '0 4,5 * * *' && 'slot_1_0730'
             || github.event.schedule == '0 7,8 * * *' && 'slot_2_1230'

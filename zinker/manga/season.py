@@ -178,7 +178,7 @@ def write_story(vault, season, n, client):
                 request["previous_draft"] = _safe_draft(story)
                 request["revision"] = f"{MANGA_RETRY} Defect: {exc}"
                 continue
-            raise last_err
+            raise last_err from None
     vault.put(f"e{n:03}/script.json", story)
     return story
 

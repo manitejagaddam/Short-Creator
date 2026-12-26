@@ -107,6 +107,7 @@ jobs:
       ep: ${{ inputs.ep || '' }}
       force: ${{ inputs.force || 'false' }}
       target_date: ${{ inputs.target_date || '' }}
+      schedule: ${{ github.event.schedule || '' }}
       slot: >-
         ${{ github.event.schedule == '30 3,4 * * *' && 'morning_0900'
             || github.event.schedule == '0 9,10 * * *' && 'afternoon_1430'

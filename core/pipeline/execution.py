@@ -16,6 +16,64 @@ from core.shared.quota_ledger import COST_TABLE
 from core.ci.artifact_retention import fingerprint, record_published_video
 from core.shared.youtube_core import clip_title as _clip_yt_title
 
+_SAFE_OUTCOME_CODE_RE = re.compile(r"^[a-z0-9_:-]{1,64}$")
+_SAFE_OUTCOME_SLOT_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_SAFE_OUTCOME_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def write_dispatch_outcome(record: dict[str, Any], *, env: dict[str, str] | None = None) -> Path | None:
+    """Atomically write a sanitized dispatch outcome sidecar (zero secrets/URLs/text)."""
+    import json
+    import os
+    import uuid
+
+    source = env if env is not None else os.environ
+    explicit = (source.get("DISPATCH_OUTCOME_PATH") or "").strip()
+    runner_temp = (source.get("RUNNER_TEMP") or "").strip()
+    if explicit:
+        dest = Path(explicit)
+    elif runner_temp:
+        dest = Path(runner_temp) / "dispatch_outcome.json"
+    else:
+        return None
+
+    channel = str(record.get("channel") or "").strip()
+    mode = str(record.get("mode") or "").strip()
+    slot = str(record.get("slot") or "all").strip()
+    target_date = str(record.get("target_date") or "").strip()
+    skipped_reason = str(record.get("skipped_reason") or "").strip()
+    raw_ids = record.get("selected_ids") if isinstance(record.get("selected_ids"), list) else []
+    selected_ids: list[int] = []
+    for item in raw_ids[:50]:
+        if type(item) is int and item > 0 and item not in selected_ids:
+            selected_ids.append(item)
+    raw_platforms = record.get("platforms") if isinstance(record.get("platforms"), dict) else {}
+    platforms = {
+        name: bool(raw_platforms.get(name, False))
+        for name in ("youtube", "instagram", "facebook")
+    }
+    safe_payload = {
+        "event": "pipeline_outcome",
+        "channel": channel if _SAFE_OUTCOME_CODE_RE.fullmatch(channel) else "",
+        "mode": mode if _SAFE_OUTCOME_CODE_RE.fullmatch(mode) else "",
+        "target_date": target_date if _SAFE_OUTCOME_DATE_RE.fullmatch(target_date) else "",
+        "slot": slot if _SAFE_OUTCOME_SLOT_RE.fullmatch(slot) else "all",
+        "matched": max(0, int(record.get("matched") or 0)),
+        "processed": max(0, int(record.get("processed") or 0)),
+        "selected_ids": selected_ids,
+        "skipped_reason": skipped_reason if _SAFE_OUTCOME_CODE_RE.fullmatch(skipped_reason) else "",
+        "platforms": platforms,
+    }
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(f".{dest.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+    try:
+        tmp.write_text(json.dumps(safe_payload, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+        os.replace(tmp, dest)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    return dest
+
 
 class ExecutionMixin:
     def _retire_relay(self, ep):
@@ -794,6 +852,33 @@ class ExecutionMixin:
                             modified = True
                             self.save_episodes(state)
                         break
+            if not dry_run and not render_only:
+                import os
+
+                initial_ids = [
+                    int(ep["episode_id"])
+                    for ep in selected
+                    if isinstance(ep, dict)
+                    and str(ep.get("episode_id") or "").isascii()
+                    and str(ep.get("episode_id") or "").isdecimal()
+                    and int(ep["episode_id"]) > 0
+                ]
+                try:
+                    write_dispatch_outcome(
+                        {
+                            "channel": self.cfg.slug,
+                            "mode": "executing",
+                            "target_date": (os.environ.get("TARGET_DATE") or "").strip(),
+                            "slot": str(selected[0].get("slot") or "all") if len(selected) == 1 else "all",
+                            "matched": len(selected),
+                            "processed": 0,
+                            "selected_ids": initial_ids,
+                            "skipped_reason": "",
+                            "platforms": {},
+                        }
+                    )
+                except OSError:
+                    pass
             for ep in selected:
                 processed += 1
                 try:

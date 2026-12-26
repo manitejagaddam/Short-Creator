@@ -1,6 +1,8 @@
 """Resume Tiny Genius deep dives from Git checkpoints and isolated Supabase assets."""
 import datetime as dt
 import json
+import os
+import re
 
 from core import long_helpers as lh
 from core.shared.llm_router import LLMClient
@@ -9,16 +11,98 @@ from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.util import atomic_write_json
 from tinygenius import visual_fetcher as media
 from tinygenius.generate_audio import synthesize_long_audio
-from tinygenius.long_episode import generate_long_episode, validate_story
+from tinygenius.long_episode import (
+    LongDraftDeferred,
+    _draft_within_ttl,
+    _reason_code_from_message,
+    generate_long_episode,
+    validate_story,
+)
 from tinygenius.long_renderer import render_long_episode
 from tinygenius.metadata_builder import build_long_upload_metadata
 
 YT_COST = COST_TABLE["upload"] + READ_MARGIN_UNITS + COST_TABLE["thumbnail"] + COST_TABLE["list"]
+_PROTECTED_STATUSES = frozenset({"uploaded", "scheduled", "generated"})
+_DRAFT_KEYS = ("acts", "draft_created_at", "last_stage", "reason_code", "draft_attempts", "draft_attempts_date")
+_DRAFT_BLOB_KEYS = ("acts", "outline", "facts", "draft_created_at", "last_stage")
+_MAX_COOLDOWN_RECORDS = 60
+_MAX_DRAFT_ATTEMPTS = 3
+_MAX_DRAFT_ATTEMPTS_PER_DAY = _MAX_DRAFT_ATTEMPTS
 
 
-def budget(runner, shorts, ledger):
+def _resolve_logical_date(runner):
+    raw = (os.environ.get("TARGET_DATE") or os.environ.get("INPUT_DATE") or "").strip()
+    if raw:
+        try:
+            from core.ci.publication_status import resolve_target_date
+
+            return resolve_target_date(raw)
+        except Exception:
+            try:
+                return dt.date.fromisoformat(raw[:10])
+            except ValueError:
+                pass
+    return runner.now().date()
+
+
+def _sanitize_topic_key(raw):
+    text = re.sub(r"[^a-z0-9]+", " ", str(raw or "").lower()).strip()
+    return text[:80] if text else "unknown"
+
+
+def _sanitize_reason_code(raw):
+    text = re.sub(r"[^a-z0-9_:]", "", str(raw or "").lower()).strip()
+    return text[:48] if text else "generation_deferred"
+
+
+def _active_cooldown_keys(state, target_date_iso):
+    rows = state.get("deferred_topics")
+    if not isinstance(rows, list):
+        return []
+    out = []
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if str(row.get("target_date") or "") != target_date_iso:
+            continue
+        key = _sanitize_topic_key(row.get("topic_key"))
+        if key != "unknown" and key not in seen:
+            seen.add(key)
+            out.append(key)
+    return out
+
+
+def _record_deferred_topic(state, *, topic_key, target_date_iso, reason_code):
+    safe_key = _sanitize_topic_key(topic_key)
+    safe_reason = _sanitize_reason_code(reason_code)
+    rows = state.get("deferred_topics")
+    if not isinstance(rows, list):
+        rows = []
+    for row in rows:
+        if (
+            isinstance(row, dict)
+            and str(row.get("topic_key") or "") == safe_key
+            and str(row.get("target_date") or "") == target_date_iso
+        ):
+            row["reason_code"] = safe_reason
+            row["attempts"] = int(row.get("attempts") or 0) + 1
+            state["deferred_topics"] = rows[-_MAX_COOLDOWN_RECORDS:]
+            return dict(row)
+    entry = {
+        "topic_key": safe_key,
+        "target_date": target_date_iso,
+        "reason_code": safe_reason,
+        "attempts": 1,
+    }
+    rows.append(entry)
+    state["deferred_topics"] = rows[-_MAX_COOLDOWN_RECORDS:]
+    return dict(entry)
+
+
+def budget(runner, shorts, ledger, *, today=None):
     """Preserve due Shorts, including generated backlog awaiting a YouTube slot."""
-    today = runner.now().date()
+    today = today if today is not None else _resolve_logical_date(runner)
     generated = sum(e.get("status") == "generated" and not e.get("youtube_url")
                     and not e.get("quarantined")
                     and lh.is_active_slot(e, runner)
@@ -137,47 +221,191 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
     path = runner.cfg.paths.data_dir / "long_episodes.json"
     state = json.loads(path.read_text(encoding="utf-8"))
     episodes = state["episodes"]
+    today = _resolve_logical_date(runner)
+    today_iso = today.isoformat()
     ep = next((e for e in episodes if e["episode_id"] == ep_id), None) if ep_id is not None else lh.next_long_job(
-        episodes, runner.now().date().isoformat())
+        episodes, today_iso)
     if mode == "status":
         return {"episodes": [{k: e.get(k) for k in ("episode_id", "status", "title", "scheduled_date",
                             "scenes_done", "scenes_total", "last_prep_utc_date")} for e in episodes]}
     if ep_id is not None and not ep:
         raise ValueError("Unknown long episode")
-    if ep and (ep.get("youtube_url") or ep["status"] == "uploaded"):
-        return {"status": "uploaded", "episode_id": ep_id}
+    if ep and (ep.get("youtube_url") or ep.get("status") in _PROTECTED_STATUSES):
+        return {"status": ep.get("status"), "episode_id": ep.get("episode_id")}
     if mode == "publish" and (not ep or ep["status"] != "video_ready"):
         return {"deferred": "No video ready to publish"}
-    today = runner.now().date()
     shorts = runner.load_episodes()["episodes"]
     ledger = runner.plugin.get_cloudflare_ledger()
-    limits = budget(runner, shorts, ledger)
+    limits = budget(runner, shorts, ledger, today=today)
     if dry_run:
         return dict(dry_run=True, action=mode, status=ep["status"] if ep else "new", **limits)
     cap = max(1, int(runner.cfg.extra.get("long_max_images_per_day", 12)))
-    batch_size = len(lh.next_scenes_batch(ep, cap)) if ep else cap
+    batch_size = len(lh.next_scenes_batch(ep, cap)) if (ep and ep.get("status") != "drafting") else cap
     if mode != "script" and limits["drain"] and (not limits["yt_ok"] or limits["available"] < batch_size):
         return {"deferred": "December Shorts backlog reserve", **limits}
-    if not ep:
+
+    def _persist_ep(target_ep):
+        target_ep["updated_at"] = runner.now().isoformat()
+        atomic_write_json(path, state)
+        if runner.store.can_write():
+            runner.store.upsert_long_episodes([target_ep])
+
+    if not ep or ep.get("status") == "drafting":
         if mode != "script" and not limits["available"]:
             return {"deferred": "No spare neurons"}
-        eid = max((e["episode_id"] for e in episodes), default=0) + 1
-        ep = generate_long_episode(LLMClient(runner.cfg.get_llm_config()), eid, shorts, episodes, day=runner.now().date())
+        resuming_draft = ep is not None and ep.get("status") == "drafting"
+        if resuming_draft:
+            if ep.get("quarantined") and not (force and ep_id):
+                return {"deferred": "Quarantined"}
+            if force and ep_id:
+                ep["quarantined"] = False
+                ep["draft_attempts"] = 0
+                ep.pop("postponed_reason", None)
+            else:
+                total_attempts = int(ep.get("draft_attempts") or 0)
+                draft_topic = (
+                    (ep.get("topic_reference") or {}).get("title")
+                    or ep.get("title")
+                    or "unknown"
+                )
+                ttl_expired = bool(ep.get("draft_created_at")) and not _draft_within_ttl(ep, runner.now())
+                if ttl_expired or total_attempts >= _MAX_DRAFT_ATTEMPTS:
+                    quarantine_reason = "draft_ttl_expired" if ttl_expired else "draft_retry_cap"
+                    _record_deferred_topic(
+                        state,
+                        topic_key=draft_topic,
+                        target_date_iso=today_iso,
+                        reason_code=quarantine_reason,
+                    )
+                    for k in _DRAFT_BLOB_KEYS:
+                        ep.pop(k, None)
+                    ep["reason_code"] = quarantine_reason
+                    ep["quarantined"] = True
+                    ep["postponed_reason"] = (
+                        "Draft TTL expired after 48h; quarantined and rotated topic"
+                        if ttl_expired
+                        else f"Quarantined after {total_attempts} failed draft cycles; rotated topic"
+                    )
+                    _persist_ep(ep)
+                    return {
+                        "deferred": "draft_ttl_expired" if ttl_expired else "draft_daily_retry_cap",
+                        "episode_id": ep["episode_id"],
+                        "status": "drafting",
+                        "quarantined": True,
+                        "rotated": True,
+                    }
+            eid = ep["episode_id"]
+            existing_idx = episodes.index(ep)
+            other_longs = [e for e in episodes if e is not ep]
+        else:
+            eid = max((e["episode_id"] for e in episodes), default=0) + 1
+            existing_idx = None
+            other_longs = list(episodes)
+
+        def _on_checkpoint(draft_doc):
+            nonlocal ep, existing_idx
+            saved_doc = dict(draft_doc)
+            saved_doc["episode_id"] = eid
+            saved_doc["status"] = "drafting"
+            saved_doc.setdefault("scheduled_date", None)
+            if ep is not None and ep.get("draft_attempts") is not None:
+                saved_doc["draft_attempts"] = int(ep.get("draft_attempts") or 0)
+            if ep is not None and ep.get("draft_attempts_date"):
+                saved_doc["draft_attempts_date"] = ep["draft_attempts_date"]
+            if existing_idx is None:
+                episodes.append(saved_doc)
+                existing_idx = len(episodes) - 1
+            else:
+                episodes[existing_idx] = saved_doc
+            ep = saved_doc
+            _persist_ep(ep)
+
+        cooled_keys = _active_cooldown_keys(state, today_iso)
+        try:
+            generated = generate_long_episode(
+                LLMClient(runner.cfg.get_llm_config()),
+                eid,
+                shorts,
+                other_longs,
+                day=today,
+                draft=ep if resuming_draft else None,
+                on_checkpoint=_on_checkpoint,
+                now=runner.now(),
+                excluded_topic_keys=cooled_keys,
+            )
+        except Exception as exc:
+            draft_doc = exc.draft if isinstance(exc, LongDraftDeferred) else None
+            has_verified = bool(isinstance(exc, LongDraftDeferred) and exc.has_verified_facts and isinstance(draft_doc, dict))
+            reason_code = (
+                exc.reason_code
+                if isinstance(exc, LongDraftDeferred)
+                else _reason_code_from_message(str(exc))
+            )
+            topic_title = (
+                (getattr(exc, "topic_title", "") if isinstance(exc, LongDraftDeferred) else "")
+                or ((draft_doc or {}).get("topic_reference") or {}).get("title")
+                or (draft_doc or {}).get("title")
+                or ((ep or {}).get("topic_reference") or {}).get("title")
+                or (ep or {}).get("title")
+                or "unknown"
+            )
+            if has_verified:
+                attempts_total = (int(ep.get("draft_attempts") or 0) + 1) if ep is not None else 1
+                draft_doc = dict(draft_doc)
+                draft_doc["episode_id"] = eid
+                draft_doc["status"] = "drafting"
+                draft_doc.setdefault("scheduled_date", None)
+                draft_doc["draft_attempts_date"] = today_iso
+                draft_doc["draft_attempts"] = attempts_total
+                if attempts_total >= _MAX_DRAFT_ATTEMPTS:
+                    _record_deferred_topic(
+                        state,
+                        topic_key=topic_title,
+                        target_date_iso=today_iso,
+                        reason_code=reason_code,
+                    )
+                    for k in _DRAFT_BLOB_KEYS:
+                        draft_doc.pop(k, None)
+                    draft_doc["reason_code"] = reason_code
+                    draft_doc["quarantined"] = True
+                    draft_doc["postponed_reason"] = (
+                        f"Quarantined after {attempts_total} failed draft cycles ({reason_code}); rotated topic"
+                    )
+                if existing_idx is None:
+                    episodes.append(draft_doc)
+                    existing_idx = len(episodes) - 1
+                else:
+                    episodes[existing_idx] = draft_doc
+                ep = draft_doc
+                _persist_ep(ep)
+            else:
+                _record_deferred_topic(
+                    state,
+                    topic_key=topic_title,
+                    target_date_iso=today_iso,
+                    reason_code=reason_code,
+                )
+                atomic_write_json(path, state)
+            raise
+
+        for k in _DRAFT_KEYS:
+            generated.pop(k, None)
+        ep = generated
         initialize(ep, today, cap)
-        ep["scheduled_date"] = lh.long_publish_date(episodes, today, ep["prep_days_needed"])
+        ep["scheduled_date"] = lh.long_publish_date(other_longs, today, ep["prep_days_needed"])
         ep["tts_provider"] = runner.cfg.extra.get("tts_provider", "auto")
         ep["subtitle_style"] = runner.cfg.extra.get("long_subtitle_style", "telugu")
-        episodes.append(ep)
+        if existing_idx is None:
+            episodes.append(ep)
+        else:
+            episodes[existing_idx] = ep
     if ep.get("quarantined") and not (force and ep_id):
         return {"deferred": "Quarantined"}
     if force and ep_id:
         ep.update(quarantined=False, attempts=0)
 
     def save():
-        ep["updated_at"] = runner.now().isoformat()
-        atomic_write_json(path, state)
-        if runner.store.can_write():
-            runner.store.upsert_long_episodes([ep])
+        _persist_ep(ep)
 
     if ep.get("broll_scenes") and ep.get("status") != "video_ready":
         ep["broll_scenes"] = []
@@ -248,7 +476,7 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
         if mode == "prep":
             return {"status": ep["status"]}
         if not render_only:
-            if (ep["scheduled_date"] > today.isoformat() and not lh.manual_finish(ep)) or not limits["yt_ok"]:
+            if (ep["scheduled_date"] > today_iso and not lh.manual_finish(ep)) or not limits["yt_ok"]:
                 return {"deferred": "Waiting for scheduled date or YouTube reserve"}
             gap, reason = lh.check_cross_channel_gap(runner, episodes, min_gap_minutes=0 if lh.manual_finish(ep) else None)
             if not gap:
