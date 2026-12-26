@@ -35,6 +35,8 @@ from core.config import ChannelRegistry, REPO_ROOT
 IST = ZoneInfo("Asia/Kolkata")
 BUCKET = "pipeline-private"
 LONG_PRIORITY_KEY = "long-priority-v1"
+# Safety net used only if ChannelRegistry.load_all() fails or a channel omits
+# extra.workflow / fails _SAFE_WORKFLOW_RE validation.
 _FALLBACK_WORKFLOWS: dict[str, str] = {
     "tiny_genius": "tiny_genius_pipeline.yml",
     "zinker": "zinker_pipeline.yml",
@@ -401,6 +403,9 @@ def fetch_workflow_runs(
     job_fetches = 0
     errors: list[str] = []
     pages_fetched = 0
+    oldest_seen_dt: dt.datetime | None = None
+    reached_end = False
+    reached_before_oldest = False
 
     try:
         for page in range(1, MAX_RUN_PAGES + 1):
@@ -411,6 +416,7 @@ def fetch_workflow_runs(
             )
             page_runs = (data or {}).get("workflow_runs") or []
             if not page_runs:
+                reached_end = True
                 break
             if page == 1:
                 latest = page_runs[0]
@@ -427,6 +433,8 @@ def fetch_workflow_runs(
                 c_dt = _parse_ist_dt(run.get("created_at"))
                 if c_dt is None:
                     continue
+                if oldest_seen_dt is None or c_dt < oldest_seen_dt:
+                    oldest_seen_dt = c_dt
                 if oldest_on_page is None or c_dt.date() < oldest_on_page:
                     oldest_on_page = c_dt.date()
                 if c_dt.date() not in wanted:
@@ -448,8 +456,10 @@ def fetch_workflow_runs(
                         )
                 classified.append(_classify_run(run, jobs, c_dt, long_priority_run_id))
             if len(page_runs) < RUNS_PER_PAGE:
+                reached_end = True
                 break
             if oldest_on_page is not None and oldest_on_page < oldest_date:
+                reached_before_oldest = True
                 break
     except Exception as exc:
         return {
@@ -457,6 +467,8 @@ def fetch_workflow_runs(
             "latest_run": redact_secrets(f"gh_error:{type(exc).__name__}", secrets),
             "runs": classified,
             "pages_fetched": pages_fetched,
+            "history_complete": False,
+            "oldest_seen_ts": oldest_seen_dt.isoformat() if oldest_seen_dt else "",
             "errors": errors + [redact_secrets(f"gh_runs_error:{type(exc).__name__}", secrets)],
         }
 
@@ -465,6 +477,8 @@ def fetch_workflow_runs(
         "latest_run": latest_run_note,
         "runs": classified,
         "pages_fetched": pages_fetched,
+        "history_complete": reached_end or reached_before_oldest,
+        "oldest_seen_ts": oldest_seen_dt.isoformat() if oldest_seen_dt else "",
         "errors": errors,
     }
 
@@ -902,6 +916,9 @@ def _evaluate_day(
     now_ist: dt.datetime,
     day_runs: list[dict[str, Any]],
     supa: dict[str, Any],
+    *,
+    history_complete: bool = True,
+    oldest_seen_ts: str = "",
 ) -> tuple[dict[str, Any], list[str]]:
     day_iso = day.isoformat()
     is_today = day == now_ist.date()
@@ -911,6 +928,11 @@ def _evaluate_day(
     past_0830 = (not is_today) or (hhmm >= "08:30")
     past_2100 = (not is_today) or (hhmm >= "21:00")
     past_2300 = (not is_today) or (hhmm >= "23:00")
+    day_start = dt.datetime(day.year, day.month, day.day, 0, 0, tzinfo=IST)
+    oldest_seen_dt = _parse_ist_dt(oldest_seen_ts)
+    history_incomplete = (not history_complete) and (
+        oldest_seen_dt is None or oldest_seen_dt > day_start
+    )
 
     def _run_ts_key(run: dict[str, Any]) -> tuple[dt.datetime, int]:
         parsed = _parse_ist_dt(run.get("ts")) or dt.datetime.min.replace(tzinfo=IST)
@@ -931,7 +953,12 @@ def _evaluate_day(
             f"{day_iso}: create_scripts {latest_create['outcome']} ({latest_create['time_ist']})"
         )
     elif past_0830 and latest_create is None:
-        issues.append(f"{day_iso}: no create_scripts run seen past 08:30 IST")
+        if history_incomplete:
+            issues.append(
+                f"{day_iso}: create_scripts history incomplete past 08:30 IST"
+            )
+        else:
+            issues.append(f"{day_iso}: no create_scripts run seen past 08:30 IST")
 
     if latest_long and latest_long["outcome"] in FAILED_CONCLUSIONS:
         issues.append(
@@ -1161,7 +1188,15 @@ def run_probe(
     for day in check_dates:
         day_iso = day.isoformat()
         day_runs = [r for r in gh_result["runs"] if r.get("date") == day_iso]
-        day_rep, day_issues = _evaluate_day(spec, day, checked_now, day_runs, supa)
+        day_rep, day_issues = _evaluate_day(
+            spec,
+            day,
+            checked_now,
+            day_runs,
+            supa,
+            history_complete=gh_result.get("history_complete", True),
+            oldest_seen_ts=gh_result.get("oldest_seen_ts", ""),
+        )
         day_reports[day_iso] = day_rep
         issues.extend(day_issues)
 
@@ -1270,6 +1305,7 @@ def run_probe(
         "latest_nightly": primary["latest_nightly"],
         "latest_run": redact_secrets(gh_result["latest_run"], secrets),
         "pages_fetched": gh_result["pages_fetched"],
+        "history_complete": gh_result.get("history_complete", True),
         "days": day_reports,
         "issues": clean_issues,
     }
