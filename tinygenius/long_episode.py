@@ -1001,7 +1001,7 @@ def generate_long_episode(
                     act_prompt,
                     [ep, outline, facts, brain.get("banned_cliches", [])[:12], [s["narration"] for s in scenes[-3:]]],
                     stage=f"act_{act}_story",
-                    max_tokens=3800 if act == 3 else 2800,
+                    max_tokens=2800,
                     system_prompt=story_system,
                     expect_type=dict,
                 )
