@@ -13,7 +13,7 @@ def supported(report, evidence):
         for ref in fact["evidence"]:
             i, quote = ref["index"], ref["quote"].strip()
             if (
-                type(i) != int
+                type(i) is not int
                 or not 0 <= i < len(evidence)
                 or len(quote) < 16
                 or quote not in evidence[i]["excerpt"]

@@ -13,8 +13,8 @@ def create():
         base = Path(folder) / "data"
         base.mkdir(exist_ok=True)
 
-        def write(name, value):
-            with (base / (name + ".json")).open("x", encoding="utf8") as out:
+        def write(name, value, *, _base=base):
+            with (_base / (name + ".json")).open("x", encoding="utf8") as out:
                 json.dump(value, out)
 
         write(

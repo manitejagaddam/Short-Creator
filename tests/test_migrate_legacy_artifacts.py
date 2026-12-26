@@ -60,7 +60,9 @@ class LegacyMigrationTest(unittest.TestCase):
                 data = archive([("a.mp4", b"a"), (name, b"b")])
                 calls = []
                 with self.assertRaises(Hold):
-                    migrate(data, "tiny-genius", 5, lambda *x: calls.append(x), 2)
+                    migrate(
+                        data, "tiny-genius", 5, lambda *x, _calls=calls: _calls.append(x), 2
+                    )
                 self.assertEqual(calls, [])
 
     def test_symlink_member_is_rejected(self):

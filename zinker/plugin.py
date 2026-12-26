@@ -231,7 +231,6 @@ class ZinkerPlugin(CreativePlugin):
         creative_ctx: dict[str, Any],
     ) -> tuple[bool, str]:
         """Verify Zinker stickman illustration detail, provenance, and zero-name hygiene."""
-        ep_id = int(ep.get("episode_id") or ep.get("id") or 0)
         story = (creative_ctx or {}).get("story") or {}
         if isinstance(story, dict) and story:
             for field in ("title", "hook", "comment_cta", "youtube_comment_cta", "end_card_text", "lesson"):

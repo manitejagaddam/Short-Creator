@@ -49,10 +49,10 @@ const SCHEDULE = [
   // Zinker Originals weekly compilation (Sun 23:10 IST = 17:40 UTC; queues after nightly on zinker-pipeline)
   { h: 17, m: 40, dow: 0, wf: "zinker_originals.yml", inputs: { mode: "weekly" }, sendTargetDate: false },
 
-  // Read-only health watchdog (08:43, 15:43, 21:43 IST)
-  { h: 3, m: 13, wf: "daily_watchdog.yml", inputs: {} },
-  { h: 10, m: 13, wf: "daily_watchdog.yml", inputs: {} },
-  { h: 16, m: 13, wf: "daily_watchdog.yml", inputs: {} },
+  // Read-only health watchdog (08:43, 15:43, 21:43 IST); dispatch injects target_date (IST).
+  { h: 3, m: 13, wf: "daily_watchdog.yml", inputs: {}, sendTargetDate: true },
+  { h: 10, m: 13, wf: "daily_watchdog.yml", inputs: {}, sendTargetDate: true },
+  { h: 16, m: 13, wf: "daily_watchdog.yml", inputs: {}, sendTargetDate: true },
 ];
 
 function istDateString(date) {

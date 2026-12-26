@@ -35,6 +35,7 @@ from core.shared.scene_prompt import compact, scene_prompt
 from PIL import Image, ImageFilter
 
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flux_image
+from core.story_prompts import FLUX_STYLE_ZINKER as STYLE_COMPACT
 from zinker.config import (
     HEIGHT,
     V2_CACHE_DIR,
@@ -82,7 +83,6 @@ DEFAULT_CHARACTER_BIBLE = (
 )
 
 
-from core.story_prompts import FLUX_STYLE_ZINKER as STYLE_COMPACT
 CAST = {
     "doodle": "lead stickman with a white round head and a fluttering orange scarf",
     "prof": "tall stickman with an oval head, tiny round glasses and a blue notebook",
