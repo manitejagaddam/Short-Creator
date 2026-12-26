@@ -855,7 +855,7 @@ class Originals(unittest.TestCase):
                 movies.assemble(v, Path(td), [{"key": "e002", "number": 2, "title": "T"}])
 
     def test_story_voice_and_brain_confession_third_person(self):
-        from zinker.brain import BRAIN_FILE, DEFAULT_HOOK_FRAMEWORKS
+        from zinker.brain import BRAIN_FILE, DEFAULT_HOOK_FRAMEWORKS, hook_frameworks, load_brain
         from zinker.story_voice import review
 
         for pronoun in ("me", "us", "mine", "ours"):
@@ -868,12 +868,19 @@ class Originals(unittest.TestCase):
         self.assertIsNone(review([confession["example"]]))
         self.assertNotIn("First-person", confession["formula"])
 
-        brain_data = json.loads(BRAIN_FILE.read_text(encoding="utf-8"))
-        brain_confession = brain_data["hook_frameworks"]["confession"]
-        self.assertEqual(brain_confession["formula"], confession["formula"])
-        self.assertEqual(brain_confession["example"], confession["example"])
-        self.assertNotIn("First-person", brain_confession["formula"])
-        self.assertIsNone(review([brain_confession["example"]]))
+        merged_confession = hook_frameworks(load_brain())["confession"]
+        self.assertEqual(merged_confession["formula"], confession["formula"])
+        self.assertEqual(merged_confession["example"], confession["example"])
+        self.assertNotIn("First-person", merged_confession["formula"])
+        self.assertIsNone(review([merged_confession["example"]]))
+
+        if BRAIN_FILE.is_file():
+            brain_data = json.loads(BRAIN_FILE.read_text(encoding="utf-8"))
+            brain_confession = brain_data["hook_frameworks"]["confession"]
+            self.assertEqual(brain_confession["formula"], confession["formula"])
+            self.assertEqual(brain_confession["example"], confession["example"])
+            self.assertNotIn("First-person", brain_confession["formula"])
+            self.assertIsNone(review([brain_confession["example"]]))
 
     def test_insights_observe_exception_is_guarded(self):
         from zinker import insights_engine as ie
