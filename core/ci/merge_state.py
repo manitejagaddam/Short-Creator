@@ -73,6 +73,7 @@ def merge(ours, theirs, is_long):
             if not current or (current.get("attempt") == operation.get("attempt") and operation.get("status") == "confirmed"):
                 operations[platform] = operation
             winner["upload_operations"] = operations
+        winner_was_uploaded = winner.get("status") == "uploaded"
         for url_k in (
             "youtube_url",
             "instagram_url",
@@ -81,13 +82,14 @@ def merge(ours, theirs, is_long):
             "youtube_scheduled_at",
             "youtube_uploaded_at",
             "last_uploaded_at",
-            "cloudinary_public_id",
-            "relay_sha256",
-            "storage_video_url",
         ):
             if not winner.get(url_k) and loser.get(url_k):
                 winner[url_k] = loser[url_k]
-        if not is_long and loser.get("status") == "uploaded" and winner.get("status") != "uploaded":
+        if not winner_was_uploaded or winner.get("relay_cleanup_pending"):
+            for relay_k in ("cloudinary_public_id", "relay_sha256", "storage_video_url"):
+                if not winner.get(relay_k) and loser.get(relay_k):
+                    winner[relay_k] = loser[relay_k]
+        if not is_long and loser.get("status") == "uploaded" and not winner_was_uploaded:
             winner["status"] = "uploaded"
         if is_long:
             for path_k in ("video_16x9_path", "video_9x16_path"):

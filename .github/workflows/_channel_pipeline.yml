@@ -474,7 +474,7 @@ jobs:
           && (
             (inputs.action == 'run_catchup' && inputs.due_gate == 'true' && inputs.slot != 'all')
             || inputs.action == 'publish_next'
-            || inputs.action == 'run_slot'
+            || (inputs.action == 'run_slot' && (inputs.day == '' || inputs.date != ''))
           )
         env:
           INPUT_SLOT: ${{ inputs.slot }}

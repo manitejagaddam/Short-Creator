@@ -478,7 +478,7 @@ class TestDeliveryAndDates(unittest.TestCase):
         self.assertEqual(steps["Save private runtime even after partial execution"]["id"], "persist")
         verify_step = steps["Verify both platform receipts for the requested Short"]
         self.assertIn("publish_next", verify_step["if"])
-        self.assertIn("run_slot", verify_step["if"])
+        self.assertIn("inputs.action == 'run_slot' && (inputs.day == '' || inputs.date != '')", verify_step["if"])
         self.assertEqual(verify_step["env"]["PERSIST_OUTCOME"], "${{ steps.persist.outcome }}")
 
         for fname in ("tiny_genius_pipeline.yml", "zinker_pipeline.yml"):
@@ -561,6 +561,106 @@ class TestDeliveryAndDates(unittest.TestCase):
         self.assertEqual(merged["cloudinary_public_id"], "pipeline/zinker/abc")
         self.assertEqual(merged["relay_sha256"], "deadbeef")
         self.assertEqual(merged["storage_video_url"], "https://res.cloudinary.com/demo/video.mp4")
+
+        # Uploaded winner without relay_cleanup_pending must NOT resurrect retired relay fields from loser
+        uploaded_winner = {
+            "episodes": [
+                {
+                    "episode_id": 1,
+                    "status": "uploaded",
+                    "updated_at": "2026-12-26T00:00:00Z",
+                    "youtube_url": "https://youtu.be/ep1",
+                }
+            ]
+        }
+        old_relay_loser = {
+            "episodes": [
+                {
+                    "episode_id": 1,
+                    "status": "uploaded",
+                    "updated_at": "2026-12-25T23:00:00Z",
+                    "cloudinary_public_id": "pipeline/zinker/retired",
+                    "relay_sha256": "oldsha",
+                    "storage_video_url": "https://res.cloudinary.com/demo/retired.mp4",
+                }
+            ]
+        }
+        merged_uploaded = merge_state.merge(uploaded_winner, old_relay_loser, False)["episodes"][0]
+        self.assertNotIn("cloudinary_public_id", merged_uploaded)
+        self.assertNotIn("relay_sha256", merged_uploaded)
+        self.assertNotIn("storage_video_url", merged_uploaded)
+
+        # Uploaded winner WITH relay_cleanup_pending=True still backfills relay fields so cleanup can finish
+        uploaded_pending = {
+            "episodes": [
+                {
+                    "episode_id": 1,
+                    "status": "uploaded",
+                    "relay_cleanup_pending": True,
+                    "updated_at": "2026-12-26T00:00:00Z",
+                }
+            ]
+        }
+        merged_pending = merge_state.merge(uploaded_pending, old_relay_loser, False)["episodes"][0]
+        self.assertEqual(merged_pending["cloudinary_public_id"], "pipeline/zinker/retired")
+        self.assertEqual(merged_pending["relay_sha256"], "oldsha")
+        self.assertEqual(merged_pending["storage_video_url"], "https://res.cloudinary.com/demo/retired.mp4")
+
+        # Two consecutive cloud_state.save() calls preserve baseline_duplicate_slots across saves
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "zinker" / "data"
+            data_dir.mkdir(parents=True)
+            for fname in ("scripts.json", "long_episodes.json", "playlists.json", "content_brain.json"):
+                (data_dir / fname).write_text('{"episodes":[]}', encoding="utf8")
+            tracker_path = data_dir / "stickman_episodes.json"
+            tracker_path.write_text(
+                json.dumps(
+                    {
+                        "episodes": [
+                            {"episode_id": 1, "scheduled_date": "2026-12-20", "slot": "evening_2000"},
+                            {"episode_id": 2, "scheduled_date": "2026-12-20", "slot": "evening_2000"},
+                        ]
+                    }
+                ),
+                encoding="utf8",
+            )
+            db = Mock(channel="zinker", folder="zinker", tracker="stickman_episodes.json")
+            db.put_blob.side_effect = [
+                {"keys": ["state/s1/0000.bin"], "sha256": "sha1"},
+                {"keys": ["state/s2/0000.bin"], "sha256": "sha2"},
+            ]
+            db.set.side_effect = ["r2", "r3"]
+            db.read.side_effect = [
+                {"rev": "r2", "current": {"keys": ["state/s1/0000.bin"], "sha256": "sha1"}},
+                {"rev": "r3", "current": {"keys": ["state/s2/0000.bin"], "sha256": "sha2"}},
+            ]
+            initial_marker = {
+                "rev": "r1",
+                "current": {"sha256": "old"},
+                "baseline_duplicate_slots": {"stickman_episodes.json": [["2026-12-20", "evening_2000"]]},
+            }
+            with patch.object(cloud_state, "publish_counter"):
+                after_save_1 = cloud_state.save(db, root, initial_marker)
+                self.assertEqual(
+                    after_save_1["baseline_duplicate_slots"]["stickman_episodes.json"],
+                    [["2026-12-20", "evening_2000"]],
+                )
+                tracker_path.write_text(
+                    json.dumps(
+                        {
+                            "episodes": [
+                                {"episode_id": 1, "scheduled_date": "2026-12-20", "slot": "evening_2000"},
+                                {"episode_id": 2, "scheduled_date": "2026-12-20", "slot": "evening_2000"},
+                                {"episode_id": 3, "scheduled_date": "2026-12-26", "slot": "evening_2000"},
+                                {"episode_id": 4, "scheduled_date": "2026-12-26", "slot": "evening_2000"},
+                            ]
+                        }
+                    ),
+                    encoding="utf8",
+                )
+                with self.assertRaisesRegex(ValueError, "2026-12-26"):
+                    cloud_state.save(db, root, after_save_1)
 
         # validate_tracker warns on legacy duplicates, rejects only NEW duplicates on write
         tracker = {

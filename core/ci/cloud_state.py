@@ -349,6 +349,17 @@ def save(db, root, previous, target_date=None):
         )
     else:
         values = files(root, db.channel)
+    updated_baseline = None
+    if baseline is not None:
+        updated_baseline = {}
+        for tracker_name in (CHANNELS[db.channel][2], "long_episodes.json"):
+            encoded = values.get(tracker_name)
+            if encoded:
+                rows = json.loads(base64.b64decode(encoded)).get("episodes") or []
+                dupes = _duplicate_slot_groups(rows)
+                updated_baseline[tracker_name] = [list(k) for k in sorted(dupes)]
+            elif tracker_name in baseline:
+                updated_baseline[tracker_name] = list(baseline[tracker_name])
     data = pack(values)
     current = previous.get("current", {})
     committed = previous
@@ -374,6 +385,8 @@ def save(db, root, previous, target_date=None):
                 "DELETE", "/storage/v1/object/" + BUCKET, json={"prefixes": stale}
             )
     publish_counter(db, root, target_date=target_date)
+    if updated_baseline is not None:
+        committed = dict(committed, baseline_duplicate_slots=updated_baseline)
     return committed
 
 
