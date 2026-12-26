@@ -1,13 +1,17 @@
 """Check rendered pixels, with a single reserved correction per failed key shot."""
 
 import base64
-import json
 
 import cv2
 import requests
 from core.shared import ai_quota
 
-from core.shared.llm_router import LLMClient, GEMINI_API_BASE, is_free_tier_model
+from core.shared.llm_router import (
+    GEMINI_API_BASE,
+    LLMClient,
+    extract_json_payload,
+    is_free_tier_model,
+)
 from script_creator.state import digest
 
 
@@ -50,10 +54,9 @@ def inspect(cfg, path, prompt):
             timeout=20,
         )
         resp.raise_for_status()
-        verdict = json.loads(
-            resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-        )
-        if isinstance(verdict, dict) and type(verdict.get("correct")) == bool:
+        raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+        verdict = extract_json_payload(raw_text, expect_type=dict)
+        if isinstance(verdict, dict) and isinstance(verdict.get("correct"), bool):
             return verdict
     except (requests.RequestException, KeyError, TypeError, IndexError, ValueError):
         pass

@@ -89,12 +89,14 @@ TINY_SOURCE_VERSE_RULE = (
 )
 
 TINY_OUTPUT_CHECK = """OUTPUT
-Use only title and scenes at the top level. Write a short, natural Roman Telugu title without underscores, specific to the opening clue. Each scene has only narration and subtitle_tenglish (each scene captures one visible instant for the illustrator; omit image_prompt — a dedicated illustrator writes all eight next). Omit source_verse entirely.
+Use only title, scenes, takeaway, guess_prompt and cheat_sheet at the top level. Write a short, natural Roman Telugu title without underscores, specific to the opening clue. Each scene has only narration and subtitle_tenglish (each scene captures one visible instant for the illustrator; omit image_prompt — a dedicated illustrator writes all eight next). Omit source_verse entirely.
+Provide a non-empty takeaway string summarizing the story, a non-empty guess_prompt question string, and cheat_sheet as a non-empty list of 2-3 short strings.
 If voice_example_do_not_copy_plot is provided, study its warmth, cadence, and sentence endings ONLY — never reuse its objects, characters, setting, or plot.
 Before returning JSON, listen to the ending of each line in your head. Would the thought feel complete if the page turned there? Then read the eight lines as one story. Rewrite any abrupt ending and update its Tenglish too. Fix unnatural Telugu, any missing cause or unsupported detail, and mismatches in the captions. Check the spoken total and scene count."""
 
 TINY_OUTPUT_CHECK_WITH_VERSE = """OUTPUT
-Use only title and scenes at the top level. Write a short, natural Roman Telugu title without underscores, specific to the opening clue. Each scene has only narration, subtitle_tenglish and source_verse (each scene captures one visible instant for the illustrator; omit image_prompt — a dedicated illustrator writes all eight next).
+Use only title, scenes, takeaway, guess_prompt and cheat_sheet at the top level. Write a short, natural Roman Telugu title without underscores, specific to the opening clue. Each scene has only narration, subtitle_tenglish and source_verse (each scene captures one visible instant for the illustrator; omit image_prompt — a dedicated illustrator writes all eight next).
+Provide a non-empty takeaway string summarizing the story, a non-empty guess_prompt question string, and cheat_sheet as a non-empty list of 2-3 short strings.
 If voice_example_do_not_copy_plot is provided, study its warmth, cadence, and sentence endings ONLY — never reuse its objects, characters, setting, or plot.
 Before returning JSON, listen to the ending of each line in your head. Would the thought feel complete if the page turned there? Then read the eight lines as one story. Rewrite any abrupt ending and update its Tenglish too. Fix unnatural Telugu, any missing cause or unsupported detail, and mismatches in the captions. Check the spoken total, scene count and verse support."""
 

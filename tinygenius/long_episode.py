@@ -11,6 +11,7 @@ from core.story_prompts import (
     TINY_DISCOVERY_RULES,
 )
 from core.story_review import DEVOTIONAL_FORBIDDEN_VISUAL_RE
+from core.shared.llm_router import is_valid_json_failure_reason
 from core.shared.web_search import (
     ddg_text,
     is_unsafe_educational_text,
@@ -301,9 +302,12 @@ def verify_facts(outline, ask, *, category=None, topic_reference=None):
         mismatch = 0
         short_count = 0
         dup_count = 0
+        missing_claim = 0
         for item in raw_facts:
-            if (not isinstance(item, dict) or not isinstance(item.get("quote"), str)
-                    or not isinstance(item.get("claim"), str) or not item["claim"].strip()):
+            if not isinstance(item, dict) or not isinstance(item.get("quote"), str):
+                continue
+            if not isinstance(item.get("claim"), str) or not item["claim"].strip():
+                missing_claim += 1
                 continue
             idx = _parse_source_index(item.get("source"), len(top_sources))
             if idx is None:
@@ -339,7 +343,7 @@ def verify_facts(outline, ask, *, category=None, topic_reference=None):
             f"across {len(unique_urls)} unique sources (need >= 2) "
             f"(sources={len(top_sources)}, raw={raw_count}, bad_idx={bad_idx}, "
             f"mismatch={mismatch}, short={short_count}, dup={dup_count}, "
-            f"quotes={len(unique_quotes)}, urls={len(unique_urls)})"
+            f"missing_claim={missing_claim}, quotes={len(unique_quotes)}, urls={len(unique_urls)})"
         )
     sources_n, raw_n, bad_idx_n, mismatch_n, short_n, quotes_n, urls_n = last_counts
     raise ValueError(
@@ -450,7 +454,10 @@ def generate_long_episode(client, episode_id, shorts, longs, *, day=None):
             )
             if isinstance(result, expect_type) and result:
                 return result
-        raise ValueError(f"Deep dive generation deferred: missing JSON ({stage})")
+        getter = getattr(client, "last_json_error", None)
+        raw_reason = getter() if callable(getter) else None
+        reason = raw_reason if is_valid_json_failure_reason(raw_reason) else "empty"
+        raise ValueError(f"Deep dive generation deferred: missing JSON ({stage}:{reason})")
 
     titles = [e.get("title", "") for e in shorts + longs]
     index = TitleIndex(titles)
@@ -523,14 +530,24 @@ def generate_long_episode(client, episode_id, shorts, longs, *, day=None):
         act_defect = ""
         validated_part = None
         for _act_attempt in range(2):
+            wrapper_hint = (
+                '{"scenes": [...], "quiz": "..."}'
+                if act == 2
+                else (
+                    '{"scenes": [...], "cheat_sheet": ["...", "...", "..."]}'
+                    if act == 3
+                    else '{"scenes": [...]}'
+                )
+            )
             act_prompt = (
-                "One narrator, no dialogue. Write act %d of 3. Return scenes: exactly 8 objects with ONLY "
+                "One narrator, no dialogue. Write act %d of 3. Return ONLY one JSON object: %s "
+                "where scenes contains exactly 8 objects with ONLY "
                 "title, narration (normally 19–24 words of everyday spoken Telugu, split into short natural sentences), "
                 "and subtitle_tenglish (matching lowercase Roman Telugu). Omit visual_prompt and image_query. "
                 "Only grounded claims. Frame legends as stories. "
                 "Act 1 scene 1 opens on a vivid problem in 8-12 words. Act 2 scene 4 asks a quiz aloud, scene 5 answers. "
                 "Act 2 also returns quiz (short question). Act 3 resolves the opening problem, shows what changed and returns "
-                "cheat_sheet (3 short Tenglish strings). Avoid banned phrases." % act
+                "cheat_sheet (3 short Tenglish strings). Avoid banned phrases." % (act, wrapper_hint)
             )
             if act_defect:
                 act_prompt += (
@@ -541,8 +558,9 @@ def generate_long_episode(client, episode_id, shorts, longs, *, day=None):
                 act_prompt,
                 [ep, outline, facts, brain.get("banned_cliches", [])[:12], [s["narration"] for s in scenes[-3:]]],
                 stage=f"act_{act}_story",
-                max_tokens=1800,
+                max_tokens=2800,
                 system_prompt=story_system,
+                expect_type=dict,
             )
             validated_part, act_defect = _validate_long_act_part(part, act)
             if validated_part is not None:

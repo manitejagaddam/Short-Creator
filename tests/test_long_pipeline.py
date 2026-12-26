@@ -378,7 +378,11 @@ class Pipeline(unittest.TestCase):
             illustrating = "Illustrate act " in prompt
             self.assertEqual("everyday Telugu" in system, writing)
             self.assertEqual("traditional story" in system, writing)
-            if writing or illustrating:
+            if writing:
+                self.assertEqual(call.kwargs["max_tokens"], 2800)
+                self.assertEqual(call.kwargs["expect_type"], dict)
+                self.assertIn('{"scenes": [...]', prompt)
+            elif illustrating:
                 self.assertEqual(call.kwargs["max_tokens"], 1800)
             elif "Use only evidence below." in prompt:
                 self.assertEqual(call.kwargs["max_tokens"], 2600)
@@ -694,7 +698,7 @@ class Pipeline(unittest.TestCase):
                     topic_reference=topic_ref,
                 )
         retry_prompt = ask_fail.call_args_list[1].args[0]
-        self.assertIn("sources=2, raw=5, bad_idx=1, mismatch=1, short=1, dup=1, quotes=1, urls=1", retry_prompt)
+        self.assertIn("sources=2, raw=5, bad_idx=1, mismatch=1, short=1, dup=1, missing_claim=0, quotes=1, urls=1", retry_prompt)
         msg = str(ctx.exception)
         self.assertEqual(
             msg,
@@ -784,13 +788,13 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(parsed, [{"a": 1}])
         self.assertTrue(origin.startswith("groq:"))
 
-        # Wrong-type on Groq + unparseable on Gemini emit structural-only warnings (no raw text)
+        # Wrong-type on Groq + unparseable non-truncated Gemini emit structural-only warnings (no raw text)
         groq_wrong = Mock(status_code=200, ok=True)
         groq_wrong.json.return_value = {"choices": [{"message": {"content": f'["{secret}"]'}, "finish_reason": "stop"}]}
         gem_bad = Mock(status_code=200, ok=True)
         gem_bad.json.return_value = {
             "candidates": [{
-                "finishReason": "MAX_TOKENS",
+                "finishReason": "STOP",
                 "content": {"parts": [{"text": f"unparseable {secret}"}]},
             }]
         }
@@ -799,13 +803,32 @@ class Pipeline(unittest.TestCase):
             parsed, origin = client.generate_json("hi", expect_type=dict, max_tokens=1250)
         self.assertIsNone(parsed)
         self.assertEqual(origin, "none")
+        self.assertEqual(client.last_json_error(), "parse_failed")
         joined = "\n".join(logs.output)
         self.assertIn("got=list", joined)
         self.assertIn("expected=dict", joined)
-        self.assertIn("finishReason=MAX_TOKENS", joined)
         self.assertIn("JSON parse failed", joined)
         self.assertNotIn(secret, joined)
         self.assertNotIn("https://", joined)
+
+        # Gemini MAX_TOKENS is rejected (never returned as partial JSON) and emits truncation warning
+        gem_trunc = Mock(status_code=200, ok=True)
+        gem_trunc.json.return_value = {
+            "candidates": [{
+                "finishReason": "MAX_TOKENS",
+                "content": {"parts": [{"text": f'{{"partial": "{secret}"'}]},
+            }]
+        }
+        with patch.object(q, "post", side_effect=[groq_wrong, gem_trunc, gem_trunc, gem_trunc]), \
+             self.assertLogs("core.llm_router", level="WARNING") as logs_trunc:
+            parsed, origin = client.generate_json("hi", expect_type=dict, max_tokens=1250)
+        self.assertIsNone(parsed)
+        self.assertEqual(origin, "none")
+        self.assertEqual(client.last_json_error(), "truncated")
+        joined_trunc = "\n".join(logs_trunc.output)
+        self.assertIn("finishReason=MAX_TOKENS", joined_trunc)
+        self.assertNotIn(secret, joined_trunc)
+        self.assertNotIn("https://", joined_trunc)
 
     def test_missing_json_reports_stage_and_retries_once(self):
         from core.ci.private_run import diagnostic
@@ -814,9 +837,9 @@ class Pipeline(unittest.TestCase):
         client.generate_json.side_effect = [(None, "offline"), (None, "offline")]
         with self.assertRaises(ValueError) as ctx:
             lr.generate_long_episode(client, 3, [], [])
-        self.assertEqual(str(ctx.exception), "Deep dive generation deferred: missing JSON (outline)")
+        self.assertEqual(str(ctx.exception), "Deep dive generation deferred: missing JSON (outline:empty)")
         self.assertEqual(diagnostic("ValueError: " + str(ctx.exception)),
-                         {"reason": "Deep dive generation deferred: missing JSON (outline)"})
+                         {"reason": "Deep dive generation deferred: missing JSON"})
         self.assertEqual(
             diagnostic("::warning::long_illustrator_fallback act=1 reason=incomplete_scene_count"),
             {"warning": "long_illustrator_fallback", "act": 1, "reason": "incomplete_scene_count"},
