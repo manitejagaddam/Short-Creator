@@ -22,11 +22,14 @@ def parse_cron_last_fire(cron_expr, *, now=None, skew_seconds=120):
     normalizing `7 -> 0` for Sunday). Returns `None` if empty or unsupported.
 
     `skew_seconds` is clamped to `[0, 120]` so only fires within +/-2m of a
-    scheduled mark snap forward to that mark. Note: for paired crons (e.g.
-    `30 13,14 * * *`), a primary `13:30 UTC` fire delayed past `14:28 UTC`
-    cannot be distinguished from the `14:30 UTC` fire using `(cron_expr, now)`
-    alone; pass an explicit `TARGET_DATE` / `INPUT_DATE` when exact fire identity
-    is required.
+    scheduled mark snap forward to that mark. Note: for paired retry crons
+    (e.g. `30 13,14 * * *`, `17 0,2 * * *`), the retry mark (`14:30 UTC` /
+    `02:17 UTC`) is itself a valid scheduled fire, so normal retry invocations
+    (e.g. `14:31 UTC` -> `lag=1m`) pass while stalled invocations (e.g.
+    `17:31 UTC` -> `lag=181m`) exceed `MAX_SCHEDULE_LAG_MINUTES`. A primary
+    fire delayed past `next_mark - 2m` cannot be distinguished from the retry
+    fire using `(cron_expr, now)` alone; pass an explicit `TARGET_DATE` /
+    `INPUT_DATE` when exact fire identity is required.
     """
     text = str(cron_expr or "").strip()
     if not text:
@@ -57,6 +60,8 @@ def parse_cron_last_fire(cron_expr, *, now=None, skew_seconds=120):
         now_utc = current.replace(tzinfo=IST).astimezone(dt.timezone.utc)
     else:
         now_utc = current.astimezone(dt.timezone.utc)
+    # Paired retry crons (30 13,14 * * *, 17 0,2 * * *) treat the retry mark as a valid fire;
+    # keep skew bounded to [0, 120]s so 14:31 UTC reports lag=1m without false-skipping.
     bounded_skew = min(max(0, int(skew_seconds)), 120)
     horizon = now_utc + dt.timedelta(seconds=bounded_skew)
 

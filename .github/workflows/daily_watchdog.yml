@@ -84,4 +84,4 @@ jobs:
 
       - name: Cleanup temp probe files
         if: always()
-        run: rm -f "$RUNNER_TEMP/watchdog_tiny_genius.json" "$RUNNER_TEMP/watchdog_zinker.json"
+        run: rm -f "$RUNNER_TEMP"/watchdog_*.json

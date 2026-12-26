@@ -464,9 +464,15 @@ class BasePipelineRunner(
         except Exception as exc:
             rec("Episodes Catalog", False, str(exc))
 
-        if self.cfg.slug in {"tiny_genius", "zinker"}:
+        long_catalog = self.cfg.paths.data_dir / "long_episodes.json"
+        if self.cfg.extra.get("long_episodes") is not False and (
+            bool(self.cfg.extra.get("long_episodes"))
+            or self.cfg.extra.get("long_max_images_per_day") is not None
+            or long_catalog.is_file()
+            or self.cfg.slug in {c.slug for c in ChannelRegistry.load_all()}
+        ):
             from core.long_helpers import validate_long_catalog
-            rec("Long episodes catalog", *validate_long_catalog(self.cfg.paths.data_dir / "long_episodes.json"))
+            rec("Long episodes catalog", *validate_long_catalog(long_catalog))
 
         ffmpeg_ok = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
         rec("FFmpeg / FFprobe", ffmpeg_ok, "Found in PATH" if ffmpeg_ok else "Missing ffmpeg/ffprobe")
