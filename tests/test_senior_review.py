@@ -55,11 +55,11 @@ class ReviewTests(unittest.TestCase):
             with self.subTest(stage=stage), tempfile.TemporaryDirectory() as tmp:
                 db = {}
 
-                def tx(change):
-                    state = copy.deepcopy(db)
+                def tx(change, *, _db=db):
+                    state = copy.deepcopy(_db)
                     result, dirty = change(state)
                     if dirty:
-                        db.update(copy.deepcopy(state))
+                        _db.update(copy.deepcopy(state))
                     return result
 
                 runner = Mock()

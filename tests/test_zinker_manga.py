@@ -488,8 +488,8 @@ class Originals(unittest.TestCase):
             with self.subTest(case=name):
                 posted = []
 
-                def fake_post(url, data=None, **kwargs):
-                    posted.append((url, dict(data or {})))
+                def fake_post(url, data=None, _posted=posted, **kwargs):
+                    _posted.append((url, dict(data or {})))
                     if url.endswith("/media"):
                         return _resp({"id": "c1"})
                     if url.endswith("/media_publish"):
@@ -521,10 +521,10 @@ class Originals(unittest.TestCase):
                 runner.cfg.has_target.return_value = True
                 runner.yt.ensure_playlist_and_add.return_value = "PL1"
                 runner.quota.can_spend.return_value = True
-                runner.meta.upload_ig_reel.side_effect = lambda **kw: cc.upload_instagram_reel(
+                runner.meta.upload_ig_reel.side_effect = lambda _cld_url=cld_url, **kw: cc.upload_instagram_reel(
                     ig_user_id="12345",
                     access_token="tok",
-                    cloudinary_url=cld_url,
+                    cloudinary_url=_cld_url,
                     poll_interval=0,
                     **kw,
                 )

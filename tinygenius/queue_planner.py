@@ -312,56 +312,10 @@ def _ddg_web_search(today: dt.date, *, search_fn: Any = None) -> list[str]:
 
 
 def _grounded_web_search(llm_cfg: Any, today: dt.date, *, timeout: int = 25) -> list[str]:
-    """Best-effort Gemini Google-Search-grounded lookup (free tier) for Telugu-first kid topics. Never raises."""
-    api_key = str(getattr(llm_cfg, "gemini_api_key", "") or "").strip()
-    if not api_key:
-        return []
-    try:
-        from core.shared import ai_quota
-
-        from core.shared.llm_router import LLMClient
-
-        models = LLMClient(llm_cfg).gemini_model_cascade()[:2]
-    except Exception:
-        return []
-    prompt = (
-        f"Today is {today.isoformat()}. List up to 8 short items that are interesting and 100% kid-safe for a "
-        "Telugu children's education channel (ages 4-11 in Andhra Pradesh and Telangana): "
-        "(a) currently buzzing ISRO/Sriharikota space, technology, science, animal, school-kid or everyday invention news, and "
-        "(b) Telugu festivals, temple observances (Tirupati, Bhadrachalam, Srisailam, Ugadi, Sankranti, Bathukamma, Bonalu) "
-        "or AP/Telangana cultural days happening within the next 7 days. One item per line, no numbering, max 18 words each. "
-        "No politics, crime, war, disasters, money or celebrity gossip."
-    )
-    for model in models:
-        try:
-            resp = ai_quota.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-                json={"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]},
-                timeout=timeout,
-            )
-            if not resp.ok:
-                continue
-            cands = resp.json().get("candidates") or []
-            parts = ((cands[0].get("content") or {}).get("parts") or []) if cands else []
-            text = "\n".join(str(p.get("text") or "") for p in parts).strip()
-            lines = [re.sub(r"^[\-\*•\d\.\)\s]+", "", ln).strip() for ln in text.splitlines()]
-            try:
-                from core.shared.web_search import is_unsafe_headline
-            except Exception:
-                is_unsafe_headline = lambda _s: False  # noqa: E731
-            lines = [
-                ln[:200]
-                for ln in lines
-                if 12 <= len(ln) <= 260
-                and _kid_safe_text(ln)
-                and not is_unsafe_headline(ln)
-                and _DDG_TOPICAL_RE.search(ln)
-            ]
-            if lines:
-                return lines[:8]
-        except Exception:
-            continue
+    """Disabled under $0 free-tier policy; callers fall back to DuckDuckGo/RSS. Never raises."""
+    # core/shared/ai_quota.py:523 blocks Gemini `tools` (`google_search`) payloads
+    # because grounded search uses a separate paid billing allowance.
+    _ = (llm_cfg, today, timeout)
     return []
 
 

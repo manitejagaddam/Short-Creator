@@ -155,7 +155,7 @@ class TinyGeniusPlugin(CreativePlugin):
     ) -> tuple[Path, dict[str, Any]]:
         """Render the 1080x1920 Tiny Genius Short MP4 and optional cover poster."""
         work_ep = dict(ep)
-        lang = self._apply_tts_defaults(work_ep, ep)
+        self._apply_tts_defaults(work_ep, ep)
 
         llm_cfg = self.cfg.get_llm_config()
         try:

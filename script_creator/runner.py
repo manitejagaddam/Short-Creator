@@ -728,17 +728,19 @@ def run(
                 continue
             progress = {} if spare else journal["progress"].setdefault(token, {})
 
-            def checkpoint(stage, fields):
+            def checkpoint(
+                stage, fields, *, _progress=progress, _token=token, _topic=topic
+            ):
                 if spare:
                     return
-                progress.update(fields, stage=stage)
+                _progress.update(fields, stage=stage)
                 if stage == "write" and fields.get("selected"):
                     score_val = (
                         fields.get("assessment") or fields.get("feedback") or {}
                     ).get("score", 0)
                     journal["selected"][eid] = dict(
-                        token=token,
-                        title=topic["title"],
+                        token=_token,
+                        title=_topic["title"],
                         score=score_val,
                         original_hash=fingerprint(original),
                     )

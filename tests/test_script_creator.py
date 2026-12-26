@@ -298,22 +298,25 @@ class Scripts(unittest.TestCase):
             path = r.cfg.paths.data_dir / "creator_daily.json"
             titles = []
 
-            def model(role, instruction, data, *args):
-                reply = self.ask(role, instruction, data, *args)
-                if role == "topic critic":
-                    if "timeless evergreen" in instruction:
-                        reply["topics"] = reply["topics"][:1]
-                        reply["topics"][0]["category"] = (
-                            ["math", "space", "inventions"]
-                            if channel == TINY
-                            else ["exams", "family", "social"]
-                        )[day % 3]
-                    for topic in reply["topics"]:
-                        topic["title"] = (
-                            f"Puzzle{day}{topic['category']} Mystery{day}{topic['category']}"
-                        )
-                        topic["scores"] = dict.fromkeys(TOPIC, 59)
-                return reply
+            def make_model(_channel, _day):
+                def model(role, instruction, data, *args):
+                    reply = self.ask(role, instruction, data, *args)
+                    if role == "topic critic":
+                        if "timeless evergreen" in instruction:
+                            reply["topics"] = reply["topics"][:1]
+                            reply["topics"][0]["category"] = (
+                                ["math", "space", "inventions"]
+                                if _channel == TINY
+                                else ["exams", "family", "social"]
+                            )[_day % 3]
+                        for topic in reply["topics"]:
+                            topic["title"] = (
+                                f"Puzzle{_day}{topic['category']} Mystery{_day}{topic['category']}"
+                            )
+                            topic["scores"] = dict.fromkeys(TOPIC, 59)
+                    return reply
+
+                return model
 
             with (
                 patch("script_creator.agents.web_researcher.research", return_value=[]),
@@ -322,8 +325,8 @@ class Scripts(unittest.TestCase):
                 ),
             ):
                 for day in range(7):
-                    r.now = lambda: NOW + dt.timedelta(days=day)
-                    result = run(r, live=True, ask=model)
+                    r.now = lambda _day=day: NOW + dt.timedelta(days=_day)
+                    result = run(r, live=True, ask=make_model(channel, day))
                     self.assertEqual(len(result["approved"]), 3, result)
                     self.assertEqual(result["stocked"], int(day < 6), result)
                     self.assertEqual(len(rows), 3 * (day + 1))
@@ -344,6 +347,7 @@ class Scripts(unittest.TestCase):
                 self.assertEqual(last[script_field(channel)], original)
                 self.assertEqual(result["reserve_count"], 6)
                 for day in (7, 8):
+                    r.now = lambda _day=day: NOW + dt.timedelta(days=_day)
                     outage = Mock(side_effect=TimeoutError("no response"))
                     result = run(r, live=True, ask=outage)
                     self.assertEqual(result["reserve_count"], 3 * (8 - day), result)
@@ -355,6 +359,7 @@ class Scripts(unittest.TestCase):
                     self.assertFalse(run(r, live=True, ask=outage)["used_backups"])
                 self.assertEqual([e["title"] for e in rows[-6:]], titles[-6:])
                 day = 9
+                r.now = lambda _day=day: NOW + dt.timedelta(days=_day)
                 self.assertEqual(len(run(r, live=True, ask=outage)["deferred"]), 3)
 
     def test_offline_library_refill_and_no_repeat_after_claim(self):
