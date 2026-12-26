@@ -54,6 +54,7 @@ def _emit_dispatch_outcome(
     selected: list[dict[str, Any]],
     processed: int,
     skipped_reason: str = "",
+    persist_outcome: bool = True,
 ) -> dict[str, Any]:
     """Emit a sanitized single-line JSONL outcome record (zero secrets/URLs/prompts)."""
     selected_ids = [
@@ -87,6 +88,13 @@ def _emit_dispatch_outcome(
         "platforms": platforms,
     }
     print(json.dumps(record, sort_keys=True, separators=(",", ":")))
+    if persist_outcome:
+        try:
+            from core.pipeline.execution import write_dispatch_outcome
+
+            write_dispatch_outcome(record)
+        except OSError:
+            pass
     return record
 
 
@@ -397,6 +405,7 @@ class SchedulingMixin:
                 selected=[],
                 processed=0,
                 skipped_reason="daily_quota_reached",
+                persist_outcome=not dry_run,
             )
             return {
                 "channel": self.cfg.slug,
@@ -422,6 +431,7 @@ class SchedulingMixin:
                     selected=[],
                     processed=0,
                     skipped_reason="slot_already_delivered",
+                    persist_outcome=not dry_run,
                 )
                 return {
                     "channel": self.cfg.slug,
@@ -514,6 +524,7 @@ class SchedulingMixin:
             selected=selected,
             processed=processed,
             skipped_reason=skipped_reason,
+            persist_outcome=not dry_run,
         )
         return {
             "channel": self.cfg.slug,
@@ -623,6 +634,7 @@ class SchedulingMixin:
             selected=selected,
             processed=processed,
             skipped_reason=skipped_reason,
+            persist_outcome=not dry_run,
         )
         return {
             "channel": self.cfg.slug,

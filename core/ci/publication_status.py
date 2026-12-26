@@ -17,8 +17,16 @@ _CRON_PART_RE = re.compile(r"^\d+(?:,\d+)*$")
 def parse_cron_last_fire(cron_expr, *, now=None, skew_seconds=120):
     """Return `(fire_utc_dt, fire_ist_date, lag_minutes)` for the latest cron fire <= now.
 
-    Supports standard 5-field UTC daily crons (`min hour * * *`) with integer or
-    comma-separated minute/hour lists. Returns `None` if empty or unsupported.
+    Supports standard 5-field UTC crons (`min hour * * dow`) with integer or
+    comma-separated minute/hour lists and `*` or single/list `dow` (`0-7`,
+    normalizing `7 -> 0` for Sunday). Returns `None` if empty or unsupported.
+
+    `skew_seconds` is clamped to `[0, 120]` so only fires within +/-2m of a
+    scheduled mark snap forward to that mark. Note: for paired crons (e.g.
+    `30 13,14 * * *`), a primary `13:30 UTC` fire delayed past `14:28 UTC`
+    cannot be distinguished from the `14:30 UTC` fire using `(cron_expr, now)`
+    alone; pass an explicit `TARGET_DATE` / `INPUT_DATE` when exact fire identity
+    is required.
     """
     text = str(cron_expr or "").strip()
     if not text:
@@ -27,7 +35,7 @@ def parse_cron_last_fire(cron_expr, *, now=None, skew_seconds=120):
     if len(fields) != 5:
         return None
     min_field, hour_field, dom, month, dow = fields
-    if dom != "*" or month != "*" or dow != "*":
+    if dom != "*" or month != "*":
         return None
     if not _CRON_PART_RE.fullmatch(min_field) or not _CRON_PART_RE.fullmatch(hour_field):
         return None
@@ -35,17 +43,29 @@ def parse_cron_last_fire(cron_expr, *, now=None, skew_seconds=120):
     hours = sorted({int(part) for part in hour_field.split(",")})
     if any(m < 0 or m > 59 for m in minutes) or any(h < 0 or h > 23 for h in hours):
         return None
+    allowed_dows = None
+    if dow != "*":
+        if not _CRON_PART_RE.fullmatch(dow):
+            return None
+        parsed_dows = [int(part) for part in dow.split(",")]
+        if any(d < 0 or d > 7 for d in parsed_dows):
+            return None
+        allowed_dows = {0 if d == 7 else d for d in parsed_dows}
 
     current = now if now is not None else dt.datetime.now(dt.timezone.utc)
     if current.tzinfo is None:
         now_utc = current.replace(tzinfo=IST).astimezone(dt.timezone.utc)
     else:
         now_utc = current.astimezone(dt.timezone.utc)
-    horizon = now_utc + dt.timedelta(seconds=max(0, int(skew_seconds)))
+    bounded_skew = min(max(0, int(skew_seconds)), 120)
+    horizon = now_utc + dt.timedelta(seconds=bounded_skew)
 
     latest = None
-    for day_offset in (-2, -1, 0):
+    day_offsets = range(-7, 1) if allowed_dows is not None else (-2, -1, 0)
+    for day_offset in day_offsets:
         day = now_utc.date() + dt.timedelta(days=day_offset)
+        if allowed_dows is not None and (day.weekday() + 1) % 7 not in allowed_dows:
+            continue
         for hour in hours:
             for minute in minutes:
                 candidate = dt.datetime(
@@ -258,6 +278,69 @@ def slot_already_delivered(
     return row is not None
 
 
+def _normalize_selected_ids(selected_ids):
+    result = []
+    for item in selected_ids or ():
+        if isinstance(item, bool):
+            continue
+        if isinstance(item, int):
+            val = item
+        elif isinstance(item, str) and item.isascii() and item.isdecimal():
+            val = int(item)
+        else:
+            continue
+        if val > 0 and val not in result:
+            result.append(val)
+    return result
+
+
+def _prior_delivery_date(row, target):
+    sched_raw = str(row.get("scheduled_date") or "").strip()[:10]
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", sched_raw):
+        try:
+            sched_date = dt.date.fromisoformat(sched_raw)
+            if sched_date < target:
+                return sched_date
+        except ValueError:
+            pass
+    for field in ("youtube_scheduled_at", "youtube_uploaded_at"):
+        stamp = row.get(field)
+        if not stamp:
+            continue
+        try:
+            parsed = dt.datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if parsed.tzinfo:
+            candidate = parsed.astimezone(IST).date()
+            if candidate < target:
+                return candidate
+    return None
+
+
+def _raise_for_status(row, status, target, slot, required, *, episode_label=None):
+    safe_slot = _safe_slot(slot)
+    target_iso = target.isoformat()
+    safe_ep = _safe_episode_id(
+        row.get("episode_id") if episode_label is None else episode_label
+    )
+    flags = _format_receipt_flags(status, required)
+    if status["missing"]:
+        missing_str = ", ".join(status["missing"])
+        raise RuntimeError(
+            f"Missing platform receipt(s): {missing_str} "
+            f"(outcome=receipt_missing, episode_id={safe_ep}, slot={safe_slot}, "
+            f"target_date={target_iso}, {flags}). "
+            "Check private channel diagnostics."
+        )
+    raise RuntimeError(
+        "Incomplete delivery status "
+        f"(outcome=receipt_missing, episode_id={safe_ep}, slot={safe_slot}, "
+        f"target_date={target_iso}, {flags}). "
+        "Check private channel diagnostics."
+    )
+
+
 def require_delivery(
     rows,
     day,
@@ -265,19 +348,133 @@ def require_delivery(
     episode_id="",
     *,
     required_platforms=DEFAULT_REQUIRED_PLATFORMS,
+    selected_ids=None,
+    skipped_reason="",
+    channel=None,
+    daily_quota=None,
+    allow_prior_date_for_ep=False,
 ):
     target = resolve_target_date(day)
     required = normalize_required_platforms(required_platforms)
+    safe_slot = _safe_slot(slot)
+    exact_ids = _normalize_selected_ids(selected_ids)
+    ep_str = str(episode_id or "").strip()
+    if ep_str and ep_str.isascii() and ep_str.isdecimal() and exact_ids:
+        ep_int = int(ep_str)
+        if ep_int > 0 and ep_int not in exact_ids:
+            exact_ids.append(ep_int)
+
+    if not exact_ids and str(skipped_reason or "").strip() == "daily_quota_reached":
+        quota = (
+            int(daily_quota)
+            if daily_quota is not None
+            else (_channel_daily_quota(channel) if channel else 0)
+        )
+        regular = [r for r in rows if r.get("slot") != "bonus_2300"]
+        uploads = receipts_today(regular, target)
+        if quota > 0 and uploads >= quota:
+            return {
+                "outcome": "quota_exhausted_race",
+                "uploads_today": uploads,
+                "daily_quota": quota,
+                "episode_ids": [],
+            }
+
+    if exact_ids:
+        verified_ids = []
+        prior_date_used = None
+        last_status = None
+        for eid in exact_ids:
+            matched_rows = [
+                row
+                for row in rows
+                if str(row.get("episode_id")) == str(eid)
+                and (slot == "all" or row.get("slot") == slot)
+            ]
+            if not matched_rows:
+                missing_str = ", ".join(required)
+                flags = ", ".join(f"{name}=False" for name in required)
+                raise RuntimeError(
+                    f"Missing platform receipt(s): {missing_str} "
+                    f"(outcome=receipt_missing, episode_id={_safe_episode_id(eid)}, "
+                    f"slot={safe_slot}, target_date={target.isoformat()}, {flags}, matched=False). "
+                    "Check private channel diagnostics."
+                )
+            row = matched_rows[0]
+            status = receipt_status(row, target, required)
+            if status["delivered"]:
+                verified_ids.append(eid)
+                last_status = status
+                continue
+            if allow_prior_date_for_ep and ep_str and str(eid) == ep_str:
+                prior_date = _prior_delivery_date(row, target)
+                if prior_date is not None:
+                    prior_status = receipt_status(row, prior_date, required)
+                    if prior_status["delivered"]:
+                        verified_ids.append(eid)
+                        prior_date_used = prior_date
+                        last_status = prior_status
+                        continue
+                    _raise_for_status(
+                        row, prior_status, prior_date, slot, required, episode_label=eid
+                    )
+            _raise_for_status(row, status, target, slot, required, episode_label=eid)
+        if prior_date_used is not None:
+            return {
+                "outcome": "already_delivered_prior_date",
+                "episode_ids": verified_ids,
+                "delivered_date": prior_date_used.isoformat(),
+                "status": last_status,
+            }
+        return {
+            "outcome": "executed",
+            "episode_ids": verified_ids,
+            "status": last_status,
+        }
+
+    if allow_prior_date_for_ep and ep_str:
+        matched_rows = [
+            row
+            for row in rows
+            if str(row.get("episode_id")) == ep_str
+            and (slot == "all" or row.get("slot") == slot)
+        ]
+        if matched_rows:
+            row = matched_rows[0]
+            status = receipt_status(row, target, required)
+            if status["delivered"]:
+                return {
+                    "outcome": "executed",
+                    "episode_ids": _normalize_selected_ids([ep_str]),
+                    "status": status,
+                }
+            prior_date = _prior_delivery_date(row, target)
+            if prior_date is not None:
+                prior_status = receipt_status(row, prior_date, required)
+                if prior_status["delivered"]:
+                    return {
+                        "outcome": "already_delivered_prior_date",
+                        "episode_ids": _normalize_selected_ids([ep_str]),
+                        "delivered_date": prior_date.isoformat(),
+                        "status": prior_status,
+                    }
+                _raise_for_status(
+                    row, prior_status, prior_date, slot, required, episode_label=ep_str
+                )
+
     candidates = []
     for row in rows:
         if not row_matches_delivery_scope(row, target, slot, episode_id):
             continue
         status = receipt_status(row, target, required)
         if status["delivered"]:
-            return
+            return {
+                "outcome": "executed",
+                "episode_ids": _normalize_selected_ids([row.get("episode_id")]),
+                "status": status,
+            }
         candidates.append((row, status))
 
-    safe_slot = _safe_slot(slot)
     if not candidates:
         safe_ep = _safe_episode_id(episode_id)
         missing_str = ", ".join(required)
@@ -290,6 +487,7 @@ def require_delivery(
         )
 
     target_iso = target.isoformat()
+
     def _rank(item):
         row, status = item
         on_date = str(row.get("scheduled_date") or "")[:10] == target_iso
@@ -297,21 +495,13 @@ def require_delivery(
         return (on_date, status["youtube"], any_receipt, status["status_ok"])
 
     best_row, best_status = max(candidates, key=_rank)
-    safe_ep = _safe_episode_id(best_row.get("episode_id") if episode_id == "" else episode_id)
-    flags = _format_receipt_flags(best_status, required)
-    if best_status["missing"]:
-        missing_str = ", ".join(best_status["missing"])
-        raise RuntimeError(
-            f"Missing platform receipt(s): {missing_str} "
-            f"(outcome=receipt_missing, episode_id={safe_ep}, slot={safe_slot}, "
-            f"target_date={target_iso}, {flags}). "
-            "Check private channel diagnostics."
-        )
-    raise RuntimeError(
-        "Incomplete delivery status "
-        f"(outcome=receipt_missing, episode_id={safe_ep}, slot={safe_slot}, "
-        f"target_date={target_iso}, {flags}). "
-        "Check private channel diagnostics."
+    _raise_for_status(
+        best_row,
+        best_status,
+        target,
+        slot,
+        required,
+        episode_label=best_row.get("episode_id") if episode_id == "" else episode_id,
     )
 
 

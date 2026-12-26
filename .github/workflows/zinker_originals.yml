@@ -148,15 +148,13 @@ jobs:
           GROQ_API_KEY: ${{ secrets.ZINKER_GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.ZINKER_GEMINI_API_KEY }}
       - name: Run Supabase-backed serial
-        run: |
-          if [ "$MODE" = check ]; then
-            python -m zinker.manga.pipeline check
-          else
-            python -m core.ci.private_run zinker.manga.pipeline "$MODE" --live
-          fi
+        run: python -m core.ci.private_run zinker.manga.pipeline "$MODE" --live
       - name: Scrub temporary channel credentials
         if: always()
         run: rm -rf -- zinker/.env zinker/credentials
       - name: Save private runtime
         if: always() && steps.runtime.outcome == 'success' && steps.credentials.outcome == 'success' && env.MODE != 'check'
+        env:
+          TARGET_DATE: ${{ env.TARGET_DATE || '' }}
+          INPUT_SCHEDULE: ${{ github.event.schedule || '' }}
         run: python -m core.ci.cloud_state save zinker
