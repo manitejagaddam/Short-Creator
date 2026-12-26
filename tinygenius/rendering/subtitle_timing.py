@@ -10,6 +10,7 @@ from typing import Any
 
 import numpy as np
 
+from core.shared.stage_timing import timed
 from tinygenius.render_video import render_subtitle_cards_batch
 
 _TELUGU_SCRIPT_RE = re.compile(r"[\u0C00-\u0C7F]")
@@ -290,6 +291,7 @@ def _remap_tenglish_words_to_telugu(
     return te_words
 
 
+@timed("subtitles")
 def _build_kinetic_subtitles_from_words(
     words: list[dict[str, Any]],
     scenes: list[dict[str, Any]],

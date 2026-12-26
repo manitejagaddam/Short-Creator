@@ -20,6 +20,7 @@ import json
 import re
 from typing import TYPE_CHECKING, Any
 
+from core.shared.stage_timing import timed
 from zinker.story_voice import MODE_DIRECTION, SHORT, review
 from core.shared.llm_router import LLMClient, LLMConfig
 from zinker.brain import (
@@ -1345,6 +1346,7 @@ def _assert_story_nameless(story: dict[str, Any]) -> None:
         )
 
 
+@timed("story")
 def generate_v2_story(
     ep: dict[str, Any],
     bible: dict[str, Any] | None = None,

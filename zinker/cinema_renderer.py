@@ -24,6 +24,8 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from core.shared.stage_timing import timed
+from core.shared.short_frames import FrameWriter, TransitionPreview, short_encoder
 from core.shared.media_qa import (
     check_shorts_safe_zone as _shared_check_shorts_safe_zone,
     compute_contrast_ratio as compute_wcag_contrast,
@@ -762,6 +764,7 @@ def _normalize_scene_timings(
     return out
 
 
+@timed("render")
 def render_v2_cinema_episode(
     ep: dict[str, Any],
     story: dict[str, Any],
@@ -814,20 +817,26 @@ def render_v2_cinema_episode(
 
     sfx_cards: list[np.ndarray | None] = []
     speaker_cards: list[np.ndarray] = []
+    show_badge = []
     for idx, sc in enumerate(scenes):
         sfx_txt = str(sc.get("on_screen_text") or "").strip()
         sfx_cards.append(_render_sfx_stamp_rgba(sfx_txt, idx) if sfx_txt else None)
         raw_badge = str(sc.get("speaker_badge") or sc.get("speaker") or "STORY").strip()
         sp_badge = scrub_text(raw_badge, "STORY").strip() or "STORY"
         speaker_cards.append(_render_speaker_pill_rgba(sp_badge))
+        show_badge.append(sp_badge.upper() not in {"STORY", "POV", "NARRATOR"})
 
     word_timings = list(audio_info.get("word_timings") or audio_info.get("words") or [])
     chunks = _group_karaoke_chunks(word_timings, scenes, timings)
-    chunk_cards: dict[tuple[int, int], np.ndarray] = {}
-    for c_idx, ch in enumerate(chunks):
-        for w_idx in range(len(ch["words"])):
-            chunk_cards[(c_idx, w_idx)] = _render_karaoke_card_rgba(ch["words"], w_idx)
+    # Keep only the current highlighted word and its premultiplied tile.
+    caption_tiles = {}
 
+    @lru_cache(maxsize=1)
+    def caption(index, word):
+        caption_tiles.clear()
+        return _render_karaoke_card_rgba(chunks[index]["words"], word)
+
+    caption_index = 0
     # Compute keyframe timestamps (1 per scene, cleanly inside action window)
     keyframe_frames: dict[int, int] = {}
     if snapshot_dir is not None:
@@ -852,70 +861,15 @@ def render_v2_cinema_episode(
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg_log = out_mp4.with_suffix(".ffmpeg.log")
 
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-f",
-        "rawvideo",
-        "-vcodec",
-        "rawvideo",
-        "-pix_fmt",
-        "bgr24",
-        "-s",
-        f"{WIDTH}x{HEIGHT}",
-        "-r",
-        str(FPS),
-        "-i",
-        "pipe:0",
-        "-i",
-        str(audio_wav),
-        "-map",
-        "0:v:0",
-        "-map",
-        "1:a:0",
-        "-vf",
-        "scale=out_color_matrix=bt709:out_range=tv",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "medium",
-        "-crf",
-        "21",
-        "-tune",
-        "animation",
-        "-profile:v",
-        "high",
-        "-pix_fmt",
-        "yuv420p",
-        "-colorspace",
-        "bt709",
-        "-color_primaries",
-        "bt709",
-        "-color_trc",
-        "bt709",
-        "-color_range",
-        "tv",
-        "-x264-params",
-        "colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv",
-        "-af",
-        "loudnorm=I=-14:TP=-1.5:LRA=7",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "128k",
-        "-ar",
-        "44100",
-        "-shortest",
-        "-movflags",
-        "+faststart",
-        str(out_mp4),
-    ]
+    preview = TransitionPreview()
+    cmd = short_encoder(WIDTH, HEIGHT, FPS, audio_wav, out_mp4, normalize=True)
 
     with open(ffmpeg_log, "w", encoding="utf-8") as log_fh, subprocess.Popen(
         cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log_fh
     ) as proc:
         cur_idx = 0
         assert proc.stdin is not None
+        writer = FrameWriter(proc.stdin)
         try:
             for f_idx in range(total_frames):
                 t = f_idx / float(FPS)
@@ -943,7 +897,8 @@ def render_v2_cinema_episode(
                         nxt_tm = timings[nxt_idx]
                         nxt_dur = max(0.2, nxt_tm["end"] - nxt_tm["start"])
                         nxt_prog = max(0.0, (t - nxt_tm["start"]) / nxt_dur)
-                        nxt_frame = _sample_camera_frame(
+                        nxt_frame = preview.sample(
+                            nxt_idx, nxt_prog, _sample_camera_frame,
                             scene_image(nxt_idx),
                             str(nxt_sc.get("camera_motion") or "ken_burns_in"),
                             nxt_prog,
@@ -968,7 +923,7 @@ def render_v2_cinema_episode(
                     scene_id=int(sc.get("id") or (cur_idx + 1)),
                     scene_age=max(0.0, t - tm["start"]),
                     series_key=str(story.get("runtime_mode") or ""),
-                    style="zinker",
+                    style="zinker", in_place=True,
                 )
 
                 # Subtle bottom atmospheric gradient scrim (y=1240..1920)
@@ -1017,11 +972,7 @@ def render_v2_cinema_episode(
                         )
 
                 # Crisp Speaker Pill above captions (shown for character dialogue turns, hidden on STORY narrator beats)
-                sp_badge_key = (
-                    scrub_text(str(sc.get("speaker_badge") or sc.get("speaker") or "STORY"), "STORY").strip()
-                    or "STORY"
-                ).upper()
-                if sp_badge_key not in {"STORY", "POV", "NARRATOR"}:
+                if show_badge[cur_idx]:
                     sp_age = max(0.0, t - tm["start"])
                     sp_scale = 0.88 + 0.16 * math.sin(min(1.0, sp_age / 0.12) * math.pi * 0.65) if sp_age < 0.12 else 1.0
                     _composite_rgba(
@@ -1035,13 +986,16 @@ def render_v2_cinema_episode(
 
                 # Animated 2-3 word Pop-Highlighted Karaoke Captions
                 active_caption_card: np.ndarray | None = None
-                for c_idx, ch in enumerate(chunks):
+                while caption_index < len(chunks) and chunks[caption_index]["end"] < t:
+                    caption_index += 1
+                for c_idx in range(caption_index, len(chunks)):
+                    ch = chunks[c_idx]
                     if ch["start"] <= t <= ch["end"]:
                         active_w_idx = 0
                         for w_i, w_item in enumerate(ch["words"]):
                             if t >= float(w_item["start"]) - 0.02:
                                 active_w_idx = w_i
-                        card = chunk_cards[(c_idx, active_w_idx)]
+                        card = caption(c_idx, active_w_idx)
                         active_caption_card = card
                         c_age = t - ch["start"]
                         if c_age < 0.10:
@@ -1055,7 +1009,7 @@ def render_v2_cinema_episode(
                             center_x=SAFE_LOWER_CENTER_X,
                             center_y=CAPTION_CENTER_Y,
                             scale=c_scale,
-                            baked_cache=baked_overlays,
+                            baked_cache=caption_tiles,
                         )
                         break
 
@@ -1075,7 +1029,9 @@ def render_v2_cinema_episode(
 
                 # Run safe-zone & contrast QA once on frame 0 (plus sample caption/end-card geometry)
                 if f_idx == 0:
-                    sample_cap = active_caption_card or next(iter(chunk_cards.values()), None)
+                    sample_cap = active_caption_card
+                    if sample_cap is None and chunks:
+                        sample_cap = caption(0, 0)
                     qa_report = verify_cinema_frame_qa(
                         frame,
                         header_card=header_card,
@@ -1098,12 +1054,16 @@ def render_v2_cinema_episode(
                     snap_idx = keyframe_frames[f_idx]
                     cv2.imwrite(str(snapshot_dir / f"keyframe_{snap_idx:02d}.png"), frame)
 
-                proc.stdin.write(np.ascontiguousarray(frame))
+                writer.write(frame)
 
-            proc.stdin.close()
         except BrokenPipeError:
             pass
-        ret = proc.wait()
+        with timed("encoder_wait", prior=writer.seconds):
+            try:
+                proc.stdin.close()
+            except BrokenPipeError:
+                pass
+            ret = proc.wait()
 
     if ret != 0:
         err_tail = ffmpeg_log.read_text(encoding="utf-8", errors="replace")[-1200:]

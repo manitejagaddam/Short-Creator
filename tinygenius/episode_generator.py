@@ -12,6 +12,7 @@ Visual & Script Pipeline (ZERO static scene templates or fallback gradients):
 
 from __future__ import annotations
 
+from core.shared.stage_timing import timed
 from tinygenius.rendering.subtitle_timing import (
     _TELUGU_SCRIPT_RE as _TELUGU_SCRIPT_RE,
     _SPLIT_DASH_RE as _SPLIT_DASH_RE,
@@ -417,6 +418,7 @@ def _parse_script_payload(parsed: Any) -> tuple[list[Any] | None, dict[str, Any]
     return None, {}
 
 
+@timed("story")
 def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | None, str]:
     """Generate the 10-scene rapid-beat script (accepts 7-12 scenes). Side effect: stores `quiz_question` / `script_keywords` on `ep`."""
     script_brain_ctx = build_script_brain_context(ep)
@@ -744,6 +746,7 @@ def _readable_short_image(path: Path) -> bool:
     return bool(np.any(center != center[0, 0]))
 
 
+@timed("images")
 def _render_scenes_for_episode(
     ep: dict[str, Any],
     scenes: list[dict[str, Any]],
@@ -1163,6 +1166,7 @@ def _probe_edge_scene_timings(
         return None
 
 
+@timed("alignment")
 def _align_audio_to_scenes_and_words(
     speech: np.ndarray,
     scenes: list[dict[str, Any]],
@@ -1371,6 +1375,7 @@ def _resolve_gemini_voice(ep: dict[str, Any], role: str, tts_lang: str | None) -
     return override or "Callirrhoe"
 
 
+@timed("voice")
 def _apply_voice_and_edge_tts(
     ep: dict[str, Any],
     scenes: list[dict[str, Any]],

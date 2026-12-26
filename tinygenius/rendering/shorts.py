@@ -7,6 +7,8 @@ from typing import Any
 
 import cv2
 import numpy as np
+from core.shared.stage_timing import timed
+from core.shared.short_frames import FrameWriter, TransitionPreview, short_encoder, PreparedOverlay
 from core.shared.media_qa import ease_in_out
 from tinygenius.content_brain import (
     EXPLAINER_SERIES_KEYS,
@@ -24,11 +26,11 @@ from tinygenius.render_video import (
     apply_opening_hook_burst,
     draw_living_motion_overlays,
     load_mascot,
+    resize_mascot,
+    mascot_position,
     load_watermark,
-    overlay_mascot,
     overlay_rgba_card,
     overlay_subtitle,
-    overlay_watermark,
     render_cheat_sheet_card_rgba,
     render_guess_prompt_rgba,
     sample_ken_burns,
@@ -101,6 +103,7 @@ def _sample_scene_frame(
     return base.copy()
 
 
+@timed("render")
 def render_short(
     *,
     ep,
@@ -125,13 +128,19 @@ def render_short(
     cheat_sheet_data = ep["cheat_sheet"]
     sparkles = SparkleField()
     watermark = load_watermark()
+    logo = PreparedOverlay(watermark, bgra=True, opacity=0.88) if watermark is not None else None
+    last_card = caption = None
     skey = resolve_series_key(ep)
     mascot_enabled = (skey in EXPLAINER_SERIES_KEYS) and parse_strict_bool(
         ep.get("use_mascot"), default=False
     )
     mascot_bgra = load_mascot({**ep, "series_key": skey}) if mascot_enabled else None
+    resized = resize_mascot(mascot_bgra) if mascot_bgra is not None else None
+    mascot = PreparedOverlay(resized, bgra=True) if resized is not None else None
     guess_card = render_guess_prompt_rgba(guess_prompt_text, width=820)
     cheat_card = render_cheat_sheet_card_rgba(cheat_sheet_data, width=820)
+    guess_tile = PreparedOverlay(guess_card) if guess_card is not None else None
+    cheat_tile = PreparedOverlay(cheat_card)
     gp_x = GUESS_PROMPT_SAFE_BOX[0] + max(
         0,
         (GUESS_PROMPT_SAFE_BOX[2] - GUESS_PROMPT_SAFE_BOX[0] - guess_card.shape[1])
@@ -160,58 +169,9 @@ def render_short(
     total_frames = int(round(total_dur * FPS))
     ffmpeg_log = work_dir / "ffmpeg.log"
 
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-f",
-        "rawvideo",
-        "-vcodec",
-        "rawvideo",
-        "-pix_fmt",
-        "bgr24",
-        "-s",
-        f"{OUT_W}x{OUT_H}",
-        "-r",
-        str(FPS),
-        "-i",
-        "pipe:0",
-        "-i",
-        str(norm_wav),
-        "-map",
-        "0:v:0",
-        "-map",
-        "1:a:0",
-        "-vf",
-        "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "medium",
-        "-crf",
-        "21",
-        "-tune",
-        "animation",
-        "-profile:v",
-        "high",
-        "-colorspace",
-        "bt709",
-        "-color_primaries",
-        "bt709",
-        "-color_trc",
-        "bt709",
-        "-color_range",
-        "tv",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "128k",
-        "-ar",
-        "44100",
-        "-shortest",
-        "-movflags",
-        "+faststart",
-        str(out_mp4),
-    ]
+    preview = TransitionPreview()
+    cmd = short_encoder(OUT_W, OUT_H, FPS, norm_wav, out_mp4)
+
     with (
         open(ffmpeg_log, "w", encoding="utf-8") as log_f,
         subprocess.Popen(
@@ -219,6 +179,7 @@ def render_short(
         ) as proc,
     ):
         assert proc.stdin is not None
+        writer = FrameWriter(proc.stdin)
         previous = None
         cur_idx = 0
         for f_idx in range(total_frames):
@@ -238,10 +199,9 @@ def render_short(
                 time_to_end = sc["end"] - t
                 if 0.0 <= time_to_end < TRANSITION_SEC:
                     nxt = timeline_scenes[cur_idx + 1]
-                    nxt_frame = _sample_scene_frame(
-                        track(nxt["id"]),
-                        nxt["id"],
-                        max(0.0, (t - nxt["start"]) / max(0.001, nxt["duration"])),
+                    progress = max(0.0, (t - nxt["start"]) / max(0.001, nxt["duration"]))
+                    nxt_frame = preview.sample(
+                        cur_idx + 1, progress, _sample_scene_frame, track(nxt["id"]), nxt["id"], progress
                     )
                     frame = cv2.addWeighted(
                         nxt_frame,
@@ -257,27 +217,40 @@ def render_short(
                 scene_id=int(sc["id"]),
                 scene_age=max(0.0, t - sc["start"]),
                 series_key=str(ep.get("series_key") or ep.get("series") or ""),
-                style="tiny_genius",
+                style="tiny_genius", in_place=True,
             )
             sparkles.draw(frame, t)
-            overlay_watermark(frame, watermark)
-            if mascot_bgra is not None:
-                overlay_mascot(frame, mascot_bgra, t)
+            if logo is not None:
+                logo.draw(frame, 48, 72)
+            if mascot is not None:
+                mascot.draw(frame, *mascot_position(resized, t))
             if gp_start <= t <= gp_end:
                 gp_in = (t - gp_start) / gp_fade
                 gp_out = (gp_end - t) / gp_fade
                 gp_alpha = ease_in_out(min(1.0, gp_in, gp_out))
-                overlay_rgba_card(frame, guess_card, gp_x, gp_y, opacity=gp_alpha)
+                if gp_alpha == 1.0 and guess_tile is not None:
+                    guess_tile.draw(frame, gp_x, gp_y)
+                else:
+                    overlay_rgba_card(frame, guess_card, gp_x, gp_y, opacity=gp_alpha)
             if t >= cs_start:
                 cs_alpha = ease_in_out(min(1.0, (t - cs_start) / cs_fade_in))
-                overlay_rgba_card(frame, cheat_card, cs_x, cs_y, opacity=cs_alpha)
+                if cs_alpha == 1.0 and cheat_tile is not None:
+                    cheat_tile.draw(frame, cs_x, cs_y)
+                else:
+                    overlay_rgba_card(frame, cheat_card, cs_x, cs_y, opacity=cs_alpha)
             for s_start, s_end, card in sub_cards:
                 if s_start <= t <= s_end:
-                    overlay_subtitle(frame, card, t - s_start)
+                    if t - s_start < 0.11:
+                        overlay_subtitle(frame, card, t - s_start)
+                    else:
+                        if last_card is not card:
+                            last_card, caption = card, PreparedOverlay(card)
+                        caption.draw(frame, (OUT_W - card.shape[1]) // 2, 1325 - card.shape[0] // 2)
                     break
-            proc.stdin.write(np.ascontiguousarray(frame))
-        proc.stdin.close()
-        ret = proc.wait()
+            writer.write(frame)
+        with timed("encoder_wait", prior=writer.seconds):
+            proc.stdin.close()
+            ret = proc.wait()
     if ret != 0:
         raise RuntimeError(
             f"FFmpeg failed ({ret}): {ffmpeg_log.read_text(encoding='utf-8', errors='replace')[:500]}"

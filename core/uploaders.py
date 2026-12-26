@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
+from core.shared.stage_timing import timed
 from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig
 from core.shared.quota_ledger import COST_TABLE
@@ -178,6 +179,7 @@ class YouTubeChannelUploader:
                 res["comment_id"] = comment_res.get("comment_id", "")
                 res["comment_url"] = comment_res.get("comment_url", "")
 
+    @timed("youtube")
     def upload_short(
         self,
         video_path: Path | str,
@@ -697,6 +699,7 @@ class MetaChannelUploader:
             return f"{self.cfg.slug}/episodes/{fmt}"
         return f"{self.cfg.slug}/episodes/{vpath.stem}"
 
+    @timed("cloudinary")
     def upload_cloudinary_cache(
         self,
         ep: dict[str, Any],
@@ -749,6 +752,7 @@ class MetaChannelUploader:
                 ep.pop("storage_video_url", None)
         return deleted
 
+    @timed("instagram")
     def upload_ig_reel(
         self,
         video_path: Path | str | None,
@@ -795,6 +799,7 @@ class MetaChannelUploader:
             cloudinary_var_name=f"{self.cfg.env_prefix}CLOUDINARY_URL",
         )
 
+    @timed("facebook")
     def upload_fb_reel(
         self,
         video_path: Path | str,

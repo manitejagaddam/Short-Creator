@@ -341,6 +341,27 @@ def load_mascot(ep: dict[str, Any] | None = None, mood: str | None = None) -> np
     return None
 
 
+def resize_mascot(mascot_bgra: np.ndarray, size: int = 340) -> np.ndarray | None:
+    mh, mw = mascot_bgra.shape[:2]
+    if mw <= 0 or mh <= 0:
+        return None
+    if mw != size or mh != size:
+        scale = min(size / mw, size / mh)
+        tw = max(2, int(round(mw * scale)))
+        th = max(2, int(round(mh * scale)))
+        resized = cv2.resize(mascot_bgra, (tw, th), interpolation=cv2.INTER_AREA)
+    else:
+        resized = mascot_bgra
+
+    return resized
+
+
+def mascot_position(image, t, x=670, y_base=1370, size=340):
+    th, tw = image.shape[:2]
+    bob_y = int(round(math.sin(t * 4.2) * 8.0))
+    return max(0, x + (size - tw) // 2), max(0, y_base + (size - th) + bob_y)
+
+
 def overlay_mascot(
     frame_bgr: np.ndarray,
     mascot_bgra: np.ndarray | None,
@@ -352,22 +373,11 @@ def overlay_mascot(
     """Overlay animated Tiny Genius lady mascot cleanly in lower-right (explainer series ONLY)."""
     if mascot_bgra is None or mascot_bgra.ndim != 3 or mascot_bgra.shape[2] != 4:
         return
-    mh, mw = mascot_bgra.shape[:2]
-    if mw <= 0 or mh <= 0:
+    resized = resize_mascot(mascot_bgra, size)
+    if resized is None:
         return
-    if mw != size or mh != size:
-        scale = min(size / mw, size / mh)
-        tw = max(2, int(round(mw * scale)))
-        th = max(2, int(round(mh * scale)))
-        resized = cv2.resize(mascot_bgra, (tw, th), interpolation=cv2.INTER_AREA)
-    else:
-        resized = mascot_bgra
-        tw, th = mw, mh
-
-    bob_y = int(round(math.sin(t * 4.2) * 8.0))
-    # Align horizontally centered inside the `size` box and bottom-aligned cleanly
-    x0 = max(0, x + (size - tw) // 2)
-    y0 = max(0, y_base + (size - th) + bob_y)
+    th, tw = resized.shape[:2]
+    x0, y0 = mascot_position(resized, t, x, y_base, size)
     x1 = min(OUT_W, x0 + tw)
     y1 = min(OUT_H, y0 + th)
     if x1 <= x0 or y1 <= y0:

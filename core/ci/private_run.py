@@ -8,6 +8,7 @@ import sys
 from collections import Counter, deque
 
 from core.ci.cloud_state import connection
+from core.shared.stage_timing import collect_timings, summarize_timings
 
 _ALLOWED_MODULE_RE = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
 _SAFE_REASON_RE = re.compile(r"^[A-Za-z0-9 .,_:'/-]{1,80}$")
@@ -674,9 +675,11 @@ def main():
         stderr=subprocess.STDOUT,
         text=True,
         errors="replace",
-        env=dict(os.environ, GITHUB_STEP_SUMMARY=os.devnull),
+        env=dict(os.environ, GITHUB_STEP_SUMMARY=os.devnull, SHORT_STAGE_TIMING="1"),
     ) as child:
-        event_list = _collect_events(child.stdout, maxlen=120)
+        totals = Counter()
+        event_list = _collect_events(collect_timings(child.stdout, totals), maxlen=120)
+    summarize_timings(totals)
     if child.returncode or event_list:
         _emit_annotations(module, child.returncode, event_list)
         _write_step_summary(module, child.returncode, event_list)

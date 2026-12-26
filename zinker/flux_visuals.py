@@ -29,6 +29,7 @@ from typing import Any
 
 import numpy as np
 import requests
+from core.shared.stage_timing import timed
 from core.shared import ai_quota
 from core.shared.scene_prompt import compact, scene_prompt
 from PIL import Image, ImageFilter
@@ -650,6 +651,7 @@ def fetch_pixabay_cutaway(
     return None
 
 
+@timed("images")
 def generate_scene_images(
     ep: dict[str, Any],
     story: dict[str, Any],

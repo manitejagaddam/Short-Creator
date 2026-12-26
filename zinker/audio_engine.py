@@ -18,6 +18,7 @@ so the Short loops cleanly.
 
 from __future__ import annotations
 
+from core.shared.stage_timing import timed
 from zinker.sound_effects import (
     _karplus_strong_pluck as _karplus_strong_pluck,
     _warm_bass_pluck as _warm_bass_pluck,
@@ -552,6 +553,7 @@ def _synthesize_gemini_tts(
     return f"gemini:{used_model}:{voice}"
 
 
+@timed("voice")
 def _synthesize_scene_voice(
     text: str,
     out_mp3: Path,
@@ -1188,6 +1190,7 @@ def _decode_whisper_16k(audio_path: Path) -> np.ndarray | None:
     return _shared_decode_whisper_16k(audio_path)
 
 
+@timed("alignment")
 def _run_faster_whisper_on_voice(
     voice_wav_path: Path,
     out_json: Path,
@@ -1267,6 +1270,7 @@ def _normalize_caption_word(tok: str) -> str:
     return tok
 
 
+@timed("subtitles")
 def _align_canonical_words(
     scenes: list[dict[str, Any]],
     scenes_timing: list[dict[str, Any]],
