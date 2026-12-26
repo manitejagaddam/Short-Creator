@@ -1,14 +1,7 @@
 name: 02 · Zinker · Daily Shorts & Long
 
+run-name: ${{ inputs.action }} / ${{ inputs.slot }} / ${{ inputs.target_date }} / ${{ inputs.dry_run }}
 on:
-  schedule:
-    # UTC. Paired hours are a primary trigger followed by a receipt-gated retry.
-    - cron: '17 0,2 * * *'  # 05:47 & 07:47 IST script preparation (paired retry)
-    - cron: '30 3,4 * * *'  # morning_0900
-    - cron: '0 9,10 * * *'  # afternoon_1430
-    - cron: '30 14,15 * * *'  # evening_2000
-    - cron: '50 16 * * *'  # 22:20 IST long episode
-    - cron: '30 17 * * *'  # 23:00 IST optional bonus
   workflow_dispatch:
     inputs:
       action:
@@ -96,28 +89,20 @@ concurrency:
 
 jobs:
   zinker-pipeline:
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: zinker
-      action: >-
-        ${{ github.event.schedule == '17 0,2 * * *' && 'create_scripts'
-            || github.event.schedule == '50 16 * * *' && 'long_step'
-            || github.event.schedule == '30 17 * * *' && 'nightly'
-            || inputs.action || 'run_catchup' }}
+      action: ${{ inputs.action || 'run_catchup' }}
       ep: ${{ inputs.ep || '' }}
       force: ${{ inputs.force || 'false' }}
       target_date: ${{ inputs.target_date || '' }}
-      schedule: ${{ github.event.schedule || '' }}
-      slot: >-
-        ${{ github.event.schedule == '30 3,4 * * *' && 'morning_0900'
-            || github.event.schedule == '0 9,10 * * *' && 'afternoon_1430'
-            || github.event.schedule == '30 14,15 * * *' && 'evening_2000'
-            || inputs.slot || 'all' }}
+      slot: ${{ inputs.slot || 'all' }}
       dry_run: ${{ inputs.dry_run || 'false' }}
-      due_gate: ${{ github.event_name == 'schedule' && 'true' || inputs.due_gate || 'false' }}
+      due_gate: ${{ inputs.due_gate || 'false' }}
       auto_prepare_script_batch: false
       auto_trend_daily: false
-      auto_collect_analytics: ${{ github.event.schedule == '30 14,15 * * *' || inputs.action == 'run_catchup' && inputs.slot == 'evening_2000' && inputs.due_gate == 'true' }}
+      auto_collect_analytics: ${{ inputs.action == 'run_catchup' && inputs.slot == 'evening_2000' && inputs.due_gate == 'true' }}
       auto_long_cycle: false
       env_file: zinker/.env
       env_prefix: ZINKER_

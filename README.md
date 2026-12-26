@@ -64,7 +64,7 @@ The numbered workflow names organize the Actions menu. Keep those filenames and 
 | 05 Quality checks | Push to `main`, pull request, or manual | Same trigger |
 | 06 Render diagnostics | Manual, both channels | Same trigger |
 
-The Cloudflare Worker dispatcher (`core/ci/scheduler_worker/worker.js`) is the primary punctual trigger: it sends `workflow_dispatch` at exact UTC minutes with an immutable IST `target_date` for Shorts, script preparation, long steps, and nightly jobs. GitHub Actions `schedule:` crons remain as backup/retry triggers. A second trigger one hour after each regular slot checks saved YouTube and Instagram receipts before installing rendering tools. GitHub queue delays and platform processing can shift backup cron delivery times.
+The Cloudflare Worker in `core/ci/scheduler_worker` is the sole scheduler. It dispatches with the IST date and checks GitHub verification steps before retrying. Manual dispatch remains available for recovery. See the [scheduler runbook](core/ci/scheduler_worker/README.md).
 
 At 23:00 IST each channel may add one Short only after all seven regular slots have both receipts and that channel’s 22:20 long step has saved a complete batch or finished publishing. Zinker also allows a fully prepared video awaiting its release date. A missing, failed or incomplete checkpoint blocks the bonus. The job checks image and upload budgets before writing and again before rendering, preserves backup stories and rejects duplicate allocations. The start window closes at 23:40 IST. Cloudflare remains the AI image provider.
 

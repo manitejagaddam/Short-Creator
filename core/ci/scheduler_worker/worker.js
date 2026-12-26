@@ -9,7 +9,7 @@
  *   GH_OWNER, GH_REPO, GH_REF
  */
 
-const SCHEDULE = [
+export const SCHEDULE = [
   // Daily script preparation (05:47 & 07:47 IST = 00:17 & 02:17 UTC)
   { h: 0, m: 17, wf: "tiny_genius_pipeline.yml", inputs: { action: "create_scripts", slot: "all" } },
   { h: 2, m: 17, wf: "tiny_genius_pipeline.yml", inputs: { action: "create_scripts", slot: "all" } },
@@ -90,6 +90,68 @@ async function dispatch(env, job, targetDate) {
   return resp.ok;
 }
 
+const channels = ["tiny_genius_pipeline.yml", "zinker_pipeline.yml"];
+const receipt = "Verify both platform receipts for the requested Short";
+
+async function github(env, path) {
+  const url = "https://api.github.com/repos/" + env.GH_OWNER + "/" + env.GH_REPO + "/actions/" + path;
+  const response = await fetch(url, {
+    headers: { Authorization: "Bearer " + env.GH_DISPATCH_TOKEN, "User-Agent": "shorts-scheduler" },
+    signal: AbortSignal.timeout(7000)
+  });
+  if (!response.ok) throw new Error("GitHub status " + response.status);
+  return response.json();
+}
+
+export async function needed(job, runs, day, verified) {
+  const { action, slot } = job.inputs;
+  const find = (wf, type, key) => runs.find(r =>
+    r.path === ".github/workflows/" + wf &&
+    r.display_title === [type, key, day, "false"].join(" / "));
+  if (job.wf === "daily_watchdog.yml") {
+    // Keep the final audit for independent receipt checks and issue resolution.
+    if (job.h === 16) return true;
+    for (const wf of channels) {
+      if (!await verified(find(wf, "create_scripts", "all"), "Scheduler scripts verified")) return true;
+    }
+    for (const item of SCHEDULE) {
+      if (item.inputs.action !== "run_catchup" || item.h * 60 + item.m > job.h * 60 + job.m) continue;
+      if (!await verified(find(item.wf, "run_catchup", item.inputs.slot), receipt)) return true;
+    }
+    return false;
+  }
+  const prior = find(job.wf, action, slot);
+  if (prior && prior.status !== "completed") return false;
+  if (action === "create_scripts") return !await verified(prior, "Scheduler scripts verified");
+  if (action === "run_catchup") return !await verified(prior, receipt);
+  if (prior?.conclusion === "success") return false;
+  if (action === "nightly") {
+    return await verified(find(job.wf, "long_step", "all"), "Scheduler bonus verified");
+  }
+  return true;
+}
+
+async function selectJobs(env, due, day) {
+  const checks = new Map();
+  async function verified(run, name) {
+    if (!run || run.status !== "completed") return false;
+    if (!checks.has(run.id)) {
+      checks.set(run.id, github(env, "runs/" + run.id + "/jobs?filter=latest"));
+    }
+    const { jobs } = await checks.get(run.id);
+    return jobs.some(j => j.steps?.some(s => s.name === name && s.conclusion === "success"));
+  }
+  try {
+    const { workflow_runs } = await github(env,
+      "runs?event=workflow_dispatch&branch=" + encodeURIComponent(env.GH_REF || "main") + "&per_page=50");
+    const selected = await Promise.all(due.map(j => needed(j, workflow_runs, day, verified)));
+    return due.filter((_, i) => selected[i]);
+  } catch {
+    console.warn("Status check unavailable. Retaining runner-side delivery gates.");
+    return due.filter(j => j.inputs.action !== "nightly");
+  }
+}
+
 export default {
   async scheduled(controller, env) {
     if (!env.GH_DISPATCH_TOKEN) {
@@ -104,7 +166,8 @@ export default {
       (j) => j.h === h && j.m === m && (j.dow === undefined || j.dow === dow)
     );
     if (!due.length) return;
-    const results = await Promise.all(due.map((j) => dispatch(env, j, targetDate)));
+    const selected = await selectJobs(env, due, targetDate);
+    const results = await Promise.all(selected.map((j) => dispatch(env, j, targetDate)));
     if (results.some((ok) => !ok)) {
       throw new Error("One or more GitHub workflow dispatches failed");
     }

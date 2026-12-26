@@ -1,12 +1,6 @@
 name: 04 · Zinker · Originals (Manga)
 
 on:
-  schedule:
-    # Backup/retry crons (primary triggers dispatched by Cloudflare scheduler_worker).
-    # Daily 06:30 UTC (12:00 IST) trails Worker 06:00 UTC (11:30 IST); daily() is idempotent per IST day.
-    - cron: '30 6 * * *'
-    # Weekly Sun 17:40 UTC (23:10 IST); serialized after 23:00 IST nightly on concurrency group zinker-pipeline.
-    - cron: '40 17 * * 0'
   workflow_dispatch:
     inputs:
       mode:
@@ -103,8 +97,10 @@ jobs:
       AI_GROQ_LIMITS: ${{ vars.AI_GROQ_LIMITS }}
       AI_GEMINI_LIMITS: ${{ vars.AI_GEMINI_LIMITS }}
       ZINKER_MANGA_JOB: '1'
-      MODE: ${{ inputs.mode || (github.event.schedule == '40 17 * * 0' && 'weekly' || 'daily') }}
+      MODE: ${{ inputs.mode }}
     steps:
+      - name: Start compute timer
+        run: echo "COMPUTE_START=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
           ref: main
@@ -156,5 +152,8 @@ jobs:
         if: always() && steps.runtime.outcome == 'success' && steps.credentials.outcome == 'success' && env.MODE != 'check'
         env:
           TARGET_DATE: ${{ env.TARGET_DATE || '' }}
-          INPUT_SCHEDULE: ${{ github.event.schedule || '' }}
         run: python -m core.ci.cloud_state save zinker
+      - name: Refresh private scheduler status
+        if: always() && steps.runtime.outcome == 'success'
+        continue-on-error: true
+        run: python -m core.ci.scheduler_status

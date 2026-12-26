@@ -245,6 +245,8 @@ jobs:
       HF_HUB_DISABLE_TELEMETRY: '1'
 
     steps:
+      - name: Start compute timer
+        run: echo "COMPUTE_START=$(date +%s)" >> "$GITHUB_ENV"
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
@@ -531,3 +533,17 @@ jobs:
               echo "> **Note:** Execution skipped by gate (already delivered, outside window, or nothing due)."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Refresh private scheduler status
+        id: scheduler
+        if: always() && steps.runtime.outcome == 'success' && inputs.save_runtime
+        continue-on-error: true
+        run: python -m core.ci.scheduler_status
+      - name: Scheduler scripts verified
+        if: always() && steps.scheduler.outputs.scripts == 'true'
+        run: echo verified
+      - name: Scheduler regular verified
+        if: always() && steps.scheduler.outputs.regular == 'true'
+        run: echo verified
+      - name: Scheduler bonus verified
+        if: always() && steps.scheduler.outputs.bonus == 'true'
+        run: echo verified
