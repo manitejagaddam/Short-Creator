@@ -1,8 +1,13 @@
 name: 04 · Zinker · Originals (Manga)
 
+run-name: ${{ inputs.mode }} / ${{ inputs.scheduler_date }}
 on:
   workflow_dispatch:
     inputs:
+      scheduler_date:
+        description: Logical IST dispatch date for duplicate detection
+        required: false
+        type: string
       mode:
         description: Private inventory check or approved publication
         type: choice
@@ -85,7 +90,7 @@ jobs:
       inputs.mode != 'check' &&
       vars.ZINKER_ORIGINALS_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: ${{ inputs.mode == 'weekly' && 60 || 30 }}
     env:
       PYTHONUTF8: '1'
       AI_CHANNEL: zinker

@@ -1,8 +1,13 @@
 name: 03 · Analytics · Weekly Channel Report
 
+run-name: ${{ inputs.channel }} / ${{ inputs.scheduler_date }}
 on:
   workflow_dispatch:
     inputs:
+      scheduler_date:
+        description: Logical IST dispatch date for duplicate detection
+        required: false
+        type: string
       channel:
         description: 'Channel(s) to analyze'
         required: true

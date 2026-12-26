@@ -1,3 +1,4 @@
+import { reserve, reconcile, used } from "./budget.js";
 /**
  * Punctual Cloudflare Worker Cron Trigger for Tiny Genius & Zinker pipelines.
  * Eliminates GitHub Actions' 4-6h schedule: lag by dispatching workflow_dispatch
@@ -66,12 +67,14 @@ async function dispatch(env, job, targetDate) {
     job.sendTargetDate === false
       ? { ...job.inputs }
       : { ...job.inputs, target_date: targetDate };
+  if (inputs.mode || inputs.channel) inputs.scheduler_date = targetDate;
   const resp = await fetch(url, {
+    signal: AbortSignal.timeout(7000),
     method: "POST",
     headers: {
       Authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`,
       Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
+      "X-GitHub-Api-Version": "2026-03-10",
       "User-Agent": "shorts-punctual-scheduler/1.0",
       "Content-Type": "application/json",
     },
@@ -87,7 +90,10 @@ async function dispatch(env, job, targetDate) {
       ok: resp.ok,
     })
   );
-  return resp.ok;
+  if (!resp.ok) throw new Error("Dispatch refused");
+  const { workflow_run_id: id } = await resp.json();
+  if (!Number.isSafeInteger(id)) throw new Error("No run ID");
+  return id;
 }
 
 const channels = ["tiny_genius_pipeline.yml", "zinker_pipeline.yml"];
@@ -120,6 +126,13 @@ export async function needed(job, runs, day, verified) {
     }
     return false;
   }
+  if (job.inputs.mode || job.inputs.channel) {
+    // Serial and analytics runs have different input schemas from channel jobs.
+    const label = job.inputs.mode || job.inputs.channel;
+    return !runs.some(r => r.path === ".github/workflows/" + job.wf &&
+      r.display_title === label + " / " + day &&
+      (r.status !== "completed" || r.conclusion === "success"));
+  }
   const prior = find(job.wf, action, slot);
   if (prior && prior.status !== "completed") return false;
   if (action === "create_scripts") return !await verified(prior, "Scheduler scripts verified");
@@ -131,45 +144,97 @@ export async function needed(job, runs, day, verified) {
   return true;
 }
 
-async function selectJobs(env, due, day) {
-  const checks = new Map();
-  async function verified(run, name) {
+async function selectJobs(due, day, runs, getJobs) {
+  const verified = async (run, name) => {
     if (!run || run.status !== "completed") return false;
-    if (!checks.has(run.id)) {
-      checks.set(run.id, github(env, "runs/" + run.id + "/jobs?filter=latest"));
+    const { jobs } = await getJobs(run.id);
+    return jobs.some(j => j.run_attempt === run.run_attempt &&
+      j.steps?.some(s => s.name === name && s.conclusion === "success"));
+  };
+  const selected = await Promise.all(due.map(j => needed(j, runs, day, verified)));
+  return due.filter((_, i) => selected[i]);
+}
+
+// One private, serial coordinator for both channels. Only IDs, timestamps and
+// counters are durable. Never store job responses, secrets or episode data.
+export class MinuteBudget {
+  constructor(ctx, env) {
+    this.ctx = ctx;
+    this.env = env;
+  }
+
+  async fetch(request) {
+    const now = new Date(Number(new URL(request.url).pathname.slice(1)));
+    return this.ctx.blockConcurrencyWhile(async () => {
+      await this.tick(now);
+      return new Response("ok");
+    });
+  }
+
+  async tick(now) {
+    const env = this.env;
+    const day = istDateString(now);
+    const month = now.toISOString().slice(0,7);
+    const storage = this.ctx.storage;
+    const ledger = await storage.get(month) || {
+      start: month + "-01T00:00:00Z", spent:0, holds:{}, counted:{}, ticks:{}
+    };
+    // First rollout is during a public month. Future months start at UTC midnight.
+    if (env.BUDGET_START > ledger.start) ledger.start = env.BUDGET_START;
+    const cache = new Map();
+    const readJobs = id => {
+      if (!cache.has(id)) cache.set(id, github(env, "runs/" + id + "/jobs?filter=all&per_page=100"));
+      return cache.get(id);
+    };
+    const runs = [];
+    for (let page=1; page<=5; page++) {
+      const { workflow_runs: pageRuns } = await github(env, "runs?per_page=50&page=" + page);
+      runs.push(...pageRuns);
+      if (pageRuns.length < 50 || pageRuns.some(r => r.id === ledger.latest) ||
+          pageRuns.at(-1).created_at < ledger.start) break;
+      if (page === 5) throw new Error("Review unusual workflow volume before dispatch");
     }
-    const { jobs } = await checks.get(run.id);
-    return jobs.some(j => j.steps?.some(s => s.name === name && s.conclusion === "success"));
+    const pending = runs.filter(r => r.created_at >= ledger.start &&
+      r.status === "completed" && ledger.counted[r.id]?.attempt !== r.run_attempt);
+    // Limit subrequests per invocation. A backlog is drained before dispatch.
+    const batch = pending.slice(-16);
+    for (let i=0; i<batch.length; i+=4)
+      await Promise.all(batch.slice(i,i+4).map(r => readJobs(r.id)));
+    await reconcile(ledger, [...batch, ...runs.filter(r => r.status !== "completed")], readJobs);
+    if (pending.length === batch.length && runs.length) ledger.latest = runs[0].id;
+    await storage.put(month, ledger);
+    if (pending.length > batch.length) throw new Error("Reconciliation backlog");
+    const selected = await selectJobs(dueAt(now), day,
+      runs.filter(r => r.head_branch === env.GH_REF && r.event === "workflow_dispatch"), readJobs);
+    const accepted = [];
+    for (const job of selected) {
+      const key = reserve(ledger, job, now);
+      if (key) accepted.push({job,key});
+      else console.warn("Duplicate or budget deferred", job.wf, used(ledger));
+    }
+    // Commit before external side effects, including when the POST times out.
+    await storage.put(month, ledger);
+    const results = await Promise.allSettled(accepted.map(async ({job,key}) => {
+      const id = await dispatch(env, job, day);
+      ledger.holds[key].id = id;
+    }));
+    await storage.put(month, ledger);
+    console.log("Monthly runner minutes", month, ledger.spent, "including holds", used(ledger));
+    if (results.some(r => r.status === "rejected")) throw new Error("Dispatch failed");
   }
-  try {
-    const { workflow_runs } = await github(env,
-      "runs?event=workflow_dispatch&branch=" + encodeURIComponent(env.GH_REF || "main") + "&per_page=50");
-    const selected = await Promise.all(due.map(j => needed(j, workflow_runs, day, verified)));
-    return due.filter((_, i) => selected[i]);
-  } catch {
-    console.warn("Status check unavailable. Retaining runner-side delivery gates.");
-    return due.filter(j => j.inputs.action !== "nightly");
-  }
+}
+
+function dueAt(now) {
+  return SCHEDULE.filter(j => j.h === now.getUTCHours() && j.m === now.getUTCMinutes() &&
+    (j.dow === undefined || j.dow === now.getUTCDay()));
 }
 
 export default {
   async scheduled(controller, env) {
-    if (!env.GH_DISPATCH_TOKEN) {
-      throw new Error("Missing GH_DISPATCH_TOKEN secret");
-    }
-    const now = new Date(controller.scheduledTime);
-    const h = now.getUTCHours();
-    const m = now.getUTCMinutes();
-    const dow = now.getUTCDay();
-    const targetDate = istDateString(now);
-    const due = SCHEDULE.filter(
-      (j) => j.h === h && j.m === m && (j.dow === undefined || j.dow === dow)
-    );
-    if (!due.length) return;
-    const selected = await selectJobs(env, due, targetDate);
-    const results = await Promise.all(selected.map((j) => dispatch(env, j, targetDate)));
-    if (results.some((ok) => !ok)) {
-      throw new Error("One or more GitHub workflow dispatches failed");
-    }
-  },
+    if (!dueAt(new Date(controller.scheduledTime)).length) return;
+    if (!env.GH_DISPATCH_TOKEN || !env.MINUTE_BUDGET) throw new Error("Scheduler bindings missing");
+    const stub = env.MINUTE_BUDGET.get(env.MINUTE_BUDGET.idFromName("shorts"));
+    const response = await stub.fetch("https://budget/" + controller.scheduledTime);
+    if (!response.ok) throw new Error("Minute check unavailable");
+  }
 };

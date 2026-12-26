@@ -701,16 +701,22 @@ def _oversized_act(part):
     return sum(len(sc["narration"].split()) for sc in part["scenes"]) > 304
 
 
+def _ending_instruction(previous):
+    prior = sum(len(sc["narration"].split()) for sc in previous)
+    minimum, maximum = max(24, 350 - prior), 800 - prior
+    target = min(maximum, max(160, minimum + 16))
+    return (f"Acts 1 and 2 already contain {prior} spoken words. Write {minimum} to {maximum} words "
+            f"across the 8 closing narrations. Aim for {target} total, about {target // 8} per scene. "
+            "Use two short sentences per scene. Count only narration. Develop consequences "
+            "with verified details, without filler. Each cheat_sheet line must be at most 60 characters.")
+
+
 def _ending_word_defect(previous, ending):
     prior = sum(len(sc["narration"].split()) for sc in previous)
     count = sum(len(sc["narration"].split()) for sc in ending)
     if 350 <= prior + count <= 800:
         return ""
-    minimum, maximum = max(24, 350 - prior), 800 - prior
-    target = min(maximum, max(160, minimum + 16))
-    return (f"Act 3 had {count} spoken words. Write {minimum} to {maximum} words "
-            f"across its 8 narrations. Aim for {target} total, about {target // 8} per scene. "
-            "Count only narration. Develop the consequences with verified details, without filler.")
+    return f"Act 3 had {count} spoken words. " + _ending_instruction(previous)
 
 
 def _validate_long_act_part(part, act):
@@ -973,16 +979,19 @@ def generate_long_episode(
                         else '{"scenes": [...]}'
                     )
                 )
+                length_hint = "" if act == 3 else "normally 19–24 words of "
                 act_prompt = (
                     "One narrator, no dialogue. Write act %d of 3. Return ONLY one JSON object: %s "
                     "where scenes contains exactly 8 objects with ONLY "
-                    "title, narration (normally 19–24 words of everyday spoken Telugu, split into short natural sentences), "
+                    f"title, narration ({length_hint}everyday spoken Telugu, split into short natural sentences), "
                     "and subtitle_tenglish (matching lowercase Roman Telugu). Omit visual_prompt and image_query. "
                     "Only grounded claims. Frame legends as stories. "
                     "Act 1 scene 1 opens on a vivid problem in 8-12 words. Act 2 scene 4 asks a quiz aloud, scene 5 answers. "
                     "Act 2 also returns quiz (short question). Act 3 resolves the opening problem, shows what changed and returns "
                     "cheat_sheet (3 short Tenglish strings). Avoid banned phrases." % (act, wrapper_hint)
                 )
+                if act == 3 and not act_defect.endswith(_ending_instruction(scenes)):
+                    act_prompt += " " + _ending_instruction(scenes)
                 if act_defect:
                     act_prompt += (
                         f" Previous output defect: {act_defect}. "
@@ -992,7 +1001,7 @@ def generate_long_episode(
                     act_prompt,
                     [ep, outline, facts, brain.get("banned_cliches", [])[:12], [s["narration"] for s in scenes[-3:]]],
                     stage=f"act_{act}_story",
-                    max_tokens=2800,
+                    max_tokens=3800 if act == 3 else 2800,
                     system_prompt=story_system,
                     expect_type=dict,
                 )

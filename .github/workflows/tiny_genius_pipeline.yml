@@ -132,11 +132,7 @@ jobs:
       ig_schedule_mode: ${{ inputs.ig_schedule_mode || 'queue' }}
       dry_run: ${{ inputs.dry_run || 'false' }}
       due_gate: ${{ inputs.due_gate || 'false' }}
-      auto_prepare_script_batch: false
-      auto_trend_daily: false
-      auto_trend_days_ist: '1,4'
       auto_collect_analytics: ${{ inputs.action == 'run_catchup' && inputs.slot == 'slot_5_1900' && inputs.due_gate == 'true' }}
-      auto_long_cycle: false
       env_file: tinygenius/.env
       env_prefix: ''
       credentials_dir: tinygenius/credentials

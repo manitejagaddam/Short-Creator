@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const src = readFileSync("core/ci/scheduler_worker/worker.js", "utf8");
-const { SCHEDULE, needed, default: worker } = await import("data:text/javascript;base64," + Buffer.from(src).toString("base64"));
+import worker, { SCHEDULE, needed, MinuteBudget } from "../core/ci/scheduler_worker/worker.js";
+import { reserve, reconcile, used, LIMIT, jobMinutes } from "../core/ci/scheduler_worker/budget.js";
 const day = "2026-12-26";
 const run = (job, status = "completed") => ({
   path: ".github/workflows/" + job.wf, status, conclusion: "success",
@@ -38,15 +38,97 @@ test("bonus requires matching channel long checkpoint", async () => {
   assert.equal(await needed(jobs[0], [run(long)], day, ok), true);
   assert.equal(await needed(jobs[1], [run(long)], day, ok), false);
 });
-test("status API outage retains essential dispatch but blocks bonus", async t => {
-  const sent = [];
-  t.mock.method(globalThis, "fetch", async (_, options) => {
-    if (!options.body) throw Error("offline");
-    sent.push(JSON.parse(options.body).inputs);
-    return new Response();
+const clock = new Date("2027-01-31T16:50:00Z");
+const empty = () => ({start:"2027-01-01T00:00:00Z",holds:{},ticks:{},counted:{},spent:0});
+const timed = {started_at:"2027-01-01T00:00:00Z",completed_at:"2027-01-01T00:01:01Z"};
+test("reserve worst case across channels and suppress duplicate ticks", () => {
+  const ledger = empty();
+  const pair = SCHEDULE.filter(j => j.inputs.action === "long_step");
+  ledger.spent = LIMIT - 106;
+  assert.ok(reserve(ledger, pair[0], clock));
+  assert.equal(used(ledger), LIMIT);
+  assert.equal(reserve(ledger, pair[1], clock), null);
+  ledger.spent = 0;
+  assert.equal(reserve(ledger, pair[0], clock), null);
+  for (const j of SCHEDULE) assert.ok(reserve(empty(), j, clock));
+});
+test("round per job, include failures, count reruns only once", async () => {
+  const ledger = empty();
+  ledger.holds.primary = {id:1,minutes:21};
+  const first = {id:1,status:"completed",created_at:timed.started_at,run_attempt:1};
+  const second = {...first,run_attempt:2};
+  const jobs = async () => ({total_count:2,jobs:[timed,timed]});
+  await reconcile(ledger,[first],jobs);
+  assert.equal(used(ledger),4);
+  await reconcile(ledger,[second],async () => ({total_count:3,jobs:[timed,timed,timed]}));
+  await reconcile(ledger,[second],jobs);
+  assert.equal(used(ledger),6);
+  assert.equal(jobMinutes([{conclusion:"skipped"}]),0);
+  assert.throws(() => jobMinutes([{}]));
+});
+test("fail closed when timing is unavailable", async t => {
+  t.mock.method(globalThis, "fetch", async () => { throw Error("offline"); });
+  const gate = new MinuteBudget({storage:{get:async()=>undefined}}, {});
+  await assert.rejects(gate.tick(clock), /offline/);
+  await assert.rejects(worker.scheduled({scheduledTime:+clock}, {}), /bindings/);
+});
+test("dispatch only once, account for both runners and reset at UTC month boundary", async t => {
+  const store = new Map();
+  const storage = {get:k => structuredClone(store.get(k)),put:(k,v) => store.set(k,structuredClone(v))};
+  const gate = new MinuteBudget({storage}, {GH_REF:"main"});
+  const runs = [];
+  t.mock.method(globalThis,"fetch",async (url, init) => {
+    if (init.body) {
+      const id = runs.length+1;
+      runs.push({id,status:"completed",run_attempt:1,created_at:clock.toISOString()});
+      return Response.json({workflow_run_id:id});
+    }
+    if (url.includes("/jobs")) return Response.json({total_count:1,jobs:[timed]});
+    return Response.json({workflow_runs:runs});
   });
-  for (const hour of ["16:50", "17:30"]) {
-    await worker.scheduled({ scheduledTime: Date.parse(day + "T" + hour + ":00Z") }, { GH_DISPATCH_TOKEN: "test" });
+  await gate.tick(clock);
+  assert.equal(runs.length,2);
+  assert.equal(used(store.get("2027-01")),167);
+  await gate.tick(clock);
+  assert.equal(runs.length,2);
+  assert.equal(used(store.get("2027-01")),4);
+  await gate.tick(new Date("2027-02-01T00:17Z"));
+  assert.equal(used(store.get("2027-02")),92);
+});
+test("scheduler timeouts match workflow limits", () => {
+  const yaml = readFileSync(".github/workflows/_channel_pipeline.yml","utf8");
+  for (const fragment of ["'sunday_analytics' && 15", "'run_catchup') && 20", "'create_scripts' && 45", "'long_step' && 105 || 60"]) {
+    assert.ok(yaml.includes(fragment));
   }
-  assert.deepEqual(sent.map(j => j.action), ["long_step", "long_step"]);
+});
+
+test("manga and analytics reruns match only their own scheduled day and mode", async () => {
+  for (const job of SCHEDULE.filter(j => j.inputs.mode || j.inputs.channel)) {
+    const prior = {...run(job), display_title: (job.inputs.mode || job.inputs.channel) + " / " + day};
+    assert.equal(await needed(job, [prior], day), false);
+    assert.equal(await needed(job, [prior], "2026-12-27"), true);
+  }
+});
+test("stale success from a previous attempt cannot suppress a retry", async t => {
+  const job = SCHEDULE.find(j => j.inputs.slot === "morning_0900");
+  const prior = {...run(job), id:123, run_attempt:2, created_at:day + "T03:30:00Z",
+    head_branch:"main", event:"workflow_dispatch"};
+  const posts = [];
+  const gate = new MinuteBudget({storage:{get:()=>undefined,put:()=>{}}}, {GH_REF:"main"});
+  const steps = [{name:"Verify both platform receipts for the requested Short",conclusion:"success"}];
+  const jobs = [{...timed,run_attempt:1,steps},{...timed,run_attempt:2,steps:[]}];
+  t.mock.method(globalThis,"fetch",async (url, init) => {
+    if (init.body) {
+      posts.push(JSON.parse(init.body));
+      return Response.json({workflow_run_id:124});
+    }
+    if (url.includes("/jobs")) return Response.json({total_count:2,jobs});
+    return Response.json({workflow_runs:[prior]});
+  });
+  await gate.tick(new Date(day + "T04:30:00Z"));
+  assert.equal(posts.length,1);
+  assert.equal(posts[0].inputs.target_date,day);
+  jobs[1].steps = steps;
+  await gate.tick(new Date(day + "T04:30:00Z"));
+  assert.equal(posts.length,1);
 });

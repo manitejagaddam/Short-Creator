@@ -70,28 +70,8 @@ on:
         required: false
         default: ''
         type: string
-      auto_prepare_script_batch:
-        description: 'Run alternate-day script batch prep (day_of_year % 2 == 0) before cron action'
-        required: false
-        default: false
-        type: boolean
-      auto_trend_daily:
-        description: 'Run daily live trend episode prep before cron action'
-        required: false
-        default: false
-        type: boolean
-      auto_trend_days_ist:
-        description: 'Optional comma-separated IST weekday ints (0=Mon..6=Sun) gating auto_trend_daily (empty = every day)'
-        required: false
-        default: ''
-        type: string
       auto_collect_analytics:
         description: 'Run daily insights + slot recommendations sync before cron action'
-        required: false
-        default: false
-        type: boolean
-      auto_long_cycle:
-        description: 'Run channel-agnostic late-IST long-episode step (--long-step --live)'
         required: false
         default: false
         type: boolean
@@ -230,7 +210,11 @@ on:
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.channel == 'tiny_genius' && inputs.action == 'long_step' && 105 || 60 }}
+    timeout-minutes: >-
+      ${{ inputs.action == 'sunday_analytics' && 15 ||
+          (inputs.action == 'nightly' || inputs.action == 'run_catchup') && 20 ||
+          inputs.action == 'create_scripts' && 45 ||
+          inputs.channel == 'tiny_genius' && inputs.action == 'long_step' && 105 || 60 }}
     env:
       PYTHONUTF8: '1'
       AI_CHANNEL: ${{ inputs.channel }}
@@ -282,7 +266,6 @@ jobs:
           INPUT_SCHEDULE: ${{ inputs.schedule }}
           INPUT_DUE_GATE: ${{ inputs.due_gate }}
           INPUT_SLOT: ${{ inputs.slot }}
-          INPUT_AUTO_LONG: ${{ inputs.auto_long_cycle }}
           LAUNCH_START_DATE: ${{ inputs.dry_run != 'true' && inputs.action != 'dry_run' && secrets.LAUNCH_START_DATE || '' }}
           SUPABASE_URL: ${{ inputs.dry_run != 'true' && inputs.action != 'dry_run' && (secrets.SUPABASE_URL || inputs.default_supabase_url) || '' }}
           SUPABASE_SECRET_KEY: ${{ inputs.dry_run != 'true' && inputs.action != 'dry_run' && secrets.SUPABASE_SECRET_KEY || '' }}
@@ -300,6 +283,8 @@ jobs:
         if: steps.gate.outputs.mode == 'media' || steps.gate.outputs.mode == 'long_only'
         timeout-minutes: 9
         uses: ./.github/actions/setup-media
+        with:
+          browser: ${{ inputs.channel == 'tiny_genius' && 'true' || 'false' }}
 
       - name: Reconstruct isolated channel .env and YouTube credentials from secrets
         id: credentials
@@ -344,20 +329,6 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           SUPABASE_ADMIN_EMAIL: ${{ secrets.SUPABASE_ADMIN_EMAIL }}
           SUPABASE_ADMIN_PASSWORD: ${{ secrets.SUPABASE_ADMIN_PASSWORD }}
-
-      - name: Daily live trend episode prep (cron)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_trend_daily && steps.credentials.outcome == 'success' }}
-        env:
-          INPUT_CHANNEL: ${{ inputs.channel }}
-          TREND_DAYS_IST: ${{ inputs.auto_trend_days_ist }}
-        run: python -m core.ci.private_run core.ci.scheduled trend_daily
-
-      - name: Alternate-day script batch prep (cron day_of_year % 2 == 0)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_prepare_script_batch && steps.credentials.outcome == 'success' }}
-        env:
-          INPUT_CHANNEL: ${{ inputs.channel }}
-          INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
-        run: python -m core.ci.private_run core.ci.scheduled prepare_script_batch
 
       - name: Restore unfinished Short artwork
         id: artwork
@@ -418,12 +389,6 @@ jobs:
       - name: Preserve unfinished artwork in private storage
         if: always() && steps.artwork.outcome == 'success' && inputs.save_runtime
         run: python -m core.ci.cloud_state scenes-save "$AI_CHANNEL"
-
-      - name: Late-cycle long-episode step (cron)
-        if: ${{ github.event_name == 'schedule' && inputs.auto_long_cycle && steps.credentials.outcome == 'success' }}
-        env:
-          INPUT_CHANNEL: ${{ inputs.channel }}
-        run: python -m core.ci.private_run core.ci.scheduled long_step
 
       - name: Assemble published devotional chapters after the regular long step
         if: >-
