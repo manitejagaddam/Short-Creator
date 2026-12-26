@@ -10,10 +10,61 @@ from zoneinfo import ZoneInfo
 IST = ZoneInfo("Asia/Kolkata")
 ALLOWED_PLATFORMS = ("youtube", "instagram", "facebook")
 DEFAULT_REQUIRED_PLATFORMS = ("youtube", "instagram")
+MAX_SCHEDULE_LAG_MINUTES = 180
+_CRON_PART_RE = re.compile(r"^\d+(?:,\d+)*$")
 
 
-def resolve_target_date(raw=None, *, now=None):
-    """Resolve and validate the logical IST target date (YYYY-MM-DD)."""
+def parse_cron_last_fire(cron_expr, *, now=None, skew_seconds=120):
+    """Return `(fire_utc_dt, fire_ist_date, lag_minutes)` for the latest cron fire <= now.
+
+    Supports standard 5-field UTC daily crons (`min hour * * *`) with integer or
+    comma-separated minute/hour lists. Returns `None` if empty or unsupported.
+    """
+    text = str(cron_expr or "").strip()
+    if not text:
+        return None
+    fields = text.split()
+    if len(fields) != 5:
+        return None
+    min_field, hour_field, dom, month, dow = fields
+    if dom != "*" or month != "*" or dow != "*":
+        return None
+    if not _CRON_PART_RE.fullmatch(min_field) or not _CRON_PART_RE.fullmatch(hour_field):
+        return None
+    minutes = sorted({int(part) for part in min_field.split(",")})
+    hours = sorted({int(part) for part in hour_field.split(",")})
+    if any(m < 0 or m > 59 for m in minutes) or any(h < 0 or h > 23 for h in hours):
+        return None
+
+    current = now if now is not None else dt.datetime.now(dt.timezone.utc)
+    if current.tzinfo is None:
+        now_utc = current.replace(tzinfo=IST).astimezone(dt.timezone.utc)
+    else:
+        now_utc = current.astimezone(dt.timezone.utc)
+    horizon = now_utc + dt.timedelta(seconds=max(0, int(skew_seconds)))
+
+    latest = None
+    for day_offset in (-2, -1, 0):
+        day = now_utc.date() + dt.timedelta(days=day_offset)
+        for hour in hours:
+            for minute in minutes:
+                candidate = dt.datetime(
+                    day.year, day.month, day.day, hour, minute, tzinfo=dt.timezone.utc
+                )
+                if candidate <= horizon and (latest is None or candidate > latest):
+                    latest = candidate
+    if latest is None:
+        return None
+    lag_minutes = max(0, int((now_utc - latest).total_seconds() // 60))
+    return latest, latest.astimezone(IST).date(), lag_minutes
+
+
+def resolve_target_date(raw=None, *, now=None, schedule=None):
+    """Resolve and validate the logical IST target date (YYYY-MM-DD).
+
+    Precedence: explicit `raw` -> `TARGET_DATE` -> `INPUT_DATE` -> cron `schedule`
+    (`INPUT_SCHEDULE`) -> current IST date.
+    """
     if raw is None:
         raw = os.getenv("TARGET_DATE") or os.getenv("INPUT_DATE") or ""
     if isinstance(raw, dt.datetime):
@@ -22,6 +73,10 @@ def resolve_target_date(raw=None, *, now=None):
         return raw
     text = str(raw).strip()
     if not text:
+        cron = schedule if schedule is not None else os.getenv("INPUT_SCHEDULE", "")
+        derived = parse_cron_last_fire(cron, now=now)
+        if derived is not None:
+            return derived[1]
         current = now if now is not None else dt.datetime.now(IST)
         if current.tzinfo is not None:
             return current.astimezone(IST).date()
@@ -92,15 +147,29 @@ def receipt_status(ep, day, required_platforms=DEFAULT_REQUIRED_PLATFORMS):
     target = resolve_target_date(day)
     required = normalize_required_platforms(required_platforms)
     has_yt_url = bool(str(ep.get("youtube_url") or "").strip())
+    has_ig = bool(ep.get("instagram_url") or ep.get("ig_media_id"))
     on_target_date = str(ep.get("scheduled_date") or "")[:10] == target.isoformat()
+    yt_on_target = bool(receipts_today([ep], target))
     # Keep receipts_today() strictly date-scoped for daily quota reporting while
     # accepting cross-day / duplicate-guarded YouTube receipts for this episode.
-    yt_ok = bool(receipts_today([ep], target)) or (
+    yt_ok = yt_on_target or (
         has_yt_url and (on_target_date or _stamp_on_date(ep.get("last_uploaded_at"), target))
     )
+    ig_stamp = (
+        ep.get("ig_uploaded_at")
+        or ep.get("instagram_uploaded_at")
+        or ep.get("instagram_scheduled_at")
+        or ep.get("last_uploaded_at")
+    )
+    if ig_stamp:
+        ig_ok = has_ig and (on_target_date or _stamp_on_date(ig_stamp, target))
+    else:
+        ig_ok = has_ig and (
+            on_target_date or (not ep.get("scheduled_date") and yt_on_target)
+        )
     flags = {
         "youtube": yt_ok,
-        "instagram": bool(ep.get("instagram_url") or ep.get("ig_media_id")),
+        "instagram": ig_ok,
         "facebook": bool(
             ep.get("facebook_url") or ep.get("fb_video_id") or ep.get("fb_post_id")
         ),
@@ -122,24 +191,71 @@ def fully_delivered(ep, day):
     return receipt_status(ep, day, DEFAULT_REQUIRED_PLATFORMS)["delivered"]
 
 
+def row_matches_delivery_scope(row, day, slot="all", episode_id="", *, match_unscoped=False):
+    """Return True if `row` is eligible to satisfy `(day, slot, episode_id)`.
+
+    Prevents empty `episode_id` lookups from matching unrelated historical or
+    prior-day same-slot rows (unless `match_unscoped=True`). A prior-day row
+    whose YouTube receipt was actually uploaded/scheduled on `day` remains in
+    scope so all delivery gates agree identically.
+    """
+    target = resolve_target_date(day)
+    target_iso = target.isoformat()
+    if episode_id:
+        if str(row.get("episode_id")) != str(episode_id):
+            return False
+        return slot == "all" or row.get("slot") == slot
+    if slot != "all" and row.get("slot") != slot:
+        return False
+    if match_unscoped:
+        return True
+    sched_iso = str(row.get("scheduled_date") or "")[:10]
+    if sched_iso == target_iso:
+        return True
+    return bool(receipts_today([row], target))
+
+
 def _format_receipt_flags(status, required):
     parts = [f"{name}={status[name]}" for name in required]
     parts.append(f"status_ok={status['status_ok']}")
     return ", ".join(parts)
 
 
-def find_delivered_row(rows, day, slot, episode_id="", *, required_platforms=DEFAULT_REQUIRED_PLATFORMS):
+def find_delivered_row(
+    rows,
+    day,
+    slot,
+    episode_id="",
+    *,
+    required_platforms=DEFAULT_REQUIRED_PLATFORMS,
+    match_unscoped=False,
+):
     target = resolve_target_date(day)
     required = normalize_required_platforms(required_platforms)
     for row in rows:
-        if episode_id and str(row.get("episode_id")) != str(episode_id):
-            continue
-        if slot != "all" and row.get("slot") != slot:
+        if not row_matches_delivery_scope(
+            row, target, slot, episode_id, match_unscoped=match_unscoped
+        ):
             continue
         status = receipt_status(row, target, required)
         if status["delivered"]:
             return row, status
     return None, None
+
+
+def slot_already_delivered(
+    rows,
+    day,
+    slot,
+    episode_id="",
+    *,
+    required_platforms=DEFAULT_REQUIRED_PLATFORMS,
+):
+    """Shared slot-level delivery predicate used across gate, scheduler, and verifier."""
+    row, _ = find_delivered_row(
+        rows, day, slot, episode_id, required_platforms=required_platforms
+    )
+    return row is not None
 
 
 def require_delivery(
@@ -154,9 +270,7 @@ def require_delivery(
     required = normalize_required_platforms(required_platforms)
     candidates = []
     for row in rows:
-        if episode_id and str(row.get("episode_id")) != str(episode_id):
-            continue
-        if slot != "all" and row.get("slot") != slot:
+        if not row_matches_delivery_scope(row, target, slot, episode_id):
             continue
         status = receipt_status(row, target, required)
         if status["delivered"]:
@@ -176,21 +290,6 @@ def require_delivery(
         )
 
     target_iso = target.isoformat()
-    has_on_date = any(
-        str(row.get("scheduled_date") or "")[:10] == target_iso
-        for row, _ in candidates
-    )
-    has_today_yt = any(status["youtube"] for _, status in candidates)
-    if not episode_id and slot != "all" and not has_on_date and not has_today_yt:
-        missing_str = ", ".join(required)
-        flags = ", ".join(f"{name}=False" for name in required)
-        raise RuntimeError(
-            f"Missing platform receipt(s): {missing_str} "
-            f"(outcome=receipt_missing, episode_id=none, slot={safe_slot}, "
-            f"target_date={target_iso}, {flags}, matched=False). "
-            "Check private channel diagnostics."
-        )
-
     def _rank(item):
         row, status = item
         on_date = str(row.get("scheduled_date") or "")[:10] == target_iso
@@ -216,6 +315,20 @@ def require_delivery(
     )
 
 
+def _channel_daily_quota(channel, root=Path(".")):
+    try:
+        from core.config import ChannelRegistry
+
+        manifest = root / "core" / "channels" / channel / "channel.yaml"
+        if manifest.is_file():
+            return int(ChannelRegistry.load(channel, repo_root=root).daily_quota)
+        return int(ChannelRegistry.load(channel).daily_quota)
+    except Exception:
+        from core.shared.publication_slots import REGULAR_SLOTS
+
+        return len(REGULAR_SLOTS.get(channel, ()))
+
+
 def report(channel, day, root=Path(".")):
     target = resolve_target_date(day)
     tiny = channel == "tiny_genius"
@@ -228,10 +341,11 @@ def report(channel, day, root=Path(".")):
     shorts = read("episodes_status" if tiny else "stickman_episodes")["episodes"]
     longs = read("long_episodes").get("episodes", [])
     today = target.isoformat()
+    daily_quota = _channel_daily_quota(channel, root)
     pending = [
         e
         for e in shorts
-        if e.get("scheduled_date") == today and not e.get("youtube_url")
+        if str(e.get("scheduled_date") or "")[:10] == today and not e.get("youtube_url")
     ]
     blocked = [str(int(e["episode_id"])) for e in pending if e.get("status") == "pending" and not (e.get("script_override") or e.get("story_override"))]
     regular = [e for e in shorts if e.get("slot") != "bonus_2300"]
@@ -244,7 +358,7 @@ def report(channel, day, root=Path(".")):
     ]
     incomplete = []
     for ep in shorts:
-        if ep.get("scheduled_date") != today:
+        if str(ep.get("scheduled_date") or "")[:10] != today:
             continue
         status = receipt_status(ep, target, DEFAULT_REQUIRED_PLATFORMS)
         if not status["delivered"] and (status["youtube"] or status["instagram"]):
@@ -252,7 +366,7 @@ def report(channel, day, root=Path(".")):
             incomplete.append(f"#{_safe_episode_id(ep.get('episode_id'))} missing {missing}")
     entries = [
         f"### {channel} delivery for {today} IST",
-        f"- YouTube Shorts receipts today {receipts_today(regular, target)}/{4 if tiny else 3}",
+        f"- YouTube Shorts receipts today {receipts_today(regular, target)}/{daily_quota}",
         f"- Uploads needing reconciliation {', '.join(unresolved) or 'none'}",
         f"- Partial platform receipts {', '.join(incomplete) or 'none'}",
         f"- Today's generated Shorts awaiting YouTube {sum(e.get('status') == 'generated' for e in pending)}",

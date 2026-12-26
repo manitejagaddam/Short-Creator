@@ -47,6 +47,13 @@ def commands(env):
         from core.ci.publication_status import resolve_target_date
 
         explicit_date = resolve_target_date(explicit_date).isoformat()
+    elif (env.get("INPUT_SCHEDULE") or "").strip():
+        from core.ci.publication_status import parse_cron_last_fire
+
+        derived = parse_cron_last_fire(env.get("INPUT_SCHEDULE"))
+        if derived is not None:
+            explicit_date = derived[1].isoformat()
+    date_flag = ["--date", explicit_date] if explicit_date else []
     for key in ("ep", "day", "date", "slot"):
         if key == "date":
             value = explicit_date
@@ -72,9 +79,9 @@ def commands(env):
         # Explicit manual recovery. Keep today's daily cap, receipts and per-run limit.
         target = env.get("INPUT_SLOT") or "all"
         return [runner + ["--catch-up", mode, "--slot", target, "--include-future-today",
-                          "--min-gap-minutes", "0"]]
+                          "--min-gap-minutes", "0"] + date_flag]
     if action == "nightly":
-        return [["-m", "core.ci.nightly", "--channel", channel, mode]]
+        return [["-m", "core.ci.nightly", "--channel", channel, mode] + date_flag]
     if action == "create_scripts":
         return [["-m", "core.topics", "--channel", channel, mode]]
     if action in SHARED:
@@ -84,12 +91,12 @@ def commands(env):
             if action == "prepare_script_batch" and batch
             else []
         )
-        return [core + [flag] + options + (["--dry-run"] if dry else [])]
+        return [core + [flag] + options + date_flag + (["--dry-run"] if dry else [])]
     if action == "finish_long":
         episode = env.get("INPUT_EP")
         if not episode or not episode.isdecimal() or int(episode) <= 0:
             raise ValueError("finish_long requires an existing episode ID")
-        return [(core if tiny else runner) + ["--long-step", mode, "--ep", episode, "--min-gap-minutes", "0"]]
+        return [(core if tiny else runner) + ["--long-step", mode, "--ep", episode, "--min-gap-minutes", "0"] + date_flag]
     if action in LONG:
         base = core if tiny else runner
         return [base + [flag] + ([] if action == "long_status" else [mode] + args)]
@@ -158,10 +165,13 @@ def defer_long_prep(call):
     return True
 
 
-def prepare_long_script(channel):
+def prepare_long_script(channel, target_date=None):
     """Advance text only under the shared long-script token ceiling."""
     from core.runner import BasePipelineRunner, ChannelRegistry, _resolve_plugin_class
 
+    prev_target = os.environ.get("TARGET_DATE")
+    if target_date:
+        os.environ["TARGET_DATE"] = str(target_date)
     cfg = ChannelRegistry.load(channel)
     runner = BasePipelineRunner(cfg, _resolve_plugin_class(cfg.creative_plugin)(cfg),
                                 registry=ChannelRegistry.load_all())
@@ -175,13 +185,19 @@ def prepare_long_script(channel):
         print("Long script checkpoint", result)
     finally:
         runner.close()
+        if target_date:
+            if prev_target is None:
+                os.environ.pop("TARGET_DATE", None)
+            else:
+                os.environ["TARGET_DATE"] = prev_target
 
 
 def _effective_target_date(env):
     from core.ci.publication_status import resolve_target_date
 
     raw = (env.get("TARGET_DATE") or env.get("INPUT_DATE") or "").strip()
-    return resolve_target_date(raw if raw else None).isoformat()
+    schedule = (env.get("INPUT_SCHEDULE") or "").strip() or None
+    return resolve_target_date(raw if raw else None, schedule=schedule).isoformat()
 
 
 def report(action, outcome, detail="", *, channel="", slot="", target_date=""):
@@ -207,7 +223,8 @@ def main():
     channel = os.environ.get("INPUT_CHANNEL", "")
     slot = os.environ.get("INPUT_SLOT", "")
     target_date = _effective_target_date(os.environ)
-    for call in commands(os.environ):
+    child_env = dict(os.environ, TARGET_DATE=target_date)
+    for call in commands(child_env):
         try:
             if defer_long_prep(call):
                 report(
@@ -219,7 +236,7 @@ def main():
                     target_date=target_date,
                 )
                 if "--long-step" in call and not os.getenv("INPUT_EP") and "--force" not in call:
-                    prepare_long_script(channel)
+                    prepare_long_script(channel, target_date=target_date)
                     report(
                         "Long script checkpoint",
                         "executed",
@@ -238,7 +255,7 @@ def main():
                     target_date=target_date,
                 )
                 continue
-            subprocess.run([sys.executable, *call], check=True)
+            subprocess.run([sys.executable, *call], check=True, env=child_env)
             if "--dry-run" in call or os.getenv("INPUT_DRY_RUN") == "true":
                 report(
                     action,

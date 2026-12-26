@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 import heapq
+import json
 from typing import Any
 
 from core.pipeline.publishing import (
@@ -42,6 +43,51 @@ def sync_dispatch_times(runner, state):
     if restored:
         runner.save_episodes(state)
         print(f"Aligned {len(restored)} optimizer-shifted episodes with their daily timers.")
+
+
+def _emit_dispatch_outcome(
+    runner,
+    *,
+    mode: str,
+    target_date: str,
+    slot: str,
+    selected: list[dict[str, Any]],
+    processed: int,
+    skipped_reason: str = "",
+) -> dict[str, Any]:
+    """Emit a sanitized single-line JSONL outcome record (zero secrets/URLs/prompts)."""
+    selected_ids = [
+        int(ep["episode_id"])
+        for ep in selected
+        if isinstance(ep, dict) and str(ep.get("episode_id") or "").isascii() and str(ep.get("episode_id") or "").isdecimal()
+    ]
+    platforms = {
+        "youtube": any(bool(ep.get("youtube_url")) for ep in selected if isinstance(ep, dict)),
+        "instagram": any(
+            bool(ep.get("instagram_url") or ep.get("ig_media_id"))
+            for ep in selected
+            if isinstance(ep, dict)
+        ),
+        "facebook": any(
+            bool(ep.get("facebook_url") or ep.get("fb_video_id") or ep.get("fb_post_id"))
+            for ep in selected
+            if isinstance(ep, dict)
+        ),
+    }
+    record = {
+        "event": "pipeline_outcome",
+        "channel": runner.cfg.slug,
+        "mode": str(mode),
+        "target_date": str(target_date),
+        "slot": str(slot or "all"),
+        "matched": len(selected),
+        "processed": int(processed),
+        "selected_ids": selected_ids,
+        "skipped_reason": str(skipped_reason or ""),
+        "platforms": platforms,
+    }
+    print(json.dumps(record, sort_keys=True, separators=(",", ":")))
+    return record
 
 
 class SchedulingMixin:
@@ -343,6 +389,15 @@ class SchedulingMixin:
                 sync_store=not dry_run,
             )
             self.flush_events()
+            _emit_dispatch_outcome(
+                self,
+                mode="catch_up",
+                target_date=cutoff,
+                slot=slot,
+                selected=[],
+                processed=0,
+                skipped_reason="daily_quota_reached",
+            )
             return {
                 "channel": self.cfg.slug,
                 "mode": "catch_up",
@@ -355,11 +410,28 @@ class SchedulingMixin:
                 "skipped_reason": "daily_quota_reached",
             }
 
-        if (slot in self.cfg.slots and not force and not render_only and cutoff == self.now().date().isoformat()):
-            from core.ci.publication_status import fully_delivered
-            if any(row.get("slot") == slot and fully_delivered(row, self.now().date()) for row in episodes):
-                return {"mode": "catch_up", "target_date":cutoff, "matched":0, "processed":0,
-                        "modified":False, "skipped_reason":"slot_already_delivered"}
+        if slot in self.cfg.slots and not force and not render_only:
+            from core.ci.publication_status import slot_already_delivered
+
+            if slot_already_delivered(episodes, resolved_date, slot):
+                _emit_dispatch_outcome(
+                    self,
+                    mode="catch_up",
+                    target_date=cutoff,
+                    slot=slot,
+                    selected=[],
+                    processed=0,
+                    skipped_reason="slot_already_delivered",
+                )
+                return {
+                    "channel": self.cfg.slug,
+                    "mode": "catch_up",
+                    "target_date": cutoff,
+                    "matched": 0,
+                    "processed": 0,
+                    "modified": False,
+                    "skipped_reason": "slot_already_delivered",
+                }
 
         failed_slots = []
         if (not dry_run and not force and not render_only and self.cfg.extra.get("daily_topics")
@@ -433,6 +505,16 @@ class SchedulingMixin:
             schedule_mode=False,
         )
 
+        skipped_reason = "" if selected else "no_matching_episode"
+        _emit_dispatch_outcome(
+            self,
+            mode="catch_up",
+            target_date=cutoff,
+            slot=slot,
+            selected=selected,
+            processed=processed,
+            skipped_reason=skipped_reason,
+        )
         return {
             "channel": self.cfg.slug,
             "mode": "catch_up",
@@ -443,6 +525,7 @@ class SchedulingMixin:
             "modified": modified,
             "uploads_today": uploads_today,
             "daily_quota": daily_quota,
+            **({"skipped_reason": skipped_reason} if skipped_reason else {}),
         }
 
     def run_slot(
@@ -530,12 +613,24 @@ class SchedulingMixin:
             ig_schedule_mode=ig_schedule_mode,
         )
 
+        out_mode = "schedule" if schedule_mode else "slot"
+        skipped_reason = "" if selected else "no_matching_episode"
+        _emit_dispatch_outcome(
+            self,
+            mode=out_mode,
+            target_date=target_date.isoformat(),
+            slot=slot,
+            selected=selected,
+            processed=processed,
+            skipped_reason=skipped_reason,
+        )
         return {
             "channel": self.cfg.slug,
-            "mode": "schedule" if schedule_mode else "slot",
+            "mode": out_mode,
             "target_date": target_date.isoformat(),
             "target_day": target_day,
             "matched": len(selected),
             "processed": processed,
             "modified": modified,
+            **({"skipped_reason": skipped_reason} if skipped_reason else {}),
         }

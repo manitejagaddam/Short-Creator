@@ -40,6 +40,11 @@ on:
         required: false
         default: ''
         type: string
+      schedule:
+        description: 'Optional triggering GitHub cron expression for logical IST target_date derivation'
+        required: false
+        default: ''
+        type: string
       slot:
         description: 'Slot filter'
         required: false
@@ -272,6 +277,7 @@ jobs:
           INPUT_DAY: ${{ inputs.day }}
           INPUT_DATE: ${{ inputs.date }}
           TARGET_DATE: ${{ inputs.target_date || inputs.date || '' }}
+          INPUT_SCHEDULE: ${{ inputs.schedule }}
           INPUT_DUE_GATE: ${{ inputs.due_gate }}
           INPUT_SLOT: ${{ inputs.slot }}
           INPUT_AUTO_LONG: ${{ inputs.auto_long_cycle }}
@@ -367,7 +373,8 @@ jobs:
           INPUT_FORCE: ${{ inputs.force }}
           INPUT_DAY: ${{ inputs.day }}
           INPUT_DATE: ${{ inputs.date }}
-          TARGET_DATE: ${{ inputs.target_date || inputs.date || '' }}
+          TARGET_DATE: ${{ steps.gate.outputs.target_date || inputs.target_date || inputs.date || '' }}
+          INPUT_SCHEDULE: ${{ inputs.schedule }}
           INPUT_SLOT: ${{ inputs.slot }}
           INPUT_SCHEDULE_DAYS: ${{ inputs.schedule_days }}
           INPUT_IG_MODE: ${{ inputs.ig_schedule_mode }}
@@ -393,9 +400,14 @@ jobs:
 
       - name: Prepare devotional scripts ahead within spare quota
         if: inputs.channel == 'tiny_genius' && inputs.action == 'create_scripts' && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
+        id: series_scripts
         continue-on-error: true
         timeout-minutes: 12
         run: python -m core.ci.private_run tinygenius.series_scripts
+
+      - name: Report deferred devotional script preparation
+        if: always() && steps.series_scripts.outcome == 'failure'
+        run: echo "::warning::Devotional series scripts deferred. Check private Supabase diagnostics."
 
       - name: Preserve unfinished artwork in private storage
         if: always() && steps.artwork.outcome == 'success' && inputs.save_runtime
@@ -409,14 +421,14 @@ jobs:
 
       - name: Assemble published devotional chapters after the regular long step
         if: >-
-          !cancelled() && inputs.channel == 'tiny_genius' && inputs.action == 'long_step'
+          success() && inputs.channel == 'tiny_genius' && inputs.action == 'long_step'
           && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 40
         run: python -m core.ci.private_run tinygenius.compilations
 
       - name: Evening analytics after the publishing step
-        if: ${{ inputs.auto_collect_analytics && steps.credentials.outcome == 'success' }}
+        if: ${{ success() && inputs.auto_collect_analytics && steps.credentials.outcome == 'success' }}
         continue-on-error: true
         env:
           INPUT_CHANNEL: ${{ inputs.channel }}
@@ -444,7 +456,11 @@ jobs:
         run: python -m core.ci.cloudinary_recovery "$CHANNEL"
 
       - name: Save private runtime even after partial execution
+        id: persist
         if: always() && steps.runtime.outcome == 'success' && steps.credentials.outcome == 'success' && inputs.save_runtime && inputs.dry_run != 'true' && inputs.action != 'dry_run'
+        env:
+          TARGET_DATE: ${{ steps.gate.outputs.target_date || inputs.target_date || inputs.date || '' }}
+          INPUT_SCHEDULE: ${{ inputs.schedule }}
         uses: ./.github/actions/persist-state
 
       - name: Archive images on Cloudinary and preserve private Supabase receipts
@@ -452,15 +468,27 @@ jobs:
         run: python -m core.ci.cloud_state recover "$AI_CHANNEL"
 
       - name: Verify both platform receipts for the requested Short
-        if: always() && steps.credentials.outcome == 'success' && inputs.save_runtime && ((inputs.action == 'run_catchup' && inputs.due_gate == 'true' && inputs.slot != 'all') || (inputs.action == 'run_slot' && inputs.ep != ''))
+        if: >-
+          always() && steps.credentials.outcome == 'success' && inputs.save_runtime
+          && inputs.dry_run != 'true' && inputs.action != 'dry_run'
+          && (
+            (inputs.action == 'run_catchup' && inputs.due_gate == 'true' && inputs.slot != 'all')
+            || inputs.action == 'publish_next'
+            || (inputs.action == 'run_slot' && (inputs.day == '' || inputs.date != ''))
+          )
         env:
           INPUT_SLOT: ${{ inputs.slot }}
           INPUT_EP: ${{ inputs.ep }}
-          TARGET_DATE: ${{ inputs.target_date || inputs.date || '' }}
+          TARGET_DATE: ${{ steps.gate.outputs.target_date || inputs.target_date || inputs.date || '' }}
+          INPUT_SCHEDULE: ${{ inputs.schedule }}
+          PERSIST_OUTCOME: ${{ steps.persist.outcome }}
         run: python -m core.ci.cloud_state verify-delivery "$AI_CHANNEL"
 
       - name: Confirm long video priority after saving the channel
         if: success() && inputs.action == 'long_step' && inputs.save_runtime && inputs.dry_run != 'true' && steps.credentials.outcome == 'success'
+        env:
+          TARGET_DATE: ${{ steps.gate.outputs.target_date || inputs.target_date || inputs.date || '' }}
+          INPUT_SCHEDULE: ${{ inputs.schedule }}
         run: python -m core.ci.long_priority
 
       - name: Report run result
@@ -471,7 +499,7 @@ jobs:
           SUMMARY_CHANNEL: ${{ inputs.channel }}
           SUMMARY_ACTION: ${{ inputs.action }}
           SUMMARY_SLOT: ${{ inputs.slot }}
-          SUMMARY_TARGET_DATE: ${{ inputs.target_date || inputs.date || '' }}
+          SUMMARY_TARGET_DATE: ${{ steps.gate.outputs.target_date || inputs.target_date || inputs.date || '' }}
           SUMMARY_MODE: ${{ steps.gate.outputs.mode }}
         run: |
           {

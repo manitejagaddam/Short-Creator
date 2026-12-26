@@ -166,7 +166,24 @@ def transact(change, cloud=None):
     raise RuntimeError("Concurrent accounting updates, reservation deferred")
 
 
-def validate_tracker(parsed, name):
+def _duplicate_slot_groups(rows):
+    """Return mapping `{(scheduled_date[:10], slot): [episode_ids...]}` for duplicates."""
+    groups = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        sched = str(row.get("scheduled_date") or "").strip()[:10]
+        slot = str(row.get("slot") or "").strip()
+        if not sched or not slot:
+            continue
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", sched):
+            continue
+        eid = str(row.get("episode_id"))
+        groups.setdefault((sched, slot), []).append(eid)
+    return {k: sorted(v) for k, v in groups.items() if len(v) > 1}
+
+
+def validate_tracker(parsed, name, *, reject_duplicate_slots=False, existing_duplicate_slots=None):
     rows = parsed.get("episodes") if isinstance(parsed, dict) else None
     if not isinstance(rows, list):
         raise ValueError(f"Missing episode list in {name}")
@@ -177,9 +194,28 @@ def validate_tracker(parsed, name):
                 or not str(eid).isdecimal() or int(eid) <= 0 or int(eid) in seen):
             raise ValueError(f"Invalid or duplicate episode ID in {name}")
         seen.add(int(eid))
+    dupes = _duplicate_slot_groups(rows)
+    if not dupes:
+        return {}
+    allowed = {tuple(item) for item in (existing_duplicate_slots or ())}
+    new_dupes = {k: v for k, v in sorted(dupes.items()) if k not in allowed}
+    for (sched, slot), ids in sorted(dupes.items()):
+        safe_slot = slot if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", slot) else "unknown"
+        safe_ids = ",".join(i for i in ids if i.isascii() and i.isdecimal())
+        print(
+            f"::warning::duplicate_slot_row tracker={name} date={sched} "
+            f"slot={safe_slot} ids={safe_ids}"
+        )
+    if reject_duplicate_slots and new_dupes:
+        first_date, first_slot = next(iter(new_dupes))
+        safe_slot = first_slot if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", first_slot) else "unknown"
+        raise ValueError(
+            f"Duplicate (scheduled_date, slot) in {name}: ({first_date}, {safe_slot})"
+        )
+    return dupes
 
 
-def files(root, channel):
+def files(root, channel, *, reject_duplicate_slots=False, baseline_duplicates=None):
     base = root / CHANNELS[channel][0] / "data"
     result = {}
     for path in sorted(base.glob("*")):
@@ -195,7 +231,17 @@ def files(root, channel):
         if path.suffix == ".json":
             parsed = json.loads(raw)
             if path.name in (CHANNELS[channel][2], "long_episodes.json"):
-                validate_tracker(parsed, path.name)
+                existing = (
+                    baseline_duplicates.get(path.name, ())
+                    if isinstance(baseline_duplicates, dict)
+                    else None
+                )
+                validate_tracker(
+                    parsed,
+                    path.name,
+                    reject_duplicate_slots=reject_duplicate_slots and baseline_duplicates is not None,
+                    existing_duplicate_slots=existing,
+                )
         result[path.name] = base64.b64encode(raw).decode()
     if channel == "tiny_genius":
         path = root / "docs/krishna_leela.md"
@@ -221,6 +267,7 @@ def restore(db, root, temp):
     record = db.read(STATE)
     values = unpack(db.blob(record["current"]))
     staged = {}
+    baseline_dupes = {}
     for name, encoded in values.items():
         if not re.fullmatch(r"[a-z0-9_]+[.](json|md)", name):
             raise ValueError("Invalid cloud filename")
@@ -231,7 +278,8 @@ def restore(db, root, temp):
         if name.endswith(".json"):
             parsed = json.loads(raw)
             if name in (db.tracker, "long_episodes.json"):
-                validate_tracker(parsed, name)
+                dupes = validate_tracker(parsed, name)
+                baseline_dupes[name] = [list(k) for k in sorted(dupes)]
         staged[path] = raw
     require_files(values, db.channel)
     for path, raw in staged.items():
@@ -239,29 +287,35 @@ def restore(db, root, temp):
         path.write_bytes(raw)
     if files(root, db.channel) != values:
         raise RuntimeError("Runtime directory differs from cloud snapshot")
-    (temp / "cloud-state.json").write_text(json.dumps(record))
+    marker = dict(record)
+    if baseline_dupes:
+        marker["baseline_duplicate_slots"] = baseline_dupes
+    (temp / "cloud-state.json").write_text(json.dumps(marker))
     print(f"Verified {len(values)} private runtime files for {db.channel}")
 
 
-def publish_counter(db, root):
-    from core.ci.publication_status import receipts_today, IST, fully_delivered
-    from datetime import datetime, timedelta
+def publish_counter(db, root, target_date=None):
+    from core.ci.publication_status import (
+        receipts_today,
+        resolve_target_date,
+        slot_already_delivered,
+    )
+    from datetime import timedelta
 
-    today = datetime.now(IST).date()
+    today = resolve_target_date(target_date)
     rows = json.loads(
         (root / db.folder / "data" / db.tracker).read_text(encoding="utf8")
     )["episodes"]
     days = [today, today - timedelta(days=1)]
     regular = [e for e in rows if e.get("slot") != "bonus_2300"]
     counter = {str(day): receipts_today(regular, day) for day in days}
+    candidate_slots = sorted({row["slot"] for row in regular if row.get("slot")})
     delivered = {
-        str(day): sorted(
-            {
-                row["slot"]
-                for row in regular
-                if row.get("slot") and fully_delivered(row, day)
-            }
-        )
+        str(day): [
+            slot
+            for slot in candidate_slots
+            if slot_already_delivered(regular, day, slot)
+        ]
         for day in days
     }
     db.object("delivery.json", json.dumps(dict(counter, slots=delivered)).encode())
@@ -284,8 +338,28 @@ def publish_counter(db, root):
     raise RuntimeError("Concurrent readiness update")
 
 
-def save(db, root, previous):
-    values = files(root, db.channel)
+def save(db, root, previous, target_date=None):
+    baseline = previous.get("baseline_duplicate_slots") if isinstance(previous, dict) else None
+    if baseline is not None:
+        values = files(
+            root,
+            db.channel,
+            reject_duplicate_slots=True,
+            baseline_duplicates=baseline,
+        )
+    else:
+        values = files(root, db.channel)
+    updated_baseline = None
+    if baseline is not None:
+        updated_baseline = {}
+        for tracker_name in (CHANNELS[db.channel][2], "long_episodes.json"):
+            encoded = values.get(tracker_name)
+            if encoded:
+                rows = json.loads(base64.b64decode(encoded)).get("episodes") or []
+                dupes = _duplicate_slot_groups(rows)
+                updated_baseline[tracker_name] = [list(k) for k in sorted(dupes)]
+            elif tracker_name in baseline:
+                updated_baseline[tracker_name] = list(baseline[tracker_name])
     data = pack(values)
     current = previous.get("current", {})
     committed = previous
@@ -310,7 +384,9 @@ def save(db, root, previous):
             db.request(
                 "DELETE", "/storage/v1/object/" + BUCKET, json={"prefixes": stale}
             )
-    publish_counter(db, root)
+    publish_counter(db, root, target_date=target_date)
+    if updated_baseline is not None:
+        committed = dict(committed, baseline_duplicate_slots=updated_baseline)
     return committed
 
 
@@ -331,7 +407,14 @@ def _write_summary(line):
             print(line, file=out)
 
 
-def verify_delivery(db, slot, episode_id="", target_date=None, required_platforms=None):
+def verify_delivery(
+    db,
+    slot,
+    episode_id="",
+    target_date=None,
+    required_platforms=None,
+    persist_outcome=None,
+):
     from core.ci.publication_status import (
         find_delivered_row,
         normalize_required_platforms,
@@ -340,6 +423,18 @@ def verify_delivery(db, slot, episode_id="", target_date=None, required_platform
     )
 
     logical_date = resolve_target_date(target_date)
+    outcome = persist_outcome if persist_outcome is not None else os.getenv("PERSIST_OUTCOME")
+    if outcome is not None and str(outcome).strip() != "" and str(outcome).strip() != "success":
+        safe_outcome = re.sub(r"[^A-Za-z0-9_-]", "", str(outcome).strip())[:32] or "unknown"
+        msg = (
+            f"State save did not succeed (outcome=state_save_failed, "
+            f"persist_outcome={safe_outcome}, channel={db.channel}, "
+            f"slot={slot}, target_date={logical_date.isoformat()})."
+        )
+        line = f"- verify-delivery — state_save_failed channel={db.channel} {msg}"
+        print(line)
+        _write_summary(line)
+        raise RuntimeError(msg)
     required = normalize_required_platforms(
         required_platforms if required_platforms is not None else _required_platforms_from_env()
     )
@@ -411,7 +506,12 @@ def main():
         restore(db, root, temp)
     elif opts.mode == "save":
         marker = temp / "cloud-state.json"
-        updated = save(db, root, json.loads(marker.read_text()))
+        updated = save(
+            db,
+            root,
+            json.loads(marker.read_text()),
+            target_date=opts.target_date,
+        )
         marker.write_text(json.dumps(updated))
     else:
         from core.ci.cloud_media import media
