@@ -25,7 +25,19 @@ import requests
 from core.shared.quota_store import transaction
 
 log = logging.getLogger(__name__)
-CHANNELS = ("tiny_genius", "zinker")
+
+
+def _channels():
+    # Lazy import avoids circular dependency with core.config -> llm_router -> ai_quota.
+    from core.config import ChannelRegistry
+
+    return tuple(cfg.slug for cfg in ChannelRegistry.load_all())
+
+
+def __getattr__(name):
+    if name == "CHANNELS":
+        return _channels()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 @dataclass(frozen=True)
@@ -92,7 +104,7 @@ def context():
     channel = os.getenv("AI_CHANNEL")
     if "--channel" in args:
         channel = args[args.index("--channel") + 1]
-    if channel not in CHANNELS:
+    if channel not in _channels():
         channel = "zinker" if "zinker" in sys.argv[0].lower() else "tiny_genius"
     if _work.get():
         return channel, _work.get()
@@ -174,7 +186,7 @@ def fits(rows, provider, channel, work, field, amount, cap, *, pool=""):
         return False
     shorts = {
         c: sum(r[field] for r in rows if r["channel"] == c and r["work"] == "short")
-        for c in CHANNELS
+        for c in _channels()
     }
     if provider == "cloudflare":
         # Each account has its own 10k pool. Non-Short traffic only uses surplus
@@ -323,13 +335,13 @@ def shorts_ready(now):
 
 
 def _shorts_ready_on(day, only=None):
+    from core.config import ChannelRegistry, REPO_ROOT
     from core.shared.quota_store import ROOT
 
-    from core.shared.publication_slots import REGULAR_SLOTS
-
-    for channel, regular in REGULAR_SLOTS.items():
-        name = "zinker/data/stickman_episodes.json" if channel == "zinker" else "tinygenius/data/episodes_status.json"
-        slots = set(regular)
+    for cfg in ChannelRegistry.load_all():
+        channel = cfg.slug
+        name = cfg.paths.episodes_file.relative_to(REPO_ROOT).as_posix()
+        slots = set(cfg.slots)
         if only and channel != only:
             continue
         if not only and os.getenv("AI_QUOTA_STORE") == "supabase" and os.getenv("AI_CHANNEL") != channel:

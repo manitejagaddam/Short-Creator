@@ -9,15 +9,32 @@ import os
 from pathlib import Path
 import random
 import re
+import sys
 import time
 import uuid
 
 import requests
 
-CHANNELS = {
-    "tiny_genius": ("tinygenius", "studio_config", "episodes_status.json"),
-    "zinker": ("zinker", "zinker_config", "stickman_episodes.json"),
-}
+if not __package__:
+    _repo_root = str(Path(__file__).resolve().parents[2])
+    if _repo_root not in sys.path:
+        sys.path.insert(0, _repo_root)
+
+from core.config import ChannelRegistry, REPO_ROOT
+
+
+def _load_channels():
+    return {
+        cfg.slug: (
+            cfg.paths.root.relative_to(REPO_ROOT).as_posix(),
+            cfg.supabase.config_table,
+            cfg.paths.episodes_file.name,
+        )
+        for cfg in ChannelRegistry.load_all()
+    }
+
+
+CHANNELS = _load_channels()
 BUCKET = "pipeline-private"
 STATE = "pipeline-runtime-v1"
 QUOTA = "shared-accounting-v1"
@@ -147,8 +164,6 @@ def connection(channel, shared=False):
     url = os.getenv(prefix + "SUPABASE_URL")
     key = os.getenv(prefix + "SUPABASE_SECRET_KEY")
     if not url and not os.getenv("GITHUB_ACTIONS"):
-        from core.config import ChannelRegistry
-
         cfg = ChannelRegistry.load(channel)
         url, key = cfg.setting("SUPABASE_URL"), cfg.setting("SUPABASE_SECRET_KEY")
     return Cloud(channel, url, key)

@@ -109,3 +109,8 @@ extra:
     god: 1
     free: 1
   sunday_analytics_cron_utc: "55 15 * * 0"
+  dispatch_actions:
+    - schedule_days
+    - generate_poster
+    - generate_all_posters
+    - replenish_playlists

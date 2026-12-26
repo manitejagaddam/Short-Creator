@@ -4,12 +4,20 @@ import os
 import subprocess
 import sys
 
+from core.config import ChannelRegistry
+
 SHARED = {"sunday_analytics", "prepare_script_batch", "trend_daily"}
 LONG = {"finish_long", "long_step", "long_prep", "long_publish", "long_status"}
-CHANNEL_ONLY = {
-    "tiny_genius": {"schedule_days", "generate_poster", "generate_all_posters", "replenish_playlists"},
-    "zinker": {"auth_check", "render_only", "sync_insights"},
-}
+
+
+def _load_channel_only():
+    return {
+        cfg.slug: set(cfg.extra.get("dispatch_actions") or ())
+        for cfg in ChannelRegistry.load_all()
+    }
+
+
+CHANNEL_ONLY = _load_channel_only()
 COMMON = (
     SHARED
     | LONG
@@ -167,7 +175,7 @@ def defer_long_prep(call):
 
 def prepare_long_script(channel, target_date=None):
     """Advance text only under the shared long-script token ceiling."""
-    from core.runner import BasePipelineRunner, ChannelRegistry, _resolve_plugin_class
+    from core.runner import BasePipelineRunner, _resolve_plugin_class
 
     prev_target = os.environ.get("TARGET_DATE")
     if target_date:

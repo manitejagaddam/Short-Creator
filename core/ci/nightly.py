@@ -6,14 +6,15 @@ import os
 
 from core.ci.long_priority import in_bonus_window, ready
 from core.ci.publication_status import resolve_target_date, slot_already_delivered
+from core.config import ChannelRegistry, REPO_ROOT
 from core.pipeline.bonus import publish
 from core.shared.quota_store import ROOT
-from core.shared.publication_slots import REGULAR_SLOTS
+from core.shared.publication_slots import REGULAR_SLOTS as REGULAR_SLOTS
 
 
-TRACKERS = (
-    "tinygenius/data/episodes_status.json",
-    "zinker/data/stickman_episodes.json",
+TRACKERS = tuple(
+    cfg.paths.episodes_file.relative_to(REPO_ROOT).as_posix()
+    for cfg in ChannelRegistry.load_all()
 )
 
 
@@ -22,19 +23,21 @@ def read(path):
 
 
 def delivered(day, root=ROOT):
-    for name in TRACKERS:
-        channel = "tiny_genius" if name.startswith("tinygenius/") else "zinker"
+    for cfg in ChannelRegistry.load_all():
+        channel = cfg.slug
+        slots = tuple(cfg.slots)
+        name = cfg.paths.episodes_file.relative_to(REPO_ROOT).as_posix()
         if os.getenv("AI_QUOTA_STORE") == "supabase" and channel != os.getenv("AI_CHANNEL"):
             from core.ci.cloud_state import connection
             record = connection("tiny_genius", True).read("ready-v1-" + channel, optional=True) or {}
             published = record.get("published_slots", {}).get(str(day))
-            if not set(REGULAR_SLOTS[channel]).issubset(published or []):
+            if not set(slots).issubset(published or []):
                 return False
         else:
             rows = read(root / name)["episodes"]
             if not all(
                 slot_already_delivered(rows, day, slot)
-                for slot in REGULAR_SLOTS[channel]
+                for slot in slots
             ):
                 return False
     return True
@@ -53,7 +56,7 @@ def nightly(runner, target_date=None):
 
 
 def main():
-    from core.runner import BasePipelineRunner, ChannelRegistry, _resolve_plugin_class
+    from core.runner import BasePipelineRunner, _resolve_plugin_class
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--channel", required=True)
