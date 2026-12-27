@@ -8,6 +8,8 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from core.monitoring.events import record
+
 log = logging.getLogger(__name__)
 MAX_BYTES = 32 * 1024 * 1024
 
@@ -67,6 +69,7 @@ class AudioCheckpoint:
             header, data = payload.split(b"\n", 1)
             key, saved_stage, metadata = json.loads(header)
             if key == self.key and saved_stage == stage and data and isinstance(metadata, dict):
+                record("mix_cache_hits" if stage == "mix" else "voice_cache_hits")
                 return data, metadata
         except (OSError, ValueError, TypeError):
             pass

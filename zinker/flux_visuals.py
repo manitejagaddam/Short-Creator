@@ -30,6 +30,7 @@ from typing import Any
 import numpy as np
 import requests
 from core.monitoring.stages import timed
+from core.monitoring.events import record as measure
 from core.shared import ai_quota
 from core.shared.scene_prompt import compact, scene_prompt
 from PIL import Image, ImageFilter
@@ -722,6 +723,8 @@ def generate_scene_images(
     def _finish(task: dict[str, Any], source: str) -> None:
         shutil.copyfile(task["cached_png"], task["work_png"])
         task["source"] = source
+        if source in ("cached_exact", "cached_rendered"):
+            measure("image_cache_hits")
         if on_scene_done is not None:
             try:
                 on_scene_done(task["sid"], source, task["cached_png"])

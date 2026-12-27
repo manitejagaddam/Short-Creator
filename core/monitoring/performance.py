@@ -52,21 +52,24 @@ def aggregate(lines):
                 episodes[eid][name] += amount
         elif re.fullmatch("[0-9a-f]{32}", ticket):
             if name in PROVIDERS:
-                reservations[ticket] = (name, amount)
+                reservations[ticket] = (name, amount, eid)
             elif name == "settled":
                 settled[ticket] = amount
             elif name == "refund":
                 refunds.add(ticket)
-    for ticket, (provider, estimate) in reservations.items():
+    for ticket, (provider, estimate, eid) in reservations.items():
         if ticket in refunds:
             continue
-        totals[provider + "_calls"] += 1
+        charges = Counter({provider + "_calls": 1})
         if provider == "cloudflare":
-            totals["estimated_neurons"] += estimate
+            charges["estimated_neurons"] = estimate
         elif ticket in settled:
-            totals[provider + "_tokens"] += settled[ticket]
+            charges[provider + "_tokens"] = settled[ticket]
         else:
-            totals[provider + "_estimated_tokens"] += estimate
+            charges[provider + "_estimated_tokens"] = estimate
+        totals.update(charges)
+        if eid != "0":
+            episodes[eid].update(charges)
     return dict(totals=totals, episodes=dict(list(episodes.items())[:32]))
 
 
@@ -74,18 +77,14 @@ def forecast(state, today):
     # Ignore partial first and current UTC days when projecting the remaining days.
     first = int(state["first_day"])
     end = calendar.monthrange(today.year, today.month)[1]
-    first = max(first, today.day - 8)
-    elapsed = today.day - first - 1
-    completed = sum(
-        day["minutes"]
-        for key, day in state["days"].items()
-        if first < int(key) < today.day
-    )
-    if elapsed < 3 or any(
-        str(i) not in state["days"] for i in range(first + 1, today.day)
-    ):
+    samples = []
+    for day in range(today.day - 1, max(first, today.day - 8), -1):
+        if str(day) not in state["days"]:
+            break
+        samples.append(state["days"][str(day)]["minutes"])
+    if len(samples) < 3:
         return None
-    pace = completed / elapsed
+    pace = sum(samples) / len(samples)
     current = state["days"].get(str(today.day), {}).get("minutes", 0)
     return math.ceil(
         state["minutes"] + max(0, pace - current) + pace * (end - today.day)
@@ -110,6 +109,8 @@ def merge(prior, today, key, report):
     channel = day["channels"].setdefault(report["channel"], {})
     counts = Counter(channel)
     counts.update(report["totals"])
+    if report.get("source") != "compute-v1":
+        counts["instrumented_jobs"] += 1
     counts.update(jobs=1, failed_jobs=int(report["failed"]), minutes=report["minutes"])
     day["channels"][report["channel"]] = counts
     state["recent"][key] = report

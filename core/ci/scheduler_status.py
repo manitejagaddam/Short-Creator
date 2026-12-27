@@ -16,13 +16,20 @@ def compute_minutes(db, month, env):
     key = "compute-v1"
     for _ in range(3):
         previous = db.read(key, True) or {}
-        jobs = previous["jobs"] if previous.get("month") == month else {}
+        if previous.get("month", "") > month:
+            # A delayed pre-midnight attempt must not reset the new month.
+            raise RuntimeError("Stale compute month")
+        jobs = dict(previous["jobs"]) if previous.get("month") == month else {}
         if not env.get("COMPUTE_START"):
             return sum(jobs.values())
         attempt = env["GITHUB_RUN_ID"] + ":" + env["GITHUB_RUN_ATTEMPT"]
         jobs[attempt] = max(1, math.ceil((time.time() - int(env["COMPUTE_START"])) / 60))
-        if db.set(key, dict(month=month, jobs=jobs), previous.get("rev")):
-            return sum(jobs.values())
+        try:
+            if db.set(key, dict(month=month, jobs=jobs), previous.get("rev")):
+                return sum(jobs.values())
+        except RuntimeError as exc:
+            if "HTTP 409" not in str(exc):
+                raise
     raise RuntimeError("Concurrent compute update")
 
 

@@ -64,7 +64,9 @@ The channel and Originals publishing workflows finish with a best-effort reporti
 - Groq and Gemini token counts use provider usage when available. Unsettled reservations and Cloudflare neurons are estimates. Refunded reservations are excluded.
 - Transfer counters cover instrumented Supabase REST, private storage and Cloudinary upload/recovery paths. They measure payload bytes and exclude protocol overhead. Failure and retry counts can overlap.
 - The forecast uses up to seven completed UTC days after the first partial day. It requires at least three consecutive full days. If the projection plus a 21-minute reservation exceeds 1,850 minutes, the scheduler withholds bonus eligibility. The Worker still enforces its separate dispatch budget. Monitoring failures never authorize extra work or fail publication.
-- Estimates begin at rollout and omit CI, unmonitored jobs, other repositories, and time after collection. Use account billing to check actual usage.
+- Estimates include matched historical timers and omit CI, unmonitored jobs, other repositories, and time after collection. Use account billing to check actual usage.
+
+Run `python -m core.monitoring.history` with private accounting access for a read-only monthly report. Compare `instrumented_jobs` (zero when absent) with `jobs` before interpreting stage timings, token totals and image, voice or mix cache hits. Historical `compute-v1` entries matched by GitHub run and attempt contribute minutes and outcomes only. No jobs are dispatched by this command.
 
 The numbered workflow names organize the Actions menu. Keep those filenames and dispatch input types stable.
 

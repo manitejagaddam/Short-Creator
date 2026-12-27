@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
+from core.monitoring.history import backfill, reconcile, summary
 from core.monitoring.events import episode_scope, record, spool, transfer
 from core.monitoring.performance import aggregate, finish, merge, persist
 from core.monitoring.stages import episode_stage, timed
@@ -162,3 +163,65 @@ class PerformanceTests(unittest.TestCase):
                 record("media_out", 12)
             finish()
         self.assertFalse(spool().exists())
+
+    def test_usage_stays_with_reserving_episode_after_async_settlement(self):
+        ticket = "a" * 32
+        with episode_scope({"episode_id": 42}):
+            record("groq", 300, ticket)
+            record("cloudflare", 200, "b" * 32)
+        record("settled", 71, ticket)
+        result = aggregate(spool().read_text().splitlines())
+        self.assertEqual(result["episodes"]["42"]["groq_tokens"], 71)
+        self.assertEqual(result["episodes"]["42"]["estimated_neurons"], 200)
+        self.assertNotIn("groq_estimated_tokens", result["totals"])
+
+    def test_forecast_resumes_three_days_after_gap(self):
+        state = {}
+        for day in (1, 3, 4, 5, 6):
+            state = merge(state, date(2027, 1, day), str(day), report(minutes=60))
+        self.assertEqual(state["projected_minutes"], 1800)
+
+    def test_history_only_counts_matching_main_attempts(self):
+        today = date(2027, 1, 6)
+        timers = {
+            "tiny_genius": dict(
+                month="2027-01", jobs={"10:1": 4, "11:1": 3, "12:1": 3, "13:1": 7}
+            ),
+            "zinker": dict(month="2027-01", jobs={"13:1": 7}),
+        }
+        run = dict(
+            headBranch="main",
+            status="completed",
+            databaseId=10,
+            attempt=1,
+            updatedAt="2027-01-05T12:00:00Z",
+            conclusion="failure",
+            workflowName="Tiny Genius",
+            displayTitle="private title",
+        )
+        runs = [
+            run,
+            run,
+            dict(run, databaseId=11, attempt=2),
+            dict(run, databaseId=12, headBranch="pr"),
+            dict(run, databaseId=13),
+        ]
+        state = backfill({}, timers, runs, today)
+        self.assertEqual(state["minutes"], 4)
+        self.assertEqual(
+            state["days"]["5"]["channels"]["tiny_genius"]["failed_jobs"], 1
+        )
+        self.assertNotIn("private title", json.dumps(state))
+        self.assertIs(backfill(state, timers, runs, today), state)
+        detailed = merge(state, today, "20:1", report())
+        public = summary(detailed)
+        self.assertNotIn("10:1", json.dumps(public))
+        self.assertEqual(public["channels"]["tiny_genius"]["jobs"], 2)
+        self.assertEqual(public["channels"]["tiny_genius"]["instrumented_jobs"], 1)
+        db = Mock()
+        db.read.return_value = None
+        reconcile(db, timers, runs, today)
+        db.set.assert_not_called()
+        db.set.return_value = None
+        with self.assertRaisesRegex(RuntimeError, "Concurrent"):
+            reconcile(db, timers, runs, today, apply=True)

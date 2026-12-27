@@ -13,6 +13,7 @@ Visual & Script Pipeline (ZERO static scene templates or fallback gradients):
 from __future__ import annotations
 
 from core.monitoring.stages import timed
+from core.monitoring.events import record as measure
 from core.audio.checkpoints import AudioCheckpoint
 from tinygenius.rendering.subtitle_timing import (
     _TELUGU_SCRIPT_RE as _TELUGU_SCRIPT_RE,
@@ -40,6 +41,7 @@ import re
 import subprocess
 import threading
 import uuid
+from contextvars import copy_context
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -788,6 +790,7 @@ def _render_scenes_for_episode(
         if (entry.get("source") in ("cloudflare_flux", "gemini_image")
                 and entry.get("hash") == _scene_prompt_hash(ep, scene) and _readable_short_image(dst)):
             sources[sid] = entry["source"]
+            measure("image_cache_hits")
             return True
         return False
 
@@ -858,7 +861,7 @@ def _render_scenes_for_episode(
     failed: list[int] = []
     if todo:
         with ThreadPoolExecutor(max_workers=VISUAL_WORKERS, thread_name_prefix="scene") as pool:
-            futures = {pool.submit(_generate, s, first_ref): int(s["id"]) for s in todo}
+            futures = {pool.submit(copy_context().run, _generate, s, first_ref): int(s["id"]) for s in todo}
             for fut, sid in futures.items():
                 try:
                     if not fut.result():
@@ -1848,7 +1851,7 @@ def generate_episode(
             visual_future = None
         else:
             visual_future = visual_pool.submit(
-                _render_scenes_for_episode, ep, scenes, scenes_dir, stop_event=visual_stop
+                copy_context().run, _render_scenes_for_episode, ep, scenes, scenes_dir, stop_event=visual_stop
             )
 
         audio_cache = AudioCheckpoint(

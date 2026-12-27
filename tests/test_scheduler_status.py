@@ -104,3 +104,10 @@ class SchedulerStatus(unittest.TestCase):
         self.assertFalse(scheduled_status(db, info, day)["complete"])
         self.assertFalse(scheduled_status(db, {}, day)["complete"])
         self.assertEqual(db.blob.call_count, 3)
+
+    def test_stale_compute_cannot_roll_back_new_month(self):
+        db = Mock()
+        db.read.return_value = {"month": "2027-01", "jobs": {"1:1": 22}}
+        with self.assertRaisesRegex(RuntimeError, "Stale"):
+            compute_minutes(db, "2026-12", {})
+        db.set.assert_not_called()
