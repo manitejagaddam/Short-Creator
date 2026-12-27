@@ -19,7 +19,8 @@ import json
 import re
 from typing import Any
 
-from core.ci.cloud_state import BUCKET, CHANNELS, STATE, connection, unpack
+from core.ci.cloud_state import BUCKET, CHANNELS, STATE, connection
+from core.ci.runtime_snapshot import tracker_files
 from core.shared.supabase_rest import paginated_get, request_with_retry
 
 EPISODE_TABLES: dict[str, str] = {
@@ -267,7 +268,7 @@ def select_gc_targets(
 def check_sync(db: Any, head: dict[str, Any]) -> dict[str, Any]:
     """Compare relational episodes table against `pipeline-runtime-v1` snapshot tracker."""
     table = EPISODE_TABLES[db.channel]
-    values = unpack(db.blob(head["current"]))
+    values = tracker_files(db, head["current"])
     snap_rows = json.loads(base64.b64decode(values[db.tracker]))["episodes"]
     snap_by_id: dict[int, str] = {}
     for row in snap_rows:

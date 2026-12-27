@@ -2,7 +2,6 @@
 
 import argparse
 import base64
-import gzip
 import hashlib
 import json
 import os
@@ -20,6 +19,7 @@ if not __package__:
     if _repo_root not in sys.path:
         sys.path.insert(0, _repo_root)
 
+from core.ci.runtime_snapshot import pack as pack, stage_snapshot, tracker_files, unpack
 from core.config import ChannelRegistry, REPO_ROOT
 
 
@@ -38,19 +38,6 @@ CHANNELS = _load_channels()
 BUCKET = "pipeline-private"
 STATE = "pipeline-runtime-v1"
 QUOTA = "shared-accounting-v1"
-
-
-def pack(value):
-    return gzip.compress(
-        json.dumps(
-            value, sort_keys=True, ensure_ascii=False, separators=(",", ":")
-        ).encode(),
-        mtime=0,
-    )
-
-
-def unpack(data):
-    return json.loads(gzip.decompress(data))
 
 
 class Cloud:
@@ -342,6 +329,8 @@ def publish_counter(db, root, target_date=None):
     payload = {"days": ready, "counts": counter, "published_slots": delivered}
     for attempt in range(5):
         prior = ledger.read(key, True) or {}
+        if all(prior.get(k) == v for k, v in payload.items()):
+            return
         try:
             if ledger.set(key, payload, prior.get("rev")):
                 return
@@ -424,11 +413,10 @@ def save(db, root, previous, target_date=None, marker_path=None):
                 updated_baseline[tracker_name] = [list(k) for k in sorted(dupes)]
             elif tracker_name in baseline:
                 updated_baseline[tracker_name] = list(baseline[tracker_name])
-    data = pack(values)
     current = previous.get("current", {})
     committed = previous
-    if hashlib.sha256(data).hexdigest() != current.get("sha256"):
-        info = db.put_blob("state/" + uuid.uuid4().hex, data)
+    info = stage_snapshot(db, values, CHANNELS[db.channel][2], current)
+    if info != current:
         rev = db.set(STATE, dict(current=info, previous=current), previous.get("rev"))
         if not rev:
             raise RuntimeError(
@@ -444,13 +432,12 @@ def save(db, root, previous, target_date=None, marker_path=None):
         if marker_path is not None:
             _write_json_atomic(marker_path, committed)
         # Remove only the superseded generation created by this code.
-        stale = previous.get("previous", {}).get("keys", [])
-        if stale and all(
-            re.fullmatch(r"state/[0-9a-f]{32}/[0-9]{4}.bin", k)
-            and k not in current.get("keys", [])
-            and k not in info["keys"]
-            for k in stale
-        ):
+        protected = set(current.get("keys", [])) | set(info["keys"])
+        stale = [
+            k for k in previous.get("previous", {}).get("keys", [])
+            if k not in protected and re.fullmatch(r"state/[0-9a-f]{32}/[0-9]{4}[.]bin", k)
+        ]
+        if stale:
             db.request(
                 "DELETE", "/storage/v1/object/" + BUCKET, json={"prefixes": stale}
             )
@@ -536,7 +523,7 @@ def verify_delivery(
         and not eff_date
     )
 
-    values = unpack(db.blob(db.read(STATE)["current"]))
+    values = tracker_files(db, db.read(STATE)["current"])
     rows = json.loads(base64.b64decode(values[db.tracker]))["episodes"]
     try:
         result = require_delivery(

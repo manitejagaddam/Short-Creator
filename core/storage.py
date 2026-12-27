@@ -142,13 +142,17 @@ class BaseSupabaseStore(LongEpisodeStoreMixin, ABC):
     def sanitize_episode(self, ep: dict[str, Any]) -> dict[str, Any]:
         """Adapt an episode dict to this channel's Supabase episode table schema."""
 
+    def _retry_legacy_slots(self, resp, batch):
+        return None
+
     def _post_episode_batch(
         self,
         url: str,
         headers: dict[str, str],
         table: str,
         batch: list[dict[str, Any]],
-    ) -> bool:
+    ) -> bool | None:
+        """True on success, False for rejected data, None to stop on service errors."""
         resp = requests.post(
             f"{url}/rest/v1/{table}",
             params={"on_conflict": "episode_id"},
@@ -157,11 +161,31 @@ class BaseSupabaseStore(LongEpisodeStoreMixin, ABC):
             timeout=20,
         )
         if not resp.ok:
-            log_http_failure("Supabase episodes upsert", resp)
-        return bool(resp.ok)
+            compat = self._retry_legacy_slots(resp, batch)
+            if compat is not None:
+                resp = requests.post(
+                    f"{url}/rest/v1/{table}", params={"on_conflict": "episode_id"},
+                    headers=headers, json=compat, timeout=20,
+                )
+        if resp.ok:
+            return True
+        log_http_failure("Supabase episodes upsert", resp)
+        if resp.status_code not in (400, 409, 413, 422):
+            return None
+        if resp.status_code == 400 and "PGRST" in str(resp.text):
+            return None
+        # Isolate rejected rows without replaying every good row individually.
+        if len(batch) == 1:
+            return False
+        mid = len(batch) // 2
+        left = self._post_episode_batch(url, headers, table, batch[:mid])
+        if left is None:
+            return None
+        right = self._post_episode_batch(url, headers, table, batch[mid:])
+        return None if right is None else left and right
 
     def upsert_episodes(self, episodes: list[dict[str, Any]]) -> bool:
-        """Upsert episodes into this channel's Supabase table with per-row fallback."""
+        """Upsert episodes into this channel's Supabase table with isolated data retries."""
         headers, _ = self.auth_headers({"Prefer": "resolution=merge-duplicates,return=minimal"})
         if headers is None or not episodes:
             return False
@@ -181,11 +205,10 @@ class BaseSupabaseStore(LongEpisodeStoreMixin, ABC):
         base_url = self.supabase_config.url
         for i in range(0, len(rows), 25):
             chunk = uniform_chunk(rows[i : i + 25])
-            if self._post_episode_batch(base_url, headers, table, chunk):
-                continue
-            for row in chunk:
-                if not self._post_episode_batch(base_url, headers, table, [row]):
-                    ok = False
+            result = self._post_episode_batch(base_url, headers, table, chunk)
+            if result is None:
+                return False
+            ok = ok and result
         return ok
 
     @abstractmethod
@@ -577,33 +600,15 @@ class ChannelSupabaseStore(BaseSupabaseStore):
         patched["slot"] = "morning_0900" if hour < 12 else "evening_2000"
         return patched
 
-    def _post_episode_batch(
-        self,
-        url: str,
-        headers: dict[str, str],
-        table: str,
-        batch: list[dict[str, Any]],
-    ) -> bool:
-        endpoint = f"{url}/rest/v1/{table}"
-        params = {"on_conflict": "episode_id"}
-        resp = requests.post(endpoint, params=params, headers=headers, json=batch, timeout=20)
-        if resp.ok:
-            return True
+    def _retry_legacy_slots(self, resp, batch):
         if (
             self._is_zinker_schema()
             and resp.status_code == 400
             and "23514" in (resp.text or "")
-            and ("zinker_episodes_slot_check" in (resp.text or "") or "slot" in (resp.text or ""))
+            and "slot" in (resp.text or "")
         ):
-            compat_batch = [self._compat_legacy_slot(r) for r in batch]
-            r_compat = requests.post(
-                endpoint, params=params, headers=headers, json=compat_batch, timeout=20
-            )
-            if not r_compat.ok:
-                log_http_failure("Supabase zinker episodes upsert (compat slot)", r_compat)
-            return bool(r_compat.ok)
-        log_http_failure("Supabase zinker episodes upsert", resp)
-        return False
+            return [self._compat_legacy_slot(row) for row in batch]
+        return None
 
     def upsert_playlists(self, playlists: list[dict[str, Any]] | dict[str, Any]) -> bool:
         """Upsert playlist rows into `cfg.supabase.playlists_table`."""
@@ -682,10 +687,15 @@ class ChannelSupabaseStore(BaseSupabaseStore):
             return False
 
         existing_cfg: dict[str, Any] = {}
+        columns = ["config"]
+        if self._is_zinker_schema():
+            columns.append("channel_name")
+            if self.supabase_config.email:
+                columns.append("admin_email")
         try:
             r_get = requests.get(
                 f"{self.supabase_config.url}/rest/v1/{table}",
-                params={"id": f"eq.{row_id}", "select": "config"},
+                params={"id": f"eq.{row_id}", "select": ",".join(columns)},
                 headers=headers,
                 timeout=DEFAULT_TIMEOUT,
             )
@@ -746,6 +756,9 @@ class ChannelSupabaseStore(BaseSupabaseStore):
             payload["channel_name"] = str(merged_cfg["channel_name"])
             if self.supabase_config.email:
                 payload["admin_email"] = self.supabase_config.email
+
+        if records and all(records[0].get(k) == v for k, v in payload.items() if k != "id"):
+            return True
 
         resp = requests.post(
             f"{self.supabase_config.url}/rest/v1/{table}",

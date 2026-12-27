@@ -8,7 +8,8 @@ from datetime import datetime, timezone
 
 from pathlib import Path
 
-from core.ci.cloud_state import STATE, connection, unpack
+from core.ci.cloud_state import STATE, connection
+from core.ci.runtime_snapshot import tracker_files
 from core.ci.long_priority import IST, ready
 from core.ci.publication_status import fully_delivered
 from core.scripts_store import has_prepared_script
@@ -46,7 +47,7 @@ def publish(channel):
     day = now.astimezone(IST).date()
     month = now.strftime("%Y-%m")
     minutes = compute_minutes(db, month, os.environ)
-    files = unpack(db.blob(db.read(STATE)["current"]))
+    files = tracker_files(db, db.read(STATE)["current"])
     rows = json.loads(base64.b64decode(files[db.tracker]))["episodes"]
     status = summarize(channel, rows, day)
     status.update(long_done=ready(channel, day), month=month, minutes=minutes)
