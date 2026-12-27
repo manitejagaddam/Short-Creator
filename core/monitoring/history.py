@@ -30,6 +30,9 @@ def backfill(prior, timers, runs, today):
         if len(matches) != 1:
             continue
         channel = matches[0]
+        if f"{key}:{channel}" in state.get("seen", {}):
+            # Weekly analytics runs can include both channels in one GitHub attempt.
+            continue
         minutes = timers[channel]["jobs"][key]
         if type(minutes) is not int or minutes <= 0:
             continue

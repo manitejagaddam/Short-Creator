@@ -17,7 +17,10 @@ Replaces best-effort GitHub Actions `schedule:` lag (4–6 hours late) with exac
 
 The Worker checks GitHub run names and step outcomes. Keep these in sync with
 the channel workflows. The second script check runs two hours later and the
-Short retries one hour later. A successful verification skips the retry.
+Short retries one hour later. A successful receipt check in any matching live
+dispatch skips the retry. Only the latest attempt of each run can provide
+that receipt. Sunday analytics previews have a separate title. The scheduled
+report skips covered channels and reserves 16 minutes per remaining job.
 If usage cannot be verified, dispatch stops for that tick. The last watchdog runs every day at 21:43 IST.
 
 Supabase stores per-attempt elapsed minute estimates under compute-v1 per channel.

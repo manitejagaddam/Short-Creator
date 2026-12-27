@@ -152,6 +152,9 @@ def finish():
         if not re.fullmatch(r"[0-9]+:[0-9]+", key):
             return
         action = os.getenv("METRICS_ACTION")
+        # Both jobs of the weekly workflow share one GitHub run and attempt.
+        if action == "sunday_analytics":
+            key += ":" + channel
         report = aggregate(
             path.read_text(encoding="ascii", errors="replace").splitlines()
             if path.exists()

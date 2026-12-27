@@ -4,7 +4,7 @@ export const LIMIT = 1850;
 export function reserveMinutes(job) {
   // Mirror the job timeouts in .github/workflows, plus one minute per runner.
   if (job.wf === "daily_watchdog.yml") return 11;
-  if (job.wf === "weekly_sunday_analytics.yml") return 2 * 16;
+  if (job.wf === "weekly_sunday_analytics.yml") return job.inputs.channel === "all" ? 32 : 16;
   if (job.wf === "zinker_originals.yml") return job.inputs.mode === "weekly" ? 61 : 31;
   switch (job.inputs.action) {
     case "nightly": return 21;

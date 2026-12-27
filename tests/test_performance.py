@@ -225,3 +225,36 @@ class PerformanceTests(unittest.TestCase):
         db.set.return_value = None
         with self.assertRaisesRegex(RuntimeError, "Concurrent"):
             reconcile(db, timers, runs, today, apply=True)
+
+    @patch("core.ci.cloud_state.connection")
+    def test_shared_analytics_run_counts_both_channels_once(self, connection):
+        db = connection.return_value
+        state = {}
+        db.read.side_effect = lambda *args: state.copy()
+
+        def save(name, data, rev):
+            state.update(data)
+            return "saved"
+
+        db.set.side_effect = save
+        for channel in ("tiny_genius", "zinker", "tiny_genius"):
+            with patch.dict(
+                os.environ, AI_CHANNEL=channel, METRICS_ACTION="sunday_analytics"
+            ):
+                finish()
+        self.assertEqual(len(state["seen"]), 2)
+        self.assertEqual(set(summary(state)["channels"]), {"tiny_genius", "zinker"})
+        self.assertEqual(db.set.call_count, 2)
+        today = date.fromisoformat(state["month"] + "-01")
+        timers = {"zinker": {"month": state["month"], "jobs": {"12:1": 4}}}
+        run = dict(
+            headBranch="main",
+            status="completed",
+            databaseId=12,
+            attempt=1,
+            updatedAt=str(today) + "T12:00:00Z",
+            conclusion="success",
+            workflowName="Weekly Channel Report",
+            displayTitle="zinker / " + str(today),
+        )
+        self.assertIs(backfill(state, timers, [run], today), state)

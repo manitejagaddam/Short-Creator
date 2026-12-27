@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import worker, { SCHEDULE, needed, MinuteBudget } from "../core/ci/scheduler_worker/worker.js";
-import { reserve, reconcile, used, LIMIT, jobMinutes } from "../core/ci/scheduler_worker/budget.js";
+import worker, { SCHEDULE, needed, selectJobs, MinuteBudget } from "../core/ci/scheduler_worker/worker.js";
+import { reserve, reconcile, used, LIMIT, jobMinutes, reserveMinutes } from "../core/ci/scheduler_worker/budget.js";
 const day = "2026-12-26";
 const run = (job, status = "completed") => ({
   path: ".github/workflows/" + job.wf, status, conclusion: "success",
@@ -131,4 +131,33 @@ test("stale success from a previous attempt cannot suppress a retry", async t =>
   jobs[1].steps = steps;
   await gate.tick(new Date(day + "T04:30:00Z"));
   assert.equal(posts.length,1);
+});
+
+test("a newer failed duplicate cannot hide an active or verified Short", async () => {
+  const job = SCHEDULE.find(j => j.inputs.action === "run_catchup");
+  const failed = {...run(job), conclusion:"failure"};
+  const verified = async r => r?.conclusion === "success";
+  assert.equal(await needed(job, [failed,run(job)], day, verified), false);
+  assert.equal(await needed(job, [failed,run(job,"queued")], day, async () => false), false);
+  assert.equal(await needed(job, [failed], day, verified), true);
+});
+
+test("weekly analytics only schedules the channels still missing", async () => {
+  const job = SCHEDULE.find(j => j.inputs.channel === "all");
+  const tiny = {...run(job), display_title:"tiny_genius / " + day};
+  const zinker = {...tiny, display_title:"zinker / " + day, status:"queued"};
+  const pick = runs => selectJobs([job], day, runs);
+  const [remaining] = await pick([tiny]);
+  assert.equal(remaining.inputs.channel, "zinker");
+  assert.equal(reserveMinutes(remaining),16);
+  assert.equal(job.inputs.channel,"all");
+  assert.deepEqual(await pick([tiny,zinker]),[]);
+  assert.deepEqual(await pick([{...tiny, display_title:"all / " + day + " / preview"}]),[job]);
+  const partial = {...tiny, display_title:"all / " + day, conclusion:"failure", run_attempt:2};
+  const jobs = [
+    {run_attempt:1, name:"tiny-genius-sunday-analytics / run-pipeline", conclusion:"success"},
+    {run_attempt:2, name:"zinker-sunday-analytics / run-pipeline", conclusion:"success"},
+  ];
+  const [retry] = await selectJobs([job],day,[partial],async () => ({jobs}));
+  assert.equal(retry.inputs.channel,"tiny_genius");
 });

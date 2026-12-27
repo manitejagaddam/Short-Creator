@@ -109,11 +109,42 @@ async function github(env, path) {
   return response.json();
 }
 
+// A live report for one channel covers only that channel, even when a
+// later scheduled request asks for both. Preview titles have a distinct suffix.
+async function analyticsTarget(job, runs, day, getJobs) {
+  const pending = new Set(job.inputs.channel === "all" ? ["tiny_genius", "zinker"] : [job.inputs.channel]);
+  for (const run of runs) {
+    if (!pending.size) break;
+    if (run.path !== ".github/workflows/" + job.wf) continue;
+    const covered = [...pending].filter(channel =>
+      run.display_title === channel + " / " + day || run.display_title === "all / " + day);
+    if (!covered.length) continue;
+    if (run.status !== "completed" || run.conclusion === "success") {
+      for (const channel of covered) pending.delete(channel);
+    } else if (getJobs) {
+      const { jobs } = await getJobs(run.id);
+      for (const channel of covered) {
+        const name = channel.replace("_", "-") + "-sunday-analytics / run-pipeline";
+        if (jobs.some(j => j.run_attempt === run.run_attempt && j.name === name &&
+            j.conclusion === "success")) pending.delete(channel);
+      }
+    }
+  }
+  return pending.size === 2 ? "all" : [...pending][0];
+}
+
 export async function needed(job, runs, day, verified) {
   const { action, slot } = job.inputs;
-  const find = (wf, type, key) => runs.find(r =>
+  const matching = (wf, type, key) => runs.filter(r =>
     r.path === ".github/workflows/" + wf &&
     r.display_title === [type, key, day, "false"].join(" / "));
+  const find = (...args) => matching(...args)[0];
+  const delivered = async matches => {
+    for (const run of matches) {
+      if (run.status === "completed" && await verified(run, receipt)) return true;
+    }
+    return false;
+  };
   if (job.wf === "daily_watchdog.yml") {
     // Keep the final audit for independent receipt checks and issue resolution.
     if (job.h === 16) return true;
@@ -122,37 +153,44 @@ export async function needed(job, runs, day, verified) {
     }
     for (const item of SCHEDULE) {
       if (item.inputs.action !== "run_catchup" || item.h * 60 + item.m > job.h * 60 + job.m) continue;
-      if (!await verified(find(item.wf, "run_catchup", item.inputs.slot), receipt)) return true;
+      if (!await delivered(matching(item.wf, "run_catchup", item.inputs.slot))) return true;
     }
     return false;
   }
-  if (job.inputs.mode || job.inputs.channel) {
-    // Serial and analytics runs have different input schemas from channel jobs.
-    const label = job.inputs.mode || job.inputs.channel;
+  if (job.inputs.channel) return Boolean(await analyticsTarget(job, runs, day));
+  if (job.inputs.mode) {
+    const label = job.inputs.mode;
     return !runs.some(r => r.path === ".github/workflows/" + job.wf &&
       r.display_title === label + " / " + day &&
       (r.status !== "completed" || r.conclusion === "success"));
   }
-  const prior = find(job.wf, action, slot);
-  if (prior && prior.status !== "completed") return false;
+  const matches = matching(job.wf, action, slot);
+  const prior = matches[0];
+  if (matches.some(r => r.status !== "completed")) return false;
   if (action === "create_scripts") return !await verified(prior, "Scheduler scripts verified");
-  if (action === "run_catchup") return !await verified(prior, receipt);
-  if (prior?.conclusion === "success") return false;
+  if (action === "run_catchup") return !await delivered(matches);
+  if (matches.some(r => r.conclusion === "success")) return false;
   if (action === "nightly") {
     return await verified(find(job.wf, "long_step", "all"), "Scheduler bonus verified");
   }
   return true;
 }
 
-async function selectJobs(due, day, runs, getJobs) {
+export async function selectJobs(due, day, runs, getJobs) {
   const verified = async (run, name) => {
     if (!run || run.status !== "completed") return false;
     const { jobs } = await getJobs(run.id);
     return jobs.some(j => j.run_attempt === run.run_attempt &&
       j.steps?.some(s => s.name === name && s.conclusion === "success"));
   };
-  const selected = await Promise.all(due.map(j => needed(j, runs, day, verified)));
-  return due.filter((_, i) => selected[i]);
+  const selected = await Promise.all(due.map(async job => {
+    if (job.inputs.channel) {
+      const channel = await analyticsTarget(job, runs, day, getJobs);
+      return channel && {...job, inputs: {...job.inputs, channel}};
+    }
+    return await needed(job, runs, day, verified) ? job : null;
+  }));
+  return selected.filter(Boolean);
 }
 
 // One private, serial coordinator for both channels. Only IDs, timestamps and
