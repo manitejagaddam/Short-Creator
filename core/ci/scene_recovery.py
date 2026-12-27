@@ -3,8 +3,20 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
+
+
+AUDIO_FILE = re.compile(r"retry_(?:mix|speech|clip[0-9]{1,3})[.]bin")
+
+
+def needs_assets(ep):
+    return ep.get("status") == "pending" or (
+        ep.get("status") in {"generated", "scheduled"}
+        and not ep.get("storage_video_url")
+        and not (ep.get("youtube_url") and (ep.get("ig_media_id") or ep.get("instagram_url")))
+    )
 
 
 def snapshot(channel, root, temp, restore):
@@ -17,7 +29,7 @@ def snapshot(channel, root, temp, restore):
         cache.rename(previous)
     changed = False
     for ep in json.loads(state.read_text(encoding="utf8"))["episodes"]:
-        if ep.get("status") != "pending":
+        if not needs_assets(ep):
             continue
         eid = int(ep["episode_id"])
         work = (base / "episodes" / f"ep_{eid}" / "scenes" if tiny
@@ -27,7 +39,13 @@ def snapshot(channel, root, temp, restore):
         for path in source.glob("*"):
             if path.is_symlink() or not path.is_file():
                 continue
-            if path.name != "manifest.json" and path.suffix not in (".png", ".mp4"):
+            if AUDIO_FILE.fullmatch(path.name):
+                # An assembled mix includes alignment. Earlier voice fragments are redundant.
+                if path.name != "retry_mix.bin" and (source / "retry_mix.bin").is_file():
+                    continue
+                if path.name.startswith("retry_clip") and (source / "retry_speech.bin").is_file():
+                    continue
+            elif path.name != "manifest.json" and path.suffix not in (".png", ".mp4"):
                 continue
             target = dest / path.name
             if restore and target.exists():

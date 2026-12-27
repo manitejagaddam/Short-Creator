@@ -9,6 +9,7 @@ from uuid import uuid4
 
 from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.quota_store import transaction
+from core.shared.cloudinary_client import InstagramNotPublished
 
 
 class Receipt(TypedDict, total=False):
@@ -59,7 +60,8 @@ def guarded(
         def claim(state):
             records = state.setdefault("publications", {})
             previous = records.get(scope) or journal.get(platform)
-            if previous and not (force and previous.get("status") == "confirmed"):
+            safe_retry = platform == "instagram" and previous and previous.get("status") == "not_published"
+            if previous and not safe_retry and not (force and previous.get("status") == "confirmed"):
                 return previous, False
             records[scope] = new
             return new, True
@@ -69,7 +71,24 @@ def guarded(
         if op["status"] != "confirmed":
             if op["attempt"] == attempt:
                 save()
-                result = upload(**kwargs)
+                try:
+                    result = upload(**kwargs)
+                except InstagramNotPublished:
+                    if platform != "instagram":
+                        raise
+
+                    def release(state):
+                        current = state["publications"][scope]
+                        if current.get("attempt") != attempt or current.get("status") != "pending":
+                            raise UnresolvedUpload("Upload ownership changed")
+                        current["status"] = "not_published"
+                        return None, True
+
+                    if shared:
+                        transaction(release)
+                    op["status"] = "not_published"
+                    save()
+                    raise
             else:
                 found = None
                 if (

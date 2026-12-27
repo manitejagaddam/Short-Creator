@@ -235,6 +235,10 @@ def probe_meta_fb(
     }
 
 
+class InstagramNotPublished(RuntimeError):
+    """The Graph publish endpoint has definitely not been called."""
+
+
 def upload_instagram_reel(
     *,
     ig_user_id: str,
@@ -308,6 +312,7 @@ def upload_instagram_reel(
     else:
         raise ValueError("Either video_path or video_url must be provided for upload_instagram_reel.")
 
+    publish_started = False
     try:
         media_payload: dict[str, Any] = {
             "media_type": "REELS",
@@ -363,6 +368,7 @@ def upload_instagram_reel(
                 raise TimeoutError(f"Timed out waiting for IG container {creation_id} (last status={code})")
             time.sleep(poll_interval)
 
+        publish_started = True
         pub_resp = requests.post(
             f"{GRAPH_API_BASE}/{ig_user_id}/media_publish",
             data={"creation_id": creation_id, "access_token": access_token},
@@ -375,20 +381,25 @@ def upload_instagram_reel(
             )
         media_id = str(pub_resp.json()["id"])
 
+        if not media_id or media_id == "None":
+            raise RuntimeError("Missing published Instagram media ID")
+        # Publication is confirmed. A failed optional lookup must not lose the receipt.
+        permalink = ""
         try:
             link_resp = requests.get(
                 f"{GRAPH_API_BASE}/{media_id}",
                 params={"fields": "permalink", "access_token": access_token},
                 timeout=30,
             )
-        except requests.RequestException as exc:
-            raise RuntimeError(
-                f"IG permalink lookup error: {_redact_meta_error(exc, access_token)}"
-            ) from None
-        permalink = str(link_resp.json().get("permalink", "")) if link_resp.ok else ""
-        if not permalink and media_id:
-            permalink = f"https://www.instagram.com/reel/{media_id}/"
-        return {"media_id": media_id, "url": permalink}
+            if link_resp.ok:
+                permalink = str(link_resp.json().get("permalink") or "")
+        except (requests.RequestException, ValueError, AttributeError):
+            logger.warning("Instagram permalink unavailable; keeping confirmed media ID")
+        return {"media_id": media_id, "url": permalink or f"https://www.instagram.com/reel/{media_id}/"}
+    except Exception as exc:
+        if publish_started:
+            raise
+        raise InstagramNotPublished(_redact_meta_error(exc, access_token)) from None
     finally:
         if cloudinary_cfg and tmp_public_id:
             try:

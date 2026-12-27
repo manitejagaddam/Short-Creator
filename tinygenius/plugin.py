@@ -44,7 +44,7 @@ from tinygenius.content_brain import (
     tune_brain_from_analytics,
     validate_brain,
 )
-from tinygenius.episode_generator import EpisodePostponeError, _llm_generate_script, generate_episode
+from tinygenius.episode_generator import _llm_generate_script, generate_episode
 from tinygenius.llm_router import using_llm_config
 from tinygenius.metadata_builder import build_upload_metadata
 from tinygenius.output_paths import episode_media_rel, resolve_episode_media_rel
@@ -156,6 +156,7 @@ class TinyGeniusPlugin(CreativePlugin):
         """Render the 1080x1920 Tiny Genius Short MP4 and optional cover poster."""
         work_ep = dict(ep)
         self._apply_tts_defaults(work_ep, ep)
+        work_ep["_refresh_audio"] = force
 
         llm_cfg = self.cfg.get_llm_config()
         try:
@@ -164,7 +165,9 @@ class TinyGeniusPlugin(CreativePlugin):
                     work_ep,
                     gemini_api_key=self.cfg.setting("GEMINI_API_KEY") or None,
                 )
-        except EpisodePostponeError:
+        except Exception:
+            if work_ep.get("_script_approved"):
+                ep["script_override"] = work_ep["script_override"]
             raise
 
         for key in (

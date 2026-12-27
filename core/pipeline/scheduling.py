@@ -381,7 +381,17 @@ class SchedulingMixin:
         uploads_today = self._uploads_done_today(episodes, today_date=resolved_date)
         remaining_daily = max(0, daily_quota - uploads_today) if (enforce_quota and daily_quota > 0) else None
 
-        if not force and remaining_daily == 0:
+        from core.scripts.due_check import needs_crosspost
+
+        recovery_only = not force and remaining_daily == 0
+        if recovery_only:
+            # Limit selection itself, not just the early-exit check. No fresh
+            # episode or script may take a slot reserved for platform recovery.
+            episodes = [ep for ep in episodes if isinstance(ep, dict)
+                        and ep.get("status") != "uploaded" and not ep.get("quarantined")
+                        and (slot == "all" or ep.get("slot") == slot)
+                        and needs_crosspost(ep, self._effective_targets(ep))]
+        if recovery_only and not episodes:
             print(
                 f"  [quota] Daily quota reached for {self.cfg.slug} "
                 f"({uploads_today}/{daily_quota} uploaded on {cutoff}); skipping catch-up."
@@ -444,7 +454,7 @@ class SchedulingMixin:
                 }
 
         failed_slots = []
-        if (not dry_run and not force and not render_only and self.cfg.extra.get("daily_topics")
+        if (not recovery_only and not dry_run and not force and not render_only and self.cfg.extra.get("daily_topics")
                 and cutoff == self.now().date().isoformat()):
             from core.pipeline.recovery import restore_visual_retry
             from core.topics import prepare
@@ -466,7 +476,8 @@ class SchedulingMixin:
             if not force and (ep.get("quarantined") or self._is_quota_blocked(ep)):
                 continue
             if (self.cfg.extra.get("daily_topics") and ep.get("status") == "pending"
-                    and not self._has_curated_script(ep)):
+                    and not self._has_curated_script(ep)
+                    and not (ep.get("storage_video_url") and ep.get("visual_verified") and ep.get("youtube_url"))):
                 continue
             ep_slot = str(ep.get("slot") or "")
             pub_dt = self._slot_publish_datetime(self._episode_scheduled_date(ep, launch_start), ep_slot, ep)
@@ -482,7 +493,7 @@ class SchedulingMixin:
         if not force and selected:
             raw_cap = self.cfg.extra.get("max_catchup_per_run", 1)
             max_per_run = max(1, int(raw_cap if raw_cap is not None else 1))
-            cap = min(remaining_daily, max_per_run) if remaining_daily is not None else max_per_run
+            cap = max_per_run if recovery_only or remaining_daily is None else min(remaining_daily, max_per_run)
             selected = heapq.nsmallest(cap, selected, key=lambda e: self._short_priority(e, launch_start, cutoff))
             if total_due > cap:
                 self.log_event(
@@ -501,7 +512,7 @@ class SchedulingMixin:
 
         if selected:
             self._seed_last_upload_from_episodes(
-                episodes,
+                state["episodes"],
                 int(selected[0].get("episode_id") or -1),
                 state=state,
             )

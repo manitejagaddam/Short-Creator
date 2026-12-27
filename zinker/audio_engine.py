@@ -1351,6 +1351,7 @@ def synthesize_v2_audio(
     work_dir: Path | str,
     *,
     channel_cfg: ChannelConfig | None = None,
+    checkpoint=None,
 ) -> dict[str, Any]:
     """Synthesize multi-voice narration, mix ducked BGM + SFX, and align words via Whisper."""
     if channel_cfg is None:
@@ -1387,16 +1388,25 @@ def synthesize_v2_audio(
             continue
         narration = str(sc.get("narration") or "").strip() or str(sc.get("on_screen_text") or "Look!")
         speaker = str(sc.get("speaker") or "Narrator")
-        provider_tag = _synthesize_scene_voice(
-            narration,
-            clip_mp3,
-            speaker=speaker,
-            lang=tts_lang,
-            delivery=str(sc.get("delivery") or "").strip(),
-            channel_cfg=channel_cfg,
-        )
+        stage = f"clip{idx}"
+        cached = checkpoint.load(stage) if checkpoint else None
+        if cached:
+            raw, info = cached
+            samples = np.frombuffer(raw, dtype="<f4").copy()
+            provider_tag = info["provider"]
+        else:
+            provider_tag = _synthesize_scene_voice(
+                narration,
+                clip_mp3,
+                speaker=speaker,
+                lang=tts_lang,
+                delivery=str(sc.get("delivery") or "").strip(),
+                channel_cfg=channel_cfg,
+            )
+            samples = _trim_silence(_decode_to_mono_f32(clip_mp3))
+            if checkpoint:
+                checkpoint.save(stage, samples.astype("<f4", copy=False).tobytes(), {"provider": provider_tag})
         used_providers.append(provider_tag)
-        samples = _trim_silence(_decode_to_mono_f32(clip_mp3))
         raw_clips.append((sc, clip_mp3, samples))
 
     speech_total = sum(len(s) / SAMPLE_RATE for _, _, s in raw_clips)

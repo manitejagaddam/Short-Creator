@@ -158,6 +158,14 @@ def _effective_targets(
     return targets
 
 
+def needs_crosspost(ep, targets):
+    """Finishing an existing YouTube upload never consumes another YouTube slot."""
+    return bool(ep.get("youtube_url") and "yt" in targets and (
+        ("ig" in targets and not (ep.get("ig_media_id") or ep.get("instagram_url")))
+        or ("fb" in targets and not ep.get("facebook_url"))
+    ))
+
+
 def _slot_due_by_horizon(today: dt.date, tz: dt.tzinfo, time_str: str, horizon: dt.datetime) -> bool:
     try:
         hh, mm = str(time_str or "").split(":", 1)
@@ -246,7 +254,7 @@ def due_episode_ids(
             continue
         if ep.get("quarantined") or ep.get("slot") == "bonus_2300":
             continue
-        blocked = _parse_iso(ep.get("quota_blocked_until"))
+        blocked = None if ep.get("youtube_url") else _parse_iso(ep.get("quota_blocked_until"))
         if blocked is not None and dt.datetime.now(dt.timezone.utc) < blocked:
             continue
 
@@ -392,6 +400,13 @@ def check(channel: str, repo_root: Path, now_override: str | None = None) -> tup
         fb_upload_mode=fb_upload_mode,
     )
     if enforce_quota and effective_quota > 0 and done_today >= effective_quota:
+        configured = {_TARGET_ALIASES.get(t, t) for t in (upload_targets or [])}
+        partial = [ep["episode_id"] for ep in state.get("episodes", [])
+                   if isinstance(ep, dict) and ep.get("episode_id") in ids
+                   and needs_crosspost(ep, _effective_targets(ep, configured, fb_upload_mode))]
+        if partial:
+            return True, {"due": True, "reason": "crosspost_pending",
+                          "due_episode_ids": partial, "due_count": len(partial)}
         return False, {
             "due": False,
             "channel": channel,

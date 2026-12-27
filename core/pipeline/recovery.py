@@ -194,6 +194,8 @@ class RecoveryMixin:
         return changed
 
     def _is_quota_blocked(self, ep: dict[str, Any]) -> bool:
+        if ep.get("youtube_url"):
+            return False
         raw = ep.get("quota_blocked_until")
         until = _parse_iso_dt(raw)
         if until is None:

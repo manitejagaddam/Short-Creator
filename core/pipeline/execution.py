@@ -184,6 +184,11 @@ class ExecutionMixin:
 
         video_path = self.plugin.resolve_media_path(ep) or self._default_local_video_target(ep)
         has_cld_url = "res.cloudinary.com" in str(ep.get("storage_video_url") or "")
+        verified_relay = has_cld_url and ep.get("visual_verified") and ep.get("cloudinary_public_id")
+        if (not force and verified_relay and status == "pending"
+                and (ep.get("youtube_url") or ep.get("ig_media_id") or ep.get("instagram_url"))):
+            # A partial upload may have checkpointed before the final status transition.
+            status = "generated"
         needs_render = force or status == "pending" or (not video_path.is_file() and not has_cld_url)
 
         if dry_run:
@@ -394,6 +399,9 @@ class ExecutionMixin:
         if series and "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
             ep["series_cloudinary_url"] = ep["storage_video_url"]
             modified = True
+
+        if just_rendered and ep.get("storage_video_url"):
+            self._checkpoint()
 
         if render_only:
             if ep.get("cloudinary_public_id") and "res.cloudinary.com" in str(ep.get("storage_video_url") or "") and video_path.is_file():

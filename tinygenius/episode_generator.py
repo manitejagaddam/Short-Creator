@@ -13,6 +13,7 @@ Visual & Script Pipeline (ZERO static scene templates or fallback gradients):
 from __future__ import annotations
 
 from core.shared.stage_timing import timed
+from core.shared.short_audio import AudioCheckpoint
 from tinygenius.rendering.subtitle_timing import (
     _TELUGU_SCRIPT_RE as _TELUGU_SCRIPT_RE,
     _SPLIT_DASH_RE as _SPLIT_DASH_RE,
@@ -1037,6 +1038,7 @@ def _synthesize_edge_scenes(
     scene_voices: list[str],
     tts_lang: str | None,
     audio_dir: Path,
+    *, cache=None,
 ) -> tuple[np.ndarray, list[dict[str, Any]], list[str], list[float]]:
     """Synthesize Edge-TTS scene-by-scene with beat-aware prosody rates, exact scene bounds, and word timings."""
     parts: list[np.ndarray] = []
@@ -1050,16 +1052,28 @@ def _synthesize_edge_scenes(
         rate = _SCENE_EDGE_RATES[min(idx - 1, len(_SCENE_EDGE_RATES) - 1)]
         sc_tts = EdgeTTSProvider(lang=tts_lang, voice=sc_voice, rate=rate)
         narr = sc["narration"].strip()
-        res = sc_tts.synthesize(narr, sc_mp3)
-        used_voices.append(res.voice)
-        raw_clip = decode_to_mono_f32(sc_mp3)
+        stage = f"clip{idx}"
+        saved = cache.load(stage) if cache else None
+        if saved:
+            raw, info = saved
+            raw_clip = np.frombuffer(raw, dtype="<f4").copy()
+            used_voices.append(info["voice"])
+            boundaries = info["boundaries"]
+        else:
+            res = sc_tts.synthesize(narr, sc_mp3)
+            used_voices.append(res.voice)
+            raw_clip = decode_to_mono_f32(sc_mp3)
+            boundaries = sc_tts.last_word_boundaries
+            if cache:
+                cache.save(stage, raw_clip.astype("<f4", copy=False).tobytes(),
+                           dict(voice=res.voice, boundaries=boundaries))
         lead = _trim_start_samples(raw_clip) / SAMPLE_RATE
         clip = trim_silence(raw_clip)
         clip_dur = len(clip) / SAMPLE_RATE
         sid = int(sc.get("id") or idx)
         sub_ten = str(sc.get("subtitle_tenglish") or "").strip()
 
-        sc_words = align_boundaries_to_script(sc_tts.last_word_boundaries, narr)
+        sc_words = align_boundaries_to_script(boundaries, narr)
         if sc_words is not None:
             sc_timed = [
                 {
@@ -1085,7 +1099,7 @@ def _synthesize_edge_scenes(
         else:
             # Never discard the episode to Whisper if one scene's WordBoundary count differs:
             # map this scene's caption across its exact synthesized speech span.
-            raw_wb = sc_tts.last_word_boundaries
+            raw_wb = boundaries
             if raw_wb:
                 sp_start = cursor + max(0.0, float(raw_wb[0]["start"]) - lead)
                 sp_end = min(cursor + clip_dur, cursor + max(0.08, float(raw_wb[-1]["end"]) - lead))
@@ -1381,7 +1395,7 @@ def _apply_voice_and_edge_tts(
     scenes: list[dict[str, Any]],
     audio_dir: Path,
     logger: Any | None = None,
-    *, gemini_api_key: str | None = None,
+    *, gemini_api_key: str | None = None, cache=None,
 ) -> tuple[np.ndarray, list[dict[str, Any]] | None, str, str, list[float] | None]:
     log = logger or get_logger("episode_generator", episode_id=int(ep.get("episode_id") or 0), slot=str(ep.get("slot") or ""))
     tts_lang = _infer_episode_tts_lang(ep, scenes)
@@ -1423,11 +1437,11 @@ def _apply_voice_and_edge_tts(
         except Exception as tts_exc:
             log.warning("Gemini TTS failed (%s); falling back to per-scene edge_tts.", tts_exc)
             active_tts_name = "edge_tts (fallback)"
-            speech, exact_words, used_voices, scene_bounds = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir)
+            speech, exact_words, used_voices, scene_bounds = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir, cache=cache)
             return speech, exact_words, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or ep_voice, scene_bounds
 
     if tts.name == "edge_tts":
-        speech, exact_words, used_voices, scene_bounds = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir)
+        speech, exact_words, used_voices, scene_bounds = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir, cache=cache)
         return speech, exact_words, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or ep_voice, scene_bounds
 
     full_text = " ".join(sc["narration"].strip() for sc in scenes)
@@ -1440,7 +1454,7 @@ def _apply_voice_and_edge_tts(
     except Exception as tts_exc:
         log.warning("Primary TTS '%s' failed (%s); falling back to edge_tts.", tts.name, tts_exc)
         active_tts_name = "edge_tts (fallback)"
-        speech, exact_words, used_voices, scene_bounds = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir)
+        speech, exact_words, used_voices, scene_bounds = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir, cache=cache)
         return speech, exact_words, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or ep_voice, scene_bounds
 
 
@@ -1578,6 +1592,174 @@ def _write_word_timings(
     (audio_dir / "whisper_words.srt").write_text(build_srt_chunks(serializable_words), encoding="utf-8")
 
 
+def _short_soundtrack(ep, scenes, audio_dir, logger, gemini_api_key, cache):
+    """Reuse the verified mix and its original word boundaries across render attempts."""
+    ep_id, slot = int(ep["episode_id"]), ep["slot"]
+    saved = cache.load("mix") if cache else None
+    if saved:
+        raw, info = saved
+        wav = audio_dir / "recovered_mix.wav"
+        wav.write_bytes(raw)
+        ep["bgm_preset"] = info["preset"]
+        _write_word_timings(audio_dir, info["words"], scenes, info["duration"],
+                            info["bounds"], info["style"], "recovered")
+        timeline, cards = _build_kinetic_subtitles_from_words(
+            info["words"], scenes, info["duration"],
+            scene_bounds=info["bounds"], subtitle_style=info["style"]
+        )
+        return wav, timeline, cards, info["duration"], info["provider"], info["voice"]
+
+    # 3. TTS voiceover (Gemini 3.8 expressive turns or per-scene Edge-TTS prosody) -> clarity-EQ'd dry speech
+    with stage_timer("episode.tts", logger, ep_id, slot) as meta:
+        saved = cache.load("speech") if cache else None
+        if saved:
+            raw, info = saved
+            speech = np.frombuffer(raw, dtype="<f4").copy()
+            exact_words, scene_bounds = info["words"], info["bounds"]
+            active_tts_name, active_voice_summary = info["provider"], info["voice"]
+        else:
+            speech, exact_words, active_tts_name, active_voice_summary, scene_bounds = _apply_voice_and_edge_tts(
+                ep, scenes, audio_dir, logger=logger, gemini_api_key=gemini_api_key, cache=cache
+            )
+            if cache:
+                cache.save("speech", speech.astype("<f4", copy=False).tobytes(),
+                           dict(words=exact_words, bounds=scene_bounds,
+                                provider=active_tts_name, voice=active_voice_summary))
+        speech = _apply_voice_clarity_eq(speech)
+        speech_dur = len(speech) / SAMPLE_RATE
+
+        tempo = _short_speech_tempo(speech_dur)
+        if abs(tempo - 1.0) > 1e-3:
+            speech = _atempo(speech, tempo, audio_dir)
+            if exact_words:
+                exact_words = [{**w, "start": round(w["start"] / tempo, 3), "end": round(w["end"] / tempo, 3)} for w in exact_words]
+            if scene_bounds:
+                scene_bounds = [round(b / tempo, 3) for b in scene_bounds]
+            speech_dur = len(speech) / SAMPLE_RATE
+
+        # Dead air is only added when still below the channel's 24s floor after the gentle slow-down.
+        total_dur = max(MIN_VIDEO_SEC, VOICE_OFFSET_SEC + speech_dur + TAIL_SEC)
+        n_samples = int(np.ceil(total_dur * SAMPLE_RATE))
+        voice_buf = np.zeros((n_samples, 2), dtype=np.float32)
+        speech_leveled = _normalize_active_speech_rms(speech, target_rms=0.185, max_peak=0.86)
+        add_stereo(voice_buf, speech_leveled, VOICE_OFFSET_SEC, pan=0.0)
+
+        dry_wav = audio_dir / "speech_dry.wav"  # voice only (no music/SFX) -> clean input for Whisper
+        write_wav_stereo(dry_wav, voice_buf)
+        if exact_words:
+            exact_words = [
+                {**w, "start": round(w["start"] + VOICE_OFFSET_SEC, 3), "end": round(w["end"] + VOICE_OFFSET_SEC, 3)}
+                for w in exact_words
+            ]
+        if scene_bounds and len(scene_bounds) == len(scenes) + 1:
+            scene_bounds = [0.0] + [round(b + VOICE_OFFSET_SEC, 3) for b in scene_bounds[1:-1]] + [round(total_dur, 3)]
+        meta["tts_provider"] = active_tts_name
+        meta["tts_voice"] = active_voice_summary
+        meta["duration_sec"] = round(total_dur, 2)
+        meta["word_timing"] = (
+            "gemini_turn_aligned"
+            if (exact_words and active_tts_name == "gemini")
+            else ("edge_wordboundary" if exact_words else "whisper")
+        )
+
+    # 4. Word timeline -> scene boundaries & kinetic captions (exact/turn-aligned, Whisper fallback with sanity guard)
+    with stage_timer("episode.word_sync", logger, ep_id, slot) as meta:
+        sub_style = _resolve_subtitle_style(ep)
+        if exact_words:
+            words = exact_words
+            backend_label = "gemini-turn-aligned" if active_tts_name == "gemini" else "edge-tts-wordboundary"
+            _write_word_timings(audio_dir, words, scenes, total_dur, scene_bounds, sub_style, backend_label)
+            meta["backend"] = backend_label
+        else:
+            eff_lang = _infer_episode_tts_lang(ep, scenes)
+            whisper_lang = (
+                REGIONAL_INDIAN_EDGE_VOICES.get(normalize_edge_lang(eff_lang), {}).get("whisper_lang")
+                if eff_lang
+                else None
+            )
+            w_res = transcribe_word_timestamps(
+                audio_path=dry_wav,
+                out_json=audio_dir / "whisper_words.json",
+                out_srt=audio_dir / "whisper_words.srt",
+                language=whisper_lang,
+            )
+            words = w_res.get("words", [])
+            if not _whisper_words_look_sane(words, scenes, total_dur):
+                logger.warning(
+                    "Whisper returned degenerate alignment (%d words); falling back to pause-DP scene alignment.",
+                    len(words),
+                )
+                dp_words, dp_bounds = _align_audio_to_scenes_and_words(speech, scenes, eff_lang)
+                words = [
+                    {**w, "start": round(w["start"] + VOICE_OFFSET_SEC, 3), "end": round(w["end"] + VOICE_OFFSET_SEC, 3)}
+                    for w in dp_words
+                ]
+                scene_bounds = [0.0] + [round(b + VOICE_OFFSET_SEC, 3) for b in dp_bounds[1:-1]] + [round(total_dur, 3)]
+                _write_word_timings(
+                    audio_dir, words, scenes, total_dur, scene_bounds, sub_style, "pause-dp-fallback"
+                )
+                meta["backend"] = "pause-dp-fallback"
+            else:
+                meta["backend"] = w_res.get("backend")
+        timeline_scenes, sub_cards = _build_kinetic_subtitles_from_words(
+            words, scenes, total_dur, scene_bounds=scene_bounds, subtitle_style=sub_style
+        )
+        meta["word_count"] = len(words)
+
+    # 5. Mix: music (per-episode preset) smooth-ducked under speech, SFX on the REAL scene timeline, loudnorm
+    with stage_timer("episode.mix", logger, ep_id, slot) as meta:
+        sfx_buf = np.zeros((n_samples, 2), dtype=np.float32)
+        rev_idx = min(len(timeline_scenes) - 1, max(4, (len(timeline_scenes) // 2) + 1)) if len(timeline_scenes) > 7 else min(len(timeline_scenes) - 1, 4)
+        n_tl = len(timeline_scenes)
+        for idx, sc in enumerate(timeline_scenes, start=1):
+            if idx == 1:
+                sfx_id = 1
+            elif idx == n_tl:
+                sfx_id = 7
+            elif idx == rev_idx + 1:
+                sfx_id = 5
+            elif idx <= 6:
+                sfx_id = idx
+            else:
+                continue
+            add_scene_sfx(sfx_buf, sfx_id, float(sc["start"]), float(sc["duration"]))
+        preset = select_bgm_preset(ep)
+        music_buf = _shape_bgm_vocal_pocket(
+            build_background_music(total_dur, seed=f"{ep_id}:{ep.get('series_key') or ep.get('series') or ''}", preset=preset)
+        )
+        duck_gain = smooth_duck_gain(voice_buf[:, 0])
+        # Momentary dramatic BGM dip right before the mid-story reveal so the twist lands cleanly
+        if len(timeline_scenes) >= 5:
+            rev_t = float(timeline_scenes[rev_idx]["start"])
+            i0 = max(0, int((rev_t - 0.35) * SAMPLE_RATE))
+            i1 = min(n_samples, int((rev_t + 0.08) * SAMPLE_RATE))
+            if i1 > i0:
+                dip = 1.0 - 0.65 * np.hanning(i1 - i0).astype(np.float32)
+                duck_gain[i0:i1] *= dip
+        mixed = voice_buf + music_buf * duck_gain[:, None] * 0.27 + sfx_buf * 0.30
+        m_peak = float(np.max(np.abs(mixed))) if mixed.size else 0.0
+        if m_peak > 0.94:
+            mixed = np.where(np.abs(mixed) > 0.94, np.sign(mixed) * (0.94 + 0.04 * np.tanh((np.abs(mixed) - 0.94) / 0.08)), mixed)
+        full_wav = audio_dir / "full_audio.wav"
+        write_wav_stereo(full_wav, mixed)
+        norm_wav = audio_dir / "full_audio_norm.wav"
+        try:
+            ln = loudnorm_two_pass(full_wav, norm_wav)
+            meta.update({f"loudnorm_{k}": v for k, v in ln.items()})
+        except Exception as ln_exc:
+            logger.warning("loudnorm failed (%s); using un-normalised mix.", ln_exc)
+            norm_wav = full_wav
+        ep["bgm_preset"] = preset
+        meta["bgm_preset"] = preset
+
+    if cache:
+        cache.save("mix", norm_wav.read_bytes(), dict(
+            duration=total_dur, words=words, bounds=scene_bounds, style=sub_style,
+            provider=active_tts_name, voice=active_voice_summary, preset=preset,
+        ))
+    return norm_wav, timeline_scenes, sub_cards, total_dur, active_tts_name, active_voice_summary
+
+
 def generate_episode(
     ep: dict[str, Any],
     *,
@@ -1641,6 +1823,7 @@ def generate_episode(
             else:
                 scenes, brain_meta = critique_and_upgrade_script(ep, llm_scenes)
                 ep["script_override"] = scenes
+            ep["_script_approved"] = True
             meta["source"] = llm_src
             meta["scene_count"] = len(scenes)
             meta["brain_score"] = brain_meta.get("overall_score")
@@ -1668,137 +1851,20 @@ def generate_episode(
                 _render_scenes_for_episode, ep, scenes, scenes_dir, stop_event=visual_stop
             )
 
-        # 3. TTS voiceover (Gemini 3.8 expressive turns or per-scene Edge-TTS prosody) -> clarity-EQ'd dry speech
-        with stage_timer("episode.tts", logger, ep_id, slot) as meta:
-            speech, exact_words, active_tts_name, active_voice_summary, scene_bounds = _apply_voice_and_edge_tts(
-                ep, scenes, audio_dir, logger=logger, gemini_api_key=gemini_api_key
-            )
-            speech = _apply_voice_clarity_eq(speech)
-            speech_dur = len(speech) / SAMPLE_RATE
-
-            tempo = _short_speech_tempo(speech_dur)
-            if abs(tempo - 1.0) > 1e-3:
-                speech = _atempo(speech, tempo, audio_dir)
-                if exact_words:
-                    exact_words = [{**w, "start": round(w["start"] / tempo, 3), "end": round(w["end"] / tempo, 3)} for w in exact_words]
-                if scene_bounds:
-                    scene_bounds = [round(b / tempo, 3) for b in scene_bounds]
-                speech_dur = len(speech) / SAMPLE_RATE
-
-            # Dead air is only added when still below the channel's 24s floor after the gentle slow-down.
-            total_dur = max(MIN_VIDEO_SEC, VOICE_OFFSET_SEC + speech_dur + TAIL_SEC)
-            n_samples = int(np.ceil(total_dur * SAMPLE_RATE))
-            voice_buf = np.zeros((n_samples, 2), dtype=np.float32)
-            speech_leveled = _normalize_active_speech_rms(speech, target_rms=0.185, max_peak=0.86)
-            add_stereo(voice_buf, speech_leveled, VOICE_OFFSET_SEC, pan=0.0)
-
-            dry_wav = audio_dir / "speech_dry.wav"  # voice only (no music/SFX) -> clean input for Whisper
-            write_wav_stereo(dry_wav, voice_buf)
-            if exact_words:
-                exact_words = [
-                    {**w, "start": round(w["start"] + VOICE_OFFSET_SEC, 3), "end": round(w["end"] + VOICE_OFFSET_SEC, 3)}
-                    for w in exact_words
-                ]
-            if scene_bounds and len(scene_bounds) == len(scenes) + 1:
-                scene_bounds = [0.0] + [round(b + VOICE_OFFSET_SEC, 3) for b in scene_bounds[1:-1]] + [round(total_dur, 3)]
-            meta["tts_provider"] = active_tts_name
-            meta["tts_voice"] = active_voice_summary
-            meta["duration_sec"] = round(total_dur, 2)
-            meta["word_timing"] = (
-                "gemini_turn_aligned"
-                if (exact_words and active_tts_name == "gemini")
-                else ("edge_wordboundary" if exact_words else "whisper")
-            )
-
-        # 4. Word timeline -> scene boundaries & kinetic captions (exact/turn-aligned, Whisper fallback with sanity guard)
-        with stage_timer("episode.word_sync", logger, ep_id, slot) as meta:
-            sub_style = _resolve_subtitle_style(ep)
-            if exact_words:
-                words = exact_words
-                backend_label = "gemini-turn-aligned" if active_tts_name == "gemini" else "edge-tts-wordboundary"
-                _write_word_timings(audio_dir, words, scenes, total_dur, scene_bounds, sub_style, backend_label)
-                meta["backend"] = backend_label
-            else:
-                eff_lang = _infer_episode_tts_lang(ep, scenes)
-                whisper_lang = (
-                    REGIONAL_INDIAN_EDGE_VOICES.get(normalize_edge_lang(eff_lang), {}).get("whisper_lang")
-                    if eff_lang
-                    else None
-                )
-                w_res = transcribe_word_timestamps(
-                    audio_path=dry_wav,
-                    out_json=audio_dir / "whisper_words.json",
-                    out_srt=audio_dir / "whisper_words.srt",
-                    language=whisper_lang,
-                )
-                words = w_res.get("words", [])
-                if not _whisper_words_look_sane(words, scenes, total_dur):
-                    logger.warning(
-                        "Whisper returned degenerate alignment (%d words); falling back to pause-DP scene alignment.",
-                        len(words),
-                    )
-                    dp_words, dp_bounds = _align_audio_to_scenes_and_words(speech, scenes, eff_lang)
-                    words = [
-                        {**w, "start": round(w["start"] + VOICE_OFFSET_SEC, 3), "end": round(w["end"] + VOICE_OFFSET_SEC, 3)}
-                        for w in dp_words
-                    ]
-                    scene_bounds = [0.0] + [round(b + VOICE_OFFSET_SEC, 3) for b in dp_bounds[1:-1]] + [round(total_dur, 3)]
-                    _write_word_timings(
-                        audio_dir, words, scenes, total_dur, scene_bounds, sub_style, "pause-dp-fallback"
-                    )
-                    meta["backend"] = "pause-dp-fallback"
-                else:
-                    meta["backend"] = w_res.get("backend")
-            timeline_scenes, sub_cards = _build_kinetic_subtitles_from_words(
-                words, scenes, total_dur, scene_bounds=scene_bounds, subtitle_style=sub_style
-            )
-            meta["word_count"] = len(words)
-
-        # 5. Mix: music (per-episode preset) smooth-ducked under speech, SFX on the REAL scene timeline, loudnorm
-        with stage_timer("episode.mix", logger, ep_id, slot) as meta:
-            sfx_buf = np.zeros((n_samples, 2), dtype=np.float32)
-            rev_idx = min(len(timeline_scenes) - 1, max(4, (len(timeline_scenes) // 2) + 1)) if len(timeline_scenes) > 7 else min(len(timeline_scenes) - 1, 4)
-            n_tl = len(timeline_scenes)
-            for idx, sc in enumerate(timeline_scenes, start=1):
-                if idx == 1:
-                    sfx_id = 1
-                elif idx == n_tl:
-                    sfx_id = 7
-                elif idx == rev_idx + 1:
-                    sfx_id = 5
-                elif idx <= 6:
-                    sfx_id = idx
-                else:
-                    continue
-                add_scene_sfx(sfx_buf, sfx_id, float(sc["start"]), float(sc["duration"]))
-            preset = select_bgm_preset(ep)
-            music_buf = _shape_bgm_vocal_pocket(
-                build_background_music(total_dur, seed=f"{ep_id}:{ep.get('series_key') or ep.get('series') or ''}", preset=preset)
-            )
-            duck_gain = smooth_duck_gain(voice_buf[:, 0])
-            # Momentary dramatic BGM dip right before the mid-story reveal so the twist lands cleanly
-            if len(timeline_scenes) >= 5:
-                rev_t = float(timeline_scenes[rev_idx]["start"])
-                i0 = max(0, int((rev_t - 0.35) * SAMPLE_RATE))
-                i1 = min(n_samples, int((rev_t + 0.08) * SAMPLE_RATE))
-                if i1 > i0:
-                    dip = 1.0 - 0.65 * np.hanning(i1 - i0).astype(np.float32)
-                    duck_gain[i0:i1] *= dip
-            mixed = voice_buf + music_buf * duck_gain[:, None] * 0.27 + sfx_buf * 0.30
-            m_peak = float(np.max(np.abs(mixed))) if mixed.size else 0.0
-            if m_peak > 0.94:
-                mixed = np.where(np.abs(mixed) > 0.94, np.sign(mixed) * (0.94 + 0.04 * np.tanh((np.abs(mixed) - 0.94) / 0.08)), mixed)
-            full_wav = audio_dir / "full_audio.wav"
-            write_wav_stereo(full_wav, mixed)
-            norm_wav = audio_dir / "full_audio_norm.wav"
-            try:
-                ln = loudnorm_two_pass(full_wav, norm_wav)
-                meta.update({f"loudnorm_{k}": v for k, v in ln.items()})
-            except Exception as ln_exc:
-                logger.warning("loudnorm failed (%s); using un-normalised mix.", ln_exc)
-                norm_wav = full_wav
-            ep["bgm_preset"] = preset
-            meta["bgm_preset"] = preset
+        audio_cache = AudioCheckpoint(
+            scenes_dir, "tiny_genius", ep, scenes,
+            [resolve_episode_voice_profile(ep), _resolve_subtitle_style(ep), select_bgm_preset(ep),
+             {k: os.getenv(k, "") for k in (
+                 "GEMINI_TELUGU_VOICE", "GEMINI_TTS_MODEL", "GEMINI_TTS_VOICE",
+                 "EDGE_TTS_VOICE", "EDGE_TTS_RATE", "EDGE_TTS_PITCH", "TTS_PROVIDER",
+                 "OPENAI_TTS_MODEL", "OPENAI_TTS_VOICE", "KOKORO_VOICE",
+                 "ELEVENLABS_MODEL_ID", "ELEVENLABS_VOICE_ID",
+             )}],
+            force=ep.get("_refresh_audio", False),
+        ) if not revoice_dir else None
+        norm_wav, timeline_scenes, sub_cards, total_dur, active_tts_name, active_voice_summary = (
+            _short_soundtrack(ep, scenes, audio_dir, logger, gemini_api_key, audio_cache)
+        )
 
         # 6. Real per-scene images (generated concurrently in the background since step 2)
         with stage_timer("episode.visuals", logger, ep_id, slot) as meta:
