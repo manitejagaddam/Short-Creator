@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 from playwright.sync_api import sync_playwright
 
+from core.monitoring.stages import episode_stage
 from core.shared.video_effects import draw_living_motion_overlays
 from tinygenius.editorial_defaults import resolve_mascot_path
 from tinygenius.long_video.captions import _card, phrases as phrases
@@ -60,6 +61,7 @@ def _frames(path, count):
             yield cv2.resize(still[dy:h-dy, dx:w-dx], (1920, 1080))
 
 
+@episode_stage("long_render")
 def render_long_episode(ep: dict, assets: dict[int, Path], audio: dict, output: Path, *, teaser=False):
     story = ep["story_override"]
     output.mkdir(parents=True, exist_ok=True)

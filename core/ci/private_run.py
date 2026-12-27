@@ -680,6 +680,9 @@ def main():
         totals = Counter()
         event_list = _collect_events(collect_timings(child.stdout, totals), maxlen=120)
     summarize_timings(totals)
+    if child.returncode:
+        from core.monitoring.events import record
+        record("failed_steps")
     if child.returncode or event_list:
         _emit_annotations(module, child.returncode, event_list)
         _write_step_summary(module, child.returncode, event_list)

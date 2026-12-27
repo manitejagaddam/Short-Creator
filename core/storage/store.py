@@ -15,6 +15,7 @@ from typing import Any
 import requests
 
 from core.config import ChannelConfig
+from core.monitoring.events import transfer
 from core.storage.episode_rows import EpisodeRowsMixin, TG_EPISODE_COLUMNS
 from core.long_episode_store import (
     LongEpisodeStoreMixin,
@@ -117,6 +118,7 @@ class BaseSupabaseStore(LongEpisodeStoreMixin, ABC):
             json=batch,
             timeout=20,
         )
+        transfer(resp)
         if not resp.ok:
             compat = self._retry_legacy_slots(resp, batch)
             if compat is not None:
@@ -124,6 +126,7 @@ class BaseSupabaseStore(LongEpisodeStoreMixin, ABC):
                     f"{url}/rest/v1/{table}", params={"on_conflict": "episode_id"},
                     headers=headers, json=compat, timeout=20,
                 )
+                transfer(resp)
         if resp.ok:
             return True
         log_http_failure("Supabase episodes upsert", resp)
@@ -211,6 +214,7 @@ class BaseSupabaseStore(LongEpisodeStoreMixin, ABC):
                 json=[row],
                 timeout=6,
             )
+            transfer(resp)
             if not resp.ok:
                 log_http_failure("Supabase runs insert", resp)
             return bool(resp.ok)
@@ -251,6 +255,7 @@ class BaseSupabaseStore(LongEpisodeStoreMixin, ABC):
                 json=rows,
                 timeout=timeout,
             )
+            transfer(resp)
             if not resp.ok:
                 log_http_failure("Supabase runs batch insert", resp)
             return bool(resp.ok)
@@ -289,6 +294,7 @@ class BaseSupabaseStore(LongEpisodeStoreMixin, ABC):
                     headers=headers,
                     timeout=timeout,
                 )
+                transfer(resp)
             except Exception as exc:
                 logger.warning("Supabase episodes fetch error: %s", exc)
                 return None
@@ -393,6 +399,7 @@ class BaseSupabaseStore(LongEpisodeStoreMixin, ABC):
                     json=chunk,
                     timeout=DEFAULT_TIMEOUT,
                 )
+                transfer(resp)
                 if resp.ok:
                     upserted += len(chunk)
                 else:
@@ -478,6 +485,7 @@ class ChannelSupabaseStore(EpisodeRowsMixin, BaseSupabaseStore):
             json=uniform_chunk(rows),
             timeout=DEFAULT_TIMEOUT,
         )
+        transfer(resp)
         if not resp.ok:
             log_http_failure("Supabase playlists upsert", resp)
         return bool(resp.ok)
@@ -503,6 +511,7 @@ class ChannelSupabaseStore(EpisodeRowsMixin, BaseSupabaseStore):
                 headers=headers,
                 timeout=DEFAULT_TIMEOUT,
             )
+            transfer(r_get)
             if not r_get.ok:
                 log_http_failure("Supabase config fetch", r_get)
                 return False
@@ -575,6 +584,7 @@ class ChannelSupabaseStore(EpisodeRowsMixin, BaseSupabaseStore):
             json=[payload],
             timeout=DEFAULT_TIMEOUT,
         )
+        transfer(resp)
         if not resp.ok:
             log_http_failure("Supabase config upsert", resp)
             return False
@@ -718,6 +728,7 @@ class ChannelSupabaseStore(EpisodeRowsMixin, BaseSupabaseStore):
                     headers=del_headers,
                     timeout=DEFAULT_TIMEOUT,
                 )
+                transfer(resp)
             except Exception as exc:
                 ok = False
                 logger.warning("Supabase episodes reconcile delete error: %s", type(exc).__name__)
@@ -775,6 +786,7 @@ class ChannelSupabaseStore(EpisodeRowsMixin, BaseSupabaseStore):
                 headers=headers,
                 timeout=DEFAULT_TIMEOUT,
             )
+            transfer(resp)
             if resp.ok:
                 deleted += len(chunk)
             else:

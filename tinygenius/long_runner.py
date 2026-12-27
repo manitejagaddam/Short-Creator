@@ -5,6 +5,7 @@ import os
 import re
 
 from core import long_helpers as lh
+from core.monitoring.stages import episode_stage
 from core.shared.llm_router import LLMClient
 from core.shared.ai_quota import image_capacity, workload
 from core.quota.youtube import COST_TABLE, READ_MARGIN_UNITS
@@ -132,6 +133,7 @@ def png(folder, sid):
     return folder / f"scene_{sid:03}.png"
 
 
+@episode_stage("long_art")
 def prep_batch(ep, folder, ledger, store, limits, save):
     day = ledger.date_key()
     allowed, reason = lh.can_prep_today(ep, day)
@@ -177,6 +179,7 @@ def collect_assets(ep, folder):
     return assets
 
 
+@episode_stage("long_publish")
 def publish(runner, ep, folder, episodes, save):
     master, thumb = folder/"deep_dive.mp4", folder/"thumbnail.png"
     ok, reason = lh.verify_16x9_video(master, duration_range=(180, 360), allowed_resolutions=((1920,1080),))

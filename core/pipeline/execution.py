@@ -13,6 +13,7 @@ from core.publishing.platforms import (
     _sanitize_yt_starter_comment,
 )
 from core.quota.youtube import COST_TABLE
+from core.monitoring.events import episode_scope
 from core.ci.artifact_retention import fingerprint, record_published_video
 from core.shared.youtube_core import clip_title as _clip_yt_title
 
@@ -891,14 +892,15 @@ class ExecutionMixin:
                 processed += 1
                 try:
                     self._yt_reserve_units = self._yt_reserve_for_due(episodes, ep) if not dry_run else 0
-                    changed = self.process_episode(
-                        ep,
-                        dry_run=dry_run,
-                        render_only=render_only,
-                        force=force,
-                        schedule_mode=schedule_mode,
-                        ig_schedule_mode=ig_schedule_mode,
-                    )
+                    with episode_scope(ep):
+                        changed = self.process_episode(
+                            ep,
+                            dry_run=dry_run,
+                            render_only=render_only,
+                            force=force,
+                            schedule_mode=schedule_mode,
+                            ig_schedule_mode=ig_schedule_mode,
+                        )
                 except Exception as exc:
                     ep_id = ep.get("episode_id")
                     self._warn("Ep %s raised %s: %s", ep_id, exc.__class__.__name__, exc)

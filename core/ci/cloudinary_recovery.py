@@ -13,6 +13,7 @@ import uuid
 
 import requests
 
+from core.monitoring.events import record
 from core.ci.artifact_retention import CHANNEL_DIRS, fingerprint, receipt_file, unpublished_videos
 from core.ci.migrate_legacy_artifacts import Hold, cloud_budget
 from core.shared.cloudinary_client import cloudinary_sign, parse_cloudinary_url
@@ -29,11 +30,14 @@ class RecoveryError(Exception):
 
 def request_json(session: requests.Session, method: str, url: str, **kwargs: object) -> dict:
     for attempt in range(3):
+        if attempt:
+            record("http_retries")
         try:
             response = session.request(
                 method, url, timeout=(10, 60), allow_redirects=False, **kwargs,
             )
         except (requests.ConnectionError, requests.Timeout):
+            record("http_failures")
             if attempt == 2:
                 raise RecoveryError("Cloudinary connection failed after retries.") from None
         else:
@@ -47,6 +51,7 @@ def request_json(session: requests.Session, method: str, url: str, **kwargs: obj
                 return payload
             if response.status_code == 409:
                 return {"existing": True}
+            record("http_failures")
             if response.status_code not in TRANSIENT or attempt == 2:
                 detail = {
                     402: " Check the account's usage or billing quota.",
@@ -107,6 +112,7 @@ def archive_video(
             session, "POST", f"{api}/video/upload", data=data, headers=headers,
             files={"file": ("recovery.mp4", chunk, "video/mp4")},
         )
+        record("media_out", len(chunk))
         if result.get("existing"):
             break
     if result.get("done") is False:
@@ -146,6 +152,7 @@ def verify_download(session, cfg, channel, video, digest):
     url = f"https://api.cloudinary.com/v1_1/{quote(cfg['cloud_name'], safe='')}/video/download"
     checksum = hashlib.sha256()
     size = video.stat().st_size
+    original_size = size
     with session.get(url, params=params, stream=True, timeout=(10, 60), allow_redirects=False) as copy:
         if copy.status_code != 200:
             raise RecoveryError("Private download unavailable.")
@@ -154,6 +161,7 @@ def verify_download(session, cfg, channel, video, digest):
             if size < 0:
                 raise RecoveryError("Oversized private download.")
             checksum.update(chunk)
+    record("media_in", original_size - size)
     if size or checksum.hexdigest() != digest:
         raise RecoveryError("Private copy differs from the render.")
 

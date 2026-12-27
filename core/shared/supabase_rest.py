@@ -39,6 +39,7 @@ def request_with_retry(
     Retries only when `method` is in `GET`/`HEAD`/`OPTIONS` or `idempotent=True`
     (e.g., an upsert with `on_conflict` or a read-only Storage list POST).
     """
+    from core.monitoring.events import record, transfer
     norm_method = str(method or "").upper()
     can_retry = bool(idempotent) or norm_method in IDEMPOTENT_METHODS
     max_attempts = (max(0, int(retries)) + 1) if can_retry else 1
@@ -47,9 +48,12 @@ def request_with_retry(
 
     last_exc: requests.RequestException | None = None
     for attempt in range(max_attempts):
+        if attempt:
+            record("http_retries")
         try:
             resp = requester(norm_method, url, timeout=timeout, **kwargs)
         except requests.RequestException as exc:
+            record("http_failures")
             last_exc = exc
             if attempt + 1 >= max_attempts:
                 raise
@@ -57,6 +61,8 @@ def request_with_retry(
                 time.sleep(base_backoff * (2**attempt))
             continue
 
+        if not kwargs.get("stream"):
+            transfer(resp, storage="/storage/v1/" in url)
         if resp.status_code not in RETRYABLE_STATUS_CODES or attempt + 1 >= max_attempts:
             return resp
         if base_backoff > 0:

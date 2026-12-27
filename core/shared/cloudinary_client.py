@@ -91,8 +91,11 @@ def upload_to_cloudinary(
             files={"file": (mpath.name, mf, mime)},
             timeout=180,
         )
+        mf_size = mf.tell()
     if not resp.ok:
         raise RuntimeError(f"Cloudinary {resource_type} upload failed ({resp.status_code}): {resp.text[:300]}")
+    from core.monitoring.events import record
+    record("media_out", mf_size)
     data = resp.json()
     return str(data["secure_url"]), str(data["public_id"])
 

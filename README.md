@@ -56,6 +56,16 @@ Keep changes to creative logic in each channel. Tiny Genius uses age-appropriate
 
 ## GitHub Actions
 
+### Publishing performance
+
+The channel and Originals publishing workflows finish with a best-effort reporting step. No additional cron, cache or artifact is needed. Look for **Publishing runtime estimate** in a run summary. The shared Supabase config row `performance-v1` contains UTC daily totals per channel and the latest 24 job reports. It rolls over monthly. Each run attempt counts once, even after a concurrent update. Numeric episode details are limited to 32 per report. Job-local temporary counters are removed after aggregation.
+
+- Stage and episode durations are milliseconds. Parallel and nested stages overlap. Job wall time is recorded separately in seconds and rounded up to minutes.
+- Groq and Gemini token counts use provider usage when available. Unsettled reservations and Cloudflare neurons are estimates. Refunded reservations are excluded.
+- Transfer counters cover instrumented Supabase REST, private storage and Cloudinary upload/recovery paths. They measure payload bytes and exclude protocol overhead. Failure and retry counts can overlap.
+- The forecast uses up to seven completed UTC days after the first partial day. It requires at least three consecutive full days. If the projection plus a 21-minute reservation exceeds 1,850 minutes, the scheduler withholds bonus eligibility. The Worker still enforces its separate dispatch budget. Monitoring failures never authorize extra work or fail publication.
+- Estimates begin at rollout and omit CI, unmonitored jobs, other repositories, and time after collection. Use account billing to check actual usage.
+
 The numbered workflow names organize the Actions menu. Keep those filenames and dispatch input types stable.
 
 | Entry point | UTC start times | India start times |

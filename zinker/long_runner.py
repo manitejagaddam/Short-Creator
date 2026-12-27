@@ -30,6 +30,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from core.monitoring.stages import episode_stage
 from core.long_helpers import (
     STATUS_SCRIPT_READY,
     STATUS_UPLOADED,
@@ -424,6 +425,7 @@ def _clear_draft_fields(ep: dict[str, Any]) -> None:
         ep.pop(key, None)
 
 
+@episode_stage("long_story")
 def _generate_story_with_checkpoint(
     runner: BasePipelineRunner,
     state: dict[str, Any],
@@ -746,6 +748,7 @@ def _ensure_story_populated(
     return generated
 
 
+@episode_stage("long_art")
 def _prep_one_batch(
     runner: BasePipelineRunner,
     state: dict[str, Any],
@@ -936,6 +939,7 @@ def _prep_one_batch(
     return out
 
 
+@episode_stage("long_render")
 def _render_long_episode(
     runner: BasePipelineRunner,
     state: dict[str, Any],
@@ -1125,6 +1129,7 @@ def _strip_shorts_tag(text: str) -> str:
     return re.sub(r" {2,}", " ", cleaned).strip()
 
 
+@episode_stage("long_publish")
 def _publish_long_episode(
     runner: BasePipelineRunner,
     state: dict[str, Any],

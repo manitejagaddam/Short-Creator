@@ -45,7 +45,8 @@ if __name__ == "__main__":
             "scripts": status["scripts_ready"],
             "regular": status["complete"],
             "bonus": (status["complete"] and status["long_done"]
-                      and not status["bonus_allocated"] and status["minutes"] < 750),
+                      and not status["bonus_allocated"] and status["minutes"] < 750
+                      and os.getenv("DEFER_BONUS_FORECAST") != "1"),
         }.items():
             if passed:
                 print(f"{key}=true", file=output)

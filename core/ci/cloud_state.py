@@ -21,6 +21,7 @@ if not __package__:
 
 from core.ci.runtime_snapshot import pack as pack, stage_snapshot, tracker_files, unpack
 from core.config import ChannelRegistry, REPO_ROOT
+from core.monitoring.events import record as measure, transfer
 
 
 def _load_channels():
@@ -54,6 +55,8 @@ class Cloud:
 
     def request(self, method, path, **kwargs):
         for attempt in range(3):
+            if attempt:
+                measure("http_retries")
             try:
                 r = self.http.request(
                     method,
@@ -62,6 +65,7 @@ class Cloud:
                     allow_redirects=False,
                     **kwargs,
                 )
+                transfer(r, storage=path.startswith("/storage/"))
                 if 200 <= r.status_code < 300:
                     return r
                 if r.status_code not in (429, 500, 502, 503, 504) or method != "GET":
@@ -69,6 +73,7 @@ class Cloud:
                         f"Cloud state {method} failed: HTTP {r.status_code}"
                     )
             except requests.RequestException:
+                measure("http_failures")
                 if method != "GET":
                     raise RuntimeError("Cloud write unconfirmed") from None
             time.sleep(1 + attempt)

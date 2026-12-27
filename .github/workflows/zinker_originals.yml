@@ -158,6 +158,14 @@ jobs:
         env:
           TARGET_DATE: ${{ env.TARGET_DATE || '' }}
         run: python -m core.ci.cloud_state save zinker
+      - name: Record private performance totals
+        if: always() && steps.runtime.outcome != 'skipped'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          METRICS_RESULT: ${{ job.status }}
+          METRICS_ACTION: manga
+        run: python -m core.monitoring.performance
       - name: Refresh private scheduler status
         if: always() && steps.runtime.outcome == 'success'
         continue-on-error: true

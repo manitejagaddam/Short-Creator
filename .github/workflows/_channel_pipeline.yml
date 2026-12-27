@@ -498,6 +498,14 @@ jobs:
               echo "> **Note:** Execution skipped by gate (already delivered, outside window, or nothing due)."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Record private performance totals
+        if: always() && steps.runtime.outcome != 'skipped'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          METRICS_RESULT: ${{ job.status }}
+          METRICS_ACTION: ${{ inputs.action }}
+        run: python -m core.monitoring.performance
       - name: Refresh private scheduler status
         id: scheduler
         if: always() && steps.runtime.outcome == 'success' && inputs.save_runtime

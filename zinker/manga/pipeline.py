@@ -6,6 +6,8 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from core.shared.llm_router import LLMClient
+from core.monitoring.stages import timed
+from core.monitoring.events import episode_scope
 from zinker.manga.pages import sync as sync_pages
 from zinker.manga.season import materialize, replenish, validate, write_story
 from zinker.manga.storage import Vault
@@ -175,27 +177,28 @@ def daily(runner, vault, season, state, folder, client):
     n = len(rows) + 1
     if n > len(season["outline"]):
         return
-    key = f"e{n:03}"
-    script = write_story(vault, season, n, client)
-    path = materialize(vault, runner, season, n, script, folder)
-    title = scrub_text(f"{script['title']} | {season['title']} Ep {n:02}")
-    vid = youtube(
-        vault,
-        runner,
-        key,
-        path,
-        title,
-        _manga_short_description(season, n, script),
-    )
-    row = dict(
-        number=n,
-        key=key,
-        day=runner.now().date().isoformat(),
-        video=vid,
-        title=script["title"],
-    )
-    rows.append(row)
-    vault.put(STATE, state, replace=True)
+    with episode_scope({"episode_id": n}), timed("manga_daily"):
+        key = f"e{n:03}"
+        script = write_story(vault, season, n, client)
+        path = materialize(vault, runner, season, n, script, folder)
+        title = scrub_text(f"{script['title']} | {season['title']} Ep {n:02}")
+        vid = youtube(
+            vault,
+            runner,
+            key,
+            path,
+            title,
+            _manga_short_description(season, n, script),
+        )
+        row = dict(
+            number=n,
+            key=key,
+            day=runner.now().date().isoformat(),
+            video=vid,
+            title=script["title"],
+        )
+        rows.append(row)
+        vault.put(STATE, state, replace=True)
 
 
 def follow_up(runner, vault, season, state):
@@ -258,6 +261,7 @@ def weeks(rows, today):
     return list(groups.values())
 
 
+@timed("manga_weekly")
 def editions(runner, vault, season, state, folder):
     from zinker.manga.movies import assemble
 

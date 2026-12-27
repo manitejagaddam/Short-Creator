@@ -5,6 +5,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
+from core.monitoring.stages import episode_stage
 from core.story_prompts import (
     SCENE_ART,
     SHOT_PROGRESSION_GUIDE,
@@ -764,6 +765,7 @@ def _validate_long_act_part(part, act):
     }, None
 
 
+@episode_stage("long_story")
 def generate_long_episode(
     client,
     episode_id,

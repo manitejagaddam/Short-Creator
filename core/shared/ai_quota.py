@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from core.monitoring.events import record
 from core.shared.quota_store import transaction
 
 log = logging.getLogger(__name__)
@@ -385,6 +386,7 @@ def _shorts_ready_on(day, only=None):
 
 
 def explain(provider, work, reason):
+    record("quota_denied")
     message = f"AI quota deferred {provider} for {work} ({reason})"
     log.warning(message)
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -431,6 +433,7 @@ def reserve(provider, model, units, account=""):
                 lambda state: admit(state, row, quota, time.time())
             )
             if reason == "ok":
+                record(provider, units, row["id"])
                 return row["id"]
             if (
                 delay <= 0
@@ -467,6 +470,10 @@ def settle(ticket, data, status=200):
         total = int(usage.get("total_tokens") or usage.get("totalTokenCount") or 0)
         if prompt and output:
             total = max(total, prompt + output)
+        if status >= 400:
+            record("ai_failures")
+        if total > 0:
+            record("settled", total, ticket)
         if status != 429 and not total:
             return
 
@@ -504,7 +511,10 @@ def refund(ticket):
             state["events"] = kept
             return True, True
 
-        return bool(transaction(remove))
+        refunded = bool(transaction(remove))
+        if refunded:
+            record("refund", 1, ticket)
+        return refunded
     except Exception as exc:
         log.warning("Retaining AI quota reservation (%s)", type(exc).__name__)
         return False
