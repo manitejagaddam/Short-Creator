@@ -58,8 +58,8 @@ class PersistentStateTests(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text()), state)
             runner.store.upsert_episodes.assert_not_called()
 
-    @patch("core.storage.requests.post")
-    @patch("core.storage.requests.get")
+    @patch("core.storage.store.requests.post")
+    @patch("core.storage.store.requests.get")
     def test_failed_config_read_does_not_replace_settings(self, get, post):
         store = ChannelSupabaseStore(ChannelRegistry.load("tiny_genius"))
         store.auth_headers = Mock(

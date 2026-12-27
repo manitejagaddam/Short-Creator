@@ -18,7 +18,7 @@ so the Short loops cleanly.
 
 from __future__ import annotations
 
-from core.shared.stage_timing import timed
+from core.monitoring.stages import timed
 from zinker.sound_effects import (
     _karplus_strong_pluck as _karplus_strong_pluck,
     _warm_bass_pluck as _warm_bass_pluck,

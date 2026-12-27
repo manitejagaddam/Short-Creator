@@ -417,6 +417,9 @@ def save(db, root, previous, target_date=None, marker_path=None):
     committed = previous
     info = stage_snapshot(db, values, CHANNELS[db.channel][2], current)
     if info != current:
+        from core.scheduling.active_days import attach_active_days
+
+        info = attach_active_days(info, db.channel, values, CHANNELS[db.channel][2])
         rev = db.set(STATE, dict(current=info, previous=current), previous.get("rev"))
         if not rev:
             raise RuntimeError(

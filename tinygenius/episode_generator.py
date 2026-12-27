@@ -12,8 +12,8 @@ Visual & Script Pipeline (ZERO static scene templates or fallback gradients):
 
 from __future__ import annotations
 
-from core.shared.stage_timing import timed
-from core.shared.short_audio import AudioCheckpoint
+from core.monitoring.stages import timed
+from core.audio.checkpoints import AudioCheckpoint
 from tinygenius.rendering.subtitle_timing import (
     _TELUGU_SCRIPT_RE as _TELUGU_SCRIPT_RE,
     _SPLIT_DASH_RE as _SPLIT_DASH_RE,

@@ -28,7 +28,7 @@ from core.trends import generate_stickman_trend_concept
 from core.plugins.base import CreativePlugin
 from core.shared import youtube_core as _yt_core
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
-from core.shared.short_audio import AudioCheckpoint
+from core.audio.checkpoints import AudioCheckpoint
 from core.shared.llm_router import LLMClient
 from core.shared.whisper_align import build_srt_chunks
 from core.storage import ChannelSupabaseStore

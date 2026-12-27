@@ -7,8 +7,8 @@ from typing import Any
 
 import cv2
 import numpy as np
-from core.shared.stage_timing import timed
-from core.shared.short_frames import FrameWriter, TransitionPreview, short_encoder, PreparedOverlay
+from core.monitoring.stages import timed
+from core.rendering.frames import FrameWriter, TransitionPreview, short_encoder, PreparedOverlay
 from core.shared.media_qa import ease_in_out
 from tinygenius.content_brain import (
     EXPLAINER_SERIES_KEYS,

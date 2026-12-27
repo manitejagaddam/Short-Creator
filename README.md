@@ -36,12 +36,19 @@ done
 | --- | --- |
 | Channel identity, upload settings, slots and quota defaults | `core/channels/<slug>/channel.yaml` |
 | Runner CLI and compatibility imports | `core/runner.py` |
-| Scheduling, execution, recovery, publishing and orchestration | `core/pipeline/` |
+| Slot selection, daily availability and run coordination | `core/scheduling/`, `core/orchestration/` |
+| Episode execution and publication guards | `core/pipeline/` |
+| Platform delivery and retry handling | `core/publishing/`, `core/recovery/` |
+| Shared frame rendering and audio checkpoints | `core/rendering/`, `core/audio/` |
+| YouTube accounting and stage timing | `core/quota/`, `core/monitoring/` |
+| Supabase store and episode column mappings | `core/storage/store.py`, `core/storage/episode_rows.py` |
 | Token checks, data collection, slot optimization and weekly reports | `core/analytics/`, re-exported by `core/telemetry.py` |
 | Workflow decisions, command arguments, isolated credential preparation and state reconciliation | `core/ci/` |
 | Short-form rendering | `tinygenius/rendering/` and `zinker/cinema_renderer.py` |
 | Long-form planning, staged artwork, captions and encoding | Each channel's `long_runner.py`, `long_episode.py`, `long_video/` and `long_renderer.py` |
-| Writing and review | `core/story_prompts.py`, `core/story_review.py` |
+| Shared writing rules and review | `core/generation/`, `core/story_review.py` |
+| Channel voice and visual style | Each channel’s `storytelling/` and `channel_config/` |
+| Devotional briefs, Krishna and original manga | `tinygenius/devotional/`, `tinygenius/krishna/`, `zinker/manga/` |
 | Episode edits and bonus decisions | `core/pipeline/episode_sync.py`, `core/pipeline/bonus.py` |
 | Subtitle timing and audio effects | `tinygenius/rendering/subtitle_timing.py`, `zinker/sound_effects.py` |
 
@@ -106,7 +113,7 @@ Check the **Verify private Cloudinary originals** step. The private Supabase buc
 
 ### Private runtime storage
 
-Both channels restore their own scripts, queues, reports and receipts from private Supabase Storage. The corresponding config row `pipeline-runtime-v1` references the current and previous snapshots. On the next changed save, large snapshots split into checksummed gzip members for the Short tracker, working files and script/history files. Unchanged members are shared across revisions. Scheduler and receipt checks read just the tracker. Full restores and media retention checks still read every member. Keep all keys referenced by either revision. A failed restore stops execution. Concurrent saves require matching revisions. The shared quota ledger lives in the Tiny Genius project. The `scenes-v1` row points to authenticated Cloudinary originals and Supabase JSON manifests. The private `diagnostics/` folder contains structured failures by run and attempt. Zinker manga panels and chapters remain in the private `zinker-originals` bucket. GitHub holds code, static assets and synthetic test fixtures. Actions runners use ephemeral working files.
+Both channels restore their own scripts, queues, reports and receipts from private Supabase Storage. The corresponding config row `pipeline-runtime-v1` references the current and previous snapshots. Large snapshots split into checksummed gzip members for the Short tracker, working files and script/history files. Unchanged members are shared across revisions. The scheduler reads a checksum-protected summary for yesterday, today and tomorrow in IST. Missing, expired or invalid summaries fall back to the tracker. Publication verification always reads the tracker. Full restores and media retention checks still read every member. Keep all keys referenced by either revision. A failed restore stops execution. Concurrent saves require matching revisions. The shared quota ledger lives in the Tiny Genius project. The `scenes-v1` row points to authenticated Cloudinary originals and Supabase JSON manifests. The private `diagnostics/` folder contains structured failures by run and attempt. Zinker manga panels and chapters remain in the private `zinker-originals` bucket. GitHub holds code, static assets and synthetic test fixtures. Actions runners use ephemeral working files.
 
 The remaining tracked JSON files are application inputs. The two web apps require their npm manifests and lockfiles. The six editorial reference files in `script_creator/knowledge/` define static visual rules, character references, storytelling rules and evergreen research examples. They contain no daily episodes or user edits. The old queue fingerprints are in the shared private Supabase config row `legacy-script-fingerprints-v1`.
 

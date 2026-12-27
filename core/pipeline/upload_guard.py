@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Callable, TypedDict
 from uuid import uuid4
 
-from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
+from core.quota.youtube import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.quota_store import transaction
 from core.shared.cloudinary_client import InstagramNotPublished
 

@@ -8,7 +8,7 @@ import sys
 from collections import Counter, deque
 
 from core.ci.cloud_state import connection
-from core.shared.stage_timing import collect_timings, summarize_timings
+from core.monitoring.stages import collect_timings, summarize_timings
 
 _ALLOWED_MODULE_RE = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
 _SAFE_REASON_RE = re.compile(r"^[A-Za-z0-9 .,_:'/-]{1,80}$")

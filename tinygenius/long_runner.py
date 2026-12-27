@@ -7,7 +7,7 @@ import re
 from core import long_helpers as lh
 from core.shared.llm_router import LLMClient
 from core.shared.ai_quota import image_capacity, workload
-from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
+from core.quota.youtube import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.util import atomic_write_json
 from tinygenius import visual_fetcher as media
 from tinygenius.generate_audio import synthesize_long_audio

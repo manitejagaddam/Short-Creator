@@ -62,7 +62,9 @@ class SnapshotTests(unittest.TestCase):
 
     def test_shared_members_survive_rotation_and_conflict(self):
         first = self.stage({})
-        self.values[self.tracker] += "AAAA"
+        self.values[self.tracker] = base64.b64encode(
+            b'{"episodes":[{"youtube_url":"updated"}]}'
+        ).decode()
         second = self.stage(first)
         self.assertEqual(first["keys"][1:], second["keys"][1:])
         self.values["long_episodes.json"] += "AAAA"
@@ -84,6 +86,7 @@ class SnapshotTests(unittest.TestCase):
             db.request.call_args.kwargs["json"]["prefixes"], first["keys"][:1]
         )
         self.assertEqual(state.unpack(db.blob(saved["current"])), self.values)
+        self.assertIn("active", saved["current"])
         self.assertEqual(saved["previous"], second)
         self.assertEqual(
             state.unpack(db.blob(second))[self.tracker], self.values[self.tracker]
@@ -97,8 +100,8 @@ class DatabaseTests(unittest.TestCase):
         self.store.sanitize_episode = dict
         self.rows = [{"episode_id": n} for n in range(25)]
 
-    @patch("core.storage.requests.post")
-    @patch("core.storage.requests.get")
+    @patch("core.storage.store.requests.post")
+    @patch("core.storage.store.requests.get")
     def test_identical_config_skips_write(self, get, post):
         get.return_value.json.return_value = [{"config": {}}]
         self.assertTrue(self.store.upsert_config({}))
@@ -107,15 +110,15 @@ class DatabaseTests(unittest.TestCase):
         self.assertTrue(self.store.upsert_config({}))
         post.assert_not_called()
 
-    @patch("core.storage.log_http_failure")
-    @patch("core.storage.requests.post")
+    @patch("core.storage.store.log_http_failure")
+    @patch("core.storage.store.requests.post")
     def test_outage_stops_batch(self, post, log):
         post.return_value = Mock(ok=False, status_code=429)
         self.assertFalse(self.store.upsert_episodes(self.rows))
         post.assert_called_once()
 
-    @patch("core.storage.log_http_failure")
-    @patch("core.storage.requests.post")
+    @patch("core.storage.store.log_http_failure")
+    @patch("core.storage.store.requests.post")
     def test_one_bad_row_keeps_good_rows_batched(self, post, log):
         synced = []
 
@@ -131,7 +134,7 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(synced, [n for n in range(25) if n != 12])
         self.assertLess(post.call_count, 12)
 
-    @patch("core.storage.requests.post")
+    @patch("core.storage.store.requests.post")
     def test_zinker_legacy_slot_retry_preserves_input(self, post):
         store = ChannelSupabaseStore(ChannelRegistry.load("zinker"))
         store.auth_headers = self.store.auth_headers

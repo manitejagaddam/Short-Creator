@@ -12,7 +12,7 @@ Two fully automated short-video channels (YouTube Shorts + Instagram Reels + Fac
 | **Tiny Genius** (`@tiny_genius_001`) | `tinygenius/` | Kids education, 24–90 s vertical videos | 4 posts/day (`slot_1_0730` 09:30, `slot_2_1230` 12:30, `slot_4_1630` 16:30, `slot_5_1900` 19:00 IST) |
 | **Zinker** | `zinker/` | Indian teen/college relatable stickman comedy | 3 posts/day (`morning_0900`, `afternoon_1430`, `evening_2000`) |
 
-Shared engine: `core/` (`core/runner.py` `BasePipelineRunner`, `core/storage.py`, `core/config.py`, `core/telemetry.py`,
+Shared engine: `core/` (`core/runner.py` `BasePipelineRunner`, `core/storage/store.py`, `core/config.py`, `core/telemetry.py`,
 `core/shared/*`, `core/plugins/base.py`). Channels are thin plugins over it; channel config lives in
 `core/channels/<slug>/channel.yaml`. Pipelines run on GitHub Actions. Runtime state lives in Supabase.
 

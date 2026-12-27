@@ -8,11 +8,11 @@ from typing import Any
 
 import requests
 
-from core.pipeline.publishing import (
+from core.publishing.platforms import (
     _extract_video_id,
     _sanitize_yt_starter_comment,
 )
-from core.shared.quota_ledger import COST_TABLE
+from core.quota.youtube import COST_TABLE
 from core.ci.artifact_retention import fingerprint, record_published_video
 from core.shared.youtube_core import clip_title as _clip_yt_title
 

@@ -55,7 +55,7 @@ from core.runner import BasePipelineRunner, verify_video_specs
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, resolve_flux_model
 from core.shared.ai_quota import image_capacity, workload
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
-from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
+from core.quota.youtube import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.whisper_align import build_srt_chunks
 from core.shared.youtube_core import extract_video_id
 from zinker import long_renderer as _long_renderer

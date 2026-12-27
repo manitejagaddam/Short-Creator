@@ -10,7 +10,7 @@ import requests
 
 from core import long_helpers as lh
 from core.pipeline.upload_guard import guarded
-from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
+from core.quota.youtube import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.util import atomic_write_json
 from tinygenius.devotional_series import chapter
 from tinygenius.story_library import morning, playlist

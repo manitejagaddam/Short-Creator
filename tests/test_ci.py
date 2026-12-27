@@ -810,8 +810,8 @@ class WorkflowContracts(unittest.TestCase):
 
         with (
             patch.object(store, "auth_headers", return_value=({"apikey": "dummy"}, "secret")),
-            patch("core.storage.requests.get", return_value=get_resp),
-            patch("core.storage.requests.post", return_value=post_resp) as mock_post,
+            patch("core.storage.store.requests.get", return_value=get_resp),
+            patch("core.storage.store.requests.post", return_value=post_resp) as mock_post,
         ):
             ok = store.upsert_config(
                 {"slot_recommendations": slot_recs, "weekly_report": weekly}

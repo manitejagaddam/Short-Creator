@@ -24,8 +24,8 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from core.shared.stage_timing import timed
-from core.shared.short_frames import FrameWriter, TransitionPreview, short_encoder
+from core.monitoring.stages import timed
+from core.rendering.frames import FrameWriter, TransitionPreview, short_encoder
 from core.shared.media_qa import (
     check_shorts_safe_zone as _shared_check_shorts_safe_zone,
     compute_contrast_ratio as compute_wcag_contrast,

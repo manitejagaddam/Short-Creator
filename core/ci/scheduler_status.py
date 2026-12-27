@@ -1,6 +1,4 @@
 """Check private state and emit boolean job outputs after serialized channel jobs."""
-import base64
-import json
 import math
 import os
 import time
@@ -9,21 +7,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from core.ci.cloud_state import STATE, connection
-from core.ci.runtime_snapshot import tracker_files
+from core.scheduling.active_days import scheduled_status, summarize as summarize
 from core.ci.long_priority import IST, ready
-from core.ci.publication_status import fully_delivered
-from core.scripts_store import has_prepared_script
-from core.shared.publication_slots import REGULAR_SLOTS
-
-
-def summarize(channel, rows, day):
-    slots = set(REGULAR_SLOTS[channel])
-    today = [row for row in rows if row.get("scheduled_date") == str(day)]
-    delivered = {r.get("slot") for r in today if fully_delivered(r, day)}
-    prepared = {r.get("slot") for r in today if has_prepared_script(r, channel)}
-    return dict(day=str(day), delivered=sorted(slots & delivered),
-                complete=slots <= delivered, scripts_ready=slots <= (prepared | delivered),
-                bonus_allocated=any(r.get("slot") == "bonus_2300" for r in today))
 
 
 def compute_minutes(db, month, env):
@@ -47,9 +32,7 @@ def publish(channel):
     day = now.astimezone(IST).date()
     month = now.strftime("%Y-%m")
     minutes = compute_minutes(db, month, os.environ)
-    files = tracker_files(db, db.read(STATE)["current"])
-    rows = json.loads(base64.b64decode(files[db.tracker]))["episodes"]
-    status = summarize(channel, rows, day)
+    status = scheduled_status(db, db.read(STATE)["current"], day)
     status.update(long_done=ready(channel, day), month=month, minutes=minutes)
     return status
 

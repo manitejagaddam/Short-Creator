@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from core.shared.stage_timing import timed
+from core.monitoring.stages import timed
 from tinygenius.render_video import render_subtitle_cards_batch
 
 _TELUGU_SCRIPT_RE = re.compile(r"[\u0C00-\u0C7F]")
