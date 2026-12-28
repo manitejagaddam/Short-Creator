@@ -973,8 +973,8 @@ class Pipeline(unittest.TestCase):
             ])
         client.generate_json.side_effect = [(r, "offline") for r in [
             outline, facts,
-            act_story(1, drop_sub=True), act_story(1), act_visuals(1),
-            act_story(2, drop_quiz=True), act_story(2), act_visuals(2),
+            act_story(1, drop_sub=True), {"subtitle_tenglish": "mana moon ela velugu istundi"}, act_visuals(1),
+            act_story(2, drop_quiz=True), {"quiz": "How does it glow?"}, act_visuals(2),
             act_story(3), act_visuals(3),
             {"verified": True},
         ]]
@@ -983,6 +983,26 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(ep["title"], title)
         self.assertIn("scene_1_missing_subtitle_tenglish", client.generate_json.call_args_list[3].args[0])
         self.assertIn("missing_quiz", client.generate_json.call_args_list[6].args[0])
+        for idx in (3, 6):
+            self.assertEqual(client.generate_json.call_args_list[idx].kwargs["max_tokens"], 512)
+
+    def test_repair_preserves_narration_and_rejects_other_defects(self):
+        from tinygenius.long_episode import _repair_field, _validate_long_act_part, _validate_resumed_act
+        scene = dict(narration="మన చంద్రుడు ఎలా మెరుస్తాడు", subtitle_tenglish="mana chandrudu ela merustaadu")
+        part = {"scenes": [dict(scene) for _ in range(8)]}
+        previous = [dict(narration="word " * 20) for _ in range(16)]
+        _, _, apply = _repair_field(part, 3, "invalid_cheat_sheet", previous)
+        patched = apply({"cheat_sheet": ["Light", "Moon"], "scenes": []})
+        self.assertEqual(patched["scenes"], part["scenes"])
+        self.assertNotIn("cheat_sheet", part)
+        self.assertIsNone(_validate_long_act_part(apply({}), 3)[0])
+        part["scenes"][0].pop("subtitle_tenglish")
+        self.assertIsNone(_repair_field(part, 2, "scene_1_missing_subtitle_tenglish", []))
+        part["scenes"][0] = dict(scene, narration="English text only")
+        self.assertIsNone(_validate_long_act_part(part, 1)[0])
+        for row in part["scenes"]:
+            row.update(image_query="moon", visual_prompt="moon")
+        self.assertIsNone(_validate_resumed_act(part, 1))
 
     def test_long_metadata_utf8_clips_preserving_hashtags(self):
         long_hook = "చందమామ రహస్యం " * 200  # > 5000 UTF-8 bytes

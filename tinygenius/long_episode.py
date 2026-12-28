@@ -417,6 +417,11 @@ def _draft_within_ttl(draft, now_dt, ttl_hours=DRAFT_TTL_HOURS):
     return 0 <= age <= ttl_hours * 3600
 
 
+def _spoken_scene_ok(narration, subtitle):
+    return (len(narration.split()) >= 3 and len(subtitle.split()) >= 3
+            and bool(re.search(r"[\u0c00-\u0c7f]", narration)))
+
+
 def _validate_resumed_act(entry, act):
     if not isinstance(entry, dict):
         return None
@@ -431,6 +436,8 @@ def _validate_resumed_act(entry, act):
             isinstance(sc.get(k), str) and sc[k].strip()
             for k in ("narration", "subtitle_tenglish", "image_query", "visual_prompt")
         ):
+            return None
+        if not _spoken_scene_ok(sc["narration"], sc["subtitle_tenglish"]):
             return None
         cleaned.append({
             "title": str(sc.get("title") or "").strip(),
@@ -692,8 +699,7 @@ def validate_story(ep, story):
     if not 350 <= words <= 800:
         raise ValueError(f"Deep dive has {words} words")
     for sc in scenes:
-        if (len(sc["narration"].split()) < 3 or len(sc["subtitle_tenglish"].split()) < 3
-                or not re.search(r"[\u0c00-\u0c7f]", sc["narration"])
+        if (not _spoken_scene_ok(sc["narration"], sc["subtitle_tenglish"])
                 or not all(str(sc.get(k) or "").strip() for k in ("subtitle_tenglish", "visual_prompt", "image_query"))
                 or is_unsafe_visual_prompt(sc["visual_prompt"] + " " + sc["image_query"])):
             raise ValueError(f"Invalid scene {sc['id']}")
@@ -759,6 +765,8 @@ def _validate_long_act_part(part, act):
             return None, f"scene_{idx}_missing_narration"
         if not isinstance(sub, str) or not sub.strip():
             return None, f"scene_{idx}_missing_subtitle_tenglish"
+        if not _spoken_scene_ok(narr, sub):
+            return None, f"scene_{idx}_needs_Telugu_narration_and_matching_subtitle_min_three_words_each"
         if title_raw is not None and not isinstance(title_raw, str):
             return None, f"scene_{idx}_invalid_title"
         cleaned_scenes.append({
@@ -783,6 +791,40 @@ def _validate_long_act_part(part, act):
         "quiz": part["quiz"].strip() if act == 2 else "",
         "cheat_sheet": [line.strip() for line in part["cheat_sheet"]] if act == 3 else [],
     }, None
+
+
+def _repair_field(part, act, defect, previous):
+    """Use the existing retry for a small patch only if everything else passes."""
+    match = re.fullmatch(r"scene_(\d+)_missing_subtitle_tenglish", defect)
+    if match:
+        index = int(match[1]) - 1
+        field = "subtitle_tenglish"
+        instruction = "Transliterate this narration into lowercase Roman Telugu, at least three words."
+        data = part["scenes"][index]["narration"]
+    elif defect in ("missing_quiz", "invalid_cheat_sheet"):
+        index = None
+        field = "quiz" if act == 2 else "cheat_sheet"
+        instruction = ("Repeat the spoken quiz from scene 4 as a short question."
+                       if act == 2 else "Summarize only these scenes in three short Tenglish strings, each at most 60 characters.")
+        data = [s["narration"] for s in part["scenes"]]
+    else:
+        return None
+
+    def apply(reply):
+        updated = copy.deepcopy(part)
+        target = updated if index is None else updated["scenes"][index]
+        target[field] = reply.get(field)
+        return updated
+
+    # A probe never enters a checkpoint or the model context.
+    probe = ["a", "b"] if field == "cheat_sheet" else "a b c"
+    checked, _ = _validate_long_act_part(apply({field: probe}), act)
+    if not checked or (act < 3 and _oversized_act(checked)):
+        return None
+    if act == 3 and _ending_word_defect(previous, checked["scenes"]):
+        return None
+    prompt = f"Previous output defect: {defect}. Return only a JSON object with key {field}. {instruction}"
+    return prompt, data, apply
 
 
 @episode_stage("long_story")
@@ -991,6 +1033,7 @@ def generate_long_episode(
 
             current_stage = f"act_{act}_story"
             validated_part = None
+            repair = None
             for _act_attempt in range(2):
                 wrapper_hint = (
                     '{"scenes": [...], "quiz": "..."}'
@@ -1019,15 +1062,22 @@ def generate_long_episode(
                         f" Previous output defect: {act_defect}. "
                         "Return every required key with valid non-empty string/list types."
                     )
+                context = [ep, outline, facts, brain.get("banned_cliches", [])[:12], [s["narration"] for s in scenes[-3:]]]
+                if repair:
+                    act_prompt, context, apply_patch = repair
                 part = ask(
                     act_prompt,
-                    [ep, outline, facts, brain.get("banned_cliches", [])[:12], [s["narration"] for s in scenes[-3:]]],
+                    context,
                     stage=f"act_{act}_story",
-                    max_tokens=2800,
+                    max_tokens=512 if repair else 2800,
                     system_prompt=story_system,
                     expect_type=dict,
                 )
+                if repair:
+                    part = apply_patch(part)
                 validated_part, act_defect = _validate_long_act_part(part, act)
+                if not _act_attempt and act_defect:
+                    repair = _repair_field(part, act, act_defect, scenes)
                 if act < 3 and validated_part is not None and _oversized_act(validated_part):
                     act_defect = "Use at most 304 total narration words for this act."
                     validated_part = None
