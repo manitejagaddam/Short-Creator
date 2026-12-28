@@ -38,6 +38,9 @@ export const SCHEDULE = [
   // Zinker Originals manga inventory/daily slot (11:30 IST = 06:00 UTC, between morning & afternoon Shorts)
   { h: 6, m: 0, wf: "zinker_originals.yml", inputs: { mode: "daily" }, sendTargetDate: false },
 
+  // Single recovery opportunity after the daily serial, in parallel with Tiny Genius.
+  { h: 7, m: 0, wf: "zinker_originals.yml", inputs: { mode: "daily" }, sendTargetDate: false },
+
   // Weekly Sunday analytics (Sun 21:25 IST = 15:55 UTC)
   { h: 15, m: 55, dow: 0, wf: "weekly_sunday_analytics.yml", inputs: { channel: "all", dry_run: "false" }, sendTargetDate: false },
 

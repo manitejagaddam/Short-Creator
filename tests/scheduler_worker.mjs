@@ -161,3 +161,14 @@ test("weekly analytics only schedules the channels still missing", async () => {
   const [retry] = await selectJobs([job],day,[partial],async () => ({jobs}));
   assert.equal(retry.inputs.channel,"tiny_genius");
 });
+
+test("the manga recovery tick skips confirmed or active daily runs", async () => {
+  const daily = SCHEDULE.filter(job => job.inputs.mode === "daily");
+  assert.equal(daily.length, 2);
+  assert.equal(daily[1].h - daily[0].h, 1);
+  const prior = {...run(daily[0]), display_title:"daily / " + day};
+  for (const status of ["completed","in_progress","queued"]) {
+    assert.equal(await needed(daily[1],[{...prior,status}],day),false);
+  }
+  assert.equal(await needed(daily[1],[{...prior,conclusion:"failure"}],day),true);
+});

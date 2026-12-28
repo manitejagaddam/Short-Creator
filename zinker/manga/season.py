@@ -1,6 +1,8 @@
 """Build a rolling inventory of original narrations from the private season plan."""
 
 import re
+import subprocess
+import hashlib
 from io import BytesIO
 
 from PIL import Image
@@ -11,7 +13,8 @@ from core.shared.ai_quota import workload
 from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, call_cloudflare_flux_image
 from core.shared.web_search import is_unsafe_visual_prompt
 from zinker.manga.render import render
-from zinker.manga.voice import voice
+from zinker.manga.recovery import stage
+from zinker.manga.voice import voice, validate_track
 from zinker.name_scrub import has_name
 
 
@@ -269,36 +272,53 @@ def materialize(vault, runner, season, n, story, folder):
     if ready:
         video.write_bytes(ready)
         return video
-    references = {}
-    for kind, j in (("boy", 4), ("teacher", 1), ("robot", 7)):
-        references[kind] = folder / (kind + ".png")
-        references[kind].write_bytes(vault.get(f"e001/p{j}.png"))
-    files = []
-    for i in range(8):
-        name = key + f"p{i}.jpg"
-        data = vault.get(name)
-        if not data:
-            line = story["lines"][i].lower()
-            kind = (
-                "teacher"
-                if "teacher" in line
-                else "robot"
-                if "robot" in line or "machine" in line
-                else "boy"
-            )
-            data = illustrate(runner.cfg, season, story, i, references[kind])
-            vault.put(name, data)
-        path = folder / f"p{i}.jpg"
-        path.write_bytes(data)
-        files.append(path)
-    track = vault.get(key + "voice.mp3")
-    times = vault.read(key + "times.json")
-    if not track or not times:
-        track, times = voice(story["lines"])
-        vault.put(key + "voice.mp3", track, replace=True)
-        vault.put(key + "times.json", times, replace=True)
-    audio = folder / "voice.mp3"
-    audio.write_bytes(track)
-    render(n, story["lines"], files, audio, times, video)
-    vault.put(key + "short.mp4", video.read_bytes())
+    with stage(vault, key[:-1], "images"):
+        references = {}
+        for kind, j in (("boy", 4), ("teacher", 1), ("robot", 7)):
+            references[kind] = folder / (kind + ".png")
+            references[kind].write_bytes(vault.get(f"e001/p{j}.png"))
+        files = []
+        for i in range(8):
+            name = key + f"p{i}.jpg"
+            data = vault.get(name)
+            if not data:
+                line = story["lines"][i].lower()
+                kind = (
+                    "teacher"
+                    if "teacher" in line
+                    else "robot"
+                    if "robot" in line or "machine" in line
+                    else "boy"
+                )
+                data = illustrate(runner.cfg, season, story, i, references[kind])
+                vault.put(name, data)
+            path = folder / f"p{i}.jpg"
+            path.write_bytes(data)
+            files.append(path)
+    with stage(vault, key[:-1], "audio"):
+        track = vault.get(key + "voice.mp3")
+        timing = vault.read(key + "times.json")
+        script_hash = hashlib.sha256("\n".join(story["lines"]).encode()).hexdigest()
+        times = timing
+        if isinstance(timing, dict):
+            times = timing.get("starts") if (
+                timing.get("script") == script_hash
+                and timing.get("audio") == hashlib.sha256(track or b"").hexdigest()
+            ) else None
+        if track and times:
+            try:
+                validate_track(track, times, story["lines"])
+            except (ValueError, TypeError, subprocess.SubprocessError):
+                track = None
+        if not track or not times:
+            track, times = voice(story["lines"], vault=vault, key=key, cfg=runner.cfg, folder=folder)
+            vault.put(key + "voice.mp3", track, replace=True)
+            vault.put(key + "times.json", {
+                "script": script_hash, "audio": hashlib.sha256(track).hexdigest(), "starts": times
+            }, replace=True)
+    with stage(vault, key[:-1], "render"):
+        audio = folder / "voice.mp3"
+        audio.write_bytes(track)
+        render(n, story["lines"], files, audio, times, video)
+        vault.put(key + "short.mp4", video.read_bytes())
     return video

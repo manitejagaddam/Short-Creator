@@ -252,6 +252,9 @@ def _parse_pipeline_outcome(line):
 
 
 def diagnostic(line):
+    match = re.fullmatch(r"manga_stage_failed (script|images|audio|render|youtube|follow_up) ([A-Za-z0-9_]{1,60})", line.strip())
+    if match:
+        return {"reason": "manga_" + match[1] + "_failed", "exception": match[2]}
     # Keep only structural evidence. Never persist a traceback's source or raw message.
     frame = re.search(
         r'File "(?:[^"]*/)?([a-zA-Z_0-9]+[.]py)", line ([0-9]+), in ([A-Za-z_0-9<>]+)',

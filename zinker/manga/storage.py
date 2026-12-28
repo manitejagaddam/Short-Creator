@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 import requests
 
-from core.shared.supabase_rest import auth_headers
+from core.shared.supabase_rest import auth_headers, request_with_retry
 
 BUCKET = "zinker-originals"
 SERIES = "last-bench/s01"
@@ -47,9 +47,10 @@ class Vault:
 
     def request(self, method, path, missing=False, **kw):
         headers, _ = auth_headers(self.c, kw.pop("headers", {}))
-        r = self.http.request(
+        r = request_with_retry(
             method,
             self.base + "/" + path,
+            session=self.http,
             headers=headers,
             timeout=(10, 180),
             allow_redirects=False,

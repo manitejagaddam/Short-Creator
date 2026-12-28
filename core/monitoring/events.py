@@ -28,6 +28,8 @@ COUNTERS = {
     "failed_steps",
     "quota_denied",
     "stage_failures",
+    "speech_retries",
+    "speech_failures",
 }
 
 

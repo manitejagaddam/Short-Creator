@@ -44,7 +44,6 @@ import logging
 import os
 import re
 import subprocess
-import time
 import urllib.request
 from core.shared import ai_quota
 import wave
@@ -411,26 +410,15 @@ def _synthesize_edge_tts(
         else:
             asyncio.run(_save(v_name, v_rate, v_pitch))
 
-    attempts = [(voice, rate, "+0Hz"), (voice, "+0%", "+0Hz")]
-    if voice != FALLBACK_EDGE_VOICE:
-        attempts.append((FALLBACK_EDGE_VOICE, "+0%", "+0Hz"))
-    if voice != "en-GB-SoniaNeural":
-        attempts.append(("en-GB-SoniaNeural", "+0%", "+0Hz"))
+    from core.audio.resilience import retry_voice, decode_speech
 
-    last_exc: Exception | None = None
-    for idx, (v_name, v_rate, v_pitch) in enumerate(attempts):
-        try:
-            _run_sync(v_name, v_rate, v_pitch)
-            if out_path.exists() and out_path.stat().st_size > 256:
-                return f"edge_tts:{v_name}"
-        except Exception as exc:
-            last_exc = exc
-            if idx < len(attempts) - 1:
-                time.sleep(0.35)
+    def attempt(name):
+        out_path.unlink(missing_ok=True)
+        _run_sync(name, rate, "+0Hz")
+        decode_speech(out_path.read_bytes(), text)
+        return f"edge_tts:{name}"
 
-    if last_exc is not None:
-        raise last_exc
-    raise RuntimeError(f"Edge TTS failed for speaker={speaker}")
+    return retry_voice(attempt, voice)
 
 
 def _extract_gemini_interactions_audio(data: dict[str, Any]) -> tuple[bytes, str]:

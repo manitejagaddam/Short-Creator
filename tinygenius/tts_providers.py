@@ -632,22 +632,16 @@ class EdgeTTSProvider(TTSProvider):
         return words
 
     def _synthesize_with_backoff(
-        self, text: str, mp3_target: Path, voice: str, rate: str, pitch: str, attempts: int = 4
-    ) -> list[dict[str, Any]]:
-        """Exponential backoff (1s, 2s, 4s) for NoAudioReceived / 403 / transient websocket errors."""
-        last: Exception | None = None
-        for attempt in range(attempts):
-            try:
-                return asyncio.run(self._stream_to_file(text, mp3_target, voice, rate, pitch))
-            except Exception as exc:  # noqa: BLE001 - edge-tts raises many transport-specific types
-                last = exc
-                if attempt == attempts - 1:
-                    break
-                delay = 1.0 * (2**attempt)
-                _LOG.warning("edge-tts failed (%s); retry %d/%d in %.0fs", exc.__class__.__name__, attempt + 1, attempts - 1, delay)
-                time.sleep(delay)
-        assert last is not None
-        raise last
+        self, text: str, mp3_target: Path, voice: str, rate: str, pitch: str, attempts: int = 3
+    ) -> tuple[str, list[dict[str, Any]]]:
+        from core.audio.resilience import retry_voice, decode_speech
+
+        def attempt(name):
+            words = asyncio.run(self._stream_to_file(text, mp3_target, name, rate, pitch))
+            decode_speech(mp3_target.read_bytes(), text)
+            return name, words
+
+        return retry_voice(attempt, voice, attempts=attempts)
 
     def synthesize(
         self,
@@ -671,13 +665,9 @@ class EdgeTTSProvider(TTSProvider):
         if rate:
             active_rate = rate.strip()
 
-        try:
-            words = self._synthesize_with_backoff(text, mp3_target, active_voice, active_rate, active_pitch)
-        except Exception:
-            if (active_rate, active_pitch) != ("+0%", "+0Hz"):
-                words = self._synthesize_with_backoff(text, mp3_target, active_voice, "+0%", "+0Hz", attempts=2)
-            else:
-                raise
+        active_voice, words = self._synthesize_with_backoff(
+            text, mp3_target, active_voice, active_rate, active_pitch
+        )
         self.last_word_boundaries = words
         if output_path.suffix.lower() != ".mp3":
             _convert_audio(mp3_target, output_path)
