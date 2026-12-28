@@ -1,9 +1,15 @@
 """Choose dependencies before installing third-party packages."""
 
 import os
+from pathlib import Path
 import subprocess
 import sys
 import time
+
+if not __package__:
+    _repo_root = str(Path(__file__).resolve().parents[2])
+    if _repo_root not in sys.path:
+        sys.path.insert(0, _repo_root)
 
 
 def _status_helpers():

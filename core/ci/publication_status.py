@@ -4,7 +4,13 @@ import datetime as dt
 import json
 import os
 import re
+import sys
 from pathlib import Path
+
+if not __package__:
+    _repo_root = str(Path(__file__).resolve().parents[2])
+    if _repo_root not in sys.path:
+        sys.path.insert(0, _repo_root)
 
 from core.scheduling.dates import IST, parse_cron_last_fire as parse_cron_last_fire, resolve_target_date
 

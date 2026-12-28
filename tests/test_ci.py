@@ -821,3 +821,39 @@ class WorkflowContracts(unittest.TestCase):
         self.assertEqual(merged_cfg["existing_key"], "keep")
         self.assertEqual(merged_cfg["slot_recommendations"], slot_recs)
         self.assertEqual(merged_cfg["weekly_report"], weekly)
+
+    def test_execution_plan_direct_script_without_pythonpath(self):
+        import os
+        import subprocess
+        import sys
+        from tempfile import TemporaryDirectory
+
+        repo_root = Path(__file__).resolve().parents[1]
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        with TemporaryDirectory() as tmp:
+            gh_out = Path(tmp) / "gh_output.txt"
+            gh_sum = Path(tmp) / "gh_summary.md"
+            env.update(
+                {
+                    "EVENT_NAME": "workflow_dispatch",
+                    "INPUT_CHANNEL": "tiny_genius",
+                    "INPUT_ACTION": "run_catchup",
+                    "INPUT_SLOT": "slot_4_1630",
+                    "INPUT_DRY_RUN": "true",
+                    "INPUT_FORCE": "false",
+                    "INPUT_EP": "",
+                    "INPUT_DATE": "2026-12-28",
+                    "GITHUB_OUTPUT": str(gh_out),
+                    "GITHUB_STEP_SUMMARY": str(gh_sum),
+                }
+            )
+            res = subprocess.run(
+                [sys.executable, "core/ci/execution_plan.py"],
+                cwd=repo_root,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stderr or res.stdout)
+            self.assertIn("mode=", gh_out.read_text(encoding="utf8"))
