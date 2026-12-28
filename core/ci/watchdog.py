@@ -1086,6 +1086,12 @@ def _evaluate_day(
         "expected_total": spec.daily_quota,
         "delivered_slots": fully_delivered_slots,
         "missing_slots": missing_slots,
+        "complete": active_slot_ids <= active_delivered,
+        "recovering_slots": [
+            slot for slot, hhmm in spec.slots
+            if is_today and slot not in known_delivered
+            and hhmm <= now_ist.strftime("%H:%M") and slot not in due_slots
+        ],
         "latest_create_scripts": latest_create["outcome"] if latest_create else "missing",
         "latest_create_time": latest_create["time_ist"] if latest_create else "",
         "latest_long_step": latest_long["outcome"] if latest_long else "missing",
@@ -1213,7 +1219,7 @@ def run_probe(
         if is_recovered:
             recovered_diagnostics.append(finding)
         else:
-            active_diagnostics.append(finding)
+            active_diagnostics.append(dict(finding, date=run.get("date"), kind=run.get("kind")) if run else finding)
             reasons_str = ", ".join(finding["reasons"]) or f"exit={finding['exit']}"
             issues.append(
                 f"diagnostics deferral: module={finding['module']} "
@@ -1275,6 +1281,61 @@ def run_probe(
     }
 
 
+def delivery_health(report):
+    """Separate raw diagnostics from the delivery alert decision used by Actions."""
+    days = report.get("days")
+    if not days:
+        return report
+    today = report["target_date"]
+    previous = report["previous_date"]
+    current = days[today]
+    prior = days[previous]
+    recovering = current.get("recovering_slots", [])
+    nonblocking_runs = {
+        f"run={item['run_id']}/{item['attempt']} "
+        for item in report.get("diagnostics_deferrals", [])
+        if (item.get("date") == previous and prior.get("complete"))
+        or (item.get("date") == today and item.get("kind") == "slot"
+            and (current.get("complete") or (recovering and not current["missing_slots"])))
+    }
+    observable = report.get("supa_state") == "ok" or report.get("delivery_state") == "ok"
+    warnings, critical = [], []
+    for issue in report.get("issues", []):
+        if issue.startswith(previous + ":") and prior.get("complete") and any(
+            marker in issue for marker in (" run ", "receipt_missing", "continue-on-error", "create_scripts", "long_step", "nightly")
+        ):
+            warnings.append(issue)
+        elif issue.startswith("diagnostics deferral:") and (
+            "module=core.ci.long_script " in issue or any(key in issue for key in nonblocking_runs)
+        ):
+            warnings.append(issue)
+        elif issue.startswith(today + ":") and (
+            "nightly " in issue or "Prepare long script" in issue or
+            (current.get("complete") and any(k in issue for k in (
+                "no create_scripts", "create_scripts ", "slot run", "receipt_missing", "long_step ")))
+        ):
+            warnings.append(issue)
+        elif recovering and not current["missing_slots"] and issue.startswith(today + ":") and (
+            "slot run" in issue or "receipt_missing" in issue
+        ):
+            warnings.append(issue)
+        else:
+            critical.append(issue)
+    if critical or (observable and any(day["missing_slots"] for day in days.values())):
+        status = "unhealthy"
+    elif not observable or report.get("degraded_reasons"):
+        status = "degraded"
+    elif recovering:
+        status = "recovering"
+    elif warnings:
+        status = "warning"
+    else:
+        status = "healthy"
+    return dict(report, status=status, healthy=status=="healthy",
+                diagnostics_status=report["status"], warnings=warnings,
+                critical_issues=critical, recovering_slots=recovering)
+
+
 def format_summary(reports: list[dict[str, Any]], run_url: str = "") -> str:
     """Render a sanitized Markdown summary table covering both target and previous dates."""
     checked_at = reports[0].get("checked_at_ist", "unknown") if reports else "unknown"
@@ -1309,6 +1370,9 @@ def format_summary(reports: list[dict[str, Any]], run_url: str = "") -> str:
         issues_str = "; ".join(redact_secrets(i) for i in (r.get("issues") or []))
         if not issues_str and r.get("status") == "degraded":
             issues_str = "degraded: " + ", ".join(r.get("degraded_reasons") or ["incomplete checks"])
+        if r.get("recovering_slots"):
+            grace = "Within grace window for " + ", ".join(r["recovering_slots"])
+            issues_str = f"{issues_str}. {grace}" if issues_str else grace
         issues_str = issues_str or "none"
         lines.append(
             f"| `{r['channel']}` | **{r['status']}** | `{ready_str}` | `{deliv_str}` "
@@ -1329,7 +1393,7 @@ def sync_alert_issue(
 ) -> tuple[str, int]:
     """Update/create alert issue on unhealthy, preserve on degraded, close only when all healthy."""
     unhealthy = [r for r in reports if r.get("status") == "unhealthy"]
-    degraded = [r for r in reports if r.get("status") == "degraded"]
+    degraded = [r for r in reports if r.get("status") in {"degraded", "warning", "recovering"}]
     expected_channels = set(DEFAULT_WORKFLOWS)
     seen_channels = {r.get("channel") for r in reports}
     all_healthy = (
@@ -1416,10 +1480,9 @@ def sync_alert_issue(
 
     if degraded:
         # Never treat degraded as healthy: keep any open alert issue open.
-        print(
-            "::warning::Daily watchdog status is degraded (never treated as healthy); open alert issues remain open."
-        )
-        return "degraded", 0
+        state = next(s for s in ("degraded", "recovering", "warning") if any(r["status"] == s for r in degraded))
+        print(f"::warning::Daily watchdog status is {state}. Existing alerts remain open.")
+        return state, 0
 
     if all_healthy and existing and repo:
         num = str(existing[0]["number"])
@@ -1480,6 +1543,7 @@ def main(argv: list[str] | None = None) -> int:
         target_date=args.target_date or os.environ.get("INPUT_TARGET_DATE", ""),
         repo=args.repo,
     )
+    result = delivery_health(result)
     if args.out:
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)

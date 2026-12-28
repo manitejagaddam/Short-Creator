@@ -66,14 +66,17 @@ def gemini_lines(lines, vault, key, cfg, folder):
         digest = hashlib.sha256(line.encode()).hexdigest()[:20]
         name = f"{key}voice_{index}_{digest}.mp3"
         clip = vault.get(name)
+        if clip:
+            try:
+                decoded = decode_speech(clip, line)
+            except (ValueError, subprocess.CalledProcessError):
+                clip = None
         if not clip:
             path = Path(folder) / f"clip_{index}.mp3"
             _synthesize_gemini_tts(line, path, api_key, lang="en-IN", channel_cfg=cfg)
             clip = path.read_bytes()
             decoded = decode_speech(clip, line)
             vault.put(name, clip, replace=True)
-        else:
-            decoded = decode_speech(clip, line)
         times.append(len(pcm) / 48000)
         pcm.extend(decoded)
     audio = subprocess.run(

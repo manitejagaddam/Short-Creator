@@ -217,6 +217,7 @@ jobs:
           inputs.channel == 'tiny_genius' && inputs.action == 'long_step' && 105 || 60 }}
     env:
       PYTHONUTF8: '1'
+      LONG_RESEARCH_FALLBACK: "1"
       AI_CHANNEL: ${{ inputs.channel }}
       AI_QUOTA_STORE: supabase
       MEDIA_CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}

@@ -526,6 +526,23 @@ class TestResumableCheckpointsT7(unittest.TestCase):
                 out = tg_lr.run_long_step(runner, ep_id=9, dry_run=False, mode="script")
                 self.assertEqual(out["status"], protected)
 
+            # Only a fresh, unverified topic can rotate, once per invocation.
+            data_path.write_text('{"episodes":[]}', encoding="utf-8")
+            def missing_sources(title):
+                return tg_le.LongDraftDeferred(
+                    "Not enough independent sources", draft=None, has_verified_facts=False,
+                    reason_code="not_enough_sources", topic_title=title,
+                )
+            with patch.dict("os.environ", {"LONG_RESEARCH_FALLBACK": "1"}), patch(
+                "tinygenius.long_runner.generate_long_episode",
+                side_effect=[missing_sources("Moon tides"), missing_sources("Mars orbit")],
+            ) as generate:
+                with self.assertRaisesRegex(ValueError, "Not enough independent sources"):
+                    tg_lr.run_long_step(runner, dry_run=False, mode="script")
+                self.assertEqual(generate.call_count, 2)
+                self.assertIn("Moon tides", generate.call_args.kwargs["excluded_topic_keys"])
+                self.assertEqual(len(json.loads(data_path.read_text())["deferred_topics"]), 2)
+
             # TARGET_DATE env overrides runner.now().date() for cooldown scoping
             data_path.write_text('{"episodes":[]}', encoding="utf-8")
             with patch.dict("os.environ", {"TARGET_DATE": "2026-12-25"}), \

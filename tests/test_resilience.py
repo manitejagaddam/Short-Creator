@@ -32,6 +32,28 @@ class Resilience(unittest.TestCase):
         self.assertEqual(synth.call_count, 4)
         fallback.assert_called_once_with()
 
+    def test_corrupt_checkpoint_replaces_only_damaged_line(self):
+        vault = Mock()
+        vault.get.side_effect = [b"broken", b"ok"]
+        with (
+            TemporaryDirectory() as tmp,
+            patch.object(
+                voice, "decode_speech", side_effect=[ValueError(), b"one", b"two"]
+            ),
+            patch.object(voice, "validate_track"),
+            patch(
+                "zinker.audio_engine._synthesize_gemini_tts",
+                side_effect=lambda text, path, *args, **kwargs: path.write_bytes(
+                    b"repaired"
+                ),
+            ) as synth,
+            patch.object(voice.subprocess, "run"),
+        ):
+            voice.gemini_lines(["one", "two"], vault, "test/", Mock(), tmp)
+            synth.assert_called_once()
+            vault.put.assert_called_once()
+            self.assertEqual(vault.put.call_args.args[1], b"repaired")
+
     @patch("core.audio.resilience.subprocess.run")
     def test_invalid_audio(self, run):
         for data in (b"", b"short", b"silent"):

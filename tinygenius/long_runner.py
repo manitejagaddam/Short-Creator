@@ -325,17 +325,32 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
 
         cooled_keys = _active_cooldown_keys(state, today_iso)
         try:
-            generated = generate_long_episode(
-                LLMClient(runner.cfg.get_llm_config()),
-                eid,
-                shorts,
-                other_longs,
-                day=today,
-                draft=ep if resuming_draft else None,
-                on_checkpoint=_on_checkpoint,
-                now=runner.now(),
-                excluded_topic_keys=cooled_keys,
-            )
+            client = LLMClient(runner.cfg.get_llm_config())
+            for attempt in range(2):
+                try:
+                    generated = generate_long_episode(
+                        client,
+                        eid,
+                        shorts,
+                        other_longs,
+                        day=today,
+                        draft=ep if resuming_draft else None,
+                        on_checkpoint=_on_checkpoint,
+                        now=runner.now(),
+                        excluded_topic_keys=cooled_keys,
+                    )
+                    break
+                except LongDraftDeferred as deferred:
+                    if (attempt or resuming_draft or deferred.has_verified_facts
+                            or deferred.reason_code != "not_enough_sources"
+                            or not deferred.topic_title
+                            or os.getenv("LONG_RESEARCH_FALLBACK") != "1"):
+                        raise
+                    # Rotate only an unverified fresh topic, never a verified draft.
+                    _record_deferred_topic(state, topic_key=deferred.topic_title,
+                        target_date_iso=today_iso, reason_code=deferred.reason_code)
+                    atomic_write_json(path, state)
+                    cooled_keys = [*cooled_keys, deferred.topic_title]
         except Exception as exc:
             draft_doc = exc.draft if isinstance(exc, LongDraftDeferred) else None
             has_verified = bool(isinstance(exc, LongDraftDeferred) and exc.has_verified_facts and isinstance(draft_doc, dict))

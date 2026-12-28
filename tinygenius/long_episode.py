@@ -1,5 +1,8 @@
 """Evidence-backed Tiny Genius deep dives. Long series numbering is independent of Shorts."""
 import copy
+import os
+import time
+from core.generation import research
 import datetime as dt
 import json
 import re
@@ -491,6 +494,9 @@ def verify_facts(outline, ask, *, category=None, topic_reference=None):
     drop_syndicated = 0
     drop_unsafe = 0
     search_status = "unknown"
+    secondary = os.getenv("LONG_RESEARCH_FALLBACK") == "1"
+    cache_id = research.cache_key(queries, category, topic_reference) if secondary else None
+    links = [research.result_url((topic_reference or {}).get("url"))] if isinstance(topic_reference,dict) else []
 
     def _tally_rows(rows_to_check):
         nonlocal raw_rows, drop_non_https, drop_no_body, drop_dup_host, drop_syndicated, drop_unsafe
@@ -501,6 +507,9 @@ def verify_facts(outline, ask, *, category=None, topic_reference=None):
                 drop_no_body += 1
                 continue
             href = str(row.get("href") or "").strip()
+            if secondary:
+                href = research.result_url(href)
+                links.append(href)
             body = str(row.get("body") or "").strip()
             title = str(row.get("title") or "").strip()
             host = _normalize_host(href)
@@ -541,6 +550,10 @@ def verify_facts(outline, ask, *, category=None, topic_reference=None):
     for query in queries:
         if is_unsafe_educational_text(query, devotional=is_devotional):
             raise ValueError("Unsafe research query")
+    if secondary:
+        _tally_rows(research.cached(cache_id, time.time()))
+    from_cache = len(sources) >= 2
+    for query in (() if from_cache else queries):
         reset_last_search_meta()
         # Fetch unfiltered rows so every rejection reason is counted accurately before falling through.
         rows = ddg_text(query, max_results=6, safesearch="on", timelimit=None)
@@ -560,6 +573,8 @@ def verify_facts(outline, ask, *, category=None, topic_reference=None):
             html_meta = get_last_search_meta()
             _merge_search_status(html_meta, bool(html_rows))
             _tally_rows(html_rows)
+    if secondary and len(sources) < 2 and queries:
+        _tally_rows(research.secondary_sources(queries[0], links))
     if len(sources) < 2:
         raise ValueError(
             "Not enough independent sources for deep dive "
@@ -633,6 +648,11 @@ def verify_facts(outline, ask, *, category=None, topic_reference=None):
             unique_quotes.add(norm_quote)
             unique_urls.add(top_sources[idx]["url"])
         if len(unique_urls) >= 2 and len(unique_quotes) >= 4:
+            if secondary and not from_cache:
+                research.cached(cache_id, time.time(), save=[
+                    dict(href=s["url"], body=s["body"]) for s in top_sources
+                    if s["url"] in unique_urls
+                ])
             return facts
         last_counts = (
             len(top_sources),
