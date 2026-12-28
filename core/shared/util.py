@@ -230,7 +230,20 @@ def next_pacific_midnight(now_utc: dt.datetime | None = None) -> dt.datetime:
     return (next_day.replace(tzinfo=dt.timezone(off))).astimezone(dt.timezone.utc)
 
 
+def read_optional_json_object(path: Path) -> dict[str, Any]:
+    """Read optional metadata, returning an empty mapping for absent or invalid input."""
+    try:
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+    except (OSError, ValueError, RecursionError):
+        pass
+    return {}
+
+
 __all__ = [
+    "read_optional_json_object",
     "GRAPH_API_BASE",
     "GRAPH_API_VERSION",
     "IST_TZ",

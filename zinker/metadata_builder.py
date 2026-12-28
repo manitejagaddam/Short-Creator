@@ -7,11 +7,11 @@ passes through `zinker.name_scrub` and the final result is gated by `assert_name
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import Any
 
+from core.shared.util import read_optional_json_object as _safe_load_json
 from zinker.config import DEFAULT_PLAYLIST_NAME, LEGACY_PLAYLIST_NAMES, TRACK_PLAYLISTS
 from zinker.name_scrub import (
     assert_nameless,
@@ -137,17 +137,6 @@ def _strip_names(text: Any) -> str:
 
 def _strip_names_multiline(text: Any) -> str:
     return scrub_multiline(str(text or "")).strip()
-
-
-def _safe_load_json(path: Path) -> dict[str, Any]:
-    try:
-        if path.is_file():
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                return data
-    except Exception:
-        pass
-    return {}
 
 
 def _track_of(ep: dict[str, Any]) -> str:

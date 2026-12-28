@@ -19,6 +19,7 @@ from typing import Any
 
 import requests
 
+from core.analytics.common import clamp_avg_view_pct as _clamp_avg_view_pct
 from zinker.config import (
     DATA_DIR,
     EPISODES_FILE,
@@ -105,16 +106,6 @@ def _extract_yt_id(url_or_id: str | None) -> str:
         return ""
     m = re.search(r"(?:shorts/|v=|youtu\.be/)([A-Za-z0-9_-]{6,})", raw)
     return m.group(1) if m else (raw if re.fullmatch(r"[A-Za-z0-9_-]{6,20}", raw) else "")
-
-
-def _clamp_avg_view_pct(val: Any) -> float | None:
-    if val is None or val == "":
-        return None
-    try:
-        num = round(float(val), 2)
-    except (TypeError, ValueError):
-        return None
-    return max(0.0, min(999.99, num))
 
 
 def _fetch_youtube_retention_map(

@@ -30,6 +30,14 @@ for channel in tiny zinker; do
 done
 ```
 
+## Following a publishing run
+
+Start with the channel workflow in `.github/workflows/` and the shared `_channel_pipeline.yml`. Follow the action through `core/ci/dispatch.py` to the runner and channel plugin. Use the table below to find the rule or processing step you want to change.
+
+- For a missing upload, separate scheduling from delivery. Check `core/ci/scheduler_status.py` for dispatch eligibility and `core/ci/delivery_health.py` for the receipt and grace-period rules. See [publishing recovery](docs/publishing-recovery.md) before retrying a post.
+- For a script problem, start in the channel's storytelling or long_video package. Keep provider calls in the orchestrator so validators can run offline.
+- For a sound problem, check the channel mix first. Both channels share the normalization algorithm but intentionally use different levels.
+
 ## Where changes belong
 
 | Responsibility | Location |
@@ -44,6 +52,12 @@ done
 | Supabase store and episode column mappings | `core/storage/store.py`, `core/storage/episode_rows.py` |
 | Token checks, data collection, slot optimization and weekly reports | `core/analytics/`, re-exported by `core/telemetry.py` |
 | Workflow decisions, command arguments, isolated credential preparation and state reconciliation | `core/ci/` |
+| Cron interpretation and publication dates | `core/scheduling/dates.py` |
+| Topic cooldowns and bounded deferral history | `core/scheduling/long_topics.py` |
+| Tiny Genius script fields and editorial checks | `tinygenius/storytelling/script_fields.py`, `tinygenius/storytelling/critics.py` |
+| Tiny Genius long-form source checks and act repairs | `tinygenius/long_video/evidence.py`, `tinygenius/long_video/acts.py` |
+| Zinker story pacing and recovery of staged images | `zinker/storytelling/pacing.py`, `zinker/long_video/staging.py` |
+| Shared speech levels, channel mixes and Zinker word alignment | `core/audio/levels.py`, each channel's `audio/mixing.py`, `zinker/audio/alignment.py` |
 | Short-form rendering | `tinygenius/rendering/` and `zinker/cinema_renderer.py` |
 | Long-form planning, staged artwork, captions and encoding | Each channel's `long_runner.py`, `long_episode.py`, `long_video/` and `long_renderer.py` |
 | Shared writing rules and review | `core/generation/`, `core/story_review.py` |

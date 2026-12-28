@@ -8,10 +8,11 @@ when any field is missing.
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import Any
+
+from core.shared.util import read_optional_json_object as _safe_load_json
 
 BRAND_NAME = "Tiny Genius"
 INSTAGRAM_HANDLE = "@tiny_genius_001"
@@ -415,17 +416,6 @@ def _series_profile(series: str, series_key: str = "") -> dict[str, Any]:
 def _clean_title_core(title: str) -> str:
     core = _strip_part_bloat(re.sub(r"\s*#shorts\b", "", title.strip(), flags=re.IGNORECASE))
     return re.sub(r"\s+", " ", core).strip()
-
-
-def _safe_load_json(path: Path) -> dict[str, Any]:
-    try:
-        if path.is_file():
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                return data
-    except Exception:
-        pass
-    return {}
 
 
 def resolve_series_continuity(ep: dict[str, Any]) -> dict[str, Any]:

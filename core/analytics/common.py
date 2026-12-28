@@ -6,8 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from core.config import ChannelConfig
-from core.shared.util import SECRET_PATTERNS_WITH_PARAMS as _SECRET_PATTERNS
-from core.shared.util import parse_iso_dt as _parse_iso_dt
+from core.shared.util import SECRET_PATTERNS_WITH_PARAMS as _SECRET_PATTERNS, parse_iso_dt as _parse_iso_dt
 from core.shared.youtube_core import (
     YT_API_BASE,
 )
@@ -119,3 +118,13 @@ def _iter_recent_jsonl_events(log_paths: list[Path] | None, hours: int = 24) -> 
         except Exception:
             continue
     return events
+
+
+def clamp_avg_view_pct(val: Any) -> float | None:
+    if val is None or val == "":
+        return None
+    try:
+        num = round(float(val), 2)
+    except (TypeError, ValueError):
+        return None
+    return max(0.0, min(999.99, num))

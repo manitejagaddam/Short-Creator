@@ -1,14 +1,25 @@
 """Evidence-backed Tiny Genius deep dives. Long series numbering is independent of Shorts."""
 import copy
-import os
-import time
-from core.generation import research
 import datetime as dt
 import json
+import os
 import re
-from urllib.parse import urlsplit
+import time
 
+from core.generation import research
 from core.monitoring.stages import episode_stage
+from core.shared import web_search as _web_search
+from core.shared.llm_router import is_valid_json_failure_reason
+from core.shared.web_search import (
+    SEARCH_STATUS_PRIORITY,
+    SEARCH_STATUSES,
+    ddg_text,
+    get_last_search_meta,
+    is_unsafe_educational_text,
+    is_unsafe_headline,
+    is_unsafe_visual_prompt,
+    reset_last_search_meta,
+)
 from core.story_prompts import (
     SCENE_ART,
     SHOT_PROGRESSION_GUIDE,
@@ -17,34 +28,29 @@ from core.story_prompts import (
     TINY_DISCOVERY_RULES,
 )
 from core.story_review import DEVOTIONAL_FORBIDDEN_VISUAL_RE
-from core.shared.llm_router import is_valid_json_failure_reason
-from core.shared import web_search as _web_search
-from core.shared.web_search import (
-    SEARCH_STATUSES,
-    SEARCH_STATUS_PRIORITY,
-    ddg_text,
-    get_last_search_meta,
-    is_unsafe_educational_text,
-    is_unsafe_headline,
-    is_unsafe_visual_prompt,
-    reset_last_search_meta,
-)
 from tinygenius.content_brain import load_brain, score_micro_critics
+from tinygenius.long_video.acts import (
+    _ending_instruction,
+    _ending_word_defect,
+    _oversized_act,
+    _repair_field,
+    _spoken_scene_ok,
+    _validate_long_act_part,
+)
+from tinygenius.long_video.evidence import (
+    _body_shingles,
+    _canonicalize_query as _canonicalize_query,
+    _dedupe_queries,
+    _is_syndicated_duplicate,
+    _normalize_evidence_text,
+    _normalize_host,
+    _normalized_alnum,
+    _parse_source_index,
+)
 from tinygenius.queue_planner import TitleIndex
 
 DRAFT_TTL_HOURS = 48
 
-_MULTI_LABEL_PUBLIC_SUFFIXES: frozenset[str] = frozenset({
-    "co.in", "ac.in", "gov.in", "org.in", "net.in", "edu.in", "nic.in", "res.in", "gen.in", "ind.in",
-    "co.uk", "ac.uk", "gov.uk", "org.uk", "net.uk", "me.uk",
-    "com.au", "org.au", "edu.au", "gov.au", "net.au",
-    "co.nz", "org.nz", "govt.nz", "ac.nz",
-    "co.jp", "ac.jp", "go.jp", "or.jp",
-    "co.za", "org.za", "gov.za", "ac.za",
-    "com.br", "org.br", "gov.br",
-    "edu.cn", "gov.cn", "org.cn", "com.cn",
-    "gov.sg", "com.sg", "gc.ca", "or.id", "gov.ph",
-})
 
 _SEARCH_STATUS_PRIORITY = SEARCH_STATUS_PRIORITY
 
@@ -230,107 +236,6 @@ def series_fields(number):
                 use_mascot=number >= 4, tts_lang="te-IN", format="long")
 
 
-_QUOTE_TRANSLATION = str.maketrans({
-    "\u2018": "'",
-    "\u2019": "'",
-    "\u201c": '"',
-    "\u201d": '"',
-})
-
-
-def _normalize_evidence_text(text):
-    return " ".join(text.translate(_QUOTE_TRANSLATION).split()).casefold()
-
-
-def _parse_source_index(raw_idx, limit):
-    if isinstance(raw_idx, bool):
-        return None
-    if isinstance(raw_idx, int):
-        idx = raw_idx
-    elif isinstance(raw_idx, str) and re.fullmatch(r"[0-9]+", raw_idx.strip()):
-        idx = int(raw_idx.strip())
-    else:
-        return None
-    return idx if 0 <= idx < limit else None
-
-
-def _normalize_host(url):
-    host = (urlsplit(url).hostname or "").strip().lower().rstrip(".")
-    if not host:
-        return ""
-    parts = host.split(".")
-    while len(parts) >= 3 and parts[0] in ("www", "m"):
-        parts.pop(0)
-    parts = [p for i, p in enumerate(parts) if not (0 < i < len(parts) - 2 and p == "m")]
-    if len(parts) >= 3 and ".".join(parts[-2:]) in _MULTI_LABEL_PUBLIC_SUFFIXES:
-        return ".".join(parts[-3:])
-    if len(parts) >= 2:
-        return ".".join(parts[-2:])
-    return ".".join(parts)
-
-
-def _canonicalize_query(query):
-    if not isinstance(query, str):
-        return ""
-    text = " ".join(query.split()).strip()
-    if not text or re.search(r"[\u0c00-\u0c7f]", text):
-        return ""
-    canon = re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
-    return canon if re.search(r"[a-z]", canon) else ""
-
-
-def _dedupe_queries(raw_queries, *, limit=3):
-    if not isinstance(raw_queries, list):
-        return [], 0, 0
-    total = 0
-    deduped = []
-    seen = set()
-    for item in raw_queries:
-        if not isinstance(item, str) or not item.strip():
-            continue
-        total += 1
-        canon = _canonicalize_query(item)
-        if not canon or canon in seen:
-            continue
-        seen.add(canon)
-        deduped.append(" ".join(item.split()).strip())
-        if len(deduped) >= limit:
-            break
-    return deduped, total, len(deduped)
-
-
-def _normalized_alnum(text):
-    return re.sub(r"[^a-z0-9]+", " ", _normalize_evidence_text(str(text or ""))).strip()
-
-
-def _body_shingles(norm_text, k=5):
-    tokens = norm_text.split()
-    if len(tokens) < k:
-        return set()
-    return {" ".join(tokens[i:i + k]) for i in range(len(tokens) - k + 1)}
-
-
-def _is_syndicated_duplicate(body, seen_norm_and_shingles):
-    norm = _normalized_alnum(body)
-    if not norm:
-        return False
-    shingles = _body_shingles(norm)
-    for other_norm, other_shingles in seen_norm_and_shingles:
-        if norm == other_norm:
-            return True
-        if min(len(norm), len(other_norm)) >= 60 and (norm in other_norm or other_norm in norm):
-            return True
-        if shingles and other_shingles:
-            inter = len(shingles & other_shingles)
-            if not inter:
-                continue
-            union = len(shingles | other_shingles)
-            min_len = min(len(shingles), len(other_shingles))
-            if (union and inter / union >= 0.55) or (min_len >= 8 and inter / min_len >= 0.70):
-                return True
-    return False
-
-
 def _reason_code_from_message(msg):
     text = str(msg or "")
     m = re.search(r"missing JSON \(([a-z0-9_:]+)\)", text)
@@ -415,11 +320,6 @@ def _draft_within_ttl(draft, now_dt, ttl_hours=DRAFT_TTL_HOURS):
     now_utc = now_dt.astimezone(dt.timezone.utc) if now_dt.tzinfo else now_dt.replace(tzinfo=dt.timezone.utc)
     age = (now_utc - created.astimezone(dt.timezone.utc)).total_seconds()
     return 0 <= age <= ttl_hours * 3600
-
-
-def _spoken_scene_ok(narration, subtitle):
-    return (len(narration.split()) >= 3 and len(subtitle.split()) >= 3
-            and bool(re.search(r"[\u0c00-\u0c7f]", narration)))
 
 
 def _validate_resumed_act(entry, act):
@@ -721,110 +621,6 @@ def next_regular_series(longs):
     previous = next((e["series_key"] for e in reversed(longs)
                      if e.get("series_key") in ("science_mysteries", "animals_inventions")), None)
     return (5, "inventions") if previous == "science_mysteries" else (4, "science")
-
-
-def _oversized_act(part):
-    # Reserve at least 24 words for each of the eight closing scenes.
-    return sum(len(sc["narration"].split()) for sc in part["scenes"]) > 304
-
-
-def _ending_instruction(previous):
-    prior = sum(len(sc["narration"].split()) for sc in previous)
-    minimum, maximum = max(24, 350 - prior), 800 - prior
-    target = min(maximum, max(160, minimum + 16))
-    return (f"Acts 1 and 2 already contain {prior} spoken words. Write {minimum} to {maximum} words "
-            f"across the 8 closing narrations. Aim for {target} total, about {target // 8} per scene. "
-            "Use two short sentences per scene. Count only narration. Develop consequences "
-            "with verified details, without filler. Each cheat_sheet line must be at most 60 characters.")
-
-
-def _ending_word_defect(previous, ending):
-    prior = sum(len(sc["narration"].split()) for sc in previous)
-    count = sum(len(sc["narration"].split()) for sc in ending)
-    if 350 <= prior + count <= 800:
-        return ""
-    return f"Act 3 had {count} spoken words. " + _ending_instruction(previous)
-
-
-def _validate_long_act_part(part, act):
-    if not isinstance(part, dict):
-        return None, "response_not_object"
-    act_scenes = part.get("scenes")
-    if (
-        not isinstance(act_scenes, list)
-        or not 7 <= len(act_scenes) <= 12
-        or not all(isinstance(s, dict) for s in act_scenes)
-    ):
-        return None, "scenes_must_be_7_to_12_objects"
-    cleaned_scenes = []
-    for idx, sc in enumerate(act_scenes, 1):
-        narr = sc.get("narration")
-        sub = sc.get("subtitle_tenglish")
-        title_raw = sc.get("title", "")
-        if not isinstance(narr, str) or not narr.strip():
-            return None, f"scene_{idx}_missing_narration"
-        if not isinstance(sub, str) or not sub.strip():
-            return None, f"scene_{idx}_missing_subtitle_tenglish"
-        if not _spoken_scene_ok(narr, sub):
-            return None, f"scene_{idx}_needs_Telugu_narration_and_matching_subtitle_min_three_words_each"
-        if title_raw is not None and not isinstance(title_raw, str):
-            return None, f"scene_{idx}_invalid_title"
-        cleaned_scenes.append({
-            "title": (title_raw or "").strip(),
-            "narration": narr.strip(),
-            "subtitle_tenglish": sub.strip(),
-        })
-    if act == 2:
-        q = part.get("quiz")
-        if not isinstance(q, str) or not q.strip():
-            return None, "missing_quiz"
-    if act == 3:
-        cs = part.get("cheat_sheet")
-        if (
-            not isinstance(cs, list)
-            or not 2 <= len(cs) <= 4
-            or not all(isinstance(line, str) and 0 < len(line.strip()) <= 60 for line in cs)
-        ):
-            return None, "invalid_cheat_sheet"
-    return {
-        "scenes": cleaned_scenes,
-        "quiz": part["quiz"].strip() if act == 2 else "",
-        "cheat_sheet": [line.strip() for line in part["cheat_sheet"]] if act == 3 else [],
-    }, None
-
-
-def _repair_field(part, act, defect, previous):
-    """Use the existing retry for a small patch only if everything else passes."""
-    match = re.fullmatch(r"scene_(\d+)_missing_subtitle_tenglish", defect)
-    if match:
-        index = int(match[1]) - 1
-        field = "subtitle_tenglish"
-        instruction = "Transliterate this narration into lowercase Roman Telugu, at least three words."
-        data = part["scenes"][index]["narration"]
-    elif defect in ("missing_quiz", "invalid_cheat_sheet"):
-        index = None
-        field = "quiz" if act == 2 else "cheat_sheet"
-        instruction = ("Repeat the spoken quiz from scene 4 as a short question."
-                       if act == 2 else "Summarize only these scenes in three short Tenglish strings, each at most 60 characters.")
-        data = [s["narration"] for s in part["scenes"]]
-    else:
-        return None
-
-    def apply(reply):
-        updated = copy.deepcopy(part)
-        target = updated if index is None else updated["scenes"][index]
-        target[field] = reply.get(field)
-        return updated
-
-    # A probe never enters a checkpoint or the model context.
-    probe = ["a", "b"] if field == "cheat_sheet" else "a b c"
-    checked, _ = _validate_long_act_part(apply({field: probe}), act)
-    if not checked or (act < 3 and _oversized_act(checked)):
-        return None
-    if act == 3 and _ending_word_defect(previous, checked["scenes"]):
-        return None
-    prompt = f"Previous output defect: {defect}. Return only a JSON object with key {field}. {instruction}"
-    return prompt, data, apply
 
 
 @episode_stage("long_story")

@@ -1,14 +1,19 @@
-"""Resume Tiny Genius deep dives from Git checkpoints and isolated Supabase assets."""
+"""Resume Tiny Genius deep dives from cloud checkpoints and isolated Supabase assets."""
 import datetime as dt
 import json
 import os
-import re
+from functools import partial
 
 from core import long_helpers as lh
 from core.monitoring.stages import episode_stage
-from core.shared.llm_router import LLMClient
-from core.shared.ai_quota import image_capacity, workload
 from core.quota.youtube import COST_TABLE, READ_MARGIN_UNITS
+from core.scheduling.long_topics import (
+    active_cooldown_keys as _active_cooldown_keys,
+    record_deferred_topic,
+    resolve_logical_date as _resolve_logical_date,
+)
+from core.shared.ai_quota import image_capacity, workload
+from core.shared.llm_router import LLMClient
 from core.shared.util import atomic_write_json
 from tinygenius import visual_fetcher as media
 from tinygenius.generate_audio import synthesize_long_audio
@@ -22,83 +27,13 @@ from tinygenius.long_episode import (
 from tinygenius.long_renderer import render_long_episode
 from tinygenius.metadata_builder import build_long_upload_metadata
 
+_record_deferred_topic = partial(record_deferred_topic, default_reason="generation_deferred")
 YT_COST = COST_TABLE["upload"] + READ_MARGIN_UNITS + COST_TABLE["thumbnail"] + COST_TABLE["list"]
 _PROTECTED_STATUSES = frozenset({"uploaded", "scheduled", "generated"})
 _DRAFT_KEYS = ("acts", "draft_created_at", "last_stage", "reason_code", "draft_attempts", "draft_attempts_date")
 _DRAFT_BLOB_KEYS = ("acts", "outline", "facts", "draft_created_at", "last_stage")
-_MAX_COOLDOWN_RECORDS = 60
 _MAX_DRAFT_ATTEMPTS = 3
 _MAX_DRAFT_ATTEMPTS_PER_DAY = _MAX_DRAFT_ATTEMPTS
-
-
-def _resolve_logical_date(runner):
-    raw = (os.environ.get("TARGET_DATE") or os.environ.get("INPUT_DATE") or "").strip()
-    if raw:
-        try:
-            from core.ci.publication_status import resolve_target_date
-
-            return resolve_target_date(raw)
-        except Exception:
-            try:
-                return dt.date.fromisoformat(raw[:10])
-            except ValueError:
-                pass
-    return runner.now().date()
-
-
-def _sanitize_topic_key(raw):
-    text = re.sub(r"[^a-z0-9]+", " ", str(raw or "").lower()).strip()
-    return text[:80] if text else "unknown"
-
-
-def _sanitize_reason_code(raw):
-    text = re.sub(r"[^a-z0-9_:]", "", str(raw or "").lower()).strip()
-    return text[:48] if text else "generation_deferred"
-
-
-def _active_cooldown_keys(state, target_date_iso):
-    rows = state.get("deferred_topics")
-    if not isinstance(rows, list):
-        return []
-    out = []
-    seen = set()
-    for row in rows:
-        if not isinstance(row, dict):
-            continue
-        if str(row.get("target_date") or "") != target_date_iso:
-            continue
-        key = _sanitize_topic_key(row.get("topic_key"))
-        if key != "unknown" and key not in seen:
-            seen.add(key)
-            out.append(key)
-    return out
-
-
-def _record_deferred_topic(state, *, topic_key, target_date_iso, reason_code):
-    safe_key = _sanitize_topic_key(topic_key)
-    safe_reason = _sanitize_reason_code(reason_code)
-    rows = state.get("deferred_topics")
-    if not isinstance(rows, list):
-        rows = []
-    for row in rows:
-        if (
-            isinstance(row, dict)
-            and str(row.get("topic_key") or "") == safe_key
-            and str(row.get("target_date") or "") == target_date_iso
-        ):
-            row["reason_code"] = safe_reason
-            row["attempts"] = int(row.get("attempts") or 0) + 1
-            state["deferred_topics"] = rows[-_MAX_COOLDOWN_RECORDS:]
-            return dict(row)
-    entry = {
-        "topic_key": safe_key,
-        "target_date": target_date_iso,
-        "reason_code": safe_reason,
-        "attempts": 1,
-    }
-    rows.append(entry)
-    state["deferred_topics"] = rows[-_MAX_COOLDOWN_RECORDS:]
-    return dict(entry)
 
 
 def budget(runner, shorts, ledger, *, today=None):

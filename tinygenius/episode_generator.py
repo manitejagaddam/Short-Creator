@@ -1,57 +1,41 @@
-"""Reusable end-to-end episode generator for high-retention 9:16 Kids Shorts & Reels.
+"""Coordinate Tiny Genius Short scripts, artwork, narration, mixing and rendering.
 
-Visual & Script Pipeline (ZERO static scene templates or fallback gradients):
-  1. LLM script & scene visual prompts (`Groq openai/gpt-oss-120b` -> `Gemini`, JSON mode with fallback) +
-     deterministic Content Brain critic (LLM only rewrites failing scenes)
-  2. Real per-scene images (generated concurrently, cached by prompt hash, resumable):
-     Cloudflare Workers AI FLUX -> Gemini Image API -> NASA/Pexels
-  3. Voice: Edge-TTS (exact WordBoundary timings) with Whisper fallback on the DRY speech track
-  4. Smooth-ducked synthesised BGM + SFX placed on the real scene timeline, two-pass loudnorm to -14 LUFS
-  5. Postpones cleanly (`EpisodePostponeError`) if LLM or image generation fails rather than posting unfinished shorts.
+Field parsing lives in storytelling.script_fields, voice processing in audio.mixing
+and subtitle timing in rendering.subtitle_timing. Keep provider calls and stage
+ordering here so resumed work follows the same pipeline as fresh generation.
 """
 
 from __future__ import annotations
 
-from core.monitoring.stages import timed
-from core.monitoring.events import record as measure
-from core.audio.checkpoints import AudioCheckpoint
-from tinygenius.rendering.subtitle_timing import (
-    _TELUGU_SCRIPT_RE as _TELUGU_SCRIPT_RE,
-    _SPLIT_DASH_RE as _SPLIT_DASH_RE,
-    _norm_tok as _norm_tok,
-    _split_script_tokens_for_wb as _split_script_tokens_for_wb,
-    align_boundaries_to_script as align_boundaries_to_script,
-    _scene_start_word_indices as _scene_start_word_indices,
-    _map_scene_words_to_tenglish as _map_scene_words_to_tenglish,
-    scene_boundaries_from_words as scene_boundaries_from_words,
-    _SUBTITLE_STOPWORDS as _SUBTITLE_STOPWORDS,
-    _subtitle_highlights as _subtitle_highlights,
-    _resolve_subtitle_style as _resolve_subtitle_style,
-    _compute_scene_timeline as _compute_scene_timeline,
-    _remap_tenglish_words_to_telugu as _remap_tenglish_words_to_telugu,
-    _build_kinetic_subtitles_from_words as _build_kinetic_subtitles_from_words,
-)
 import asyncio
 import hashlib
 import json
-import logging
 import math
 import os
 import re
 import subprocess
 import threading
 import uuid
-from contextvars import copy_context
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from pathlib import Path
 from typing import Any
 
 import cv2
 import numpy as np
 
+from core.audio.checkpoints import AudioCheckpoint
+from core.monitoring.events import record as measure
+from core.monitoring.stages import timed
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 from core.shared.util import atomic_write_json
 from core.shared.whisper_align import build_srt_chunks
+from tinygenius.audio.mixing import (
+    _apply_voice_clarity_eq,
+    _normalize_active_speech_rms,
+    _shape_bgm_vocal_pocket,
+    _trim_start_samples,
+)
 from tinygenius.content_brain import (
     SCRIPT_SPEC,
     build_script_brain_context,
@@ -74,6 +58,33 @@ from tinygenius.generate_audio import (
 from tinygenius.llm_router import generate_json_best
 from tinygenius.output_paths import episode_media_rel
 from tinygenius.pipeline_logger import get_logger, log_event, stage_timer
+from tinygenius.rendering.shorts import (
+    _load_broll_frames as _load_broll_frames,
+    _load_scene_visual_tracks as _load_scene_visual_tracks,
+    _sample_scene_frame as _sample_scene_frame,
+    render_short,
+)
+from tinygenius.rendering.subtitle_timing import (
+    _SPLIT_DASH_RE as _SPLIT_DASH_RE,
+    _SUBTITLE_STOPWORDS as _SUBTITLE_STOPWORDS,
+    _TELUGU_SCRIPT_RE as _TELUGU_SCRIPT_RE,
+    _build_kinetic_subtitles_from_words as _build_kinetic_subtitles_from_words,
+    _compute_scene_timeline as _compute_scene_timeline,
+    _map_scene_words_to_tenglish as _map_scene_words_to_tenglish,
+    _norm_tok as _norm_tok,
+    _remap_tenglish_words_to_telugu as _remap_tenglish_words_to_telugu,
+    _resolve_subtitle_style as _resolve_subtitle_style,
+    _scene_start_word_indices as _scene_start_word_indices,
+    _split_script_tokens_for_wb as _split_script_tokens_for_wb,
+    _subtitle_highlights as _subtitle_highlights,
+    align_boundaries_to_script as align_boundaries_to_script,
+    scene_boundaries_from_words as scene_boundaries_from_words,
+)
+from tinygenius.storytelling.script_fields import (
+    _normalize_cheat_sheet,
+    _parse_script_payload,
+    _resolve_guess_prompt,
+)
 from tinygenius.tts_providers import (
     GEMINI_TELUGU_ROLE_POOL,
     GEMINI_TELUGU_VOICE_CATALOG,
@@ -86,22 +97,16 @@ from tinygenius.tts_providers import (
     resolve_edge_tts_voice,
 )
 from tinygenius.visual_fetcher import (
+    HEIGHT,
+    WIDTH,
+    build_scene_prompt,
     fetch_third_party_visual,  # noqa: F401  # re-exported for tests/test_script_creator.py
     generate_cloudflare_scene_image,
     generate_gemini_scene_image,
     has_scene_visual_detail,
     is_nasa_space_episode,
-    build_scene_prompt,
-    WIDTH,
-    HEIGHT,
 )
 from tinygenius.whisper_sync import transcribe_word_timestamps
-from tinygenius.rendering.shorts import (
-    _load_broll_frames as _load_broll_frames,
-    _load_scene_visual_tracks as _load_scene_visual_tracks,
-    _sample_scene_frame as _sample_scene_frame,
-    render_short,
-)
 
 
 class EpisodePostponeError(RuntimeError):
@@ -282,143 +287,6 @@ _CATEGORY_RULES = {
         "(school bus, pizza slice, cricket field). Facts must be correct; no brand promotion; no unsafe DIY."
     ),
 }
-
-
-_PART_BLOAT_RE = re.compile(
-    r"(?:\[\s*Part\s+\d+\s+of\s+\d+\s*\]|\(\s*Part\s+\d+\s+of\s+\d+\s*\)|\bPart\s+\d+\s+of\s+\d+\b)",
-    re.IGNORECASE,
-)
-
-
-def _clip_at_word_boundary(text: str, max_len: int) -> str:
-    cleaned = _PART_BLOAT_RE.sub("", str(text or "")).replace("#shorts", "").replace("#Shorts", "")
-    cleaned = re.sub(r"[*_`]+", "", cleaned)
-    cleaned = re.sub(r"\s+", " ", cleaned).strip(" \t\r\n,;:-–—|•")
-    if len(cleaned) <= max_len:
-        return cleaned
-    words = cleaned.split()
-    out: list[str] = []
-    cur_len = 0
-    for w in words:
-        add_len = len(w) + (1 if out else 0)
-        if cur_len + add_len > max_len:
-            break
-        out.append(w)
-        cur_len += add_len
-    if out:
-        return " ".join(out).rstrip(" ,;:-–—|•")
-    return cleaned[:max_len].rstrip(" ,;:-–—|•")
-
-
-def _build_fallback_cheat_sheet(ep: dict[str, Any]) -> dict[str, Any]:
-    """Deterministically build a saveable 2-3 bullet (<=38 chars each) cheat-sheet from `title` + `takeaway`."""
-    raw_title = str(ep.get("title") or ep.get("youtube_title") or "Quick Recap").strip()
-    title = _clip_at_word_boundary(raw_title, 42) or "Quick Recap"
-
-    takeaway = str(ep.get("takeaway") or "").strip()
-    takeaway_clean = _PART_BLOAT_RE.sub("", takeaway)
-    takeaway_clean = re.sub(r"[*_`]+", "", takeaway_clean)
-    takeaway_clean = re.sub(r"\s+", " ", takeaway_clean).strip()
-
-    raw_clauses = [
-        c.strip(" ,;:-–—|•")
-        for c in re.split(r"[.!?]+|[;—–]+|,\s+", takeaway_clean)
-        if c.strip(" ,;:-–—|•")
-    ]
-    bullets: list[str] = []
-    for clause in raw_clauses:
-        if len(clause) <= 38:
-            if len(clause) >= 8:
-                bullets.append(clause)
-        else:
-            words = clause.split()
-            cur: list[str] = []
-            cur_len = 0
-            for w in words:
-                add_len = len(w) + (1 if cur else 0)
-                if cur and cur_len + add_len > 38:
-                    chunk = " ".join(cur).strip(" ,;:-–—")
-                    if len(chunk) >= 8:
-                        bullets.append(chunk)
-                    cur = [w]
-                    cur_len = len(w)
-                else:
-                    cur.append(w)
-                    cur_len += add_len
-                if len(bullets) >= 3:
-                    break
-            if cur and len(bullets) < 3:
-                chunk = _clip_at_word_boundary(" ".join(cur), 38)
-                if len(chunk) >= 8:
-                    bullets.append(chunk)
-        if len(bullets) >= 3:
-            break
-
-    if len(bullets) < 2:
-        hook_fallback = _clip_at_word_boundary(str(ep.get("hook") or ""), 38)
-        if len(hook_fallback) >= 8 and hook_fallback.lower() not in {b.lower() for b in bullets}:
-            bullets.append(hook_fallback)
-    if len(bullets) < 2:
-        title_bullet = _clip_at_word_boundary(raw_title, 38)
-        if len(title_bullet) >= 8 and title_bullet.lower() not in {b.lower() for b in bullets}:
-            bullets.append(title_bullet)
-    if not bullets:
-        bullets = ["Save this short for quick recap!"]
-    if len(bullets) == 1:
-        bullets.append("Share with friends & family!")
-
-    return {
-        "title": title,
-        "bullets": [_clip_at_word_boundary(b, 38) for b in bullets[:3] if _clip_at_word_boundary(b, 38)],
-    }
-
-
-def _normalize_cheat_sheet(raw: Any, ep: dict[str, Any]) -> dict[str, Any]:
-    """Validate/normalize LLM `cheat_sheet` (`<=38 char` bullets) with deterministic fallback."""
-    fallback = _build_fallback_cheat_sheet(ep)
-    if not isinstance(raw, dict):
-        return fallback
-    title = _clip_at_word_boundary(str(raw.get("title") or ""), 44) or fallback["title"]
-    raw_bullets = raw.get("bullets")
-    bullets: list[str] = []
-    if isinstance(raw_bullets, (list, tuple)):
-        for item in raw_bullets:
-            b = _clip_at_word_boundary(str(item or ""), 38)
-            if len(b) >= 4 and b.lower() not in {x.lower() for x in bullets}:
-                bullets.append(b)
-            if len(bullets) >= 3:
-                break
-    if len(bullets) < 2:
-        for fb in fallback["bullets"]:
-            if fb.lower() not in {x.lower() for x in bullets}:
-                bullets.append(fb)
-            if len(bullets) >= 2:
-                break
-    return {"title": title, "bullets": bullets[:3]}
-
-
-def _resolve_guess_prompt(ep: dict[str, Any], raw: Any = None) -> str:
-    candidate = _clip_at_word_boundary(str(raw or ep.get("guess_prompt") or ""), 64)
-    if len(candidate) >= 6:
-        return candidate
-    raw_lang = str(ep.get("tts_lang") or os.getenv("EDGE_TTS_LANG") or "te-IN").strip()
-    if normalize_edge_lang(raw_lang) == "te-IN":
-        return "A na B na? Munduga guess cheyandi!"
-    return "A or B? Guess before the reveal!"
-
-
-def _parse_script_payload(parsed: Any) -> tuple[list[Any] | None, dict[str, Any]]:
-    """Accept a 7-12 scene JSON array (legacy) or `{"scenes": [...], "quiz_question": ..., "keywords": [...], "guess_prompt": ..., "cheat_sheet": {...}}`."""
-    if isinstance(parsed, dict):
-        scenes = parsed.get("scenes")
-        extras = {
-            k: parsed.get(k)
-            for k in ("quiz_question", "keywords", "guess_prompt", "cheat_sheet")
-        }
-        return (scenes if isinstance(scenes, list) else None), extras
-    if isinstance(parsed, list):
-        return parsed, {}
-    return None, {}
 
 
 @timed("story")
@@ -892,113 +760,6 @@ def _render_scenes_for_episode(
 # ----------------------------------------------------------------------------------------------
 # Timing: word timelines, scene boundaries, subtitles
 # ----------------------------------------------------------------------------------------------
-def _trim_start_samples(samples: np.ndarray, threshold: float = 0.008, pre_pad_sec: float = 0.04) -> int:
-    """Leading samples removed by `trim_silence` (mirrors its formula) so word timings can be re-based."""
-    idx = np.where(np.abs(samples) > threshold)[0]
-    if len(idx) == 0:
-        return 0
-    return max(0, int(idx[0]) - int(pre_pad_sec * SAMPLE_RATE))
-
-
-def _apply_voice_clarity_eq(voice_mono: np.ndarray, *, long_form: bool = False) -> np.ndarray:
-    """Apply broadcast vocal presence EQ, boxiness cleanup, smooth compression & safety limiting."""
-    if len(voice_mono) == 0:
-        return voice_mono
-    raw_in = np.ascontiguousarray(voice_mono, dtype=np.float32).tobytes()
-    af = (
-        "highpass=f=90,"
-        "equalizer=f=245:t=q:w=1.2:g=-2.6,"
-        "equalizer=f=2750:t=q:w=1.1:g=2.6,"
-        "equalizer=f=6200:t=q:w=1.0:g=1.6,"
-        "acompressor=threshold=-18dB:ratio=3.0:attack=8:release=110:makeup=1.5,"
-        "alimiter=limit=0.89:attack=3:release=50"
-    )
-    if long_form:
-        af = af.replace("f=2750:t=q:w=1.1:g=2.6", "f=3200:t=q:w=1.1:g=3")
-    try:
-        res = subprocess.run(
-            [
-                "ffmpeg", "-nostdin", "-v", "error",
-                "-f", "f32le", "-ac", "1", "-ar", str(SAMPLE_RATE), "-i", "pipe:0",
-                "-af", af,
-                "-f", "f32le", "-acodec", "pcm_f32le", "-ac", "1", "-ar", str(SAMPLE_RATE), "pipe:1",
-            ],
-            input=raw_in,
-            capture_output=True,
-            check=True,
-        )
-        if res.stdout:
-            out = np.frombuffer(res.stdout, dtype=np.float32).copy()
-            if len(out) >= len(voice_mono):
-                return out[: len(voice_mono)]
-            padded = np.zeros_like(voice_mono)
-            padded[: len(out)] = out
-            return padded
-    except Exception as exc:
-        logging.getLogger("tinygenius.episode_generator").warning(
-            "Voice clarity EQ ffmpeg filter failed (%s); falling back to raw speech.", exc
-        )
-    return voice_mono
-
-
-def _normalize_active_speech_rms(
-    speech: np.ndarray,
-    target_rms: float = 0.185,
-    max_peak: float = 0.86,
-) -> np.ndarray:
-    """Scale active speech regions consistently so TTS voices stay upfront regardless of transient peaks."""
-    if len(speech) == 0:
-        return speech
-    out = np.asarray(speech, dtype=np.float32).copy()
-    active = out[np.abs(out) > 0.015]
-    if active.size < 64:
-        active = out
-    rms = float(np.sqrt(np.mean(active**2))) if active.size else 0.0
-    if rms > 1e-5:
-        out *= target_rms / rms
-    peak = float(np.max(np.abs(out)))
-    if peak > max_peak:
-        excess = np.maximum(0.0, np.abs(out) - max_peak)
-        capped = max_peak + 0.06 * np.tanh(excess / 0.12)
-        out = np.where(np.abs(out) > max_peak, np.sign(out) * capped, out)
-        p2 = float(np.max(np.abs(out)))
-        if p2 > 0.94:
-            out *= 0.94 / p2
-    return out.astype(np.float32)
-
-
-def _shape_bgm_vocal_pocket(music_buf: np.ndarray) -> np.ndarray:
-    """Carve a clean mid-band vocal pocket in stereo BGM so narrator consonants never compete with music."""
-    if len(music_buf) == 0:
-        return music_buf
-    raw_in = np.ascontiguousarray(music_buf, dtype=np.float32).tobytes()
-    af = "highpass=f=75,equalizer=f=1100:t=q:w=0.8:g=-3.5,lowpass=f=8500"
-    try:
-        res = subprocess.run(
-            [
-                "ffmpeg", "-nostdin", "-v", "error",
-                "-f", "f32le", "-ac", "2", "-ar", str(SAMPLE_RATE), "-i", "pipe:0",
-                "-af", af,
-                "-f", "f32le", "-acodec", "pcm_f32le", "-ac", "2", "-ar", str(SAMPLE_RATE), "pipe:1",
-            ],
-            input=raw_in,
-            capture_output=True,
-            check=True,
-        )
-        if res.stdout:
-            out = np.frombuffer(res.stdout, dtype=np.float32).reshape(-1, 2).copy()
-            if len(out) >= len(music_buf):
-                return out[: len(music_buf)]
-            padded = np.zeros_like(music_buf)
-            padded[: len(out)] = out
-            return padded
-    except Exception as exc:
-        logging.getLogger("tinygenius.episode_generator").warning(
-            "BGM vocal pocket ffmpeg filter failed (%s); falling back to unshaped BGM.", exc
-        )
-    return music_buf
-
-
 _SCENE_DEFAULT_STYLES = (
     "curious, leaning in, hook listener right away",
     "lively storyteller building tension",

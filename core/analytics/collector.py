@@ -13,12 +13,12 @@ from core.analytics.common import (
     _load_json_safe,
     _save_json_atomic,
     _youtube_reauth_command,
+    clamp_avg_view_pct as _clamp_avg_view_pct,
     redact_secrets,
 )
 from core.config import ChannelConfig
 from core.plugins.base import CreativePlugin
-from core.shared.util import GRAPH_API_BASE
-from core.shared.util import channel_now as _channel_now
+from core.shared.util import GRAPH_API_BASE, channel_now as _channel_now
 from core.shared.youtube_core import (
     YT_API_BASE,
     load_client_config,
@@ -40,16 +40,6 @@ def _normalize_title_key(title: str | None) -> str:
     cleaned = re.sub(r"\s*#shorts\b", "", str(title or ""), flags=re.IGNORECASE)
     text = unicodedata.normalize("NFC", cleaned.casefold())
     return " ".join("".join(c if unicodedata.category(c)[0] in "LMN" else " " for c in text).split())
-
-
-def _clamp_avg_view_pct(val: Any) -> float | None:
-    if val is None or val == "":
-        return None
-    try:
-        num = round(float(val), 2)
-    except (TypeError, ValueError):
-        return None
-    return max(0.0, min(999.99, num))
 
 
 class BaseAnalyticsCollector:
