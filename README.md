@@ -46,6 +46,7 @@ Start with the channel workflow in `.github/workflows/` and the shared `_channel
 | Runner CLI and compatibility imports | `core/runner.py` |
 | Slot selection, daily availability and run coordination | `core/scheduling/`, `core/orchestration/` |
 | Episode execution and publication guards | `core/pipeline/` |
+| Pre-upload video checks for Shorts and landscape videos | `core/publishing/video_validation.py` |
 | Platform delivery and retry handling | `core/publishing/`, `core/recovery/` |
 | Shared frame rendering and audio checkpoints | `core/rendering/`, `core/audio/` |
 | YouTube accounting and stage timing | `core/quota/`, `core/monitoring/` |

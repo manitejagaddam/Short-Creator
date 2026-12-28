@@ -14,13 +14,13 @@ import logging
 import math
 import os
 import re
-import subprocess
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import urlparse
 
 import requests
 
+from core.publishing.video_validation import verify_16x9_video as verify_16x9_video
 from core.shared.supabase_rest import auth_headers
 from core.shared.util import parse_iso_dt
 
@@ -851,64 +851,6 @@ def check_cross_channel_gap(
         wait_min = max(1, int((gap_sec - elapsed + 59) // 60))
         return False, f"Upload pacing active vs recent upload: wait ~{wait_min}m (min_gap_minutes={gap_min})"
     return True, ""
-
-
-def verify_16x9_video(
-    video_path: Path | str,
-    *,
-    duration_range: tuple[float, float] = (120.0, 600.0),
-    allowed_resolutions: tuple[tuple[int, int], ...] = ((1920, 1080), (1280, 720)),
-) -> tuple[bool, str]:
-    """Run ffprobe to verify 16:9 (1920x1080 or 1280x720) H.264+AAC and duration bounds."""
-    vpath = Path(video_path)
-    if not vpath.is_file():
-        return False, f"16:9 video missing: {vpath}"
-
-    res = subprocess.run(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration:stream=codec_type,codec_name,width,height",
-            "-of",
-            "json",
-            str(vpath),
-        ],
-        capture_output=True,
-        text=True,
-    )
-    if res.returncode != 0:
-        err = (res.stderr or "").strip()[:200]
-        return False, f"ffprobe failed: {err or f'exit {res.returncode}'}"
-
-    try:
-        info = json.loads(res.stdout or "{}")
-    except Exception as exc:
-        return False, f"ffprobe returned invalid JSON: {exc}"
-
-    streams = info.get("streams") or []
-    v_streams = [s for s in streams if s.get("codec_type") == "video"]
-    a_streams = [s for s in streams if s.get("codec_type") == "audio"]
-    if not v_streams or not a_streams:
-        return False, "Missing video or audio stream"
-
-    w = int(v_streams[0].get("width") or 0)
-    h = int(v_streams[0].get("height") or 0)
-    vc = str(v_streams[0].get("codec_name") or "").lower()
-    ac = str(a_streams[0].get("codec_name") or "").lower()
-    dur = float((info.get("format") or {}).get("duration") or 0.0)
-
-    if (w, h) not in set(allowed_resolutions):
-        expected_txt = ", ".join(f"{ew}x{eh}" for ew, eh in allowed_resolutions)
-        return False, f"Invalid 16:9 resolution {w}x{h} (expected {expected_txt})"
-    if vc not in {"h264", "avc1"} or ac != "aac":
-        return False, f"Invalid codecs {vc}+{ac} (expected h264+aac)"
-    min_dur, max_dur = float(duration_range[0]), float(duration_range[1])
-    if not (min_dur <= dur <= max_dur):
-        return False, f"Duration {dur:.2f}s outside {min_dur:.1f}-{max_dur:.1f}s"
-
-    return True, f"Verified {vpath.name}: {w}x{h} {vc}+{ac}, {dur:.2f}s"
 
 
 __all__ = [

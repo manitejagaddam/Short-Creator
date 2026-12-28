@@ -133,4 +133,4 @@ Retention-curve scene autopsy (`audienceRetention`), performance ledger + Thomps
 (`videos.update` after ~6 h), render-ahead + exact-minute publish via scheduled jobs, first-hour comment-reply sweeper on all
 platforms, comment-to-episode loop, winner sequels/evergreen remix, weekly best-of/volume compilations, Threads/Telegram/Pinterest
 cross-posting, quality-gated cadence governor (hold weak episodes; 6/day on a new channel may cannibalise itself), hook leaderboard,
-posting-time heatmap, drag-reschedule calendar, weekly-clean-up of `addons.md` (gitignored backlog file at repo root).
+posting-time heatmap, drag-reschedule calendar.
