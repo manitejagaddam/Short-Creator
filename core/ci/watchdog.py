@@ -44,6 +44,7 @@ from core.ci.private_run import (
 from core.config import REPO_ROOT, ChannelRegistry
 
 BUCKET = "pipeline-private"
+# Used when a registry workflow is absent or fails validation.
 _FALLBACK_WORKFLOWS: dict[str, str] = {
     "tiny_genius": "tiny_genius_pipeline.yml",
     "zinker": "zinker_pipeline.yml",
@@ -380,6 +381,9 @@ def fetch_workflow_runs(
     job_fetches = 0
     errors: list[str] = []
     pages_fetched = 0
+    oldest_seen_dt: dt.datetime | None = None
+    reached_end = False
+    reached_before_oldest = False
 
     try:
         for page in range(1, MAX_RUN_PAGES + 1):
@@ -390,6 +394,7 @@ def fetch_workflow_runs(
             )
             page_runs = (data or {}).get("workflow_runs") or []
             if not page_runs:
+                reached_end = True
                 break
             if page == 1:
                 latest = page_runs[0]
@@ -406,6 +411,8 @@ def fetch_workflow_runs(
                 c_dt = _parse_ist_dt(run.get("created_at"))
                 if c_dt is None:
                     continue
+                if oldest_seen_dt is None or c_dt < oldest_seen_dt:
+                    oldest_seen_dt = c_dt
                 if oldest_on_page is None or c_dt.date() < oldest_on_page:
                     oldest_on_page = c_dt.date()
                 if c_dt.date() not in wanted:
@@ -427,8 +434,10 @@ def fetch_workflow_runs(
                         )
                 classified.append(_classify_run(run, jobs, c_dt, long_priority_run_id))
             if len(page_runs) < RUNS_PER_PAGE:
+                reached_end = True
                 break
             if oldest_on_page is not None and oldest_on_page < oldest_date:
+                reached_before_oldest = True
                 break
     except Exception as exc:
         return {
@@ -436,6 +445,8 @@ def fetch_workflow_runs(
             "latest_run": redact_secrets(f"gh_error:{type(exc).__name__}", secrets),
             "runs": classified,
             "pages_fetched": pages_fetched,
+            "history_complete": False,
+            "oldest_seen_ts": oldest_seen_dt.isoformat() if oldest_seen_dt else "",
             "errors": errors + [redact_secrets(f"gh_runs_error:{type(exc).__name__}", secrets)],
         }
 
@@ -444,6 +455,8 @@ def fetch_workflow_runs(
         "latest_run": latest_run_note,
         "runs": classified,
         "pages_fetched": pages_fetched,
+        "history_complete": reached_end or reached_before_oldest,
+        "oldest_seen_ts": oldest_seen_dt.isoformat() if oldest_seen_dt else "",
         "errors": errors,
     }
 
@@ -939,7 +952,15 @@ def run_probe(
     for day in check_dates:
         day_iso = day.isoformat()
         day_runs = [r for r in gh_result["runs"] if r.get("date") == day_iso]
-        day_rep, day_issues = _evaluate_day(spec, day, checked_now, day_runs, supa)
+        day_rep, day_issues = _evaluate_day(
+            spec,
+            day,
+            checked_now,
+            day_runs,
+            supa,
+            history_complete=gh_result.get("history_complete", True),
+            oldest_seen_ts=gh_result.get("oldest_seen_ts", ""),
+        )
         day_reports[day_iso] = day_rep
         issues.extend(day_issues)
 
@@ -1048,6 +1069,7 @@ def run_probe(
         "latest_nightly": primary["latest_nightly"],
         "latest_run": redact_secrets(gh_result["latest_run"], secrets),
         "pages_fetched": gh_result["pages_fetched"],
+        "history_complete": gh_result.get("history_complete", True),
         "days": day_reports,
         "issues": clean_issues,
     }

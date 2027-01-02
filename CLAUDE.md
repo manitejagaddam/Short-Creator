@@ -132,5 +132,5 @@ checkout, set `RUNNER_TEMP` and run `python -m core.ci.cloud_state restore tiny_
 Retention-curve scene autopsy (`audienceRetention`), performance ledger + Thompson-sampling bandit for slot/hook/track, title A/B swap
 (`videos.update` after ~6 h), render-ahead + exact-minute publish via scheduled jobs, first-hour comment-reply sweeper on all
 platforms, comment-to-episode loop, winner sequels/evergreen remix, weekly best-of/volume compilations, Threads/Telegram/Pinterest
-cross-posting, quality-gated cadence governor (hold weak episodes; 6/day on a new channel may cannibalise itself), hook leaderboard,
+cross-posting, quality-gated cadence governor (hold weak episodes; 4/day on Tiny Genius and 3/day on Zinker per channel.yaml), hook leaderboard,
 posting-time heatmap, drag-reschedule calendar.

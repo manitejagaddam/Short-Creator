@@ -9,7 +9,20 @@ from pathlib import Path
 import shutil
 import sys
 
-CHANNEL_DIRS = {"tiny_genius": "tinygenius", "zinker": "zinker"}
+def _load_channel_dirs() -> dict[str, str]:
+    if not __package__:
+        repo_root = str(Path(__file__).resolve().parents[2])
+        if repo_root not in sys.path:
+            sys.path.insert(0, repo_root)
+    from core.config import ChannelRegistry, REPO_ROOT
+
+    return {
+        cfg.slug: cfg.paths.root.relative_to(REPO_ROOT).as_posix()
+        for cfg in ChannelRegistry.load_all()
+    }
+
+
+CHANNEL_DIRS: dict[str, str] = _load_channel_dirs()
 
 
 def fingerprint(path: Path) -> str:

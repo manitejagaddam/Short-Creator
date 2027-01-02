@@ -43,6 +43,9 @@ def _evaluate_day(
     now_ist: dt.datetime,
     day_runs: list[dict[str, Any]],
     supa: dict[str, Any],
+    *,
+    history_complete: bool = True,
+    oldest_seen_ts: str = "",
 ) -> tuple[dict[str, Any], list[str]]:
     day_iso = day.isoformat()
     is_today = day == now_ist.date()
@@ -70,7 +73,12 @@ def _evaluate_day(
     if latest_create and latest_create["outcome"] in FAILED_CONCLUSIONS:
         issues.append(f"{day_iso}: create_scripts {latest_create['outcome']} ({latest_create['time_ist']})")
     elif past_0830 and latest_create is None:
-        issues.append(f"{day_iso}: no create_scripts run seen past 08:30 IST")
+        oldest = _parse_ist_dt(oldest_seen_ts)
+        day_start = dt.datetime.combine(day, dt.time.min, tzinfo=IST)
+        if not history_complete and (oldest is None or oldest > day_start):
+            issues.append(f"{day_iso}: create_scripts history incomplete past 08:30 IST")
+        else:
+            issues.append(f"{day_iso}: no create_scripts run seen past 08:30 IST")
 
     if latest_long and latest_long["outcome"] in FAILED_CONCLUSIONS:
         issues.append(f"{day_iso}: long_step {latest_long['outcome']} ({latest_long['time_ist']})")

@@ -27,6 +27,19 @@ _SLUG_RE = re.compile(r"^[a-z][a-z0-9_-]{1,47}$")
 _IST_TZ = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 
+def _supported_plugins() -> tuple[str, ...]:
+    """Return creative plugin identifiers discovered from `ChannelRegistry.load_all()`."""
+    return tuple(
+        sorted(
+            {
+                cfg.creative_plugin
+                for cfg in ChannelRegistry.load_all()
+                if cfg.creative_plugin
+            }
+        )
+    )
+
+
 def _validate_slug(slug: str) -> str:
     cleaned = str(slug or "").strip()
     if not _SLUG_RE.fullmatch(cleaned) or cleaned.startswith("_"):
@@ -98,8 +111,10 @@ def scaffold_channel(
     if not clean_name:
         raise ValueError("--name must not be empty")
     clean_plugin = str(plugin or "").strip()
-    if clean_plugin not in {"tiny_genius", "zinker"}:
-        raise ValueError(f"Unsupported plugin {plugin!r} (expected 'tiny_genius' or 'zinker')")
+    supported_plugins = _supported_plugins()
+    if clean_plugin not in supported_plugins:
+        expected = ", ".join(repr(p) for p in supported_plugins)
+        raise ValueError(f"Unsupported plugin {plugin!r} (expected one of: {expected})")
     quota_val = max(1, int(daily_quota))
     gap_val = max(0, int(min_gap_minutes))
 
@@ -252,7 +267,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--plugin",
         required=True,
-        choices=["tiny_genius", "zinker"],
+        choices=_supported_plugins(),
         help="Creative plugin implementation to bind",
     )
     parser.add_argument("--daily-quota", type=int, default=3, help="Daily episode quota (default: 3)")

@@ -170,10 +170,30 @@ def prepare_episode(cfg, original, topic, playlists):
     return ep
 
 
-SLOTS = {
+_DEFAULT_TOPIC_SLOTS = {
     TINY: ("library", "inventions", "devotional", "daily"),
     "zinker": ("school", "friends", "everyday"),
 }
+
+
+def _load_topic_slots():
+    from core.config import ChannelRegistry
+
+    slots = {}
+    for cfg in ChannelRegistry.load_all():
+        configured = cfg.extra.get("topic_slots")
+        if isinstance(configured, (list, tuple)) and configured:
+            slots[cfg.slug] = tuple(str(item) for item in configured)
+            continue
+        defaults = _DEFAULT_TOPIC_SLOTS.get(cfg.slug) or _DEFAULT_TOPIC_SLOTS.get(
+            cfg.creative_plugin
+        )
+        if defaults:
+            slots[cfg.slug] = tuple(defaults)
+    return slots
+
+
+SLOTS = _load_topic_slots()
 QUERIES = {
     "inventions": "everyday technology inventions how things work for kids",
     "devotional": "Indian Hindu mythology festival stories traditions for children",
