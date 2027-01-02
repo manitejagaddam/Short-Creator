@@ -58,3 +58,30 @@ class ProductionDirection(TestCase):
         for frame in (start, end, _sample_landscape_frame(still, "push_in", 0.5, 8)):
             self.assertEqual(frame.shape, (1080, 1920, 3))
             self.assertGreater(frame.min(), 0)
+
+    def test_legacy_long_draft_preserves_female_narrator_without_interruptions(self):
+        from tempfile import TemporaryDirectory
+        from zinker import audio_engine as audio
+
+        scenes = [
+            dict(id=i, narration="She opened the box.", speaker="MainDoodle",
+                 music_mood="record_stop", sfx="slam") for i in (1, 2)
+        ]
+        clip = (0.12 * np.sin(0.04 * np.arange(audio.SAMPLE_RATE))).astype(np.float32)
+        with (
+            TemporaryDirectory() as folder,
+            patch.object(audio, "_synthesize_scene_voice", return_value="mock") as synth,
+            patch.object(audio, "_decode_to_mono_f32", return_value=clip),
+            patch.object(audio, "_run_faster_whisper_on_voice", return_value=[]),
+            patch.object(audio, "_place_scene_sfx") as effect,
+            patch.object(audio, "_sfx_record_scratch") as scratch,
+        ):
+            mix = audio.synthesize_v2_audio(
+                dict(episode_id=1, is_long_episode=True, voice_gender="female"),
+                {"scenes": scenes}, folder,
+            )
+        self.assertEqual([call.kwargs["speaker"] for call in synth.call_args_list], ["female"] * 2)
+        self.assertEqual((mix["hook"], mix["stinger"]), ("none", "none"))
+        self.assertTrue(all(sc["sfx"] == "none" for sc in mix["scenes_timing"]))
+        effect.assert_not_called()
+        scratch.assert_not_called()

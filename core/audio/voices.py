@@ -50,3 +50,20 @@ def speaker_gender(scene, narrator, *, long_form):
     if long_form:
         return narrator
     return gender(scene.get("voice_gender")) or gender(scene.get("speaker")) or narrator
+
+
+def narration_readiness(cfg, models, pair):
+    """Shared offline check for the actual writer and local speech dependency."""
+    from importlib.util import find_spec
+
+    free_only = cfg.setting("FREE_TIER_ONLY", "true").lower() in {"1", "true", "yes"}
+    configured = bool(models.groq_api_key or models.gemini_api_key)
+    installed = find_spec("edge_tts") is not None
+    launch = cfg.setting("LAUNCH_START_DATE", cfg.launch_start_date)
+    return (
+        "Free tier, script model and narration",
+        bool(free_only and configured and installed and launch),
+        f"FREE_TIER_ONLY={free_only}, script model configured={configured}, "
+        f"edge_tts installed={installed}, {pair.locale} {pair.female} / {pair.male}, "
+        f"LAUNCH_START_DATE={launch}",
+    )

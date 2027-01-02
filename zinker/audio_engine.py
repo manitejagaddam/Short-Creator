@@ -1052,9 +1052,9 @@ def synthesize_v2_audio(
     except (TypeError, ValueError):
         ep_num = 0
     bgm_preset = pick_preset(ep_num, track_key)
-    stinger_kind = pick_stinger(ep_num)
-    hook_kind = pick_hook(ep_num)
-    stinger = _STINGERS.get(stinger_kind, _sfx_vine_boom)()
+    stinger_kind = "none" if is_long_special else pick_stinger(ep_num)
+    hook_kind = "none" if is_long_special else pick_hook(ep_num)
+    stinger = np.empty(0) if is_long_special else _STINGERS.get(stinger_kind, _sfx_vine_boom)()
     stinger_pad_min = (len(stinger) / SAMPLE_RATE) + 0.08
 
     if is_long_special:
@@ -1172,12 +1172,18 @@ def synthesize_v2_audio(
         sc_speech_end = round(cursor + speech_dur, 3)
         sc_end = round(cursor + scene_dur, 3)
         sfx_tag = str(sc.get("sfx") or "ding").strip()
+        if is_long_special and (speech_dur > 0 or not sc.get("sfx")):
+            sfx_tag = "none"
         sfx_low = sfx_tag.lower().replace("-", "_")
         explicit_punch_sfx = any(
             k in sfx_low
             for k in ("sad_trombone", "cricket", "record_scratch", "record_stop", "slam", "gasp", "rimshot", "vine_boom")
         )
-        if idx == len(raw_clips) and not explicit_punch_sfx:
+        if is_long_special:
+            # Older drafts often supplied a sound for every line. Leave narration clear.
+            if speech_dur == 0 and sfx_low not in {"none", "silent"}:
+                _place_scene_sfx(sfx_buf, sfx_tag, sc_start, sc_speech_end, sc_end, total_dur)
+        elif idx == len(raw_clips) and not explicit_punch_sfx:
             # Punchline: a meme stinger right after the last spoken word replaces the generic scene SFX.
             cue = max(sc_speech_end + 0.05, min(sc_speech_end + 0.05, total_dur - len(stinger) / SAMPLE_RATE - 0.02))
             _add_stereo(sfx_buf, stinger, max(0.0, cue), pan=0.0)
@@ -1235,7 +1241,7 @@ def synthesize_v2_audio(
             dip = 1.0 - 0.68 * np.hanning(i1 - i0).astype(np.float32)
             duck_gain[i0:i1] *= dip
     for cue_t, mood_name in dropout_cues:
-        if "record_stop" in mood_name:
+        if not is_long_special and "record_stop" in mood_name:
             _add_stereo(sfx_buf, _sfx_record_scratch(), max(0.0, cue_t - 0.02), pan=0.0)
     if not is_long_special:
         _add_stereo(sfx_buf, _hook_sound(hook_kind), 0.0, pan=0.0)

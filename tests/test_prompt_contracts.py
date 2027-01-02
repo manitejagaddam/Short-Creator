@@ -280,6 +280,17 @@ class PromptTests(unittest.TestCase):
         self.assertIn("16:9", prompt)
         self.assertIn("lifts a box", prompt)
 
+    def test_serial_style_and_two_person_costumes(self):
+        ep = {"topic_reference": {"chapter": {"arc": "sb10", "deity": "Krishna"}}}
+        prompt = tg.build_scene_prompt(ep, {"image_prompt": "A lamp glows in the doorway."})
+        self.assertIn("devotional", prompt)
+        self.assertNotIn("Krishna", prompt)
+        scene = dict(image_prompt="Two friends lift a box together, one wearing an orange scarf.",
+                     characters=["MainDoodle", "CalmFriend"])
+        prompt, _ = zf._scene_prompt_text({}, {}, scene)
+        self.assertEqual(prompt.count("scarf"), 1)
+        self.assertEqual(prompt.count("glasses"), 1)
+
     def test_single_object_and_short_action(self):
         action = "Still life of a brass key"
         cleaned = _sanitize_image_prompt(action, "He was late", "Narrator", "Lost", "unrelated", [])

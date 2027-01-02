@@ -85,6 +85,11 @@ class IntegrationTests(unittest.TestCase):
                 prepare_environment.main()
                 settings = Path(channel, "test.env").read_text().splitlines()
                 self.assertIn(prefix + "FREE_TIER_ONLY=true", settings)
+                locale, voice = ("en-IN", "Prabhat") if prefix else ("te-IN", "Shruti")
+                self.assertIn(prefix + "TTS_PROVIDER=edge_tts", settings)
+                self.assertIn(prefix + "EDGE_TTS_LANG=" + locale, settings)
+                self.assertIn(prefix + f"EDGE_TTS_VOICE={locale}-{voice}Neural", settings)
+                self.assertFalse(any("GEMINI_TTS" in line for line in settings))
                 self.assertTrue(all(line.startswith(prefix) for line in settings))
                 self.assertEqual(
                     Path(channel, "credentials/youtube_token.json").read_text(), "{}"

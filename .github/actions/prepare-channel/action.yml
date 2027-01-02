@@ -5,4 +5,4 @@ runs:
   steps:
     - name: Write isolated credentials
       shell: bash
-      run: python core/ci/prepare_environment.py
+      run: python -m core.ci.prepare_environment

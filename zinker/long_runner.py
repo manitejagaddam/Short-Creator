@@ -346,20 +346,7 @@ def _generate_story_with_checkpoint(
             "long_script_failed: no live Groq/Gemini LLM credentials or mock client available."
         )
 
-    system_prompt = (
-        f"{zle.LONG_VOICE}\n"
-        "You are the head comedy writer for Zinker: hand-drawn watercolour stickman comedy for Indian teens and "
-        "college students (15-25). Write a cohesive, high-retention 24-40 scene 3-Act comedy special (3-6 min runtime). "
-        "CRITICAL RULES:\n"
-        "1) One third-person narrator throughout. No conversations. Establish ordinary people, raise expectations, then overturn them with a surprising but earned joke.\n"
-        "2) ZERO character proper names anywhere (use 'the student', 'his sister', 'the topper', 'Mom').\n"
-        "3) Every scene `image_prompt` (>= 20 words) describes a WIDESCREEN 16:9 watercolour stickman frame with "
-        "consistent signature accessories and NO text/speech bubbles.\n"
-        "4) Target 450-850 spoken words across 24-40 scenes (180-360s), mixing snappy 1.5-3.0s silent/reaction punch beats "
-        "(`narration: \"\"` or <=4 words, `music_mood: 'record_stop'`/`'awkward_silence'`) with comic narration.\n"
-        "5) Last spoken line = callback punchline. Put engagement ask ONLY in `end_card_text` and `comment_cta`.\n"
-        "Return ONLY valid JSON."
-    )
+    system_prompt = zle.LONG_SYSTEM_PROMPT
 
     ttl_ok = _draft_within_ttl(ep, now)
     story_bible = copy.deepcopy(ep["draft_story_bible"]) if (ttl_ok and isinstance(ep.get("draft_story_bible"), dict) and ep["draft_story_bible"]) else None

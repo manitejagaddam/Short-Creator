@@ -105,21 +105,6 @@ on:
         required: false
         default: ''
         type: string
-      default_tts_provider:
-        description: 'Default TTS provider'
-        required: false
-        default: 'auto'
-        type: string
-      default_edge_tts_voice:
-        description: 'Default Edge TTS voice'
-        required: false
-        default: 'en-IN-NeerjaNeural'
-        type: string
-      default_edge_tts_lang:
-        description: 'Default Edge TTS language (empty if unused)'
-        required: false
-        default: ''
-        type: string
       default_visual_provider:
         description: 'Default visual provider (empty if unused)'
         required: false
@@ -299,9 +284,6 @@ jobs:
           CFG_YT_SECRETS_NAME: ${{ inputs.youtube_secrets_filename }}
           CFG_YT_TOKEN_NAME: ${{ inputs.youtube_token_filename }}
           CFG_CHANNEL_NAME: ${{ inputs.default_channel_name }}
-          CFG_TTS_PROVIDER: ${{ inputs.default_tts_provider }}
-          CFG_EDGE_VOICE: ${{ inputs.default_edge_tts_voice }}
-          CFG_EDGE_LANG: ${{ inputs.default_edge_tts_lang }}
           CFG_VISUAL_PROVIDER: ${{ inputs.default_visual_provider }}
           CFG_LAUNCH_DATE: ${{ inputs.default_launch_start_date }}
           CFG_SUPA_URL: ${{ inputs.default_supabase_url }}

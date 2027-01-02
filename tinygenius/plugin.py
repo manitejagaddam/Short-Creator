@@ -49,7 +49,7 @@ from tinygenius.llm_router import using_llm_config
 from tinygenius.metadata_builder import build_upload_metadata
 from tinygenius.output_paths import episode_media_rel, resolve_episode_media_rel
 from tinygenius.poster_generator import ensure_episode_poster, verify_poster_qa
-from core.audio.voices import TELUGU
+from core.audio.voices import TELUGU, narration_readiness
 
 _LOG = logging.getLogger("tinygenius.plugin")
 
@@ -405,17 +405,7 @@ class TinyGeniusPlugin(CreativePlugin):
 
         # 5. Free-tier AI & TTS config strictly via ChannelConfig
         llm_cfg = self.cfg.get_llm_config()
-        free_only = self.cfg.setting("FREE_TIER_ONLY", "true").lower() in {"1", "true", "yes"}
-        gem_key = llm_cfg.gemini_api_key
-        gem_model = self.cfg.setting("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
-        gem_voice = self.cfg.setting("GEMINI_TTS_VOICE", "Kore")
-        launch = self.cfg.setting("LAUNCH_START_DATE", self.cfg.launch_start_date)
-        _rec(
-            "Free-Tier & Gemini TTS",
-            bool(free_only and gem_key and launch),
-            f"FREE_TIER_ONLY={free_only}, GEMINI_API_KEY={'set' if gem_key else 'missing'}, "
-            f"model={gem_model}, voice={gem_voice}, LAUNCH_START_DATE={launch}",
-        )
+        _rec(*narration_readiness(self.cfg, llm_cfg, TELUGU))
 
         has_groq = bool(llm_cfg.groq_api_key)
         has_cf = bool(self.cfg.setting("CLOUDFLARE_ACCOUNT_ID")) and bool(self.cfg.setting("CLOUDFLARE_API_TOKEN"))

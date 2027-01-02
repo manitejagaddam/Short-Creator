@@ -52,9 +52,6 @@ jobs:
       youtube_secrets_filename: youtube_client_secrets.json
       youtube_token_filename: youtube_token.json
       default_channel_name: Tiny Genius
-      default_tts_provider: auto
-      default_edge_tts_voice: te-IN-ShrutiNeural
-      default_edge_tts_lang: te-IN
       default_visual_provider: hybrid
       default_launch_start_date: '2026-12-07'
       default_supabase_url: 'https://hpjicwtndgxrcqeytjnn.supabase.co'
@@ -95,8 +92,6 @@ jobs:
       youtube_secrets_filename: youtube_client_secrets_zinker.json
       youtube_token_filename: youtube_token_zinker.json
       default_channel_name: Zinker
-      default_tts_provider: auto
-      default_edge_tts_voice: en-US-ChristopherNeural
       default_launch_start_date: '2026-12-08'
       save_runtime: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:
