@@ -24,7 +24,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from zinker.story_voice import VOICE
+from zinker.story_voice import LONG_VOICE
 from core.config import ChannelConfig
 from core.shared.llm_router import LLMClient
 from zinker.brain import (
@@ -298,7 +298,7 @@ def select_best_long_topic(
     fw_info = dict(ctx["ranked_frameworks"]).get(fw_key, {})
 
     system_prompt = (
-        f"{VOICE}\n"
+        f"{LONG_VOICE}\n"
         "You are the showrunner of Zinker, a hand-drawn watercolour stickman comedy channel for Indian teens and "
         "college students (15-25). You design 3-to-6-minute 3-Act comedy specials (24-40 scenes) that feel painfully "
         "relatable, visually chaotic, and get shared in college group chats. "
@@ -872,6 +872,7 @@ def _expand_act_scenes(
     prompt = (
         f"STAGE B — ACT-BY-ACT SCENE EXPANSION ({act_label})\n"
         f"Generate ONLY the scenes for `{act_label}` (`{scene_count_range}` scenes; aim for `{target_count}` scenes).\n"
+        "Act 1 plants the clue. Act 2 changes its meaning. Only Act 3 pays it off. Continue from the supplied action without a recap.\n"
         f"Story Bible & Running-Gag Ledger:\n{bible_json}\n\n"
         f"Episode setting hint: {sanitize_prompt_data(ep.get('setting_hint'), max_len=160) or 'Indian school/college/hostel'}\n"
         f"Previous scenes ending context: {prior_tail_summary or 'None (this is the cold open)'}\n\n"
@@ -885,7 +886,7 @@ def _expand_act_scenes(
         f"`sfx` from {list(LONG_VALID_SFX)}, `music_mood` from {list(VALID_MUSIC_MOODS)}, "
         "`speaker` must be Narrator, "
         "`speaker_badge` must be STORY, `on_screen_text` <= 18 chars.\n"
-        "- Every `image_prompt` (>= 20 words) describes one WIDESCREEN 16:9 watercolour stickman moment. Keep recurring accessories consistent, show only present characters, keep the lower edge clear, no text or speech bubbles.\n\n"
+        "- Each image_prompt is a single 16:9 watercolour stickman frame in 22-36 English words. Lead with the visible action and prop state. Preserve accessory ownership, light direction and screen positions. Change shot size to show a consequence. Keep the lower quarter clear. No lettering or bubbles.\n\n"
         "Return ONLY JSON:\n"
         "{\n"
         f"{closing_schema}"
@@ -1067,7 +1068,7 @@ def generate_long_story(
 ) -> dict[str, Any]:
     """Generate, critic-verify (`>=85` & `100` hygiene), and cutdown-tag a 24-40 scene Zinker special."""
     system_prompt = (
-        f"{VOICE}\n"
+        f"{LONG_VOICE}\n"
         "You are the head comedy writer for Zinker: hand-drawn watercolour stickman comedy for Indian teens and "
         "college students (15-25). Write a cohesive, high-retention 24-40 scene 3-Act comedy special (3-6 min runtime). "
         "CRITICAL RULES:\n"

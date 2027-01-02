@@ -144,7 +144,7 @@ def resolve_edge_tts_voice(
     role = (gender or "primary").strip().lower()
     persona = TELUGU_EDGE_PERSONAS.get(explicit_voice.lower()) or TELUGU_EDGE_PERSONAS.get(env_voice.lower())
 
-    if persona:
+    if persona and not explicit_voice.endswith("Neural"):
         chosen_voice = persona["voice"]
         rate = rate_override or persona["rate"]
         pitch = pitch_override or persona["pitch"]
@@ -641,7 +641,7 @@ class EdgeTTSProvider(TTSProvider):
             decode_speech(mp3_target.read_bytes(), text)
             return name, words
 
-        return retry_voice(attempt, voice, attempts=attempts)
+        return retry_voice(attempt, voice, attempts=attempts, lock_voice=True)
 
     def synthesize(
         self,

@@ -1174,7 +1174,7 @@ def _build_generation_prompts(
     system_prompt = (
         "You are the head writer of Zinker: hand-drawn watercolour stickman comedy for Indian teens and college students (15-25). "
         f"{SHORT}\n{_beat_rule(mode)}\n"
-        "Adapt any hook, example or edit to third-person storytelling. Never copy dialogue or first-person openings.\n"
+        "Adapt any hook, example or edit to third-person storytelling. Show what the student hoped would happen and let one physical clue explain the surprise. Never copy dialogue or first-person openings.\n"
         "3) Every character is a hand-drawn STICKMAN (white round head, black ink, big eyes, stretchy limbs), never a realistic or 3D human. "
         "4) NEVER use any character proper names (Zink, Plum, Boing, Pebble, Spark, Zen, or human names like Rohan/Priya/Tim/Sarah) in title, narration, captions or badges; use roles like 'the student', 'his sister' or 'the shopkeeper'. "
         "5) Ground comedy in relatable Indian teen/friend-group chemistry (chai tapri, canteen, hostel, metro, UPI splits, exams, group chats)—or bring that exact desi-friend chaos into comic outer-space/astronaut/zero-gravity scenarios whenever `setting_hint` or premise is Space Comedy!\n"
@@ -1245,7 +1245,7 @@ def _rewrite_with_critic(
     system_prompt = (
         "You are the Zinker comedy script doctor (Indian teen stickman comedy). Fix every critic finding in ONE pass: "
         f"{SHORT}\n{_beat_rule(mode)}\n"
-        "Adapt any hook, example or edit to third-person storytelling. Never copy dialogue or first-person openings.\n"
+        "Adapt any hook, example or edit to third-person storytelling. Show what the student hoped would happen and let one physical clue explain the surprise. Never copy dialogue or first-person openings.\n"
         "last spoken line = punchline with a callback and NO call-to-action (the ask lives in `end_card_text`), "
         "distinct beat-by-beat visuals, stickman art only, and ZERO character names. Return ONLY JSON."
     )

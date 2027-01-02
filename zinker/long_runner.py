@@ -9,7 +9,7 @@ Quota-safe variable N-day cadence (2-4 days for 24-40+ scenes):
     newly generated PNGs to Supabase Storage and checkpoint to `long_episodes.json` +
     `zinker_long_episodes`.
   - Final Render (`video_ready`): synthesizes
-    multi-voice audio, renders 1920x1080 YouTube master + `.srt` captions + <175s 9:16 IG Reels
+    single-narrator audio, renders 1920x1080 YouTube master + `.srt` captions + <175s 9:16 IG Reels
     cutdown + 1280x720 thumbnail, and verifies both MP4s with `ffprobe`.
   - Publish (`uploaded`): enforces Shorts YouTube quota reserve (`estimate_due_shorts_yt_units`)
     and cross-channel upload gap (`check_cross_channel_gap`), uploads YT via `upload_long_video`
@@ -347,7 +347,7 @@ def _generate_story_with_checkpoint(
         )
 
     system_prompt = (
-        f"{zle.VOICE}\n"
+        f"{zle.LONG_VOICE}\n"
         "You are the head comedy writer for Zinker: hand-drawn watercolour stickman comedy for Indian teens and "
         "college students (15-25). Write a cohesive, high-retention 24-40 scene 3-Act comedy special (3-6 min runtime). "
         "CRITICAL RULES:\n"

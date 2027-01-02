@@ -346,7 +346,7 @@ def run_long_step(runner, *, ep_id=None, dry_run=True, render_only=False, force=
         ep = generated
         initialize(ep, today, cap)
         ep["scheduled_date"] = lh.long_publish_date(other_longs, today, ep["prep_days_needed"])
-        ep["tts_provider"] = runner.cfg.extra.get("tts_provider", "auto")
+        ep["tts_provider"] = "edge_tts"
         ep["subtitle_style"] = runner.cfg.extra.get("long_subtitle_style", "telugu")
         if existing_idx is None:
             episodes.append(ep)

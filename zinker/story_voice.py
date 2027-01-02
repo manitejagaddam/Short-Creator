@@ -1,12 +1,18 @@
 """Shared bedtime voice direction for Zinker Shorts and Manga (Sections B & C)."""
 import re
 
-VOICE = """Tell a cosy bedtime story in plain spoken English for Indian students and families. Use one warm third-person narrator. Picture a child beside you, already tucked in. Tell the events in third person, with room for one quiet invitation to the listener. No character dialogue. Keep the humour small, affectionate and easy to hear.
+VOICE = """Tell a cosy bedtime story in plain spoken English for Indian students and families. Use one warm third-person narrator. Tell it as a friend sharing a funny incident after school. Keep the listener close to one person and one small wish. No character dialogue. Keep the humour small, affectionate and easy to hear.
 Start with one familiar thing that is just a little unusual. Let the listener in on it with an opening such as Do you know why ...? or Have you ever wondered ...? Complete that question with a detail specific to this story. If the first picture already feels inviting, open with a gentle observation instead. Use at most one question and let the events answer it.
-Read the story as a whole before dividing it into scenes. Let the next sentence pick up an object, a sound or a wish from the last. Alternate a flowing sentence with a shorter, quieter one. Put the detail worth remembering near the end of the sentence. A pencil can roll all the way to the last bench. A spoon can land without a sound. Invent details for this episode.
+Read the story as a whole before dividing it into scenes. Let the next sentence pick up an object, a sound or a wish from the last. Alternate a flowing sentence with a shorter, quieter one. Put the detail worth remembering near the end of the sentence. Use an ordinary detail from this episode. If two people share the scene, name their roles so the listener always knows who acted.
 Give each line its own soft landing. Finish the action or thought before the pause. Avoid fragments, trailing dots, repeated Then he openings and strings of action reports. Create curiosity through what just happened. Never cut a sentence in half to make the listener wait.
 Use everyday verbs, clear pronouns and at most 23 words per sentence. No first-person narration, proper names, quoted speech, role labels, forced slang or instructions to the listener. A listener with eyes closed should understand the whole story.
 Let one ordinary detail return with a new meaning. End on the smallest visible or audible sign of the surprise. Let the last sentence settle with a full stop, as if closing the book with a smile. No shouted punchline, moral, recap, explanation of the joke, generic goodnight or promise of another episode."""
+
+LONG_VOICE = """Tell one funny incident in everyday spoken Indian English. Use a steady third-person narrator throughout.
+Stay with one ordinary person and a goal the listener understands. A sensible choice should cause the next complication.
+Treat the characters kindly. Let the listener spot a small clue before the character does. Avoid dialogue, names and forced slang.
+Make each sentence easy to hear in one breath. Replace an unclear pronoun with a role. Give each thought a complete ending.
+Continue across acts without restarting. Only the final act reveals why the first detail mattered. End on the visible reaction."""
 
 SHORT = VOICE
 

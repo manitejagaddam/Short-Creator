@@ -529,7 +529,7 @@ def synthesize_long_audio(ep: dict, audio_dir: Path, *, gemini_api_key: str | No
     parts.clear()
     bed = build_background_music(duration, seed=ep["title"], preset=select_bgm_preset(ep))
     mix = _shape_bgm_vocal_pocket(bed[:cursor])
-    mix *= smooth_duck_gain(speech)[:, None] * .27
+    mix *= smooth_duck_gain(speech)[:, None] * .21
     mix += speech[:, None]
     raw, master = audio_dir / "mix.wav", audio_dir / "master.wav"
     write_wav_stereo(raw, np.clip(mix, -.99, .99))

@@ -21,8 +21,8 @@ class AudioCheckpoint:
         self.folder = Path(folder)
         fields = ("episode_id", "slot", "genre", "runtime_mode", "series", "series_key",
                   "tts_voice", "_channel_default_voice", "tts_provider", "tts_lang",
-                  "subtitle_style", "voice_role", "title", "min_duration_sec", "max_duration_sec")
-        recipe = [1, channel, {k: ep.get(k) for k in fields}, story, settings]
+                  "subtitle_style", "voice_role", "voice_gender", "title", "min_duration_sec", "max_duration_sec")
+        recipe = [2, channel, {k: ep.get(k) for k in fields}, story, settings]
         self.key = hashlib.sha256(json.dumps(recipe, sort_keys=True, default=str).encode()).hexdigest()
         self.force = force
 

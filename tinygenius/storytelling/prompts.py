@@ -11,6 +11,7 @@ Use this cadence, changing the subject and verb for the episode
 neellanni glaasu lopale unnaayi kadaa, mari bayata ee chukkalanni ekkadi nunchi vachaayo telusa meeku?
 
 HOW EACH LINE SHOULD SOUND
+Say what happened as someone at home would tell it. Name the person again when two people could be meant by the same pronoun. Use the everyday Telugu expression for the whole idea. Never splice a translated English noun into a Telugu name or sacred form. Explain an unfamiliar name through its action, once.
 Think in Telugu. Write narration in Telugu script, including names. English is optional. Use a familiar borrowed word in Telugu script only when it fits the period. Use everyday expressions such as చూసింది, తినలేదు and కాసేపటికి. Always use the full word ఒక (oka) when introducing one person or thing. Never shorten it to ఓ, ఒ, o or oo. Keep ఒక్క when it means just one.
 Here is the rhythm of an ordinary thought followed by a small action
 గ్లాసుకి ఎక్కడైనా చిన్న రంధ్రం ఉందేమో అనుకుంది. ఒక గుడ్డతో గ్లాసు బయటంతా తుడిచింది.
@@ -24,6 +25,22 @@ Finish narration first. Then spell the SAME words, in order, in subtitle_tenglis
 
 STORY
 For discovery stories, establish the puzzling sight, follow a plausible guess and show what the child notices next. Explain the cause through that same sight. Close by returning to it. For history and sacred stories, follow the evidence in order. Let a real gesture or consequence carry the feeling. Never insert a fictional witness or experiment."""
+
+# A long episode has its own word budget, mid-story quiz and ending.
+LONG_TELUGU = """Tell one connected story to a Telugu-speaking child in a warm, steady third-person voice.
+Use everyday Telugu in Telugu script. Think in Telugu first. Use familiar borrowed words only where natural.
+Use ఒక (oka) in full. Name the actor whenever a pronoun could mean two people. Let a small detail cause the next action.
+Use one or two complete sentences per scene. Close with a verb, never a dangling clause. No dialogue or quoted thoughts.
+Write subtitle_tenglish after narration, matching every spoken word and pause in lowercase Roman Telugu.
+Introduce an unfamiliar term by showing what it does. Follow the source order for history and sacred stories.
+For a traditional story, name the deity and explain the form in simple words. Only use events supported by the source.
+Keep one narrator and tense across all acts. No repeated introductions, recaps, moral or requests to subscribe."""
+
+ACT_DIRECTION = {
+    1: "Open on the problem in 8-12 words. Establish the place, the main subject and a clue. End with a consequence that demands a choice.",
+    2: "Continue immediately from the previous consequence. In scene 4 ask one story-specific prediction aloud. Return the same question as quiz. In scene 5 show the answer, then follow its consequence.",
+    3: "Resolve the opening problem. Let the listener recognize the clue in the last image. Return three short Tenglish cheat_sheet strings grounded in the evidence.",
+}
 
 TINY_DISCOVERY_RULES = """Let a child make a plausible guess before the answer. The listener can be that child. Use a correct observation or comparison to check the guess. Preserve real physics, counts and scale. Leave out unsupported facts, figures and unsafe demonstrations."""
 

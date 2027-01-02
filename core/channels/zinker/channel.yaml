@@ -75,6 +75,9 @@ extra:
     - IndianComedy
     - Shorts
   hashtag_suffix: "#IndianComedy #RelatableComedy #StickmanComedy #shorts"
+  tts_lang: "en-IN"
+  tts_provider: "edge_tts"
+  edge_tts_voice: "en-IN-PrabhatNeural"
   youtube_default_language: "en-IN"
   youtube_default_audio_language: "en-IN"
   require_youtube_channel_id: true

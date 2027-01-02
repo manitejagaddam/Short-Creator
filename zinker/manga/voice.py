@@ -6,17 +6,18 @@ import hashlib
 import math
 import subprocess
 from pathlib import Path
+from core.audio.voices import ENGLISH, RATE, PITCH
 from core.audio.resilience import retry_voice, decode_speech
 from core.monitoring.stages import timed
 
 
-async def narrate(lines, name="en-IN-PrabhatNeural"):
+async def narrate(lines, name=ENGLISH.male):
     import edge_tts
 
     audio = bytearray()
     words = []
     speaker = edge_tts.Communicate(
-        " ".join(lines), name, rate="-4%", boundary="WordBoundary"
+        " ".join(lines), name, rate=RATE, pitch=PITCH, boundary="WordBoundary"
     )
     async for chunk in speaker.stream():
         if chunk["type"] == "audio":
@@ -110,10 +111,4 @@ def voice(lines, *, vault=None, key=None, cfg=None, folder=None):
         audio, times = asyncio.run(asyncio.wait_for(narrate(lines, name), timeout=65))
         return validate_track(audio, times, lines)
 
-    fallback = None
-    if vault is not None and cfg is not None:
-
-        def fallback():
-            return gemini_lines(lines, vault, key, cfg, folder)
-
-    return retry_voice(attempt, "en-IN-PrabhatNeural", fallback=fallback)
+    return retry_voice(attempt, ENGLISH.male, lock_voice=True)

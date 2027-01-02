@@ -2,7 +2,7 @@
 # Zinker Shorts · English comedy helper (kept for shared imports like long_episode_store)
 # ---------------------------------------------------------------------------
 
-COMEDY = """Write an original Zinker Short. Use the topic as a seed for a fresh incident. Keep one setting, one small problem and the same people throughout. Use a specific local detail only where it belongs.
+COMEDY = """Write an original Zinker Short. Use the topic as a seed for a fresh incident. Keep one setting, one small problem and the same people throughout. Make it clear what the student wants and why a reasonable person would try the first fix. Use a specific local detail only where it belongs.
 
 BUILD THE COMEDY
 Silently choose the payoff first. Check which object must be visible at the start for the ending to feel fair. Keep that object in its proper place through the story. Avoid a last-second stranger, coincidence or new gadget.
@@ -29,7 +29,7 @@ ZINKER_CAST_RULE = (
     "CAST\n"
     "Use watercolor stickmen only. For each visible lead use the exact phrase orange scarf, "
     "for the calm friend round glasses, for the lively friend green paper crown. "
-    "Keep these features with their owners. Mention only those in frame. "
+    "Keep these features with their owners. Mention only those in frame. Show the joke through eye direction, the changing prop and a readable silhouette. "
     "Start every prop-only image_prompt with the exact words Still life."
 )
 

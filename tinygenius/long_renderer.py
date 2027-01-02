@@ -55,10 +55,15 @@ def _frames(path, count):
         if still is None:
             raise ValueError(f"Unreadable art {path.name}")
         h, w = still.shape[:2]
+        # One subpixel transform per frame avoids stepwise jumps from integer crops.
+        cover = max(1920 / w, 1080 / h)
         for i in range(count):
-            z = .035 * i / max(count-1, 1)
-            dx, dy = int(w*z), int(h*z)
-            yield cv2.resize(still[dy:h-dy, dx:w-dx], (1920, 1080))
+            p = i / max(count - 1, 1)
+            ease = p * p * (3 - 2 * p)
+            scale = cover * (1 + .045 * ease)
+            transform = np.array([[scale, 0, 960 - w * scale / 2],
+                                  [0, scale, 540 - h * scale / 2]], dtype=np.float32)
+            yield cv2.warpAffine(still, transform, (1920, 1080), borderMode=cv2.BORDER_REPLICATE)
 
 
 @episode_stage("long_render")

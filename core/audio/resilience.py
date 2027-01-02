@@ -19,9 +19,9 @@ def alternate(voice):
     return next((v for v in choices.get(voice[:5], ()) if v != voice), None)
 
 
-def retry_voice(synthesize, preferred, *, attempts=3, fallback=None):
+def retry_voice(synthesize, preferred, *, attempts=3, fallback=None, lock_voice=False):
     voices = [preferred] * max(1, min(attempts, 3))
-    other = alternate(preferred)
+    other = None if lock_voice else alternate(preferred)
     if other:
         voices.append(other)
     for index, voice in enumerate(voices):

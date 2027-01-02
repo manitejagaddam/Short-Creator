@@ -33,6 +33,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from core.monitoring.stages import timed
+from core.audio.voices import ENGLISH, PITCH, RATE, narrator_gender, speaker_gender
 from core.shared import ai_quota
 from core.shared.media_qa import (
     SAMPLE_RATE as _SHARED_SAMPLE_RATE,
@@ -89,7 +90,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 SAMPLE_RATE = _SHARED_SAMPLE_RATE
-DEFAULT_EDGE_VOICE = "en-US-ChristopherNeural"
+DEFAULT_EDGE_VOICE = ENGLISH.male
 FALLBACK_EDGE_VOICE = "en-IN-NeerjaNeural"
 DEFAULT_GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
 FALLBACK_GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts"
@@ -125,113 +126,20 @@ _TELUGU_GEMINI_SPEAKER_CAST: dict[str, tuple[str, str]] = {
     "Spark": ("Leda", "bright, excited nerdy energy in Telugu"),
 }
 
-# +0Hz-safe Edge TTS cast with six DISTINCT voices (previously four roles shared Christopher):
-#   Narrator   Christopher (US male, storyteller)     MainDoodle     Prabhat (en-IN male lead)
-#   CalmFriend Neerja (en-IN female)                  HyperFriend    Guy (US male, energetic)
-#   ChillFriend Andrew (US male, relaxed)             InventorFriend Sonia (en-GB female)
-_SPEAKER_VOICE_CAST: dict[str, tuple[str, str, str]] = {
-    "Narrator": ("en-US-ChristopherNeural", "+4%", "+0Hz"),
-    "MainDoodle": ("en-IN-PrabhatNeural", "+6%", "+0Hz"),
-    "CalmFriend": ("en-IN-NeerjaNeural", "+2%", "+0Hz"),
-    "HyperFriend": ("en-US-GuyNeural", "+10%", "+0Hz"),
-    "ChillFriend": ("en-US-AndrewMultilingualNeural", "-4%", "+0Hz"),
-    "InventorFriend": ("en-GB-SoniaNeural", "+4%", "+0Hz"),
-    # Legacy aliases map cleanly to the same distinct voices
-    "Zink": ("en-IN-PrabhatNeural", "+6%", "+0Hz"),
-    "Plum": ("en-IN-NeerjaNeural", "+2%", "+0Hz"),
-    "Boing": ("en-US-GuyNeural", "+10%", "+0Hz"),
-    "Pebble": ("en-US-AndrewMultilingualNeural", "-4%", "+0Hz"),
-    "Spark": ("en-GB-SoniaNeural", "+4%", "+0Hz"),
+# Retain legacy speaker IDs for prepared scripts, using the same pair across formats.
+_SPEAKER_VOICE_CAST = {
+    name: (ENGLISH.voice(name), RATE, PITCH)
+    for name in ("Narrator", "MainDoodle", "CalmFriend", "HyperFriend", "ChillFriend",
+                 "InventorFriend", "Zink", "Plum", "Boing", "Pebble")
 }
 
-# Opt-in +0Hz-safe regional Indian Edge-TTS casts (default English behavior untouched)
-_REGIONAL_SPEAKER_CASTS: dict[str, dict[str, tuple[str, str, str]]] = {
-    "en-IN": _SPEAKER_VOICE_CAST,
-    "hi-IN": {
-        "Narrator": ("hi-IN-MadhurNeural", "+2%", "+0Hz"),
-        "MainDoodle": ("hi-IN-MadhurNeural", "+4%", "+0Hz"),
-        "CalmFriend": ("hi-IN-SwaraNeural", "+0%", "+0Hz"),
-        "HyperFriend": ("hi-IN-MadhurNeural", "+8%", "+0Hz"),
-        "ChillFriend": ("hi-IN-MadhurNeural", "-2%", "+0Hz"),
-        "InventorFriend": ("hi-IN-SwaraNeural", "+2%", "+0Hz"),
-        "Zink": ("hi-IN-MadhurNeural", "+4%", "+0Hz"),
-        "Plum": ("hi-IN-SwaraNeural", "+0%", "+0Hz"),
-        "Boing": ("hi-IN-MadhurNeural", "+8%", "+0Hz"),
-        "Pebble": ("hi-IN-MadhurNeural", "-2%", "+0Hz"),
-        "Spark": ("hi-IN-SwaraNeural", "+2%", "+0Hz"),
-    },
-    "te-IN": {
-        "Narrator": ("te-IN-MohanNeural", "+2%", "+0Hz"),
-        "MainDoodle": ("te-IN-MohanNeural", "+4%", "+0Hz"),
-        "CalmFriend": ("te-IN-ShrutiNeural", "+0%", "+0Hz"),
-        "HyperFriend": ("te-IN-MohanNeural", "+8%", "+0Hz"),
-        "ChillFriend": ("te-IN-MohanNeural", "-2%", "+0Hz"),
-        "InventorFriend": ("te-IN-ShrutiNeural", "+2%", "+0Hz"),
-        "Zink": ("te-IN-MohanNeural", "+4%", "+0Hz"),
-        "Plum": ("te-IN-ShrutiNeural", "+0%", "+0Hz"),
-        "Boing": ("te-IN-MohanNeural", "+8%", "+0Hz"),
-        "Pebble": ("te-IN-MohanNeural", "-2%", "+0Hz"),
-        "Spark": ("te-IN-ShrutiNeural", "+2%", "+0Hz"),
-    },
-    "ta-IN": {
-        "Narrator": ("ta-IN-ValluvarNeural", "+2%", "+0Hz"),
-        "MainDoodle": ("ta-IN-ValluvarNeural", "+4%", "+0Hz"),
-        "CalmFriend": ("ta-IN-PallaviNeural", "+0%", "+0Hz"),
-        "HyperFriend": ("ta-IN-ValluvarNeural", "+8%", "+0Hz"),
-        "ChillFriend": ("ta-IN-ValluvarNeural", "-2%", "+0Hz"),
-        "InventorFriend": ("ta-IN-PallaviNeural", "+2%", "+0Hz"),
-        "Zink": ("ta-IN-ValluvarNeural", "+4%", "+0Hz"),
-        "Plum": ("ta-IN-PallaviNeural", "+0%", "+0Hz"),
-        "Boing": ("ta-IN-ValluvarNeural", "+8%", "+0Hz"),
-        "Pebble": ("ta-IN-ValluvarNeural", "-2%", "+0Hz"),
-        "Spark": ("ta-IN-PallaviNeural", "+2%", "+0Hz"),
-    },
-}
-
-_ZINKER_LANG_ALIASES: dict[str, str] = {
-    "en": "en-IN",
-    "en-in": "en-IN",
-    "english": "en-IN",
-    "hi": "hi-IN",
-    "hi-in": "hi-IN",
-    "hindi": "hi-IN",
-    "te": "te-IN",
-    "te-in": "te-IN",
-    "telugu": "te-IN",
-    "ta": "ta-IN",
-    "ta-in": "ta-IN",
-    "tamil": "ta-IN",
-}
-
-_ALLOWED_EDGE_VOICES: set[str] = {
-    "en-US-ChristopherNeural",
-    "en-IN-NeerjaNeural",
-    "en-GB-SoniaNeural",
-    "en-IN-PrabhatNeural",
-    "en-IN-NeerjaExpressiveNeural",
-    "en-US-AndrewMultilingualNeural",
-    "en-US-BrianMultilingualNeural",
-    "en-US-JennyNeural",
-    "en-US-GuyNeural",
-    "en-US-AvaMultilingualNeural",
-    "hi-IN-MadhurNeural",
-    "hi-IN-SwaraNeural",
-    "te-IN-MohanNeural",
-    "te-IN-ShrutiNeural",
-    "ta-IN-ValluvarNeural",
-    "ta-IN-PallaviNeural",
-}
 
 def _normalize_zinker_lang(lang: str | None) -> str:
-    raw = str(lang or "").strip().lower().replace("_", "-")
-    if not raw:
-        return "en-IN"
-    return _ZINKER_LANG_ALIASES.get(raw, "en-IN")
+    return ENGLISH.locale
 
 
 def list_regional_voice_presets() -> dict[str, dict[str, tuple[str, str, str]]]:
-    """Return available +0Hz-safe regional Indian Edge-TTS casts for Zinker V2."""
-    return {loc: dict(cast) for loc, cast in _REGIONAL_SPEAKER_CASTS.items()}
+    return {ENGLISH.locale: dict(_SPEAKER_VOICE_CAST)}
 
 
 def _normalize_speaker(speaker: str | None) -> str:
@@ -259,18 +167,7 @@ def _resolve_edge_voice(
     *,
     channel_cfg: ChannelConfig | None = None,
 ) -> tuple[str, str, str]:
-    canon = _normalize_speaker(speaker)
-    env_lang = _cfg_setting("ZINKER_TTS_LANG", "", channel_cfg=channel_cfg) or (
-        "" if channel_cfg is not None else os.getenv("ZINKER_TTS_LANG", "")
-    )
-    locale = _normalize_zinker_lang(lang or env_lang)
-    cast = _REGIONAL_SPEAKER_CASTS.get(locale, _SPEAKER_VOICE_CAST)
-    voice, rate, _ = cast[canon]
-    if canon == "Narrator":
-        override = _cfg_setting("ZINKER_EDGE_TTS_VOICE", "", channel_cfg=channel_cfg).strip()
-        if override and override in _ALLOWED_EDGE_VOICES:
-            voice = override
-    return voice, rate, "+0Hz"
+    return ENGLISH.voice(speaker), RATE, PITCH
 
 
 def _decode_to_mono_f32(path: Path, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
@@ -403,8 +300,7 @@ def _synthesize_edge_tts(
 ) -> str:
     import edge_tts
 
-    voice, base_rate, pitch = _resolve_edge_voice(speaker, lang=lang, channel_cfg=channel_cfg)
-    rate, _ = _resolve_delivery_pacing(base_rate, delivery)
+    voice, rate, pitch = _resolve_edge_voice(speaker, lang=lang, channel_cfg=channel_cfg)
 
     async def _save(v_name: str, v_rate: str, v_pitch: str) -> None:
         comm = edge_tts.Communicate(text, v_name, rate=v_rate, pitch=v_pitch)
@@ -428,11 +324,11 @@ def _synthesize_edge_tts(
 
     def attempt(name):
         out_path.unlink(missing_ok=True)
-        _run_sync(name, rate, "+0Hz")
+        _run_sync(name, rate, pitch)
         decode_speech(out_path.read_bytes(), text)
         return f"edge_tts:{name}"
 
-    return retry_voice(attempt, voice)
+    return retry_voice(attempt, voice, lock_voice=True)
 
 
 def _extract_gemini_interactions_audio(data: dict[str, Any]) -> tuple[bytes, str]:
@@ -565,26 +461,6 @@ def _synthesize_scene_voice(
     delivery: str = "",
     channel_cfg: ChannelConfig | None = None,
 ) -> str:
-    v2_tts = (
-        _cfg_setting("ZINKER_V2_TTS", "", channel_cfg=channel_cfg)
-        or _cfg_setting("ZINKER_TTS_PROVIDER", "", channel_cfg=channel_cfg)
-        or ("" if channel_cfg is not None else (os.getenv("ZINKER_V2_TTS", "") or os.getenv("ZINKER_TTS_PROVIDER", "")))
-    ).strip().lower()
-    if v2_tts in {"", "auto", "gemini"}:
-        gem_key = _cfg_setting("ZINKER_GEMINI_API_KEY", "", channel_cfg=channel_cfg)
-        if gem_key:
-            try:
-                return _synthesize_gemini_tts(
-                    text,
-                    out_mp3,
-                    gem_key,
-                    speaker=speaker,
-                    delivery=delivery,
-                    lang=lang,
-                    channel_cfg=channel_cfg,
-                )
-            except Exception as exc:
-                logger.warning("Gemini TTS failed (%s: %s); falling back to Edge TTS", type(exc).__name__, exc)
     return _synthesize_edge_tts(
         text,
         out_mp3,
@@ -1091,7 +967,7 @@ def synthesize_v2_audio(
     channel_cfg: ChannelConfig | None = None,
     checkpoint=None,
 ) -> dict[str, Any]:
-    """Synthesize multi-voice narration, mix ducked BGM + SFX, and align words via Whisper."""
+    """Synthesize standard Indian English narration, mix ducked BGM + SFX, and align words via Whisper."""
     if channel_cfg is None:
         load_zinker_env()
     work_path = Path(work_dir)
@@ -1103,18 +979,15 @@ def synthesize_v2_audio(
 
     raw_clips: list[tuple[dict[str, Any], Path, np.ndarray]] = []
     used_providers: list[str] = []
-    tts_lang = (
-        str(
-            ep.get("tts_lang")
-            or story.get("tts_lang")
-            or _cfg_setting("ZINKER_TTS_LANG", "", channel_cfg=channel_cfg)
-            or ("" if channel_cfg is not None else os.getenv("ZINKER_TTS_LANG", ""))
-        )
-        .strip()
-        or None
-    )
-    resolved_locale = _normalize_zinker_lang(tts_lang)
-    whisper_lang = resolved_locale.split("-", 1)[0] if resolved_locale != "en-IN" else "en"
+    tts_lang = ENGLISH.locale
+    whisper_lang = "en"
+    is_long_special = bool(ep.get("is_long_episode")) or str(ep.get("runtime_mode") or "").strip().lower() in {
+        "long_special", "long_16x9", "long_story"
+    }
+    narrator = narrator_gender(ep) or narrator_gender(story) or ENGLISH.default_gender
+
+    def voice_role(scene):
+        return speaker_gender(scene, narrator, long_form=is_long_special)
 
     for idx, sc in enumerate(scenes, start=1):
         sid = int(sc.get("id") or idx)
@@ -1125,12 +998,14 @@ def synthesize_v2_audio(
             raw_clips.append((sc, clip_mp3, np.zeros(0, dtype=np.float32)))
             continue
         narration = str(sc.get("narration") or "").strip() or str(sc.get("on_screen_text") or "Look!")
-        speaker = str(sc.get("speaker") or "Narrator")
+        speaker = voice_role(sc)
         stage = f"clip{idx}"
         cached = checkpoint.load(stage) if checkpoint else None
-        if cached:
+        if cached and cached[1].get("provider") == "edge_tts:" + ENGLISH.voice(speaker):
             raw, info = cached
             samples = np.frombuffer(raw, dtype="<f4").copy()
+            # Checkpoints contain PCM only. Materialize it lazily if tempo needs adjusting.
+            clip_mp3 = clip_mp3.with_suffix(".wav")
             provider_tag = info["provider"]
         else:
             provider_tag = _synthesize_scene_voice(
@@ -1153,7 +1028,6 @@ def synthesize_v2_audio(
     runtime_mode = str(ep.get("runtime_mode") or "").strip().lower()
     genre_l = str(ep.get("genre") or "").strip().lower()
     slot_l = str(ep.get("slot") or "").strip().lower()
-    is_long_special = runtime_mode in {"long_special", "long_16x9", "long_story"} or bool(ep.get("is_long_episode"))
     is_cringe_tease = (
         not is_long_special
         and (
@@ -1255,6 +1129,8 @@ def synthesize_v2_audio(
                     sped_clips.append((sc, mp3_p, s_arr))
                     continue
                 fast_p = mp3_p.with_name(mp3_p.stem + "_fast.mp3")
+                if mp3_p.suffix == ".wav":
+                    _write_wav(mp3_p, s_arr)
                 _apply_atempo(mp3_p, fast_p, tempo)
                 sped_clips.append((sc, fast_p, _trim_silence(_decode_to_mono_f32(fast_p))))
             raw_clips = sped_clips
@@ -1309,7 +1185,7 @@ def synthesize_v2_audio(
             _place_scene_sfx(sfx_buf, sfx_tag, sc_start, sc_speech_end, sc_end, total_dur)
 
         speaker = _normalize_speaker(sc.get("speaker"))
-        voice_name, _, _ = _resolve_edge_voice(speaker, lang=tts_lang, channel_cfg=channel_cfg)
+        voice_name = ENGLISH.voice(voice_role(sc))
         scenes_timing.append(
             {
                 "id": sid,
@@ -1361,9 +1237,11 @@ def synthesize_v2_audio(
     for cue_t, mood_name in dropout_cues:
         if "record_stop" in mood_name:
             _add_stereo(sfx_buf, _sfx_record_scratch(), max(0.0, cue_t - 0.02), pan=0.0)
-    _add_stereo(sfx_buf, _hook_sound(hook_kind), 0.0, pan=0.0)
+    if not is_long_special:
+        _add_stereo(sfx_buf, _hook_sound(hook_kind), 0.0, pan=0.0)
 
-    mixed = voice_buf + (music_buf * duck_gain[:, None] * 0.82) + (sfx_buf * 0.42)
+    music_gain, effect_gain = (0.55, 0.20) if is_long_special else (0.82, 0.42)
+    mixed = voice_buf + (music_buf * duck_gain[:, None] * music_gain) + (sfx_buf * effect_gain)
     m_peak = float(np.max(np.abs(mixed))) if mixed.size else 0.0
     if m_peak > 0.94:
         mixed = np.where(np.abs(mixed) > 0.94, np.sign(mixed) * (0.94 + 0.04 * np.tanh((np.abs(mixed) - 0.94) / 0.08)), mixed)

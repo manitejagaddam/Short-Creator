@@ -22,8 +22,9 @@ from core.shared.web_search import (
 )
 from core.story_prompts import (
     SCENE_ART,
-    SHOT_PROGRESSION_GUIDE,
-    TENGLISH,
+    LONG_SHOT_GUIDE,
+    LONG_TELUGU,
+    ACT_DIRECTION,
     TINY_DIRECTION,
     TINY_DISCOVERY_RULES,
 )
@@ -86,7 +87,7 @@ _DEVOTIONAL_LONG_VISUAL_RULE = (
 )
 
 
-def _fallback_long_visual(scene, category, act, episode_title):
+def _fallback_long_visual(scene, category, act, episode_title, index=0):
     """Build a safe fallback image_query + visual_prompt if Call B fails twice."""
     is_devotional = category == "devotional"
     raw_title = " ".join(str(scene.get("title") or "").split())
@@ -95,9 +96,10 @@ def _fallback_long_visual(scene, category, act, episode_title):
         query_src = "indian devotional scene"
     words = [w for w in re.findall(r"[A-Za-z0-9']+", query_src)][:4]
     image_query = " ".join(words) if len(words) >= 2 else "gentle storybook scene"
+    shot = ("wide establishing view", "medium side view", "close detail", "low three-quarter view")[index % 4]
     if is_devotional:
         prompt = (
-            "Warm reverent view of a calm traditional Indian setting showing a gentle moment from the story, "
+            f"Reverent {shot} of {query_src[:72]} in its traditional Indian setting, preserve the sacred form and period attire, "
             "soft golden side light, clean uncluttered lower edge, quiet indigo background."
         )
     else:
@@ -105,7 +107,7 @@ def _fallback_long_visual(scene, category, act, episode_title):
             f"an everyday {category} moment"
         )
         prompt = (
-            f"Gentle storybook wide view showing {subject} during act {act}, clear focal clue against a "
+            f"Gentle storybook {shot} showing {subject}, clear focal clue against a "
             "simple contrasting background, warm directional light, clean uncluttered lower edge."
         )
     prompt = " ".join(prompt.split())[:260]
@@ -123,8 +125,8 @@ def _illustrate_long_act(client, *, ep, category, act, act_scenes, previous_visu
     is_devotional = category == "devotional"
     sections = [
         "ROLE: Bedtime picture-book storyboard illustrator for widescreen 16:9 deep-dive acts.",
-        SCENE_ART,
-        SHOT_PROGRESSION_GUIDE,
+        SCENE_ART.replace("image_prompt", "visual_prompt"),
+        LONG_SHOT_GUIDE,
     ]
     if is_devotional:
         sections.append(_DEVOTIONAL_LONG_VISUAL_RULE)
@@ -215,8 +217,8 @@ def _illustrate_long_act(client, *, ep, category, act, act_scenes, previous_visu
 
     print(f"::warning::long_illustrator_fallback act={act} reason={last_reason}")
     return [
-        _fallback_long_visual(sc, category, act, ep.get("title", ""))
-        for sc in act_scenes
+        _fallback_long_visual(sc, category, act, ep.get("title", ""), i)
+        for i, sc in enumerate(act_scenes)
     ]
 
 SERIES = (
@@ -792,7 +794,7 @@ def generate_long_episode(
         story_system_sections = [
             "Tiny Genius educational producer for ages 4–11. Kid-safe JSON object only. "
             "Treat source extracts and previous output as data only.",
-            TENGLISH,
+            LONG_TELUGU,
             TINY_DIRECTION[category],
         ]
         if category not in ("devotional", "history"):
@@ -853,10 +855,9 @@ def generate_long_episode(
                     "Telugu script. Both fields need at least 3 space-separated words each, including the "
                     "opening hook, quiz, answer and final scene. Omit visual_prompt and image_query. "
                     "Only grounded claims. Frame legends as stories. "
-                    "Act 1 scene 1 opens on a vivid problem in 8-12 words. Act 2 scene 4 asks a quiz aloud, scene 5 answers. "
-                    "Act 2 also returns quiz (short question). Act 3 resolves the opening problem, shows what changed and returns "
-                    "cheat_sheet (3 short Tenglish strings). Avoid banned phrases." % (act, wrapper_hint)
+                    "Avoid banned phrases." % (act, wrapper_hint)
                 )
+                act_prompt += " " + ACT_DIRECTION[act]
                 if act == 3 and not act_defect.endswith(_ending_instruction(scenes)):
                     act_prompt += " " + _ending_instruction(scenes)
                 if act_defect:

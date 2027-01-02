@@ -83,7 +83,7 @@ extra:
   youtube_default_language: "te"
   youtube_default_audio_language: "te"
   edge_tts_voice: "te-IN-ShrutiNeural"
-  tts_provider: "auto"
+  tts_provider: "edge_tts"
   subtitle_style: "tenglish"
   require_youtube_channel_id: false
   fb_upload_mode: "ig_crosspost"

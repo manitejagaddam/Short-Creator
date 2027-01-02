@@ -6,7 +6,7 @@ The Cloudflare scheduler checks the daily serial at 11:30 IST and again at 12:30
 
 Use the private Supabase progress record and the individual YouTube and Instagram receipts to confirm delivery. The recovery journal identifies the last failed stage or completion. If an upload intent exists without a receipt, reconcile the remote post and its ID before retrying. Never clear an intent just to unblock the queue.
 
-Edge narration retries after 5 and 15 seconds, then tries an alternate voice in the same locale where available. The manga flow can use quota-checked Gemini narration and persist individual clips. A retry reuses valid panels and saved audio. Inspect the failure class in the journal before manually dispatching a daily run.
+Edge narration retries the same speaker after 5 and 15 seconds. If speech is still unavailable, retry the job with its saved panels and compatible audio. Tiny Genius uses Telugu (Shruti or Mohan) and Zinker uses Indian English (Prabhat or Neerja). Set voice_gender to male or female on the episode to direct the narrator. Long episodes keep that narrator across acts. Compilations reuse the original soundtrack. Inspect the failure class in the journal before manually dispatching a daily run.
 
 ## Tiny Genius long scripts
 

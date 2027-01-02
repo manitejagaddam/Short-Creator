@@ -2,7 +2,7 @@
 
 Preserves 100% of Zinker's creative rules:
   - 3 comedy tracks (`daily_short`, `cringe_tease`, `comedy_long`)
-  - Multi-voice +0Hz-safe Edge TTS cast (with regional Indian presets)
+  - Standard Indian English narration with one fixed voice for long episodes
   - Synthesized Karplus-Strong acoustic ukulele BGM & action-synced SFX
   - `voice_only.wav` Whisper word alignment (zero BGM/SFX hallucinations)
   - OpenCV/Pillow/FFmpeg 9:16 cinema renderer (`dramatic_tilt`, speaker pills, tilted SFX stamps)
@@ -500,9 +500,7 @@ class ZinkerPlugin(CreativePlugin):
             candidates.append(Path(raw_srt))
         if ep_id > 0:
             candidates.append(self.cfg.paths.logs_dir / f"ep_{ep_id:02d}_keyframes" / f"ep_{ep_id:02d}.srt")
-        lang_full = str(ep.get("tts_lang") or ep.get("language") or "en").strip()
-        lang = lang_full.split("-")[0]
-        label = "English" if lang == "en" else lang_full
+        lang, label = "en", "English"
         for p in candidates:
             if p.is_file() and p.stat().st_size > 10:
                 return p, lang, label

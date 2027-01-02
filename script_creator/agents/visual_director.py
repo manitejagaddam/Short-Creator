@@ -26,14 +26,14 @@ def _director_instructions(channel, category, scene_ids):
         )
         channel_block = (
             "TINY GENIUS ART DIRECTION:\n"
-            "- Vibrant, warm, family-safe painterly storybook realism with authentic Indian homes, courtyards, temples, schools, nature, or cosmic wonder.\n"
+            "- Lead with one visible action and the state of its prop. Preserve screen direction and light across cuts. Warm, family-safe painterly storybook realism with authentic Indian homes, courtyards, temples, schools, nature, or cosmic wonder.\n"
             "- Devotional scenes: choose exact deity keys from supplied `deities` whenever the deity appears (else ''); preserve sacred dignity and traditional iconography; do not duplicate details already locked in the deity anchor. Never substitute a human for a deity — for unlisted deities, depict sacred symbolic settings, glowing lamps, lotus petals, or divine radiance only.\n"
             "- Science/history/everyday scenes: show physical cause-and-effect visibly (light rays, shadows, water ripples, steam, tools, scale comparisons) rather than abstract concepts. Never draw mascot overlays."
         )
     else:
         shot_len = "25-55 words"
         channel_block = (
-            "ZINKER ART DIRECTION:\n"
+            "ZINKER ART DIRECTION: Make the visual joke legible through eye direction, hand contact and a consistent prop. Preserve each accessory on its owner.\n"
             "- Crisp, high-contrast 2D doodle stickman comedy designed to read in 0.3s on mobile: bold silhouettes, uncluttered backgrounds, exaggerated brows/eyes/mouth/sweat drops/motion lines, clear hero-prop scale and comic physics.\n"
             "- Lock consistent anonymous role shapes and recurring props across scenes. Zero realistic humans, zero proper names, and zero astronaut suits/helmets unless category is 'space'."
         )
