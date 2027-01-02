@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from core.publishing.hashtags import tagged_title
 from core.shared.util import read_optional_json_object as _safe_load_json
 from zinker.config import DEFAULT_PLAYLIST_NAME, LEGACY_PLAYLIST_NAMES, TRACK_PLAYLISTS
 from zinker.name_scrub import (
@@ -25,7 +26,7 @@ MAX_YT_TITLE_LEN = 66  # visible length including ` #shorts`
 MAX_LONG_YT_TITLE_LEN = 100  # YouTube standard long-form title cap (zero #Shorts)
 MAX_YT_TAGS_JOINED_LEN = 460
 MAX_REELS_CAPTION_LEN = 2200
-MAX_YT_DESC_HASHTAGS = 5  # YouTube shows first 3 above title; 3-5 targeted tags recommended (ignores all if >60)
+MAX_YT_DESC_HASHTAGS = 8
 MAX_IG_HASHTAGS = 5  # Instagram enforces max 5 hashtags per Reel/post
 MAX_FB_HASHTAGS = 6
 
@@ -243,8 +244,7 @@ def _build_hashtags(
     if platform == "facebook":
         candidates = [*lead_tags, "#ComedyReels", "#DesiHumor", *track_tags[:1], *topic_tags, *_FB_DISCOVERY_HASHTAGS]
         return _dedupe_hashtags([t for t in candidates if t.lower() != "#shorts"], MAX_FB_HASHTAGS)
-    # YouTube Shorts description: top 3 niche tags (shown above title) + track/topic + #shorts (5 total)
-    candidates = [*lead_tags, *track_tags[:1], "#shorts", *topic_tags, *_YT_DISCOVERY_HASHTAGS]
+    candidates = [*lead_tags, "#shorts", *track_tags, "#AnimatedComedy", "#Zinker", *_YT_DISCOVERY_HASHTAGS]
     return _dedupe_hashtags(candidates, MAX_YT_DESC_HASHTAGS)
 
 
@@ -479,7 +479,7 @@ def build_v2_metadata(
     playlist_name = _strip_part_bloat(continuity["playlist_name"]) or PLAYLIST_NAME
     playlist_url = continuity["playlist_url"]
 
-    youtube_title = _format_yt_title(raw_title, include_shorts_tag=True)
+    youtube_title = tagged_title(_format_yt_title(raw_title, include_shorts_tag=True), "#IndianComedy", short=True)
     yt_hashtags = _build_hashtags(ep, story, platform="youtube")
     ig_hashtags = _build_hashtags(ep, story, platform="instagram")
     fb_hashtags = _build_hashtags(ep, story, platform="facebook")
@@ -720,7 +720,7 @@ def build_long_episode_metadata(
     """Build nameless YouTube Video (<=100 chars, zero #Shorts, 00:00 Chapters), IG Reels, and FB metadata."""
     story = story or {}
     raw_title = _strip_names(_strip_part_bloat(ep.get("youtube_title") or story.get("title") or ep.get("title") or _DEFAULT_TITLE))
-    youtube_title = _format_yt_title(raw_title, include_shorts_tag=False, max_len=MAX_LONG_YT_TITLE_LEN)
+    youtube_title = tagged_title(_format_yt_title(raw_title, include_shorts_tag=False, max_len=MAX_LONG_YT_TITLE_LEN), "#AnimatedComedy")
     hook = _hook_sentence(_strip_part_bloat(story.get("hook") or ep.get("hook") or ""), raw_title)
     comment_cta = build_zinker_comment_cta(
         ep,
@@ -740,6 +740,7 @@ def build_long_episode_metadata(
             "#AnimatedStory",
             "#CollegeLife",
             "#DesiHumor",
+            "#AnimatedComedy",
             *topic_tags[:2],
         ],
         MAX_YT_DESC_HASHTAGS,

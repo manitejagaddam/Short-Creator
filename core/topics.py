@@ -1009,9 +1009,14 @@ def prepare(runner, state, *, live, slot="all", due=None, target_date=None):
                 for idx, candidate in enumerate(candidates):
                     try:
                         ep = write_story(cfg, original, candidate, client)
+                        # A valid story can still repeat an earlier generated title.
+                        # Reject it while the ranked alternatives are still available.
+                        if not is_serial and key(ep["title"]) in used - {key(original.get("title", ""))}:
+                            raise ValueError("Duplicate title")
                         chosen_topic = candidate
                         break
                     except Exception as cand_exc:
+                        ep = None
                         last_exc = cand_exc
                         if idx < len(candidates) - 1:
                             print(

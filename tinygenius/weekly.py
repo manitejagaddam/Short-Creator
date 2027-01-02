@@ -3,9 +3,12 @@
 import datetime as dt
 import hashlib
 import json
+import re
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from core.publishing.hashtags import tagged_title
+from core.shared.youtube_core import clip_description
 from core.shared.ai_quota import workload
 from core.shared.cloudinary_client import (
     delete_from_cloudinary,
@@ -173,13 +176,18 @@ def cleanup(book, key, rows, cloud, folder):
             continue
         if book["parts"][-1]["source_urls"].get(str(ep_id)) != url:
             raise ValueError("Source was replaced after compilation")
+        # Relay cleanup can clear the redundant public ID. Recover identity
+        # only from the exact URL saved with the published, verified master.
+        source = urlsplit(url)
+        public_id = ep.get("cloudinary_public_id")
+        prefix = "/" + cloud["cloud_name"] + "/video/upload/"
         if (
-            ep.get("cloudinary_public_id") != expected
-            or not urlsplit(url).path.endswith("/" + expected + ".mp4")
-            or not urlsplit(url).path.startswith(
-                "/" + cloud["cloud_name"] + "/video/upload/"
-            )
-            or urlsplit(url).hostname != "res.cloudinary.com"
+            (public_id and public_id != expected)
+            or (not public_id and not ep.get("instagram_url"))
+            or source.scheme != "https"
+            or source.netloc != "res.cloudinary.com"
+            or not source.path.startswith(prefix)
+            or not re.fullmatch(r"(?:v[0-9]+/)?" + re.escape(expected) + r"\.mp4", source.path[len(prefix):])
         ):
             raise ValueError("Unexpected source ID")
         targets.append((ep, expected))
@@ -194,7 +202,7 @@ def cleanup(book, key, rows, cloud, folder):
             if ep.get("storage_video_url") == ep["series_cloudinary_url"]:
                 ep.pop("storage_video_url")
             ep.pop("series_cloudinary_url")
-            ep.pop("cloudinary_public_id")
+            ep.pop("cloudinary_public_id", None)
             ep["archived_in"] = key
     book.update(cleanup=[], retired=[], verify_ids=[])
     return True
@@ -246,12 +254,16 @@ def publish(runner, entry, save, path, title, rows, seconds):
         source_ids=[ep["episode_id"] for ep in rows],
         dedicated_playlist=playlist(item, True),
     )
+    topic = "#KrishnaLeela" if "krishna" in item["deity"].lower() else "#BhagavataPurana"
+    tail = "#BhagavataPurana #TeluguStories #TeluguDevotional #BhaktiStories #TinyGeniusTelugu #TeluguKids"
+    if topic == "#KrishnaLeela":
+        tail += " #SriKrishna #KrishnaLeela"
     result = films.guarded(
         runner, entry, "youtube", save, runner.yt.upload_long_video, long=True
     )(
         video_path=path,
-        title=title,
-        description="\n".join(lines)[:4950],
+        title=tagged_title(title, topic),
+        description=clip_description("\n".join(lines), suffix=tail),
         tags=["Telugu stories", item["deity"], "Bhagavata Purana"],
         made_for_kids=runner.cfg.made_for_kids,
         auto_comment=False,

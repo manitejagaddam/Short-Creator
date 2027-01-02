@@ -3,6 +3,9 @@
 import json
 import subprocess
 import tempfile
+
+from core.publishing.hashtags import tagged_title
+from core.shared.youtube_core import clip_description
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -254,8 +257,9 @@ def publish_ready(runner, folder):
             runner, entry, "youtube", save, runner.yt.upload_long_video, long=True
         )(
             video_path=master,
-            title=title,
-            description=title + "\n\n" + "\n".join(lines) + "\n\n#TinyGeniusTelugu",
+            title=tagged_title(title, "#TeluguDevotional"),
+            description=clip_description(title + "\n\n" + "\n".join(lines),
+                suffix="#TinyGeniusTelugu #TeluguDevotional #TeluguStories #BhaktiStories #IndianMythology #TeluguKids #TeluguVideos #DevotionalStories"),
             tags=["Telugu stories", chapter(sources[0])["deity"]],
             made_for_kids=runner.cfg.made_for_kids,
             auto_comment=False,

@@ -201,6 +201,31 @@ class LibraryTests(unittest.TestCase):
             [3],
         )
 
+    def test_archived_clip_without_relay_id_requires_exact_receipts(self):
+        ep = rows(1)[0]
+        pid = ep.pop("cloudinary_public_id")
+        book = dict(
+            parts=[dict(youtube_url="published", source_ids=[1], source_urls={"1": url(pid)})],
+            cleanup=[1], assets=[dict(id="master")], verify_ids=["master"], retired=[],
+        )
+        with patch.object(w, "download"), patch.object(w, "delete_from_cloudinary") as delete:
+            def cleanup():
+                return w.cleanup(book, "sb10", {1: ep}, {"cloud_name": "demo"}, Path("."))
+            with self.assertRaises(ValueError):
+                cleanup()
+            ep["instagram_url"] = "published"
+            ep["cloudinary_public_id"] = "unrelated"
+            with self.assertRaises(ValueError):
+                cleanup()
+            ep.pop("cloudinary_public_id")
+            ep["series_cloudinary_url"] = url("different")
+            with self.assertRaises(ValueError):
+                cleanup()
+            delete.assert_not_called()
+            ep["series_cloudinary_url"] = url(pid)
+            self.assertTrue(cleanup())
+            delete.assert_called_once_with(pid, {"cloud_name": "demo"})
+
     def test_bad_archive_blocks_cleanup(self):
         ep = rows(1)[0]
         asset = dict(url=url("new"), id="new", sha256="invalid", seconds=2)

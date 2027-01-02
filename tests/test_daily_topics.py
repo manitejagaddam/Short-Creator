@@ -517,6 +517,19 @@ class DailyTopics(unittest.TestCase):
                 topics.main()
         self.assertEqual(str(ctx.exception), "Unfilled slots: afternoon_1430, evening_2000")
 
+    def test_duplicate_generated_title_uses_next_candidate(self):
+        runner = Mock(cfg=ChannelRegistry.load("zinker"))
+        runner.now.return_value = dt.datetime.combine(DAY, dt.time(10))
+        state = dict(episodes=[dict(episode_id=1, title="An old joke", status="uploaded")])
+        options = [dict(score=90, title=name, published="today") for name in ("first", "second")]
+        slot = next(iter(runner.cfg.slots))
+        with patch("core.topics.fetch", return_value=options), patch("core.topics.LLMClient"), patch(
+            "core.topics.write_story", side_effect=[dict(title="An old joke"), dict(title="Fresh joke")]
+        ) as writer:
+            self.assertEqual(topics.prepare(runner, state, live=True, slot=slot), [])
+            self.assertEqual(writer.call_count, 2)
+            self.assertEqual(state["episodes"][-1]["title"], "Fresh joke")
+
     def test_prepare_falls_back_to_next_ranked_topic_when_top_fails(self):
         import io
         from contextlib import redirect_stdout

@@ -78,8 +78,8 @@ _MANGA_LONG_YT_TAGS = [
     "Comic Compilation",
     "Full Episode",
 ]
-_MANGA_SHORT_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #Shorts"
-_MANGA_LONG_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #ComedySeries"
+_MANGA_SHORT_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #Manga #AnimatedComedy #ComicSeries #Shorts"
+_MANGA_LONG_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #Manga #AnimatedComedy #ComicSeries #ComedySeries"
 _MANGA_IG_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #ReelsIndia"
 _MANGA_MAIN_PLAYLIST_URL = "https://www.youtube.com/playlist?list=PLeIDVk2dIMk0"
 _MANGA_STARTER_COMMENT = "Which moment from this episode hit closest to your class? Comment below!"
@@ -137,6 +137,8 @@ def _manga_ig_caption(season, episode_num, title):
 
 
 def youtube(vault, runner, key, path, title, description, long=False):
+    from core.publishing.hashtags import tagged_title
+
     had_receipt = vault.read(key + "/youtube/receipt.json") is not None
     if not had_receipt and (
         not runner.quota.can_upload() or not runner.quota.can_spend(10, reserve=1200)
@@ -158,7 +160,7 @@ def youtube(vault, runner, key, path, title, description, long=False):
         key + "/youtube",
         _call_api,
         video_path=path,
-        title=title[:98],
+        title=tagged_title(title, "#MotionComic", short=not long),
         description=description,
         tags=tags,
         default_tags=[],

@@ -7,6 +7,7 @@ from typing import Any
 
 import requests
 
+from core.publishing.hashtags import strip_title_hashtags
 from core.analytics.common import (
     YT_ANALYTICS_URL,
     _cfg_secret_values,
@@ -37,7 +38,7 @@ def _extract_yt_id(url_or_id: str | None) -> str:
 
 
 def _normalize_title_key(title: str | None) -> str:
-    cleaned = re.sub(r"\s*#shorts\b", "", str(title or ""), flags=re.IGNORECASE)
+    cleaned = strip_title_hashtags(str(title or ""))
     text = unicodedata.normalize("NFC", cleaned.casefold())
     return " ".join("".join(c if unicodedata.category(c)[0] in "LMN" else " " for c in text).split())
 

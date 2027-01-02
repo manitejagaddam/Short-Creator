@@ -86,10 +86,48 @@ def _validate_long_act_part(part, act):
     }, None
 
 
+def normalize_act_response(part, act):
+    """Accept unambiguous field aliases only. Validation still runs on every scene."""
+    if not isinstance(part, dict):
+        return part
+    if "scenes" not in part:
+        nested = part.get(f"act_{act}")
+        if isinstance(nested, dict):
+            part = {**part, **nested}
+        elif isinstance(nested, list):
+            part = {**part, "scenes": nested}
+    if not isinstance(part.get("scenes"), list):
+        return part
+    result = copy.deepcopy(part)
+    for scene in result["scenes"]:
+        if isinstance(scene, dict) and "subtitle_tenglish" not in scene:
+            for alias in ("subtitle_tinglish", "tenglish_subtitle", "subtitle_roman_telugu"):
+                if alias in scene:
+                    scene["subtitle_tenglish"] = scene[alias]
+                    break
+    if act == 2 and "quiz" not in result:
+        result["quiz"] = result.get("quiz_question")
+    if act == 3 and "cheat_sheet" not in result:
+        result["cheat_sheet"] = result.get("cheatSheet")
+    return result
+
+
 def _repair_field(part, act, defect, previous):
     """Use the existing retry for a small patch only if everything else passes."""
     match = re.fullmatch(r"scene_(\d+)_missing_subtitle_tenglish", defect)
-    if match:
+    weak = re.fullmatch(
+        r"scene_(\d+)_needs_Telugu_narration_and_matching_subtitle_min_three_words_each", defect
+    )
+    if weak:
+        index = int(weak[1]) - 1
+        field = "scenes"
+        instruction = (
+            f"Rewrite only scene {index + 1} of the supplied sequence. Preserve meaning. "
+            "Return a one-item scenes array with title, narration in Telugu script and "
+            "matching subtitle_tenglish in Roman Telugu, each spoken line at least three words."
+        )
+        data = part["scenes"]
+    elif match:
         index = int(match[1]) - 1
         field = "subtitle_tenglish"
         instruction = "Transliterate this narration into lowercase Roman Telugu, at least three words."
@@ -108,12 +146,20 @@ def _repair_field(part, act, defect, previous):
 
     def apply(reply):
         updated = copy.deepcopy(part)
+        if weak:
+            scenes = reply.get("scenes")
+            if isinstance(scenes, list) and len(scenes) == 1:
+                updated["scenes"][index] = scenes[0]
+            return updated
         target = updated if index is None else updated["scenes"][index]
         target[field] = reply.get(field)
         return updated
 
     # A probe never enters a checkpoint or the model context.
     probe = ["a", "b"] if field == "cheat_sheet" else "a b c"
+    if weak:
+        # Validate the surrounding sequence without inventing a replacement line.
+        probe = [next((s for i, s in enumerate(data) if i != index), {})]
     checked, _ = _validate_long_act_part(apply({field: probe}), act)
     if not checked or (act < 3 and _oversized_act(checked)):
         return None

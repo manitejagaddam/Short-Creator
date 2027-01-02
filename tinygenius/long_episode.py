@@ -34,6 +34,7 @@ from tinygenius.long_video.acts import (
     _ending_word_defect,
     _oversized_act,
     _repair_field,
+    normalize_act_response,
     _spoken_scene_ok,
     _validate_long_act_part,
 )
@@ -250,6 +251,9 @@ def _reason_code_from_message(msg):
     if text.startswith("No unique outline"):
         return "no_unique_outline"
     if text.startswith("Malformed act"):
+        detail = re.fullmatch(r"Malformed act ([123]): (scene_[0-9]+_[A-Za-z_]+|missing_quiz|invalid_cheat_sheet|response_not_object|scenes_must_be_7_to_12_objects)", text)
+        if detail:
+            return f"act_{detail[1]}_{detail[2].lower()}"[:48]
         return "malformed_act"
     if text.startswith("Content Brain rejected"):
         return "content_brain_rejected"
@@ -845,7 +849,9 @@ def generate_long_episode(
                     "One narrator, no dialogue. Write act %d of 3. Return ONLY one JSON object: %s "
                     "where scenes contains exactly 8 objects with ONLY "
                     f"title, narration ({length_hint}everyday spoken Telugu, split into short natural sentences), "
-                    "and subtitle_tenglish (matching lowercase Roman Telugu). Omit visual_prompt and image_query. "
+                    "and subtitle_tenglish (matching lowercase Roman Telugu). Every narration MUST contain "
+                    "Telugu script. Both fields need at least 3 space-separated words each, including the "
+                    "opening hook, quiz, answer and final scene. Omit visual_prompt and image_query. "
                     "Only grounded claims. Frame legends as stories. "
                     "Act 1 scene 1 opens on a vivid problem in 8-12 words. Act 2 scene 4 asks a quiz aloud, scene 5 answers. "
                     "Act 2 also returns quiz (short question). Act 3 resolves the opening problem, shows what changed and returns "
@@ -869,6 +875,7 @@ def generate_long_episode(
                     system_prompt=story_system,
                     expect_type=dict,
                 )
+                part = normalize_act_response(part, act)
                 if repair:
                     part = apply_patch(part)
                 validated_part, act_defect = _validate_long_act_part(part, act)

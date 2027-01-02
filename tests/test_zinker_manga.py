@@ -376,7 +376,7 @@ class Originals(unittest.TestCase):
             {"title": "The Sandwich Test", "lines": ["Everyone stared at the lunchbox."]},
         )
         short_tags = [w for w in short_desc.split() if w.startswith("#")]
-        self.assertEqual(len(short_tags), 5)
+        self.assertEqual(len(short_tags), 8)
         self.assertIn("Everyone stared at the lunchbox.", short_desc)
         self.assertIn("#Shorts", short_tags)
 
@@ -387,7 +387,7 @@ class Originals(unittest.TestCase):
         self.assertIn("#ReelsIndia", ig_tags)
 
         long_tags = [w for w in p._MANGA_LONG_YT_HASHTAGS.split() if w.startswith("#")]
-        self.assertEqual(len(long_tags), 5)
+        self.assertEqual(len(long_tags), 8)
         self.assertNotIn("#shorts", [t.lower() for t in long_tags])
         self.assertGreaterEqual(len(p._MANGA_SHORT_YT_TAGS), 8)
         self.assertNotIn("shorts", " ".join(p._MANGA_LONG_YT_TAGS).lower())

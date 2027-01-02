@@ -19,6 +19,7 @@ from typing import Any
 
 import requests
 
+from core.publishing.hashtags import strip_title_hashtags
 from core.analytics.common import clamp_avg_view_pct as _clamp_avg_view_pct
 from zinker.config import (
     DATA_DIR,
@@ -870,7 +871,7 @@ def rank_zinker_tracks_and_hooks(
     for v in yt_videos or []:
         matched = by_yt.get(str(v.get("video_id") or ""))
         if not matched:
-            norm_t = re.sub(r"\s*#shorts\b", "", str(v.get("title") or ""), flags=re.I)
+            norm_t = strip_title_hashtags(str(v.get("title") or ""))
             matched = by_title.get(re.sub(r"[^a-z0-9]+", " ", norm_t.lower()).strip())
         v["episode_id"] = matched.get("episode_id") if matched else None
         if v.get("title"):
@@ -998,7 +999,7 @@ def build_zinker_analytics_rows(
     for v in yt_videos or []:
         matched = by_yt.get(str(v.get("video_id") or ""))
         if not matched:
-            norm_t = re.sub(r"\s*#shorts\b", "", str(v.get("title") or ""), flags=re.I)
+            norm_t = strip_title_hashtags(str(v.get("title") or ""))
             matched = by_title.get(re.sub(r"[^a-z0-9]+", " ", norm_t.lower()).strip())
         _acc(
             matched,
