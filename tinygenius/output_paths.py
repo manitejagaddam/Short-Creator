@@ -21,15 +21,9 @@ SERIES_FOLDER_MAP: dict[str, str] = {
 
 
 def _slugify(text: str, max_len: int = 56, fallback: str = "story") -> str:
-    cleaned = re.sub(r"[^a-z0-9]+", "_", str(text or "").lower()).strip("_")
-    if not cleaned:
-        return fallback
-    if len(cleaned) <= max_len:
-        return cleaned
-    cut = cleaned[:max_len].rstrip("_")
-    if "_" in cut:
-        cut = cut.rsplit("_", 1)[0] or cut
-    return cut or cleaned[:max_len]
+    from core.shared.util import filename_slug
+
+    return filename_slug(text, max_len, fallback)
 
 
 def infer_series_key(ep: dict[str, Any]) -> str:

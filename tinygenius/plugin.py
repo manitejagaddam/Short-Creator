@@ -24,7 +24,7 @@ from PIL import Image
 from core.auth import ChannelLockValidator
 from core.config import REPO_ROOT, ChannelConfig
 from core.plugins.base import CreativePlugin
-from core.shared import youtube_core as _yt_core
+from core.shared.youtube_core import token_has_analytics_scope as _token_has_analytics_scope
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 from core.shared.llm_router import LLMClient
 from core.storage import ChannelSupabaseStore
@@ -52,21 +52,6 @@ from tinygenius.poster_generator import ensure_episode_poster, verify_poster_qa
 from core.audio.voices import TELUGU, narration_readiness
 
 _LOG = logging.getLogger("tinygenius.plugin")
-
-
-def _token_has_analytics_scope(token_path: Path) -> bool:
-    """Check whether Tiny Genius's cached YouTube OAuth token includes `yt-analytics.readonly`."""
-    fn = getattr(_yt_core, "token_has_analytics_scope", None)
-    if callable(fn):
-        return bool(fn(token_path))
-    try:
-        tok = json.loads(Path(token_path).read_text(encoding="utf-8"))
-        raw_scopes = tok.get("scopes")
-        if isinstance(raw_scopes, list):
-            return any("yt-analytics.readonly" in str(s) for s in raw_scopes)
-        return "yt-analytics.readonly" in str(tok.get("scope") or "")
-    except Exception:
-        return False
 
 
 class TinyGeniusPlugin(CreativePlugin):

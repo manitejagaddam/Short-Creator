@@ -179,6 +179,19 @@ def slugify(text: str, max_len: int = 48, fallback: str = "story") -> str:
     return cleaned[:max_len].strip("_") or fallback
 
 
+def filename_slug(text: str, max_len: int = 56, fallback: str = "episode") -> str:
+    """Create a filesystem-safe lowercase ASCII slug."""
+    cleaned = re.sub(r"[^a-z0-9]+", "_", str(text or "").lower()).strip("_")
+    if not cleaned:
+        return fallback
+    if len(cleaned) <= max_len:
+        return cleaned
+    cut = cleaned[:max_len].rstrip("_")
+    if "_" in cut:
+        cut = cut.rsplit("_", 1)[0] or cut
+    return cut or cleaned[:max_len]
+
+
 def resolve_plugin_class(plugin_name: str):
     """Lazily resolve a registered `CreativePlugin` subclass (import deferred to avoid cycles)."""
     from core.plugins import resolve_plugin_class as _resolve

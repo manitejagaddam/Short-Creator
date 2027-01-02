@@ -26,7 +26,7 @@ from typing import Any
 from core.config import REPO_ROOT, ChannelConfig
 from core.trends import generate_stickman_trend_concept
 from core.plugins.base import CreativePlugin
-from core.shared import youtube_core as _yt_core
+from core.shared.youtube_core import token_has_analytics_scope as _token_has_analytics_scope
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 from core.audio.checkpoints import AudioCheckpoint
 from core.shared.llm_router import LLMClient
@@ -85,21 +85,6 @@ ZINKER_EXTRA_EDITABLE_FIELDS: frozenset[str] = frozenset(
         "engine",
     }
 )
-
-
-def _token_has_analytics_scope(token_path: Path) -> bool:
-    """Check whether Zinker's cached YouTube OAuth token includes `yt-analytics.readonly`."""
-    fn = getattr(_yt_core, "token_has_analytics_scope", None)
-    if callable(fn):
-        return bool(fn(token_path))
-    try:
-        tok = json.loads(Path(token_path).read_text(encoding="utf-8"))
-        raw_scopes = tok.get("scopes")
-        if isinstance(raw_scopes, list):
-            return any("yt-analytics.readonly" in str(s) for s in raw_scopes)
-        return "yt-analytics.readonly" in str(tok.get("scope") or "")
-    except Exception:
-        return False
 
 
 class ZinkerPlugin(CreativePlugin):

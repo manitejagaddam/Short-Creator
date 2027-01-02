@@ -49,7 +49,9 @@ Start with the channel workflow in `.github/workflows/` and the shared `_channel
 | Pre-upload video checks for Shorts and landscape videos | `core/publishing/video_validation.py` |
 | Platform delivery and retry handling | `core/publishing/`, `core/recovery/` |
 | Shared frame rendering and audio checkpoints | `core/rendering/`, `core/audio/` |
-| YouTube accounting and stage timing | `core/quota/`, `core/monitoring/` |
+| Shared daily ledger and provider accounting | `core/quota/ledger.py`, `core/quota/youtube.py`, `core/shared/cloudflare_ledger.py` |
+| YouTube upload options and Meta Reels | `core/publishing/youtube_options.py`, `core/publishing/meta_reels.py` |
+| Stage timing | `core/monitoring/` |
 | Supabase store and episode column mappings | `core/storage/store.py`, `core/storage/episode_rows.py` |
 | Token checks, data collection, slot optimization and weekly reports | `core/analytics/`, re-exported by `core/telemetry.py` |
 | Workflow decisions, command arguments, isolated credential preparation and state reconciliation | `core/ci/` |

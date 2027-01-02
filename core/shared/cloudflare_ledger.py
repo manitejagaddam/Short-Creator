@@ -9,22 +9,17 @@ or optional scenes spend from the 10,000-neuron/day free allocation.
 from __future__ import annotations
 
 import datetime as dt
-import json
-import logging
-import os
-import tempfile
-import threading
 from pathlib import Path
 from typing import Any, Callable
 
-logger = logging.getLogger("core.cloudflare_ledger")
+from core.quota.ledger import DailyLedger, KEEP_DAYS
+
 
 DEFAULT_NEURONS_PER_IMAGE = 200
 DEFAULT_DAILY_NEURONS = 10000
-KEEP_DAYS = 7
 
 
-class CloudflareNeuronLedger:
+class CloudflareNeuronLedger(DailyLedger):
     """Daily Cloudflare Workers AI neuron accountant persisted to JSON (UTC days)."""
 
     def __init__(
@@ -35,22 +30,8 @@ class CloudflareNeuronLedger:
         neurons_per_image: int = DEFAULT_NEURONS_PER_IMAGE,
         now_fn: Callable[[], dt.datetime] | None = None,
     ) -> None:
-        self.path = Path(path)
-        self.daily_limit = max(0, int(daily_limit))
         self.neurons_per_image = max(1, int(neurons_per_image))
-        self._now_fn = now_fn
-        self._lock = threading.Lock()
-        self._data: dict[str, Any] = {"version": 1, "days": {}}
-        self._last_sig: tuple[int, int] | None = None
-        self._load_unlocked()
-
-    def _now_utc(self) -> dt.datetime:
-        if self._now_fn is not None:
-            now = self._now_fn()
-            if now.tzinfo is None:
-                return now.replace(tzinfo=dt.timezone.utc)
-            return now.astimezone(dt.timezone.utc)
-        return dt.datetime.now(dt.timezone.utc)
+        super().__init__(path, daily_limit, now_fn=now_fn)
 
     def date_key(self) -> str:
         """UTC calendar date (YYYY-MM-DD) for Cloudflare's daily 10,000-neuron reset."""
@@ -62,69 +43,6 @@ class CloudflareNeuronLedger:
         nxt = now.date() + dt.timedelta(days=1)
         return dt.datetime(nxt.year, nxt.month, nxt.day, 0, 0, 0, tzinfo=dt.timezone.utc)
 
-    def _load(self) -> None:
-        with self._lock:
-            self._load_unlocked()
-
-    def _load_unlocked(self) -> None:
-        try:
-            if self.path.is_file():
-                st = self.path.stat()
-                sig = (int(st.st_mtime_ns), int(st.st_size))
-                raw = json.loads(self.path.read_text(encoding="utf-8"))
-                from core.shared.spend import baseline
-                for entry in raw["days"].values():
-                    baseline(entry)
-                self._data = {"version": 1, "days": dict(raw["days"])}
-                self._last_sig = sig
-        except Exception as exc:
-            raise RuntimeError("Quota ledger unreadable. Refusing to reset spend.") from exc
-
-    def _reload_if_changed_unlocked(self) -> None:
-        try:
-            if not self.path.is_file():
-                return
-            st = self.path.stat()
-            sig = (int(st.st_mtime_ns), int(st.st_size))
-            if sig != self._last_sig:
-                self._load_unlocked()
-        except OSError:
-            pass
-
-    def _prune(self) -> None:
-        days = self._data.setdefault("days", {})
-        for key in sorted(days.keys())[:-KEEP_DAYS]:
-            days.pop(key, None)
-
-    def save(self) -> None:
-        """Atomically persist ledger (thread-safe)."""
-        with self._lock:
-            self._save_unlocked()
-
-    def _save_unlocked(self) -> None:
-        try:
-            self._prune()
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            fd, tmp_name = tempfile.mkstemp(prefix=self.path.name + ".", suffix=".tmp", dir=str(self.path.parent))
-            try:
-                with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
-                    fh.write(json.dumps(self._data, indent=2, sort_keys=True) + "\n")
-                os.replace(tmp_name, self.path)
-                try:
-                    st = self.path.stat()
-                    self._last_sig = (int(st.st_mtime_ns), int(st.st_size))
-                except OSError:
-                    pass
-            except BaseException:
-                try:
-                    os.unlink(tmp_name)
-                except OSError:
-                    pass
-                raise
-        except Exception as exc:
-            raise RuntimeError("Quota checkpoint failed") from exc
-
-    # ------------------------------------------------------------- accounting
     def _today(self) -> dict[str, Any]:
         days = self._data.setdefault("days", {})
         entry = days.setdefault(self.date_key(), {"used": 0, "images": 0, "calls": {}})
@@ -133,20 +51,11 @@ class CloudflareNeuronLedger:
         entry.setdefault("calls", {})
         return entry
 
-    def used(self) -> int:
-        with self._lock:
-            self._reload_if_changed_unlocked()
-            entry = (self._data.get("days") or {}).get(self.date_key()) or {}
-            return int(entry.get("used") or 0)
-
     def images_today(self) -> int:
         with self._lock:
             self._reload_if_changed_unlocked()
             entry = (self._data.get("days") or {}).get(self.date_key()) or {}
             return int(entry.get("images") or 0)
-
-    def remaining(self) -> int:
-        return max(0, self.daily_limit - self.used())
 
     def remaining_images(self, *, reserve_images: int = 0) -> int:
         """How many images fit in today's remaining budget after leaving `reserve_images` untouched."""

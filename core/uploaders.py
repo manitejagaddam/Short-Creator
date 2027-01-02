@@ -53,8 +53,8 @@ from core.shared.youtube_core import (
 )
 
 
-class YouTubeChannelUploader:
-    """Credential-isolated YouTube Shorts & playlist uploader for one `ChannelConfig`."""
+class _ChannelUploader:
+    """Bind one channel and its credential-isolation checks to an uploader."""
 
     def __init__(
         self,
@@ -66,6 +66,10 @@ class YouTubeChannelUploader:
         self.cfg = cfg
         self.repo_root = Path(repo_root)
         self.lock = lock or ChannelLockValidator(cfg, [cfg], repo_root=self.repo_root)
+
+
+class YouTubeChannelUploader(_ChannelUploader):
+    """Credential-isolated YouTube Shorts & playlist uploader for one `ChannelConfig`."""
 
     def check_youtube_config(self, verify_live: bool = False) -> dict[str, Any]:
         """Validate YouTube OAuth files and N-way channel lock."""
@@ -643,19 +647,8 @@ class YouTubeChannelUploader:
         return list_channel_comment_threads(access_token, cid, max_results=max_results)
 
 
-class MetaChannelUploader:
+class MetaChannelUploader(_ChannelUploader):
     """Credential-isolated Cloudinary, Instagram Reels, and Facebook Reels uploader."""
-
-    def __init__(
-        self,
-        cfg: ChannelConfig,
-        lock: ChannelLockValidator | None = None,
-        *,
-        repo_root: Path = REPO_ROOT,
-    ) -> None:
-        self.cfg = cfg
-        self.repo_root = Path(repo_root)
-        self.lock = lock or ChannelLockValidator(cfg, [cfg], repo_root=self.repo_root)
 
     def check_instagram_config(self, verify_live: bool = False) -> dict[str, Any]:
         """Validate isolated Instagram Graph API & media hosting config."""

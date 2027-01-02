@@ -8,11 +8,7 @@ from typing import Any
 
 import requests
 
-from core.publishing.platforms import (
-    _extract_video_id,
-    _sanitize_yt_starter_comment,
-)
-from core.quota.youtube import COST_TABLE
+from core.publishing.youtube_options import finish_upload, plan_options, record_extras
 from core.monitoring.events import episode_scope
 from core.ci.artifact_retention import fingerprint, record_published_video
 from core.shared.youtube_core import clip_title as _clip_yt_title
@@ -456,12 +452,10 @@ class ExecutionMixin:
         yt_tags = list(meta.get("youtube_tags") or ep_raw_tags)
         ig_caption = str(meta.get("instagram_caption") or ep.get("instagram_caption") or yt_title).strip()
         fb_caption = str(meta.get("facebook_caption") or ig_caption).strip()
-        comment_cta = str(meta.get("comment_cta") or ep.get("comment_cta") or "").strip() or None
 
         publish_dt = self._slot_publish_datetime(sched_date, slot, ep)
         is_future_publish = schedule_mode and (publish_dt > now_dt + dt.timedelta(minutes=15))
         yt_publish_at = publish_dt.isoformat() if is_future_publish else None
-        fb_sched_ts = int(publish_dt.timestamp()) if is_future_publish else None
 
         use_yt_cover = bool(
             self.cfg.extra.get(
@@ -495,7 +489,6 @@ class ExecutionMixin:
             modified = True
 
         seed_meta_comments = bool(self.cfg.extra.get("seed_meta_comments", False)) and not is_future_publish
-        seed_yt_comments = bool(self.cfg.extra.get("seed_yt_comments", True))
 
         from core.pipeline.upload_guard import guarded
         uploaded_any_now = False
@@ -532,60 +525,21 @@ class ExecutionMixin:
         elif need_yt:
             yt_rep = self.yt.check_youtube_config(verify_live=True)
             if yt_rep.get("ready_to_upload") and not yt_rep.get("collision_blocked"):
-                # Budget plan: the upload is required; every optional call must leave
-                # enough headroom for the other still-due uploads (`self._yt_reserve_units`).
                 kids = bool(ep.get("made_for_kids", self.cfg.made_for_kids))
-                planned = self._yt_upload_need_units()
-
-                def _optional_ok(label: str, cost: int) -> bool:
-                    nonlocal planned
-                    if self.quota.can_spend(planned + cost, optional=True, reserve=self._yt_reserve_units):
-                        planned += cost
-                        return True
-                    logger.info(
-                        "Skipping optional YouTube %s for Ep %s (quota: %s, reserved %d)",
-                        label,
-                        ep_id,
-                        self.quota.summary(),
-                        self._yt_reserve_units,
-                    )
-                    return False
-
-                playlist_cost = COST_TABLE["playlist_insert"] + COST_TABLE["list"]
-                if ep.get("dedicated_playlist"):
-                    playlist_cost += COST_TABLE["playlist_create"] + COST_TABLE["list"]
-                playlist_ok = _optional_ok("playlist", playlist_cost)
-                thumb_ok = bool(use_yt_cover and cover_path) and _optional_ok("thumbnail", COST_TABLE["thumbnail"])
-                starter_comment = (
-                    _sanitize_yt_starter_comment(
-                        self.plugin.build_starter_comment(ep, meta, "youtube") or comment_cta
-                    )
-                    if seed_yt_comments
-                    else None
-                )
-                comment_ok = (
-                    seed_yt_comments
-                    and bool(starter_comment)
-                    and not kids
-                    and _optional_ok("comment", COST_TABLE["comment"])
-                )
-                caption_ok = caption_info is not None and _optional_ok("captions", COST_TABLE["caption"])
+                plan = plan_options(self, ep, meta, cover_path if use_yt_cover else None, caption_info, kids=kids)
                 try:
                     yt_res = guarded(self, ep, "youtube", self._checkpoint, self.yt.upload_short, force=force)(
                         video_path=video_path,
                         title=yt_title,
                         description=yt_desc,
                         tags=yt_tags,
-                        thumbnail_path=cover_path if thumb_ok else None,
+                        thumbnail_path=plan.thumbnail,
                         publish_at=yt_publish_at,
                         made_for_kids=ep.get("made_for_kids", self.cfg.made_for_kids),
-                        comment_text=starter_comment if comment_ok else None,
+                        comment_text=plan.comment,
                         logger=logger,
                     )
-                    if yt_res.get("thumbnail_attempted"):
-                        self.quota.record(COST_TABLE["thumbnail"], "thumbnail")
-                    if yt_res.get("comment_id"):
-                        self.quota.record(COST_TABLE["comment"], "comment")
+                    record_extras(self.quota, yt_res)
                     ep["youtube_url"] = yt_res["url"]
                     if yt_publish_at:
                         ep["youtube_scheduled_at"] = yt_publish_at
@@ -598,35 +552,7 @@ class ExecutionMixin:
                     modified = True
                     uploaded_any_now = True
                     self._checkpoint()  # URL & timestamp are on disk before any optional follow-up call
-                    vid = yt_res.get("video_id") or _extract_video_id(yt_res.get("url"))
-                    if vid and playlist_ok:
-                        try:
-                            if ep.get("dedicated_playlist"):
-                                ep.pop("youtube_playlist_id", None)
-                                ep["playlist_name"] = ep["dedicated_playlist"]
-                            pl_id = self.yt.ensure_playlist_and_add(
-                                ep,
-                                video_id=vid,
-                                on_quota=self.quota.record,
-                            )
-                            if pl_id:
-                                ep["youtube_playlist_id"] = pl_id
-                                if ep.get("dedicated_playlist"):
-                                    ep["dedicated_playlist_synced"] = ep["youtube_url"]
-                        except Exception as pl_exc:
-                            logger.warning("Playlist assignment skipped for Ep %s: %s", ep_id, pl_exc)
-                    elif vid:
-                        print("  [youtube] Playlist assignment deferred (quota budget); run sync_playlists later.")
-                    if vid and caption_info is not None and caption_ok:
-                        try:
-                            cap_path, cap_lang, cap_name = caption_info
-                            cap_res = self.yt.upload_caption(vid, cap_path, language=cap_lang, name=cap_name, logger=logger)
-                            if cap_res:
-                                self.quota.record(COST_TABLE["caption"], "caption")
-                            else:
-                                logger.warning("Caption upload returned no result for Ep %s", ep_id)
-                        except Exception as cap_exc:
-                            logger.warning("Caption upload skipped for Ep %s: %s", ep_id, cap_exc)
+                    finish_upload(self, ep, yt_res, plan)
                     self.log_event(
                         "youtube.upload",
                         episode_id=ep_id,
@@ -652,122 +578,19 @@ class ExecutionMixin:
             else:
                 print(f"  [youtube] Skipped: {'; '.join(yt_rep.get('errors') or ['not ready'])}")
 
-        if need_ig:
-            if schedule_mode and ig_schedule_mode != "publish_now":
-                note = f"Queued ({ig_schedule_mode}): IG Graph API has no future publishAt."
-                ep["instagram_schedule_note"] = note
-                ep["updated_at"] = self.now().isoformat(timespec="seconds")
-                modified = True
-                print(f"  [instagram] {note}")
-            else:
-                ig_rep = self.meta.check_instagram_config(verify_live=True)
-                limit_rep = self.meta.check_ig_publishing_limit()
-                if limit_rep.get("ok") and limit_rep.get("remaining") == 0:
-                    print("  [instagram] Skipped: 24h IG publishing quota reached (0 remaining).")
-                elif ig_rep.get("ready_to_upload") and not ig_rep.get("collision_blocked"):
-                    try:
-                        cld_existing = str(ep.get("storage_video_url") or "").strip()
-                        ig_res = guarded(self, ep, "instagram", self._checkpoint, self.meta.upload_ig_reel, force=force)(
-                            video_path=video_path if video_path.is_file() else None,
-                            caption=ig_caption,
-                            cover_path=cover_path if use_ig_cover else None,
-                            video_url=cld_existing if "res.cloudinary.com" in cld_existing else None,
-                        )
-                        ig_media_id = str(ig_res.get("media_id") or "").strip()
-                        ig_url = str(ig_res.get("url") or "").strip()
-                        if not ig_url:
-                            ig_url = (
-                                f"https://www.instagram.com/reel/{ig_media_id}/"
-                                if ig_media_id
-                                else "https://www.instagram.com/"
-                            )
-                        if ig_media_id:
-                            ep["ig_media_id"] = ig_media_id
-                        ep["instagram_url"] = ig_url
-                        stamp_now = self.now()
-                        ep["updated_at"] = stamp_now.isoformat(timespec="seconds")
-                        ep["last_uploaded_at"] = stamp_now.isoformat(timespec="seconds")
-                        self._last_upload_at = stamp_now
-                        self._last_upload_ep_id = ep_id
-                        modified = True
-                        uploaded_any_now = True
-                        self._checkpoint()
-                        if seed_meta_comments and ig_res.get("media_id"):
-                            ig_starter = self.plugin.build_starter_comment(ep, meta, "instagram")
-                            if ig_starter:
-                                c_res = self.meta.post_ig_comment(ig_res["media_id"], ig_starter)
-                                if c_res.get("ok"):
-                                    print(f"  [instagram] Seeded starter comment ({c_res.get('comment_id')})")
-                        self.log_event(
-                            "instagram.upload",
-                            episode_id=ep_id,
-                            slot=slot,
-                            status="ok",
-                            details={"url": ig_url, "media_id": ig_media_id},
-                        )
-                        print(f"  [instagram] Uploaded: {ig_url}")
-                    except Exception as exc:
-                        logger.error("Instagram upload failed for Ep %s: %s", ep_id, exc)
-                        self._record_failure(ep, f"Instagram upload failed: {exc}", count=not self._is_transient_error(str(exc)))
-                        modified = True
-                        self.log_event(
-                            "instagram.upload",
-                            episode_id=ep_id,
-                            slot=slot,
-                            status="error",
-                            details={"error": str(exc)},
-                        )
-                else:
-                    print(f"  [instagram] Skipped: {'; '.join(ig_rep.get('errors') or ['not ready'])}")
+        if need_ig or need_fb:
+            from core.publishing.meta_reels import MetaReels
 
-        if need_fb:
-            fb_rep = self.meta.check_facebook_config(verify_live=True)
-            if fb_rep.get("ready_to_upload") and not fb_rep.get("collision_blocked"):
-                try:
-                    fb_res = guarded(self, ep, "facebook", self._checkpoint, self.meta.upload_fb_reel, force=force)(
-                        video_path=video_path,
-                        description=fb_caption,
-                        title=yt_title,
-                        scheduled_publish_time=fb_sched_ts,
-                    )
-                    ep["facebook_url"] = fb_res["url"]
-                    if fb_sched_ts:
-                        ep["facebook_scheduled_at"] = publish_dt.isoformat()
-                    stamp_now = self.now()
-                    ep["updated_at"] = stamp_now.isoformat(timespec="seconds")
-                    ep["last_uploaded_at"] = stamp_now.isoformat(timespec="seconds")
-                    self._last_upload_at = stamp_now
-                    self._last_upload_ep_id = ep_id
-                    modified = True
-                    uploaded_any_now = True
-                    self._checkpoint()
-                    if seed_meta_comments and fb_res.get("video_id"):
-                        fb_starter = self.plugin.build_starter_comment(ep, meta, "facebook")
-                        if fb_starter:
-                            fc_res = self.meta.post_fb_comment(fb_res["video_id"], fb_starter)
-                            if fc_res.get("ok"):
-                                print(f"  [facebook] Seeded starter comment ({fc_res.get('comment_id')})")
-                    self.log_event(
-                        "facebook.upload",
-                        episode_id=ep_id,
-                        slot=slot,
-                        status="ok",
-                        details={"url": fb_res["url"], "scheduled": bool(fb_sched_ts)},
-                    )
-                    print(f"  [facebook] Uploaded: {fb_res['url']}")
-                except Exception as exc:
-                    logger.error("Facebook upload failed for Ep %s: %s", ep_id, exc)
-                    self._record_failure(ep, f"Facebook upload failed: {exc}", count=not self._is_transient_error(str(exc)))
-                    modified = True
-                    self.log_event(
-                        "facebook.upload",
-                        episode_id=ep_id,
-                        slot=slot,
-                        status="error",
-                        details={"error": str(exc)},
-                    )
-            else:
-                print(f"  [facebook] Skipped: {'; '.join(fb_rep.get('errors') or ['not ready'])}")
+            reels = MetaReels(self, ep, slot, meta, video_path, force=force, seed_comments=seed_meta_comments)
+            if need_ig:
+                queue = ig_schedule_mode if schedule_mode and ig_schedule_mode != "publish_now" else None
+                result = reels.instagram(ig_caption, cover_path if use_ig_cover else None, queue_mode=queue)
+                modified |= result.modified
+                uploaded_any_now |= result.uploaded
+            if need_fb:
+                result = reels.facebook(yt_title, fb_caption, scheduled=publish_dt if is_future_publish else None)
+                modified |= result.modified
+                uploaded_any_now |= result.uploaded
 
         if uploaded_any_now:
             stamp = self.now()
