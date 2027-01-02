@@ -4,11 +4,20 @@ compatibility_date = "2026-12-01"
 workers_dev = false
 
 [vars]
+BUDGET_START = "2026-12-26T16:37:00Z"
 GH_OWNER = "manitejagaddam"
-GH_REPO = "tiny-genius-shorts"
+GH_REPO = "Short-Creator"
 GH_REF = "main"
 
 # Single minute-aligned cron covering all IST slots (free tier: well under limits).
 # Matches exact UTC (hour, minute) rows inside worker.js.
 [triggers]
 crons = ["0,13,17,30,40,50,55 * * * *"]
+
+[[durable_objects.bindings]]
+name = "MINUTE_BUDGET"
+class_name = "MinuteBudget"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MinuteBudget"]

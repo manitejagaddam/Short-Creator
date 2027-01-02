@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 from playwright.sync_api import sync_playwright
 
+from core.monitoring.stages import episode_stage
 from core.shared.video_effects import draw_living_motion_overlays
 from tinygenius.editorial_defaults import resolve_mascot_path
 from tinygenius.long_video.captions import _card, phrases as phrases
@@ -54,12 +55,18 @@ def _frames(path, count):
         if still is None:
             raise ValueError(f"Unreadable art {path.name}")
         h, w = still.shape[:2]
+        # One subpixel transform per frame avoids stepwise jumps from integer crops.
+        cover = max(1920 / w, 1080 / h)
         for i in range(count):
-            z = .035 * i / max(count-1, 1)
-            dx, dy = int(w*z), int(h*z)
-            yield cv2.resize(still[dy:h-dy, dx:w-dx], (1920, 1080))
+            p = i / max(count - 1, 1)
+            ease = p * p * (3 - 2 * p)
+            scale = cover * (1 + .045 * ease)
+            transform = np.array([[scale, 0, 960 - w * scale / 2],
+                                  [0, scale, 540 - h * scale / 2]], dtype=np.float32)
+            yield cv2.warpAffine(still, transform, (1920, 1080), borderMode=cv2.BORDER_REPLICATE)
 
 
+@episode_stage("long_render")
 def render_long_episode(ep: dict, assets: dict[int, Path], audio: dict, output: Path, *, teaser=False):
     story = ep["story_override"]
     output.mkdir(parents=True, exist_ok=True)

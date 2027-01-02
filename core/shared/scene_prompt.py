@@ -21,14 +21,21 @@ def compact(text, limit):
 def scene_prompt(action, style, *, landscape, limit=950):
     """Keep the scene first and never truncate the framing or lettering constraint."""
     frame = "16:9 widescreen" if landscape else "9:16 vertical"
+    placement = (
+        "Stage the action across the middle, leaving side margins for reframing."
+        if landscape else "Stack the subject and clue in the middle, away from the right edge."
+    )
     tail = (
-        f". {frame}. "
+        f". {frame}. {placement} "
         "Keep the lower edge clear. No text, logos, watermarks or speech bubbles."
     )
     clean_action = " ".join(_FRAMING.sub(" ", str(action or "")).split()).strip(" ,;.")
     clean_style = " ".join(
         re.sub(r"\.\s*\.+", ".", _FRAMING.sub(" ", str(style or ""))).split()
     ).strip(" ,;.")
+    # Do not spend the action budget on repeated style sentences from saved drafts.
+    sentences = re.split(r"(?<=\.)\s+", clean_style)
+    clean_style = " ".join(dict.fromkeys(s for s in sentences if s.rstrip(".") not in clean_action))
     budget = max(0, limit - len(tail))
     # Never slice off Zinker CAST accessories or Space cues when action fits inside limit;
     # when action is oversized, allow up to 560 chars of style while reserving room for action.

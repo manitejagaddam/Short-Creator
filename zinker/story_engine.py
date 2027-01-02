@@ -20,7 +20,7 @@ import json
 import re
 from typing import TYPE_CHECKING, Any
 
-from zinker.story_voice import MODE_DIRECTION, SHORT, review
+from core.monitoring.stages import timed
 from core.shared.llm_router import LLMClient, LLMConfig
 from zinker.brain import (
     banned_cliches,
@@ -37,7 +37,17 @@ from zinker.brain import (
 )
 from zinker.config import get_zinker_setting, load_zinker_env
 from zinker.daily_context import context_block, get_daily_context
-from zinker.name_scrub import assert_nameless, has_name, sanitize_prompt_data, scrub_text
+from zinker.name_scrub import (
+    assert_nameless,
+    has_name,
+    sanitize_prompt_data,
+    scrub_text,
+)
+from zinker.story_voice import MODE_DIRECTION, SHORT, review
+from zinker.storytelling.pacing import (
+    _clamp,
+    _rescale_scene_durations,
+)
 
 if TYPE_CHECKING:
     from core.config import ChannelConfig
@@ -359,14 +369,6 @@ def resolve_runtime_mode(ep: dict[str, Any]) -> str:
     return "comedy_long"
 
 
-def _clamp(val: Any, lo: float, hi: float, default: float) -> float:
-    try:
-        f = float(val)
-    except (TypeError, ValueError):
-        return default
-    return max(lo, min(hi, f))
-
-
 def _clean_text(raw: Any) -> str:
     return re.sub(r"\s+", " ", str(raw or "")).strip()
 
@@ -501,69 +503,6 @@ def _sanitize_image_prompt(
     # Cast, framing and final style belong to the image provider. Appending
     # them here duplicated the cast and forced portrait text into long videos.
     return prompt
-
-
-def _rescale_scene_durations(scenes: list[dict[str, Any]], mode: str) -> None:
-    """Ensure total `duration_hint` sits within mode's runtime envelope (rapid 7-10 beats or legacy 4-6)."""
-    if len(scenes) >= 7:
-        lo_total, hi_total = (16.0, 24.0)
-        lo_scene, hi_scene = (1.8, 2.6)
-        default_scaled = 2.2
-    elif mode == "daily_short":
-        lo_total, hi_total = (16.0, 34.0)
-        lo_scene, hi_scene = (2.4, 7.0)
-        default_scaled = 4.5
-    elif mode == "cringe_tease":
-        lo_total, hi_total = (22.0, 42.0)
-        lo_scene, hi_scene = (2.6, 7.8)
-        default_scaled = 4.5
-    else:
-        lo_total, hi_total = (26.0, 55.0)
-        lo_scene, hi_scene = (2.8, 8.5)
-        default_scaled = 4.5
-
-    total = sum(float(s["duration_hint"]) for s in scenes)
-    if total <= 0:
-        target = (lo_total + hi_total) * 0.5
-        even = round(_clamp(target / len(scenes), lo_scene, hi_scene, default_scaled), 2)
-        for s in scenes:
-            s["duration_hint"] = even
-        return
-
-    if lo_total <= total <= hi_total and all(lo_scene <= float(s["duration_hint"]) <= hi_scene for s in scenes):
-        return
-
-    if len(scenes) >= 7:
-        target_total = 19.5 if total < lo_total else (22.0 if total > hi_total else total)
-    elif mode == "daily_short":
-        target_total = 22.5 if total < lo_total else 30.0
-    elif mode == "cringe_tease":
-        target_total = 28.0 if total < lo_total else 37.0
-    else:
-        target_total = 36.0 if total < lo_total else 48.0
-    factor = target_total / total
-    for s in scenes:
-        scaled = round(_clamp(float(s["duration_hint"]) * factor, lo_scene, hi_scene, default_scaled), 2)
-        s["duration_hint"] = scaled
-
-    # Final micro-adjustment distributed within [lo_scene, hi_scene] if clamping left total slightly outside bounds.
-    new_total = sum(float(s["duration_hint"]) for s in scenes)
-    if new_total < lo_total:
-        deficit = (lo_total - new_total) + 0.15
-        for s in reversed(scenes):
-            give = min(deficit, max(0.0, hi_scene - float(s["duration_hint"])))
-            s["duration_hint"] = round(float(s["duration_hint"]) + give, 2)
-            deficit -= give
-            if deficit <= 0:
-                break
-    elif new_total > hi_total:
-        excess = (new_total - hi_total) + 0.15
-        for s in reversed(scenes):
-            take = min(excess, max(0.0, float(s["duration_hint"]) - lo_scene))
-            s["duration_hint"] = round(float(s["duration_hint"]) - take, 2)
-            excess -= take
-            if excess <= 0:
-                break
 
 
 # ---------------------------------------------------------------------------
@@ -1235,7 +1174,7 @@ def _build_generation_prompts(
     system_prompt = (
         "You are the head writer of Zinker: hand-drawn watercolour stickman comedy for Indian teens and college students (15-25). "
         f"{SHORT}\n{_beat_rule(mode)}\n"
-        "Adapt any hook, example or edit to third-person storytelling. Never copy dialogue or first-person openings.\n"
+        "Adapt any hook, example or edit to third-person storytelling. Show what the student hoped would happen and let one physical clue explain the surprise. Never copy dialogue or first-person openings.\n"
         "3) Every character is a hand-drawn STICKMAN (white round head, black ink, big eyes, stretchy limbs), never a realistic or 3D human. "
         "4) NEVER use any character proper names (Zink, Plum, Boing, Pebble, Spark, Zen, or human names like Rohan/Priya/Tim/Sarah) in title, narration, captions or badges; use roles like 'the student', 'his sister' or 'the shopkeeper'. "
         "5) Ground comedy in relatable Indian teen/friend-group chemistry (chai tapri, canteen, hostel, metro, UPI splits, exams, group chats)—or bring that exact desi-friend chaos into comic outer-space/astronaut/zero-gravity scenarios whenever `setting_hint` or premise is Space Comedy!\n"
@@ -1306,7 +1245,7 @@ def _rewrite_with_critic(
     system_prompt = (
         "You are the Zinker comedy script doctor (Indian teen stickman comedy). Fix every critic finding in ONE pass: "
         f"{SHORT}\n{_beat_rule(mode)}\n"
-        "Adapt any hook, example or edit to third-person storytelling. Never copy dialogue or first-person openings.\n"
+        "Adapt any hook, example or edit to third-person storytelling. Show what the student hoped would happen and let one physical clue explain the surprise. Never copy dialogue or first-person openings.\n"
         "last spoken line = punchline with a callback and NO call-to-action (the ask lives in `end_card_text`), "
         "distinct beat-by-beat visuals, stickman art only, and ZERO character names. Return ONLY JSON."
     )
@@ -1345,6 +1284,7 @@ def _assert_story_nameless(story: dict[str, Any]) -> None:
         )
 
 
+@timed("story")
 def generate_v2_story(
     ep: dict[str, Any],
     bible: dict[str, Any] | None = None,

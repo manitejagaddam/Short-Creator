@@ -173,6 +173,19 @@ class Pipeline(unittest.TestCase):
                      "#WikimediaCommons", "#Pexels", "#Pixabay", "#TinyGeniusTelugu"]:
             self.assertIn(word, result["youtube_description"])
 
+    def test_title_tags_preserve_analytics_and_are_idempotent(self):
+        from core.publishing.hashtags import tagged_title, strip_title_hashtags
+        from tinygenius.metadata_builder import build_upload_metadata
+        episode = dict(episode_id=210, title="The Chariot", series_key="devotional_stories",
+                       topic_reference={"chapter": {"deity": "Sri Krishna"}})
+        metadata = build_upload_metadata(episode)
+        title = metadata["youtube_title"]
+        self.assertTrue(title.endswith(" #KrishnaLeela #shorts"))
+        self.assertIn("#BhagavataPurana", metadata["youtube_description"])
+        self.assertEqual(tagged_title(title, "#KrishnaLeela", short=True), title)
+        self.assertEqual(strip_title_hashtags(title), "The Chariot")
+        self.assertLessEqual(len(tagged_title("word " * 100, "#MotionComic", short=True)), 100)
+
     def test_option_a_hashtag_caps_and_series_matching(self):
         from tinygenius.metadata_builder import build_upload_metadata
         from zinker.metadata_builder import build_long_episode_metadata, build_v2_metadata
@@ -189,7 +202,7 @@ class Pipeline(unittest.TestCase):
                 takeaway="Kindness wins.",
             )
         )
-        self.assertEqual(len(_tags(tg_s["youtube_description"])), 5)
+        self.assertEqual(len(_tags(tg_s["youtube_description"])), 8)
         self.assertEqual(len(_tags(tg_s["instagram_caption"])), 5)
         self.assertNotIn("#shorts", [t.lower() for t in _tags(tg_s["instagram_caption"])])
         self.assertLessEqual(len(_tags(tg_s["facebook_caption"])), 6)
@@ -200,7 +213,7 @@ class Pipeline(unittest.TestCase):
             story=dict(scenes=[dict(act=1), dict(act=2), dict(act=3)], chapters=["A", "B", "C"], facts=[]),
             scenes_timing=[dict(start=0), dict(start=60), dict(start=120)],
         )
-        self.assertEqual(len(_tags(tg_l["youtube_description"])), 5)
+        self.assertEqual(len(_tags(tg_l["youtube_description"])), 8)
         self.assertIn("#TeluguDevotional", _tags(tg_l["youtube_description"]))
         self.assertNotIn("#TeluguScience", _tags(tg_l["youtube_description"]))
 
@@ -208,7 +221,7 @@ class Pipeline(unittest.TestCase):
             dict(episode_id=1, slot="afternoon_1430", title="The Quiet Dice", hook="A quiet roll."),
             dict(scenes=[]),
         )
-        self.assertEqual(len(_tags(zk_s["youtube_description"])), 5)
+        self.assertEqual(len(_tags(zk_s["youtube_description"])), 8)
         self.assertEqual(len(_tags(zk_s["instagram_caption"])), 5)
         self.assertNotIn("#ViralShorts", zk_s["youtube_description"])
         self.assertNotIn("#TrendingReels", zk_s["instagram_caption"])
@@ -219,7 +232,7 @@ class Pipeline(unittest.TestCase):
             dict(episode_id=2, title="The Great Roommate Mix-up", hook="Wrong bag."),
             dict(scenes=[]),
         )
-        self.assertEqual(len(_tags(zk_l["youtube_description"])), 5)
+        self.assertEqual(len(_tags(zk_l["youtube_description"])), 8)
         self.assertEqual(len(_tags(zk_l["instagram_caption"])), 5)
         self.assertNotIn("#shorts", zk_l["youtube_description"].lower())
         self.assertNotIn("#shorts", zk_l["instagram_caption"].lower())
@@ -235,7 +248,7 @@ class Pipeline(unittest.TestCase):
         def _tags(text):
             return [w for w in str(text).split() if w.startswith("#")]
 
-        # 1. Exact 5 tags including #shorts prevents youtube_core double-append.
+        # 1. Eight tags including #shorts prevents youtube_core double-append.
         tg_s = build_upload_metadata(
             dict(
                 episode_id=101,
@@ -254,10 +267,10 @@ class Pipeline(unittest.TestCase):
             else clip_description(desc)
         )
         tags = _tags(uploaded_desc)
-        self.assertEqual(tags, ["#TeluguShorts", "#TeluguKids", "#Tenglish", "#god", "#shorts"])
+        self.assertEqual(tags, ["#TeluguShorts", "#TeluguKids", "#Tenglish", "#god", "#shorts", "#TeluguDevotional", "#BhaktiStories", "#TinyGeniusTelugu"])
         self.assertEqual(len(tags), len({t.lower() for t in tags}))
 
-        # 2. Pre-populated description with inline + standalone old hashtags collapses to 5 clean tags
+        # 2. Pre-populated description with inline + standalone old hashtags collapses to eight clean tags
         #    while preserving #fragment inside Bhagavata URLs.
         prepop = build_upload_metadata(
             dict(
@@ -281,10 +294,10 @@ class Pipeline(unittest.TestCase):
         self.assertNotIn("#OldStandalone", prepop_desc)
         self.assertEqual(
             _tags(prepop_desc),
-            ["#TeluguShorts", "#TeluguKids", "#Tenglish", "#history", "#shorts"],
+            ["#TeluguShorts", "#TeluguKids", "#Tenglish", "#history", "#shorts", "#IndianHistory", "#TeluguStories", "#TinyGeniusTelugu"],
         )
 
-        # 3. Long Telugu body (under 5000 chars but > 5000 UTF-8 bytes) preserves all 5 hashtags.
+        # 3. Long Telugu body (under 5000 chars but > 5000 UTF-8 bytes) preserves all eight hashtags.
         long_telugu_body = "తెలుగు కథ చందమామ " * 150  # ~2550 chars, >6000 UTF-8 bytes
         long_ep = build_upload_metadata(
             dict(
@@ -308,7 +321,7 @@ class Pipeline(unittest.TestCase):
         self.assertIn("Bhagavata Purana · 10.1 · Part 1/3 · https://vedabase.io/en/library/sb/10/1/#main", long_desc)
         self.assertEqual(
             _tags(long_desc),
-            ["#TeluguShorts", "#TeluguKids", "#Tenglish", "#god", "#shorts"],
+            ["#TeluguShorts", "#TeluguKids", "#Tenglish", "#god", "#shorts", "#TeluguDevotional", "#BhaktiStories", "#TinyGeniusTelugu"],
         )
         self.assertLessEqual(len(long_ep["instagram_caption"]), MAX_REELS_CAPTION_LEN)
         self.assertEqual(len(_tags(long_ep["instagram_caption"])), 5)
@@ -937,6 +950,19 @@ class Pipeline(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Not enough independent sources"):
                 verify_facts({"queries": ["moon"]}, Mock())
 
+    def test_nested_act_repairs_only_the_invalid_scene(self):
+        from tinygenius.long_video.acts import normalize_act_response, _repair_field, _validate_long_act_part
+        rows = [dict(narration="మన చంద్రుడు ఎలా మెరుస్తాడు", subtitle_tinglish="mana chandrudu ela merustaadu") for _ in range(8)]
+        rows[2]["narration"] = "Wait!"
+        part = normalize_act_response({"act_2": {"scenes": rows, "quiz_question": "Why?"}}, 2)
+        _, defect = _validate_long_act_part(part, 2)
+        _, _, apply = _repair_field(part, 2, defect, [])
+        self.assertIsNone(_validate_long_act_part(apply({"scenes": []}), 2)[0])
+        updated = apply({"scenes": [part["scenes"][0]]})
+        self.assertIsNone(_validate_long_act_part(updated, 2)[1])
+        self.assertEqual(updated["scenes"][3:], part["scenes"][3:])
+        self.assertEqual(part["scenes"][2]["narration"], "Wait!")
+
     def test_generate_long_episode_retries_malformed_act_before_illustrating(self):
         client = Mock()
         title = "Chandamama enduku merustundi?"
@@ -973,8 +999,8 @@ class Pipeline(unittest.TestCase):
             ])
         client.generate_json.side_effect = [(r, "offline") for r in [
             outline, facts,
-            act_story(1, drop_sub=True), act_story(1), act_visuals(1),
-            act_story(2, drop_quiz=True), act_story(2), act_visuals(2),
+            act_story(1, drop_sub=True), {"subtitle_tenglish": "mana moon ela velugu istundi"}, act_visuals(1),
+            act_story(2, drop_quiz=True), {"quiz": "How does it glow?"}, act_visuals(2),
             act_story(3), act_visuals(3),
             {"verified": True},
         ]]
@@ -983,6 +1009,26 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(ep["title"], title)
         self.assertIn("scene_1_missing_subtitle_tenglish", client.generate_json.call_args_list[3].args[0])
         self.assertIn("missing_quiz", client.generate_json.call_args_list[6].args[0])
+        for idx in (3, 6):
+            self.assertEqual(client.generate_json.call_args_list[idx].kwargs["max_tokens"], 512)
+
+    def test_repair_preserves_narration_and_rejects_other_defects(self):
+        from tinygenius.long_episode import _repair_field, _validate_long_act_part, _validate_resumed_act
+        scene = dict(narration="మన చంద్రుడు ఎలా మెరుస్తాడు", subtitle_tenglish="mana chandrudu ela merustaadu")
+        part = {"scenes": [dict(scene) for _ in range(8)]}
+        previous = [dict(narration="word " * 20) for _ in range(16)]
+        _, _, apply = _repair_field(part, 3, "invalid_cheat_sheet", previous)
+        patched = apply({"cheat_sheet": ["Light", "Moon"], "scenes": []})
+        self.assertEqual(patched["scenes"], part["scenes"])
+        self.assertNotIn("cheat_sheet", part)
+        self.assertIsNone(_validate_long_act_part(apply({}), 3)[0])
+        part["scenes"][0].pop("subtitle_tenglish")
+        self.assertIsNone(_repair_field(part, 2, "scene_1_missing_subtitle_tenglish", []))
+        part["scenes"][0] = dict(scene, narration="English text only")
+        self.assertIsNone(_validate_long_act_part(part, 1)[0])
+        for row in part["scenes"]:
+            row.update(image_query="moon", visual_prompt="moon")
+        self.assertIsNone(_validate_resumed_act(part, 1))
 
     def test_long_metadata_utf8_clips_preserving_hashtags(self):
         long_hook = "చందమామ రహస్యం " * 200  # > 5000 UTF-8 bytes
@@ -993,7 +1039,7 @@ class Pipeline(unittest.TestCase):
         )
         desc = result["youtube_description"]
         self.assertLessEqual(len(desc.encode("utf-8")), 4950)
-        self.assertTrue(desc.endswith("#TinyGeniusTelugu #TeluguEducation #TeluguKids"))
+        self.assertTrue(desc.endswith("#TinyGeniusTelugu #TeluguEducation #TeluguKids #Tenglish #TeluguLearning #TeluguVideos"))
 
     def test_long_runner_drops_dead_staged_art_and_force_rerenders(self):
         ep = dict(

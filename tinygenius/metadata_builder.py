@@ -8,17 +8,19 @@ when any field is missing.
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import Any
+
+from core.publishing.hashtags import tagged_title
+from core.shared.util import read_optional_json_object as _safe_load_json
 
 BRAND_NAME = "Tiny Genius"
 INSTAGRAM_HANDLE = "@tiny_genius_001"
 MAX_YT_TITLE_LEN = 75  # visible chars including ` #shorts`
 MAX_YT_TAGS_JOINED_LEN = 460
 MAX_REELS_CAPTION_LEN = 2200
-MAX_YT_DESC_HASHTAGS = 5  # YouTube shows first 3 above title; 3-5 targeted tags recommended (ignores all if >60)
+MAX_YT_DESC_HASHTAGS = 8
 
 _TELUGU_CHAR_RE = re.compile(r"[\u0C00-\u0C7F]")
 _WORD_TOKEN_RE = re.compile(r"[a-z][a-z0-9'-]{2,}|[\u0C00-\u0C7F]{2,}")
@@ -415,17 +417,6 @@ def _series_profile(series: str, series_key: str = "") -> dict[str, Any]:
 def _clean_title_core(title: str) -> str:
     core = _strip_part_bloat(re.sub(r"\s*#shorts\b", "", title.strip(), flags=re.IGNORECASE))
     return re.sub(r"\s+", " ", core).strip()
-
-
-def _safe_load_json(path: Path) -> dict[str, Any]:
-    try:
-        if path.is_file():
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                return data
-    except Exception:
-        pass
-    return {}
 
 
 def resolve_series_continuity(ep: dict[str, Any]) -> dict[str, Any]:
@@ -996,6 +987,21 @@ def _clip_preserving_tail(
     return f"{clean_body}{sep}{clean_tail}"
 
 
+def _discovery_tags(ep, prof):
+    chapter = (ep.get("topic_reference") or {}).get("chapter") or {}
+    deity = str(chapter.get("deity") or "").lower()
+    if "krishna" in deity:
+        return ["#KrishnaLeela", "#SriKrishna", "#BhagavataPurana"]
+    if "rama" in deity:
+        return ["#Ramayana", "#SriRama", "#TeluguDevotional"]
+    topic = _topic_hashtag(ep, prof)
+    pair = {
+        "#tech": ("#TeluguTech", "#Inventions"),
+        "#animals": ("#Wildlife", "#AnimalFacts"),
+    }.get(topic) or _LONG_SERIES_HASHTAGS.get(ep.get("series_key"), ("#TeluguFacts", "#TeluguEducation"))
+    return [*pair, "#TinyGeniusTelugu"]
+
+
 def _description_hashtags(
     ep: dict[str, Any],
     prof: dict[str, Any],
@@ -1004,16 +1010,17 @@ def _description_hashtags(
     existing_tags: list[str] | None = None,
     attribution_tags: list[str] | None = None,
 ) -> str:
-    """Return 5 targeted hashtags starting with `#TeluguShorts #TeluguKids #Tenglish` and ending with `#shorts`."""
+    """Build a deduplicated YouTube tail with series-specific discovery terms."""
     del keywords, existing_tags
     candidates = [
         *_common_tg_hashtags(ep, prof),
         "#shorts",
+        *_discovery_tags(ep, prof),
         *(attribution_tags or []),
         *prof["base_hashtags"],
         *_YT_DISCOVERY_HASHTAGS,
     ]
-    return " ".join(_dedupe_hashtags(candidates, MAX_YT_DESC_HASHTAGS))
+    return " ".join(_dedupe_hashtags(candidates, MAX_YT_DESC_HASHTAGS + len(attribution_tags or [])))
 
 
 def _format_default_yt_description(
@@ -1272,6 +1279,7 @@ def build_upload_metadata(ep: dict[str, Any]) -> dict[str, Any]:
 
     keywords = _extract_topic_keywords(ep, max_kw=6)
     visual_credits, attr_tags = _parse_media_attributions(ep)
+    youtube_title = tagged_title(youtube_title, _discovery_tags(ep, prof)[0], short=True)
     yt_tail_tags = _description_hashtags(ep, prof, keywords, attribution_tags=attr_tags)
     raw_yt_desc = str(ep.get("youtube_description") or "").strip()
     yt_body = _strip_existing_desc_hashtags(raw_yt_desc) if raw_yt_desc else ""
@@ -1356,7 +1364,7 @@ def build_long_upload_metadata(ep: dict, story: dict | None = None, *, scenes_ti
     series_key = str(ep.get("series_key") or "").strip().lower()
     series_pair = _LONG_SERIES_HASHTAGS.get(series_key, ("#TeluguEducation", "#TeluguScience"))
     base_tags = _dedupe_hashtags(
-        [series_pair[0], series_pair[1], "#TinyGeniusTelugu", "#TeluguEducation", "#TeluguKids"],
+        [*series_pair, "#TinyGeniusTelugu", "#TeluguEducation", "#TeluguKids", "#Tenglish", "#TeluguLearning", "#TeluguVideos", "#LearnInTelugu"],
         MAX_YT_DESC_HASHTAGS,
     )
     tags = _dedupe_hashtags([*base_tags, *sources], MAX_YT_DESC_HASHTAGS + len(sources))
@@ -1368,6 +1376,6 @@ def build_long_upload_metadata(ep: dict, story: dict | None = None, *, scenes_ti
         return re.sub(r"(?i)#shorts\b", "", value).strip()
     body = clean("\n\n".join(filter(None, blocks)))
     tail = clean(" ".join(tags))
-    return dict(youtube_title=clean(ep["title"])[:100],
+    return dict(youtube_title=tagged_title(clean(ep["title"]), series_pair[0]),
                 youtube_description=_clip_preserving_tail(body, tail, 5000, 4950, sep="\n\n"),
                 youtube_tags=[t.lstrip("#") for t in tags])

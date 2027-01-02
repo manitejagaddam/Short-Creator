@@ -8,11 +8,12 @@ from typing import Any
 
 import requests
 
-from core.pipeline.publishing import (
+from core.publishing.platforms import (
     _extract_video_id,
     _sanitize_yt_starter_comment,
 )
-from core.shared.quota_ledger import COST_TABLE
+from core.quota.youtube import COST_TABLE
+from core.monitoring.events import episode_scope
 from core.ci.artifact_retention import fingerprint, record_published_video
 from core.shared.youtube_core import clip_title as _clip_yt_title
 
@@ -184,6 +185,11 @@ class ExecutionMixin:
 
         video_path = self.plugin.resolve_media_path(ep) or self._default_local_video_target(ep)
         has_cld_url = "res.cloudinary.com" in str(ep.get("storage_video_url") or "")
+        verified_relay = has_cld_url and ep.get("visual_verified") and ep.get("cloudinary_public_id")
+        if (not force and verified_relay and status == "pending"
+                and (ep.get("youtube_url") or ep.get("ig_media_id") or ep.get("instagram_url"))):
+            # A partial upload may have checkpointed before the final status transition.
+            status = "generated"
         needs_render = force or status == "pending" or (not video_path.is_file() and not has_cld_url)
 
         if dry_run:
@@ -394,6 +400,9 @@ class ExecutionMixin:
         if series and "res.cloudinary.com" in str(ep.get("storage_video_url") or ""):
             ep["series_cloudinary_url"] = ep["storage_video_url"]
             modified = True
+
+        if just_rendered and ep.get("storage_video_url"):
+            self._checkpoint()
 
         if render_only:
             if ep.get("cloudinary_public_id") and "res.cloudinary.com" in str(ep.get("storage_video_url") or "") and video_path.is_file():
@@ -883,14 +892,15 @@ class ExecutionMixin:
                 processed += 1
                 try:
                     self._yt_reserve_units = self._yt_reserve_for_due(episodes, ep) if not dry_run else 0
-                    changed = self.process_episode(
-                        ep,
-                        dry_run=dry_run,
-                        render_only=render_only,
-                        force=force,
-                        schedule_mode=schedule_mode,
-                        ig_schedule_mode=ig_schedule_mode,
-                    )
+                    with episode_scope(ep):
+                        changed = self.process_episode(
+                            ep,
+                            dry_run=dry_run,
+                            render_only=render_only,
+                            force=force,
+                            schedule_mode=schedule_mode,
+                            ig_schedule_mode=ig_schedule_mode,
+                        )
                 except Exception as exc:
                     ep_id = ep.get("episode_id")
                     self._warn("Ep %s raised %s: %s", ep_id, exc.__class__.__name__, exc)

@@ -103,7 +103,7 @@ def _clean_tenglish_line(text):
     cleaned = " ".join(str(text or "").translate(_TENGLISH_DIACRITICS).split())
     if not cleaned:
         return ""
-    # Natural lowercase Roman Telugu per TinyGenius-Zinker-Prompts.md
+    # Use natural lowercase Roman Telugu for the spoken subtitle track.
     # (preserves true uppercase acronyms like ISRO, NASA, TV).
     words = []
     for word in cleaned.split():

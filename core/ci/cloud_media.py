@@ -5,7 +5,7 @@ import os
 import json
 import re
 from core.ci.artifact_retention import receipt_file, unpublished_videos
-from core.ci.scene_recovery import snapshot
+from core.ci.scene_recovery import AUDIO_FILE, needs_assets, snapshot
 from core.ci.cloud_state import BUCKET
 from core.shared.private_media import archive, download
 
@@ -89,11 +89,11 @@ def media(mode, db, root, temp):
         pending = {
             str(int(row["episode_id"]))
             for row in rows
-            if row.get("status") == "pending"
+            if needs_assets(row)
         }
         for name, info in head.get("files", {}).items():
             if not re.fullmatch(
-                r"[0-9]+/(?:manifest[.]json|[a-zA-Z0-9_-]+[.](?:png|mp4))", name
+                rf"[0-9]+/(?:manifest[.]json|{AUDIO_FILE.pattern}|[a-zA-Z0-9_-]+[.](?:png|mp4))", name
             ):
                 raise ValueError("Invalid scene name")
             if name.split("/", 1)[0] not in pending:
@@ -119,7 +119,7 @@ def media(mode, db, root, temp):
             prior
             if prior.get("sha256") == hashlib.sha256(data).hexdigest()
             else store(db, "scenes", data)
-            if path.suffix == ".json"
+            if path.suffix in (".json", ".bin")
             else archive(db.channel, path)
         )
     if current == old:

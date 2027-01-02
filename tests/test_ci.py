@@ -17,14 +17,9 @@ class WorkflowContracts(unittest.TestCase):
         for channel, count in (("tiny_genius", 4), ("zinker", 3)):
             path = Path(f".github/workflows/{channel}_pipeline.yml")
             workflow = yaml.load(path.read_text(encoding="utf8"), Loader=yaml.BaseLoader)
-            cron = {entry["cron"] for entry in workflow["on"]["schedule"]}
-            route = next(iter(workflow["jobs"].values()))["with"]
-            self.assertEqual(len(cron), count + 3)
-            for when, action in (("17 0,2", "create_scripts"), ("50 16", "long_step"),
-                                 ("30 17", "nightly")):
-                schedule = when + " * * *"
-                self.assertIn(schedule, cron)
-                self.assertIn(f"'{schedule}' && '{action}'", route["action"])
+            self.assertNotIn("schedule", workflow["on"])
+            worker = Path("core/ci/scheduler_worker/worker.js").read_text(encoding="utf8")
+            self.assertEqual(len(REGULAR_SLOTS[channel]), count)
             from core.config import ChannelRegistry
             cfg_slots = ChannelRegistry.load(channel).slots
             slots = workflow["on"]["workflow_dispatch"]["inputs"]["slot"]["options"]
@@ -32,9 +27,9 @@ class WorkflowContracts(unittest.TestCase):
                 self.assertIn(slot, slots)
                 hh, mm = map(int, cfg_slots[slot].time_ist.split(":"))
                 hour, minute = divmod(hh * 60 + mm - 330, 60)
-                schedule = f"{minute} {hour},{hour+1} * * *"
-                self.assertIn(schedule, cron)
-                self.assertIn(f"'{schedule}' && '{slot}'", route["slot"])
+                for fire in (hour, hour + 1):
+                    self.assertIn(f'h: {fire}, m: {minute}, wf: "{channel}_pipeline.yml", '
+                                  f'inputs: {{ action: "run_catchup", slot: "{slot}"', worker)
 
     @patch("core.ci.execution_plan.already_delivered")
     def test_scheduled_retry_stops_before_media_setup(self, delivered):
@@ -68,15 +63,12 @@ class WorkflowContracts(unittest.TestCase):
         self.assertEqual(originals["jobs"]["originals"]["concurrency"]["group"],
                          workflow("zinker_pipeline")["concurrency"]["group"])
         weekly = workflow("weekly_sunday_analytics")
-        minute, hour, *_ = weekly["on"]["schedule"][0]["cron"].split()
+        self.assertNotIn("schedule", weekly["on"])
         for job in weekly["jobs"].values():
             self.assertNotIn("needs", job)
             channel = job["with"]["channel"]
             pipeline = workflow(channel + "_pipeline")
             self.assertEqual(job["concurrency"]["group"], pipeline["concurrency"]["group"])
-            for schedule in pipeline["on"]["schedule"]:
-                mm, hours, *_ = schedule["cron"].split()
-                self.assertFalse(minute == mm and hour in hours.split(","))
 
     def test_local_action_contracts(self):
         folder = Path(".github")
@@ -818,8 +810,8 @@ class WorkflowContracts(unittest.TestCase):
 
         with (
             patch.object(store, "auth_headers", return_value=({"apikey": "dummy"}, "secret")),
-            patch("core.storage.requests.get", return_value=get_resp),
-            patch("core.storage.requests.post", return_value=post_resp) as mock_post,
+            patch("core.storage.store.requests.get", return_value=get_resp),
+            patch("core.storage.store.requests.post", return_value=post_resp) as mock_post,
         ):
             ok = store.upsert_config(
                 {"slot_recommendations": slot_recs, "weekly_report": weekly}
@@ -829,3 +821,39 @@ class WorkflowContracts(unittest.TestCase):
         self.assertEqual(merged_cfg["existing_key"], "keep")
         self.assertEqual(merged_cfg["slot_recommendations"], slot_recs)
         self.assertEqual(merged_cfg["weekly_report"], weekly)
+
+    def test_execution_plan_direct_script_without_pythonpath(self):
+        import os
+        import subprocess
+        import sys
+        from tempfile import TemporaryDirectory
+
+        repo_root = Path(__file__).resolve().parents[1]
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        with TemporaryDirectory() as tmp:
+            gh_out = Path(tmp) / "gh_output.txt"
+            gh_sum = Path(tmp) / "gh_summary.md"
+            env.update(
+                {
+                    "EVENT_NAME": "workflow_dispatch",
+                    "INPUT_CHANNEL": "tiny_genius",
+                    "INPUT_ACTION": "run_catchup",
+                    "INPUT_SLOT": "slot_4_1630",
+                    "INPUT_DRY_RUN": "true",
+                    "INPUT_FORCE": "false",
+                    "INPUT_EP": "",
+                    "INPUT_DATE": "2026-12-28",
+                    "GITHUB_OUTPUT": str(gh_out),
+                    "GITHUB_STEP_SUMMARY": str(gh_sum),
+                }
+            )
+            res = subprocess.run(
+                [sys.executable, "core/ci/execution_plan.py"],
+                cwd=repo_root,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stderr or res.stdout)
+            self.assertIn("mode=", gh_out.read_text(encoding="utf8"))

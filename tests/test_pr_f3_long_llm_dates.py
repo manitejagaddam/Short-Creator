@@ -54,6 +54,20 @@ class _DummyStore(LongEpisodeStoreMixin):
 
 
 class TestDraftingStatusAndMerge(unittest.TestCase):
+    def test_tg_repair_short_ending_before_illustration(self):
+        from tinygenius.long_episode import _ending_instruction, _ending_word_defect
+
+        def words(n):
+            return [{"narration": "word " * n}]
+
+        prior = words(91) + words(93)
+        self.assertIn("166 to 616", _ending_instruction(prior))
+        self.assertIn("60 characters", _ending_instruction(prior))
+        self.assertIn("166 to 616", _ending_word_defect(prior, words(84)))
+        self.assertFalse(_ending_word_defect(prior, words(166)))
+        self.assertFalse(_ending_word_defect(prior, words(616)))
+        self.assertTrue(_ending_word_defect(prior, words(617)))
+
     def test_drafting_first_class_in_long_helpers_and_catalog(self):
         self.assertIn("drafting", lh.LONG_BASE_STATUSES)
         self.assertTrue(lh.is_valid_long_status("drafting"))

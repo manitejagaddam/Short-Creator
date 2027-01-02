@@ -492,7 +492,9 @@ class TestDeliveryAndDates(unittest.TestCase):
         for fname in ("tiny_genius_pipeline.yml", "zinker_pipeline.yml"):
             caller = yaml.safe_load((Path(".github/workflows") / fname).read_text(encoding="utf8"))
             job_with = next(iter(caller["jobs"].values()))["with"]
-            self.assertEqual(job_with["schedule"], "${{ github.event.schedule || '' }}")
+            self.assertNotIn("schedule", job_with)
+            self.assertIn("inputs.target_date", job_with["target_date"])
+            self.assertIn("inputs.due_gate", job_with["due_gate"])
 
         # scheduled.py exits 1 for any failed subprocess, not just long_step
         with (

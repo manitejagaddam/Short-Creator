@@ -126,6 +126,12 @@ def _sample_landscape_frame(
         zoom = 1.01 + 0.11 * e
         px = -0.14 + 0.28 * e
 
+    if out_w > out_h:
+        # Keep the landscape master calm. Preserve punchier motion for the vertical cut.
+        if motion in {"dramatic_tilt", "zoom_punch_in"}:
+            zoom, px, py, angle_deg = 1.0 + 0.055 * e, 0.0, 0.0, 0.0
+        else:
+            zoom = 1.0 + (zoom - 1.0) * 0.55
     crop_w = base_w / max(1.0, zoom)
     crop_h = base_h / max(1.0, zoom)
     margin_x = max(0.0, (src_w - crop_w) * 0.5)
@@ -433,7 +439,7 @@ def _apply_living_motion_16x9(
     """Apply `apply_opening_hook_burst` and scaled 16:9 Living Motion overlays without obstructing captions."""
     out = frame_bgr
     if t < 0.30:
-        out = apply_opening_hook_burst(out, t, burst_sec=0.30, max_zoom=0.055, contrast_boost=0.07)
+        out = apply_opening_hook_burst(out, t, burst_sec=0.30, max_zoom=0.018, contrast_boost=0.025)
     out = draw_living_motion_overlays(
         out,
         t,

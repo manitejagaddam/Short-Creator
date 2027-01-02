@@ -1,9 +1,15 @@
 name: setup-media
 description: Install ephemeral media tools with bounded retries and timeouts
+inputs:
+  browser:
+    description: Install the browser for Telugu subtitle rendering
+    default: 'true'
 runs:
   using: composite
   steps:
     - shell: bash
+      env:
+        INSTALL_BROWSER: ${{ inputs.browser }}
       run: |
         set -euo pipefail
         export DEBIAN_FRONTEND=noninteractive
@@ -34,8 +40,8 @@ runs:
           need_ffmpeg=1
         fi
         if command -v fc-list >/dev/null 2>&1; then
-          fc-list : family | grep -qi "DejaVu" || missing_fonts+=(fonts-dejavu-core)
-          fc-list : family | grep -qi "Noto" || missing_fonts+=(fonts-noto-core)
+          fc-list : family | grep -i "DejaVu" >/dev/null || missing_fonts+=(fonts-dejavu-core)
+          fc-list : family | grep -i "Noto" >/dev/null || missing_fonts+=(fonts-noto-core)
         else
           missing_fonts+=(fontconfig fonts-dejavu-core fonts-noto-core)
         fi
@@ -123,6 +129,7 @@ runs:
           echo "ffmpeg and required DejaVu/Noto fonts are already installed; skipping apt-get."
         fi
 
+        if [ "$INSTALL_BROWSER" != "true" ]; then exit 0; fi
         # Install Playwright Chromium only if not already cached locally on the runner.
         has_chromium="$(python - <<'PY'
         import os
@@ -139,7 +146,7 @@ runs:
           echo "Playwright Chromium is already installed; skipping browser install."
         else
           echo "Installing Playwright Chromium with bounded apt-get retries..."
-          if ! timeout 120 python -m playwright install --with-deps chromium; then
+          if ! timeout 120 python -m playwright install --with-deps --only-shell chromium; then
             echo "::error::Playwright Chromium install timed out or failed (120s budget)."
             exit 1
           fi

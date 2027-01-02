@@ -1,11 +1,13 @@
 name: 03 · Analytics · Weekly Channel Report
 
+run-name: ${{ inputs.channel }} / ${{ inputs.scheduler_date }}${{ inputs.dry_run == 'true' && ' / preview' || '' }}
 on:
-  schedule:
-    # Every Sunday 21:25 IST (15:55 UTC), after the evening retry
-    - cron: '55 15 * * 0'
   workflow_dispatch:
     inputs:
+      scheduler_date:
+        description: Logical IST dispatch date for duplicate detection
+        required: false
+        type: string
       channel:
         description: 'Channel(s) to analyze'
         required: true
@@ -38,7 +40,7 @@ jobs:
     concurrency:
       group: tiny-genius-pipeline
       cancel-in-progress: false
-    if: ${{ github.event_name == 'schedule' || inputs.channel == 'all' || inputs.channel == 'tiny_genius' }}
+    if: ${{ inputs.channel == 'all' || inputs.channel == 'tiny_genius' }}
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: tiny_genius
@@ -50,9 +52,6 @@ jobs:
       youtube_secrets_filename: youtube_client_secrets.json
       youtube_token_filename: youtube_token.json
       default_channel_name: Tiny Genius
-      default_tts_provider: auto
-      default_edge_tts_voice: te-IN-ShrutiNeural
-      default_edge_tts_lang: te-IN
       default_visual_provider: hybrid
       default_launch_start_date: '2026-12-07'
       default_supabase_url: 'https://hpjicwtndgxrcqeytjnn.supabase.co'
@@ -81,7 +80,7 @@ jobs:
     concurrency:
       group: zinker-pipeline
       cancel-in-progress: false
-    if: ${{ github.event_name == 'schedule' || inputs.channel == 'all' || inputs.channel == 'zinker' }}
+    if: ${{ inputs.channel == 'all' || inputs.channel == 'zinker' }}
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: zinker
@@ -93,8 +92,6 @@ jobs:
       youtube_secrets_filename: youtube_client_secrets_zinker.json
       youtube_token_filename: youtube_token_zinker.json
       default_channel_name: Zinker
-      default_tts_provider: auto
-      default_edge_tts_voice: en-US-ChristopherNeural
       default_launch_start_date: '2026-12-08'
       save_runtime: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != 'true' }}
     secrets:

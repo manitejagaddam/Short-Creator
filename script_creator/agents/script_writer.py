@@ -37,12 +37,12 @@ def _writer_craft_instructions(cfg, ep, topic):
         channel_block = (
             f"TINY GENIUS BEDTIME CRAFT ({tiny_genius.SCENE_COUNT} scenes exact, "
             f"{tiny_genius.MIN_WORDS}-{tiny_genius.MAX_WORDS} spoken Telugu words):\n"
-            f"- One warm third-person Telugu storyteller; full ఒక (oka), complete endings ('.', '?', '!'), "
+            f"- One warm third-person Telugu storyteller, one connected incident told in everyday Telugu, no literal English translations; full ఒక (oka), complete endings ('.', '?', '!'), "
             f"lowercase diacritic-free subtitle_tenglish matching narration word-for-word.\n"
             f"- Pause {tiny_genius.MIN_PAUSE_SEC:.2f}-{tiny_genius.MAX_PAUSE_SEC:.2f}s; "
             f"visual_prompt {tiny_genius.MIN_IMAGE_PROMPT_WORDS}-{tiny_genius.MAX_IMAGE_PROMPT_WORDS} "
             f"English words (<= {tiny_genius.MAX_IMAGE_PROMPT_CHARS} chars), positive phrasing, "
-            f"varied framing, clues above the bottom quarter, zero baked text."
+            f"show one action and its visible clue above the bottom quarter, consistent clothes and props, zero baked text."
         )
     else:
         channel_block = (

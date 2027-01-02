@@ -172,6 +172,7 @@ def draw_living_motion_overlays(
     scene_age: float = 0.0,
     series_key: str = "",
     style: str = "tiny_genius",
+    in_place: bool = False,
 ) -> np.ndarray:
     """Add smooth animated vector/particle overlays & subtle cut bounce over rendered frames.
 
@@ -182,7 +183,7 @@ def draw_living_motion_overlays(
         return frame_bgr
 
     h, w = frame_bgr.shape[:2]
-    out = frame_bgr.copy()
+    out = frame_bgr if in_place else frame_bgr.copy()
 
     # 1. Cut-entry micro-bounce zoom (adds snappy reel cut momentum on scenes 2..N)
     if scene_id > 1 and 0.0 <= scene_age < 0.16 and t >= 0.30:

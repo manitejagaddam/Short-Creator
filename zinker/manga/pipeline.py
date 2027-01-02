@@ -6,9 +6,12 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from core.shared.llm_router import LLMClient
+from core.monitoring.stages import timed
+from core.monitoring.events import episode_scope
 from zinker.manga.pages import sync as sync_pages
 from zinker.manga.season import materialize, replenish, validate, write_story
 from zinker.manga.storage import Vault
+from zinker.manga.recovery import stage, checkpoint
 from zinker.name_scrub import scrub_multiline, scrub_text
 
 STATE = "progress.json"
@@ -75,8 +78,8 @@ _MANGA_LONG_YT_TAGS = [
     "Comic Compilation",
     "Full Episode",
 ]
-_MANGA_SHORT_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #Shorts"
-_MANGA_LONG_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #ComedySeries"
+_MANGA_SHORT_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #Manga #AnimatedComedy #ComicSeries #Shorts"
+_MANGA_LONG_YT_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #Manga #AnimatedComedy #ComicSeries #ComedySeries"
 _MANGA_IG_HASHTAGS = "#ZinkerOriginals #MotionComic #IndianComedy #SchoolComedy #ReelsIndia"
 _MANGA_MAIN_PLAYLIST_URL = "https://www.youtube.com/playlist?list=PLeIDVk2dIMk0"
 _MANGA_STARTER_COMMENT = "Which moment from this episode hit closest to your class? Comment below!"
@@ -134,11 +137,15 @@ def _manga_ig_caption(season, episode_num, title):
 
 
 def youtube(vault, runner, key, path, title, description, long=False):
-    if not runner.quota.can_upload() or not runner.quota.can_spend(10, reserve=1200):
+    from core.publishing.hashtags import tagged_title
+
+    had_receipt = vault.read(key + "/youtube/receipt.json") is not None
+    if not had_receipt and (
+        not runner.quota.can_upload() or not runner.quota.can_spend(10, reserve=1200)
+    ):
         raise RuntimeError("Reserving YouTube capacity for regular releases")
     api = runner.yt.upload_long_video if long else runner.yt.upload_short
     tags = _MANGA_LONG_YT_TAGS if long else _MANGA_SHORT_YT_TAGS
-    had_receipt = vault.read(key + "/youtube/receipt.json") is not None
     comment_ok = (not long) and runner.quota.can_spend(60, reserve=1200)
     comment_id = None
 
@@ -153,7 +160,7 @@ def youtube(vault, runner, key, path, title, description, long=False):
         key + "/youtube",
         _call_api,
         video_path=path,
-        title=title[:98],
+        title=tagged_title(title, "#MotionComic", short=not long),
         description=description,
         tags=tags,
         default_tags=[],
@@ -175,27 +182,30 @@ def daily(runner, vault, season, state, folder, client):
     n = len(rows) + 1
     if n > len(season["outline"]):
         return
-    key = f"e{n:03}"
-    script = write_story(vault, season, n, client)
-    path = materialize(vault, runner, season, n, script, folder)
-    title = scrub_text(f"{script['title']} | {season['title']} Ep {n:02}")
-    vid = youtube(
-        vault,
-        runner,
-        key,
-        path,
-        title,
-        _manga_short_description(season, n, script),
-    )
-    row = dict(
-        number=n,
-        key=key,
-        day=runner.now().date().isoformat(),
-        video=vid,
-        title=script["title"],
-    )
-    rows.append(row)
-    vault.put(STATE, state, replace=True)
+    with episode_scope({"episode_id": n}), timed("manga_daily"):
+        key = f"e{n:03}"
+        with stage(vault, key, "script"):
+            script = write_story(vault, season, n, client)
+        path = materialize(vault, runner, season, n, script, folder)
+        title = scrub_text(f"{script['title']} | {season['title']} Ep {n:02}")
+        with stage(vault, key, "youtube"):
+            vid = youtube(
+                vault,
+                runner,
+                key,
+                path,
+                title,
+                _manga_short_description(season, n, script),
+            )
+            row = dict(
+                number=n,
+                key=key,
+                day=runner.now().date().isoformat(),
+                video=vid,
+                title=script["title"],
+            )
+            rows.append(row)
+            vault.put(STATE, state, replace=True)
 
 
 def follow_up(runner, vault, season, state):
@@ -258,6 +268,7 @@ def weeks(rows, today):
     return list(groups.values())
 
 
+@timed("manga_weekly")
 def editions(runner, vault, season, state, folder):
     from zinker.manga.movies import assemble
 
@@ -382,7 +393,10 @@ def main():
                     client = LLMClient(cfg.get_llm_config())
                     daily(runner, vault, season, state, folder, client)
                     try:
-                        follow_up(runner, vault, season, state)
+                        current = state["episodes"][-1]["key"] if state["episodes"] else ""
+                        with stage(vault, current, "follow_up"):
+                            follow_up(runner, vault, season, state)
+                        checkpoint(vault, current, "completed")
                     finally:
                         _replenish_after_daily(
                             vault, season, len(state["episodes"]), client

@@ -3,10 +3,14 @@
 import os
 from pathlib import Path
 
+from core.audio.voices import ENGLISH, TELUGU
+
 
 def main():
 
     prefix = os.environ.get("CFG_ENV_PREFIX", "")
+    channel = os.environ.get("CFG_CHANNEL") or ("zinker" if prefix == "ZINKER_" else "tiny_genius")
+    voices = {"tiny_genius": TELUGU, "zinker": ENGLISH}[channel]
     creds_dir = Path(os.environ.get("CFG_CREDS_DIR", "credentials"))
     creds_dir.mkdir(parents=True, exist_ok=True)
     yt_sec_name = os.environ.get("CFG_YT_SECRETS_NAME", "youtube_client_secrets.json")
@@ -33,14 +37,13 @@ def main():
         f"{k('CLOUDFLARE_API_TOKEN')}={os.environ.get('CLOUDFLARE_API_TOKEN', '')}",
         f"{k('CLOUDFLARE_IMAGE_MODEL')}={os.environ.get('CLOUDFLARE_IMAGE_MODEL') or '@cf/black-forest-labs/flux-1-schnell'}",
         f"{k('GEMINI_TEXT_MODEL')}=gemini-3.5-flash-lite",
-        f"{k('GEMINI_TTS_MODEL')}=gemini-3.8-flash-tts",
     ]
     if (os.environ.get("FREE_TIER_ONLY") or "true").strip().lower() == "false":
         env_lines.append(f"{k('GEMINI_IMAGE_MODEL')}=gemini-2.5-flash-image")
     env_lines += [
-        f"{k('GEMINI_TTS_VOICE')}={'Charon' if prefix else 'Sulafat'}",
-        f"{k('TTS_PROVIDER')}={os.environ.get('CFG_TTS_PROVIDER') or 'auto'}",
-        f"{k('EDGE_TTS_VOICE')}={os.environ.get('CFG_EDGE_VOICE') or 'en-IN-NeerjaNeural'}",
+        f"{k('TTS_PROVIDER')}=edge_tts",
+        f"{k('EDGE_TTS_VOICE')}={voices.voice()}",
+        f"{k('EDGE_TTS_LANG')}={voices.locale}",
         f"{k('YOUTUBE_CHANNEL_ID')}={os.environ.get('YOUTUBE_CHANNEL_ID', '')}",
         f"{k('YOUTUBE_CLIENT_SECRETS_FILE')}={yt_sec_rel}",
         f"{k('YOUTUBE_TOKEN_FILE')}={yt_tok_rel}",
@@ -57,8 +60,6 @@ def main():
         f"{k('SUPABASE_ADMIN_PASSWORD')}={os.environ.get('SUPABASE_ADMIN_PASSWORD', '')}",
     ]
 
-    if os.environ.get("CFG_EDGE_LANG"):
-        env_lines.append(f"{k('EDGE_TTS_LANG')}={os.environ['CFG_EDGE_LANG']}")
     if os.environ.get("CFG_VISUAL_PROVIDER"):
         env_lines.append(f"{k('VISUAL_PROVIDER')}={os.environ['CFG_VISUAL_PROVIDER']}")
     if os.environ.get("PEXELS_API_KEY"):

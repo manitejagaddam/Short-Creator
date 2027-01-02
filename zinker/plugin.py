@@ -2,7 +2,7 @@
 
 Preserves 100% of Zinker's creative rules:
   - 3 comedy tracks (`daily_short`, `cringe_tease`, `comedy_long`)
-  - Multi-voice +0Hz-safe Edge TTS cast (with regional Indian presets)
+  - Standard Indian English narration with one fixed voice for long episodes
   - Synthesized Karplus-Strong acoustic ukulele BGM & action-synced SFX
   - `voice_only.wav` Whisper word alignment (zero BGM/SFX hallucinations)
   - OpenCV/Pillow/FFmpeg 9:16 cinema renderer (`dramatic_tilt`, speaker pills, tilted SFX stamps)
@@ -14,6 +14,8 @@ Preserves 100% of Zinker's creative rules:
 from __future__ import annotations
 
 import copy
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 import dataclasses
 import json
 import re
@@ -26,6 +28,7 @@ from core.trends import generate_stickman_trend_concept
 from core.plugins.base import CreativePlugin
 from core.shared import youtube_core as _yt_core
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
+from core.audio.checkpoints import AudioCheckpoint
 from core.shared.llm_router import LLMClient
 from core.shared.whisper_align import build_srt_chunks
 from core.storage import ChannelSupabaseStore
@@ -128,6 +131,18 @@ class ZinkerPlugin(CreativePlugin):
         title_slug = slugify(str(ep.get("title") or ""), max_len=56, fallback=f"ep_{ep_id:02d}")
         return self.cfg.paths.output_dir / playlist_slug / f"ep_{ep_id:02d}_{title_slug}.mp4"
 
+    def _short_audio(self, ep, story, work_dir, cache):
+        saved = cache.load("mix")
+        if saved:
+            raw, info = saved
+            path = work_dir / "recovered_mix.wav"
+            path.write_bytes(raw)
+            return dict(info, mixed_wav_path=path, wav_path=path, words=info["word_timings"])
+        info = synthesize_v2_audio(ep, story, work_dir, channel_cfg=self.cfg, checkpoint=cache)
+        fields = ("total_duration", "duration_sec", "scenes_timing", "word_timings", "tts_provider")
+        cache.save("mix", Path(info["mixed_wav_path"]).read_bytes(), {k: info.get(k) for k in fields})
+        return info
+
     def generate_episode_media(
         self,
         ep: dict[str, Any],
@@ -147,6 +162,8 @@ class ZinkerPlugin(CreativePlugin):
             _assert_story_nameless(story)
         else:
             story = generate_v2_story(ep, bible, channel_cfg=self.cfg)
+            if not (isinstance(ep.get("story_override"), dict) and ep["story_override"].get("scenes")):
+                ep["story_override"] = self._sanitize_story(story)
 
         out_mp4 = self._resolve_output_mp4_path(ep)
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -160,14 +177,24 @@ class ZinkerPlugin(CreativePlugin):
         )
         with tempfile.TemporaryDirectory(prefix=f"zinker_v2_ep_{ep_id:02d}_") as tmp:
             work_dir = Path(tmp)
+            settings = {k: self.cfg.setting(k) for k in (
+                "ZINKER_TTS_LANG", "ZINKER_EDGE_TTS_VOICE", "ZINKER_GEMINI_TTS_MODEL",
+                "ZINKER_GEMINI_TTS_VOICE", "ZINKER_V2_TTS", "ZINKER_TTS_PROVIDER",
+            )}
+            cache = AudioCheckpoint(V2_CACHE_DIR / f"ep_{ep_id:02d}", "zinker", ep, story,
+                                    settings, force=force)
             initial_used = cf_ledger.used()
-            try:
-                scene_images = generate_scene_images(ep, story, work_dir, cf_ledger=cf_ledger, channel_cfg=self.cfg)
-            finally:
-                if ep.get("creator"):
-                    meta = ep["creator"]
-                    meta["estimated_neurons"] = meta.get("estimated_neurons", 0) + max(0, cf_ledger.used() - initial_used)
-            audio_info = synthesize_v2_audio(ep, story, work_dir, channel_cfg=self.cfg)
+            # AI accounting context must follow the narration task into the worker.
+            with ThreadPoolExecutor(max_workers=1, thread_name_prefix="zinker-audio") as pool:
+                audio = pool.submit(copy_context().run, self._short_audio, dict(ep),
+                                    copy.deepcopy(story), work_dir, cache)
+                try:
+                    scene_images = generate_scene_images(ep, story, work_dir, cf_ledger=cf_ledger, channel_cfg=self.cfg)
+                finally:
+                    if ep.get("creator"):
+                        meta = ep["creator"]
+                        meta["estimated_neurons"] = meta.get("estimated_neurons", 0) + max(0, cf_ledger.used() - initial_used)
+                audio_info = audio.result()
             rendered = render_v2_cinema_episode(
                 ep=ep,
                 story=story,
@@ -191,8 +218,6 @@ class ZinkerPlugin(CreativePlugin):
             ep["hook_framework"] = str(story["hook_framework"])
         if story.get("hook") and not str(ep.get("hook") or "").strip():
             ep["hook"] = self._clean_nameless_text(story["hook"])
-        if not (isinstance(ep.get("story_override"), dict) and ep["story_override"].get("scenes")):
-            ep["story_override"] = self._sanitize_story(story)
 
         srt_out = snapshot_dir / f"ep_{ep_id:02d}.srt"
         try:
@@ -475,9 +500,7 @@ class ZinkerPlugin(CreativePlugin):
             candidates.append(Path(raw_srt))
         if ep_id > 0:
             candidates.append(self.cfg.paths.logs_dir / f"ep_{ep_id:02d}_keyframes" / f"ep_{ep_id:02d}.srt")
-        lang_full = str(ep.get("tts_lang") or ep.get("language") or "en").strip()
-        lang = lang_full.split("-")[0]
-        label = "English" if lang == "en" else lang_full
+        lang, label = "en", "English"
         for p in candidates:
             if p.is_file() and p.stat().st_size > 10:
                 return p, lang, label

@@ -148,7 +148,13 @@ def series_style_lock(ep: dict[str, Any]) -> str:
 
     series = str(ep.get("series", "")).lower()
     key = str(ep.get("series_key", "")).lower()
-    if "devotional" in key or any(k in series for k in ("devotional", "god", "devi", "mythology")):
+    topic = ep.get("topic_reference") or {}
+    chapter = topic.get("chapter") or {}
+    category = str(topic.get("category") or ep.get("topic_category") or "").lower()
+    if (chapter.get("deity") or chapter.get("arc") == "sb10"
+            or category in {"devotional", "mythology", "god"}
+            or "devotional" in key
+            or any(k in series for k in ("devotional", "god", "devi", "mythology"))):
         return FLUX_STYLE_TINY_DEVOTIONAL
     return FLUX_STYLE_TINY_GENERAL
 

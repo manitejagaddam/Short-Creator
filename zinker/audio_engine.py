@@ -18,24 +18,6 @@ so the Short loops cleanly.
 
 from __future__ import annotations
 
-from zinker.sound_effects import (
-    _karplus_strong_pluck as _karplus_strong_pluck,
-    _warm_bass_pluck as _warm_bass_pluck,
-    _marimba_pop as _marimba_pop,
-    _soft_shaker as _soft_shaker,
-    _sfx_boing as _sfx_boing,
-    _sfx_pop_skid as _sfx_pop_skid,
-    _sfx_whoosh as _sfx_whoosh,
-    _sfx_ding as _sfx_ding,
-    _sfx_splash as _sfx_splash,
-    _sfx_yay as _sfx_yay,
-    _sfx_slam as _sfx_slam,
-    _sfx_gasp as _sfx_gasp,
-    _sfx_cricket as _sfx_cricket,
-    _sfx_sad_trombone as _sfx_sad_trombone,
-    _sfx_notification_ding as _sfx_notification_ding,
-    SFX_BANK as SFX_BANK,
-)
 import asyncio
 import base64
 import json
@@ -43,15 +25,16 @@ import logging
 import os
 import re
 import subprocess
-import time
 import urllib.request
-from core.shared import ai_quota
 import wave
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from core.monitoring.stages import timed
+from core.audio.voices import ENGLISH, PITCH, RATE, narrator_gender, speaker_gender
+from core.shared import ai_quota
 from core.shared.media_qa import (
     SAMPLE_RATE as _SHARED_SAMPLE_RATE,
     add_stereo as _shared_add_stereo,
@@ -59,9 +42,47 @@ from core.shared.media_qa import (
     trim_silence as _shared_trim_silence,
     write_wav_stereo as _shared_write_wav_stereo,
 )
-from core.shared.whisper_align import decode_audio_ffmpeg as _shared_decode_whisper_16k, transcribe_words
-from zinker.bgm_presets import MODES, PRESETS, BgmPreset, pick_hook, pick_preset, pick_stinger, preset_seed
-from zinker.config import get_whisper_settings, get_zinker_setting, load_zinker_env
+from zinker.audio.alignment import (
+    _align_canonical_words,
+    _decode_whisper_16k as _decode_whisper_16k,
+    _interpolate_whisper_timeline as _interpolate_whisper_timeline,
+    _normalize_caption_word as _normalize_caption_word,
+    _run_faster_whisper_on_voice,
+    _token_speech_weight as _token_speech_weight,
+)
+from zinker.audio.mixing import (
+    _duck_gain_curve,
+    _normalize_active_speech_rms,
+    _shape_stereo_bgm_pocket,
+)
+from zinker.bgm_presets import (
+    MODES,
+    PRESETS,
+    BgmPreset,
+    pick_hook,
+    pick_preset,
+    pick_stinger,
+    preset_seed,
+)
+from zinker.config import get_zinker_setting, load_zinker_env
+from zinker.sound_effects import (
+    SFX_BANK as SFX_BANK,
+    _karplus_strong_pluck as _karplus_strong_pluck,
+    _marimba_pop as _marimba_pop,
+    _sfx_boing as _sfx_boing,
+    _sfx_cricket as _sfx_cricket,
+    _sfx_ding as _sfx_ding,
+    _sfx_gasp as _sfx_gasp,
+    _sfx_notification_ding as _sfx_notification_ding,
+    _sfx_pop_skid as _sfx_pop_skid,
+    _sfx_sad_trombone as _sfx_sad_trombone,
+    _sfx_slam as _sfx_slam,
+    _sfx_splash as _sfx_splash,
+    _sfx_whoosh as _sfx_whoosh,
+    _sfx_yay as _sfx_yay,
+    _soft_shaker as _soft_shaker,
+    _warm_bass_pluck as _warm_bass_pluck,
+)
 
 if TYPE_CHECKING:
     from core.config import ChannelConfig
@@ -69,7 +90,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 SAMPLE_RATE = _SHARED_SAMPLE_RATE
-DEFAULT_EDGE_VOICE = "en-US-ChristopherNeural"
+DEFAULT_EDGE_VOICE = ENGLISH.male
 FALLBACK_EDGE_VOICE = "en-IN-NeerjaNeural"
 DEFAULT_GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
 FALLBACK_GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts"
@@ -105,119 +126,20 @@ _TELUGU_GEMINI_SPEAKER_CAST: dict[str, tuple[str, str]] = {
     "Spark": ("Leda", "bright, excited nerdy energy in Telugu"),
 }
 
-# +0Hz-safe Edge TTS cast with six DISTINCT voices (previously four roles shared Christopher):
-#   Narrator   Christopher (US male, storyteller)     MainDoodle     Prabhat (en-IN male lead)
-#   CalmFriend Neerja (en-IN female)                  HyperFriend    Guy (US male, energetic)
-#   ChillFriend Andrew (US male, relaxed)             InventorFriend Sonia (en-GB female)
-_SPEAKER_VOICE_CAST: dict[str, tuple[str, str, str]] = {
-    "Narrator": ("en-US-ChristopherNeural", "+4%", "+0Hz"),
-    "MainDoodle": ("en-IN-PrabhatNeural", "+6%", "+0Hz"),
-    "CalmFriend": ("en-IN-NeerjaNeural", "+2%", "+0Hz"),
-    "HyperFriend": ("en-US-GuyNeural", "+10%", "+0Hz"),
-    "ChillFriend": ("en-US-AndrewMultilingualNeural", "-4%", "+0Hz"),
-    "InventorFriend": ("en-GB-SoniaNeural", "+4%", "+0Hz"),
-    # Legacy aliases map cleanly to the same distinct voices
-    "Zink": ("en-IN-PrabhatNeural", "+6%", "+0Hz"),
-    "Plum": ("en-IN-NeerjaNeural", "+2%", "+0Hz"),
-    "Boing": ("en-US-GuyNeural", "+10%", "+0Hz"),
-    "Pebble": ("en-US-AndrewMultilingualNeural", "-4%", "+0Hz"),
-    "Spark": ("en-GB-SoniaNeural", "+4%", "+0Hz"),
+# Retain legacy speaker IDs for prepared scripts, using the same pair across formats.
+_SPEAKER_VOICE_CAST = {
+    name: (ENGLISH.voice(name), RATE, PITCH)
+    for name in ("Narrator", "MainDoodle", "CalmFriend", "HyperFriend", "ChillFriend",
+                 "InventorFriend", "Zink", "Plum", "Boing", "Pebble")
 }
-
-# Opt-in +0Hz-safe regional Indian Edge-TTS casts (default English behavior untouched)
-_REGIONAL_SPEAKER_CASTS: dict[str, dict[str, tuple[str, str, str]]] = {
-    "en-IN": _SPEAKER_VOICE_CAST,
-    "hi-IN": {
-        "Narrator": ("hi-IN-MadhurNeural", "+2%", "+0Hz"),
-        "MainDoodle": ("hi-IN-MadhurNeural", "+4%", "+0Hz"),
-        "CalmFriend": ("hi-IN-SwaraNeural", "+0%", "+0Hz"),
-        "HyperFriend": ("hi-IN-MadhurNeural", "+8%", "+0Hz"),
-        "ChillFriend": ("hi-IN-MadhurNeural", "-2%", "+0Hz"),
-        "InventorFriend": ("hi-IN-SwaraNeural", "+2%", "+0Hz"),
-        "Zink": ("hi-IN-MadhurNeural", "+4%", "+0Hz"),
-        "Plum": ("hi-IN-SwaraNeural", "+0%", "+0Hz"),
-        "Boing": ("hi-IN-MadhurNeural", "+8%", "+0Hz"),
-        "Pebble": ("hi-IN-MadhurNeural", "-2%", "+0Hz"),
-        "Spark": ("hi-IN-SwaraNeural", "+2%", "+0Hz"),
-    },
-    "te-IN": {
-        "Narrator": ("te-IN-MohanNeural", "+2%", "+0Hz"),
-        "MainDoodle": ("te-IN-MohanNeural", "+4%", "+0Hz"),
-        "CalmFriend": ("te-IN-ShrutiNeural", "+0%", "+0Hz"),
-        "HyperFriend": ("te-IN-MohanNeural", "+8%", "+0Hz"),
-        "ChillFriend": ("te-IN-MohanNeural", "-2%", "+0Hz"),
-        "InventorFriend": ("te-IN-ShrutiNeural", "+2%", "+0Hz"),
-        "Zink": ("te-IN-MohanNeural", "+4%", "+0Hz"),
-        "Plum": ("te-IN-ShrutiNeural", "+0%", "+0Hz"),
-        "Boing": ("te-IN-MohanNeural", "+8%", "+0Hz"),
-        "Pebble": ("te-IN-MohanNeural", "-2%", "+0Hz"),
-        "Spark": ("te-IN-ShrutiNeural", "+2%", "+0Hz"),
-    },
-    "ta-IN": {
-        "Narrator": ("ta-IN-ValluvarNeural", "+2%", "+0Hz"),
-        "MainDoodle": ("ta-IN-ValluvarNeural", "+4%", "+0Hz"),
-        "CalmFriend": ("ta-IN-PallaviNeural", "+0%", "+0Hz"),
-        "HyperFriend": ("ta-IN-ValluvarNeural", "+8%", "+0Hz"),
-        "ChillFriend": ("ta-IN-ValluvarNeural", "-2%", "+0Hz"),
-        "InventorFriend": ("ta-IN-PallaviNeural", "+2%", "+0Hz"),
-        "Zink": ("ta-IN-ValluvarNeural", "+4%", "+0Hz"),
-        "Plum": ("ta-IN-PallaviNeural", "+0%", "+0Hz"),
-        "Boing": ("ta-IN-ValluvarNeural", "+8%", "+0Hz"),
-        "Pebble": ("ta-IN-ValluvarNeural", "-2%", "+0Hz"),
-        "Spark": ("ta-IN-PallaviNeural", "+2%", "+0Hz"),
-    },
-}
-
-_ZINKER_LANG_ALIASES: dict[str, str] = {
-    "en": "en-IN",
-    "en-in": "en-IN",
-    "english": "en-IN",
-    "hi": "hi-IN",
-    "hi-in": "hi-IN",
-    "hindi": "hi-IN",
-    "te": "te-IN",
-    "te-in": "te-IN",
-    "telugu": "te-IN",
-    "ta": "ta-IN",
-    "ta-in": "ta-IN",
-    "tamil": "ta-IN",
-}
-
-_ALLOWED_EDGE_VOICES: set[str] = {
-    "en-US-ChristopherNeural",
-    "en-IN-NeerjaNeural",
-    "en-GB-SoniaNeural",
-    "en-IN-PrabhatNeural",
-    "en-IN-NeerjaExpressiveNeural",
-    "en-US-AndrewMultilingualNeural",
-    "en-US-BrianMultilingualNeural",
-    "en-US-JennyNeural",
-    "en-US-GuyNeural",
-    "en-US-AvaMultilingualNeural",
-    "hi-IN-MadhurNeural",
-    "hi-IN-SwaraNeural",
-    "te-IN-MohanNeural",
-    "te-IN-ShrutiNeural",
-    "ta-IN-ValluvarNeural",
-    "ta-IN-PallaviNeural",
-}
-
-_CAPTION_PROPER_FIXES: dict[str, str] = {
-    "buoying": "bouncing",
-}
-_CAPTION_WORD_RE = re.compile(r"^([^A-Za-z0-9]*)([A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*)([^A-Za-z0-9]*)$")
 
 
 def _normalize_zinker_lang(lang: str | None) -> str:
-    raw = str(lang or "").strip().lower().replace("_", "-")
-    if not raw:
-        return "en-IN"
-    return _ZINKER_LANG_ALIASES.get(raw, "en-IN")
+    return ENGLISH.locale
 
 
 def list_regional_voice_presets() -> dict[str, dict[str, tuple[str, str, str]]]:
-    """Return available +0Hz-safe regional Indian Edge-TTS casts for Zinker V2."""
-    return {loc: dict(cast) for loc, cast in _REGIONAL_SPEAKER_CASTS.items()}
+    return {ENGLISH.locale: dict(_SPEAKER_VOICE_CAST)}
 
 
 def _normalize_speaker(speaker: str | None) -> str:
@@ -245,18 +167,7 @@ def _resolve_edge_voice(
     *,
     channel_cfg: ChannelConfig | None = None,
 ) -> tuple[str, str, str]:
-    canon = _normalize_speaker(speaker)
-    env_lang = _cfg_setting("ZINKER_TTS_LANG", "", channel_cfg=channel_cfg) or (
-        "" if channel_cfg is not None else os.getenv("ZINKER_TTS_LANG", "")
-    )
-    locale = _normalize_zinker_lang(lang or env_lang)
-    cast = _REGIONAL_SPEAKER_CASTS.get(locale, _SPEAKER_VOICE_CAST)
-    voice, rate, _ = cast[canon]
-    if canon == "Narrator":
-        override = _cfg_setting("ZINKER_EDGE_TTS_VOICE", "", channel_cfg=channel_cfg).strip()
-        if override and override in _ALLOWED_EDGE_VOICES:
-            voice = override
-    return voice, rate, "+0Hz"
+    return ENGLISH.voice(speaker), RATE, PITCH
 
 
 def _decode_to_mono_f32(path: Path, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
@@ -389,8 +300,7 @@ def _synthesize_edge_tts(
 ) -> str:
     import edge_tts
 
-    voice, base_rate, pitch = _resolve_edge_voice(speaker, lang=lang, channel_cfg=channel_cfg)
-    rate, _ = _resolve_delivery_pacing(base_rate, delivery)
+    voice, rate, pitch = _resolve_edge_voice(speaker, lang=lang, channel_cfg=channel_cfg)
 
     async def _save(v_name: str, v_rate: str, v_pitch: str) -> None:
         comm = edge_tts.Communicate(text, v_name, rate=v_rate, pitch=v_pitch)
@@ -410,26 +320,15 @@ def _synthesize_edge_tts(
         else:
             asyncio.run(_save(v_name, v_rate, v_pitch))
 
-    attempts = [(voice, rate, "+0Hz"), (voice, "+0%", "+0Hz")]
-    if voice != FALLBACK_EDGE_VOICE:
-        attempts.append((FALLBACK_EDGE_VOICE, "+0%", "+0Hz"))
-    if voice != "en-GB-SoniaNeural":
-        attempts.append(("en-GB-SoniaNeural", "+0%", "+0Hz"))
+    from core.audio.resilience import decode_speech, retry_voice
 
-    last_exc: Exception | None = None
-    for idx, (v_name, v_rate, v_pitch) in enumerate(attempts):
-        try:
-            _run_sync(v_name, v_rate, v_pitch)
-            if out_path.exists() and out_path.stat().st_size > 256:
-                return f"edge_tts:{v_name}"
-        except Exception as exc:
-            last_exc = exc
-            if idx < len(attempts) - 1:
-                time.sleep(0.35)
+    def attempt(name):
+        out_path.unlink(missing_ok=True)
+        _run_sync(name, rate, pitch)
+        decode_speech(out_path.read_bytes(), text)
+        return f"edge_tts:{name}"
 
-    if last_exc is not None:
-        raise last_exc
-    raise RuntimeError(f"Edge TTS failed for speaker={speaker}")
+    return retry_voice(attempt, voice, lock_voice=True)
 
 
 def _extract_gemini_interactions_audio(data: dict[str, Any]) -> tuple[bytes, str]:
@@ -552,6 +451,7 @@ def _synthesize_gemini_tts(
     return f"gemini:{used_model}:{voice}"
 
 
+@timed("voice")
 def _synthesize_scene_voice(
     text: str,
     out_mp3: Path,
@@ -561,26 +461,6 @@ def _synthesize_scene_voice(
     delivery: str = "",
     channel_cfg: ChannelConfig | None = None,
 ) -> str:
-    v2_tts = (
-        _cfg_setting("ZINKER_V2_TTS", "", channel_cfg=channel_cfg)
-        or _cfg_setting("ZINKER_TTS_PROVIDER", "", channel_cfg=channel_cfg)
-        or ("" if channel_cfg is not None else (os.getenv("ZINKER_V2_TTS", "") or os.getenv("ZINKER_TTS_PROVIDER", "")))
-    ).strip().lower()
-    if v2_tts in {"", "auto", "gemini"}:
-        gem_key = _cfg_setting("ZINKER_GEMINI_API_KEY", "", channel_cfg=channel_cfg)
-        if gem_key:
-            try:
-                return _synthesize_gemini_tts(
-                    text,
-                    out_mp3,
-                    gem_key,
-                    speaker=speaker,
-                    delivery=delivery,
-                    lang=lang,
-                    channel_cfg=channel_cfg,
-                )
-            except Exception as exc:
-                logger.warning("Gemini TTS failed (%s: %s); falling back to Edge TTS", type(exc).__name__, exc)
     return _synthesize_edge_tts(
         text,
         out_mp3,
@@ -1029,107 +909,6 @@ def _hook_sound(kind: str, dur: float = 0.4, amp: float = 0.20) -> np.ndarray:
     return out.astype(np.float32)
 
 
-def _normalize_active_speech_rms(
-    speech: np.ndarray,
-    target_rms: float = 0.180,
-    max_peak: float = 0.84,
-) -> np.ndarray:
-    """Normalize active speech RMS per speaker clip so dialogue sits uniformly upfront."""
-    if len(speech) == 0:
-        return speech
-    out = np.asarray(speech, dtype=np.float32).copy()
-    active = out[np.abs(out) > 0.015]
-    if active.size < 64:
-        active = out
-    rms = float(np.sqrt(np.mean(active**2))) if active.size else 0.0
-    if rms > 1e-5:
-        out *= target_rms / rms
-    peak = float(np.max(np.abs(out)))
-    if peak > max_peak:
-        excess = np.maximum(0.0, np.abs(out) - max_peak)
-        capped = max_peak + 0.06 * np.tanh(excess / 0.12)
-        out = np.where(np.abs(out) > max_peak, np.sign(out) * capped, out)
-        p2 = float(np.max(np.abs(out)))
-        if p2 > 0.94:
-            out *= 0.94 / p2
-    return out.astype(np.float32)
-
-
-def _shape_stereo_bgm_pocket(music_buf: np.ndarray) -> np.ndarray:
-    """Carve a clean mid-band vocal pocket out of stereo BGM so dialogue stands crisp on mobile speakers."""
-    if len(music_buf) == 0:
-        return music_buf
-    raw_in = np.ascontiguousarray(music_buf, dtype=np.float32).tobytes()
-    af = "highpass=f=75,equalizer=f=1100:t=q:w=0.8:g=-3.5,lowpass=f=8500"
-    try:
-        import subprocess
-
-        res = subprocess.run(
-            [
-                "ffmpeg", "-nostdin", "-v", "error",
-                "-f", "f32le", "-ac", "2", "-ar", str(SAMPLE_RATE), "-i", "pipe:0",
-                "-af", af,
-                "-f", "f32le", "-acodec", "pcm_f32le", "-ac", "2", "-ar", str(SAMPLE_RATE), "pipe:1",
-            ],
-            input=raw_in,
-            capture_output=True,
-            check=True,
-        )
-        if res.stdout:
-            out = np.frombuffer(res.stdout, dtype=np.float32).reshape(-1, 2).copy()
-            if len(out) >= len(music_buf):
-                return out[: len(music_buf)]
-            padded = np.zeros_like(music_buf)
-            padded[: len(out)] = out
-            return padded
-    except Exception:
-        pass
-    return music_buf
-
-
-def _duck_gain_curve(
-    voice_mono: np.ndarray,
-    *,
-    base: float = 0.46,
-    depth: float = 0.32,
-    hop_sec: float = 0.01,
-    window_sec: float = 0.04,
-    lookahead_sec: float = 0.08,
-    attack_sec: float = 0.025,
-    release_sec: float = 0.19,
-) -> np.ndarray:
-    """Music gain under the voice: cumsum moving-average level, lookahead, fast attack and slow release.
-
-    Replaces the old O(N*K) `np.convolve` with a 7938-sample kernel (symmetric ~0.18s ramps both ways).
-    Runs at a 100 Hz control rate (cumsum for the level, a tiny loop for the attack/release smoother) and is
-    linearly interpolated back to the sample rate.
-    """
-    n = len(voice_mono)
-    if n == 0:
-        return np.zeros(0, dtype=np.float32)
-    hop = max(1, int(hop_sec * SAMPLE_RATE))
-    half = max(1, int(window_sec * SAMPLE_RATE) // 2)
-    cs = np.concatenate(([0.0], np.cumsum(np.abs(voice_mono), dtype=np.float64)))
-    idx = np.arange(0, n, hop)
-    lo = np.clip(idx - half, 0, n)
-    hi = np.clip(idx + half, 0, n)
-    level = (cs[hi] - cs[lo]) / np.maximum(1, hi - lo)
-    activity = np.clip((level - 0.012) / 0.025, 0.0, 1.0)
-    la = int(round(lookahead_sec / hop_sec))
-    if la > 0 and len(activity) > la:
-        activity = np.concatenate((activity[la:], np.zeros(la)))
-    a_att = 1.0 - np.exp(-hop_sec / max(1e-3, attack_sec))
-    a_rel = 1.0 - np.exp(-hop_sec / max(1e-3, release_sec))
-    smoothed = np.empty_like(activity)
-    s = 0.0
-    for k, a in enumerate(activity):
-        s += (a_att if a > s else a_rel) * (a - s)
-        smoothed[k] = s
-    gain_ctrl = base - depth * smoothed
-    gain = np.interp(np.arange(n), idx, gain_ctrl)
-    return gain.astype(np.float32)
-
-
 def _place_scene_sfx(
     sfx_buf: np.ndarray,
     sfx_tag: str,
@@ -1180,175 +959,15 @@ def _place_scene_sfx(
         cue = max(start, min(speech_end - 0.06, end - 0.65))
         _add_stereo(sfx_buf, _sfx_ding(), cue, pan=0.10)
 
-
-# --- Whisper Alignment (runs ONLY on voice_wav_path, zero hallucinations) ---
-
-
-def _decode_whisper_16k(audio_path: Path) -> np.ndarray | None:
-    return _shared_decode_whisper_16k(audio_path)
-
-
-def _run_faster_whisper_on_voice(
-    voice_wav_path: Path,
-    out_json: Path,
-    language: str = "en",
-    *,
-    channel_cfg: ChannelConfig | None = None,
-) -> list[dict[str, Any]]:
-    """Run shared Whisper word alignment strictly on Zinker's `voice_only.wav` in regional language."""
-    if channel_cfg is not None:
-        model_size = channel_cfg.setting("WHISPER_MODEL_SIZE", "base") or "base"
-        device = channel_cfg.setting("WHISPER_DEVICE", "auto") or "auto"
-        compute_type = channel_cfg.setting("WHISPER_COMPUTE_TYPE", "int8") or "int8"
-    else:
-        settings = get_whisper_settings()
-        model_size = settings.get("model_size") or "base"
-        device = settings.get("device") or "auto"
-        compute_type = settings.get("compute_type") or "int8"
-
-    result = transcribe_words(
-        voice_wav_path,
-        model_size=model_size,
-        device=device,
-        compute_type=compute_type,
-        language=language or "en",
-        out_json=out_json,
-    )
-    return list(result.get("words") or [])
-
-
-def _token_speech_weight(tok: str) -> float:
-    alnum = re.sub(r"[^A-Za-z0-9]", "", tok)
-    syllables = len(re.findall(r"[aeiouyAEIOUY]+", alnum)) or 1
-    base = 1.1 + 0.55 * syllables + 0.14 * len(alnum)
-    if tok.endswith((".", "!", "?")):
-        base += 0.85
-    elif tok.endswith((",", ";", ":", "—")):
-        base += 0.40
-    return max(1.2, base)
-
-
-def _interpolate_whisper_timeline(u: float, win_start: float, win_end: float, sc_whisper: list[dict[str, Any]]) -> float:
-    u_c = max(0.0, min(1.0, u))
-    if len(sc_whisper) < 2:
-        return win_start + (win_end - win_start) * u_c
-    m = len(sc_whisper)
-    anchors: list[tuple[float, float]] = [(0.0, win_start)]
-    prev_t = win_start
-    for j, w in enumerate(sc_whisper):
-        ws = max(prev_t, min(win_end, float(w.get("start", prev_t))))
-        we = max(ws, min(win_end, float(w.get("end", ws))))
-        if j > 0:
-            anchors.append((j / m, ws))
-        prev_t = we
-        if j < m - 1:
-            anchors.append(((j + 0.95) / m, we))
-    anchors.append((1.0, max(prev_t, win_end)))
-    for idx in range(len(anchors) - 1):
-        u0, t0 = anchors[idx]
-        u1, t1 = anchors[idx + 1]
-        if u_c <= u1 or idx == len(anchors) - 2:
-            frac = max(0.0, min(1.0, (u_c - u0) / max(1e-6, u1 - u0)))
-            return t0 + (t1 - t0) * frac
-    return win_end
-
-
-def _normalize_caption_word(tok: str) -> str:
-    m = _CAPTION_WORD_RE.match(tok)
-    if not m:
-        return tok
-    prefix, core, suffix = m.groups()
-    key = core.replace("’", "'").lower()
-    if key in _CAPTION_PROPER_FIXES:
-        repl = _CAPTION_PROPER_FIXES[key]
-        if core.isupper() and len(core) > 1 and "'s" not in key:
-            repl = repl.upper()
-        return f"{prefix}{repl}{suffix}"
-    return tok
-
-
-def _align_canonical_words(
-    scenes: list[dict[str, Any]],
-    scenes_timing: list[dict[str, Any]],
-    whisper_words: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    """Map Whisper speech timings strictly onto canonical ``sc['narration']`` tokens."""
-    per_scene_whisper: list[list[dict[str, Any]]] = [[] for _ in scenes_timing]
-    for w in whisper_words:
-        if not str(w.get("word") or "").strip():
-            continue
-        ws = float(w["start"])
-        we = max(ws, float(w["end"]))
-        mid = 0.5 * (ws + we)
-        best_idx = -1
-        best_dist = 1e9
-        for s_idx, tm in enumerate(scenes_timing):
-            st = float(tm["start"])
-            sp_end = float(tm["speech_end"])
-            if (st - 0.14) <= mid <= (sp_end + 0.14):
-                dist = abs(mid - 0.5 * (st + sp_end))
-                if dist < best_dist:
-                    best_dist = dist
-                    best_idx = s_idx
-        if best_idx >= 0:
-            per_scene_whisper[best_idx].append(w)
-
-    word_timings: list[dict[str, Any]] = []
-    for s_idx, (sc, tm) in enumerate(zip(scenes, scenes_timing)):
-        sid = int(tm["id"])
-        tokens = [_normalize_caption_word(w) for w in str(sc.get("narration") or "").split() if w.strip()]
-        if not tokens:
-            continue
-        start_t = float(tm["start"])
-        speech_end = max(start_t + 0.25, float(tm["speech_end"]))
-        sc_w = sorted(per_scene_whisper[s_idx], key=lambda item: float(item["start"]))
-
-        if len(sc_w) == len(tokens):
-            prev_end = start_t
-            for tok, rw in zip(tokens, sc_w):
-                ws = max(prev_end, min(speech_end - 0.05, float(rw["start"])))
-                we = max(ws + 0.06, min(speech_end, float(rw["end"])))
-                word_timings.append(
-                    {"word": tok, "start": round(ws, 3), "end": round(we, 3), "scene_id": sid, "probability": 1.0}
-                )
-                prev_end = we
-            continue
-
-        if sc_w:
-            win_start = max(start_t, min(start_t + 0.18, float(sc_w[0]["start"])))
-            win_end = min(speech_end, max(speech_end - 0.18, float(sc_w[-1]["end"])))
-            if win_end - win_start < 0.35:
-                win_start, win_end = start_t, speech_end
-        else:
-            win_start, win_end = start_t, speech_end
-
-        weights = [_token_speech_weight(tok) for tok in tokens]
-        total_w = sum(weights) or 1.0
-        cum = 0.0
-        prev_end = win_start
-        for tok, w_val in zip(tokens, weights):
-            u0 = cum / total_w
-            cum += w_val
-            u1 = cum / total_w
-            ws = max(prev_end, _interpolate_whisper_timeline(u0, win_start, win_end, sc_w))
-            we = max(ws + 0.06, _interpolate_whisper_timeline(u1, win_start, win_end, sc_w))
-            we_disp = max(ws + 0.06, min(speech_end, ws + (we - ws) * 0.94))
-            word_timings.append(
-                {"word": tok, "start": round(ws, 3), "end": round(we_disp, 3), "scene_id": sid, "probability": 1.0}
-            )
-            prev_end = we_disp
-
-    return word_timings
-
-
 def synthesize_v2_audio(
     ep: dict[str, Any],
     story: dict[str, Any],
     work_dir: Path | str,
     *,
     channel_cfg: ChannelConfig | None = None,
+    checkpoint=None,
 ) -> dict[str, Any]:
-    """Synthesize multi-voice narration, mix ducked BGM + SFX, and align words via Whisper."""
+    """Synthesize standard Indian English narration, mix ducked BGM + SFX, and align words via Whisper."""
     if channel_cfg is None:
         load_zinker_env()
     work_path = Path(work_dir)
@@ -1360,18 +979,15 @@ def synthesize_v2_audio(
 
     raw_clips: list[tuple[dict[str, Any], Path, np.ndarray]] = []
     used_providers: list[str] = []
-    tts_lang = (
-        str(
-            ep.get("tts_lang")
-            or story.get("tts_lang")
-            or _cfg_setting("ZINKER_TTS_LANG", "", channel_cfg=channel_cfg)
-            or ("" if channel_cfg is not None else os.getenv("ZINKER_TTS_LANG", ""))
-        )
-        .strip()
-        or None
-    )
-    resolved_locale = _normalize_zinker_lang(tts_lang)
-    whisper_lang = resolved_locale.split("-", 1)[0] if resolved_locale != "en-IN" else "en"
+    tts_lang = ENGLISH.locale
+    whisper_lang = "en"
+    is_long_special = bool(ep.get("is_long_episode")) or str(ep.get("runtime_mode") or "").strip().lower() in {
+        "long_special", "long_16x9", "long_story"
+    }
+    narrator = narrator_gender(ep) or narrator_gender(story) or ENGLISH.default_gender
+
+    def voice_role(scene):
+        return speaker_gender(scene, narrator, long_form=is_long_special)
 
     for idx, sc in enumerate(scenes, start=1):
         sid = int(sc.get("id") or idx)
@@ -1382,17 +998,28 @@ def synthesize_v2_audio(
             raw_clips.append((sc, clip_mp3, np.zeros(0, dtype=np.float32)))
             continue
         narration = str(sc.get("narration") or "").strip() or str(sc.get("on_screen_text") or "Look!")
-        speaker = str(sc.get("speaker") or "Narrator")
-        provider_tag = _synthesize_scene_voice(
-            narration,
-            clip_mp3,
-            speaker=speaker,
-            lang=tts_lang,
-            delivery=str(sc.get("delivery") or "").strip(),
-            channel_cfg=channel_cfg,
-        )
+        speaker = voice_role(sc)
+        stage = f"clip{idx}"
+        cached = checkpoint.load(stage) if checkpoint else None
+        if cached and cached[1].get("provider") == "edge_tts:" + ENGLISH.voice(speaker):
+            raw, info = cached
+            samples = np.frombuffer(raw, dtype="<f4").copy()
+            # Checkpoints contain PCM only. Materialize it lazily if tempo needs adjusting.
+            clip_mp3 = clip_mp3.with_suffix(".wav")
+            provider_tag = info["provider"]
+        else:
+            provider_tag = _synthesize_scene_voice(
+                narration,
+                clip_mp3,
+                speaker=speaker,
+                lang=tts_lang,
+                delivery=str(sc.get("delivery") or "").strip(),
+                channel_cfg=channel_cfg,
+            )
+            samples = _trim_silence(_decode_to_mono_f32(clip_mp3))
+            if checkpoint:
+                checkpoint.save(stage, samples.astype("<f4", copy=False).tobytes(), {"provider": provider_tag})
         used_providers.append(provider_tag)
-        samples = _trim_silence(_decode_to_mono_f32(clip_mp3))
         raw_clips.append((sc, clip_mp3, samples))
 
     speech_total = sum(len(s) / SAMPLE_RATE for _, _, s in raw_clips)
@@ -1401,7 +1028,6 @@ def synthesize_v2_audio(
     runtime_mode = str(ep.get("runtime_mode") or "").strip().lower()
     genre_l = str(ep.get("genre") or "").strip().lower()
     slot_l = str(ep.get("slot") or "").strip().lower()
-    is_long_special = runtime_mode in {"long_special", "long_16x9", "long_story"} or bool(ep.get("is_long_episode"))
     is_cringe_tease = (
         not is_long_special
         and (
@@ -1426,9 +1052,9 @@ def synthesize_v2_audio(
     except (TypeError, ValueError):
         ep_num = 0
     bgm_preset = pick_preset(ep_num, track_key)
-    stinger_kind = pick_stinger(ep_num)
-    hook_kind = pick_hook(ep_num)
-    stinger = _STINGERS.get(stinger_kind, _sfx_vine_boom)()
+    stinger_kind = "none" if is_long_special else pick_stinger(ep_num)
+    hook_kind = "none" if is_long_special else pick_hook(ep_num)
+    stinger = np.empty(0) if is_long_special else _STINGERS.get(stinger_kind, _sfx_vine_boom)()
     stinger_pad_min = (len(stinger) / SAMPLE_RATE) + 0.08
 
     if is_long_special:
@@ -1503,6 +1129,8 @@ def synthesize_v2_audio(
                     sped_clips.append((sc, mp3_p, s_arr))
                     continue
                 fast_p = mp3_p.with_name(mp3_p.stem + "_fast.mp3")
+                if mp3_p.suffix == ".wav":
+                    _write_wav(mp3_p, s_arr)
                 _apply_atempo(mp3_p, fast_p, tempo)
                 sped_clips.append((sc, fast_p, _trim_silence(_decode_to_mono_f32(fast_p))))
             raw_clips = sped_clips
@@ -1544,12 +1172,18 @@ def synthesize_v2_audio(
         sc_speech_end = round(cursor + speech_dur, 3)
         sc_end = round(cursor + scene_dur, 3)
         sfx_tag = str(sc.get("sfx") or "ding").strip()
+        if is_long_special and (speech_dur > 0 or not sc.get("sfx")):
+            sfx_tag = "none"
         sfx_low = sfx_tag.lower().replace("-", "_")
         explicit_punch_sfx = any(
             k in sfx_low
             for k in ("sad_trombone", "cricket", "record_scratch", "record_stop", "slam", "gasp", "rimshot", "vine_boom")
         )
-        if idx == len(raw_clips) and not explicit_punch_sfx:
+        if is_long_special:
+            # Older drafts often supplied a sound for every line. Leave narration clear.
+            if speech_dur == 0 and sfx_low not in {"none", "silent"}:
+                _place_scene_sfx(sfx_buf, sfx_tag, sc_start, sc_speech_end, sc_end, total_dur)
+        elif idx == len(raw_clips) and not explicit_punch_sfx:
             # Punchline: a meme stinger right after the last spoken word replaces the generic scene SFX.
             cue = max(sc_speech_end + 0.05, min(sc_speech_end + 0.05, total_dur - len(stinger) / SAMPLE_RATE - 0.02))
             _add_stereo(sfx_buf, stinger, max(0.0, cue), pan=0.0)
@@ -1557,7 +1191,7 @@ def synthesize_v2_audio(
             _place_scene_sfx(sfx_buf, sfx_tag, sc_start, sc_speech_end, sc_end, total_dur)
 
         speaker = _normalize_speaker(sc.get("speaker"))
-        voice_name, _, _ = _resolve_edge_voice(speaker, lang=tts_lang, channel_cfg=channel_cfg)
+        voice_name = ENGLISH.voice(voice_role(sc))
         scenes_timing.append(
             {
                 "id": sid,
@@ -1607,11 +1241,13 @@ def synthesize_v2_audio(
             dip = 1.0 - 0.68 * np.hanning(i1 - i0).astype(np.float32)
             duck_gain[i0:i1] *= dip
     for cue_t, mood_name in dropout_cues:
-        if "record_stop" in mood_name:
+        if not is_long_special and "record_stop" in mood_name:
             _add_stereo(sfx_buf, _sfx_record_scratch(), max(0.0, cue_t - 0.02), pan=0.0)
-    _add_stereo(sfx_buf, _hook_sound(hook_kind), 0.0, pan=0.0)
+    if not is_long_special:
+        _add_stereo(sfx_buf, _hook_sound(hook_kind), 0.0, pan=0.0)
 
-    mixed = voice_buf + (music_buf * duck_gain[:, None] * 0.82) + (sfx_buf * 0.42)
+    music_gain, effect_gain = (0.55, 0.20) if is_long_special else (0.82, 0.42)
+    mixed = voice_buf + (music_buf * duck_gain[:, None] * music_gain) + (sfx_buf * effect_gain)
     m_peak = float(np.max(np.abs(mixed))) if mixed.size else 0.0
     if m_peak > 0.94:
         mixed = np.where(np.abs(mixed) > 0.94, np.sign(mixed) * (0.94 + 0.04 * np.tanh((np.abs(mixed) - 0.94) / 0.08)), mixed)

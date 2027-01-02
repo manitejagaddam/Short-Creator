@@ -157,8 +157,8 @@ class ReconcileEpisodesTests(unittest.TestCase):
         store.auth_headers = Mock(side_effect=lambda extra=None: ({"apikey": "k", **(extra or {})}, "secret_key"))
         return store
 
-    @patch("core.storage.requests.delete")
-    @patch("core.storage.paginated_get")
+    @patch("core.storage.store.requests.delete")
+    @patch("core.storage.store.paginated_get")
     def test_dry_run_reports_orphans_without_deleting(self, mock_get, mock_del):
         store = self._store()
         mock_get.return_value = [
@@ -177,8 +177,8 @@ class ReconcileEpisodesTests(unittest.TestCase):
         self.assertEqual(res["deleted"], 0)
         mock_del.assert_not_called()
 
-    @patch("core.storage.requests.delete")
-    @patch("core.storage.paginated_get")
+    @patch("core.storage.store.requests.delete")
+    @patch("core.storage.store.paginated_get")
     def test_apply_deletes_only_pending_without_urls(self, mock_get, mock_del):
         store = self._store()
         mock_get.return_value = [
@@ -201,8 +201,8 @@ class ReconcileEpisodesTests(unittest.TestCase):
         self.assertEqual(params["status"], "eq.pending")
         self.assertIn("youtube_url.is.null", params["and"])
 
-    @patch("core.storage.requests.delete")
-    @patch("core.storage.paginated_get")
+    @patch("core.storage.store.requests.delete")
+    @patch("core.storage.store.paginated_get")
     def test_refuses_empty_valid_ids(self, mock_get, mock_del):
         store = self._store()
         res = store.reconcile_episodes(set(), dry_run=False)
@@ -212,8 +212,8 @@ class ReconcileEpisodesTests(unittest.TestCase):
         mock_get.assert_not_called()
         mock_del.assert_not_called()
 
-    @patch("core.storage.requests.delete")
-    @patch("core.storage.paginated_get")
+    @patch("core.storage.store.requests.delete")
+    @patch("core.storage.store.paginated_get")
     def test_refuses_bulk_delete_over_50_percent_without_flag(self, mock_get, mock_del):
         store = self._store()
         mock_get.return_value = [

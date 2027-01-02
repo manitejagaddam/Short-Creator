@@ -12,7 +12,7 @@ Two fully automated short-video channels (YouTube Shorts + Instagram Reels + Fac
 | **Tiny Genius** (`@tiny_genius_001`) | `tinygenius/` | Kids education, 24–90 s vertical videos | 4 posts/day (`slot_1_0730` 09:30, `slot_2_1230` 12:30, `slot_4_1630` 16:30, `slot_5_1900` 19:00 IST) |
 | **Zinker** | `zinker/` | Indian teen/college relatable stickman comedy | 3 posts/day (`morning_0900`, `afternoon_1430`, `evening_2000`) |
 
-Shared engine: `core/` (`core/runner.py` `BasePipelineRunner`, `core/storage.py`, `core/config.py`, `core/telemetry.py`,
+Shared engine: `core/` (`core/runner.py` `BasePipelineRunner`, `core/storage/store.py`, `core/config.py`, `core/telemetry.py`,
 `core/shared/*`, `core/plugins/base.py`). Channels are thin plugins over it; channel config lives in
 `core/channels/<slug>/channel.yaml`. Pipelines run on GitHub Actions. Runtime state lives in Supabase.
 
@@ -132,5 +132,5 @@ checkout, set `RUNNER_TEMP` and run `python -m core.ci.cloud_state restore tiny_
 Retention-curve scene autopsy (`audienceRetention`), performance ledger + Thompson-sampling bandit for slot/hook/track, title A/B swap
 (`videos.update` after ~6 h), render-ahead + exact-minute publish via scheduled jobs, first-hour comment-reply sweeper on all
 platforms, comment-to-episode loop, winner sequels/evergreen remix, weekly best-of/volume compilations, Threads/Telegram/Pinterest
-cross-posting, quality-gated cadence governor (hold weak episodes; `4/day` on Tiny Genius / `3/day` on Zinker per `channel.yaml` avoids over-posting on a new channel), hook leaderboard,
-posting-time heatmap, drag-reschedule calendar, weekly-clean-up of `addons.md` (gitignored backlog file at repo root).
+cross-posting, quality-gated cadence governor (hold weak episodes; 4/day on Tiny Genius and 3/day on Zinker per channel.yaml), hook leaderboard,
+posting-time heatmap, drag-reschedule calendar.

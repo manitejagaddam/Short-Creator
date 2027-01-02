@@ -1,15 +1,7 @@
 name: 01 · Tiny Genius · Daily Shorts & Long
 
+run-name: ${{ inputs.action }} / ${{ inputs.slot }} / ${{ inputs.target_date }} / ${{ inputs.dry_run }}
 on:
-  schedule:
-    # UTC. Paired hours are a primary trigger followed by a receipt-gated retry.
-    - cron: '17 0,2 * * *'  # 05:47 & 07:47 IST script preparation (paired retry)
-    - cron: '0 4,5 * * *'  # slot_1_0730 (09:30 IST, retry 10:30 IST)
-    - cron: '0 7,8 * * *'  # slot_2_1230
-    - cron: '0 11,12 * * *'  # slot_4_1630
-    - cron: '30 13,14 * * *'  # slot_5_1900
-    - cron: '50 16 * * *'  # 22:20 IST long episode
-    - cron: '30 17 * * *'  # 23:00 IST optional bonus
   workflow_dispatch:
     inputs:
       action:
@@ -125,43 +117,27 @@ concurrency:
 
 jobs:
   run-pipeline:
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/_channel_pipeline.yml
     with:
       channel: tiny_genius
-      action: >-
-        ${{ github.event.schedule == '17 0,2 * * *' && 'create_scripts'
-            || github.event.schedule == '50 16 * * *' && 'long_step'
-            || github.event.schedule == '30 17 * * *' && 'nightly'
-            || inputs.action || 'run_catchup' }}
+      action: ${{ inputs.action || 'run_catchup' }}
       ep: ${{ inputs.ep || '' }}
       force: ${{ inputs.force || 'false' }}
       day: ${{ inputs.day || '' }}
       date: ${{ inputs.date || '' }}
       target_date: ${{ inputs.target_date || inputs.date || '' }}
-      schedule: ${{ github.event.schedule || '' }}
-      slot: >-
-        ${{ github.event.schedule == '0 4,5 * * *' && 'slot_1_0730'
-            || github.event.schedule == '0 7,8 * * *' && 'slot_2_1230'
-            || github.event.schedule == '0 11,12 * * *' && 'slot_4_1630'
-            || github.event.schedule == '30 13,14 * * *' && 'slot_5_1900'
-            || inputs.slot || 'all' }}
+      slot: ${{ inputs.slot || 'all' }}
       schedule_days: ${{ inputs.schedule_days || '3' }}
       ig_schedule_mode: ${{ inputs.ig_schedule_mode || 'queue' }}
       dry_run: ${{ inputs.dry_run || 'false' }}
-      due_gate: ${{ github.event_name == 'schedule' && 'true' || inputs.due_gate || 'false' }}
-      auto_prepare_script_batch: false
-      auto_trend_daily: false
-      auto_trend_days_ist: '1,4'
-      auto_collect_analytics: ${{ github.event.schedule == '30 13,14 * * *' || inputs.action == 'run_catchup' && inputs.slot == 'slot_5_1900' && inputs.due_gate == 'true' }}
-      auto_long_cycle: false
+      due_gate: ${{ inputs.due_gate || 'false' }}
+      auto_collect_analytics: ${{ inputs.action == 'run_catchup' && inputs.slot == 'slot_5_1900' && inputs.due_gate == 'true' }}
       env_file: tinygenius/.env
       env_prefix: ''
       credentials_dir: tinygenius/credentials
       youtube_secrets_filename: youtube_client_secrets.json
       youtube_token_filename: youtube_token.json
-      default_tts_provider: auto
-      default_edge_tts_voice: te-IN-ShrutiNeural
-      default_edge_tts_lang: te-IN
       default_visual_provider: hybrid
       default_launch_start_date: '2026-12-07'
       default_supabase_url: 'https://hpjicwtndgxrcqeytjnn.supabase.co'

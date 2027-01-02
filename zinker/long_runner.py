@@ -9,7 +9,7 @@ Quota-safe variable N-day cadence (2-4 days for 24-40+ scenes):
     newly generated PNGs to Supabase Storage and checkpoint to `long_episodes.json` +
     `zinker_long_episodes`.
   - Final Render (`video_ready`): synthesizes
-    multi-voice audio, renders 1920x1080 YouTube master + `.srt` captions + <175s 9:16 IG Reels
+    single-narrator audio, renders 1920x1080 YouTube master + `.srt` captions + <175s 9:16 IG Reels
     cutdown + 1280x720 thumbnail, and verifies both MP4s with `ffprobe`.
   - Publish (`uploaded`): enforces Shorts YouTube quota reserve (`estimate_due_shorts_yt_units`)
     and cross-channel upload gap (`check_cross_channel_gap`), uploads YT via `upload_long_video`
@@ -23,9 +23,7 @@ import copy
 import datetime as dt
 import inspect
 import logging
-import os
 import re
-import shutil
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -38,9 +36,9 @@ from core.long_helpers import (
     check_cross_channel_gap,
     cleanup_supabase_staging,
     compute_prep_plan,
+    durable_scene_ids,
     estimate_due_shorts_yt_units,
     estimate_unrendered_shorts_images,
-    durable_scene_ids,
     long_publish_date,
     next_long_job,
     next_scenes_batch,
@@ -51,11 +49,18 @@ from core.long_helpers import (
     upload_staged_pngs_to_supabase,
     verify_16x9_video,
 )
+from core.monitoring.stages import episode_stage
+from core.quota.youtube import COST_TABLE, READ_MARGIN_UNITS
 from core.runner import BasePipelineRunner, verify_video_specs
-from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, resolve_flux_model
+from core.scheduling.long_topics import (
+    active_cooldown_keys as _active_cooldown_keys,
+    record_deferred_topic as _record_deferred_topic,
+    resolve_logical_date as _resolve_logical_date,
+    sanitize_reason_code as _sanitize_reason_code,
+)
 from core.shared.ai_quota import image_capacity, workload
+from core.shared.cloudflare_flux import DEFAULT_FLUX2_MODEL, resolve_flux_model
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
-from core.shared.quota_ledger import COST_TABLE, READ_MARGIN_UNITS
 from core.shared.whisper_align import build_srt_chunks
 from core.shared.youtube_core import extract_video_id
 from zinker import long_renderer as _long_renderer
@@ -73,6 +78,12 @@ from zinker.long_episode import (
     save_long_episodes_doc,
 )
 from zinker.long_renderer import render_long_dual_aspect
+from zinker.long_video.staging import (
+    _all_ai_scenes_done,
+    _mirror_workdir_pngs_to_stage_dir,
+    _scan_stage_dir_scenes,
+    _story_scene_ids,
+)
 from zinker.metadata_builder import build_long_episode_metadata
 from zinker.name_scrub import scrub_text
 
@@ -92,7 +103,6 @@ _DRAFT_FIELDS = (
 )
 _DRAFT_BLOB_FIELDS = ("draft_story_bible", "draft_acts", "draft_created_at", "draft_last_stage")
 _MAX_DRAFT_ATTEMPTS = 3
-_MAX_COOLDOWN_RECORDS = 60
 _RESET_ACTS_ON_REASONS = frozenset({"long_critic_gate_failed", "long_name_leak_blocked"})
 _ORIG_GENERATE_LONG_STORY = generate_long_story
 
@@ -104,8 +114,6 @@ IG_CUTDOWN_DURATION_BOUNDS = (10.0, 175.0)
 MAX_LONG_FAILED_ATTEMPTS = 3
 ZINKER_LONG_TABLE = "zinker_long_episodes"
 
-_STAGE_PNG_SID_RE = re.compile(r"^s0*(\d+)_", re.IGNORECASE)
-_WORK_PNG_SID_RE = re.compile(r"^scene_0*(\d+)\.png$", re.IGNORECASE)
 _SHORTS_TAG_RE = re.compile(r"(?:^|\s)#shorts\b", re.IGNORECASE)
 
 
@@ -158,143 +166,6 @@ def _sync_long_episodes(runner: BasePipelineRunner, episodes: list[dict[str, Any
     except Exception as exc:
         logger.warning("Failed syncing %s to Supabase: %s", ZINKER_LONG_TABLE, exc)
         return False
-
-
-def _story_scene_ids(story: dict[str, Any]) -> list[int]:
-    ids: list[int] = []
-    for idx, sc in enumerate(story.get("scenes") or [], start=1):
-        if isinstance(sc, dict) and sc.get("id") is not None:
-            try:
-                ids.append(int(sc["id"]))
-                continue
-            except (TypeError, ValueError):
-                pass
-        ids.append(idx)
-    return ids
-
-
-def _all_ai_scenes_done(ep: dict[str, Any]) -> bool:
-    story = ep.get("story_override")
-    if not isinstance(story, dict) or not (story.get("scenes") or []):
-        return False
-    return not next_scenes_batch(ep, 10**6, force=True)
-
-
-def _mirror_workdir_pngs_to_stage_dir(work_dir: Path, stage_dir: Path) -> None:
-    """Ensure any scene PNGs written into `work_dir` also exist in `stage_dir` (mock-safe)."""
-    if not work_dir.is_dir():
-        return
-    stage_dir.mkdir(parents=True, exist_ok=True)
-    existing_sids: set[int] = set()
-    for p in stage_dir.glob("*.png"):
-        m = _STAGE_PNG_SID_RE.match(p.name)
-        if m and p.stat().st_size > 0:
-            existing_sids.add(int(m.group(1)))
-    for wp in sorted(work_dir.glob("scene_*.png")):
-        if not wp.is_file() or wp.stat().st_size <= 0:
-            continue
-        m = _WORK_PNG_SID_RE.match(wp.name)
-        if not m:
-            continue
-        sid = int(m.group(1))
-        if sid not in existing_sids:
-            dst = stage_dir / f"s{sid:02d}_staged.png"
-            shutil.copyfile(wp, dst)
-            existing_sids.add(sid)
-
-
-def _scan_stage_dir_scenes(stage_dir: Path, valid_scene_ids: set[int] | list[int]) -> dict[int, Path]:
-    """Return `{scene_id: path}` for valid scene PNGs present in `stage_dir`."""
-    allowed = {int(s) for s in valid_scene_ids}
-    found: dict[int, Path] = {}
-    if not stage_dir.is_dir():
-        return found
-    for png in sorted(stage_dir.glob("*.png")):
-        if not png.is_file() or png.stat().st_size <= 0:
-            continue
-        m = _STAGE_PNG_SID_RE.match(png.name)
-        if not m:
-            continue
-        sid = int(m.group(1))
-        if (not allowed or sid in allowed) and sid not in found:
-            found[sid] = png
-    return found
-
-
-def _resolve_logical_date(runner: BasePipelineRunner) -> dt.date:
-    raw = (os.environ.get("TARGET_DATE") or os.environ.get("INPUT_DATE") or "").strip()
-    if raw:
-        try:
-            from core.ci.publication_status import resolve_target_date
-
-            return resolve_target_date(raw)
-        except Exception:
-            try:
-                return dt.date.fromisoformat(raw[:10])
-            except ValueError:
-                pass
-    return runner.now().date()
-
-
-def _sanitize_topic_key(raw: Any) -> str:
-    text = re.sub(r"[^a-z0-9]+", " ", str(raw or "").lower()).strip()
-    return text[:80] if text else "unknown"
-
-
-def _sanitize_reason_code(raw: Any) -> str:
-    text = re.sub(r"[^a-z0-9_:]", "", str(raw or "").lower()).strip()
-    return text[:48] if text else "deferred"
-
-
-def _active_cooldown_keys(state: dict[str, Any], target_date_iso: str) -> list[str]:
-    rows = state.get("deferred_topics")
-    if not isinstance(rows, list):
-        return []
-    out: list[str] = []
-    seen: set[str] = set()
-    for row in rows:
-        if not isinstance(row, dict):
-            continue
-        if str(row.get("target_date") or "") != target_date_iso:
-            continue
-        key = _sanitize_topic_key(row.get("topic_key"))
-        if key != "unknown" and key not in seen:
-            seen.add(key)
-            out.append(key)
-    return out
-
-
-def _record_deferred_topic(
-    state: dict[str, Any],
-    *,
-    topic_key: Any,
-    target_date_iso: str,
-    reason_code: Any,
-) -> dict[str, Any]:
-    safe_key = _sanitize_topic_key(topic_key)
-    safe_reason = _sanitize_reason_code(reason_code)
-    rows = state.get("deferred_topics")
-    if not isinstance(rows, list):
-        rows = []
-    for row in rows:
-        if (
-            isinstance(row, dict)
-            and str(row.get("topic_key") or "") == safe_key
-            and str(row.get("target_date") or "") == target_date_iso
-        ):
-            row["reason_code"] = safe_reason
-            row["attempts"] = int(row.get("attempts") or 0) + 1
-            state["deferred_topics"] = rows[-_MAX_COOLDOWN_RECORDS:]
-            return dict(row)
-    entry = {
-        "topic_key": safe_key,
-        "target_date": target_date_iso,
-        "reason_code": safe_reason,
-        "attempts": 1,
-    }
-    rows.append(entry)
-    state["deferred_topics"] = rows[-_MAX_COOLDOWN_RECORDS:]
-    return dict(entry)
 
 
 def _quarantine_expired_or_capped_draft(
@@ -424,6 +295,7 @@ def _clear_draft_fields(ep: dict[str, Any]) -> None:
         ep.pop(key, None)
 
 
+@episode_stage("long_story")
 def _generate_story_with_checkpoint(
     runner: BasePipelineRunner,
     state: dict[str, Any],
@@ -474,20 +346,7 @@ def _generate_story_with_checkpoint(
             "long_script_failed: no live Groq/Gemini LLM credentials or mock client available."
         )
 
-    system_prompt = (
-        f"{zle.VOICE}\n"
-        "You are the head comedy writer for Zinker: hand-drawn watercolour stickman comedy for Indian teens and "
-        "college students (15-25). Write a cohesive, high-retention 24-40 scene 3-Act comedy special (3-6 min runtime). "
-        "CRITICAL RULES:\n"
-        "1) One third-person narrator throughout. No conversations. Establish ordinary people, raise expectations, then overturn them with a surprising but earned joke.\n"
-        "2) ZERO character proper names anywhere (use 'the student', 'his sister', 'the topper', 'Mom').\n"
-        "3) Every scene `image_prompt` (>= 20 words) describes a WIDESCREEN 16:9 watercolour stickman frame with "
-        "consistent signature accessories and NO text/speech bubbles.\n"
-        "4) Target 450-850 spoken words across 24-40 scenes (180-360s), mixing snappy 1.5-3.0s silent/reaction punch beats "
-        "(`narration: \"\"` or <=4 words, `music_mood: 'record_stop'`/`'awkward_silence'`) with comic narration.\n"
-        "5) Last spoken line = callback punchline. Put engagement ask ONLY in `end_card_text` and `comment_cta`.\n"
-        "Return ONLY valid JSON."
-    )
+    system_prompt = zle.LONG_SYSTEM_PROMPT
 
     ttl_ok = _draft_within_ttl(ep, now)
     story_bible = copy.deepcopy(ep["draft_story_bible"]) if (ttl_ok and isinstance(ep.get("draft_story_bible"), dict) and ep["draft_story_bible"]) else None
@@ -629,7 +488,7 @@ def _create_long_episode_entry(
     next_id = max([int(e.get("episode_id") or 0) for e in episodes if isinstance(e, dict)], default=0) + 1
     max_per_day = _max_images_per_day(runner)
 
-    from core.topics import long_topic, SLOTS
+    from core.topics import SLOTS, long_topic
     from zinker.long_episode import load_episodes_doc
 
     ctx = gather_long_episode_context(runner.cfg, long_episodes=episodes, allow_network=False)
@@ -746,6 +605,7 @@ def _ensure_story_populated(
     return generated
 
 
+@episode_stage("long_art")
 def _prep_one_batch(
     runner: BasePipelineRunner,
     state: dict[str, Any],
@@ -936,6 +796,7 @@ def _prep_one_batch(
     return out
 
 
+@episode_stage("long_render")
 def _render_long_episode(
     runner: BasePipelineRunner,
     state: dict[str, Any],
@@ -1125,6 +986,7 @@ def _strip_shorts_tag(text: str) -> str:
     return re.sub(r" {2,}", " ", cleaned).strip()
 
 
+@episode_stage("long_publish")
 def _publish_long_episode(
     runner: BasePipelineRunner,
     state: dict[str, Any],

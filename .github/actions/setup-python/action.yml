@@ -16,8 +16,7 @@ runs:
       shell: bash
       run: |
         python -m venv --copies .venv
-        .venv/bin/python -m pip install --upgrade pip
-        .venv/bin/pip install -c constraints-linux-py312.txt -r "$REQUIREMENTS"
+        .venv/bin/python -m pip install --disable-pip-version-check -c constraints-linux-py312.txt -r "$REQUIREMENTS"
 
     - name: Verify installed environment
       shell: bash

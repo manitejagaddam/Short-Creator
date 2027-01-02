@@ -4,9 +4,6 @@ name: 07 · Monitoring · Daily Shorts Watchdog
 # Uses zero LLM calls, zero repo writes, zero uploads, and prints no secrets.
 
 on:
-  schedule:
-    # Off-peak UTC minutes ≈ 08:43, 15:43, 21:43 IST
-    - cron: '13 3,10,16 * * *'
   workflow_dispatch:
     inputs:
       target_date:

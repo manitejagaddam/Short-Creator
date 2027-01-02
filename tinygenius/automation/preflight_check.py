@@ -48,11 +48,7 @@ from tinygenius.editorial_defaults import (  # noqa: E402
 )
 from tinygenius.metadata_builder import MAX_YT_TITLE_LEN  # noqa: E402
 from tinygenius.pipeline_logger import log_event  # noqa: E402
-from tinygenius.tts_providers import (  # noqa: E402
-    _EDGE_LANG_ALIASES,
-    is_gemini_voice_name,
-    normalize_edge_lang,
-)
+from core.audio.voices import TELUGU, narration_readiness  # noqa: E402
 
 
 def _get_core_context() -> tuple[ChannelConfig, ChannelLockValidator, YouTubeChannelUploader, MetaChannelUploader, ChannelSupabaseStore]:
@@ -326,37 +322,7 @@ def check_env_and_gemini(
     if cfg is None:
         cfg = ChannelRegistry.load("tiny_genius", repo_root=REPO_ROOT)
     llm_cfg = cfg.get_llm_config()
-    free_only = cfg.setting("FREE_TIER_ONLY", "true").lower() in {"1", "true", "yes"}
-    gem_model = cfg.setting("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
-    gem_voice = cfg.setting("GEMINI_TTS_VOICE", "Kore")
-    tts_provider = (cfg.setting("TTS_PROVIDER", "") or str(cfg.extra.get("tts_provider") or "auto")).strip().lower()
-    raw_edge_lang = (cfg.setting("EDGE_TTS_LANG", "") or str(cfg.extra.get("tts_lang") or "")).strip()
-    edge_voice = (cfg.setting("EDGE_TTS_VOICE", "") or str(cfg.extra.get("edge_tts_voice") or "")).strip()
-    edge_lang_norm = raw_edge_lang.lower().replace("_", "-") if raw_edge_lang else ""
-    edge_lang = normalize_edge_lang(raw_edge_lang) if raw_edge_lang else ""
-    edge_lang_ok = (not raw_edge_lang) or (edge_lang_norm in _EDGE_LANG_ALIASES)
-    tts_provider_ok = tts_provider in {"auto", "edge_tts", "gemini"}
-    if free_only and tts_provider in {"elevenlabs", "openai"}:
-        tts_provider_ok = False
-    launch = cfg.setting("LAUNCH_START_DATE", cfg.launch_start_date)
-    ok = (
-        free_only
-        and bool(llm_cfg.gemini_api_key)
-        and gem_model == "gemini-3.8-flash-tts"
-        and (gem_voice in {"Kore", "Sulafat"} or is_gemini_voice_name(gem_voice))
-        and tts_provider_ok
-        and edge_lang_ok
-        and launch == "2026-12-07"
-    )
-    _record(
-        results,
-        "Free-Tier & Gemini TTS",
-        ok,
-        f"FREE_TIER_ONLY={free_only}, GEMINI_API_KEY={'set' if llm_cfg.gemini_api_key else 'missing'}, "
-        f"model={gem_model}, voice={gem_voice}, tts_provider={tts_provider}, "
-        f"edge_lang={edge_lang or 'unset'}, edge_voice={edge_voice or 'auto'}, LAUNCH_START_DATE={launch}",
-    )
-
+    _record(results, *narration_readiness(cfg, llm_cfg, TELUGU))
     has_groq = bool(llm_cfg.groq_api_key)
     has_cf = bool(cfg.setting("CLOUDFLARE_ACCOUNT_ID")) and bool(cfg.setting("CLOUDFLARE_API_TOKEN"))
     cf_model = cfg.setting("CLOUDFLARE_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell")

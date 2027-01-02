@@ -14,7 +14,7 @@ from pathlib import PurePosixPath
 from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile
 
-REPO = "manitejagaddam/tiny-genius-shorts"
+REPO = "manitejagaddam/Short-Creator"
 API = f"https://api.github.com/repos/{REPO}/actions/artifacts"
 NAMESPACE = re.compile(r"(tiny-genius|zinker)-run-[1-9][0-9]*\Z")
 MIB = 1024 * 1024

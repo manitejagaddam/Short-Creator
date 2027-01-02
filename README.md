@@ -30,24 +30,58 @@ for channel in tiny zinker; do
 done
 ```
 
+## Following a publishing run
+
+Start with the channel workflow in `.github/workflows/` and the shared `_channel_pipeline.yml`. Follow the action through `core/ci/dispatch.py` to the runner and channel plugin. Use the table below to find the rule or processing step you want to change.
+
+- For a missing upload, separate scheduling from delivery. Check `core/ci/scheduler_status.py` for dispatch eligibility and `core/ci/delivery_health.py` for the receipt and grace-period rules. See [publishing recovery](docs/publishing-recovery.md) before retrying a post.
+- For a script problem, start in the channel's storytelling or long_video package. Keep provider calls in the orchestrator so validators can run offline.
+- For a sound problem, check the channel mix first. Both channels share the normalization algorithm but intentionally use different levels.
+
 ## Where changes belong
 
 | Responsibility | Location |
 | --- | --- |
 | Channel identity, upload settings, slots and quota defaults | `core/channels/<slug>/channel.yaml` |
 | Runner CLI and compatibility imports | `core/runner.py` |
-| Scheduling, execution, recovery, publishing and orchestration | `core/pipeline/` |
+| Slot selection, daily availability and run coordination | `core/scheduling/`, `core/orchestration/` |
+| Episode execution and publication guards | `core/pipeline/` |
+| Pre-upload video checks for Shorts and landscape videos | `core/publishing/video_validation.py` |
+| Platform delivery and retry handling | `core/publishing/`, `core/recovery/` |
+| Shared frame rendering and audio checkpoints | `core/rendering/`, `core/audio/` |
+| YouTube accounting and stage timing | `core/quota/`, `core/monitoring/` |
+| Supabase store and episode column mappings | `core/storage/store.py`, `core/storage/episode_rows.py` |
 | Token checks, data collection, slot optimization and weekly reports | `core/analytics/`, re-exported by `core/telemetry.py` |
 | Workflow decisions, command arguments, isolated credential preparation and state reconciliation | `core/ci/` |
+| Cron interpretation and publication dates | `core/scheduling/dates.py` |
+| Topic cooldowns and bounded deferral history | `core/scheduling/long_topics.py` |
+| Tiny Genius script fields and editorial checks | `tinygenius/storytelling/script_fields.py`, `tinygenius/storytelling/critics.py` |
+| Tiny Genius long-form source checks and act repairs | `tinygenius/long_video/evidence.py`, `tinygenius/long_video/acts.py` |
+| Zinker story pacing and recovery of staged images | `zinker/storytelling/pacing.py`, `zinker/long_video/staging.py` |
+| Shared speech levels, channel mixes and Zinker word alignment | `core/audio/levels.py`, each channel's `audio/mixing.py`, `zinker/audio/alignment.py` |
 | Short-form rendering | `tinygenius/rendering/` and `zinker/cinema_renderer.py` |
 | Long-form planning, staged artwork, captions and encoding | Each channel's `long_runner.py`, `long_episode.py`, `long_video/` and `long_renderer.py` |
-| Writing and review | `core/story_prompts.py`, `core/story_review.py` |
+| Shared writing rules and review | `core/generation/`, `core/story_review.py` |
+| Channel voice and visual style | Each channel’s `storytelling/` and `channel_config/` |
+| Devotional briefs, Krishna and original manga | `tinygenius/devotional/`, `tinygenius/krishna/`, `zinker/manga/` |
 | Episode edits and bonus decisions | `core/pipeline/episode_sync.py`, `core/pipeline/bonus.py` |
 | Subtitle timing and audio effects | `tinygenius/rendering/subtitle_timing.py`, `zinker/sound_effects.py` |
 
 Keep changes to creative logic in each channel. Tiny Genius uses age-appropriate sources and the existing mascot policy. Zinker public metadata must pass name scrubbing. Preserve relative paths in channel data and the existing Supabase schema.
 
 ## GitHub Actions
+
+### Publishing performance
+
+The channel and Originals publishing workflows finish with a best-effort reporting step. No additional cron, cache or artifact is needed. Look for **Publishing runtime estimate** in a run summary. The shared Supabase config row `performance-v1` contains UTC daily totals per channel and the latest 24 job reports. It rolls over monthly. Each run attempt counts once, even after a concurrent update. Numeric episode details are limited to 32 per report. Job-local temporary counters are removed after aggregation.
+
+- Stage and episode durations are milliseconds. Parallel and nested stages overlap. Job wall time is recorded separately in seconds and rounded up to minutes.
+- Groq and Gemini token counts use provider usage when available. Unsettled reservations and Cloudflare neurons are estimates. Refunded reservations are excluded.
+- Transfer counters cover instrumented Supabase REST, private storage and Cloudinary upload/recovery paths. They measure payload bytes and exclude protocol overhead. Failure and retry counts can overlap.
+- The forecast uses up to seven completed UTC days after the first partial day. It requires at least three consecutive full days. If the projection plus a 21-minute reservation exceeds 1,850 minutes, the scheduler withholds bonus eligibility. The Worker still enforces its separate dispatch budget. Monitoring failures never authorize extra work or fail publication.
+- Estimates include matched historical timers and omit CI, unmonitored jobs, other repositories, and time after collection. Use account billing to check actual usage.
+
+Run `python -m core.monitoring.history` with private accounting access for a read-only monthly report. Compare `instrumented_jobs` (zero when absent) with `jobs` before interpreting stage timings, token totals and image, voice or mix cache hits. Historical `compute-v1` entries matched by GitHub run and attempt contribute minutes and outcomes only. No jobs are dispatched by this command.
 
 The numbered workflow names organize the Actions menu. Keep those filenames and dispatch input types stable.
 
@@ -64,15 +98,19 @@ The numbered workflow names organize the Actions menu. Keep those filenames and 
 | 05 Quality checks | Push to `main`, pull request, or manual | Same trigger |
 | 06 Render diagnostics | Manual, both channels | Same trigger |
 
-The Cloudflare Worker dispatcher (`core/ci/scheduler_worker/worker.js`) is the primary punctual trigger: it sends `workflow_dispatch` at exact UTC minutes with an immutable IST `target_date` for Shorts, script preparation, long steps, and nightly jobs. GitHub Actions `schedule:` crons remain as backup/retry triggers. A second trigger one hour after each regular slot checks saved YouTube and Instagram receipts before installing rendering tools. GitHub queue delays and platform processing can shift backup cron delivery times.
+The Cloudflare Worker in `core/ci/scheduler_worker` is the sole scheduler. It dispatches with the IST date and checks GitHub verification steps before retrying. Manual dispatch remains available for recovery. See the [scheduler runbook](core/ci/scheduler_worker/README.md).
 
 At 23:00 IST each channel may add one Short only after all seven regular slots have both receipts and that channel’s 22:20 long step has saved a complete batch or finished publishing. Zinker also allows a fully prepared video awaiting its release date. A missing, failed or incomplete checkpoint blocks the bonus. The job checks image and upload budgets before writing and again before rendering, preserves backup stories and rejects duplicate allocations. The start window closes at 23:40 IST. Cloudflare remains the AI image provider.
+
+Shorts can resume from matching scenes, completed narration clips or a mixed soundtrack with caption timings. The runner saves unfinished audio to the private Supabase bucket during the existing recovery step. Successful delivery or a durable video relay releases the temporary audio on the next successful checkpoint. Revoice and forced renders bypass audio reuse. Script, voice and audio setting changes invalidate old records. A hard stop before the recovery step can lose progress since the previous checkpoint.
+
+If Instagram fails before the publish request, the next run can retry. If the publish response is lost, the upload guard blocks automatic reposting until the platform receipt is reconciled. A confirmed YouTube Short can finish a missing Instagram delivery even after the daily YouTube count is reached.
 
 Ordinary Shorts use Cloudinary while awaiting delivery. After both platform receipts are confirmed the relay can be removed and the video is excluded from recovery uploads. Series chapters and compilation inputs stay available for assembly. Long originals have their own recovery path. Only an exact file match with verified platform receipts qualifies an older ordinary video for cleanup.
 
 The long step starts 140 minutes after Zinker's final regular slot so its 120-minute upload gap can elapse. A delayed evening job may count the previous IST day's seven regular Shorts until 05:30 IST, when Cloudflare's UTC allocation resets. Image and YouTube reserves still use current demand. When regular media is incomplete, an untargeted long step can prepare text only within the shared script budget. The daily image ceilings of 12 for Tiny Genius and 15 for Zinker allow up to 36 and 44 scenes respectively in three batches if enough free quota remains.
 
-At 05:47 IST (paired retry 07:47 IST), `core.topics` selects up to two distinct candidates per slot from encyclopedia extracts or the past week of ScienceDaily stories. It ranks them locally and asks for a story per open slot. Repeated lines, character dialogue or missing Tenglish can trigger one focused revision. A single narrator tells each story, with a 90-second video limit. Tiny Genius runs the scripture library, technology, a separate devotional story and a current educational story in spoken Tenglish. Zinker runs school, friends and everyday comedy. Prepared scripts and existing media stay in the queue. Each successful story saves independently. A due slot without a draft can retry during catch-up. No scheduled graph, reserve refill or bonus run remains.
+At 05:47 IST (paired retry 07:47 IST), `core.topics` selects up to two distinct candidates per slot from encyclopedia extracts or the past week of ScienceDaily stories. It ranks them locally and asks for a story per open slot. Repeated lines, character dialogue or missing Tenglish can trigger one focused revision. A single narrator tells each story, with a 90-second video limit. Tiny Genius runs the scripture library, technology, a separate devotional story and a current educational story in spoken Tenglish. Zinker runs school, friends and everyday comedy. Prepared scripts and existing media stay in the queue. Each successful story saves independently. A due slot without a draft can retry during catch-up. The old graph and reserve refill schedules are disabled. Bonus dispatch is conditional.
 
 ### Tiny Genius story library
 
@@ -102,7 +140,7 @@ Check the **Verify private Cloudinary originals** step. The private Supabase buc
 
 ### Private runtime storage
 
-Both channels restore their own scripts, queues, reports and receipts from private Supabase Storage. The corresponding config row `pipeline-runtime-v1` references the current and previous snapshots. A failed restore stops execution. Concurrent saves require matching revisions. The shared quota ledger lives in the Tiny Genius project. The `scenes-v1` row points to authenticated Cloudinary originals and Supabase JSON manifests. The private `diagnostics/` folder contains structured failures by run and attempt. Zinker manga panels and chapters remain in the private `zinker-originals` bucket. GitHub holds code, static assets and synthetic test fixtures. Actions runners use ephemeral working files.
+Both channels restore their own scripts, queues, reports and receipts from private Supabase Storage. The corresponding config row `pipeline-runtime-v1` references the current and previous snapshots. Large snapshots split into checksummed gzip members for the Short tracker, working files and script/history files. Unchanged members are shared across revisions. The scheduler reads a checksum-protected summary for yesterday, today and tomorrow in IST. Missing, expired or invalid summaries fall back to the tracker. Publication verification always reads the tracker. Full restores and media retention checks still read every member. Keep all keys referenced by either revision. A failed restore stops execution. Concurrent saves require matching revisions. The shared quota ledger lives in the Tiny Genius project. The `scenes-v1` row points to authenticated Cloudinary originals and Supabase JSON manifests. The private `diagnostics/` folder contains structured failures by run and attempt. Zinker manga panels and chapters remain in the private `zinker-originals` bucket. GitHub holds code, static assets and synthetic test fixtures. Actions runners use ephemeral working files.
 
 The remaining tracked JSON files are application inputs. The two web apps require their npm manifests and lockfiles. The six editorial reference files in `script_creator/knowledge/` define static visual rules, character references, storytelling rules and evergreen research examples. They contain no daily episodes or user edits. The old queue fingerprints are in the shared private Supabase config row `legacy-script-fingerprints-v1`.
 

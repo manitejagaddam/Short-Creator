@@ -29,6 +29,8 @@ from typing import Any
 
 import numpy as np
 import requests
+from core.monitoring.stages import timed
+from core.monitoring.events import record as measure
 from core.shared import ai_quota
 from core.shared.scene_prompt import compact, scene_prompt
 from PIL import Image, ImageFilter
@@ -200,7 +202,10 @@ def _scene_prompt_text(ep, story, scene, *, landscape=False):
             action, re.I,
         )
         if visible:
-            keys = []  # The visible accessories already identify the cast.
+            # A two-person shot may describe only one costume. Complete the
+            # other explicit role without importing the whole episode cast.
+            missing = [key for key in keys if key not in visible]
+            keys = missing[:1] if multiple and len(visible) == 1 and scene.get("characters") and visible.intersection(keys) else []
         elif len(keys) > 1:
             keys = keys[:2] if multiple else keys[:1]
         cast = "; ".join(CAST[k] for k in keys)
@@ -650,6 +655,7 @@ def fetch_pixabay_cutaway(
     return None
 
 
+@timed("images")
 def generate_scene_images(
     ep: dict[str, Any],
     story: dict[str, Any],
@@ -720,6 +726,8 @@ def generate_scene_images(
     def _finish(task: dict[str, Any], source: str) -> None:
         shutil.copyfile(task["cached_png"], task["work_png"])
         task["source"] = source
+        if source in ("cached_exact", "cached_rendered"):
+            measure("image_cache_hits")
         if on_scene_done is not None:
             try:
                 on_scene_done(task["sid"], source, task["cached_png"])

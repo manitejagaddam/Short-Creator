@@ -44,12 +44,12 @@ from tinygenius.content_brain import (
     tune_brain_from_analytics,
     validate_brain,
 )
-from tinygenius.episode_generator import EpisodePostponeError, _llm_generate_script, generate_episode
+from tinygenius.episode_generator import _llm_generate_script, generate_episode
 from tinygenius.llm_router import using_llm_config
 from tinygenius.metadata_builder import build_upload_metadata
 from tinygenius.output_paths import episode_media_rel, resolve_episode_media_rel
 from tinygenius.poster_generator import ensure_episode_poster, verify_poster_qa
-from tinygenius.tts_providers import normalize_edge_lang
+from core.audio.voices import TELUGU, narration_readiness
 
 _LOG = logging.getLogger("tinygenius.plugin")
 
@@ -87,57 +87,19 @@ class TinyGeniusPlugin(CreativePlugin):
             neurons_per_image=getattr(self.cfg.quotas, "cloudflare_neurons_per_image", 200),
         )
 
-    @staticmethod
-    def _voice_matches_lang(voice: str, lang: str | None) -> bool:
-        if not voice or not lang:
-            return True
-        v_low = voice.strip().lower()
-        l_prefix = normalize_edge_lang(lang).lower() + "-"
-        if re.match(r"^[a-z]{2}-[a-z]{2}-", v_low):
-            return v_low.startswith(l_prefix)
-        return True
-
-    def _effective_language(self, ep: dict[str, Any]) -> str | None:
-        raw = str(
-            ep.get("tts_lang")
-            or self.cfg.setting("EDGE_TTS_LANG", "")
-            or self.cfg.extra.get("tts_lang", "")
-        ).strip()
-        return normalize_edge_lang(raw) if raw else None
+    def _effective_language(self, ep: dict[str, Any]) -> str:
+        return TELUGU.locale
 
     def _effective_voice(self, ep: dict[str, Any], lang: str | None = None) -> str:
-        ep_voice = str(ep.get("tts_voice") or "").strip()
-        if ep_voice:
-            return ep_voice
-        eff_lang = lang or self._effective_language(ep)
-        env_voice = str(self.cfg.setting("EDGE_TTS_VOICE", "") or "").strip()
-        if env_voice and self._voice_matches_lang(env_voice, eff_lang):
-            return env_voice
-        extra_voice = str(self.cfg.extra.get("edge_tts_voice", "") or "").strip()
-        if extra_voice and self._voice_matches_lang(extra_voice, eff_lang):
-            return extra_voice
-        return ""
+        from tinygenius.episode_generator import resolve_episode_voice_profile
 
-    def _effective_tts_provider(self, ep: dict[str, Any]) -> str:
-        return str(
-            ep.get("tts_provider")
-            or self.cfg.setting("TTS_PROVIDER", "")
-            or self.cfg.extra.get("tts_provider", "")
-        ).strip()
+        return resolve_episode_voice_profile(ep)[0]
 
-    def _apply_tts_defaults(self, target: dict[str, Any], source_ep: dict[str, Any]) -> str | None:
-        """Populate `tts_lang`, `tts_voice`, and `tts_provider` from episode -> env -> channel.yaml."""
-        lang = self._effective_language(target)
-        if lang and not target.get("tts_lang"):
-            target["tts_lang"] = lang
-        eff_voice = self._effective_voice(target, lang=lang)
-        if eff_voice and not target.get("tts_voice"):
-            target["tts_voice"] = eff_voice
-            if not source_ep.get("tts_voice"):
-                target["_channel_default_voice"] = eff_voice
-        eff_provider = self._effective_tts_provider(target)
-        if eff_provider and not target.get("tts_provider"):
-            target["tts_provider"] = eff_provider
+    def _apply_tts_defaults(self, target: dict[str, Any], source_ep: dict[str, Any]) -> str:
+        """Use the same narration policy for previews, retries and live generation."""
+        lang = TELUGU.locale
+        target.update(tts_lang=lang, tts_voice=self._effective_voice(target), tts_provider="edge_tts")
+        target.pop("_channel_default_voice", None)
         eff_sub_style = str(
             target.get("subtitle_style")
             or self.cfg.setting("SUBTITLE_STYLE", "")
@@ -156,6 +118,7 @@ class TinyGeniusPlugin(CreativePlugin):
         """Render the 1080x1920 Tiny Genius Short MP4 and optional cover poster."""
         work_ep = dict(ep)
         self._apply_tts_defaults(work_ep, ep)
+        work_ep["_refresh_audio"] = force
 
         llm_cfg = self.cfg.get_llm_config()
         try:
@@ -164,7 +127,9 @@ class TinyGeniusPlugin(CreativePlugin):
                     work_ep,
                     gemini_api_key=self.cfg.setting("GEMINI_API_KEY") or None,
                 )
-        except EpisodePostponeError:
+        except Exception:
+            if work_ep.get("_script_approved"):
+                ep["script_override"] = work_ep["script_override"]
             raise
 
         for key in (
@@ -440,17 +405,7 @@ class TinyGeniusPlugin(CreativePlugin):
 
         # 5. Free-tier AI & TTS config strictly via ChannelConfig
         llm_cfg = self.cfg.get_llm_config()
-        free_only = self.cfg.setting("FREE_TIER_ONLY", "true").lower() in {"1", "true", "yes"}
-        gem_key = llm_cfg.gemini_api_key
-        gem_model = self.cfg.setting("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
-        gem_voice = self.cfg.setting("GEMINI_TTS_VOICE", "Kore")
-        launch = self.cfg.setting("LAUNCH_START_DATE", self.cfg.launch_start_date)
-        _rec(
-            "Free-Tier & Gemini TTS",
-            bool(free_only and gem_key and launch),
-            f"FREE_TIER_ONLY={free_only}, GEMINI_API_KEY={'set' if gem_key else 'missing'}, "
-            f"model={gem_model}, voice={gem_voice}, LAUNCH_START_DATE={launch}",
-        )
+        _rec(*narration_readiness(self.cfg, llm_cfg, TELUGU))
 
         has_groq = bool(llm_cfg.groq_api_key)
         has_cf = bool(self.cfg.setting("CLOUDFLARE_ACCOUNT_ID")) and bool(self.cfg.setting("CLOUDFLARE_API_TOKEN"))
@@ -866,8 +821,8 @@ class TinyGeniusPlugin(CreativePlugin):
                 "reason": "trend_rejected_duplicate_title",
             }
 
-        eff_lang = str(concept.get("tts_lang") or self._effective_language(target_ep) or "").strip()
-        eff_voice = str(concept.get("tts_voice") or self._effective_voice(target_ep) or "").strip()
+        eff_lang = TELUGU.locale
+        eff_voice = self._effective_voice({**target_ep, **concept})
         trend_note = (
             f"Kids Trend Spotlight ({concept.get('trend_source', 'live')}): "
             f"{concept.get('verified_fact', '')}"
@@ -885,8 +840,7 @@ class TinyGeniusPlugin(CreativePlugin):
             draft_ep["use_mascot"] = expected_mascot
             if eff_lang:
                 draft_ep["tts_lang"] = eff_lang
-            if concept.get("tts_voice"):
-                draft_ep["tts_voice"] = str(concept["tts_voice"]).strip()
+            draft_ep["tts_voice"] = eff_voice
             for stale_meta in ("youtube_title", "youtube_description", "instagram_caption", "facebook_caption"):
                 draft_ep.pop(stale_meta, None)
             if not self.prepare_episode_script(draft_ep, force=True):

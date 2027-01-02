@@ -1,6 +1,6 @@
 # Senior engineering review follow-up
 
-This follows the five release findings in [dev review.md](../dev%20review.md).
+This follows the five release findings in [dev review.md](https://github.com/manitejagaddam/Short-Creator/blob/cc65a52cf3580e6c9b57a6d1883ce811902e260b/dev%20review.md).
 
 ## Operations
 

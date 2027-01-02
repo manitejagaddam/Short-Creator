@@ -196,8 +196,8 @@ These 2026-12-22 migration artifacts are safe to prune once Cloudinary rollback 
 ## 5. Next Step: Flipping Relational DB to Primary Source of Truth (Phase 2)
 
 Once both migrations are applied and `cloud_gc --check-sync` is clean:
-1. **Sync Python writers to the new columns:** add the 7 parity + operational columns to `TG_EPISODE_COLUMNS` (`core/storage.py`) and the 17 parity + operational columns to `_sanitize_zinker_episode()` (write `story_override` as dict/list JSON, not double-encoded string).
-2. **Switch config writes to `rpc_patch_config`:** replace read-modify-write `upsert_config()` in `core/storage.py` with `rpc_patch_config(row_id, patch, expected_rev)` to eliminate lost updates.
+1. **Sync Python writers to the new columns:** add the 7 parity + operational columns to `TG_EPISODE_COLUMNS` (`core/storage/episode_rows.py`) and the 17 parity + operational columns to `_sanitize_zinker_episode()` (write `story_override` as dict/list JSON, not double-encoded string).
+2. **Switch config writes to `rpc_patch_config`:** replace read-modify-write `upsert_config()` in `core/storage/store.py` with `rpc_patch_config(row_id, patch, expected_rev)` to eliminate lost updates.
 3. **Move hot blobs out of `studio_config`:** migrate `upload_guard.py` receipts to `public.upload_operations` and `ai_quota.py` events to `public.ai_quota_events` (with 48 h retention prune), plus weekly snapshots into `public.episode_analytics_history`.
 4. **Isolate channels completely:** move `ready-v1-zinker` into Zinker's own Supabase project and retire cross-channel writes into Tiny Genius `studio_config`.
 5. **Flip read path:** treat relational `episodes` / `long_episodes` / `playlists` as authoritative (using `deleted_at` soft-deletes instead of silent snapshot drops), shrink `pipeline-runtime-v1` to non-relational files only (`reserve_library.json`, `series_scripts.json`, `creator_daily.json`, `krishna_leela.md`), and stop duplicating uploaded episodes inside `scripts.json`.

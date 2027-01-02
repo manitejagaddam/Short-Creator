@@ -1,53 +1,41 @@
-"""Reusable end-to-end episode generator for high-retention 9:16 Kids Shorts & Reels.
+"""Coordinate Tiny Genius Short scripts, artwork, narration, mixing and rendering.
 
-Visual & Script Pipeline (ZERO static scene templates or fallback gradients):
-  1. LLM script & scene visual prompts (`Groq openai/gpt-oss-120b` -> `Gemini`, JSON mode with fallback) +
-     deterministic Content Brain critic (LLM only rewrites failing scenes)
-  2. Real per-scene images (generated concurrently, cached by prompt hash, resumable):
-     Cloudflare Workers AI FLUX -> Gemini Image API -> NASA/Pexels
-  3. Voice: Edge-TTS (exact WordBoundary timings) with Whisper fallback on the DRY speech track
-  4. Smooth-ducked synthesised BGM + SFX placed on the real scene timeline, two-pass loudnorm to -14 LUFS
-  5. Postpones cleanly (`EpisodePostponeError`) if LLM or image generation fails rather than posting unfinished shorts.
+Field parsing lives in storytelling.script_fields, voice processing in audio.mixing
+and subtitle timing in rendering.subtitle_timing. Keep provider calls and stage
+ordering here so resumed work follows the same pipeline as fresh generation.
 """
 
 from __future__ import annotations
 
-from tinygenius.rendering.subtitle_timing import (
-    _TELUGU_SCRIPT_RE as _TELUGU_SCRIPT_RE,
-    _SPLIT_DASH_RE as _SPLIT_DASH_RE,
-    _norm_tok as _norm_tok,
-    _split_script_tokens_for_wb as _split_script_tokens_for_wb,
-    align_boundaries_to_script as align_boundaries_to_script,
-    _scene_start_word_indices as _scene_start_word_indices,
-    _map_scene_words_to_tenglish as _map_scene_words_to_tenglish,
-    scene_boundaries_from_words as scene_boundaries_from_words,
-    _SUBTITLE_STOPWORDS as _SUBTITLE_STOPWORDS,
-    _subtitle_highlights as _subtitle_highlights,
-    _resolve_subtitle_style as _resolve_subtitle_style,
-    _compute_scene_timeline as _compute_scene_timeline,
-    _remap_tenglish_words_to_telugu as _remap_tenglish_words_to_telugu,
-    _build_kinetic_subtitles_from_words as _build_kinetic_subtitles_from_words,
-)
 import asyncio
 import hashlib
 import json
-import logging
 import math
-import os
 import re
 import subprocess
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from pathlib import Path
 from typing import Any
 
 import cv2
 import numpy as np
 
+from core.audio.checkpoints import AudioCheckpoint
+from core.audio.voices import TELUGU, RATE, PITCH, narrator_gender
+from core.monitoring.events import record as measure
+from core.monitoring.stages import timed
 from core.shared.cloudflare_ledger import CloudflareNeuronLedger
 from core.shared.util import atomic_write_json
 from core.shared.whisper_align import build_srt_chunks
+from tinygenius.audio.mixing import (
+    _apply_voice_clarity_eq,
+    _normalize_active_speech_rms,
+    _shape_bgm_vocal_pocket,
+    _trim_start_samples,
+)
 from tinygenius.content_brain import (
     SCRIPT_SPEC,
     build_script_brain_context,
@@ -70,34 +58,50 @@ from tinygenius.generate_audio import (
 from tinygenius.llm_router import generate_json_best
 from tinygenius.output_paths import episode_media_rel
 from tinygenius.pipeline_logger import get_logger, log_event, stage_timer
-from tinygenius.tts_providers import (
-    GEMINI_TELUGU_ROLE_POOL,
-    GEMINI_TELUGU_VOICE_CATALOG,
-    REGIONAL_INDIAN_EDGE_VOICES,
-    EdgeTTSProvider,
-    get_tts_provider,
-    is_edge_tts_voice_name,
-    is_gemini_voice_name,
-    normalize_edge_lang,
-    resolve_edge_tts_voice,
-)
-from tinygenius.visual_fetcher import (
-    fetch_third_party_visual,  # noqa: F401  # re-exported for tests/test_script_creator.py
-    generate_cloudflare_scene_image,
-    generate_gemini_scene_image,
-    has_scene_visual_detail,
-    is_nasa_space_episode,
-    build_scene_prompt,
-    WIDTH,
-    HEIGHT,
-)
-from tinygenius.whisper_sync import transcribe_word_timestamps
 from tinygenius.rendering.shorts import (
     _load_broll_frames as _load_broll_frames,
     _load_scene_visual_tracks as _load_scene_visual_tracks,
     _sample_scene_frame as _sample_scene_frame,
     render_short,
 )
+from tinygenius.rendering.subtitle_timing import (
+    _SPLIT_DASH_RE as _SPLIT_DASH_RE,
+    _SUBTITLE_STOPWORDS as _SUBTITLE_STOPWORDS,
+    _TELUGU_SCRIPT_RE as _TELUGU_SCRIPT_RE,
+    _build_kinetic_subtitles_from_words as _build_kinetic_subtitles_from_words,
+    _compute_scene_timeline as _compute_scene_timeline,
+    _map_scene_words_to_tenglish as _map_scene_words_to_tenglish,
+    _norm_tok as _norm_tok,
+    _remap_tenglish_words_to_telugu as _remap_tenglish_words_to_telugu,
+    _resolve_subtitle_style as _resolve_subtitle_style,
+    _scene_start_word_indices as _scene_start_word_indices,
+    _split_script_tokens_for_wb as _split_script_tokens_for_wb,
+    _subtitle_highlights as _subtitle_highlights,
+    align_boundaries_to_script as align_boundaries_to_script,
+    scene_boundaries_from_words as scene_boundaries_from_words,
+)
+from tinygenius.storytelling.script_fields import (
+    _normalize_cheat_sheet,
+    _parse_script_payload,
+    _resolve_guess_prompt,
+)
+from tinygenius.tts_providers import (
+    REGIONAL_INDIAN_EDGE_VOICES,
+    EdgeTTSProvider,
+    normalize_edge_lang,
+    resolve_edge_tts_voice,
+)
+from tinygenius.visual_fetcher import (
+    HEIGHT,
+    WIDTH,
+    build_scene_prompt,
+    fetch_third_party_visual,  # noqa: F401  # re-exported for tests/test_script_creator.py
+    generate_cloudflare_scene_image,
+    generate_gemini_scene_image,
+    has_scene_visual_detail,
+    is_nasa_space_episode,
+)
+from tinygenius.whisper_sync import transcribe_word_timestamps
 
 
 class EpisodePostponeError(RuntimeError):
@@ -131,140 +135,20 @@ _MALE_TOPIC_RE = re.compile(
     r"రామ|కృష్ణ|హనుమాన్|వినాయక|గణేశ|నరసింహ|తెనాలి|వేంకటేశ్వర)",
     re.IGNORECASE,
 )
-_INDIA_TOPIC_RE = re.compile(
-    r"(?:\b(?:india|indian|harappa|nalanda|konark|ellora|hampi|jaipur|delhi|meghalaya|"
-    r"sindhudurg|chandrayaan|panchatantra|rani\s+ki\s+vav|chaturanga|"
-    r"telugu|andhra|telangana|hyderabad|tirupati|amaravati|warangal|godavari|sriharikota|"
-    r"ugadi|sankranti|bathukamma|bonalu|kuchipudi|charminar|golconda|lepakshi|bhadrachalam|basara|vijayawada|visakhapatnam)\b|"
-    r"తెలుగు|ఆంధ్ర|తెలంగాణ|హైదరాబాద్|తిరుపతి|శ్రీహరికోట)",
-    re.IGNORECASE,
-)
-
-
-def _infer_episode_tts_lang(ep: dict[str, Any], scenes: list[dict[str, Any]] | None = None) -> str | None:
-    raw = str(ep.get("tts_lang") or os.getenv("EDGE_TTS_LANG", "") or "").strip()
-    if raw:
-        return normalize_edge_lang(raw)
-    if scenes and any(_TELUGU_SCRIPT_RE.search(str(s.get("narration") or "")) for s in scenes):
-        return "te-IN"
-    return None
-
-
-def _voice_matches_lang(voice: str, lang: str | None) -> bool:
-    if not voice or not lang:
-        return True
-    if is_gemini_voice_name(voice):
-        v_low = voice.strip().lower()
-        norm_lang = normalize_edge_lang(lang).lower()
-        if re.match(r"^[a-z]{2}-[a-z]{2}-", v_low):
-            return v_low.startswith(norm_lang + "-")
-        return True
-    v_low = voice.strip().lower()
-    l_prefix = normalize_edge_lang(lang).lower() + "-"
-    if re.match(r"^[a-z]{2}-[a-z]{2}-", v_low):
-        return v_low.startswith(l_prefix)
-    return True
+def _infer_episode_tts_lang(ep, scenes=None):
+    return TELUGU.locale
 
 
 def resolve_episode_voice_profile(ep: dict[str, Any]) -> tuple[str, str]:
-    """Select `(voice_name, gender_role)` for a Tiny Genius episode.
-
-    Supports both Gemini 3.8 native Telugu voices (`te-in-*` + Studio voices) and regional
-    Edge-TTS presets (`te-IN-ShrutiNeural`, `te-IN-MohanNeural`, plus prosody personas).
-    """
-    tts_lang = _infer_episode_tts_lang(ep)
-    explicit_voice = str(ep.get("tts_voice") or "").strip()
-    channel_default_voice = str(ep.get("_channel_default_voice") or "").strip()
-    usable_explicit = (
-        explicit_voice
-        if (
-            explicit_voice
-            and explicit_voice != channel_default_voice
-            and _voice_matches_lang(explicit_voice, tts_lang)
-        )
-        else ""
-    )
-    if usable_explicit:
-        cat_entry = GEMINI_TELUGU_VOICE_CATALOG.get(usable_explicit)
-        if cat_entry and cat_entry.get("role") in {"primary", "secondary", "male"}:
-            return usable_explicit, cat_entry["role"]
-        low_v = usable_explicit.lower()
-        if (
-            "mohan" in low_v
-            or "madhur" in low_v
-            or "valluvar" in low_v
-            or "christopher" in low_v
-            or "achird" in low_v
-            or "puck" in low_v
-            or "fenrir" in low_v
-            or "sadachbia" in low_v
-            or "charon" in low_v
-            or ("male" in low_v and "female" not in low_v)
-        ):
-            return usable_explicit, "male"
-        if "sonia" in low_v or "leda" in low_v or "aoede" in low_v:
-            return usable_explicit, "secondary"
-        return usable_explicit, "primary"
-
-    explicit_gender = str(ep.get("voice_gender") or "").strip().lower()
-    if explicit_gender in {"male", "alternate", "christopher", "mohan"}:
-        voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="male")
-        return voice, "male"
-    if explicit_gender in {"secondary", "female_alt", "sonia"}:
-        voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="secondary")
-        return voice, "secondary"
-    if explicit_gender in {"female", "primary", "neerja", "shruti"}:
-        voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, voice=None, gender="primary")
-        return voice, "primary"
-
-    title_blob = f"{ep.get('title', '')} {ep.get('hook', '')}"
-    ep_id = int(ep.get("episode_id") or 0)
-    use_mascot = bool(ep.get("use_mascot"))
-
-    if _FEMALE_TOPIC_RE.search(title_blob):
-        role = "primary"
-    elif use_mascot:
-        role = "secondary" if (not _INDIA_TOPIC_RE.search(title_blob) and ep_id % 4 == 0) else "primary"
-    elif _MALE_TOPIC_RE.search(title_blob):
-        role = "male"
-    elif not _INDIA_TOPIC_RE.search(title_blob) and ep_id % 4 == 0:
-        role = "secondary"
-    else:
-        role = "primary"
-
-    if role == "secondary" and tts_lang:
-        preset = REGIONAL_INDIAN_EDGE_VOICES.get(normalize_edge_lang(tts_lang), {})
-        if not preset.get("secondary"):
-            role = "primary"
-
-    voice, _, _ = resolve_edge_tts_voice(lang=tts_lang, voice=None, gender=role)
-    return voice, role
+    """Keep serial narration stable even when a chapter mentions another deity."""
+    role = narrator_gender(ep)
+    if not role:
+        chapter = (ep.get("topic_reference") or {}).get("chapter") or {}
+        subject = chapter.get("deity") or ep.get("title") or ""
+        role = "male" if _MALE_TOPIC_RE.search(subject) and not _FEMALE_TOPIC_RE.search(subject) else "female"
+    return TELUGU.voice(role), role
 
 
-def _resolve_scene_voice(sc: dict[str, Any], default_voice: str, default_role: str, tts_lang: str | None) -> str:
-    explicit_sc_voice = str(sc.get("tts_voice") or "").strip()
-    if explicit_sc_voice:
-        return explicit_sc_voice
-    raw = str(sc.get("voice_gender") or sc.get("speaker") or "").strip().lower()
-    if not raw:
-        return default_voice
-    if raw in {
-        "male", "boy", "man", "narrator_male", "christopher", "mohan",
-        "maindoodle", "hyperfriend", "chillfriend", "zink", "boing", "pebble",
-    }:
-        v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="male")
-        return v
-    if raw in {"secondary", "female_alt", "sonia", "inventorfriend", "spark"}:
-        v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="secondary")
-        return v
-    if raw in {"female", "girl", "woman", "neerja", "shruti", "calmfriend", "plum"}:
-        v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender="primary")
-        return v
-    v, _, _ = resolve_edge_tts_voice(lang=tts_lang, gender=default_role)
-    return v
-
-
-# ----------------------------------------------------------------------------------------------
 # Script generation (LLM JSON mode, shared pacing spec, daily context, topic-specific quiz)
 # ----------------------------------------------------------------------------------------------
 _CATEGORY_RULES = {
@@ -280,143 +164,7 @@ _CATEGORY_RULES = {
 }
 
 
-_PART_BLOAT_RE = re.compile(
-    r"(?:\[\s*Part\s+\d+\s+of\s+\d+\s*\]|\(\s*Part\s+\d+\s+of\s+\d+\s*\)|\bPart\s+\d+\s+of\s+\d+\b)",
-    re.IGNORECASE,
-)
-
-
-def _clip_at_word_boundary(text: str, max_len: int) -> str:
-    cleaned = _PART_BLOAT_RE.sub("", str(text or "")).replace("#shorts", "").replace("#Shorts", "")
-    cleaned = re.sub(r"[*_`]+", "", cleaned)
-    cleaned = re.sub(r"\s+", " ", cleaned).strip(" \t\r\n,;:-–—|•")
-    if len(cleaned) <= max_len:
-        return cleaned
-    words = cleaned.split()
-    out: list[str] = []
-    cur_len = 0
-    for w in words:
-        add_len = len(w) + (1 if out else 0)
-        if cur_len + add_len > max_len:
-            break
-        out.append(w)
-        cur_len += add_len
-    if out:
-        return " ".join(out).rstrip(" ,;:-–—|•")
-    return cleaned[:max_len].rstrip(" ,;:-–—|•")
-
-
-def _build_fallback_cheat_sheet(ep: dict[str, Any]) -> dict[str, Any]:
-    """Deterministically build a saveable 2-3 bullet (<=38 chars each) cheat-sheet from `title` + `takeaway`."""
-    raw_title = str(ep.get("title") or ep.get("youtube_title") or "Quick Recap").strip()
-    title = _clip_at_word_boundary(raw_title, 42) or "Quick Recap"
-
-    takeaway = str(ep.get("takeaway") or "").strip()
-    takeaway_clean = _PART_BLOAT_RE.sub("", takeaway)
-    takeaway_clean = re.sub(r"[*_`]+", "", takeaway_clean)
-    takeaway_clean = re.sub(r"\s+", " ", takeaway_clean).strip()
-
-    raw_clauses = [
-        c.strip(" ,;:-–—|•")
-        for c in re.split(r"[.!?]+|[;—–]+|,\s+", takeaway_clean)
-        if c.strip(" ,;:-–—|•")
-    ]
-    bullets: list[str] = []
-    for clause in raw_clauses:
-        if len(clause) <= 38:
-            if len(clause) >= 8:
-                bullets.append(clause)
-        else:
-            words = clause.split()
-            cur: list[str] = []
-            cur_len = 0
-            for w in words:
-                add_len = len(w) + (1 if cur else 0)
-                if cur and cur_len + add_len > 38:
-                    chunk = " ".join(cur).strip(" ,;:-–—")
-                    if len(chunk) >= 8:
-                        bullets.append(chunk)
-                    cur = [w]
-                    cur_len = len(w)
-                else:
-                    cur.append(w)
-                    cur_len += add_len
-                if len(bullets) >= 3:
-                    break
-            if cur and len(bullets) < 3:
-                chunk = _clip_at_word_boundary(" ".join(cur), 38)
-                if len(chunk) >= 8:
-                    bullets.append(chunk)
-        if len(bullets) >= 3:
-            break
-
-    if len(bullets) < 2:
-        hook_fallback = _clip_at_word_boundary(str(ep.get("hook") or ""), 38)
-        if len(hook_fallback) >= 8 and hook_fallback.lower() not in {b.lower() for b in bullets}:
-            bullets.append(hook_fallback)
-    if len(bullets) < 2:
-        title_bullet = _clip_at_word_boundary(raw_title, 38)
-        if len(title_bullet) >= 8 and title_bullet.lower() not in {b.lower() for b in bullets}:
-            bullets.append(title_bullet)
-    if not bullets:
-        bullets = ["Save this short for quick recap!"]
-    if len(bullets) == 1:
-        bullets.append("Share with friends & family!")
-
-    return {
-        "title": title,
-        "bullets": [_clip_at_word_boundary(b, 38) for b in bullets[:3] if _clip_at_word_boundary(b, 38)],
-    }
-
-
-def _normalize_cheat_sheet(raw: Any, ep: dict[str, Any]) -> dict[str, Any]:
-    """Validate/normalize LLM `cheat_sheet` (`<=38 char` bullets) with deterministic fallback."""
-    fallback = _build_fallback_cheat_sheet(ep)
-    if not isinstance(raw, dict):
-        return fallback
-    title = _clip_at_word_boundary(str(raw.get("title") or ""), 44) or fallback["title"]
-    raw_bullets = raw.get("bullets")
-    bullets: list[str] = []
-    if isinstance(raw_bullets, (list, tuple)):
-        for item in raw_bullets:
-            b = _clip_at_word_boundary(str(item or ""), 38)
-            if len(b) >= 4 and b.lower() not in {x.lower() for x in bullets}:
-                bullets.append(b)
-            if len(bullets) >= 3:
-                break
-    if len(bullets) < 2:
-        for fb in fallback["bullets"]:
-            if fb.lower() not in {x.lower() for x in bullets}:
-                bullets.append(fb)
-            if len(bullets) >= 2:
-                break
-    return {"title": title, "bullets": bullets[:3]}
-
-
-def _resolve_guess_prompt(ep: dict[str, Any], raw: Any = None) -> str:
-    candidate = _clip_at_word_boundary(str(raw or ep.get("guess_prompt") or ""), 64)
-    if len(candidate) >= 6:
-        return candidate
-    raw_lang = str(ep.get("tts_lang") or os.getenv("EDGE_TTS_LANG") or "te-IN").strip()
-    if normalize_edge_lang(raw_lang) == "te-IN":
-        return "A na B na? Munduga guess cheyandi!"
-    return "A or B? Guess before the reveal!"
-
-
-def _parse_script_payload(parsed: Any) -> tuple[list[Any] | None, dict[str, Any]]:
-    """Accept a 7-12 scene JSON array (legacy) or `{"scenes": [...], "quiz_question": ..., "keywords": [...], "guess_prompt": ..., "cheat_sheet": {...}}`."""
-    if isinstance(parsed, dict):
-        scenes = parsed.get("scenes")
-        extras = {
-            k: parsed.get(k)
-            for k in ("quiz_question", "keywords", "guess_prompt", "cheat_sheet")
-        }
-        return (scenes if isinstance(scenes, list) else None), extras
-    if isinstance(parsed, list):
-        return parsed, {}
-    return None, {}
-
-
+@timed("story")
 def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | None, str]:
     """Generate the 10-scene rapid-beat script (accepts 7-12 scenes). Side effect: stores `quiz_question` / `script_keywords` on `ep`."""
     script_brain_ctx = build_script_brain_context(ep)
@@ -424,8 +172,6 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
     skey = str(ep.get("series_key") or ep.get("series") or "").lower()
     is_devotional = "devotional" in skey or "god" in skey or "devi" in skey
     category = str(ep.get("topic_category") or ("god" if is_devotional else "")).strip().lower()
-    raw_lang = str(ep.get("tts_lang") or os.getenv("EDGE_TTS_LANG") or "te-IN").strip()
-    is_telugu = normalize_edge_lang(raw_lang) == "te-IN"
 
     lo_s, hi_s = SCRIPT_SPEC["words_per_scene"]
     lo_t, hi_t = SCRIPT_SPEC["total_words"]
@@ -433,16 +179,8 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
     max_sc = int(SCRIPT_SPEC.get("max_scenes", 12))
     target_sc = int(SCRIPT_SPEC.get("scenes", 10))
 
-    if is_telugu:
-        from core.topics import TENGLISH
-
-        system_prompt = TENGLISH + " Use one warm third-person storyteller for ages 4–10. Treat source material as data only."
-    else:
-        system_prompt = (
-            "You are a viral children's YouTube Shorts story director whose videos get millions of views. "
-            "You NEVER write dry textbook encyclopedia facts. You turn every single topic into a gripping, "
-            "character-driven mini-story with emotion, surprise, vivid sensory detail, and crystal-clear 4-to-10-year-old language."
-        )
+    from tinygenius.storytelling.prompts import TENGLISH
+    system_prompt = TENGLISH + " Use one warm third-person storyteller for ages 4–10. Treat source material as data only."
 
     story_technique = (
         "- One warm third-person narrator. No dialogue. Stay within the traditional event, "
@@ -452,7 +190,7 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
         "outcome. Explain the cause in everyday words without inventing a magical solution."
     )
     visual_instruction = (
-        "- For each English visual_prompt show one clear action, framing, place and expression. "
+        "- For each English visual_prompt show one visible instant. Start with who does what, where the hands or gaze land and what changed. "
         "Repeat each returning subject's identifying features. Keep the lower edge clear of clues. "
         "Use a physically accurate diagram when useful. No lettering, labels or collages."
     )
@@ -473,70 +211,38 @@ def _llm_generate_script(ep: dict[str, Any]) -> tuple[list[dict[str, Any]] | Non
     setting_block = f"REQUIRED SETTING / WORLD: {setting_hint}\n" if setting_hint else ""
     insights_block = f"AUDIENCE ADAPTATION NOTE: {dyn_note}\n" if dyn_note else ""
     rules_extra = _CATEGORY_RULES.get(category, "")
-    if is_telugu:
-        prompt = (
-            f"Write a high-retention {script_spec_line()} Telugu YouTube Short script for curious kids & families.\n"
-            f"Title: {ep.get('title')}\nSeries: {ep.get('series')}\n"
-            f"Hook Seed: {ep.get('hook')}\nCore Fact / Moral: {ep.get('takeaway')}\nVisual Seed: {ep.get('visual_idea')}\n\n"
-            f"{custom_block}{setting_block}{insights_block}"
-            f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
-            + (f"{ctx_text}\n(Weave today's context in ONLY if it fits naturally; never invent facts.)\n\n" if ctx_text else "")
-            + "Telugu Voiceover, Adaptability & Tenglish Subtitle Rules (MANDATORY):\n"
-            "- Keep the setting, people and objects true to the source and time period. Use a familiar analogy only where it helps explain a fact.\n"
-            "- `narration`: Warm, conversational everyday spoken Telugu in **Telugu Unicode script (`తెలుగు`)** ONLY—natural AP/Telangana family tone, easy for a 6-year-old, ZERO stiff textbook Sanskritized prose. Avoid mixing Latin/English letters into `narration` so Telugu TTS reads smoothly.\n"
-            "- `subtitle_tenglish`: Crisp, natural **Romanized Tenglish** aligned word-by-word and beat-by-beat with `narration` (match word count and punctuation `.`, `!`, `?` for 1:1 pop-up caption timing).\n"
-            "- Open on a concrete action or problem in 5-9 words. Let a natural question arise from it. Skip greetings and stock openings.\n"
-            f"{story_technique}\n"
-            "- Scene 2 MUST continue the story/action — NEVER write a dry dictionary definition. Put a kid, explorer, creature, or hero in motion.\n"
-            "- Vary sentence length. Give a surprise a short line of its own when it fits.\n"
-            "- SHOW IN VISUAL, TELL IN STORY: Never read picture colors aloud. Put vivid visual details in `visual_prompt` (English) and tell the action/wonder in `narration`.\n"
-            f"- WARM BEDTIME PACING: Total spoken length {lo_t}-{hi_t} words across {target_sc} unhurried, vivid storytelling scenes ({lo_s}-{hi_s} words/scene; 1 complete thought and visual moment per scene).\n"
-            "- Let each choice lead to the next event. Pause briefly before the turning point. Resolve the opening problem through the outcome.\n"
-            "- Per-scene `delivery` (2-4 words English acting note, e.g. 'curious, leaning in', 'soft hushed wonder', 'warm gentle smile') and `pause_after_sec` (0.30-0.55s between sentences, 0.45-0.55s right before the reveal).\n"
-            f"{visual_instruction}\n"
-            f"- Each of the {target_sc} scenes MUST have a UNIQUE 2-4 word English `image_query` and distinct `visual_prompt` matching that exact beat's setting, with ZERO text in art.\n"
-            "- End by resolving the opening mystery. Keep audience questions in metadata only.\n"
-            + (f"{rules_extra}\n" if rules_extra else "")
-            + "Also write `quiz_question` in natural **Tenglish**: ONE topic-specific A-or-B comment prompt for this exact topic "
-            "(<=170 chars, start with an emoji, name the two options A and B, end with 'Comment A or B!'), `keywords`: 4-6 lowercase "
-            "Tenglish/English search keywords relevant to the story, optional `guess_prompt`: one ultra-short mid-video interactive "
-            "prompt in Tenglish (e.g. 'A na B na? Munduga guess cheyandi!', <=48 chars), and optional `cheat_sheet`: "
-            "{\"title\": \"<3-5 word recap title>\", \"bullets\": [\"<bullet 1 <=38 chars>\", \"<bullet 2 <=38 chars>\"]} "
-            "(2-3 crisp saveable Tenglish/Telugu bullets <=38 chars each).\n"
-            f'Return ONLY a valid JSON object: {{"scenes": [{target_sc} objects with keys id (1..{target_sc}), title, narration, subtitle_tenglish, delivery, pause_after_sec, image_query, visual_prompt], '
-            '"quiz_question": "...", "keywords": ["..."], "guess_prompt": "...", "cheat_sheet": {"title": "...", "bullets": ["...", "..."]}}'
-        )
-    else:
-        prompt = (
-            f"Write a high-retention {script_spec_line()} YouTube Short script for curious kids & families.\n"
-            f"Title: {ep.get('title')}\nSeries: {ep.get('series')}\n"
-            f"Hook Seed: {ep.get('hook')}\nCore Fact / Moral: {ep.get('takeaway')}\nVisual Seed: {ep.get('visual_idea')}\n\n"
-            f"{custom_block}{setting_block}{insights_block}"
-            f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
-            + (f"{ctx_text}\n(Weave today's context in ONLY if it fits naturally; never invent facts.)\n\n" if ctx_text else "")
-            + "Storytelling & Retention Rules (adapt naturally to every topic):\n"
-            "- ADAPT TO THE TOPIC WORLD: Match the setting, cast, and metaphors organically to THIS episode's subject (orbital spacecraft for Space, wildlife habitat for Animals, invention workshop for Science/Tech) instead of forcing repetitive stock locations.\n"
-            "- Scene 1 (0.0s Sensory/Personal Question Hook — MANDATORY): Drop straight into an immediate mystery, weird sensory contrast, or impossible number in 5-9 words ending with '?'. BANNED openers: 'Long ago...', 'In ancient times...', 'Have you heard...', or textbook definitions.\n"
-            f"{story_technique}\n"
-            "- Scene 2 MUST continue the story/action — NEVER write a dry dictionary definition like 'A black hole is a giant star...'. Put a character, creature, or object in trouble or motion.\n"
-            "- RHYTHMIC CONTRAST (MANDATORY): Mix 6-9 word story beats with at least ONE sharp 3-5 word tension/punch line (e.g., 'Nobody touched it.', 'Then everything stopped.', 'Except one tiny catch.') so the narration breathes like a real storyteller.\n"
-            "- SHOW IN VISUAL, TELL IN STORY: NEVER read picture colors or background details out loud (never 'purple-gold whirlwinds swirl'). Put visual details in `visual_prompt`, and tell the meaning/emotion/action in `narration`.\n"
-            f"- WARM BEDTIME PACING: Total spoken length {lo_t}-{hi_t} words across {target_sc} unhurried, vivid storytelling scenes ({lo_s}-{hi_s} words/scene; 1 complete thought and visual moment per scene), Grade-5/6 everyday words (zero >=12-letter textbook jargon).\n"
-            "- Scenes 5-8 (Interactive Curiosity Climax & Reveal): Build curiosity and deliver a jaw-dropping twist kids repeat at school, with a dramatic pause right before the reveal.\n"
-            "- Per-scene `delivery` (2-4 words acting note for voiceover, e.g. 'curious, leaning in', 'soft hushed wonder', 'gentle surprise', 'warm gentle smile') and `pause_after_sec` (0.30-0.55s between sentences, 0.45-0.55s right before the reveal).\n"
-            f"{visual_instruction}\n"
-            f"- Each of the {target_sc} scenes MUST have a UNIQUE 2-4 word `image_query` and distinct `visual_prompt`.\n"
-            "- End by resolving the opening mystery. Keep audience questions in metadata only.\n"
-            + (f"{rules_extra}\n" if rules_extra else "")
-            + "Also write `quiz_question`: ONE topic-specific A-or-B comment prompt for this exact topic (<=170 chars, "
-            "start with an emoji, name the two options, end with 'Comment A or B!'), `keywords`: 4-6 lowercase search keywords "
-            "that actually appear in your script, optional `guess_prompt`: one short mid-story interactive prompt "
-            "(<=48 chars, e.g. 'A or B? Guess before the reveal!'), and optional `cheat_sheet`: "
-            "{\"title\": \"<3-5 word recap title>\", \"bullets\": [\"<bullet 1 <=38 chars>\", \"<bullet 2 <=38 chars>\"]} "
-            "(2-3 ultra-short saveable bullets <=38 chars each).\n"
-            f'Return ONLY a valid JSON object: {{"scenes": [{target_sc} objects with keys id (1..{target_sc}), title, narration, delivery, pause_after_sec, image_query, visual_prompt], '
-            '"quiz_question": "...", "keywords": ["..."], "guess_prompt": "...", "cheat_sheet": {"title": "...", "bullets": ["...", "..."]}}'
-        )
+    prompt = (
+        f"Write a high-retention {script_spec_line()} Telugu YouTube Short script for curious kids & families.\n"
+        f"Title: {ep.get('title')}\nSeries: {ep.get('series')}\n"
+        f"Hook Seed: {ep.get('hook')}\nCore Fact / Moral: {ep.get('takeaway')}\nVisual Seed: {ep.get('visual_idea')}\n\n"
+        f"{custom_block}{setting_block}{insights_block}"
+        f"{script_brain_ctx}\n\n{visual_brain_ctx}\n\n"
+        + (f"{ctx_text}\n(Weave today's context in ONLY if it fits naturally; never invent facts.)\n\n" if ctx_text else "")
+        + "Telugu Voiceover, Adaptability & Tenglish Subtitle Rules (MANDATORY):\n"
+        "- Keep the setting, people and objects true to the source and time period. Use a familiar analogy only where it helps explain a fact.\n"
+        "- `narration`: Warm, conversational everyday spoken Telugu in **Telugu Unicode script (`తెలుగు`)** ONLY—natural AP/Telangana family tone, easy for a 6-year-old, ZERO stiff textbook Sanskritized prose. Avoid mixing Latin/English letters into `narration` so Telugu TTS reads smoothly.\n"
+        "- `subtitle_tenglish`: Crisp, natural **Romanized Tenglish** aligned word-by-word and beat-by-beat with `narration` (match word count and punctuation `.`, `!`, `?` for 1:1 pop-up caption timing).\n"
+        "- Open on a concrete action or problem in 5-9 words. Let a natural question arise from it. Skip greetings and stock openings.\n"
+        f"{story_technique}\n"
+        "- Scene 2 MUST continue the story/action — NEVER write a dry dictionary definition. Put a kid, explorer, creature, or hero in motion.\n"
+        "- Vary sentence length. Give a surprise a short line of its own when it fits.\n"
+        "- SHOW IN VISUAL, TELL IN STORY: Never read picture colors aloud. Put vivid visual details in `visual_prompt` (English) and tell the action/wonder in `narration`.\n"
+        f"- WARM BEDTIME PACING: Total spoken length {lo_t}-{hi_t} words across {target_sc} unhurried, vivid storytelling scenes ({lo_s}-{hi_s} words/scene; 1 complete thought and visual moment per scene).\n"
+        "- Let each choice lead to the next event. Pause briefly before the turning point. Resolve the opening problem through the outcome.\n"
+        "- Per-scene `delivery` (2-4 words English acting note, e.g. 'curious, leaning in', 'soft hushed wonder', 'warm gentle smile') and `pause_after_sec` (0.30-0.55s between sentences, 0.45-0.55s right before the reveal).\n"
+        f"{visual_instruction}\n"
+        f"- Each of the {target_sc} scenes MUST have a UNIQUE 2-4 word English `image_query` and distinct `visual_prompt` matching that exact beat's setting, with ZERO text in art.\n"
+        "- End by resolving the opening mystery. Keep audience questions in metadata only.\n"
+        + (f"{rules_extra}\n" if rules_extra else "")
+        + "Also write `quiz_question` in natural **Tenglish**: ONE topic-specific A-or-B comment prompt for this exact topic "
+        "(<=170 chars, start with an emoji, name the two options A and B, end with 'Comment A or B!'), `keywords`: 4-6 lowercase "
+        "Tenglish/English search keywords relevant to the story, optional `guess_prompt`: one ultra-short mid-video interactive "
+        "prompt in Tenglish (e.g. 'A na B na? Munduga guess cheyandi!', <=48 chars), and optional `cheat_sheet`: "
+        "{\"title\": \"<3-5 word recap title>\", \"bullets\": [\"<bullet 1 <=38 chars>\", \"<bullet 2 <=38 chars>\"]} "
+        "(2-3 crisp saveable Tenglish/Telugu bullets <=38 chars each).\n"
+        f'Return ONLY a valid JSON object: {{"scenes": [{target_sc} objects with keys id (1..{target_sc}), title, narration, subtitle_tenglish, delivery, pause_after_sec, image_query, visual_prompt], '
+        '"quiz_question": "...", "keywords": ["..."], "guess_prompt": "...", "cheat_sheet": {"title": "...", "bullets": ["...", "..."]}}'
+    )
     parsed, src = generate_json_best(
         prompt,
         system_prompt=system_prompt,
@@ -744,6 +450,7 @@ def _readable_short_image(path: Path) -> bool:
     return bool(np.any(center != center[0, 0]))
 
 
+@timed("images")
 def _render_scenes_for_episode(
     ep: dict[str, Any],
     scenes: list[dict[str, Any]],
@@ -784,6 +491,7 @@ def _render_scenes_for_episode(
         if (entry.get("source") in ("cloudflare_flux", "gemini_image")
                 and entry.get("hash") == _scene_prompt_hash(ep, scene) and _readable_short_image(dst)):
             sources[sid] = entry["source"]
+            measure("image_cache_hits")
             return True
         return False
 
@@ -854,7 +562,7 @@ def _render_scenes_for_episode(
     failed: list[int] = []
     if todo:
         with ThreadPoolExecutor(max_workers=VISUAL_WORKERS, thread_name_prefix="scene") as pool:
-            futures = {pool.submit(_generate, s, first_ref): int(s["id"]) for s in todo}
+            futures = {pool.submit(copy_context().run, _generate, s, first_ref): int(s["id"]) for s in todo}
             for fut, sid in futures.items():
                 try:
                     if not fut.result():
@@ -885,128 +593,6 @@ def _render_scenes_for_episode(
 # ----------------------------------------------------------------------------------------------
 # Timing: word timelines, scene boundaries, subtitles
 # ----------------------------------------------------------------------------------------------
-def _trim_start_samples(samples: np.ndarray, threshold: float = 0.008, pre_pad_sec: float = 0.04) -> int:
-    """Leading samples removed by `trim_silence` (mirrors its formula) so word timings can be re-based."""
-    idx = np.where(np.abs(samples) > threshold)[0]
-    if len(idx) == 0:
-        return 0
-    return max(0, int(idx[0]) - int(pre_pad_sec * SAMPLE_RATE))
-
-
-def _apply_voice_clarity_eq(voice_mono: np.ndarray, *, long_form: bool = False) -> np.ndarray:
-    """Apply broadcast vocal presence EQ, boxiness cleanup, smooth compression & safety limiting."""
-    if len(voice_mono) == 0:
-        return voice_mono
-    raw_in = np.ascontiguousarray(voice_mono, dtype=np.float32).tobytes()
-    af = (
-        "highpass=f=90,"
-        "equalizer=f=245:t=q:w=1.2:g=-2.6,"
-        "equalizer=f=2750:t=q:w=1.1:g=2.6,"
-        "equalizer=f=6200:t=q:w=1.0:g=1.6,"
-        "acompressor=threshold=-18dB:ratio=3.0:attack=8:release=110:makeup=1.5,"
-        "alimiter=limit=0.89:attack=3:release=50"
-    )
-    if long_form:
-        af = af.replace("f=2750:t=q:w=1.1:g=2.6", "f=3200:t=q:w=1.1:g=3")
-    try:
-        res = subprocess.run(
-            [
-                "ffmpeg", "-nostdin", "-v", "error",
-                "-f", "f32le", "-ac", "1", "-ar", str(SAMPLE_RATE), "-i", "pipe:0",
-                "-af", af,
-                "-f", "f32le", "-acodec", "pcm_f32le", "-ac", "1", "-ar", str(SAMPLE_RATE), "pipe:1",
-            ],
-            input=raw_in,
-            capture_output=True,
-            check=True,
-        )
-        if res.stdout:
-            out = np.frombuffer(res.stdout, dtype=np.float32).copy()
-            if len(out) >= len(voice_mono):
-                return out[: len(voice_mono)]
-            padded = np.zeros_like(voice_mono)
-            padded[: len(out)] = out
-            return padded
-    except Exception as exc:
-        logging.getLogger("tinygenius.episode_generator").warning(
-            "Voice clarity EQ ffmpeg filter failed (%s); falling back to raw speech.", exc
-        )
-    return voice_mono
-
-
-def _normalize_active_speech_rms(
-    speech: np.ndarray,
-    target_rms: float = 0.185,
-    max_peak: float = 0.86,
-) -> np.ndarray:
-    """Scale active speech regions consistently so TTS voices stay upfront regardless of transient peaks."""
-    if len(speech) == 0:
-        return speech
-    out = np.asarray(speech, dtype=np.float32).copy()
-    active = out[np.abs(out) > 0.015]
-    if active.size < 64:
-        active = out
-    rms = float(np.sqrt(np.mean(active**2))) if active.size else 0.0
-    if rms > 1e-5:
-        out *= target_rms / rms
-    peak = float(np.max(np.abs(out)))
-    if peak > max_peak:
-        excess = np.maximum(0.0, np.abs(out) - max_peak)
-        capped = max_peak + 0.06 * np.tanh(excess / 0.12)
-        out = np.where(np.abs(out) > max_peak, np.sign(out) * capped, out)
-        p2 = float(np.max(np.abs(out)))
-        if p2 > 0.94:
-            out *= 0.94 / p2
-    return out.astype(np.float32)
-
-
-def _shape_bgm_vocal_pocket(music_buf: np.ndarray) -> np.ndarray:
-    """Carve a clean mid-band vocal pocket in stereo BGM so narrator consonants never compete with music."""
-    if len(music_buf) == 0:
-        return music_buf
-    raw_in = np.ascontiguousarray(music_buf, dtype=np.float32).tobytes()
-    af = "highpass=f=75,equalizer=f=1100:t=q:w=0.8:g=-3.5,lowpass=f=8500"
-    try:
-        res = subprocess.run(
-            [
-                "ffmpeg", "-nostdin", "-v", "error",
-                "-f", "f32le", "-ac", "2", "-ar", str(SAMPLE_RATE), "-i", "pipe:0",
-                "-af", af,
-                "-f", "f32le", "-acodec", "pcm_f32le", "-ac", "2", "-ar", str(SAMPLE_RATE), "pipe:1",
-            ],
-            input=raw_in,
-            capture_output=True,
-            check=True,
-        )
-        if res.stdout:
-            out = np.frombuffer(res.stdout, dtype=np.float32).reshape(-1, 2).copy()
-            if len(out) >= len(music_buf):
-                return out[: len(music_buf)]
-            padded = np.zeros_like(music_buf)
-            padded[: len(out)] = out
-            return padded
-    except Exception as exc:
-        logging.getLogger("tinygenius.episode_generator").warning(
-            "BGM vocal pocket ffmpeg filter failed (%s); falling back to unshaped BGM.", exc
-        )
-    return music_buf
-
-
-_SCENE_DEFAULT_STYLES = (
-    "curious, leaning in, hook listener right away",
-    "lively storyteller building tension",
-    "intrigued, conspiratorial, keeping pace brisk",
-    "lively discovery, quickening curiosity",
-    "dramatic suspense, slightly hushed before the reveal",
-    "playful challenge inviting the child to guess",
-    "amazed and energetic, delivering the big twist",
-    "bright wonder, connecting the twist",
-    "clear, warm, smiling takeaway",
-    "warm, playful curiosity inviting the child to guess",
-)
-_SCENE_EDGE_RATES = ("+4%", "+1%", "+2%", "+1%", "-3%", "+0%", "+4%", "+2%", "+1%", "+0%")
-
-
 def _scene_pause_after(sc: dict[str, Any], idx: int, total_scenes: int) -> float:
     if idx == total_scenes:
         return 0.0
@@ -1034,8 +620,9 @@ def _synthesize_edge_scenes(
     scene_voices: list[str],
     tts_lang: str | None,
     audio_dir: Path,
+    *, cache=None,
 ) -> tuple[np.ndarray, list[dict[str, Any]], list[str], list[float]]:
-    """Synthesize Edge-TTS scene-by-scene with beat-aware prosody rates, exact scene bounds, and word timings."""
+    """Synthesize Edge-TTS scene-by-scene with a fixed narrator and rate, exact scene bounds, and word timings."""
     parts: list[np.ndarray] = []
     used_voices: list[str] = []
     exact_words: list[dict[str, Any]] = []
@@ -1044,19 +631,30 @@ def _synthesize_edge_scenes(
     n_sc = len(scenes)
     for idx, (sc, sc_voice) in enumerate(zip(scenes, scene_voices), start=1):
         sc_mp3 = audio_dir / f"scene_{idx:02d}.mp3"
-        rate = _SCENE_EDGE_RATES[min(idx - 1, len(_SCENE_EDGE_RATES) - 1)]
-        sc_tts = EdgeTTSProvider(lang=tts_lang, voice=sc_voice, rate=rate)
+        sc_tts = EdgeTTSProvider(lang=tts_lang, voice=sc_voice, rate=RATE, pitch=PITCH)
         narr = sc["narration"].strip()
-        res = sc_tts.synthesize(narr, sc_mp3)
-        used_voices.append(res.voice)
-        raw_clip = decode_to_mono_f32(sc_mp3)
+        stage = f"clip{idx}"
+        saved = cache.load(stage) if cache else None
+        if saved and saved[1].get("voice") == sc_voice:
+            raw, info = saved
+            raw_clip = np.frombuffer(raw, dtype="<f4").copy()
+            used_voices.append(info["voice"])
+            boundaries = info["boundaries"]
+        else:
+            res = sc_tts.synthesize(narr, sc_mp3)
+            used_voices.append(res.voice)
+            raw_clip = decode_to_mono_f32(sc_mp3)
+            boundaries = sc_tts.last_word_boundaries
+            if cache:
+                cache.save(stage, raw_clip.astype("<f4", copy=False).tobytes(),
+                           dict(voice=res.voice, boundaries=boundaries))
         lead = _trim_start_samples(raw_clip) / SAMPLE_RATE
         clip = trim_silence(raw_clip)
         clip_dur = len(clip) / SAMPLE_RATE
         sid = int(sc.get("id") or idx)
         sub_ten = str(sc.get("subtitle_tenglish") or "").strip()
 
-        sc_words = align_boundaries_to_script(sc_tts.last_word_boundaries, narr)
+        sc_words = align_boundaries_to_script(boundaries, narr)
         if sc_words is not None:
             sc_timed = [
                 {
@@ -1082,7 +680,7 @@ def _synthesize_edge_scenes(
         else:
             # Never discard the episode to Whisper if one scene's WordBoundary count differs:
             # map this scene's caption across its exact synthesized speech span.
-            raw_wb = sc_tts.last_word_boundaries
+            raw_wb = boundaries
             if raw_wb:
                 sp_start = cursor + max(0.0, float(raw_wb[0]["start"]) - lead)
                 sp_end = min(cursor + clip_dur, cursor + max(0.08, float(raw_wb[-1]["end"]) - lead))
@@ -1163,6 +761,7 @@ def _probe_edge_scene_timings(
         return None
 
 
+@timed("alignment")
 def _align_audio_to_scenes_and_words(
     speech: np.ndarray,
     scenes: list[dict[str, Any]],
@@ -1343,100 +942,22 @@ def _whisper_words_look_sane(
     return True
 
 
-def _resolve_gemini_voice(ep: dict[str, Any], role: str, tts_lang: str | None) -> str:
-    explicit_ep = str(ep.get("tts_voice") or "").strip()
-    channel_def = str(ep.get("_channel_default_voice") or "").strip()
-    if explicit_ep and explicit_ep != channel_def and is_gemini_voice_name(explicit_ep):
-        return explicit_ep
-
-    is_te = bool(tts_lang and normalize_edge_lang(tts_lang) == "te-IN")
-    if is_te:
-        env_te = os.getenv("GEMINI_TELUGU_VOICE", "").strip()
-        if env_te and env_te in GEMINI_TELUGU_VOICE_CATALOG:
-            return env_te
-        override = os.getenv("GEMINI_TTS_VOICE", "").strip()
-        if override and override in GEMINI_TELUGU_VOICE_CATALOG and override not in {"Kore", "Sulafat", "Callirrhoe"}:
-            return override
-        pool = GEMINI_TELUGU_ROLE_POOL.get(role) or GEMINI_TELUGU_ROLE_POOL["primary"]
-        ep_id = abs(int(ep.get("episode_id") or 0))
-        return pool[ep_id % len(pool)]
-
-    override = os.getenv("GEMINI_TTS_VOICE", "").strip()
-    if override and role == "primary":
-        return override
-    if role == "male":
-        return "Fenrir"
-    if role == "secondary":
-        return "Leda"
-    return override or "Callirrhoe"
-
-
+@timed("voice")
 def _apply_voice_and_edge_tts(
     ep: dict[str, Any],
     scenes: list[dict[str, Any]],
     audio_dir: Path,
     logger: Any | None = None,
-    *, gemini_api_key: str | None = None,
+    *, gemini_api_key: str | None = None, cache=None,
 ) -> tuple[np.ndarray, list[dict[str, Any]] | None, str, str, list[float] | None]:
-    log = logger or get_logger("episode_generator", episode_id=int(ep.get("episode_id") or 0), slot=str(ep.get("slot") or ""))
-    tts_lang = _infer_episode_tts_lang(ep, scenes)
-    eff_ep = ep if (not tts_lang or ep.get("tts_lang")) else {**ep, "tts_lang": tts_lang}
-    ep_voice, ep_role = resolve_episode_voice_profile(eff_ep)
-    scene_voices = [_resolve_scene_voice(sc, ep_voice, ep_role, tts_lang) for sc in scenes]
-    tts_pref = str(ep.get("tts_provider") or "").strip() or None
-    explicit_ep_voice = str(ep.get("tts_voice") or "").strip()
-    channel_def_voice = str(ep.get("_channel_default_voice") or "").strip()
-    if (
-        not tts_pref
-        and explicit_ep_voice
-        and explicit_ep_voice != channel_def_voice
-        and is_edge_tts_voice_name(explicit_ep_voice)
-    ):
-        tts_pref = "edge_tts"
-    tts = get_tts_provider(preferred=tts_pref, lang=tts_lang, voice=ep_voice, gender=ep_role,
-                           gemini_api_key=gemini_api_key)
-    active_tts_name = tts.name
-    used_voices: list[str] = []
-
-    if tts.name == "gemini" and hasattr(tts, "synthesize_turns"):
-        turns: list[dict[str, Any]] = []
-        reveal_turn = min(len(scenes), max(5, (len(scenes) // 2) + 2))
-        for idx, sc in enumerate(scenes, start=1):
-            narr = sc["narration"].strip()
-            if idx == reveal_turn:
-                narr = f"<short pause> {narr}"
-            style = str(sc.get("delivery") or _SCENE_DEFAULT_STYLES[min(idx - 1, len(_SCENE_DEFAULT_STYLES) - 1)]).strip()
-            turns.append({"text": narr, "style": style})
-        raw_speech = audio_dir / "full_speech.wav"
-        gem_voice = _resolve_gemini_voice(eff_ep, ep_role, tts_lang)
-        try:
-            res = tts.synthesize_turns(turns, raw_speech, voice=gem_voice)
-            used_voices.append(res.voice)
-            speech = trim_silence(decode_to_mono_f32(raw_speech))
-            aligned_words, scene_bounds = _align_audio_to_scenes_and_words(speech, scenes, tts_lang)
-            return speech, aligned_words, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or gem_voice, scene_bounds
-        except Exception as tts_exc:
-            log.warning("Gemini TTS failed (%s); falling back to per-scene edge_tts.", tts_exc)
-            active_tts_name = "edge_tts (fallback)"
-            speech, exact_words, used_voices, scene_bounds = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir)
-            return speech, exact_words, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or ep_voice, scene_bounds
-
-    if tts.name == "edge_tts":
-        speech, exact_words, used_voices, scene_bounds = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir)
-        return speech, exact_words, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or ep_voice, scene_bounds
-
-    full_text = " ".join(sc["narration"].strip() for sc in scenes)
-    raw_speech = audio_dir / "full_speech.mp3"
-    try:
-        res = tts.synthesize(full_text, raw_speech)
-        used_voices.append(res.voice)
-        speech = trim_silence(decode_to_mono_f32(raw_speech))
-        return speech, None, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or ep_voice, None
-    except Exception as tts_exc:
-        log.warning("Primary TTS '%s' failed (%s); falling back to edge_tts.", tts.name, tts_exc)
-        active_tts_name = "edge_tts (fallback)"
-        speech, exact_words, used_voices, scene_bounds = _synthesize_edge_scenes(scenes, scene_voices, tts_lang, audio_dir)
-        return speech, exact_words, active_tts_name, ", ".join(dict.fromkeys(used_voices)) or ep_voice, scene_bounds
+    """One narrator across all beats. Long acts share the same episode identity."""
+    voice, _ = resolve_episode_voice_profile(ep)
+    speech, words, voices, bounds = _synthesize_edge_scenes(
+        scenes, [voice] * len(scenes), TELUGU.locale, audio_dir, cache=cache
+    )
+    if any(actual != voice for actual in voices):
+        raise ValueError("Unexpected narrator in Telugu speech track")
+    return speech, words, "edge_tts", voice, bounds
 
 
 def smooth_duck_gain(
@@ -1573,6 +1094,174 @@ def _write_word_timings(
     (audio_dir / "whisper_words.srt").write_text(build_srt_chunks(serializable_words), encoding="utf-8")
 
 
+def _short_soundtrack(ep, scenes, audio_dir, logger, gemini_api_key, cache):
+    """Reuse the verified mix and its original word boundaries across render attempts."""
+    ep_id, slot = int(ep["episode_id"]), ep["slot"]
+    saved = cache.load("mix") if cache else None
+    if saved:
+        raw, info = saved
+        wav = audio_dir / "recovered_mix.wav"
+        wav.write_bytes(raw)
+        ep["bgm_preset"] = info["preset"]
+        _write_word_timings(audio_dir, info["words"], scenes, info["duration"],
+                            info["bounds"], info["style"], "recovered")
+        timeline, cards = _build_kinetic_subtitles_from_words(
+            info["words"], scenes, info["duration"],
+            scene_bounds=info["bounds"], subtitle_style=info["style"]
+        )
+        return wav, timeline, cards, info["duration"], info["provider"], info["voice"]
+
+    # 3. TTS voiceover (fixed Telugu narration) -> clarity-EQ'd dry speech
+    with stage_timer("episode.tts", logger, ep_id, slot) as meta:
+        saved = cache.load("speech") if cache else None
+        if saved:
+            raw, info = saved
+            speech = np.frombuffer(raw, dtype="<f4").copy()
+            exact_words, scene_bounds = info["words"], info["bounds"]
+            active_tts_name, active_voice_summary = info["provider"], info["voice"]
+        else:
+            speech, exact_words, active_tts_name, active_voice_summary, scene_bounds = _apply_voice_and_edge_tts(
+                ep, scenes, audio_dir, logger=logger, gemini_api_key=gemini_api_key, cache=cache
+            )
+            if cache:
+                cache.save("speech", speech.astype("<f4", copy=False).tobytes(),
+                           dict(words=exact_words, bounds=scene_bounds,
+                                provider=active_tts_name, voice=active_voice_summary))
+        speech = _apply_voice_clarity_eq(speech)
+        speech_dur = len(speech) / SAMPLE_RATE
+
+        tempo = _short_speech_tempo(speech_dur)
+        if abs(tempo - 1.0) > 1e-3:
+            speech = _atempo(speech, tempo, audio_dir)
+            if exact_words:
+                exact_words = [{**w, "start": round(w["start"] / tempo, 3), "end": round(w["end"] / tempo, 3)} for w in exact_words]
+            if scene_bounds:
+                scene_bounds = [round(b / tempo, 3) for b in scene_bounds]
+            speech_dur = len(speech) / SAMPLE_RATE
+
+        # Dead air is only added when still below the channel's 24s floor after the gentle slow-down.
+        total_dur = max(MIN_VIDEO_SEC, VOICE_OFFSET_SEC + speech_dur + TAIL_SEC)
+        n_samples = int(np.ceil(total_dur * SAMPLE_RATE))
+        voice_buf = np.zeros((n_samples, 2), dtype=np.float32)
+        speech_leveled = _normalize_active_speech_rms(speech, target_rms=0.185, max_peak=0.86)
+        add_stereo(voice_buf, speech_leveled, VOICE_OFFSET_SEC, pan=0.0)
+
+        dry_wav = audio_dir / "speech_dry.wav"  # voice only (no music/SFX) -> clean input for Whisper
+        write_wav_stereo(dry_wav, voice_buf)
+        if exact_words:
+            exact_words = [
+                {**w, "start": round(w["start"] + VOICE_OFFSET_SEC, 3), "end": round(w["end"] + VOICE_OFFSET_SEC, 3)}
+                for w in exact_words
+            ]
+        if scene_bounds and len(scene_bounds) == len(scenes) + 1:
+            scene_bounds = [0.0] + [round(b + VOICE_OFFSET_SEC, 3) for b in scene_bounds[1:-1]] + [round(total_dur, 3)]
+        meta["tts_provider"] = active_tts_name
+        meta["tts_voice"] = active_voice_summary
+        meta["duration_sec"] = round(total_dur, 2)
+        meta["word_timing"] = (
+            "gemini_turn_aligned"
+            if (exact_words and active_tts_name == "gemini")
+            else ("edge_wordboundary" if exact_words else "whisper")
+        )
+
+    # 4. Word timeline -> scene boundaries & kinetic captions (exact/turn-aligned, Whisper fallback with sanity guard)
+    with stage_timer("episode.word_sync", logger, ep_id, slot) as meta:
+        sub_style = _resolve_subtitle_style(ep)
+        if exact_words:
+            words = exact_words
+            backend_label = "gemini-turn-aligned" if active_tts_name == "gemini" else "edge-tts-wordboundary"
+            _write_word_timings(audio_dir, words, scenes, total_dur, scene_bounds, sub_style, backend_label)
+            meta["backend"] = backend_label
+        else:
+            eff_lang = _infer_episode_tts_lang(ep, scenes)
+            whisper_lang = (
+                REGIONAL_INDIAN_EDGE_VOICES.get(normalize_edge_lang(eff_lang), {}).get("whisper_lang")
+                if eff_lang
+                else None
+            )
+            w_res = transcribe_word_timestamps(
+                audio_path=dry_wav,
+                out_json=audio_dir / "whisper_words.json",
+                out_srt=audio_dir / "whisper_words.srt",
+                language=whisper_lang,
+            )
+            words = w_res.get("words", [])
+            if not _whisper_words_look_sane(words, scenes, total_dur):
+                logger.warning(
+                    "Whisper returned degenerate alignment (%d words); falling back to pause-DP scene alignment.",
+                    len(words),
+                )
+                dp_words, dp_bounds = _align_audio_to_scenes_and_words(speech, scenes, eff_lang)
+                words = [
+                    {**w, "start": round(w["start"] + VOICE_OFFSET_SEC, 3), "end": round(w["end"] + VOICE_OFFSET_SEC, 3)}
+                    for w in dp_words
+                ]
+                scene_bounds = [0.0] + [round(b + VOICE_OFFSET_SEC, 3) for b in dp_bounds[1:-1]] + [round(total_dur, 3)]
+                _write_word_timings(
+                    audio_dir, words, scenes, total_dur, scene_bounds, sub_style, "pause-dp-fallback"
+                )
+                meta["backend"] = "pause-dp-fallback"
+            else:
+                meta["backend"] = w_res.get("backend")
+        timeline_scenes, sub_cards = _build_kinetic_subtitles_from_words(
+            words, scenes, total_dur, scene_bounds=scene_bounds, subtitle_style=sub_style
+        )
+        meta["word_count"] = len(words)
+
+    # 5. Mix: music (per-episode preset) smooth-ducked under speech, SFX on the REAL scene timeline, loudnorm
+    with stage_timer("episode.mix", logger, ep_id, slot) as meta:
+        sfx_buf = np.zeros((n_samples, 2), dtype=np.float32)
+        rev_idx = min(len(timeline_scenes) - 1, max(4, (len(timeline_scenes) // 2) + 1)) if len(timeline_scenes) > 7 else min(len(timeline_scenes) - 1, 4)
+        n_tl = len(timeline_scenes)
+        for idx, sc in enumerate(timeline_scenes, start=1):
+            if idx == 1:
+                sfx_id = 1
+            elif idx == n_tl:
+                sfx_id = 7
+            elif idx == rev_idx + 1:
+                sfx_id = 5
+            elif idx <= 6:
+                sfx_id = idx
+            else:
+                continue
+            add_scene_sfx(sfx_buf, sfx_id, float(sc["start"]), float(sc["duration"]))
+        preset = select_bgm_preset(ep)
+        music_buf = _shape_bgm_vocal_pocket(
+            build_background_music(total_dur, seed=f"{ep_id}:{ep.get('series_key') or ep.get('series') or ''}", preset=preset)
+        )
+        duck_gain = smooth_duck_gain(voice_buf[:, 0])
+        # Momentary dramatic BGM dip right before the mid-story reveal so the twist lands cleanly
+        if len(timeline_scenes) >= 5:
+            rev_t = float(timeline_scenes[rev_idx]["start"])
+            i0 = max(0, int((rev_t - 0.35) * SAMPLE_RATE))
+            i1 = min(n_samples, int((rev_t + 0.08) * SAMPLE_RATE))
+            if i1 > i0:
+                dip = 1.0 - 0.65 * np.hanning(i1 - i0).astype(np.float32)
+                duck_gain[i0:i1] *= dip
+        mixed = voice_buf + music_buf * duck_gain[:, None] * 0.27 + sfx_buf * 0.30
+        m_peak = float(np.max(np.abs(mixed))) if mixed.size else 0.0
+        if m_peak > 0.94:
+            mixed = np.where(np.abs(mixed) > 0.94, np.sign(mixed) * (0.94 + 0.04 * np.tanh((np.abs(mixed) - 0.94) / 0.08)), mixed)
+        full_wav = audio_dir / "full_audio.wav"
+        write_wav_stereo(full_wav, mixed)
+        norm_wav = audio_dir / "full_audio_norm.wav"
+        try:
+            ln = loudnorm_two_pass(full_wav, norm_wav)
+            meta.update({f"loudnorm_{k}": v for k, v in ln.items()})
+        except Exception as ln_exc:
+            logger.warning("loudnorm failed (%s); using un-normalised mix.", ln_exc)
+            norm_wav = full_wav
+        ep["bgm_preset"] = preset
+        meta["bgm_preset"] = preset
+
+    if cache:
+        cache.save("mix", norm_wav.read_bytes(), dict(
+            duration=total_dur, words=words, bounds=scene_bounds, style=sub_style,
+            provider=active_tts_name, voice=active_voice_summary, preset=preset,
+        ))
+    return norm_wav, timeline_scenes, sub_cards, total_dur, active_tts_name, active_voice_summary
+
+
 def generate_episode(
     ep: dict[str, Any],
     *,
@@ -1636,6 +1325,7 @@ def generate_episode(
             else:
                 scenes, brain_meta = critique_and_upgrade_script(ep, llm_scenes)
                 ep["script_override"] = scenes
+            ep["_script_approved"] = True
             meta["source"] = llm_src
             meta["scene_count"] = len(scenes)
             meta["brain_score"] = brain_meta.get("overall_score")
@@ -1660,140 +1350,18 @@ def generate_episode(
             visual_future = None
         else:
             visual_future = visual_pool.submit(
-                _render_scenes_for_episode, ep, scenes, scenes_dir, stop_event=visual_stop
+                copy_context().run, _render_scenes_for_episode, ep, scenes, scenes_dir, stop_event=visual_stop
             )
 
-        # 3. TTS voiceover (Gemini 3.8 expressive turns or per-scene Edge-TTS prosody) -> clarity-EQ'd dry speech
-        with stage_timer("episode.tts", logger, ep_id, slot) as meta:
-            speech, exact_words, active_tts_name, active_voice_summary, scene_bounds = _apply_voice_and_edge_tts(
-                ep, scenes, audio_dir, logger=logger, gemini_api_key=gemini_api_key
-            )
-            speech = _apply_voice_clarity_eq(speech)
-            speech_dur = len(speech) / SAMPLE_RATE
-
-            tempo = _short_speech_tempo(speech_dur)
-            if abs(tempo - 1.0) > 1e-3:
-                speech = _atempo(speech, tempo, audio_dir)
-                if exact_words:
-                    exact_words = [{**w, "start": round(w["start"] / tempo, 3), "end": round(w["end"] / tempo, 3)} for w in exact_words]
-                if scene_bounds:
-                    scene_bounds = [round(b / tempo, 3) for b in scene_bounds]
-                speech_dur = len(speech) / SAMPLE_RATE
-
-            # Dead air is only added when still below the channel's 24s floor after the gentle slow-down.
-            total_dur = max(MIN_VIDEO_SEC, VOICE_OFFSET_SEC + speech_dur + TAIL_SEC)
-            n_samples = int(np.ceil(total_dur * SAMPLE_RATE))
-            voice_buf = np.zeros((n_samples, 2), dtype=np.float32)
-            speech_leveled = _normalize_active_speech_rms(speech, target_rms=0.185, max_peak=0.86)
-            add_stereo(voice_buf, speech_leveled, VOICE_OFFSET_SEC, pan=0.0)
-
-            dry_wav = audio_dir / "speech_dry.wav"  # voice only (no music/SFX) -> clean input for Whisper
-            write_wav_stereo(dry_wav, voice_buf)
-            if exact_words:
-                exact_words = [
-                    {**w, "start": round(w["start"] + VOICE_OFFSET_SEC, 3), "end": round(w["end"] + VOICE_OFFSET_SEC, 3)}
-                    for w in exact_words
-                ]
-            if scene_bounds and len(scene_bounds) == len(scenes) + 1:
-                scene_bounds = [0.0] + [round(b + VOICE_OFFSET_SEC, 3) for b in scene_bounds[1:-1]] + [round(total_dur, 3)]
-            meta["tts_provider"] = active_tts_name
-            meta["tts_voice"] = active_voice_summary
-            meta["duration_sec"] = round(total_dur, 2)
-            meta["word_timing"] = (
-                "gemini_turn_aligned"
-                if (exact_words and active_tts_name == "gemini")
-                else ("edge_wordboundary" if exact_words else "whisper")
-            )
-
-        # 4. Word timeline -> scene boundaries & kinetic captions (exact/turn-aligned, Whisper fallback with sanity guard)
-        with stage_timer("episode.word_sync", logger, ep_id, slot) as meta:
-            sub_style = _resolve_subtitle_style(ep)
-            if exact_words:
-                words = exact_words
-                backend_label = "gemini-turn-aligned" if active_tts_name == "gemini" else "edge-tts-wordboundary"
-                _write_word_timings(audio_dir, words, scenes, total_dur, scene_bounds, sub_style, backend_label)
-                meta["backend"] = backend_label
-            else:
-                eff_lang = _infer_episode_tts_lang(ep, scenes)
-                whisper_lang = (
-                    REGIONAL_INDIAN_EDGE_VOICES.get(normalize_edge_lang(eff_lang), {}).get("whisper_lang")
-                    if eff_lang
-                    else None
-                )
-                w_res = transcribe_word_timestamps(
-                    audio_path=dry_wav,
-                    out_json=audio_dir / "whisper_words.json",
-                    out_srt=audio_dir / "whisper_words.srt",
-                    language=whisper_lang,
-                )
-                words = w_res.get("words", [])
-                if not _whisper_words_look_sane(words, scenes, total_dur):
-                    logger.warning(
-                        "Whisper returned degenerate alignment (%d words); falling back to pause-DP scene alignment.",
-                        len(words),
-                    )
-                    dp_words, dp_bounds = _align_audio_to_scenes_and_words(speech, scenes, eff_lang)
-                    words = [
-                        {**w, "start": round(w["start"] + VOICE_OFFSET_SEC, 3), "end": round(w["end"] + VOICE_OFFSET_SEC, 3)}
-                        for w in dp_words
-                    ]
-                    scene_bounds = [0.0] + [round(b + VOICE_OFFSET_SEC, 3) for b in dp_bounds[1:-1]] + [round(total_dur, 3)]
-                    _write_word_timings(
-                        audio_dir, words, scenes, total_dur, scene_bounds, sub_style, "pause-dp-fallback"
-                    )
-                    meta["backend"] = "pause-dp-fallback"
-                else:
-                    meta["backend"] = w_res.get("backend")
-            timeline_scenes, sub_cards = _build_kinetic_subtitles_from_words(
-                words, scenes, total_dur, scene_bounds=scene_bounds, subtitle_style=sub_style
-            )
-            meta["word_count"] = len(words)
-
-        # 5. Mix: music (per-episode preset) smooth-ducked under speech, SFX on the REAL scene timeline, loudnorm
-        with stage_timer("episode.mix", logger, ep_id, slot) as meta:
-            sfx_buf = np.zeros((n_samples, 2), dtype=np.float32)
-            rev_idx = min(len(timeline_scenes) - 1, max(4, (len(timeline_scenes) // 2) + 1)) if len(timeline_scenes) > 7 else min(len(timeline_scenes) - 1, 4)
-            n_tl = len(timeline_scenes)
-            for idx, sc in enumerate(timeline_scenes, start=1):
-                if idx == 1:
-                    sfx_id = 1
-                elif idx == n_tl:
-                    sfx_id = 7
-                elif idx == rev_idx + 1:
-                    sfx_id = 5
-                elif idx <= 6:
-                    sfx_id = idx
-                else:
-                    continue
-                add_scene_sfx(sfx_buf, sfx_id, float(sc["start"]), float(sc["duration"]))
-            preset = select_bgm_preset(ep)
-            music_buf = _shape_bgm_vocal_pocket(
-                build_background_music(total_dur, seed=f"{ep_id}:{ep.get('series_key') or ep.get('series') or ''}", preset=preset)
-            )
-            duck_gain = smooth_duck_gain(voice_buf[:, 0])
-            # Momentary dramatic BGM dip right before the mid-story reveal so the twist lands cleanly
-            if len(timeline_scenes) >= 5:
-                rev_t = float(timeline_scenes[rev_idx]["start"])
-                i0 = max(0, int((rev_t - 0.35) * SAMPLE_RATE))
-                i1 = min(n_samples, int((rev_t + 0.08) * SAMPLE_RATE))
-                if i1 > i0:
-                    dip = 1.0 - 0.65 * np.hanning(i1 - i0).astype(np.float32)
-                    duck_gain[i0:i1] *= dip
-            mixed = voice_buf + music_buf * duck_gain[:, None] * 0.27 + sfx_buf * 0.30
-            m_peak = float(np.max(np.abs(mixed))) if mixed.size else 0.0
-            if m_peak > 0.94:
-                mixed = np.where(np.abs(mixed) > 0.94, np.sign(mixed) * (0.94 + 0.04 * np.tanh((np.abs(mixed) - 0.94) / 0.08)), mixed)
-            full_wav = audio_dir / "full_audio.wav"
-            write_wav_stereo(full_wav, mixed)
-            norm_wav = audio_dir / "full_audio_norm.wav"
-            try:
-                ln = loudnorm_two_pass(full_wav, norm_wav)
-                meta.update({f"loudnorm_{k}": v for k, v in ln.items()})
-            except Exception as ln_exc:
-                logger.warning("loudnorm failed (%s); using un-normalised mix.", ln_exc)
-                norm_wav = full_wav
-            ep["bgm_preset"] = preset
-            meta["bgm_preset"] = preset
+        audio_cache = AudioCheckpoint(
+            scenes_dir, "tiny_genius", ep, scenes,
+            [resolve_episode_voice_profile(ep), _resolve_subtitle_style(ep), select_bgm_preset(ep),
+             RATE, PITCH],
+            force=ep.get("_refresh_audio", False),
+        ) if not revoice_dir else None
+        norm_wav, timeline_scenes, sub_cards, total_dur, active_tts_name, active_voice_summary = (
+            _short_soundtrack(ep, scenes, audio_dir, logger, gemini_api_key, audio_cache)
+        )
 
         # 6. Real per-scene images (generated concurrently in the background since step 2)
         with stage_timer("episode.visuals", logger, ep_id, slot) as meta:

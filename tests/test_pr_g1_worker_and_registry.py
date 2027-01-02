@@ -288,16 +288,17 @@ class PrG1RegistryTests(unittest.TestCase):
     def test_runner_preflight_long_catalog_capability(self) -> None:
         with TemporaryDirectory() as tmp:
             ddir = Path(tmp)
-            # Registered channel without long_episodes.json still FAILs (preserved behavior).
-            tg_cfg = _fake_channel("tiny_genius", "tinygenius", data_dir=ddir)
+            # A long-enabled channel must have a valid catalog.
+            tg_cfg = _fake_channel("tiny_genius", "tinygenius", extra={"long_episodes": True}, data_dir=ddir)
             rep_tg = self._run_preflight_for(tg_cfg)
             long_checks = [c for c in rep_tg["checks"] if c["name"] == "Long episodes catalog"]
             self.assertEqual(len(long_checks), 1)
             self.assertEqual(long_checks[0]["status"], "FAIL")
 
-            # Unregistered channel without long_episodes.json or flag skips check.
+            # Registration alone does not imply long-form support.
             custom_cfg = _fake_channel("side_channel", "sidechannel", data_dir=ddir)
-            rep_custom = self._run_preflight_for(custom_cfg)
+            with patch("core.runner.ChannelRegistry.load_all", return_value=[custom_cfg]):
+                rep_custom = self._run_preflight_for(custom_cfg)
             self.assertFalse(any(c["name"] == "Long episodes catalog" for c in rep_custom["checks"]))
 
             # Registered channel with explicit extra.long_episodes=False skips check.
